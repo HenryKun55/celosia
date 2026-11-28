@@ -14,6 +14,7 @@
 // the typed callees are what the lifted calls would run) and the NOCHK fast path's condition (the lifted calls would
 // charge, not test, the checkpoint). Otherwise the lifted text runs as before.
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a1_rt.h"
 
@@ -90,7 +91,7 @@ inline bool a2Holds(bool held)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A2_GO() (g_a2Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A2_GO_LEAF() g_a2Typed
-#define A2_HOLDS(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A2_HOLDS(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #else
 #define A2_GO() false
 #define A2_GO_LEAF() false

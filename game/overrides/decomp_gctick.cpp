@@ -35,6 +35,7 @@
 
 #include <cstring>
 #include "a9sweep.h"
+#include "t1_core.h" // round T1: no per-frame compaction
 
 namespace decomp_gctick
 {
@@ -445,6 +446,18 @@ namespace decomp_gctick
     {
         static sotc_decomp::NativeCount count("iosMallocGarbageTickProc");
         count.hit();
+        // Round T1 (t1_core.h, part 2): no compaction on a frame without a load, a failed allocation or a forced pass:
+        // the pass ends as the original's does when its clock stops it at the first block (nothing walked, nothing
+        // moved; the lock / unlock pair around it is left out with it). The caller's registers are as the pass leaves
+        // them on that path except the temporaries it does not read back.
+        if (t1::gcSkip(rdram))
+        {
+            ++sotc_decomp::g_gcStats.calls;
+            ++sotc_decomp::g_gcStats.stopped;
+            ++sotc_decomp::g_gcStats.stoppedAtOnce;
+            sotc_decomp::returnTo(ctx);
+            return;
+        }
         if (sotc_decomp::fastNativeOn())
             return tickT<true>(rdram, ctx, runtime);
         tickT<false>(rdram, ctx, runtime);

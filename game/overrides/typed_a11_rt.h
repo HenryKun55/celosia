@@ -6,6 +6,7 @@
 // A11_GO: A10's condition with g_a11Typed, which sotc_native sets once a frame to the switch a11typed AND A10's flag (stage 11's
 // functions call A9's cores and A10's functions). A11_HOLDS: as A10_HOLDS (a6Is). A11_REC(i): as A10_REC (the [a11] line).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a10_rt.h"
 
@@ -58,8 +59,8 @@ inline bool a11HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool h
 #define A11_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A11_GO() (g_a11Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
-#define A11_HOLDS(addr, known) a11Is(PS2_GUEST_FN(addr), &known)
-#define A11_HOLDSX(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A11_HOLDS(addr, known) T1_FOLD(addr, a11Is(PS2_GUEST_FN(addr), &known))
+#define A11_HOLDSX(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A11_IN(id) ((void)0)
 #define A11_OUT() ((void)0)
 #else

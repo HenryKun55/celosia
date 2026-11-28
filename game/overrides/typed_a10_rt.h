@@ -13,6 +13,7 @@
 // take host stack as the lifted text's own recursion does (lift_d1's calls are C++ calls too) and no guest stack; a guest-frame
 // function's levels take the guest stack the MIPS takes, at the same addresses.
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a9_rt.h"
 #include "typed_a10_note.h"
@@ -55,8 +56,8 @@ inline bool a10HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool h
 #define A10_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A10_GO() (g_a10Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
-#define A10_HOLDS(addr, known) a6Is(PS2_GUEST_FN(addr), &known)
-#define A10_HOLDSX(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A10_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known))
+#define A10_HOLDSX(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A10_IN(id) ((void)0)
 #define A10_OUT() ((void)0)
 #else

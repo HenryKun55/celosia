@@ -13,6 +13,7 @@
 //
 // A7_GO: A6's condition with the switch a7typed (never on a worker shell: sotc_worker.cpp sets its NOCHK floor to UINTPTR_MAX; before round A13 it was 0 there, so this passed).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a6_rt.h"
 
@@ -85,7 +86,7 @@ inline bool a7HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool he
 #define A7_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A7_GO() (g_a7Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
-#define A7_HOLDS(addr, known) a6Is(PS2_GUEST_FN(addr), &known) // round A9: as A6_HOLDS (DC2's GetCharacterClass entry)
+#define A7_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known)) // round A9: as A6_HOLDS (DC2's GetCharacterClass entry)
 #define A7_IN(id) ((void)0)
 #define A7_OUT() ((void)0)
 #else

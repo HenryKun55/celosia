@@ -725,6 +725,11 @@ void ps2DirectArm();
 uint32_t ps2DirectRecheck(bool log = false);
 void ps2DirectEnable(bool on);
 void ps2DirectSuspend(bool suspend);
+// Round T1 (game/overrides/t1_core.cpp, the frozen function table): told of every slot write through replaceFunction
+// (g_ps2TableWriteHook, the slot's address) and of every bulk write / suspension (g_ps2TableBulkHook: ps2DirectRecheck,
+// ps2DirectSuspend), so the frozen answers of the typed adapters' slot tests are dropped before the table changes under them.
+extern void (*g_ps2TableWriteHook)(uint32_t address);
+extern void (*g_ps2TableBulkHook)();
 // Round N6: what NOCHK did (ps2_runtime.cpp; the [n6] line, sotc_native.cpp). The slow checkpoints that found the
 // gate passed (not closed by an event) by how many cycles, split by NOCHK on / off: with NOCHK on, a gate passed
 // inside a NOCHK call is seen at the next checkpoint, so `over` grows by at most the cycles of one loop-free call tree.

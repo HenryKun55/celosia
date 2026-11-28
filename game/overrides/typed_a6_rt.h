@@ -18,6 +18,7 @@
 // UINTPTR_MAX; before round A13 the zeroed shell left it 0 and this passed there), so a typed break or GetThreadId runs only on the
 // game thread's runtime, after boot.
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a5_rt.h"
 #include "d1_alias.h" // round D1: dispatchers as their old functions in a6Is
@@ -160,7 +161,7 @@ inline bool a6Is(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunct
 #define A6_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A6_GO() (g_a6Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
-#define A6_HOLDS(addr, known) a6Is(PS2_GUEST_FN(addr), &known)
+#define A6_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known))
 #define A6_IN(id) ((void)0)
 #define A6_OUT() ((void)0)
 #else

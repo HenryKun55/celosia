@@ -7,6 +7,7 @@
 // A14_GO: A13's condition with g_a14Typed (sotc_native, once a frame: the switch a14typed AND A13's flag, so stage 14's code runs
 // only where stage 12's and 13's does). A14_HOLDS: a12Is. A14_REC(i): as A13_REC (the [a14] line).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a13_rt.h"
 
@@ -53,8 +54,8 @@ inline bool a14HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool h
 #define A14_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A14_GO() (g_a14Typed && PS2_N4_SP() >= runtime->m_noCheckFloor && PS2_EXPECT(!ps2_worker::isShell(runtime), 1))
-#define A14_HOLDS(addr, known) a12Is(PS2_GUEST_FN(addr), &known)
-#define A14_HOLDSX(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A14_HOLDS(addr, known) T1_FOLD(addr, a12Is(PS2_GUEST_FN(addr), &known))
+#define A14_HOLDSX(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A14_IN(id) ((void)0)
 #define A14_OUT() ((void)0)
 #else

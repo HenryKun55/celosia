@@ -14,6 +14,7 @@
 // A9_HOLDS: as A6_HOLDS (a6Is: round DC2's GetCharacterClass entry counts as the native it calls); A7 / A8 take it too (round
 // A9: their tests compared the pointer only, so every A7 / A8 function reaching GetCharacterClass fell back since DC2's merge).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a8_rt.h"
 
@@ -58,7 +59,7 @@ inline bool a9HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool he
 #define A9_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A9_GO() (g_a9Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
-#define A9_HOLDS(addr, known) a6Is(PS2_GUEST_FN(addr), &known)
+#define A9_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known))
 #define A9_IN(id) ((void)0)
 #define A9_OUT() ((void)0)
 #else

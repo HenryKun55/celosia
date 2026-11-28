@@ -18,6 +18,7 @@
 // The adapter's test is A4's with the switch a5typed (A5_GO / A5_GO_LEAF / A5_HOLDS / A5_SP16) and the relocated sites'
 // words (A5_JAL); the check (PS2X_A5_CHECK, a5_typed_check.cpp) is A4's in its own namespace a5ck (the "[a5]" line).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a4_rt.h"
 
@@ -106,9 +107,9 @@ inline bool a5Jal(bool ok)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A5_GO() (g_a5Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A5_GO_LEAF() g_a5Typed
-#define A5_HOLDS(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A5_HOLDS(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A5_SP16() ((Ps2GprU32(ctx, 29) & 15u) == 0u)
-#define A5_JAL(site, target) (((READ32(site) & 0x3FFFFFFu) << 2) == (target))
+#define A5_JAL(site, target) T1_FOLD(site, (((READ32(site) & 0x3FFFFFFu) << 2) == (target)))
 #define A5_IN(id) ((void)0)
 #define A5_OUT() ((void)0)
 #else

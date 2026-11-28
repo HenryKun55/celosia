@@ -10,6 +10,7 @@
 // (sotc_native, once a frame: every path its native can take this frame is one A12_NCHK proved; decomp_skeleton.cpp).
 // A12_REC(i): as A11_REC (the [a12] line).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a11_rt.h"
 #include "a13_watch.h" // round A13: a13diag (the shell count, the watchdog)
@@ -143,8 +144,8 @@ inline bool a12HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool h
 #define A12_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A12_GO() (g_a12Typed && PS2_N4_SP() >= runtime->m_noCheckFloor) // never on a worker shell (round A13: its floor is UINTPTR_MAX)
-#define A12_HOLDS(addr, known) a12Is(PS2_GUEST_FN(addr), &known)
-#define A12_HOLDSX(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A12_HOLDS(addr, known) T1_FOLD(addr, a12Is(PS2_GUEST_FN(addr), &known))
+#define A12_HOLDSX(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A12_IN(id) ((void)0)
 #define A12_OUT() ((void)0)
 #else

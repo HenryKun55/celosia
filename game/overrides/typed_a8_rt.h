@@ -8,6 +8,7 @@
 //
 // A8_GO: A7's condition with the switch a8typed (never on a worker shell: sotc_worker.cpp sets its NOCHK floor to UINTPTR_MAX; before round A13 it was 0 there, so this passed).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a7_rt.h"
 #include "typed_a10_note.h" // round A10: A10_CAMNOTE (the typed iosgluGetCameraContext of typed_a8.inc makes the camera hook's note)
@@ -53,7 +54,7 @@ inline bool a8HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool he
 #define A8_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A8_GO() (g_a8Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
-#define A8_HOLDS(addr, known) a6Is(PS2_GUEST_FN(addr), &known) // round A9: as A6_HOLDS (DC2's GetCharacterClass entry)
+#define A8_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known)) // round A9: as A6_HOLDS (DC2's GetCharacterClass entry)
 #define A8_IN(id) ((void)0)
 #define A8_OUT() ((void)0)
 #else

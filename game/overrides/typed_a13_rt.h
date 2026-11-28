@@ -8,6 +8,7 @@
 // body would run beside the game thread without the worker's admit / park).
 // A13_HOLDS: a12Is. A13_REC(i): as A12_REC (the [a13] line).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a12_rt.h"
 
@@ -48,8 +49,8 @@ inline bool a13HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool h
 #define A13_OUT() a3Out(runtime)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A13_GO() (g_a13Typed && PS2_N4_SP() >= runtime->m_noCheckFloor && PS2_EXPECT(!ps2_worker::isShell(runtime), 1))
-#define A13_HOLDS(addr, known) a12Is(PS2_GUEST_FN(addr), &known)
-#define A13_HOLDSX(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A13_HOLDS(addr, known) T1_FOLD(addr, a12Is(PS2_GUEST_FN(addr), &known))
+#define A13_HOLDSX(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A13_IN(id) ((void)0)
 #define A13_OUT() ((void)0)
 #else

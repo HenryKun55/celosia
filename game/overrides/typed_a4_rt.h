@@ -22,6 +22,7 @@
 // A4_R128 / A4_W128: the address's low 4 bits cleared as the MIPS instruction does, main RAM one host access, anything
 // else the runtime's slow path.
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a3_rt.h"
 
@@ -280,7 +281,7 @@ inline bool a4Sp16(bool ok)
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A4_GO() (g_a4Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A4_GO_LEAF() g_a4Typed
-#define A4_HOLDS(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A4_HOLDS(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A4_SP16() ((Ps2GprU32(ctx, 29) & 15u) == 0u)
 #define A4_IN(id) ((void)0)
 #define A4_OUT() ((void)0)

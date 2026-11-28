@@ -17,6 +17,7 @@
 // Extra outputs. A scratch register a lifted caller reads after the call (the caller check) is passed back through
 // `xo` (the adapter writes it into the context, as the lifted function's write-back did); a typed caller passes none.
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a2_rt.h"
 
@@ -181,7 +182,7 @@ namespace A3CK_NS
 #elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A3_GO() (g_a3Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A3_GO_LEAF() g_a3Typed
-#define A3_HOLDS(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A3_HOLDS(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A3_IN(id) ((void)0)
 #define A3_OUT() ((void)0)
 #else

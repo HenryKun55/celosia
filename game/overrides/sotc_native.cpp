@@ -1,4 +1,5 @@
 #include <tuple>
+#include "t1_core.h" // round T1
 #include "sotc_replay.h"
 #include "d1_native.h" // round D1: the D1 bodies' run counts (SOTC_D1_LOG)
 // Shadow of the Colossus: models drawn by the native renderer
@@ -4500,6 +4501,8 @@ namespace sotc_native
         b9loop::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
         // Round B10 (b10switch): the thread switch without the dispatcher's loop top (after b9loop's frame).
         b10switch::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
+        // Round T1 (SOTC_T1): the frozen function table (verify / freeze / check) and the heap pass's frame count.
+        t1::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
         // Round N6 (n6nochk): the NOCHK calls skip the dispatch checkpoint's test only while n5sched is in effect (with the
         // time slice a slice's end could be due at the call).
         if (g_runtimeForLog)

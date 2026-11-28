@@ -1593,6 +1593,8 @@ bool PS2Runtime::noCheckFinish(R5900Context *ctx, uint32_t entryPc, uint32_t ret
 // holds something else; code that writes the table itself rechecks (ps2DirectRecheck) or suspends the calls
 // (ps2DirectSuspend: the call counter's thunks, a spy). Single writer: the game thread.
 bool g_ps2DirectCalls = false;
+void (*g_ps2TableWriteHook)(uint32_t address) = nullptr; // round T1 (ps2_runtime.h)
+void (*g_ps2TableBulkHook)() = nullptr;
 uint32_t g_ps2TrustHits[2] = {0u, 0u};
 namespace
 {
@@ -1628,6 +1630,8 @@ void ps2DirectTarget(uint32_t address, PS2Runtime::RecompiledFunction fn)
 
 uint32_t ps2DirectRecheck(bool log)
 {
+    if (g_ps2TableBulkHook)
+        g_ps2TableBulkHook(); // round T1
     DirectState &d = directState();
     uint32_t bad = 0u;
     for (const auto &[address, fn] : d.targets)
@@ -1670,6 +1674,8 @@ void ps2DirectEnable(bool on)
 
 void ps2DirectSuspend(bool suspend)
 {
+    if (g_ps2TableBulkHook)
+        g_ps2TableBulkHook(); // round T1
     directState().suspended += suspend ? 1 : -1;
     directUpdateFlag();
 }
@@ -1686,6 +1692,8 @@ bool PS2Runtime::replaceFunction(uint32_t address, RecompiledFunction func)
         return false;
     }
 
+    if (g_ps2TableWriteHook)
+        g_ps2TableWriteHook(address); // round T1: before the slot changes
     if (ReplacedLog &log = replacedLog(); log.path)
         log.originals.emplace(address, g_ps2RecompiledFunctionTable[slot]);
     if (DirectState &d = directState(); d.armed)
