@@ -76,6 +76,8 @@
 #include "w1_disp.h"
 #include "x3_draw.h"
 #include "sotc_p2.h"
+#include "t3_display.h"
+#include "t3_ps2view.h"
 
 namespace decomp_isys
 {
@@ -4132,6 +4134,90 @@ namespace decomp_walk
         }
     }
 
+    // ---- Round T3 (t3_display.h / t3_ps2view.h, SOTC_T3; docs/decomp_t3.md) ----------------------------------------
+    // The walk's host lists (allocated once: no allocation in a frame).
+    struct T3Lists
+    {
+        t3::DrawList list1, list2;
+        uint32_t order1[t3::DrawList::kMax], other[t3::DrawList::kMax], buf[t3::DrawList::kMax];
+    };
+    T3Lists &t3Lists()
+    {
+        static T3Lists *const lists = new T3Lists();
+        return *lists;
+    }
+    // The clip callback's old path is D1's clipD1Core (clipLayoutObjModelD1's own conditions).
+    bool t3ClipOldIsD1()
+    {
+        static const bool clipPart = !(std::getenv("SOTC_WALK83_CLIP") && std::getenv("SOTC_WALK83_CLIP")[0] == '0');
+        return clipPart && sotc_decomp::walk83On() && clip83::checkMode() != 2;
+    }
+    // ClipLayoutObjModel through T3's native core (the PS2 view gathers and writes back); SOTC_T3_CHECK: the old
+    // callback runs and draws, the native result is compared with every word it left.
+    __attribute__((noinline)) void t3Clip(const G &g, uint32_t object, uint32_t sp, bool chk)
+    {
+        t3view::ClipPlan p;
+        if (!t3view::clipPlan(g.rdram, object, p))
+        {
+            ++t3view::g_st.clipsDeclined;
+            g.callNative(clipLayoutObjModel, kClip, 0x010F5518u, sp);
+            return;
+        }
+        ++t3view::g_st.clips;
+        if (!chk)
+        {
+            t3view::clipPublish(g.rdram, p);
+            SET_GPR_S32(g.ctx, 2, static_cast<int32_t>(p.v0));
+            g.ctx->f[0] = p.f0;
+            return;
+        }
+        uint8_t er[0x18], eg[0x28];
+        t3view::clipExpect(g.rdram, p, er, eg);
+        g.callNative(clipLayoutObjModel, kClip, 0x010F5518u, sp);
+        ++t3view::g_st.chkClips;
+        const float gf0 = g.ctx->f[0];
+        const bool bad = GPR_U32(g.ctx, 2) != p.v0 || std::memcmp(&gf0, &p.f0, 4) != 0 || std::memcmp(g.rdram + p.rec + 0x20u, er, 0x18u) != 0 ||
+                         (!p.noGeo && std::memcmp(g.rdram + p.geo + 0x230u, eg, 0x28u) != 0);
+        if (bad && ++t3view::g_st.chkClipBad <= 20u)
+        {
+            std::fprintf(stderr, "[t3chk] clip differs: object %08x geo %08x v0 old %08x t3 %08x f0 old %g t3 %g level t3 %d faded %d keys %d\n", object, p.geo,
+                         GPR_U32(g.ctx, 2), p.v0, gf0, p.f0, p.out.level, p.out.fadedOut, p.out.wroteKeys);
+            for (uint32_t i = 0; i < 0x18u; i += 4)
+                if (std::memcmp(g.rdram + p.rec + 0x20u + i, er + i, 4) != 0)
+                {
+                    uint32_t a, b;
+                    std::memcpy(&a, g.rdram + p.rec + 0x20u + i, 4);
+                    std::memcpy(&b, er + i, 4);
+                    std::fprintf(stderr, "[t3chk]   record +%02x old %08x t3 %08x\n", 0x20u + i, a, b);
+                }
+            for (uint32_t i = 0; !p.noGeo && i < 0x28u; i += 4)
+                if (std::memcmp(g.rdram + p.geo + 0x230u + i, eg + i, 4) != 0)
+                {
+                    uint32_t a, b;
+                    std::memcpy(&a, g.rdram + p.geo + 0x230u + i, 4);
+                    std::memcpy(&b, eg + i, 4);
+                    std::fprintf(stderr, "[t3chk]   geometry +%03x old %08x t3 %08x\n", 0x230u + i, a, b);
+                }
+        }
+    }
+    // SOTC_T3_CHECK: a PS2 sort list's order as the old code reads it against a host order.
+    __attribute__((noinline)) bool t3SameOrder(const Ram m, uint32_t list, const uint32_t *order, int n, uint32_t *buf, const char *what)
+    {
+        int k = 0;
+        for (uint32_t x = firstSortObj(m, list); x != 0u && k < t3::DrawList::kMax; x = nextSortObj(m, list, x))
+            buf[k++] = x;
+        int at = -1;
+        for (int i = 0; i < (k < n ? k : n) && at < 0; ++i)
+            if (buf[i] != order[i])
+                at = i;
+        if (at < 0 && k != n)
+            at = k < n ? k : n;
+        if (at >= 0)
+            std::fprintf(stderr, "[t3chk] %s order differs at %d (PS2 list %d entries, host %d): PS2 %08x host %08x\n", what, at, k, n,
+                         at < k ? buf[at] : 0u, at < n ? order[at] : 0u);
+        return at < 0;
+    }
+
     // ---- DispDispObjGroupModel (0x10f52c8; a0 the camera object) -------------
     A9S_HOIST(int, a9s_decomp_walk_invert79_4236, std::getenv("SOTC_PTCL79_INVERT") ? std::atoi(std::getenv("SOTC_PTCL79_INVERT")) : 0); // round A9 sweep (a9sweep.h)
     A9S_HOIST(bool, a9s_decomp_walk_order95_4698, std::getenv("SOTC_DRAW95_ORDER") && std::atoi(std::getenv("SOTC_DRAW95_ORDER")) != 0); // round A9 sweep (a9sweep.h)
@@ -4173,9 +4259,34 @@ namespace decomp_walk
             SET_GPR_U32(ctx, 29, sp0);
             returnTo(ctx);
         };
+        // Round T3 (t3_display.h, SOTC_T3): the first sort list as a host DrawList (the PS2 list is neither cleared
+        // nor linked: only the walk's copy loop reads it). Any way out of the walk before the copy loop has taken it
+        // (a resume into the recompiled code below, a guest callee's thread switch unwinding this frame) writes it
+        // into the PS2 list first, as the old code would have left it: cleared, then every entry added in its order.
+        struct T3Walk
+        {
+            uint8_t *rdram = nullptr;
+            uint32_t list = 0u;
+            bool hostOnly = false; // the host list is the only one (the PS2 list not written)
+            bool shadow = false;   // SOTC_T3_CHECK: the PS2 list written as before, the host one beside it
+            bool consumed = false; // the copy loop took it
+            void publish()
+            {
+                if (!hostOnly || consumed)
+                    return;
+                hostOnly = false;
+                ++t3view::g_st.listPublished;
+                clearSortList(Ram{rdram}, list);
+                for (int i = 0, n = t3Lists().list1.size(); i < n; ++i)
+                    decomp_dl::addSortHost(rdram, list, t3Lists().list1.handleAt(i)); // (nodes taken only when the PS2 list takes them)
+                t3Lists().list1.end();
+            }
+            ~T3Walk() { publish(); }
+        } t3w;
         // The recompiled code from one of its loop heads with the registers it has there.
         auto resume = [&](uint32_t label)
         {
+            t3w.publish();
             SET_GPR_U32(ctx, 29, sp);
             ctx->pc = label;
             runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kWalk), ra0, sp0);
@@ -4186,12 +4297,42 @@ namespace decomp_walk
             return finish();
         const bool wp = wprof::on(); uint64_t wt0 = wp ? sotc_prof::ticks() : 0u;
         const uint64_t wstart = wt0;
+        // Round T3: on for this walk (the game thread only; the clip's native core with D1's clip as the old path).
+        const bool t3on = t3view::on() && !sotc_decomp::onWorkerLane(runtime) && d1::on();
+        const bool t3chk = t3on && t3view::checkOn();
+        const bool t3clip = t3on && t3ClipOldIsD1();
+        if (t3on)
+        {
+            t3view::walkBegin(rdram);
+            t3w.rdram = rdram;
+            t3w.list = m.u32(kSortList);
+            if (t3view::listBegin(rdram, t3w.list, t3Lists().list1))
+            {
+                ++t3view::g_st.listWalks;
+                (t3chk ? t3w.shadow : t3w.hostOnly) = true;
+            }
+            else
+                ++t3view::g_st.listDeclined;
+        }
+        // A node into the first sort list (`guest` the old add).
+        auto addList1 = [&](uint32_t node, float key, auto &&guest)
+        {
+            if (t3w.hostOnly)
+            {
+                if (t3view::nodeOk(node) && t3Lists().list1.add(node, key))
+                    return;
+                t3w.publish(); // the PS2 list from here on
+            }
+            guest();
+            if (t3w.shadow && !(t3view::nodeOk(node) && t3Lists().list1.add(node, key)))
+                t3w.shadow = false;
+        };
         set(30, 0x01190000u);
         g.callRel(0x010F5310u, sp); // isysObjWaitSema
         set(19, 0u);
         g.call(kGraphFsEffectReset, 0x010F5318u, sp);
         const bool w67 = sotc_decomp::walk67On();
-        if (w67)
+        if (w67 && !t3w.hostOnly)
         {
             // Round 67: the bucket array the clear writes, asked for ahead of
             // its stores (~4 KB, one miss a line otherwise).
@@ -4202,7 +4343,8 @@ namespace decomp_walk
                 for (uint32_t a = buckets & ~31u, end = buckets + static_cast<uint32_t>(count) * 4u; a < end; a += 32u)
                     ask(m, a);
         }
-        clearSortList(m, m.u32(kSortList));
+        if (!t3w.hostOnly)
+            clearSortList(m, m.u32(kSortList));
         g.a(4, m.u32(sp + 0x20u));
         SET_GPR_U64(ctx, 5, 0u);
         g.callRel(0x010F532Cu, sp); // isysGroupForFirst
@@ -4265,12 +4407,15 @@ namespace decomp_walk
                 if (FPU_C_OLE_S(0.0f, f0) && draw79)
                 {
                     m.putf(gdc + 4u, f1);
-                    r1sort::add(rdram, m.u32(kSortList), gdc, [&]()
-                                {
-                                    g.a(5, gdc);
-                                    g.a(4, m.u32(kSortList));
-                                    g.call(kAddSortObj, 0x010F5614u, sp);
-                                });
+                    addList1(gdc, f1, [&]()
+                             {
+                                 r1sort::add(rdram, m.u32(kSortList), gdc, [&]()
+                                             {
+                                                 g.a(5, gdc);
+                                                 g.a(4, m.u32(kSortList));
+                                                 g.call(kAddSortObj, 0x010F5614u, sp);
+                                             });
+                             });
                     if (wp) ++wprof::g_cnt[3];
                 }
             }
@@ -4485,7 +4630,9 @@ namespace decomp_walk
                     {
                         g.a(4, s3);
                         const uint64_t t0_ = wprof::now();
-                        if (clip == kClip)
+                        if (clip == kClip && t3clip)
+                            t3Clip(g, s3, sp, t3chk);
+                        else if (clip == kClip)
                             g.callNative(clipLayoutObjModel, kClip, 0x010F5518u, sp);
                         else
                             g.call(clip, 0x010F5518u, sp);
@@ -4527,12 +4674,15 @@ namespace decomp_walk
                     const float key = m.f32(s2 + 0x20u);
                     ctx->f[0] = key;
                     m.putf(s2 + 4u, key);
-                    r1sort::add(rdram, m.u32(kSortList), s2, [&]()
-                                {
-                                    g.a(5, s2);
-                                    g.a(4, m.u32(kSortList));
-                                    g.call(kAddSortObj, 0x010F559Cu, sp);
-                                });
+                    addList1(s2, key, [&]()
+                             {
+                                 r1sort::add(rdram, m.u32(kSortList), s2, [&]()
+                                             {
+                                                 g.a(5, s2);
+                                                 g.a(4, m.u32(kSortList));
+                                                 g.call(kAddSortObj, 0x010F559Cu, sp);
+                                             });
+                             });
                     if (wp) ++wprof::g_cnt[3];
                 }
                 const uint32_t geo = m.u32(s0 + 0x144u);
@@ -4603,9 +4753,70 @@ namespace decomp_walk
         clearSortList(m, m.u32(kSortList2));
         std::vector<uint32_t> &order = a9s ? g_a9sOrder : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
         size_t turn = 0;
-        if (w67)
+        // Round T3: the copy from the host list's order (no guest call: every entry's layout class must be one of
+        // GetLayoutClass's plain cases, else the PS2 list is written and the old loop runs).
+        bool t3copied = false;
+        if (t3w.hostOnly || t3w.shadow)
+        {
+            T3Lists &L = t3Lists();
+            const int n = L.list1.order(L.order1, t3::DrawList::kMax);
+            const uint32_t list2 = m.u32(kSortList2);
+            if (t3w.shadow)
+            {
+                ++t3view::g_st.chkLists;
+                if (!t3SameOrder(m, m.u32(kSortList), L.order1, n, L.buf, "list1"))
+                    ++t3view::g_st.chkListBad;
+            }
+            bool plain = t3view::listBegin(rdram, list2, L.list2);
+            for (int i = 0; i < n && plain; ++i)
+            {
+                const uint32_t index = static_cast<uint32_t>(m.u8(m.u32(L.order1[i]) + 8u)) - 9u;
+                if (index < 0xEu)
+                {
+                    const uint32_t target = m.u32(kClassTable + index * 4u);
+                    plain = target == 0x010F1A58u || target == 0x010F1A98u || target == 0x010F1AA0u;
+                }
+            }
+            if (plain)
+            {
+                t3w.consumed = true;
+                for (int i = 0; i < n; ++i)
+                {
+                    const uint32_t s0 = L.order1[i];
+                    set(16, s0);
+                    set(17, i + 1 < n ? L.order1[i + 1] : 0u);
+                    const uint32_t lc = layoutClass(g, m.u32(s0), 0x010F567Cu, sp); // (a plain case: no guest call)
+                    if (lc != 0u && (m.u64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) != 0u)
+                        continue;
+                    if (!decomp_dl::addSortHost(rdram, list2, s0))
+                    {
+                        g.a(4, list2);
+                        g.a(5, s0);
+                        g.call(kAddSortObj, lc == 0u ? 0x010F56B0u : 0x010F56A0u, sp);
+                    }
+                    if (t3w.shadow)
+                        L.list2.add(s0, m.f32(s0 + 4u));
+                }
+                if (t3w.shadow)
+                {
+                    const int n2 = L.list2.order(L.other, t3::DrawList::kMax);
+                    ++t3view::g_st.chkList2;
+                    if (!t3SameOrder(m, list2, L.other, n2, L.buf, "list2"))
+                        ++t3view::g_st.chkList2Bad;
+                }
+                t3copied = true;
+            }
+            else
+            {
+                ++t3view::g_st.copyFallback;
+                t3w.publish(); // the old loop below reads the PS2 list
+            }
+            L.list1.end();
+            L.list2.end();
+        }
+        if (w67 && !t3copied)
             sortOrder(m, m.u32(kSortList), order);
-        uint32_t s0 = firstSortObj(m, m.u32(kSortList));
+        uint32_t s0 = t3copied ? 0u : firstSortObj(m, m.u32(kSortList));
         while (s0 != 0u)
         {
             if (w67)
@@ -4915,6 +5126,8 @@ namespace decomp_walk
             w1::report();
         }
         x3::report(); // round X3
+        if (t3on)
+            t3view::report(); // round T3
         g.callRel(0x010F57ACu, sp); // isysObjSignalSema
         m.put32(kStripsOff, 0u);
         finish();

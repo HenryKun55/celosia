@@ -580,6 +580,10 @@ foreach(PS2X_SOURCE IN LISTS RUNNER_SRC_FILES)
     if(PS2X_SOURCE MATCHES "/overrides/a1_record\\.cpp$")
         set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
     endif()
+    # Round T3 (t3_display.cpp, t3_ps2view.cpp): translation units of their own, so the unity batches stay main's.
+    if(PS2X_SOURCE MATCHES "/overrides/t3_[^/]*\\.cpp$")
+        set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+    endif()
     # PS2X_RUNNER_UNITY_SKIP (empty by default): override file names built as translation units of their own. The Mac
     # build's batches differ from the Vita's (platform-only sources), and some neighbours there collide (round A1).
     foreach(PS2X_SKIP_NAME IN LISTS PS2X_RUNNER_UNITY_SKIP)
