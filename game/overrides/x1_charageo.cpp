@@ -38,6 +38,11 @@
 #include <unordered_map>
 #include <vector>
 
+namespace t2b // round T2 (t2_bridge.cpp): the native layout -> skinning chain's boundary
+{
+    void expectLayout(uint32_t cls);
+    bool skin(uint8_t *ram, uint32_t cls, uint32_t out, uint32_t a, uint32_t b, int count);
+}
 namespace dc1mot
 {
     void optionNodesCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t chara, uint32_t sp);
@@ -1179,13 +1184,18 @@ namespace x1geo
             auto layout = [&](uint32_t updateSite, uint32_t bc718Site)
             {
                 SET_GPR_U32(ctx, 4, c);
+                if (!Log)
+                    t2b::expectLayout(c); // round T2: the layout's host output feeds the bone products below
                 call(updateSite, 0x010F26D0u);
                 uint8_t f1bc = r.u8(c + 0x1BCu);
                 const int32_t nb = r.s16(c + 0x1B4u);
                 if ((f1bc & 8u) != 0u && nb > 0)
                 {
                     const sotc_p2::Scope bracket(game ? g_idBones : -1);
-                    if (boneProducts<Log>(r, r.u32(c + 0x160u), r.u32(c + 0x15Cu), r.u32(c + 0x2D8u), nb))
+                    // Round T2 (SOTC_T2, on): the native skinning matrices on the character's host arrays first.
+                    if (!Log && t2b::skin(rdram, c, r.u32(c + 0x160u), r.u32(c + 0x15Cu), r.u32(c + 0x2D8u), nb))
+                        f1bc = r.u8(c + 0x1BCu);
+                    else if (boneProducts<Log>(r, r.u32(c + 0x160u), r.u32(c + 0x15Cu), r.u32(c + 0x2D8u), nb))
                         f1bc = r.u8(c + 0x1BCu);
                     else
                     {

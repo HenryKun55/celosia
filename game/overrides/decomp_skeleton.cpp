@@ -1782,6 +1782,10 @@ namespace s3chara
     int checkMode();
     bool jobsOn();
 }
+namespace t2b
+{
+    int pose(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
+}
 namespace decomp_skeleton
 {
     D1_COUNTER(c_d3MotionMatrix, "GetMotionMatrix");
@@ -1801,7 +1805,10 @@ namespace decomp_skeleton
     int d3MotionMatrixCore(const d1::Mem &m, const D3MmArgs &a, D3MmOut &o)
     {
         const __m128 rq = m.q(a.rootQAt & ~0xFu);
-        const int n = sotc_decomp::w2On()       ? s3chara::poseW2(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq)
+        // Round T2 (SOTC_T2, on; t2_chara.h): the native pose on the host skeleton first; declined (< 0): the paths below.
+        int nT2 = t2b::pose(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq);
+        const int n = nT2 >= 0                  ? nT2
+                      : sotc_decomp::w2On()     ? s3chara::poseW2(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq)
                       : sotc_decomp::r1charOn() ? s3chara::poseR1(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq)
                                               : s3chara::pose(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq);
         if (n < 0)

@@ -1,0 +1,148 @@
+// Round T2 (task force "everything the Vita way"; SOTC_T2=0 the kill switch; docs/decomp_t2.md): the characters'
+// motion -> pose -> layout -> skinning chain as native C++ on host data.
+//
+// Two halves, kept apart on purpose:
+//
+//   - THE NATIVE SUBSYSTEM (this header + t2_core.cpp): host structs and plain C++ / NEON over them. No guest RAM, no
+//     guest addresses, no R5900Context, no PS2 FPU / VU0 macros, no guest calls, no function table. A character is a
+//     `Character` (hot part: its skeleton, bone count, the arena's arrays; cold part: stats), its skeleton a `Skeleton`
+//     (visit order, parent indices, offsets: converted once), a motion a `MotionClip` (channel kinds resolved, scales,
+//     its key words copied into host memory: converted once), the pose / layout / skinning buffers aligned host float
+//     arrays in the character's own arena (one allocation a character).
+//
+//   - THE BOUNDARY (t2_bridge.cpp, still PS2 by construction): the adapters the unconverted guest code calls through
+//     (GetMotionMatrix, UpdateLayoutClassGeometry, ExecCharaGeometry's bone products, GetMotionFloatFrameNoCaribration).
+//     They read the call's arguments, convert / validate the PS2 data once, gather the per-frame inputs the unconverted
+//     code wrote, run the native core, and publish the outputs to the PS2 buffers that unconverted code still reads
+//     (the camera, IK, collision, the display walk, the scripts). The check (SOTC_T2_CHECK=1) lives there too.
+//
+// Exactness: the cores do the same float operations in the same order as the paths they replace (round 82 / S3 / W2's
+// NEON pose, pose82's layout and bone products, keys122's decode and blend), so the outputs are the same bits; the
+// check compares them with the old path's in the run.
+#pragma once
+
+#include <arm_neon.h>
+#include <cstddef>
+#include <cstdint>
+
+namespace t2
+{
+    constexpr int kMaxBones = 512;  // the pose's limit (pose82 / S3); bigger skeletons stay on the old path
+    constexpr int kMaxDepth = 96;
+    constexpr int kMaxChannels = 512;
+
+    // ---- data ------------------------------------------------------------------------------------------------------
+    // A skeleton, converted once: the bones in the pose's visit order (pre-order: a bone, its first child's subtree, its
+    // next sibling), each with its parent's visit index (-1: the root frame), whether it has children, its bone index
+    // (where its outputs go) and its offset from the parent.
+    struct Skeleton
+    {
+        int n = 0;      // bones visited
+        int count = 0;  // the outputs' extent: largest bone index + 1
+        bool rootNoSibling = false;
+        bool unique = false; // every bone visited once (the batched passes need it)
+        uint16_t bone[kMaxBones];
+        int16_t parent[kMaxBones];
+        uint8_t kids[kMaxBones];
+        float offset[kMaxBones][4];
+    };
+
+    // One motion channel's curve, converted once (the PS2 curve formats resolved to a kind, the scales copied, the key
+    // words copied into the clip's host block).
+    enum class Kind : uint8_t
+    {
+        kQword,   // a constant key (the channel's own qword)
+        kUnit,    // no curve: the unit quaternion
+        kPacked,  // 9/9/9/4-bit keys in a word, w from |xyz|^2 (four lane orders)
+        kS16,     // s16 x, y, z a key, w from |xyz|^2, its sign in x's low bit
+        kAngle,   // an s16 angle about a fixed axis
+    };
+    struct Channel
+    {
+        Kind kind = Kind::kUnit;
+        uint8_t s0 = 0, s1 = 0, s2 = 0, s3 = 0; // kPacked: the four fields' shifts
+        uint8_t l0 = 0, l1 = 0, l2 = 0, l3 = 0; // kPacked: the lanes they go to
+        uint8_t sb = 0;                          // kPacked: w's sign bit
+        float c[8];                              // offsets / scales (kAngle: c[0] offset, c[1] scale, c[2..4] the axis)
+        float qword[4];                          // kQword: the key
+        uint32_t keys = 0;                       // keys in the block (0 for kQword / kUnit)
+        const uint32_t *k32 = nullptr;           // kPacked: a word a key
+        const int16_t *k16 = nullptr;            // kS16: 3 a key; kAngle: 1 a key
+    };
+    struct MotionClip
+    {
+        int channels = 0;
+        Channel *ch = nullptr; // channels entries (the clip's block)
+    };
+
+    // A character: hot part first (what the per-frame chain touches), then the arena's arrays (by bone index), then
+    // cold bookkeeping. One allocation holds every array (`arena`), sized for `cap` bones.
+    struct Character
+    {
+        // hot
+        const Skeleton *skel = nullptr;
+        int bones = 0;            // the class's bone count (+0x1B4)
+        int cap = 0;              // bones the arena holds
+        bool scaledFresh = false; // `scaled` is the layout's output of this frame's geometry, not yet republished by anyone else
+        // arena arrays (16-byte aligned, by bone index)
+        float *locals = nullptr;  // 4 a bone: the pose's normalised locals
+        float *quats = nullptr;   // 4: the pose's quaternions
+        float *mats = nullptr;    // 16: the pose's matrices
+        float *inv = nullptr;     // 16: the layout's rigid inverses
+        float *scaled = nullptr;  // 16: the layout's scaled matrices
+        float *out40 = nullptr;   // 16
+        float *out80 = nullptr;   // 16
+        float *bind = nullptr;    // 16: the layout's local (+0x168) matrices as gathered
+        float *invBind = nullptr; // 16: the inverse bind matrices, converted once
+        float *skin = nullptr;    // 16: the skinning matrices = scaled x invBind
+        void *arena = nullptr;
+        // cold
+        uint64_t lastFrame = 0;
+    };
+
+    // Scratch the pose needs per call (by visit), allocated once.
+    struct PoseWork
+    {
+        float32x4_t hm[kMaxBones][4]; // matrices of bones with children
+        float32x4_t hq[kMaxBones];    // their quaternions
+        float32x4_t ln[kMaxBones];    // locals normalised, by visit
+        float32x4_t qr[kMaxBones];    // quaternions before their normalisation, by visit
+    };
+
+    // ---- native cores (t2_core.cpp) ----------------------------------------------------------------------------------
+    // The pose: every visited bone's matrix (parent x translate(offset x scale) x rotate(local)), quaternion and
+    // normalised local. localsIn: raw locals by bone index (4 floats each). Outputs by bone index. Needs s.unique.
+    void pose(const Skeleton &s, const float *localsIn, const float scale[4], const float pos[4], const float rootQ[4], float *mats, float *quats,
+              float *localsOut, PoseWork &w);
+
+    // UpdateLayoutClassGeometry's bone passes. flags: the class's layout byte (0x02 any, 0x10 inverses, 0x04 scaled,
+    // 0x40 / 0x80 the two products, these two only with 0x04).
+    struct LayoutIn
+    {
+        int count;
+        uint8_t flags;
+        const float *bones;   // the posed matrices
+        const float *bind;    // the local (+0x168) matrices (0x40 / 0x80)
+        const float *invIn;   // the inverses when 0x80 without 0x10 (the buffer's old content)
+        float scale[4];       // +0x90
+        float b[4];           // +0xB0
+        float a[4];           // +0xA0
+    };
+    struct LayoutOut
+    {
+        float *inv, *scaled, *out40, *out80;
+    };
+    void layout(const LayoutIn &in, const LayoutOut &out);
+
+    // The skinning matrices: skin[i] = scaled[i] x invBind[i].
+    void skin(const float *scaled, const float *invBind, float *skinOut, int count);
+
+    // A motion's keys at frame k (+ frac, 0 <= frac < 1) for channels [0, n) into out (4 floats a channel).
+    // False: a key outside the clip's block (the caller's old path).
+    bool sampleKeys(const MotionClip &m, int n, int k, float frac, float *out);
+    // One channel's key `index` (false: outside the block).
+    bool key(const Channel &c, uint32_t index, float out[4]);
+
+    // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
+    bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
+}

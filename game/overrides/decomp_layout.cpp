@@ -669,6 +669,10 @@ D1_ALIAS(0x010F1A20u, GetLayoutClass, decomp_layoutclass::getLayoutClassSw, deco
 // once, every range checked before anything is written (false: the old fn, which takes its own path from the start).
 // GetLayoutClass: the case table as a typed lookup; v0 / v1 (and a0 / a1 for the call-out cases) as the fast path
 // (round 49, fastnative on) leaves them.
+namespace t2b
+{
+    bool layout(uint8_t *ram, uint32_t o, uint32_t sp1, uint64_t &v0);
+}
 namespace decomp_layout
 {
     D1_COUNTER(c_d1Update, "UpdateLayoutClassGeometry");
@@ -799,6 +803,13 @@ namespace decomp_layout
         if (!sotc_decomp::pose82On() || pose82::checkOn())
             return updateLayoutClassGeometry(rdram, ctx, runtime);
         uint64_t v0;
+        // Round T2 (SOTC_T2, on; t2_chara.h): the native layout on the character's host arrays first.
+        if (t2b::layout(rdram, GPR_U32(ctx, 4), GPR_U32(ctx, 29) - 0x170u, v0))
+        {
+            SET_GPR_U64(ctx, 2, v0);
+            returnTo(ctx);
+            return;
+        }
         if (!updateLayoutCore(d1::Mem{rdram}, GPR_U32(ctx, 4), GPR_U32(ctx, 29) - 0x170u, v0))
             return updateLayoutClassGeometry(rdram, ctx, runtime);
         SET_GPR_U64(ctx, 2, v0);

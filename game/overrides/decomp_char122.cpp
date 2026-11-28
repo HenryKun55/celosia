@@ -33,6 +33,12 @@
 #include "typed_a9_core.h" // round A9: the shared cores
 #include "p1_chara.h"
 
+namespace t2b // round T2 (t2_bridge.cpp)
+{
+    bool keys(const uint8_t *ram, int lane, uint32_t res, uint32_t formats, uint32_t chans, int n, int k, float frac, float *tmp);
+    bool checkOn();
+    void keysChecked(bool bad, uint32_t res, int first);
+}
 namespace s3chara
 {
     int32_t keysSplitAt(PS2Runtime *runtime, int32_t n);
@@ -1280,7 +1286,24 @@ namespace char122
             // S3's worker while this thread decodes the lower (the same per-channel code: the same bits).
             const uint64_t kt0 = s3chara::timing() ? s3chara::nowUs() : 0u;
             // Round C1 (SOTC_C1KEYS): the motion's host rows first (the same bits); the decode below otherwise.
-            const bool c1served = c1::on(runtime) && c1::keys(rdram, res, formats, chans, n, k, frac, tmp, false);
+            // Round T2 (SOTC_T2, on; t2_chara.h): the motion's host clip (converted once) first, sampled natively.
+            const bool t2served = t2b::keys(rdram, sotc_decomp::lane(runtime), res, formats, chans, n, k, frac, tmp);
+            if (t2served && __builtin_expect(t2b::checkOn(), 0))
+            {
+                // the check: keys122's decode from the guest's words on the same call, compared bit for bit
+                static float t2ref[512 * 4];
+                const bool rok = decodeRange<false>(rdram, formats, chans, k, frac, 0, n, t2ref);
+                int first = -1;
+                if (rok)
+                    for (int32_t i = 0; i < n * 4; ++i)
+                        if (std::memcmp(&t2ref[i], &tmp[i], 4) != 0)
+                        {
+                            first = i;
+                            break;
+                        }
+                t2b::keysChecked(!rok || first >= 0, res, first < 0 ? 0 : first);
+            }
+            const bool c1served = t2served || (c1::on(runtime) && c1::keys(rdram, res, formats, chans, n, k, frac, tmp, false));
             const int32_t split = c1served ? 0 : s3chara::keysSplitAt(runtime, n);
             bool ok;
             if (c1served)
