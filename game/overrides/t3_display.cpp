@@ -273,6 +273,9 @@ namespace t3
             m_heads[m_touched[i]] = -1;
         m_nTouched = 0;
         m_n = 0;
+        m_cur = -1;
+        m_cursor = 0;
+        lost = false;
         m_count = buckets;
         m_scale = scale;
         m_mode = mode;
@@ -311,7 +314,15 @@ namespace t3
         {
             m_heads[b] = i;
             m_toward[i] = m_back[i] = -1;
-            m_touched[m_nTouched++] = b;
+            // Into the used buckets, kept ascending.
+            int at = m_nTouched;
+            while (at > 0 && m_touched[at - 1] > b)
+            {
+                m_touched[at] = m_touched[at - 1];
+                --at;
+            }
+            m_touched[at] = b;
+            ++m_nTouched;
             return true;
         }
         int16_t prev;
@@ -347,22 +358,67 @@ namespace t3
 
     int DrawList::order(uint32_t *out, int max)
     {
-        // The used buckets ascending (a few dozen: insertion sort).
-        for (int a = 1; a < m_nTouched; ++a)
-        {
-            const int32_t v = m_touched[a];
-            int b = a - 1;
-            while (b >= 0 && m_touched[b] > v)
-            {
-                m_touched[b + 1] = m_touched[b];
-                --b;
-            }
-            m_touched[b + 1] = v;
-        }
         int n = 0;
         for (int t = 0; t < m_nTouched; ++t)
             for (int16_t i = m_heads[m_touched[t]]; i >= 0 && n < max; i = m_toward[i])
                 out[n++] = m_handle[i];
         return n;
+    }
+
+    int DrawList::find(uint32_t handle) const
+    {
+        if (m_cur >= 0 && m_cur < m_n && m_handle[m_cur] == handle)
+            return m_cur;
+        for (int i = 0; i < m_n; ++i)
+            if (m_handle[i] == handle)
+                return i;
+        return -1;
+    }
+
+    uint32_t DrawList::first()
+    {
+        if (m_nTouched == 0)
+        {
+            m_cursor = m_count - 1; // the game's index ends on the last bucket it read
+            m_cur = -1;
+            return 0u;
+        }
+        m_cursor = m_touched[0];
+        m_cur = m_heads[m_cursor];
+        return m_handle[m_cur];
+    }
+
+    uint32_t DrawList::next(uint32_t handle)
+    {
+        const int i = find(handle);
+        if (i < 0)
+        {
+            lost = true;
+            return 0u;
+        }
+        if (m_toward[i] >= 0)
+        {
+            m_cur = m_toward[i];
+            return m_handle[m_cur];
+        }
+        // The first used bucket after the cursor.
+        int lo = 0, hi = m_nTouched;
+        while (lo < hi)
+        {
+            const int mid = (lo + hi) / 2;
+            if (m_touched[mid] <= m_cursor)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        if (lo >= m_nTouched)
+        {
+            m_cursor = m_count;
+            m_cur = -1;
+            return 0u;
+        }
+        m_cursor = m_touched[lo];
+        m_cur = m_heads[m_cursor];
+        return m_handle[m_cur];
     }
 }

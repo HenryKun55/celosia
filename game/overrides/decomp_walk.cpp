@@ -79,6 +79,11 @@
 #include "t3_display.h"
 #include "t3_ps2view.h"
 
+namespace decomp_light
+{
+    void lightPassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round T3: the light pass's native body (its table slot)
+}
+
 namespace decomp_isys
 {
     // Round W1 (decomp_isys.cpp): iosDlLockObj as host code while the walk holds the isys lock; false: make the guest call.
@@ -4094,12 +4099,18 @@ namespace decomp_walk
                 // relinked into the second by its copy loop (adding to it now
                 // would walk the second list's links and could link the node
                 // twice: a cycle, the hang p1 met).
-                r1sort::add(rdram, m.u32(kSortList2), gdc, [&]()
-                            {
-                                SET_GPR_S32(ctx, 5, static_cast<int32_t>(gdc));
-                                SET_GPR_S32(ctx, 4, static_cast<int32_t>(m.u32(kSortList2)));
-                                sotc_decomp::callGuest(rdram, ctx, runtime, kAddSortObj, 0x010F56B0u, sp);
-                            });
+                // Round T3: the host second list when it is the only one (the PS2 list otherwise, and the check's host
+                // list beside it).
+                if (!(t3view::list2Host(m.u32(kSortList2)) && t3view::list2Add(rdram, gdc, f1)))
+                {
+                    r1sort::add(rdram, m.u32(kSortList2), gdc, [&]()
+                                {
+                                    SET_GPR_S32(ctx, 5, static_cast<int32_t>(gdc));
+                                    SET_GPR_S32(ctx, 4, static_cast<int32_t>(m.u32(kSortList2)));
+                                    sotc_decomp::callGuest(rdram, ctx, runtime, kAddSortObj, 0x010F56B0u, sp);
+                                });
+                    t3view::list2ShadowAdd(gdc, f1);
+                }
                 nodes.push_back(gdc);
                 if (g_lastKey.size() > 4096u)
                     g_lastKey.clear();
@@ -4200,6 +4211,26 @@ namespace decomp_walk
                 }
         }
     }
+    // The second list's live reads: the host list when it is the only one; the PS2 list otherwise (the check's host
+    // list compared with every read).
+    inline uint32_t t3First(const Ram m, uint32_t list)
+    {
+        if (t3view::list2Host(list))
+            return t3view::list2First(m.rdram);
+        const uint32_t r = firstSortObj(m, list);
+        if (__builtin_expect(t3view::list2Shadow(list), 0))
+            t3view::list2CheckFirst(r);
+        return r;
+    }
+    inline uint32_t t3Next(const Ram m, uint32_t list, uint32_t cur)
+    {
+        if (t3view::list2Host(list))
+            return t3view::list2Next(m.rdram, cur);
+        const uint32_t r = nextSortObj(m, list, cur);
+        if (__builtin_expect(t3view::list2Shadow(list), 0))
+            t3view::list2CheckNext(cur, r);
+        return r;
+    }
     // SOTC_T3_CHECK: a PS2 sort list's order as the old code reads it against a host order.
     __attribute__((noinline)) bool t3SameOrder(const Ram m, uint32_t list, const uint32_t *order, int n, uint32_t *buf, const char *what)
     {
@@ -4281,12 +4312,19 @@ namespace decomp_walk
                     decomp_dl::addSortHost(rdram, list, t3Lists().list1.handleAt(i)); // (nodes taken only when the PS2 list takes them)
                 t3Lists().list1.end();
             }
-            ~T3Walk() { publish(); }
+            ~T3Walk()
+            {
+                publish();
+                if (rdram)
+                    t3view::list2Publish(rdram); // (nothing when the host list is not the only one or is done)
+            }
         } t3w;
         // The recompiled code from one of its loop heads with the registers it has there.
         auto resume = [&](uint32_t label)
         {
             t3w.publish();
+            if (t3w.rdram)
+                t3view::list2Publish(rdram);
             SET_GPR_U32(ctx, 29, sp);
             ctx->pc = label;
             runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kWalk), ra0, sp0);
@@ -4767,7 +4805,7 @@ namespace decomp_walk
                 if (!t3SameOrder(m, m.u32(kSortList), L.order1, n, L.buf, "list1"))
                     ++t3view::g_st.chkListBad;
             }
-            bool plain = t3view::listBegin(rdram, list2, L.list2);
+            bool plain = t3view::list2Begin(rdram, list2, t3w.shadow);
             for (int i = 0; i < n && plain; ++i)
             {
                 const uint32_t index = static_cast<uint32_t>(m.u8(m.u32(L.order1[i]) + 8u)) - 9u;
@@ -4788,21 +4826,16 @@ namespace decomp_walk
                     const uint32_t lc = layoutClass(g, m.u32(s0), 0x010F567Cu, sp); // (a plain case: no guest call)
                     if (lc != 0u && (m.u64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) != 0u)
                         continue;
+                    const float key = m.f32(s0 + 4u); // (AddSortObj's key: the node's +4)
+                    if (t3view::list2Host(list2) && t3view::list2Add(rdram, s0, key))
+                        continue;
                     if (!decomp_dl::addSortHost(rdram, list2, s0))
                     {
                         g.a(4, list2);
                         g.a(5, s0);
                         g.call(kAddSortObj, lc == 0u ? 0x010F56B0u : 0x010F56A0u, sp);
                     }
-                    if (t3w.shadow)
-                        L.list2.add(s0, m.f32(s0 + 4u));
-                }
-                if (t3w.shadow)
-                {
-                    const int n2 = L.list2.order(L.other, t3::DrawList::kMax);
-                    ++t3view::g_st.chkList2;
-                    if (!t3SameOrder(m, list2, L.other, n2, L.buf, "list2"))
-                        ++t3view::g_st.chkList2Bad;
+                    t3view::list2ShadowAdd(s0, key);
                 }
                 t3copied = true;
             }
@@ -4810,9 +4843,9 @@ namespace decomp_walk
             {
                 ++t3view::g_st.copyFallback;
                 t3w.publish(); // the old loop below reads the PS2 list
+                t3view::list2End();
             }
             L.list1.end();
-            L.list2.end();
         }
         if (w67 && !t3copied)
             sortOrder(m, m.u32(kSortList), order);
@@ -4853,11 +4886,11 @@ namespace decomp_walk
         // Round 95: no light pass ahead (nothing in the second list): the held
         // particle geodisps now, so the light pass below sees them as before.
         std::vector<uint32_t> nodes95;
-        if (late95 && firstSortObj(m, m.u32(kSortList2)) == 0u)
+        if (late95 && t3First(m, m.u32(kSortList2)) == 0u)
             late95::run(rdram, ctx, runtime, sp, nodes95);
         set(16, kSortList2);
         if (wp) { const uint64_t t = sotc_prof::ticks(); wprof::g_phase[2] += t - wt0; wt0 = t; }
-        if (firstSortObj(m, m.u32(kSortList2)) != 0u)
+        if (t3First(m, m.u32(kSortList2)) != 0u)
         {
             g.call(kSetEnviroment, 0x010F56D8u, sp);
             g.a(4, m.u32(kSortList2));
@@ -4870,6 +4903,10 @@ namespace decomp_walk
                 sotc_decomp::g_lightMid95 = late95::inLight;
             {
                 const sotc_p2::DirectScope bracketLight(sotc_p2::kW1LightPass); // round W1
+                // Round T3: the light pass reads the host list (decomp_light's SortList) only as its native body; any
+                // other body in the slot gets the PS2 list.
+                if (t3view::list2Host(m.u32(kSortList2)) && sotc_decomp::guestFunction(runtime, kLightPass) != &decomp_light::lightPassSw)
+                    t3view::list2Publish(rdram);
                 g.call(kLightPass, 0x010F56E8u, sp);
             }
             // A particle geodisp's light callback (the light pass's geodisp branch).
@@ -4956,8 +4993,10 @@ namespace decomp_walk
                 w1::g_st.lockGuest += w1Lock;
                 g.callRel(site, sp); // iosDlLockObj
             };
-            if (w67)
+            if (w67 && !t3view::list2Host(list))
                 sortOrder(m, list, order);
+            else
+                order.clear();
             turn = 0;
             // Round 95 (draw95): a held particle geodisp's draw (the draw loop's geodisp branch).
             auto drawGeo95 = [&](uint32_t node)
@@ -5000,11 +5039,14 @@ namespace decomp_walk
                 std::vector<uint32_t> &all = a9s ? g_a9sAll : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
                 reach.clear();
                 all.clear();
-                for (uint32_t x = next; x != 0u && reach.size() < 4096u; x = nextSortObj(m, list, x))
+                for (uint32_t x = next; x != 0u && reach.size() < 4096u; x = t3Next(m, list, x))
                     reach.push_back(x);
-                for (uint32_t x = firstSortObj(m, list); x != 0u && all.size() < 4096u; x = nextSortObj(m, list, x))
+                for (uint32_t x = t3First(m, list); x != 0u && all.size() < 4096u; x = t3Next(m, list, x))
                     all.push_back(x);
-                m.put32(list + 16u, index);
+                if (t3view::list2Host(list) || t3view::list2Shadow(list))
+                    t3view::list2SetIndex(rdram, index); // (the host cursor too)
+                else
+                    m.put32(list + 16u, index);
                 for (const uint32_t x : all)
                     if (std::find(nodes95.begin(), nodes95.end(), x) != nodes95.end() && std::find(reach.begin(), reach.end(), x) == reach.end())
                     {
@@ -5013,7 +5055,7 @@ namespace decomp_walk
                     }
                 set(18, next);
             };
-            uint32_t s2 = firstSortObj(m, list);
+            uint32_t s2 = t3First(m, list);
             set(18, s2);
             while (s2 != 0u)
             {
@@ -5110,7 +5152,7 @@ namespace decomp_walk
                         if (wp) wprof::add('d', draw, sotc_prof::ticks() - t0_);
                     }
                 }
-                s2 = nextSortObj(m, list, s2);
+                s2 = t3Next(m, list, s2);
                 set(18, s2);
             }
             if (pending95)
@@ -5127,7 +5169,10 @@ namespace decomp_walk
         }
         x3::report(); // round X3
         if (t3on)
-            t3view::report(); // round T3
+        {
+            t3view::list2End(); // round T3: the draw loop is done with the second list
+            t3view::report();
+        }
         g.callRel(0x010F57ACu, sp); // isysObjSignalSema
         m.put32(kStripsOff, 0u);
         finish();

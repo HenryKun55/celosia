@@ -41,11 +41,30 @@ namespace t3view
     // A sort node the PS2 list could also take (so the host list can always be written back).
     bool nodeOk(uint32_t node);
 
+    // The second sort list (the light pass's and the draw loop's) as a host DrawList, read live. Host-only: the PS2
+    // list is not written; any way to code that still reads it (a fallback into the recompiled code, a guest callee's
+    // thread switch unwinding the walk) publishes it first (cleared, every entry added in its order, the reading index
+    // as the host cursor). Shadow (SOTC_T3_CHECK): the PS2 list as before, every live read compared with the host's.
+    bool list2Begin(const uint8_t *rdram, uint32_t list, bool shadow);
+    bool list2Host(uint32_t list);   // the host list is the only one for this list
+    bool list2Shadow(uint32_t list); // the check's host list beside the PS2 one
+    bool list2Add(uint8_t *rdram, uint32_t node, float key); // host-only: false when it had to publish (add to the PS2 list)
+    void list2ShadowAdd(uint32_t node, float key);
+    uint32_t list2First(uint8_t *rdram);             // host-only reads (the reading index written into the PS2 view)
+    uint32_t list2Next(uint8_t *rdram, uint32_t cur);
+    void list2SetIndex(uint8_t *rdram, uint32_t index); // the walk puts the index back (round 95's insert)
+    void list2Publish(uint8_t *rdram);
+    void list2End();
+    // Shadow: the host's live read next to the PS2 list's result.
+    void list2CheckFirst(uint32_t guest);
+    void list2CheckNext(uint32_t cur, uint32_t guest);
+
     struct Stats
     {
         uint64_t walks = 0, clips = 0, clipsDeclined = 0, modelsConverted = 0, modelsUnusable = 0, tableClears = 0;
         uint64_t listWalks = 0, listDeclined = 0, listPublished = 0, copyFallback = 0;
         uint64_t chkClips = 0, chkClipBad = 0, chkLists = 0, chkListBad = 0, chkList2 = 0, chkList2Bad = 0;
+        uint64_t list2Walks = 0, list2Published = 0, list2Reads = 0, chkReads = 0, chkReadBad = 0;
     };
     extern Stats g_st;
     void report(); // every 600 walks with SOTC_T3_LOG=1 or SOTC_T3_CHECK=1

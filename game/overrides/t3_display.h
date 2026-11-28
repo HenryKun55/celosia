@@ -146,11 +146,22 @@ namespace t3
         uint32_t handleAt(int i) const { return m_handle[i]; } // insertion order
         // The iteration order into `out` (handles); returns the count.
         int order(uint32_t *out, int max);
+        // Live reading, as the game reads its list (entries added between two calls are seen): the cursor is the
+        // bucket being read, left as the game leaves its index. 0: the end.
+        uint32_t first();
+        uint32_t next(uint32_t handle);
+        int32_t cursor() const { return m_cursor; }
+        void setCursor(int32_t c) { m_cursor = c; }
+        int32_t buckets() const { return m_count; }
         bool active() const { return m_active; }
         void end() { m_active = false; }
+        bool lost = false; // a handle the live reading did not find (the check reports it)
 
     private:
         int bucketOf(float key) const;
+        int find(uint32_t handle) const;
+        int32_t m_cursor = 0;
+        int m_cur = -1; // the entry the last live read returned
         int32_t m_count = 0, m_mode = 0;
         float m_scale = 0.0f;
         bool m_active = false;
@@ -159,7 +170,7 @@ namespace t3
         uint32_t m_order[kMax]; // the key's total order value
         int16_t m_toward[kMax], m_back[kMax];
         int16_t *m_heads = nullptr; // per bucket: the chain head (-1: empty); allocated once to kMaxBuckets
-        int32_t m_touched[kMax];
+        int32_t m_touched[kMax]; // the used buckets, ascending
         int m_nTouched = 0;
     };
 

@@ -3,6 +3,7 @@
 #include "t3_ps2view.h"
 
 #include "sotc_decomp.h"
+#include "r1sort.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/ps2_memory.h"
 #include "runtime/native_tuning.h"
@@ -294,6 +295,106 @@ namespace t3view
         return dl.begin(count, f32(L, 8u), static_cast<int32_t>(u32(L, 0xCu)));
     }
 
+    namespace
+    {
+        t3::DrawList &list2Pool()
+        {
+            static t3::DrawList *const l = new t3::DrawList();
+            return *l;
+        }
+        uint32_t g_list2 = 0u;
+        bool g_l2Host = false, g_l2Shadow = false;
+        inline void putIndex(uint8_t *rdram, uint32_t v) { std::memcpy(rdram + g_list2 + 0x10u, &v, 4); }
+    }
+
+    bool list2Begin(const uint8_t *rdram, uint32_t list, bool shadow)
+    {
+        g_l2Host = g_l2Shadow = false;
+        if (!listBegin(rdram, list, list2Pool()))
+            return false;
+        g_list2 = list;
+        (shadow ? g_l2Shadow : g_l2Host) = true;
+        ++g_st.list2Walks;
+        return true;
+    }
+    bool list2Host(uint32_t list) { return g_l2Host && list == g_list2; }
+    bool list2Shadow(uint32_t list) { return g_l2Shadow && list == g_list2; }
+    bool list2Add(uint8_t *rdram, uint32_t node, float key)
+    {
+        if (nodeOk(node) && list2Pool().add(node, key))
+            return true;
+        list2Publish(rdram);
+        return false;
+    }
+    void list2ShadowAdd(uint32_t node, float key)
+    {
+        if (g_l2Shadow && !(nodeOk(node) && list2Pool().add(node, key)))
+            g_l2Shadow = false;
+    }
+    uint32_t list2First(uint8_t *rdram)
+    {
+        ++g_st.list2Reads;
+        const uint32_t r = list2Pool().first();
+        putIndex(rdram, static_cast<uint32_t>(list2Pool().cursor()));
+        return r;
+    }
+    uint32_t list2Next(uint8_t *rdram, uint32_t cur)
+    {
+        ++g_st.list2Reads;
+        t3::DrawList &l = list2Pool();
+        const int32_t before = l.cursor();
+        const uint32_t r = l.next(cur);
+        if (l.cursor() != before)
+            putIndex(rdram, static_cast<uint32_t>(l.cursor()));
+        return r;
+    }
+    void list2SetIndex(uint8_t *rdram, uint32_t index)
+    {
+        putIndex(rdram, index);
+        if (g_l2Host || g_l2Shadow)
+            list2Pool().setCursor(static_cast<int32_t>(index));
+    }
+    void list2Publish(uint8_t *rdram)
+    {
+        if (!g_l2Host)
+            return;
+        g_l2Host = false;
+        ++g_st.list2Published;
+        t3::DrawList &l = list2Pool();
+        uint32_t index;
+        std::memcpy(&index, rdram + g_list2 + 0x10u, 4);
+        uint32_t buckets;
+        std::memcpy(&buckets, rdram + g_list2, 4);
+        std::memset(rdram + buckets, 0, static_cast<size_t>(l.buckets()) * 4u);
+        for (int i = 0, n = l.size(); i < n; ++i)
+            decomp_dl::addSortHost(rdram, g_list2, l.handleAt(i));
+        std::memcpy(rdram + g_list2 + 0x10u, &index, 4);
+        l.end();
+    }
+    void list2End()
+    {
+        g_l2Host = g_l2Shadow = false;
+        list2Pool().end();
+    }
+    void list2CheckFirst(uint32_t guest)
+    {
+        if (!g_l2Shadow)
+            return;
+        ++g_st.chkReads;
+        const uint32_t h = list2Pool().first();
+        if (h != guest && ++g_st.chkReadBad <= 20u)
+            std::fprintf(stderr, "[t3chk] list2 first: PS2 %08x host %08x\n", guest, h);
+    }
+    void list2CheckNext(uint32_t cur, uint32_t guest)
+    {
+        if (!g_l2Shadow)
+            return;
+        ++g_st.chkReads;
+        const uint32_t h = list2Pool().next(cur);
+        if (h != guest && ++g_st.chkReadBad <= 20u)
+            std::fprintf(stderr, "[t3chk] list2 next after %08x: PS2 %08x host %08x\n", cur, guest, h);
+    }
+
     void report()
     {
         if (g_log < 0)
@@ -310,9 +411,12 @@ namespace t3view
                      (unsigned long long)g_st.modelsConverted, (unsigned long long)g_st.modelsUnusable, g_models.used(),
                      (unsigned long long)g_st.tableClears, (unsigned long long)g_models.drops, (unsigned long long)g_st.listWalks,
                      (unsigned long long)g_st.listDeclined, (unsigned long long)g_st.listPublished, (unsigned long long)g_st.copyFallback);
+        std::fprintf(stderr, "[t3] list2 walks %llu published %llu live reads %llu\n", (unsigned long long)g_st.list2Walks,
+                     (unsigned long long)g_st.list2Published, (unsigned long long)g_st.list2Reads);
         if (checkOn())
-            std::fprintf(stderr, "[t3chk] clips %llu bad %llu | list1 orders %llu bad %llu | list2 orders %llu bad %llu\n",
+            std::fprintf(stderr, "[t3chk] clips %llu bad %llu | list1 orders %llu bad %llu | list2 orders %llu bad %llu | list2 live reads %llu bad %llu\n",
                          (unsigned long long)g_st.chkClips, (unsigned long long)g_st.chkClipBad, (unsigned long long)g_st.chkLists,
-                         (unsigned long long)g_st.chkListBad, (unsigned long long)g_st.chkList2, (unsigned long long)g_st.chkList2Bad);
+                         (unsigned long long)g_st.chkListBad, (unsigned long long)g_st.chkList2, (unsigned long long)g_st.chkList2Bad,
+                         (unsigned long long)g_st.chkReads, (unsigned long long)g_st.chkReadBad);
     }
 }

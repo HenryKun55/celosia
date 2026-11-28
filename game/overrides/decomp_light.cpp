@@ -23,6 +23,7 @@
 #include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include "d1_native.h"
 #include "c2scene.h"
+#include "t3_ps2view.h" // round T3: the walk's second sort list as a host list
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -1433,8 +1434,27 @@ namespace decomp_light
         const Mem &m;
         uint32_t list;
         bool fast = false;
-        // GetFirstSortObj (0x110ddd8).
+        // Round T3: the walk's second list read from the host list when it is the only one (the check compares).
         uint32_t first() const
+        {
+            if (t3view::list2Host(list))
+                return t3view::list2First(m.rdram);
+            const uint32_t r = firstPs2();
+            if (__builtin_expect(t3view::list2Shadow(list), 0))
+                t3view::list2CheckFirst(r);
+            return r;
+        }
+        uint32_t next(uint32_t current) const
+        {
+            if (t3view::list2Host(list))
+                return t3view::list2Next(m.rdram, current);
+            const uint32_t r = nextPs2(current);
+            if (__builtin_expect(t3view::list2Shadow(list), 0))
+                t3view::list2CheckNext(current, r);
+            return r;
+        }
+        // GetFirstSortObj (0x110ddd8).
+        uint32_t firstPs2() const
         {
             const int32_t count = static_cast<int32_t>(m.u32(list + 4u));
             if (count <= 0)
@@ -1466,7 +1486,7 @@ namespace decomp_light
             return v;
         }
         // GetNextSortObj (0x110dd28), current != 0.
-        uint32_t next(uint32_t current) const
+        uint32_t nextPs2(uint32_t current) const
         {
             uint32_t v = m.u32(current + 8u);
             if (v != 0u)
@@ -1513,7 +1533,10 @@ namespace decomp_light
         const uint32_t classTable = 0x01194070u;
         if (!Mem::ok(list, 0x14u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F523Cu) != kCopyMatrix ||
             sotc_decomp::jalTarget(rdram, 0x010F5258u) != kCopyMatrix)
+        {
+            t3view::list2Publish(rdram); // round T3: the recompiled light pass reads the PS2 list
             return sotc_decomp::recompiled(kLightPass)(rdram, ctx, runtime);
+        }
         const SortList sorted{m, list, fast};
         auto call = [&](uint32_t target, uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, frame); };
         // GetLayoutClass inline: 0 / the class for the three inline cases, 1 when the guest call is needed.
@@ -1555,7 +1578,7 @@ namespace decomp_light
         call(kReverb, 0x010F4FE4u);
         sotc_decomp::walk83LightBegin(rdram, runtime); // round 83: the lights' signature for this pass
         // Round C2 (c2scene, SOTC_C2SCENE_PF=2): the list's nodes and their scene records, for the first walk's prefetches (nothing else).
-        const bool c2 = c2scene::on() && c2scene::prefetchLevel() >= 2;
+        const bool c2 = c2scene::on() && c2scene::prefetchLevel() >= 2 && !t3view::list2Host(list); // (T3: no PS2 list to prefetch)
         if (c2)
             c2scene::lightBegin(rdram, list);
 
