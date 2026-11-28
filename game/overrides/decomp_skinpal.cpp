@@ -190,6 +190,13 @@ D1_ALIAS(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedSw, decomp_skinpal::sk
 // body's; the loop (four matrix-vector products a bone: vmulax / vmadday / vmaddaz / vmaddw of the camera's rows) is
 // d1 vec4 math on d1::Mem: the operand clamps left out (finite data), each product and sum a NEON op with its result
 // clamp, as vu::apply's mulN / addN.
+namespace t2b // round T2 (t2_bridge.cpp)
+{
+    const float *palette(uint8_t *ram, int lane, uint32_t object, uint32_t bonesAt, int bones, const __m128 *camera, __m128 *lastR, __m128 &acc);
+    void paletteChecked(uint8_t *ram, uint32_t object, uint32_t palette, int bones, const float *rows, const __m128 *oldR, __m128 oldAcc, const __m128 *lastR, __m128 acc);
+    void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows, float *hostRows, const int32_t *boneRow);
+    bool checkOn();
+}
 namespace decomp_skinpal
 {
     D1_COUNTER(c_d1Skinned, "dispSkinned");
@@ -305,7 +312,23 @@ namespace decomp_skinpal
             const bool p1 = sotc_decomp::p1charaOn() && sotc_decomp::lane(runtime) == 0;
             if (p1)
                 ++p1chara::g_st.palettes, p1chara::g_st.paletteBones += static_cast<uint64_t>(bones);
-            paletteCore(m, p, bonesAt, palette, static_cast<uint32_t>(bones), hostRows, boneRow, p1);
+            // Round T2 (SOTC_T2, on; t2_chara.h): the native palette (t2::palette on the character's host skin rows) first;
+            // its rows published to the guest palette (and S14's host rows); the check runs the D1 loop and compares.
+            __m128 t2last[4], t2acc;
+            if (const float *t2rows = t2b::palette(rdram, sotc_decomp::lane(runtime), object, bonesAt, bones, p.rows, t2last, t2acc))
+            {
+                if (__builtin_expect(t2b::checkOn(), 0))
+                {
+                    paletteCore(m, p, bonesAt, palette, static_cast<uint32_t>(bones), nullptr, nullptr, false);
+                    t2b::paletteChecked(rdram, object, palette, bones, t2rows, p.r, p.acc, t2last, t2acc);
+                }
+                t2b::publishPalette(rdram, palette, bones, t2rows, hostRows, boneRow);
+                for (int k = 0; k < 4; ++k)
+                    p.r[k] = t2last[k];
+                p.acc = t2acc;
+            }
+            else
+                paletteCore(m, p, bonesAt, palette, static_cast<uint32_t>(bones), hostRows, boneRow, p1);
             i = static_cast<uint32_t>(bones);
             if (host)
                 s14hook::finish(rdram, host);

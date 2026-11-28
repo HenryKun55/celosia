@@ -237,6 +237,28 @@ namespace t2
         }
     }
 
+    // ---- the skinning palette ----------------------------------------------------------------------------------------
+    void palette(const float *skinIn, const float camera[16], int bones, float *rows, float lastAcc[4])
+    {
+        const float32x4_t r0 = vld1q_f32(camera), r1 = vld1q_f32(camera + 4), r2 = vld1q_f32(camera + 8), r3 = vld1q_f32(camera + 12);
+        float32x4_t acc = vdupq_n_f32(0.0f);
+        for (int i = 0; i < bones; ++i)
+        {
+            const float *sb = skinIn + 16 * i;
+            float *o = rows + 16 * i;
+            for (int k = 0; k < 4; ++k)
+            {
+                const float32x4_t v = vld1q_f32(sb + 4 * k);
+                float32x4_t t = vmulq_f32(r0, vdupq_lane_f32(vget_low_f32(v), 0));
+                t = vaddq_f32(t, vmulq_f32(r1, vdupq_lane_f32(vget_low_f32(v), 1)));
+                t = vaddq_f32(t, vmulq_f32(r2, vdupq_lane_f32(vget_high_f32(v), 0)));
+                acc = t;
+                vst1q_f32(o + 4 * k, vaddq_f32(t, vmulq_f32(r3, vdupq_lane_f32(vget_high_f32(v), 1))));
+            }
+        }
+        vst1q_f32(lastAcc, acc);
+    }
+
     // ---- the motion keys -------------------------------------------------------------------------------------------
     bool key(const Channel &c, uint32_t index, float out[4])
     {

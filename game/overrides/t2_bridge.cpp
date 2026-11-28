@@ -108,9 +108,10 @@ namespace t2b
         kLayout,
         kSkin,
         kKeys,
+        kPalette,
         kParts
     };
-    const char *const kPartName[kParts] = {"pose", "layout", "skin", "keys"};
+    const char *const kPartName[kParts] = {"pose", "layout", "skin", "keys", "palette"};
     struct Stat
     {
         uint64_t calls = 0, declined = 0, checks = 0, bad = 0, items = 0;
@@ -422,6 +423,7 @@ namespace t2b
         float quats[kMaxBones * 4];
         float nloc[kMaxBones * 4];
         float ref[1024 * 16]; // the check's copy of the old path's outputs
+        float rows[1024 * 16]; // the palette's rows (a bone: four columns)
     };
     Scratch *g_sc = nullptr;
     inline Scratch &scratch()
@@ -934,5 +936,53 @@ namespace t2b
         ++g_st[kKeys].checks;
         if (bad)
             reportBad(kKeys, res, first / 4, first % 4);
+    }
+
+    // ---- dispSkinned's palette (the D1 body) ---------------------------------------------------------------------
+    // The rows from the skinning matrices (+0x160, gathered into the character's arena) and the camera's raw rows.
+    const float *palette(uint8_t *ram, int lane, uint32_t object, uint32_t bonesAt, int bones, const __m128 *camera, __m128 *lastR, __m128 &acc)
+    {
+        if (lane != 0 || !on())
+            return nullptr;
+        tick();
+        Stat &st = g_st[kPalette];
+        if (bones <= 0 || bones > 1024 || !inRam(bonesAt, static_cast<uint32_t>(bones) * 0x40u))
+            return ++st.declined, nullptr;
+        CharEntry *ce = charFor(object, bones);
+        Character &c = ce->c;
+        std::memcpy(c.skin, at(ram, bonesAt), static_cast<size_t>(bones) * 64u);
+        float cam[16], la[4];
+        std::memcpy(cam, camera, 64);
+        Scratch &sc = scratch();
+        t2::palette(c.skin, cam, bones, sc.rows, la);
+        for (int k = 0; k < 4; ++k)
+            lastR[k] = vld1q_f32(sc.rows + 16 * (bones - 1) + 4 * k);
+        acc = vld1q_f32(la);
+        ++st.calls;
+        st.items += static_cast<uint64_t>(bones);
+        return sc.rows;
+    }
+    void paletteChecked(uint8_t *ram, uint32_t object, uint32_t palette, int bones, const float *rows, const __m128 *oldR, __m128 oldAcc, const __m128 *lastR, __m128 acc)
+    {
+        ++g_st[kPalette].checks;
+        for (int i = 0; i < bones; ++i)
+        {
+            const uint32_t out = palette + ((static_cast<uint32_t>(i) * 4u + ((static_cast<uint32_t>(i) + 1u) >> 6)) << 4);
+            const int d = differs(rows + 16 * i, at(ram, out), 64u);
+            if (d >= 0)
+                return reportBad(kPalette, object, i, d);
+        }
+        if (differs(lastR, oldR, 64u) >= 0 || differs(&acc, &oldAcc, 16u) >= 0)
+            reportBad(kPalette, object, -1, -1);
+    }
+    void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows, float *hostRows, const int32_t *boneRow)
+    {
+        for (int i = 0; i < bones; ++i)
+        {
+            const uint32_t out = palette + ((static_cast<uint32_t>(i) * 4u + ((static_cast<uint32_t>(i) + 1u) >> 6)) << 4);
+            std::memcpy(at(ram, out), rows + 16 * i, 64);
+            if (hostRows && boneRow[i] >= 0)
+                std::memcpy(hostRows + boneRow[i] * 4, rows + 16 * i, 64);
+        }
     }
 } // namespace t2b

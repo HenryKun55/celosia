@@ -1401,6 +1401,30 @@ namespace char122
         bool intKeysC1(const uint8_t *rdram, const PS2Runtime *runtime, uint32_t header, uint32_t formats, uint32_t chans, int32_t n, uint32_t frame, float *tmp,
                        uint64_t &v0)
         {
+            // Round T2 (SOTC_T2, on): the motion's host clip first (frac 0: one key a channel), sampled natively.
+            if (n > 0 && n <= 512 && inRam(formats, static_cast<uint32_t>(n)) && inRam(chans, static_cast<uint32_t>(n) * 4u) && inRam(header, 0x18u) &&
+                t2b::keys(rdram, sotc_decomp::lane(runtime), header, formats, chans, n, static_cast<int32_t>(frame), 0.0f, tmp))
+            {
+                const uint32_t fmt = *at(rdram, formats + static_cast<uint32_t>(n - 1));
+                const uint32_t target = fmt < 15u ? rd32(rdram, kCurveTable + fmt * 4u) : 0x010AC700u;
+                v0 = target == 0x010AC700u ? 1u : 0u;
+                if (__builtin_expect(t2b::checkOn(), 0))
+                {
+                    static float t2iref[512 * 4];
+                    uint64_t v0ref = 0;
+                    const bool rok = intKeys(rdram, formats, chans, n, frame, t2iref, v0ref);
+                    int first = -1;
+                    if (rok)
+                        for (int32_t i = 0; i < n * 4; ++i)
+                            if (std::memcmp(&t2iref[i], &tmp[i], 4) != 0)
+                            {
+                                first = i;
+                                break;
+                            }
+                    t2b::keysChecked(!rok || first >= 0 || v0ref != v0, header, first < 0 ? 0 : first);
+                }
+                return true;
+            }
             if (n > 0 && frame < c1::kMaxRows && c1::on(runtime) && inRam(formats, static_cast<uint32_t>(n)) && inRam(chans, static_cast<uint32_t>(n) * 4u) &&
                 inRam(header, 0x18u) && c1::keys(rdram, header, formats, chans, n, static_cast<int32_t>(frame), 0.0f, tmp, true))
             {

@@ -137,6 +137,11 @@ namespace t2
     // The skinning matrices: skin[i] = scaled[i] x invBind[i].
     void skin(const float *scaled, const float *invBind, float *skinOut, int count);
 
+    // The skinning palette (dispSkinned): rows[i] = camera x skin[i] (four columns a bone, 16 floats), the camera's
+    // four columns applied to each skin column; lastAcc: the sum after the third column of the last product (what the
+    // PS2 code leaves in ACC). Plain NEON: the VU0 result clamps are left out (finite data: the same bits).
+    void palette(const float *skin, const float camera[16], int bones, float *rows, float lastAcc[4]);
+
     // A motion's keys at frame k (+ frac, 0 <= frac < 1) for channels [0, n) into out (4 floats a channel).
     // False: a key outside the clip's block (the caller's old path).
     bool sampleKeys(const MotionClip &m, int n, int k, float frac, float *out);
