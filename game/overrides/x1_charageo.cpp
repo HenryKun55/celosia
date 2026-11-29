@@ -52,6 +52,8 @@ namespace t2cloth
 {
     void nodesCounted(bool declined);
     void nodesDev(const float *mine, const float *ref, int n);
+    void stepCounted(int item, bool declined);
+    void stepDev(int item, const float *mine, const float *ref, int quats);
 }
 namespace t2b
 {
@@ -457,6 +459,108 @@ namespace x1geo
         std::memcpy(&ctx->vu0_vf[15], p + 4 * (count - 1), 16);
         ctx->vu0_q = k;
         return true;
+    }
+
+    // Round T2c (SOTC_T2C=0 the kill switch): step 5's root quaternions (+0x470 / +0x480) and gaze blend (+0x710) by the
+    // native cores (t2::rootQuats / t2::gazeBlend: plain IEEE, game logic: the deviation measured with SOTC_T2_CHECK=1
+    // against the old statements, run here on the same inputs). The boundary: the quaternions gathered from the
+    // character (+0x13C's pointer, +0x490, +0x724 / +0x744) and published to +0x470 / +0x480 / +0x710 (their readers: the
+    // root dynamics, the pose, the scripts). Not written: VU0's registers / f0 / f1 the old statements leave (no reader:
+    // the body's next statements set what its calls take) and the frame's dead stores (sp + 0x94 / 0x98). False: declined.
+    inline bool qAt(uint32_t a) { return (a & 0xFu) == 0u && (a & PS2_RAM_MASK) >= 0x1000u && (a & PS2_RAM_MASK) + 16u <= PS2_RAM_SIZE; }
+    template <bool Log>
+    bool rootT2c(R5900Context *ctx, const Mem<Log> &r, uint32_t c, bool slerp, uint32_t sp)
+    {
+        if constexpr (Log)
+            return false;
+        else
+        {
+            const uint32_t rootAt = r.u32(c + 0x13Cu);
+            if (!t2::t2cOn() || !qAt(rootAt) || !qAt(c + 0x470u))
+            {
+                t2cloth::stepCounted(0, true);
+                return false;
+            }
+            t2cloth::stepCounted(0, false);
+            float *q470 = reinterpret_cast<float *>(r.base + (c & PS2_RAM_MASK) + 0x470u), *q480 = q470 + 4;
+            const float *root = reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK));
+            const float *turn = q470 + 8; // +0x490
+            const float t724 = r.f(c + 0x724u);
+            if (__builtin_expect(t2::g_check, 0))
+            {
+                float mine[8];
+                std::memcpy(mine + 4, q480, 16);
+                t2::rootQuats(root, turn, t724, slerp, mine, mine + 4);
+                // the old statements
+                r.putq(c + 0x470u, r.q(rootAt));
+                if (slerp)
+                {
+                    r.putq(c + 0x470u, qmul(ctx, r.q(c + 0x470u), r.q(c + 0x490u)));
+                    if (FPU_C_OLE_S(1.0f, t724))
+                        r.putq(c + 0x480u, r.q(c + 0x470u));
+                    else
+                    {
+                        r.putq(sp + 0x40u, r.q(c + 0x480u));
+                        const uint32_t d = dot(ctx, r.q(c + 0x470u), r.q(sp + 0x40u));
+                        if (static_cast<int32_t>(d) < 0)
+                            negate(ctx, r, sp + 0x40u);
+                        r.putq(c + 0x480u, blend(ctx, r.q(c + 0x470u), r.q(sp + 0x40u), fBits(t724)));
+                        norm(ctx, r, c + 0x480u);
+                    }
+                }
+                t2cloth::stepDev(0, mine, q470, slerp ? 2 : 1);
+                std::memcpy(q470, mine, slerp ? 32u : 16u);
+                return true;
+            }
+            t2::rootQuats(root, turn, t724, slerp, q470, q480);
+            return true;
+        }
+    }
+    // The gaze: dir (at dirAt, the frame's qword GetMotionGazeDirInfo and its two helpers left) -> +0x710.
+    template <bool Log>
+    bool gazeT2c(R5900Context *ctx, const Mem<Log> &r, uint32_t c, uint32_t dirAt, uint32_t sp)
+    {
+        if constexpr (Log)
+            return false;
+        else
+        {
+            const uint32_t rootAt = r.u32(c + 0x13Cu), a0 = c + 0x710u;
+            if (!t2::t2cOn() || !qAt(rootAt) || !qAt(a0) || !qAt(dirAt))
+            {
+                t2cloth::stepCounted(1, true);
+                return false;
+            }
+            t2cloth::stepCounted(1, false);
+            float *q710 = reinterpret_cast<float *>(r.base + (a0 & PS2_RAM_MASK));
+            const float *root = reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK));
+            const float *dir = reinterpret_cast<const float *>(r.base + (dirAt & PS2_RAM_MASK));
+            const float t744 = r.f(c + 0x744u);
+            if (__builtin_expect(t2::g_check, 0))
+            {
+                float mine[4];
+                std::memcpy(mine, q710, 16);
+                t2::gazeBlend(root, dir, t744, mine);
+                // the old statements
+                r.putq(dirAt, qmul(ctx, r.q(rootAt), r.q(dirAt)));
+                if (FPU_C_OLT_S(t744, 1.0f))
+                {
+                    r.putq(sp + 0x60u, r.q(a0));
+                    const uint32_t d = dot(ctx, r.q(dirAt), r.q(sp + 0x60u));
+                    if (static_cast<int32_t>(d) < 0)
+                        negate(ctx, r, sp + 0x60u);
+                    r.putq(a0, blend(ctx, r.q(dirAt), r.q(sp + 0x60u), fBits(t744)));
+                    norm(ctx, r, a0);
+                    norm(ctx, r, a0);
+                }
+                else
+                    r.putq(a0, r.q(dirAt));
+                t2cloth::stepDev(1, mine, q710, 1);
+                std::memcpy(q710, mine, 16);
+                return true;
+            }
+            t2::gazeBlend(root, dir, t744, q710);
+            return true;
+        }
     }
 
     // ---- the bone matrices: out[i] = a[i] x b[i] (the posed bone, scaled, times its inverse bind) ------------------------
@@ -1106,8 +1210,12 @@ namespace x1geo
             }
 
             // ---- 5: +0x470 / +0x480 (the root quaternion and its slerp), the gaze into +0x710, +0x590 ----
-            r.putq(c + 0x470u, r.q(r.u32(c + 0x13Cu)));
-            if ((r.u32(cls + 0x38u) >> 3) & 1u)
+            const bool slerp = ((r.u32(cls + 0x38u) >> 3) & 1u) != 0u;
+            if (rootT2c(ctx, r, c, slerp, sp))
+            {
+                // round T2c: native (t2::rootQuats)
+            }
+            else if (r.putq(c + 0x470u, r.q(r.u32(c + 0x13Cu))), slerp)
             {
                 const float t724 = r.f(c + 0x724u);
                 ctx->f[1] = t724;
@@ -1158,6 +1266,10 @@ namespace x1geo
                     SET_GPR_U32(ctx, 4, sp + 0x40u);
                     call(0x010C00E8u, sotc_decomp::jalTarget(rdram, 0x010C00E8u));
                 }
+                if (gazeT2c(ctx, r, c, sp + 0x40u, sp))
+                    q590 = r.q(c + 0x710u); // round T2c: native (t2::gazeBlend)
+                else
+                {
                 r.putq(sp + 0x40u, qmul(ctx, r.q(r.u32(c + 0x13Cu)), r.q(sp + 0x40u)));
                 const float t744 = r.f(c + 0x744u);
                 ctx->f[1] = t744;
@@ -1178,6 +1290,7 @@ namespace x1geo
                 else
                     r.putq(a0, r.q(sp + 0x40u));
                 q590 = r.q(a0);
+                }
             }
             r.putq(c + 0x590u, q590);
 

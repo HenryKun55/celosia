@@ -288,6 +288,15 @@ namespace t2
     // q x FLT_MAX, as VU0's RSQRT of 0 gives). Returns the last node's 1 / sqrt(s).
     float normalizeNodes(float *q, int n);
 
+    // ---- ExecCharaGeometry's step 5 (round T2c; t2_cloth.cpp): game logic, plain IEEE, the deviation measured --------
+    // The root quaternion (+0x470): the root's (+0x13C's), turned by turn (+0x490) when slerp (the class's +0x38 bit 3);
+    // then its smoothed copy (+0x480, in and out): q470 when 1 <= t (+0x724), else q470 x t + q480 x (1 - t) (q480 first
+    // to q470's side) made unit. Quaternion products as the boot ELF's (b x a for qmul(a, b)).
+    void rootQuats(const float root[4], const float turn[4], float t, bool slerp, float q470[4], float q480[4]);
+    // The gaze (+0x710, in and out): g = dir x root; when t (+0x744) < 1 the blend of g and the old gaze as above, made
+    // unit twice (the old code's two normalisations), else g.
+    void gazeBlend(const float root[4], const float dir[4], float t, float q710[4]);
+
     // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
     bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
     bool t2bOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)

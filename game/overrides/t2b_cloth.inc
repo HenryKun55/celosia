@@ -106,10 +106,12 @@ namespace dc2
             kDynThree,
             kDynHead,
             kDynPass,
+            kRoot, // ExecCharaGeometry's root quaternions (+0x470 / +0x480)
+            kGaze, // and its gaze (+0x710)
             kItems
         };
         const char *const kItemName[kItems] = {"step", "velocity", "constrain", "keep", "strands", "mesh", "nodes",
-                                               "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass"};
+                                               "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass", "root", "gaze"};
         struct Dev
         {
             uint64_t checks = 0, floats = 0, differ = 0, above = 0, exactBad = 0, nan = 0;
@@ -1005,5 +1007,18 @@ namespace t2cloth
     bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, uint32_t rows0, int32_t rows)
     {
         return dc2::t2c::mesh(ram, ctx, o, grid, rows0, rows);
+    }
+    // Round T2c: ExecCharaGeometry's root quaternions (item 0) and gaze (item 1): counts and deviation.
+    void stepCounted(int item, bool declined)
+    {
+        dc2::t2c::tick();
+        const int i = item == 0 ? dc2::t2c::kRoot : dc2::t2c::kGaze;
+        ++(declined ? dc2::t2c::g_declined : dc2::t2c::g_calls)[i];
+    }
+    void stepDev(int item, const float *mine, const float *ref, int quats)
+    {
+        dc2::t2c::Dev &d = dc2::t2c::g_dev[item == 0 ? dc2::t2c::kRoot : dc2::t2c::kGaze];
+        ++d.checks;
+        dc2::t2c::devAdd(d, reinterpret_cast<const uint8_t *>(mine), reinterpret_cast<const uint8_t *>(ref), static_cast<size_t>(quats) * 16u);
     }
 }

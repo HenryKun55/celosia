@@ -673,4 +673,43 @@ namespace t2
         }
         clothVelocity(c, r, in.invDt);
     }
+
+    // ---- ExecCharaGeometry's step 5: the root quaternion and the gaze (round T2c) ----------------------------------------
+    namespace cl
+    {
+        // ((x y + ...) the four lanes' products summed in order x, y, z, w.
+        inline __attribute__((always_inline)) float dot4(V a, V b)
+        {
+            const V p = vmulq_f32(a, b);
+            return ((ln<0>(p) + ln<1>(p)) + ln<2>(p)) + ln<3>(p);
+        }
+        // q scaled to unit length (a zero quaternion: x FLT_MAX, as VU0's RSQRT of 0).
+        inline __attribute__((always_inline)) V unit(V q)
+        {
+            const float s = dot4(q, q);
+            return vmulq_n_f32(q, s > 0.0f ? rsq(s) : 3.40282347e38f);
+        }
+        // to x t + from x (1 - t), from first turned to to's side (its dot with to negative: negated), then made unit.
+        inline __attribute__((always_inline)) V lerpTo(V to, V from, float t)
+        {
+            if (std::signbit(dot4(to, from)))
+                from = vnegq_f32(from);
+            return unit(vaddq_f32(vmulq_n_f32(to, t), vmulq_n_f32(from, 1.0f - t)));
+        }
+    }
+    void rootQuats(const float root[4], const float turn[4], float t, bool slerp, float q470[4], float q480[4])
+    {
+        V q = ld(root);
+        if (slerp)
+        {
+            q = qmul(q, ld(turn)); // turn x root
+            st(q480, 1.0f <= t ? q : lerpTo(q, ld(q480), t));
+        }
+        st(q470, q);
+    }
+    void gazeBlend(const float root[4], const float dir[4], float t, float q710[4])
+    {
+        const V g = qmul(ld(root), ld(dir)); // dir x root
+        st(q710, t < 1.0f ? unit(lerpTo(g, ld(q710), t)) : g);
+    }
 }
