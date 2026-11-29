@@ -70,7 +70,59 @@ Not started in code. Why, and what the next round needs (section 4 has the full 
 
 ## 2. Gates and checks
 
-(filled in below with the round's results)
+Builds (build/agent-scratch/t1, Vita, -j4, one at a time in the coordinator's rotation): p1 = T1 with an empty no-fold
+list (first link: "segment 1 overlaps", the text end 0x1188 below a 64 KB boundary; fixed by `sotc_t1_elf_pad`, 0x9200
+bytes, which puts the end ~28 KB from both boundaries), p2 = + the 50-address no-fold list, p3 = p2 with SOTC_T1 on by
+default (the package). Each: 0 errors, `spalign` 0 sp-based of 3 468, `sotc_vita_elf_room` 0001e000, no "segment 1
+overlaps".
+
+**Discovery** (p1, ride7 240 s, `SOTC_T1=1 SOTC_T1_CHECK=1`): 65 listed slot tests did not hold after GAMECORE (every
+verify, the same 65; no code test failed): 50 addresses whose slots hold natives / hooks / flag-dependent holders
+(iGetTimerSystemTime, iosGetTCount(Extension), iosSprToMemDmaAdrCopy, the matrix stack push / pop, ...). Those sites
+already took the guest call before T1; they keep their table test (`t1_nofold.inc`, tools/t1_nofold.py). The other 3 006
+listed addresses fold.
+
+**Vita3K** (222 MHz, 3 cores, muted, own tree ../vita3k-celosia-t1, console card, 89 MB eaten as on the console,
+`SOTC_FRAME_LOG=1`; T1 on = `SOTC_T1=1 SOTC_T1_CHECK=1` on p2, or no T1 variable at all on p3):
+
+| run | package / env | frames | Agro | frozen | checks (bad) | gc passes run / skipped | alloc fails | Unhandled |
+|---|---|---:|---|---|---|---|---:|---:|
+| ride7 600 s (tR_2) | p2, on + check | 19 158 | mounted 4 026 | frame 2 to the end, 0 thaws | 620 (0) | 2 964 / 15 491 | 0 | 0 |
+| lake6 480 s (tL_2) | p2, on + check | 18 918 | (lake) | to the end, 0 thaws | 620 (0) | 689 / 17 808 | 0 | 0 |
+| shrine 600 s (tS_2) | p2, on + check | 15 738 | (altar, Mono) | to the end, 0 thaws | 520 (0) | 505 / 15 018 | 0 | 0 |
+| shrine 150 s x 3 (tB1-3_2) | p2, on + check | 4 398-4 458 | (altar) | to the end, 0 thaws | 139 / 140 / 138 (0) | ~510 / ~3 620 | 0 | 0 |
+| ride7 600 s (nR_3) | p3, no T1 variable | 18 258 | mounted 3 221 | to the end, 0 thaws | - | 2 486 / 15 375 | 0 | 0 |
+| shrine 300 s (rS_3) | p3, no T1 variable | 8 298 | (altar) | to the end | - | 495 / 7 230 | 0 | 0 |
+| lake6 480 s (nL_3) | p3, no T1 variable | 14 298 | (lake) | to the end | - | 748 / 12 927 | 0 | 0 |
+| lake6 480 s x 2 (tL_4, tL_5) | p3, on + check | 15 438 / 15 258 | (lake, dives) | to the end, 0 thaws | 500 / 500 (0) | ~694 / ~14 190 | 0 | 0 |
+| ride7 240 s (dR_1) | p1 (nothing folds), on + check | 6 798 | mounted 2 719 | never (65 fail) | - | 1 450 / 5 065 | 1 | 0 |
+| ride7 600 s (oR_1) | p1, `SOTC_T1=0` | 15 918 | mounted 4 084 | off | - | (every frame) | - | 0 |
+| shrine 600 s (oS_2) | p2, `SOTC_T1=0` | 15 678 | (altar) | off | - | (every frame) | - | 0 |
+| lake6 480 s (oL_2) | p2, `SOTC_T1=0` | 13 818 | (lake) | off | - | (every frame) | - | 0 |
+
+- **Boots**: 12 of 12 Load Game boots with T1 on reached gameplay (3 ride7, 4 lake6, 5 shrine), plus the three T1=0
+  boots. No watchdog kill, no "Loading data" hang.
+- **The frozen table**: armed at frame 2 of GAMECORE, frozen from the first verify to the end of every run: no slot
+  write to a listed address and no bulk table write after it (0 thaws), so every typed guard answered from the flag
+  for the whole run; the check compared every foldable answer against the table / guest code every 30 frames: **0 bad
+  in 3 177 checks**.
+- **The heap pass**: riding it ran on 16 % of the frames (the disc's stream reads), at the lake and the shrine 3-6 %;
+  one failed allocation in the p1 ride (frame ~5 000; the pass then ran for 30 frames and the run went on normally),
+  none in the p2 / p3 runs. Whether T1=0 runs also see failed allocations was not logged (the count prints only with
+  T1 on): a weakness of this check.
+- **Same events**: Agro mounted in every ride (frames 2 719-4 084 across on / off: the usual run-to-run spread, earlier
+  rounds saw 2 200-6 400 between identical runs), the altar with Mono in every shrine boot, the lake swim in every lake
+  run. One lake run with T1 on (tL_2) ended its last ~4 minutes with Wander under water (the camera in the lake at 60 fps,
+  the HUD's breath ring up). Two more T1-on lake runs (tL_4 / tL_5, p3 + check) show the same dives for short spells
+  (5-6 windows of 60 at 60 fps; the 420 s shot of tL_4: Wander swimming under water by the arena's wall), the T1=0 run
+  and nL_3 none: the route's R1 presses (dive) land at different moments run to run; tL_2 stayed under longer. A game
+  outcome of the input's timing, not a fault (no check failure, no thaw, frames advancing).
+- **Pictures** looked at: ride7 (Wander on Agro galloping on the plain, ground texture, the horse's shadow, the ruins and
+  cliffs at the horizon) at 180 / 540 s; the shrine altar (Wander standing, Mono lying on the altar, the bright window,
+  the stone carvings) at 120 / 300 s, the same scene as the T1=0 run's; the lake (the arena's stone walls, the water,
+  Wander swimming, the HUD) at 300 / 420 s; normal.
+- Vita3K frame times (estimativa, not proof: Vita3K has no caches): shrine 39.7 ms on vs 40.5 off (both runs with no
+  build beside them); the ride7 pair differs by 9 ms but the off ride ran during a build, so it is not comparable.
 
 ## 3. Markers (the task force's definition of native)
 
@@ -81,4 +133,16 @@ T1 changes no source text: their guards keep the old tests as the fallback, and 
 
 ## 4. What is still PS2 after T1
 
-(filled in below)
+- **All of R1's item 6**: EeScheduler after GAMECORE (thread records, the dispatcher, checkpoints in the generated
+  code, the cycle clock), the emulated VBlank / GS interrupts and their handlers, the idle thread t5, the message boxes
+  and semaphores as kernel records, t4 / t8 / t10 / t11 / t12 as guest threads, the sub-threads' PS2 register frames,
+  VBlank pacing. Reason: section 1, part 1 (not attempted in code this round).
+- **The typed adapters themselves**: every one of the 1 939 functions T1 touches still takes `rdram` / `ctx` and keeps
+  its PS2 markers (docs/t1_markers.csv); T1 removes only the per-call table / guest-code reads of their guards. The 784
+  slot tests at the 50 no-fold addresses still read the table.
+- **The heap**: the game's own allocator and garbage pass over guest RAM (decomp_heap120 / decomp_gctick: guest
+  addresses, guest calls for the lock, the merge and the move handlers, the module relocation). T1 only stops running
+  the pass on frames without loads; an own arena for stage files (R1 item 2 in full) was not done: the stage files
+  live in guest RAM and are addressed by guest pointers. `t1::gcSkip` itself reads guest RAM (0x1e131c, the forced flag).
+- **Natives' guest calls** (`sotc_decomp::callGuest` with constant targets, PS2_CALL_GUEST in generated code) still go
+  through the table: T1 freezes only the typed adapters' tests.
