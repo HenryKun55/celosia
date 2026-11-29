@@ -773,6 +773,112 @@ namespace dc2
         float g_headFrame[16];
         constexpr uint32_t kGeoPosFn = 0x01131D80u;
 
+        // The callbacks' inputs, one gather each (false: declined, nothing written).
+        bool gatherStrands(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, const Entry &e, DynPlan &p)
+        {
+            const uint32_t params = k.word, owner = k.owner;
+            if (!e.strandsOk || !inB(params, 0x16u) || !y2::strandsDomain(ram, runtime))
+                return false;
+            const uint32_t bone0 = g32(ram, owner + 0x158u), bone10 = bone0 + 0x280u;
+            if (!inQ(bone0, 0x2C0u))
+                return false;
+            int16_t scale;
+            std::memcpy(&scale, ram + params + 0x10u, 2);
+            const uint32_t cbA = g32(ram, 0x014669E0u), cbB = g32(ram, 0x014669E8u);
+            if ((cbA != 0u && scale > 0) || (cbB != 0u && scale < 0)) // the demos' per-point callbacks: the old body
+                return false;
+            const uint32_t relA = sotc_decomp::relocated(ram, 0x013B9154u, 0x013B915Cu), relB = sotc_decomp::relocated(ram, 0x013B9188u, 0x013B9190u);
+            if (!inB(relA, 16u) || !inB(relB, 16u))
+                return false;
+            t2::StrandIn &s = g_strand;
+            s.bone10 = gfp(ram, bone10);
+            s.bone0 = gfp(ram, bone0);
+            std::memcpy(s.anchor, ram + kAnchor, 16);
+            std::memcpy(s.relA, ram + (relA & ~0xFu), 16);
+            std::memcpy(s.relB, ram + (relB & ~0xFu), 16);
+            std::memcpy(s.axisZ, ram + 0x001E0FC0u, 16);
+            std::memcpy(s.axisY, ram + 0x001E0FB0u, 16);
+            s.len0 = gf(ram, params);
+            s.len1 = gf(ram, params + 4u);
+            s.y0 = gf(ram, params + 8u);
+            s.y1 = gf(ram, params + 0xCu);
+            s.scale = scale;
+            std::memcpy(&s.angle0, ram + params + 0x12u, 2);
+            std::memcpy(&s.angle1, ram + params + 0x14u, 2);
+            s.sinTable = sinTable(ram);
+            p.in.kind = t2::ClothCb::kStrands;
+            p.in.strand = &s;
+            p.in.strandY = &p.strandY;
+            p.item = kDynStrands;
+            return true;
+        }
+        bool gatherKeep(uint8_t *ram, const DynCall &k, const Entry &e, DynPlan &p)
+        {
+            const uint32_t toLocal = g32(ram, k.owner + 0x164u) & ~0xFu, toWorld = g32(ram, k.owner + 0x158u) & ~0xFu;
+            if (!inQ(toLocal, 0x40u) || !inQ(toWorld, 0x40u) || e.c.cols < 2)
+                return false;
+            p.in.kind = t2::ClothCb::kKeep;
+            p.in.keepToLocal = gfp(ram, toLocal);
+            p.in.keepToWorld = gfp(ram, toWorld);
+            p.item = kDynKeep;
+            return true;
+        }
+        bool gatherThree(uint8_t *ram, const DynCall &k, DynPlan &p)
+        {
+            if (!inB(k.word, sizeof(t2::ClothShapes)))
+                return false;
+            std::memcpy(&g_shapes, ram + k.word, sizeof(t2::ClothShapes));
+            p.in.kind = t2::ClothCb::kThree;
+            p.in.three = &g_shapes;
+            p.item = kDynThree;
+            return true;
+        }
+        bool gatherHead(uint8_t *ram, const DynCall &k, DynPlan &p)
+        {
+            const uint32_t head = g32(ram, k.owner + 0x158u) & ~0xFu;
+            if (!inQ(head, 0x40u))
+                return false;
+            t2::clothHeadFrame(gfp(ram, head), sinTable(ram), g_headFrame);
+            p.in.kind = t2::ClothCb::kHead;
+            p.in.headFrame = g_headFrame;
+            p.item = kDynHead;
+            return true;
+        }
+        // The strip is the cloth (its +0x30 geometry pointer, its +0x71 held count); the block the word. The attachment
+        // (GetGeometryPointerPosition: not moved by the cloth) by round D3's core into the old pass's dead frame: the only
+        // write before the decision is final (nothing reads that frame).
+        bool gatherPass(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, const Entry &e, DynPlan &p)
+        {
+            const uint32_t blk = k.word, cbSp = k.cbSp;
+            const int held = ram[(k.cloth + 0x71u) & PS2_RAM_MASK];
+            const int n = e.c.cols;
+            if (n < 2 || held > n - 2 || !inQ(blk, 0x8Cu) || (cbSp & 0xFu) != 0u || cbSp < 0x1000u || cbSp > PS2_RAM_SIZE ||
+                sotc_decomp::guestFunction(runtime, kGeoPosFn) != &cam126::geoPosSw)
+                return false;
+            const uint32_t passSp = cbSp - 0xB0u, out = passSp + 0x40u, geo = k.cloth + 0x30u;
+            const d1::Mem m{ram};
+            int64_t pl[6];
+            if (cam126::d3c::geoPosD3Plan(runtime, m, out, geo, passSp, pl) != 1)
+                return false;
+            static __m128 geoVec[2];
+            static uint64_t geoGpr[5];
+            geoVec[0] = geoVec[1] = _mm_setzero_ps();
+            cam126::d3c::geoPosD3Run(m, pl, out, geo, passSp, geoVec, geoGpr);
+            t2::ClothPass &ps = g_pass;
+            std::memcpy(ps.toWorld, ram + blk, 64);
+            std::memcpy(ps.toLocal, ram + blk + 0x40u, 64);
+            ps.minX = gf(ram, blk + 0x80u);
+            ps.zBack = gf(ram, blk + 0x84u);
+            std::memcpy(&ps.scale, ram + blk + 0x88u, 4);
+            ps.held = held;
+            std::memcpy(ps.attach, ram + out, 16);
+            ps.attachXyz = pl[0] != -1;
+            p.in.kind = t2::ClothCb::kPass;
+            p.in.pass = &ps;
+            p.item = kDynPass;
+            return true;
+        }
+
         bool plan(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, DynPlan &p)
         {
             Entry *e = entryFor(ram, k.cloth);
@@ -785,117 +891,24 @@ namespace dc2
             const uint32_t bonesAt = g32(ram, owner + 0x15Cu), windAt = g32(ram, owner + 0x19Cu);
             if (!inQ(bonesAt, static_cast<uint64_t>(need) * 64u) || !inB(windAt, 0x88u) || ((windAt + 0x70u) & 0xFu) != 0u)
                 return false;
-            t2::ClothDynIn &in = p.in;
+            bool ok;
             switch (k.callback)
             {
             case 0u:
-                in.kind = t2::ClothCb::kConstrain;
+                p.in.kind = t2::ClothCb::kConstrain;
                 p.item = kDynConstrain;
+                ok = true;
                 break;
-            case y2::kStrands:
-            {
-                const uint32_t params = k.word;
-                if (!e->strandsOk || !inB(params, 0x16u) || !y2::strandsDomain(ram, runtime))
-                    return false;
-                const uint32_t bone0 = g32(ram, owner + 0x158u), bone10 = bone0 + 0x280u;
-                if (!inQ(bone0, 0x2C0u))
-                    return false;
-                int16_t scale;
-                std::memcpy(&scale, ram + params + 0x10u, 2);
-                const uint32_t cbA = g32(ram, 0x014669E0u), cbB = g32(ram, 0x014669E8u);
-                if ((cbA != 0u && scale > 0) || (cbB != 0u && scale < 0)) // the demos' per-point callbacks: the old body
-                    return false;
-                const uint32_t relA = sotc_decomp::relocated(ram, 0x013B9154u, 0x013B915Cu), relB = sotc_decomp::relocated(ram, 0x013B9188u, 0x013B9190u);
-                if (!inB(relA, 16u) || !inB(relB, 16u))
-                    return false;
-                t2::StrandIn &s = g_strand;
-                s.bone10 = gfp(ram, bone10);
-                s.bone0 = gfp(ram, bone0);
-                std::memcpy(s.anchor, ram + kAnchor, 16);
-                std::memcpy(s.relA, ram + (relA & ~0xFu), 16);
-                std::memcpy(s.relB, ram + (relB & ~0xFu), 16);
-                std::memcpy(s.axisZ, ram + 0x001E0FC0u, 16);
-                std::memcpy(s.axisY, ram + 0x001E0FB0u, 16);
-                s.len0 = gf(ram, params);
-                s.len1 = gf(ram, params + 4u);
-                s.y0 = gf(ram, params + 8u);
-                s.y1 = gf(ram, params + 0xCu);
-                s.scale = scale;
-                std::memcpy(&s.angle0, ram + params + 0x12u, 2);
-                std::memcpy(&s.angle1, ram + params + 0x14u, 2);
-                s.sinTable = sinTable(ram);
-                in.kind = t2::ClothCb::kStrands;
-                in.strand = &s;
-                in.strandY = &p.strandY;
-                p.item = kDynStrands;
-                break;
+            case y2::kStrands: ok = gatherStrands(ram, runtime, k, *e, p); break;
+            case z2::kCbKeep: ok = gatherKeep(ram, k, *e, p); break;
+            case z2::kCbThree: ok = gatherThree(ram, k, p); break;
+            case z2::kCbHead: ok = gatherHead(ram, k, p); break;
+            case z2::kCbPass: ok = gatherPass(ram, runtime, k, *e, p); break; // (last: it writes the dead frame)
+            default: ok = false; break;
             }
-            case z2::kCbKeep:
-            {
-                const uint32_t toLocal = g32(ram, owner + 0x164u) & ~0xFu, toWorld = g32(ram, owner + 0x158u) & ~0xFu;
-                if (!inQ(toLocal, 0x40u) || !inQ(toWorld, 0x40u) || e->c.cols < 2)
-                    return false;
-                in.kind = t2::ClothCb::kKeep;
-                in.keepToLocal = gfp(ram, toLocal);
-                in.keepToWorld = gfp(ram, toWorld);
-                p.item = kDynKeep;
-                break;
-            }
-            case z2::kCbThree:
-                if (!inB(k.word, sizeof(t2::ClothShapes)))
-                    return false;
-                std::memcpy(&g_shapes, ram + k.word, sizeof(t2::ClothShapes));
-                in.kind = t2::ClothCb::kThree;
-                in.three = &g_shapes;
-                p.item = kDynThree;
-                break;
-            case z2::kCbHead:
-            {
-                const uint32_t head = g32(ram, owner + 0x158u) & ~0xFu;
-                if (!inQ(head, 0x40u))
-                    return false;
-                t2::clothHeadFrame(gfp(ram, head), sinTable(ram), g_headFrame);
-                in.kind = t2::ClothCb::kHead;
-                in.headFrame = g_headFrame;
-                p.item = kDynHead;
-                break;
-            }
-            case z2::kCbPass:
-            {
-                // the strip is the cloth (its +0x30 geometry pointer, its +0x71 held count); the block the word
-                const uint32_t blk = k.word, cbSp = k.cbSp;
-                const int held = ram[(k.cloth + 0x71u) & PS2_RAM_MASK];
-                const int n = e->c.cols;
-                if (n < 2 || held > n - 2 || !inQ(blk, 0x8Cu) || (cbSp & 0xFu) != 0u || cbSp < 0x1000u || cbSp > PS2_RAM_SIZE ||
-                    sotc_decomp::guestFunction(runtime, kGeoPosFn) != &cam126::geoPosSw)
-                    return false;
-                // GetGeometryPointerPosition (the attachment: not moved by the cloth) into the old pass's dead frame
-                const uint32_t passSp = cbSp - 0xB0u, out = passSp + 0x40u, geo = k.cloth + 0x30u;
-                const d1::Mem m{ram};
-                int64_t pl[6];
-                if (cam126::d3c::geoPosD3Plan(runtime, m, out, geo, passSp, pl) != 1)
-                    return false;
-                static __m128 geoVec[2];
-                static uint64_t geoGpr[5];
-                geoVec[0] = geoVec[1] = _mm_setzero_ps();
-                cam126::d3c::geoPosD3Run(m, pl, out, geo, passSp, geoVec, geoGpr);
-                t2::ClothPass &ps = g_pass;
-                std::memcpy(ps.toWorld, ram + blk, 64);
-                std::memcpy(ps.toLocal, ram + blk + 0x40u, 64);
-                ps.minX = gf(ram, blk + 0x80u);
-                ps.zBack = gf(ram, blk + 0x84u);
-                std::memcpy(&ps.scale, ram + blk + 0x88u, 4);
-                ps.held = held;
-                std::memcpy(ps.attach, ram + out, 16);
-                ps.attachXyz = pl[0] != -1;
-                in.kind = t2::ClothCb::kPass;
-                in.pass = &ps;
-                p.item = kDynPass;
-                break;
-            }
-            default:
+            if (!ok)
                 return false;
-            }
+            t2::ClothDynIn &in = p.in;
             const float *hb = t2b::hostScaled(owner, bonesAt, need);
             in.bones = hb ? hb : gfp(ram, bonesAt);
             ++(hb ? g_bonesHost : g_bonesGuest);
