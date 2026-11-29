@@ -81,7 +81,7 @@ besides the route, `SOTC_VITA_EAT_USER_MB=89`, the frame log). Runs in `build/ag
 | cL_1 | lake6 | on + check | 14 838 | in the lake, swimming | pose 140 600 (0), layout 175 581 (0), skin 58 329 (0), keys 16 710 (0), palette 30 974 (0) |
 | cS_1 | shrine | on + check | 13 938 | the altar with Mono | pose 339 554 (0), layout 231 010 (0), skin 218 971 (0), keys 154 201 (0), palette 84 846 (0) |
 | nR_1 | ride7 | on | 18 318 | mounted Agro (frame 6 374) | (no check) |
-| kR_1 | ride7 | SOTC_T2=0 | KR_FRAMES | KR_REACHED | (T2 off: the old paths) |
+| kR_1 | ride7 | SOTC_T2=0 | 18 798 | mounted Agro (frame 5 807); `[t2] on 0`, no T2 call | (T2 off: the old paths) |
 
 Every check: 0 bad, 0 `invBind stale`, 0 skeletons / clips stale, 0 declines (every call of the five parts went through
 T2). nR_1's last `[t2]` line (riding): a frame 17.0 poses (368 bones), 11.1 layouts (183), 11.1 skinning products (183),
