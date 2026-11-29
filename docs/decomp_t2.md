@@ -330,3 +330,63 @@ constraint), an unknown callback, dt 0, Y2's / Z2's own checks, the strand solve
 What is still PS2 on this path: the gather / publish (`t2c::plan`, `run`, the conversion), the attachment of Agro's band
 (GetGeometryPointerPosition, round D3's core on guest memory), the type-1 string walk; in step 5 the gaze direction
 (GetMotionGazeDirInfo and its two helpers, guest calls).
+
+T2b's per-segment boundaries in Y2's driver (`t2c::flipStep / velocity / constrain / keep / strands`) were deleted: the
+native driver supersedes them, and a cloth that still reaches Y2's driver (a decline, or `SOTC_T2C=0`) runs D1's / Z2's /
+Y2's cores there, as before T2b. T2b's mesh and node quaternions stay.
+
+### 7.2 The check (SOTC_T2_CHECK=1)
+
+The driver as a whole, per call: the native driver and its publish on the cloth's regions (the flip byte, the row records,
+every row's two point buffers and velocities; the strand solver's anchor), kept; the regions put back; Y2's driver from the
+same context with T2b off for the call (the PS2-shaped path: D1's flip / step / velocities, Z2's / D2's callbacks, Y2's
+strand solver); compared: the flip byte, the records and the anchor exactly, the points as floats (`[t2bdev] dyn-<callback>`
+/ `dyn-type1`), the velocity rows apart (`[t2cdev] ... velocities`: they are (position - before) x 1 / dt, so the
+positions' deviation times 30-60); VU0's R. The first position float above the tolerance of each item is printed
+(`[t2cdiff]`). For a type-1 cloth the string walk then runs again on the native points (the objects follow what is kept).
+Step 5: the native core on copies, the old statements in place, compared (`root`, `gaze`), the native result kept.
+
+### 7.3 Results (Vita3K 222 MHz, own tree `../vita3k-celosia-t2c`, muted, Load Game from the console card)
+
+Gates (p4 and p5): 0 errors; `spalign.py` 0 sp-based :128/:256 NEON accesses (of 3 469); `sotc_vita_elf_room` 0001e000;
+no "segment 1 overlaps". Runs in `build/agent-scratch/t2c/runs/`.
+
+| run | build | route | switches | frames | reached |
+|---|---|---|---|---:|---|
+| cR_4 | p4 | ride7 | check | 16 038 | mounted Agro (frame 5 420) |
+| nR_4 | p4 | ride7 | T2c on | 17 358 | mounted Agro (frame 2 850) |
+| cL_4 | p4 | lake6 | check | 13 218 | in the lake, swimming |
+| cS_4 | p4 | shrine | check | 9 258 | the altar with Mono |
+| kR_4 | p4 | ride7 | SOTC_T2C=0 | 15 438 | mounted Agro (frame 3 657); `[t2c] on 0` |
+| (p5 runs: section 7.3.1) | | | | | |
+
+Calls a game frame riding (cR_4's last `[t2b]` line): native driver 22 (2 strands, 2 reins-three, 2 bridle-head, 16
+type-1), 0 declined; root quaternions 7, gaze 2; 86 cloths converted, 0 stale; pin bones from the host character 269 060,
+from the guest buffer 60 216. No string keep / Agro band (01397110) / plain constraint call reached the driver on these
+routes as a type-0 cloth (the fringe and the band, where present, are type-1 cloths: `dyn-type1`).
+
+Deviation (positions; end of each check run; R bad 0, exact-bad (flip byte, row records, strand anchor) 0, NaN 0, 0
+declines):
+
+| item | run | floats | differ | max abs | max rel | above 1e-5 |
+|---|---|---:|---:|---:|---:|---:|
+| dyn-strands (Wander's mantle) | ride / lake / shrine | 5.67 M / 4.76 M / 3.02 M | 172 770 / 156 918 / 51 525 | 1.6e-2 / 2.1e-2 / 4.9e-4 | 1.5e-2 / 2.7e-3 / 1.9e-5 | 15 592 / 15 136 / 2 |
+| dyn-three (reins vs the horse) | ride / lake / shrine | 8.08 M / 6.71 M / 4.24 M | 1.54 M / 1.37 M / 0.88 M | 9.8e-4 (1 ulp at the world coordinates' size) | 3.1e-2 / 5.7e-5 / 3.9e-2 | 78 872 / 35 620 / 24 660 |
+| dyn-head (bridle vs the head) | ride / lake / shrine | 11.5 M / 9.59 M / 6.05 M | 3.05 M / 2.26 M / 1.61 M | 2.4e-3 | 5.1e-2 / 1.4e-4 / 6.0e-2 | 411 617 / 60 571 / 133 691 |
+| dyn-type1 (the reins' strings) | ride / lake / shrine | 5.89 M / 4.93 M / 3.15 M | 49 761 / 12 051 / 17 992 | 2.4e-4 | 9.5e-3 / 4.2e-5 / 1.4e-3 | 327 / 133 / 106 |
+| root (+0x470 / +0x480, game logic) | ride / lake / shrine | 800 k / 368 k / 596 k | 3 457 / 3 122 / 2 124 | 1.2e-7 | 9.2e-6 / 7.1e-6 / 1.1e-5 | 0 |
+| gaze (+0x710, game logic) | ride / lake / shrine | 116 k / 141 k / 62 k | 23 139 / 18 622 / 5 388 | 1.8e-7 / 1.2e-7 / 1.2e-7 | 1.1e-5 / 2.0e-5 / 6.8e-6 | 0 |
+| mesh, nodes (T2b, unchanged) | all | | | 3.0e-7 / 2.4e-7 | 3.6e-7 / 3.2e-7 | 0 |
+
+The velocity rows (`[t2cdev]`) differ by the positions' deviation x 1 / dt (max abs 0.19 bridle, 0.08 reins, 0.35-0.6
+mantle). The "above" of the reins / bridle are small coordinates (|ref| < 1, so the absolute 1e-5) in rows whose length
+keep carries the step's last-bit difference (T2b's `1 - damping`) down 5-11 points; the first ones printed
+(`[t2cdiff]`): 3.25658 vs 3.256547, -61.08513 vs -61.0844. Picture only (no reader in game logic). The two game-logic
+items stay below 1e-5 relative everywhere except a few components near 0 (max rel 1.1e-5 / 2.0e-5 on |ref| >= 1e-3:
+absolute 1.2e-7), 0 above.
+
+Shots looked at: cR_4 t0480 (Wander on Agro from behind: the mantle with its pattern, the hair, Agro's mane, the rein
+down Agro's neck), nR_4 t0420 (the gallop on the shrine's ramp from above: the reins from Agro's mouth to Wander's hand,
+the tail streaming, the legs mid-stride), cL_4 t0360 (Wander swimming, the splash, the HUD), cS_4 t0420 (Wander at the
+altar, mantle and hair, Mono lying on it), cR_1 t0300 / t0540 (p2: Wander mounted close up, the gallop to the shrine's
+stairs). No torn or exploded cloth, no missing reins, no broken limbs.
