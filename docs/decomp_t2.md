@@ -371,7 +371,7 @@ declines):
 | item | run | floats | differ | max abs | max rel | above 1e-5 |
 |---|---|---:|---:|---:|---:|---:|
 | dyn-strands (Wander's mantle) | ride / lake / shrine | 5.67 M / 4.76 M / 3.02 M | 172 770 / 156 918 / 51 525 | 1.6e-2 / 2.1e-2 / 4.9e-4 | 1.5e-2 / 2.7e-3 / 1.9e-5 | 15 592 / 15 136 / 2 |
-| dyn-three (reins vs the horse) | ride / lake / shrine | 8.08 M / 6.71 M / 4.24 M | 1.54 M / 1.37 M / 0.88 M | 9.8e-4 (1 ulp at the world coordinates' size) | 3.1e-2 / 5.7e-5 / 3.9e-2 | 78 872 / 35 620 / 24 660 |
+| dyn-three (reins vs the horse) | ride / lake / shrine | 8.08 M / 6.71 M / 4.24 M | 1.54 M / 1.37 M / 0.88 M | 9.8e-4 (2^-10) | 3.1e-2 / 5.7e-5 / 3.9e-2 | 78 872 / 35 620 / 24 660 |
 | dyn-head (bridle vs the head) | ride / lake / shrine | 11.5 M / 9.59 M / 6.05 M | 3.05 M / 2.26 M / 1.61 M | 2.4e-3 | 5.1e-2 / 1.4e-4 / 6.0e-2 | 411 617 / 60 571 / 133 691 |
 | dyn-type1 (the reins' strings) | ride / lake / shrine | 5.89 M / 4.93 M / 3.15 M | 49 761 / 12 051 / 17 992 | 2.4e-4 | 9.5e-3 / 4.2e-5 / 1.4e-3 | 327 / 133 / 106 |
 | root (+0x470 / +0x480, game logic) | ride / lake / shrine | 800 k / 368 k / 596 k | 3 457 / 3 122 / 2 124 | 1.2e-7 | 9.2e-6 / 7.1e-6 / 1.1e-5 | 0 |
@@ -390,3 +390,46 @@ down Agro's neck), nR_4 t0420 (the gallop on the shrine's ramp from above: the r
 the tail streaming, the legs mid-stride), cL_4 t0360 (Wander swimming, the splash, the HUD), cS_4 t0420 (Wander at the
 altar, mantle and hair, Mono lying on it), cR_1 t0300 / t0540 (p2: Wander mounted close up, the gallop to the shrine's
 stairs). No torn or exploded cloth, no missing reins, no broken limbs.
+
+### 7.4 Markers (tools/t2_markers.py, ram + ctx + acc + mac + call summed)
+
+Per cloth call on the default path, before (3c4eaea) and after; the functions a call runs, the conversion counted (as in
+6.4); GetGeometryPointerPosition's D3 core (Agro's band) left out on both sides (unchanged).
+
+| path | before: functions | before | after: functions | after |
+|---|---|---:|---|---:|
+| common | `entryDynamicsY2` 201, `t2c::flipStep` 27, `entryFor` 4, `convert` 33, `entryNow` 3, `views` 3, `velocity` 9 | 280 | `entryDynamicsT2c` 32, `t2c::dynamics` 3, `plan` 12, `run` 7, `entryFor` 4, `convert` 33 | 91 |
+| + no callback (constraint) | `t2c::constrain` 10 | 290 | (native) | 91 |
+| + Wander's mantle | `t2c::strands` 39, `sinTable` 5 | 324 | `gatherStrands` 28, `sinTable` 5 | 124 |
+| + Wander's fringe | `t2c::keep` 16 | 296 | `gatherKeep` 5 | 96 |
+| + reins vs the horse | `z2d::callback` 5, `z2Three` 5, `threeD1Core` 8, D2's helpers 17 | 315 | `gatherThree` 2 | 93 |
+| + bridle vs the head | `z2d::callback` 5, `head` 13, `z2HeadOk` 3, `z2Head` 4, `headD1Core` 33, `transRotX` + `transF` + `rotX` 4, D2's helpers 17 | 359 | `gatherHead` 4, `sinTable` 5 | 100 |
+| + Agro's band | `z2d::callback` 5, `clothPass` 88, `passApply` 16, `passSitesOk` 11, `tensionD1Core` 40 | 440 | `gatherPass` 11 | 102 |
+| type-1 cloth (reins' strings), e.g. with the reins' callback | common - `velocity` + callback + `z2d::type1` 63, `layoutClassHost` 6, `sumSqW` 10 | 385 | common + callback + `stringT2c` 44, `z2d::type1` 63, `layoutClassHost` 6, `sumSqW` 10 | 216 |
+
+ExecCharaGeometry per call: `x1geo::body` 636 -> 600 (step 5's statements moved out), + `rootT2c` 6 + `gazeT2c` 7 (gaze
+only): **636 -> 613**. The old statements (`rootOld` 25, `gazeOld` 25) and the checks (`rootT2cCheck` 6, `gazeT2cCheck` 7)
+run only on a decline / with SOTC_T2_CHECK.
+
+The new natives (`t2::clothDynamics`, `clothThree`, `clothHeadFrame`, `clothHead`, `clothPass`, `tension`,
+`cylinderR2`, `rootQuats`, `gazeBlend`, `lerpTo`, `unit`, `dot4`): 0 in every column.
+
+File totals (whole files): `t2b_cloth.inc` 203 -> 192 (T2b's per-segment boundaries deleted, the driver's boundary and
+check added), `y2_dynamics.inc` 292 -> 363 (the hook and the type-1 string walk's guest calls), `x1_charageo.cpp`
+794 -> 836 (the boundary, the moved old statements, the check), `z2_dynamics.inc` 234, `decomp_bridle.cpp` 441,
+`t2_cloth.cpp` 0 (unchanged / native). Sum of these 3 088 -> 3 193: up 105. **No publish lost its last reader this
+round**: the flip byte and the row records' position / before words are still read by the mesh's recompiled tail
+(manager_sub_01137F78 from 0x1138200), by the type-1 string walk, and by Y2's driver on a decline / with SOTC_T2C=0; the
+strand anchor is a global (0x14669F0) other code may read. What was deleted: T2b's per-segment boundaries
+(`t2c::flipStep / velocity / constrain / keep / strands`, 101 markers) that Y2's driver called.
+
+### 7.5 What is left (plan)
+
+- The publish of the flip byte / row records: goes once the mesh's recompiled tail (the layer index and the vertex
+  colours from 0x1138200) and the type-1 string walk read the host `t2::Cloth` rows (the string walk needs GetLayoutClass /
+  UpdateLayoutClassSimpleGeometry / the group lock natively: the layout subsystem), and the Y2 / D1 old path is retired.
+- The old cores still in the source (D1's step / velocity, Z2's callbacks, D2's bridle walks, Y2's strand solver): the
+  decline path and the check's reference; they can go when the check is retired.
+- ExecCharaGeometry: CalcNodeInterp (decomp_nodeinterp's D3 core: the root frame by the motion object's kind, the
+  previous pose blended per node with the twist; ~300 lines, game logic), IK (C), root dynamics (E), the gaze motions
+  and the motion state (F) as planned in section 5. Not started this round.
