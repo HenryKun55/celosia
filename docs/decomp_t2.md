@@ -358,7 +358,13 @@ no "segment 1 overlaps". Runs in `build/agent-scratch/t2c/runs/`.
 | cL_4 | p4 | lake6 | check | 13 218 | in the lake, swimming |
 | cS_4 | p4 | shrine | check | 9 258 | the altar with Mono |
 | kR_4 | p4 | ride7 | SOTC_T2C=0 | 15 438 | mounted Agro (frame 3 657); `[t2c] on 0` |
-| (p5 runs: section 7.3.1) | | | | | |
+| nR_5 | p5 | ride7 | T2c on | 17 718 | mounted Agro (frame 2 803) |
+| kR_5 | p5 | ride7 | SOTC_T2C=0 (Y2 with D1 / Z2 cores: T2b's segments deleted) | 17 478 | mounted Agro (frame 12 493); `[t2c] on 0` |
+| cS_5 | p5 | shrine | check | 9 378 | the altar with Mono; deviation as cS_4 (dyn-head max abs 2.4e-3, root / gaze 0 above) |
+
+p5 = p4 + T2b's per-segment boundaries deleted (the decline path); the package is p5. Shots of p5: nR_5 t0540 (Agro
+walking by the shrine's ramp, side view: the reins from the bit to Wander's hand, the mantle blowing back, the tail, the
+legs), kR_5 t0600 (the gallop away on the plain, mantle and tail).
 
 Calls a game frame riding (cR_4's last `[t2b]` line): native driver 22 (2 strands, 2 reins-three, 2 bridle-head, 16
 type-1), 0 declined; root quaternions 7, gaze 2; 86 cloths converted, 0 stale; pin bones from the host character 269 060,
