@@ -297,3 +297,36 @@ still read the row records and the buffers), so nothing was deleted this round.
 - ExecCharaGeometry (X1's body, still 273 / 225 / 119 / 17 / 2): the root quaternion slerp (+0x470 / +0x480) and the gaze
   blend (+0x710) are pure quaternion math (next, with the same deviation check); CalcNodeInterp, IK, root dynamics,
   the gaze motions and the motion state machine as planned in section 5 (B, C, E, F).
+
+## 7. Round T2c: getClothDynamics as a native driver; ExecCharaGeometry's root slerp and gaze blend native (SOTC_T2C, on) (2026-11-29)
+
+Base: main 3c4eaea (round T2b). The user's decision of 2026-11-29 holds (plain Vita float math in game logic, the
+deviation measured, the gameplay the same). Kill switches: `SOTC_T2C=0` (only this round's parts; T2 / T2b stay),
+`SOTC_T2B=0` (T2b and T2c), `SOTC_T2=0` (all).
+
+Code: `t2_chara.h` / `t2_cloth.cpp` (the new native cores and the driver), `t2b_cloth.inc` (the boundary: `t2c::plan`
+with one gather per callback, `t2c::run` the publish, `t2c::dynamicsCheck`), `y2_dynamics.inc` (the hook
+`entryDynamicsT2c`, before Y2's driver; `stringT2c` for a type-1 cloth's layout objects), `z2_dynamics.inc` (`type1`
+without the rows' velocities), `x1_charageo.cpp` (`rootT2c` / `gazeT2c`, the old statements moved out of the body into
+`rootOld` / `gazeOld`: the decline path and the check's reference).
+
+### 7.1 What is native
+
+| native core (t2_cloth.cpp) | replaces (default path before T2c) | float math |
+|---|---|---|
+| `t2::clothDynamics` | Y2's `entryDynamicsY2` (the flip, the step, the whole-set callback, the velocities, the context hand-over) | the flip on host row pointers; the cores below / T2b's |
+| `t2::clothThree` | gamecore_sub_013978E8 (Z2's call of D2's `threeD1Core`: the reins against the horse's three cylinders + the length keep) | plain NEON, D2's order (`sqrt(r2 / d2)`, 1 / sqrt) |
+| `t2::clothHeadFrame` + `t2::clothHead` | gamecore_sub_013976B8 (Y2's `transRotX` into the dead frame + D2's `headD1Core`: the inverse with VU0's operand clamps, the 0.5 cylinder) | IEEE; the inverse as T2b's strand solver's |
+| `t2::clothPass` (+ `tension`) | gamecore_sub_01397110 (Z2's `clothPass`: D1 vadd / FPU mul / compare, `ps2FpuSqrt` / `ps2FpuDivide`, VU0 RSQRT) and clothmath_doubleTensionMove (D1's `tensionD1Core`) | IEEE sqrt / divide, 1 / sqrt, no clamps |
+| `t2::rootQuats` | ExecCharaGeometry step 5: +0x470 (the root turned by +0x490) and its smoothing into +0x480 by +0x724 (X1's VU0-shaped qmul / dot / blend / RSQRT norm) | **game logic**: IEEE, round to nearest |
+| `t2::gazeBlend` | step 5's gaze: +0x710 = blend(dir x root, old +0x710, +0x744), two normalisations | **game logic**: IEEE |
+
+Type-1 cloths (the reins' strings of layout objects, ~16 of ~22 cloth calls a frame riding in T2b's count) now go through
+the native driver too: the flip, step, callback and the rows' velocities native; then their string walk (Z2's: GetLayoutClass,
+the direction, GetQuaternionByAxisDirZY, the position, UpdateLayoutClassSimpleGeometry, isysGroupForNext; isysGroupForFirst /
+Exit guest calls) stays PS2-shaped in `stringT2c`. Still declined to Y2: a type-1 cloth without a callback (the guest
+constraint), an unknown callback, dt 0, Y2's / Z2's own checks, the strand solver's demo callbacks.
+
+What is still PS2 on this path: the gather / publish (`t2c::plan`, `run`, the conversion), the attachment of Agro's band
+(GetGeometryPointerPosition, round D3's core on guest memory), the type-1 string walk; in step 5 the gaze direction
+(GetMotionGazeDirInfo and its two helpers, guest calls).

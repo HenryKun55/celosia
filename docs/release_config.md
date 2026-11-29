@@ -75,6 +75,7 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_DT1=0` | modelDisp's host part on the game thread (no core-1 worker) | no |
 | `SOTC_T2=0` | the characters' pose / layout / skinning / motion keys / palette through the old PS2-shaped paths (round T2, docs/decomp_t2.md) | no |
 | `SOTC_T2B=0` | the cloths / strands (step, velocities, constraint, string keep, mantle solver, mesh) and ExecCharaGeometry's node quaternions through the old PS2-shaped cores (round T2b, docs/decomp_t2.md section 6) | no |
+| `SOTC_T2C=0` | getClothDynamics through Y2's driver (the T2b cores) instead of the native driver t2::clothDynamics (with the reins' collisions, Agro's band, the type-1 strings' points), and ExecCharaGeometry's root slerp / gaze blend through the old statements (round T2c, docs/decomp_t2.md section 7) | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):
 if D1NATIVE has to go, turn X1, W2 and X3 off with it. Round F1 checked the all-off set (every kill switch `=0`) in Vita3K.

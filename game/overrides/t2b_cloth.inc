@@ -119,6 +119,7 @@ namespace dc2
             double maxAbs = 0.0, maxRel = 0.0;
         };
         Dev g_dev[kItems];
+        Dev g_devVel[kItems]; // round T2c's driver items: the velocity rows apart (x 1 / dt of the positions' deviation)
         uint64_t g_calls[kItems] = {}, g_declined[kItems] = {}, g_callsTot[kItems] = {};
         uint64_t g_made = 0, g_validated = 0, g_stale = 0, g_bonesHost = 0, g_bonesGuest = 0, g_bonesStale = 0, g_rBad = 0, g_sinStale = 0;
         uint64_t g_frame = ~0ull, g_lastLog = 0;
@@ -149,6 +150,11 @@ namespace dc2
                                  (unsigned long long)d.differ, d.maxAbs, d.maxRel, (unsigned long long)d.above, (unsigned long long)d.nan,
                                  (unsigned long long)d.exactBad, (unsigned long long)g_rBad, (unsigned long long)g_bonesStale,
                                  (unsigned long long)g_sinStale);
+                    const Dev &v = g_devVel[i];
+                    if (v.floats)
+                        std::fprintf(stderr, "[t2cdev] frame %llu %s velocities: floats %llu differ %llu max abs %.3g max rel %.3g above %llu nan %llu\n",
+                                     (unsigned long long)fr, kItemName[i], (unsigned long long)v.floats, (unsigned long long)v.differ, v.maxAbs, v.maxRel,
+                                     (unsigned long long)v.above, (unsigned long long)v.nan);
                 }
             g_lastLog = fr;
         }
@@ -998,7 +1004,54 @@ namespace dc2
             t2::g_t2bOn = 0;
             entryDynamicsY2(ram, ctx, runtime);
             t2::g_t2bOn = t2bWas;
-            compare(ram, sn, exact, g_dev[p.item]);
+            const uint64_t above0 = g_dev[p.item].above;
+            {
+                Dev &d = g_dev[p.item];
+                ++d.checks;
+                size_t o = 0;
+                for (size_t ri = 0; ri < sn.regions.size(); ++ri)
+                {
+                    const auto &x = sn.regions[ri];
+                    const uint8_t *now = ram + x.first, *mine = sn.mine.data() + o;
+                    o += x.second;
+                    if (ri < exact)
+                    {
+                        if (std::memcmp(now, mine, x.second) != 0)
+                            ++d.exactBad;
+                    }
+                    else
+                        devAdd((ri - exact) % 3u == 2u ? g_devVel[p.item] : d, mine, now, x.second);
+                }
+            }
+            static int shown[kItems] = {};
+            if (g_dev[p.item].above != above0 && shown[p.item] < 6)
+            {
+                // the first float above the tolerance: its region (A / B / velocity of row n), its offset, both values
+                ++shown[p.item];
+                size_t o = 0;
+                bool done = false;
+                for (size_t ri = 0; ri < sn.regions.size() && !done; ++ri)
+                {
+                    const auto &x = sn.regions[ri];
+                    if (ri >= exact && (ri - exact) % 3u != 2u)
+                        for (uint32_t i = 0; i + 4 <= x.second && !done; i += 4)
+                        {
+                            float a, b;
+                            std::memcpy(&a, sn.mine.data() + o + i, 4);
+                            std::memcpy(&b, ram + x.first + i, 4);
+                            const double ab = std::fabs(static_cast<double>(a) - b), rb = std::fabs(static_cast<double>(b));
+                            if (ab > 1e-5 * (rb > 1.0 ? rb : 1.0))
+                            {
+                                const size_t k3 = (ri - exact) % 3u;
+                                std::fprintf(stderr, "[t2cdiff] frame %llu %s cloth %08x row %u %s point %u lane %u: mine %.7g ref %.7g (cols %d rows %d)\n",
+                                             (unsigned long long)sotc_decomp::g_gameFrame, kItemName[p.item], (unsigned)k.cloth, (unsigned)((ri - exact) / 3u),
+                                             k3 == 0 ? "bufA" : (k3 == 1 ? "bufB" : "vel"), i / 16u, (i / 4u) & 3u, a, b, e.c.cols, e.c.rows);
+                                done = true;
+                            }
+                        }
+                    o += x.second;
+                }
+            }
             if (rOf(ctx) != (used ? rm : r0))
                 ++g_rBad;
             if (used)
