@@ -198,7 +198,7 @@ getClothDynamics driver), `decomp_cloth.cpp` (the mesh), `x1_charageo.cpp` (the 
 
 | native core | replaces (default path before T2b) | float math |
 |---|---|---|
-| `t2::clothStep` | D1's `clothStepD1Core` (manager_sub_011370E8: gravity, wind, the VU0 random push, the pins) | plain NEON; the same operations in the same order (D1's were plain NEON with result clamps): equal for finite data |
+| `t2::clothStep` | D1's `clothStepD1Core` (manager_sub_011370E8: gravity, wind, the VU0 random push, the pins) | plain NEON, the same order; IEEE `1 - damping` where D1 emulated the PS2 FPU's operand alignment (`d1::sub`): the only source of its deviation |
 | `t2::clothVelocity` | D1's `velocityD1Core` (manager_sub_01137640, type 0) | same |
 | `t2::clothConstrain` | DC2's `clothConstrain` (manager_sub_01137858, type 0, no whole-set callback) | 1 / sqrt instead of VU0 RSQRT |
 | `t2::stringKeep` | Z2's `stringKeep` (gamecore_sub_013BA790, Wander's fringe) | 1 / sqrt, IEEE sqrt / divide, no operand clamps |
@@ -212,3 +212,88 @@ three times a point in the same order, so R after the step is the same (the chec
 What still runs the old way inside the cloth driver: the reins' collisions (013978E8 / 013976B8, round D2's walks), the
 hanging strip's pass (01397110, Agro's cloth), a type-1 cloth's velocities (the strings of layout objects: GetLayoutClass,
 UpdateLayoutClassSimpleGeometry, isysGroupForFirst / Exit), the driver itself (Y2's, the context hand-over for those).
+
+### 6.2 The check (SOTC_T2_CHECK=1)
+
+Each T2b call: the native core on the regions it writes (Snap), its result kept, the regions put back, the old core on
+the same inputs (D1's flip + step, D1's velocities, DC2's constraint, Z2's string keep, Y2's strand solver, round 82's
+mesh, X1's nodeQuats), compared; T2b's result put back. Per item: floats compared, floats that differ, max abs, max rel
+(over |ref| >= 1e-3), **above** = floats with |mine - ref| > 1e-5 x max(1, |ref|), NaN; integer words exact (the flip byte
+and the row records; for the strands the anchor vector); VU0's R after the step compared (`R bad`); the host pin bones
+compared with the guest buffer (`bones stale`); the sine table (`sin stale`). `[t2bdev]` lines every SOTC_T2_LOG frames.
+
+### 6.3 Results (build p1, Vita3K 222 MHz, own tree `../vita3k-celosia-t2b`, muted, Load Game from the console card)
+
+Gates: 0 errors; `spalign.py` 0 sp-based :128/:256 NEON accesses (of 3 467); `sotc_vita_elf_room` 0001e000; no
+"segment 1 overlaps". Runs in `build/agent-scratch/t2b/runs/`.
+
+| run | route | switches | frames | reached |
+|---|---|---|---:|---|
+| cR_1 | ride7 | T2 + T2b, check | 15 558 | mounted Agro (frame 6 679) |
+| cL_1 | lake6 | T2 + T2b, check | 13 458 | in the lake, swimming |
+| cS_1 | shrine | T2 + T2b, check | 13 878 | the altar with Mono |
+| nR_1 | ride7 | T2 + T2b | 17 538 | mounted Agro (frame 9 313) |
+| kR_1 | ride7 | SOTC_T2B=0 | 17 778 | mounted Agro (frame 6 718); `[t2b] on 0` |
+
+Deviation (end of each check run; R bad 0, bones stale 0, sin stale 0, exact-bad 0, NaN 0 everywhere; 0 declines):
+
+| item | run | floats | differ | max abs | max rel | above |
+|---|---|---:|---:|---:|---:|---:|
+| step | ride / lake / shrine | 45.2 M / 38.4 M / 18.0 M | 109 335 / 6 952 / 23 669 | 2.4e-4 | 2.9e-5 / 2.9e-6 / 7.1e-6 | 0 |
+| velocity | all | 12.2 M / 10.4 M / 4.8 M | 0 | 0 | 0 | 0 |
+| constraint | all | (no call: every cloth on these routes has a whole-set callback) | | | | |
+| string keep | ride / lake / shrine | 797 k / 678 k / 323 k | 4 968 / 662 / 224 | 3.1e-5 / 1.2e-4 / 3.1e-5 | 2.6e-4 / 9.7e-6 / 9.5e-7 | 3 / 0 / 0 |
+| strands | ride / lake / shrine | 2.74 M / 2.34 M / 1.11 M | 171 565 / 144 136 / 38 662 | 5.5e-4 / 2.9e-2 / 4.9e-4 | 2.5e-2 / 1.9e-3 / 8.0e-6 | 14 941 / 13 242 / 0 |
+| mesh | all | 83.0 M / 40.6 M / 37.0 M | 6.1 M / 3.1 M / 2.8 M | 3.0e-7 | 3.6e-7 | 0 |
+| nodes (game logic) | ride / lake / shrine | 14.6 M / 7.9 M / 8.1 M | 393 102 / 34 684 / 236 276 | 2.4e-7 / 1.2e-7 / 1.2e-7 | 3.4e-7 / 1.9e-7 / 1.9e-7 | 0 |
+
+The strand solver's "above" (0.5 % of its floats riding, 0.6 % in the lake) are mantle points where a last-bit
+difference flips one of its decisions (inside / outside the 0.2 cylinder, the length keep's limit), so the point is
+pushed in one run and not in the other; picture only, the next step starts from T2b's points. T2's own check in the same
+runs: pose / layout / skin / keys / palette 0 bad.
+
+Calls a frame riding (cR_1's last `[t2b]` line): step 22, velocity 6, string keep 14, strands 2, mesh 11, nodes 12.9;
+94 cloths converted in the run, 0 stale; pin bones from the host character 255 194, from the guest buffer 57 016 (the
+latter: owners whose last layout T2 did not publish, e.g. before their first T2 layout).
+
+Shots looked at: cR_1 t0540 (Wander on Agro galloping by the shrine wall: the cape streaming back, the reins in his hand,
+Agro's tail and mane, both bodies whole), nR_1 t0600 (the gallop on the plain: legs mid-stride, cape and tail), cL_1 t0360
+(Wander swimming in the lake, the splash round him, the HUD), cS_1 t0420 (Wander at the altar with his cape and hair,
+Mono lying on it). No torn or exploded cloth, no missing reins, no broken limbs.
+
+Console: not measured (no console gate). Package `build/agent-scratch/t2b/` (README, `celosia-t2b.vpk`,
+`pkg/eboot.bin`, `pkg/env-t2b-on.txt` / `env-t2b-off.txt`), not installed.
+
+### 6.4 Markers (tools/t2_markers.py)
+
+The default path's functions for these parts, before (b5042ee) and after:
+
+| function | ram | ctx | acc | mac | call | before -> after |
+|---|---:|---:|---:|---:|---:|---|
+| `entryDynamicsY2` (the cloth driver, still PS2) | 55 -> 60 | 86 | 47 | 2 | 6 | 196 -> 201 (the T2b calls pass guest arguments) |
+| `clothFlipD1Core` + `clothStepD1Core` + `d1pin` + `d1apply` | 61 | 0 | 0 | 60 | 0 | 121 -> off the default path |
+| `velocityD1Core` | 4 | 0 | 0 | 7 | 0 | 11 -> off |
+| `z2::stringKeep` + `lengthKeep` + `xform` | 25 | 0 | 0 | 45 | 0 | 70 -> off |
+| `y2::strands` + `keep` / `cylinder` / `rotX` / `transF` / `wave` + `axisDirZYQ` | 46 | 0 | 0 | 15 | 0 | 61 -> off |
+| `clothMeshA9` | 30 | 4 | 0 | 0 | 0 | 34 -> off |
+| `nodeQuats` | 6 | 10 | 0 | 7 | 0 | 23 -> off |
+| `t2::clothStep / clothVelocity / clothConstrain / stringKeep / strands / clothMesh / normalizeNodes` (+ helpers) | 0 | 0 | 0 | 0 | 0 | new, native |
+| `t2c::flipStep / velocity / constrain / keep / strands / mesh` (boundary) | 26 / 8 / 10 / 16 / 39 / 15 | 0 / 0 / 0 / 0 / 0 / 9 | 0 | 1 / 1 / 0 / 0 / 0 / 0 | 0 | new: 27 / 9 / 10 / 16 / 39 / 24 |
+| `t2c::convert / entryFor / views / sinTable` (once / per frame) | 33 / 4 / 3 / 5 | 0 | 0 | 0 | 0 | new: 45 |
+| `x1geo::nodesT2b` (boundary) | 2 | 6 | 0 | 0 | 0 | new: 8 |
+
+Per call on the default path (driver + cores + boundary, the conversion counted too): **517 -> 379** markers (the driver
+196 -> 201, the replaced cores 320 -> 0, the new boundary 0 -> 178). The old cores are still in the source (the decline
+path, `SOTC_T2B=0`, the check's reference), so the file-level total of the subsystem goes up by the boundary's markers;
+none of their readers is gone yet (the driver, the reins' callbacks, the type-1 strings and the mesh's recompiled tail
+still read the row records and the buffers), so nothing was deleted this round.
+
+### 6.5 What is left (plan)
+
+- The cloth driver itself (getClothDynamics, Y2's entryDynamicsY2) as a native driver over t2::Cloth: needs the reins'
+  collisions (013978E8 / 013976B8, D2's walks: picture only), the hanging strip (01397110) and the type-1 strings
+  (GetLayoutClass / UpdateLayoutClassSimpleGeometry / the group walk) native; then the row-record publish can go except
+  for the mesh's recompiled tail (it reads the rows' position words).
+- ExecCharaGeometry (X1's body, still 273 / 225 / 119 / 17 / 2): the root quaternion slerp (+0x470 / +0x480) and the gaze
+  blend (+0x710) are pure quaternion math (next, with the same deviation check); CalcNodeInterp, IK, root dynamics,
+  the gaze motions and the motion state machine as planned in section 5 (B, C, E, F).
