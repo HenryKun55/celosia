@@ -27,7 +27,7 @@ namespace t1
 
     namespace
     {
-        constexpr bool kDefaultOn = false; // T1 default: on only once proven (flipped when the Vita3K checks pass)
+        constexpr bool kDefaultOn = true; // T1 default: on (proven in Vita3K: docs/decomp_t1.md section 2); SOTC_T1=0 turns it off
 
         // Read lazily (env.txt is in the environment only once the runtime started): the first call is endFrame's.
         bool g_on = false, g_check = false;
