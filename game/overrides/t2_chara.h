@@ -219,6 +219,69 @@ namespace t2
     };
     float strands(const Cloth &c, float *const *pos, const StrandIn &in);
 
+    // ---- the rest of the cloth driver (round T2c; t2_cloth.cpp) -------------------------------------------------------
+    // The reins' three cylinders (gamecore_sub_013978E8): the shapes block as the game lays it out (0x190 bytes: per
+    // cylinder the to-world rows then the to-local rows, then the three radii^2). Every point after its row's first: in
+    // the first cylinder's frame when its z < 0, else the second's when its z < 0, else the third's; pushed out to the
+    // radius, then kept within the row's length of the point before it (row 0's limits).
+    struct ClothShapes
+    {
+        float backA[16], toA[16], backB[16], toB[16], backC[16], toC[16];
+        float r2[3];
+        float pad;
+    };
+    static_assert(sizeof(ClothShapes) == 0x190, "ClothShapes");
+    void clothThree(const Cloth &c, float *const *pos, const ClothShapes &s);
+    // The bridle's frame (gamecore_sub_013976B8): the head's matrix moved by (0, 0, -0.43) and turned -0x4800 about x.
+    void clothHeadFrame(const float head[16], const float *sinTable, float frame[16]);
+    // The bridle against the head: the points pushed out of the frame's cylinder (radius 0.5), then the length keep.
+    void clothHead(const Cloth &c, float *const *pos, const float frame[16]);
+    // A hanging strip's pass (gamecore_sub_01397110, Agro's band) on row 0: the free points limited in the block's local
+    // frame, the first held point and the last at the attachment (attach: GetGeometryPointerPosition's xyz when attachXyz,
+    // w 1), clothmath_doubleTensionMove forward and back, the held tail.
+    struct ClothPass
+    {
+        float toWorld[16], toLocal[16];
+        float minX, zBack;
+        int32_t scale, held;
+        float attach[4];
+        bool attachXyz;
+    };
+    void clothPass(const Cloth &c, float *const *pos, const ClothPass &in);
+
+    // getClothDynamics as a native driver: the flip (s.parity, the row pointers by it), the step, the whole-set callback
+    // (kind), the velocities. s: the cloth's host state (the parity, the rows' buffers; pos / before: scratch the flip
+    // fills). Type-0 cloths only (a type-1 cloth's velocities move layout objects: still the old path).
+    enum class ClothCb : uint8_t
+    {
+        kConstrain, // no callback: the length constraint
+        kStrands,   // Wander's mantle
+        kKeep,      // Wander's fringe
+        kThree,     // the reins against the horse
+        kHead,      // the bridle against the head
+        kPass,      // Agro's band
+    };
+    struct ClothState
+    {
+        uint8_t parity = 0;
+        float **bufA = nullptr, **bufB = nullptr, **vel = nullptr, **nrm = nullptr, **pos = nullptr, **before = nullptr;
+    };
+    struct ClothDynIn
+    {
+        const float *bones = nullptr; // the pins' bone matrices (16 floats a bone)
+        ClothWind wind{};
+        bool full = false;
+        float dt = 0, invDt = 0;
+        ClothCb kind = ClothCb::kConstrain;
+        const ClothShapes *three = nullptr;
+        const float *headFrame = nullptr;
+        const ClothPass *pass = nullptr;
+        const StrandIn *strand = nullptr;
+        float *strandY = nullptr; // the strand solver's anchor y (out)
+        const float *keepToLocal = nullptr, *keepToWorld = nullptr;
+    };
+    void clothDynamics(const Cloth &c, ClothState &s, const ClothDynIn &in, uint32_t &rng, bool &rngUsed);
+
     // ---- ExecCharaGeometry's node quaternions (round T2b; t2_cloth.cpp) ----------------------------------------------
     // Game logic (they feed the pose): plain IEEE (1 / sqrt instead of VU0's RSQRT), the deviation measured by the check.
     // Each of the n quaternions (4 floats) scaled to unit length: s = ((x^2 + y^2) + z^2) + w^2, q x 1 / sqrt(s) (s 0:
@@ -228,4 +291,5 @@ namespace t2
     // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
     bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
     bool t2bOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)
+    bool t2cOn(); // SOTC_T2C (default on with T2b; SOTC_T2C=0 the round's kill switch)
 }

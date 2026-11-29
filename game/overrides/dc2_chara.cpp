@@ -2236,10 +2236,11 @@ namespace dc2
         ctx->pc = static_cast<uint32_t>(back);
     }
     void entryDynamicsY2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round Y2 (y2_dynamics.inc)
+    void entryDynamicsT2c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round T2c (y2_dynamics.inc)
     void entryDynamicsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (y2::on())
-            entryDynamicsY2(rdram, ctx, runtime);
+            entryDynamicsT2c(rdram, ctx, runtime);
         else if (d1::on())
             entryDynamicsD1(rdram, ctx, runtime);
         else

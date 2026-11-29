@@ -468,3 +468,209 @@ namespace t2
         return k;
     }
 }
+
+// =====================================================================================================================
+// Round T2c (SOTC_T2C=0 the round's kill switch; docs/decomp_t2.md section 7): the rest of getClothDynamics as native
+// C++: the reins' two collision walks (gamecore_sub_013978E8 / 013976B8), the hanging strip's pass (gamecore_sub_01397110:
+// Agro's band) with clothmath_doubleTensionMove, and the driver itself (the flip, the step, the whole-set callback, the
+// velocities) over a t2::Cloth. Plain IEEE (round to nearest, 1 / sqrt, IEEE sqrt / divide, no operand clamps); the
+// deviation from the PS2-shaped driver is measured by the check (t2b_cloth.inc, [t2cdev] lines).
+// =====================================================================================================================
+namespace t2
+{
+    namespace cl
+    {
+        // The point (at pp) pushed out of a frame's vertical cylinder of radius^2 r2 (a: the point in the frame) and taken
+        // back by back: round 122's / D2's plain walk (x^2 + y^2 < r2: xy scaled by sqrt(r2 / d2)).
+        inline __attribute__((always_inline)) void cylinderR2(float *pp, V a, float r2, const Mat &back)
+        {
+            const float x = ln<0>(a), y = ln<1>(a);
+            const float d2 = x * x + y * y;
+            if (!(d2 < r2))
+                return;
+            const float k = std::sqrt(r2 / d2);
+            st(pp, apply(back, V{x * k, y * k, ln<2>(a), ln<3>(a)}));
+        }
+        // clothmath_doubleTensionMove(p, a1, a2): p kept within 1 / maxInv of a2, pulled towards a1 when farther than
+        // sqrt(len2) (by 1 - (1 - (|e| - length) / |e|)^2 of the way), then kept again.
+        inline __attribute__((always_inline)) void tension(float *pp, const float *pa1, const float *pa2, float len2, float length, float maxInv)
+        {
+            const V a2 = ld(pa2);
+            V p = ld(pp);
+            auto keep = [&]()
+            {
+                const V d = vsubq_f32(p, a2);
+                const float q = rsq(sumSq(d));
+                if (q < maxInv)
+                    p = sel(a2, vaddq_f32(a2, vmulq_f32(d, vdupq_n_f32(length * q))), kXYZ);
+            };
+            keep();
+            const V a1 = ld(pa1);
+            const V e = sel(a1, vsubq_f32(a1, p), kXYZ);
+            const float e2 = sumSq(e);
+            if (len2 < e2)
+            {
+                const float l = std::sqrt(e2);
+                float f = 1.0f - (l - length) / l;
+                f = f * f;
+                p = sel(p, vaddq_f32(p, vmulq_f32(e, vdupq_n_f32(1.0f - f))), kXYZ);
+                keep();
+            }
+            st(pp, p);
+        }
+    }
+
+    // ---- gamecore_sub_013978E8: the reins against the horse's three cylinders ----------------------------------------
+    void clothThree(const Cloth &c, float *const *pos, const ClothShapes &s)
+    {
+        const Mat toA = load(s.toA), backA = load(s.backA), toB = load(s.toB), backB = load(s.backB), toC = load(s.toC), backC = load(s.backC);
+        const float length = c.length, limit = c.maxInv;
+        for (int r = 0; r < c.rows; ++r)
+        {
+            float *prev = pos[r];
+            for (int k = 1; k < c.cols; ++k, prev += 4)
+            {
+                float *at = prev + 4;
+                const V p = ld(at);
+                const V a = apply(toA, p);
+                if (ln<2>(a) < 0.0f)
+                    cylinderR2(at, a, s.r2[0], backA);
+                else
+                {
+                    const V b = apply(toB, p);
+                    if (ln<2>(b) < 0.0f)
+                        cylinderR2(at, b, s.r2[1], backB);
+                    else
+                        cylinderR2(at, apply(toC, p), s.r2[2], backC);
+                }
+                keepAt(at, prev, length, limit);
+            }
+        }
+    }
+
+    // ---- gamecore_sub_013976B8: the bridle against the head ----------------------------------------------------------
+    void clothHeadFrame(const float head[16], const float *sinTable, float frame[16])
+    {
+        // iosTransMatrixF(head, 0, 0, -0.43), then iosMulRotMatrixXInt16(-0x4800)
+        const Mat f = rotX(sinTable, transF(head, 0.0f, 0.0f, fb(0xBEDC28F5u)), -0x4800);
+        for (int i = 0; i < 4; ++i)
+            st(frame + 4 * i, f.r[i]);
+    }
+    void clothHead(const Cloth &c, float *const *pos, const float frame[16])
+    {
+        const Mat back = load(frame), to = inverse(back);
+        const float length = c.length, limit = c.maxInv, r2 = 0.25f;
+        for (int r = 0; r < c.rows; ++r)
+        {
+            float *prev = pos[r];
+            for (int k = 1; k < c.cols; ++k, prev += 4)
+            {
+                float *at = prev + 4;
+                cylinderR2(at, apply(to, ld(at)), r2, back);
+                keepAt(at, prev, length, limit);
+            }
+        }
+    }
+
+    // ---- gamecore_sub_01397110: a hanging strip's pass (Agro's band) ------------------------------------------------
+    void clothPass(const Cloth &c, float *const *pos, const ClothPass &in)
+    {
+        float *pts = pos[0];
+        const int n = c.cols, held = in.held;
+        const float length = c.length, maxInv = c.maxInv, len2 = length * length;
+        const Mat toWorld = load(in.toWorld), toLocal = load(in.toLocal);
+        const float kMin = fb(0x3E13DD97u), hangX = fb(0x3EC28F5Cu);
+        // 1. the free points into the local frame, limited, and back
+        if (n != 2)
+        {
+            const float scale = static_cast<float>(in.scale), minXs = in.minX * scale;
+            for (int i = 1; i <= n - 2; ++i)
+            {
+                float *at = pts + 4 * i;
+                float L[4];
+                st(L, apply(toLocal, ld(at)));
+                if (L[0] * scale < minXs)
+                    L[0] = in.minX;
+                const float yb = in.zBack + L[1];
+                L[2] = L[2] - yb;
+                float r2 = L[0] * L[0] + L[2] * L[2];
+                if (r2 < kMin)
+                {
+                    const float k = std::sqrt(kMin / r2);
+                    L[0] *= k;
+                    L[2] *= k;
+                }
+                const float z = L[2] + yb;
+                L[2] = z;
+                if (in.zBack < z)
+                {
+                    if (0.0f < L[1])
+                        L[0] = scale * hangX;
+                    else
+                    {
+                        r2 = L[0] * L[0] + L[1] * L[1];
+                        if (r2 < kMin)
+                        {
+                            const float k = std::sqrt(kMin / r2);
+                            L[0] *= k;
+                            L[1] *= k;
+                        }
+                    }
+                }
+                st(at, apply(toWorld, ld(L)));
+            }
+        }
+        auto attach = [&](float *out)
+        {
+            if (in.attachXyz)
+                std::memcpy(out, in.attach, 12);
+            out[3] = 1.0f;
+        };
+        // 2. the first held point at the attachment, the tension walks
+        const int first = n - 1 - held;
+        attach(pts + 4 * first);
+        for (int i = 1; i <= first - 1; ++i)
+            tension(pts + 4 * i, pts + 4 * (i + 1), pts + 4 * (i - 1), len2, length, maxInv);
+        for (int i = first - 1; i >= 1; --i)
+            tension(pts + 4 * i, pts + 4 * (i - 1), pts + 4 * (i + 1), len2, length, maxInv);
+        // 3. the held tail: the last at the attachment, the held ones walked, the last within the rest length
+        if (held != 0)
+        {
+            attach(pts + 4 * (n - 1));
+            for (int j = n - held, s1 = held - 1; s1 >= 0; --s1, ++j)
+            {
+                if (s1 != 0)
+                    tension(pts + 4 * j, pts + 4 * (j + 1), pts + 4 * (j - 1), len2, length, maxInv);
+                else
+                    keepAt(pts + 4 * j, pts + 4 * (j - 1), length, maxInv);
+            }
+        }
+    }
+
+    // ---- getClothDynamics (0x11399e0): the driver ---------------------------------------------------------------------
+    void clothDynamics(const Cloth &c, ClothState &s, const ClothDynIn &in, uint32_t &rng, bool &rngUsed)
+    {
+        // the flip: this step's points are the buffer the step before was not
+        s.parity = static_cast<uint8_t>((s.parity + 1u) & 1u);
+        for (int i = 0; i < c.rows; ++i)
+        {
+            s.pos[i] = s.parity ? s.bufB[i] : s.bufA[i];
+            s.before[i] = s.parity ? s.bufA[i] : s.bufB[i];
+        }
+        const ClothRows r{s.pos, s.before, s.vel, s.nrm};
+        clothStep(c, r, in.bones, in.wind, in.full, in.dt, rng, rngUsed);
+        switch (in.kind)
+        {
+        case ClothCb::kConstrain: clothConstrain(c, r); break;
+        case ClothCb::kStrands: *in.strandY = strands(c, s.pos, *in.strand); break;
+        case ClothCb::kKeep:
+            if (c.cols >= 2)
+                stringKeep(s.pos[0] + 4, s.pos[0], c.length, c.maxInv, in.keepToLocal, in.keepToWorld);
+            break;
+        case ClothCb::kThree: clothThree(c, s.pos, *in.three); break;
+        case ClothCb::kHead: clothHead(c, s.pos, in.headFrame); break;
+        case ClothCb::kPass: clothPass(c, s.pos, *in.pass); break;
+        }
+        clothVelocity(c, r, in.invDt);
+    }
+}

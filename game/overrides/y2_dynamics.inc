@@ -645,4 +645,38 @@ namespace dc2
         }
         ctx->pc = static_cast<uint32_t>(GPR_U64(ctx, 31));
     }
+
+    // Round T2c (SOTC_T2C=0 the kill switch; t2b_cloth.inc): getClothDynamics' entry. The guest arguments (a0 the cloth,
+    // a1 the owner, a2 full, a3 the callback, t0 its word, f12 / f13 dt / 1 / dt) to the native driver; declined, or dt
+    // 0, or a check of Y2 / Z2 on: Y2's driver. What the context sees (as Y2's driver without a guest call): VU0's R
+    // (the step's draws), v0 = 1, pc = ra.
+    void entryDynamicsT2c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const uint32_t sp = GPR_U32(ctx, 29) - 0x40u;
+        const uint64_t cb = GPR_U64(ctx, 7);
+        if (t2::t2cOn() && ctx->f[12] != 0.0f && (cb >> 32) == 0u && !on() && sotc_decomp::hotList47On() && sotc_decomp::fastNativeOn() &&
+            sp < PS2_RAM_SIZE - 0x40u && !s8cloth::g_open && !ps2_worker::isShell(runtime) && !y2::checking() && !(z2::on() && z2::checking()))
+        {
+            const t2c::DynCall k{GPR_U32(ctx, 4), GPR_U32(ctx, 5), static_cast<uint32_t>(cb), GPR_U32(ctx, 8), sp, GPR_U64(ctx, 6) != 0u,
+                                 ctx->f[12], ctx->f[13]};
+            bool took;
+            if (__builtin_expect(t2::g_check, 0))
+                took = t2c::dynamicsCheck(rdram, ctx, runtime, k);
+            else
+            {
+                uint32_t r = rOf(ctx);
+                bool used = false;
+                took = t2c::dynamics(rdram, runtime, k, r, used);
+                if (took && used)
+                    setR(ctx, r);
+            }
+            if (took)
+            {
+                SET_GPR_U64(ctx, 2, 1u);
+                ctx->pc = GPR_U32(ctx, 31);
+                return;
+            }
+        }
+        entryDynamicsY2(rdram, ctx, runtime);
+    }
 } // namespace dc2
