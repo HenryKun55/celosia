@@ -1,0 +1,102 @@
+# Round T2: the characters' motion -> pose -> layout -> skinning chain as a native subsystem (SOTC_T2, on) (2026-11-28)
+
+Task force "everything the Vita way, nothing the PS2 way", round T2: the characters. The order (2026-11-28): no function
+counts as native while it touches guest RAM or guest addresses, R5900Context, the READ / WRITE / A*_R / A*_W accessors, the
+PS2 FPU / VU0 macros (FPU_*, PS2_V*, vu::, d1::), or calls guest code / the function table; data lives in host structs.
+No console measurement is needed for this work; correctness is proven in Vita3K.
+
+Base: main 95386b0. Code: `game/overrides/t2_chara.h` (the host data and the native API), `t2_core.cpp` (the native
+cores), `t2_bridge.cpp` (the PS2 boundary: conversion, gather, publish, the check, the log), hooks in
+`decomp_skeleton.cpp` (GetMotionMatrix's D3 core), `decomp_layout.cpp` (UpdateLayoutClassGeometry's D1 entry),
+`x1_charageo.cpp` (ExecCharaGeometry's bone products), `decomp_char122.cpp` (GetMotionFloatFrameNoCaribration's and
+GetMotionIntFrame's keys), `decomp_skinpal.cpp` (dispSkinned's palette). Tool: `tools/t2_markers.py` (the markers above,
+counted per function). Scratch, runs, package: `build/agent-scratch/t2/`.
+
+## 1. The design
+
+Two halves, apart on purpose.
+
+**The native subsystem** (`t2_chara.h`, `t2_core.cpp`): host structs and plain C++ / NEON over them.
+
+| host data | what | made |
+|---|---|---|
+| `t2::Skeleton` | the bones in the pose's visit order (pre-order), each with its parent's visit index (int16), a has-children byte, its bone index (where its outputs go) and its offset (4 floats), plus the extent and "every bone once" | converted once from the PS2 skeleton (bone records' links +0x30 / +0x34, offsets +0x10), per skeleton |
+| `t2::MotionClip` / `t2::Channel` | a motion's channels: the PS2 curve format resolved once to a kind (qword, unit, packed 9/9/9/4 with its shifts / lanes / sign bit, s16 xyz, s16 angle), the scales / offsets / axis as floats, the key words copied into one host block | converted once from the motion resource (formats +8, channel records +0x10, frames +4), per motion |
+| `t2::Character` | hot: its skeleton, bone count, the "scaled is this frame's layout output" flag; then the arena's arrays by bone index: normalised locals, quaternions, pose matrices, rigid inverses, scaled matrices, the two layout products, the local (bind) matrices, the inverse binds (converted once), the skinning matrices | one 16-byte-aligned allocation a character (`arena`), 544 bytes a bone, grown when a character's bone count grows |
+| `t2::PoseWork` | the pose's per-visit scratch (parent matrices / quaternions, the normalised locals, the quaternions before their normalisation) | allocated once |
+
+| native core | what | replaces (same float operations, same order) |
+|---|---|---|
+| `t2::pose` | every visited bone's matrix (parent x translate(offset x scale) x rotate(local)), quaternion and normalised local: pass 1 the locals normalised four at a time, pass 2 the walk along the parent chain, pass 3 the quaternions normalised four at a time | `s3chara::poseW2` (GetMotionMatrix's D3 core) |
+| `t2::layout` | UpdateLayoutClassGeometry's bone passes: rigid inverses, scaled matrices, scaled x diag(b) x bind, inverse(bind) x diag(a / b) x inverses | `decomp_layout::updateLayoutCore` (round 82's form) |
+| `t2::skin` | the skinning matrices: scaled[i] x invBind[i] | X1's `boneProducts` (round 82's chain) |
+| `t2::key`, `t2::sampleKeys` | a channel's key from the host clip; a motion's keys at frame k (+ frac, blended the short way round: the nearer key keeps its sign) | keys122's `decodeKey` / `decodeRange` (GetMotionFloatFrameNoCaribration), key136's `intKeys` (GetMotionIntFrame) |
+| `t2::palette` | the display palette: camera x skin[i], four columns a bone; the last bone's ACC | dispSkinned's D1 `paletteCore` (picture-only: the VU0 result clamps left out, finite data gives the same bits) |
+
+**The boundary** (`t2_bridge.cpp`; PS2 by construction): the adapters the unconverted code calls through. Each reads the
+call's arguments, finds / converts / validates the host data, gathers the per-frame inputs that unconverted code wrote,
+runs the core, and publishes the outputs where unconverted code still reads them:
+
+| output | PS2 buffer | unconverted readers | how it is published |
+|---|---|---|---|
+| pose matrices / quaternions / normalised locals | the call's a0 / a1 / a3 (class +0x158 / +0x154 / +0x2E8, or IK / fitting buffers) | sub-geometries, camera, IK and root fitting, the node getters (ccNodeQP), reins, the next frame's node interpolation | publish-on-write: the visited bones' entries copied after the core (the old path writes exactly these) |
+| layout outputs | +0x164 / +0x15C / +0x16C / +0x170 | collision, the past geometry, the display walk | publish-on-write |
+| scaled matrices -> skinning | +0x15C -> +0x160 | dispSkinned, body shadows | the layout's host `scaled` feeds `t2::skin` directly when X1's body calls the bone products straight after the layout (nothing runs between): **forwarded by handle**, no re-read; +0x160 published |
+| motion keys | the call's out buffer | node interpolation, IK, root fitting | publish-on-write (the caller's existing copy) |
+| palette | model +0x104 (and S14's host rows) | the renderer's skinning | publish-on-write |
+
+Validation of the converted data (a freed resource and another loaded at the same address): a skeleton's links and
+offsets are compared with the guest's once a game frame (S3's rule); a clip's header frame count, format bytes, channel
+pointers, the channel records' 0x24 bytes and qwords once a game frame (C1's rule), the curve table once a frame (a change
+drops every clip); an inverse bind's buffer address, count and its first and last rows every call (the full compare in
+check mode, counted as `invBind stale`). Clips live in a 4 MB budget (`SOTC_T2_CLIP_KB`), least recently used out.
+
+Declines (the old path runs, nothing written): not the game thread (lane 0), S3's kept bones / jobs / P1, ranges outside
+RAM or overlapping (the host arrays are distinct, overlapping guest buffers would read each other's new values in the old
+order), a skeleton the pose does not take (> 512 bones, depth > 96, a bone visited twice), a key outside the clip's block
+(index >= the header's frame count), a curve format the decode does not know, a bone count over 1024.
+
+## 2. The check (SOTC_T2_CHECK=1)
+
+Same thread, no helper thread, buffers allocated once. Every native call: the core runs into host memory first; then the
+old path runs on the same guest inputs (s3chara's pose as the D3 core selects it, `updateLayoutCore`,
+`pose82::boneProducts`, keys122's `decodeRange` / `intKeys`, the D1 `paletteCore`) and writes the guest buffers; the two
+are compared bit for bit (pose: every visited bone's matrix, quaternion and normalised local; layout: the four outputs
+and v0; skin: the 16 floats a bone; keys: every channel and GetMotionIntFrame's v0; palette: every row, the last bone's
+products and ACC); then T2 publishes its own outputs (so the check run plays T2's values, as a normal run does). Also
+counted: inverse binds that changed in place (`invBind stale`). `SOTC_T2_LOG=<frames>`: `[t2]` (calls a frame per part,
+items, declines, conversions / validations / stale / evictions) and `[t2chk]` (totals checked / bad).
+
+## 3. Results
+
+(filled in below after the runs)
+
+## 4. What is native now, what is still PS2
+
+(filled in below)
+
+## 5. The rest of the character pipeline: plan with sizes
+
+Sizes are estimates (new native lines + boundary lines, from the size of today's natives of each part); they are not
+measurements.
+
+**The blocker first (needs a decision).** Most of what is left feeds game logic (positions, collision, AI) and today runs
+PS2 arithmetic on purpose: VU0's round-toward-zero adds (`ps2VuAddK`), VU0's reciprocal square root (`ps2VuRsqrt`), the
+FPU's `FPU_*` ops and `ps2FpuDivide`, the result clamps. A native body uses IEEE float (round to nearest), so its last
+bits differ, and the order "anything that feeds game logic must match" then cannot hold bit for bit. Two ways: (a) keep
+those parts PS2 (they stay "still PS2" by the strict definition), or (b) accept a measured tolerance for logic (for
+example: the check compares positions / quaternions within 1e-5 relative over the ride / lake / shrine routes and the
+places stay in range), as round 82 already did for the pose (max 3e-6 rotation since 2026-11-07). Items B, C, E and F
+need (b) to become native; D does not (picture only).
+
+| # | part | what the native version is | readers left on the PS2 side | size (estimate) | blocked by |
+|---:|---|---|---|---|---|
+| A | publish fewer copies | the camera's node getters (ccNodeQP / motionNodeQP), the sub-geometries, the reins and the scripts' bone queries read the host `Character` by handle instead of +0x154 / +0x158 / +0x15C; the publish of those buffers then goes | scripts (until the script AOT), collision's +0x15C | ~600 + 300 | nothing |
+| B | node chain | ExecCharaGeometry steps 4-6 per character on host arrays: the node quaternions' normalisation (+0x2E8), CalcNodeInterp (the previous pose blended in), the root quaternion slerps, the option nodes, the gaze motions (0x10C6C80 and its worker, 0.28 ms console) | IK callbacks, scripts | ~1 500 + 400 | (b) |
+| C | IK | CalcNodeQuaternionWithIK and its callbacks (head / gaze, aim, foot IK with its collision search, attack, worm) as a native solver per IK record, the callbacks a switch on the record's kind instead of guest function pointers | collision (until native) | ~2 000 + 500 | (b), a native collision query API |
+| D | **cloth / strands** | a host `ClothGrid` per character: rows x cols points as SoA (velocity, position, the double buffer), pins as (bone index, offset) converted once, wind from the owner, VU0's R stream as a host generator whose state is gathered / published once a call; the step, the constraint, the velocities, the mesh (normals, vertices) and Z2's callbacks (reins, fringe, horse cloth) native; the mesh vertices published to the display's buffers. Picture only: IEEE allowed. Console weight ~2 ms (getClothDynamics 1.40 + clothVelocity 0.46 + GetClothDynamics 0.18, R1 run a3off) | DispCloth / the mesh records, bridle (reads Agro's head) | ~2 500 + 600 | nothing: **the recommended next round** |
+| E | root dynamics | xz and the charrootdyn helpers (slide, landing, water, nip / chain / plane, parent geometry) on a host character state, the collision finders through a native query API | collision, scripts | ~3 000 + 700 | (b), native collision |
+| F | motion state | the motion record (+0x1C0) as host state: current / blend chain / last motion as clip pointers, GetMotionFloatFrame's calibration, getBlendLastMotion, the motion step (0x10D1A10), Preprocess's key advance, the root motion offsets (GetMotionNodeBasePos / BaseQuaternion) | scripts (they set the motion handles), root dynamics | ~1 200 + 400 | (b) for the root offsets |
+| G | control / AI | charaCtrl, the control definitions, Y1's AI library | the script VM | with the script AOT round | the script VM |
+
+Order proposed: D (no blocker, the biggest weight), A, then B / F / C / E once (b) is decided.

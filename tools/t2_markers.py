@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 COLS = {
-    'ram': r'\brdram\b|\bram\b|\bm\.base\b|\bat\(|PS2_RAM_MASK|\brd(32|16|16s|f)\(|\bm\.(u32|s32|s16|u8|u16|f32|q|putq|put32|get|at)\b|\br\.(u32|s32|s16|u8|put8|put32|q)\b|\binRam\w*\(|\b0x0?1[0-9A-Fa-f]{6}u?\b',
+    'ram': r'\brdram\b|\bram\b|\bm\.base\b|\bat\(|PS2_RAM_MASK|\brd(32|16|16s|f)\(|\bm\.(u32|s32|s16|u8|u16|f32|q|putq|put32|get|at)\b|\br\.(u32|s32|s16|u8|put8|put32|q)\b|\binRam\w*\(|\bm\.(p|note|noteRead)\(|\bboneRange\(|\b0x0?1[0-9A-Fa-f]{6}u?\b',
     'ctx': r'\bctx\b|R5900Context',
     'acc': r'\b(READ|WRITE)\w*\(|\bA\d+_[RW]\w*\(|\bGPR_\w+\(|\bSET_GPR_\w+\(',
     'mac': r'\bFPU_\w+|\bPS2_V\w+|\bvu::|\bd1::',
