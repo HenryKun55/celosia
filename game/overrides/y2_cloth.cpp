@@ -593,6 +593,13 @@ namespace y2
         return true;
     }
 
+    // Round T2b: the solver's callees are the ones its native replacement (t2::strands) stands for.
+    bool strandsDomain(uint8_t *rdram, PS2Runtime *runtime)
+    {
+        return sotc_decomp::motionOn() && sitesOk(rdram) && char122::quat::on() &&
+               sotc_decomp::guestFunction(runtime, 0x001BC308u) == &decomp_quat::axisDirZYSw;
+    }
+
     bool strandsEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (g_ref)

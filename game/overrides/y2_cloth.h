@@ -41,6 +41,8 @@ namespace y2
     template <class Add>
     void strandsRegions(const uint8_t *rdram, uint32_t set, Add add);
 
+    // Round T2b: the strand solver's callees are the expected ones (its domain's callee tests).
+    bool strandsDomain(uint8_t *rdram, PS2Runtime *runtime);
     // The table entry's Y2 path (decomp_gc13b8dc8::strandsSw): true when Y2 ran the call (ctx: pc = ra).
     bool strandsEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 

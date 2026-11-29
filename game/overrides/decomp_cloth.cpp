@@ -25,6 +25,12 @@ namespace pose82
     bool clothMesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, uint32_t rows0, int32_t rows);
 }
 
+namespace t2cloth
+{
+    // Round T2b (t2b_cloth.inc): the two loops by the native mesh core. False: declined (the paths below).
+    bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, uint32_t rows0, int32_t rows);
+}
+
 namespace s8cloth
 {
     // Round S8 (s8_cloth.cpp): a cloth function entered by the game thread joins the queued cloth calls first.
@@ -101,7 +107,7 @@ namespace decomp_cloth
         const int32_t rows = static_cast<int32_t>(ram.u32(grid + 4u));
         // Round 82 (SOTC_POSE82): the two loops for the A9 (host pointers,
         // plain NEON, the mesh's layout read once).
-        if (!(sotc_decomp::pose82On() && pose82::clothMesh(rdram, ctx, o, grid, rows0, rows)))
+        if (!(sotc_decomp::lane(runtime) == 0 && t2cloth::mesh(rdram, ctx, o, grid, rows0, rows)) && !(sotc_decomp::pose82On() && pose82::clothMesh(rdram, ctx, o, grid, rows0, rows)))
         {
         for (int32_t r = 0; r < rows; ++r)
         {

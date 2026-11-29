@@ -349,6 +349,7 @@ namespace t2b
         uint32_t cls = 0;      // the guest class (the boundary's key)
         uint32_t matsAt = 0;   // its pose buffer (+0x158) as last seen: the pose finds its character by it
         uint32_t bindAt = 0;   // the inverse bind (+0x2D8) the host copy was made from
+        uint32_t scaledAt = 0; // the scaled buffer (+0x15C) T2's last layout published `scaled` to (T2b: c.scaledValid)
         int bindCount = 0;
         uint64_t used = 0;
         Character c;
@@ -379,6 +380,7 @@ namespace t2b
         c.invBind = m + 96 * cap;
         c.skin = m + 112 * cap;
         c.scaledFresh = false;
+        c.scaledValid = false;
     }
     CharEntry *charFor(uint32_t cls, int bones)
     {
@@ -403,6 +405,8 @@ namespace t2b
         arenaFor(lru->c, bones);
         lru->c.bones = bones;
         lru->c.scaledFresh = false;
+        lru->c.scaledValid = false;
+        lru->scaledAt = 0;
         ++g_charMade;
         return lru;
     }
@@ -513,7 +517,22 @@ namespace t2b
         g_layoutDone = false;
     }
 
+    // T2b: a layout of class o that T2 did not run (the old path writes its buffers): its host `scaled` is no longer theirs.
+    void layoutDeclined(uint32_t o)
+    {
+        for (int i = 0; i < kChars; ++i)
+            if (g_char[i].cls == o)
+                g_char[i].c.scaledValid = false;
+    }
+    bool layoutT2(uint8_t *ram, uint32_t o, uint32_t sp1, uint64_t &v0);
     bool layout(uint8_t *ram, uint32_t o, uint32_t sp1, uint64_t &v0)
+    {
+        if (layoutT2(ram, o, sp1, v0))
+            return true;
+        layoutDeclined(o);
+        return false;
+    }
+    bool layoutT2(uint8_t *ram, uint32_t o, uint32_t sp1, uint64_t &v0)
     {
         if (!on())
             return false;
@@ -611,9 +630,24 @@ namespace t2b
                 std::memcpy(at(ram, out80), c.out80, bytes);
         }
         c.scaledFresh = s04;
+        c.scaledValid = s04;
+        ce->scaledAt = s04 ? scaled : 0u;
         if (o == g_expect)
             g_layoutDone = true;
         return true;
+    }
+
+    // T2b's cloth pins: the class's host scaled matrices when they are what its scaled buffer at `at` holds (T2's last
+    // layout of it published them), with at least `bones` bones; else null (the caller reads the buffer).
+    const float *hostScaled(uint32_t cls, uint32_t at, int bones)
+    {
+        for (int i = 0; i < kChars; ++i)
+        {
+            const CharEntry &e = g_char[i];
+            if (e.cls == cls)
+                return e.c.scaledValid && e.scaledAt == at && e.c.cap >= bones && e.c.bones >= bones ? e.c.scaled : nullptr;
+        }
+        return nullptr;
     }
 
     // ---- ExecCharaGeometry's bone products (X1's body) -----------------------------------------------------------
@@ -640,6 +674,8 @@ namespace t2b
         {
             std::memcpy(c.scaled, at(ram, a), bytes);
             ++g_scaledGathered;
+            c.scaledValid = true; // (T2b) the host copy is the buffer at a now
+            ce->scaledAt = a;
         }
         c.scaledFresh = false;
         // the inverse binds: converted once per (buffer, count); its first and last rows compared each call

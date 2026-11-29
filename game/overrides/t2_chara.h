@@ -84,6 +84,7 @@ namespace t2
         int bones = 0;            // the class's bone count (+0x1B4)
         int cap = 0;              // bones the arena holds
         bool scaledFresh = false; // `scaled` is the layout's output of this frame's geometry, not yet republished by anyone else
+        bool scaledValid = false; // `scaled` is what the class's scaled buffer holds (T2's last layout of it published it; T2b's cloth pins read it)
         // arena arrays (16-byte aligned, by bone index)
         float *locals = nullptr;  // 4 a bone: the pose's normalised locals
         float *quats = nullptr;   // 4: the pose's quaternions
@@ -148,6 +149,77 @@ namespace t2
     // One channel's key `index` (false: outside the block).
     bool key(const Channel &c, uint32_t index, float out[4]);
 
+    // ---- cloth and strands (round T2b; t2_cloth.cpp) ------------------------------------------------------------------
+    // Picture only: plain IEEE float (round to nearest, 1 / sqrt), no VU0 emulation; the deviation from the PS2-shaped
+    // path is measured by the check (SOTC_T2_CHECK=1, [t2bdev] lines).
+    //
+    // A cloth, converted once from its grid: rows x cols points, the grid's constants, each row's two pin lists
+    // (bone index, offset) and its limits. The points themselves are float4 rows (position, the step before, velocity,
+    // normal) the caller hands in as row pointers (ClothRows): the cores never see where they live.
+    struct ClothPin
+    {
+        float offset[4];
+        int32_t bone;
+        int32_t pad[3];
+    };
+    struct ClothRowDef
+    {
+        uint16_t end0, endN; // the row's first point's pins: pin[end0 .. end0 + endN)
+        uint16_t top0, topN; // the other end's
+        float limLength, limMaxInv; // the strands' pair relaxation (the row's limit record), rows 0 .. rows - 2
+    };
+    struct Cloth
+    {
+        int rows = 0, cols = 0, type = 0;
+        float spread0 = 0, gravity = 0, damping = 0, spread = 0, windScale = 0;
+        float length = 0, maxInv = 0; // row 0's walk limits (the constraint, the strands' walk)
+        int maxBone = -1;             // the largest pin bone index
+        const ClothRowDef *row = nullptr;
+        const ClothPin *pin = nullptr;
+    };
+    struct ClothRows
+    {
+        float *const *pos;    // this step's points (4 floats a point), rows entries
+        float *const *before; // the step before
+        float *const *vel;    // the velocities
+        float *const *nrm;    // the normals (the mesh)
+    };
+    struct ClothWind
+    {
+        float v[4];     // the owner's wind vector
+        float strength; // its strength
+    };
+    // The step: gravity, the wind, the random push (rng: VU0's R as a 23-bit LFSR, three draws a point), the new points
+    // from the step before, then each row's two ends pinned to the bones (bones: 16 floats a bone, column-major rows as
+    // the layout writes them) and the difference spread down the row. rngUsed: true when a point drew.
+    void clothStep(const Cloth &c, const ClothRows &r, const float *bones, const ClothWind &w, bool full, float dt, uint32_t &rng, bool &rngUsed);
+    // The length constraint along each row (row 0's limits); type-0 cloths with no whole-set callback.
+    void clothConstrain(const Cloth &c, const ClothRows &r);
+    // The velocities: (position - before) x invDt, w 0.
+    void clothVelocity(const Cloth &c, const ClothRows &r, float invDt);
+    // A string point's length keep (Wander's fringe): point within the length of anchor; then, in the owner's frame
+    // (toLocal / toWorld: 16 floats), out of its 0.15 cylinder and the length again.
+    void stringKeep(float point[4], const float anchor[4], float length, float maxInv, const float toLocal[16], const float toWorld[16]);
+    // The mesh: each point's normal (row step x column step) into r.nrm, then every point's position and unit normal into
+    // the vertices (16 floats a vertex: the position at +12 floats... see t2_cloth.cpp; rowStride floats a row).
+    void clothMesh(const Cloth &c, const ClothRows &r, float *vertices, int rowStride);
+
+    // The strand solver (Wander's mantle): the strands relaxed in pairs, the two anchor frames on bones 10 and 0, the
+    // third frame when the second anchor is in front, the walk's length keep and cylinder pushes. sinTable: the quarter
+    // wave (0x4001 floats, 1/65536 turns). Returns the anchor vector's y as the solver leaves it (the global it writes).
+    struct StrandIn
+    {
+        const float *bone10, *bone0; // 16 floats each
+        float anchor[4];             // the global anchor vector (its y replaced by the solver)
+        float relA[4], relB[4];      // the third frame's two axis vectors
+        float axisZ[4], axisY[4];    // GetQuaternionByAxisDirZY's reference axes
+        float len0, len1, y0, y1;
+        int16_t scale, angle0, angle1;
+        const float *sinTable;
+    };
+    float strands(const Cloth &c, float *const *pos, const StrandIn &in);
+
     // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
     bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
+    bool clothOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)
 }
