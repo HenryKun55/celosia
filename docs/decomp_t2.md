@@ -282,7 +282,7 @@ The default path's functions for these parts, before (b5042ee) and after:
 | `t2c::convert / entryFor / views / sinTable` (once / per frame) | 33 / 4 / 3 / 5 | 0 | 0 | 0 | 0 | new: 45 |
 | `x1geo::nodesT2b` (boundary) | 2 | 6 | 0 | 0 | 0 | new: 8 |
 
-Per call on the default path (driver + cores + boundary, the conversion counted too): **517 -> 379** markers (the driver
+Per call on the default path (driver + cores + boundary, the conversion counted too): **516 -> 379** markers (the driver
 196 -> 201, the replaced cores 320 -> 0, the new boundary 0 -> 178). The old cores are still in the source (the decline
 path, `SOTC_T2B=0`, the check's reference), so the file-level total of the subsystem goes up by the boundary's markers;
 none of their readers is gone yet (the driver, the reins' callbacks, the type-1 strings and the mesh's recompiled tail
