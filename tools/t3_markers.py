@@ -47,7 +47,8 @@ def body(src, name):
     last = parts[-1]
     for m in re.finditer(r'(?m)^[^\n;]*\b' + re.escape(last) + r'\s*\(', src):
         line = m.group(0)
-        if re.match(r'\s*(?:return|if|while|for|else)\b', line) or '=' in line.split(last)[0]:
+        before = line.split(last)[0]
+        if re.match(r'\s*(?:return|if|while|for|else)\b', line) or '=' in before or '//' in before or re.match(r'\s*\*', before):
             continue
         if len(parts) > 1 and parts[-2] + '::' not in line and not re.search(r'(?:class|struct|namespace)\s+' + re.escape(parts[-2]) + r'\b', src[:m.start()]):
             continue
