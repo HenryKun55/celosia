@@ -14,6 +14,13 @@
 
 bool g_t1Frozen = false;
 
+#if defined(__vita__)
+// Round T1: the folded tests grew the text by ~90 KB and its end fell 0x1188 bytes below a 64 KB boundary (vita-elf-create:
+// "segment 1 overlaps"; sotc_native.cpp's sotc_vita_elf_room, kept at 0x1e000, explains the rule). This pad puts the end
+// about half a window (~28 KB) away from both boundaries, so the no-fold list (which shrinks the text) can change.
+extern "C" __attribute__((used)) const unsigned char sotc_t1_elf_pad[0x9200] = {1};
+#endif
+
 namespace t1
 {
     uint32_t g_allocFails = 0u;
