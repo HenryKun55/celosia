@@ -219,7 +219,13 @@ namespace t2
     };
     float strands(const Cloth &c, float *const *pos, const StrandIn &in);
 
+    // ---- ExecCharaGeometry's node quaternions (round T2b; t2_cloth.cpp) ----------------------------------------------
+    // Game logic (they feed the pose): plain IEEE (1 / sqrt instead of VU0's RSQRT), the deviation measured by the check.
+    // Each of the n quaternions (4 floats) scaled to unit length: s = ((x^2 + y^2) + z^2) + w^2, q x 1 / sqrt(s) (s 0:
+    // q x FLT_MAX, as VU0's RSQRT of 0 gives). Returns the last node's 1 / sqrt(s).
+    float normalizeNodes(float *q, int n);
+
     // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
     bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
-    bool clothOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)
+    bool t2bOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)
 }

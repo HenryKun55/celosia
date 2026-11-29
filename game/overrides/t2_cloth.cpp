@@ -437,4 +437,34 @@ namespace t2
         }
         return ln<1>(anchor);
     }
+
+    // ---- ExecCharaGeometry's node quaternions ---------------------------------------------------------------------------
+    float normalizeNodes(float *q, int n)
+    {
+        float k = 0.0f;
+        int i = 0;
+        for (; i + 4 <= n; i += 4)
+        {
+            // four at a time on transposed lanes: the same sums per node
+            const float32x4x4_t v = vld4q_f32(q + 4 * i);
+            const V s = vaddq_f32(vaddq_f32(vaddq_f32(vmulq_f32(v.val[0], v.val[0]), vmulq_f32(v.val[1], v.val[1])), vmulq_f32(v.val[2], v.val[2])),
+                                  vmulq_f32(v.val[3], v.val[3]));
+            float sl[4];
+            st(sl, s);
+            for (int j = 0; j < 4; ++j)
+            {
+                k = sl[j] > 0.0f ? rsq(sl[j]) : 3.40282347e38f;
+                float *p = q + 4 * (i + j);
+                st(p, vmulq_n_f32(ld(p), k));
+            }
+        }
+        for (; i < n; ++i)
+        {
+            float *p = q + 4 * i;
+            const float s = ((p[0] * p[0] + p[1] * p[1]) + p[2] * p[2]) + p[3] * p[3];
+            k = s > 0.0f ? rsq(s) : 3.40282347e38f;
+            st(p, vmulq_n_f32(ld(p), k));
+        }
+        return k;
+    }
 }

@@ -39,17 +39,17 @@ namespace t2
 {
     namespace
     {
-        signed char g_clothOn = -1;
+        signed char g_t2bOn = -1;
     }
-    bool clothOn()
+    bool t2bOn()
     {
-        if (__builtin_expect(g_clothOn < 0, 0))
+        if (__builtin_expect(g_t2bOn < 0, 0))
         {
             const char *e = std::getenv("SOTC_T2B");
-            g_clothOn = (on() && !(e && e[0] == '0')) ? 1 : 0;
-            std::fprintf(stderr, "[t2b] on %d\n", g_clothOn);
+            g_t2bOn = (on() && !(e && e[0] == '0')) ? 1 : 0;
+            std::fprintf(stderr, "[t2b] on %d\n", g_t2bOn);
         }
-        return g_clothOn != 0;
+        return g_t2bOn != 0;
     }
 }
 
@@ -84,9 +84,10 @@ namespace dc2
             kKeep,
             kStrands,
             kMesh,
+            kNodes, // ExecCharaGeometry's node quaternions (x1_charageo.cpp)
             kItems
         };
-        const char *const kItemName[kItems] = {"step", "velocity", "constrain", "keep", "strands", "mesh"};
+        const char *const kItemName[kItems] = {"step", "velocity", "constrain", "keep", "strands", "mesh", "nodes"};
         struct Dev
         {
             uint64_t checks = 0, floats = 0, differ = 0, above = 0, exactBad = 0, nan = 0;
@@ -135,6 +136,33 @@ namespace dc2
             }
             return fr;
         }
+        // n floats, mine against the old path's (ref): the deviation.
+        void devAdd(Dev &d, const uint8_t *mine, const uint8_t *ref, size_t bytes)
+        {
+            for (size_t i = 0; i + 4 <= bytes; i += 4)
+            {
+                float a, b;
+                std::memcpy(&a, mine + i, 4);
+                std::memcpy(&b, ref + i, 4);
+                ++d.floats;
+                if (std::memcmp(&a, &b, 4) == 0)
+                    continue;
+                ++d.differ;
+                if (std::isnan(a) || std::isnan(b))
+                {
+                    ++d.nan;
+                    ++d.above;
+                    continue;
+                }
+                const double ab = std::fabs(static_cast<double>(a) - b), rb = std::fabs(static_cast<double>(b));
+                if (ab > d.maxAbs)
+                    d.maxAbs = ab;
+                if (rb >= 1e-3 && ab / rb > d.maxRel)
+                    d.maxRel = ab / rb;
+                if (ab > 1e-5 * (rb > 1.0 ? rb : 1.0))
+                    ++d.above;
+            }
+        }
         // Mine (sn.mine) against the old run (in RAM now): the first `exact` regions byte for byte, the rest as floats.
         __attribute__((noinline)) void compare(const uint8_t *ram, const Snap &sn, size_t exact, Dev &d)
         {
@@ -151,29 +179,7 @@ namespace dc2
                         ++d.exactBad;
                     continue;
                 }
-                for (uint32_t i = 0; i + 4 <= x.second; i += 4)
-                {
-                    float a, b;
-                    std::memcpy(&a, mine + i, 4);
-                    std::memcpy(&b, now + i, 4);
-                    ++d.floats;
-                    if (std::memcmp(&a, &b, 4) == 0)
-                        continue;
-                    ++d.differ;
-                    if (std::isnan(a) || std::isnan(b))
-                    {
-                        ++d.nan;
-                        ++d.above;
-                        continue;
-                    }
-                    const double ab = std::fabs(static_cast<double>(a) - b), rb = std::fabs(static_cast<double>(b));
-                    if (ab > d.maxAbs)
-                        d.maxAbs = ab;
-                    if (rb >= 1e-3 && ab / rb > d.maxRel)
-                        d.maxRel = ab / rb;
-                    if (ab > 1e-5 * (rb > 1.0 ? rb : 1.0))
-                        ++d.above;
-                }
+                devAdd(d, mine, now, x.second);
             }
         }
         void putMine(uint8_t *ram, const Snap &sn)
@@ -398,7 +404,7 @@ namespace dc2
         // False: declined (nothing written; the old segments run). r: VU0's R in and out.
         bool flipStep(uint8_t *ram, uint32_t cloth, uint32_t owner, bool full, float dt, uint32_t &r, bool &rUsed)
         {
-            if (!t2::clothOn())
+            if (!t2::t2bOn())
                 return false;
             Entry *e = entryFor(ram, cloth);
             if (!e)
@@ -483,7 +489,7 @@ namespace dc2
         // A cloth this frame's flipStep converted and validated (the later segments need no new validation).
         inline Entry *entryNow(const uint8_t *ram, uint32_t cloth)
         {
-            if (!t2::clothOn())
+            if (!t2::t2bOn())
                 return nullptr;
             Entry *e = entryFor(ram, cloth);
             if (e)
@@ -717,9 +723,20 @@ namespace dc2
     } // namespace t2c
 } // namespace dc2
 
-// decomp_cloth.cpp's entry to the mesh.
+// decomp_cloth.cpp's entry to the mesh; x1_charageo.cpp's counts and deviation for the node quaternions.
 namespace t2cloth
 {
+    void nodesCounted(bool declined)
+    {
+        dc2::t2c::tick();
+        ++(declined ? dc2::t2c::g_declined : dc2::t2c::g_calls)[dc2::t2c::kNodes];
+    }
+    void nodesDev(const float *mine, const float *ref, int n)
+    {
+        dc2::t2c::Dev &d = dc2::t2c::g_dev[dc2::t2c::kNodes];
+        ++d.checks;
+        dc2::t2c::devAdd(d, reinterpret_cast<const uint8_t *>(mine), reinterpret_cast<const uint8_t *>(ref), static_cast<size_t>(n) * 16u);
+    }
     bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, uint32_t rows0, int32_t rows)
     {
         return dc2::t2c::mesh(ram, ctx, o, grid, rows0, rows);

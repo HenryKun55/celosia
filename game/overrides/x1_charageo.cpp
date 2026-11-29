@@ -32,6 +32,8 @@
 #include "runtime/ps2_memory.h"
 #include "runtime/native_tuning.h"
 
+#include "t2_chara.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -41,6 +43,18 @@
 namespace t2b // round T2 (t2_bridge.cpp): the native layout -> skinning chain's boundary
 {
     void expectLayout(uint32_t cls);
+}
+namespace t2
+{
+    extern bool g_check;
+}
+namespace t2cloth
+{
+    void nodesCounted(bool declined);
+    void nodesDev(const float *mine, const float *ref, int n);
+}
+namespace t2b
+{
     bool skin(uint8_t *ram, uint32_t cls, uint32_t out, uint32_t a, uint32_t b, int count);
 }
 namespace dc1mot
@@ -410,6 +424,39 @@ namespace x1geo
         ctx->vu0_q = qq;
         ctx->vu0_status = status;
         c_nodes.n += static_cast<uint64_t>(count);
+    }
+
+    // Round T2b: the node quaternions by the native core (t2::normalizeNodes, plain IEEE: the deviation measured with
+    // SOTC_T2_CHECK=1 against nodeQuats). The boundary: the buffer as host floats; VU0's vf14 / vf15 / Q as nodeQuats
+    // leaves them (the status flags not: no reader). False: declined (nodeQuats runs).
+    bool nodesT2b(R5900Context *ctx, const Mem<false> &m, uint32_t q, int32_t count)
+    {
+        const uint32_t at = q & PS2_RAM_MASK;
+        if (!t2::t2bOn() || count < 1 || count > 4096 || (q & 0xFu) != 0u || at < 0x1000u || at + static_cast<uint32_t>(count) * 16u > PS2_RAM_SIZE)
+        {
+            t2cloth::nodesCounted(true);
+            return false;
+        }
+        t2cloth::nodesCounted(false);
+        float *p = reinterpret_cast<float *>(m.base + at);
+        __m128 last;
+        std::memcpy(&last, p + 4 * (count - 1), 16);
+        float k;
+        if (__builtin_expect(t2::g_check, 0))
+        {
+            static float mine[4096 * 4];
+            std::memcpy(mine, p, static_cast<size_t>(count) * 16u);
+            k = t2::normalizeNodes(mine, count);
+            nodeQuats<false>(ctx, m, q, count); // the old path, in place
+            t2cloth::nodesDev(mine, p, count);
+            std::memcpy(p, mine, static_cast<size_t>(count) * 16u);
+        }
+        else
+            k = t2::normalizeNodes(p, count);
+        ctx->vu0_vf[14] = last;
+        std::memcpy(&ctx->vu0_vf[15], p + 4 * (count - 1), 16);
+        ctx->vu0_q = k;
+        return true;
     }
 
     // ---- the bone matrices: out[i] = a[i] x b[i] (the posed bone, scaled, times its inverse bind) ------------------------
@@ -1024,7 +1071,12 @@ namespace x1geo
                 if (n != 0)
                 {
                     const sotc_p2::Scope bracket(game ? g_idNodes : -1);
-                    nodeQuats<Log>(ctx, r, r.u32(c + 0x2E8u), n);
+                    bool done = false;
+                    if constexpr (!Log)
+                        if (sotc_decomp::lane(runtime) == 0)
+                            done = nodesT2b(ctx, r, r.u32(c + 0x2E8u), n); // round T2b: native
+                    if (!done)
+                        nodeQuats<Log>(ctx, r, r.u32(c + 0x2E8u), n);
                 }
             }
             SET_GPR_U64(ctx, 7, interp);
