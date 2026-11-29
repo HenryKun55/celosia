@@ -106,12 +106,13 @@ namespace dc2
             kDynThree,
             kDynHead,
             kDynPass,
+            kDynType1, // a type-1 cloth (the strings of layout objects), any callback
             kRoot, // ExecCharaGeometry's root quaternions (+0x470 / +0x480)
             kGaze, // and its gaze (+0x710)
             kItems
         };
         const char *const kItemName[kItems] = {"step", "velocity", "constrain", "keep", "strands", "mesh", "nodes",
-                                               "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass", "root", "gaze"};
+                                               "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass", "dyn-type1", "root", "gaze"};
         struct Dev
         {
             uint64_t checks = 0, floats = 0, differ = 0, above = 0, exactBad = 0, nan = 0;
@@ -751,7 +752,8 @@ namespace dc2
         // One gather (the cloth's conversion as T2b's, validated once a frame; the flip byte; the pins' bones; the wind;
         // the callback's inputs), the native driver, one publish (the flip byte and the row records' position / before
         // words: the mesh's recompiled tail, a type-1 cloth's path and the old driver read them; the strand solver's
-        // anchor y). Declined (nothing written): a type-1 cloth, a callback not in ClothCb, inputs outside RAM.
+        // anchor y). Declined (nothing written): a callback not in ClothCb (or none for a type-1 cloth), inputs outside
+        // RAM. A type-1 cloth (type1 true): the caller then walks its string of layout objects (z2d::type1, no rows).
         struct DynCall
         {
             uint32_t cloth, owner, callback, word, cbSp;
@@ -774,7 +776,7 @@ namespace dc2
         bool plan(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, DynPlan &p)
         {
             Entry *e = entryFor(ram, k.cloth);
-            if (!e || e->c.type == 1)
+            if (!e || (e->c.type == 1 && k.callback == 0u))
                 return false;
             const int need = e->c.maxBone + 1;
             const uint32_t owner = k.owner;
@@ -903,6 +905,8 @@ namespace dc2
             in.dt = k.dt;
             in.invDt = k.invDt;
             p.e = e;
+            if (e->c.type == 1)
+                p.item = kDynType1;
             return true;
         }
         // The native driver, then the publish.
@@ -930,11 +934,12 @@ namespace dc2
             if (p.in.kind == t2::ClothCb::kStrands)
                 std::memcpy(ram + kAnchor + 4u, &p.strandY, 4);
         }
-        bool dynamics(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, uint32_t &r, bool &rUsed)
+        bool dynamics(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, uint32_t &r, bool &rUsed, bool &type1)
         {
             DynPlan p;
             if (!plan(ram, runtime, k, p))
                 return false;
+            type1 = p.item == kDynType1;
             ++g_calls[p.item];
             run(ram, k, p, r, rUsed);
             return true;
@@ -943,11 +948,12 @@ namespace dc2
         // driver (Y2's, with T2b off for the call: D1's step / velocity, the callbacks' old cores or guest calls) from
         // the same context; compared (the flip byte and the records exact, the strands' anchor exact, the rest as floats;
         // VU0's R); the native result put back. false: declined (nothing written).
-        bool dynamicsCheck(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime, const DynCall &k)
+        bool dynamicsCheck(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime, const DynCall &k, bool &type1)
         {
             DynPlan p;
             if (!plan(ram, runtime, k, p))
                 return false;
+            type1 = p.item == kDynType1;
             ++g_calls[p.item];
             Entry &e = *p.e;
             Snap &sn = g_csnap;

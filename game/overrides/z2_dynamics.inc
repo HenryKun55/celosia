@@ -312,7 +312,7 @@ namespace dc2
 
         template <class Guest>
         bool type1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t cloth, int32_t rows, int32_t cols, float invDt, uint32_t driverSp,
-                   Guest &&guest)
+                   Guest &&guest, bool rowsVelocity = true)
         {
             const d1::Mem m{rdram};
             using sotc_decomp::jalTarget;
@@ -328,7 +328,8 @@ namespace dc2
             const bool nextHost = d1::on() && jalTarget(rdram, 0x01137800u) == kGroupNext && sotc_decomp::guestFunction(runtime, kGroupNext) == &decomp_group::groupForNextSw;
             const uint32_t up = sotc_decomp::relocated(rdram, 0x011377CCu, 0x011377D4u);
 
-            // ---- the rows' velocities ----------------------------------------------------------------------------
+            // ---- the rows' velocities (round T2c: rowsVelocity false, the native driver made them) ----------------
+            if (rowsVelocity)
             {
                 V4 vf5, vf6;
                 d1b::velocityD1Core(m, cloth, rows, cols, d1::splat(invDt), vf5, vf6);
