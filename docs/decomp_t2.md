@@ -175,3 +175,40 @@ need (b) to become native; D does not (picture only).
 | G | control / AI | charaCtrl, the control definitions, Y1's AI library | the script VM | with the script AOT round | the script VM |
 
 Order proposed: D (no blocker, the biggest weight), A, then B / F / C / E once (b) is decided.
+
+## 6. Round T2b: the cloths and strands, and the node quaternions, native (SOTC_T2B, on) (2026-11-29)
+
+Base: main b5042ee (round T2). The user's decision of 2026-11-29 (binding): game-logic math may use plain Vita float
+math (no VU0 round-to-zero, no VU0 RSQRT, no FPU_* emulation) as long as the deviation is measured and the gameplay
+stays the same. Kill switches: `SOTC_T2=0` (all of T2 and T2b), `SOTC_T2B=0` (only this round's parts).
+
+Code: `t2_chara.h` (the new host data and API), `t2_cloth.cpp` (the native cores), `t2b_cloth.inc` (the PS2 boundary
+and the check, included by `dc2_chara.cpp` for the old cores the check compares with), hooks in `y2_dynamics.inc` (Y2's
+getClothDynamics driver), `decomp_cloth.cpp` (the mesh), `x1_charageo.cpp` (the node quaternions), `t2_bridge.cpp`
+(the host scaled matrices handed to the cloth pins), `y2_cloth.cpp` (`strandsDomain`: the solver's callee tests).
+
+### 6.1 What is native
+
+| host data | what | made |
+|---|---|---|
+| `t2::Cloth` | a cloth's grid: rows, columns, type, the grid's constants (spread, gravity, damping, wind scale), row 0's walk limits, per row its two pin lists as (bone index, offset) and its pair-relaxation limit | converted once from the grid (+0x00 .. +0x2C), the row params (0x24 a row), the pin entries (0x20 each), the limit records; all those guest bytes compared once a game frame (a change: converted again) |
+| `t2::ClothRows` | the rows' point buffers (this step's, the step before, velocities, normals) as host pointers | resolved at the conversion; the flip picks this step's pair |
+| `t2::StrandIn` | the strand solver's inputs: the owner's bones 10 and 0, the anchor vector, the third frame's two axes, the reference axes, the parameter block, the sine table | gathered a call; the quarter-wave table converted once (four samples compared a frame, the whole table in the check) |
+| `t2::Character::scaledValid` | T2's host scaled matrices are what the class's +0x15C buffer holds (T2's last layout of it published them; cleared when T2 declines a layout of the class) | the cloth pins read the bones from there instead of the guest buffer |
+
+| native core | replaces (default path before T2b) | float math |
+|---|---|---|
+| `t2::clothStep` | D1's `clothStepD1Core` (manager_sub_011370E8: gravity, wind, the VU0 random push, the pins) | plain NEON; the same operations in the same order (D1's were plain NEON with result clamps): equal for finite data |
+| `t2::clothVelocity` | D1's `velocityD1Core` (manager_sub_01137640, type 0) | same |
+| `t2::clothConstrain` | DC2's `clothConstrain` (manager_sub_01137858, type 0, no whole-set callback) | 1 / sqrt instead of VU0 RSQRT |
+| `t2::stringKeep` | Z2's `stringKeep` (gamecore_sub_013BA790, Wander's fringe) | 1 / sqrt, IEEE sqrt / divide, no operand clamps |
+| `t2::strands` | Y2's `strands` (gamecore_sub_013B8DC8, Wander's mantle) with its callees (iosTransMatrixF, iosMulRotMatrixXInt16, GetQuaternionByAxisDirZY, the quaternion matrix) | 1 / sqrt, IEEE sqrt / divide, the quaternion matrix by the formula (the VU0 block's layout), no clamps |
+| `t2::clothMesh` | round 82's `clothMeshA9` (manager_sub_01137F78's two loops: the normals, the vertices) | 1 / sqrt instead of the Newton-refined estimate |
+| `t2::normalizeNodes` | X1's `nodeQuats` (ExecCharaGeometry's node quaternions, +0x2E8) | 1 / sqrt instead of VU0 RSQRT, IEEE adds instead of round-toward-zero: **game logic**, deviation measured |
+
+The VU0 R register (the random push) is game state shared with iosGetRandom: the native step draws the same 23-bit LFSR
+three times a point in the same order, so R after the step is the same (the check compares it).
+
+What still runs the old way inside the cloth driver: the reins' collisions (013978E8 / 013976B8, round D2's walks), the
+hanging strip's pass (01397110, Agro's cloth), a type-1 cloth's velocities (the strings of layout objects: GetLayoutClass,
+UpdateLayoutClassSimpleGeometry, isysGroupForFirst / Exit), the driver itself (Y2's, the context hand-over for those).
