@@ -340,16 +340,9 @@ namespace dc2
         }
         else
         {
-            // Round T2b: the flip and the step as native C++ (t2b_cloth.inc); declined: D1's cores.
-            uint32_t rT2 = s.r;
-            bool usedT2 = false;
-            if (dc2::t2c::flipStep(rdram, cloth, owner, full, dt, rT2, usedT2))
-            {
-                s.r = rT2;
-                s.rTouched = usedT2;
-            }
-            else
-                flipStep();
+            // (Round T2c: a cloth reaches this driver only when the native driver t2::clothDynamics declined it, or with
+            // SOTC_T2C=0; T2b's per-segment natives here were removed with it: D1's cores.)
+            flipStep();
             if (s.rTouched)
                 setR(ctx, s.r);
         }
@@ -434,15 +427,11 @@ namespace dc2
                 else
                     ++y2::g_st.strandsOld; // the old body both ways: not a check
             }
-            else if (!dc2::t2c::strands(rdram, runtime, cloth, owner, params) && !y2::strands(rdram, runtime, cloth, owner, params))
+            else if (!y2::strands(rdram, runtime, cloth, owner, params))
             {
                 ++y2::g_st.strandsOld;
                 guestCallback();
             }
-        }
-        else if (callback == z2::kCbKeep && !chk && !z2chk && dc2::t2c::keep(rdram, cloth, owner))
-        {
-            // Round T2b: the string keep as native C++.
         }
         else if (z2::Kind kind = z2::kThree; z2on && z2d::kindOf(callback, kind))
         {
@@ -507,10 +496,6 @@ namespace dc2
                 ++z2::g_st.fallback[kind];
                 guestCallback();
             }
-        }
-        else if (callback == 0u && !type1 && !chk && dc2::t2c::constrain(rdram, cloth))
-        {
-            // Round T2b: the constraint (no whole-set callback) as native C++.
         }
         else
         {
@@ -613,7 +598,7 @@ namespace dc2
         }
         else if (__builtin_expect(chk, 0))
             y2d::noteY2(2, y2d::segment(2, rdram, regionsCloth, velocity, guestVelocity), "memory", cloth);
-        else if (!dc2::t2c::velocity(rdram, cloth, invDt)) // round T2b: native first
+        else
             velocity();
 
         // ---- the exit -------------------------------------------------------------------------------------------
