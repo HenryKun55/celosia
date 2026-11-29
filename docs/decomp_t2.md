@@ -69,11 +69,86 @@ items, declines, conversions / validations / stale / evictions) and `[t2chk]` (t
 
 ## 3. Results
 
-(filled in below after the runs)
+Build p1 (`build/agent-scratch/t2/celosia-t2.vpk`, `.elf`): 0 errors; `spalign.py` 0 sp-based :128/:256 NEON accesses
+(of 3 470); `sotc_vita_elf_room` 0001e000; no "segment 1 overlaps".
+
+Vita3K, 222 MHz, own tree `../vita3k-celosia-t2`, muted, Load Game from the console card, the release defaults (no env
+besides the route, `SOTC_VITA_EAT_USER_MB=89`, the frame log). Runs in `build/agent-scratch/t2/runs/`.
+
+| run | route | T2 | frames | reached | check: calls compared (bad) |
+|---|---|---|---:|---|---|
+| cR_1 | ride7 | on + check | 16 218 | mounted Agro (frame 3 037) | pose 256 331 (0), layout 165 851 (0), skin 161 665 (0), keys 147 309 (0), palette 59 815 (0) |
+| cL_1 | lake6 | on + check | 14 838 | in the lake, swimming | pose 140 600 (0), layout 175 581 (0), skin 58 329 (0), keys 16 710 (0), palette 30 974 (0) |
+| cS_1 | shrine | on + check | 13 938 | the altar with Mono | pose 339 554 (0), layout 231 010 (0), skin 218 971 (0), keys 154 201 (0), palette 84 846 (0) |
+| nR_1 | ride7 | on | 18 318 | mounted Agro (frame 6 374) | (no check) |
+| kR_1 | ride7 | SOTC_T2=0 | KR_FRAMES | KR_REACHED | (T2 off: the old paths) |
+
+Every check: 0 bad, 0 `invBind stale`, 0 skeletons / clips stale, 0 declines (every call of the five parts went through
+T2). nR_1's last `[t2]` line (riding): a frame 17.0 poses (368 bones), 11.1 layouts (183), 11.1 skinning products (183),
+11.4 key samples (194 channels), 4.1 palettes (107 bones); 24 skeletons and 35 motion clips converted in the run, 78
+characters' arenas made; every skinning product took the layout's host output (190 358 from host, 0 gathered).
+
+Shots looked at: cR_1 t0300 / t0540 (Wander mounted on Agro by the shrine's wall: both bodies whole, the reins, hair),
+nR_1 t0600 (the gallop on the plain: Agro's legs mid-stride, the cape and tail flowing, Wander in the saddle), cL_1 t0360
+(Wander swimming in the lake, the ripples round him, the HUD), cS_1 t0420 (Wander standing at the altar with his cape and
+hair, Mono lying on the altar). No stretched or broken limbs, no missing cloth.
+
+Console: not measured this round (the order of 2026-11-28: no console gate). Package `build/agent-scratch/t2/` (README,
+`pkg/eboot.bin`, `pkg/env-t2-on.txt` / `env-t2-off.txt`), not installed. Estimate (estimativa): about neutral on the
+console, since the boundary's gathers and publishes cost about what the removed guest-shaped reads cost; the gain comes
+with section 5's items A and D.
 
 ## 4. What is native now, what is still PS2
 
-(filled in below)
+`tools/t2_markers.py` counts, per function, the markers of the strict definition (ram: guest RAM / addresses / guest loads
+and range checks; ctx: R5900Context; acc: READ / WRITE / A*_R / A*_W / GPR accessors; mac: FPU_* / PS2_V* / vu:: / d1::;
+call: guest calls / the function table). A function is native only with 0 in every column.
+
+**Before T2 (main 95386b0): the work each part did, and its markers**
+
+| function (file) | ram | ctx | acc | mac | call | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| `s3chara::poseW2` (s3_chara.cpp): the pose | 22 | 0 | 0 | 0 | 0 | still PS2 |
+| `decomp_layout::updateLayoutCore`: the layout | 18 | 0 | 0 | 1 | 0 | still PS2 |
+| `x1geo::boneProducts` (x1_charageo.cpp): the skinning matrices | 9 | 0 | 0 | 0 | 0 | still PS2 |
+| `char122::decodeKey`: a key | 54 | 0 | 0 | 0 | 0 | still PS2 |
+| `char122::keys::decodeRange`: a motion's keys at a float frame | 12 | 0 | 0 | 0 | 0 | still PS2 |
+| `char122::intKeys`: a motion's keys at an integer frame | 12 | 0 | 0 | 0 | 0 | still PS2 |
+| `decomp_skinpal::paletteCore`: the palette | 5 | 0 | 0 | 12 | 0 | still PS2 |
+
+**After T2: the same work, by the native cores (t2_core.cpp)**
+
+| function | ram | ctx | acc | mac | call | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| `t2::pose` | 0 | 0 | 0 | 0 | 0 | native |
+| `t2::layout` | 0 | 0 | 0 | 0 | 0 | native |
+| `t2::skin` | 0 | 0 | 0 | 0 | 0 | native |
+| `t2::key` | 0 | 0 | 0 | 0 | 0 | native |
+| `t2::sampleKeys` | 0 | 0 | 0 | 0 | 0 | native |
+| `t2::palette` | 0 | 0 | 0 | 0 | 0 | native |
+
+The old functions above are unchanged (their counts too): they now run only when T2 declines, with `SOTC_T2=0`, and as the
+check's reference.
+
+**The functions T2 touched or added on the PS2 side (before -> after)**
+
+| function | ram | ctx | acc | mac | call | verdict | why still PS2 |
+|---|---|---|---|---|---|---|---|
+| `decomp_skeleton::d3MotionMatrixCore` (hook) | 8 -> 9 | 0 | 0 | 4 | 0 | still PS2 | the D3 core: the quaternion stack's top, vf4, v0 for the guest caller |
+| `decomp_layout::updateLayoutClassGeometryD1` (hook) | 4 -> 5 | 8 -> 12 | 3 -> 6 | 1 | 0 | still PS2 | the guest entry: a0 / sp / v0 / returnTo |
+| `char122::keys::floatFrame` (hook) | 24 -> 26 | 11 | 4 | 0 | 0 | still PS2 | the guest entry: f12 / a0-a2 / f0 / v0 |
+| `char122::intKeysC1` (hook) | 12 -> 23 | 0 | 0 | 0 | 0 | still PS2 | the curve table word for v0, the range checks |
+| `decomp_skinpal::skinnedD1` (hook) | 33 -> 36 | 36 | 23 | 1 | 6 | still PS2 | the camera context guest call, the recompiled tail, the VU0 registers left |
+| `x1geo::body` (ExecCharaGeometry, hook) | 267 -> 272 | 224 | 119 | 17 | 2 | still PS2 | the whole driver (section 5, B) |
+| `t2b::pose / layout / skin / keys / palette / publishPalette` (new) | 29 / 39 / 15 / 2 / 4 / 3 | 0 | 0 | 0 / 1 / 0 / 0 / 0 / 0 | 0 | still PS2 | the boundary: gather from / publish to the PS2 buffers |
+| `t2b::convertSkeleton / sameSkeleton / convertClip / sameClip / clipFor` (new) | 10 / 5 / 27 / 11 / 9 | 0 | 0 | 0 | 0 | still PS2 | the one-time conversion and its per-frame validation |
+
+**Still PS2 in the character pipeline** (not touched by T2): the per-character driver (ExecCharaGeometry's body: the
+collision sphere, option nodes, the node quaternions' VU0 normalisation, root slerps, gaze direction, the queued
+callbacks, the cloth / anime table calls), CalcNodeInterp, CalcNodeQuaternionWithIK and the IK callbacks, root dynamics
+(xz, charrootdyn helpers), the gaze motions, the cloth and strands (step, constraint, velocity, mesh, reins / fringe /
+horse callbacks), the motion state machine (GetMotionFloatFrame's calibration, blends, the motion step, Preprocess),
+charaCtrl / AI. Section 5 says how each becomes native and what blocks it.
 
 ## 5. The rest of the character pipeline: plan with sizes
 
