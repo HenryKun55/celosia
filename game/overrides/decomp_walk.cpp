@@ -79,10 +79,6 @@
 #include "t3_display.h"
 #include "t3_ps2view.h"
 
-namespace decomp_layoutclass
-{
-    bool callsOk(const uint8_t *rdram); // round T3: GetLayoutClass's call-out cases' callees are the known ones
-}
 namespace decomp_light
 {
     void lightPassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round T3: the light pass's native body (its table slot)
@@ -308,6 +304,10 @@ namespace decomp_walk
     // guest call out of line. Same reads, same result: no switch.
     __attribute__((noinline)) uint32_t layoutClassCall(const G &g, uint32_t object, uint32_t site, uint32_t sp)
     {
+        // Round T3fix: the script / camera / light objects' class with no guest call (SOTC_T3=0: the guest call).
+        uint32_t cls;
+        if (t3view::on() && t3view::layoutClass(g.rdram, object, cls))
+            return cls;
         static sotc_decomp::NativeCount count("layoutClassCall");
         count.hit();
         g.a(4, object);
@@ -4170,18 +4170,12 @@ namespace decomp_walk
         return clipPart && sotc_decomp::walk83On() && clip83::checkMode() != 2 && runtime->guestFunctionAt(kClip) == clipLayoutObjModelSw;
     }
     // ClipLayoutObjModel through T3's native core (the PS2 view gathers and writes back); SOTC_T3_CHECK: the old
-    // callback runs and draws, the native result is compared with every word it left. `site` the walk's call site:
-    // 0x10f5504 the class's update slot (+0xd8, where the layout classes keep ClipLayoutObjModel: the old path the
-    // function table, D1's dispatcher), 0x10f5518 its clip slot (+0xdc: the old path the walk's direct native call).
-    __attribute__((noinline)) void t3Clip(const G &g, uint32_t object, uint32_t sp, bool chk, uint32_t site)
+    // callback runs and draws, the native result is compared with every word it left. The walk's call site is the
+    // class's update slot (+0xd8, 0x10f5504), where the layout classes keep ClipLayoutObjModel (the old path: the
+    // function table, D1's dispatcher); their clip slot (+0xdc) holds 0 (T3's p1 hook there met none in 9 runs).
+    __attribute__((noinline)) void t3Clip(const G &g, uint32_t object, uint32_t sp, bool chk)
     {
-        auto old = [&]()
-        {
-            if (site == 0x010F5518u)
-                g.callNative(clipLayoutObjModel, kClip, site, sp);
-            else
-                g.call(kClip, site, sp);
-        };
+        auto old = [&]() { g.call(kClip, 0x010F5504u, sp); };
         t3view::ClipPlan p;
         if (!t3view::clipPlan(g.rdram, object, p))
         {
@@ -4231,7 +4225,7 @@ namespace decomp_walk
     inline uint32_t t3First(const Ram m, uint32_t list)
     {
         if (t3view::list2Host(list))
-            return t3view::list2First(m.rdram);
+            return t3view::list2First();
         const uint32_t r = firstSortObj(m, list);
         if (__builtin_expect(t3view::list2Shadow(list), 0))
             t3view::list2CheckFirst(r);
@@ -4240,32 +4234,11 @@ namespace decomp_walk
     inline uint32_t t3Next(const Ram m, uint32_t list, uint32_t cur)
     {
         if (t3view::list2Host(list))
-            return t3view::list2Next(m.rdram, cur);
+            return t3view::list2Next(cur);
         const uint32_t r = nextSortObj(m, list, cur);
         if (__builtin_expect(t3view::list2Shadow(list), 0))
             t3view::list2CheckNext(cur, r);
         return r;
-    }
-    // GetLayoutClass (0x10f1a20) with no guest call, every case of its table: +0x20 / +0x90 / none, and the three
-    // call-out cases (0x10f1a60 GetScriptLayoutClass: +0x90; 0x10f1a70 the camera object, 0x10f1a88 GetLightClass:
-    // +0x20; decomp_layout.cpp's getLayoutClassFast) while their callees are the known ones. false: another word in
-    // the table (the caller declines).
-    inline bool t3LayoutClass(const Ram m, uint32_t object, uint32_t &cls)
-    {
-        const uint32_t index = static_cast<uint32_t>(m.u8(object + 8u)) - 9u;
-        cls = 0u;
-        if (index >= 0xEu)
-            return true;
-        switch (m.u32(kClassTable + index * 4u))
-        {
-        case 0x010F1A58u: cls = object + 0x20u; return true;
-        case 0x010F1A98u: cls = object + 0x90u; return true;
-        case 0x010F1AA0u: return true;
-        case 0x010F1A60u: cls = object + 0x90u; return decomp_layoutclass::callsOk(m.rdram);
-        case 0x010F1A70u:
-        case 0x010F1A88u: cls = object + 0x20u; return decomp_layoutclass::callsOk(m.rdram);
-        default: return false;
-        }
     }
     // SOTC_T3_CHECK: a PS2 sort list's order as the old code reads it against a host order.
     __attribute__((noinline)) bool t3SameOrder(const Ram m, uint32_t list, const uint32_t *order, int n, uint32_t *buf, const char *what)
@@ -4696,7 +4669,7 @@ namespace decomp_walk
                             // Round T3: the layout classes keep ClipLayoutObjModel in this slot (+0xd8), not in the
                             // clip slot (+0xdc, 0 for them): the native cull / LOD core here.
                             if (update == kClip && t3clip)
-                                t3Clip(g, s3, sp, t3chk, 0x010F5504u);
+                                t3Clip(g, s3, sp, t3chk);
                             else
                                 g.call(update, 0x010F5504u, sp);
                             if (wp) wprof::add('U', update, sotc_prof::ticks() - t0_);
@@ -4709,9 +4682,7 @@ namespace decomp_walk
                     {
                         g.a(4, s3);
                         const uint64_t t0_ = wprof::now();
-                        if (clip == kClip && t3clip)
-                            t3Clip(g, s3, sp, t3chk, 0x010F5518u);
-                        else if (clip == kClip)
+                        if (clip == kClip)
                             g.callNative(clipLayoutObjModel, kClip, 0x010F5518u, sp);
                         else
                             g.call(clip, 0x010F5518u, sp);
@@ -4847,10 +4818,10 @@ namespace decomp_walk
                     ++t3view::g_st.chkListBad;
             }
             // Every entry's layout class without a guest call (GetLayoutClass's table: the three plain cases and
-            // its script / camera / light cases, whose callees only add a constant: t3LayoutClass).
+            // its script / camera / light cases, whose callees only add a constant: t3view::layoutClass).
             bool plain = t3view::list2Begin(rdram, list2, t3w.shadow);
             for (int i = 0; i < n && plain; ++i)
-                plain = t3LayoutClass(m, m.u32(L.order1[i]), L.buf[i]);
+                plain = t3view::layoutClass(rdram, m.u32(L.order1[i]), L.buf[i]);
             if (plain)
             {
                 t3w.consumed = true;
@@ -5070,7 +5041,8 @@ namespace decomp_walk
                     light95(node);
                 if (nodes95.empty())
                     return;
-                const uint32_t index = m.u32(list + 16u);
+                const bool host95 = t3view::list2Host(list);
+                const uint32_t index = host95 ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + 16u);
                 std::vector<uint32_t> &reach = a9s ? g_a9sReach : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
                 std::vector<uint32_t> &all = a9s ? g_a9sAll : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
                 reach.clear();
@@ -5080,8 +5052,8 @@ namespace decomp_walk
                 for (uint32_t x = t3First(m, list); x != 0u && all.size() < 4096u; x = t3Next(m, list, x))
                     all.push_back(x);
                 if (t3view::list2Host(list) || t3view::list2Shadow(list))
-                    t3view::list2SetIndex(rdram, index); // (the host cursor too)
-                else
+                    t3view::list2SetIndex(index); // (the host cursor)
+                if (!host95)
                     m.put32(list + 16u, index);
                 for (const uint32_t x : all)
                     if (std::find(nodes95.begin(), nodes95.end(), x) != nodes95.end() && std::find(reach.begin(), reach.end(), x) == reach.end())
@@ -5108,7 +5080,7 @@ namespace decomp_walk
                     }
                     return resume(0x010F5710u);
                 }
-                if (pending95 && (static_cast<int32_t>(m.u32(list + 16u)) >= first95 || sotc_worker::done()))
+                if (pending95 && ((t3view::list2Host(list) ? t3view::list2Index() : static_cast<int32_t>(m.u32(list + 16u))) >= first95 || sotc_worker::done()))
                 {
                     late95::g_forced += sotc_worker::done() ? 0u : 1u;
                     insert95(s2);

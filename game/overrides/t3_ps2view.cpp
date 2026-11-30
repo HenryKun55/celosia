@@ -13,6 +13,11 @@
 #include <cstdlib>
 #include <cstring>
 
+namespace decomp_layoutclass
+{
+    bool callsOk(const uint8_t *rdram); // decomp_layout.cpp: GetLayoutClass's call-out callees are the known ones
+}
+
 namespace t3view
 {
     Stats g_st;
@@ -331,29 +336,18 @@ namespace t3view
         if (g_l2Shadow && !(nodeOk(node) && list2Pool().add(node, key)))
             g_l2Shadow = false;
     }
-    uint32_t list2First(uint8_t *rdram)
+    uint32_t list2First()
     {
         ++g_st.list2Reads;
-        const uint32_t r = list2Pool().first();
-        putIndex(rdram, static_cast<uint32_t>(list2Pool().cursor()));
-        return r;
+        return list2Pool().first();
     }
-    uint32_t list2Next(uint8_t *rdram, uint32_t cur)
+    uint32_t list2Next(uint32_t cur)
     {
         ++g_st.list2Reads;
-        t3::DrawList &l = list2Pool();
-        const int32_t before = l.cursor();
-        const uint32_t r = l.next(cur);
-        if (l.cursor() != before)
-            putIndex(rdram, static_cast<uint32_t>(l.cursor()));
-        return r;
+        return list2Pool().next(cur);
     }
-    void list2SetIndex(uint8_t *rdram, uint32_t index)
-    {
-        putIndex(rdram, index);
-        if (g_l2Host || g_l2Shadow)
-            list2Pool().setCursor(static_cast<int32_t>(index));
-    }
+    int32_t list2Index() { return list2Pool().cursor(); }
+    void list2SetIndex(uint32_t index) { list2Pool().setCursor(static_cast<int32_t>(index)); }
     void list2Publish(uint8_t *rdram)
     {
         if (!g_l2Host)
@@ -361,15 +355,38 @@ namespace t3view
         g_l2Host = false;
         ++g_st.list2Published;
         t3::DrawList &l = list2Pool();
-        uint32_t index;
-        std::memcpy(&index, rdram + g_list2 + 0x10u, 4);
         uint32_t buckets;
         std::memcpy(&buckets, rdram + g_list2, 4);
         std::memset(rdram + buckets, 0, static_cast<size_t>(l.buckets()) * 4u);
         for (int i = 0, n = l.size(); i < n; ++i)
             decomp_dl::addSortHost(rdram, g_list2, l.handleAt(i));
-        std::memcpy(rdram + g_list2 + 0x10u, &index, 4);
+        putIndex(rdram, static_cast<uint32_t>(l.cursor())); // the reading index as the host cursor left it
         l.end();
+    }
+
+    bool layoutClass(const uint8_t *rdram, uint32_t object, uint32_t &cls)
+    {
+        const uint32_t index = static_cast<uint32_t>(rdram[(object + 8u) & PS2_RAM_MASK]) - 9u;
+        cls = 0u;
+        if (index >= 0xEu)
+            return true;
+        switch (g32(rdram, kClassTable + index * 4u))
+        {
+        case 0x010F1A58u: cls = object + 0x20u; return true;
+        case 0x010F1A98u: cls = object + 0x90u; return true;
+        case 0x010F1AA0u: return true;
+        case 0x010F1A60u: cls = object + 0x90u; break;
+        case 0x010F1A70u:
+        case 0x010F1A88u: cls = object + 0x20u; break;
+        default: return false;
+        }
+        static signed char ok = -1; // (the callees are relocated module code: read once)
+        if (__builtin_expect(ok < 0, 0))
+            ok = decomp_layoutclass::callsOk(rdram) ? 1 : 0;
+        if (!ok)
+            return false;
+        ++g_st.classHost;
+        return true;
     }
     void list2End()
     {
@@ -411,8 +428,8 @@ namespace t3view
                      (unsigned long long)g_st.modelsConverted, (unsigned long long)g_st.modelsUnusable, g_models.used(),
                      (unsigned long long)g_st.tableClears, (unsigned long long)g_models.drops, (unsigned long long)g_st.listWalks,
                      (unsigned long long)g_st.listDeclined, (unsigned long long)g_st.listPublished, (unsigned long long)g_st.copyFallback);
-        std::fprintf(stderr, "[t3] list2 walks %llu published %llu live reads %llu\n", (unsigned long long)g_st.list2Walks,
-                     (unsigned long long)g_st.list2Published, (unsigned long long)g_st.list2Reads);
+        std::fprintf(stderr, "[t3] list2 walks %llu published %llu live reads %llu | classes on the host %llu\n", (unsigned long long)g_st.list2Walks,
+                     (unsigned long long)g_st.list2Published, (unsigned long long)g_st.list2Reads, (unsigned long long)g_st.classHost);
         if (checkOn())
             std::fprintf(stderr, "[t3chk] clips %llu bad %llu | list1 orders %llu bad %llu | list2 orders %llu bad %llu | list2 live reads %llu bad %llu\n",
                          (unsigned long long)g_st.chkClips, (unsigned long long)g_st.chkClipBad, (unsigned long long)g_st.chkLists,

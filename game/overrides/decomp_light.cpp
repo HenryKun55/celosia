@@ -1438,7 +1438,7 @@ namespace decomp_light
         uint32_t first() const
         {
             if (t3view::list2Host(list))
-                return t3view::list2First(m.rdram);
+                return t3view::list2First();
             const uint32_t r = firstPs2();
             if (__builtin_expect(t3view::list2Shadow(list), 0))
                 t3view::list2CheckFirst(r);
@@ -1447,7 +1447,7 @@ namespace decomp_light
         uint32_t next(uint32_t current) const
         {
             if (t3view::list2Host(list))
-                return t3view::list2Next(m.rdram, current);
+                return t3view::list2Next(current);
             const uint32_t r = nextPs2(current);
             if (__builtin_expect(t3view::list2Shadow(list), 0))
                 t3view::list2CheckNext(current, r);
@@ -1538,6 +1538,7 @@ namespace decomp_light
             return sotc_decomp::recompiled(kLightPass)(rdram, ctx, runtime);
         }
         const SortList sorted{m, list, fast};
+        const bool t3on = t3view::on();
         auto call = [&](uint32_t target, uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, frame); };
         // GetLayoutClass inline: 0 / the class for the three inline cases, 1 when the guest call is needed.
         auto inlineClass = [&](uint32_t object) -> uint32_t
@@ -1560,6 +1561,9 @@ namespace decomp_light
             const uint32_t lc = inlineClass(object);
             if (lc != 1u)
                 return lc;
+            uint32_t host; // round T3fix: the script / camera / light objects' class with no guest call (SOTC_T3=0: the call)
+            if (t3on && t3view::layoutClass(rdram, object, host))
+                return host;
             SET_GPR_U32(ctx, 4, object);
             call(kGetLayoutClass, site);
             return GPR_U32(ctx, 2);
@@ -2548,6 +2552,7 @@ namespace decomp_light
             sotc_decomp::jalTarget(rdram, 0x010F5258u) != kCopyMatrix)
             return lightPass(rdram, ctx, runtime);
         const SortList sorted{mo, list, true};
+        const bool t3on = t3view::on();
         auto call = [&](uint32_t target, uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, frame); };
         // Round D3: the slot holds objectLight's dispatcher (d1native on): its D3 body called directly.
         const bool objDirect = sotc_decomp::guestFunction(runtime, kObjLight) == &objectLightSw && !sotc_decomp::onWorkerLane(runtime);
@@ -2557,6 +2562,9 @@ namespace decomp_light
             const uint32_t lc = d1InlineLayoutClass(m, object);
             if (lc != 1u)
                 return lc;
+            uint32_t host; // round T3fix: the script / camera / light objects' class with no guest call (SOTC_T3=0: the call)
+            if (t3on && t3view::layoutClass(rdram, object, host))
+                return host;
             SET_GPR_U32(ctx, 4, object);
             call(kGetLayoutClass, site);
             return GPR_U32(ctx, 2);

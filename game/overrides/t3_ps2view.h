@@ -50,14 +50,23 @@ namespace t3view
     bool list2Shadow(uint32_t list); // the check's host list beside the PS2 one
     bool list2Add(uint8_t *rdram, uint32_t node, float key); // host-only: false when it had to publish (add to the PS2 list)
     void list2ShadowAdd(uint32_t node, float key);
-    uint32_t list2First(uint8_t *rdram);             // host-only reads (the reading index written into the PS2 view)
-    uint32_t list2Next(uint8_t *rdram, uint32_t cur);
-    void list2SetIndex(uint8_t *rdram, uint32_t index); // the walk puts the index back (round 95's insert)
+    // Host-only reads. The reading index is the host cursor only (T3fix: no longer written into the PS2 list on every
+    // read; a publication writes it): round 95's join reads and restores it with list2Index / list2SetIndex.
+    uint32_t list2First();
+    uint32_t list2Next(uint32_t cur);
+    int32_t list2Index();
+    void list2SetIndex(uint32_t index);
     void list2Publish(uint8_t *rdram);
     void list2End();
     // Shadow: the host's live read next to the PS2 list's result.
     void list2CheckFirst(uint32_t guest);
     void list2CheckNext(uint32_t cur, uint32_t guest);
+
+    // GetLayoutClass (0x10f1a20) with no guest call, every case of its table: +0x20 / +0x90 / none, and the three
+    // call-out cases (0x10f1a60 GetScriptLayoutClass: +0x90; 0x10f1a70 the camera object, 0x10f1a88 GetLightClass:
+    // +0x20; decomp_layout.cpp's getLayoutClassFast) while their callees are the known ones. false: another word in
+    // the table (the caller makes the guest call).
+    bool layoutClass(const uint8_t *rdram, uint32_t object, uint32_t &cls);
 
     struct Stats
     {
@@ -65,6 +74,7 @@ namespace t3view
         uint64_t listWalks = 0, listDeclined = 0, listPublished = 0, copyFallback = 0;
         uint64_t chkClips = 0, chkClipBad = 0, chkLists = 0, chkListBad = 0, chkList2 = 0, chkList2Bad = 0;
         uint64_t list2Walks = 0, list2Published = 0, list2Reads = 0, chkReads = 0, chkReadBad = 0;
+        uint64_t classHost = 0; // GetLayoutClass call-out cases answered on the host (no guest call)
     };
     extern Stats g_st;
     void report(); // every 600 walks with SOTC_T3_LOG=1 or SOTC_T3_CHECK=1
