@@ -58,20 +58,8 @@ namespace decomp_cloth
             std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
             return v;
         }
-        __m128 q(uint32_t a) const
-        {
-            __m128 v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK & ~0xFu), 16);
-            return v;
-        }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(rdram + (a & PS2_RAM_MASK & ~0xFu), &v, 16); }
         void put64(uint32_t a, uint64_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 8); }
-        // GetMeshClass (0x109aa48): the mesh's class when its type byte is 0x23.
-        uint32_t meshClass(uint32_t mesh) const { return rdram[(mesh + 8u) & PS2_RAM_MASK] == 0x23u ? mesh + 0x20u : 0u; }
     };
-
-    template <int L>
-    __m128 lane(__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(L, L, L, L)); }
 
     void cloth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -88,6 +76,16 @@ namespace decomp_cloth
             sotc_decomp::recompiled(kCloth)(rdram, ctx, runtime);
             return;
         }
+        const uint32_t model = ram.u32(o + 0x28u), rows0 = ram.u32(o + 0xCu);
+        const int32_t rows = static_cast<int32_t>(ram.u32(grid + 4u));
+        // The two loops: round T2b's native mesh (t2::clothMesh), else round 82's (host pointers, plain NEON); outside
+        // both domains the recompiled function from the start (round T2d: the copy of the loops on PS2_V* macros that
+        // stood here deleted).
+        if (!(sotc_decomp::lane(runtime) == 0 && t2cloth::mesh(rdram, ctx, o, grid, rows0, rows)) && !(sotc_decomp::pose82On() && pose82::clothMesh(rdram, ctx, o, grid, rows0, rows)))
+        {
+            sotc_decomp::recompiled(kCloth)(rdram, ctx, runtime);
+            return;
+        }
         // The prologue: the frame, the saved registers, +0 the model, +4 the row pointer.
         const uint32_t sp = GPR_U32(ctx, 29) - 0x60u;
         SET_GPR_U32(ctx, 29, sp);
@@ -95,60 +93,7 @@ namespace decomp_cloth
             ram.put64(sp + 0x10u + (r - 16) * 8u, GPR_U64(ctx, r));
         ram.put64(sp + 0x50u, GPR_U64(ctx, 30));
         ram.put64(sp + 0x58u, GPR_U64(ctx, 31));
-        const uint32_t model = ram.u32(o + 0x28u), rows0 = ram.u32(o + 0xCu);
-        {
-            const uint32_t v = model;
-            std::memcpy(rdram + (sp & PS2_RAM_MASK), &v, 4);
-        }
-
-        const __m128 xyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1));
-        const __m128 w = _mm_castsi128_ps(_mm_set_epi32(-1, 0, 0, 0));
-        __m128 vf7 = ctx->vu0_vf[7];
-        const int32_t rows = static_cast<int32_t>(ram.u32(grid + 4u));
-        // Round 82 (SOTC_POSE82): the two loops for the A9 (host pointers,
-        // plain NEON, the mesh's layout read once).
-        if (!(sotc_decomp::lane(runtime) == 0 && t2cloth::mesh(rdram, ctx, o, grid, rows0, rows)) && !(sotc_decomp::pose82On() && pose82::clothMesh(rdram, ctx, o, grid, rows0, rows)))
-        {
-        for (int32_t r = 0; r < rows; ++r)
-        {
-            const uint32_t row = rows0 + r * 0x18u;
-            for (int32_t c = 0; c < static_cast<int32_t>(ram.u32(grid + 8u)); ++c)
-            {
-                const uint32_t at = c * 16u;
-                const __m128 p = ram.q(ram.u32(row + 0x10u) + at);
-                const __m128 a = r == 0 ? PS2_VSUB(ram.q(ram.u32(rows0 + 0x18u + 0x10u) + at), p) : PS2_VSUB(p, ram.q(ram.u32(row - 0x18u + 0x10u) + at));
-                const __m128 b = c == 0 ? PS2_VSUB(ram.q(ram.u32(row + 0x10u) + 0x10u), p) : PS2_VSUB(p, ram.q(ram.u32(row + 0x10u) + at - 0x10u));
-                // vopmula.xyz ACC, a, b; vopmsub.xyz vf7, b, a; vsub.w vf7, vf7, vf7
-                const __m128 acc = PS2_VMUL(_mm_shuffle_ps(a, a, _MM_SHUFFLE(3, 0, 2, 1)), _mm_shuffle_ps(b, b, _MM_SHUFFLE(3, 1, 0, 2)));
-                vf7 = PS2_VBLEND(vf7, PS2_VSUB(acc, PS2_VMUL(_mm_shuffle_ps(b, b, _MM_SHUFFLE(3, 0, 2, 1)), _mm_shuffle_ps(a, a, _MM_SHUFFLE(3, 1, 0, 2)))), xyz);
-                vf7 = PS2_VBLEND(vf7, PS2_VSUB(vf7, vf7), w);
-                ram.putq(ram.u32(row + 0xCu) + at, vf7);
-            }
-        }
-
-        const __m128 vf0 = ctx->vu0_vf[0];
-        for (int32_t r = 0; r < rows; ++r)
-        {
-            const uint32_t row = rows0 + r * 0x18u;
-            for (int32_t c = 0; c < static_cast<int32_t>(ram.u32(grid + 8u)); ++c)
-            {
-                const uint32_t m = ram.meshClass(ram.u32(o + 0x24u));
-                const uint32_t vertex = c * 0x40u + ram.u32(m + 4u * ram.u32(m + 0x10u)) + static_cast<uint32_t>(r) * (ram.u32(m + 0xCu) * 0x40u + 0x10u);
-                ram.putq(vertex + 0xB0u, ram.q(ram.u32(row + 0x10u) + c * 16u));
-                const uint32_t m2 = ram.meshClass(ram.u32(o + 0x24u));
-                const uint32_t vertex2 = c * 0x40u + ram.u32(m2 + 4u * ram.u32(m2 + 0x10u)) + static_cast<uint32_t>(r) * (ram.u32(m2 + 0xCu) * 0x40u + 0x10u);
-                __m128 n = ram.q(ram.u32(row + 0xCu) + c * 16u);
-                vf7 = PS2_VBLEND(vf7, PS2_VMUL(n, n), xyz);
-                // vmulax.w / vmadday.w / vmaddz.w: x + y + z of the squares, in w.
-                const __m128 acc = PS2_VADD(PS2_VMUL(vf0, lane<0>(vf7)), PS2_VMUL(vf0, lane<1>(vf7)));
-                vf7 = PS2_VBLEND(vf7, PS2_VADD(acc, PS2_VMUL(vf0, lane<2>(vf7))), w);
-                ctx->vu0_q = ps2VuRsqrt(ctx->vu0_status, _mm_cvtss_f32(lane<3>(vf0)), _mm_cvtss_f32(lane<3>(vf7)));
-                n = PS2_VBLEND(n, PS2_VMUL(n, _mm_set1_ps(ctx->vu0_q)), xyz);
-                ram.putq(vertex2 + 0xC0u, n);
-            }
-        }
-        ctx->vu0_vf[7] = vf7;
-        }
+        std::memcpy(rdram + (sp & PS2_RAM_MASK), &model, 4);
         // 0x11381c8: the layer index, then the recompiled code from 0x1138200.
         const uint32_t a0 = ram.u32(model + 0x144u);
         const float f0 = ram.f32(ram.u32(a0 + 0xCu) + 0xDCu);
