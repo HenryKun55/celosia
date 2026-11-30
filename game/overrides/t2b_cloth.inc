@@ -2,10 +2,10 @@
 // boundary of the native cloth / strand cores (t2_cloth.cpp). Included in dc2_chara.cpp (for D1's / DC2's old cores, the
 // check's reference, and its Snap); called from Y2's getClothDynamics driver (y2_dynamics.inc) and the mesh
 // (decomp_cloth.cpp). PS2 by construction: it reads the call's guest arguments, converts / validates the cloth once,
-// resolves the row buffers to host pointers, gathers the per-call inputs (the flip byte, the wind, the bones' buffer),
-// runs the native core, and writes what unconverted code still reads (the flip byte and the row records' position /
-// before words: the mesh, the guest callbacks, the type-1 path, the old driver when T2b declines; the strand solver's
-// anchor y: a global).
+// resolves the row buffers to host pointers, gathers the per-call inputs (the rows' current / before buffers as the
+// records name them, the wind, the bones' buffer), runs the native core, and writes what unconverted code still reads
+// (the strand solver's anchor y: a global; a type-1 cloth's layout objects). Round T2d: the native driver no longer
+// flips the row buffers, so the flip byte and the row records are not written at all.
 //
 // The cloth's points stay in the row buffers the game allocated (float4 rows): the cores work on them through the
 // row pointers, so there is nothing to gather or publish for them. The pins' bone matrices come from the owner's host
@@ -65,6 +65,20 @@ namespace t2
         }
         return g_t2cOn != 0;
     }
+    namespace
+    {
+        signed char g_t2dOn = -1;
+    }
+    bool t2dOn()
+    {
+        if (__builtin_expect(g_t2dOn < 0, 0))
+        {
+            const char *e = std::getenv("SOTC_T2D");
+            g_t2dOn = (t2cOn() && !(e && e[0] == '0')) ? 1 : 0;
+            std::fprintf(stderr, "[t2d] on %d\n", g_t2dOn);
+        }
+        return g_t2dOn != 0;
+    }
 }
 
 namespace dc2
@@ -109,10 +123,11 @@ namespace dc2
             kDynType1, // a type-1 cloth (the strings of layout objects), any callback
             kRoot, // ExecCharaGeometry's root quaternions (+0x470 / +0x480)
             kGaze, // and its gaze (+0x710)
+            kString, // round T2d: a type-1 cloth's string of layout objects (t2::clothString)
             kItems
         };
         const char *const kItemName[kItems] = {"step", "velocity", "constrain", "keep", "strands", "mesh", "nodes",
-                                               "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass", "dyn-type1", "root", "gaze"};
+                                               "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass", "dyn-type1", "root", "gaze", "string"};
         struct Dev
         {
             uint64_t checks = 0, floats = 0, differ = 0, above = 0, exactBad = 0, nan = 0;
@@ -421,27 +436,31 @@ namespace dc2
             e->used = ++g_useTick;
             return e;
         }
-        // The flip byte's views (pos / before) without flipping.
-        inline void views(const uint8_t *ram, uint32_t cloth, Entry &e)
+        // The rows' current / before buffers as the row records name them (round T2d: the native driver does not flip, so
+        // they change only when an old driver ran). false: a record names neither pair (nothing set).
+        inline bool views(const uint8_t *ram, uint32_t cloth, Entry &e)
         {
-            const bool b = ram[(cloth + 0x80u) & PS2_RAM_MASK] != 0u;
+            const uint32_t recs = g32(ram, cloth + 0xCu);
             for (int i = 0; i < e.c.rows; ++i)
             {
-                e.pos[i] = b ? e.pB[i] : e.pA[i];
-                e.before[i] = b ? e.pA[i] : e.pB[i];
+                const uint32_t rec = recs + static_cast<uint32_t>(i) * 0x18u, now = g32(ram, rec + 0x10u), was = g32(ram, rec + 0x14u);
+                const bool ab = now == e.bufA[i] && was == e.bufB[i];
+                if (!ab && !(now == e.bufB[i] && was == e.bufA[i]))
+                    return false;
+                e.pos[i] = ab ? e.pA[i] : e.pB[i];
+                e.before[i] = ab ? e.pB[i] : e.pA[i];
             }
+            return true;
         }
         inline t2::ClothRows rowsOf(Entry &e) { return t2::ClothRows{e.pos.data(), e.before.data(), e.pV.data(), e.pN.data()}; }
 
-        // A cloth (converted, validated once a game frame) with its row pointers by the flip byte (the mesh).
+        // A cloth (converted, validated once a game frame) with its current / before rows (the mesh).
         inline Entry *entryNow(const uint8_t *ram, uint32_t cloth)
         {
             if (!t2::t2bOn())
                 return nullptr;
             Entry *e = entryFor(ram, cloth);
-            if (e)
-                views(ram, cloth, *e);
-            return e;
+            return e && views(ram, cloth, *e) ? e : nullptr;
         }
 
         // ---- gamecore_sub_013B8DC8 (the strand solver: Wander's mantle) ---------------------------------------------
@@ -525,11 +544,14 @@ namespace dc2
         }
 
         // ---- round T2c: getClothDynamics as the native driver (t2::clothDynamics) ------------------------------------
-        // One gather (the cloth's conversion as T2b's, validated once a frame; the flip byte; the pins' bones; the wind;
-        // the callback's inputs), the native driver, one publish (the flip byte and the row records' position / before
-        // words: the mesh's recompiled tail, a type-1 cloth's path and the old driver read them; the strand solver's
-        // anchor y). Declined (nothing written): a callback not in ClothCb (or none for a type-1 cloth), inputs outside
-        // RAM. A type-1 cloth (type1 true): the caller then walks its string of layout objects (z2d::type1, no rows).
+        // One gather (the cloth's conversion as T2b's, validated once a frame; the rows' current / before buffers as the
+        // records name them; the pins' bones; the wind; the callback's inputs; a type-1 cloth's string), the native
+        // driver and (type 1) the native string walk. Round T2d: nothing published for the rows: the driver does not flip
+        // (the current buffer stays current), so the flip byte and the row records the game's other readers use
+        // (GetClothPosition / GetClothQuaternion through the geometry pointers, CheckClothChainDetect, the mesh, the old
+        // drivers) keep naming the right buffers unchanged. Written besides the rows: the strand solver's anchor y (a
+        // global) and the string's layout objects. Declined (nothing written): a callback not in ClothCb (or none for a
+        // type-1 cloth), inputs outside RAM, a string the native walk does not cover; SOTC_T2D=0: every cloth.
         struct DynCall
         {
             uint32_t cloth, owner, callback, word, cbSp;
@@ -542,7 +564,11 @@ namespace dc2
             int item = kDynConstrain;
             t2::ClothDynIn in;
             float strandY = 0.0f;
+            t2::ClothString str; // type 1
         };
+        constexpr int kMaxLinks = 64;
+        t2::StringLink g_links[kMaxLinks];
+        uint32_t g_linkObj[kMaxLinks]; // the objects (the check's regions)
         t2::ClothShapes g_shapes;
         t2::ClothPass g_pass;
         t2::StrandIn g_strand;
@@ -655,11 +681,122 @@ namespace dc2
             return true;
         }
 
+        // ---- round T2d: a type-1 cloth's string (manager_sub_01137640's walk from 0x1137710) ---------------------------
+        // The objects of the cloth's group (+8) in the order isysGroupForFirst / Next visit them (a link: +0 the object,
+        // +0xC dead, +0xE the next index; an object with +0xA bit 0 skipped), read only. The group lock (a recursive
+        // mutex over a semaphore, 0x1e130c / 0x1e1310): the walk runs natively when it is free or the calling thread holds
+        // it already (no other EE thread can run inside the walk: it does not yield, so taking and releasing it and the
+        // objects' +9 walk counters have no effect anyone sees); held by another thread: declined. Each object's layout
+        // class by GetLayoutClass's table (0x1194070, converted once, compared once a frame); its class's words resolved
+        // to host pointers. false: something the native walk does not cover (the whole cloth goes to the old driver).
+        constexpr uint32_t kClassTable = 0x01194070u, kLinks = 0x0021B900u, kLockOwner = 0x001E130Cu, kLockDepth = 0x001E1310u;
+        int8_t g_classOff[14]; // by the object's type - 9: the class at +0x20 / +0x90; -1 none / another function
+        uint32_t g_classTable[14];
+        uint64_t g_classChecked = ~0ull;
+        bool classTable(const uint8_t *ram)
+        {
+            const uint64_t fr = sotc_decomp::g_gameFrame;
+            if (g_classChecked == fr)
+                return true;
+            if (g_classChecked == ~0ull || std::memcmp(g_classTable, ram + kClassTable, sizeof g_classTable) != 0)
+            {
+                std::memcpy(g_classTable, ram + kClassTable, sizeof g_classTable);
+                for (int i = 0; i < 14; ++i)
+                    g_classOff[i] = g_classTable[i] == 0x010F1A58u ? 0x20 : (g_classTable[i] == 0x010F1A98u ? 0x90 : -1);
+            }
+            g_classChecked = fr;
+            return true;
+        }
+        bool lockFree(const uint8_t *ram, PS2Runtime *runtime)
+        {
+            const uint32_t depth = g32(ram, kLockDepth);
+            if (depth == 0u)
+                return true;
+            const int tid = runtime->eeScheduler().currentThreadIdFast(ram);
+            return tid >= 0 && g32(ram, kLockOwner) == static_cast<uint32_t>(tid);
+        }
+        bool gatherString(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, const Entry &e, DynPlan &p)
+        {
+            if (!classTable(ram) || !lockFree(ram, runtime))
+                return false;
+            const uint32_t limits = g32(ram, g32(ram, k.cloth) + 0x28u);
+            const uint32_t up = sotc_decomp::relocated(ram, 0x011377CCu, 0x011377D4u) & ~0xFu, still = sotc_decomp::relocated(ram, 0x010EF2A8u, 0x010EF2ACu) & ~0xFu;
+            if (!inB(limits, 8u) || !inB(up, 16u) || !inB(still, 16u))
+                return false;
+            int n = 0;
+            uint16_t index;
+            std::memcpy(&index, ram + k.cloth + 8u, 2);
+            for (int steps = 0; index != 0u; ++steps)
+            {
+                const uint32_t link = kLinks + static_cast<uint32_t>(index) * 24u;
+                if (steps > 4096 || !inB(link, 0x10u))
+                    return false;
+                std::memcpy(&index, ram + link + 0xEu, 2);
+                const uint32_t obj = g32(ram, link);
+                if (ram[link + 0xCu] != 0u)
+                    continue;
+                if (!inB(obj, 0x10u))
+                    return false;
+                uint16_t live;
+                std::memcpy(&live, ram + obj + 0xAu, 2);
+                if (live & 1u)
+                    continue;
+                const uint32_t type = static_cast<uint32_t>(ram[obj + 8u]) - 9u;
+                if (n >= kMaxLinks || n + 1 >= e.c.cols || type >= 14u || g_classOff[type] < 0)
+                    return false;
+                const uint32_t cls = obj + static_cast<uint32_t>(g_classOff[type]);
+                if (!inQ(cls, 0x1C0u))
+                    return false;
+                const uint8_t flags = ram[cls + 0x1BCu];
+                int16_t bones;
+                std::memcpy(&bones, ram + cls + 0x1B4u, 2);
+                const uint32_t quat = g32(ram, cls + 0x13Cu) & ~0xFu, pos = g32(ram, cls + 0x134u) & ~0xFu, copy = g32(ram, cls + 0x154u) & ~0xFu;
+                const uint32_t root = g32(ram, cls + 0x158u) & ~0xFu, scaled = g32(ram, cls + 0x15Cu) & ~0xFu, inv = g32(ram, cls + 0x164u) & ~0xFu;
+                const uint32_t bind = g32(ram, cls + 0x168u) & ~0xFu, out40 = g32(ram, cls + 0x16Cu) & ~0xFu, out80 = g32(ram, cls + 0x170u) & ~0xFu;
+                const uint64_t mats = static_cast<uint64_t>(bones < 1 ? 1 : bones) * 64u;
+                const bool f2 = flags & 0x02u, f4 = f2 && (flags & 0x04u);
+                if (bones < 0 || bones > 256 || !inB(quat, 16u) || !inB(pos, 16u) || ((flags & 0x01u) && !inB(copy, 16u)) || (f2 && !inB(root, mats)) ||
+                    (f2 && (flags & 0x10u) && !inB(inv, mats)) || (f4 && !inB(scaled, mats)) || (f4 && (flags & 0x40u) && (!inB(out40, mats) || !inB(bind, mats))) ||
+                    (f4 && (flags & 0x80u) && (!inB(out80, mats) || !inB(bind, mats) || !inB(inv, mats))))
+                    return false;
+                t2::StringLink &l = g_links[n];
+                l.quat = gfp(ram, quat);
+                l.pos = gfp(ram, pos);
+                l.quatCopy = gfp(ram, copy);
+                l.root = gfp(ram, root);
+                l.scale = gfp(ram, cls + 0x90u);
+                l.a = gfp(ram, cls + 0xA0u);
+                l.b = gfp(ram, cls + 0xB0u);
+                l.bind = gfp(ram, bind);
+                l.inv = gfp(ram, inv);
+                l.scaled = gfp(ram, scaled);
+                l.out40 = gfp(ram, out40);
+                l.out80 = gfp(ram, out80);
+                l.vel = gfp(ram, cls + 0x30u);
+                l.bones = bones;
+                l.flags = flags;
+                g_linkObj[n++] = cls;
+            }
+            t2::ClothString &s = p.str;
+            s.n = n;
+            s.link = g_links;
+            s.firstScale = static_cast<int8_t>(ram[k.cloth + 0x70u]) != 0;
+            s.rest = gf(ram, limits + 4u);
+            std::memcpy(s.up, ram + up, 16);
+            std::memcpy(s.axisZ, ram + 0x001E0FC0u, 16);
+            std::memcpy(s.axisY, ram + 0x001E0FB0u, 16);
+            std::memcpy(s.still, ram + still, 16);
+            s.sinTable = sinTable(ram);
+            return true;
+        }
+
         bool plan(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, DynPlan &p)
         {
             Entry *e = entryFor(ram, k.cloth);
-            if (!e || (e->c.type == 1 && k.callback == 0u))
+            if (!e || (e->c.type == 1 && k.callback == 0u) || !views(ram, k.cloth, *e))
                 return false;
+            if (e->c.type == 1 && !gatherString(ram, runtime, k, *e, p))
+                return ++g_declined[kString], false;
             const int need = e->c.maxBone + 1;
             const uint32_t owner = k.owner;
             if (!inB(owner, 0x1A0u))
@@ -698,75 +835,97 @@ namespace dc2
                 p.item = kDynType1;
             return true;
         }
-        // The native driver, then the publish.
-        void run(uint8_t *ram, const DynCall &k, DynPlan &p, uint32_t &r, bool &rUsed)
+        // The native driver and (type 1) the string; the strand solver's anchor y.
+        void run(uint8_t *ram, DynPlan &p, uint32_t &r, bool &rUsed)
         {
             Entry &e = *p.e;
-            uint8_t &par = ram[(k.cloth + 0x80u) & PS2_RAM_MASK];
             t2::ClothState s;
-            s.parity = par != 0u ? 1u : 0u;
-            s.bufA = e.pA.data();
-            s.bufB = e.pB.data();
-            s.vel = e.pV.data();
-            s.nrm = e.pN.data();
             s.pos = e.pos.data();
             s.before = e.before.data();
+            s.vel = e.pV.data();
+            s.nrm = e.pN.data();
             t2::clothDynamics(e.c, s, p.in, r, rUsed);
-            par = s.parity;
-            const uint32_t recs = g32(ram, k.cloth + 0xCu);
-            for (int i = 0; i < e.c.rows; ++i)
-            {
-                const uint32_t rec = recs + static_cast<uint32_t>(i) * 0x18u;
-                std::memcpy(gp(ram, rec + 0x10u), s.parity ? &e.bufB[i] : &e.bufA[i], 4);
-                std::memcpy(gp(ram, rec + 0x14u), s.parity ? &e.bufA[i] : &e.bufB[i], 4);
-            }
             if (p.in.kind == t2::ClothCb::kStrands)
                 std::memcpy(ram + kAnchor + 4u, &p.strandY, 4);
+            if (p.item == kDynType1)
+            {
+                ++g_calls[kString];
+                t2::clothString(p.str, e.pos[0]);
+            }
         }
-        bool dynamics(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, uint32_t &r, bool &rUsed, bool &type1)
+        bool dynamics(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, uint32_t &r, bool &rUsed)
         {
             DynPlan p;
             if (!plan(ram, runtime, k, p))
                 return false;
-            type1 = p.item == kDynType1;
             ++g_calls[p.item];
-            run(ram, k, p, r, rUsed);
+            run(ram, p, r, rUsed);
             return true;
         }
-        // The check (SOTC_T2_CHECK=1): the native driver on the cloth's regions, kept; the regions put back; the old
-        // driver (Y2's, with T2b off for the call: D1's step / velocity, the callbacks' old cores or guest calls) from
-        // the same context; compared (the flip byte and the records exact, the strands' anchor exact, the rest as floats;
-        // VU0's R); the native result put back. false: declined (nothing written).
-        bool dynamicsCheck(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime, const DynCall &k, bool &type1)
+        // The check (SOTC_T2_CHECK=1): the native driver (and string) on the cloth's regions, kept; the regions put back;
+        // the old driver (Y2's, with T2b off for the call: D1's flip / step / velocity, the callbacks' old cores or guest
+        // calls, Z2's string walk) from the same context; compared: the rows by role (mine's current buffer against the
+        // old driver's current one: it flipped, mine did not; the same for the step before; the velocities), the strands'
+        // anchor exactly, the string's objects as floats (`string`); VU0's R. The native result put back (the flip byte
+        // and the records too: unchanged). false: declined (nothing written).
+        bool dynamicsCheck(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime, const DynCall &k)
         {
             DynPlan p;
             if (!plan(ram, runtime, k, p))
                 return false;
-            type1 = p.item == kDynType1;
             ++g_calls[p.item];
             Entry &e = *p.e;
             Snap &sn = g_csnap;
             sn.clear();
+            const uint32_t recs = g32(ram, k.cloth + 0xCu);
             sn.add(k.cloth + 0x80u, 1u);
-            sn.add(g32(ram, k.cloth + 0xCu), static_cast<uint32_t>(e.c.rows) * 0x18u);
-            size_t exact = 2;
+            sn.add(recs, static_cast<uint32_t>(e.c.rows) * 0x18u);
             if (p.in.kind == t2::ClothCb::kStrands)
-            {
                 sn.add(kAnchor, 16u);
-                exact = 3;
-            }
+            const size_t rows0 = sn.regions.size();
             const uint32_t bytes = static_cast<uint32_t>(e.c.cols) * 16u;
+            std::vector<uint32_t> cur(e.c.rows);
             for (int i = 0; i < e.c.rows; ++i)
             {
-                sn.add(e.bufA[i], bytes);
-                sn.add(e.bufB[i], bytes);
+                const bool ab = e.pos[i] == e.pA[i];
+                cur[i] = ab ? e.bufA[i] : e.bufB[i];
+                sn.add(cur[i], bytes);
+                sn.add(ab ? e.bufB[i] : e.bufA[i], bytes);
                 sn.add(e.vel[i], bytes);
             }
+            const size_t objs0 = sn.regions.size();
+            if (p.item == kDynType1)
+                for (int j = 0; j < p.str.n; ++j)
+                {
+                    const t2::StringLink &l = g_links[j];
+                    const uint32_t cls = g_linkObj[j], mats = static_cast<uint32_t>(l.bones) * 64u;
+                    auto at = [&](const float *f) { return static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(f) - ram); };
+                    sn.add(at(l.quat), 16u);
+                    sn.add(at(l.pos), 16u);
+                    sn.add(cls + 0x90u, 16u);
+                    sn.add(cls + 0x30u, 16u);
+                    if (l.flags & 0x01u)
+                        sn.add(at(l.quatCopy), 16u);
+                    if ((l.flags & 0x02u) && mats)
+                    {
+                        sn.add(at(l.root), mats);
+                        if (l.flags & 0x10u)
+                            sn.add(at(l.inv), mats);
+                        if (l.flags & 0x04u)
+                        {
+                            sn.add(at(l.scaled), mats);
+                            if (l.flags & 0x40u)
+                                sn.add(at(l.out40), mats);
+                            if (l.flags & 0x80u)
+                                sn.add(at(l.out80), mats);
+                        }
+                    }
+                }
             sn.save(ram);
             const uint32_t r0 = rOf(ctx);
             uint32_t rm = r0;
             bool used = false;
-            run(ram, k, p, rm, used);
+            run(ram, p, rm, used);
             sn.keepMine(ram);
             sn.restore(ram);
             // the old driver (the context as at the entry: R r0)
@@ -775,51 +934,55 @@ namespace dc2
             entryDynamicsY2(ram, ctx, runtime);
             t2::g_t2bOn = t2bWas;
             const uint64_t above0 = g_dev[p.item].above;
+            Dev &d = g_dev[p.item];
+            ++d.checks;
+            size_t o = 0;
+            const uint8_t *firstMine = nullptr, *firstRef = nullptr;
+            int firstRow = -1;
+            for (size_t ri = 0; ri < sn.regions.size(); ++ri)
             {
-                Dev &d = g_dev[p.item];
-                ++d.checks;
-                size_t o = 0;
-                for (size_t ri = 0; ri < sn.regions.size(); ++ri)
+                const auto &x = sn.regions[ri];
+                const uint8_t *mine = sn.mine.data() + o;
+                o += x.second;
+                if (ri < 2u)
+                    continue; // the flip byte and the records: mine leaves them, the old driver flips them
+                if (ri < rows0)
                 {
-                    const auto &x = sn.regions[ri];
-                    const uint8_t *now = ram + x.first, *mine = sn.mine.data() + o;
-                    o += x.second;
-                    if (ri < exact)
-                    {
-                        if (std::memcmp(now, mine, x.second) != 0)
-                            ++d.exactBad;
-                    }
-                    else
-                        devAdd((ri - exact) % 3u == 2u ? g_devVel[p.item] : d, mine, now, x.second);
+                    if (std::memcmp(ram + x.first, mine, x.second) != 0)
+                        ++d.exactBad;
+                    continue;
                 }
+                if (ri >= objs0)
+                {
+                    devAdd(g_dev[kString], mine, ram + x.first, x.second);
+                    continue;
+                }
+                // row r: its current (role 0), the step before (1), the velocities (2); the old driver's by its records now
+                const size_t role = (ri - rows0) % 3u, r = (ri - rows0) / 3u;
+                const uint32_t refCur = g32(ram, recs + static_cast<uint32_t>(r) * 0x18u + 0x10u);
+                const uint32_t ref = role == 2u ? x.first : (role == 0u ? refCur : (refCur == e.bufA[r] ? e.bufB[r] : e.bufA[r]));
+                const uint64_t a0 = d.above;
+                devAdd(role == 2u ? g_devVel[p.item] : d, mine, ram + ref, x.second);
+                if (role == 0u && d.above != a0 && !firstMine)
+                    firstMine = mine, firstRef = ram + ref, firstRow = static_cast<int>(r);
             }
             static int shown[kItems] = {};
-            if (g_dev[p.item].above != above0 && shown[p.item] < 6)
+            if (g_dev[p.item].above != above0 && firstMine && shown[p.item] < 6)
             {
-                // the first float above the tolerance: its region (A / B / velocity of row n), its offset, both values
                 ++shown[p.item];
-                size_t o = 0;
-                bool done = false;
-                for (size_t ri = 0; ri < sn.regions.size() && !done; ++ri)
+                for (uint32_t i = 0; i + 4 <= bytes; i += 4)
                 {
-                    const auto &x = sn.regions[ri];
-                    if (ri >= exact && (ri - exact) % 3u != 2u)
-                        for (uint32_t i = 0; i + 4 <= x.second && !done; i += 4)
-                        {
-                            float a, b;
-                            std::memcpy(&a, sn.mine.data() + o + i, 4);
-                            std::memcpy(&b, ram + x.first + i, 4);
-                            const double ab = std::fabs(static_cast<double>(a) - b), rb = std::fabs(static_cast<double>(b));
-                            if (ab > 1e-5 * (rb > 1.0 ? rb : 1.0))
-                            {
-                                const size_t k3 = (ri - exact) % 3u;
-                                std::fprintf(stderr, "[t2cdiff] frame %llu %s cloth %08x row %u %s point %u lane %u: mine %.7g ref %.7g (cols %d rows %d)\n",
-                                             (unsigned long long)sotc_decomp::g_gameFrame, kItemName[p.item], (unsigned)k.cloth, (unsigned)((ri - exact) / 3u),
-                                             k3 == 0 ? "bufA" : (k3 == 1 ? "bufB" : "vel"), i / 16u, (i / 4u) & 3u, a, b, e.c.cols, e.c.rows);
-                                done = true;
-                            }
-                        }
-                    o += x.second;
+                    float a, b;
+                    std::memcpy(&a, firstMine + i, 4);
+                    std::memcpy(&b, firstRef + i, 4);
+                    const double ab = std::fabs(static_cast<double>(a) - b), rb = std::fabs(static_cast<double>(b));
+                    if (ab > 1e-5 * (rb > 1.0 ? rb : 1.0))
+                    {
+                        std::fprintf(stderr, "[t2cdiff] frame %llu %s cloth %08x row %d point %u lane %u: mine %.7g ref %.7g (cols %d rows %d)\n",
+                                     (unsigned long long)sotc_decomp::g_gameFrame, kItemName[p.item], (unsigned)k.cloth, firstRow, i / 16u, (i / 4u) & 3u, a, b,
+                                     e.c.cols, e.c.rows);
+                        break;
+                    }
                 }
             }
             if (rOf(ctx) != (used ? rm : r0))

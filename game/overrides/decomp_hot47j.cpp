@@ -29,15 +29,6 @@
 //   u16, else the DB's +0x40 table at the id against the second) the depth
 //   (height - hit's y) must be at most +0x24; no hit or another surface:
 //   accepted as is. Accepted: +4 the height, +0 1. v0 0 always.
-// - getClothDynamics (0x11399e0): a cloth's step. a0 the cloth (+0 its
-//   definition, whose +4 is the point count; +0xc the points, 0x18 bytes
-//   each; +0x80 a frame toggle), a1 the user, a3 a constraint callback
-//   (cloth, user, t0) or 0, t0 its word, f12 the time step, f13 a second
-//   factor. A zero step: nothing. Else the toggle flips and each point's
-//   current pair (+0, +4) goes to +0x10 / +0x14 (swapped on the odd frame);
-//   then manager_sub_011370E8 (the integration), the callback or
-//   manager_sub_01137858 (the default constraints) and manager_sub_01137640.
-//   v0 1.
 // - GetCollisionDBCallBack (0x1124c88): a collision finder (a0: +0 / +4 the
 //   used and the limit counts, +8 the keep index) filled from a group of
 //   objects (a1). a2 / a3 the segment, t0 an object filter (object, the
@@ -87,7 +78,6 @@
 #include "sotc_decomp.h"
 #include "d1_native.h" // round D2: StageManagerCheckAreaExist's D1 body
 #include "a9cmp.h"
-#include "sotc_pf141.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -109,20 +99,13 @@
 #include "ground85_capture.h"
 #include "a9sweep.h"
 
-namespace s8cloth
-{
-    // Round S8 (s8_cloth.cpp): a cloth function entered by the game thread joins the queued cloth calls first.
-    extern bool g_open;
-    void clothEntry(PS2Runtime *runtime, uint32_t fn);
-}
-
 namespace decomp_hot47j
 {
     using sotc_decomp::callGuest;
     using sotc_decomp::jalTarget;
     using sotc_decomp::relocated;
 
-    constexpr uint32_t kAreaExist = 0x01365450u, kGroundProbe = 0x01118340u, kClothStep = 0x011399E0u,
+    constexpr uint32_t kAreaExist = 0x01365450u, kGroundProbe = 0x01118340u,
                        kCollisionDB = 0x01124C88u, kInterpValue = 0x01084450u, kFocusNode = 0x01100BD8u;
 
     // StageManagerCheckAreaExist's globals.
@@ -142,9 +125,6 @@ namespace decomp_hot47j
     constexpr uint32_t kThirdBits = 0x3EAAAAAAu;    // 1 / 3
     constexpr uint32_t kMinus1000Bits = 0xC47A0000u; // -1000.0
     constexpr uint32_t kHalfBits = 0x3F000000u;     // 0.5
-
-    // getClothDynamics's callees.
-    constexpr uint32_t kClothIntegrate = 0x011370E8u, kClothConstrain = 0x01137858u, kClothFinish = 0x01137640u;
 
     // GetCollisionDBCallBack's callees.
     constexpr uint32_t kFlushFinder = 0x01129FA8u, kFinderSetup = 0x01129258u, kFinderStep = 0x01116958u,
@@ -519,95 +499,6 @@ namespace decomp_hot47j
         WRITE32(r + 4u, bf(f[21]));
         WRITE32(r, 1u);
         leave();
-    }
-
-    // ---- getClothDynamics (0x11399e0) ---------------------------------------
-    // The frame (sp = entry sp - 0x40): s0 +0, s1 +8, s2 +0x10, s3 +0x18,
-    // ra +0x20, f20 +0x28, f21 +0x30.
-    void clothStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (__builtin_expect(s8cloth::g_open, 0)) // round S8: the queued cloth calls first
-            s8cloth::clothEntry(runtime, 0x011399E0u);
-        if (!sotc_decomp::hotList47On())
-            return fallback(kClothStep, rdram, ctx, runtime);
-        float *f = ctx->f;
-        const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
-        const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x40u;
-        f[0] = fb(0u);
-        WRITE32(sp + 0x28u, bf(f[20]));
-        f[20] = FPU_MOV_S(f[12]);
-        const bool zero = FPU_C_EQ_S(f[20], f[0]);
-        setC(ctx, zero);
-        WRITE64(sp + 0u, GPR_U64(ctx, 16));
-        WRITE64(sp + 8u, GPR_U64(ctx, 17));
-        const uint64_t user = GPR_U64(ctx, 5); // s1
-        WRITE64(sp + 0x10u, GPR_U64(ctx, 18));
-        const uint64_t callback = GPR_U64(ctx, 7); // s2
-        WRITE64(sp + 0x18u, GPR_U64(ctx, 19));
-        const uint64_t word = GPR_U64(ctx, 8); // s3
-        WRITE32(sp + 0x30u, bf(f[21]));
-        f[21] = FPU_MOV_S(f[13]);
-        WRITE64(sp + 0x20u, ra);
-        const uint64_t cloth64 = GPR_U64(ctx, 4); // s0
-        SET_GPR_U64(ctx, 16, cloth64);
-        SET_GPR_U64(ctx, 17, user);
-        SET_GPR_U64(ctx, 18, callback);
-        SET_GPR_U64(ctx, 19, word);
-        if (!zero)
-        {
-            auto call = [&](uint32_t target, uint32_t ret) { callGuest(rdram, ctx, runtime, target, ret, sp); };
-            const uint32_t cloth = static_cast<uint32_t>(cloth64);
-            if (!ps2_worker::isShell(runtime)) // (round S8: not from the guest worker: the notes are the game thread's)
-                pf141::noteCloth(rdram, cloth); // round 141 (prefetch only)
-            const uint8_t toggle = static_cast<uint8_t>((READ8(cloth + 0x80u) + 1u) & 1u);
-            uint32_t points = READ32(cloth + 0xCu);
-            uint32_t n = READ32(READ32(cloth) + 4u);
-            WRITE8(cloth + 0x80u, toggle);
-            // The points' current pair into the previous one (swapped on the odd frame).
-            for (n -= 1u; n != 0xFFFFFFFFu; n -= 1u, points += 0x18u)
-            {
-                const uint32_t a = READ32(points), b = READ32(points + 4u);
-                if (toggle != 0u)
-                {
-                    WRITE32(points + 0x10u, b);
-                    WRITE32(points + 0x14u, a);
-                }
-                else
-                {
-                    WRITE32(points + 0x10u, a);
-                    WRITE32(points + 0x14u, b);
-                }
-            }
-            SET_GPR_U64(ctx, 4, cloth64);
-            SET_GPR_U64(ctx, 5, user);
-            f[12] = FPU_MOV_S(f[20]);
-            f[13] = FPU_MOV_S(f[21]);
-            call(kClothIntegrate, 0x01139AC0u);
-            SET_GPR_U64(ctx, 6, word);
-            SET_GPR_U64(ctx, 4, cloth64);
-            SET_GPR_U64(ctx, 5, user);
-            if (callback != 0u)
-                call(static_cast<uint32_t>(callback), 0x01139AD4u); // jalr s2 (cloth, user, word)
-            else
-            {
-                SET_GPR_U64(ctx, 6, 0u);
-                call(kClothConstrain, 0x01139AF0u);
-            }
-            SET_GPR_U64(ctx, 4, cloth64);
-            SET_GPR_U64(ctx, 5, user);
-            f[12] = FPU_MOV_S(f[20]);
-            f[13] = FPU_MOV_S(f[21]);
-            call(kClothFinish, 0x01139B04u);
-        }
-        SET_GPR_U64(ctx, 16, READ64(sp + 0u));
-        SET_GPR_U64(ctx, 2, 1u);
-        SET_GPR_U64(ctx, 17, READ64(sp + 8u));
-        SET_GPR_U64(ctx, 18, READ64(sp + 0x10u));
-        SET_GPR_U64(ctx, 19, READ64(sp + 0x18u));
-        const uint64_t back = READ64(sp + 0x20u);
-        f[21] = fb(READ32(sp + 0x30u));
-        f[20] = fb(READ32(sp + 0x28u));
-        finish(ctx, back, entrySp);
     }
 
     // ---- GetCollisionDBCallBack (0x1124c88) ---------------------------------
@@ -1620,8 +1511,6 @@ namespace decomp_hot47j
 SOTC_DECOMP_FUNCTION(0x01365450u, StageManagerCheckAreaExist, decomp_hot47j::areaExistSw);
 D1_ALIAS(0x01365450u, StageManagerCheckAreaExist, decomp_hot47j::areaExistSw, decomp_hot47j::areaExist);
 SOTC_DECOMP_FUNCTION(0x01118340u, manager_sub_01118340, decomp_hot47j::groundProbe);
-// Round DC2: registered in dc2_chara.cpp (its entry calls this native when SOTC_DC2CHARA=0 or outside its domain).
-// SOTC_DECOMP_FUNCTION(0x011399E0u, getClothDynamics, decomp_hot47j::clothStep);
 SOTC_DECOMP_FUNCTION(0x01124C88u, GetCollisionDBCallBack, decomp_hot47j::collisionDB);
 SOTC_DECOMP_FLOAT_FUNCTION(0x01084450u, GAMEUTIL_doit_interp_value_cntrl, decomp_hot47j::interpValueSw);
 D1_ALIAS(0x01084450u, GAMEUTIL_doit_interp_value_cntrl, decomp_hot47j::interpValueSw, decomp_hot47j::interpValue);

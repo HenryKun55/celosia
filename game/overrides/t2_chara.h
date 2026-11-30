@@ -263,8 +263,7 @@ namespace t2
     };
     struct ClothState
     {
-        uint8_t parity = 0;
-        float **bufA = nullptr, **bufB = nullptr, **vel = nullptr, **nrm = nullptr, **pos = nullptr, **before = nullptr;
+        float *const *pos = nullptr, *const *before = nullptr, *const *vel = nullptr, *const *nrm = nullptr;
     };
     struct ClothDynIn
     {
@@ -281,6 +280,35 @@ namespace t2
         const float *keepToLocal = nullptr, *keepToWorld = nullptr;
     };
     void clothDynamics(const Cloth &c, ClothState &s, const ClothDynIn &in, uint32_t &rng, bool &rngUsed);
+
+    // ---- a type-1 cloth's string of layout objects (round T2d; t2_cloth.cpp) -------------------------------------------
+    // Picture (the reins' segments): plain IEEE. After the driver, along row 0: object k takes point k. Its direction
+    // d = point k - point k + 1 (xyz); for the first object, when firstScale, the scale's z (the class's +0x98) =
+    // |d| / rest; d made unit; its quaternion = GetQuaternionByAxisDirZY(d, up) (T2b's core); the point to its position;
+    // then UpdateLayoutClassSimpleGeometry with a step of 0: the quaternion copied (flags 0x01); the root matrix (the
+    // quaternion's rotation rows, the position with w 1; flags 0x02) and the layout's bone passes (t2::layout); the
+    // velocity qword = `still`.
+    struct StringLink
+    {
+        float *quat = nullptr, *pos = nullptr, *quatCopy = nullptr; // the quaternion, the position, the copy (flags 0x01)
+        float *root = nullptr;                                      // the bones (16 floats a bone; bone 0 the root)
+        float *scale = nullptr;                                     // the scale vector (its z the first object's scale)
+        const float *b = nullptr, *a = nullptr, *bind = nullptr;    // the layout's other inputs
+        float *inv = nullptr, *scaled = nullptr, *out40 = nullptr, *out80 = nullptr;
+        float *vel = nullptr; // the velocity qword
+        int bones = 0;
+        uint8_t flags = 0;
+    };
+    struct ClothString
+    {
+        int n = 0;
+        const StringLink *link = nullptr;
+        bool firstScale = false;
+        float rest = 0.0f;
+        float up[4], axisZ[4], axisY[4], still[4];
+        const float *sinTable = nullptr;
+    };
+    void clothString(const ClothString &s, const float *row0);
 
     // ---- ExecCharaGeometry's node quaternions (round T2b; t2_cloth.cpp) ----------------------------------------------
     // Game logic (they feed the pose): plain IEEE (1 / sqrt instead of VU0's RSQRT), the deviation measured by the check.
@@ -301,4 +329,5 @@ namespace t2
     bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
     bool t2bOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)
     bool t2cOn(); // SOTC_T2C (default on with T2b; SOTC_T2C=0 the round's kill switch)
+    bool t2dOn(); // SOTC_T2D (default on with T2c; SOTC_T2D=0: the cloths to Y2's driver, the round's other parts off)
 }

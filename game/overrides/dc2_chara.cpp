@@ -64,15 +64,30 @@
 #include <cstring>
 #include <vector>
 
-// The old natives (the switch off, the domain's edges, and the check's reference).
-namespace decomp_clothstep { void clothStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_clothdyn
+// The old paths (the switch off, the domain's edges, and the check's reference). Round T2d: the older C++ copies of the
+// step, the constraint, the velocities, doubleTensionMove (decomp_clothstep.cpp / decomp_clothdyn.cpp /
+// decomp_clothtension.cpp) and getClothDynamics (decomp_hot47j.cpp's), below DC2's / D1's / T2's, deleted: where DC2
+// declines, the recompiled function runs (the S8 queue joined first, as those copies did).
+namespace s8cloth
 {
-    void constrain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void velocity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    extern bool g_open;
+    void clothEntry(PS2Runtime *runtime, uint32_t fn);
 }
-namespace decomp_clothtension { void tensionMove(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_hot47j { void clothStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
+namespace dc2old
+{
+    template <uint32_t kFn>
+    void original(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (__builtin_expect(s8cloth::g_open, 0))
+            s8cloth::clothEntry(runtime, kFn);
+        sotc_decomp::recompiled(kFn)(rdram, ctx, runtime);
+    }
+    constexpr auto step = &original<0x011370E8u>;      // manager_sub_011370E8
+    constexpr auto constrain = &original<0x01137858u>; // manager_sub_01137858
+    constexpr auto velocity = &original<0x01137640u>;  // manager_sub_01137640
+    constexpr auto tension = &original<0x01139B30u>;   // clothmath_doubleTensionMove
+    constexpr auto dynamics = &original<0x011399E0u>;  // getClothDynamics
+}
 namespace decomp_characlass { void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_classes { void animationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_chara { void findRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
@@ -892,20 +907,20 @@ namespace dc2
     {
         int lane;
         if (useOld(runtime, lane))
-            return decomp_clothstep::clothStep(rdram, ctx, runtime);
+            return dc2old::step(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t c = GPR_U32(ctx, 4), own = GPR_U32(ctx, 5);
         if (!sotc_decomp::fastNativeOn() || !clothOk(r, c, own, true))
         {
             ++g_st.old[kFStep];
-            return decomp_clothstep::clothStep(rdram, ctx, runtime);
+            return dc2old::step(rdram, ctx, runtime);
         }
         if (__builtin_expect(s8cloth::g_open, 0))
             s8cloth::clothEntry(runtime, 0x011370E8u);
         ++g_st.calls[kFStep];
         const bool full = GPR_U64(ctx, 6) != 0u;
         const float dt = ctx->f[12];
-        clothCall(kFStep, rdram, ctx, runtime, lane, c, true, [&](Vu0Random &rng) { clothStep(r, c, own, full, dt, rng); }, decomp_clothstep::clothStep);
+        clothCall(kFStep, rdram, ctx, runtime, lane, c, true, [&](Vu0Random &rng) { clothStep(r, c, own, full, dt, rng); }, dc2old::step);
         returnTo(ctx);
     }
 
@@ -913,18 +928,18 @@ namespace dc2
     {
         int lane;
         if (useOld(runtime, lane))
-            return decomp_clothdyn::constrain(rdram, ctx, runtime);
+            return dc2old::constrain(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t c = GPR_U32(ctx, 4);
         if (!clothOk(r, c, 0u, false))
         {
             ++g_st.old[kFConstrain];
-            return decomp_clothdyn::constrain(rdram, ctx, runtime);
+            return dc2old::constrain(rdram, ctx, runtime);
         }
         if (__builtin_expect(s8cloth::g_open, 0))
             s8cloth::clothEntry(runtime, 0x01137858u);
         ++g_st.calls[kFConstrain];
-        clothCall(kFConstrain, rdram, ctx, runtime, lane, c, false, [&](Vu0Random &) { clothConstrain(r, c); }, decomp_clothdyn::constrain);
+        clothCall(kFConstrain, rdram, ctx, runtime, lane, c, false, [&](Vu0Random &) { clothConstrain(r, c); }, dc2old::constrain);
         returnTo(ctx);
     }
 
@@ -932,19 +947,19 @@ namespace dc2
     {
         int lane;
         if (useOld(runtime, lane))
-            return decomp_clothdyn::velocity(rdram, ctx, runtime);
+            return dc2old::velocity(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t c = GPR_U32(ctx, 4);
         if (!clothOk(r, c, 0u, false))
         {
             ++g_st.old[kFVelocity];
-            return decomp_clothdyn::velocity(rdram, ctx, runtime);
+            return dc2old::velocity(rdram, ctx, runtime);
         }
         if (__builtin_expect(s8cloth::g_open, 0))
             s8cloth::clothEntry(runtime, 0x01137640u);
         ++g_st.calls[kFVelocity];
         const float invDt = ctx->f[13];
-        clothCall(kFVelocity, rdram, ctx, runtime, lane, c, false, [&](Vu0Random &) { clothVelocity(r, c, invDt); }, decomp_clothdyn::velocity);
+        clothCall(kFVelocity, rdram, ctx, runtime, lane, c, false, [&](Vu0Random &) { clothVelocity(r, c, invDt); }, dc2old::velocity);
         SET_GPR_U32(ctx, 2, 1u); // the function's int result
         returnTo(ctx);
     }
@@ -953,7 +968,7 @@ namespace dc2
     {
         int lane;
         if (useOld(runtime, lane) || !sotc_decomp::motionOn())
-            return decomp_clothtension::tensionMove(rdram, ctx, runtime);
+            return dc2old::tension(rdram, ctx, runtime);
         if (__builtin_expect(s8cloth::g_open, 0))
             s8cloth::clothEntry(runtime, 0x01139B30u);
         ++g_st.calls[kFTension];
@@ -968,7 +983,7 @@ namespace dc2
             tensionMove(r, p, a1, a2, f12, f13, f14);
             g_snap.keepMine(rdram);
             g_snap.restore(rdram);
-            runOld(decomp_clothtension::tensionMove, rdram, ctx, runtime, lane);
+            runOld(dc2old::tension, rdram, ctx, runtime, lane);
             note(kFTension, g_snap.sameAsMine(rdram), "point", p);
             return;
         }
@@ -980,7 +995,7 @@ namespace dc2
     {
         int lane;
         if (useOld(runtime, lane) || !sotc_decomp::hotList47On() || !sotc_decomp::fastNativeOn())
-            return decomp_hot47j::clothStep(rdram, ctx, runtime);
+            return dc2old::dynamics(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t c = GPR_U32(ctx, 4), own = GPR_U32(ctx, 5), callback = GPR_U32(ctx, 7);
         const float dt = ctx->f[12], invDt = ctx->f[13];
@@ -989,7 +1004,7 @@ namespace dc2
         if (!clothOk(r, c, own, true))
         {
             ++g_st.old[kFDynamics];
-            return decomp_hot47j::clothStep(rdram, ctx, runtime);
+            return dc2old::dynamics(rdram, ctx, runtime);
         }
         const bool type1 = r.at<ClothGrid>(r.at<Cloth>(c)->grid)->type == 1;
         if (callback != 0u)
@@ -1002,14 +1017,14 @@ namespace dc2
         if ((callback != 0u || type1) && !callbackOn)
         {
             ++g_st.old[kFDynamics];
-            return decomp_hot47j::clothStep(rdram, ctx, runtime);
+            return dc2old::dynamics(rdram, ctx, runtime);
         }
         if (FPU_C_EQ_S(dt, 0.0f)) // no time: nothing moves (the original returns 1 at once)
         {
             ++g_st.calls[kFDynamics];
             if (__builtin_expect(checking(lane), 0))
             {
-                runOld(decomp_hot47j::clothStep, rdram, ctx, runtime, lane);
+                runOld(dc2old::dynamics, rdram, ctx, runtime, lane);
                 note(kFDynamics, GPR_U64(ctx, 2) == 1u, "v0", c);
                 return;
             }
@@ -1030,7 +1045,7 @@ namespace dc2
         if (callback == 0u && !type1)
         {
             clothCall(kFDynamics, rdram, ctx, runtime, lane, c, true, [&](Vu0Random &rng) { clothDynamics(r, c, own, full, dt, invDt, rng); },
-                      decomp_hot47j::clothStep);
+                      dc2old::dynamics);
             SET_GPR_U64(ctx, 2, 1u);
             return returnTo(ctx);
         }
@@ -1138,7 +1153,7 @@ namespace dc2
                 static const bool aa = [] { const char *e = std::getenv("SOTC_DC2_RAMAA"); return e && std::atoi(e) != 0; }();
                 if (aa)
                 {
-                    runOld(decomp_hot47j::clothStep, rdram, ctx, runtime, lane);
+                    runOld(dc2old::dynamics, rdram, ctx, runtime, lane);
                     rMine = rOf(ctx);
                 }
                 else
@@ -1151,7 +1166,7 @@ namespace dc2
                     std::memcpy(ramCopy + o, t, 4096);
                 }
                 std::memcpy(static_cast<void *>(ctx), ctxSave, sizeof(R5900Context));
-                runOld(decomp_hot47j::clothStep, rdram, ctx, runtime, lane);
+                runOld(dc2old::dynamics, rdram, ctx, runtime, lane);
                 const uint32_t sp = GPR_U32(ctx, 29), deadLo = sp > 0x4000u ? sp - 0x4000u : 0u;
                 uint64_t words = 0;
                 uint32_t first = 0;
@@ -2098,7 +2113,7 @@ namespace dc2
     }
 } // namespace dc2
 
-// Round D1: getClothDynamics (0x11399e0; the default path of decomp_hot47j::clothStep), partial: the arguments read once,
+// Round D1: getClothDynamics (0x11399e0; the default path of the old decomp_hot47j copy), partial: the arguments read once,
 // the frame's saves and the buffers' flip through typed guest memory (no READ / WRITE macros), the zero test as a host
 // compare; the step / constraint (or the guest callback) / velocity stay guest calls with the old body's registers.
 namespace dc2

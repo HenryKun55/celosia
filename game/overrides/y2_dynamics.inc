@@ -631,71 +631,33 @@ namespace dc2
         ctx->pc = static_cast<uint32_t>(GPR_U64(ctx, 31));
     }
 
-    // Round T2c: a type-1 cloth after the native driver: its string of layout objects (Z2's walk without the rows'
-    // velocities: GetLayoutClass, the direction, the quaternion, the position, UpdateLayoutClassSimpleGeometry, the
-    // group walk; isysGroupForFirst / Exit guest calls from the old velocity body's frame); declined: the old velocity
-    // function as a guest call (the rows' velocities again: the same values). sp, ra, f12 / f13 as at the entry.
-    __attribute__((noinline)) void stringT2c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const t2c::DynCall &k)
-    {
-        const uint64_t sp0 = GPR_U64(ctx, 29), ra0 = GPR_U64(ctx, 31), a1 = GPR_U64(ctx, 5);
-        const d1::Mem m{rdram};
-        const uint32_t grid = m.u32(k.cloth);
-        const int32_t rows = m.s32(grid + 4u), cols = m.s32(grid + 8u);
-        auto guest = [&](uint32_t target, uint32_t a0, uint32_t b1, uint32_t ra, uint32_t csp, uint32_t a2 = 0u) -> uint32_t
-        {
-            ++z2::g_st.guestCalls[z2::kType1];
-            SET_GPR_U64(ctx, 4, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(a0))));
-            SET_GPR_U64(ctx, 5, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(b1))));
-            SET_GPR_U64(ctx, 6, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(a2))));
-            sotc_decomp::callGuest(rdram, ctx, runtime, target, ra, csp);
-            return GPR_U32(ctx, 2);
-        };
-        ++z2::g_st.calls[z2::kType1];
-        if (z2::on() && z2::partOn(z2::kType1) && z2d::type1(rdram, ctx, runtime, k.cloth, rows, cols, k.invDt, k.cbSp, guest, false))
-            ++z2::g_st.host[z2::kType1];
-        else
-        {
-            ++z2::g_st.fallback[z2::kType1];
-            SET_GPR_U64(ctx, 4, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(k.cloth))));
-            SET_GPR_U64(ctx, 5, a1);
-            ctx->f[12] = k.dt;
-            ctx->f[13] = k.invDt;
-            sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137640u, 0x01139B04u, k.cbSp);
-        }
-        SET_GPR_U64(ctx, 29, sp0);
-        SET_GPR_U64(ctx, 31, ra0);
-        ctx->f[12] = k.dt;
-        ctx->f[13] = k.invDt;
-    }
-
-    // Round T2c (SOTC_T2C=0 the kill switch; t2b_cloth.inc): getClothDynamics' entry. The guest arguments (a0 the cloth,
-    // a1 the owner, a2 full, a3 the callback, t0 its word, f12 / f13 dt / 1 / dt) to the native driver; declined, or dt
-    // 0, or a check of Y2 / Z2 on: Y2's driver. What the context sees (as Y2's driver without a guest call): VU0's R
-    // (the step's draws), v0 = 1, pc = ra.
+    // Round T2c (SOTC_T2C=0 / SOTC_T2D=0 the kill switches; t2b_cloth.inc): getClothDynamics' entry. The guest arguments
+    // (a0 the cloth, a1 the owner, a2 full, a3 the callback, t0 its word, f12 / f13 dt / 1 / dt) to the native driver (a
+    // type-1 cloth's string of layout objects too: round T2d, t2::clothString); declined, or dt 0, or a check of Y2 / Z2
+    // on: Y2's driver. What the context sees (as Y2's driver without a guest call): VU0's R (the step's draws), v0 = 1,
+    // pc = ra.
     void entryDynamicsT2c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t sp = GPR_U32(ctx, 29) - 0x40u;
         const uint64_t cb = GPR_U64(ctx, 7);
-        if (t2::t2cOn() && ctx->f[12] != 0.0f && (cb >> 32) == 0u && !on() && sotc_decomp::hotList47On() && sotc_decomp::fastNativeOn() &&
+        if (t2::t2dOn() && ctx->f[12] != 0.0f && (cb >> 32) == 0u && !on() && sotc_decomp::hotList47On() && sotc_decomp::fastNativeOn() &&
             sp < PS2_RAM_SIZE - 0x40u && !s8cloth::g_open && !ps2_worker::isShell(runtime) && !y2::checking() && !(z2::on() && z2::checking()))
         {
             const t2c::DynCall k{GPR_U32(ctx, 4), GPR_U32(ctx, 5), static_cast<uint32_t>(cb), GPR_U32(ctx, 8), sp, GPR_U64(ctx, 6) != 0u,
                                  ctx->f[12], ctx->f[13]};
-            bool took, type1 = false;
+            bool took;
             if (__builtin_expect(t2::g_check, 0))
-                took = t2c::dynamicsCheck(rdram, ctx, runtime, k, type1);
+                took = t2c::dynamicsCheck(rdram, ctx, runtime, k);
             else
             {
                 uint32_t r = rOf(ctx);
                 bool used = false;
-                took = t2c::dynamics(rdram, runtime, k, r, used, type1);
+                took = t2c::dynamics(rdram, runtime, k, r, used);
                 if (took && used)
                     setR(ctx, r);
             }
             if (took)
             {
-                if (type1)
-                    stringT2c(rdram, ctx, runtime, k);
                 SET_GPR_U64(ctx, 2, 1u);
                 ctx->pc = GPR_U32(ctx, 31);
                 return;

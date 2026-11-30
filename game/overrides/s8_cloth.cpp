@@ -1009,8 +1009,8 @@ namespace s8cloth
 
     }
 
-    // A main-ELF cloth native entered by the game thread (decomp_char122 / decomp_hot47j / decomp_clothstep /
-    // decomp_clothdyn / decomp_clothtension / decomp_cloth call this at their entries when g_open): the queue first.
+    // A main-ELF cloth native entered by the game thread (decomp_char122 / dc2_chara's old paths (round T2d: the recompiled
+    // functions) / decomp_cloth call this at their entries when g_open): the queue first.
     // Our own inline calls (learning, the check) and the worker's go on.
     void clothEntry(PS2Runtime *runtime, uint32_t fn)
     {

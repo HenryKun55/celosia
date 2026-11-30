@@ -326,10 +326,10 @@ namespace t2
         }
         inline float clamp1(float v) { return v > 1.0f ? 1.0f : (v < -1.0f ? -1.0f : v); }
         // GetQuaternionByAxisDirZY: the turn taking dir to z, then about z by v's angle in that frame.
-        inline V axisDirZY(const StrandIn &in, V dir, V v)
+        inline V axisDirZY(const float *axisZ, const float *axisY, const float *sinTable, V dir, V v)
         {
-            const V az = ld(in.axisZ);
-            const V q1 = diffQ(dir, az, ld(in.axisY));
+            const V az = ld(axisZ);
+            const V q1 = diffQ(dir, az, ld(axisY));
             const V t = rotate(q1, v);
             const float l2 = ln<0>(t) * ln<0>(t) + ln<1>(t) * ln<1>(t);
             const float k = l2 > 0.0f ? rsq(l2) : 0.0f;
@@ -337,11 +337,12 @@ namespace t2
             const int32_t turn = static_cast<int32_t>(angle * 32768.0f / 3.14159250f);
             const uint32_t a16 = static_cast<uint32_t>(static_cast<int32_t>(static_cast<uint32_t>(turn) << 16) >> 16);
             const uint32_t half = static_cast<uint32_t>(static_cast<int32_t>(a16 << 16) >> 17);
-            const float s = wave(in.sinTable, static_cast<int32_t>((half << 16) + 0xC0000000u) >> 16);
-            const float c = wave(in.sinTable, static_cast<int32_t>(half << 16) >> 16);
+            const float s = wave(sinTable, static_cast<int32_t>((half << 16) + 0xC0000000u) >> 16);
+            const float c = wave(sinTable, static_cast<int32_t>(half << 16) >> 16);
             const V r = vsetq_lane_f32(c, vmulq_n_f32(az, s), 3);
             return qmul(q1, r);
         }
+        inline V axisDirZY(const StrandIn &in, V dir, V v) { return axisDirZY(in.axisZ, in.axisY, in.sinTable, dir, v); }
         // The push out of a frame's vertical cylinder of radius 0.2 (L the point in the frame; back to the world by back).
         inline bool cylinder(float *pp, V L, const Mat &back)
         {
@@ -650,13 +651,12 @@ namespace t2
     // ---- getClothDynamics (0x11399e0): the driver ---------------------------------------------------------------------
     void clothDynamics(const Cloth &c, ClothState &s, const ClothDynIn &in, uint32_t &rng, bool &rngUsed)
     {
-        // the flip: this step's points are the buffer the step before was not
-        s.parity = static_cast<uint8_t>((s.parity + 1u) & 1u);
+        // Round T2d: no double-buffer flip. The current points stay in pos; the step before is a copy of them (the PS2
+        // driver swapped two row pointers instead, and that swap had to be published: the flip byte, the row records).
+        // The step reads only `before` and writes every point of `pos`, so the values are the flip's, bit for bit.
+        const size_t rowBytes = static_cast<size_t>(c.cols) * 16u;
         for (int i = 0; i < c.rows; ++i)
-        {
-            s.pos[i] = s.parity ? s.bufB[i] : s.bufA[i];
-            s.before[i] = s.parity ? s.bufA[i] : s.bufB[i];
-        }
+            std::memcpy(s.before[i], s.pos[i], rowBytes);
         const ClothRows r{s.pos, s.before, s.vel, s.nrm};
         clothStep(c, r, in.bones, in.wind, in.full, in.dt, rng, rngUsed);
         switch (in.kind)
@@ -672,6 +672,51 @@ namespace t2
         case ClothCb::kPass: clothPass(c, s.pos, *in.pass); break;
         }
         clothVelocity(c, r, in.invDt);
+    }
+
+    // ---- a type-1 cloth's string of layout objects (round T2d; manager_sub_01137640's walk from 0x1137710) -----------
+    void clothString(const ClothString &s, const float *p)
+    {
+        bool first = s.firstScale;
+        const V up = ld(s.up), still = ld(s.still);
+        for (int k = 0; k < s.n; ++k, p += 4)
+        {
+            const StringLink &o = s.link[k];
+            const V a = ld(p);
+            V d = sel(a, vsubq_f32(a, ld(p + 4)), kXYZ);
+            const float l2 = sumSq(d);
+            if (first)
+            {
+                first = false;
+                o.scale[2] = std::sqrt(l2) / s.rest;
+            }
+            d = sel(d, vmulq_n_f32(d, l2 > 0.0f ? rsq(l2) : 3.40282347e38f), kXYZ);
+            const V q = axisDirZY(s.axisZ, s.axisY, s.sinTable, d, up);
+            st(o.quat, q);
+            st(o.pos, a);
+            // UpdateLayoutClassSimpleGeometry (step 0)
+            if (o.flags & 0x01u)
+                st(o.quatCopy, q);
+            if (o.flags & 0x02u)
+            {
+                const Mat m = quatMatrix(q);
+                st(o.root, m.r[0]);
+                st(o.root + 4, m.r[1]);
+                st(o.root + 8, m.r[2]);
+                st(o.root + 12, vsetq_lane_f32(1.0f, a, 3));
+                LayoutIn in{};
+                in.count = o.bones;
+                in.flags = o.flags;
+                in.bones = o.root;
+                in.bind = o.bind;
+                in.invIn = o.inv;
+                std::memcpy(in.scale, o.scale, 16);
+                std::memcpy(in.b, o.b, 16);
+                std::memcpy(in.a, o.a, 16);
+                layout(in, LayoutOut{o.inv, o.scaled, o.out40, o.out80});
+            }
+            st(o.vel, still);
+        }
     }
 
     // ---- ExecCharaGeometry's step 5: the root quaternion and the gaze (round T2c) ----------------------------------------
