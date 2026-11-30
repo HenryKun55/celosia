@@ -11,7 +11,8 @@
 namespace t3view
 {
     bool on();      // SOTC_T3 (default on; SOTC_T3=0 the kill switch)
-    bool checkOn(); // SOTC_T3_CHECK=1: the old path draws, every native result compared with it ([t3chk])
+    bool checkOn(); // SOTC_T3_CHECK=1
+    void announce(); // once: "[t3] on 1" / "[t3] on 0" (the package's proof line, every build): the old path draws, every native result compared with it ([t3chk])
 
     // A walk starts: the model table's generation follows the guest heap's moves, the camera is converted at the
     // first clip.

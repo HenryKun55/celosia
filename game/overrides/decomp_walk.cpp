@@ -4415,6 +4415,7 @@ namespace decomp_walk
         const bool wp = wprof::on(); uint64_t wt0 = wp ? sotc_prof::ticks() : 0u;
         const uint64_t wstart = wt0;
         // Round T3: on for this walk (the game thread only; the clip's native core with D1's clip as the old path).
+        t3view::announce();
         const bool t3on = t3view::on() && !sotc_decomp::onWorkerLane(runtime) && d1::on();
         const bool t3chk = t3on && t3view::checkOn();
         const bool t3clip = t3on && t3ClipOldIsD1(runtime);

@@ -164,6 +164,15 @@ namespace t3view
         return g_check != 0;
     }
 
+    void announce()
+    {
+        static bool done = false;
+        if (done)
+            return;
+        done = true;
+        std::fprintf(stderr, "[t3] on %d (T3fix: native clip / LOD, host sort lists)\n", on() ? 1 : 0);
+    }
+
     void walkBegin(const uint8_t *rdram)
     {
         (void)rdram;
