@@ -213,6 +213,42 @@ namespace t3
         out.f0 = k[1];
     }
 
+    // ---- Orientation (the walk's billboard / linked objects) ----
+    // fp-contract off: a product and a sum stay two roundings, as the VU0 block made them (the Vita's VFPv3 has no
+    // fused multiply-add anyway; this keeps a host build equal).
+    __attribute__((optimize("fp-contract=off"))) Vec4 quatMul(const Vec4 &a, const Vec4 &b)
+    {
+        const float dot = ((a.x * b.x + a.y * b.y) + a.z * b.z);
+        Vec4 o;
+        o.x = (b.x * a.w + a.x * b.w) + (b.y * a.z - a.y * b.z);
+        o.y = (b.y * a.w + a.y * b.w) + (b.z * a.x - a.z * b.x);
+        o.z = (b.z * a.w + a.z * b.w) + (b.x * a.y - a.x * b.y);
+        o.w = a.w * b.w - dot;
+        return o;
+    }
+    __attribute__((optimize("fp-contract=off"))) void billboardAxes(const Vec4 &q, Vec4 &zAxis, Vec4 &yAxis)
+    {
+        const float x = q.x, y = q.y, z = q.z, w = q.w;
+        const float xx = x * x, yy = y * y, zz = z * z;
+        zAxis.x = (z * x - w * y) * 2.0f;
+        zAxis.y = (z * y + x * w) * 2.0f;
+        zAxis.z = ((0.0f - xx) - yy) * 2.0f + 1.0f;
+        zAxis.w = 0.0f;
+        yAxis.x = (y * x + w * z) * 2.0f;
+        yAxis.y = ((0.0f - xx) - zz) * 2.0f + 1.0f;
+        yAxis.z = ((0.0f + z * y) - x * w) * 2.0f;
+        yAxis.w = 0.0f;
+    }
+    __attribute__((optimize("fp-contract=off"))) Vec4 transform(const Mat4 &m, const Vec4 &v)
+    {
+        Vec4 o;
+        o.x = ((m.r[0].x * v.x + m.r[1].x * v.y) + m.r[2].x * v.z) + m.r[3].x * v.w;
+        o.y = ((m.r[0].y * v.x + m.r[1].y * v.y) + m.r[2].y * v.z) + m.r[3].y * v.w;
+        o.z = ((m.r[0].z * v.x + m.r[1].z * v.y) + m.r[2].z * v.z) + m.r[3].z * v.w;
+        o.w = ((m.r[0].w * v.x + m.r[1].w * v.y) + m.r[2].w * v.z) + m.r[3].w * v.w;
+        return o;
+    }
+
     // ---- ModelTable ----
     const ModelLod *ModelTable::find(uint32_t key, uint32_t stamp) const
     {

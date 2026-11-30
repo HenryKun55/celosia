@@ -74,6 +74,7 @@ namespace t3view
         uint64_t listWalks = 0, listDeclined = 0, listPublished = 0, copyFallback = 0;
         uint64_t chkClips = 0, chkClipBad = 0, chkLists = 0, chkListBad = 0, chkList2 = 0, chkList2Bad = 0;
         uint64_t list2Walks = 0, list2Published = 0, list2Reads = 0, chkReads = 0, chkReadBad = 0;
+        uint64_t chkOrient = 0, chkOrientBad = 0, orient = 0; // the walk's billboard / linked objects (plain float), checked
         uint64_t classHost = 0; // GetLayoutClass call-out cases answered on the host (no guest call)
     };
     extern Stats g_st;

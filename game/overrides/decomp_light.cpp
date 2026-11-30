@@ -1677,16 +1677,17 @@ namespace decomp_light
             }
             const uint32_t header = m.u32(r);
             f0 = m.f32(m.u32(m.u32(header + 32u) + 8u) + 44u);
-            c = FPU_C_EQ_S(f0, f20);
+            // Round T3fix: the compare in the game's float order on the host, the scale as plain float (the VU0
+            // multiply it replaces is the same NEON product; no VU0 / v1 register left).
+            c = t3::feq(f0, f20);
             if (!c)
             {
                 const uint32_t at = m.u32(r + 12u) + 128u;
-                SET_GPR_U32(ctx, 3, fbits(f0));
-                const __m128 vf6 = _mm_castsi128_ps(GPR_VEC(ctx, 3));
-                const __m128 vf5 = PS2_VMUL(m.q(at), lane<0>(vf6));
-                m.putq(at, vf5);
-                ctx->vu0_vf[5] = vf5;
-                ctx->vu0_vf[6] = vf6;
+                float v[4];
+                std::memcpy(v, m.p(at & ~0xFu), 16);
+                for (float &x : v)
+                    x *= f0;
+                std::memcpy(m.p(at & ~0xFu), v, 16);
             }
         };
         auto s23Walk = [&](auto &&body, int walk) __attribute__((always_inline))

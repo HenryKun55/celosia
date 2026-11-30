@@ -298,6 +298,76 @@ namespace decomp_walk
         }
     };
 
+    // Round T3fix: the walk's orientation (plain float, t3::billboardAxes / quatMul / transform) on its quadwords.
+    inline t3::Vec4 t3q(const Ram m, uint32_t a)
+    {
+        t3::Vec4 v;
+        std::memcpy(&v, m.p(a & ~0xFu), 16);
+        return v;
+    }
+    inline void t3putq(const Ram m, uint32_t a, const t3::Vec4 &v) { std::memcpy(m.p(a & ~0xFu), &v, 16); }
+    // SOTC_T3_CHECK: the VU0 blocks the plain float replaced (kept for the check only), bit for bit against it.
+    // kind 0: the billboard's axes from q; 1: the quaternion product a x b; 2: the linked object's point (c rows, v).
+    __attribute__((noinline)) void t3OrientCheck(int kind, const t3::Vec4 *in, const t3::Vec4 *got)
+    {
+        auto v = [](const t3::Vec4 &x) { __m128 r; std::memcpy(&r, &x, 16); return r; };
+        __m128 want[2];
+        int n = 1;
+        if (kind == 0)
+        {
+            const __m128 vf0 = _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f);
+            __m128 vf4 = v(in[0]);
+            __m128 vf5 = PS2_VMUL(vf4, vf4);
+            __m128 vf6 = mr32(vf4);
+            __m128 vf7 = PS2_VMUL(vf6, vf4);
+            vf6 = mr32(vf6);
+            __m128 vf8 = PS2_VMUL(vf6, vf4);
+            vf6 = sel(vf6, PS2_VSUB(vf0, lane<0>(vf5)), kZ);
+            vf6 = sel(vf6, PS2_VSUB(vf6, lane<1>(vf5)), kZ);
+            vf6 = sel(vf6, PS2_VADD(vf7, lane<3>(vf7)), kY);
+            vf6 = sel(vf6, PS2_VSUB(vf8, lane<1>(vf8)), kX);
+            vf6 = sel(vf6, PS2_VSUB(vf0, vf0), kW);
+            vf5 = sel(vf5, PS2_VADD(vf0, vf0), kW);
+            vf6 = sel(vf6, PS2_VMUL(vf6, lane<3>(vf5)), kXyz);
+            want[0] = sel(vf6, PS2_VADD(vf6, lane<3>(vf0)), kZ);
+            vf5 = PS2_VMUL(vf4, vf4);
+            vf6 = mr32(vf4);
+            vf7 = PS2_VMUL(vf6, vf4);
+            vf6 = sel(vf6, PS2_VADD(vf0, lane<1>(vf7)), kZ);
+            vf6 = sel(vf6, PS2_VSUB(vf6, lane<3>(vf7)), kZ);
+            vf6 = sel(vf6, PS2_VSUB(vf0, lane<0>(vf5)), kY);
+            vf6 = sel(vf6, PS2_VSUB(vf6, lane<2>(vf5)), kY);
+            vf6 = sel(vf6, PS2_VADD(vf7, lane<2>(vf7)), kX);
+            vf6 = sel(vf6, PS2_VSUB(vf0, vf0), kW);
+            vf5 = sel(vf5, PS2_VADD(vf0, vf0), kW);
+            vf6 = sel(vf6, PS2_VMUL(vf6, lane<3>(vf5)), kXyz);
+            want[1] = sel(vf6, PS2_VADD(vf6, lane<3>(vf0)), kY);
+            n = 2;
+        }
+        else if (kind == 1)
+        {
+            QuatProduct qp{};
+            quatProduct(v(in[0]), v(in[1]), qp);
+            want[0] = qp.vf13;
+        }
+        else
+        {
+            const __m128 c[4] = {v(in[0]), v(in[1]), v(in[2]), v(in[3])};
+            __m128 acc;
+            want[0] = apply(c, v(in[4]), acc);
+        }
+        ++t3view::g_st.chkOrient;
+        if (std::memcmp(want, got, static_cast<size_t>(n) * 16u) != 0 && ++t3view::g_st.chkOrientBad <= 20u)
+        {
+            float a[8], b[8];
+            std::memcpy(a, want, static_cast<size_t>(n) * 16u);
+            std::memcpy(b, got, static_cast<size_t>(n) * 16u);
+            for (int i = 0; i < n; ++i)
+                std::fprintf(stderr, "[t3chk] orient %d.%d: VU0 %g %g %g %g plain %g %g %g %g\n", kind, i, a[4 * i], a[4 * i + 1], a[4 * i + 2], a[4 * i + 3], b[4 * i],
+                             b[4 * i + 1], b[4 * i + 2], b[4 * i + 3]);
+        }
+    }
+
     // GetLayoutClass (decomp_layout.cpp) for its plain cases; a guest call for the others.
     // Round 49: the plain cases inline at the callers (it was a call with G
     // copied through the stack, ~25 instructions, ~700 times a frame), the
@@ -4414,7 +4484,6 @@ namespace decomp_walk
             c2::begin(m.u32(sp + 0x20u));
         c2scene::Ahead c2ahead;
         const bool c2pf = c2on && c2::pfLevel() >= 1;
-        QuatProduct qp{};
         const bool walk83 = sotc_decomp::walk83On();
         bool s6Known = false;
         uint32_t s6Class = 0u;
@@ -4442,16 +4511,15 @@ namespace decomp_walk
                 }
             }
             const float f1 = m.f32(gdc + 0x20u);
-            if (FPU_C_OLT_S(0.0f, f1))
+            if (t3::flt(0.0f, f1)) // (round T3fix: the game's float order on the host; f0 left in no register)
             {
                 const float f0 = m.f32(gdc + 0x30u);
-                ctx->f[0] = f0;
                 // Round 79: a particle system wholly outside the view is not drawn.
                 // SOTC_PTCL79_INVERT=1 (checking): only those are drawn; =2: no particle system.
                 const int invert79 = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_invert79_4236, int, std::getenv("SOTC_PTCL79_INVERT") ? std::atoi(std::getenv("SOTC_PTCL79_INVERT")) : 0);
                 const bool culled79 = sotc_decomp::ptcl79Culled(s3);
                 const bool draw79 = invert79 == 0 ? !culled79 : invert79 == 1 ? culled79 : false;
-                if (FPU_C_OLE_S(0.0f, f0) && draw79)
+                if (t3::fle(0.0f, f0) && draw79)
                 {
                     m.putf(gdc + 4u, f1);
                     addList1(gdc, f1, [&]()
@@ -4557,95 +4625,52 @@ namespace decomp_walk
                 uint64_t s5 = 1u, s7 = 1u;
                 set(23, 1u);
                 bool simple = false;
-                const __m128 vf0 = ctx->vu0_vf[0];
                 if (m.s8(s0 + 0x1B6u) != 0)
                 {
                     // The billboard: the camera's quaternion as its z and y axes
                     // (into the frame at +0x10 and +0), the turn between them,
                     // times the object's own quaternion (+0x80) into its +0x13c.
-                    __m128 vf4 = m.q(m.u32(s1 + 0x13Cu));
-                    __m128 vf5 = PS2_VMUL(vf4, vf4);
-                    __m128 vf6 = mr32(vf4);
-                    __m128 vf7 = PS2_VMUL(vf6, vf4);
-                    vf6 = mr32(vf6);
-                    __m128 vf8 = PS2_VMUL(vf6, vf4);
-                    vf6 = sel(vf6, PS2_VSUB(vf0, lane<0>(vf5)), kZ);
-                    vf6 = sel(vf6, PS2_VSUB(vf6, lane<1>(vf5)), kZ);
-                    vf6 = sel(vf6, PS2_VADD(vf7, lane<3>(vf7)), kY);
-                    vf6 = sel(vf6, PS2_VSUB(vf8, lane<1>(vf8)), kX);
-                    vf6 = sel(vf6, PS2_VSUB(vf0, vf0), kW);
-                    vf5 = sel(vf5, PS2_VADD(vf0, vf0), kW);
-                    vf6 = sel(vf6, PS2_VMUL(vf6, lane<3>(vf5)), kXyz);
-                    vf6 = sel(vf6, PS2_VADD(vf6, lane<3>(vf0)), kZ);
-                    m.putq(sp + 0x10u, vf6);
-                    vf4 = m.q(m.u32(s1 + 0x13Cu));
-                    vf5 = PS2_VMUL(vf4, vf4);
-                    vf6 = mr32(vf4);
-                    vf7 = PS2_VMUL(vf6, vf4);
-                    vf6 = sel(vf6, PS2_VADD(vf0, lane<1>(vf7)), kZ);
-                    vf6 = sel(vf6, PS2_VSUB(vf6, lane<3>(vf7)), kZ);
-                    vf6 = sel(vf6, PS2_VSUB(vf0, lane<0>(vf5)), kY);
-                    vf6 = sel(vf6, PS2_VSUB(vf6, lane<2>(vf5)), kY);
-                    vf6 = sel(vf6, PS2_VADD(vf7, lane<2>(vf7)), kX);
-                    vf6 = sel(vf6, PS2_VSUB(vf0, vf0), kW);
-                    vf5 = sel(vf5, PS2_VADD(vf0, vf0), kW);
-                    vf6 = sel(vf6, PS2_VMUL(vf6, lane<3>(vf5)), kXyz);
-                    vf6 = sel(vf6, PS2_VADD(vf6, lane<3>(vf0)), kY);
-                    m.putq(sp, vf6);
-                    ctx->vu0_vf[4] = vf4;
-                    ctx->vu0_vf[5] = vf5;
-                    ctx->vu0_vf[6] = vf6;
-                    ctx->vu0_vf[7] = vf7;
-                    ctx->vu0_vf[8] = vf8;
+                    // Round T3fix: plain float (t3::billboardAxes / quatMul), no VU0 register written.
+                    const t3::Vec4 cq = t3q(m, m.u32(s1 + 0x13Cu));
+                    t3::Vec4 ax[2];
+                    t3::billboardAxes(cq, ax[0], ax[1]);
+                    t3putq(m, sp + 0x10u, ax[0]);
+                    t3putq(m, sp, ax[1]);
+                    ++t3view::g_st.orient;
+                    if (t3chk)
+                        t3OrientCheck(0, &cq, ax);
                     g.a(4, m.u32(s0 + 0x13Cu));
                     g.a(5, sp + 0x10u);
                     g.a(6, sp);
                     g.callRel(0x010F540Cu, sp); // GetQuaternionByAxisDirZY
                     const uint32_t q = m.u32(s0 + 0x13Cu);
-                    qp.vf14 = ctx->vu0_vf[14];
-                    qp.vf15 = ctx->vu0_vf[15];
-                    qp.vf16 = ctx->vu0_vf[16];
-                    qp.acc = ctx->vu0_acc;
-                    const __m128 vf11 = m.q(q), vf12 = m.q(s0 + 0x80u);
-                    quatProduct(vf11, vf12, qp);
-                    m.putq(q, qp.vf13);
-                    ctx->vu0_vf[11] = vf11;
-                    ctx->vu0_vf[12] = vf12;
-                    ctx->vu0_vf[13] = qp.vf13;
-                    ctx->vu0_vf[14] = qp.vf14;
-                    ctx->vu0_vf[15] = qp.vf15;
-                    ctx->vu0_vf[16] = qp.vf16;
-                    ctx->vu0_acc = qp.acc;
+                    const t3::Vec4 qin[2] = {t3q(m, q), t3q(m, s0 + 0x80u)};
+                    const t3::Vec4 qo = t3::quatMul(qin[0], qin[1]);
+                    t3putq(m, q, qo);
+                    if (t3chk)
+                        t3OrientCheck(1, qin, &qo);
                     simple = true;
                 }
                 if (m.s8(s0 + 0x1B7u) != 0)
                 {
                     // Linked to the camera object: its matrix x our point (+0x40)
                     // into +0x134, its quaternion x ours (+0x80) into +0x13c.
+                    // Round T3fix: plain float (t3::transform / quatMul), no VU0 register written.
                     const uint32_t out = m.u32(s0 + 0x134u), mat = m.u32(s1 + 0x158u);
-                    const __m128 vf8 = m.q(s0 + 0x40u);
-                    const __m128 c[4] = {m.q(mat), m.q(mat + 0x10u), m.q(mat + 0x20u), m.q(mat + 0x30u)};
-                    __m128 acc;
-                    const __m128 vf10 = apply(c, vf8, acc);
-                    m.putq(out, vf10);
+                    const t3::Vec4 in[5] = {t3q(m, mat), t3q(m, mat + 0x10u), t3q(m, mat + 0x20u), t3q(m, mat + 0x30u), t3q(m, s0 + 0x40u)};
+                    const t3::Mat4 c{{in[0], in[1], in[2], in[3]}};
+                    const t3::Vec4 p = t3::transform(c, in[4]);
+                    t3putq(m, out, p);
                     const uint32_t q = m.u32(s0 + 0x13Cu);
-                    const __m128 vf11 = m.q(m.u32(s1 + 0x13Cu)), vf12 = m.q(s0 + 0x80u);
-                    qp.vf14 = c[0];
-                    qp.vf15 = c[1];
-                    qp.vf16 = c[2];
-                    qp.acc = acc;
-                    quatProduct(vf11, vf12, qp);
-                    m.putq(q, qp.vf13);
-                    ctx->vu0_vf[8] = vf8;
-                    ctx->vu0_vf[10] = vf10;
-                    ctx->vu0_vf[11] = vf11;
-                    ctx->vu0_vf[12] = vf12;
-                    ctx->vu0_vf[13] = qp.vf13;
-                    ctx->vu0_vf[14] = qp.vf14;
-                    ctx->vu0_vf[15] = qp.vf15;
-                    ctx->vu0_vf[16] = qp.vf16;
-                    ctx->vu0_vf[17] = c[3];
-                    ctx->vu0_acc = qp.acc;
+                    const t3::Vec4 qin[2] = {t3q(m, m.u32(s1 + 0x13Cu)), t3q(m, s0 + 0x80u)};
+                    const t3::Vec4 qo = t3::quatMul(qin[0], qin[1]);
+                    t3putq(m, q, qo);
+                    ++t3view::g_st.orient;
+                    if (t3chk)
+                    {
+                        t3OrientCheck(2, in, &p);
+                        t3OrientCheck(1, qin, &qo);
+                    }
                     simple = true;
                 }
                 if (simple)
@@ -4690,13 +4715,10 @@ namespace decomp_walk
                         s7 = GPR_U64(ctx, 2);
                         SET_GPR_U64(ctx, 23, s7);
                     }
-                    float f0 = m.f32(s2 + 0x20u);
-                    ctx->f[0] = f0;
-                    if (FPU_C_OLT_S(0.0f, f0))
+                    // (round T3fix: the game's float order on the host; f0 left in no register)
+                    if (t3::flt(0.0f, m.f32(s2 + 0x20u)))
                     {
-                        f0 = m.f32(s2 + 0x30u);
-                        ctx->f[0] = f0;
-                        if (FPU_C_OLE_S(0.0f, f0))
+                        if (t3::fle(0.0f, m.f32(s2 + 0x30u)))
                         {
                             s5 = s7 < 1u ? 1u : 0u;
                             SET_GPR_U64(ctx, 21, s5);
@@ -4722,7 +4744,6 @@ namespace decomp_walk
                 if (s5 == 0u)
                 {
                     const float key = m.f32(s2 + 0x20u);
-                    ctx->f[0] = key;
                     m.putf(s2 + 4u, key);
                     addList1(s2, key, [&]()
                              {

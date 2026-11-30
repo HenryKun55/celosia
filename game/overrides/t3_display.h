@@ -174,6 +174,16 @@ namespace t3
         int m_nTouched = 0;
     };
 
+    // Round T3fix: the walk's per-object orientation math as plain float. The VU0 macro blocks they replace made the
+    // same operations in the same order (the Vita's VU0 emulation is the NEON op: round to nearest, denormals flushed,
+    // a clamp of Inf / NaN that finite inputs never meet); SOTC_T3_CHECK compares them bit for bit ([t3chk] orient).
+    // The walk's quaternion product: a (the camera's / the turn) times b (the object's own, +0x80).
+    Vec4 quatMul(const Vec4 &a, const Vec4 &b);
+    // A quaternion's z and y axes (the billboard's frame: zAxis w 0, yAxis w 0).
+    void billboardAxes(const Vec4 &q, Vec4 &zAxis, Vec4 &yAxis);
+    // r0 v.x + r1 v.y + r2 v.z + r3 v.w, summed in that order.
+    Vec4 transform(const Mat4 &m, const Vec4 &v);
+
     // The float total order the sort compares keys by (denormals read as zero).
     inline uint32_t keyOrder(float f)
     {
@@ -183,4 +193,8 @@ namespace t3
             b = 0u;
         return (b & 0x80000000u) ? ~b : (b ^ 0x80000000u);
     }
+    // The game's float compares in that order (denormals as zero, -0 below +0): the walk's cull tests.
+    inline bool flt(float a, float b) { return keyOrder(a) < keyOrder(b); }
+    inline bool fle(float a, float b) { return keyOrder(a) <= keyOrder(b); }
+    inline bool feq(float a, float b) { return keyOrder(a) == keyOrder(b); }
 }

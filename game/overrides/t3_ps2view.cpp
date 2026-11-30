@@ -435,5 +435,8 @@ namespace t3view
                          (unsigned long long)g_st.chkClips, (unsigned long long)g_st.chkClipBad, (unsigned long long)g_st.chkLists,
                          (unsigned long long)g_st.chkListBad, (unsigned long long)g_st.chkList2, (unsigned long long)g_st.chkList2Bad,
                          (unsigned long long)g_st.chkReads, (unsigned long long)g_st.chkReadBad);
+        if (checkOn())
+            std::fprintf(stderr, "[t3chk] orient %llu of %llu bad %llu\n", (unsigned long long)g_st.chkOrient, (unsigned long long)g_st.orient,
+                         (unsigned long long)g_st.chkOrientBad);
     }
 }
