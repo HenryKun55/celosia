@@ -124,10 +124,11 @@ namespace dc2
             kRoot, // ExecCharaGeometry's root quaternions (+0x470 / +0x480)
             kGaze, // and its gaze (+0x710)
             kString, // round T2d: a type-1 cloth's string of layout objects (t2::clothString)
+            kInterp, // round T2d: CalcNodeInterp (t2::nodeInterp, game logic)
             kItems
         };
         const char *const kItemName[kItems] = {"step", "velocity", "constrain", "keep", "strands", "mesh", "nodes",
-                                               "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass", "dyn-type1", "root", "gaze", "string"};
+                                               "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass", "dyn-type1", "root", "gaze", "string", "interp"};
         struct Dev
         {
             uint64_t checks = 0, floats = 0, differ = 0, above = 0, exactBad = 0, nan = 0;
@@ -1017,13 +1018,19 @@ namespace t2cloth
     void stepCounted(int item, bool declined)
     {
         dc2::t2c::tick();
-        const int i = item == 0 ? dc2::t2c::kRoot : dc2::t2c::kGaze;
+        const int i = item == 0 ? dc2::t2c::kRoot : (item == 1 ? dc2::t2c::kGaze : dc2::t2c::kInterp);
         ++(declined ? dc2::t2c::g_declined : dc2::t2c::g_calls)[i];
     }
     void stepDev(int item, const float *mine, const float *ref, int quats)
     {
-        dc2::t2c::Dev &d = dc2::t2c::g_dev[item == 0 ? dc2::t2c::kRoot : dc2::t2c::kGaze];
+        dc2::t2c::Dev &d = dc2::t2c::g_dev[item == 0 ? dc2::t2c::kRoot : (item == 1 ? dc2::t2c::kGaze : dc2::t2c::kInterp)];
         ++d.checks;
         dc2::t2c::devAdd(d, reinterpret_cast<const uint8_t *>(mine), reinterpret_cast<const uint8_t *>(ref), static_cast<size_t>(quats) * 16u);
+    }
+    // Round T2d: CalcNodeInterp's integer results (v0, the +0x340 word, the +0x533 byte) compared (item 2).
+    void stepExact(int item, bool same)
+    {
+        if (!same)
+            ++dc2::t2c::g_dev[item == 0 ? dc2::t2c::kRoot : (item == 1 ? dc2::t2c::kGaze : dc2::t2c::kInterp)].exactBad;
     }
 }

@@ -325,6 +325,39 @@ namespace t2
     // unit twice (the old code's two normalisations), else g.
     void gazeBlend(const float root[4], const float dir[4], float t, float q710[4]);
 
+    // ---- CalcNodeInterp (ExecCharaGeometry's step 4; round T2d; t2_cloth.cpp): game logic, plain IEEE, measured -------
+    // The root frame: pos40 = the motion's position, rot80 = the root quaternion; then by the motion object's kind
+    //   A: the frame quaternion q = rot(-a728, axA2); rot80 = root x rot(-a728, axA1); the y offset (0, y6D4, 0) turned by
+    //      rot80 moves pos40 (x + r.x, y - (y6D4 - r.y), z + r.z);
+    //   B: q = 1;  C: q = rot(-a440, axC1) x rot(-a728, axC2), rot80 = root x q;  D: q = rot(-a728, axD)
+    // (a = (short)trunc(x 32768 / pi); rot(a, axis) = (axis sin(a / 2), cos(a / 2)) from the quarter-wave table; a x b the
+    // boot ELF's product). Every node i (root[i]: its parent is none): weight >= 1: out[i] = motion[i] (a root's as
+    // (root x q) x motion[i]), returns 0. Else prev[i] = that, a root twisted (twist on) about twistAxis: out[i] by
+    // rot(trunc(rate x scale x 32768 / pi)), prev[i] by rot(+-trunc(-(1 - weight) x 49152)) (the sign of rate); out[i] =
+    // unit(prev[i] x weight + out[i] x (1 - weight)), out[i] negated first when its dot with prev[i] is negative; returns 1.
+    enum class InterpKind : uint8_t
+    {
+        kA,
+        kB,
+        kC,
+        kD
+    };
+    struct NodeInterpIn
+    {
+        InterpKind kind = InterpKind::kB;
+        float a728 = 0, a440 = 0, y6D4 = 0, weight = 0, rate = 0, scale = 0;
+        bool twist = false;
+        float axA1[4], axA2[4], axD[4], axC1[4], axC2[4], twistAxis[4];
+        const float *pos = nullptr, *root = nullptr; // the motion's position, the root quaternion
+        float *pos40 = nullptr, *rot80 = nullptr;    // out
+        int n = 0;
+        const uint8_t *isRoot = nullptr;            // n entries
+        const float *motion = nullptr;              // n quaternions
+        float *out = nullptr, *prev = nullptr;      // n quaternions each
+        const float *sinTable = nullptr;
+    };
+    int nodeInterp(const NodeInterpIn &in);
+
     // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
     bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
     bool t2bOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)

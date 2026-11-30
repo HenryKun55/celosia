@@ -24,21 +24,30 @@
 //      normalised blend prev x w + out x (1 - w), the shorter way (dot < 0:
 //      out negated); v0 1.
 //
-// The recompiled code's statements in its order (PS2_V* / FPU_* macros,
-// constants by their bits), the VU0 registers on locals; the frame at the
-// original's addresses (SetQuaternionByAxisRotateVWithNoRegularize, a guest
-// call through the table, writes its results there). memset (16 bytes,
-// twice) inline. f0, fcr31's condition bit and the VU0 registers as the
-// original leaves them. Any jal site naming another function, or an object
-// that is not a character: the recompiled code from the start (nothing
-// written before). SOTC_MOTION=0: the recompiled code.
+// The paths (round T2d): SOTC_T2D on, t2::nodeInterp (t2_cloth.cpp: native C++ on host pointers, plain IEEE, the
+// deviation measured by SOTC_T2_CHECK=1) through the boundary below; declined / SOTC_T2D=0: round D3's core (the
+// recompiled code's statements on d1 vec4 ops, the VU0 registers on locals, the frame at the original's addresses); D3
+// declined or d1native off: the recompiled code. Round 41's copy and D1's body (older C++ copies) were deleted in T2d.
 #include "sotc_decomp.h"
 #include "d1_native.h"
+#include "t2_chara.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 
 #include <cstring>
+#include <vector>
+
+namespace t2
+{
+    extern bool g_check;
+}
+namespace t2cloth // t2b_cloth.inc: the check's counts and deviation (item 2: CalcNodeInterp)
+{
+    void stepCounted(int item, bool declined);
+    void stepDev(int item, const float *mine, const float *ref, int quats);
+    void stepExact(int item, bool same);
+}
 
 namespace decomp_nodeinterp
 {
@@ -47,47 +56,6 @@ namespace decomp_nodeinterp
     using sotc_decomp::returnTo;
 
     constexpr uint32_t kCalcNodeInterp = 0x010BB258u, kMemset = 0x001283D0u, kAxisRotate = 0x001BBDA8u;
-
-    struct Ram
-    {
-        uint8_t *rdram;
-        uint32_t u32(uint32_t a) const
-        {
-            uint32_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-        float f32(uint32_t a) const
-        {
-            float v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-        void put32(uint32_t a, uint32_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
-        void putf(uint32_t a, float v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
-        void put64(uint32_t a, uint64_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 8); }
-        uint64_t u64(uint32_t a) const
-        {
-            uint64_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 8);
-            return v;
-        }
-        __m128 q(uint32_t a) const
-        {
-            __m128 v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK & ~0xFu), 16);
-            return v;
-        }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(rdram + (a & PS2_RAM_MASK & ~0xFu), &v, 16); }
-        uint32_t resolve(uint32_t h, uint32_t empty) const
-        {
-            const uint32_t v = u32(h), off = v & 0x3FFFFu;
-            const uint32_t t = off ? u32(h - off) : 0u;
-            if (t == 0u || t == u32(empty))
-                return 0u;
-            return u32(t + 0x10u) + ((v >> 18) & 0xFFFu) * u32(u32(t + 8u) + 0xCu);
-        }
-    };
 
     // The VU0 registers the function writes, on locals.
     struct Vu
@@ -118,68 +86,6 @@ namespace decomp_nodeinterp
         }
     };
 
-    // The quaternion product block (vmul / vaddy / vaddz / vsubx.w, vmulw,
-    // vopmula / vopmsub, vadd x2): v13 = v11 x v12, v14..v16 and ACC its
-    // temporaries. The node loops' copy uses vf29 / vf30 / vf31, vf5..vf7.
-    inline void qmul(__m128 v11, __m128 v12, __m128 &v13, __m128 &v14, __m128 &v15, __m128 &v16, __m128 &acc)
-    {
-        { __m128 res = PS2_VMUL(v11, v12); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); v13 = PS2_VBLEND(v13, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuAddK<1, 1>(v13, _mm_shuffle_ps(v13, v13, _MM_SHUFFLE(1,1,1,1))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); v13 = _mm_blendv_ps(v13, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuAddK<1, 1>(v13, _mm_shuffle_ps(v13, v13, _MM_SHUFFLE(2,2,2,2))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); v13 = _mm_blendv_ps(v13, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuSubK<1, 1>(v13, _mm_shuffle_ps(v13, v13, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); v13 = _mm_blendv_ps(v13, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL(v12, _mm_shuffle_ps(v11, v11, _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v14 = _mm_blendv_ps(v14, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL(v11, _mm_shuffle_ps(v12, v12, _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-        { __m128 fs_yzx = _mm_shuffle_ps(v12, v12, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(v11, v11, _MM_SHUFFLE(3,1,0,2)); __m128 res = PS2_VMUL(fs_yzx, ft_zxy); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
-        { __m128 fs_yzx = _mm_shuffle_ps(v11, v11, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(v12, v12, _MM_SHUFFLE(3,1,0,2)); __m128 mul_res = PS2_VMUL(fs_yzx, ft_zxy); __m128 res = ps2VuSubK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v16 = _mm_blendv_ps(v16, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuAddK<1, 1>(v14, v15); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v13 = PS2_VBLEND(v13, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuAddK<1, 1>(v13, v16); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v13 = PS2_VBLEND(v13, res, _mm_castsi128_ps(mask)); }
-    }
-    // The quaternion's rotation matrix applied to v8 (vf12 / vf14..vf17 / ACC
-    // its temporaries, vf11 the quaternion's working copy): v10.
-    inline void rotate(Vu &u)
-    {
-        const __m128 v0 = u.v0;
-        __m128 &v8 = u.v8, &v10 = u.v10, &v11 = u.v11, &v12 = u.v12, &v13 = u.v13, &v14 = u.v14, &v15 = u.v15, &v16 = u.v16,
-               &v17 = u.v17, &acc = u.acc;
-        { __m128 res = PS2_VADD(v0, _mm_shuffle_ps(v0, v0, _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v12 = _mm_blendv_ps(v12, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = _mm_shuffle_ps(v0, v0, _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); v14 = _mm_blendv_ps(v14, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = _mm_shuffle_ps(v0, v0, _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = _mm_shuffle_ps(v0, v0, _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); v16 = _mm_blendv_ps(v16, res, _mm_castsi128_ps(mask)); }
-        { __m128 fs_yzx = _mm_shuffle_ps(v11, v11, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(v12, v12, _MM_SHUFFLE(3,1,0,2)); __m128 res = ps2VuMulK<0, 1>(fs_yzx, ft_zxy); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL(v0, v0); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v11 = _mm_blendv_ps(v11, res, _mm_castsi128_ps(mask)); }
-        { __m128 mul_res = ps2VuMulK<1, 1>(v11, v12); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v10 = _mm_blendv_ps(v10, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuMulK<1, 1>(v11, v10); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v13 = PS2_VBLEND(v13, res, _mm_castsi128_ps(mask)); }
-        { __m128 fs_yzx = _mm_shuffle_ps(v11, v11, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(v10, v10, _MM_SHUFFLE(3,1,0,2)); __m128 res = ps2VuMulK<1, 1>(fs_yzx, ft_zxy); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
-        { __m128 mul_res = ps2VuMulK<1, 0>(v10, _mm_shuffle_ps(v11, v11, _MM_SHUFFLE(3,3,3,3))); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-        { __m128 mul_res = ps2VuMulK<1, 0>(v10, _mm_shuffle_ps(v11, v11, _MM_SHUFFLE(3,3,3,3))); __m128 res = ps2VuSubK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v16 = _mm_blendv_ps(v16, res, _mm_castsi128_ps(mask)); }
-        { __m128 fs_yzx = _mm_shuffle_ps(v13, v13, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(v12, v12, _MM_SHUFFLE(3,1,0,2)); __m128 res = ps2VuMulK<1, 1>(fs_yzx, ft_zxy); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
-        { __m128 mul_res = ps2VuMulK<1, 1>(v13, v12); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v17 = _mm_blendv_ps(v17, res, _mm_castsi128_ps(mask)); }
-        { __m128 fs_yzx = _mm_shuffle_ps(v15, v15, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(v12, v12, _MM_SHUFFLE(3,1,0,2)); __m128 res = ps2VuMulK<1, 1>(fs_yzx, ft_zxy); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL(v0, v0); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuSubK<1, 1>(v12, v17); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v14 = PS2_VBLEND(v14, res, _mm_castsi128_ps(mask)); }
-        { __m128i mask = _mm_set_epi32(0, -1, -1, 0); v17 = _mm_blendv_ps(v17, v14, _mm_castsi128_ps(mask)); }
-        { __m128i mask = _mm_set_epi32(0, 0, -1, 0); v14 = _mm_blendv_ps(v14, v16, _mm_castsi128_ps(mask)); }
-        { __m128i mask = _mm_set_epi32(0, 0, -1, 0); v16 = _mm_blendv_ps(v16, v15, _mm_castsi128_ps(mask)); }
-        { __m128i mask = _mm_set_epi32(0, 0, -1, 0); v15 = _mm_blendv_ps(v15, v17, _mm_castsi128_ps(mask)); }
-        { __m128i mask = _mm_set_epi32(0, -1, 0, 0); v14 = _mm_blendv_ps(v14, v15, _mm_castsi128_ps(mask)); }
-        { __m128i mask = _mm_set_epi32(0, -1, 0, 0); v15 = _mm_blendv_ps(v15, v16, _mm_castsi128_ps(mask)); }
-        { __m128i mask = _mm_set_epi32(0, -1, 0, 0); v16 = _mm_blendv_ps(v16, v17, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL(v14, _mm_shuffle_ps(v8, v8, _MM_SHUFFLE(0,0,0,0))); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL(v15, _mm_shuffle_ps(v8, v8, _MM_SHUFFLE(1,1,1,1))); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL(v16, _mm_shuffle_ps(v8, v8, _MM_SHUFFLE(2,2,2,2))); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL(v0, _mm_shuffle_ps(v8, v8, _MM_SHUFFLE(3,3,3,3))); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); v10 = _mm_blendv_ps(v10, res, _mm_castsi128_ps(mask)); }
-    }
-    // v15.x = v14 . v15 (vmul, vaddy / vaddz / vaddw .x).
-    inline void dot(Vu &u)
-    {
-        __m128 &v14 = u.v14, &v15 = u.v15;
-        { __m128 res = PS2_VMUL(v14, v15); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); v15 = PS2_VBLEND(v15, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuAddK<1, 1>(v15, _mm_shuffle_ps(v15, v15, _MM_SHUFFLE(1,1,1,1))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuAddK<1, 1>(v15, _mm_shuffle_ps(v15, v15, _MM_SHUFFLE(2,2,2,2))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-        { __m128 res = ps2VuAddK<1, 1>(v15, _mm_shuffle_ps(v15, v15, _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-    }
-
-    inline int32_t angle(float f) { return static_cast<int16_t>(static_cast<uint32_t>(FPU_CVT_W_S(f))); }
     inline float bitsF(uint32_t b)
     {
         float f;
@@ -193,259 +99,6 @@ namespace decomp_nodeinterp
         return b;
     }
 
-    void calcNodeInterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        static constexpr uint32_t kRotateSites[] = {0x010BB40Cu, 0x010BB51Cu, 0x010BB564u, 0x010BB5C0u, 0x010BB660u, 0x010BB858u, 0x010BB8DCu};
-        const Ram r{rdram};
-        const uint32_t a0 = GPR_U32(ctx, 4), cls = GPR_U32(ctx, 5);
-        const uint8_t type = rdram[(a0 + 8u) & PS2_RAM_MASK];
-        bool sites = sotc_decomp::motionOn() && jalTarget(rdram, 0x010BB324u) == kMemset && jalTarget(rdram, 0x010BB3D0u) == kMemset;
-        for (uint32_t s : kRotateSites)
-            sites = sites && jalTarget(rdram, s) == kAxisRotate;
-        if (!sites || (type != 9u && type != 0x16u))
-            return sotc_decomp::recompiled(kCalcNodeInterp)(rdram, ctx, runtime);
-
-        const uint32_t ra0 = GPR_U32(ctx, 31), sp0 = GPR_U32(ctx, 29), sp = sp0 - 0xE0u;
-        const uint32_t s3 = a0 + 0x90u;
-        const float f22 = ctx->f[12];
-        uint32_t &fcr31 = ctx->fcr31;
-        Vu u;
-        u.load(ctx);
-        float f0;
-        // SetQuaternionByAxisRotateVWithNoRegularize(out, angle, axis) from its site.
-        auto axisRotate = [&](uint32_t site, uint32_t out, int32_t ang, uint32_t axis)
-        {
-            u.store(ctx);
-            SET_GPR_U32(ctx, 4, out);
-            SET_GPR_S32(ctx, 5, ang);
-            SET_GPR_U32(ctx, 6, axis);
-            sotc_decomp::callGuest(rdram, ctx, runtime, kAxisRotate, site + 8u, sp);
-            u.load(ctx);
-            f0 = ctx->f[0];
-        };
-
-        // The angles (x 32768 / pi), the identity quaternion at sp.
-        const float k32768 = bitsF(0x47000000u), kPi = bitsF(0x40490FDAu);
-        float f1 = FPU_MUL_S(r.f32(s3 + 0x728u), k32768);
-        f0 = FPU_MUL_S(r.f32(s3 + 0x440u), k32768);
-        f1 = ps2FpuDivide(fcr31, f1, kPi);
-        f0 = ps2FpuDivide(fcr31, f0, kPi);
-        const int32_t s4 = angle(f1), s1a = angle(f0);
-        r.put64(sp, 0u);
-        r.put64(sp + 8u, 0u);
-        f0 = bitsF(0x3F800000u);
-        r.putf(sp + 0xCu, f0);
-        r.putq(s3 + 0x40u, r.q(r.u32(s3 + 0x134u)));
-        uint32_t a2 = r.u32(s3 + 0x13Cu);
-        r.putq(s3 + 0x80u, r.q(a2));
-        const uint32_t motion = r.resolve(cls + 8u, relocated(rdram, 0x010BB380u, 0x010BB384u));
-        const int32_t negS4 = static_cast<int16_t>(static_cast<uint32_t>(-s4));
-        if (motion == r.u32(relocated(rdram, 0x010BB3B4u, 0x010BB3B8u)))
-        {
-            // A
-            r.put64(sp + 0x30u, 0u);
-            r.put64(sp + 0x38u, 0u);
-            f0 = r.f32(s3 + 0x6D4u);
-            r.put64(sp + 0x28u, r.u64(sp + 0x38u));
-            r.putf(sp + 0x34u, f0);
-            r.put64(sp + 0x20u, r.u64(sp + 0x30u));
-            const uint32_t rootQ = r.u32(s3 + 0x13Cu); // the jal's delay slot: read before the call
-            axisRotate(0x010BB40Cu, sp + 0x30u, negS4, relocated(rdram, 0x010BB3F0u, 0x010BB3FCu));
-            u.v11 = r.q(rootQ);
-            u.v12 = r.q(sp + 0x30u);
-            qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            r.putq(s3 + 0x80u, u.v13);
-            u.v8 = r.q(sp + 0x20u);
-            u.v11 = r.q(s3 + 0x80u);
-            rotate(u);
-            r.putq(sp + 0x10u, u.v10);
-            f0 = r.f32(sp + 0x10u);
-            float f2 = r.f32(s3 + 0x48u);
-            f1 = FPU_ADD_S(r.f32(s3 + 0x40u), f0);
-            float f3 = r.f32(s3 + 0x6D4u), f4 = r.f32(s3 + 0x44u);
-            r.putf(s3 + 0x40u, f1);
-            f0 = r.f32(sp + 0x18u);
-            f2 = FPU_ADD_S(f2, f0);
-            r.putf(s3 + 0x48u, f2);
-            f0 = r.f32(sp + 0x14u);
-            f3 = FPU_SUB_S(f3, f0);
-            f4 = FPU_SUB_S(f4, f3);
-            r.putf(s3 + 0x44u, f4);
-            axisRotate(0x010BB51Cu, sp + 0x40u, negS4, relocated(rdram, 0x010BB4C8u, 0x010BB4F0u));
-            u.v11 = r.q(sp);
-            u.v12 = r.q(sp + 0x40u);
-            qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            r.putq(sp, u.v13);
-            a2 = r.u32(s3 + 0x13Cu);
-        }
-        else if (motion == r.u32(relocated(rdram, 0x010BB3C0u, 0x010BB530u)))
-        {
-            // B: nothing
-        }
-        else if (motion != r.u32(relocated(rdram, 0x010BB538u, 0x010BB53Cu)))
-        {
-            // D
-            axisRotate(0x010BB660u, sp + 0x10u, negS4, relocated(rdram, 0x010BB648u, 0x010BB650u));
-            u.v11 = r.q(sp);
-            u.v12 = r.q(sp + 0x10u);
-            qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            r.putq(sp, u.v13);
-            a2 = r.u32(s3 + 0x13Cu);
-        }
-        else
-        {
-            // C
-            axisRotate(0x010BB564u, sp + 0x10u, static_cast<int16_t>(static_cast<uint32_t>(-s1a)), relocated(rdram, 0x010BB550u, 0x010BB558u));
-            u.v11 = r.q(sp);
-            u.v12 = r.q(sp + 0x10u);
-            qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            r.putq(sp, u.v13);
-            axisRotate(0x010BB5C0u, sp + 0x20u, negS4, relocated(rdram, 0x010BB5A8u, 0x010BB5B0u));
-            u.v11 = r.q(sp);
-            u.v12 = r.q(sp + 0x20u);
-            qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            r.putq(sp, u.v13);
-            u.v11 = r.q(r.u32(s3 + 0x13Cu));
-            u.v12 = r.q(sp);
-            qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            r.putq(s3 + 0x80u, u.v13);
-            a2 = r.u32(s3 + 0x13Cu);
-        }
-
-        // The nodes.
-        const float f21 = r.f32(s3 + 0x724u);
-        const uint32_t s7 = a2;
-        f0 = bitsF(0x3F800000u);
-        const uint32_t nodes = r.u32(s3 + 0x358u);
-        const bool full = FPU_C_OLE_S(f0, f21);
-        fcr31 = full ? (fcr31 | 0x800000u) : (fcr31 & ~0x800000u);
-        uint32_t s2 = r.u32(s3 + 0x2D0u);
-        const int32_t n = static_cast<int32_t>(r.u32(nodes + 4u));
-        uint32_t s0 = r.u32(s3 + 0x2DCu);
-        uint32_t s6 = r.u32(nodes + 8u);
-        uint32_t v0;
-        // A root's rotation: s7 x q(sp) x the motion's (s2), on vf29..vf31 / vf5..vf7.
-        auto rootRotation = [&]()
-        {
-            u.v29 = r.q(s7);
-            u.v30 = r.q(sp);
-            qmul(u.v29, u.v30, u.v31, u.v5, u.v6, u.v7, u.acc);
-            u.v30 = r.q(s2);
-            u.v29 = u.v31;
-            qmul(u.v29, u.v30, u.v31, u.v5, u.v6, u.v7, u.acc);
-            return u.v31;
-        };
-        if (full)
-        {
-            r.put32(s3 + 0x340u, s0);
-            for (int32_t i = 0; i < n; ++i, s2 += 0x10u, s0 += 0x10u, s6 += 0x40u)
-            {
-                if (static_cast<int32_t>(r.u32(s6 + 0x38u)) >= 0)
-                    r.putq(s0, r.q(s2));
-                else
-                    r.putq(s0, rootRotation());
-            }
-            v0 = 0u;
-        }
-        else
-        {
-            uint32_t s1 = r.u32(s3 + 0x2E0u);
-            rdram[(s3 + 0x533u) & PS2_RAM_MASK] = 0u;
-            r.put32(s3 + 0x340u, s1);
-            const uint32_t a0b = sp + 0x20u;
-            for (int32_t i = 0; i < n; ++i, s1 += 0x10u, s2 += 0x10u, s0 += 0x10u, s6 += 0x40u)
-            {
-                uint32_t dotBits;
-                if (static_cast<int32_t>(r.u32(s6 + 0x38u)) >= 0)
-                {
-                    r.putq(s1, r.q(s2));
-                    r.putq(a0b, r.q(s0));
-                    u.v14 = r.q(s1);
-                    u.v15 = r.q(a0b);
-                    dot(u);
-                    f0 = _mm_cvtss_f32(u.v15);
-                    r.putf(sp + 0x54u, f0);
-                    dotBits = fBits(f0);
-                }
-                else
-                {
-                    r.putq(s1, rootRotation());
-                    if (rdram[(s3 + 0xA29u) & PS2_RAM_MASK] != 0u)
-                    {
-                        // The twist about +0xa50: by f(+0xa60) x f12 into out, by (1 - w) x 49152 (negated for a negative f(+0xa60)) into prev.
-                        const uint32_t s4b = sp + 0x10u, s5 = s3 + 0xA50u;
-                        const float f20 = r.f32(s3 + 0xA60u);
-                        f0 = FPU_MUL_S(f20, f22);
-                        f0 = FPU_MUL_S(f0, k32768);
-                        f0 = ps2FpuDivide(fcr31, f0, kPi);
-                        axisRotate(0x010BB858u, s4b, angle(f0), s5);
-                        u.v11 = r.q(s4b);
-                        u.v12 = r.q(s0);
-                        qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-                        r.putq(s0, u.v13);
-                        f0 = FPU_SUB_S(bitsF(0x3F800000u), f21);
-                        const bool negative = FPU_C_OLT_S(f20, bitsF(0u));
-                        fcr31 = negative ? (fcr31 | 0x800000u) : (fcr31 & ~0x800000u);
-                        f0 = FPU_NEG_S(f0);
-                        f0 = FPU_MUL_S(f0, bitsF(0x47400000u));
-                        if (negative)
-                            f0 = FPU_NEG_S(f0);
-                        axisRotate(0x010BB8DCu, s4b, angle(f0), s5);
-                        u.v11 = r.q(s4b);
-                        u.v12 = r.q(s1);
-                        qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-                        r.putq(s1, u.v13);
-                    }
-                    r.putq(a0b, r.q(s0));
-                    u.v14 = r.q(s1);
-                    u.v15 = r.q(a0b);
-                    dot(u);
-                    const float f2 = _mm_cvtss_f32(u.v15);
-                    r.putf(sp + 0x50u, f2);
-                    dotBits = fBits(f2);
-                }
-                if (static_cast<int32_t>(dotBits) < 0)
-                {
-                    // The shorter way: prev negated (vmulx by -1.0 from a GPR).
-                    f0 = bitsF(0xBF800000u);
-                    __m128 &v5 = u.v5, &v6 = u.v6;
-                    v5 = r.q(a0b);
-                    v6 = _mm_castsi128_ps(_mm_cvtsi32_si128(static_cast<int32_t>(0xBF800000u)));
-                    { __m128 res = PS2_VMUL(v5, _mm_shuffle_ps(v6, v6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); v5 = _mm_blendv_ps(v5, res, _mm_castsi128_ps(mask)); }
-                    r.putq(a0b, v5);
-                }
-                {
-                    const __m128 v0 = u.v0;
-                    __m128 &v5 = u.v5, &v6 = u.v6, &v7 = u.v7, &v8 = u.v8, &v9 = u.v9, &v14 = u.v14, &v15 = u.v15, &acc = u.acc;
-                    float &q = u.q;
-                    uint16_t &status = u.status;
-                    v7 = _mm_castsi128_ps(_mm_cvtsi32_si128(static_cast<int32_t>(fBits(f21))));
-                    v5 = r.q(s1);
-                    v6 = r.q(a0b);
-                    { __m128 res = PS2_VSUB(v0, _mm_shuffle_ps(v7, v7, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); v8 = _mm_blendv_ps(v8, res, _mm_castsi128_ps(mask)); }
-                    { __m128 res = PS2_VMUL(v5, _mm_shuffle_ps(v7, v7, _MM_SHUFFLE(0,0,0,0))); acc = _mm_blendv_ps(acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-                    { __m128 mul_res = ps2VuMulK<0, 1>(v6, _mm_shuffle_ps(v8, v8, _MM_SHUFFLE(3,3,3,3))); __m128 res = ps2VuAddK<1, 1>(acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); v9 = _mm_blendv_ps(v9, res, _mm_castsi128_ps(mask)); }
-                    r.putq(s0, v9);
-                    v14 = r.q(s0);
-                    { __m128 res = PS2_VMUL(v14, v14); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); v15 = PS2_VBLEND(v15, res, _mm_castsi128_ps(mask)); }
-                    { __m128 res = ps2VuAddK<1, 1>(v15, _mm_shuffle_ps(v15, v15, _MM_SHUFFLE(1,1,1,1))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-                    { __m128 res = ps2VuAddK<1, 1>(v15, _mm_shuffle_ps(v15, v15, _MM_SHUFFLE(2,2,2,2))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-                    { __m128 res = ps2VuAddK<1, 1>(v15, _mm_shuffle_ps(v15, v15, _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-                    { float fs = _mm_cvtss_f32(_mm_shuffle_ps(v0, v0, _MM_SHUFFLE(0,0,0,3))); float ft = _mm_cvtss_f32(_mm_shuffle_ps(v15, v15, _MM_SHUFFLE(0,0,0,0))); q = ps2VuRsqrt(status, fs, ft); }
-                    // VWAITQ (Q already resolved in this runtime)
-                    { __m128 res = PS2_VMUL(v14, _mm_set1_ps(q)); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); v15 = _mm_blendv_ps(v15, res, _mm_castsi128_ps(mask)); }
-                    r.putq(s0, v15);
-                }
-            }
-            v0 = 1u;
-        }
-        ctx->f[0] = f0;
-        u.store(ctx);
-        SET_GPR_U64(ctx, 2, v0);
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
-    }
 }
 
 namespace decomp_nodeinterp
@@ -454,19 +107,11 @@ namespace decomp_nodeinterp
 }
 
 SOTC_DECOMP_FUNCTION(0x010BB258u, CalcNodeInterp, decomp_nodeinterp::calcNodeInterpSw);
-D1_ALIAS(0x010BB258u, CalcNodeInterp, decomp_nodeinterp::calcNodeInterpSw, decomp_nodeinterp::calcNodeInterp);
 
-// ---- Round D1 (d1native, d1_native.h): CalcNodeInterp with native math -------------------------------------------------
-// Partial: calcNodeInterp's statements in the same order, the FPU ones as d1:: scalar ops (ps2FpuDivide kept: it rounds
-// to nearest), the VU0 blocks (quaternion product, the rotation matrix applied to a point, dot, blend, normalisation) as
-// d1 vec4 ops on a local register set (operand clamps dropped, result clamps kept), Q by the old body's ps2VuRsqrt with
-// its status, guest memory through d1::Mem. SetQuaternionByAxisRotateVWithNoRegularize stays a guest call (the VU0
-// registers stored before it and reloaded after it, as the old body does); the node loop, the hot part, has none but the
-// root's twist. f0, fcr31's condition bit, the VU0 registers, Q, the status and v0 left as the old body leaves them.
+// ---- Round D1 (d1native, d1_native.h): the VU0 blocks (quaternion product, the rotation matrix applied to a point, dot,
+// blend, normalisation) as d1 vec4 ops on a local register set: D3's core uses them (D1's body: deleted in round T2d).
 namespace decomp_nodeinterp
 {
-    D1_COUNTER(c_d1NodeInterp, "CalcNodeInterp");
-
     template <int A, int B, int C, int D>
     PS2_FORCE_INLINE __m128 d1perm(__m128 v)
     {
@@ -563,254 +208,175 @@ namespace decomp_nodeinterp
         m.putq(s0 & ~0xFu, u.v15);
     }
 
-    void calcNodeInterpD1Body(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const d1::Mem m{rdram};
-        auto q = [&](uint32_t a) { return m.q(a & ~0xFu); };
-        auto putq = [&](uint32_t a, __m128 v) { m.putq(a & ~0xFu, v); };
-        const uint32_t a0 = GPR_U32(ctx, 4), cls = GPR_U32(ctx, 5);
-        const uint32_t ra0 = GPR_U32(ctx, 31), sp0 = GPR_U32(ctx, 29), sp = sp0 - 0xE0u;
-        const uint32_t s3 = a0 + 0x90u;
-        const float f22 = ctx->f[12];
-        uint32_t fcr = 0u; // ps2FpuDivide's flags: only a zero divisor sets them (pi never is)
-        Vu u;
-        u.load(ctx);
-        float f0;
-        auto axisRotate = [&](uint32_t site, uint32_t out, int32_t ang, uint32_t axis)
-        {
-            u.store(ctx);
-            SET_GPR_U32(ctx, 4, out);
-            SET_GPR_S32(ctx, 5, ang);
-            SET_GPR_U32(ctx, 6, axis);
-            sotc_decomp::callGuest(rdram, ctx, runtime, kAxisRotate, site + 8u, sp);
-            u.load(ctx);
-            f0 = ctx->f[0];
-        };
-        auto empty = [&](uint32_t h, uint32_t emptyAt)
-        {
-            const uint32_t v = m.u32(h), off = v & 0x3FFFFu;
-            const uint32_t t = off ? m.u32(h - off) : 0u;
-            if (t == 0u || t == m.u32(emptyAt))
-                return 0u;
-            return m.u32(t + 0x10u) + ((v >> 18) & 0xFFFu) * m.u32(m.u32(t + 8u) + 0xCu);
-        };
-
-        const float k32768 = bitsF(0x47000000u), kPi = bitsF(0x40490FDAu);
-        float f1 = d1::mul(m.f32(s3 + 0x728u), k32768);
-        f0 = d1::mul(m.f32(s3 + 0x440u), k32768);
-        f1 = ps2FpuDivide(fcr, f1, kPi);
-        f0 = ps2FpuDivide(fcr, f0, kPi);
-        const int32_t s4 = d1Angle(f1), s1a = d1Angle(f0);
-        m.set<uint64_t>(sp, 0u);
-        m.set<uint64_t>(sp + 8u, 0u);
-        f0 = bitsF(0x3F800000u);
-        m.set<float>(sp + 0xCu, f0);
-        putq(s3 + 0x40u, q(m.u32(s3 + 0x134u)));
-        uint32_t a2 = m.u32(s3 + 0x13Cu);
-        putq(s3 + 0x80u, q(a2));
-        const uint32_t motion = empty(cls + 8u, relocated(rdram, 0x010BB380u, 0x010BB384u));
-        const int32_t negS4 = static_cast<int16_t>(static_cast<uint32_t>(-s4));
-        if (motion == m.u32(relocated(rdram, 0x010BB3B4u, 0x010BB3B8u)))
-        {
-            // A
-            m.set<uint64_t>(sp + 0x30u, 0u);
-            m.set<uint64_t>(sp + 0x38u, 0u);
-            f0 = m.f32(s3 + 0x6D4u);
-            m.set<uint64_t>(sp + 0x28u, m.get<uint64_t>(sp + 0x38u));
-            m.set<float>(sp + 0x34u, f0);
-            m.set<uint64_t>(sp + 0x20u, m.get<uint64_t>(sp + 0x30u));
-            const uint32_t rootQ = m.u32(s3 + 0x13Cu);
-            axisRotate(0x010BB40Cu, sp + 0x30u, negS4, relocated(rdram, 0x010BB3F0u, 0x010BB3FCu));
-            u.v11 = q(rootQ);
-            u.v12 = q(sp + 0x30u);
-            d1Qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            putq(s3 + 0x80u, u.v13);
-            u.v8 = q(sp + 0x20u);
-            u.v11 = q(s3 + 0x80u);
-            d1Rotate(u);
-            putq(sp + 0x10u, u.v10);
-            f0 = m.f32(sp + 0x10u);
-            float f2 = m.f32(s3 + 0x48u);
-            f1 = d1::add(m.f32(s3 + 0x40u), f0);
-            float f3 = m.f32(s3 + 0x6D4u), f4 = m.f32(s3 + 0x44u);
-            m.set<float>(s3 + 0x40u, f1);
-            f0 = m.f32(sp + 0x18u);
-            f2 = d1::add(f2, f0);
-            m.set<float>(s3 + 0x48u, f2);
-            f0 = m.f32(sp + 0x14u);
-            f3 = d1::sub(f3, f0);
-            f4 = d1::sub(f4, f3);
-            m.set<float>(s3 + 0x44u, f4);
-            axisRotate(0x010BB51Cu, sp + 0x40u, negS4, relocated(rdram, 0x010BB4C8u, 0x010BB4F0u));
-            u.v11 = q(sp);
-            u.v12 = q(sp + 0x40u);
-            d1Qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            putq(sp, u.v13);
-            a2 = m.u32(s3 + 0x13Cu);
-        }
-        else if (motion == m.u32(relocated(rdram, 0x010BB3C0u, 0x010BB530u)))
-        {
-            // B: nothing
-        }
-        else if (motion != m.u32(relocated(rdram, 0x010BB538u, 0x010BB53Cu)))
-        {
-            // D
-            axisRotate(0x010BB660u, sp + 0x10u, negS4, relocated(rdram, 0x010BB648u, 0x010BB650u));
-            u.v11 = q(sp);
-            u.v12 = q(sp + 0x10u);
-            d1Qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            putq(sp, u.v13);
-            a2 = m.u32(s3 + 0x13Cu);
-        }
-        else
-        {
-            // C
-            axisRotate(0x010BB564u, sp + 0x10u, static_cast<int16_t>(static_cast<uint32_t>(-s1a)), relocated(rdram, 0x010BB550u, 0x010BB558u));
-            u.v11 = q(sp);
-            u.v12 = q(sp + 0x10u);
-            d1Qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            putq(sp, u.v13);
-            axisRotate(0x010BB5C0u, sp + 0x20u, negS4, relocated(rdram, 0x010BB5A8u, 0x010BB5B0u));
-            u.v11 = q(sp);
-            u.v12 = q(sp + 0x20u);
-            d1Qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            putq(sp, u.v13);
-            u.v11 = q(m.u32(s3 + 0x13Cu));
-            u.v12 = q(sp);
-            d1Qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-            putq(s3 + 0x80u, u.v13);
-            a2 = m.u32(s3 + 0x13Cu);
-        }
-
-        // The nodes.
-        const float f21 = m.f32(s3 + 0x724u);
-        const uint32_t s7 = a2;
-        f0 = bitsF(0x3F800000u);
-        const uint32_t nodes = m.u32(s3 + 0x358u);
-        const bool full = d1::le(f0, f21);
-        ctx->fcr31 = full ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-        uint32_t s2 = m.u32(s3 + 0x2D0u);
-        const int32_t n = m.s32(nodes + 4u);
-        uint32_t s0 = m.u32(s3 + 0x2DCu);
-        uint32_t s6 = m.u32(nodes + 8u);
-        uint32_t v0;
-        auto rootRotation = [&]()
-        {
-            u.v29 = q(s7);
-            u.v30 = q(sp);
-            d1Qmul(u.v29, u.v30, u.v31, u.v5, u.v6, u.v7, u.acc);
-            u.v30 = q(s2);
-            u.v29 = u.v31;
-            d1Qmul(u.v29, u.v30, u.v31, u.v5, u.v6, u.v7, u.acc);
-            return u.v31;
-        };
-        if (full)
-        {
-            m.set<uint32_t>(s3 + 0x340u, s0);
-            for (int32_t i = 0; i < n; ++i, s2 += 0x10u, s0 += 0x10u, s6 += 0x40u)
-            {
-                if (m.s32(s6 + 0x38u) >= 0)
-                    putq(s0, q(s2));
-                else
-                    putq(s0, rootRotation());
-            }
-            v0 = 0u;
-        }
-        else
-        {
-            uint32_t s1 = m.u32(s3 + 0x2E0u);
-            m.set<uint8_t>(s3 + 0x533u, 0u);
-            m.set<uint32_t>(s3 + 0x340u, s1);
-            const uint32_t a0b = sp + 0x20u;
-            for (int32_t i = 0; i < n; ++i, s1 += 0x10u, s2 += 0x10u, s0 += 0x10u, s6 += 0x40u)
-            {
-                uint32_t dotBits;
-                if (m.s32(s6 + 0x38u) >= 0)
-                {
-                    putq(s1, q(s2));
-                    putq(a0b, q(s0));
-                    u.v14 = q(s1);
-                    u.v15 = q(a0b);
-                    d1Dot(u);
-                    f0 = d1::lane<0>(u.v15);
-                    m.set<float>(sp + 0x54u, f0);
-                    dotBits = fBits(f0);
-                }
-                else
-                {
-                    putq(s1, rootRotation());
-                    if (*m.at<uint8_t>(s3 + 0xA29u) != 0u)
-                    {
-                        const uint32_t s4b = sp + 0x10u, s5 = s3 + 0xA50u;
-                        const float f20 = m.f32(s3 + 0xA60u);
-                        f0 = d1::mul(f20, f22);
-                        f0 = d1::mul(f0, k32768);
-                        f0 = ps2FpuDivide(fcr, f0, kPi);
-                        axisRotate(0x010BB858u, s4b, d1Angle(f0), s5);
-                        u.v11 = q(s4b);
-                        u.v12 = q(s0);
-                        d1Qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-                        putq(s0, u.v13);
-                        f0 = d1::sub(bitsF(0x3F800000u), f21);
-                        const bool negative = d1::lt(f20, bitsF(0u));
-                        ctx->fcr31 = negative ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-                        f0 = -f0;
-                        f0 = d1::mul(f0, bitsF(0x47400000u));
-                        if (negative)
-                            f0 = -f0;
-                        axisRotate(0x010BB8DCu, s4b, d1Angle(f0), s5);
-                        u.v11 = q(s4b);
-                        u.v12 = q(s1);
-                        d1Qmul(u.v11, u.v12, u.v13, u.v14, u.v15, u.v16, u.acc);
-                        putq(s1, u.v13);
-                    }
-                    putq(a0b, q(s0));
-                    u.v14 = q(s1);
-                    u.v15 = q(a0b);
-                    d1Dot(u);
-                    const float f2 = d1::lane<0>(u.v15);
-                    m.set<float>(sp + 0x50u, f2);
-                    dotBits = fBits(f2);
-                }
-                if (static_cast<int32_t>(dotBits) < 0)
-                {
-                    f0 = bitsF(0xBF800000u);
-                    u.v5 = q(a0b);
-                    u.v6 = d1::make(bitsF(0xBF800000u), 0.0f, 0.0f, 0.0f);
-                    u.v5 = d1::vmul(u.v5, d1::bc<0>(u.v6));
-                    putq(a0b, u.v5);
-                }
-                d1BlendNode(m, u, s0, s1, a0b, f21);
-            }
-            v0 = 1u;
-        }
-        ctx->f[0] = f0;
-        u.store(ctx);
-        SET_GPR_U64(ctx, 2, v0);
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
-    }
-
-    void calcNodeInterpD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        static constexpr uint32_t kRotateSites[] = {0x010BB40Cu, 0x010BB51Cu, 0x010BB564u, 0x010BB5C0u, 0x010BB660u, 0x010BB858u, 0x010BB8DCu};
-        const uint8_t type = *d1::Mem{rdram}.at<uint8_t>(GPR_U32(ctx, 4) + 8u);
-        bool sites = sotc_decomp::motionOn() && jalTarget(rdram, 0x010BB324u) == kMemset && jalTarget(rdram, 0x010BB3D0u) == kMemset;
-        for (uint32_t s : kRotateSites)
-            sites = sites && jalTarget(rdram, s) == kAxisRotate;
-        if (__builtin_expect(!sites || (type != 9u && type != 0x16u), 0))
-            return calcNodeInterp(rdram, ctx, runtime);
-        ++c_d1NodeInterp.n;
-        calcNodeInterpD1Body(rdram, ctx, runtime);
-    }
     void calcNodeInterpD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (end of file)
+    // Round T2d: where D3 declines, the recompiled function (round 41's copy and D1's body, older C++ copies of it, deleted).
+    void original(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { sotc_decomp::recompiled(kCalcNodeInterp)(rdram, ctx, runtime); }
+
+    // ---- Round T2d (SOTC_T2D=0 the kill switch; docs/decomp_t2.md section 8): CalcNodeInterp by t2::nodeInterp ----------
+    // The boundary (PS2 by construction): the character's words gathered (the root's position / quaternion pointers, the
+    // angles, the weight, the twist, the node table's parents, the three quaternion arrays), the motion object's kind by
+    // the class's handle against the three boot-ELF words, the axes; the native core on host pointers; then the two words
+    // the old body writes for the rest of ExecCharaGeometry (+0x340: the array the blend wrote, +0x533 = 0 when blending)
+    // and v0. Not left as the old body leaves them: the VU0 registers, f0, fcr31 and a0-a2 (dead after the call: the caller
+    // writes them before its next call). The check (SOTC_T2_CHECK=1): the native result kept, D3's on the same input,
+    // compared (`interp`: the floats; v0 / +0x340 / +0x533 exactly), the native result put back.
+    namespace t2d
+    {
+        inline bool ok(uint32_t a, uint64_t n) { return a >= 0x1000u && static_cast<uint64_t>(a) + n <= PS2_RAM_SIZE; }
+        inline float *fp(uint8_t *ram, uint32_t a) { return reinterpret_cast<float *>(ram + (a & ~0xFu)); }
+        inline uint32_t w32(const uint8_t *ram, uint32_t a)
+        {
+            uint32_t v;
+            std::memcpy(&v, ram + a, 4);
+            return v;
+        }
+        inline float f32(const uint8_t *ram, uint32_t a)
+        {
+            float v;
+            std::memcpy(&v, ram + a, 4);
+            return v;
+        }
+        // The class handle's motion object (the old body's lookup; 0: none).
+        inline uint32_t motionOf(const uint8_t *ram, uint32_t h, uint32_t emptyAt)
+        {
+            const uint32_t v = w32(ram, h), off = v & 0x3FFFFu;
+            const uint32_t t = off && ok(h - off, 4u) ? w32(ram, h - off) : 0u;
+            if (t == 0u || !ok(t, 0x14u) || t == w32(ram, emptyAt) || !ok(w32(ram, t + 8u), 0x10u))
+                return 0u;
+            return w32(ram, t + 0x10u) + ((v >> 18) & 0xFFFu) * w32(ram, w32(ram, t + 8u) + 0xCu);
+        }
+        struct Plan
+        {
+            t2::NodeInterpIn in;
+            uint32_t s3, out, prev;
+            uint8_t isRoot[512];
+        };
+        bool plan(uint8_t *ram, uint32_t a0, uint32_t cls, float scale, Plan &p)
+        {
+            if (!ok(a0, 0xC00u) || !ok(cls, 0x10u) || (ram[a0 + 8u] != 9u && ram[a0 + 8u] != 0x16u))
+                return false;
+            const uint32_t s3 = a0 + 0x90u;
+            const uint32_t emptyAt = relocated(ram, 0x010BB380u, 0x010BB384u), motA = relocated(ram, 0x010BB3B4u, 0x010BB3B8u),
+                           motB = relocated(ram, 0x010BB3C0u, 0x010BB530u), motC = relocated(ram, 0x010BB538u, 0x010BB53Cu);
+            const uint32_t axA1 = relocated(ram, 0x010BB3F0u, 0x010BB3FCu), axA2 = relocated(ram, 0x010BB4C8u, 0x010BB4F0u),
+                           axD = relocated(ram, 0x010BB648u, 0x010BB650u), axC1 = relocated(ram, 0x010BB550u, 0x010BB558u),
+                           axC2 = relocated(ram, 0x010BB5A8u, 0x010BB5B0u);
+            const uint32_t pos = w32(ram, s3 + 0x134u) & ~0xFu, root = w32(ram, s3 + 0x13Cu) & ~0xFu, nodes = w32(ram, s3 + 0x358u);
+            if (!ok(emptyAt, 4u) || !ok(motA, 4u) || !ok(motB, 4u) || !ok(motC, 4u) || !ok(axA1, 16u) || !ok(axA2, 16u) || !ok(axD, 16u) ||
+                !ok(axC1, 16u) || !ok(axC2, 16u) || !ok(pos, 16u) || !ok(root, 16u) || !ok(nodes, 12u) || !ok(cls + 8u, 4u))
+                return false;
+            const int32_t n = static_cast<int32_t>(w32(ram, nodes + 4u));
+            const uint32_t recs = w32(ram, nodes + 8u), motion = w32(ram, s3 + 0x2D0u) & ~0xFu, out = w32(ram, s3 + 0x2DCu) & ~0xFu,
+                           prev = w32(ram, s3 + 0x2E0u) & ~0xFu;
+            const uint64_t bytes = static_cast<uint64_t>(n < 0 ? 0 : n) * 16u;
+            if (n < 0 || n > 512 || !ok(recs, static_cast<uint64_t>(n) * 0x40u) || !ok(motion, bytes) || !ok(out, bytes) || !ok(prev, bytes))
+                return false;
+            t2::NodeInterpIn &in = p.in;
+            const uint32_t mo = motionOf(ram, cls + 8u, emptyAt);
+            in.kind = mo == w32(ram, motA) ? t2::InterpKind::kA : (mo == w32(ram, motB) ? t2::InterpKind::kB : (mo != w32(ram, motC) ? t2::InterpKind::kD : t2::InterpKind::kC));
+            in.a728 = f32(ram, s3 + 0x728u);
+            in.a440 = f32(ram, s3 + 0x440u);
+            in.y6D4 = f32(ram, s3 + 0x6D4u);
+            in.weight = f32(ram, s3 + 0x724u);
+            in.twist = ram[s3 + 0xA29u] != 0u;
+            in.rate = f32(ram, s3 + 0xA60u);
+            in.scale = scale;
+            std::memcpy(in.axA1, ram + (axA1 & ~0xFu), 16);
+            std::memcpy(in.axA2, ram + (axA2 & ~0xFu), 16);
+            std::memcpy(in.axD, ram + (axD & ~0xFu), 16);
+            std::memcpy(in.axC1, ram + (axC1 & ~0xFu), 16);
+            std::memcpy(in.axC2, ram + (axC2 & ~0xFu), 16);
+            std::memcpy(in.twistAxis, ram + ((s3 + 0xA50u) & ~0xFu), 16);
+            in.pos = fp(ram, pos);
+            in.root = fp(ram, root);
+            in.pos40 = fp(ram, s3 + 0x40u);
+            in.rot80 = fp(ram, s3 + 0x80u);
+            in.n = n;
+            for (int32_t i = 0; i < n; ++i)
+                p.isRoot[i] = static_cast<int32_t>(w32(ram, recs + static_cast<uint32_t>(i) * 0x40u + 0x38u)) < 0 ? 1u : 0u;
+            in.isRoot = p.isRoot;
+            in.motion = fp(ram, motion);
+            in.out = fp(ram, out);
+            in.prev = fp(ram, prev);
+            in.sinTable = reinterpret_cast<const float *>(ram + 0x00202EC0u); // the quarter wave (boot-ELF data)
+            p.s3 = s3;
+            p.out = w32(ram, s3 + 0x2DCu);
+            p.prev = w32(ram, s3 + 0x2E0u);
+            return true;
+        }
+        // The run: the core, then the two words and v0.
+        uint32_t run(uint8_t *ram, const Plan &p)
+        {
+            const int v0 = t2::nodeInterp(p.in);
+            std::memcpy(ram + p.s3 + 0x340u, v0 ? &p.prev : &p.out, 4);
+            if (v0)
+                ram[p.s3 + 0x533u] = 0u;
+            return static_cast<uint32_t>(v0);
+        }
+        __attribute__((noinline)) uint32_t check(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime, const Plan &p)
+        {
+            // the regions: +0x40, +0x80, out, prev (floats); +0x340, +0x533 (exact)
+            const uint32_t bytes = static_cast<uint32_t>(p.in.n) * 16u;
+            const uint32_t at[4] = {p.s3 + 0x40u, p.s3 + 0x80u, p.out & ~0xFu, p.prev & ~0xFu}, len[4] = {16u, 16u, bytes, bytes};
+            std::vector<uint8_t> was, mine;
+            for (int k = 0; k < 4; ++k)
+                was.insert(was.end(), ram + at[k], ram + at[k] + len[k]);
+            uint8_t w340[4], w533 = ram[p.s3 + 0x533u];
+            std::memcpy(w340, ram + p.s3 + 0x340u, 4);
+            const uint32_t v0 = run(ram, p);
+            for (int k = 0; k < 4; ++k)
+                mine.insert(mine.end(), ram + at[k], ram + at[k] + len[k]);
+            uint8_t m340[4], m533 = ram[p.s3 + 0x533u];
+            std::memcpy(m340, ram + p.s3 + 0x340u, 4);
+            size_t o = 0;
+            for (int k = 0; k < 4; ++k)
+                std::memcpy(ram + at[k], was.data() + o, len[k]), o += len[k];
+            std::memcpy(ram + p.s3 + 0x340u, w340, 4);
+            ram[p.s3 + 0x533u] = w533;
+            const uint32_t ra = GPR_U32(ctx, 31);
+            calcNodeInterpD3(ram, ctx, runtime); // the old path (it returns to ra)
+            const bool same = GPR_U32(ctx, 2) == v0 && std::memcmp(ram + p.s3 + 0x340u, m340, 4) == 0 && ram[p.s3 + 0x533u] == m533;
+            t2cloth::stepExact(2, same);
+            o = 0;
+            for (int k = 0; k < 4; ++k)
+            {
+                if (k < 3 || v0)
+                    t2cloth::stepDev(2, reinterpret_cast<const float *>(mine.data() + o), reinterpret_cast<const float *>(ram + at[k]), static_cast<int>(len[k] / 16u));
+                std::memcpy(ram + at[k], mine.data() + o, len[k]);
+                o += len[k];
+            }
+            std::memcpy(ram + p.s3 + 0x340u, m340, 4);
+            ram[p.s3 + 0x533u] = m533;
+            ctx->pc = ra;
+            return v0;
+        }
+        bool entry(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime)
+        {
+            static Plan s_plan[4]; // a lane's (static: no 16-aligned struct on the Vita's stack)
+            const int lane = sotc_decomp::lane(runtime);
+            if (lane < 0 || lane > 3)
+                return false;
+            Plan &p = s_plan[lane];
+            const bool took = plan(ram, GPR_U32(ctx, 4), GPR_U32(ctx, 5), ctx->f[12], p);
+            if (lane == 0)
+                t2cloth::stepCounted(2, !took);
+            if (!took)
+                return false;
+            const uint32_t v0 = (lane == 0 && t2::g_check) ? check(ram, ctx, runtime, p) : run(ram, p);
+            SET_GPR_U64(ctx, 2, v0);
+            returnTo(ctx);
+            return true;
+        }
+    }
+
     void calcNodeInterpSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        if (t2::t2dOn() && t2d::entry(rdram, ctx, runtime))
+            return;
         if (d1::on())
             calcNodeInterpD3(rdram, ctx, runtime);
         else
-            calcNodeInterp(rdram, ctx, runtime);
+            original(rdram, ctx, runtime);
     }
 } // namespace decomp_nodeinterp
 
@@ -820,7 +386,7 @@ namespace decomp_nodeinterp
 // relocated words read from the code through d1::Mem, fcr31 (ps2FpuDivide's flags and the condition bit) as a local the
 // adapter writes back. The adapter checks the axis-rotation slot (decomp_quat's native or dispatcher), quat122 on and its
 // check mode off, and every axis / output qword the calls take in round 122's RAM range (the callee's own condition);
-// otherwise the D1 body. Exit: f0, fcr31, the VU0 registers / Q / status, v0, and a0-a2 as the last call set them.
+// otherwise the recompiled code. Exit: f0, fcr31, the VU0 registers / Q / status, v0, and a0-a2 as the last call set them.
 namespace decomp_quat
 {
     void axisRotate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -1079,7 +645,7 @@ namespace decomp_nodeinterp
         for (uint32_t s : kRotateSites)
             sites = sites && jalTarget(rdram, s) == kAxisRotate;
         if (__builtin_expect(!sites || (type != 9u && type != 0x16u), 0))
-            return calcNodeInterp(rdram, ctx, runtime);
+            return original(rdram, ctx, runtime);
         const PS2Runtime::RecompiledFunction rot = sotc_decomp::guestFunction(runtime, kAxisRotate);
         NiD3Reloc rl;
         rl.emptyAt = relocated(rdram, 0x010BB380u, 0x010BB384u);
@@ -1095,10 +661,7 @@ namespace decomp_nodeinterp
         if (sotc_decomp::onWorkerLane(runtime) || !char122::quat::on() || char122::checkEvery() > 0 ||
             !(rot == &decomp_quat::axisRotateSw || rot == &decomp_quat::axisRotate) || sp < 0x1000u || !d3in122(sp, 0x60u) || !d3in122(rl.axA1, 16u) ||
             !d3in122(rl.axA2, 16u) || !d3in122(rl.axD, 16u) || !d3in122(rl.axC1, 16u) || !d3in122(rl.axC2, 16u) || !d3in122(a0 + 0x90u + 0xA50u, 16u))
-        {
-            ++c_d1NodeInterp.n;
-            return calcNodeInterpD1Body(rdram, ctx, runtime);
-        }
+            return original(rdram, ctx, runtime);
         ++c_d3NodeInterp.n;
         Vu u;
         u.load(ctx);

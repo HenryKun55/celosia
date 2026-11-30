@@ -757,4 +757,105 @@ namespace t2
         const V g = qmul(ld(root), ld(dir)); // dir x root
         st(q710, t < 1.0f ? unit(lerpTo(g, ld(q710), t)) : g);
     }
+
+    // ---- CalcNodeInterp (0x10bb258; round T2d) -------------------------------------------------------------------------
+    namespace cl
+    {
+        // cvt.w.s (toward zero, saturated) to a 16-bit angle.
+        inline int32_t angle16(float f)
+        {
+            int32_t w;
+            if (!(f < 2147483648.0f))
+                w = 0x7FFFFFFF;
+            else if (!(f >= -2147483648.0f))
+                w = f != f ? 0x7FFFFFFF : static_cast<int32_t>(0x80000000u);
+            else
+                w = static_cast<int32_t>(f);
+            return static_cast<int16_t>(static_cast<uint32_t>(w));
+        }
+        // SetQuaternionByAxisRotateV(WithNoRegularize): (axis sin(a / 2), cos(a / 2)), a in 1/65536 turns.
+        inline V axisRot(const float *t, int32_t a, const float *axis)
+        {
+            const uint32_t half = static_cast<uint32_t>(static_cast<int32_t>(static_cast<uint32_t>(a) << 16) >> 17);
+            const float s = wave(t, static_cast<int32_t>((half << 16) + 0xC0000000u) >> 16);
+            const float c = wave(t, static_cast<int32_t>(half << 16) >> 16);
+            return vsetq_lane_f32(c, vmulq_n_f32(ld(axis), s), 3);
+        }
+        inline int32_t turnOf(float radians) { return angle16((radians * 32768.0f) / 3.14159250f); } // (the boot ELF's pi, 0x40490fda)
+    }
+    int nodeInterp(const NodeInterpIn &in)
+    {
+        const float *t = in.sinTable;
+        const int32_t a728 = turnOf(in.a728), a440 = turnOf(in.a440);
+        const int32_t neg728 = static_cast<int16_t>(static_cast<uint32_t>(-a728)), neg440 = static_cast<int16_t>(static_cast<uint32_t>(-a440));
+        st(in.pos40, ld(in.pos));
+        st(in.rot80, ld(in.root));
+        const V one = unitW();
+        V q = one;
+        switch (in.kind)
+        {
+        case InterpKind::kA:
+        {
+            const V r80 = qmul(ld(in.root), axisRot(t, neg728, in.axA1));
+            st(in.rot80, r80);
+            const float y = in.y6D4;
+            const V r = apply(quatMatrix(r80), V{0.0f, y, 0.0f, 0.0f});
+            in.pos40[0] = in.pos40[0] + ln<0>(r);
+            in.pos40[2] = in.pos40[2] + ln<2>(r);
+            in.pos40[1] = in.pos40[1] - (y - ln<1>(r));
+            q = qmul(one, axisRot(t, neg728, in.axA2));
+            break;
+        }
+        case InterpKind::kB: break;
+        case InterpKind::kC:
+            q = qmul(one, axisRot(t, neg440, in.axC1));
+            q = qmul(q, axisRot(t, neg728, in.axC2));
+            st(in.rot80, qmul(ld(in.root), q));
+            break;
+        case InterpKind::kD: q = qmul(one, axisRot(t, neg728, in.axD)); break;
+        }
+        const V rootQ = qmul(ld(in.root), q);
+        const float w = in.weight;
+        if (1.0f <= w)
+        {
+            for (int i = 0; i < in.n; ++i)
+                st(in.out + 4 * i, in.isRoot[i] ? qmul(rootQ, ld(in.motion + 4 * i)) : ld(in.motion + 4 * i));
+            return 0;
+        }
+        const float keep = 1.0f - w;
+        int32_t twist1 = 0, twist2 = 0;
+        if (in.twist)
+        {
+            twist1 = turnOf(in.rate * in.scale);
+            float f = -keep * 49152.0f;
+            if (in.rate < 0.0f)
+                f = -f;
+            twist2 = angle16(f);
+        }
+        for (int i = 0; i < in.n; ++i)
+        {
+            float *po = in.out + 4 * i, *pp = in.prev + 4 * i;
+            V p, o;
+            if (in.isRoot[i])
+            {
+                p = qmul(rootQ, ld(in.motion + 4 * i));
+                o = ld(po);
+                if (in.twist)
+                {
+                    o = qmul(axisRot(t, twist1, in.twistAxis), o);
+                    p = qmul(axisRot(t, twist2, in.twistAxis), p);
+                }
+            }
+            else
+            {
+                p = ld(in.motion + 4 * i);
+                o = ld(po);
+            }
+            st(pp, p);
+            if (std::signbit(dot4(p, o)))
+                o = vnegq_f32(o);
+            st(po, unit(vaddq_f32(vmulq_n_f32(p, w), vmulq_n_f32(o, keep))));
+        }
+        return 1;
+    }
 }
