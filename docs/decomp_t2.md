@@ -439,3 +439,181 @@ strand anchor is a global (0x14669F0) other code may read. What was deleted: T2b
 - ExecCharaGeometry: CalcNodeInterp (decomp_nodeinterp's D3 core: the root frame by the motion object's kind, the
   previous pose blended per node with the twist; ~300 lines, game logic), IK (C), root dynamics (E), the gaze motions
   and the motion state (F) as planned in section 5. Not started this round.
+
+## 8. Round T2d: the cloth driver publishes nothing; the type-1 strings and CalcNodeInterp native; the old copies deleted (SOTC_T2D, on) (2026-11-30)
+
+Base: main d908cf4 (round T2c). The user's decision of 2026-11-29 holds (plain Vita float math in game logic, the
+deviation measured, the gameplay the same). The goal of this round: the subsystem's file totals go down. Kill switch:
+`SOTC_T2D=0` (every cloth to Y2's driver, as `SOTC_T2C=0` does for the cloths; CalcNodeInterp to D3's core). `SOTC_T2C=0`
+/ `SOTC_T2B=0` / `SOTC_T2=0` turn it off too.
+
+### 8.1 What changed
+
+**No flip, so no publish.** T2c's native driver swapped the rows' two point buffers each step (the PS2 double buffer) and
+then had to publish the swap: the cloth's flip byte (+0x80) and every row record's position / before words (+0x10 /
++0x14). T2c's doc said their readers were the mesh's recompiled tail, the type-1 string walk and the old driver. Reading
+the recompiled code shows more readers, and one that is not one: the mesh's tail from 0x1138200 reads no row word at all
+(the layer, the camera matrix, meshDisp / meshFlip); the readers are GetClothPosition / GetClothQuaternion (through
+GetGeometryPointerPosition / QuatPos / Quaternion: game logic), CheckClothChainDetect (charrootdyn_getChainStatus),
+InitClothWork's 011382E0, round 122's GetClothDynamics path and the old drivers. So the words cannot simply stop being
+written. Instead the native driver no longer flips: the current points stay in the buffer the record names as current,
+and the step before is a copy of them taken before the step (`t2::clothDynamics`: the step reads only `before` and
+writes every point of `pos`, so the values are the flip's bit for bit). The flip byte and the records then never change
+on the native path, every reader above sees the right buffers, and the publish (T2c's `run` loop) is gone. The
+boundary takes the rows' current / before buffers from the records each call (`views`: they change only when an old
+driver ran).
+
+**The type-1 string walk native** (`t2::clothString`, t2_cloth.cpp; the reins' strings of layout objects, ~16 of ~22
+cloth calls a frame riding). Along row 0, object k takes point k: the direction to point k + 1, the first object's scale
+(|d| / rest), GetQuaternionByAxisDirZY (T2b's core), the position, then UpdateLayoutClassSimpleGeometry with a step of 0
+(the quaternion copy, the root matrix from the quaternion's rotation rows and the position, T2's `t2::layout` for the
+bone passes, the velocity qword). The boundary (`gatherString`, t2b_cloth.inc) reads the group the way
+isysGroupForFirst / Next visit it (read only), the object's class by GetLayoutClass's table (converted once, compared
+once a frame), the class's words as host pointers. **The group lock natively**: a recursive mutex over a semaphore
+(0x1e130c owner, 0x1e1310 depth). The EE threads run one at a time and switch only at kernel calls / checkpoints, and the
+walk has none, so when the lock is free or the calling thread holds it, taking and releasing it (and the objects' +9
+walk counters, +1 then -1) has no effect anyone can see: the walk just reads. Held by another thread: the cloth is
+declined to Y2's driver (Z2's walk with the guest lock calls). `stringT2c` (T2c's PS2-shaped walk after the driver) was
+deleted; a type-1 cloth the native walk does not cover goes to Y2's driver whole (nothing written before the decline).
+
+**CalcNodeInterp native** (`t2::nodeInterp`, t2_cloth.cpp; section 5 item B's first part; game logic). The root frame
+(+0x40 position, +0x80 rotation) by the motion object's kind (A: the y offset turned into the position and the root
+turned; B: nothing; C / D: the frame quaternion from one or two axis rotations), then every node: the motion's rotation
+(a root's as (root x frame) x it), with weight < 1 the blend with the previous pose, the root's twist about +0xa50, the
+shorter way, made unit. The boundary (`decomp_nodeinterp.cpp`, namespace t2d): the character's words, the node table's
+parents, the motion kind by the class handle against the three boot-ELF words, the axes; after the core the two words
+the old body writes for the rest of ExecCharaGeometry (+0x340, +0x533) and v0. Not reproduced: the VU0 registers, f0,
+fcr31 and a0-a2 the old body leaves (the caller sets every one it uses before its next call, CalcRootFitting).
+
+**Deleted** (old C++ copies of guest functions, each below a newer one; where the newer one declines, the recompiled
+function now runs):
+
+| deleted | what it was | who called it | now |
+|---|---|---|---|
+| `t2c::run`'s record loop and flip byte write | the publish | the native driver | nothing to publish |
+| `stringT2c` (y2_dynamics.inc) | T2c's PS2-shaped type-1 walk | `entryDynamicsT2c` | `t2::clothString` |
+| `z2d::type1`'s `rowsVelocity` switch | the T2c variant | `stringT2c` | Y2's call only |
+| decomp_clothstep.cpp (whole file) | manager_sub_011370E8 (the step) on PS2_V* macros | DC2's entry: SOTC_DC2=0, outside DC2's domain, the DC2 check's reference | the recompiled function |
+| decomp_clothdyn.cpp (whole file) | manager_sub_01137858 / 01137640 (constraint, velocities + the type-1 walk) | the same | the recompiled functions |
+| decomp_clothtension.cpp (whole file) | clothmath_doubleTensionMove | the same | the recompiled function |
+| decomp_hot47j.cpp's `clothStep` | getClothDynamics on READ / WRITE / FPU_* | DC2's getClothDynamics entry (the same cases) | the recompiled function |
+| decomp_nodeinterp.cpp's `calcNodeInterp` (round 41) + its VU0 helpers + `Ram` | CalcNodeInterp on PS2_V* / FPU_* | the switch with d1native off, D3's declines | the recompiled function |
+| decomp_nodeinterp.cpp's `calcNodeInterpD1Body` / `calcNodeInterpD1` | CalcNodeInterp on d1 ops (round D1) | D3's declines | the recompiled function |
+| decomp_cloth.cpp's two loops on PS2_V* (+ its helpers) | manager_sub_01137F78's loops | the mesh when T2b's and round 82's decline | the recompiled function from the start |
+
+### 8.2 The check (SOTC_T2_CHECK=1)
+
+The cloth driver as in T2c (section 7.2) with the rows compared by role: mine's current buffer against the old driver's
+current one (it flipped, mine did not), the step before likewise, the velocities apart (`[t2cdev]`); the flip byte and the
+records are put back to mine (unchanged). A type-1 cloth: the string's objects too (`string`: quaternion, position, the
+scale vector, the velocity qword, the copy, the root and every layout output the flags make), against Y2's walk (Z2's).
+CalcNodeInterp (`interp`): the native result kept, D3's run on the same input, the floats compared (+0x40, +0x80, the
+output and, when blending, the previous-pose arrays), v0 / +0x340 / +0x533 exactly (`exact-bad`), the native result put
+back.
+
+### 8.3 Results (build p2, Vita3K 222 MHz, own tree `../vita3k-celosia-t2d`, muted, Load Game from the console card)
+
+Gates (p2): 0 errors; `spalign.py` 0 sp-based :128/:256 NEON accesses (of 3 285); `sotc_vita_elf_room` 0001e000; no
+"segment 1 overlaps" after W1's `sotc_w1_elf_pad` 8 -> 4 KB (p1 failed: the text ended 0xa70 bytes below a 64 KB
+boundary). Runs in `build/agent-scratch/t2d/runs/`.
+
+| run | route | switches | frames | reached |
+|---|---|---|---:|---|
+| cR_3 | ride7 | check | 9 858 | mounted Agro (frame 4 421) |
+| nR_3 | ride7 | T2d on | 18 042 | mounted Agro (frame 4 992) |
+| cS_2 | shrine | check | 7 698 | the altar with Mono |
+| cL_4 | lake6 | check | 10 596 | in the lake, swimming |
+| kR_2 | ride7 | SOTC_T2D=0 | 16 040 | mounted Agro (frame 6 939); `[t2d] on 0` |
+| cL_2 | lake6 | check | 3 213 | Vita3K itself died at t = 120 s (host EXC_BAD_ACCESS in Vita3K, no game-side `Unhandled`); cL_4 is the same build and route, full length |
+
+Calls a game frame riding (nR_3's last `[t2b]` line): native driver 22 (2 strands, 2 reins-three, 2 bridle-head, 16
+type-1), string walks 16, CalcNodeInterp 13.4, root 13.4, gaze 2; **0 declined** for every item on every route; 110
+cloths converted in the run, 1 stale.
+
+Deviation (end of each check run; R bad 0, exact-bad 0 (strand anchor; CalcNodeInterp's v0 / +0x340 / +0x533), NaN 0):
+
+| item | run | floats | differ | max abs | max rel | above 1e-5 |
+|---|---|---:|---:|---:|---:|---:|
+| interp (CalcNodeInterp, **game logic**) | ride / lake / shrine | 11.4 M / 6.80 M / 9.94 M | 844 k / 319 k / 714 k | 3.1e-5 / 1.2e-4 / 3.1e-5 | 6.9e-5 / 4.1e-5 / 4.4e-5 | 0 / 0 / 0 |
+| string (the reins' segments, picture) | ride / lake / shrine | 13.5 M / 15.7 M / 10.6 M | 4.72 M / 5.39 M / 3.71 M | 2.0e-3 / 3.8e-3 / 2.1e-3 | 0.16 / 0.58 / 0.24 | 23 188 / 20 738 / 19 703 |
+| dyn-type1 (their points) | ride / lake / shrine | 3.31 M / 3.84 M / 2.61 M | 19 432 / 8 455 / 16 199 | 2.4e-4 | 1.1e-4 / 3.4e-5 / 5.6e-3 | 85 / 117 / 85 |
+| dyn-strands (the mantle) | ride / lake / shrine | 3.19 M / 3.71 M / 2.51 M | 90 950 / 102 473 / 40 891 | 5.9e-2 / 4.1e-2 / 4.9e-4 | 7.2e-2 / 1.9e-3 / 1.4e-5 | 4 684 / 8 348 / 1 |
+| dyn-three / dyn-head | ride | 4.47 M / 6.38 M | 904 k / 1.72 M | 9.8e-4 / 2.4e-3 | 2.5e-2 / 3.8e-2 | 26 622 / 134 058 |
+| root / gaze (T2c, game logic) | all | | | <= 2.4e-7 | <= 2.4e-5 | 0 |
+| mesh / nodes (T2b) | all | | | 3.0e-7 / 1.8e-7 | 3.6e-7 / 3.0e-7 | 0 |
+
+The interp max abs (3e-5 .. 1.2e-4) is on the root position (+0x40, world coordinates of hundreds of units: relative
+4e-5 at most); its quaternions differ in the last bits; 0 floats above the tolerance and every integer result equal. The
+string's "above" follow the points' last-bit differences through the unit direction of short segments (the max rel on
+small components; max abs 4e-3): picture only (no game-logic reader: GetGeometryPointer* reads the cloth's rows, not
+the segments). The cloth items are T2c's numbers again (the same cores; mine and the old driver now compared by role).
+
+Shots looked at: nR_3 t0300 (Wander on Agro standing by the shrine wall, side view: the rein from the bit to his hand,
+the mantle, Agro's legs on the ground), nR_3 t0540 (the gallop along the wall: legs mid-stride, the tail streaming, the
+rein, Wander leaning forward), cR_3 t0240 (Agro on the shrine's stairs: the hooves on two different steps, the rein
+hanging from the bit, Wander seated, head and hair), cS_2 t0360 (Wander standing at the altar facing the camera: the
+mantle's pattern, hair, arms and hands, the sword at his side; Mono lying on the altar), cL_2 t0120 (Wander drawing the
+bow: hair, hands on bow and string), cL_4 t0360 (Wander swimming, the splash, the HUD), kR_2 t0420 (SOTC_T2D=0: Wander
+on Agro by the wall, the ruins behind). No torn cloth, no missing or stretched reins, no broken limbs, feet / hooves on
+the ground.
+
+Console: not measured (no console gate). Package `build/agent-scratch/t2d/` (README.txt, `celosia-t2d.vpk`,
+`celosia-t2d.elf`, `pkg/eboot.bin`, `pkg/env-t2d-on.txt` / `env-t2d-off.txt`), not installed.
+
+### 8.4 Markers (tools/t2_markers.py; file totals by tools/t2_filetotals.py, ram + ctx + acc + mac + call, comments out)
+
+**File totals** (whole files, before = main d908cf4):
+
+| file | before | after | delta |
+|---|---:|---:|---:|
+| `t2b_cloth.inc` | 192 | 260 | +68 (the string's gather, the lock check, the class table) |
+| `y2_dynamics.inc` | 363 | 317 | -46 (`stringT2c` deleted) |
+| `dc2_chara.cpp` | 1 127 | 1 123 | -4 |
+| `decomp_cloth.cpp` | 143 | 84 | -59 |
+| `decomp_clothstep.cpp` | 192 | deleted | -192 |
+| `decomp_clothdyn.cpp` | 302 | deleted | -302 |
+| `decomp_clothtension.cpp` | 75 | deleted | -75 |
+| `decomp_hot47j.cpp` | 1 080 | 973 | -107 |
+| `decomp_nodeinterp.cpp` | 694 | 466 | -228 |
+| `z2_dynamics.inc`, `x1_charageo.cpp`, `decomp_bridle.cpp`, `t2_bridge.cpp`, `decomp_layoutsimple.cpp` | 234 / 836 / 441 / 201 / 490 | the same | 0 |
+| `t2_cloth.cpp`, `t2_core.cpp` (native) | 0 | 0 | 0 |
+| **sum of these files** | **6 370** | **5 425** | **-945** |
+
+**Per call on the default path** (the functions a call runs):
+
+| path | before: functions | before | after: functions | after |
+|---|---|---:|---|---:|
+| a type-0 cloth | `entryDynamicsT2c` 32, `t2c::dynamics` 3, `plan` 12, `run` 7, `entryFor` 4, `convert` 33 | 91 | `entryDynamicsT2c` 30, `dynamics` 3, `plan` 14, `run` 2, `entryFor` 4, `convert` 33, `views` 4 | 90 |
+| a type-1 cloth with the reins' callback | common 91 + `gatherThree` 2 + `stringT2c` 44, `z2d::type1` 63, `layoutClassHost` 6, `sumSqW` 10 | 216 | common 90 + `gatherThree` 2 + `gatherString` 48, `classTable` 5, `lockFree` 4 (`t2::clothString` 0) | 149 |
+| CalcNodeInterp | `calcNodeInterpSw` 8, `calcNodeInterpD3` 71, `calcNodeInterpD3Core` 107 (+ D1's VU0 helpers) | 186+ | `calcNodeInterpSw` 10, `t2d::entry` 15, `plan` 65, `run` 3, `motionOf` 8 (`t2::nodeInterp` 0) | 101 |
+| the mesh | `decomp_cloth::cloth` 121, `t2c::mesh` 24, `entryNow` 3 | 148 | `cloth` 68, `mesh` 24, `entryNow` 3 | 95 |
+
+The new natives (`t2::clothString`, `t2::nodeInterp` and its helpers `angle16`, `axisRot`, `turnOf`; `t2::clothDynamics`
+without the flip): 0 in every column.
+
+### 8.5 Publishes and functions deleted; what still reads the old paths
+
+- **Deleted publishes**: the flip byte (+0x80) and the row records' position / before words (+0x10 / +0x14) on the
+  native driver (they are no longer written at all; section 8.1 for why they could not just stop being written while the
+  driver flipped). Still published: the strand solver's anchor y (0x14669F0, a global) and the layout objects of the
+  strings (the display reads them), CalcNodeInterp's outputs (+0x40 / +0x80, the node arrays, +0x340 / +0x533: the rest
+  of ExecCharaGeometry reads them; they are the character's own state, not copies).
+- **Deleted functions**: `stringT2c`; `t2c::run`'s record loop; decomp_clothstep.cpp, decomp_clothdyn.cpp,
+  decomp_clothtension.cpp (whole files); decomp_hot47j's `clothStep` (getClothDynamics); decomp_nodeinterp's
+  `calcNodeInterp` (round 41), its VU0 helpers and `Ram`, `calcNodeInterpD1Body`, `calcNodeInterpD1`; decomp_cloth's two
+  PS2_V* loops, `lane`, `Ram::q / putq / meshClass`.
+- **The fallbacks still in the source, and their only readers**: Y2's driver `entryDynamicsY2` with D1's step / velocity,
+  Z2's callbacks and `z2d::type1`, D2's bridle walks, Y2's strand solver: reached only with SOTC_T2C=0 / SOTC_T2D=0, a
+  decline (0 on these routes) and as the check's reference. CalcNodeInterp's D3 core: SOTC_T2D=0 and the check's
+  reference. **Proposal (needs the user's yes)**: retire the check's reference role and the kill switches for these parts,
+  then delete Y2's driver with its D1 / Z2 / D2 / Y2 cores (`y2_dynamics.inc` 317, `z2_dynamics.inc` 234,
+  `decomp_bridle.cpp` 441, most of `dc2_chara.cpp`'s cloth part) and D3's CalcNodeInterp (`decomp_nodeinterp.cpp` ~400 of
+  its 466): the recompiled functions would stay the last fallback, as everywhere this round. Estimate (not measured):
+  roughly 1 500 - 2 000 more markers off the file totals.
+
+### 8.6 What is left (plan)
+
+- C (IK and its callbacks), E (root dynamics: xz, charrootdyn), F (the gaze motions, 0x10C6C80, and the motion state):
+  not started this round (sizes in section 5).
+- ExecCharaGeometry's body itself (X1's, 836 markers in `x1_charageo.cpp`) still calls CalcNodeInterp through the guest
+  call machinery; once B..F are native the body can become one native per-character pass.
