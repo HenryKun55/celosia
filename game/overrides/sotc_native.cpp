@@ -16168,6 +16168,7 @@ void installSotcNativeLate(PS2Runtime &runtime)
         e = ps2_diag::env("SOTC_A1_LOG");
         g_a1Log = e ? static_cast<uint32_t>(std::atoi(e)) : 0u;
     }
+    t1::installLoop();                   // round T1b: SOTC_T1LOOP (the carriers as coroutines; turns the B switches' default on): first
     b6sync::install(runtime);            // round B6: the host message boxes / semaphore calls (SOTC_B6SYNC; before b1sound..b3threads:
                                          // their count wrappers wrap it)
     b1sound::install(runtime);           // round B1: the VBlank / sound thread's carrier and host tick functions (SOTC_B1SOUND)

@@ -309,6 +309,18 @@ extern uint32_t g_ps2xB1Carry;  // 0: no new take-overs; a carried thread is han
 extern uint32_t g_ps2xB1Check;  // check mode: the executor audit (guest code on the wrong host thread) and the counts
 extern uint32_t g_ps2xB1BatonUs; // round B1b: the baton wait's re-check period (us; 0: untimed, B1's form; SOTC_B1_BATON_US)
 extern uint32_t g_ps2xB1BatonSema; // round B1b: the Vita's baton is a kernel semaphore per side (default; SOTC_B1_BATON=cv: the cv)
+// Round T1b (docs/decomp_t1.md section 6; the game's switch SOTC_T1LOOP): the carriers as coroutines on the executor's own
+// host thread (a stack of their own, an ARM register switch) instead of host threads passing a kernel-semaphore baton. The
+// baton's protocol is unchanged (every hand-over where it was, every decision the dispatcher's); only the transport is a
+// stack switch. Read once before the first carrier exists (set by the game at install; the Vita build only: elsewhere it
+// stays 0 and the carriers are host threads as before).
+extern uint32_t g_ps2xT1Co;
+struct EeT1CoStats
+{
+    uint64_t creates = 0, toCarrier = 0, toExec = 0, direct = 0, ends = 0, idleResumes = 0;
+    uint32_t stackBytes = 0;
+};
+extern EeT1CoStats g_eeT1Co;
 // Round B2 (docs/decomp_b2.md): the carried threads are a table (EeScheduler::addHostCarry: entry, take-over pc, body, its own
 // switch flag and counts); B1's t8 is entry 0 (g_ps2xB1Carry, g_eeB1), B2's loader thread another (g_ps2xB2Carry, g_eeB2).
 // A wait that used to leave only by the exception (waitExternal / waitVSync / delayCurrent: the CD reads, the stream's

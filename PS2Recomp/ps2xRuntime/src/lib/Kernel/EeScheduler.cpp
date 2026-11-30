@@ -28,6 +28,7 @@
 #include "ThreadNaming.h"
 #if defined(__vita__)
 #include <psp2/kernel/threadmgr.h>
+#include <malloc.h> // round T1b: memalign (the carriers' coroutine stacks)
 #endif
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
 #include "runtime/native_renderer.h"
@@ -54,6 +55,8 @@ uint32_t g_ps2xB1Carry = 0u;
 uint32_t g_ps2xB1Check = 0u;
 uint32_t g_ps2xB1BatonUs = 1000u;
 uint32_t g_ps2xB1BatonSema = 1u;
+uint32_t g_ps2xT1Co = 0u; // round T1b (ee_scheduler.h)
+EeT1CoStats g_eeT1Co;
 EeB1Stats g_eeB1;
 uint32_t g_ps2xB2Carry = 0u; // round B2 (b2_load.cpp)
 EeB1Stats g_eeB2;
@@ -126,6 +129,66 @@ namespace b5trace
     }
 }
 
+// ---- Round T1b: the coroutine switch (g_ps2xT1Co; docs/decomp_t1.md section 6) ---------------------------------------
+// t1coSwitch(save, to): the callee-saved state (r4-r11, lr, d8-d15, FPSCR) pushed on the current stack, the stack pointer
+// stored to *save, `to` loaded as the stack pointer and the state it was saved with popped: execution goes on where that
+// stack's own t1coSwitch was called (or, for a new stack, at t1coStart). Both sides run on the same host thread, so no
+// fence or kernel call is involved. The frame, from the saved sp up: FPSCR, pad, d8-d15, pad, r4-r11, lr (112 bytes, the
+// 8-byte alignment kept). A new stack's frame has r4 = the argument, r5 = the function, lr = t1coStart.
+#if defined(__vita__) && defined(__arm__)
+#define PS2X_T1CO 1
+extern "C" __attribute__((naked, noinline)) void t1coSwitch(void ** /*save*/, void * /*to*/)
+{
+    __asm__ volatile(
+        "push {r4-r11, lr}\n\t"
+        "sub sp, sp, #4\n\t"
+        "vpush {d8-d15}\n\t"
+        "vmrs r2, fpscr\n\t"
+        "push {r2, r3}\n\t"
+        "mov r2, sp\n\t"
+        "str r2, [r0]\n\t"
+        "mov sp, r1\n\t"
+        "pop {r2, r3}\n\t"
+        "vmsr fpscr, r2\n\t"
+        "vpop {d8-d15}\n\t"
+        "add sp, sp, #4\n\t"
+        "pop {r4-r11, pc}\n\t");
+}
+// A new stack's first frame returns here: fn(arg); fn never returns (the carrier's loop switches away for good).
+extern "C" __attribute__((naked, noinline)) void t1coStart()
+{
+    __asm__ volatile(
+        "mov r0, r4\n\t"
+        "blx r5\n\t"
+        "udf #0\n\t");
+}
+namespace
+{
+    uint32_t t1coFpscr()
+    {
+        uint32_t v;
+        __asm__ volatile("vmrs %0, fpscr" : "=r"(v));
+        return v;
+    }
+    // The first frame of a new coroutine on [base, base + bytes): t1coSwitch to the result starts fn(arg) on that stack,
+    // with the creator's FPSCR (the game thread's EE rounding / flush-to-zero).
+    void *t1coMake(uint8_t *base, uint32_t bytes, void (*fn)(void *), void *arg)
+    {
+        const uintptr_t top = (reinterpret_cast<uintptr_t>(base) + bytes) & ~uintptr_t(15);
+        uint32_t *f = reinterpret_cast<uint32_t *>(top - 112u);
+        std::memset(f, 0, 112u);
+        f[0] = t1coFpscr();                              // FPSCR (popped with r3: pad)
+        // f[2..17]: d8-d15 = 0; f[18]: pad
+        f[19] = reinterpret_cast<uint32_t>(arg);         // r4
+        f[20] = reinterpret_cast<uint32_t>(fn);          // r5
+        f[27] = reinterpret_cast<uint32_t>(&t1coStart);  // lr -> pc (Thumb bit kept: interworking pop)
+        return f;
+    }
+}
+#else
+#define PS2X_T1CO 0
+#endif
+
 // One host thread that runs a guest thread's own code (the body the game registered) while it holds the baton. The
 // dispatcher's host thread (the executor) and the carrier pass the baton through `carrierTurn`: the one that hands it
 // over waits until it comes back, so exactly one of them runs guest-visible code at a time, and every hand-over is a
@@ -167,6 +230,13 @@ struct EeHostCarrier
 #if defined(__vita__)
     SceUID semCarrier = -1, semExec = -1;
 #endif
+    // Round T1b (g_ps2xT1Co): a coroutine on the executor's host thread instead of a host thread. coSp: the carrier's stack
+    // pointer while it does not hold the baton; execSp: the stack pointer of whoever handed it the baton (passBaton toward
+    // the carrier) while it waits for it back (the twins of semCarrier / semExec).
+    bool co = false;
+    void *coSp = nullptr;
+    void *execSp = nullptr;
+    uint8_t *coStack = nullptr;
 };
 
 namespace
@@ -194,6 +264,30 @@ namespace
             g_b4ExecWait = &c;
         else
             g_b4Returner = &c;
+#if PS2X_T1CO
+        if (c.co)
+        {
+            // Round T1b: the same hand-over as the semaphores' (the carrier's side waits on its own, the exec side on the
+            // carrier it resumed, a carrier handing back wakes g_b4ExecWait's waiter), as one stack switch.
+            const uint8_t who = b5trace::t_who;
+            c.carrierTurn = toCarrier;
+            waiting.store(1, std::memory_order_relaxed);
+            if (toCarrier)
+            {
+                ++g_eeT1Co.toCarrier;
+                t1coSwitch(&c.execSp, c.coSp);
+            }
+            else
+            {
+                ++g_eeT1Co.toExec;
+                EeHostCarrier &e = g_b4ExecWait ? *g_b4ExecWait : c;
+                t1coSwitch(&c.coSp, e.execSp);
+            }
+            waiting.store(0, std::memory_order_relaxed);
+            b5trace::t_who = who;
+            return;
+        }
+#endif
 #if defined(__vita__)
         if (c.sema)
         {
@@ -304,6 +398,57 @@ namespace
             c->cv.notify_all();
         }
     }
+#if PS2X_T1CO
+    // Round T1b: carrierMain's loop as a coroutine on the executor's host thread. The host-thread setup (name, core, load
+    // slot, float mode, guest-runner flag) is the executor's already; the hand-overs are passBaton's stack switches. A body
+    // that ends hands the baton back as carrierMain's does (to g_b4ExecWait's waiter) and the coroutine waits for its next
+    // body (claimCarrier sets haveJob before the hand-over that resumes it).
+    void carrierCoMain(void *arg)
+    {
+        EeHostCarrier *c = static_cast<EeHostCarrier *>(arg);
+        for (;;)
+        {
+            while (!c->haveJob)
+            {
+                // (resumed with no body to start: nothing in the protocol does that; hand the baton straight back)
+                ++g_eeT1Co.idleResumes;
+                c->site.store(4, std::memory_order_relaxed);
+                EeHostCarrier *e = g_b4ExecWait ? g_b4ExecWait : c;
+                c->carrierTurn = false;
+                g_b4Returner = c;
+                t1coSwitch(&c->coSp, e->execSp);
+            }
+            c->haveJob = false;
+            c->site.store(1, std::memory_order_relaxed);
+            b5trace::t_who = static_cast<uint8_t>(c->slot + 1);
+            bool threw = false;
+            try
+            {
+                c->body(c->rdram, c->ctx, c->runtime);
+            }
+            catch (const EeDispatcherTransfer &)
+            {
+                threw = true; // a thread switch by the exception (blockCurrent, exitCurrent, invokeCurrent ...): unwound
+            }
+            catch (...)
+            {
+                // (nothing may unwind past this frame: below it is t1coStart, with no unwind entry)
+                std::fprintf(stderr, "[t1loop] fatal: an exception other than the dispatcher's left carrier t%d's body\n", c->threadId);
+                std::fflush(stderr);
+                std::abort();
+            }
+            c->site.store(5, std::memory_order_relaxed);
+            ++g_eeT1Co.ends;
+            c->ended = true;
+            c->threw = threw;
+            c->carrierTurn = false;
+            g_b4Returner = c;
+            EeHostCarrier *e = g_b4ExecWait ? g_b4ExecWait : c;
+            c->site.store(4, std::memory_order_relaxed);
+            t1coSwitch(&c->coSp, e->execSp);
+        }
+    }
+#endif
 }
 
 void EeScheduler::b1Audit(int) const noexcept
@@ -344,6 +489,30 @@ bool EeScheduler::claimCarrier(GuestThread &thread, const R5900Context &context)
         c = new EeHostCarrier;
         c->stackBytes = spec.stackKb * 1024u;
         c->budgetBytes = spec.budgetKb * 1024u;
+#if PS2X_T1CO
+        if (g_ps2xT1Co != 0u)
+        {
+            // Round T1b: a coroutine: its stack from the heap, the executor's host thread and identity, the same host stack
+            // floor rule as carrierMain's (the budget below the stack's top, or the stack less the slack).
+            c->coStack = static_cast<uint8_t *>(memalign(16, c->stackBytes));
+            if (!c->coStack)
+            {
+                std::fprintf(stderr, "[t1loop] fatal: no memory for a %u KB carrier stack\n", c->stackBytes / 1024u);
+                std::fflush(stderr);
+                std::abort();
+            }
+            c->co = true;
+            c->hostId = std::this_thread::get_id();
+            const uintptr_t top = (reinterpret_cast<uintptr_t>(c->coStack) + c->stackBytes) & ~uintptr_t(15);
+            c->floor = top - 256u - (c->budgetBytes ? c->budgetBytes : (c->stackBytes - kCarrierStackSlack));
+            c->coSp = t1coMake(c->coStack, c->stackBytes, &carrierCoMain, c);
+            c->ready = true;
+            ++g_eeT1Co.creates;
+            g_eeT1Co.stackBytes += c->stackBytes;
+        }
+        else
+#endif
+        {
 #if defined(__vita__)
         if (g_ps2xB1BatonSema != 0u)
         {
@@ -372,6 +541,7 @@ bool EeScheduler::claimCarrier(GuestThread &thread, const R5900Context &context)
 #endif
         std::unique_lock<std::mutex> lock(c->m);
         c->cv.wait(lock, [c] { return c->ready; });
+        }
     }
     c->body = spec.body;
     c->gate = spec.gate;
@@ -4722,7 +4892,7 @@ int EeScheduler::carrierNest(EeHostCarrier &c, int why)
     const int homeId = c.threadId;
     const int w = why != 0 ? 1 : 0;
     // The direct hand-over needs the semaphore baton (a carrier waits on its own semaphore whoever wakes it).
-    const bool direct = g_ps2xB4Mode == 2u && c.sema;
+    const bool direct = g_ps2xB4Mode == 2u && (c.sema || c.co); // round T1b: or the coroutines' switch
     // Nested form, resumed from a nested loop (another carrier's, or S17's on the executor): only the events, the handlers
     // queued on this thread and this thread again; the first other thread goes back to that loop.
     const bool local = m_s17Depth != 0 || selfOnly;
@@ -4949,7 +5119,7 @@ int EeScheduler::carrierNest(EeHostCarrier &c, int why)
         const EeHostIrq *const hostIrq = (!carried && __builtin_expect(g_ps2xB7Irq != 0u, 0)) ? b7Find(*running, context) : nullptr; // round B7
         if (!hostIrq || g_ps2xB7Check != 0u)
             handOverVu0(*running, context);
-        if (carried && direct && running->carrier->sema)
+        if (carried && direct && (running->carrier->sema || running->carrier->co))
         {
             // run() would resume that carrier now: the baton goes straight to it (below).
             m_insideInterrupt = false;
@@ -5018,6 +5188,20 @@ int EeScheduler::carrierNest(EeHostCarrier &c, int why)
         c.carrierTurn = false;
         c.site.store(3, std::memory_order_relaxed);
         c.passes.fetch_add(1, std::memory_order_relaxed);
+#if PS2X_T1CO
+        if (c.co)
+        {
+            // Round T1b: the direct hand-over as one stack switch (this carrier's stack saved, the next one's resumed).
+            ++g_eeT1Co.direct;
+            const uint8_t who = b5trace::t_who;
+            c.carrierWaiting.store(1, std::memory_order_relaxed);
+            t1coSwitch(&c.coSp, n.coSp);
+            c.carrierWaiting.store(0, std::memory_order_relaxed);
+            b5trace::t_who = who;
+            c.site.store(1, std::memory_order_relaxed);
+            return c.unwind ? 1 : 0;
+        }
+#endif
         std::atomic_thread_fence(std::memory_order_seq_cst);
         sceKernelSignalSema(n.semCarrier, 1);
         c.carrierWaiting.store(1, std::memory_order_relaxed);
