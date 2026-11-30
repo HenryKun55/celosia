@@ -31,6 +31,11 @@ namespace t1
 
         // Read lazily (env.txt is in the environment only once the runtime started): the first call is endFrame's.
         bool g_on = false, g_check = false;
+        // Round T1b: part 2 (no per-frame heap compaction) apart from the frozen table, off by default: in a T1 ride an
+        // allocation returned 0 once (a behaviour change), so the garbage pass runs every frame as on main until a native
+        // arena exists. SOTC_T1GC=1 opts in (independent of SOTC_T1).
+        constexpr bool kGcDefaultOn = false;
+        bool g_gcOn = false;
         uint64_t g_logEvery = 600u;
         bool g_read = false;
         void readEnv()
@@ -41,9 +46,11 @@ namespace t1
             const char *e = std::getenv("SOTC_T1");
             g_on = e && *e ? std::atoi(e) != 0 : kDefaultOn;
             g_check = ps2_diag::env("SOTC_T1_CHECK") != nullptr;
+            const char *gc = std::getenv("SOTC_T1GC");
+            g_gcOn = gc && *gc ? std::atoi(gc) != 0 : kGcDefaultOn;
             if (const char *l = ps2_diag::env("SOTC_T1_LOG"))
                 g_logEvery = std::strtoull(l, nullptr, 10);
-            std::fprintf(stderr, "[t1] SOTC_T1 %s%s\n", g_on ? "on" : "off", g_check ? ", check on" : "");
+            std::fprintf(stderr, "[t1] SOTC_T1 %s%s, SOTC_T1GC %s\n", g_on ? "on" : "off", g_check ? ", check on" : "", g_gcOn ? "on" : "off");
         }
         uint64_t g_curFrame = 0u;
 
@@ -201,7 +208,7 @@ namespace t1
     {
         readEnv();
         const uint64_t frame = g_curFrame;
-        if (!g_on || !sotc_decomp::gamecoreEntered())
+        if (!g_gcOn || !sotc_decomp::gamecoreEntered())
             return false;
         uint32_t forced = 0u;
         std::memcpy(&forced, rdram + 0x001E131Cu, 4);
@@ -225,10 +232,17 @@ namespace t1
     {
         readEnv();
         g_curFrame = frame;
-        if (!g_on || !rdram)
+        if (!rdram || !sotc_decomp::gamecoreEntered())
             return;
-        if (!sotc_decomp::gamecoreEntered())
+        if (!g_on)
+        {
+            // T1 off: only the heap pass's counts (SOTC_T1GC, and the failed allocations, counted in every build).
+            if (g_logEvery && frame % g_logEvery == 0u)
+                std::fprintf(stderr, "[t1] frame %llu: table not frozen (SOTC_T1=0) | gc %s: passes run %llu skipped %llu, alloc fails %u\n",
+                             (unsigned long long)frame, g_gcOn ? "on" : "off", (unsigned long long)g_stats.gcRun,
+                             (unsigned long long)g_stats.gcSkip, g_allocFails);
             return;
+        }
         if (!g_armed)
             arm();
         ++(g_t1Frozen ? g_stats.frozenFrames : g_stats.thawedFrames);
@@ -268,10 +282,10 @@ namespace t1
         if (g_logEvery && frame % g_logEvery == 0u)
             std::fprintf(stderr,
                          "[t1] frame %llu: frozen %llu / thawed %llu frames, freezes %llu, thaws %llu by slot writes %llu bulk, verifies %llu (%llu failed), "
-                         "checks %llu bad %llu | gc passes run %llu skipped %llu, alloc fails %u\n",
+                         "checks %llu bad %llu | gc %s: passes run %llu skipped %llu, alloc fails %u\n",
                          (unsigned long long)frame, (unsigned long long)g_stats.frozenFrames, (unsigned long long)g_stats.thawedFrames,
                          (unsigned long long)g_stats.freezes, (unsigned long long)g_stats.thawWrites, (unsigned long long)g_stats.thawBulk,
                          (unsigned long long)g_stats.verifies, (unsigned long long)g_stats.verifyFails, (unsigned long long)g_stats.checks,
-                         (unsigned long long)g_stats.checkBad, (unsigned long long)g_stats.gcRun, (unsigned long long)g_stats.gcSkip, g_allocFails);
+                         (unsigned long long)g_stats.checkBad, g_gcOn ? "on" : "off", (unsigned long long)g_stats.gcRun, (unsigned long long)g_stats.gcSkip, g_allocFails);
     }
 }

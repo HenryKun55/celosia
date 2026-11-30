@@ -5,11 +5,12 @@
 //      answer `true` from one flag: no function-table load, no d1 alias lookup, no guest-code read. Every slot write
 //      (replaceFunction, ps2DirectRecheck / ps2DirectSuspend) to a listed address clears the flag before the slot changes;
 //      the next frame verifies the whole list again and refreezes only if all of it holds.
-//   2. No per-frame heap compaction (decomp_gctick.cpp): the heap's garbage pass runs only when it is forced (0x1e131c),
+//   2. No per-frame heap compaction (decomp_gctick.cpp; round T1b: its own switch SOTC_T1GC, OFF by default, because a
+//      T1 ride saw one allocation return 0; with it off the pass runs every frame exactly as on main): the heap's garbage pass runs only when it is forced (0x1e131c),
 //      while the disc is read (an area / stream load) and for 30 frames after, or within 30 frames of an allocation that
 //      failed; any other frame it stops at its first block (the original's own clock stop).
 //
-// SOTC_T1=0 turns all of it off (read with std::getenv: works in a release build too). SOTC_T1_CHECK=1: the frozen
+// SOTC_T1=0 turns part 1 off; SOTC_T1GC=1 turns part 2 on (independent) (read with std::getenv: works in a release build too). SOTC_T1_CHECK=1: the frozen
 // answers verified against the table / guest code every 30 frames (`[t1] check` lines: 0 bad expected); SOTC_T1_LOG=<n>:
 // the `[t1]` summary every n frames (default 600).
 #pragma once
