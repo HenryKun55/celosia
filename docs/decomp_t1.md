@@ -34,7 +34,7 @@ cache line per slot), `a6Is`'s D1 alias lookup when the slot holds a dispatcher,
 - `SOTC_T1_CHECK=1`: while frozen, every 30 frames the whole list is verified against the table / guest code (`[t1] check`
   lines; any wrong frozen answer unfreezes and is counted as bad).
 
-### Part 2: no per-frame heap compaction
+### Part 2: no per-frame heap compaction (T1b: its own switch SOTC_T1GC, off by default; section 5)
 
 The heap's garbage pass (iosMallocGarbageTickProc, decomp_gctick.cpp) ran from t9's frame loop every riding frame,
 moving blocks (copyViaSpr) as streamed stage files freed space (R1: 0.72 ms a frame on the console). With T1 the pass runs
@@ -44,7 +44,7 @@ it ends as the original's pass ends when its clock stops it at the first block: 
 unlock pair around the walk is left out with it). Moves are the same moves in the same order, done in the frames around
 loads instead of every frame.
 
-### Part 1: native frame loop (not done this round)
+### Part 1: native frame loop (not done in T1; T1b's first slice: section 6)
 
 Not started in code. Why, and what the next round needs (section 4 has the full list of what still runs the PS2 way):
 
@@ -146,3 +146,63 @@ T1 changes no source text: their guards keep the old tests as the fallback, and 
   live in guest RAM and are addressed by guest pointers. `t1::gcSkip` itself reads guest RAM (0x1e131c, the forced flag).
 - **Natives' guest calls** (`sotc_decomp::callGuest` with constant targets, PS2_CALL_GUEST in generated code) still go
   through the table: T1 freezes only the typed adapters' tests.
+
+## 5. Round T1b: T1 on today's main, its two parts split (2026-11-30)
+
+T1 (branch `wip/t1`, dd06a53) was parked on main 95386b0. T1b cherry-picked its six commits onto main 22bf2c7 (T2-T3fix):
+the code applied cleanly (only `release_config.md` / `rounds.json` conflicted, both kept), and `tools/t1_holds.py` run on the
+new tree gives the same list (1 419 slot pairs / 8 030 sites, 1 977 code pairs / 3 851 sites): T2 / T3 changed no typed
+adapter's guard. Scripts, runs, package: `build/agent-scratch/t1b/`; Vita3K tree `../vita3k-celosia-t1b`.
+
+- **Part 3, the frozen table: kept, on by default**, kill switch `SOTC_T1=0` (unchanged from T1).
+- **Part 2, no per-frame heap compaction: its own switch `SOTC_T1GC`, OFF by default.** In T1's p1 ride an allocation
+  returned 0 once (frame ~5 000) while the pass was skipped: a behaviour change, so it waits for a native arena for the
+  stage files. With it off `t1::gcSkip` returns false at its first test and `iosMallocGarbageTickProc` runs exactly main's
+  code (the T1 hook is one call returning false before the original body). `SOTC_T1GC=1` opts in (independent of
+  `SOTC_T1`). The failed allocations are now counted in every build and printed in the `[t1]` line with T1 on or off (T1
+  only printed them with T1 on: the weakness section 2 noted).
+
+## 6. Round T1b, part 1's first slice: the carriers as coroutines on the game thread (SOTC_T1LOOP)
+
+Section 1's design starts with "one host coroutine per remaining guest thread on the game thread (a small ARM context
+switch, no host threads, no baton)". The B rounds already run every live guest thread after GAMECORE as host code on a
+**carrier** (B1-B3: t8, t11, t4 / t5 / t9 / t10; B6: t12), with every scheduling decision still EeScheduler's, B4's direct
+hand-overs between carriers, B6's host message boxes, B7-B10's host interrupt forms and loop shortcuts; each carrier was a
+host **thread** and a hand-over was a kernel-semaphore baton (sceKernelSignalSema + WaitSema: two host thread switches).
+T1b keeps the B rounds' protocol and replaces the transport:
+
+- `t1coSwitch(save, to)` (EeScheduler.cpp, a naked Thumb-2 function): pushes r4-r11, lr, d8-d15 and FPSCR on the current
+  stack, stores sp to `*save`, loads `to` and pops what that stack saved. 14 instructions, no kernel call, no fence (both
+  sides are the same host thread). `t1coMake` builds a new stack's first frame (r4 = the carrier, r5 = `carrierCoMain`,
+  lr = `t1coStart`, FPSCR = the creator's: the game thread's EE rounding / flush-to-zero).
+- `claimCarrier` (with `g_ps2xT1Co`): the carrier's stack is `memalign(16, stackKb)` (the same sizes as the B rounds' host
+  threads: 512 KB, t9 1 MB), its host identity is the executor's, its host stack floor follows carrierMain's rule (the
+  budget below the stack's top, else the stack less 96 KB).
+- `passBaton(c, toCarrier)`: toward the carrier, the caller's sp goes to `c.execSp` and `c.coSp` is resumed; back, the
+  carrier's sp goes to `c.coSp` and `g_b4ExecWait`'s `execSp` is resumed (the waiter the semaphore version would signal).
+- `carrierCoMain`: carrierMain's loop (run the body; catch the dispatcher's exception; mark it ended and hand the baton
+  back) without the host-thread setup (name, core, load slot, float mode, guest-runner flag: the executor's already). Any
+  other exception aborts with a `[t1loop] fatal` line (nothing may unwind below the coroutine's first frame).
+- B4's direct hand-over (`carrierNest`, mode 2): the semaphore pair becomes one `t1coSwitch(&c.coSp, n.coSp)`.
+
+`SOTC_T1LOOP=1` (read with `std::getenv` in `t1::installLoop`, before the B installs) sets `g_ps2xT1Co` and makes the nine
+carrier switches (b1sound b2load b3threads b4fast b6sync b7irq b8sched b9loop b10switch) default on (`setenv(..., 0)`: an
+explicit `SOTC_B<n>...=0` in env.txt still wins). Default: **off** (see section 7). Without it nothing changes: the carriers
+stay off as on main (F1: class F, never shipped), and with the B switches on by hand they are host threads as before.
+
+**Why it is exact (as exact as the B rounds).** The protocol is the semaphore baton's step for step: who hands over to whom,
+`g_b4ExecWait` / `g_b4Returner`, the carrier's `unwind` / `ended` / `threw`, the executor identity, the host stack floor and
+the guest jump serial installed by `resumeCarrier` / B4's hand-over. The baton already let exactly one side run guest-visible
+code; a stack switch is that baton with no second host thread. What differs:
+
+- thread-local state: on host threads each carrier had its own thread_locals; as coroutines they share the game thread's.
+  The game thread's thread_locals were reviewed (EeScheduler `t_ps2xEeGuestRunner` / `b5trace::t_who`, ps2_load's slot,
+  decomp_skeleton's frame stack, lines67's census, the typed checks' states, the texanim / tex64 trig cache, s3's rig cache,
+  sotc_native's P3 / P4 check flags, the log nesting): they are set the same on every game-thread runner, or are scratch
+  used only by t9's game logic (the skeleton walk, the census), or check-only. `b5trace::t_who` is saved and restored
+  around every switch. S17's nested dispatch already ran several guest threads on the one host thread (stack-ordered);
+  coroutines can interleave them, which matters only for scratch state live across a park in two threads at once: none
+  of the scratch above is used by more than t9.
+- the cost: a hand-over is a 112-byte register save / restore instead of a kernel semaphore signal + wait and two host
+  thread switches (B3 measured the host-thread carriers 0.17 ms slower than the generated code in Vita3K).
+- the coroutine stacks are user heap (memalign), the host threads' were kernel-allocated thread stacks.
