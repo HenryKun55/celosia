@@ -5216,7 +5216,8 @@ namespace decomp_walk
 // when a merge moves the text end again (the same rule as sotc_vita_elf_room's). Round Y3: 4 KB -> 8 KB (Y3's text ended
 // 0x88c bytes below the next 64 KB boundary: the same vita-elf-create message). Round Z4: 8 -> 12 KB. Round A2-lod: 12 ->
 // 8 KB (main c6fbbf5 + A2-lod: text ended 0x119c bytes below the boundary with 12 KB, 0x19c with 16 KB; 8 KB leaves 0x219c).
-extern "C" __attribute__((used)) const unsigned char sotc_w1_elf_pad[8192] = {1};
+// Round T2d: 8 -> 4 KB (T2d's text ended 0xa70 bytes below the boundary with 8 KB; 4 KB leaves 0x1a70).
+extern "C" __attribute__((used)) const unsigned char sotc_w1_elf_pad[4096] = {1};
 #endif
 
 // Round W1 (w1_disp.h): the [w1] counts every 600 walks with SOTC_W1_LOG=1 (round F1: off by default, a debug log).
