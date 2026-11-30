@@ -11,7 +11,10 @@ Base: main 95386b0. Kill switch: `SOTC_T3=0` (read with getenv in every build). 
 compiled out of a release build). Counters: `SOTC_T3_LOG=1` (`[t3]` every 600 walks). Scratch: `build/agent-scratch/t3/`
 (Vita build `vita/`, runs `runs/`, own Vita3K tree `../vita3k-celosia-t3`).
 
-@@RESULTS@@
+**Results in short (T3 + T3fix, Vita3K only, no console numbers).** Native clip / LOD runs on the layout classes
+(ride7: 1 835 478 clips checked, 0 bad; lake6 and shrine also 0 bad); list 1 and list 2 no longer published to PS2 RAM
+on any walk (before: 17 335 of 17 400 walks); walk -77 markers, light pass -7. The walk, light pass and draw loop are
+still PS2 (guest callbacks, objects in guest RAM): see section 2 and 6. No console gain claimed or measured.
 
 ## 1. What is native now (code and data)
 
@@ -66,8 +69,63 @@ decisions.
 
 ## 4. Markers, before / after (tools/t3_markers.py)
 
-@@MARKERS@@
+Counted with `python3 tools/t3_markers.py <rev|WORK> <file>::<function>` (ram = guest RAM accessors, ctx = R5900
+context, acc = A*_R/W, fpu = FPU_/PS2_V/vu macros, call = guest calls, dma = DMA chain). Before = ee16423 (T3 as first
+written), after = T3fix (b5a86c1).
+
+| function | before | after |
+|---|---|---|
+| dispDispObjGroupModel (walk) | 316 (ram 169, ctx 90, fpu 26, call 31) | **239** (ram 149, ctx 59, fpu 0, call 31) |
+| lightPass | 147 (fpu 2) | **140** (fpu 0) |
+| lightPassD1 | 84 | 85 |
+| t3Clip | 19 | 18 |
+| t3First / t3Next | 2 / 2 | 1 / 1 |
+| list2First / list2Next / list2SetIndex | 2 / 2 / 2 | 0 / 0 / 0 |
+| list2Publish | 6 | 5 |
+| SortList::first / next | 1 / 1 | 0 / 0 |
+| new: t3view::layoutClass (adapter) | - | 5 |
+| new: t3q / t3putq (glue) | - | 2 / 2 |
+| new: t3OrientCheck (check code only) | - | 22 |
+| cores (quatMul, billboardAxes, transform, clip, DrawList) | 0 | 0 |
+
+Net: about -60 markers on the walk, light pass, glue and adapters (check-only code included).
 
 ## 5. Plan for the rest (estimativas)
 
-@@PLAN@@
+Still PS2 (and why): the walk, the light pass and the draw loop keep their PS2 shape: the callbacks are guest calls
+(update / clip of other classes, told, lights, draw, iosDlLockObj), the objects live in guest RAM, and the `set(s0..s7)`
+stay for the resume and the thread-switch unwind. Making them native needs the objects' data out of PS2 RAM first.
+
+Next (estimativa, não medido): the object records as host structs (the walk then reads no guest RAM), then the draw loop.
+
+## 6. T3fix (2026-11-30)
+
+**Why the native clip never ran.** The layout classes keep ClipLayoutObjModel (0x10f4890) in the class's **update** slot
+(+0xd8); the clip slot (+0xdc) is 0 for them. T3 hooked +0xdc, so its "clips 0 bad 0" meant zero clips checked. T3fix
+hooks the call site 0x10f5504; `t3ClipOldIsD1` requires the slot to hold `clipLayoutObjModelSw`.
+
+**Why list 1 was published on every walk.** The copy loop declined any entry whose layout class was not one of the three
+simple cases; script objects (Wander, Agro, colossi), the camera and lights go through GetLayoutClass 0x10f1a60 / a70 /
+a88, so almost every walk fell back to publish + the old copy loop. `t3view::layoutClass` answers those three cases on the
+host (+0x90 / +0x20 / +0x20), guarded by `decomp_layoutclass::callsOk`; also used in the walk's guest-call fallback and
+both light pass bodies (the +0xdc hook deleted). List 2's reading index is host-only.
+
+**Orientation.** The walk's billboard / camera-linked orientation is plain float (`t3::billboardAxes` / `quatMul` /
+`transform`: the VU0 blocks' operations in their order, no VU0 register written); cull tests and the light pass's scale
+test use the game's float order on the host (`t3::flt` / `fle` / `feq`). Not under `SOTC_T3=0`. **Never exercised**: no
+billboard or camera-linked object met on ride7, lake6 or the shrine (`[t3chk] orient 0 of 0`).
+
+**Results (Vita3K, p3 = b5a86c1 unless noted).**
+
+| run | what | result |
+|---|---|---|
+| cRp2 ride7 check | clips | 1 835 478 checked, 0 bad (243 859 declined, ~12%: the cases D1 declines too: skinned / own-LOD models) |
+| cLp3 lake6 check | clips / list 1 / list 2 reads | 664 058 / 12 600 / 4 959 184, all 0 bad |
+| cSp3 shrine check | clips / list 1 / list 2 reads | 870 631 / 7 200 / 3 803 992, all 0 bad |
+| tRp1 (before) | list 1 publications | 17 335 of 17 400 walks (copy-fallback 17 335) |
+| tRp3 / tLp3 / tSp3 | list 1 / list 2 publications, copy-fallback | 0 / 0 / 0 on every walk (10 200 / 12 000 / 12 000 walks) |
+
+All boots via Load Game, 0 crashes; `[t3] on 1` in the T3 runs, `[t3] on 0` in oRp3 (SOTC_T3=0). Shots looked at
+(ground, arches, far terrain, Agro, Wander). tSp3's boot was slow (still on the title at 60 s), so its timed input left
+the shrine for the field; the rerun tSp3b (same build) stayed at the altar like the check run (7 200 walks, 0
+publications, 0 copy-fallback; shots t0120-t0420 match cSp3).
