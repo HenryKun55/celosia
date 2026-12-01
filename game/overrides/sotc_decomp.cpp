@@ -2303,7 +2303,15 @@ void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2R
     }();
     const auto it = lifted.find(address);
     if (__builtin_expect(it != lifted.end(), 1))
+    {
+        // (a count, printed at powers of two: the proof a switched-off lift reached its stub and ran the copy)
+        static uint64_t s_calls = 0;
+        const uint64_t n = ++s_calls;
+        if ((n & (n - 1u)) == 0u)
+            std::fprintf(stderr, "[x1dead] %llu calls of left-out generated bodies ran their lifted copies (last 0x%08x)\n", (unsigned long long)n,
+                         (unsigned)address);
         return it->second(rdram, ctx, runtime);
+    }
     std::fprintf(stderr, "[x1dead] the generated body of 0x%08x is not built (game/runner_dead.txt) and has no lifted copy (pc %08x): stop\n",
                  (unsigned)address, (unsigned)ctx->pc);
     std::fflush(stderr);
