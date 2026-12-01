@@ -15,12 +15,6 @@
 #include "typed_a11_rt.h"
 #include "a13_watch.h" // round A13: a13diag (the shell count, the watchdog)
 
-#ifndef PS2X_A12_CHECK
-#define PS2X_A12_CHECK 0
-#endif
-#if PS2X_A12_CHECK && !PS2X_A3_CHECK
-#error "PS2X_A12_CHECK needs PS2X_A3_CHECK (A12's check build counts with A3's counters)"
-#endif
 
 extern bool g_a12Typed;       // a12typed and A11's flag (sotc_native.cpp, once a frame)
 extern uint32_t g_a12HoldMask; // the motion natives a12Is takes (A12H_*; SOTC_A12HOLD=<mask> overrides the default)
@@ -92,17 +86,8 @@ inline uint32_t a12HolderBit(PS2Runtime::RecompiledFunction f)
     return 0u;
 }
 // a12Is: a11Is; a slot holding one of the twelve natives counts only while its bit is taken (GetMotionMatrix: and its paths proven)
-#if PS2X_A12_CHECK
-namespace a12nchk
-{
-    PS2Runtime::RecompiledFunction unwrap(PS2Runtime::RecompiledFunction got); // a check build's NCHK wrapper -> the native it wraps
-}
-#endif
 inline bool a12Is(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunction known)
 {
-#if PS2X_A12_CHECK
-    got = a12nchk::unwrap(got);
-#endif
     if (got != known)
         if (const PS2Runtime::RecompiledFunction old = d1::aliasOf(got)) // round D1: a dispatcher as its old function
             got = old;
@@ -116,33 +101,9 @@ inline bool a12Is(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunc
     return a11Is(got, known);
 }
 
-#if PS2X_A12_CHECK
-extern A3Stats g_a12s;
-inline bool a12GoCount(PS2Runtime *runtime, uintptr_t sp)
-{
-    ++g_a12s.entered;
-    if (!g_a12Typed)
-        return ++g_a12s.off, false;
-    if (sp < runtime->m_noCheckFloor)
-        return ++g_a12s.floor, false;
-    return true;
-}
-inline bool a12HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool held)
-{
-    if (!held)
-        ++g_a12s.slot, a3MissAt(12u, addr, reinterpret_cast<uintptr_t>(got));
-    return held;
-}
-#endif
 
 // A12_HOLDSX: the slot test of an upper-half variant (<name>_u12): the slot holds exactly the function it was typed from
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && PS2X_A12_CHECK
-#define A12_GO() a12GoCount(runtime, PS2_N4_SP())
-#define A12_HOLDS(addr, known) a12HoldsAt((addr), PS2_GUEST_FN(addr), a12Is(PS2_GUEST_FN(addr), &known))
-#define A12_HOLDSX(addr, known) a12HoldsAt((addr), PS2_GUEST_FN(addr), PS2_GUEST_FN(addr) == &known)
-#define A12_IN(id) a3InOn(g_a12s, runtime, (id))
-#define A12_OUT() a3Out(runtime)
-#elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
+#if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A12_GO() (g_a12Typed && PS2_N4_SP() >= runtime->m_noCheckFloor) // never on a worker shell (round A13: its floor is UINTPTR_MAX)
 #define A12_HOLDS(addr, known) T1_FOLD(addr, a12Is(PS2_GUEST_FN(addr), &known))
 #define A12_HOLDSX(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
@@ -157,49 +118,8 @@ inline bool a12HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool h
 #endif
 
 // the recursion depth (a check build or the offline harness: the deepest level of each typed recursive function)
-#if PS2X_A12_CHECK || defined(A12_OFFLINE)
-inline uint32_t g_a12RecNow[64] = {}, g_a12RecMax[64] = {};
-inline uint64_t g_a12RecCalls[64] = {};
-struct A12Rec
-{
-    unsigned i;
-    explicit A12Rec(unsigned k) : i(k & 63u)
-    {
-        ++g_a12RecCalls[i];
-        if (++g_a12RecNow[i] > g_a12RecMax[i])
-            g_a12RecMax[i] = g_a12RecNow[i];
-#if defined(A12_OFFLINE)
-        if (g_a12RecNow[i] > 2000u)
-        {
-            --g_a12RecNow[i];
-            throw A3CK_NS::Capped{};
-        }
-        try
-        {
-            A3CK_NS::legBack();
-        }
-        catch (...)
-        {
-            --g_a12RecNow[i];
-            throw;
-        }
-#endif
-    }
-    ~A12Rec() { --g_a12RecNow[i]; }
-};
-#define A12_REC(i) A12Rec a12_rec_{(i)}
-#else
 #define A12_REC(i) ((void)0)
-#endif
 
 // The in-run check (a check build, PS2X_A12_CHECK=1): each adapter call is first compared with the lifted text on the same
 // state (a12_typed_check.cpp); the call itself then runs as usual.
-#if PS2X_A12_CHECK
-namespace a12ck
-{
-#include "typed_a12_check.inc"
-}
-#define A12_CHK(fn, ...) a12ck::fn(rdram, ctx, runtime __VA_OPT__(, ) __VA_ARGS__)
-#else
 #define A12_CHK(fn, ...) ((void)0)
-#endif

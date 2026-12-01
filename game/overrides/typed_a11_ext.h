@@ -31,7 +31,6 @@ namespace a11x
     uint8_t *vu0Data(PS2Runtime *rt); // rt->memory().getVU0Data() (typed_a11_rt.cpp: keeps ps2_runtime.h out of the typed headers)
 }
 
-#if !defined(A11_CHECK_TU)
 namespace a11x
 {
     // the typed calls (A11_EXT: no parameters, the VU0 interface vf1..vf4 and vi15 by reference)
@@ -44,4 +43,3 @@ namespace a11x
         popCore(vu0Data(rt), vi15, vf1, vf2, vf3, vf4);
     }
 }
-#endif

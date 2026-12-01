@@ -42,16 +42,7 @@ uint32_t a12InstallAdapters(PS2Runtime &runtime); // typed_a12_adapters.cpp (rou
 uint32_t a13InstallAdapters(PS2Runtime &runtime); // typed_a13_adapters.cpp (round A13)
 uint32_t a14InstallAdapters(PS2Runtime &runtime); // typed_a14_adapters.cpp (round A14)
 #include "typed_a12_rt.h"
-#if PS2X_A12_CHECK
-uint32_t a12nchkInstall(PS2Runtime &runtime); // typed_a12_check_rt.h (in a12_typed_check.cpp): the motion natives' check over their slots
-#endif
 #include "typed_a11_rt.h"
-#if PS2X_A11_CHECK
-namespace a11nchk
-{
-    uint32_t install(PS2Runtime &runtime); // typed_a11_rt.cpp: the matrix stack's check over its two slots
-}
-#endif
 
 namespace sotc_decomp
 {
@@ -2211,9 +2202,6 @@ namespace sotc_decomp
             {
                 std::cerr << "[a11] adapters installed over " << ::a11InstallAdapters(runtime) << " never-lifted functions" << std::endl;
             }
-#if PS2X_A11_CHECK
-            std::cerr << "[a11] matrix stack check over " << ::a11nchk::install(runtime) << " slots" << std::endl;
-#endif
         }
         // Round A12: likewise the never-lifted functions stage 12 typed (typed_a12_adapters.cpp). SOTC_A12AD=0: left out. A check
         // build also wraps the twelve motion natives' slots (A12_NCHK: the lifted reference against the native, every register and byte).
@@ -2223,9 +2211,6 @@ namespace sotc_decomp
             {
                 std::cerr << "[a12] adapters installed over " << ::a12InstallAdapters(runtime) << " never-lifted functions" << std::endl;
             }
-#if PS2X_A12_CHECK
-            std::cerr << "[a12] motion natives' check over " << ::a12nchkInstall(runtime) << " slots" << std::endl;
-#endif
         }
         // Round A13: likewise the never-lifted functions stage 13 typed (typed_a13_adapters.cpp). SOTC_A13AD=0: left out.
         {

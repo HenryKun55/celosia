@@ -10,7 +10,6 @@
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "r1_chara.h"
-#include "typed_a6_nchk.h" // a6: A6_NCHK
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -396,7 +395,6 @@ namespace decomp_characlass
 {
     void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A6_NCHK(0x010C0A70u); // round A6: a check build compares the typed function made from its MIPS (typed_a6_nchk.h)
         const uint32_t object = GPR_U32(ctx, 4);
         if (object + 8u >= PS2_RAM_SIZE)
             return sotc_decomp::recompiled(0x010C0A70u)(rdram, ctx, runtime);

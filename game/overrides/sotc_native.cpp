@@ -158,65 +158,34 @@ Ps2N4Stats g_ps2N4Stats;
 static uint32_t g_n4Log = 0u;   // round N4b: SOTC_N4_LOG=<frames>: the [n4] line
 static uint64_t g_n4Frames[2] = {0, 0}; // frames with n4native off / on (while NOCHK is on)
 // Round A1 (typed_a1_rt.h): the switch a1typed's flag, its log (SOTC_A1_LOG=<frames>: the [a1] line) and frame counts.
-#include "typed_a1_rt.h" // g_a1Typed, PS2X_A1_CHECK
-#if PS2X_A1_CHECK
-void a1ckReport(unsigned long long frame); // a1_typed_check.cpp
-#endif
+#include "typed_a1_rt.h" // g_a1Typed
 static uint32_t g_a1Log = 0u;
 static uint64_t g_a1Frames[2] = {0, 0};
 // Round A2 (typed_a2_rt.h): the switch a2typed's flag and frame counts (its log rides on SOTC_A1_LOG: the [a2] line).
-#include "typed_a2_rt.h" // g_a2Typed, PS2X_A2_CHECK
-#if PS2X_A2_CHECK
-void a2ckReport(unsigned long long frame); // a2_typed_check.cpp
-#endif
+#include "typed_a2_rt.h" // g_a2Typed
 static uint64_t g_a2Frames[2] = {0, 0};
 // Round A3 (typed_a3_rt.h): the switch a3typed's flag and frame counts (the [a3] line, on SOTC_A1_LOG).
-#include "typed_a3_rt.h" // g_a3Typed, PS2X_A3_CHECK
-#if PS2X_A3_CHECK
-void a3ckReport(unsigned long long frame); // a3_typed_check.cpp
-#endif
+#include "typed_a3_rt.h" // g_a3Typed
 static uint64_t g_a3Frames[2] = {0, 0};
 static uint64_t g_n3Frames[2] = {0, 0}; // round A4: frames with N3's direct calls off / on (the [a2] line)
 // Round A4 (typed_a4_rt.h): the switch a4typed's flag and frame counts (the [a4] line, on SOTC_A1_LOG).
-#include "typed_a4_rt.h" // g_a4Typed, PS2X_A4_CHECK
-#if PS2X_A4_CHECK
-void a4ckReport(unsigned long long frame); // a4_typed_check.cpp
-#endif
+#include "typed_a4_rt.h" // g_a4Typed
 static uint64_t g_a4Frames[2] = {0, 0};
 // Round A5 (typed_a5_rt.h): the switch a5typed's flag and frame counts (the [a5] line, on SOTC_A1_LOG).
-#include "typed_a5_rt.h" // g_a5Typed, PS2X_A5_CHECK
-#if PS2X_A5_CHECK
-void a5ckReport(unsigned long long frame); // a5_typed_check.cpp
-#endif
+#include "typed_a5_rt.h" // g_a5Typed
 static uint64_t g_a5Frames[2] = {0, 0};
 // Round A6 (typed_a6_rt.h): the switch a6typed's flag and frame counts (the [a6] line, on SOTC_A1_LOG).
-#include "typed_a6_rt.h" // g_a6Typed, PS2X_A6_CHECK
-#if PS2X_A6_CHECK
-void a6ckReport(unsigned long long frame); // a6_typed_check.cpp
-void a6ckExtra(unsigned long long frame);  // typed_a6_check_rt.h (in a6_typed_check.cpp)
-#endif
+#include "typed_a6_rt.h" // g_a6Typed
 static uint64_t g_a6Frames[2] = {0, 0};
 // Round A7 (typed_a7_rt.h): the switch a7typed's flag and frame counts (the [a7] line, on SOTC_A1_LOG).
-#include "typed_a7_rt.h" // g_a7Typed, PS2X_A7_CHECK
-#if PS2X_A7_CHECK
-void a7ckReport(unsigned long long frame); // a7_typed_check.cpp
-void a7ckExtra(unsigned long long frame);  // typed_a7_check_rt.h (in a7_typed_check.cpp)
-#endif
+#include "typed_a7_rt.h" // g_a7Typed
 static uint64_t g_a7Frames[2] = {0, 0};
 // Round A8 (typed_a8_rt.h): the switch a8typed's flag and frame counts (the [a8] line, on SOTC_A1_LOG).
-#include "typed_a8_rt.h" // g_a8Typed, PS2X_A8_CHECK
-#if PS2X_A8_CHECK
-void a8ckReport(unsigned long long frame); // a8_typed_check.cpp
-void a8ckExtra(unsigned long long frame);  // typed_a8_check_rt.h (in a8_typed_check.cpp)
-#endif
+#include "typed_a8_rt.h" // g_a8Typed
 static uint64_t g_a8Frames[2] = {0, 0};
 // Round A9 (typed_a9_rt.h): the switch a9typed's flag (with the quat122 / geo126 default paths its cores stand for) and frame counts
 // (the [a9] line, on SOTC_A1_LOG).
-#include "typed_a9_rt.h" // g_a9Typed, PS2X_A9_CHECK
-#if PS2X_A9_CHECK
-void a9ckReport(unsigned long long frame); // a9_typed_check.cpp
-void a9ckExtra(unsigned long long frame);  // typed_a9_check_rt.h (in a9_typed_check.cpp)
-#endif
+#include "typed_a9_rt.h" // g_a9Typed
 static uint64_t g_a9Frames[2] = {0, 0};
 // a9typed's flag: the switch, and the default paths of the natives A9 types as cores (quat122 and geo126 on; quat122's own
 // check off: SOTC_CHAR122_CHECK runs the old path every 4th call, which the cores do not)
@@ -232,12 +201,7 @@ static bool a9TypedNow()
 // Round A10 (typed_a10_rt.h): the switch a10typed's flag (with A9's: stage 10's functions call A9's cores), the camera hook's flag
 // (typed_a10_note.h: the hook holds iosgluGetCameraContext's slot over its native, so the typed path makes the hook's note) and
 // frame counts (the [a10] line, on SOTC_A1_LOG). SOTC_A10HOLD=<mask>: the slot holders a6Is takes (typed_a6_rt.h A10H_*).
-#include "typed_a10_rt.h"   // g_a10Typed, PS2X_A10_CHECK
-#include "typed_a10_nchk.h" // A10_NCHK (the camera hook's check)
-#if PS2X_A10_CHECK
-void a10ckReport(unsigned long long frame); // a10_typed_check.cpp
-void a10ckExtra(unsigned long long frame);  // typed_a10_check_rt.h (in a10_typed_check.cpp)
-#endif
+#include "typed_a10_rt.h"   // g_a10Typed
 static uint64_t g_a10Frames[2] = {0, 0};
 namespace decomp_leaves
 {
@@ -261,47 +225,26 @@ static void a10FlagsNow()
 }
 // Round A11 (typed_a11_rt.h): the switch a11typed's flag (with A10's: stage 11's functions call A9's cores and A10's functions) and
 // frame counts (the [a11] line, on SOTC_A1_LOG).
-#include "typed_a11_rt.h" // g_a11Typed, PS2X_A11_CHECK
-#if PS2X_A11_CHECK
-void a11ckReport(unsigned long long frame); // a11_typed_check.cpp
-void a11ckExtra(unsigned long long frame);  // typed_a11_check_rt.h (in a11_typed_check.cpp)
-namespace a11nchk
-{
-    void report(unsigned long long frame); // typed_a11_rt.cpp
-}
-#endif
+#include "typed_a11_rt.h" // g_a11Typed
 static uint64_t g_a11Frames[2] = {0, 0};
 static void a11FlagsNow() { g_a11Typed = sotc_decomp::switchOn(sotc_decomp::kA11Typed) && g_a10Typed; }
 // Round A12 (typed_a12_rt.h): the switch a12typed's flag (with A11's), the motion natives a12Is takes (SOTC_A12HOLD=<mask>, read
 // once) and GetMotionMatrix's condition: every path its native can take this frame is one A12_NCHK proved (bits of
 // SOTC_A12MMPATHS, default A12MM_PROVEN; path 1 S3's rig while s3chara is on, 2 pose82 while its switch is on, 3 the recompiled
 // MIPS (always), 4 round 49's fast native while fastnative is on, 5 the Fast walk unless SOTC_SKELETON_FAST=0).
-#include "typed_a12_rt.h" // g_a12Typed, PS2X_A12_CHECK
-#if PS2X_A12_CHECK
-void a12ckReport(unsigned long long frame);   // a12_typed_check.cpp
-void a12ckExtra(unsigned long long frame);    // typed_a12_check_rt.h (in a12_typed_check.cpp)
-void a12nchkReport(unsigned long long frame); // typed_a12_check_rt.h (in a12_typed_check.cpp)
-#endif
+#include "typed_a12_rt.h" // g_a12Typed
 #ifndef A12MM_PROVEN
 #define A12MM_PROVEN 0x08u // round A12: the paths whose A12_NCHK showed no difference: the recompiled MIPS only (S3's rig differs: docs/decomp_a12.md)
 #endif
 namespace s3chara { bool on(); }
 static uint64_t g_a12Frames[2] = {0, 0};
 // Round A13 (typed_a13_rt.h): the switch a13typed's flag (with A12's).
-#include "typed_a13_rt.h" // g_a13Typed, PS2X_A13_CHECK
-#if PS2X_A13_CHECK
-void a13ckReport(unsigned long long frame); // a13_typed_check.cpp
-void a13ckExtra(unsigned long long frame);  // typed_a13_check_rt.h (in a13_typed_check.cpp)
-#endif
+#include "typed_a13_rt.h" // g_a13Typed
 static uint64_t g_a13Frames[2] = {0, 0};
 // Round A14 (typed_a14_rt.h): the switch a14typed's flag (with A13's, so with A12's opt-in).
-#include "typed_a14_rt.h" // g_a14Typed, PS2X_A14_CHECK
+#include "typed_a14_rt.h" // g_a14Typed
 #include "w1_disp.h" // round W1
 #include "sotc_p2.h" // round W1: the direct brackets
-#if PS2X_A14_CHECK
-void a14ckReport(unsigned long long frame); // a14_typed_check.cpp
-void a14ckExtra(unsigned long long frame);  // typed_a14_check_rt.h (in a14_typed_check.cpp)
-#endif
 static uint64_t g_a14Frames[2] = {0, 0};
 static void a12FlagsNow();
 bool g_ckSampleOff = false; // round A13 (typed_a3_check_rt.h): SOTC_CK_EVERY
@@ -4606,397 +4549,49 @@ namespace sotc_native
         }
         if (g_a1Log && g_frame % g_a1Log == 0u)
         {
-            std::fprintf(stderr, "[a1] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a1Typed ? 1 : 0,
-                         (unsigned long long)g_a1Frames[0], (unsigned long long)g_a1Frames[1], PS2X_A1_CHECK);
-#if PS2X_A1_CHECK
-            a1ckReport((unsigned long long)g_frame);
-#endif
-            std::fprintf(stderr, "[a2] frame %llu: typed %d; frames off %llu on %llu; check build %d; nochk %d direct %d (frames off %llu on %llu) floor %p\n", (unsigned long long)g_frame, g_a2Typed ? 1 : 0,
-                         (unsigned long long)g_a2Frames[0], (unsigned long long)g_a2Frames[1], PS2X_A2_CHECK,
+            std::fprintf(stderr, "[a1] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a1Typed ? 1 : 0,
+                         (unsigned long long)g_a1Frames[0], (unsigned long long)g_a1Frames[1]);
+            std::fprintf(stderr, "[a2] frame %llu: typed %d; frames off %llu on %llu; nochk %d direct %d (frames off %llu on %llu) floor %p\n", (unsigned long long)g_frame, g_a2Typed ? 1 : 0,
+                         (unsigned long long)g_a2Frames[0], (unsigned long long)g_a2Frames[1],
                          (g_runtimeForLog && g_runtimeForLog->noCheckOn()) ? 1 : 0, g_ps2DirectCalls ? 1 : 0,
                          (unsigned long long)g_n3Frames[0], (unsigned long long)g_n3Frames[1],
                          g_runtimeForLog ? reinterpret_cast<void *>(g_runtimeForLog->m_noCheckFloor) : nullptr);
-#if PS2X_A2_CHECK
-            a2ckReport((unsigned long long)g_frame);
-            std::fprintf(stderr, "[a2] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, leaves go %llu\n",
-                         (unsigned long long)g_frame, (unsigned long long)g_a2Go.entered, (unsigned long long)g_a2Go.off,
-                         (unsigned long long)g_a2Go.floor, (unsigned long long)g_a2Go.slot, (unsigned long long)g_a2Go.go);
-#endif
             {
                 // the game thread's FPU control word (round A3: whether the default-NaN mode is on; the offline harness's A3H_DN)
                 unsigned fpscr = 0u;
 #if defined(__arm__)
                 __asm__ volatile("vmrs %0, fpscr" : "=r"(fpscr));
 #endif
-                std::fprintf(stderr, "[a3] frame %llu: typed %d; frames off %llu on %llu; check build %d; fpscr %08x\n", (unsigned long long)g_frame, g_a3Typed ? 1 : 0,
-                             (unsigned long long)g_a3Frames[0], (unsigned long long)g_a3Frames[1], PS2X_A3_CHECK, fpscr);
+                std::fprintf(stderr, "[a3] frame %llu: typed %d; frames off %llu on %llu; fpscr %08x\n", (unsigned long long)g_frame, g_a3Typed ? 1 : 0,
+                             (unsigned long long)g_a3Frames[0], (unsigned long long)g_a3Frames[1], fpscr);
             }
-#if PS2X_A3_CHECK
-            a3ckReport((unsigned long long)g_frame);
-            std::fprintf(stderr, "[a3] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                 "loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), due (would have tested) %llu (at calls %llu), "
-                                 "calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                         (unsigned long long)g_frame, (unsigned long long)g_a3.entered, (unsigned long long)g_a3.off, (unsigned long long)g_a3.floor,
-                         (unsigned long long)g_a3.slot, (unsigned long long)g_a3.leaves, (unsigned long long)g_a3.calls, (unsigned long long)g_a3.backs,
-                         (unsigned long long)g_a3.maxBacks, (unsigned long long)g_a3.dues, (unsigned long long)g_a3.callDues,
-                         (unsigned long long)g_a3.deferred, g_a3.deferred ? (double)g_a3.defSum / (double)g_a3.deferred : 0.0,
-                         (unsigned long long)g_a3.defMax);
-            {
-                // the functions with the longest deferral (index in docs/a3_typed.txt's order: max deferral, deferred calls, max back edges)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g_a3.fnMaxDef[i])
-                        continue;
-                    int k;
-                    if (n < 8)
-                        k = n++;
-                    else if (g_a3.fnMaxDef[i] > g_a3.fnMaxDef[top[7]])
-                        k = 7;
-                    else
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g_a3.fnMaxDef[top[k]] > g_a3.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a3] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g_a3.fnMaxDef[top[k]],
-                                       g_a3.fnDeferred[top[k]], g_a3.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a4] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a4Typed ? 1 : 0,
-                         (unsigned long long)g_a4Frames[0], (unsigned long long)g_a4Frames[1], PS2X_A4_CHECK);
-#if PS2X_A4_CHECK
-            a4ckReport((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a4s;
-                std::fprintf(stderr, "[a4] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), due (would have tested) %llu "
-                                     "(at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves, (unsigned long long)g.calls,
-                             (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues, (unsigned long long)g.callDues,
-                             (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0, (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a4_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a4] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a5] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a5Typed ? 1 : 0,
-                         (unsigned long long)g_a5Frames[0], (unsigned long long)g_a5Frames[1], PS2X_A5_CHECK);
-#if PS2X_A5_CHECK
-            a5ckReport((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a5s;
-                std::fprintf(stderr, "[a5] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "a relocated word changed %llu, sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g_a5Reloc, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a5_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a5] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a6] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a6Typed ? 1 : 0,
-                         (unsigned long long)g_a6Frames[0], (unsigned long long)g_a6Frames[1], PS2X_A6_CHECK);
-#if PS2X_A6_CHECK
-            a6ckReport((unsigned long long)g_frame);
-            a6ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a6s;
-                std::fprintf(stderr, "[a6] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a6_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a6] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a7] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a7Typed ? 1 : 0,
-                         (unsigned long long)g_a7Frames[0], (unsigned long long)g_a7Frames[1], PS2X_A7_CHECK);
-#if PS2X_A7_CHECK
-            a7ckReport((unsigned long long)g_frame);
-            a7ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a7s;
-                std::fprintf(stderr, "[a7] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a7_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a7] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a8] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a8Typed ? 1 : 0,
-                         (unsigned long long)g_a8Frames[0], (unsigned long long)g_a8Frames[1], PS2X_A8_CHECK);
-#if PS2X_A8_CHECK
-            a8ckReport((unsigned long long)g_frame);
-            a8ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a8s;
-                std::fprintf(stderr, "[a8] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a8_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a8] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a9] frame %llu: typed %d; frames off %llu on %llu; check build %d; core calls outside the default path %llu/%llu/%llu/%llu/%llu/%llu/%llu\n",
-                         (unsigned long long)g_frame, g_a9Typed ? 1 : 0, (unsigned long long)g_a9Frames[0], (unsigned long long)g_a9Frames[1], PS2X_A9_CHECK,
+            std::fprintf(stderr, "[a4] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a4Typed ? 1 : 0,
+                         (unsigned long long)g_a4Frames[0], (unsigned long long)g_a4Frames[1]);
+            std::fprintf(stderr, "[a5] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a5Typed ? 1 : 0,
+                         (unsigned long long)g_a5Frames[0], (unsigned long long)g_a5Frames[1]);
+            std::fprintf(stderr, "[a6] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a6Typed ? 1 : 0,
+                         (unsigned long long)g_a6Frames[0], (unsigned long long)g_a6Frames[1]);
+            std::fprintf(stderr, "[a7] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a7Typed ? 1 : 0,
+                         (unsigned long long)g_a7Frames[0], (unsigned long long)g_a7Frames[1]);
+            std::fprintf(stderr, "[a8] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a8Typed ? 1 : 0,
+                         (unsigned long long)g_a8Frames[0], (unsigned long long)g_a8Frames[1]);
+            std::fprintf(stderr, "[a9] frame %llu: typed %d; frames off %llu on %llu; core calls outside the default path %llu/%llu/%llu/%llu/%llu/%llu/%llu\n",
+                         (unsigned long long)g_frame, g_a9Typed ? 1 : 0, (unsigned long long)g_a9Frames[0], (unsigned long long)g_a9Frames[1],
                          (unsigned long long)g_a9Outside[0], (unsigned long long)g_a9Outside[1], (unsigned long long)g_a9Outside[2], (unsigned long long)g_a9Outside[3],
                          (unsigned long long)g_a9Outside[4], (unsigned long long)g_a9Outside[5], (unsigned long long)g_a9Outside[6]);
-#if PS2X_A9_CHECK
-            a9ckReport((unsigned long long)g_frame);
-            a9ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a9s;
-                std::fprintf(stderr, "[a9] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-            }
-#endif
-            std::fprintf(stderr, "[a12] frame %llu: typed %d; frames off %llu on %llu; check build %d; motion natives taken 0x%x, GetMotionMatrix's paths proven %d\n",
-                         (unsigned long long)g_frame, g_a12Typed ? 1 : 0, (unsigned long long)g_a12Frames[0], (unsigned long long)g_a12Frames[1], PS2X_A12_CHECK,
+            std::fprintf(stderr, "[a12] frame %llu: typed %d; frames off %llu on %llu; motion natives taken 0x%x, GetMotionMatrix's paths proven %d\n",
+                         (unsigned long long)g_frame, g_a12Typed ? 1 : 0, (unsigned long long)g_a12Frames[0], (unsigned long long)g_a12Frames[1],
                          g_a12HoldMask, g_a12MotionOk ? 1 : 0);
             a13diag::report(g_frame); // round A13: A12's adapters reached on a worker shell
-            std::fprintf(stderr, "[a13] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a13Typed ? 1 : 0,
-                         (unsigned long long)g_a13Frames[0], (unsigned long long)g_a13Frames[1], PS2X_A13_CHECK);
-#if PS2X_A13_CHECK
-            a13ckReport((unsigned long long)g_frame);
-            a13ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a13s;
-                std::fprintf(stderr, "[a13] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor or on a worker shell %llu, a callee slot held by another function %llu, "
-                                     "calls %llu, back edges %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.calls, (unsigned long long)g.backs);
-            }
-#endif
-            std::fprintf(stderr, "[a14] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a14Typed ? 1 : 0,
-                         (unsigned long long)g_a14Frames[0], (unsigned long long)g_a14Frames[1], PS2X_A14_CHECK);
-#if PS2X_A14_CHECK
-            a14ckReport((unsigned long long)g_frame);
-            a14ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a14s;
-                std::fprintf(stderr, "[a14] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor or on a worker shell %llu, a callee slot held by another function %llu, "
-                                     "calls %llu, back edges %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.calls, (unsigned long long)g.backs);
-            }
-#endif
-#if PS2X_A12_CHECK
-            a12ckReport((unsigned long long)g_frame);
-            a12ckExtra((unsigned long long)g_frame);
-            a12nchkReport((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a12s;
-                std::fprintf(stderr, "[a12] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "calls %llu, back edges %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.calls, (unsigned long long)g.backs);
-            }
-#endif
-            std::fprintf(stderr, "[a11] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a11Typed ? 1 : 0,
-                         (unsigned long long)g_a11Frames[0], (unsigned long long)g_a11Frames[1], PS2X_A11_CHECK);
-#if PS2X_A11_CHECK
-            a11ckReport((unsigned long long)g_frame);
-            a11ckExtra((unsigned long long)g_frame);
-            a11nchk::report((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a11s;
-                std::fprintf(stderr, "[a11] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "calls %llu, back edges %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.calls, (unsigned long long)g.backs);
-            }
-#endif
-            std::fprintf(stderr, "[a10] frame %llu: typed %d; frames off %llu on %llu; check build %d; camera hook taken %d; slot holders taken 0x%x\n",
-                         (unsigned long long)g_frame, g_a10Typed ? 1 : 0, (unsigned long long)g_a10Frames[0], (unsigned long long)g_a10Frames[1], PS2X_A10_CHECK,
+            std::fprintf(stderr, "[a13] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a13Typed ? 1 : 0,
+                         (unsigned long long)g_a13Frames[0], (unsigned long long)g_a13Frames[1]);
+            std::fprintf(stderr, "[a14] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a14Typed ? 1 : 0,
+                         (unsigned long long)g_a14Frames[0], (unsigned long long)g_a14Frames[1]);
+            std::fprintf(stderr, "[a11] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a11Typed ? 1 : 0,
+                         (unsigned long long)g_a11Frames[0], (unsigned long long)g_a11Frames[1]);
+            std::fprintf(stderr, "[a10] frame %llu: typed %d; frames off %llu on %llu; camera hook taken %d; slot holders taken 0x%x\n",
+                         (unsigned long long)g_frame, g_a10Typed ? 1 : 0, (unsigned long long)g_a10Frames[0], (unsigned long long)g_a10Frames[1],
                          g_a10CamHook ? 1 : 0, g_a10HoldMask);
-#if PS2X_A10_CHECK
-            a10ckReport((unsigned long long)g_frame);
-            a10ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a10s;
-                std::fprintf(stderr, "[a10] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-            }
-#endif
-#if PS2X_A3_CHECK
-            {
-                // round A9: the slots the failed adapter tests met (the first failing test of an entry), the most entries first
-                int idx[40];
-                int n = 0;
-                for (int i = 0; i < 2048; ++i)
-                {
-                    if (!g_a3Miss[i].n)
-                        continue;
-                    int k = n < 40 ? n++ : (g_a3Miss[i].n > g_a3Miss[idx[39]].n ? 39 : -1);
-                    if (k < 0)
-                        continue;
-                    idx[k] = i;
-                    for (; k > 0 && g_a3Miss[idx[k]].n > g_a3Miss[idx[k - 1]].n; --k)
-                    {
-                        const int t = idx[k];
-                        idx[k] = idx[k - 1];
-                        idx[k - 1] = t;
-                    }
-                }
-                for (int k = 0; k < n; ++k)
-                {
-                    const A3Miss &m = g_a3Miss[idx[k]];
-                    std::fprintf(stderr, "[a9miss] frame %llu: round a%u slot 0x%x held by host 0x%lx: %llu entries\n", (unsigned long long)g_frame, m.round, m.addr,
-                                 (unsigned long)m.got, (unsigned long long)m.n);
-                }
-                if (g_a3MissLost)
-                    std::fprintf(stderr, "[a9miss] frame %llu: %llu misses past the table\n", (unsigned long long)g_frame, (unsigned long long)g_a3MissLost);
-            }
-#endif
         }
         if (g_n4Log && g_frame % g_n4Log == 0u)
             std::fprintf(stderr, "[n4] frame %llu: native %d; frames off %llu on %llu; check build %d: native calls %llu, values passed that differ %llu, locals kept that differ %llu (first at return 0x%x)\n",
@@ -5232,7 +4827,6 @@ namespace sotc_native
     void s4NoteCamera(uint32_t context);
     void getCameraContextHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A10_NCHK(0x0108F518u); // round A10: a check build compares the typed iosgluGetCameraContext and its note (typed_a10_nchk.h)
         g_getCameraContext(rdram, ctx, runtime);
         if (runtime->transferPending())
             return; // a thread switch below (round 52): nothing more here
@@ -16360,15 +15954,6 @@ void installSotcNative(PS2Runtime &runtime)
 // ~4.5 KB away from the boundary below it). Round 73: 16 KB. Round 85: 24 KB.
 // Round mem99: 32 KB. Round 105 (with round 104): 40 KB. Round 120: 56 KB. Round 122: 64 KB. Round S3: 72 KB. Decomp D11: 80 KB. Round S5: 88 KB. Round N2: 96 KB. Round 121: SOTC_VITA_ELF_ROOM
 // overrides it (the instrumented PGO build, CMake PS2X_VITA_PGO=gen, sets its own).
-#if !defined(SOTC_VITA_ELF_ROOM) && PS2X_A8_CHECK // round A8's check build: A7's plus stage 8's check
-#define SOTC_VITA_ELF_ROOM 131072
-#endif
-#if !defined(SOTC_VITA_ELF_ROOM) && PS2X_A7_CHECK // round A7's check build: "segment 1 overlaps" at 112 KB
-#define SOTC_VITA_ELF_ROOM 122880
-#endif
-#if !defined(SOTC_VITA_ELF_ROOM) && PS2X_A3_CHECK // round A3's check build: its text ended < 4.5 KB below a boundary at 96 KB
-#define SOTC_VITA_ELF_ROOM 114688
-#endif
 #ifndef SOTC_VITA_ELF_ROOM
 #if SOTC_RELEASE // round 130: the release build's smaller text needs more ("segment 1 overlaps" at 64 KB)
 #define SOTC_VITA_ELF_ROOM 98304

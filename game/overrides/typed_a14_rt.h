@@ -11,12 +11,6 @@
 
 #include "typed_a13_rt.h"
 
-#ifndef PS2X_A14_CHECK
-#define PS2X_A14_CHECK 0
-#endif
-#if PS2X_A14_CHECK && !PS2X_A3_CHECK
-#error "PS2X_A14_CHECK needs PS2X_A3_CHECK (A14's check build counts with A3's counters)"
-#endif
 
 // A14 (RT14): QFSRV over the typed shift-amount local (lift_d1's PS2_QFSRV over ctx->sa; the same funnel shift)
 namespace a4m
@@ -26,33 +20,9 @@ namespace a4m
 
 extern bool g_a14Typed; // a14typed and A13's flag (sotc_native.cpp, once a frame)
 
-#if PS2X_A14_CHECK
-extern A3Stats g_a14s;
-inline bool a14GoCount(PS2Runtime *runtime, uintptr_t sp)
-{
-    ++g_a14s.entered;
-    if (!g_a14Typed)
-        return ++g_a14s.off, false;
-    if (sp < runtime->m_noCheckFloor || ps2_worker::isShell(runtime))
-        return ++g_a14s.floor, false;
-    return true;
-}
-inline bool a14HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool held)
-{
-    if (!held)
-        ++g_a14s.slot, a3MissAt(13u, addr, reinterpret_cast<uintptr_t>(got));
-    return held;
-}
-#endif
 
 // A14_HOLDSX: the slot test of an upper-half variant (<name>_u13): the slot holds exactly the function it was typed from
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && PS2X_A14_CHECK
-#define A14_GO() a14GoCount(runtime, PS2_N4_SP())
-#define A14_HOLDS(addr, known) a14HoldsAt((addr), PS2_GUEST_FN(addr), a12Is(PS2_GUEST_FN(addr), &known))
-#define A14_HOLDSX(addr, known) a14HoldsAt((addr), PS2_GUEST_FN(addr), PS2_GUEST_FN(addr) == &known)
-#define A14_IN(id) a3InOn(g_a14s, runtime, (id))
-#define A14_OUT() a3Out(runtime)
-#elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
+#if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A14_GO() (g_a14Typed && PS2_N4_SP() >= runtime->m_noCheckFloor && PS2_EXPECT(!ps2_worker::isShell(runtime), 1))
 #define A14_HOLDS(addr, known) T1_FOLD(addr, a12Is(PS2_GUEST_FN(addr), &known))
 #define A14_HOLDSX(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
@@ -67,49 +37,8 @@ inline bool a14HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool h
 #endif
 
 // the recursion depth (a check build or the offline harness: the deepest level of each typed recursive function)
-#if PS2X_A14_CHECK || defined(A14_OFFLINE)
-inline uint32_t g_a14RecNow[64] = {}, g_a14RecMax[64] = {};
-inline uint64_t g_a14RecCalls[64] = {};
-struct A14Rec
-{
-    unsigned i;
-    explicit A14Rec(unsigned k) : i(k & 63u)
-    {
-        ++g_a14RecCalls[i];
-        if (++g_a14RecNow[i] > g_a14RecMax[i])
-            g_a14RecMax[i] = g_a14RecNow[i];
-#if defined(A14_OFFLINE)
-        if (g_a14RecNow[i] > 2000u)
-        {
-            --g_a14RecNow[i];
-            throw A3CK_NS::Capped{};
-        }
-        try
-        {
-            A3CK_NS::legBack();
-        }
-        catch (...)
-        {
-            --g_a14RecNow[i];
-            throw;
-        }
-#endif
-    }
-    ~A14Rec() { --g_a14RecNow[i]; }
-};
-#define A14_REC(i) A14Rec a14_rec_{(i)}
-#else
 #define A14_REC(i) ((void)0)
-#endif
 
 // The in-run check (a check build, PS2X_A14_CHECK=1): each adapter call is first compared with the lifted text on the same
 // state (a14_typed_check.cpp); the call itself then runs as usual.
-#if PS2X_A14_CHECK
-namespace a14ck
-{
-#include "typed_a14_check.inc"
-}
-#define A14_CHK(fn, ...) a14ck::fn(rdram, ctx, runtime __VA_OPT__(, ) __VA_ARGS__)
-#else
 #define A14_CHK(fn, ...) ((void)0)
-#endif

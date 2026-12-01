@@ -37,8 +37,6 @@
 #include "cam126.h"
 #include "runtime/ps2_diag.h"
 #include "typed_a9_core.h" // round A9: the shared core (frameCore)
-#include "typed_a9_nchk.h" // a9: A9_NCHK
-#include "typed_a10_nchk.h" // a10: A10_NCHK (the slot holders round A10 takes as their typed functions)
 #include "s11rt.h"
 #include "s11_motion.h"
 #include "sotc_decomp.h"
@@ -471,7 +469,6 @@ namespace cam126
     // GetMatrixFromQuatPos (0x1135720): a0 the matrix out, a1 the quaternion (+0x10 the position).
     void matFromQuatPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A9_NCHK(0x01135720u); // round A9: a check build compares the typed core (typed_a9_nchk.h)
         const uint32_t out = GPR_U32(ctx, 4), qp = GPR_U32(ctx, 5);
         if (!geoOn() || !okAddr(qp) || !okAddr(out))
             return sotc_decomp::recompiled(kMatFromQuatPos)(rdram, ctx, runtime);
@@ -707,7 +704,6 @@ namespace cam126
     }
     void parentIdEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A10_NCHK(0x010B63C0u); // round A10: a check build compares the lifted function on the entry state (typed_a10_nchk.h)
         if (!ctlOn())
         {
             // Round S13 (s13mot kRoot): the recompiled function kept in a pointer (as S11's kRootKey), no hash lookup a call
@@ -745,7 +741,6 @@ namespace cam126
     }
     void localQPEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A10_NCHK(0x010C10E0u); // round A10: a check build compares the lifted function on the entry state (typed_a10_nchk.h)
         if (!ctlOn())
         {
             // Round S13 (s13mot kRoot): the recompiled function kept in a pointer, no hash lookup a call
@@ -832,7 +827,7 @@ namespace cam126
     D1_COUNTER(c_d2LocalQP, "GetCharacterClassOptionNodeLocalQuaternionPos");
 
     // The typed leaves' adapters run (A3_GO_LEAF / A4_GO_LEAF are the switches) only in this configuration.
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && !PS2X_A3_CHECK && !PS2X_A4_CHECK
+#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
     constexpr bool kD2TypedLeaves = true;
 #else
     constexpr bool kD2TypedLeaves = false;

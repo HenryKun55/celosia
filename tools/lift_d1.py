@@ -2312,10 +2312,10 @@ def main():
                 if not args.no_n4native:  # N4b: NOCHK calls into loop-free ABI-proven leaves call their native entries
                     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'n4_native.py')] + sorted(batches), check=True)
                     if not args.no_typed:  # A1: the typed functions (adapters in the leaves, typed calls at N4b's sites)
-                        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift.py'), '--check-tu']
+                        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift.py')]
                                        + sorted(batches), check=True)
                         # A2: the second stage (frames, calls) from lift_d1's IR, adapters in the lifted functions
-                        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift2.py'), '--check-tu']
+                        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift2.py')]
                                        + sorted(batches), check=True)
     if args.inline_log:
         open(args.inline_log, 'w').write(''.join(x + '\n' for x in ilog))

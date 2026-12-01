@@ -12,7 +12,6 @@
 #include "sotc_decomp.h"
 #include "typed_a7_rt.h"
 
-#if !defined(A7_CHECK_TU)
 namespace ps2_stubs
 {
     int32_t printfCore(uint8_t *rdram, PS2Runtime *runtime, const uint32_t *args8, uint32_t sp);
@@ -48,4 +47,3 @@ namespace a7x
         return static_cast<uint32_t>(ps2_syscalls::fioWriteCore(ram, rt, static_cast<int>(a0), a1, a2));
     }
 }
-#endif

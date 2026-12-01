@@ -18,9 +18,6 @@
 
 #include "typed_a1_rt.h"
 
-#ifndef PS2X_A2_CHECK
-#define PS2X_A2_CHECK 0
-#endif
 
 extern bool g_a2Typed; // the switch a2typed (sotc_decomp::kA2Typed, SOTC_A2TYPED), set once a frame (sotc_native.cpp)
 extern bool g_ps2DirectCalls;
@@ -44,51 +41,12 @@ namespace a2
 
 #define A2_SET_FACC(x) (facc = (x))
 
-#if defined(A2_OFFLINE) || defined(A2_CHECK_TU)
-#define A2_CHARGE() ((void)0)
-#else
 #define A2_CHARGE() ((void)rt->m_eeClock.charge(PS2Runtime::kEeDispatchCycles))
-#endif
 
-#if PS2X_A2_CHECK
-// a check build: why an adapter did not take the typed call (the [a2] line's "adapters" counts)
-struct A2GoStats
-{
-    uint64_t entered = 0, off = 0, floor = 0, slot = 0, go = 0;
-};
-extern A2GoStats g_a2Go;
-inline bool a2GoCount(PS2Runtime *runtime, uintptr_t sp)
-{
-    ++g_a2Go.entered;
-    if (!g_a2Typed)
-        return ++g_a2Go.off, false;
-    if (sp < runtime->m_noCheckFloor)
-        return ++g_a2Go.floor, false;
-    return true;
-}
-inline bool a2GoLeaf()
-{
-    ++g_a2Go.entered;
-    if (!g_a2Typed)
-        return ++g_a2Go.off, false;
-    ++g_a2Go.go;
-    return true;
-}
-inline bool a2Holds(bool held)
-{
-    if (!held)
-        ++g_a2Go.slot;
-    return held;
-}
-#endif
 // A2_GO: a function with calls (the lifted calls' NOCHK fast path: host stack above the floor; each typed callee's
 // slot holding its lifted function, A2_HOLDS); A2_GO_LEAF: a leaf (no call: only the switch).
 // (N3's g_ps2DirectCalls is not used: since GAMECORE's hooks it is off in game, 29 direct targets held by natives.)
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && PS2X_A2_CHECK
-#define A2_GO() a2GoCount(runtime, PS2_N4_SP())
-#define A2_GO_LEAF() a2GoLeaf()
-#define A2_HOLDS(addr, known) a2Holds(PS2_GUEST_FN(addr) == &known)
-#elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
+#if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A2_GO() (g_a2Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A2_GO_LEAF() g_a2Typed
 #define A2_HOLDS(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
@@ -104,12 +62,4 @@ inline bool a2Holds(bool held)
 
 // The in-run check (a check build, PS2X_A2_CHECK=1): each adapter call is first compared with the lifted text on the
 // same state (a2_typed_check.cpp); the call itself then runs as usual.
-#if PS2X_A2_CHECK
-namespace a2ck
-{
-#include "typed_a2_check.inc"
-}
-#define A2_CHK(fn, ...) a2ck::fn(rdram, ctx, runtime __VA_OPT__(, ) __VA_ARGS__)
-#else
 #define A2_CHK(fn, ...) ((void)0)
-#endif

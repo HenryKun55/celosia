@@ -15,7 +15,6 @@
 #include "sotc_decomp.h"
 #include "typed_a6_rt.h"
 
-#if !defined(A6_CHECK_TU)
 namespace ps2_stubs
 {
     void memcpyCore(uint8_t *rdram, R5900Context *ctx, uint32_t destAddr, uint32_t srcAddr, uint32_t size);
@@ -84,4 +83,3 @@ namespace a6x
         return static_cast<uint32_t>(decomp_sema::getThreadIdTyped(ram, rt));
     }
 }
-#endif

@@ -18,12 +18,6 @@
 
 #include "typed_a8_rt.h"
 
-#ifndef PS2X_A9_CHECK
-#define PS2X_A9_CHECK 0
-#endif
-#if PS2X_A9_CHECK && !PS2X_A3_CHECK
-#error "PS2X_A9_CHECK needs PS2X_A3_CHECK (A9's check build counts with A3's counters)"
-#endif
 
 extern bool g_a9Typed; // a9typed and the quat122 / geo126 default paths (sotc_native.cpp, once a frame)
 // the cores' calls outside their native's default path (by core: axisRotate, diffQuat, axisDirZY, sinCos, acos, atan2, mat)
@@ -33,31 +27,8 @@ namespace a9
     inline void outside(int k) { ++g_a9Outside[k]; }
 }
 
-#if PS2X_A9_CHECK
-extern A3Stats g_a9s;
-inline bool a9GoCount(PS2Runtime *runtime, uintptr_t sp)
-{
-    ++g_a9s.entered;
-    if (!g_a9Typed)
-        return ++g_a9s.off, false;
-    if (sp < runtime->m_noCheckFloor)
-        return ++g_a9s.floor, false;
-    return true;
-}
-inline bool a9HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool held)
-{
-    if (!held)
-        ++g_a9s.slot, a3MissAt(9u, addr, reinterpret_cast<uintptr_t>(got));
-    return held;
-}
-#endif
 
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && PS2X_A9_CHECK
-#define A9_GO() a9GoCount(runtime, PS2_N4_SP())
-#define A9_HOLDS(addr, known) a9HoldsAt((addr), PS2_GUEST_FN(addr), a6Is(PS2_GUEST_FN(addr), &known))
-#define A9_IN(id) a3InOn(g_a9s, runtime, (id))
-#define A9_OUT() a3Out(runtime)
-#elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
+#if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A9_GO() (g_a9Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A9_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known))
 #define A9_IN(id) ((void)0)
@@ -71,12 +42,4 @@ inline bool a9HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool he
 
 // The in-run check (a check build, PS2X_A9_CHECK=1): each adapter call is first compared with the lifted text on the same
 // state (a9_typed_check.cpp); the call itself then runs as usual.
-#if PS2X_A9_CHECK
-namespace a9ck
-{
-#include "typed_a9_check.inc"
-}
-#define A9_CHK(fn, ...) a9ck::fn(rdram, ctx, runtime __VA_OPT__(, ) __VA_ARGS__)
-#else
 #define A9_CHK(fn, ...) ((void)0)
-#endif

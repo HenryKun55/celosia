@@ -33,9 +33,6 @@
 #include "z3_rootdyn.h"
 #include "sotc_decomp.h"
 #include "d1_native.h"
-#include "typed_a8_nchk.h" // a8: A8_NCHK
-#include "typed_a10_nchk.h" // a10: A10_NCHK (the slot holders round A10 takes as their typed functions)
-#include "typed_a7_nchk.h" // a7: A7_NCHK
 #include "a9cmp.h"
 #include "sotc_pf141.h"
 #include "runtime/ps2_diag.h"
@@ -702,7 +699,6 @@ namespace decomp_collision
 
     void entryModifiedEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A7_NCHK(0x011478B8u); // round A7: a check build compares the typed function made from its MIPS (typed_a7_nchk.h)
         const uint32_t m = GPR_U32(ctx, 4), idx = GPR_U32(ctx, 5);
         if (!sotc_decomp::camCollOn() || !G::plain(m, 0x14u))
             return sotc_decomp::recompiled(kEntryModified)(rdram, ctx, runtime);
@@ -3122,7 +3118,6 @@ namespace decomp_collision
 
     void attributeAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A10_NCHK(0x01125B30u); // round A10: a check build compares the lifted function on the entry state (typed_a10_nchk.h)
         const G g{rdram, ctx, runtime};
         uint32_t v0;
         if (!attributeAddress(g, GPR_U32(ctx, 4), v0))
@@ -5318,7 +5313,6 @@ namespace decomp_collision
     // manager_sub_01114C70 from guest code (round 39).
     void verticesIndepEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A8_NCHK(0x01114C70u); // round A8: a check build compares the typed function made from its MIPS (typed_a8_nchk.h)
         if (!sotc_decomp::camCollOn())
             return sotc_decomp::recompiled(kVerticesIndep)(rdram, ctx, runtime);
         const G g{rdram, ctx, runtime};
@@ -6061,7 +6055,6 @@ namespace decomp_collision
     constexpr uint32_t kCollisionPlane = 0x011257A0u;
     void collisionPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A10_NCHK(0x011257A0u); // round A10: a check build compares the lifted function on the entry state (typed_a10_nchk.h)
         if (!sotc_decomp::collProbeOn() || sotc_decomp::jalTarget(rdram, 0x011257D4u) != kGetLayoutClass ||
             sotc_decomp::jalTarget(rdram, 0x01125830u) != kVerticesIndep || sotc_decomp::jalTarget(rdram, 0x01125948u) != kVertices ||
             sotc_decomp::jalTarget(rdram, 0x011259E0u) != kEntryModified)
@@ -9115,9 +9108,6 @@ namespace decomp_collision
     // ---- EntryModifiedManager (0x11478b8) -------------------------------------------------------------------------------
     void entryModifiedD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-#if PS2X_A7_CHECK
-        return entryModifiedEntry(rdram, ctx, runtime);
-#endif
         const uint32_t cache = GPR_U32(ctx, 4), idx = GPR_U32(ctx, 5);
         const d1::Mem m{rdram};
         if (!sotc_decomp::camCollOn() || !d3ModifiedOk(m, cache, idx))
@@ -9141,9 +9131,6 @@ namespace decomp_collision
     // ---- GetCollisionDBAttributeAdr (0x1125b30) -------------------------------------------------------------------------
     void attributeAdrD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-#if PS2X_A10_CHECK
-        return attributeAdr(rdram, ctx, runtime);
-#endif
         const uint32_t id = GPR_U32(ctx, 4);
         uint32_t v0;
         if (!d2Plain(id, 8u) || !d3AttrAddr(d1::Mem{rdram}, id, v0))
@@ -9192,9 +9179,6 @@ namespace decomp_collision
     }
     void verticesIndepD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-#if PS2X_A8_CHECK
-        return verticesIndepEntry(rdram, ctx, runtime);
-#endif
         if (!sotc_decomp::camCollOn())
             return verticesIndepEntry(rdram, ctx, runtime);
         const uint32_t out = GPR_U32(ctx, 4), idx = GPR_U32(ctx, 5), cls = GPR_U32(ctx, 6), index = GPR_U32(ctx, 7), surface = GPR_U32(ctx, 8);
@@ -9253,9 +9237,6 @@ namespace decomp_collision
     }
     void collisionPlaneD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-#if PS2X_A10_CHECK
-        return collisionPlane(rdram, ctx, runtime);
-#endif
         if (!sotc_decomp::collProbeOn() || sotc_decomp::jalTarget(rdram, 0x011257D4u) != kGetLayoutClass ||
             sotc_decomp::jalTarget(rdram, 0x01125830u) != kVerticesIndep || sotc_decomp::jalTarget(rdram, 0x01125948u) != kVertices ||
             sotc_decomp::jalTarget(rdram, 0x011259E0u) != kEntryModified)

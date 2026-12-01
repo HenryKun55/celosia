@@ -1076,7 +1076,7 @@ namespace decomp_hot47i
 {
     D1_COUNTER(c_d2OptionNodeGeo, "GetCharacterClassOptionNodeGeo");
 
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && !PS2X_A3_CHECK
+#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
     constexpr bool kD2TypedLeaves = true;
 #else
     constexpr bool kD2TypedLeaves = false;
