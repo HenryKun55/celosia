@@ -85,6 +85,7 @@ namespace t4b
     {
         uint64_t walks = 0, creates = 0, releases = 0, resets = 0, dropAlls = 0, full = 0, recFull = 0, moved = 0, movesSeen = 0, rebuilds = 0;
         uint64_t classDiff = 0; // the two writers gave one object two classes (the record unusable)
+        uint64_t staleRec = 0;  // a record handle given to a new object while an old record still held it (the old one dropped)
         uint64_t laneWrites = 0;
         uint64_t hostWalk = 0, missWalk = 0, hostLight = 0, guestLight = 0, hostDraw = 0, guestDraw = 0, hostParent = 0;
         uint64_t chkClass = 0, chkClassBad = 0, chkRec = 0, chkRecBad = 0, chkGeo = 0, chkGeoBad = 0, chkFlags = 0, chkFlagsBad = 0;
@@ -389,6 +390,22 @@ namespace t4b
                 int32_t &s = m_rec[i];
                 if (s == slot)
                     return;
+                if (s >= 0 && s != slot && m_e[s].rec == e.rec && m_e[s].state == kLive)
+                {
+                    // Another live record holds this record handle: its block was freed and given to this object
+                    // (a live block has one owner), so that record is stale: dropped.
+                    Obj &old = m_e[s];
+                    s = kRecGone;
+                    ++m_recGone;
+                    old.have = 0u; // (unindexed above; drop() then skips the index)
+                    old.state = kGone;
+                    --m_live;
+                    ++m_gone;
+                    ++stats().staleRec;
+                    if (!grave)
+                        grave = &s;
+                    continue;
+                }
                 if (s == kRecGone && !grave)
                     grave = &s;
                 if (s == kRecEmpty)
@@ -465,12 +482,12 @@ namespace t4b
         if ((!logOn() && !checkOn()) || s.walks % 600u != 0u)
             return;
         std::fprintf(stderr,
-                     "[t4b] walks %llu live %u creates %llu releases %llu resets %llu dropall %llu full %llu recfull %llu classdiff %llu moved %llu moves %llu rebuilds %llu lane %llu"
+                     "[t4b] walks %llu live %u creates %llu releases %llu resets %llu dropall %llu full %llu recfull %llu classdiff %llu stalerec %llu moved %llu moves %llu rebuilds %llu lane %llu"
                      " | walk host %llu miss %llu light host %llu guest %llu draw host %llu guest %llu parent %llu"
                      " | chk class %llu bad %llu rec %llu bad %llu geo %llu bad %llu flags %llu bad %llu node %llu bad %llu\n",
                      (unsigned long long)s.walks, table().live(), (unsigned long long)s.creates, (unsigned long long)s.releases,
                      (unsigned long long)s.resets, (unsigned long long)s.dropAlls,
-                     (unsigned long long)s.full, (unsigned long long)s.recFull, (unsigned long long)s.classDiff, (unsigned long long)s.moved,
+                     (unsigned long long)s.full, (unsigned long long)s.recFull, (unsigned long long)s.classDiff, (unsigned long long)s.staleRec, (unsigned long long)s.moved,
                      (unsigned long long)s.movesSeen, (unsigned long long)s.rebuilds, (unsigned long long)s.laneWrites,
                      (unsigned long long)s.hostWalk, (unsigned long long)s.missWalk, (unsigned long long)s.hostLight,
                      (unsigned long long)s.guestLight, (unsigned long long)s.hostDraw, (unsigned long long)s.guestDraw, (unsigned long long)s.hostParent,
