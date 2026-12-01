@@ -79,6 +79,8 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_T1=0` | round T1 / T1b (docs/decomp_t1.md): the typed adapters' slot / code tests read the table again (no frozen table) | no |
 | `SOTC_T1GC=1` | round T1b: opt in to T1's heap policy (the garbage pass only around disc reads, after a failed allocation, or forced) instead of every frame; off by default (it let one allocation return 0 in a T1 ride) | no |
 | `SOTC_T1LOOP=1` | round T1b: the carriers as coroutines on the game thread (with the B1-B10 carrier switches on); off by default: 1 of 4 Vita3K boots with it hung at frame 138 | no |
+| `SOTC_T4=0` | round T4 (docs/decomp_t4.md): the walk reads the clip result from the record, list 1's keys from the nodes' +4 and the shown bit from the geometry's +0x260 again (no host object state) | no |
+| `SOTC_T4SHOWN=0` | round T4: only the host shown table off (the walk reads bit 8 of the geometry's +0x260 as before) | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):
 if D1NATIVE has to go, turn X1, W2 and X3 off with it. Round F1 checked the all-off set (every kill switch `=0`) in Vita3K.
