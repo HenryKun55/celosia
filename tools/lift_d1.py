@@ -2313,6 +2313,8 @@ def main():
         outdir = os.path.dirname(os.path.abspath(args.out))
         batches = [f for f in glob.glob(os.path.join(outdir, 'decomp_liftd*_*.cpp')) if re.search(r'decomp_liftd\d+_\d+\.cpp$', f)]
         if batches:
+            # Z1b: N4b's native-entry branches at A1's sites and N4b's check macros back first (tools/z1b_n4.py's archive)
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z1b_n4.py'), '--undo'] + sorted(batches), check=True)
             # Z1: the lifted bodies behind the on-by-default typed adapters back first (tools/z1_fallback.py's archive),
             # so the passes below analyse the same text as before Z1
             subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z1_fallback.py'), '--undo'] + sorted(batches), check=True)
@@ -2338,6 +2340,9 @@ def main():
             # the lifted one (tools/z1_fallback.py; only with every typed pass run: --no-typed and the rest leave them)
             if not args.no_nochk and not args.no_n4native and not args.no_typed:
                 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z1_fallback.py')]
+                               + sorted(batches), check=True)
+                # Z1b: the native entries A1's sites never reach by default and N4b's check-build macros out (tools/z1b_n4.py)
+                subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z1b_n4.py')]
                                + sorted(batches), check=True)
             # Z1: the lifted functions' declarations once (lift_decls.h), over all batches
             subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lift_decls.py')]
