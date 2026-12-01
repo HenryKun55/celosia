@@ -4835,19 +4835,21 @@ namespace decomp_walk
                     if (wp) ++wprof::g_cnt[3];
                 }
                 // The guest bit: still read by PS2 code (decomp_group's / decomp_hot43b's whole-word updates, the
-                // recompiled readers; docs/decomp_t4.md section 2).
-                m.put64(geo + 0x260u, (m.u64(geo + 0x260u) & ~0x100ull) | (s5 << 8));
-                if (t4st)
+                // recompiled readers; docs/decomp_t4.md section 2). The geometry read again, as the old code did (the
+                // character class's callback or the add may have changed it).
+                const uint32_t geoNow = m.u32(s0 + 0x144u);
+                m.put64(geoNow + 0x260u, (m.u64(geoNow + 0x260u) & ~0x100ull) | (s5 << 8));
+                if (t4st && geoNow == geo)
                     t4st->shown = static_cast<uint8_t>(s5);
                 else if (t4shown)
                 {
-                    if (t4::table().insert(s3, geo, static_cast<uint8_t>(s5)))
+                    if (t4::table().insert(s3, geoNow, static_cast<uint8_t>(s5)))
                         ++t4::stats().inserts;
                     else
                         ++t4::stats().full;
                 }
                 if (c2on)
-                    c2::note(s4, s3, s0, s2, geo, c2flags);
+                    c2::note(s4, s3, s0, s2, geoNow, c2flags);
             }
             else
             {
