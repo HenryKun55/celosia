@@ -397,7 +397,7 @@ namespace t2b
             return -1;
         const uint64_t fr = tick();
         Stat &st = g_st[kPose];
-        if (s3chara::keepOn() || s3chara::jobsOn() || sotc_decomp::p1charaOn())
+        if (s3chara::keepOn() || s3chara::jobsOn())
             return ++st.declined, -1;
         const uint32_t bones = rd32(ram, skel + 8u);
         if (!inRam(bones, 0x40u) || !inRam(scaleAt & ~0xFu, 16u) || !inRam(pos & ~0xFu, 16u))

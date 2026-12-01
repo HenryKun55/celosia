@@ -27,17 +27,8 @@
 // callee-saved GPRs are never touched; the VU0 registers, Q and the status
 // written back. A jal site naming another function: the recompiled code.
 // SOTC_MOTION=0 puts it back; alone with SOTC_DECOMP_SKIP=manager_sub_010C6238.
-//
-// Round P1 (p1chara, p1_chara.h): the keys from a host table per gaze motion. A key is a function of the motion's
-// words alone (format byte, channel record, key words, the curve table), and the gaze motions are resources the game
-// never writes after load, so each (motion, node, key) is evaluated once by the real curveEval and kept; the table is
-// validated once a game frame per motion as C1 validates a motion (the format and channel words every frame, the
-// channels' 0x30-byte records in turns, the curve table). The last key of a call is always the real call (the
-// registers, fcr31 and VU0's vf1 it leaves are then the original's), and the last node's two other keys are stored where
-// curveEval would have put them.
 #include "sotc_decomp.h"
 #include "d1_native.h"
-#include "p1_chara.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -45,7 +36,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <new>
 
 namespace decomp_gaze
 {
@@ -168,211 +158,17 @@ namespace decomp_gaze
 
     inline void setCond(R5900Context *ctx, bool c) { ctx->fcr31 = c ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u); }
 
-    inline bool inRam(uint32_t a, uint32_t bytes) { return a >= 0x1000u && a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE && a + bytes > a; }
-
-    // ---- Round P1: the gaze motions' keys, kept ----
-    namespace p1
-    {
-        constexpr uint32_t kKeys = 9u, kRecWords = 12u, kMaxWidth = 256u, kCurveTable = 0x01193230u;
-        constexpr int kTables = 8;
-        constexpr uint8_t kFxPacked = 1u, kFxC = 2u;
-        // What a format's evaluator leaves besides the qword (decomp_curve.cpp's fast path): the channel's qword and the
-        // no-data formats nothing; the packed formats vf1 (low 64 bits their 1 - |xyz|^2, high 64 a2's), Q, the status,
-        // f0, a2 and fcr31's C (set or cleared). 0 none, 1 packed, 2 anything else: those keys are always the real call.
-        inline int formatClass(uint32_t target)
-        {
-            switch (target)
-            {
-            case 0x010AD028u: // the channel's qword
-            case 0x010AC700u: // none
-                return 0;
-            case 0x010AC978u:
-            case 0x010ACAB0u:
-            case 0x010ACBE8u:
-            case 0x010ACD20u: // packed
-                return 1;
-            default:
-                return 2;
-            }
-        }
-        struct Table
-        {
-            uint32_t res = 0, formats = 0, chans = 0, width = 0, cap = 0;
-            uint64_t checked = ~0ull, used = 0;
-            uint8_t *fmt = nullptr;   // cap
-            uint32_t *chan = nullptr; // cap
-            uint32_t *rec = nullptr;  // cap x kRecWords
-            uint16_t *have = nullptr; // cap: bit k = key k kept
-            float *key = nullptr;     // cap x kKeys x 4 (16-byte aligned)
-            uint64_t *vlo = nullptr;  // cap x kKeys: the low 64 bits of the vf1 the call leaves (the packed formats write it)
-            uint8_t *vw = nullptr;    // cap x kKeys: the call's effects (kFxPacked: it wrote vf1 and fcr31's C; kFxC: C set)
-            void *block = nullptr;
-        };
-        struct Cache
-        {
-            Table t[kTables];
-            uint32_t curve[15] = {};
-            uint64_t curveChecked = ~0ull, tick = 0;
-        };
-        Cache *g_c = nullptr;
-
-        uint32_t rot()
-        {
-            static const int e = p1chara::envI("SOTC_P1CHARA_ROT", 8);
-            static const uint32_t v = static_cast<uint32_t>(e < 1 ? 1 : (e > 64 ? 64 : e));
-            return v;
-        }
-        inline const uint32_t *words(const uint8_t *ram, uint32_t a) { return reinterpret_cast<const uint32_t *>(ram + (a & PS2_RAM_MASK)); }
-        inline uint32_t rd32(const uint8_t *ram, uint32_t a)
-        {
-            uint32_t v;
-            std::memcpy(&v, ram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-
-        // Make t the table of res (width nodes): the words the keys depend on besides the key arrays; no keys yet.
-        bool fill(Table &t, const uint8_t *ram, uint32_t res, uint32_t formats, uint32_t chans, uint32_t width)
-        {
-            if (!inRam(formats, width) || !inRam(chans, width * 4u))
-                return false;
-            for (uint32_t i = 0; i < width; ++i)
-            {
-                const uint32_t ch = rd32(ram, chans + i * 4u);
-                if ((ch & 3u) != 0u || !inRam(ch & ~0xFu, kRecWords * 4u))
-                    return false;
-            }
-            if (t.cap < width)
-            {
-                std::free(t.block);
-                const uint64_t used = t.used;
-                t = Table{};
-                t.used = used;
-                const uint32_t cap = width < 32u ? 32u : width;
-                const size_t bytes = static_cast<size_t>(cap) * (kKeys * 16u + kKeys * 8u + kKeys + kRecWords * 4u + 4u + 2u + 1u) + 64u;
-                t.block = std::malloc(bytes);
-                if (!t.block)
-                    return false;
-                uint8_t *b = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(t.block) + 15u) & ~static_cast<uintptr_t>(15u));
-                t.key = reinterpret_cast<float *>(b);
-                b += cap * kKeys * 16u;
-                t.vlo = reinterpret_cast<uint64_t *>(b);
-                b += cap * kKeys * 8u;
-                t.vw = b;
-                b += cap * kKeys;
-                t.rec = reinterpret_cast<uint32_t *>(b);
-                b += cap * kRecWords * 4u;
-                t.chan = reinterpret_cast<uint32_t *>(b);
-                b += cap * 4u;
-                t.have = reinterpret_cast<uint16_t *>(b);
-                b += cap * 2u;
-                t.fmt = b;
-                t.cap = cap;
-            }
-            std::memcpy(t.fmt, ram + (formats & PS2_RAM_MASK), width);
-            std::memcpy(t.chan, ram + (chans & PS2_RAM_MASK), width * 4u);
-            for (uint32_t i = 0; i < width; ++i)
-                std::memcpy(t.rec + i * kRecWords, words(ram, t.chan[i] & ~0xFu), kRecWords * 4u);
-            std::memset(t.have, 0, width * 2u);
-            t.res = res;
-            t.formats = formats;
-            t.chans = chans;
-            t.width = width;
-            t.checked = sotc_decomp::g_gameFrame;
-            ++p1chara::g_st.tableMade;
-            p1chara::g_st.gazeNewLd += static_cast<uint64_t>(width) * (1u + 4u + kRecWords * 4u);
-            return true;
-        }
-
-        // The guest's words still the table's (once a frame per motion): the format and channel words every frame, the
-        // records in turns (the first, the last and every rot()-th from the frame's phase).
-        bool same(const Table &t, const uint8_t *ram)
-        {
-            if (std::memcmp(t.fmt, ram + (t.formats & PS2_RAM_MASK), t.width) != 0 || std::memcmp(t.chan, ram + (t.chans & PS2_RAM_MASK), t.width * 4u) != 0)
-                return false;
-            const uint64_t fr = sotc_decomp::g_gameFrame;
-            const uint32_t rt = rot();
-            uint32_t diff = 0, n = 0;
-            for (uint32_t i = 0; i < t.width; ++i)
-            {
-                if (!(i == 0u || i + 1u == t.width || (i % rt) == static_cast<uint32_t>(fr % rt)))
-                    continue;
-                const uint32_t *g = words(ram, t.chan[i] & ~0xFu), *h = t.rec + i * kRecWords;
-                for (uint32_t w = 0; w < kRecWords; ++w)
-                    diff |= g[w] ^ h[w];
-                ++n;
-            }
-            p1chara::g_st.gazeNewLd += static_cast<uint64_t>(t.width) * 5u + n * kRecWords * 4u;
-            return diff == 0u;
-        }
-
-        // The table of res for nodes [0, width), validated for this frame (nullptr: the real calls).
-        Table *tableFor(const uint8_t *ram, uint32_t res, uint32_t width)
-        {
-            if (width == 0u || width > kMaxWidth || !inRam(res, 0x14u))
-                return nullptr;
-            Cache *c = g_c;
-            if (!c)
-            {
-                c = g_c = new (std::nothrow) Cache();
-                if (!c)
-                    return nullptr;
-            }
-            const uint64_t fr = sotc_decomp::g_gameFrame;
-            if (c->curveChecked != fr)
-            {
-                // the curve table (the module's data): a change voids every key
-                if (std::memcmp(c->curve, words(ram, kCurveTable), sizeof(c->curve)) != 0)
-                {
-                    std::memcpy(c->curve, words(ram, kCurveTable), sizeof(c->curve));
-                    for (Table &t : c->t)
-                        t.res = 0, t.checked = ~0ull;
-                }
-                c->curveChecked = fr;
-                p1chara::g_st.gazeNewLd += sizeof(c->curve);
-            }
-            const uint32_t formats = rd32(ram, res + 8u), chans = rd32(ram, res + 0x10u);
-            p1chara::g_st.gazeNewLd += 8u;
-            ++c->tick;
-            Table *lru = &c->t[0];
-            for (Table &t : c->t)
-            {
-                if (t.res == res && t.block)
-                {
-                    t.used = c->tick;
-                    if (t.formats != formats || t.chans != chans || t.width < width)
-                        return fill(t, ram, res, formats, chans, width > t.width ? width : t.width) ? &t : (t.res = 0, nullptr);
-                    if (t.checked != fr)
-                    {
-                        t.checked = fr;
-                        ++p1chara::g_st.tableValid;
-                        if (!same(t, ram) && !fill(t, ram, res, formats, chans, t.width))
-                            return t.res = 0, nullptr;
-                    }
-                    return &t;
-                }
-                if (t.used < lru->used)
-                    lru = &t;
-            }
-            lru->used = c->tick;
-            lru->res = 0;
-            return fill(*lru, ram, res, formats, chans, width) ? lru : nullptr;
-        }
-    }
-
-    void gazeImpl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, bool useTable);
+    void gazeImpl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 
     void gaze(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (!sotc_decomp::motionOn() || jalTarget(rdram, 0x010C62F0u) != kAtan2 || jalTarget(rdram, 0x010C63C4u) != kWrapper ||
             jalTarget(rdram, 0x010C63D8u) != kWrapper || jalTarget(rdram, 0x010C63ECu) != kWrapper || jalTarget(rdram, 0x010B64E8u) != kCurveEval)
             return sotc_decomp::recompiled(kGaze)(rdram, ctx, runtime);
-        const bool p1 = sotc_decomp::p1charaOn() && sotc_decomp::lane(runtime) == 0;
-        if (p1)
-            p1chara::logMaybe();
-        return gazeImpl(rdram, ctx, runtime, p1);
+        return gazeImpl(rdram, ctx, runtime);
     }
 
-    void gazeImpl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, bool useTable)
+    void gazeImpl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const Ram r{rdram};
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x110u;
@@ -463,63 +259,11 @@ namespace decomp_gaze
         uint32_t lastDot = 0u;
         __m128 lastDotVec = _mm_setzero_ps();
 
-        // Round P1: the motion's key table (nullptr: every key the real call).
-        p1::Table *const tb = useTable ? p1::tableFor(rdram, res, static_cast<uint32_t>(s1 + 1)) : nullptr;
-        p1chara::Stats &pst = p1chara::g_st;
-        const bool count = useTable || (sotc_decomp::lane(runtime) == 0 && p1chara::logEvery() > 0);
-        if (count)
-        {
-            ++pst.gazeCalls;
-            pst.gazeNodes += static_cast<uint64_t>(s1 + 1);
-            if (useTable && !tb)
-                ++pst.gazeFallback;
-        }
-        // The proxy, per key by the real call (curveEval's reads for the 32-bit key formats: the format byte, the channel
-        // word, the motion's two table words, the 0x24-byte record, the key word, the curve table's word, then the gaze's
-        // read back of the qword; its write of the qword).
-        constexpr uint32_t kKeyLd = 1u + 4u + 8u + 0x24u + 4u + 4u + 16u, kKeySt = 16u;
-
         // GetMotionNodeIntFrameDirectResource(out, res, node, key): curveEval(out,
         // byte res[+8][node], word res[+0x10][node], key), sp this frame's.
-        // Round P1: with the table, a key kept is a host load (the call's last key is always the real call, and the last
-        // node's keys are stored where the call puts them); a key not kept yet is the real call, then kept.
-        // What a kept key's call would have left that the gaze does not overwrite later (formatClass): a packed key's vf1
-        // (its low 64 bits kept, the high 64 a2's as they are) and fcr31's C are put in the context when the key is
-        // served, as the call would; Q, the status, f0 and v0 the gaze overwrites, a2 the next real call's setup does.
-        // Keys of other formats are not kept.
         auto key = [&](uint32_t out, uint32_t site, uint32_t keyIndex) -> __m128
         {
             const uint32_t node = static_cast<uint32_t>(s1);
-            const bool last = node == 0u && site == 0x010C63ECu;
-            if (count)
-                pst.gazeOldLd += kKeyLd, pst.gazeOldSt += kKeySt, ++pst.gazeOldCalls;
-            if (tb && !last && keyIndex < p1::kKeys && (tb->have[node] & (1u << keyIndex)) != 0u)
-            {
-                const __m128 v = _mm_load_ps(tb->key + (node * p1::kKeys + keyIndex) * 4u);
-                const uint8_t fx = tb->vw[node * p1::kKeys + keyIndex];
-                if (fx & p1::kFxPacked)
-                {
-                    uint64_t w[2];
-                    const __m128i a2 = GPR_VEC(ctx, 6);
-                    std::memcpy(w, &a2, 16);
-                    w[0] = tb->vlo[node * p1::kKeys + keyIndex];
-                    std::memcpy(&ctx->vu0_vf[1], w, 16);
-                    ctx->fcr31 = (fx & p1::kFxC) ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-                }
-                ++pst.keysServed;
-                if (node == 0u)
-                {
-                    r.putq(out, v);
-                    pst.gazeNewSt += 16u;
-                }
-                return v;
-            }
-            if (count)
-            {
-                pst.gazeNewLd += kKeyLd, pst.gazeNewSt += kKeySt, ++pst.gazeNewCalls;
-                if (last)
-                    ++pst.keysReal;
-            }
             const uint32_t t0 = r.u32(res + 0x10u), v1 = r.u32(res + 8u) + node, v0 = (node << 2) + t0;
             SET_GPR_S32(ctx, 8, static_cast<int32_t>(t0));
             SET_GPR_S32(ctx, 2, static_cast<int32_t>(v0));
@@ -529,20 +273,7 @@ namespace decomp_gaze
             SET_GPR_S32(ctx, 6, static_cast<int32_t>(r.u32(v0)));
             SET_GPR_S32(ctx, 7, static_cast<int32_t>(keyIndex));
             sotc_decomp::callGuest(rdram, ctx, runtime, kCurveEval, site + 8u, sp);
-            const __m128 v = r.q(out);
-            const int cls = tb ? p1::formatClass(p1::g_c->curve[tb->fmt[node] < 15u ? tb->fmt[node] : 0u]) : 2;
-            if (tb && keyIndex < p1::kKeys && tb->fmt[node] < 15u && cls != 2)
-            {
-                uint64_t lo[2];
-                std::memcpy(lo, &ctx->vu0_vf[1], 16);
-                tb->vw[node * p1::kKeys + keyIndex] =
-                    cls == 1 ? static_cast<uint8_t>(p1::kFxPacked | ((ctx->fcr31 & 0x800000u) ? p1::kFxC : 0u)) : static_cast<uint8_t>(0u);
-                tb->vlo[node * p1::kKeys + keyIndex] = lo[0];
-                _mm_store_ps(tb->key + (node * p1::kKeys + keyIndex) * 4u, v);
-                tb->have[node] = static_cast<uint16_t>(tb->have[node] | (1u << keyIndex));
-                ++pst.keysFilled;
-            }
-            return v;
+            return r.q(out);
         };
         // The dot's sign through mfc1 / swc1 / lw / bgez (its x lane's bits).
         auto dotSign = [&]() -> bool
@@ -671,44 +402,6 @@ namespace decomp_gaze
     }
 }
 
-namespace p1chara
-{
-    // The [p1chara] line every SOTC_P1CHARA_LOG game frames (called from the gaze and the pose on the game thread).
-    void logMaybe()
-    {
-        const int every = logEvery();
-        Stats &s = g_st;
-        const uint64_t fr = sotc_decomp::g_gameFrame;
-        if (s.lastFrame != fr)
-        {
-            s.lastFrame = fr;
-            ++s.frames;
-            if (sotc_decomp::p1charaOn())
-                ++s.onFrames;
-        }
-        if (every <= 0)
-            return;
-        if (g_logStart == 0)
-            g_logStart = fr;
-        if (fr - g_logStart < static_cast<uint64_t>(every))
-            return;
-        const double f = static_cast<double>(s.frames ? s.frames : 1);
-        std::fprintf(stderr,
-                     "[p1chara] frame %llu: %llu frames (%llu on); a frame: gaze %.2f calls %.1f nodes, keys served %.1f filled %.2f real %.2f, fallback %.3f, "
-                     "tables valid %.2f made %llu; proxy gaze old ld %.0f B st %.0f B (%.1f calls) new ld %.0f B st %.0f B (%.1f calls); "
-                     "pose %.2f calls %.1f bones (host offsets %.2f) ld old %.0f B new %.0f B; palettes %.2f (%.1f bones)\n",
-                     (unsigned long long)fr, (unsigned long long)s.frames, (unsigned long long)s.onFrames, s.gazeCalls / f, s.gazeNodes / f, s.keysServed / f,
-                     s.keysFilled / f, s.keysReal / f, s.gazeFallback / f, s.tableValid / f, (unsigned long long)s.tableMade, s.gazeOldLd / f, s.gazeOldSt / f,
-                     s.gazeOldCalls / f, s.gazeNewLd / f, s.gazeNewSt / f, s.gazeNewCalls / f, s.poses / f, s.poseBones / f, s.poseHostOff / f, s.poseOldLd / f,
-                     s.poseNewLd / f, s.palettes / f, s.paletteBones / f);
-        const Stats keep = s;
-        s = Stats{};
-        s.lastFrame = fr;
-        s.tableMade = keep.tableMade;
-        g_logStart = fr;
-    }
-}
-
 namespace decomp_gaze
 {
     void gazeSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D1 (below)
@@ -718,12 +411,12 @@ SOTC_DECOMP_FUNCTION(0x010C6238u, manager_sub_010C6238, decomp_gaze::gazeSw);
 D1_ALIAS(0x010C6238u, manager_sub_010C6238, decomp_gaze::gazeSw, decomp_gaze::gaze);
 
 // ---- Round D1 (d1native, d1_native.h): manager_sub_010C6238 (the gaze) with native math ------------------------------
-// Partial: gazeImpl's default path (P1 off: every key the real curveEval call) with its FPU statements as d1:: scalar
+// Partial: gazeImpl (every key the real curveEval call) with its FPU statements as d1:: scalar
 // ops (the direction's clamps, the angle, the length's ps2FpuSqrt and the key's ps2FpuDivide kept as the old body
 // calls them: they round to nearest), the VU0 blocks (quaternion product, dot, negation, blend, normalisation) as d1
 // vec4 ops on a local register set, Q by the old body's ps2VuRsqrt with its status; guest memory through d1::Mem. The
 // guest calls (iosGetATan2fExact, curveEval per key) and the registers they read stay as the old body makes them; the
-// VU0 registers, Q, the status, v0 / v1 / f0 written at the exit as the old body does. P1 on: the old body.
+// VU0 registers, Q, the status, v0 / v1 / f0 written at the exit as the old body does.
 namespace decomp_gaze
 {
     D1_COUNTER(c_d1Gaze, "manager_sub_010C6238");
@@ -994,7 +687,7 @@ namespace decomp_gaze
 
     void gazeD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (__builtin_expect(!sotc_decomp::motionOn() || sotc_decomp::p1charaOn() || jalTarget(rdram, 0x010C62F0u) != kAtan2 ||
+        if (__builtin_expect(!sotc_decomp::motionOn() || jalTarget(rdram, 0x010C62F0u) != kAtan2 ||
                                  jalTarget(rdram, 0x010C63C4u) != kWrapper || jalTarget(rdram, 0x010C63D8u) != kWrapper ||
                                  jalTarget(rdram, 0x010C63ECu) != kWrapper || jalTarget(rdram, 0x010B64E8u) != kCurveEval,
                              0))
@@ -1019,7 +712,7 @@ namespace decomp_gaze
 // of every node is tested first with decomp_curve's d3CurveTakes (curveCore's own refusals: format 13, the recompiled
 // formats, an overlap, a non-finite channel word) and d3CurveReadsMiss (no word a decode reads lies in the frame's key
 // slots or the pose the loop writes), so the core runs with no fallback; any key it would refuse, curveEval's slot held by
-// something else, fastnative off / SOTC_CURVE_STATS, quat122 off or its check mode, P1 on, a worker lane: the D1 body.
+// something else, fastnative off / SOTC_CURVE_STATS, quat122 off or its check mode, a worker lane: the D1 body.
 // The registers the old body leaves (with its callees' leftovers): v0 (the last dot's 128 bits, low word sign-extended),
 // v1 -1, a0-a3 / t0 as the last key's call set them (t0's low word the blend weight's bits), f0 the last dot, f12 / f13,
 // fcr31, vf1 (the last packed key's), vf5-vf16, ACC, Q and the status of the gaze's own normalisations.
@@ -1312,7 +1005,7 @@ namespace decomp_gaze
 
     void gazeD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn() || sotc_decomp::p1charaOn() || sotc_decomp::onWorkerLane(runtime) || !decomp_curve::d3CurveDefault() ||
+        if (!sotc_decomp::motionOn() || sotc_decomp::onWorkerLane(runtime) || !decomp_curve::d3CurveDefault() ||
             !char122::quat::on() || jalTarget(rdram, 0x010C62F0u) != kAtan2 || jalTarget(rdram, 0x010C63C4u) != kWrapper ||
             jalTarget(rdram, 0x010C63D8u) != kWrapper || jalTarget(rdram, 0x010C63ECu) != kWrapper || jalTarget(rdram, 0x010B64E8u) != kCurveEval)
             return gazeD1(rdram, ctx, runtime);

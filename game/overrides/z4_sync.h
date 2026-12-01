@@ -44,7 +44,6 @@ namespace z4sync
         bTkProf,   // (level 3) sotc_prof::frameTick
         bTkWorker, // (level 3) sotc_worker::frameTick (the guest worker joined)
         bTkS5,     // (level 3) s5ptcl::frameEnd (the particle batch joined)
-        bTkP2,     // (level 3) p2ptcl::frameEnd
         bTkS6,     // (level 3) s6coll::frameEnd
         bTkRest,   // (level 3) char104 .. abTick
         kBracketCount
@@ -74,7 +73,7 @@ namespace z4sync
             "frame:z4Ticks",   "frame:z4Begin",   "frame:z4DrawOrder", "frame:z4Start",
             "frame:z4EfA",     "frame:z4EfB",     "frame:z4EfC",     "frame:z4ScFog",    "frame:z4ScPost", "frame:z4StA",
             "frame:z4StB",     "frame:z4StC",     "frame:z4Head",    "frame:z4Clear",
-            "frame:z4EfPmu",   "frame:z4TkProf",  "frame:z4TkWorker", "frame:z4TkS5",    "frame:z4TkP2",   "frame:z4TkS6",
+            "frame:z4EfPmu",   "frame:z4TkProf",  "frame:z4TkWorker", "frame:z4TkS5",    "frame:z4TkS6",
             "frame:z4TkRest"};
         static_assert(sizeof(kNames) / sizeof(kNames[0]) == kBracketCount, "names");
         // SOTC_Z4_BRACKET=<level> (default 1): 1 the six large parts, 2 the finer ones, 3 the finest (each with

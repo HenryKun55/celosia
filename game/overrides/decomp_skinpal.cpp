@@ -17,7 +17,6 @@
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "sotc_pf141.h"
-#include "p1_chara.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -123,20 +122,8 @@ namespace decomp_skinpal
             const vu::Rows rows = vu::clampRows(raw);
             __m128 r[4], acc = ctx->vu0_acc;
             uint32_t at = bonesAt;
-            // Round P1 (p1chara): the bone matrices' and the palette's lines two bones on asked ahead (prefetch only).
-            const bool p1 = sotc_decomp::p1charaOn() && sotc_decomp::lane(runtime) == 0;
-            if (p1)
-                ++p1chara::g_st.palettes, p1chara::g_st.paletteBones += static_cast<uint64_t>(bones);
             for (; i < static_cast<uint32_t>(bones); ++i, at += 0x40u)
             {
-                if (p1 && i + 2u < static_cast<uint32_t>(bones))
-                {
-                    const uint32_t nx = at + 0x80u, po = palette + (((i + 2u) * 4u + ((i + 3u) >> 6)) << 4);
-                    __builtin_prefetch(rdram + (nx & PS2_RAM_MASK));
-                    __builtin_prefetch(rdram + ((nx + 0x20u) & PS2_RAM_MASK));
-                    __builtin_prefetch(rdram + (po & PS2_RAM_MASK), 1);
-                    __builtin_prefetch(rdram + ((po + 0x20u) & PS2_RAM_MASK), 1);
-                }
                 for (int k = 0; k < 4; ++k)
                     r[k] = vu::apply(rows, ram.q(at + k * 0x10u), &acc);
                 const uint32_t out = palette + ((i * 4u + ((i + 1u) >> 6)) << 4);
@@ -172,7 +159,7 @@ SOTC_DECOMP_AB_FUNCTION(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedSw);
 D1_ALIAS(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedSw, decomp_skinpal::skinned);
 
 // ---- Round D1 (d1native, SOTC_D1NATIVE=1): the palette loop as a typed core ---------------------------------------------
-// The checks, the hooks (S4 / S14 / pf141 / P1 as before), the camera context call and the recompiled tail stay the old
+// The checks, the hooks (S4 / S14 / pf141 as before), the camera context call and the recompiled tail stay the old
 // body's; the loop (four matrix-vector products a bone: vmulax / vmadday / vmaddaz / vmaddw of the camera's rows) is
 // d1 vec4 math on d1::Mem: the operand clamps left out (finite data), each product and sum a NEON op with its result
 // clamp, as vu::apply's mulN / addN.
@@ -192,22 +179,13 @@ namespace decomp_skinpal
         __m128 acc;
     };
 
-    // Bones [0, bones) of bonesAt times the camera's rows into the palette (+1 qword after every 64 bones); p1: the lines
-    // two bones on asked ahead.
-    void paletteCore(const d1::Mem m, D1Palette &p, uint32_t bonesAt, uint32_t palette, uint32_t bones, bool p1)
+    // Bones [0, bones) of bonesAt times the camera's rows into the palette (+1 qword after every 64 bones).
+    void paletteCore(const d1::Mem m, D1Palette &p, uint32_t bonesAt, uint32_t palette, uint32_t bones)
     {
         const __m128 r0 = p.rows[0], r1 = p.rows[1], r2 = p.rows[2], r3 = p.rows[3];
         uint32_t at = bonesAt;
         for (uint32_t i = 0; i < bones; ++i, at += 0x40u)
         {
-            if (p1 && i + 2u < bones)
-            {
-                const uint32_t nx = at + 0x80u, po = palette + (((i + 2u) * 4u + ((i + 3u) >> 6)) << 4);
-                __builtin_prefetch(m.at<uint8_t>(nx));
-                __builtin_prefetch(m.at<uint8_t>(nx + 0x20u));
-                __builtin_prefetch(m.at<uint8_t>(po), 1);
-                __builtin_prefetch(m.at<uint8_t>(po + 0x20u), 1);
-            }
             const uint32_t out = palette + ((i * 4u + ((i + 1u) >> 6)) << 4);
             for (uint32_t k = 0; k < 4u; ++k)
             {
@@ -285,10 +263,6 @@ namespace decomp_skinpal
             for (uint32_t k = 0; k < 4u; ++k)
                 p.rows[k] = m.q((camera + k * 0x10u) & ~0xFu);
             p.acc = ctx->vu0_acc;
-            // Round P1 (p1chara): the bone matrices' and the palette's lines two bones on asked ahead (prefetch only).
-            const bool p1 = sotc_decomp::p1charaOn() && sotc_decomp::lane(runtime) == 0;
-            if (p1)
-                ++p1chara::g_st.palettes, p1chara::g_st.paletteBones += static_cast<uint64_t>(bones);
             // Round T2 (SOTC_T2, on; t2_chara.h): the native palette (t2::palette on the character's host skin rows) first;
             // its rows published to the guest palette.
             __m128 t2last[4], t2acc;
@@ -300,7 +274,7 @@ namespace decomp_skinpal
                 p.acc = t2acc;
             }
             else
-                paletteCore(m, p, bonesAt, palette, static_cast<uint32_t>(bones), p1);
+                paletteCore(m, p, bonesAt, palette, static_cast<uint32_t>(bones));
             i = static_cast<uint32_t>(bones);
             for (int k = 0; k < 4; ++k)
             {

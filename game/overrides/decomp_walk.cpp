@@ -3728,7 +3728,6 @@ namespace decomp_walk
             const auto t0 = std::chrono::steady_clock::now();
             sotc_worker::join(sotc_worker::kSiteWalk);
             g_waitUs += static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
-            static const int invert79 = std::getenv("SOTC_PTCL79_INVERT") ? std::atoi(std::getenv("SOTC_PTCL79_INVERT")) : 0;
             for (const uint32_t obj : g_deferred)
             {
                 if (sotc_decomp::ptcl91Freed(obj))
@@ -3748,9 +3747,7 @@ namespace decomp_walk
                     continue;
                 const float f0 = m.f32(gdc + 0x30u);
                 ctx->f[0] = f0;
-                const bool culled79 = sotc_decomp::ptcl79Culled(obj);
-                const bool draw79 = invert79 == 0 ? !culled79 : invert79 == 1 ? culled79 : false;
-                if (!(FPU_C_OLE_S(0.0f, f0) && draw79))
+                if (!FPU_C_OLE_S(0.0f, f0))
                     continue;
                 m.putf(gdc + 4u, f1);
                 // Straight into the second list: the first one's chains were
@@ -3888,7 +3885,6 @@ namespace decomp_walk
     }
 
     // ---- DispDispObjGroupModel (0x10f52c8; a0 the camera object) -------------
-    A9S_HOIST(int, a9s_decomp_walk_invert79_4236, std::getenv("SOTC_PTCL79_INVERT") ? std::atoi(std::getenv("SOTC_PTCL79_INVERT")) : 0); // round A9 sweep (a9sweep.h)
     A9S_HOIST(bool, a9s_decomp_walk_order95_4698, std::getenv("SOTC_DRAW95_ORDER") && std::atoi(std::getenv("SOTC_DRAW95_ORDER")) != 0); // round A9 sweep (a9sweep.h)
     // Round A9 sweep (a9sweep.h): dispDispObjGroupModel's scratch vectors (cleared before use each call) at namespace scope
     // under SOTC_A9SWEEP: a function-local static with a destructor is guarded (load + dmb ish) on every call.
@@ -4094,12 +4090,7 @@ namespace decomp_walk
             if (t3::flt(0.0f, f1)) // (round T3fix: the game's float order on the host; f0 left in no register)
             {
                 const float f0 = m.f32(gdc + 0x30u);
-                // Round 79: a particle system wholly outside the view is not drawn.
-                // SOTC_PTCL79_INVERT=1 (checking): only those are drawn; =2: no particle system.
-                const int invert79 = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_invert79_4236, int, std::getenv("SOTC_PTCL79_INVERT") ? std::atoi(std::getenv("SOTC_PTCL79_INVERT")) : 0);
-                const bool culled79 = sotc_decomp::ptcl79Culled(s3);
-                const bool draw79 = invert79 == 0 ? !culled79 : invert79 == 1 ? culled79 : false;
-                if (t3::fle(0.0f, f0) && draw79)
+                if (t3::fle(0.0f, f0))
                 {
                     m.putf(gdc + 4u, f1);
                     t4cNodes.add(gdc, s3); // round T4c: a geodisp node of this walk (its object)

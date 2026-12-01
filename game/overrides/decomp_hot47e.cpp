@@ -42,7 +42,6 @@
 #include "runtime/ps2_diag.h"
 #include "sotc_worker.h"
 #include "s5_particles.h"
-#include "p2_particles.h" // round P2
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -53,12 +52,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
-#include <unordered_map>
 #include <vector>
-#include <chrono>
-#if defined(__vita__)
-#include <psp2/kernel/processmgr.h>
-#endif
 
 #include <cstring>
 #include "a9sweep.h"
@@ -137,218 +131,6 @@ namespace decomp_hot47e
     }
 
 
-    // ---- Round 79 (SOTC_PTCL79, default on; SOTC_AB_FLAG ptcl79 / r79all) --
-    // A particle geodisp whose particles (and emitters) lie wholly outside
-    // the camera's clip volume, with a margin, this frame and the one before
-    // is neither stepped nor drawn: its step is put off and the world's time
-    // gathered for it (the three clocks' steps and whole frames), until
-    // SOTC_PTCL79_OFF seconds (0.25) have gathered or it comes back into
-    // the volume; then one step with the gathered time (the clocks written
-    // for that call and put back), so its particles keep their speed, ages
-    // and spawn counts. The bounds: every emitter's position (its node's
-    // +0x20) and every live particle's position (+0) grown by its size
-    // (+0x4c) and its speed (+0x10) times the time put off, plus
-    // SOTC_PTCL79_MARGIN (2.0). Emitters whose particles live in a local
-    // frame (record types 2 / 3; SOTC_PTCL79_LOCAL=1 bounds them by the frame's point, unchecked) or anything outside main RAM: never put off. The particle size is taken times the draw's scale (+0x144).
-    namespace ptcl79
-    {
-        struct Params
-        {
-            float off = 0.25f, margin = 2.0f;
-            bool log = false;
-            Params()
-            {
-                if (const char *e = std::getenv("SOTC_PTCL79_OFF"))
-                    off = static_cast<float>(std::atof(e));
-                if (const char *e = std::getenv("SOTC_PTCL79_MARGIN"))
-                    margin = static_cast<float>(std::atof(e));
-                log = ps2_diag::env("SOTC_PTCL79_LOG") && std::atoi(ps2_diag::env("SOTC_PTCL79_LOG")) != 0;
-            }
-        };
-        const Params &params()
-        {
-            static const Params p;
-            return p;
-        }
-        struct State
-        {
-            uint32_t sig = 0;
-            uint64_t seen = 0;
-            bool outPrev = false, culled = false;
-            float pend[3] = {0, 0, 0};
-            uint32_t pendFrames[3] = {0, 0, 0};
-            uint32_t pendCalls = 0;
-        };
-        std::unordered_map<uint32_t, State> g_states;
-        uint64_t g_frame = 0;
-        uint64_t g_nSeen = 0, g_nCulled = 0, g_nSkipped = 0, g_nCatchUp = 0, g_nIneligible = 0;
-        inline bool plainRam(uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && bytes <= PS2_RAM_SIZE - a; }
-        inline float rf(uint8_t *rdram, uint32_t a)
-        {
-            float v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-        inline uint32_t rw(uint8_t *rdram, uint32_t a)
-        {
-            uint32_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-        // The camera's clip planes (w - x, w + x, w - y, w + y, w), normalised.
-        struct Planes
-        {
-            float n[5][4];
-            bool ok = false;
-        };
-        Planes planesNow(uint8_t *rdram)
-        {
-            Planes P;
-            const uint32_t cam = sotc_decomp::g_cameraContextAddr;
-            if (!cam || !plainRam(cam + 0x5A0u, 64u))
-                return P;
-            float m[16];
-            for (int i = 0; i < 16; ++i)
-                m[i] = rf(rdram, cam + 0x5A0u + i * 4u);
-            float rx[4], ry[4], rwv[4];
-            for (int c = 0; c < 4; ++c)
-            {
-                rx[c] = m[c * 4 + 0];
-                ry[c] = m[c * 4 + 1];
-                rwv[c] = m[c * 4 + 3];
-            }
-            const float sgn[5] = {-1, 1, -1, 1, 0};
-            for (int k = 0; k < 5; ++k)
-            {
-                const float *b = k < 2 ? rx : ry;
-                float len = 0;
-                for (int c = 0; c < 4; ++c)
-                    P.n[k][c] = rwv[c] + (k < 4 ? sgn[k] * b[c] : 0.0f);
-                len = std::sqrt(P.n[k][0] * P.n[k][0] + P.n[k][1] * P.n[k][1] + P.n[k][2] * P.n[k][2]);
-                if (!(len > 1e-12f))
-                    return P;
-                for (int c = 0; c < 4; ++c)
-                    P.n[k][c] /= len;
-            }
-            P.ok = true;
-            return P;
-        }
-        // True when every point (with its radius) is outside one same plane:
-        // the box of the points against each plane (conservative).
-        struct Bounds
-        {
-            float lo[3] = {1e30f, 1e30f, 1e30f}, hi[3] = {-1e30f, -1e30f, -1e30f};
-            float grow = 0.0f;
-            int n = 0;
-            void add(const float p[3], float r)
-            {
-                // Round 83 (SOTC_PTCL83): plain compares, no libm calls (a NaN
-                // box is rejected by outside() either way).
-                if (sotc_decomp::ptcl83On())
-                    for (int i = 0; i < 3; ++i)
-                    {
-                        const float a = p[i] - r, b = p[i] + r;
-                        lo[i] = a < lo[i] ? a : lo[i];
-                        hi[i] = b > hi[i] ? b : hi[i];
-                    }
-                else
-                    for (int i = 0; i < 3; ++i)
-                    {
-                        lo[i] = std::fmin(lo[i], p[i] - r);
-                        hi[i] = std::fmax(hi[i], p[i] + r);
-                    }
-                ++n;
-            }
-        };
-        bool outside(const Planes &P, const Bounds &b)
-        {
-            if (!P.ok || b.n == 0)
-                return false;
-            for (int i = 0; i < 3; ++i)
-                if (!(b.lo[i] <= b.hi[i]) || !(b.hi[i] - b.lo[i] < 1e6f))
-                    return false; // NaN or absurd: seen
-            for (int k = 0; k < 5; ++k)
-            {
-                // The box's corner furthest along the plane's normal.
-                float d = P.n[k][3];
-                for (int i = 0; i < 3; ++i)
-                    d += P.n[k][i] * (P.n[k][i] >= 0.0f ? b.hi[i] : b.lo[i]);
-                if (d < -b.grow)
-                    return true;
-            }
-            return false;
-        }
-        // The geodisp's bounds; false when it may not be put off.
-        bool bounds(uint8_t *rdram, uint32_t geodisp, float pendTime, Bounds &b, uint32_t &sig)
-        {
-            const uint32_t cls = geodisp + 0x20u;
-            if (!plainRam(cls, 0xF0u))
-                return false;
-            sig = rw(rdram, cls + 0xE8u);
-            const float margin = params().margin;
-            uint32_t ems = 0;
-            for (uint32_t node = sig; node != 0u; node = rw(rdram, node + 0x1B0u))
-            {
-                if (!plainRam(node, 0x1C0u) || ++ems > 32u)
-                    return false;
-                const uint32_t rec = rw(rdram, node), E = node + 0x10u;
-                if (!plainRam(rec, 0x50u))
-                    return false;
-                const uint32_t mr = rw(rdram, rec + 0x48u);
-                if (!plainRam(mr, 0xE0u))
-                    return false;
-                const uint32_t kind = rw(rdram, mr + 0xD4u) + rw(rdram, E + 0x118u) * 0x1BCu;
-                if (!plainRam(kind, 4u))
-                    return false;
-                const uint32_t type = rw(rdram, kind);
-                // Types 2 / 3: the particles in the emitter's own frame (its
-                // matrix from the directions at E+0x20 / E+0x50 and the point
-                // at E+0x40): bounded by a sphere around that point and the
-                // emitter's position, radius the furthest particle's |p|
-                // times the directions' length.
-                const bool local = type == 2u || type == 3u;
-                static const bool localOk = std::getenv("SOTC_PTCL79_LOCAL") && std::atoi(std::getenv("SOTC_PTCL79_LOCAL")) != 0;
-                if (local && !localOk)
-                    return false; // not put off: the frame's matrix is not checked here (SOTC_PTCL79_LOCAL=1 tries it)
-                const float drawScale = std::fmax(1.0f, std::fabs(rf(rdram, E + 0x144u))); // the draw's size scale
-                float pos[3] = {rf(rdram, node + 0x20u), rf(rdram, node + 0x24u), rf(rdram, node + 0x28u)};
-                b.add(pos, margin);
-                float far = 0.0f;
-                const int32_t count = static_cast<int32_t>(rw(rdram, E + 0x124u));
-                uint32_t p = rw(rdram, E + 0x128u);
-                for (int32_t i = 0; i < count && p != 0u; ++i, p = rw(rdram, p + 0xA8u))
-                {
-                    if (!plainRam(p, 0xB0u) || i > 512)
-                        return false;
-                    const float q[3] = {rf(rdram, p), rf(rdram, p + 4u), rf(rdram, p + 8u)};
-                    const float v[3] = {rf(rdram, p + 0x10u), rf(rdram, p + 0x14u), rf(rdram, p + 0x18u)};
-                    const float speed = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-                    const float size = std::fabs(rf(rdram, p + 0x4Cu)) * drawScale;
-                    const float r = margin + size + (speed < 1e4f ? speed : 1e4f) * (pendTime + params().off);
-                    if (local)
-                        far = std::fmax(far, std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]) + r);
-                    else
-                        b.add(q, r);
-                }
-                if (local)
-                {
-                    float scale = 1.0f;
-                    for (uint32_t d : {E + 0x20u, E + 0x50u})
-                    {
-                        const float x = rf(rdram, d), y = rf(rdram, d + 4u), z = rf(rdram, d + 8u);
-                        scale = std::fmax(scale, std::sqrt(x * x + y * y + z * z));
-                    }
-                    if (!(scale < 100.0f))
-                        return false;
-                    const float t[3] = {rf(rdram, E + 0x40u), rf(rdram, E + 0x44u), rf(rdram, E + 0x48u)};
-                    b.add(t, far * scale + margin);
-                    b.add(pos, far * scale + margin);
-                }
-            }
-            return ems != 0u;
-        }
-    }
-
     // ---- Round 83 (SOTC_PTCL83, default on; SOTC_AB_FLAG ptcl83 / r83all / newdir) ----
     // The manager's per-system round trips: isysGroupForNext over the geodisp
     // group (the step loop and the five layer loops: ~6 x 90 guest calls a
@@ -402,12 +184,6 @@ namespace decomp_hot47e
                 return true;
             }
         }
-        A9S_HOIST(float, a9s_decomp_hot47e_v_399, std::getenv("SOTC_PTCL83_FAR") ? static_cast<float>(std::atof(std::getenv("SOTC_PTCL83_FAR"))) : 0.0f); // round A9 sweep (a9sweep.h)
-        float farDist()
-        {
-            return A9S_VAL(::a9sweep::on(), a9s_decomp_hot47e_v_399, float, std::getenv("SOTC_PTCL83_FAR") ? static_cast<float>(std::atof(std::getenv("SOTC_PTCL83_FAR"))) : 0.0f);
-        }
-        uint64_t g_nNear[5] = {0, 0, 0, 0, 0}, g_nHalf = 0;
         // get_top_emitter_list_from_particle_geodisp(gd): GetGeoDispClass(gd) + 0xe8 (0 for no gd).
         inline bool topEmitters(const uint8_t *rdram, uint32_t gd, uint32_t &list)
         {
@@ -427,13 +203,10 @@ namespace decomp_hot47e
     // check and the five layers as functions, for the guest worker's job) ----
     struct StepEnv
     {
-        bool pp = false, skipStep = false, p79 = false, p83 = false;
-        ptcl79::Planes planes79;
-        float eyeBuf[3] = {0.0f, 0.0f, 0.0f};
-        const float *eye83 = nullptr;
+        bool pp = false, skipStep = false, p83 = false;
     };
 
-    // One geodisp of the group (s1): put off (rounds 79 / 83) or stepped
+    // One geodisp of the group (s1): stepped
     // (doit_particle_geodisp), then auto_end_check_and_check_free_particle_geodisp
     // with sp + 0 the geodisp word. True when the auto-end check freed it.
     bool stepOne(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, uint64_t s1, const StepEnv &e)
@@ -442,104 +215,11 @@ namespace decomp_hot47e
         SET_GPR_U64(ctx, 17, s1);
         SET_GPR_U64(ctx, 4, s1);
         WRITE32(sp + 0u, static_cast<uint32_t>(s1));
-        // Round 79: put off when wholly outside the view (see ptcl79).
-        bool put79 = false, catch79 = false;
-        ptcl79::State *st79 = nullptr;
-        if (!e.skipStep && s1 != 0u && (e.p79 || !ptcl79::g_states.empty()))
-        {
-            const uint32_t gd = static_cast<uint32_t>(s1);
-            ptcl79::State &st = ptcl79::g_states[gd];
-            ptcl79::Bounds b;
-            uint32_t sig = 0;
-            const float pendTime = st.pend[0];
-            const bool eligible = ptcl79::bounds(rdram, gd, pendTime, b, sig) && e.p79;
-            if (st.seen != 0u && st.sig != sig)
-                st = ptcl79::State{}; // another geodisp at that address
-            st.sig = sig;
-            st.seen = ptcl79::g_frame;
-            const bool out = eligible && ptcl79::outside(e.planes79, b);
-            st.culled = out && st.outPrev;
-            st.outPrev = out;
-            ++ptcl79::g_nSeen;
-            ptcl79::g_nIneligible += !eligible;
-            ptcl79::g_nCulled += st.culled;
-            if (st.culled && st.pend[0] + fb(READ32(kClockA)) < ptcl79::params().off)
-            {
-                put79 = true;
-                static const uint32_t clocks[3] = {kClockA, kClockB, kClockC};
-                for (int k = 0; k < 3; ++k)
-                {
-                    st.pend[k] += fb(READ32(clocks[k]));
-                    st.pendFrames[k] += READ32(clocks[k] + 0xCu);
-                }
-                ++st.pendCalls;
-                ++ptcl79::g_nSkipped;
-            }
-            else if (st.pendCalls != 0u)
-                catch79 = true;
-            st79 = &st;
-            // Round 83 (SOTC_PTCL83_FAR, units; 0 off): a system in view whose
-            // nearest point is that far from the camera is stepped every other
-            // frame with both frames' time (the same put-off / catch-up as
-            // above): its particles keep their speed, ages and spawn counts;
-            // it is drawn every frame (its billboards turn with the camera).
-            if (e.p83 && ptcl83::farDist() > 0.0f && eligible && !st.culled && !put79 && !catch79 && e.eye83)
-            {
-                float c2 = 0.0f, r2 = 0.0f;
-                for (int i = 0; i < 3; ++i)
-                {
-                    const float c = 0.5f * (b.lo[i] + b.hi[i]) - e.eye83[i], h = 0.5f * (b.hi[i] - b.lo[i]);
-                    c2 += c * c;
-                    r2 += h * h;
-                }
-                const float d = std::sqrt(c2) - std::sqrt(r2);
-                ++ptcl83::g_nNear[d < 10.0f ? 0 : d < 20.0f ? 1 : d < 40.0f ? 2 : d < 80.0f ? 3 : 4];
-                if (d > ptcl83::farDist() && ((ptcl79::g_frame + (gd >> 4)) & 1u) != 0u)
-                {
-                    put79 = true;
-                    static const uint32_t clocks[3] = {kClockA, kClockB, kClockC};
-                    for (int k = 0; k < 3; ++k)
-                    {
-                        st.pend[k] += fb(READ32(clocks[k]));
-                        st.pendFrames[k] += READ32(clocks[k] + 0xCu);
-                    }
-                    ++st.pendCalls;
-                    ++ptcl83::g_nHalf;
-                }
-            }
-        }
-        if (!e.skipStep && !put79)
+        if (!e.skipStep)
         {
             const uint64_t t0 = e.pp ? sotc_prof::ticks() : 0u;
             const bool hidden = s1 != 0u && fb(READ32(static_cast<uint32_t>(s1) + 0x50u)) < 0.0f;
-            static const uint32_t clocks79[3] = {kClockA, kClockB, kClockC};
-            uint32_t saved79[3][4];
-            if (catch79)
-            {
-                // The gathered time and frames in the three clocks for this call.
-                for (int k = 0; k < 3; ++k)
-                {
-                    for (int w = 0; w < 4; ++w)
-                        saved79[k][w] = READ32(clocks79[k] + w * 4u);
-                    const float dt = st79->pend[k] + fb(saved79[k][0]);
-                    WRITE32(clocks79[k], bf(dt));
-                    WRITE32(clocks79[k] + 4u, bf(dt * dt * 0.5f));
-                    WRITE32(clocks79[k] + 0xCu, saved79[k][3] + st79->pendFrames[k]);
-                }
-                ++ptcl79::g_nCatchUp;
-            }
             call(kGeodisp, 0x0113A4ACu);
-            if (catch79)
-            {
-                for (int k = 0; k < 3; ++k)
-                    for (int w = 0; w < 4; ++w)
-                        WRITE32(clocks79[k] + w * 4u, saved79[k][w]);
-                // (looked up again: nothing in the step writes the map)
-                ptcl79::State &st = ptcl79::g_states[static_cast<uint32_t>(s1)];
-                st.pend[0] = st.pend[1] = st.pend[2] = 0.0f;
-                st.pendFrames[0] = st.pendFrames[1] = st.pendFrames[2] = 0u;
-                st.pendCalls = 0u;
-            }
             if (e.pp)
             {
                 const uint64_t dt = sotc_prof::ticks() - t0;
@@ -590,27 +270,6 @@ namespace decomp_hot47e
                 call(kAutoEnd, 0x0113A4B4u);
         }
         return GPR_U64(ctx, 2) != 0u;
-    }
-
-    // After the step loop: round 79's states of geodisps gone, its log.
-    void afterSteps()
-    {
-        if (ptcl79::g_frame % 64u == 0u)
-            for (auto it = ptcl79::g_states.begin(); it != ptcl79::g_states.end();)
-                it = it->second.seen + 8u < ptcl79::g_frame ? ptcl79::g_states.erase(it) : std::next(it);
-        if (ptcl79::params().log && ptcl79::g_frame % 240u == 0u)
-        {
-            std::fprintf(stderr, "[ptcl79] frame %llu: per frame geodisps %.1f (not eligible %.1f), outside %.1f, put off %.1f, caught up %.1f; states %u\n",
-                         (unsigned long long)ptcl79::g_frame, ptcl79::g_nSeen / 240.0, ptcl79::g_nIneligible / 240.0, ptcl79::g_nCulled / 240.0,
-                         ptcl79::g_nSkipped / 240.0, ptcl79::g_nCatchUp / 240.0, static_cast<unsigned>(ptcl79::g_states.size()));
-            ptcl79::g_nSeen = ptcl79::g_nIneligible = ptcl79::g_nCulled = ptcl79::g_nSkipped = ptcl79::g_nCatchUp = 0;
-            std::fprintf(stderr, "[ptcl83] frame %llu: in view by distance <10 %.1f, 10-20 %.1f, 20-40 %.1f, 40-80 %.1f, >80 %.1f; stepped every other frame %.1f\n",
-                         (unsigned long long)ptcl79::g_frame, ptcl83::g_nNear[0] / 240.0, ptcl83::g_nNear[1] / 240.0, ptcl83::g_nNear[2] / 240.0, ptcl83::g_nNear[3] / 240.0,
-                         ptcl83::g_nNear[4] / 240.0, ptcl83::g_nHalf / 240.0);
-            for (auto &n : ptcl83::g_nNear)
-                n = 0;
-            ptcl83::g_nHalf = 0;
-        }
     }
 
     // The five layers (s4 = 4 .. 0): each emitter of the layer stepped
@@ -702,183 +361,6 @@ namespace decomp_hot47e
         }
     }
 
-    // ---- Round P2 (p2ptcl, p2_particles.h): the layers pass as one host pass ----------------------------------------
-    // What layers() above does through the guest: five walks (s4 = 4 .. 0) of the geodisp group (isysGroupForFirst /
-    // Next / Exit), each geodisp's emitter list (get_top_emitter_list_from_particle_geodisp, node +0x1B0 next), and for
-    // the emitters whose record's +0x28 is s4, manager_sub_011408E0 (E = node + 0x10, its record's +0x48 the effect set
-    // Mr) into E +0x198, after 0x0118CFF4 (the display budget's count) is cleared. Here: the group walked once (the
-    // entries' filters as forFirst / ptcl83::groupNext have them: link +0xC set or the object's +0xA bit 0 skipped), the
-    // emitters collected with their layer, then 011408E0's rule in the original order (layer 4 .. 0, group order, list
-    // order):
-    //   *0x0118CFF0 == 0 -> 0 (nothing counted); else with R = Mr +0xD4 + 0x1BC x E +0x118 and its shape R +0xC:
-    //   shape 2, 3, or 1 with R +0x18C == 0 -> 1 (not counted); else the count += E +0x124 (the live particles), stored,
-    //   and 0 when *0x0118CFF8 == 1 and the count (signed) is 128 or more, else 1.
-    // Every address is checked (main RAM) before anything is written; any doubt: false, and the caller runs layers().
-    // Not as the original: the iteration counts (object +9) and the isys lock that First / Next / Exit take and give back
-    // (net zero), the scratch registers 011408E0 / forExit leave (v0, v1, a1-a3, t0, t1: the particle task's next call,
-    // disp_particle_manager, writes its own before it reads any), the calls' frames below sp (dead stack).
-    namespace p2layers
-    {
-        constexpr uint32_t kSwitch = 0x0118CFF0u, kCap = 0x0118CFF8u;
-        struct Item
-        {
-            uint32_t E, Mr;
-            int32_t layer;
-            uint32_t value;
-        };
-        std::vector<uint32_t> g_gds;
-        std::vector<Item> g_items;
-        inline bool okA(uint32_t a, uint32_t n) { return a < PS2_RAM_SIZE && n <= PS2_RAM_SIZE - a; }
-        inline uint32_t r32(const uint8_t *rdram, uint32_t a)
-        {
-            uint32_t v;
-            std::memcpy(&v, rdram + a, 4);
-            return v;
-        }
-        inline uint16_t r16(const uint8_t *rdram, uint32_t a)
-        {
-            uint16_t v;
-            std::memcpy(&v, rdram + a, 2);
-            return v;
-        }
-        inline uint64_t nowUs()
-        {
-#if defined(__vita__)
-            return sceKernelGetProcessTimeWide();
-#else
-            return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
-#endif
-        }
-        // The geodisps isysGroupForFirst / Next hand out for the group (READ32 of each entry, as layers() takes s3).
-        bool groupList(const uint8_t *rdram, std::vector<uint32_t> &out)
-        {
-            out.clear();
-            if (!okA(kGroups, 2u))
-                return false;
-            uint32_t index = r16(rdram, kGroups);
-            for (uint32_t steps = 0;; ++steps)
-            {
-                if (index == 0u)
-                    return true;
-                const uint32_t e = ptcl83::kEntries + index * 24u;
-                if (steps > 0x10000u || !okA(e, 0x18u))
-                    return false;
-                const uint32_t next = r16(rdram, e + 0xEu);
-                if (rdram[e + 0xCu] != 0u)
-                {
-                    index = next;
-                    continue;
-                }
-                const uint32_t object = r32(rdram, e);
-                if (!okA(object, 0x10u))
-                    return false;
-                if ((rdram[object + 0xAu] & 1u) != 0u)
-                {
-                    index = next;
-                    continue;
-                }
-                out.push_back(object);
-                index = next;
-            }
-        }
-        // The whole pass computed (nothing written); false: an address outside main RAM somewhere (layers() runs).
-        bool compute(const uint8_t *rdram, uint32_t &count)
-        {
-            g_items.clear();
-            if (!groupList(rdram, g_gds))
-                return false;
-            for (const uint32_t gd : g_gds)
-            {
-                uint32_t head;
-                if (gd == 0u)
-                    head = 0u;
-                else
-                {
-                    if (!okA(gd, 0x10u))
-                        return false;
-                    head = (rdram[gd + 8u] == 0x24u ? gd + 0x20u : 0u) + 0xE8u;
-                }
-                if (!okA(head, 4u))
-                    return false;
-                uint32_t node = r32(rdram, head);
-                for (uint32_t k = 0; node != 0u; ++k)
-                {
-                    if (k > 4096u || !okA(node, 0x1B4u))
-                        return false;
-                    const uint32_t rec = r32(rdram, node);
-                    if (!okA(rec, 0x4Cu))
-                        return false;
-                    const int32_t layer = static_cast<int32_t>(r32(rdram, rec + 0x28u));
-                    if (layer >= 0 && layer <= 4)
-                        g_items.push_back(Item{node + 0x10u, r32(rdram, rec + 0x48u), layer, 0u});
-                    node = r32(rdram, node + 0x1B0u);
-                }
-            }
-            if (!okA(kSwitch, 12u))
-                return false;
-            const uint32_t sw = r32(rdram, kSwitch), cap = r32(rdram, kCap);
-            count = 0u;
-            for (int32_t s4 = 4; s4 >= 0; --s4)
-                for (Item &it : g_items)
-                {
-                    if (it.layer != s4)
-                        continue;
-                    if (!okA(it.E, 0x19Cu))
-                        return false;
-                    if (sw == 0u)
-                    {
-                        it.value = 0u;
-                        continue;
-                    }
-                    if (!okA(it.Mr, 0xD8u))
-                        return false;
-                    const uint32_t R = r32(rdram, it.Mr + 0xD4u) + r32(rdram, it.E + 0x118u) * 0x1BCu;
-                    if (!okA(R, 0x190u))
-                        return false;
-                    const uint32_t shape = r32(rdram, R + 0xCu);
-                    const bool counted = shape == 2u ? false : shape < 3u ? (shape == 1u ? r32(rdram, R + 0x18Cu) != 0u : true) : shape != 3u;
-                    if (!counted)
-                    {
-                        it.value = 1u;
-                        continue;
-                    }
-                    count += r32(rdram, it.E + 0x124u);
-                    it.value = (cap == 1u && !(static_cast<int32_t>(count) < 128)) ? 0u : 1u;
-                }
-            return true;
-        }
-        void apply(uint8_t *rdram, uint32_t count)
-        {
-            std::memcpy(rdram + kCleared, &count, 4);
-            for (int32_t s4 = 4; s4 >= 0; --s4)
-                for (const Item &it : g_items)
-                    if (it.layer == s4)
-                        std::memcpy(rdram + it.E + 0x198u, &it.value, 4);
-        }
-        // The host pass in place of layers(): true when done.
-        bool run(uint8_t *rdram)
-        {
-            p2ptcl::Stats &st = p2ptcl::stats();
-            const bool timed = p2ptcl::logEvery() > 0;
-            const uint64_t t0 = timed ? nowUs() : 0u;
-            uint32_t count = 0;
-            if (!compute(rdram, count))
-            {
-                ++st.fallbacks;
-                return false;
-            }
-            apply(rdram, count);
-            ++st.passes;
-            st.items += g_items.size();
-            st.gds += g_gds.size();
-            if (timed)
-                st.us += nowUs() - t0;
-            if (p2ptcl::prefetchOn())
-                p2ptcl::noteGeodisps(g_gds);
-            return true;
-        }
-    }
-
     // ---- Round 91 (SOTC_PTCL91; A/B ptcl91, r91all): the step loop and the
     // layers on the guest worker (sotc_worker.cpp) ------------------------------
     // The manager (game thread) does the clocks and the view, then walks the
@@ -946,7 +428,6 @@ namespace decomp_hot47e
     }
     void job91Run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, Job91 &j)
     {
-        j.env.eye83 = j.env.eye83 ? j.env.eyeBuf : nullptr;
         SET_GPR_U64(ctx, 17, 0u);
         SET_GPR_S32(ctx, 21, 0x01210000u);
         for (size_t i = 0; i < j.gds.size(); ++i)
@@ -955,7 +436,6 @@ namespace decomp_hot47e
             if (stepOne(rdram, ctx, runtime, sp, sx(j.gds[i]), j.env))
                 j.freed.push_back(j.gds[i]);
         }
-        afterSteps();
         // The layers over every geodisp of the step loop (those stepped on the game thread first, then the job's).
         j.gds.insert(j.gds.begin(), j.here.begin(), j.here.end());
         layers(rdram, ctx, runtime, sp, j.env.pp, j.env.p83, &j.gds, &j.freed);
@@ -1103,29 +583,11 @@ namespace decomp_hot47e
 
         const bool p83 = sotc_decomp::ptcl83On() && jalTarget(rdram, kSiteNext1) == 0x001C76D0u && jalTarget(rdram, kSiteNext2) == 0x001C76D0u &&
                          runtime->guestFunctionAt(0x0113F378u) != nullptr;
-        float eyeBuf83[3];
-        const float *eye83 = nullptr;
-        if (p83 && sotc_decomp::g_cameraContextAddr != 0u && ptcl83::ok(sotc_decomp::g_cameraContextAddr + 0x140u, 16u))
-        {
-            std::memcpy(eyeBuf83, rdram + sotc_decomp::g_cameraContextAddr + 0x140u, 12);
-            eye83 = eyeBuf83;
-        }
-        // Round 79: the camera's planes once for the geodisps below.
-        const bool p79 = sotc_decomp::ptcl79On() && !skipStep;
-        ++ptcl79::g_frame;
-        const ptcl79::Planes planes79 = p79 ? ptcl79::planesNow(rdram) : ptcl79::Planes{};
         // Every geodisp: its step and the auto-end check.
         StepEnv env;
         env.pp = pp;
         env.skipStep = skipStep;
-        env.p79 = p79;
         env.p83 = p83;
-        env.planes79 = planes79;
-        if (eye83)
-        {
-            std::memcpy(env.eyeBuf, eye83, sizeof(env.eyeBuf));
-            env.eye83 = env.eyeBuf;
-        }
         s5ptcl::managerBegin(rdram, true); // round S5: the particles' steps go to a batch until managerEnd (F1: round 91's job deleted)
         uint64_t s1 = 0u;
         SET_GPR_S32(ctx, 4, kGroups);
@@ -1160,17 +622,7 @@ namespace decomp_hot47e
             SET_GPR_U64(ctx, 5, 0u);
             call(jalTarget(rdram, kSiteExit1), 0x0113A4DCu);
         }
-        {
-            afterSteps();
-            // Round P2 (p2ptcl): the layers pass as one host pass (exact; the original when it cannot vouch for an address).
-            if (p2ptcl::on() && p2ptcl::layersOn())
-            {
-                if (!p2layers::run(rdram))
-                    layers(rdram, ctx, runtime, sp, pp, p83, nullptr, nullptr);
-            }
-            else
-                layers(rdram, ctx, runtime, sp, pp, p83, nullptr, nullptr);
-        }
+        layers(rdram, ctx, runtime, sp, pp, p83, nullptr, nullptr);
         s5ptcl::managerEnd(); // round S5: the batch handed to the worker
         SET_GPR_S32(ctx, 20, 0xFFFFFFFFu);
         SET_GPR_S32(ctx, 4, kGroups);
@@ -1205,9 +657,6 @@ namespace decomp_hot47e
 
     void cameraEarly95(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        // Round P2 (p2ptcl): the prefetch helper walks last frame's particle geodisps while the camera runs.
-        if (p2ptcl::on() && p2ptcl::prefetchOn())
-            p2ptcl::prefetchKick(rdram, 0);
         // (Round F1: round 95's early particle manager, early95 / SOTC_EARLY95, deleted.)
         sotc_decomp::recompiled(kCameraManager95)(rdram, ctx, runtime);
     }
@@ -1622,13 +1071,6 @@ namespace sotc_decomp
     {
         const std::vector<uint32_t> &c = decomp_hot47e::g_job91.clipped;
         return std::find(c.begin(), c.end(), object) != c.end();
-    }
-    bool ptcl79Culled(uint32_t object)
-    {
-        if (!ptcl79On())
-            return false;
-        const auto it = decomp_hot47e::ptcl79::g_states.find(object);
-        return it != decomp_hot47e::ptcl79::g_states.end() && it->second.culled && it->second.seen == decomp_hot47e::ptcl79::g_frame;
     }
 }
 

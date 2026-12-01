@@ -40,15 +40,6 @@
 #include <cstdlib>
 #include <cstring>
 
-namespace obj96 // decomp_obj96.cpp (round 96)
-{
-    bool skipWake(uint8_t *rdram, uint32_t obj, uint32_t scriptClass);
-    bool timing();
-    uint64_t now();
-    void wakeBegin();
-    void wakeTime(uint32_t obj, uint64_t us);
-}
-
 namespace char104 // round 104 (decomp_char104.cpp)
 {
     void wake();
@@ -421,27 +412,12 @@ namespace w3
                 SET_GPR_U32(ctx, 2, v0);
                 SET_GPR_U64(ctx, 3, 1u);
                 uint64_t s0;
-                if (v0 == 1u && obj96::skipWake(rdram, obj, c))
-                {
-                    // Round 96: an unseen small creature left asleep this frame (as a sub-thread that did not end).
-                    s0 = 0u;
-                    SET_GPR_U64(ctx, 2, 0u);
-                }
-                else if (v0 == 1u)
+                if (v0 == 1u)
                 {
                     ++g_st.wakes;
                     char104::beforeWake();
                     SET_GPR_U64(ctx, 4, s2);
-                    const bool timed = obj96::timing();
-                    uint64_t t0 = 0u;
-                    if (__builtin_expect(timed, 0))
-                    {
-                        obj96::wakeBegin();
-                        t0 = obj96::now();
-                    }
                     wake(rdram, ctx, runtime, obj, sp);
-                    if (__builtin_expect(timed, 0))
-                        obj96::wakeTime(obj, obj96::now() - t0);
                     s0 = GPR_U64(ctx, 2);
                 }
                 else

@@ -296,7 +296,7 @@ namespace decomp_motionframe
         if (s2 <= 256 && (out & 0xFu) == 0u && out >= 0x1000u && out + static_cast<uint32_t>(s2) * 16u <= PS2_RAM_SIZE && sotc_decomp::switchOn(sotc_decomp::kKey136))
         {
             uint64_t v0 = 0;
-            // Round C1 (SOTC_C1KEYS): through the motion's host rows when on (intKeysC1 falls back to intKeys itself).
+            // Through T2's host clip when it serves the call (intKeysC1 falls back to intKeys itself).
             if (char122::keys::intKeysC1(rdram, runtime, header, formats, r.u32(header + 0x10u), static_cast<int32_t>(s2), static_cast<uint32_t>(frame), tmp136, v0))
             {
                 std::memcpy(rdram + out, tmp136, static_cast<size_t>(s2) * 16u);
@@ -523,7 +523,7 @@ SOTC_DECOMP_FUNCTION(0x010B4FD8u, GetMotionFloatFrame, decomp_motionframe::motio
 D1_ALIAS(0x010B4FD8u, GetMotionFloatFrame, decomp_motionframe::motionFloatFrameSw, decomp_motionframe::motionFloatFrame);
 SOTC_DECOMP_FUNCTION(0x010B7198u, getMotionFloatFrame, decomp_motionframe::wrapFrame);
 SOTC_DECOMP_FUNCTION(0x010B7158u, getMotionFloatFrameWithLimitCaribration, decomp_motionframe::limitFrame);
-// Round DC2: registered in dc2_chara.cpp (its entry calls this native when SOTC_DC2CHARA=0 or outside its domain).
+// Round DC2: registered in dc2_chara.cpp (its entry forwards to this native).
 // SOTC_DECOMP_FUNCTION(0x010B3E98u, GetMotionIntFrame, decomp_motionframe::intFrame);
 
 // ---- Round D3 (d1native, d1_native.h): GetMotionFloatFrameNoCaribration as native C++ --------------------------------
@@ -533,8 +533,8 @@ SOTC_DECOMP_FUNCTION(0x010B7158u, getMotionFloatFrameWithLimitCaribration, decom
 // (copied below as d3Key: the same host float operations in the same order, the same round 141 prefetch notes), two keys
 // blended by keys122's blend (the same NEON operations: the dot's pairwise sum, the vmul / vmla), into a per-lane host
 // buffer, then copied out. The adapter leaves what keys122 leaves: f0 = k (frac 0) or 1 - frac, v0 = n << 4. Gates at
-// the entry (the old body): keys122 / SOTC_MOTION off, keys122's log, round C1's rows (c1keys / p1chara on the
-// game thread), S3's key split (SOTC_S3CHARA_JOBS) or timing (SOTC_S3CHARA_LOG). A call keys122 refuses (a range, a
+// the entry (the old body): keys122 / SOTC_MOTION off, keys122's log, S3's key split (SOTC_S3CHARA_JOBS) or timing
+// (SOTC_S3CHARA_LOG). A call keys122 refuses (a range, a
 // format decodeKey does not know: nothing written but the host buffer) runs the old body's floatFrameOld, as it does.
 #include "sotc_pf141.h"
 #include <arm_neon.h>
@@ -715,12 +715,11 @@ namespace decomp_motionframe
         return true;
     }
 
-    // keys122's default state (else the old body): its switch, SOTC_MOTION, no log, no C1 rows, no S3 split / timing.
+    // keys122's default state (else the old body): its switch, SOTC_MOTION, no log, no S3 split / timing.
     inline bool d3KeysDefault(const PS2Runtime *runtime)
     {
         const int lane = sotc_decomp::lane(runtime);
-        return sotc_decomp::switchOn(sotc_decomp::kKeys122) && sotc_decomp::motionOn() && char122::logEvery() <= 0 &&
-               !((sotc_decomp::switchOn(sotc_decomp::kC1Keys) || sotc_decomp::p1charaOn()) && lane == 0) && !s3chara::timing() &&
+        return sotc_decomp::switchOn(sotc_decomp::kKeys122) && sotc_decomp::motionOn() && char122::logEvery() <= 0 && !s3chara::timing() &&
                !(lane == 0 && s3chara::on() && s3chara::jobsOn());
     }
 

@@ -12,7 +12,7 @@ namespace dc2
     {
         const uint32_t sp = GPR_U32(ctx, 29) - 0x40u;
         const uint64_t cb = GPR_U64(ctx, 7);
-        if (t2::t2bOn() && ctx->f[12] != 0.0f && (cb >> 32) == 0u && !on() && sotc_decomp::hotList47On() && sotc_decomp::fastNativeOn() &&
+        if (t2::t2bOn() && ctx->f[12] != 0.0f && (cb >> 32) == 0u && sotc_decomp::hotList47On() && sotc_decomp::fastNativeOn() &&
             sp < PS2_RAM_SIZE - 0x40u && !ps2_worker::isShell(runtime))
         {
             const t2c::DynCall k{GPR_U32(ctx, 4), GPR_U32(ctx, 5), static_cast<uint32_t>(cb), GPR_U32(ctx, 8), sp, GPR_U64(ctx, 6) != 0u,
