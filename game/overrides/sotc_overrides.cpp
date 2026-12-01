@@ -30,6 +30,7 @@ void installSotcNativeLate(PS2Runtime &runtime);
 #include "sotc_prof.h"
 #include "sotc_replay.h"
 #include "a13_watch.h" // round A15: the stage manager's load centre
+#include "t4b_hooks.h" // round T4b: the heap moves the host object records follow
 
 #if defined(__vita__)
 extern "C" void ps2x_vita_present_hist(uint32_t *out8); // raylib_vita.cpp (round 107)
@@ -1036,6 +1037,7 @@ namespace
                 std::memcpy(spr, from + (chunks - 1u) * 0x4000u, last);
                 std::memmove(rdram + dstOff, from, total);
                 sotc_decomp::noteGuestMove(srcOff, dstOff, total);
+                t4b_hooks::moved(runtime, srcOff, total); // round T4b: the host object records with a handle in it dropped
                 if (sotc_decomp::g_afterGuestMove) // round P3's check
                     sotc_decomp::g_afterGuestMove(srcOff, dstOff, total);
                 if (check)
@@ -1050,6 +1052,7 @@ namespace
                 return returnTo(ctx);
             }
             const uint32_t src0 = src & PS2_RAM_MASK, dst0 = dst & PS2_RAM_MASK, total0 = qwc * 16u;
+            t4b_hooks::moved(runtime, src0, total0); // round T4b (the chunked copy)
             while (true)
             {
                 const uint32_t n = std::min(qwc, 0x400u);

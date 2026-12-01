@@ -4,6 +4,7 @@
 // functions they call are called directly. Regenerate with the tool; see docs/decomp.md "Decomp D6".
 #include "sotc_decomp.h"
 #include "typed_a1.h" // a1
+#include "t4b_hooks.h" // round T4b
 
 #include "ps2_runtime_macros.h"
 #include "ps2_runtime.h"
@@ -12908,6 +12909,7 @@ L_10ee6b0:
 void manager_sub_010EF930(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10EF930u, 0)) { manager_sub_010EF930_0x10ef930(rdram, ctx, runtime); return; }
+    const uint32_t t4bObject = Ps2GprU32(ctx, 4); // round T4b: the object (t4b_hooks.h)
     uint32_t at = Ps2GprU32(ctx, 1), t0 = Ps2GprU32(ctx, 8), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22);
     float f0 = ctx->f[0];
@@ -12999,6 +13001,7 @@ L_10ef9d4:
         (s4 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 0))));
         if (!c) {
             WRITE32_B((uint32_t)s0, 324, 0u);
+            t4b_hooks::geo(runtime, t4bObject, (uint32_t)s0, 0u); // round T4b: the host record's geometry handle
             goto L_10efb24;
         }
     }
@@ -13018,6 +13021,7 @@ L_10ef9d4:
     {
         ra = 0x10EFA08u;
         WRITE32_B((uint32_t)s0, 324, (uint32_t)v0);
+        t4b_hooks::geo(runtime, t4bObject, (uint32_t)s0, (uint32_t)v0); // round T4b
         Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = 0x10C0A70u;
         if (!PS2_CALL_GUEST_KNOWN(0x10C0A70u, GetCharacterClass_0x10c0a70, 0x10EFA08u, 0x10EFA00u, DirectCall, "JAL")) { return; }
@@ -13156,6 +13160,8 @@ L_10efb24:
 void manager_sub_010EFD08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10EFD08u, 0)) { manager_sub_010EFD08_0x10efd08(rdram, ctx, runtime); return; }
+    const uint32_t t4bObject = Ps2GprU32(ctx, 4); // round T4b: the object (t4b_hooks.h)
+    t4b_hooks::begin(runtime, t4bObject); // round T4b: a record it had waits for this set-up's stores
     uint32_t t1 = Ps2GprU32(ctx, 9), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t2 = Ps2GprU64(ctx, 10), t3 = Ps2GprU64(ctx, 11), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), s7 = Ps2GprU64(ctx, 23), sp = Ps2GprU64(ctx, 29), fp = Ps2GprU64(ctx, 30);
     float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f20 = ctx->f[20];
@@ -13444,6 +13450,7 @@ L_10eff04:
             (a1 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
             (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
             WRITE32_B((uint32_t)s2, 320, (uint32_t)s0);
+            t4b_hooks::rec(runtime, t4bObject, (uint32_t)s2, (uint32_t)s0); // round T4b: the host record's record handle
             {
                 ra = 0x10EFF28u;
                 (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
@@ -13467,6 +13474,7 @@ L_10eff04:
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)57005 << 16))));
     (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)64206));
     WRITE32_B((uint32_t)s2, 320, (uint32_t)v0);
+    t4b_hooks::rec(runtime, t4bObject, (uint32_t)s2, (uint32_t)v0); // round T4b
 L_10eff5c:
     (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 308))));
     { const uint32_t _dynInsn = READ32(0x10EFF60u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
@@ -13996,8 +14004,10 @@ L_10f0328:
     WRITE128(ADD32((uint32_t)s1, 64), Ps2GprVecWithLow(ctx->r[2], v0));
     do { const __m128i _v = (READ128(ADD32((uint32_t)a0, 0))); ctx->r[3] = _v; std::memcpy(&v1, &_v, 8); } while (0);
     WRITE8_B((uint32_t)s1, 438, (uint8_t)0u);
+    t4b_hooks::flag(runtime, t4bObject, 0, 0u, true); // round T4b: the host flag bytes
     WRITE128(ADD32((uint32_t)s1, 128), Ps2GprVecWithLow(ctx->r[3], v1));
     WRITE8_B((uint32_t)s1, 439, (uint8_t)0u);
+    t4b_hooks::flag(runtime, t4bObject, 1, 0u, true);
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s7, 88))));
     if ((int64_t)v0 == 0) {
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s7, 92))));
@@ -14018,6 +14028,7 @@ L_10f0328:
     WRITE32_B((uint32_t)s1, 392, (uint32_t)v0);
     (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s7, 112))));
     WRITE8_B((uint32_t)s1, 440, (uint8_t)(uint32_t)a0);
+    t4b_hooks::flag(runtime, t4bObject, 2, (uint8_t)(uint32_t)a0, true);
     WRITE32_B((uint32_t)s1, 396, (uint32_t)v1);
     (v0 = (uint64_t)(uint32_t)((uint16_t)READ16_B((uint32_t)s7, 4)));
     {
@@ -14814,6 +14825,7 @@ L_10f0aa8:
 void FlushLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10F0E08u, 0)) { FlushLayoutObj_0x10f0e08(rdram, ctx, runtime); return; }
+    t4b_hooks::release(runtime, Ps2GprU32(ctx, 4)); // round T4b: the object's host record freed
     uint32_t a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
     bool df_a1 = false, df_sp = false;
@@ -14967,6 +14979,7 @@ L_10f0e94:
 void FlushLayoutObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10F0F18u, 0)) { FlushLayoutObjImmediate_0x10f0f18(rdram, ctx, runtime); return; }
+    t4b_hooks::release(runtime, Ps2GprU32(ctx, 4)); // round T4b: the object's host record freed
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
     bool df_sp = false;
@@ -15629,7 +15642,9 @@ L_10f1c00:
 // SetLayoutObjAccessSwitchThisObjOnly (0x10f2ba8-0x10f2c78)
 void SetLayoutObjAccessSwitchThisObjOnly(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x10F2BA8u, 0)) t4b_hooks::resumed(runtime); // round T4b: its store not seen
     if (__builtin_expect(ctx->pc != 0x10F2BA8u, 0)) { SetLayoutObjAccessSwitchThisObjOnly_0x10f2ba8(rdram, ctx, runtime); return; }
+    const uint32_t t4bObject = Ps2GprU32(ctx, 4); // round T4b: the object (t4b_hooks.h)
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
     bool df_sp = false;
@@ -15710,6 +15725,8 @@ L_10f2c34:
         (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
         if (!c) {
             (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)s0, 440))));
+            // Round T4b: the host access byte (the guest byte ends equal to (uint8_t)a1 whether or not it is stored).
+            t4b_hooks::flag(runtime, t4bObject, 2, (uint8_t)(uint32_t)s1, false);
             {
                 const bool c = (int64_t)v0 == (int64_t)s1;
                 (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));

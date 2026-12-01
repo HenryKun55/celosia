@@ -4,6 +4,7 @@
 // functions they call are called directly. Regenerate with the tool; see docs/decomp.md "Decomp D7".
 #include "sotc_decomp.h"
 #include "typed_a1.h" // a1
+#include "t4b_hooks.h" // round T4b
 #include "typed_a2.h" // a2
 #include "typed_a3.h" // a3
 #include "typed_a4.h" // a4
@@ -9718,7 +9719,9 @@ L_10f0d78:
 // SetLayoutObjAccessSwitch (0x10f13a0-0x10f14d8)
 void SetLayoutObjAccessSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x10F13A0u, 0)) t4b_hooks::resumed(runtime); // round T4b: its store not seen
     if (__builtin_expect(ctx->pc != 0x10F13A0u, 0)) { SetLayoutObjAccessSwitch_0x10f13a0(rdram, ctx, runtime); return; }
+    const uint32_t t4bObject = Ps2GprU32(ctx, 4); // round T4b: the object (t4b_hooks.h)
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
     bool df_sp = false;
@@ -9800,6 +9803,8 @@ L_10f142c:
         (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
         if (!c) {
             (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)s0, 440))));
+            // Round T4b: the host access byte (the guest byte ends equal to (uint8_t)a1 whether or not it is stored).
+            t4b_hooks::flag(runtime, t4bObject, 2, (uint8_t)(uint32_t)s1, false);
             {
                 const bool c = (int64_t)v0 == (int64_t)s1;
                 (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
