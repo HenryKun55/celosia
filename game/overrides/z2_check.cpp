@@ -148,6 +148,19 @@ namespace z2x
     }
     void unlock() { g_lock.clear(std::memory_order_release); }
 
+    // the float unit's control word where each leg runs (a mismatch line names both: a rounding mode that differs
+    // between the native leg and the generated leg is the environment, not the code)
+    inline uint32_t fpscr()
+    {
+#if defined(__arm__)
+        uint32_t v;
+        asm volatile("vmrs %0, fpscr" : "=r"(v));
+        return v;
+#else
+        return 0u;
+#endif
+    }
+    uint32_t g_fpNative = 0, g_fpGen = 0;
     struct Shadow
     {
         z2shadow::Log log;
@@ -155,6 +168,7 @@ namespace z2x
         {
             lock();
             z2shadow::g_log = &log;
+            g_fpNative = fpscr();
         }
         ~Shadow()
         {
@@ -201,6 +215,7 @@ namespace z2x
         Ps2SetGpr64(c, 31, 0u); // ra: the generated body returns with pc = 0
         const bool was = *f.stage;
         *f.stage = false;
+        g_fpGen = fpscr();
         f.gen(g_ps2gmRdram, c, rt);
         *f.stage = was;
         o.v0 = Ps2GprU64(c, 2);
@@ -297,7 +312,7 @@ namespace z2x
             ++f.bad;
             ++g_bad;
             if (g_bad <= 32u)
-                std::fprintf(stderr, "[z2] bad %s call %u: %s\n", f.name, f.calls, why);
+                std::fprintf(stderr, "[z2] bad %s call %u: %s (fpscr native %08x generated %08x)\n", f.name, f.calls, why, g_fpNative, g_fpGen);
         }
         if ((k & (k - 1u)) == 0u || (k & 0xFFFFu) == 0u || !ok)
             std::fprintf(stderr, "[z2] chk %llu bad %llu (functions checked %llu, log overflows %llu; last %s)\n", (unsigned long long)k,
