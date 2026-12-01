@@ -86,8 +86,8 @@ def main():
                 orig += blk.rstrip('\n') + '\n\n'
     open(os.path.join(a.out, 'typed_a1_ref.inc'), 'w').write(orig)
     decl = {}
-    for line in open(os.path.join(REPO, 'game/overrides/z2_native.h')):
-        m = re.match(r'\s+(\S+(?: \S+)?) (\w+)\((.*)\);$', line)
+    for line in open(os.path.join(REPO, 'game/overrides/z2_native.inc')):
+        m = re.match(r'inline (\S+(?: \S+)?) (\w+)\((.*)\)$', line.rstrip('\n'))
         if m and m.group(2) not in decl:
             decl[m.group(2)] = (m.group(1), [x.strip() for x in m.group(3).split(',') if x.strip()])
     sigs = {}
@@ -140,10 +140,6 @@ def main():
 namespace ref
 {
 #include "typed_a1_ref.inc"
-}
-namespace z2
-{
-#include "z2_native.inc"
 }
 static std::mt19937_64 g_rng(12345);
 static uint32_t raddr() { return (0x100000u + (uint32_t)(g_rng() % 0x1D00000u)) & ~15u; }
@@ -226,11 +222,12 @@ int main(int argc, char **argv)
     cmd = ['clang++', '-std=c++20', '-O1', '-DUSE_SSE2NEON', '-I' + os.path.join(MAIN, 'build/cmake/_deps/sse2neon-src'),
            '-I' + a.out, '-I' + os.path.join(REPO, 'game/overrides'), '-I' + os.path.join(REPO, 'PS2Recomp/ps2xRuntime/include'),
            '-I' + os.path.join(REPO, 'PS2Recomp/ps2xRuntime/include/runtime'), '-I' + os.path.join(REPO, 'PS2Recomp/ps2xIOP/include'),
-           '-Wno-everything', path, '-o', exe]
+           '-Wno-everything', path, '-o', exe + '.new']
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:
         print(r.stderr[:6000])
         sys.exit(1)
+    os.replace(exe + '.new', exe)
     r = subprocess.run([exe, str(a.iters)], capture_output=True, text=True)
     print(r.stdout[-6000:])
     sys.exit(r.returncode)

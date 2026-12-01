@@ -597,14 +597,14 @@ def forwarder(r):
 def native_text(r):
     ret, name, params = r['sig']
     vs = ', '.join('%s: S%04d' % (p, c) for p, c in sorted(list(r['views'].items()) + list(r['entry'].items())))
-    return '// %s (0x%x): z2 native of the A%d typed body (tools/z2_rewrite.py)%s\n%s\n%s' % (
+    return '// %s (0x%x): z2 native of the A%d typed body (tools/z2_rewrite.py)%s\ninline %s\n%s' % (
         name, r['addr'], r['stage'], ('; views ' + vs) if vs else '', r['decl'], r['body'])
 
 
 def write_outputs(a, od, done, conv, layout_fields, ptrs):
     # natives
     nat = ['// z2_native.inc: round Z2\'s natives (tools/z2_rewrite.py from typed_a1.inc; docs/decomp_z2.md). Generated: do not edit.',
-           '// Included in namespace z2 (z2_native.cpp: the arena) and z2c (z2_check.cpp: the shadow arena of the check).', '']
+           '// Inline functions, included in namespace z2 (z2_native.h: the arena) and z2c (z2_check.cpp: the shadow arena of the check).', '']
     decls = []
     kill = ['// z2_kill.inc: round Z2\'s whole-call entries (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.',
             '// z2x::<name>: SOTC_Z2=0 (or a gp that is not _gp): the generated body, whole call; SOTC_Z2_CHECK=1: the shadow native',
@@ -693,7 +693,8 @@ def write_outputs(a, od, done, conv, layout_fields, ptrs):
            '        float f0;',
            '    };',
            '#include "z2_views.inc"',
-           ] + decls + ['}', '', 'namespace z2x', '{'] + xdecls + ['}', '']
+           '#include "z2_native.inc" // inline, as the typed bodies they replace were (the forwarders inline them)',
+           '}', '', 'namespace z2x', '{'] + xdecls + ['}', '']
     open(os.path.join(od, 'z2_native.h'), 'w').write('\n'.join(hdr))
     kill.insert(3, '\n'.join('Z2_GEN(%s);' % g for g in gens) + '\n\nnamespace z2x\n{\n')
     kill.append('}\n')
