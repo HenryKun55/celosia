@@ -24,6 +24,7 @@
 #include "z2_native.h"
 #include "typed_a1_rt.h" // a1::RetVF
 #include "runtime/ee_scheduler.h"
+#include "sotc_decomp.h"
 
 #include <atomic>
 #include <cmath>
@@ -198,9 +199,11 @@ namespace z3x
         GenFn gen; // the generated body (entered with pc 0: its entry; a resume switch matches no case)
         RetKind ret;
         bool *stage; // the typed stage's flag: off during the generated body (a lifted copy behind X1's stub runs its text)
+        bool safe;   // the generated body never reaches the scheduler (no call, jump or loop checkpoint): it can run on a
+                     // context of its own; the others' calls run the native (counted `unsafe`)
         uint32_t calls = 0;
         uint64_t chk = 0, bad = 0;
-        Fn(const char *n, GenFn g, RetKind r, bool *st) : name(n), gen(g), ret(r), stage(st) {}
+        Fn(const char *n, GenFn g, RetKind r, bool *st, bool sf) : name(n), gen(g), ret(r), stage(st), safe(sf) {}
     };
 
     constexpr int kDepth = 24;
@@ -212,7 +215,7 @@ namespace z3x
     R5900Context *g_stack[kDepth];
     int g_depth = 0;
     std::atomic<int> g_owner{0}; // the guest thread whose z3x call is running (0: none)
-    uint64_t g_chk = 0, g_bad = 0, g_off = 0, g_fns = 0, g_skip = 0, g_busy = 0, g_noctx = 0, g_nested = 0, g_tail = 0;
+    uint64_t g_chk = 0, g_bad = 0, g_off = 0, g_fns = 0, g_skip = 0, g_busy = 0, g_noctx = 0, g_nested = 0, g_tail = 0, g_unsafe = 0;
     uint32_t g_fpNative = 0, g_fpGen = 0;
 
     inline uint32_t fpscr()
@@ -233,6 +236,19 @@ namespace z3x
             const char *off = std::getenv("SOTC_Z3");
             const char *chk = std::getenv("SOTC_Z3_CHECK");
             g_z3Mode = (chk && chk[0] == '1') ? 2 : ((off && off[0] == '0') ? 1 : 0);
+            if (g_z3Mode == 1)
+            {
+                // SOTC_Z3=0: every typed stage off (sotc_decomp's switches, read again each frame): the slots' lifted functions
+                // and stage 6's adapters run their whole-call fallbacks (round Z1: the generated body, on the real context;
+                // `[z1fb]` lines), so no native of this round runs on the game's paths
+                const int stages[] = {sotc_decomp::kA1Typed, sotc_decomp::kA2Typed, sotc_decomp::kA3Typed, sotc_decomp::kA4Typed,
+                                      sotc_decomp::kA5Typed, sotc_decomp::kA6Typed, sotc_decomp::kA7Typed, sotc_decomp::kA8Typed,
+                                      sotc_decomp::kA9Typed, sotc_decomp::kA10Typed, sotc_decomp::kA11Typed};
+                for (int k : stages)
+                    sotc_decomp::g_switch[k] = 0;
+                g_a1Typed = g_a2Typed = g_a3Typed = g_a4Typed = g_a5Typed = g_a6Typed = false;
+                g_a7Typed = g_a8Typed = g_a9Typed = g_a10Typed = g_a11Typed = false;
+            }
             std::fprintf(stderr, "[z3b] mode %u (0 natives, 1 SOTC_Z3=0: generated bodies, 2 SOTC_Z3_CHECK=1)\n", (unsigned)g_z3Mode);
         }
         return g_z3Mode;
@@ -272,6 +288,12 @@ namespace z3x
             if (m == 0u)
             {
                 dir = true;
+                return;
+            }
+            if (!F.safe)
+            {
+                dir = true;
+                ++g_unsafe;
                 return;
             }
             EeScheduler &s = rt->eeScheduler();
@@ -390,9 +412,9 @@ namespace z3x
             {
                 const uint64_t k = ++g_off;
                 if ((k & (k - 1u)) == 0u)
-                    std::fprintf(stderr, "[z3b] off: %llu calls ran the generated bodies (mode %u, last %s; nested %llu busy %llu noctx %llu tail %llu)\n",
+                    std::fprintf(stderr, "[z3b] off: %llu calls ran the generated bodies (mode %u, last %s; nested %llu busy %llu noctx %llu tail %llu unsafe %llu)\n",
                                  (unsigned long long)k, (unsigned)g_z3Mode, F.name, (unsigned long long)g_nested, (unsigned long long)g_busy,
-                                 (unsigned long long)g_noctx, (unsigned long long)g_tail);
+                                 (unsigned long long)g_noctx, (unsigned long long)g_tail, (unsigned long long)g_unsafe);
             }
         }
         void xo(uint64_t nat, uint64_t gen, int i)
@@ -476,9 +498,9 @@ namespace z3x
                                  g_fpNative, g_fpGen, in4, in5, in6, in7);
             }
             if ((k & (k - 1u)) == 0u || (k & 0xFFFFu) == 0u || !ok)
-                std::fprintf(stderr, "[z3b] chk %llu bad %llu (functions checked %llu, map overflows %llu, nested %llu busy %llu noctx %llu; last %s)\n",
+                std::fprintf(stderr, "[z3b] chk %llu bad %llu (functions checked %llu, skipped %llu, nested %llu busy %llu noctx %llu unsafe %llu; last %s)\n",
                              (unsigned long long)k, (unsigned long long)g_bad, (unsigned long long)g_fns, (unsigned long long)g_skip,
-                             (unsigned long long)g_nested, (unsigned long long)g_busy, (unsigned long long)g_noctx, F.name);
+                             (unsigned long long)g_nested, (unsigned long long)g_busy, (unsigned long long)g_noctx, (unsigned long long)g_unsafe, F.name);
         }
     };
 }

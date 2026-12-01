@@ -101,6 +101,7 @@ def parse_stage(text):
 # the VU0 interface (typed_a4_rt.h): VU0 registers / ACC / Q / status / vi15 and the GPRs' upper halves a function reads or
 # may write, as reference parameters (by value: an input only)
 IO_RE = re.compile(r'^((?:const )?a4::vec4 &|float &|uint16_t &|uint64_t &|uint64_t )(io_(?:vf\d+|vacc|vq|vstat|vi15|h\d+))$')
+GEN_UNSAFE = re.compile(r'PS2_CALL_GUEST\w*|PS2_TAIL_GUEST\w*|PS2_JUMP_GUEST\w*|PS2_CHECKPOINT\w*|\bcallGuest\w*\(|\beeCheckpoint\w*')
 SIG_RE = re.compile(r'inline (.+?) (\w+)\(uint8_t \*(?:ram)?, \[\[maybe_unused\]\] PS2Runtime \*rt(.*)\)$')
 
 
@@ -776,6 +777,10 @@ def main():
                 why = 'nogen'
             else:
                 f['gen'] = g
+                gt = open(os.path.join(a.runner, g + '.cpp')).read()
+                # a generated body that can reach the scheduler (a call, a jump, a loop checkpoint) cannot run on a context of
+                # its own: a thread switch would return through it (z3_check.cpp runs such a function's native instead)
+                f['gensafe'] = not GEN_UNSAFE.search(gt)
         if why:
             if n in z2names:
                 print('z3b_rewrite: Z2 function %s not convertible: %s' % (n, why), file=sys.stderr)
@@ -944,7 +949,7 @@ def kill_entry(r):
     xparams = ', '.join(['PS2Runtime *rt'] + ['%s %s' % (t, p) if p != 'xo' else 'uint64_t *xo' for t, p in r['params']])
     rk = {'void': 'kRetVoid', 'uint32_t': 'kRetSx', 'uint64_t': 'kRetU64', 'float': 'kRetF', 'a1::RetVF': 'kRetVF'}[ret]
     L = ['%s %s(%s)' % (ret, name, xparams), '{',
-         '    static Fn s_fn{"%s", &%s, %s, %s};' % (name, f['gen'], rk, 'nullptr' if f['stage'] == 0 else '&g_a%dTyped' % f['stage']),
+         '    static Fn s_fn{"%s", &%s, %s, %s, %s};' % (name, f['gen'], rk, 'nullptr' if f['stage'] == 0 else '&g_a%dTyped' % f['stage'], 'true' if f.get('gensafe') else 'false'),
          '    Call k(rt, s_fn);']
     nargs = fwd_args(r, 'z2')
     cargs = fwd_args(r, 'z2c')
