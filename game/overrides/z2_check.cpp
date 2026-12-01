@@ -3,7 +3,8 @@
 // typed_a1.inc's forwarders call z2::<name> (the native) while g_z2Mode is 0, else z2x::<name> (z2_kill.inc, generated):
 //   SOTC_Z2=0         (mode 1) the whole call runs the generated body (build/runner's <name>_0x<addr>; for a body X1 left out
 //                     of the build, its stub runs the lifted copy) on a context built from the arguments; the stage's
-//                     typed flag (g_a1Typed) is off during the call, so the lifted copy runs its own text, never back here.
+//                     typed flag (g_a1Typed / g_a6Typed) is off during the call, so the lifted copy runs its own text,
+//                     never back here.
 //                     A forwarder whose gp is not _gp takes the same path (never seen: counted in `[z2] gp`).
 //   SOTC_Z2_CHECK=1   (mode 2) the check: the native runs first against a shadow of the arena (z2c::, the same text with
 //                     z2shadow's accessors: its writes go to a log, its reads see the log over the real memory), then the
@@ -15,6 +16,7 @@
 // No host threads; one lock (a spin flag) around a whole-call entry, as worker threads may reach the same forwarders.
 #include "z2_native.h"
 #include "typed_a1_rt.h" // g_a1Typed, a1::RetVF
+extern bool g_a6Typed; // typed_a6_rt.h
 
 #include <atomic>
 #include <cstdio>
@@ -113,13 +115,14 @@ namespace z2x
     using GenFn = void (*)(uint8_t *, R5900Context *, PS2Runtime *);
     struct Fn
     {
-        uint32_t addr;
         const char *name;
-        GenFn gen;
+        GenFn gen; // the generated body (it sets its own pc first)
         RetKind ret;
+        bool *stage; // the typed stage's flag (g_a<n>Typed): off during the generated body, so a lifted copy behind X1's
+                     // stub runs its own text
         uint32_t calls = 0;
         uint64_t chk = 0, bad = 0;
-        Fn(uint32_t a, const char *n, GenFn g, RetKind r) : addr(a), name(n), gen(g), ret(r) {}
+        Fn(const char *n, GenFn g, RetKind r, bool *st) : name(n), gen(g), ret(r), stage(st) {}
     };
     struct In
     {
@@ -195,12 +198,11 @@ namespace z2x
             else if (in[i].kind == 1u)
                 c->f[in[i].reg] = in[i].f;
         }
-        Ps2SetGpr64(c, 31, 0u);
-        c->pc = f.addr;
-        const bool was = g_a1Typed;
-        g_a1Typed = false;
+        Ps2SetGpr64(c, 31, 0u); // ra: the generated body returns with pc = 0
+        const bool was = *f.stage;
+        *f.stage = false;
         f.gen(g_ps2gmRdram, c, rt);
-        g_a1Typed = was;
+        *f.stage = was;
         o.v0 = Ps2GprU64(c, 2);
         o.f0 = c->f[0];
         if (!s)
@@ -295,7 +297,7 @@ namespace z2x
             ++f.bad;
             ++g_bad;
             if (g_bad <= 32u)
-                std::fprintf(stderr, "[z2] bad %s (0x%08x) call %u: %s\n", f.name, f.addr, f.calls, why);
+                std::fprintf(stderr, "[z2] bad %s call %u: %s\n", f.name, f.calls, why);
         }
         if ((k & (k - 1u)) == 0u || (k & 0xFFFFu) == 0u || !ok)
             std::fprintf(stderr, "[z2] chk %llu bad %llu (functions checked %llu, log overflows %llu; last %s)\n", (unsigned long long)k,
@@ -303,4 +305,6 @@ namespace z2x
     }
 }
 
+// the generated bodies z2_kill.inc names (build/runner, or X1's stubs)
+#define Z2_GEN(name) void name(uint8_t *, R5900Context *, PS2Runtime *)
 #include "z2_kill.inc"

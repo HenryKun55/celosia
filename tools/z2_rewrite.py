@@ -146,21 +146,34 @@ def read_census(path):
     return nb, node_class
 
 
-def read_adapters(pattern):
-    """A1 adapter lines of the lifted files: name -> (arg exprs [(kind, reg)], result handling)"""
+ADAPTER_RE = re.compile(
+    r'if \(PS2_EXPECT\((?:A1_ON|A\d+_GO(?:_LEAF)?\(\)), 1\)\) \{ '
+    r'((?:const (?:uint32_t|uint64_t|float) \w+ = (?:Ps2GprU32\(ctx, \d+\)|Ps2GprU64\(ctx, \d+\)|ctx->f\[\d+\]); )*)'
+    r'(?:A\d+_CHK\([^;]*\); )?(?:A\d+_IN\(\d+\); )?'
+    r'(?:const (uint32_t|uint64_t|float|a1::RetVF) (\w+) = )?typed::(\w+)\(rdram, runtime((?:, \w+)*)\); '
+    r'(?:A\d+_OUT\(\); )?'
+    r'((?:Ps2SetGpr64\(ctx, 2, (?:sx64\(\w+\)|\w+|\w+\.v0)\); )?(?:ctx->f\[0\] = \w+(?:\.f0)?; )?)'
+    r'ctx->pc = Ps2GprU32\(ctx, 31\); return; \} // a(\d+)$')
+
+
+def read_adapters(paths):
+    """the simple adapters (a lifted function's or a stage's adapter file's, round A1's form: the arguments read from the
+    context, the typed call, v0 / f0 written back, return to ra) of the given files: name -> (args [(kind, reg)], result, stage)"""
     out = {}
-    for f in sorted(glob.glob(pattern)):
+    for f in paths:
         for line in open(f):
-            if '// a1' not in line or 'if (PS2_EXPECT(A1_ON, 1)) {' not in line:
+            if 'typed::' not in line:
                 continue
-            m = re.search(r'typed::(\w+)\(rdram, runtime(.*?)\);', line)
+            m = ADAPTER_RE.search(line.rstrip('\n'))
             if not m:
                 continue
-            name = m.group(1)
-            loc = dict(re.findall(r'const (?:uint32_t|uint64_t|float) (a1_\w+) = (Ps2GprU32\(ctx, \d+\)|Ps2GprU64\(ctx, \d+\)|ctx->f\[\d+\])', line))
+            ins, rtype, rvar, name, args_s, outs, stage = m.groups()
+            if name in out:
+                continue
+            loc = dict(re.findall(r'const (?:uint32_t|uint64_t|float) (\w+) = (Ps2GprU32\(ctx, \d+\)|Ps2GprU64\(ctx, \d+\)|ctx->f\[\d+\])', ins))
             args = []
-            for a in [x.strip() for x in m.group(2).split(',') if x.strip()]:
-                e = loc.get(a, '')
+            for x in [y.strip() for y in args_s.split(',') if y.strip()]:
+                e = loc.get(x, '')
                 g = re.match(r'Ps2Gpr(U32|U64)\(ctx, (\d+)\)', e)
                 fl = re.match(r'ctx->f\[(\d+)\]', e)
                 if g:
@@ -168,20 +181,20 @@ def read_adapters(pattern):
                 elif fl:
                     args.append(('f', int(fl.group(1))))
                 else:
-                    args.append(('?', a))
-            if 'a1::RetVF a1_r' in line:
-                res = 'vf'
-            elif 'const float a1_r' in line:
-                res = 'f'
-            elif 'Ps2SetGpr64(ctx, 2, sx64(a1_r))' in line:
+                    args.append(('?', x))
+            if rtype is None:
+                res = 'void' if not outs else '?'
+            elif rtype == 'a1::RetVF':
+                res = 'vf' if outs == 'Ps2SetGpr64(ctx, 2, %s.v0); ctx->f[0] = %s.f0; ' % (rvar, rvar) else '?'
+            elif rtype == 'float':
+                res = 'f' if outs == 'ctx->f[0] = %s; ' % rvar else '?'
+            elif outs == 'Ps2SetGpr64(ctx, 2, sx64(%s)); ' % rvar:
                 res = 'sx'
-            elif 'Ps2SetGpr64(ctx, 2, a1_r)' in line:
+            elif outs == 'Ps2SetGpr64(ctx, 2, %s); ' % rvar:
                 res = 'u64'
-            elif 'a1_r' not in line:
-                res = 'void'
             else:
                 res = '?'
-            out[name] = (args, res)
+            out[name] = (args, res, int(stage))
     return out
 
 
@@ -442,7 +455,7 @@ class Conv:
             self.consts.add(v)
             return 'g::a_%08x' % v
         out = LIT_RE.sub(lit, out)
-        if re.search(r'\bA1_|\bram\b|\brt\b|PS2_|ps2', out):
+        if re.search(r'\bA\d+_|\bram\b|\brt\b|PS2_|ps2|\ba\d+[a-z]*::|\bg_a\d|\btyped::', out):
             return None, 'residue'
         rret = 'RetVF' if ret == 'a1::RetVF' else ret
         nparams = []
@@ -459,81 +472,99 @@ def markers(s):
     return sum(len(re.findall(v, s)) for v in t2_markers.COLS.values())
 
 
+STAGES = {1: 'typed_a1', 2: 'typed_a2', 6: 'typed_a6'}
+
+
+def genname(runner, gennames, addr):
+    """the generated body's symbol (its file in the runner; the recompiler prefixes ps2_ to a reserved name)"""
+    if addr not in gennames:
+        return None
+    for n in (gennames[addr], 'ps2_' + gennames[addr]):
+        if os.path.exists(os.path.join(runner, '%s_0x%x.cpp' % (n, addr))):
+            return '%s_0x%x' % (n, addr)
+    return None
+LEAF_BAD = re.compile(r'\w+\(ram, rt\b|A\d+_BACK|A\d+_CHARGE|vec4|_dynInsn')
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--typed', default=os.path.join(REPO, 'game/overrides/typed_a1.inc'))
-    ap.add_argument('--typed-h', default=os.path.join(REPO, 'game/overrides/typed_a1.h'))
+    ap.add_argument('--stages', default='1,6', help='typed stages to convert (typed_a<n>.inc)')
     ap.add_argument('--census', default=os.path.join(REPO, 'docs/z2_census.tsv'))
-    ap.add_argument('--lifted', default=os.path.join(REPO, 'game/overrides/decomp_lift*.cpp'))
     ap.add_argument('--functions', default='/Users/flaviohenrique/Documents/workspace/games/sotc/build/recomp/game/functions.csv')
+    ap.add_argument('--runner', default='/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/x1/runner',
+                    help='the generated bodies the Vita build compiles (the kill / check entries call them)')
     ap.add_argument('--only', default='', help='comma list of names (test)')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
     od = os.path.join(REPO, 'game/overrides')
     nb, node_class = read_census(a.census)
     layout_fields, ptrs, _ = z2_types.read_census(a.census)
-    adapters = read_adapters(a.lifted)
+    adapters = read_adapters(sorted(glob.glob(os.path.join(od, 'decomp_lift*.cpp'))) + sorted(glob.glob(os.path.join(od, 'typed_a*_adapters.cpp'))))
     gennames = {}
     for line in open(a.functions):
         p = line.strip().split(',')
         if len(p) == 4 and p[1].startswith('0x'):
             gennames[int(p[1], 16)] = p[0]
-    old_native = {}
-    nat_path = os.path.join(od, 'z2_native.inc')
-    if os.path.exists(nat_path):
-        for blk in re.split(r'\n(?=// \S+ \(0x[0-9a-f]+\): z2 native)', open(nat_path).read())[1:]:
-            m = re.match(r'// (\S+) \((0x[0-9a-f]+)\): z2 native', blk)
-            old_native[m.group(1)] = blk.rstrip('\n')
-    head, funcs = parse_typed(a.typed)
     conv = Conv(None, node_class, layout_fields, ptrs)
     only = set(x for x in a.only.split(',') if x)
     done = []
+    names = set()
     skipped = collections.Counter()
-    new_parts = [head]
-    for f in funcs:
-        lines = f['text'].split('\n')
-        sig = parse_sig(lines[1])
-        if FWD_TAG in f['text']:
-            # already a forwarder: keep it and its native (re-read from z2_native.inc)
-            new_parts.append(f['text'])
-            if f['name'] in old_native:
-                done.append(dict(prev=old_native[f['name']], name=f['name'], addr=f['addr'], sig=sig, text=f['text']))
-            continue
-        why = None
-        if sig is None:
-            why = 'sig'
-        elif nb.get(f['addr']) != 'NOBLOCK':
-            why = 'block'
-        elif f['name'] not in adapters or adapters[f['name']][1] == '?' or any(k == '?' for k, r in adapters[f['name']][0]):
-            why = 'adapter'
-        elif f['addr'] not in gennames:
-            why = 'nogen'
-        elif only and f['name'] not in only:
-            why = 'only'
-        if why is None:
-            r, why = conv.convert(f, sig)
-        if why:
-            skipped[why] += 1
-            new_parts.append(f['text'])
-            continue
-        r['addr'] = f['addr']
-        r['text'] = f['text']
-        r['typed_markers'] = markers(f['text'])
-        r['adapter'] = adapters[f['name']]
-        r['gen'] = '%s_0x%x' % (gennames[f['addr']], f['addr'])
-        r['sig'] = sig
-        done.append(r)
-        new_parts.append(forwarder(r))
-    print('converted %d, skipped %s, accesses %s' % (len(done), dict(skipped), dict(conv.stats)))
+    outputs = []
+    for st in [int(x) for x in a.stages.split(',')]:
+        path = os.path.join(od, STAGES[st] + '.inc')
+        head, funcs = parse_typed(path)
+        if any(FWD_TAG in f['text'] for f in funcs):
+            sys.exit('z2_rewrite: %s already holds forwarders (`%s`): regenerate the typed text first (tools/typed_lift*.py), then re-run' % (path, FWD_TAG.strip()))
+        new_parts = [head]
+        for f in funcs:
+            lines = f['text'].split('\n')
+            sig = parse_sig(lines[1])
+            ad = adapters.get(f['name'])
+            why = None
+            if sig is None:
+                why = 'sig'
+            elif nb.get(f['addr']) != 'NOBLOCK':
+                why = 'block'
+            elif ad is None or ad[1] == '?' or ad[2] != st or any(k == '?' for k, r in ad[0]) or len(ad[0]) != len(sig[2]):
+                why = 'adapter'
+            elif genname(a.runner, gennames, f['addr']) is None:
+                why = 'nogen'
+            elif LEAF_BAD.search(f['text'][f['text'].index('{'):]) or re.search(r'\bsp\b|\bxo\b|\bio_', lines[1]):
+                why = 'notleaf'
+            elif f['name'] in names:
+                why = 'dupname'
+            elif only and f['name'] not in only:
+                why = 'only'
+            if why is None:
+                r, why = conv.convert(f, sig)
+            if why:
+                skipped['A%d %s' % (st, why)] += 1
+                new_parts.append(f['text'])
+                continue
+            names.add(f['name'])
+            r['addr'] = f['addr']
+            r['text'] = f['text']
+            r['typed_markers'] = markers(f['text'])
+            r['adapter'] = ad
+            r['stage'] = st
+            r['gen'] = genname(a.runner, gennames, f['addr'])
+            r['sig'] = sig
+            done.append(r)
+            new_parts.append(forwarder(r))
+        outputs.append((path, new_parts))
+    print('converted %d (%s), skipped %s, accesses %s' % (len(done), dict(collections.Counter('A%d' % r['stage'] for r in done)), dict(skipped), dict(conv.stats)))
     if a.dry:
         return
     write_outputs(a, od, done, conv, layout_fields, ptrs)
-    with open(a.typed, 'w') as fo:
-        fo.write('\n'.join(new_parts))
-    h = open(a.typed_h).read()
+    for path, parts in outputs:
+        with open(path, 'w') as fo:
+            fo.write('\n'.join(parts))
+    hp = os.path.join(od, 'typed_a1.h')
+    h = open(hp).read()
     if '#include "z2_native.h"' not in h:
         h = h.replace('#include "typed_a1_rt.h"\n', '#include "typed_a1_rt.h"\n#include "z2_native.h" // round Z2: the natives the converted bodies forward to (tools/z2_rewrite.py)\n', 1)
-        open(a.typed_h, 'w').write(h)
+        open(hp, 'w').write(h)
 
 
 def fwd_args(r):
@@ -566,8 +597,8 @@ def forwarder(r):
 def native_text(r):
     ret, name, params = r['sig']
     vs = ', '.join('%s: S%04d' % (p, c) for p, c in sorted(list(r['views'].items()) + list(r['entry'].items())))
-    return '// %s (0x%x): z2 native of the A1 typed body (tools/z2_rewrite.py)%s\n%s\n%s' % (
-        name, r['addr'], ('; views ' + vs) if vs else '', r['decl'], r['body'])
+    return '// %s (0x%x): z2 native of the A%d typed body (tools/z2_rewrite.py)%s\n%s\n%s' % (
+        name, r['addr'], r['stage'], ('; views ' + vs) if vs else '', r['decl'], r['body'])
 
 
 def write_outputs(a, od, done, conv, layout_fields, ptrs):
@@ -581,16 +612,9 @@ def write_outputs(a, od, done, conv, layout_fields, ptrs):
     xdecls = []
     gens = []
     conv_lines = ['# z2_converted.txt: round Z2\'s converted functions (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.',
-                  '# address name | typed markers deleted | native markers | arena uses | PS2-float helper uses | views']
+                  '# address name stage | typed markers deleted | native markers | arena uses | PS2-float helper uses | views']
     idx = 0
     for r in done:
-        if 'prev' in r:
-            blk = r['prev']
-            # re-derive what the kill entry needs from the forwarder and the old native block
-            m = re.search(r'\n(.*\))\n\{', blk)
-            nat.append(blk + '\n')
-            # (a forwarder kept: its kill entry is regenerated from z2_kill.inc's old text by the next full run)
-            continue
         txt = native_text(r)
         nat.append(txt + '\n')
         decls.append('    %s;' % r['decl'])
@@ -601,7 +625,7 @@ def write_outputs(a, od, done, conv, layout_fields, ptrs):
         kill.append(kill_entry(r, idx))
         idx += 1
         nm = markers(r['body']) + markers(r['decl'])
-        conv_lines.append('%08x %s | %d | %d | %d | %d | %s' % (r['addr'], name, r['typed_markers'], nm, len(ARENA_RE.findall(r['body'])),
+        conv_lines.append('%08x %s A%d | %d | %d | %d | %d | %s' % (r['addr'], name, r['stage'], r['typed_markers'], nm, len(ARENA_RE.findall(r['body'])),
                                                              len(PF_RE.findall(r['body'])), ' '.join('%s:S%04d' % (p, c) for p, c in sorted(r['views'].items()))))
     open(os.path.join(od, 'z2_native.inc'), 'w').write('\n'.join(nat))
     # views
@@ -671,7 +695,7 @@ def write_outputs(a, od, done, conv, layout_fields, ptrs):
            '#include "z2_views.inc"',
            ] + decls + ['}', '', 'namespace z2x', '{'] + xdecls + ['}', '']
     open(os.path.join(od, 'z2_native.h'), 'w').write('\n'.join(hdr))
-    kill.insert(3, '\n'.join('void %s(uint8_t *, R5900Context *, PS2Runtime *);' % g for g in gens) + '\n\nnamespace z2x\n{\n')
+    kill.insert(3, '\n'.join('Z2_GEN(%s);' % g for g in gens) + '\n\nnamespace z2x\n{\n')
     kill.append('}\n')
     open(os.path.join(od, 'z2_kill.inc'), 'w').write('\n'.join(kill))
     open(os.path.join(REPO, 'docs/z2_converted.txt'), 'w').write('\n'.join(conv_lines) + '\n')
@@ -679,7 +703,7 @@ def write_outputs(a, od, done, conv, layout_fields, ptrs):
 
 def kill_entry(r, idx):
     ret, name, params = r['sig']
-    args, res = r['adapter']
+    args, res, stage = r['adapter']
     xparams = ', '.join(['PS2Runtime *rt'] + ['%s %s' % (t, p) for t, p in params])
     ins = []
     for (t, p), (kind, reg) in zip(params, args):
@@ -690,7 +714,7 @@ def kill_entry(r, idx):
     nargs = ', '.join('z2c::S%04d{%s}' % (r['views'][p], p) if p in r['views'] else p for t, p in params if p != 'gp')
     rk = {'sx': 'z2x::kRetSx', 'u64': 'z2x::kRetU64', 'f': 'z2x::kRetF', 'vf': 'z2x::kRetVF', 'void': 'z2x::kRetVoid'}[res]
     lines = ['%s %s(%s)' % (ret, name, xparams), '{',
-             '    static z2x::Fn s_fn{0x%xu, "%s", &%s, %s};' % (r['addr'], name, r['gen'], rk),
+             '    static z2x::Fn s_fn{"%s", &%s, %s, &g_a%dTyped};' % (name, r['gen'], rk, stage),
              '    const z2x::In in[] = {%s};' % (', '.join(ins) if ins else 'z2x::none()'),
              '    z2x::Out o;']
     nat = 'z2c::%s(%s)' % (name, nargs)
