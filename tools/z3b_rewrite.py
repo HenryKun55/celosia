@@ -997,17 +997,17 @@ def kill_entry(r):
     if xo:
         cx = cargs[:cargs.rindex('xo')] + 'xo ? xn : nullptr' if cargs.endswith('xo') else cargs
     if ret == 'void':
-        L += ['    if (k.check())', '        z2c::%s(%s);' % (name, cx)]
+        L += ['    if (k.check() && setjmp(k.jb) == 0)', '    {', '        k.arm();', '        z2c::%s(%s);' % (name, cx), '        k.disarm();', '    }']
         nv = '0u'
         nf = '0.0f'
     elif ret == 'a1::RetVF':
-        L += ['    z2c::RetVF n{};', '    if (k.check())', '        n = z2c::%s(%s);' % (name, cx)]
-        nv, nf = 'n.v0', 'n.f0'
+        L += ['    volatile uint64_t nv = 0;', '    volatile float nf = 0.0f;', '    if (k.check() && setjmp(k.jb) == 0)', '    {', '        k.arm();', '        const z2c::RetVF n = z2c::%s(%s);' % (name, cx), '        nv = n.v0;', '        nf = n.f0;', '        k.disarm();', '    }']
+        nv, nf = 'nv', 'nf'
     elif ret == 'float':
-        L += ['    float n = 0.0f;', '    if (k.check())', '        n = z2c::%s(%s);' % (name, cx)]
+        L += ['    volatile float n = 0.0f;', '    if (k.check() && setjmp(k.jb) == 0)', '    {', '        k.arm();', '        n = z2c::%s(%s);' % (name, cx), '        k.disarm();', '    }']
         nv, nf = '0u', 'n'
     else:
-        L += ['    %s n = 0;' % ret, '    if (k.check())', '        n = z2c::%s(%s);' % (name, cx)]
+        L += ['    volatile %s n = 0;' % ret, '    if (k.check() && setjmp(k.jb) == 0)', '    {', '        k.arm();', '        n = z2c::%s(%s);' % (name, cx), '        k.disarm();', '    }']
         nv, nf = ('z2f::sx64(n)' if ret == 'uint32_t' else 'n'), '0.0f'
     L.append('    k.run();')
     if xo:
@@ -1018,7 +1018,7 @@ def kill_entry(r):
                 L.append('        xo[%d] = z2f::bits(k.rf(%d));' % (i, int(reg[1:])))
             else:
                 L.append('        xo[%d] = k.rg(%d);' % (i, REGNUM[reg]))
-            L.append('        k.xo(xn[%d], xo[%d]);' % (i, i))
+            L.append('        k.xo(xn[%d], xo[%d], %d);' % (i, i, i))
         L.append('    }')
     for t, p in outs:
         L.append('    %s = k.%s;' % (p, io_get(p)))

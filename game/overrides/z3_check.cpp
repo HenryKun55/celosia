@@ -27,6 +27,7 @@
 
 #include <atomic>
 #include <cmath>
+#include <csetjmp>
 #include <cstdio>
 #include <cstdlib>
 #include <new>
@@ -52,10 +53,17 @@ namespace z2shadow
         bool overflow = false;
     };
     Map *g_map = nullptr;
+    // the native leg's way out: a byte map that overflows or a leg that runs past its access budget (a loop that would
+    // walk memory it could not log) ends the leg; the call is counted as skipped, never as checked
+    std::jmp_buf *g_jb = nullptr;
+    uint32_t g_budget = 0;
+    [[noreturn]] void bail();
 
     inline Slot *find(uint32_t a, bool make)
     {
         Map &m = *g_map;
+        if (PS2_EXPECT(++g_budget > 4000000u, 0))
+            bail();
         uint32_t h = (a * 2654435761u) & (kSlots - 1u);
         for (uint32_t k = 0; k < 64u; ++k)
         {
@@ -69,7 +77,7 @@ namespace z2shadow
                 if (m.n >= kSlots / 2u)
                 {
                     m.overflow = true;
-                    return nullptr;
+                    bail();
                 }
                 s.used = 1u;
                 s.a = a;
@@ -79,7 +87,7 @@ namespace z2shadow
             }
         }
         m.overflow = true;
-        return nullptr;
+        bail();
     }
     inline void clear()
     {
@@ -146,6 +154,19 @@ namespace z2shadow
         sta<uint64_t>(a, lo);
         sta<uint64_t>(a + 8u, hi);
     }
+}
+
+void z2shadow::bail()
+{
+    if (g_map)
+        g_map->overflow = true;
+    if (g_jb)
+    {
+        std::jmp_buf *j = g_jb;
+        g_jb = nullptr;
+        std::longjmp(*j, 1);
+    }
+    std::abort(); // a shadow access outside a native leg (never)
 }
 
 namespace z2c
@@ -236,6 +257,14 @@ namespace z3x
         float nf0 = 0.0f;
         int tid = 0;
         bool wasStage = false;
+        std::jmp_buf jb;
+        uint32_t in4 = 0, in5 = 0, in6 = 0, in7 = 0;
+        void arm()
+        {
+            z2shadow::g_jb = &jb;
+            z2shadow::g_budget = 0;
+        }
+        void disarm() { z2shadow::g_jb = nullptr; }
         Call(PS2Runtime *r, Fn &fn) : F(fn), rt(r)
         {
             const uint32_t n = ++F.calls;
@@ -340,6 +369,10 @@ namespace z3x
                 *F.stage = false;
             }
             g_fpGen = fpscr();
+            in4 = Ps2GprU32(c, 4);
+            in5 = Ps2GprU32(c, 5);
+            in6 = Ps2GprU32(c, 6);
+            in7 = Ps2GprU32(c, 7);
             c->pc = 0u;
             F.gen(g_ps2gmRdram, c, rt);
             for (int guard = 0; c->pc != 0u && guard < 4096; ++guard)
@@ -362,12 +395,12 @@ namespace z3x
                                  (unsigned long long)g_noctx, (unsigned long long)g_tail);
             }
         }
-        void xo(uint64_t nat, uint64_t gen)
+        void xo(uint64_t nat, uint64_t gen, int i)
         {
             if (chk && ok && nat != gen)
             {
                 ok = false;
-                std::snprintf(why, sizeof why, "xo native %016llx generated %016llx", (unsigned long long)nat, (unsigned long long)gen);
+                std::snprintf(why, sizeof why, "xo[%d] native %016llx generated %016llx", i, (unsigned long long)nat, (unsigned long long)gen);
             }
         }
         void verdict(uint64_t n0, float nf)
@@ -438,8 +471,9 @@ namespace z3x
             {
                 ++F.bad;
                 ++g_bad;
-                if (g_bad <= 48u)
-                    std::fprintf(stderr, "[z3b] bad %s call %u: %s (fpscr native %08x generated %08x)\n", F.name, F.calls, why, g_fpNative, g_fpGen);
+                if (g_bad <= 64u)
+                    std::fprintf(stderr, "[z3b] bad %s call %u: %s (fpscr native %08x generated %08x; a0-a3 %08x %08x %08x %08x)\n", F.name, F.calls, why,
+                                 g_fpNative, g_fpGen, in4, in5, in6, in7);
             }
             if ((k & (k - 1u)) == 0u || (k & 0xFFFFu) == 0u || !ok)
                 std::fprintf(stderr, "[z3b] chk %llu bad %llu (functions checked %llu, map overflows %llu, nested %llu busy %llu noctx %llu; last %s)\n",
