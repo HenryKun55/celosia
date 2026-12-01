@@ -80,6 +80,7 @@
 #include "t3_ps2view.h"
 #include "t4_objects.h"
 #include "t4b_objects.h"
+#include "t4b_hooks.h" // (the writers' slot test)
 
 namespace decomp_light
 {
@@ -135,22 +136,6 @@ namespace sotc_native
 namespace s8cloth
 {
     void displayJoin(); // round S8 (s8_cloth.cpp): the cloth jobs joined before the display walk
-}
-
-// Round T4b: the writers of the host object records (t4b_hooks.h's call sites): their table slots must hold these for
-// the records to follow every store (decomp_liftd6_00.cpp, decomp_liftd7_03.cpp, decomp_hot46i.cpp).
-namespace lift_d1
-{
-    void manager_sub_010EF930(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010EFD08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushLayoutObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutObjAccessSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutObjAccessSwitchThisObjOnly(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-namespace decomp_hot46i
-{
-    void updateObjectGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 
 namespace decomp_walk
@@ -4304,27 +4289,13 @@ namespace decomp_walk
         if (g != host && ++t4::stats().chkShownBad <= 20u)
             std::fprintf(stderr, "[t4chk] shown differs: geometry %08x host %llu guest %llu\n", geo, (unsigned long long)host, (unsigned long long)g);
     }
-    // Round T4b (t4b_objects.h): the host object records are used while their writers' table slots hold the hooked
-    // writers (0: all do; otherwise a bit per slot that does not: the records would miss stores).
-    uint32_t t4bWritersMissing(PS2Runtime *runtime)
-    {
-        uint32_t miss = 0u;
-        miss |= runtime->guestFunctionAt(0x010EF930u) != &lift_d1::manager_sub_010EF930 ? 1u : 0u;
-        miss |= runtime->guestFunctionAt(0x010EFD08u) != &lift_d1::manager_sub_010EFD08 ? 2u : 0u;
-        miss |= runtime->guestFunctionAt(0x010F0E08u) != &lift_d1::FlushLayoutObj ? 4u : 0u;
-        miss |= runtime->guestFunctionAt(0x010F0F18u) != &lift_d1::FlushLayoutObjImmediate ? 8u : 0u;
-        miss |= runtime->guestFunctionAt(0x010F13A0u) != &lift_d1::SetLayoutObjAccessSwitch ? 16u : 0u;
-        miss |= runtime->guestFunctionAt(0x010F2BA8u) != &lift_d1::SetLayoutObjAccessSwitchThisObjOnly ? 32u : 0u;
-        miss |= (!sotc_decomp::hotList46On() || runtime->guestFunctionAt(0x01103FC8u) != &decomp_hot46i::updateObjectGeo) ? 64u : 0u;
-        return miss;
-    }
     // The table for this walk (nullptr: the guest words): on, the game thread, the writers hooked; the heap's moves
     // since the last walk handled, tombstones cleared out (no record is held across this).
     t4b::Table *t4bBegin(PS2Runtime *runtime)
     {
         if (!t4b::on() || sotc_decomp::onWorkerLane(runtime))
             return nullptr;
-        const uint32_t miss = t4bWritersMissing(runtime);
+        const uint32_t miss = t4b_hooks::writersMissing(runtime);
         static uint32_t lastMiss = 0xFFFFFFFFu;
         if (miss != lastMiss)
         {

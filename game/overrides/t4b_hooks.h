@@ -8,6 +8,22 @@
 #include "sotc_decomp.h"
 #include "runtime/ps2_memory.h"
 
+// The hooked writers: their table slots must hold these for the records to follow every store (decomp_liftd6_00.cpp,
+// decomp_liftd7_03.cpp, decomp_hot46i.cpp).
+namespace lift_d1
+{
+    void manager_sub_010EF930(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void manager_sub_010EFD08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void FlushLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void FlushLayoutObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void SetLayoutObjAccessSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void SetLayoutObjAccessSwitchThisObjOnly(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+}
+namespace decomp_hot46i
+{
+    void updateObjectGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+}
+
 namespace t4b_hooks
 {
     // The walk's bounds test (decomp_walk's Ram::ok), decided once by the writer.
@@ -67,5 +83,19 @@ namespace t4b_hooks
     {
         if (writer(runtime))
             t4b::table().dropAll();
+    }
+    // The host object records are used while their writers' table slots hold the hooked
+    // writers (0: all do; otherwise a bit per slot that does not: the records would miss stores).
+    inline uint32_t writersMissing(const PS2Runtime *runtime)
+    {
+        uint32_t miss = 0u;
+        miss |= runtime->guestFunctionAt(0x010EF930u) != &lift_d1::manager_sub_010EF930 ? 1u : 0u;
+        miss |= runtime->guestFunctionAt(0x010EFD08u) != &lift_d1::manager_sub_010EFD08 ? 2u : 0u;
+        miss |= runtime->guestFunctionAt(0x010F0E08u) != &lift_d1::FlushLayoutObj ? 4u : 0u;
+        miss |= runtime->guestFunctionAt(0x010F0F18u) != &lift_d1::FlushLayoutObjImmediate ? 8u : 0u;
+        miss |= runtime->guestFunctionAt(0x010F13A0u) != &lift_d1::SetLayoutObjAccessSwitch ? 16u : 0u;
+        miss |= runtime->guestFunctionAt(0x010F2BA8u) != &lift_d1::SetLayoutObjAccessSwitchThisObjOnly ? 32u : 0u;
+        miss |= (!sotc_decomp::hotList46On() || runtime->guestFunctionAt(0x01103FC8u) != &decomp_hot46i::updateObjectGeo) ? 64u : 0u;
+        return miss;
     }
 }
