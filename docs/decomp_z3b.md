@@ -16,7 +16,7 @@ group-4 code, in parallel; this round touches none of those files). Base: main 9
 | Grand total against main 94da362 | 2 800 664 -> **2 770 925 (-29 739)**, section 6 |
 | Honest native count (no arena access, no PS2-float helper, no goto, no fcr31 word) | **685** of 3 426 (Z2's set 381, new 304) |
 | Host unit test (natives against the typed text) | 3 426 functions, 131 600 calls, 11 bad in 1 function (the sign of a NaN from two random NaN operands, section 5) |
-| Vita3K (p1 / p3 / p4, 222 MHz, muted, own tree) | shrine / ride7 / lake6 defaults 0 Unhandled, pictures fine; ride7 SOTC_Z3=0 mounted, 16.8 M whole-call fallbacks; ride7 T4 checks bad 0; check runs: section 5 |
+| Vita3K (p1 / p3 / p5, 222 MHz, muted, own tree) | shrine / ride7 / lake6 defaults 0 Unhandled, pictures fine; ride7 SOTC_Z3=0 mounted, 16.8 M whole-call fallbacks; ride7 T4 checks bad 0; SOTC_Z3_CHECK=1 ride7 / lake6 chk >= 8 192 bad 0 each (227 checkable leaves) |
 
 ## 2. Tools
 
