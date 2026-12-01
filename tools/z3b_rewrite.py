@@ -967,6 +967,19 @@ def kill_entry(r):
     else:
         L += ['    if (k.direct())', '        return z2::%s(%s);' % (name, nargs)]
     io = [(t, p) for t, p in r['params'] if p.startswith('io_')]
+    # the extra outputs' registers first (their input values), then the arguments: a register that is both (xo[0]=a0)
+    # holds the argument
+    if xo:
+        L.append('    uint64_t xn[%d] = {};' % len(xo))
+        L.append('    if (xo)')
+        L.append('    {')
+        for i, reg in enumerate(xo):
+            L.append('        xn[%d] = xo[%d];' % (i, i))
+            if reg.startswith('f') and reg != 'fp':
+                L.append('        k.f(%d, z2f::flt((uint32_t)xo[%d]));' % (int(reg[1:]), i))
+            else:
+                L.append('        k.g(%d, xo[%d]);' % (REGNUM[reg], i))
+        L.append('    }')
     for t, p in r['params']:
         if p in ('xo',) or p.startswith('io_'):
             continue
@@ -989,17 +1002,6 @@ def kill_entry(r):
     outs = [(t, p) for t, p in io if t.endswith('&') and not t.startswith('const')]
     for t, p in outs:
         L.append('    %s n_%s = %s;' % (t.rstrip(' &'), p, p))
-    if xo:
-        L.append('    uint64_t xn[%d] = {};' % len(xo))
-        L.append('    if (xo)')
-        L.append('    {')
-        for i, reg in enumerate(xo):
-            L.append('        xn[%d] = xo[%d];' % (i, i))
-            if reg.startswith('f') and reg != 'fp':
-                L.append('        k.f(%d, z2f::flt((uint32_t)xo[%d]));' % (int(reg[1:]), i))
-            else:
-                L.append('        k.g(%d, xo[%d]);' % (REGNUM[reg], i))
-        L.append('    }')
     # the check's native leg on the shadow arena
     for t, p in outs:
         cargs = re.sub(r'(?<![\w.])' + p + r'\b', 'n_' + p, cargs)
