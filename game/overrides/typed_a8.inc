@@ -172,19 +172,12 @@ inline uint64_t LoaderSysPrintf(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, u
     __builtin_unreachable();
 }
 
-// ps2___make_dp (0x125870): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in -, out -, 64-bit inputs a2)
-inline uint64_t ps2___make_dp(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t w64_a2, uint64_t a3, uint32_t sp)
+// ps2___make_dp (0x125870): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in -, out -, 64-bit inputs a2) // z3: the body is z2::ps2___make_dp (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t ps2___make_dp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t w64_a2, uint64_t a3, uint32_t sp)
 {
-    uint64_t v0 = 0;
-    uint32_t a2 = (uint32_t)w64_a2;
-    sp = sp - 0x30u;
-    A1_W32B(sp, 0, (uint32_t)a0);
-    (a0 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    A1_W32B(sp, 4, a1);
-    A1_W32B(sp, 8, a2);
-    { A1_W64B(sp, 16, a3); A3_CHARGE(); v0 = ps2___pack_d(ram, rt, a0, w64_a2); }
-    { sp = sp + 0x30u; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::ps2___make_dp(rt, a0, a1, w64_a2, a3, sp);
+    return z2::ps2___make_dp(a0, a1, w64_a2, a3, sp);
 }
 
 // iosSPrintf (0x1b2920): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a2; VU0 in -, out h2)
@@ -2078,69 +2071,13 @@ inline void UpdateLayoutClassPastGeometry(uint8_t *, [[maybe_unused]] PS2Runtime
     z2::UpdateLayoutClassPastGeometry(a0, a3, t0, t1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h6, io_h7, io_h8, io_h9, xo);
 }
 
-// ps2__CalcCollisionMultiDepSurfBoundary (0x1124368): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0 xo[3]=t1 xo[4]=t2 xo[5]=t3; VU0 in vf0 vf7 vf10 vf29 vacc h8 h11, out vf4 vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vf29 vf30 vf31 vacc h11, 64-bit inputs t0)
-inline a1::RetVF ps2__CalcCollisionMultiDepSurfBoundary(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a2, uint64_t a3, uint64_t w64_t0, uint64_t t1, uint64_t t2, uint64_t t3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf29, a4::vec4 &io_vf30, a4::vec4 &io_vf31, a4::vec4 &io_vacc, uint64_t io_h8, uint64_t &io_h11, uint64_t *xo = nullptr)
+// ps2__CalcCollisionMultiDepSurfBoundary (0x1124368): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0 xo[3]=t1 xo[4]=t2 xo[5]=t3; VU0 in vf0 vf7 vf10 vf29 vacc h8 h11, out vf4 vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vf29 vf30 vf31 vacc h11, 64-bit inputs t0) // z3: the body is z2::ps2__CalcCollisionMultiDepSurfBoundary (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF ps2__CalcCollisionMultiDepSurfBoundary(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a2, uint64_t a3, uint64_t w64_t0, uint64_t t1, uint64_t t2, uint64_t t3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf29, a4::vec4 &io_vf30, a4::vec4 &io_vf31, a4::vec4 &io_vacc, uint64_t io_h8, uint64_t &io_h11, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint32_t t0 = (uint32_t)w64_t0;
-    uint64_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vf29 = io_vf29;
-    a4::vec4 vf30 = io_vf30;
-    a4::vec4 vf31 = io_vf31;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h8 = io_h8;
-    uint64_t h11 = io_h11;
-    sp = sp - 0x20u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL)); A3_CHARGE(); uint64_t a7c[7] = {0u, a2, a3, 0u, t1, t2, t3}; v0 = manager_sub_01116108(ram, rt, a0, a1, a2, a3, w64_t0, t1, t2, t3, a1_sx64(sp), f12, f13, f14, f15, f16, f17, f18, f19, vf8, vf10, vf14, vf15, vf16, vf17, vf29, vf30, vf31, vacc, h11, a7c); a2 = a7c[1]; a3 = a7c[2]; t1 = a7c[4]; t2 = a7c[5]; t3 = a7c[6]; }
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16042 << 16))));
-    at = at | 0xAAAAu;
-    { uint32_t bits = a7_opq(at); std::memcpy(&f0, &bits, sizeof(bits)); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(sp, 0))));
-    v1 = A1_R32B(sp, 4);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(sp, 8))));
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    t0 = a1_bits(f0);
-    vf8 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    { a4::vec4 res = a4v::add(vf4, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 0>(vf7, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 0>(vf7, a4v::bcast<0>(vf8)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<0, 1>(vf4, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf4 = a4v::blend(vf4, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf4, vf4); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf4 = a4v::blend(vf4, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf4, a4v::bcast<1>(vf4)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf4 = a4v::blendv_ps(vf4, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf4, a4v::bcast<2>(vf4)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf4 = a4v::blendv_ps(vf4, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<0, 1>(vf5, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<1>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<2>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::max_ps(vf4, a4v::bcast<0>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<0, 1>(vf6, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf6, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf6, a4v::bcast<1>(vf6)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf6, a4v::bcast<2>(vf6)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::max_ps(vf8, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 0>(vf0, a4v::bcast<0>(vf8)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)s0, 0), a4v::castps_si128(vf7));
-    { sp = sp + 0x20u; if (xo) { xo[0] = a2; xo[1] = a3; xo[2] = a1_sx64(t0); xo[3] = t1; xo[4] = t2; xo[5] = t3; } io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vf29 = vf29; io_vf30 = vf30; io_vf31 = vf31; io_vacc = vacc; io_h11 = h11; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::ps2__CalcCollisionMultiDepSurfBoundary(rt, a0, a2, a3, w64_t0, t1, t2, t3, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vf29, io_vf30, io_vf31, io_vacc, io_h8, io_h11, xo);
+    const z2::RetVF r = z2::ps2__CalcCollisionMultiDepSurfBoundary(a0, a2, a3, w64_t0, t1, t2, t3, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vf29, io_vf30, io_vf31, io_vacc, io_h8, io_h11, xo);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // CalcCollisionMultiDepSurfBoundary (0x1129170): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vf10 vf29 vacc h8 h11, out vf4 vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vf29 vf30 vf31 vacc h11) // z3: the body is z2::CalcCollisionMultiDepSurfBoundary (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)

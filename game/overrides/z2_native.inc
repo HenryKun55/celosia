@@ -83778,6 +83778,17 @@ inline uint64_t gStatGobjDispGflagChk(uint64_t a0, float f12, float f13, float f
     __builtin_unreachable();
 }
 
+// SCRPowerReset (0x1358858): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPowerReset(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01360000;
+    a1 = a1 - 0x7788u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
 // gamecore_sub_0135BDF0 (0x135bdf0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t gamecore_sub_0135BDF0(uint64_t *xo)
 {
@@ -84360,6 +84371,193 @@ inline uint32_t gamecore_sub_013AE848(uint32_t v0, uint64_t a0)
     __builtin_unreachable();
 }
 
+// SCRWeaponReload (0x13b61a0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRWeaponReload(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x2A88u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRArrowStart (0x13b6290): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRArrowStart(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7478u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRArrowLoopStart (0x13b62d0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRArrowLoopStart(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3498u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRArrowLoopEnd (0x13b62f0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRArrowLoopEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3630u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSendDamageLater (0x13b63f0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSendDamageLater(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3A08u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSendDiveDamageLater (0x13b6430): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSendDiveDamageLater(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3AD0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSowrdHitSound (0x13b6470): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSowrdHitSound(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3D08u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSowrdHitSoundLarge (0x13b64b0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSowrdHitSoundLarge(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3FC8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSowrdDiveHitSound (0x13b64d0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSowrdDiveHitSound(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x4128u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerFullPower (0x13b64f0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerFullPower(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x77C8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerFullPowerAndHp (0x13b6510): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerFullPowerAndHp(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x77E0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerCombatMode (0x13b67b8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerCombatMode(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7808u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerNonCombatMode (0x13b67d8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerNonCombatMode(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7850u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerTorchThrow (0x13b6838): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerTorchThrow(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x4878u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRWeaponSword (0x13b6858): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRWeaponSword(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x79D0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRWeaponHand (0x13b6878): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRWeaponHand(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7A20u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPoseidonShoot (0x13ce278): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPoseidonShoot(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013d0000;
+    a1 = a1 - 0x2830u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
 // AI_GetYRotQuaternion (0x13d3c68): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF AI_GetYRotQuaternion(uint64_t a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
@@ -84734,6 +84932,72 @@ inline void boss_life_anim(uint32_t a0)
     a3 = 1u;
     (void)SpriteMenuSetAnimParam(z2f::sx64(a0), z2f::sx64(a1), (uint32_t)a2, z2f::sx64(a3), f12);
     return;
+    __builtin_unreachable();
+}
+
+// SCRDirectionalArrowBegin (0x13ff508): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRDirectionalArrowBegin(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01400000;
+    a1 = a1 - 0x2630u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRDirectionalArrowEnd (0x13ff528): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRDirectionalArrowEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01400000;
+    a1 = a1 - 0xAB8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRTortoiseShoot (0x1404910): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRTortoiseShoot(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01400000;
+    a1 = a1 + 0x5330u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRTortoisePulseCharge (0x1404930): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRTortoisePulseCharge(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01400000;
+    a1 = a1 + 0x5368u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRFallRockDelete (0x1404c58): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRFallRockDelete(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01400000;
+    a1 = a1 + 0x53E8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRFallRockSub (0x1404c78): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRFallRockSub(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01400000;
+    a1 = a1 + 0x5438u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
     __builtin_unreachable();
 }
 
@@ -86728,6 +86992,630 @@ inline RetVF gamecore_sub_01426C58(uint64_t a0, uint64_t a1, S2623 a2, S2624 a3,
         xo[2] = z2f::sx64(t0);
     }
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// getLineDataByAreaIdx (0x14333b0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getLineDataByAreaIdx(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw3 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw3 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw0 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433420;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw1 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433420:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = a3;
+            }
+            if (a3xw1)
+            {
+                xo[1] = t0;
+            }
+            xo[2] = t1;
+            if (a3xw3)
+            {
+                xo[3] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 8))));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = a3;
+        }
+        if (a3xw1)
+        {
+            xo[1] = t0;
+        }
+        xo[2] = t1;
+        if (a3xw3)
+        {
+            xo[3] = t2;
+        }
+    }
+    return getLineData(a0, w64_a1);
+    __builtin_unreachable();
+}
+
+// getConnectLineArrayByAreaIdx (0x14334f0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getConnectLineArrayByAreaIdx(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw3 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw3 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw0 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433560;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw1 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433560:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = a3;
+            }
+            if (a3xw1)
+            {
+                xo[1] = t0;
+            }
+            xo[2] = t1;
+            if (a3xw3)
+            {
+                xo[3] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4))));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = a3;
+        }
+        if (a3xw1)
+        {
+            xo[1] = t0;
+        }
+        xo[2] = t1;
+        if (a3xw3)
+        {
+            xo[3] = t2;
+        }
+    }
+    return z2f::sx64(getConnectLineArray(a0, w64_a1));
+    __builtin_unreachable();
+}
+
+// getRootPointDataByAreaIdx (0x1433c40): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getRootPointDataByAreaIdx(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw3 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw3 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw0 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433cb0;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw1 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433cb0:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = a3;
+            }
+            if (a3xw1)
+            {
+                xo[1] = t0;
+            }
+            xo[2] = t1;
+            if (a3xw3)
+            {
+                xo[3] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 12))));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = a3;
+        }
+        if (a3xw1)
+        {
+            xo[1] = t0;
+        }
+        xo[2] = t1;
+        if (a3xw3)
+        {
+            xo[3] = t2;
+        }
+    }
+    return getRootPointData(a0, w64_a1);
+    __builtin_unreachable();
+}
+
+// getGoalPointDataByAreaIdx (0x1433ce0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getGoalPointDataByAreaIdx(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    bool a3xw4 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw2 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw4 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw1 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    a3xw0 = true;
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433d50;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw2 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433d50:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = a0;
+            }
+            if (a3xw1)
+            {
+                xo[1] = a3;
+            }
+            if (a3xw2)
+            {
+                xo[2] = t0;
+            }
+            xo[3] = t1;
+            if (a3xw4)
+            {
+                xo[4] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 16))));
+    a3xw0 = true;
+    if (xo)
+    {
+        xo[0] = a0;
+        if (a3xw1)
+        {
+            xo[1] = a3;
+        }
+        if (a3xw2)
+        {
+            xo[2] = t0;
+        }
+        xo[3] = t1;
+        if (a3xw4)
+        {
+            xo[4] = t2;
+        }
+    }
+    return getGoalPointData(a0, w64_a1);
+    __builtin_unreachable();
+}
+
+// getSubPointDataByAreaIdx (0x1433d80): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getSubPointDataByAreaIdx(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    bool a3xw4 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw2 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw4 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw1 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    a3xw0 = true;
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433df0;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw2 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433df0:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = a0;
+            }
+            if (a3xw1)
+            {
+                xo[1] = a3;
+            }
+            if (a3xw2)
+            {
+                xo[2] = t0;
+            }
+            xo[3] = t1;
+            if (a3xw4)
+            {
+                xo[4] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 20))));
+    a3xw0 = true;
+    if (xo)
+    {
+        xo[0] = a0;
+        if (a3xw1)
+        {
+            xo[1] = a3;
+        }
+        if (a3xw2)
+        {
+            xo[2] = t0;
+        }
+        xo[3] = t1;
+        if (a3xw4)
+        {
+            xo[4] = t2;
+        }
+    }
+    return getSubPointData(a0, w64_a1);
+    __builtin_unreachable();
+}
+
+// getChildGoalPointIdxArrayByAreaIdx (0x1433e20): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getChildGoalPointIdxArrayByAreaIdx(uint64_t a0, uint64_t w64_a1, uint64_t a2)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433e90;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433e90:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 12))));
+    return z2f::sx64(getChildGoalPointIdxArray(a0, w64_a1));
     __builtin_unreachable();
 }
 
@@ -112359,6 +113247,28 @@ inline uint32_t unlink(uint32_t v0)
     __builtin_unreachable();
 }
 
+// ps2___make_fp (0x1270a8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF ps2___make_fp(uint64_t a0, uint32_t a1, uint64_t w64_a2, uint32_t a3, uint32_t sp)
+{
+    float f0 = 0.0f;
+    uint32_t v0 = 0;
+    uint32_t a2 = (uint32_t)w64_a2;
+    sp = sp - 0x20u;
+    arena::stb<uint32_t>(sp, 0, (uint32_t)a0);
+    (a0 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
+    arena::stb<uint32_t>(sp, 4, a1);
+    arena::stb<uint32_t>(sp, 8, a2);
+    arena::stb<uint32_t>(sp, 12, a3);
+    {
+        const RetVF a2_r = ps2___pack_f(a0, w64_a2);
+        v0 = (uint32_t)a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    sp = sp + 0x20u;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
 // _setlocale_r (0x12e490): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t _setlocale_r(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2)
 {
@@ -113197,6 +114107,14 @@ L_1c95d8:;
     __builtin_unreachable();
 }
 
+// getSlotInfo (0x1cb418): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getSlotInfo(uint32_t a0, uint64_t w64_a1)
+{
+    uint32_t a1 = (uint32_t)w64_a1;
+    return Sg2SlotTbl(a0, w64_a1);
+    __builtin_unreachable();
+}
+
 // iosGetIopTotalMemSize (0x1cb630): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t iosGetIopTotalMemSize(uint64_t v0, uint64_t & io_h3, uint64_t  io_h4)
 {
@@ -113477,6 +114395,57 @@ inline RetVF DEBUG_get_2d_font_default_height_offset(uint32_t v0)
     f1 = z2f::flt(at);
     f0 = pf::mul(f0, f1);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
+// DEBUG_get_cntrl_mode_name (0x107c8c0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t DEBUG_get_cntrl_mode_name(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        io_h2 = h2;
+        return v0;
+    }
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 1872))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 8))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// DEBUG_get_latest_motion_name (0x107c8f8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t DEBUG_get_latest_motion_name(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        io_h2 = h2;
+        return v0;
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 1400))));
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        io_h2 = h2;
+        return v0;
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+    io_h2 = h2;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -114732,6 +115701,31 @@ inline RetVF debugLineObjectCreateAttributre(uint64_t v0, uint64_t a0, uint64_t 
     __builtin_unreachable();
 }
 
+// modelResetLayer (0x10993e0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t modelResetLayer(uint64_t w64_a0)
+{
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    uint32_t a2 = 0;
+    a1 = g::a_01190000;
+    v1 = g::u32_0118bfcc();
+    v0 = a0 << 2;
+    v0 = v0 + v1;
+    a2 = arena::lda<uint32_t>(v0);
+    {
+        const bool c = a2 == 0;
+        a1 = a2;
+        if (c)
+        {
+            return z2f::sx64(v0);
+        }
+    }
+    return iosDlChainTail(w64_a0, z2f::sx64(a1));
+    __builtin_unreachable();
+}
+
 // setVertexPos (0x10a43c8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b); views a1: S3275
 inline uint32_t setVertexPos(uint64_t a0, S3275 a1, uint64_t a2, float f12, float f13, uint64_t *xo)
 {
@@ -115842,6 +116836,122 @@ L_10c253c:;
     io_vacc = vacc;
     io_h2 = h2;
     io_h4 = h4;
+    return v0;
+    __builtin_unreachable();
+}
+
+// GetCharacterObjMotionShiftCallBackMaxEntry (0x10c27f8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t GetCharacterObjMotionShiftCallBackMaxEntry(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+        if (c)
+        {
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 712))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// ResetCharacterObjMotionShiftCallBackEntryAll (0x10c2828): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t ResetCharacterObjMotionShiftCallBackEntryAll(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 712))));
+        if (!c)
+        {
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+            {
+                const bool c = (int32_t)v1 <= 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4))));
+                if (c)
+                {
+                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                    io_h2 = h2;
+                    return v0;
+                }
+            }
+            for (;;)
+            {
+                v1 = v1 - 1u;
+                arena::stb<uint32_t>((uint32_t)v0, 0, 0u);
+                arena::stb<uint32_t>((uint32_t)v0, 4, 0u);
+                arena::stb<uint32_t>((uint32_t)v0, 8, 0u);
+                arena::stb<uint32_t>((uint32_t)v0, 12, 0u);
+                {
+                    const bool c = v1 != 0;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 16))));
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SetCharacterObjMotionShiftCallBackEntry (0x10c2888): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SetCharacterObjMotionShiftCallBackEntry(uint64_t v0, uint64_t w64_a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t s3 = 0;
+    uint64_t s4 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s1 = (uint64_t)((uint64_t)t1 + (uint64_t)0ULL));
+    (s2 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    (s4 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)s0, 4))));
+        if (!c)
+        {
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 716))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, (uint32_t)v1))));
+            arena::stb<uint32_t>((uint32_t)v1, 12, (uint32_t)s1);
+            arena::stb<uint32_t>((uint32_t)v1, 0, (uint32_t)s2);
+            arena::stb<uint32_t>((uint32_t)v1, 4, (uint32_t)s3);
+            arena::stb<uint32_t>((uint32_t)v1, 8, (uint32_t)s4);
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+    io_h2 = h2;
     return v0;
     __builtin_unreachable();
 }
@@ -118705,6 +119815,17 @@ L_13437a0:;
     __builtin_unreachable();
 }
 
+// nico_deleteMyself (0x13452c8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t nico_deleteMyself(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01340000;
+    a1 = a1 + 0x54A0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
 // getDemoBar (0x13462e0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF getDemoBar()
 {
@@ -119263,6 +120384,14 @@ inline RetVF getNowPower(uint32_t a0, float f0)
     __builtin_unreachable();
 }
 
+// stagemanager_checkstageAlreadyLoaded (0x13668d8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t stagemanager_checkstageAlreadyLoaded(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    return sheetMgrChkStageIndexResolve(w64_a0);
+    __builtin_unreachable();
+}
+
 // existSoundBow (0x136e1b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t existSoundBow(float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
@@ -119314,6 +120443,309 @@ inline uint64_t existSoundBow(float f12, float f13, float f14, float f15, float 
     __builtin_unreachable();
 }
 
+// SCRBirdStartBreath (0x136ef58): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRBirdStartBreath(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01370000;
+    a1 = a1 - 0xDC8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRBirdStopBreath (0x136ef78): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRBirdStopBreath(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01370000;
+    a1 = a1 - 0xD98u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRBirdStartFlap (0x136ef98): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRBirdStartFlap(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01370000;
+    a1 = a1 - 0xD68u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRMammothBreaksWall (0x136ffa0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRMammothBreaksWall(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01370000;
+    a1 = a1;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRGetSizeOfBossWork (0x1376700): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRGetSizeOfBossWork(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    uint32_t a2 = 0;
+    uint32_t a3 = 0;
+    uint64_t s0 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (a0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 1012))));
+    v1 = 0x30000u;
+    v1 = v1 | 0xFFFFu;
+    a2 = arena::lda<uint32_t>(a0);
+    (v0 = (uint64_t)(z2f::sx64(a2) & z2f::sx64(v1)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32(a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            a0 = 0u;
+        }
+    }
+    {
+        const bool c = a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_01376740();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_01376744();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            {
+                const bool c = a0 == v1;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                if (!c)
+                {
+                    a1 = arena::ldb<uint32_t>(a0, 8);
+                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                    a0 = arena::ldb<uint32_t>(a0, 16);
+                    v1 = arena::ldb<uint32_t>(a1, 12);
+                    {
+                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                        lo = (uint64_t)(int64_t)(int32_t)result;
+                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                    }
+                    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a0, (uint32_t)v0))));
+                    goto L_1376774;
+                }
+            }
+        }
+    }
+    a2 = 0u;
+L_1376774:;
+    v1 = a2 + 0xCu;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    a3 = arena::lda<uint32_t>(v1);
+    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)(z2f::sx64(a3) & Z2_SX64(v0)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32(v1, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            a0 = 0u;
+        }
+    }
+    {
+        const bool c = a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013767a0();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013767a4();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            {
+                const bool c = a0 == v1;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a3, 18))));
+                if (!c)
+                {
+                    a1 = arena::ldb<uint32_t>(a0, 8);
+                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                    a0 = arena::ldb<uint32_t>(a0, 16);
+                    v1 = arena::ldb<uint32_t>(a1, 12);
+                    {
+                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                        lo = (uint64_t)(int64_t)(int32_t)result;
+                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                    }
+                    (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a0, (uint32_t)v0))));
+                    goto L_13767d4;
+                }
+            }
+        }
+    }
+    a1 = 0u;
+L_13767d4:;
+    a0 = a2 + 8u;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    v1 = arena::lda<uint32_t>(a0);
+    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)(z2f::sx64(v1) & Z2_SX64(v0)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32(a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            a0 = 0u;
+        }
+    }
+    {
+        const bool c = a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_01376800();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_01376804();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            if (a0 == v1)
+            {
+                (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                goto L_137681c;
+            }
+            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a0, 12))));
+        }
+        else
+        {
+            (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+L_137681c:;
+    a0 = arena::ldb<uint32_t>(a1, 32);
+    v0 = z2f::sx64(getEffectBloodWorkSize(a0));
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)s0, 2))));
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, 342))));
+    if (xo)
+    {
+        xo[0] = z2f::sx64(a2);
+        xo[1] = z2f::sx64(a3);
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRBuddhaShoot (0x1379578): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRBuddhaShoot(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01380000;
+    a1 = a1 - 0x6700u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRCerberusPollFalldown (0x137b558): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRCerberusPollFalldown(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01380000;
+    a1 = a1 - 0x4870u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRSetCharaRootTurnScaleRatio (0x137cb08): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRSetCharaRootTurnScaleRatio(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    uint8_t a2fr[16];
+    z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
+    f20 = ((float)(f12));
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    if (!((int64_t)v1 == 0))
+    {
+        arena::stb<uint32_t>((uint32_t)v1, 1396, z2f::bits(f20));
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    }
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRResetCharacterObj4DDynamicsInfo (0x137e5e0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRResetCharacterObj4DDynamicsInfo(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01380000;
+    a1 = a1 - 0x1948u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
 // demo_PlayerDeathEffectStart (0x1389a48): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF demo_PlayerDeathEffectStart()
 {
@@ -119345,6 +120777,61 @@ inline uint32_t get_cur_type_expression(uint32_t a0)
     __builtin_unreachable();
 }
 
+// SCRRockFall (0x138c188): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRRockFall(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01390000;
+    a1 = a1 - 0x3E38u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRRockReset (0x138c1a8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRRockReset(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01390000;
+    a1 = a1 - 0x3E10u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRGuardSwordPickup (0x138f8d0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRGuardSwordPickup(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01390000;
+    a1 = a1 - 0x6F0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRGuardSwordPickupEnd (0x138f8f0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRGuardSwordPickupEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01390000;
+    a1 = a1 - 0x688u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRGuardArrowShoot (0x1390550): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRGuardArrowShoot(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01390000;
+    a1 = a1 + 0x690u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
 // SCRConditionHorseRiddenOn (0x1396118): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t SCRConditionHorseRiddenOn(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
 {
@@ -119357,6 +120844,59 @@ inline uint64_t SCRConditionHorseRiddenOn(uint64_t v0, uint64_t a0, float f12, f
     (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 2400))));
     (s0 = (uint64_t)(s0 ^ z2f::sx64(v1)));
     (v0 = (uint64_t)(((uint64_t)0ULL < (uint64_t)s0) ? 1 : 0));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRHorseUnLoad (0x1396e00): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRHorseUnLoad(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01390000;
+    a1 = a1 + 0x70F8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// nico_horseClothOverSurfDetectFunc (0x13970a0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t nico_horseClothOverSurfDetectFunc(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    bool fcc = false;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)arena::ldb<uint8_t>((uint32_t)v1, 866))));
+    {
+        const bool c = (int64_t)v0 == 0;
+        a0 = 1u;
+        if (!c)
+        {
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v1, 4292));
+            at = 0x3F990000u;
+            at = at | 0x9999u;
+            f0 = z2f::flt(at);
+            fcc = pf::lt(f0, f1);
+            if (fcc)
+            {
+                a0 = 0u;
+            }
+            else
+            {
+                (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+                io_h2 = h2;
+                return v0;
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
     io_h2 = h2;
     return v0;
     __builtin_unreachable();
@@ -119398,6 +120938,215 @@ inline uint64_t MotSpdCtrl_SetSpeed(uint64_t a0, uint64_t a1, float f12, float f
     f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
     io_h2 = h2;
     return v0;
+    __builtin_unreachable();
+}
+
+// SCRKirinFallRockEnd (0x139cbf0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRKirinFallRockEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x31F8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRKnightBossPartsBroken (0x139d6b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRKnightBossPartsBroken(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x3030u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRKnightBossPartsDelete (0x139d6d0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRKnightBossPartsDelete(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x2850u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoTorch0_Disp (0x139e058): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoTorch0_Disp(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1E60u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoTorch1_Disp (0x139e078): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoTorch1_Disp(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1DC0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoTorch2_Disp (0x139e098): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoTorch2_Disp(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1D20u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoTorch3_Disp (0x139e0b8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoTorch3_Disp(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1C80u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoArmorBroken (0x139e100): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoArmorBroken(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1BE0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoFall (0x139e120): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoFall(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1B70u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoDamage (0x139e140): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoDamage(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1B68u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoDashAttackEnd (0x139e160): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoDashAttackEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1B60u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRLeoDashAttack (0x139e180): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRLeoDashAttack(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 - 0x1B58u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRCanossaWallBreakEnd (0x13a4830): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRCanossaWallBreakEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 + 0x4870u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRCanossaWallDelete (0x13a4850): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRCanossaWallDelete(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 + 0x48B8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRMinotourCFallWeapon (0x13a5a48): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRMinotourCFallWeapon(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 + 0x5C88u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRMinotourCSetFallWeaponFlag (0x13a5a68): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRMinotourCSetFallWeaponFlag(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 + 0x5CC8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRMinoCSetAddFlag (0x13a5b80): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRMinoCSetAddFlag(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 + 0x5D00u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRMinoCResetAddFlag (0x13a5ba0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRMinoCResetAddFlag(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 + 0x5D38u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRMinotourCResetWeaponCameraFlag (0x13a5c68): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRMinotourCResetWeaponCameraFlag(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013a0000;
+    a1 = a1 + 0x5D70u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
     __builtin_unreachable();
 }
 
@@ -119611,6 +121360,380 @@ L_13b5854:;
     arena::stb<uint32_t>((uint32_t)a3, 4384, (uint32_t)v0);
     io_h2 = h2;
     return v0;
+    __builtin_unreachable();
+}
+
+// SCRFoodTakeBegin (0x13b61c0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRFoodTakeBegin(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x73B8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRFoodTakeEnd (0x13b61e0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRFoodTakeEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x2BD0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRItemTakeBegin (0x13b6200): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRItemTakeBegin(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x73E0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRItemTakeEnd (0x13b6220): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRItemTakeEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7418u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRItemTakeDelete (0x13b6240): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRItemTakeDelete(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7460u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRArrowContinue (0x13b62b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRArrowContinue(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3310u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRHarpoonStart (0x13b6310): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRHarpoonStart(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x74D8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRHarpoonContinue (0x13b6330): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRHarpoonContinue(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x37A8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRHarpoonLoopStart (0x13b6350): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRHarpoonLoopStart(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x38D8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRHarpoonLoopEnd (0x13b6370): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRHarpoonLoopEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7538u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSendDamageStart (0x13b6390): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSendDamageStart(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7678u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSendDamageEnd (0x13b63b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSendDamageEnd(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x76A0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSendDamage (0x13b63d0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSendDamage(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x76C0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSendDeathDamageLater (0x13b6410): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSendDeathDamageLater(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7730u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSowrdDeathHitSound (0x13b6450): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSowrdDeathHitSound(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3B98u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerSowrdHitSoundMiddle (0x13b6490): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerSowrdHitSoundMiddle(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x3E68u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerPauseDisable (0x13b67f8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerPauseDisable(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7990u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRPlayerPauseEnable (0x13b6818): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRPlayerPauseEnable(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x79B0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRHorseKick (0x13b6898): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRHorseKick(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7A70u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// nico_playeGripDamage (0x13b6a40): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t nico_playeGripDamage(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_013b0000;
+    a1 = a1 + 0x7AE0u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// nico_playerClothOverSurfDetectFunc (0x13b71e8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t nico_playerClothOverSurfDetectFunc(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    bool fcc = false;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)arena::ldb<uint8_t>((uint32_t)v1, 866))));
+    {
+        const bool c = (int64_t)v0 == 0;
+        a0 = 1u;
+        if (!c)
+        {
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v1, 4292));
+            at = 0x3F4C0000u;
+            at = at | 0xCCCCu;
+            f0 = z2f::flt(at);
+            fcc = pf::lt(f0, f1);
+            if (fcc)
+            {
+                a0 = 0u;
+            }
+            else
+            {
+                (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+                io_h2 = h2;
+                return v0;
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRGetPlayerTiredParam (0x13cd688): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF SCRGetPlayerTiredParam(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    bool fcc = false;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    if (!((int64_t)v1 == 0))
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 292))));
+        if (!((int64_t)v0 == 0))
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 412))));
+            f0 = z2f::flt(0u);
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 136));
+            fcc = pf::lt(f1, f0);
+            if (fcc)
+            {
+                at = 0xC1200000u;
+                f0 = z2f::flt(at);
+                fcc = pf::lt(f1, f0);
+                if (fcc)
+                {
+                    goto L_13cd6fc;
+                }
+                goto L_13cd710;
+            }
+            at = 0x41200000u;
+            f0 = z2f::flt(at);
+            fcc = pf::lt(f0, f1);
+            if (!fcc)
+            {
+                f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 136));
+                goto L_13cd710;
+            }
+L_13cd6fc:;
+            at = 0x3DCC0000u;
+            at = at | 0xCCCCu;
+            f0 = z2f::flt(at);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+L_13cd710:;
+            f0 = z2f::flt(0u);
+            fcc = pf::lt(f1, f0);
+            if (fcc)
+            {
+                at = 0xC0400000u;
+                f0 = z2f::flt(at);
+                fcc = pf::lt(f1, f0);
+                if (fcc)
+                {
+                    goto L_13cd754;
+                }
+                f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 136));
+                goto L_13cd768;
+            }
+            at = 0x40400000u;
+            f0 = z2f::flt(at);
+            fcc = pf::lt(f0, f1);
+            if (!fcc)
+            {
+                f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 136));
+                goto L_13cd768;
+            }
+L_13cd754:;
+            at = 0x3CF50000u;
+            at = at | 0xC28Fu;
+            f0 = z2f::flt(at);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+L_13cd768:;
+            f0 = z2f::flt(0u);
+            fcc = pf::lt(f1, f0);
+            if (fcc)
+            {
+                at = 0xBF800000u;
+                f0 = z2f::flt(at);
+                fcc = pf::lt(f1, f0);
+                if (fcc)
+                {
+                    goto L_13cd7ac;
+                }
+                goto L_13cd7c0;
+            }
+            at = 0x3F800000u;
+            f0 = z2f::flt(at);
+            fcc = pf::lt(f0, f1);
+            if (!fcc)
+            {
+                goto L_13cd7c0;
+            }
+L_13cd7ac:;
+            at = 0x3C230000u;
+            at = at | 0xD70Au;
+            f0 = z2f::flt(at);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+        }
+    }
+L_13cd7c0:;
+    f0 = z2f::flt(0u);
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -120264,6 +122387,125 @@ inline RetVF gamecore_sub_013F3EC8(uint64_t a0, float f20, float f21, uint64_t *
         xo[2] = z2f::bits(f21);
     }
     return AI_UpdateVelocity(S7610{(uint32_t)((uint32_t)a0)}, f12, f13);
+    __builtin_unreachable();
+}
+
+// SCRTortoisePulseChargeStop (0x1404950): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRTortoisePulseChargeStop(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01400000;
+    a1 = a1 + 0x53C8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRYamori2BeginStand (0x140c820): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRYamori2BeginStand(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01410000;
+    a1 = a1 - 0x2528u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRYamoriBReadyToBreeze (0x140c840): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRYamoriBReadyToBreeze(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01410000;
+    a1 = a1 - 0x4BD8u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// SCRYamoriBReadyToBreeze2 (0x140c860): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRYamoriBReadyToBreeze2(uint64_t w64_a0)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    a1 = g::a_01410000;
+    a1 = a1 - 0x2520u;
+    return RequestCharacterMotionShiftFunc(w64_a0, a1);
+    __builtin_unreachable();
+}
+
+// CAM_near_to_aim_pitch (0x1419a98): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF CAM_near_to_aim_pitch(uint64_t v0, uint64_t a0, uint64_t w64_a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f20, float f21)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint64_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t s0 = 0;
+    bool fcc = false;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967248))));
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    arena::stb<uint32_t>((uint32_t)sp, 40, z2f::bits(f21));
+    f21 = ((float)(f14));
+    arena::stb<uint32_t>((uint32_t)sp, 32, z2f::bits(f20));
+    f20 = ((float)(f12));
+    (a0 = (uint64_t)((uint64_t)Z2_SX64(sp) + (uint64_t)0ULL));
+    arena::stb<uint32_t>((uint32_t)sp, 0, 0u);
+    v0 = GAMEUTIL_inc_or_dec_for_near_to_aim_pitch(a0, w64_a1, f12, f13, f14, f15, f16);
+    fcc = pf::eq(f20, f21);
+    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 0));
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
+    {
+        const bool c = fcc;
+        f1 = ((float)(f0));
+        if (!c)
+        {
+            fcc = pf::eq(f0, f21);
+            {
+                const bool c = fcc;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (!c)
+                {
+                    {
+                        const bool c = (int64_t)v1 != (int64_t)v0;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                        if (!c)
+                        {
+                            fcc = pf::lt(f21, f0);
+                        }
+                        else
+                        {
+                            if ((int64_t)v1 != (int64_t)v0)
+                            {
+                                goto L_1419b18;
+                            }
+                            fcc = pf::lt(f0, f21);
+                        }
+                    }
+                    if (!fcc)
+                    {
+                        goto L_1419b18;
+                    }
+                }
+            }
+        }
+    }
+    f1 = ((float)(f21));
+L_1419b18:;
+    if (!((int64_t)a0 == 0))
+    {
+        S8651{(uint32_t)a0}.u32_0000(z2f::bits(f1));
+        f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 0));
+    }
+    if ((int64_t)s0 != 0)
+    {
+        S8651{(uint32_t)s0}.u32_0000((uint32_t)v1);
+    }
+    f21 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 40));
+    f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 32));
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 48))));
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -121361,6 +123603,88 @@ L_1457420:;
     __builtin_unreachable();
 }
 
+// SCRConditionMyselfControlModeCheck (0x1457468): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRConditionMyselfControlModeCheck(uint64_t w64_a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a1 = 0;
+    uint32_t a2 = 0;
+    uint32_t a3 = 0;
+    uint64_t s0 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    sp = sp - 0x10u;
+    v1 = 0x30000u;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 16))));
+    v1 = v1 | 0xFFFFu;
+    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    (a3 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+    v1 = a3 & v1;
+    {
+        const bool c = v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+        if (!c)
+        {
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+    }
+    {
+        const bool c = (int64_t)a1 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_0145749c();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_014574a0();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            {
+                const bool c = (int64_t)a1 == (int64_t)(int32_t)v1;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a3, 18))));
+                if (!c)
+                {
+                    (a2 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 8))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 16))));
+                    v1 = arena::ldb<uint32_t>(a2, 12);
+                    {
+                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                        lo = (uint64_t)(int64_t)(int32_t)result;
+                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                    }
+                    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, (uint32_t)v0))));
+                    goto L_14574cc;
+                }
+            }
+        }
+    }
+    (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_14574cc:;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 1872))));
+    (v0 = (uint64_t)(s0 ^ Z2_SX64(v0)));
+    (v0 = (uint64_t)(((uint64_t)v0 < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
+    sp = sp + 0x10u;
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // SCRConditionOverPlayerGrip (0x1458fd8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF SCRConditionOverPlayerGrip(float f0, float f12, float f20)
 {
@@ -121427,6 +123751,24 @@ inline uint64_t SCRConditionCheckGameClearCnt(uint64_t v0, uint64_t a1)
     v0 = z2f::sx64(getGameClearCnt());
     (v0 = (uint64_t)(((int64_t)(int64_t)v0 < (int64_t)(int64_t)s0) ? 1 : 0));
     (v0 = (uint64_t)(Z2_SX64(v0) ^ (uint64_t)(uint16_t)1));
+    return v0;
+    __builtin_unreachable();
+}
+
+// updateAttackWaistIKWork (0x145df98): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t updateAttackWaistIKWork(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4368))));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    io_h2 = h2;
     return v0;
     __builtin_unreachable();
 }
@@ -121765,6 +124107,27 @@ inline uint32_t GetScriptSpriteObjWorkSize(uint32_t a0)
     __builtin_unreachable();
 }
 
+// manager_sub_01167108 (0x1167108): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t manager_sub_01167108(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    v0 = GetScriptLayoutClass(w64_a0);
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        if (c)
+        {
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 720))));
+    (v0 = (uint64_t)(((uint64_t)0ULL < (uint64_t)Z2_SX64(v0)) ? 1 : 0));
+    return v0;
+    __builtin_unreachable();
+}
+
 // gamecore_sub_01357780 (0x1357780): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t gamecore_sub_01357780(uint64_t v0, uint32_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
@@ -121853,6 +124216,176 @@ inline uint32_t gamecore_sub_013B79B0(uint64_t a0, uint64_t  io_h2, uint64_t & i
         io_h5 = h5;
         return a4_t;
     }
+    __builtin_unreachable();
+}
+
+// gamecore_sub_014362E8 (0x14362e8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_014362E8(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v1 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t s3 = 0;
+    uint64_t s4 = 0;
+    bool fcc = false;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint8_t a2fr[64];
+    bool a3xw0 = false;
+    (s0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s4 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    (a1 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s1}.u32_3c8c())));
+    v0 = getGoalPointDataByAreaIdx(a0, a1, a2);
+    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s1}.u32_3c8c())));
+    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+    (s2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    v0 = getGoalPointDataByAreaIdx(a0, a1, a2);
+    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    {
+        const bool c = (int64_t)s2 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s1}.u32_3c78())));
+            if ((int64_t)v0 != 0)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)s4}.u32_0134())));
+            }
+            else
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)S9128{(uint32_t)s3}.u32_0134())));
+            }
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            z2f::frSt<a4::q128>(a2fr, 0, a4::mk128(h2, v0));
+            vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::sub(vf5, vf6);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mulK<1, 1>(vf7, vf7);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
+                vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
+                vq = a4v::sqrt(vstat, ft);
+            }
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &vq, sizeof(bits));
+                (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::sub(vf5, vf6);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mulK<1, 1>(vf7, vf7);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
+                vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
+                vq = a4v::sqrt(vstat, ft);
+            }
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &vq, sizeof(bits));
+                (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            f0 = pf::sub(f0, f1);
+            a3xw0 = true;
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16128 << 16))));
+            {
+                uint32_t bits = at;
+                std::memcpy(&f2, &bits, sizeof(bits));
+            }
+            fcc = pf::lt(f2, f0);
+            {
+                const bool c = fcc;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (!c)
+                {
+                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+        }
+    }
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+    }
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    io_h2 = h2;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -122233,6 +124766,20 @@ inline uint64_t SpriteMenuSetDispFlagNoFade(uint64_t a0, uint32_t a1, uint64_t a
 L_1111b6c:;
     io_h4 = h4;
     return v0;
+    __builtin_unreachable();
+}
+
+// SCRFuncSetMyselfMotionSpeedRatio (0x14517c0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRFuncSetMyselfMotionSpeedRatio(uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        const uint64_t a4_t = SCRSetCharaMotionPlaySpeedRatio(w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, f20, h2, h5);
+        io_h2 = h2;
+        return a4_t;
+    }
     __builtin_unreachable();
 }
 
@@ -134898,6 +137445,330 @@ inline RetVF gamecore_sub_01423410_x7(uint64_t a0, float f20, float f21, uint64_
     __builtin_unreachable();
 }
 
+// getLineDataByAreaIdx_x7 (0x14333b0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getLineDataByAreaIdx_x7(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw3 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw3 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw0 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433420;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw1 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433420:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = a3;
+            }
+            if (a3xw1)
+            {
+                xo[1] = t0;
+            }
+            xo[2] = t1;
+            if (a3xw3)
+            {
+                xo[3] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 8))));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = a3;
+        }
+        if (a3xw1)
+        {
+            xo[1] = t0;
+        }
+        xo[2] = t1;
+        if (a3xw3)
+        {
+            xo[3] = t2;
+        }
+    }
+    return getLineData(a0, w64_a1);
+    __builtin_unreachable();
+}
+
+// getGoalPointDataByAreaIdx_x7 (0x1433ce0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getGoalPointDataByAreaIdx_x7(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw3 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw3 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw0 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433d50;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw1 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433d50:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = a3;
+            }
+            if (a3xw1)
+            {
+                xo[1] = t0;
+            }
+            xo[2] = t1;
+            if (a3xw3)
+            {
+                xo[3] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 16))));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = a3;
+        }
+        if (a3xw1)
+        {
+            xo[1] = t0;
+        }
+        xo[2] = t1;
+        if (a3xw3)
+        {
+            xo[3] = t2;
+        }
+    }
+    return getGoalPointData(a0, w64_a1);
+    __builtin_unreachable();
+}
+
+// getSubPointDataByAreaIdx_x7 (0x1433d80): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getSubPointDataByAreaIdx_x7(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw3 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw3 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw0 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433df0;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw1 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433df0:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = a3;
+            }
+            if (a3xw1)
+            {
+                xo[1] = t0;
+            }
+            xo[2] = t1;
+            if (a3xw3)
+            {
+                xo[3] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 20))));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = a3;
+        }
+        if (a3xw1)
+        {
+            xo[1] = t0;
+        }
+        xo[2] = t1;
+        if (a3xw3)
+        {
+            xo[3] = t2;
+        }
+    }
+    return getSubPointData(a0, w64_a1);
+    __builtin_unreachable();
+}
+
 // calcMoveAngle_x7 (0x1445c90): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline float calcMoveAngle_x7(uint64_t a0, float f0, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, float f24, uint64_t *xo)
 {
@@ -138351,6 +141222,39 @@ inline uint64_t kernel_sub_001DAB10(uint64_t a0, uint64_t a1, uint32_t sp, uint6
     __builtin_unreachable();
 }
 
+// GAMEUTIL_get_motion_kind (0x107ffb8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t GAMEUTIL_get_motion_kind(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a1 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        uint64_t a7c[2] = {0u, 0u};
+        v0 = GetCharacterClass_x7(w64_a0, h2, h5, a7c);
+        a1 = a7c[1];
+    }
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    if ((int64_t)v1 != 0)
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 1400))));
+        if (xo)
+        {
+            xo[0] = a1;
+        }
+        io_h2 = h2;
+        return v0;
+    }
+    if (xo)
+    {
+        xo[0] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // GAMEUTIL_increase_yaw (0x1080310): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF GAMEUTIL_increase_yaw(uint64_t a0, float f3, float f12, float f13, uint64_t *xo)
 {
@@ -139080,6 +141984,34 @@ inline uint64_t setLight(uint64_t a0, uint64_t a1, uint64_t sp, const a4::vec4 &
     io_h8 = h8;
     io_h9 = h9;
     return v0;
+    __builtin_unreachable();
+}
+
+// modelGetDlLayerIndex (0x1099890): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t modelGetDlLayerIndex(uint64_t w64_a0, uint64_t a1, uint64_t w64_a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h3, uint64_t *xo)
+{
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a2 = (uint32_t)w64_a2;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a1, 3))));
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a1))));
+    v0 = v0 << 5;
+    v1 = arena::ldb<uint32_t>(a0, 80);
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, v0))));
+    {
+        uint64_t a7c[1] = {0u};
+        const uint64_t a7_t = modelGetDlLayer_x7(w64_a0, a1, w64_a2, h2, h3, a7c);
+        a1 = a7c[0];
+        if (xo)
+        {
+            xo[0] = a1;
+        }
+        io_h2 = h2;
+        return a7_t;
+    }
     __builtin_unreachable();
 }
 
@@ -140351,6 +143283,29 @@ inline RetVF SetAnimationClassLastInfoDirectResource(uint64_t a0, uint64_t a1, u
     __builtin_unreachable();
 }
 
+// ChangeCharacterObjControlTarget (0x10cbbb8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t ChangeCharacterObjControlTarget(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+        uint64_t a7c[2] = {0u, 0u};
+        v0 = GetCharacterClass_x7(w64_a0, h2, h5, a7c);
+        a1 = a7c[1];
+    }
+    arena::stb<uint32_t>((uint32_t)v0, 2384, (uint32_t)s0);
+    if (xo)
+    {
+        xo[0] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // ResetCharacterClassMailRelationalTriggerFlags (0x10cc788): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t ResetCharacterClassMailRelationalTriggerFlags(uint32_t a0, float f0, float f12, uint64_t *xo)
 {
@@ -140365,6 +143320,111 @@ inline uint32_t ResetCharacterClassMailRelationalTriggerFlags(uint32_t a0, float
         }
         return a7_t;
     }
+    __builtin_unreachable();
+}
+
+// SetCharacterObjDemoCutFinishFlag (0x10d2cb0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SetCharacterObjDemoCutFinishFlag(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    arena::stb<uint8_t>((uint32_t)v0, 4256, (uint8_t)(uint32_t)s0);
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SetMotionMinimumSpeed (0x10d3240): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF SetMotionMinimumSpeed(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 1480));
+    (a0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 448))));
+    at = 0x3C230000u;
+    at = at | 0xD70Au;
+    f1 = z2f::flt(z2f::opq(at));
+    (v1 = (uint32_t)((int32_t)((int8_t)arena::ldb<uint8_t>((uint32_t)v0, 1506))));
+    {
+        const bool c = v1 == 0;
+        f0 = pf::add(f0, f1);
+        if (c)
+        {
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+        }
+    }
+    arena::stb<uint32_t>(a0, 28, z2f::bits(f0));
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// SetMotionMaximumSpeed (0x10d3280): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF SetMotionMaximumSpeed(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 1476));
+    (a0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 448))));
+    at = 0x3C230000u;
+    at = at | 0xD70Au;
+    f1 = z2f::flt(z2f::opq(at));
+    (v1 = (uint32_t)((int32_t)((int8_t)arena::ldb<uint8_t>((uint32_t)v0, 1506))));
+    {
+        const bool c = v1 == 0;
+        f0 = pf::sub(f0, f1);
+        if (c)
+        {
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+        }
+    }
+    arena::stb<uint32_t>(a0, 28, z2f::bits(f0));
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// ContinueMotionCurrentSpeed (0x10d32c0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF ContinueMotionCurrentSpeed(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v1 = (uint32_t)((int32_t)((int8_t)arena::ldb<uint8_t>((uint32_t)v0, 1506))));
+    (a0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 448))));
+    {
+        const bool c = v1 == 0;
+        f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 1472));
+        if (c)
+        {
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+        }
+    }
+    arena::stb<uint32_t>(a0, 28, z2f::bits(f0));
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -140464,6 +143524,97 @@ inline uint64_t EnableCharacterObjMotionRootRotDynamics(uint64_t v0, uint64_t a0
     arena::stb<uint64_t>(a1, 88, v1);
     io_h2 = h2;
     return v0;
+    __builtin_unreachable();
+}
+
+// SetCharacterObjForceNoExpressionInterp (0x10e22d0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SetCharacterObjForceNoExpressionInterp(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    v1 = 1u;
+    arena::stb<uint8_t>((uint32_t)v0, 1320, (uint8_t)v1);
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// GetChildGroupManagerClass (0x10eb918): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t GetChildGroupManagerClass(uint64_t w64_a0)
+{
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 13))));
+    v1 = arena::ldb<uint8_t>(a0, 8);
+    {
+        const bool c = (int64_t)(int32_t)v1 == (int64_t)v0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 22))));
+        if (c)
+        {
+            v0 = GetScriptAnimationClass(w64_a0);
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 800))));
+        }
+        else
+        {
+            {
+                const bool c = (int64_t)(int32_t)v1 == (int64_t)v0;
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                if (!c)
+                {
+                    return v0;
+                }
+            }
+            v0 = GetScrLwsOriClass(w64_a0);
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4592))));
+        }
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
+// InitChildGroupManagerObj (0x10eb968): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void InitChildGroupManagerObj(uint64_t w64_a0, uint64_t *xo)
+{
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 13))));
+    v1 = arena::ldb<uint8_t>(a0, 8);
+    {
+        const bool c = (int64_t)(int32_t)v1 == (int64_t)v0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 22))));
+        if (c)
+        {
+            v0 = GetScriptAnimationClass(w64_a0);
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 800))));
+        }
+        else
+        {
+            {
+                const bool c = (int64_t)(int32_t)v1 == (int64_t)v0;
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                if (!c)
+                {
+                    goto L_10eb9b0;
+                }
+            }
+            v0 = GetScrLwsOriClass(w64_a0);
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4592))));
+        }
+    }
+L_10eb9b0:;
+    (a0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 2))));
+    arena::stb<uint8_t>((uint32_t)v0, 0, (uint8_t)0u);
+    if (xo)
+    {
+        xo[0] = v0;
+    }
+    (void)isysInitGroup(S2007{(uint32_t)(a0)});
+    return;
     __builtin_unreachable();
 }
 
@@ -140680,6 +143831,23 @@ L_10f2e14:;
         io_h3 = h3;
         return a7_t;
     }
+    __builtin_unreachable();
+}
+
+// FlushRequestViewIntervalClip (0x1114b10): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF FlushRequestViewIntervalClip(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    uint32_t at = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    at = 0xBF800000u;
+    f0 = z2f::flt(z2f::opq(at));
+    arena::stb<uint32_t>((uint32_t)v0, 4460, z2f::bits(f0));
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -142797,6 +145965,39 @@ inline uint64_t InitDamageLetter(uint64_t v0)
     __builtin_unreachable();
 }
 
+// KickParticleGetResourceId (0x1169778): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t KickParticleGetResourceId(uint64_t v0, uint64_t w64_a0)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    v0 = GetSubLinkClass(w64_a0);
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 16))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 0))));
+    return v0;
+    __builtin_unreachable();
+}
+
+// seSetKeyOnOff (0x1169898): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t seSetKeyOnOff(uint64_t v0, uint64_t w64_a0, uint64_t a1)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    v0 = GetSubLinkClass(w64_a0);
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 16))));
+    {
+        const bool c = (int64_t)s0 == 0;
+        a0 = arena::lda<uint32_t>(v1);
+        if (c)
+        {
+            return sndSepPause(z2f::sx64(a0));
+        }
+    }
+    return sndSepCont(z2f::sx64(a0));
+    __builtin_unreachable();
+}
+
 // DebugDispTargetStatusForce (0x1341180): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t DebugDispTargetStatusForce(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
 {
@@ -143888,6 +147089,34 @@ inline uint64_t resetTreeId(uint64_t a0, uint64_t a3)
     __builtin_unreachable();
 }
 
+// nico_setFruitsFlag (0x134e418): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t nico_setFruitsFlag(uint64_t v0, uint64_t w64_a0, uint64_t a3, uint64_t *xo)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    uint64_t a2 = 0;
+    uint64_t t0 = 0;
+    v0 = GetScrLwsOriClass(w64_a0);
+    (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4644))));
+    (a0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4636))));
+    {
+        uint64_t a7c[3] = {0u, a3, 0u};
+        const uint32_t a7_t = fruitsFlagSet_x7(z2f::sx64(a0), z2f::sx64(a1), (uint32_t)a3, a7c);
+        a2 = a7c[0];
+        a3 = a7c[1];
+        t0 = a7c[2];
+        if (xo)
+        {
+            xo[0] = z2f::sx64(a1);
+            xo[1] = a2;
+            xo[2] = a3;
+            xo[3] = t0;
+        }
+        return z2f::sx64(a7_t);
+    }
+    __builtin_unreachable();
+}
+
 // nico_checkTreeAllFruitsAlreadyTaken (0x134e4d8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t nico_checkTreeAllFruitsAlreadyTaken(uint64_t v0, uint64_t a0, uint64_t a3, uint64_t *xo)
 {
@@ -144789,6 +148018,156 @@ inline RetVF SCRCharaTurn(uint64_t v0, uint64_t a0, float f12, float f13, float 
     __builtin_unreachable();
 }
 
+// SCRPlayableCharaTurnDirectInput (0x137c7c0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRPlayableCharaTurnDirectInput(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    uint8_t a2fr[16];
+    z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
+    f20 = ((float)(f12));
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    a0 = 0x40000u;
+    (v1 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)v0, 2008)));
+    arena::stb<uint32_t>((uint32_t)v0, 1896, z2f::bits(f20));
+    (v1 = (uint64_t)(v1 | z2f::sx64(a0)));
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
+    arena::stb<uint64_t>((uint32_t)v0, 2008, v1);
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRCharaAccel (0x137c7f8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF SCRCharaAccel(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    bool fcc = false;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    uint8_t a2fr[32];
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f20));
+    {
+        f20 = ((float)(f12));
+        uint64_t a7c[2] = {0u, 0u};
+        v0 = GetCharacterClass_x7(w64_a0, h2, h5, a7c);
+        a1 = a7c[1];
+    }
+    {
+        uint32_t bits = (uint32_t)s0;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    f1 = z2f::flt(0u);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 2072))));
+    fcc = pf::eq(f0, f1);
+    {
+        const bool c = (int64_t)v0 == 0;
+        a0 = 1u;
+        if (!c)
+        {
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v1, 2076));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 2068))));
+            f0 = pf::add(f0, f20);
+            {
+                const bool c = (int64_t)v0 == 0;
+                arena::stb<uint32_t>((uint32_t)v1, 2076, z2f::bits(f0));
+                if (c)
+                {
+                    goto L_137c85c;
+                }
+            }
+            arena::stb<uint32_t>((uint32_t)v1, 2068, 0u);
+        }
+        else
+        {
+            arena::stb<uint32_t>((uint32_t)v1, 2068, a0);
+            arena::stb<uint32_t>((uint32_t)v1, 2076, 0u);
+            arena::stb<uint32_t>((uint32_t)v1, 2072, a0);
+        }
+    }
+L_137c85c:;
+    {
+        const bool c = !fcc;
+        arena::stb<uint32_t>((uint32_t)v1, 2028, (uint32_t)s0);
+        if (!c)
+        {
+            at = 0xBF800000u;
+            f0 = z2f::flt(z2f::opq(at));
+            arena::stb<uint32_t>((uint32_t)v1, 2020, z2f::bits(f0));
+        }
+    }
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+        xo[1] = a1;
+    }
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// SCRCharaDead (0x137c888): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRCharaDead(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a1 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        uint64_t a7c[2] = {0u, 0u};
+        v0 = GetCharacterClass_x7(w64_a0, h2, h5, a7c);
+        a1 = a7c[1];
+    }
+    (v1 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)v0, 2136)));
+    a0 = 0x200u;
+    (v1 = (uint64_t)(v1 | z2f::sx64(a0)));
+    arena::stb<uint64_t>((uint32_t)v0, 2136, v1);
+    if (xo)
+    {
+        xo[0] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRCharaStand (0x137c8b8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRCharaStand(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    arena::stb<uint32_t>((uint32_t)v0, 2068, 0u);
+    arena::stb<uint32_t>((uint32_t)v0, 2020, 0u);
+    arena::stb<uint32_t>((uint32_t)v0, 2028, 0u);
+    arena::stb<uint32_t>((uint32_t)v0, 2076, 0u);
+    arena::stb<uint32_t>((uint32_t)v0, 2072, 0u);
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // SCRGetDir (0x137c950): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t SCRGetDir(uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, uint64_t & io_h2, uint64_t  io_h5)
 {
@@ -144882,6 +148261,66 @@ inline uint64_t SCRGetDir(uint64_t v0, uint64_t a0, uint64_t a1, float f12, floa
     __builtin_unreachable();
 }
 
+// SCRSetCharaMotionPlaySpeedRatioDirect (0x137ca60): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRSetCharaMotionPlaySpeedRatioDirect(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a1 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    uint8_t a2fr[16];
+    z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
+    {
+        f20 = ((float)(f12));
+        uint64_t a7c[2] = {0u, 0u};
+        v0 = GetCharacterClass_x7(w64_a0, h2, h5, a7c);
+        a1 = a7c[1];
+    }
+    arena::stb<uint32_t>((uint32_t)v0, 1316, z2f::bits(f20));
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+        xo[1] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRSetRootScaleRatio (0x137cad0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRSetRootScaleRatio(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a1 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    uint8_t a2fr[16];
+    z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
+    {
+        f20 = ((float)(f12));
+        uint64_t a7c[2] = {0u, 0u};
+        v0 = GetCharacterClass_x7(w64_a0, h2, h5, a7c);
+        a1 = a7c[1];
+    }
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    if (!((int64_t)v1 == 0))
+    {
+        arena::stb<uint32_t>((uint32_t)v1, 1392, z2f::bits(f20));
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    }
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+        xo[1] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // getDischargeSize (0x13855d0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF getDischargeSize(uint64_t v0, uint32_t a0)
 {
@@ -144911,6 +148350,52 @@ inline RetVF getDischargeSize(uint64_t v0, uint32_t a0)
         (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
     }
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// update_type_expression (0x138bde8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t update_type_expression(uint32_t a0, uint64_t w64_a1, float f0, float f12, uint64_t *xo)
+{
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a2 = 0;
+    a0 = a0 + 4u;
+    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    {
+        uint64_t a7c[1] = {(uint64_t)z2f::bits(f0)};
+        const uint32_t a7_t = GAMEUTIL_doit_status_manager_x7(S1105{(uint32_t)(a0)}, w64_a1, a2, f12, a7c);
+        f0 = z2f::flt((uint32_t)a7c[0]);
+        if (xo)
+        {
+            xo[0] = z2f::bits(f0);
+            xo[1] = a2;
+        }
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
+// gamecore_sub_0138C1C8 (0x138c1c8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_0138C1C8(uint64_t v0, uint64_t w64_a0)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    v0 = GetScrLwsOriClass(w64_a0);
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4616))));
+    a0 = 1u;
+    arena::stb<uint32_t>(v1, 16, a0);
+    return v0;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_0138C1F0 (0x138c1f0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_0138C1F0(uint64_t v0, uint64_t w64_a0)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    v0 = GetScrLwsOriClass(w64_a0);
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4616))));
+    arena::stb<uint32_t>(v1, 16, 0u);
+    return v0;
     __builtin_unreachable();
 }
 
@@ -145317,6 +148802,113 @@ inline RetVF get_merge_pitch_nico_sight_on(uint64_t a0, uint64_t *xo)
         }
         return a7_t;
     }
+    __builtin_unreachable();
+}
+
+// player_IsHorseHang (0x13b51b0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t player_IsHorseHang(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    {
+        const uint32_t _dynInsn = g::u32_013b51c0();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 1872))));
+    {
+        const uint32_t _dynInsn = g::u32_013b51c8();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v1, _dynSimm)))));
+    }
+    {
+        const bool c = (int64_t)(int32_t)a1 == (int64_t)v0;
+        {
+            const uint32_t _dynInsn = g::u32_013b51d0();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013b51d4();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            {
+                const bool c = a1 == v1;
+                {
+                    const uint32_t _dynInsn = g::u32_013b51dc();
+                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                    (void)_dynSimm;
+                    (void)_dynImm;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                }
+                if (!c)
+                {
+                    {
+                        const uint32_t _dynInsn = g::u32_013b51e0();
+                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                        (void)_dynSimm;
+                        (void)_dynImm;
+                        (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                    }
+                    {
+                        const bool c = a1 == v1;
+                        {
+                            const uint32_t _dynInsn = g::u32_013b51e8();
+                            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                            (void)_dynSimm;
+                            (void)_dynImm;
+                            (a0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                        }
+                        if (!c)
+                        {
+                            {
+                                const uint32_t _dynInsn = g::u32_013b51ec();
+                                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                                (void)_dynSimm;
+                                (void)_dynImm;
+                                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(a0, _dynSimm)))));
+                            }
+                            {
+                                const bool c = a1 != v1;
+                                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                                if (c)
+                                {
+                                    io_h2 = h2;
+                                    return v0;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    io_h2 = h2;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -146463,6 +150055,48 @@ inline uint64_t AI_GetCurMotionKind(uint64_t v0, uint64_t a0, float f12, float f
     __builtin_unreachable();
 }
 
+// AI_GetCurControlMode (0x13d4a08): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t AI_GetCurControlMode(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 1872))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// GexCutTail (0x13eca60): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t GexCutTail(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    v0 = GetScriptCharacterClass(w64_a0, h2);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4608))));
+    if ((int64_t)v0 == 0)
+    {
+        io_h2 = h2;
+        return v0;
+    }
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 16))));
+    {
+        const bool c = v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        if (c)
+        {
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    arena::stb<uint32_t>(v1, 0, (uint32_t)v0);
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // initSmallManager (0x13f0ce0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF initSmallManager(uint64_t a0, uint64_t *xo)
 {
@@ -146901,6 +150535,120 @@ inline uint64_t setLockPassageWork(S1105 a0, uint64_t a1)
     __builtin_unreachable();
 }
 
+// getChildSubPointIdxArrayByAreaIdx (0x1433ec0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getChildSubPointIdxArrayByAreaIdx(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    bool a3xw4 = false;
+    (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_3c50())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    at = g::a_01200000;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 4296))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 144))));
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+            a3xw2 = true;
+            (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
+            a3xw4 = true;
+            (a3 = (uint64_t)((uint64_t)Z2_SX64(t0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            for (;;)
+            {
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 36))));
+                a3xw1 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 28))));
+                {
+                    const bool c = (int64_t)a2 == (int64_t)v0;
+                    (a0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+                        goto L_1433f30;
+                    }
+                }
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 36))));
+                    a3xw2 = true;
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_1433f30:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            if (a3xw1)
+            {
+                xo[1] = a3;
+            }
+            if (a3xw2)
+            {
+                xo[2] = t0;
+            }
+            xo[3] = t1;
+            if (a3xw4)
+            {
+                xo[4] = t2;
+            }
+        }
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 16))));
+    {
+        uint64_t a7c[1] = {0u};
+        const uint32_t a7_t = getChildSubPointIdxArray_x7(a0, w64_a1, a7c);
+        a2 = a7c[0];
+        if (xo)
+        {
+            xo[0] = a2;
+            if (a3xw1)
+            {
+                xo[1] = a3;
+            }
+            if (a3xw2)
+            {
+                xo[2] = t0;
+            }
+            xo[3] = t1;
+            if (a3xw4)
+            {
+                xo[4] = t2;
+            }
+        }
+        return z2f::sx64(a7_t);
+    }
+    __builtin_unreachable();
+}
+
 // gamecore_sub_01434440 (0x1434440): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF gamecore_sub_01434440(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float f0, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
 {
@@ -146957,6 +150705,134 @@ L_143447c:;
     __builtin_unreachable();
 }
 
+// calcAttainPosForDirExec (0x1445bb0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF calcAttainPosForDirExec(uint64_t v0, uint64_t w64_a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h3, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h5 = io_h5;
+    uint8_t a2fr[48];
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s1 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    (s2 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 992))));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 308))));
+    f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 8));
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu));
+    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::sub(vf5, vf6);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+    }
+    z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf7));
+    z2f::frSt<uint32_t>(a2fr, 4, 0u);
+    vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
+    {
+        a4::vec4 res = a4v::mul(vf5, vf5);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
+        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+    }
+    {
+        float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
+        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
+        vq = a4v::rsqrt(vstat, fs, ft);
+    }
+    {
+        a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq));
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+    }
+    z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
+    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 16));
+    f2 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 20));
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16128 << 16))));
+    f3 = z2f::flt(z2f::opq(at));
+    f0 = pf::add(f0, f2);
+    f0 = ((float)(f0) * (float)(f3));
+    f1 = pf::add(f1, f0);
+    v1 = z2f::bits(f1);
+    vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
+    vf6 = a4v::castsi128_ps(a4::mk128(h3, z2f::sx64(v1)));
+    {
+        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+    }
+    z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 308))));
+    vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
+    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::add(vf5, vf6);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu, a4v::castps_si128(vf7));
+    f2 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 4));
+    f0 = S9259{(uint32_t)s1}.f32_0004();
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
+    f1 = z2f::flt(z2f::opq(at));
+    f0 = pf::add(f0, f2);
+    S9259{(uint32_t)s1}.f32_000c(f1);
+    S9259{(uint32_t)s1}.f32_0004(f0);
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// SCRConditionMyselfKeepHit (0x1457868): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRConditionMyselfKeepHit(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4080))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // equipmentInvisibilityCloak (0x145cad0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t equipmentInvisibilityCloak(uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo)
 {
@@ -147001,6 +150877,19 @@ inline uint64_t updateAimIKWork(uint64_t v0, uint64_t a0, uint64_t a1, float f12
         xo[0] = a0;
         xo[1] = a1;
     }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// getAimIKWork (0x145d668): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t getAimIKWork(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = GetCharacterClass(w64_a0, h2, h5);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4368))));
     io_h2 = h2;
     return v0;
     __builtin_unreachable();
@@ -148357,6 +152246,16 @@ L_11024e0:;
     __builtin_unreachable();
 }
 
+// manager_sub_0110C7D0 (0x110c7d0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t manager_sub_0110C7D0(uint64_t w64_v0, uint64_t w64_a0, uint64_t w64_a1)
+{
+    uint32_t v0 = (uint32_t)w64_v0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    return seSetKeyOnOff(w64_v0, w64_a0, w64_a1);
+    __builtin_unreachable();
+}
+
 // SpriteMenuGetPartsParamByHashStr (0x1112150): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t SpriteMenuGetPartsParamByHashStr(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
 {
@@ -149455,6 +153354,24 @@ inline uint64_t is_main_type_camera_lws_animation_update(uint64_t v0)
     __builtin_unreachable();
 }
 
+// set_camera_obj_screen_size (0x1162df0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF set_camera_obj_screen_size(uint64_t w64_v0, uint32_t a0, uint32_t a1, uint32_t a2, float f20, uint64_t *xo)
+{
+    uint32_t v0 = (uint32_t)w64_v0;
+    a0 = S6257{(uint32_t)a0}.u32_0250();
+    {
+        uint64_t a7c[1] = {0u};
+        const RetVF a7_t = set_screen_size_x7(w64_v0, z2f::sx64(a0), a1, a2, f20, a7c);
+        f20 = z2f::flt((uint32_t)a7c[0]);
+        if (xo)
+        {
+            xo[0] = z2f::bits(f20);
+        }
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
 // manager_sub_011648D0 (0x11648d0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF manager_sub_011648D0(uint64_t a0, float f12, float f20, float f21, float f22, float f23, float f24, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo)
 {
@@ -150115,6 +154032,37 @@ L_13432ec:;
     }
     io_h2 = h2;
     return v0;
+    __builtin_unreachable();
+}
+
+// GAMEUTIL_constructor_col_plane_info_filter (0x1344020): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void GAMEUTIL_constructor_col_plane_info_filter(uint64_t w64_a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f12 = 0.0f;
+    float f13 = 0.0f;
+    uint64_t v0 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a2 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    f12 = z2f::flt(0u);
+    f13 = ((float)(f12));
+    {
+        uint64_t a7c[2] = {0u, 0u};
+        GAMEUTIL_init_col_plane_info_filter_x7(w64_a0, f12, f13, h2, h3, a7c);
+        v0 = a7c[0];
+        a2 = a7c[1];
+        if (xo)
+        {
+            xo[0] = z2f::bits(f12);
+            xo[1] = z2f::bits(f13);
+            xo[2] = v0;
+            xo[3] = a2;
+        }
+        io_h2 = h2;
+        io_h3 = h3;
+        return;
+    }
     __builtin_unreachable();
 }
 
@@ -151182,14 +155130,10 @@ inline uint64_t fadeTickProc(uint64_t *xo)
     uint32_t v1 = 0;
     uint64_t a0 = 0;
     uint64_t a1 = 0;
-    uint32_t s0 = 0;
-    uint32_t s1 = 0;
     bool a3xw0 = false;
     bool a3xw1 = false;
     bool a3xw2 = false;
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 101))));
-    s1 = g::a_01460000;
-    s0 = s1 + 0x5B60u;
     v1 = g::u32_01465b60();
     if (!((int64_t)(int32_t)v1 == (int64_t)v0))
     {
@@ -152409,6 +156353,41 @@ L_13b4e7c:;
     __builtin_unreachable();
 }
 
+// gamecore_sub_013B7AB0 (0x13b7ab0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_013B7AB0(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a1 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        uint64_t a7c[1] = {0u};
+        v0 = GAMEUTIL_get_motion_kind(v0, w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+        a1 = a7c[0];
+    }
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    if ((int64_t)v1 == 0)
+    {
+        if (xo)
+        {
+            xo[0] = a1;
+        }
+        io_h2 = h2;
+        return v0;
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 108))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)v0, 15))));
+    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)7));
+    if (xo)
+    {
+        xo[0] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // Kite_InitKitePathWork (0x13e6a58): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t Kite_InitKitePathWork(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t t0, float f12, float f13, float f20, float f21, const a4::vec4 & io_vf0, uint64_t  io_h2, uint64_t & io_h3, uint64_t *xo)
 {
@@ -152785,6 +156764,40 @@ L_13fcad0:;
         xo[3] = a1;
     }
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// CheckSwordIndicateAimPoint (0x13ff118): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t CheckSwordIndicateAimPoint(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        uint64_t a7c[1] = {a1};
+        v0 = GAMEUTIL_is_player_obj(v0, w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+        a1 = a7c[0];
+    }
+    v1 = 1u;
+    if ((int64_t)v0 != (int64_t)(int32_t)v1)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            xo[0] = a1;
+        }
+        io_h2 = h2;
+        return v0;
+    }
+    v1 = g::a_01460000;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_01466d24())));
+    if (xo)
+    {
+        xo[0] = a1;
+    }
+    io_h2 = h2;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -153896,6 +157909,36 @@ inline uint64_t demoManBootChk(uint64_t v0, uint64_t a0, float f12, float f13, f
     __builtin_unreachable();
 }
 
+// demoManStart (0x140e350): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t demoManStart(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    {
+        (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+        uint64_t a7c[3] = {0u, 0u, 0u};
+        v0 = GetScriptLayoutClass_x7(w64_a0, h2, a7c);
+        a1 = a7c[2];
+    }
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 728))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    arena::stb<uint32_t>(v1, 72, (uint32_t)s0);
+    arena::stb<uint32_t>(v1, 12, (uint32_t)v0);
+    arena::stb<uint32_t>(v1, 52, 0u);
+    arena::stb<uint32_t>(v1, 56, 0u);
+    arena::stb<uint32_t>(v1, 60, 0u);
+    arena::stb<uint32_t>(v1, 68, 0u);
+    if (xo)
+    {
+        xo[0] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // demoManChkStart (0x140e398): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t demoManChkStart(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
 {
@@ -153918,6 +157961,128 @@ inline uint64_t demoManChkStart(uint64_t v0, uint64_t a0, float f12, float f13, 
     }
     io_h2 = h2;
     return v0;
+    __builtin_unreachable();
+}
+
+// demoManChkLoadFinish (0x140e468): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t demoManChkLoadFinish(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo)
+{
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = 0;
+    v0 = GetScriptLayoutClass(w64_a0);
+    (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 728))));
+    v1 = arena::ldb<uint32_t>(a1, 80);
+    a0 = arena::ldb<uint32_t>(a1, 76);
+    v1 = v1 - 1u;
+    a0 = (int32_t)a0 < (int32_t)v1 ? 1u : 0u;
+    {
+        const bool c = a0 != 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        if (c)
+        {
+            if (xo)
+            {
+                xo[0] = z2f::sx64(a0);
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 0))));
+    (v0 = (uint64_t)(Z2_SX64(v0) ^ (uint64_t)(uint16_t)6));
+    (v0 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
+    if (xo)
+    {
+        xo[0] = z2f::sx64(a0);
+        xo[1] = z2f::sx64(a1);
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
+// IsForwardTime__DemoMan (0x140e4e8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t IsForwardTime__DemoMan(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    bool fcc = false;
+    uint8_t a2fr[16];
+    z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
+    f20 = ((float)(f12));
+    v0 = GetScriptLayoutClass(w64_a0);
+    (a0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 728))));
+    v1 = arena::ldb<uint32_t>(a0, 44);
+    {
+        const bool c = (int32_t)v1 <= 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        if (!c)
+        {
+            f0 = z2f::flt(arena::ldb<uint32_t>(a0, 52));
+            fcc = pf::le(f0, f20);
+            if (!fcc)
+            {
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            }
+            else
+            {
+                f0 = z2f::flt(arena::ldb<uint32_t>(a0, 64));
+                fcc = pf::le(f20, f0);
+                if (fcc)
+                {
+                    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
+                    if (xo)
+                    {
+                        xo[0] = z2f::bits(f20);
+                    }
+                    return v0;
+                }
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            }
+        }
+    }
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
+// ForwardTime__DemoMan (0x140e540): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF ForwardTime__DemoMan(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint8_t a2fr[16];
+    z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
+    f20 = ((float)(f12));
+    v0 = GetScriptLayoutClass(w64_a0);
+    at = 0x41F00000u;
+    f0 = z2f::flt(z2f::opq(at));
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 728))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    f0 = pf::mul(f20, f0);
+    f1 = z2f::flt(arena::ldb<uint32_t>(v1, 52));
+    f2 = z2f::flt(arena::ldb<uint32_t>(v1, 36));
+    f1 = pf::sub(f20, f1);
+    arena::stb<uint32_t>(v1, 56, z2f::bits(f20));
+    arena::stb<uint32_t>(v1, 52, z2f::bits(f20));
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
+    arena::stb<uint32_t>(v1, 60, z2f::bits(f0));
+    f2 = pf::add(f2, f1);
+    arena::stb<uint32_t>(v1, 36, z2f::bits(f2));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+    }
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -154423,6 +158588,89 @@ inline RetVF gamecore_sub_01414B90(uint64_t v0, uint64_t a0, uint64_t a1, float 
     __builtin_unreachable();
 }
 
+// CAM_get_motion_kind_follow_rot_axis_attr_target (0x141a698): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t CAM_get_motion_kind_follow_rot_axis_attr_target(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = CAM_get_ground_contact_obj(S1105{(uint32_t)((uint32_t)a0)});
+    {
+        const bool c = (int64_t)v0 == 0;
+        (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+        if (!c)
+        {
+            v0 = GAMEUTIL_get_motion_kind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+            if ((int64_t)v0 == 0)
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                io_h2 = h2;
+                return v0;
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 108))));
+            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)15));
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// CAM_motion_kind_get_interest_dir_reset_attr_target (0x141a6f0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t CAM_motion_kind_get_interest_dir_reset_attr_target(uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967280))));
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (v1 = (uint64_t)(uint32_t)((uint8_t)S8709{(uint32_t)s0}.u8_0178()));
+    (v1 = (uint64_t)(Z2_SX64(v1) >> 6));
+    {
+        const bool c = (int64_t)v1 != 0;
+        (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
+        if (c)
+        {
+            (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8709{(uint32_t)s0}.u32_02c8())));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (a0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+        if (!c)
+        {
+            v0 = GAMEUTIL_get_motion_kind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+            if ((int64_t)v0 == 0)
+            {
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
+                io_h2 = h2;
+                return v0;
+            }
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8709{(uint32_t)s0}.u32_02c8())));
+            v0 = GAMEUTIL_get_motion_kind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 108))));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)v0, 6))));
+            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)3));
+            (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // CAM_is_target_fast_moving (0x141a880): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t CAM_is_target_fast_moving(uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
 {
@@ -154796,6 +159044,191 @@ inline uint64_t is_lws_movie_mode_game_camera(uint64_t v0, uint64_t a0)
     (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
     (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
     return gamecore_sub_01425700((uint32_t)a0, a1);
+    __builtin_unreachable();
+}
+
+// gamecore_sub_01425A90 (0x1425a90): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF gamecore_sub_01425A90(uint64_t w64_a0, float f20, float f21, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f12 = 0.0f;
+    float f13 = 0.0f;
+    float f14 = 0.0f;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    {
+        uint64_t a7c[9] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        const RetVF a7_t = gamecore_sub_01423410_x7(w64_a0, f20, f21, h2, h3, a7c);
+        f12 = z2f::flt((uint32_t)a7c[0]);
+        f13 = z2f::flt((uint32_t)a7c[1]);
+        f14 = z2f::flt((uint32_t)a7c[2]);
+        f20 = z2f::flt((uint32_t)a7c[3]);
+        f21 = z2f::flt((uint32_t)a7c[4]);
+        a1 = a7c[5];
+        a2 = a7c[6];
+        a3 = a7c[7];
+        t0 = a7c[8];
+        if (xo)
+        {
+            xo[0] = z2f::bits(f12);
+            xo[1] = z2f::bits(f13);
+            xo[2] = z2f::bits(f14);
+            xo[3] = z2f::bits(f20);
+            xo[4] = z2f::bits(f21);
+            xo[5] = a1;
+            xo[6] = a2;
+            xo[7] = a3;
+            xo[8] = t0;
+        }
+        io_h2 = h2;
+        io_h3 = h3;
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
+// gamecore_sub_01425AA8 (0x1425aa8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF gamecore_sub_01425AA8(uint64_t w64_a0, float f20, float f21, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f12 = 0.0f;
+    float f13 = 0.0f;
+    float f14 = 0.0f;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    {
+        uint64_t a7c[9] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        const RetVF a7_t = gamecore_sub_01423410_x7(w64_a0, f20, f21, h2, h3, a7c);
+        f12 = z2f::flt((uint32_t)a7c[0]);
+        f13 = z2f::flt((uint32_t)a7c[1]);
+        f14 = z2f::flt((uint32_t)a7c[2]);
+        f20 = z2f::flt((uint32_t)a7c[3]);
+        f21 = z2f::flt((uint32_t)a7c[4]);
+        a1 = a7c[5];
+        a2 = a7c[6];
+        a3 = a7c[7];
+        t0 = a7c[8];
+        if (xo)
+        {
+            xo[0] = z2f::bits(f12);
+            xo[1] = z2f::bits(f13);
+            xo[2] = z2f::bits(f14);
+            xo[3] = z2f::bits(f20);
+            xo[4] = z2f::bits(f21);
+            xo[5] = a1;
+            xo[6] = a2;
+            xo[7] = a3;
+            xo[8] = t0;
+        }
+        io_h2 = h2;
+        io_h3 = h3;
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
+// gamecore_sub_01434550 (0x1434550): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_01434550(uint64_t a0, uint64_t a3, uint64_t t0, uint64_t t2, uint64_t *xo)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    uint64_t t1 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint32_t s2 = 0;
+    uint64_t s3 = 0;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)288 << 16))));
+    (a1 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    (a2 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+    (s2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294950088))));
+    {
+        (s3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+        uint64_t a7c[4] = {a3, t0, 0u, t2};
+        v0 = z2f::sx64(gamecore_sub_01434610_x7((uint32_t)a0, a1, a2, a7c));
+        a3 = a7c[0];
+        t0 = a7c[1];
+        t1 = a7c[2];
+        t2 = a7c[3];
+    }
+    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)s0, 1))));
+    goto L_14345d8;
+L_1434590:;
+    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, s2))));
+    (a2 = (uint64_t)((int64_t)(int32_t)((int16_t)arena::ldb<uint16_t>((uint32_t)v0, 4))));
+    {
+        (a1 = (uint64_t)((int64_t)(int32_t)((int16_t)arena::ldb<uint16_t>((uint32_t)v0, 8))));
+        uint64_t a7c[4] = {a3, t0, 0u, t2};
+        v0 = getLineDataByAreaIdx_x7(a0, a1, a2, a7c);
+        a3 = a7c[0];
+        t0 = a7c[1];
+        t1 = a7c[2];
+        t2 = a7c[3];
+    }
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s1, (uint32_t)s0))));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+        if (!c)
+        {
+            (v1 = (uint64_t)(uint32_t)((uint16_t)arena::ldb<uint16_t>((uint32_t)v1, 14)));
+            (v1 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)129) ? 1 : 0));
+            {
+                const bool c = (int64_t)v1 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (c)
+                {
+                    if (xo)
+                    {
+                        xo[0] = a3;
+                        xo[1] = t0;
+                        xo[2] = t1;
+                        xo[3] = t2;
+                    }
+                    return v0;
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, s2))));
+    (s0 = (uint64_t)((int64_t)(int32_t)((int16_t)arena::ldb<uint16_t>((uint32_t)v0, 6))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)s0, 1))));
+    (s1 = (uint64_t)((uint64_t)Z2_SX64(v1) + (uint64_t)0ULL));
+L_14345d8:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s1, (uint32_t)s0))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 3))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, s2))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int16_t)arena::ldb<uint16_t>((uint32_t)v0, 6))));
+    {
+        const bool c = (int64_t)s0 != (int64_t)v1;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s1, (uint32_t)s0))));
+        if (c)
+        {
+            goto L_1434590;
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    if (xo)
+    {
+        xo[0] = a3;
+        xo[1] = t0;
+        xo[2] = t1;
+        xo[3] = t2;
+    }
+    return v0;
     __builtin_unreachable();
 }
 
@@ -156182,6 +160615,62 @@ inline uint64_t SetScriptObjDeleteCallBackFunc(uint64_t v0, uint64_t a0, uint64_
     __builtin_unreachable();
 }
 
+// SetScriptObjDeleteCallBackFunc2 (0x1102a90): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SetScriptObjDeleteCallBackFunc2(uint64_t v0, uint64_t w64_a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t h2 = io_h2;
+    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    {
+        (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+        uint64_t a7c[2] = {0u, a1};
+        v0 = GetScriptClass(w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, a7c);
+        a1 = a7c[1];
+    }
+    arena::stb<uint32_t>((uint32_t)v0, 96, (uint32_t)s0);
+    arena::stb<uint32_t>((uint32_t)v0, 92, (uint32_t)s1);
+    if (xo)
+    {
+        xo[0] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SetScriptObjFinishCallBackFunc (0x1102ac8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SetScriptObjFinishCallBackFunc(uint64_t v0, uint64_t w64_a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t h2 = io_h2;
+    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    v0 = GetScriptClass(w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, h2);
+    arena::stb<uint32_t>((uint32_t)v0, 80, (uint32_t)s0);
+    arena::stb<uint32_t>((uint32_t)v0, 76, (uint32_t)s1);
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// setScriptObjArgument (0x1102b18): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t setScriptObjArgument(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    v0 = GetScriptClass(w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, h2);
+    arena::stb<uint32_t>((uint32_t)v0, 36, (uint32_t)s0);
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // pop_camera_context (0x1160f18): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t pop_camera_context(uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc)
 {
@@ -156237,6 +160726,34 @@ inline uint64_t pop_camera_context(uint32_t sp, float f20, float f21, float f22,
         io_vacc = vacc;
         return a4_t.v0;
     }
+    __builtin_unreachable();
+}
+
+// GAMEUTIL_is_boss_booting (0x1343b08): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t GAMEUTIL_is_boss_booting(uint64_t v0, uint64_t w64_a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h3, uint64_t & io_h4, uint64_t  io_h5, uint64_t *xo)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a3 = 0;
+    uint64_t h3 = io_h3;
+    uint64_t h4 = io_h4;
+    uint64_t h5 = io_h5;
+    {
+        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
+        v0 = bossStatBootChk(v0, w64_a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, h3, h4, h5, a7c);
+        a1 = a7c[1];
+        a2 = a7c[2];
+        a3 = a7c[3];
+    }
+    (v0 = (uint64_t)(((int64_t)0LL < (int64_t)(int64_t)v0) ? 1 : 0));
+    if (xo)
+    {
+        xo[0] = a1;
+        xo[1] = a2;
+        xo[2] = a3;
+    }
+    io_h3 = h3;
+    io_h4 = h4;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -156298,6 +160815,30 @@ inline float update_base_pitch_nico_yaw_pitch_cntrl(uint64_t v0, uint64_t a0, ui
         xo[4] = v0;
     }
     return GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(f12, f13);
+    __builtin_unreachable();
+}
+
+// nico_GetCharacterAttackedFlag (0x134c258): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t nico_GetCharacterAttackedFlag(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t a2 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        uint64_t a7c[3] = {0u, 0u, 0u};
+        v0 = GetDamageClass(w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+        a2 = a7c[2];
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+    (v0 = (uint64_t)(Z2_SX64(v0) ^ (uint64_t)(uint16_t)3));
+    (v0 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
+    if (xo)
+    {
+        xo[0] = a2;
+    }
+    io_h2 = h2;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -156982,6 +161523,22 @@ L_13ad804:;
     (a2 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
     {
         const uint64_t a4_t = SpriteMenuSetPartsDefValueByHashStr(v0, a0, a1, z2f::sx64(a2), a3, f12, f13, f14, f15, f16, f17, f18, f19, h2);
+        io_h2 = h2;
+        return a4_t;
+    }
+    __builtin_unreachable();
+}
+
+// player_IsSwiming (0x13b5208): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t player_IsSwiming(uint64_t w64_v0, uint64_t w64_a0, uint64_t w64_a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v0 = (uint32_t)w64_v0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        const uint64_t a4_t = GAMEUTIL_is_swimming_now(w64_v0, w64_a0, w64_a1, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
         io_h2 = h2;
         return a4_t;
     }
@@ -157702,6 +162259,49 @@ L_13d926c:;
     }
     (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
     io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// Kite_InitKiteAdvertisePathWork (0x13e7bd8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t Kite_InitKiteAdvertisePathWork(uint64_t v0, uint64_t a0, uint64_t w64_a1, uint64_t t0, float f12, float f13, float f20, float f21, const a4::vec4 & io_vf0, uint64_t  io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t a2 = 0;
+    uint64_t a3 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    uint64_t t3 = 0;
+    uint64_t s0 = 0;
+    a4::vec4 vf0 = io_vf0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    {
+        (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+        uint64_t a7c[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        v0 = Kite_InitKitePathWork(v0, a0, w64_a1, t0, f12, f13, f20, f21, vf0, h2, h3, a7c);
+        f20 = z2f::flt((uint32_t)a7c[0]);
+        f21 = z2f::flt((uint32_t)a7c[1]);
+        a2 = a7c[2];
+        a3 = a7c[3];
+        t0 = a7c[4];
+        t1 = a7c[5];
+        t2 = a7c[6];
+        t3 = a7c[7];
+    }
+    S8230{(uint32_t)s0}.u32_0004(0u);
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+        xo[1] = z2f::bits(f21);
+        xo[2] = a2;
+        xo[3] = a3;
+        xo[4] = t0;
+        xo[5] = t1;
+        xo[6] = t2;
+        xo[7] = t3;
+    }
+    io_h3 = h3;
     return v0;
     __builtin_unreachable();
 }
@@ -158736,6 +163336,106 @@ L_13ebf04:;
     __builtin_unreachable();
 }
 
+// init_camera_place_status (0x1413230): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void init_camera_place_status(uint64_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f12 = 0.0f;
+    float f13 = 0.0f;
+    uint32_t v0 = 0;
+    uint64_t a2 = 0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    v0 = 0xFFFFFFFFu;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    S8528{(uint32_t)s0}.u32_0010(v0);
+    S8528{(uint32_t)s0}.u32_0000(0u);
+    S8528{(uint32_t)s0}.u32_0004(0u);
+    S8528{(uint32_t)s0}.u32_0008(0u);
+    S8528{(uint32_t)s0}.u32_000c(0u);
+    S8528{(uint32_t)s0}.u32_0014(0u);
+    v0 = gamecore_sub_01413708(S8528{(uint32_t)((uint32_t)a0)});
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 208))));
+    GAMEUTIL_constructor_col_plane_info_filter(a0, h2, h3);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 336))));
+    {
+        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
+        GAMEUTIL_constructor_col_plane_info_filter(a0, h2, h3, a7c);
+        f12 = z2f::flt((uint32_t)a7c[0]);
+        f13 = z2f::flt((uint32_t)a7c[1]);
+        a2 = a7c[3];
+        if (xo)
+        {
+            xo[0] = z2f::bits(f12);
+            xo[1] = z2f::bits(f13);
+            xo[2] = a2;
+        }
+        io_h2 = h2;
+        io_h3 = h3;
+        return;
+    }
+    __builtin_unreachable();
+}
+
+// CAM_reset_slope_cntrl (0x14141a0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF CAM_reset_slope_cntrl(uint64_t a0, float f20, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h5, uint64_t *xo)
+{
+    float f12 = 0.0f;
+    float f13 = 0.0f;
+    float f14 = 0.0f;
+    float f15 = 0.0f;
+    uint32_t at = 0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h5 = io_h5;
+    at = 0x38D10000u;
+    at = at | 0xB717u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f12, &bits, sizeof(bits));
+    }
+    {
+        (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
+        constructor_double_spring_interp_cntrl_x7(a0, f12, f20, a7c);
+        f14 = z2f::flt((uint32_t)a7c[1]);
+        f15 = z2f::flt((uint32_t)a7c[2]);
+        f20 = z2f::flt((uint32_t)a7c[3]);
+    }
+    S2874{(uint32_t)s0}.u32_0020(0u);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 64))));
+    arena::stb<uint32_t>((uint32_t)s0, 36, 0u);
+    S2874{(uint32_t)s0}.u32_0028(0u);
+    S2874{(uint32_t)s0}.u32_002c(0u);
+    S2874{(uint32_t)s0}.u32_0030(0u);
+    S2874{(uint32_t)s0}.u32_0034(0u);
+    arena::stb<uint32_t>((uint32_t)s0, 56, 0u);
+    GAMEUTIL_constructor_col_plane_info_filter(a0, h2, h3);
+    {
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 192))));
+        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
+        GAMEUTIL_constructor_col_plane_info_filter(a0, h2, h3, a7c);
+        f13 = z2f::flt((uint32_t)a7c[1]);
+    }
+    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+    {
+        if (xo)
+        {
+            xo[0] = z2f::bits(f13);
+            xo[1] = z2f::bits(f14);
+            xo[2] = z2f::bits(f15);
+            xo[3] = z2f::bits(f20);
+        }
+        const RetVF a4_t = gamecore_sub_01413720(S2874{(uint32_t)((uint32_t)a0)}, h2, h3, h5);
+        io_h2 = h2;
+        io_h3 = h3;
+        io_h5 = h5;
+        return a4_t;
+    }
+    __builtin_unreachable();
+}
+
 // calcTurnTime2 (0x1437df8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF calcTurnTime2(uint64_t a0, uint32_t sp, float f12, float f20, float f21, float f22, float f23, float f24, uint64_t *xo)
 {
@@ -158840,6 +163540,109 @@ inline uint64_t SCRConditionDamagedType(uint64_t v0, uint64_t a0, uint64_t t0, f
         return v0;
     }
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRConditionDamagedWeaponType (0x1456440): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRConditionDamagedWeaponType(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint64_t v1 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t s0 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    v0 = GetDamageClass(w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 3))));
+        if (!c)
+        {
+            (a0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 0))));
+            {
+                const bool c = (int64_t)(int32_t)a0 != (int64_t)v0;
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                if (c)
+                {
+                    io_h2 = h2;
+                    return v0;
+                }
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+            if (!((int64_t)s0 != (int64_t)v0))
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 96))));
+                {
+                    const bool c = (int64_t)v0 == (int64_t)s0;
+                    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                        (v0 = (uint64_t)((uint64_t)Z2_SX64(v1) + (uint64_t)0ULL));
+                        io_h2 = h2;
+                        return v0;
+                    }
+                }
+                if ((int64_t)v0 != (int64_t)(int32_t)a0)
+                {
+                    (v0 = (uint64_t)((uint64_t)Z2_SX64(v1) + (uint64_t)0ULL));
+                    io_h2 = h2;
+                    return v0;
+                }
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                (v0 = (uint64_t)((uint64_t)Z2_SX64(v1) + (uint64_t)0ULL));
+                io_h2 = h2;
+                return v0;
+            }
+            if ((int64_t)s0 != 0)
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 96))));
+                (v0 = (uint64_t)(s0 ^ v0));
+                (v0 = (uint64_t)(((uint64_t)v0 < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
+                io_h2 = h2;
+                return v0;
+            }
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 96))));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 5))));
+            {
+                const bool c = (int64_t)v1 == (int64_t)v0;
+                a0 = 0u;
+                if (!c)
+                {
+                    if ((int64_t)v1 == 0)
+                    {
+                        a0 = 1u;
+                        (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+                        io_h2 = h2;
+                        return v0;
+                    }
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+                    if ((int64_t)v1 == (int64_t)v0)
+                    {
+                        a0 = 1u;
+                        (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+                        io_h2 = h2;
+                        return v0;
+                    }
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                    if ((int64_t)v1 != (int64_t)v0)
+                    {
+                        (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+                        io_h2 = h2;
+                        return v0;
+                    }
+                }
+            }
+            a0 = 1u;
+            (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
     io_h2 = h2;
     return v0;
     __builtin_unreachable();
@@ -159427,6 +164230,151 @@ inline RetVF gamecore_sub_01410EE8(uint64_t a0, uint64_t a2, uint32_t sp, float 
             xo[9] = z2f::bits(f25);
             xo[10] = z2f::bits(f26);
         }
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
+// is_pass_camera_etc_condition (0x14119e8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t is_pass_camera_etc_condition(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h3, uint64_t & io_h4, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint64_t a2 = 0;
+    uint64_t a3 = 0;
+    uint64_t h3 = io_h3;
+    uint64_t h4 = io_h4;
+    uint64_t h5 = io_h5;
+    bool a3xw0 = false;
+    bool a3xw2 = false;
+    (v0 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)12) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 2))));
+            v1 = g::a_01470000;
+            (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+            v1 = arena::lda<uint32_t>(v1 - 0x3CB0u);
+            {
+                const uint32_t a5_jt = v1;
+                switch (a5_jt) { case g::a_01411a18: goto L_1411a18; case g::a_01411a20: goto L_1411a20; case g::a_01411a28: goto L_1411a28; case g::a_01411a30: goto L_1411a30; case g::a_01411a40: goto L_1411a40; case g::a_01411a48: goto L_1411a48; case g::a_01411a50: goto L_1411a50; case g::a_01411a58: goto L_1411a58; case g::a_01411a68: goto L_1411a68; case g::a_01411a7c: goto L_1411a7c; case g::a_01411a88: goto L_1411a88; case g::a_01411a90: goto L_1411a90; default: z2f::badJump(g::a_01411a0c, a5_jt); }
+            }
+L_1411a18:;
+            (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            goto L_1411a98;
+L_1411a20:;
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a1}.u32_0000())));
+            goto L_1411a98;
+L_1411a28:;
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a1}.u32_0004())));
+            goto L_1411a98;
+L_1411a30:;
+            {
+                uint64_t a7c[3] = {0u, 0u, 0u};
+                v0 = GAMEUTIL_is_boss_booting(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, h3, h4, h5, a7c);
+                a1 = a7c[0];
+                a3 = a7c[2];
+                a3xw0 = true;
+                a3xw2 = true;
+            }
+            (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+            goto L_1411a98;
+L_1411a40:;
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a1}.u32_0008())));
+            goto L_1411a98;
+L_1411a48:;
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a1}.u32_000c())));
+            goto L_1411a98;
+L_1411a50:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a1}.u32_000c())));
+            goto L_1411a94;
+L_1411a58:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+            goto L_1411a70;
+L_1411a68:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+L_1411a70:;
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 24120))));
+            if ((int64_t)(int32_t)v1 != (int64_t)a0)
+            {
+                goto L_1411a9c;
+            }
+L_1411a7c:;
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+            goto L_1411a98;
+L_1411a88:;
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a1}.u32_0010())));
+            goto L_1411a98;
+L_1411a90:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a1}.u32_0010())));
+L_1411a94:;
+            (a2 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
+        }
+    }
+L_1411a98:;
+L_1411a9c:;
+    (v0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = a1;
+        }
+        xo[1] = a2;
+        if (a3xw2)
+        {
+            xo[2] = a3;
+        }
+    }
+    io_h3 = h3;
+    io_h4 = h4;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRConditionAttacked (0x14563d8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SCRConditionAttacked(uint64_t w64_v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v0 = (uint32_t)w64_v0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    {
+        const uint64_t a4_t = nico_GetCharacterAttackedFlag(w64_v0, w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+        io_h2 = h2;
+        return a4_t;
+    }
+    __builtin_unreachable();
+}
+
+// is_hit_leave_plane_game_camera (0x1425090): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t is_hit_leave_plane_game_camera(uint32_t a0, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h3, uint64_t & io_h4, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    uint64_t h3 = io_h3;
+    uint64_t h4 = io_h4;
+    uint64_t h5 = io_h5;
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a0, 16))));
+    a0 = 3u;
+    {
+        uint64_t a7c[3] = {a1, 0u, a3};
+        const uint64_t a7_t = is_pass_camera_etc_condition(z2f::sx64(a0), a1, f12, f13, f14, f15, f16, f17, f18, f19, h3, h4, h5, a7c);
+        a1 = a7c[0];
+        a2 = a7c[1];
+        a3 = a7c[2];
+        if (xo)
+        {
+            xo[0] = a1;
+            xo[1] = a2;
+            xo[2] = a3;
+        }
+        io_h3 = h3;
+        io_h4 = h4;
         return a7_t;
     }
     __builtin_unreachable();
@@ -160863,6 +165811,23 @@ L_146272c:;
     io_h2 = h2;
     io_h3 = h3;
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// ps2___make_dp (0x125870): native of the A8 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t ps2___make_dp(uint64_t a0, uint32_t a1, uint64_t w64_a2, uint64_t a3, uint32_t sp)
+{
+    uint64_t v0 = 0;
+    uint32_t a2 = (uint32_t)w64_a2;
+    sp = sp - 0x30u;
+    arena::stb<uint32_t>(sp, 0, (uint32_t)a0);
+    (a0 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
+    arena::stb<uint32_t>(sp, 4, a1);
+    arena::stb<uint32_t>(sp, 8, a2);
+    arena::stb<uint64_t>(sp, 16, a3);
+    v0 = ps2___pack_d(a0, w64_a2);
+    sp = sp + 0x30u;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -163805,6 +168770,180 @@ inline void UpdateLayoutClassPastGeometry(uint64_t a0, uint64_t a3, uint64_t t0,
         io_h9 = h9;
         return;
     }
+    __builtin_unreachable();
+}
+
+// ps2__CalcCollisionMultiDepSurfBoundary (0x1124368): native of the A8 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF ps2__CalcCollisionMultiDepSurfBoundary(uint64_t a0, uint64_t a2, uint64_t a3, uint64_t w64_t0, uint64_t t1, uint64_t t2, uint64_t t3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t  io_h8, uint64_t & io_h11, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint64_t a1 = 0;
+    uint32_t t0 = (uint32_t)w64_t0;
+    uint64_t s0 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf4 = io_vf4;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    a4::vec4 vf29 = io_vf29;
+    a4::vec4 vf30 = io_vf30;
+    a4::vec4 vf31 = io_vf31;
+    a4::vec4 vacc = io_vacc;
+    uint64_t h8 = io_h8;
+    uint64_t h11 = io_h11;
+    sp = sp - 0x20u;
+    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    {
+        (a0 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
+        uint64_t a7c[7] = {0u, a2, a3, 0u, t1, t2, t3};
+        v0 = manager_sub_01116108(a0, a1, a2, a3, w64_t0, t1, t2, t3, z2f::sx64(sp), f12, f13, f14, f15, f16, f17, f18, f19, vf8, vf10, vf14, vf15, vf16, vf17, vf29, vf30, vf31, vacc, h11, a7c);
+        a2 = a7c[1];
+        a3 = a7c[2];
+        t1 = a7c[4];
+        t2 = a7c[5];
+        t3 = a7c[6];
+    }
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16042 << 16))));
+    at = at | 0xAAAAu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 0))));
+    v1 = arena::ldb<uint32_t>(sp, 4);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 8))));
+    vf4 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
+    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu));
+    t0 = z2f::bits(f0);
+    vf8 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
+    {
+        a4::vec4 res = a4v::add(vf4, vf5);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 0>(vf7, vf6);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 0>(vf7, a4v::bcast<0>(vf8));
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::subK<0, 1>(vf4, vf7);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf4 = a4v::blend(vf4, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 1>(vf4, vf4);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf4 = a4v::blend(vf4, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf4, a4v::bcast<1>(vf4));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf4 = a4v::blendv_ps(vf4, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf4, a4v::bcast<2>(vf4));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf4 = a4v::blendv_ps(vf4, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::subK<0, 1>(vf5, vf7);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 1>(vf5, vf5);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<1>(vf5));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<2>(vf5));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::max_ps(vf4, a4v::bcast<0>(vf5));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::subK<0, 1>(vf6, vf7);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 1>(vf6, vf6);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf6, a4v::bcast<1>(vf6));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf6, a4v::bcast<2>(vf6));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::max_ps(vf8, a4v::bcast<0>(vf6));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 0>(vf0, a4v::bcast<0>(vf8));
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf7));
+    sp = sp + 0x20u;
+    if (xo)
+    {
+        xo[0] = a2;
+        xo[1] = a3;
+        xo[2] = z2f::sx64(t0);
+        xo[3] = t1;
+        xo[4] = t2;
+        xo[5] = t3;
+    }
+    io_vf4 = vf4;
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vf10 = vf10;
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vf17 = vf17;
+    io_vf29 = vf29;
+    io_vf30 = vf30;
+    io_vf31 = vf31;
+    io_vacc = vacc;
+    io_h11 = h11;
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -179599,6 +184738,70 @@ inline RetVF iosRotMatrixZ(uint64_t a0, uint32_t sp, float f12, float f13, float
     __builtin_unreachable();
 }
 
+// SetQuaternionByAxisRotateVExact (0x1bbd68): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF SetQuaternionByAxisRotateVExact(uint64_t w64_a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2)
+{
+    float f0 = 0.0f;
+    uint32_t v0 = 0;
+    uint32_t a0 = (uint32_t)w64_a0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    sp = sp - 0x20u;
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::mul(vf5, vf5);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
+        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+    }
+    {
+        float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
+        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
+        vq = a4v::rsqrt(vstat, fs, ft);
+    }
+    {
+        a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq));
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
+    (a1 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
+    {
+        const RetVF a2_r = SetQuaternionByAxisRotateVWithNoRegularizeRadian(w64_a0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, vf5, vf6, h2);
+        v0 = (uint32_t)a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    sp = sp + 0x20u;
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
 // iosGetTan (0x1be228): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
 inline float iosGetTan(uint64_t a0, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
@@ -187487,6 +192690,25 @@ L_107e98c:;
     __builtin_unreachable();
 }
 
+// GAMEUTIL_get_yaw_matrix (0x10813e0): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF GAMEUTIL_get_yaw_matrix(uint64_t w64_a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint64_t h6 = io_h6;
+    uint64_t h7 = io_h7;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    {
+        const RetVF a4_t = iosRotMatrixY(w64_a0, (uint32_t)(sp + 0x0u), f12, f13, f14, f15, f16, f17, f18, f19, h6, h7, h8, h9);
+        io_h6 = h6;
+        io_h7 = h7;
+        io_h8 = h8;
+        io_h9 = h9;
+        return a4_t;
+    }
+    __builtin_unreachable();
+}
+
 // GAMEUTIL_get_direction_by_yaw (0x10814f8): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF GAMEUTIL_get_direction_by_yaw(uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
 {
@@ -189867,6 +195089,114 @@ inline RetVF gamecore_sub_013E1AC0(uint64_t a0, uint64_t a1, uint64_t a2, uint32
     __builtin_unreachable();
 }
 
+// get_yaw_pitch_camera_target_lost_angle (0x1414de8): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t get_yaw_pitch_camera_target_lost_angle(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t w64_a3, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
+{
+    float f1 = 0.0f;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a3 = (uint32_t)w64_a3;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool fcc = false;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h8 = io_h8;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    sp = sp - 0x20u;
+    (t1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    arena::stb<uint32_t>((uint32_t)t2, 0, z2f::bits(f12));
+    (t0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    arena::stb<uint32_t>((uint32_t)t1, 0, z2f::bits(f13));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    (v1 = (uint32_t)((int32_t)((int32_t)S8597{(uint32_t)t0}.u32_0000())));
+    {
+        const bool c = (int64_t)(int32_t)v1 != (int64_t)v0;
+        (a1 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
+        if (c)
+        {
+            goto L_1414e28;
+        }
+    }
+    {
+        uint64_t a7c[5] = {(uint64_t)z2f::bits(f0), (uint64_t)z2f::bits(f12), (uint64_t)z2f::bits(f20), t1, t2};
+        v0 = gamecore_sub_01415388(a0, a1, a2, w64_a3, sp, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vf8, vacc, vq, vstat, h2, h8, a7c);
+        f0 = z2f::flt((uint32_t)a7c[0]);
+        f12 = z2f::flt((uint32_t)a7c[1]);
+        f20 = z2f::flt((uint32_t)a7c[2]);
+        t1 = a7c[3];
+        t2 = a7c[4];
+        a3xw0 = true;
+        a3xw1 = true;
+        a3xw2 = true;
+    }
+L_1414e1c:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    goto L_1414e54;
+L_1414e28:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+    {
+        const bool c = (int64_t)(int32_t)v1 != (int64_t)v0;
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)t0, 32));
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)t2, 0, z2f::bits(f0));
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)t0, 36));
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)t1, 0));
+            a3xw0 = true;
+            fcc = pf::lt(f1, f0);
+            if (fcc)
+            {
+                arena::stb<uint32_t>((uint32_t)t1, 0, z2f::bits(f1));
+                goto L_1414e1c;
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        }
+    }
+L_1414e54:;
+    sp = sp + 0x20u;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        if (a3xw1)
+        {
+            xo[1] = z2f::bits(f12);
+        }
+        if (a3xw2)
+        {
+            xo[2] = z2f::bits(f20);
+        }
+        xo[3] = t1;
+        xo[4] = t2;
+    }
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // gamecore_sub_01439C78 (0x1439c78): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF gamecore_sub_01439C78(uint64_t a0, uint64_t a1, uint64_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h4, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
 {
@@ -191647,6 +196977,304 @@ L_107e0ac:;
     io_vf16 = vf16;
     io_vacc = vacc;
     io_h2 = h2;
+    io_h6 = h6;
+    io_h7 = h7;
+    io_h8 = h8;
+    io_h9 = h9;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// GAMEUTIL_act_pitch_rot_limit_clip (0x107e5e8): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF GAMEUTIL_act_pitch_rot_limit_clip(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t w64_a2, uint64_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9)
+{
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v1 = 0;
+    uint32_t a2 = (uint32_t)w64_a2;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    bool fcc = false;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vacc = io_vacc;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h6 = io_h6;
+    uint64_t h7 = io_h7;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967184))));
+    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    arena::stb<uint32_t>((uint32_t)sp, 104, z2f::bits(f22));
+    f22 = ((float)(f14));
+    arena::stb<uint32_t>((uint32_t)sp, 96, z2f::bits(f21));
+    arena::stb<uint32_t>((uint32_t)sp, 88, z2f::bits(f20));
+    {
+        f21 = ((float)(f13));
+        uint64_t a7c[10] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = GAMEUTIL_act_pitch_rot(a0, (uint32_t)a1, w64_a2, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, vf0, vf8, vf10, vf14, vf15, vf16, vacc, h2, h3, h6, h7, h8, h9, a7c);
+            v0 = a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f21 = z2f::flt((uint32_t)a7c[1]);
+        f22 = z2f::flt((uint32_t)a7c[2]);
+    }
+    f12 = S2611{(uint32_t)s1}.f32_0008();
+    f20 = 0.0f;
+    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    f0 = lib::acosExact(f12);
+    f1 = ((float)(f0));
+    f0 = S2611{(uint32_t)s1}.f32_0004();
+    fcc = pf::lt(f0, f20);
+    if (fcc)
+    {
+        f1 = (-(float)(f1));
+    }
+    at = 0x3FBD0000u;
+    at = at | 0xE44Eu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    fcc = pf::lt(f0, f1);
+    if (fcc)
+    {
+        f1 = ((float)(f0));
+    }
+    else
+    {
+        at = 0xBFBD0000u;
+        at = at | 0xE44Eu;
+        {
+            uint32_t bits = z2f::opq(at);
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        fcc = pf::lt(f1, f0);
+        if (fcc)
+        {
+            f1 = ((float)(f0));
+        }
+    }
+    fcc = pf::lt(f21, f1);
+    {
+        const bool c = !fcc;
+        f12 = ((float)(f21));
+        if (c)
+        {
+            fcc = pf::lt(f1, f22);
+            {
+                const bool c = !fcc;
+                (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+                if (c)
+                {
+                    goto L_107e7cc;
+                }
+            }
+            f0 = 0.0f;
+            f12 = ((float)(f22));
+            at = 0x38D10000u;
+            at = at | 0xB717u;
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            fcc = pf::lt(f12, f0);
+            if (!fcc)
+            {
+                goto L_107e740;
+            }
+            f0 = (-(float)(f12));
+            fcc = pf::le(f0, f1);
+            if (fcc)
+            {
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                goto L_107e750;
+            }
+            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            goto L_107e750;
+        }
+    }
+    f0 = 0.0f;
+    at = 0x38D10000u;
+    at = at | 0xB717u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    fcc = pf::lt(f12, f0);
+    if (fcc)
+    {
+        f0 = (-(float)(f12));
+        fcc = pf::le(f0, f1);
+        if (fcc)
+        {
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+            goto L_107e6b8;
+        }
+        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    }
+    else
+    {
+        fcc = pf::le(f12, f1);
+        if (!fcc)
+        {
+            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+        else
+        {
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        }
+    }
+L_107e6b8:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    if ((int64_t)v1 == (int64_t)v0)
+    {
+        {
+            const uint32_t _dynInsn = g::u32_0107e6c0();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        goto L_107e75c;
+    }
+    at = 0x3FBD0000u;
+    at = at | 0xE44Eu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    fcc = pf::lt(f0, f21);
+    if (fcc)
+    {
+        f12 = ((float)(f0));
+        goto L_107e7a4;
+    }
+    at = 0xBFBD0000u;
+    at = at | 0xE44Eu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    fcc = pf::lt(f21, f0);
+    goto L_107e798;
+L_107e740:;
+    fcc = pf::le(f12, f1);
+    if (!fcc)
+    {
+        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    }
+    else
+    {
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    }
+L_107e750:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    {
+        const bool c = (int64_t)v1 != (int64_t)v0;
+        {
+            const uint32_t _dynInsn = g::u32_0107e758();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (c)
+        {
+            goto L_107e770;
+        }
+    }
+L_107e75c:;
+    {
+        const uint32_t _dynInsn = g::u32_0107e75c();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+    }
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    goto L_107e7c4;
+L_107e770:;
+    at = 0x3FBD0000u;
+    at = at | 0xE44Eu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    fcc = pf::lt(f0, f22);
+    if (fcc)
+    {
+        f12 = ((float)(f0));
+        goto L_107e7a4;
+    }
+    at = 0xBFBD0000u;
+    at = at | 0xE44Eu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    fcc = pf::lt(f22, f0);
+L_107e798:;
+    if (!fcc)
+    {
+        f12 = (-(float)(f12));
+        goto L_107e7a8;
+    }
+    f12 = ((float)(f0));
+L_107e7a4:;
+    f12 = (-(float)(f12));
+L_107e7a8:;
+    (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
+    {
+        const RetVF a2_r = iosRotMatrixX(a0, (uint32_t)sp, f12, f13, f14, f15, f16, f17, f18, f19, h6, h7, h8, h9);
+        v0 = a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    {
+        const uint32_t _dynInsn = g::u32_0107e7b0();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a2 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    {
+        const uint32_t _dynInsn = g::u32_0107e7b8();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, _dynSimm))));
+    }
+    (a1 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
+    iosApplyRotMatrix((uint32_t)a0, (uint32_t)a1, a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc);
+L_107e7c4:;
+    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    (v0 = (uint64_t)((uint64_t)Z2_SX64(s0) + (uint64_t)0ULL));
+L_107e7cc:;
+    f22 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 104));
+    f21 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 96));
+    f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 88));
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 112))));
+    io_vf8 = vf8;
+    io_vf10 = vf10;
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vacc = vacc;
+    io_h2 = h2;
+    io_h3 = h3;
     io_h6 = h6;
     io_h7 = h7;
     io_h8 = h8;
@@ -194350,6 +199978,250 @@ inline uint32_t update_by_yaw_pitch_mode_common_camera_data(uint64_t a0, uint32_
         io_h9 = h9;
         return a7_t;
     }
+    __builtin_unreachable();
+}
+
+// GAMEUTIL_get_move_radi_pitch_dir (0x10824a0): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF GAMEUTIL_get_move_radi_pitch_dir(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t w64_t1, uint32_t sp, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9)
+{
+    float f0 = 0.0f;
+    float f12 = 0.0f;
+    float f13 = 0.0f;
+    float f14 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v1 = 0;
+    uint64_t a3 = 0;
+    uint32_t t1 = (uint32_t)w64_t1;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vacc = io_vacc;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h6 = io_h6;
+    uint64_t h7 = io_h7;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    uint8_t a2fr[32];
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16317 << 16))));
+    at = at | 0xE44Eu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f13, &bits, sizeof(bits));
+    }
+    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f20));
+    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    f20 = 0.0f;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    at = 0xBFBD0000u;
+    at = at | 0xE44Eu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f14, &bits, sizeof(bits));
+    }
+    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    f12 = ((float)(f20));
+    {
+        (a2 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        uint64_t a7c[11] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = GAMEUTIL_get_rot_dir_for_near_to_aim_pitch_dir(a0, a1, a2, a3, w64_t1, (uint32_t)(sp + 0xFFFFFFE0u), f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, vf0, vf5, vf6, vf7, vf8, vf10, vf14, vf15, vf16, vacc, h2, h3, h6, h7, h8, h9, a7c);
+            v0 = a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f20 = z2f::flt((uint32_t)a7c[2]);
+    }
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    {
+        const bool c = (int64_t)v1 != (int64_t)v0;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+        if (!c)
+        {
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mul(vf5, vf6);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6));
+                vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f12, &bits, sizeof(bits));
+            }
+            f0 = lib::acosExact(f12);
+        }
+        else
+        {
+            {
+                const bool c = (int64_t)v1 != (int64_t)a0;
+                f0 = ((float)(f20));
+                if (!c)
+                {
+                    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu));
+                    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu));
+                    {
+                        a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
+                        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+                    }
+                    {
+                        a4::vec4 res = a4v::mul(vf5, vf6);
+                        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                        vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
+                    }
+                    {
+                        a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6));
+                        vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
+                    }
+                    {
+                        a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6));
+                        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                        vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
+                    }
+                    {
+                        a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6));
+                        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                    }
+                    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+                    {
+                        uint32_t bits = (uint32_t)v0;
+                        std::memcpy(&f12, &bits, sizeof(bits));
+                    }
+                    f0 = lib::acosExact(f12);
+                    f0 = (-(float)(f0));
+                }
+            }
+        }
+    }
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vf10 = vf10;
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vacc = vacc;
+    io_h2 = h2;
+    io_h3 = h3;
+    io_h6 = h6;
+    io_h7 = h7;
+    io_h8 = h8;
+    io_h9 = h9;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// gamecore_sub_01415128 (0x1415128): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF gamecore_sub_01415128(uint64_t v0, uint64_t w64_a0, uint64_t w64_a1, uint64_t w64_a2, uint64_t a3, uint32_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint32_t a2 = (uint32_t)w64_a2;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf11 = io_vf11;
+    a4::vec4 vf12 = io_vf12;
+    a4::vec4 vf13 = io_vf13;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h6 = io_h6;
+    uint64_t h7 = io_h7;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    sp = sp - 0x20u;
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t0, 0)) & ~0xFu));
+    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a3, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::sub(vf5, vf6);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
+    {
+        (a3 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
+        uint64_t a7c[1] = {0u};
+        {
+            const RetVF a2_r = gamecore_sub_01415158(v0, w64_a0, w64_a1, w64_a2, a3, z2f::sx64(sp), f12, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vf8, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vacc, vq, vstat, h2, h3, h6, h7, h8, h9, a7c);
+            v0 = a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f20 = z2f::flt((uint32_t)a7c[0]);
+    }
+    sp = sp + 0x20u;
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+    }
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vf10 = vf10;
+    io_vf11 = vf11;
+    io_vf12 = vf12;
+    io_vf13 = vf13;
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vf17 = vf17;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    io_h2 = h2;
+    io_h3 = h3;
+    io_h6 = h6;
+    io_h7 = h7;
+    io_h8 = h8;
+    io_h9 = h9;
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -201586,6 +207458,88 @@ inline RetVF GetRateInOutEllipticalSphereVolume(uint64_t a0, uint64_t a1, uint64
     __builtin_unreachable();
 }
 
+// create_original_view_matrix (0x1162f20): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t create_original_view_matrix(uint64_t w64_a0, uint64_t w64_a1, uint64_t a2, uint64_t w64_a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint32_t a3 = (uint32_t)w64_a3;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    uint64_t t3 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf1 = io_vf1;
+    a4::vec4 vf2 = io_vf2;
+    a4::vec4 vf3 = io_vf3;
+    a4::vec4 vf4 = io_vf4;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf9 = io_vf9;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    uint64_t h10 = io_h10;
+    uint64_t h11 = io_h11;
+    uint64_t h12 = io_h12;
+    uint64_t h13 = io_h13;
+    uint64_t h14 = io_h14;
+    uint64_t h15 = io_h15;
+    {
+        uint64_t a7c[5] = {0u, 0u, 0u, 0u, 0u};
+        const uint64_t a7_t = iosSetCameraMatrix(w64_a0, w64_a1, a2, w64_a3, z2f::sx64((uint32_t)(sp + 0x0u)), vf0, vf1, vf2, vf3, vf4, vf5, vf6, vf7, vf8, vf9, vf14, vf15, vf16, vf17, vacc, vq, vstat, h2, h8, h9, h10, h11, h12, h13, h14, h15, a7c);
+        a2 = a7c[0];
+        t0 = a7c[1];
+        t1 = a7c[2];
+        t2 = a7c[3];
+        t3 = a7c[4];
+        if (xo)
+        {
+            xo[0] = a2;
+            xo[1] = t0;
+            xo[2] = t1;
+            xo[3] = t2;
+            xo[4] = t3;
+        }
+        io_vf1 = vf1;
+        io_vf2 = vf2;
+        io_vf3 = vf3;
+        io_vf4 = vf4;
+        io_vf5 = vf5;
+        io_vf6 = vf6;
+        io_vf7 = vf7;
+        io_vf8 = vf8;
+        io_vf9 = vf9;
+        io_vf14 = vf14;
+        io_vf15 = vf15;
+        io_vf16 = vf16;
+        io_vf17 = vf17;
+        io_vacc = vacc;
+        io_vq = vq;
+        io_vstat = vstat;
+        io_h2 = h2;
+        io_h8 = h8;
+        io_h9 = h9;
+        io_h10 = h10;
+        io_h11 = h11;
+        io_h12 = h12;
+        io_h13 = h13;
+        io_h14 = h14;
+        io_h15 = h15;
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
 // SCRGetTargetPosXZDirOnMyCtrlGeo (0x137c360): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF SCRGetTargetPosXZDirOnMyCtrlGeo(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h4, uint64_t  io_h5, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15)
 {
@@ -203925,6 +209879,766 @@ L_1462184:;
     f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 216));
     arena::stb<uint32_t>((uint32_t)v1, 0, (uint32_t)v0);
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 224))));
+    io_vf4 = vf4;
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vf9 = vf9;
+    io_vf10 = vf10;
+    io_vf11 = vf11;
+    io_vf12 = vf12;
+    io_vf13 = vf13;
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vf17 = vf17;
+    io_vf24 = vf24;
+    io_vf25 = vf25;
+    io_vf26 = vf26;
+    io_vf27 = vf27;
+    io_vf28 = vf28;
+    io_vf29 = vf29;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    io_h2 = h2;
+    io_h3 = h3;
+    io_h4 = h4;
+    io_h5 = h5;
+    io_h8 = h8;
+    io_h9 = h9;
+    io_h10 = h10;
+    io_h11 = h11;
+    io_h12 = h12;
+    io_h13 = h13;
+    io_h14 = h14;
+    io_h15 = h15;
+    return v0;
+    __builtin_unreachable();
+}
+
+// charrootdyn_getCharaFront_PlaneTopDifferenceXZAngle (0x10de130): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF charrootdyn_getCharaFront_PlaneTopDifferenceXZAngle(uint64_t a0, uint64_t w64_a1, uint64_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15)
+{
+    uint64_t v0 = 0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t s0 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf4 = io_vf4;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf11 = io_vf11;
+    a4::vec4 vf12 = io_vf12;
+    a4::vec4 vf13 = io_vf13;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    a4::vec4 vf24 = io_vf24;
+    a4::vec4 vf25 = io_vf25;
+    a4::vec4 vf26 = io_vf26;
+    a4::vec4 vf28 = io_vf28;
+    a4::vec4 vf29 = io_vf29;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    uint64_t h10 = io_h10;
+    uint64_t h11 = io_h11;
+    uint64_t h12 = io_h12;
+    uint64_t h13 = io_h13;
+    uint64_t h14 = io_h14;
+    uint64_t h15 = io_h15;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967248))));
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((uint64_t)Z2_SX64(sp) + (uint64_t)0ULL));
+    {
+        const RetVF a2_r = GetPlaneZTopYPlaneCoordQuaternion(a0, w64_a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, vf0, vf5, vf6, vf7, vacc, vq, vstat, h3);
+        v0 = a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
+    vf4 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::mul(vf4, vf4);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::shuffle_ps<0x39>(vf4, vf4);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mul(vf6, vf4);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::shuffle_ps<0x39>(vf6, vf6);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mul(vf6, vf4);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf8 = a4v::blend(vf8, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::subK<1, 1>(vf0, a4v::bcast<0>(vf5));
+        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::subK<1, 1>(vf6, a4v::bcast<1>(vf5));
+        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<3>(vf7));
+        a4::q128 mask = a4v::set_epi32(0, 0, -1, 0);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::subK<1, 1>(vf8, a4v::bcast<1>(vf8));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::subK<1, 1>(vf0, vf0);
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf0, vf0);
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 1>(vf6, a4v::bcast<3>(vf5));
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf6, a4v::bcast<3>(vf0));
+        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4v::castps_si128(vf6));
+    (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
+    {
+        const RetVF a2_r = GetTurnYAngleFromGlobalDir(a0, z2f::sx64(a1), sp, f0, f14, f15, f16, f17, f18, f19, vf0, vf5, vf7, vf8, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vf24, vf25, vf26, vf28, vf29, vacc, vq, vstat, h2, h8, h9, h10, h11, h12, h13, h14, h15);
+        v0 = a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 48))));
+    io_vf4 = vf4;
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vf10 = vf10;
+    io_vf11 = vf11;
+    io_vf12 = vf12;
+    io_vf13 = vf13;
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vf17 = vf17;
+    io_vf24 = vf24;
+    io_vf25 = vf25;
+    io_vf26 = vf26;
+    io_vf28 = vf28;
+    io_vf29 = vf29;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    io_h2 = h2;
+    io_h3 = h3;
+    io_h8 = h8;
+    io_h9 = h9;
+    io_h10 = h10;
+    io_h11 = h11;
+    io_h12 = h12;
+    io_h13 = h13;
+    io_h14 = h14;
+    io_h15 = h15;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// chkAttainExecLayout (0x1432ee0): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF chkAttainExecLayout(uint64_t w64_a0, uint64_t w64_a1, uint64_t a2, uint64_t a3, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2, uint64_t & io_h3, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
+{
+    float f12 = 0.0f;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    uint64_t t3 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf4 = io_vf4;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf11 = io_vf11;
+    a4::vec4 vf12 = io_vf12;
+    a4::vec4 vf13 = io_vf13;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    a4::vec4 vf24 = io_vf24;
+    a4::vec4 vf25 = io_vf25;
+    a4::vec4 vf26 = io_vf26;
+    a4::vec4 vf27 = io_vf27;
+    a4::vec4 vf28 = io_vf28;
+    a4::vec4 vf29 = io_vf29;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    uint64_t h10 = io_h10;
+    uint64_t h11 = io_h11;
+    uint64_t h12 = io_h12;
+    uint64_t h13 = io_h13;
+    uint64_t h14 = io_h14;
+    uint64_t h15 = io_h15;
+    (t0 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    {
+        const uint32_t _dynInsn = g::u32_01432eec();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    f12 = z2f::flt(0u);
+    {
+        const uint32_t _dynInsn = g::u32_01432ef4();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, _dynSimm))));
+    }
+    {
+        uint64_t a7c[13] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, a2, a3, 0u, 0u, 0u, 0u};
+        const RetVF a7_t = chkAttainExecOffsetData(w64_a0, w64_a1, a2, a3, t0, z2f::sx64((uint32_t)(sp + 0x0u)), f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, vf0, vf4, vf5, vf6, vf7, vf8, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vf24, vf25, vf26, vf27, vf28, vf29, vacc, vq, vstat, h2, h3, h8, h9, h10, h11, h12, h13, h14, h15, a7c);
+        f12 = z2f::flt((uint32_t)a7c[0]);
+        f13 = z2f::flt((uint32_t)a7c[1]);
+        f20 = z2f::flt((uint32_t)a7c[2]);
+        f21 = z2f::flt((uint32_t)a7c[3]);
+        f22 = z2f::flt((uint32_t)a7c[4]);
+        f23 = z2f::flt((uint32_t)a7c[5]);
+        a2 = a7c[7];
+        a3 = a7c[8];
+        t0 = a7c[9];
+        t1 = a7c[10];
+        t2 = a7c[11];
+        t3 = a7c[12];
+        if (xo)
+        {
+            xo[0] = z2f::bits(f12);
+            xo[1] = z2f::bits(f13);
+            xo[2] = z2f::bits(f20);
+            xo[3] = z2f::bits(f21);
+            xo[4] = z2f::bits(f22);
+            xo[5] = z2f::bits(f23);
+            xo[6] = a2;
+            xo[7] = a3;
+            xo[8] = t0;
+            xo[9] = t1;
+            xo[10] = t2;
+            xo[11] = t3;
+        }
+        io_vf4 = vf4;
+        io_vf5 = vf5;
+        io_vf6 = vf6;
+        io_vf7 = vf7;
+        io_vf8 = vf8;
+        io_vf10 = vf10;
+        io_vf11 = vf11;
+        io_vf12 = vf12;
+        io_vf13 = vf13;
+        io_vf14 = vf14;
+        io_vf15 = vf15;
+        io_vf16 = vf16;
+        io_vf17 = vf17;
+        io_vf24 = vf24;
+        io_vf25 = vf25;
+        io_vf26 = vf26;
+        io_vf27 = vf27;
+        io_vf28 = vf28;
+        io_vf29 = vf29;
+        io_vacc = vacc;
+        io_vq = vq;
+        io_vstat = vstat;
+        io_h3 = h3;
+        io_h8 = h8;
+        io_h9 = h9;
+        io_h10 = h10;
+        io_h11 = h11;
+        io_h12 = h12;
+        io_h13 = h13;
+        io_h14 = h14;
+        io_h15 = h15;
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
+// chkAttainExecOffsetRadius (0x1432f08): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF chkAttainExecOffsetRadius(uint64_t w64_a0, uint64_t w64_a1, uint64_t a2, uint64_t a3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2, uint64_t & io_h3, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
+{
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    uint64_t t3 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf4 = io_vf4;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf11 = io_vf11;
+    a4::vec4 vf12 = io_vf12;
+    a4::vec4 vf13 = io_vf13;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    a4::vec4 vf24 = io_vf24;
+    a4::vec4 vf25 = io_vf25;
+    a4::vec4 vf26 = io_vf26;
+    a4::vec4 vf27 = io_vf27;
+    a4::vec4 vf28 = io_vf28;
+    a4::vec4 vf29 = io_vf29;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    uint64_t h10 = io_h10;
+    uint64_t h11 = io_h11;
+    uint64_t h12 = io_h12;
+    uint64_t h13 = io_h13;
+    uint64_t h14 = io_h14;
+    uint64_t h15 = io_h15;
+    (t0 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    {
+        const uint32_t _dynInsn = g::u32_01432f14();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_01432f18();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, _dynSimm))));
+    }
+    {
+        uint64_t a7c[13] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, a2, a3, 0u, 0u, 0u, 0u};
+        const RetVF a7_t = chkAttainExecOffsetData(w64_a0, w64_a1, a2, a3, t0, z2f::sx64((uint32_t)(sp + 0x0u)), f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, vf0, vf4, vf5, vf6, vf7, vf8, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vf24, vf25, vf26, vf27, vf28, vf29, vacc, vq, vstat, h2, h3, h8, h9, h10, h11, h12, h13, h14, h15, a7c);
+        f12 = z2f::flt((uint32_t)a7c[0]);
+        f13 = z2f::flt((uint32_t)a7c[1]);
+        f20 = z2f::flt((uint32_t)a7c[2]);
+        f21 = z2f::flt((uint32_t)a7c[3]);
+        f22 = z2f::flt((uint32_t)a7c[4]);
+        f23 = z2f::flt((uint32_t)a7c[5]);
+        a2 = a7c[7];
+        a3 = a7c[8];
+        t0 = a7c[9];
+        t1 = a7c[10];
+        t2 = a7c[11];
+        t3 = a7c[12];
+        if (xo)
+        {
+            xo[0] = z2f::bits(f12);
+            xo[1] = z2f::bits(f13);
+            xo[2] = z2f::bits(f20);
+            xo[3] = z2f::bits(f21);
+            xo[4] = z2f::bits(f22);
+            xo[5] = z2f::bits(f23);
+            xo[6] = a2;
+            xo[7] = a3;
+            xo[8] = t0;
+            xo[9] = t1;
+            xo[10] = t2;
+            xo[11] = t3;
+        }
+        io_vf4 = vf4;
+        io_vf5 = vf5;
+        io_vf6 = vf6;
+        io_vf7 = vf7;
+        io_vf8 = vf8;
+        io_vf10 = vf10;
+        io_vf11 = vf11;
+        io_vf12 = vf12;
+        io_vf13 = vf13;
+        io_vf14 = vf14;
+        io_vf15 = vf15;
+        io_vf16 = vf16;
+        io_vf17 = vf17;
+        io_vf24 = vf24;
+        io_vf25 = vf25;
+        io_vf26 = vf26;
+        io_vf27 = vf27;
+        io_vf28 = vf28;
+        io_vf29 = vf29;
+        io_vacc = vacc;
+        io_vq = vq;
+        io_vstat = vstat;
+        io_h3 = h3;
+        io_h8 = h8;
+        io_h9 = h9;
+        io_h10 = h10;
+        io_h11 = h11;
+        io_h12 = h12;
+        io_h13 = h13;
+        io_h14 = h14;
+        io_h15 = h15;
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
+// chkAttainExecOffsetPos (0x1432f28): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF chkAttainExecOffsetPos(uint64_t w64_a0, uint64_t w64_a1, uint64_t w64_a2, uint64_t w64_a3, uint64_t w64_t0, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2, uint64_t & io_h3, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15)
+{
+    float f12 = 0.0f;
+    uint32_t a0 = (uint32_t)w64_a0;
+    uint32_t a1 = (uint32_t)w64_a1;
+    uint32_t a2 = (uint32_t)w64_a2;
+    uint32_t a3 = (uint32_t)w64_a3;
+    uint32_t t0 = (uint32_t)w64_t0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf4 = io_vf4;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf11 = io_vf11;
+    a4::vec4 vf12 = io_vf12;
+    a4::vec4 vf13 = io_vf13;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    a4::vec4 vf24 = io_vf24;
+    a4::vec4 vf25 = io_vf25;
+    a4::vec4 vf26 = io_vf26;
+    a4::vec4 vf27 = io_vf27;
+    a4::vec4 vf28 = io_vf28;
+    a4::vec4 vf29 = io_vf29;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    uint64_t h10 = io_h10;
+    uint64_t h11 = io_h11;
+    uint64_t h12 = io_h12;
+    uint64_t h13 = io_h13;
+    uint64_t h14 = io_h14;
+    uint64_t h15 = io_h15;
+    f12 = z2f::flt(0u);
+    {
+        const RetVF a4_t = chkAttainExecOffsetData(w64_a0, w64_a1, w64_a2, w64_a3, w64_t0, z2f::sx64((uint32_t)(sp + 0x0u)), f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, vf0, vf4, vf5, vf6, vf7, vf8, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vf24, vf25, vf26, vf27, vf28, vf29, vacc, vq, vstat, h2, h3, h8, h9, h10, h11, h12, h13, h14, h15);
+        io_vf4 = vf4;
+        io_vf5 = vf5;
+        io_vf6 = vf6;
+        io_vf7 = vf7;
+        io_vf8 = vf8;
+        io_vf10 = vf10;
+        io_vf11 = vf11;
+        io_vf12 = vf12;
+        io_vf13 = vf13;
+        io_vf14 = vf14;
+        io_vf15 = vf15;
+        io_vf16 = vf16;
+        io_vf17 = vf17;
+        io_vf24 = vf24;
+        io_vf25 = vf25;
+        io_vf26 = vf26;
+        io_vf27 = vf27;
+        io_vf28 = vf28;
+        io_vf29 = vf29;
+        io_vacc = vacc;
+        io_vq = vq;
+        io_vstat = vstat;
+        io_h3 = h3;
+        io_h8 = h8;
+        io_h9 = h9;
+        io_h10 = h10;
+        io_h11 = h11;
+        io_h12 = h12;
+        io_h13 = h13;
+        io_h14 = h14;
+        io_h15 = h15;
+        return a4_t;
+    }
+    __builtin_unreachable();
+}
+
+// nico_calcTailGenealogicalNodeTail (0x14621c8): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t nico_calcTailGenealogicalNodeTail(uint64_t v0, uint64_t a0, uint64_t w64_t2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h4, uint64_t & io_h5, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15)
+{
+    uint32_t v1 = 0;
+    uint64_t a1 = 0;
+    uint32_t t2 = (uint32_t)w64_t2;
+    uint32_t s0 = 0;
+    uint64_t s1 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf4 = io_vf4;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf9 = io_vf9;
+    a4::vec4 vf10 = io_vf10;
+    a4::vec4 vf11 = io_vf11;
+    a4::vec4 vf12 = io_vf12;
+    a4::vec4 vf13 = io_vf13;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    a4::vec4 vf24 = io_vf24;
+    a4::vec4 vf25 = io_vf25;
+    a4::vec4 vf26 = io_vf26;
+    a4::vec4 vf27 = io_vf27;
+    a4::vec4 vf28 = io_vf28;
+    a4::vec4 vf29 = io_vf29;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h4 = io_h4;
+    uint64_t h5 = io_h5;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    uint64_t h10 = io_h10;
+    uint64_t h11 = io_h11;
+    uint64_t h12 = io_h12;
+    uint64_t h13 = io_h13;
+    uint64_t h14 = io_h14;
+    uint64_t h15 = io_h15;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967184))));
+    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S9432{(uint32_t)s1}.u32_0000())));
+    v0 = GetCharacterClass(a0, h2, h5);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
+    (s0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4376))));
+    (v1 = (uint32_t)((int32_t)((int32_t)g::u32_01467404())));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 4294953904))));
+    (a1 = (uint64_t)(g::u64_0146cbb8()));
+    (v0 = (uint64_t)(g::u64_0146cbb0()));
+    v1 = v1 << 4;
+    v1 = v1 + s0;
+    arena::stb<uint64_t>((uint32_t)sp, 72, a1);
+    arena::stb<uint64_t>((uint32_t)sp, 64, v0);
+    (v0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, 640))));
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf12 = a4v::blendv_ps(vf12, res, a4v::castsi128_ps(mask));
+    }
+    vf11 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0);
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0);
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0);
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11);
+        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12);
+        a4::vec4 res = a4v::mulK<0, 1>(fs_yzx, ft_zxy);
+        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0);
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf11 = a4v::blendv_ps(vf11, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 1>(vf11, vf12);
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mulK<1, 1>(vf11, vf10);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11);
+        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf10, vf10);
+        a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy);
+        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11));
+        a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf13, vf13);
+        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12);
+        a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy);
+        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 1>(vf13, vf12);
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf17 = a4v::blendv_ps(vf17, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf15, vf15);
+        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12);
+        a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy);
+        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0);
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::subK<1, 1>(vf12, vf17);
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf14 = a4v::blend(vf14, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, 0);
+        vf17 = a4v::blendv_ps(vf17, vf14, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::q128 mask = a4v::set_epi32(0, 0, -1, 0);
+        vf14 = a4v::blendv_ps(vf14, vf16, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::q128 mask = a4v::set_epi32(0, 0, -1, 0);
+        vf16 = a4v::blendv_ps(vf16, vf15, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::q128 mask = a4v::set_epi32(0, 0, -1, 0);
+        vf15 = a4v::blendv_ps(vf15, vf17, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+        vf14 = a4v::blendv_ps(vf14, vf15, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+        vf15 = a4v::blendv_ps(vf15, vf16, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+        vf16 = a4v::blendv_ps(vf16, vf17, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu, a4v::castps_si128(vf14));
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 16)) & ~0xFu, a4v::castps_si128(vf15));
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 32)) & ~0xFu, a4v::castps_si128(vf16));
+    vf4 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+    {
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf4 = a4v::blendv_ps(vf4, vf0, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 48)) & ~0xFu, a4v::castps_si128(vf4));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 64))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 29700))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_01467404())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 4))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, s0))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 656))));
+    vf8 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)sp, 0)) & ~0xFu));
+    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)sp, 16)) & ~0xFu));
+    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)sp, 32)) & ~0xFu));
+    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)sp, 48)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf8));
+        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf8));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf8));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf8));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu, a4v::castps_si128(vf10));
+    (v1 = (uint32_t)((int32_t)((int32_t)g::u32_01467404())));
+    v1 = v1 << 4;
+    v1 = v1 + s0;
+    v1 = v1 + 0x10u;
+    arena::stq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu, a4v::castps_si128(vf0));
+    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    v0 = nico_calcTailGenealogicalNodeNext(v0, a0, w64_t2, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf4, vf5, vf6, vf7, vf8, vf9, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vf24, vf25, vf26, vf27, vf28, vf29, vacc, vq, vstat, h2, h3, h4, h5, h8, h9, h10, h11, h12, h13, h14, h15);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    arena::stb<uint32_t>(s0, 960, (uint32_t)v0);
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 112))));
     io_vf4 = vf4;
     io_vf5 = vf5;
     io_vf6 = vf6;

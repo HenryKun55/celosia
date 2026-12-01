@@ -125,7 +125,7 @@ def parse_sig(line):
         pm = re.match(r'^(uint32_t|uint64_t|float) (\w+)$', p)
         if not pm:
             return None
-        if pm.group(2) not in REGNUM and not re.match(r'^f\d+$', pm.group(2)):
+        if pm.group(2) not in REGNUM and not re.match(r'^f\d+$', pm.group(2)) and not (re.match(r'^w64_(\w+)$', pm.group(2)) and pm.group(2)[4:] in REGNUM):
             return None
         params.append((pm.group(1), pm.group(2)))
     if xo and params[-1][1] != 'xo':
@@ -964,10 +964,15 @@ def kill_entry(r):
             L.append('    k.sp(%s);' % p)
         elif t == 'float':
             L.append('    k.f(%d, %s);' % (int(p[1:]), p))
+        elif p.startswith('w64_'):
+            continue
         elif t == 'uint32_t':
             L.append('    k.g(%d, z2f::sx64(%s));' % (REGNUM[p], p))
         else:
             L.append('    k.g(%d, %s);' % (REGNUM[p], p))
+    for t, p in r['params']:
+        if p.startswith('w64_'):
+            L.append('    k.g(%d, %s); // the full 64-bit register' % (REGNUM[p[4:]], p))
     for t, p in io:
         L.append('    k.%s;' % io_set(p))
     # the check's native leg works on copies of the in / out references
