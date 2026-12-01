@@ -62,7 +62,7 @@ namespace s11rt
     struct Stats
     {
         uint64_t signalFast = 0, signalSlow = 0;
-        uint64_t motionHost = 0, motionFallback = 0, motionChecks = 0, motionDiffer = 0, motionWorker = 0, motionUnwound = 0, motionPacked = 0;
+        uint64_t motionHost = 0, motionFallback = 0, motionWorker = 0, motionPacked = 0;
     };
     inline Stats g_st;
 

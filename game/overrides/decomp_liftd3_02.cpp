@@ -8695,9 +8695,6 @@ void AI_CheckViewInCameraClipVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtim
         (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
         ctx->pc = 0x141D390u;
-#if PS2X_DIFFTRACE
-        if (__builtin_expect(ps2_difftrace::g_top, 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); }
-#endif
         if (!PS2_CALL_GUEST_NOCHK(0x141D390u, lift_d1::get_main_cameraman_camera_obj, 0x13D561Cu, 0x13D5614u, DirectCall, "JAL")) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); return; }
     }
     f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f3 = ctx->f[3]; at = Ps2GprU32(ctx, 1); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); vf10 = ctx->vu0_vf[10]; vf14 = ctx->vu0_vf[14]; vf15 = ctx->vu0_vf[15]; vf16 = ctx->vu0_vf[16]; vf17 = ctx->vu0_vf[17]; vf5 = ctx->vu0_vf[5]; vf6 = ctx->vu0_vf[6]; vf8 = ctx->vu0_vf[8]; fcr31 = ctx->fcr31; vacc = ctx->vu0_acc;
@@ -8707,9 +8704,6 @@ void AI_CheckViewInCameraClipVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtim
         (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = jumpTarget;
-#if PS2X_DIFFTRACE
-        if (__builtin_expect(ps2_difftrace::g_top, 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); }
-#endif
         if (__builtin_expect(jumpTarget != 0x1162F18u, 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); if (PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::get_transform_matrix_set, 0x13D5624u, 0x13D561Cu, IndirectCall, "JALR")) { ctx->pc = 0x13D5624u; AI_CheckViewInCameraClipVolume_0x13d5600(rdram, ctx, runtime); } return; }
         if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::get_transform_matrix_set, 0x13D5624u, 0x13D561Cu, IndirectCall, "JALR")) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); return; }
     }

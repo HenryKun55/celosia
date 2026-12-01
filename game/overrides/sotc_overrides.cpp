@@ -1103,7 +1103,6 @@ namespace
             g_gamecoreEntry = runtime.lookupFunction(kGamecoreEntry);
             runtime.registerFunction(kGamecoreEntry, gamecoreEntryHook);
         }
-        ps2_lean::afterOverrides(runtime);
         // The input recorder / replay (SOTC_INPUT_RECORD, SOTC_INPUT_REPLAY).
         sotc_replay::install(runtime);
         // Last: it wraps whatever is in the table by now (SOTC_SUBSYS_PROF).

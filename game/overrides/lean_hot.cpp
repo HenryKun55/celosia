@@ -184,9 +184,4 @@ namespace ps2_lean
         std::fprintf(stderr, "[lean] frame %llu: %s\n", static_cast<unsigned long long>(frame),
                      !lean ? "originals" : (trust ? "lean copies, trusted floats (SOTC_EE_TRUST)" : "lean copies"));
     }
-
-    void afterOverrides(PS2Runtime &runtime)
-    {
-        (void)runtime;
-    }
 }

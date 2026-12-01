@@ -1705,12 +1705,8 @@ class Lifter:
                         # D4: the callee's summary: the dirty registers it neither reads nor writes stay in their
                         # locals; written back if the call does not return here (a thread switch unwinds through it)
                         rest = self.call_pre(a) - (s[0] | s[1])
-                        if rest:
-                            # D7: while a trace check runs (the Mac's SOTC_DIFFTEST_TRACE) the kept registers are written
-                            # back too, so the context at the call event is whole (they stay in their locals as before)
-                            L.append('#if PS2X_DIFFTRACE')
-                            L.append(f'{I}    if (__builtin_expect(ps2_difftrace::g_top, 0)) {{ {self.sync(rest)} }}')
-                            L.append('#endif')
+                        # (D7's trace-check write-back of the kept registers, `#if PS2X_DIFFTRACE ... ps2_difftrace::g_top`, a
+                        # constant false since round Z1b, was deleted in round Z3a)
                         if a in self.cguard:
                             # relocated elsewhere (never in a working game): everything written back, the call as the
                             # generated code makes it, then the generated function resumes at the return label
