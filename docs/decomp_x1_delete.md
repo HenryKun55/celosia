@@ -2,7 +2,7 @@
 
 The user's order (2026-12-01): "pode fazer tudo isso, apagar e tudo que nao precisar". The task force measures progress
 only in PS2 markers (`tools/t2_markers.py` COLS: ram / ctx / acc / mac / call, comments stripped; whole files with
-`tools/t2_filetotals.py`). This round deletes code; it adds no native code. Base: main bfd5295. (The name X1 was used
+`tools/t2_filetotals.py`). This round deletes code; it adds no native code. Written on main bfd5295, rebased onto 351dfc1 (T4 / T4b / T4c: no file in common, a clean rebase); the totals below are against 351dfc1. (The name X1 was used
 before by the round of 2026-11-26, `docs/decomp_x1.md`, ExecCharaGeometry; this file is the deletion round's.)
 
 Not touched (another round edits them): `decomp_walk.cpp`, `decomp_light.cpp`, `t3_*`, `t4_*`, `t4b_*`,
@@ -10,7 +10,7 @@ Not touched (another round edits them): `decomp_walk.cpp`, `decomp_light.cpp`, `
 
 ## 1. Inventory (what referenced each group before it was deleted)
 
-| group | what | referenced by | switch | markers (bfd5295) |
+| group | what | referenced by | switch | markers (deleted) |
 |---|---|---|---|---:|
 | a1 | A1-A14 typed checks: `a*_typed_check.cpp` (14), `typed_a*_ref.inc` (14, copies of the lifted texts), `typed_a*_check.inc` (14), `typed_a*_check_rt.h` (14), `typed_a*_nchk.h` (5), `tools/a*_harness.cpp` (14) + `tools/a9_cores_offline.h` | a check build only: every file compiled to nothing unless `PS2X_A<n>_CHECK=1` (a compile-time define no build sets); the `#if PS2X_A<n>_CHECK` blocks in `typed_a*_rt.h` / `.cpp`, `sotc_decomp.cpp`, `sotc_native.cpp`, `decomp_*` natives (`A<n>_NCHK`); 5 841 no-op `A<n>_CHK(...)` call sites in the adapters and lifted batches; `tools/lift_d1.py` asked the typed lifters for `--check-tu` | `PS2X_A1_CHECK` .. `PS2X_A14_CHECK` (compile time) | 569 677 (these files + the blocks) |
 | a2 | Round X1's (2026-11-26) check: `x1_charageo_ref.inc`, `x1_xz_ref.inc` (copies of the old ExecCharaGeometry / xz bodies), the recorder / shadow / replay, the `Log` template parameter | `x1geo::run` / `xzRun` only with `SOTC_X1_CHECK=1` | `SOTC_X1_CHECK`, `SOTC_X1_CHECK_FROM` | 2 699 |
@@ -20,29 +20,30 @@ Not touched (another round edits them): `decomp_walk.cpp`, `decomp_light.cpp`, `
 
 ## 2. What was deleted, per commit (file totals before / after; ram/ctx/acc/mac/call = sum)
 
-**p1 (311004f) group a1, the A1-A14 typed checks.** 160 files, 2 420 287 -> 1 850 610 (**-569 677**). The 56 check /
+**p1 (78a6875) group a1, the A1-A14 typed checks.** 160 files, 2 420 287 -> 1 850 610 (**-569 677**). The 56 check /
 reference files are gone (largest: `typed_a7_ref.inc` 70 007, `typed_a12_ref.inc` 41 132, `a7_typed_check.cpp` 38 826,
 `typed_a9_ref.inc` 37 110, `typed_a6_ref.inc` 31 428, `a6_typed_check.cpp` 30 603, `a12_typed_check.cpp` 26 088); 128
 other files lost their `#if PS2X_A<n>_CHECK` blocks (unifdef with every `PS2X_A<n>_CHECK=0`), their `A<n>_NCHK` lines and
 their `A<n>_CHK` call sites (-5 812). The `A<n>_CHK` macros stay defined as no-ops: `decomp_liftd6_00.cpp` /
 `decomp_liftd7_03.cpp` (not touched) and text the typed lifters regenerate still name them.
 
-**p2 (6bffedd) group c, the class-E bodies.** 18 files, 8 679 -> 7 910 (**-769**): `s8_cloth.cpp` -238, `s13_motion.cpp`
+**p2 (2b91f28) group c, the class-E bodies.** 18 files, 8 679 -> 7 910 (**-769**): `s8_cloth.cpp` -238, `s13_motion.cpp`
 191 -> 16, `decomp_cam126.cpp` 1 101 -> 956, `s11_motion.cpp` 357 -> 214, `s14hook.h`, `cam126.h`, `s13mot.h` deleted.
 Every condition was folded to the value its constant had (`g_open` false, `lastCloth` false, `s13mot::on` false,
 `ctlOn` false, `s14hook::take` never valid), so the code that ran is unchanged.
 
-**p3 (70c9bd6) group a2, round X1's (11-26) check.** 5 files, 3 998 -> 1 299 (**-2 699**): `x1_xz_ref.inc` 1 999 and
+**p3 (055128a) group a2, round X1's (11-26) check.** 5 files, 3 998 -> 1 299 (**-2 699**): `x1_xz_ref.inc` 1 999 and
 `x1_charageo_ref.inc` 629 deleted, `x1_charageo.cpp` 830 -> 766.
 
-**p4 (5405632) group b, the T2 check, T2C / T2D, Y2's driver, Z2, D3's CalcNodeInterp.** 17 files, 7 809 -> 6 691
+**p4 (aac61cc) group b, the T2 check, T2C / T2D, Y2's driver, Z2, D3's CalcNodeInterp.** 17 files, 7 809 -> 6 691
 (**-1 118**): `decomp_nodeinterp.cpp` 466 -> 110, `y2_dynamics.inc` 317 -> 28, `z2_dynamics.inc` 234 and `z2_cloth.cpp`
 118 deleted, `t2b_cloth.inc` 260 -> 227, `t2_bridge.cpp` 201 -> 177.
 
-**p5 / p6 (2120e9b, + the stub counter) group d.** `sotc_decomp.cpp` +6 (the stub target); 1 660 generated files out of
+**p5 / p6 (f29d13e, c9c98d1 the stub counter) group d.** `sotc_decomp.cpp` +6 (the stub target); 1 660 generated files out of
 the build (section 5).
 
-**game/overrides grand total: 2 665 760 (439 files) -> 2 091 503 (370 files), -574 257 (-21.5 %).**
+**game/overrides grand total (351dfc1 -> this round's HEAD): 2 665 736 (443 files) -> 2 091 479 (374 files), -574 257 (-21.5 %).**
+(On bfd5295 the same commits measured 2 665 760 -> 2 091 503.)
 
 **Generated code compiled into the Vita build** (build/agent-scratch/x1/runner, the kits' runner): 9 076 files,
 1 538 452 markers -> 7 416 files + one stub translation unit, 1 496 884 markers (-51 084 in the bodies left out,
@@ -117,8 +118,39 @@ whose body is listed stops the run at the stub, with the address).
 - `decomp_walk.cpp` calls `s8cloth::displayJoin()` (now an empty function in `sotc_native.cpp`): the call and the
   declaration can go.
 - `decomp_liftd6_00.cpp` / `decomp_liftd7_03.cpp` still have `A1_CHK` / `A3_CHK` ... call sites (no-ops); 48 dead
-  generated bodies are held there (re-run the tool when those files settle).
+  generated bodies are held there (re-run the tool with those files out of its busy list, then build and run).
+- T4c's check (`t4c_check.h`) is kept: the walk records' only net.
 
 ## 7. Build, gates, runs
 
-(filled below after the Vita build and the Vita3K runs)
+Build p1 = the round's commits on bfd5295 (before the rebase; the rebase brought only T4's files, none in common), kit
+`build/agent-scratch/x1/` of the worktree (README.txt). Base p0 = bfd5295 built the same way.
+
+| | p0 (bfd5295) | p1 (X1) | delta |
+|---|---:|---:|---:|
+| ELF file bytes | 105 863 740 | 105 086 252 | -777 488 |
+| text | 72 934 800 | 72 236 854 | -697 946 |
+| data | 2 199 442 | 2 149 190 | -50 252 |
+| bss | 30 869 224 | 30 371 960 | -497 264 |
+| VPK bytes | 45 593 381 | 45 179 145 | -414 236 |
+| generated files compiled | 9 076 | 7 416 + 1 stub TU | -1 660 |
+
+Gates (p1): 0 build errors; `spalign.py` 0 sp-based :128/:256 NEON accesses (of 2 939); `sotc_vita_elf_room` size
+0001e000 (its address moved 854c73b0 -> 8541d970 with the smaller text; the gate holds); no "segment 1 overlaps".
+
+Vita3K (222 MHz, own tree `../vita3k-celosia-x1`, muted, Load Game from a copy of the console card; env: only the
+route aids and logging, `SOTC_VITA_EAT_USER_MB=89`, `SOTC_FRAME_LOG=1`; base p0 was building beside the last three, so
+no timing is claimed):
+
+| run | route | env | frames | result |
+|---|---|---|---:|---|
+| nS_1 | shrine | default | 5 660 | 0 Unhandled; Wander at the altar, Mono on it, the light shafts |
+| nR_1 | ride7 | default | 15 853 | 0 Unhandled; mounted Agro (frame 4 932); gallop along the wall, rein, mantle |
+| nL_1 | lake6 | default | 15 202 | 0 Unhandled; swimming in the lake, splash, HUD |
+| kR_1 | ride7 | `SOTC_LIFTD1=0 SOTC_LIFTD7=0` | 9 219 | 0 Unhandled; mounted (frame 2 397); `[x1dead]` 4 194 304 stub calls ran their lifted copies |
+
+The default runs print no `[x1dead]` line: no left-out body was reached. No New Game route exists in the kits (not run).
+Shots looked at: nS_1 t0180 / t0360, nR_1 t0540, nL_1 t0360, kR_1 t0300.
+
+After the rebase, `tools/x1_dead_generated.py` finds 1 661 (iosCheckDrawFinish 0x1c2a78 joined: main's change moved its
+holder); the committed list keeps the 1 660 that were built and run (a subset: still dead).
