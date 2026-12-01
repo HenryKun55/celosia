@@ -161,6 +161,8 @@ namespace z2x
 #endif
     }
     uint32_t g_fpNative = 0, g_fpGen = 0;
+    const struct In *g_lastIn = nullptr; // the last checked call's inputs (named in a mismatch line)
+    int g_lastN = 0;
     struct Shadow
     {
         z2shadow::Log log;
@@ -216,6 +218,8 @@ namespace z2x
         const bool was = *f.stage;
         *f.stage = false;
         g_fpGen = fpscr();
+        g_lastIn = in;
+        g_lastN = n;
         f.gen(g_ps2gmRdram, c, rt);
         *f.stage = was;
         o.v0 = Ps2GprU64(c, 2);
@@ -312,7 +316,14 @@ namespace z2x
             ++f.bad;
             ++g_bad;
             if (g_bad <= 32u)
-                std::fprintf(stderr, "[z2] bad %s call %u: %s (fpscr native %08x generated %08x)\n", f.name, f.calls, why, g_fpNative, g_fpGen);
+            {
+                char args[160] = "";
+                int k = 0;
+                for (int i = 0; i < g_lastN && k < 140; ++i)
+                    k += std::snprintf(args + k, sizeof args - k, " %c%u=%llx", g_lastIn[i].kind == 1u ? 'f' : 'r', (unsigned)g_lastIn[i].reg,
+                                       g_lastIn[i].kind == 1u ? (unsigned long long)z2f::bits(g_lastIn[i].f) : (unsigned long long)g_lastIn[i].g);
+                std::fprintf(stderr, "[z2] bad %s call %u: %s (fpscr native %08x generated %08x; in%s)\n", f.name, f.calls, why, g_fpNative, g_fpGen, args);
+            }
         }
         if ((k & (k - 1u)) == 0u || (k & 0xFFFFu) == 0u || !ok)
             std::fprintf(stderr, "[z2] chk %llu bad %llu (functions checked %llu, log overflows %llu; last %s)\n", (unsigned long long)k,
