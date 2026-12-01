@@ -103,9 +103,15 @@ namespace z2arena
     }
 }
 
+namespace a5
+{
+    [[noreturn]] void badJump(uint32_t site, uint32_t target); // typed_a1_rt.cpp
+}
 // host bit helpers (plain C)
 namespace z2f
 {
+    // a jump table's value outside its case list (never in this game): the run stops, loudly
+    [[noreturn]] inline void badJump(uint32_t site, uint32_t target) { a5::badJump(site, target); }
     inline uint64_t sx64(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
     inline uint32_t bits(float f)
     {

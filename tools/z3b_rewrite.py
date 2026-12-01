@@ -61,8 +61,8 @@ TAG_Z3 = '// z3: '
 STAGES = list(range(1, 12))
 MAIN = '/Users/flaviohenrique/Documents/workspace/games/sotc'
 
-BAD_BODY = re.compile(r'\ba\d+x::|\bA5_BADJUMP|\bA6_BREAK|\bA1[01]_REC|\bA10_CAMNOTE|\ba9::outside|\bswitch\s*\(|\brt->|\bA\d+_(?:GO|HOLDS|IN|OUT|SP16|JAL|SLOT|CHK)\b')
-KNOWN_MACRO = re.compile(r'\bA\d+_(?!R(?:8|16|32|64|128)B?\(|W(?:8|16|32|64|128)B?\(|CHARGE\(|BACK\(|SET_FACC\()\w+')
+BAD_BODY = re.compile(r'\ba\d+x::|\bA6_BREAK|\bA1[01]_REC|\bA10_CAMNOTE|\ba9::outside|\brt->|\bA\d+_(?:GO|HOLDS|IN|OUT|SP16|JAL|SLOT|CHK)\b')
+KNOWN_MACRO = re.compile(r'\bA\d+_(?!R(?:8|16|32|64|128)B?\(|W(?:8|16|32|64|128)B?\(|CHARGE\(|BACK\(|SET_FACC\(|BADJUMP\()\w+')
 
 
 # ---------------------------------------------------------------- the typed text
@@ -149,6 +149,7 @@ FLT_ZERO = re.compile(r'\{ uint32_t bits = 0u; std::memcpy\(&(\w+), &bits, sizeo
 def normalise(body):
     body = re.sub(r'\bA\d+_(?:CHARGE|BACK)\(\);\s*', '', body)
     body = re.sub(r'\bA2_SET_FACC\(', '(facc = ', body)
+    body = re.sub(r'\bA5_BADJUMP\(', 'z2f::badJump(', body)
     body = FLT_ZERO.sub(lambda m: '%s = 0.0f;' % m.group(1), body)
     for _ in range(3):
         body = FLT_LD.sub(lambda m: '%s = a1_flt(%s);' % (m.group(2), m.group(1)), body)

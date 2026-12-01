@@ -1714,14 +1714,26 @@
 00113f10 sceGsSetDefTexEnv A5 z3 leaf | 13 | 0 | 12 | 0 | 0 | - | 0 | 
 001154f8 scePad2GetButtonInfo A5 z3 leaf | 23 | 0 | 22 | 0 | 0 | - | 0 | 
 001b9628 iosTransMatrixF A5 z3 leaf | 19 | 0 | 18 | 7 | 0 | - | 0 | 
+001bbf90 GetMirrorQuaternion A5 z3 leaf | 28 | 0 | 27 | 0 | 7 | - | 0 | a0:S1694
 001bd9d0 GetZDirFromQuaternion A5 z3 leaf | 13 | 0 | 12 | 19 | 0 | - | 0 | a0:S1736
 001bdd00 SetQuaternionByCosineAxisRotateV A5 z3 leaf | 6 | 0 | 5 | 13 | 0 | bool | 0 | a0:S1749
+001c8298 isysGetLetterObj A5 z3 leaf | 3 | 0 | 2 | 0 | 2 | - | 0 | 
+001c9848 isysInitSubThreadExecEnv A5 z3 leaf | 8 | 0 | 7 | 0 | 3 | - | 0 | 
+001ca4a8 isysGetSubThreadStackUse A5 z3 leaf | 6 | 0 | 5 | 2 | 4 | bool | 0 | 
+001ca558 isysGetSubThreadStackSize A5 z3 leaf | 4 | 0 | 5 | 0 | 2 | - | 0 | 
 0107ed80 GAMEUTIL_is_diff_nearly_equal_zero3D A5 z3 leaf | 9 | 0 | 8 | 10 | 7 | bool | 0 | 
 010807e0 GAMEUTIL_increase_pitch_limit_clip A5 z3 leaf | 6 | 0 | 5 | 18 | 11 | bool | 0 | 
 0108b108 GetBlurRadius A5 z3 leaf | 15 | 0 | 13 | 9 | 0 | bool | 1 | 
+0108e358 glEnable A5 z3 leaf | 29 | 0 | 13 | 0 | 12 | - | 12 | 
+0108e448 glDisable A5 z3 leaf | 27 | 0 | 13 | 0 | 12 | - | 12 | 
 010965d0 manager_sub_010965D0 A5 z3 leaf | 47 | 0 | 46 | 0 | 5 | - | 0 | 
+01099f38 ptclmanBuildVtxPacket A5 z3 leaf | 30 | 0 | 23 | 0 | 9 | - | 2 | 
 010a1d50 spriteInitObject A5 z3 leaf | 30 | 0 | 29 | 0 | 0 | - | 0 | 
+010aaa20 texScaleClut A5 z3 leaf | 23 | 0 | 18 | 8 | 4 | - | 0 | 
+010ab098 texGetWorkSize A5 z3 leaf | 7 | 0 | 2 | 0 | 5 | - | 0 | 
+010ab468 texScaleClutAlpha A5 z3 leaf | 15 | 0 | 9 | 2 | 4 | - | 0 | 
 010b53f8 manager_sub_010B53F8 A5 z3 leaf | 84 | 0 | 83 | 34 | 9 | bool | 0 | a0:S3508
+010b59c0 GetTRS_Onake_From_ObjectAnimation A5 z3 leaf | 300 | 0 | 256 | 0 | 35 | - | 0 | a3:S3519 t0:S3520
 010b7aa0 GetMotionMatrixOfTargetFromParent A5 z3 leaf | 46 | 0 | 45 | 93 | 1 | - | 0 | 
 010c1c30 GetCharSuspension1D A5 z3 leaf | 8 | 0 | 7 | 22 | 1 | bool | 0 | a0:S3820
 010de1a0 charrootdyn_getRegularColFinderPosition A5 z3 leaf | 13 | 0 | 12 | 26 | 0 | - | 0 | 
@@ -1732,6 +1744,7 @@
 010f8d60 UpdateGlobalLightOutRange A5 z3 leaf | 25 | 0 | 24 | 12 | 0 | bool | 0 | a0:S4585
 010fd2b8 setLayoutClassInitParam A5 z3 leaf | 178 | 0 | 167 | 0 | 6 | - | 0 | 
 010fdac8 manager_sub_010FDAC8 A5 z3 leaf | 123 | 0 | 120 | 0 | 4 | - | 0 | 
+01132cc8 GetGeometryPointerCollisionDB A5 z3 leaf | 7 | 0 | 2 | 0 | 2 | - | 0 | 
 01133df8 GetVirtualVerticalPlane A5 z3 leaf | 48 | 0 | 45 | 102 | 5 | bool | 0 | a1:S5447 a2:S5448
 011343d8 GetPlaneFittingPoint A5 z3 leaf | 9 | 0 | 8 | 10 | 0 | - | 0 | 
 01134788 GetPlaneCrossPos A5 z3 leaf | 16 | 0 | 15 | 39 | 1 | bool | 0 | 
@@ -1743,10 +1756,14 @@
 0134e530 _omakeSelectFlagSet A5 z3 leaf | 27 | 0 | 26 | 0 | 1 | - | 0 | 
 0134e658 omakeGetAndSelectCls A5 z3 leaf | 21 | 0 | 20 | 0 | 1 | - | 3 | 
 0134e8a8 gameFlagCheckPointSave A5 z3 leaf | 293 | 0 | 292 | 0 | 5 | - | 0 | 
+01358d88 gamecore_sub_01358D88 A5 z3 leaf | 51 | 0 | 39 | 43 | 31 | bool | 11 | 
 01387270 gamecore_sub_01387270 A5 z3 leaf | 53 | 0 | 52 | 0 | 0 | - | 0 | 
 01397f38 gamecore_sub_01397F38 A5 z3 leaf | 34 | 0 | 33 | 31 | 0 | bool | 0 | 
 013a7408 CalcDistancePointAndLine A5 z3 leaf | 11 | 0 | 10 | 15 | 0 | bool | 0 | 
+013bbe20 gamecore_sub_013BBE20 A5 z3 leaf | 120 | 0 | 81 | 0 | 28 | - | 0 | 
+013c9158 gamecore_sub_013C9158 A5 z3 leaf | 6 | 0 | 1 | 0 | 2 | - | 0 | 
 013d4ab8 AI_GetHitPosPerpendicular A5 z3 leaf | 32 | 0 | 29 | 45 | 1 | bool | 0 | 
+014359e8 getPathExFinish A5 z3 leaf | 10 | 0 | 4 | 0 | 3 | - | 0 | a0:S9117
 0143d568 setParamBirdCtrlWork A5 z3 leaf | 13 | 0 | 12 | 2 | 0 | - | 0 | a0:S9190
 0145ef58 gamecore_sub_0145EF58 A5 z3 leaf | 31 | 0 | 28 | 38 | 0 | - | 2 | a0:S9408
 001b28a0 iosPadChkConnect A5 z3 call | 3 | 0 | 1 | 0 | 0 | - | 0 | 
@@ -1762,13 +1779,16 @@
 0108f530 glSetFogFactor A5 z3 call | 14 | 0 | 10 | 16 | 0 | bool | 1 | 
 0108fb18 graphSetFogParam A5 z3 call | 9 | 0 | 7 | 0 | 0 | - | 6 | 
 010b5738 manager_sub_010B5738 A5 z3 call | 65 | 0 | 63 | 23 | 6 | bool | 0 | 
+010ec9c8 manager_sub_010EC9C8 A5 z3 call | 72 | 0 | 56 | 26 | 31 | bool | 0 | 
 010f63c8 LoopExecAfterLightColMan A5 z3 call | 5 | 0 | 1 | 0 | 0 | - | 1 | 
+010f7900 manager_sub_010F7900 A5 z3 call | 108 | 0 | 100 | 21 | 23 | bool | 0 | 
 010f8e40 UpdateGlobalLightAmbient A5 z3 call | 9 | 0 | 7 | 3 | 0 | bool | 0 | 
 010f90c8 CalcColorParamDistantLight A5 z3 call | 5 | 0 | 3 | 2 | 0 | bool | 0 | 
 010f9110 CalcColorParamAmbientLight A5 z3 call | 5 | 0 | 3 | 3 | 0 | bool | 0 | 
 011008c0 InitObjectManagerResourceInfo A5 z3 call | 16 | 0 | 7 | 0 | 0 | - | 7 | 
 01102788 initScriptSystem A5 z3 call | 3 | 0 | 0 | 0 | 0 | - | 0 | 
 01102a40 GetScriptObjWorkSize A5 z3 call | 3 | 0 | 1 | 0 | 0 | - | 0 | 
+0110eb10 manager_sub_0110EB10 A5 z3 call | 35 | 0 | 19 | 5 | 21 | bool | 0 | 
 01112bd0 SpriteMenuGetProgressiveOffset A5 z3 call | 4 | 0 | 2 | 0 | 0 | - | 0 | 
 01113b48 spriteMenuObjPadChangeHorse A5 z3 call | 14 | 0 | 8 | 0 | 2 | - | 3 | 
 01123f68 CopyCollisionPoint A5 z3 call | 4 | 0 | 2 | 0 | 0 | - | 0 | 
@@ -1862,11 +1882,13 @@
 010847c8 is_reach_src_value_double_spring_interp_cntrl3D A5 z3 call | 8 | 0 | 5 | 1 | 0 | - | 0 | 
 010896f0 setFogImmediate A5 z3 call | 52 | 0 | 47 | 19 | 0 | bool | 9 | 
 010f6b60 manager_sub_010F6B60 A5 z3 call | 42 | 0 | 40 | 26 | 2 | bool | 0 | 
+01113bd8 manager_sub_01113BD8 A5 z3 call | 11 | 0 | 8 | 0 | 0 | - | 0 | 
 011425f0 manager_sub_011425F0 A5 z3 call | 6 | 0 | 3 | 3 | 0 | - | 0 | 
 01348008 gamecore_sub_01348008 A5 z3 call | 32 | 0 | 26 | 10 | 1 | bool | 1 | 
 01348fb8 backStageGobjLoad A5 z3 call | 80 | 0 | 74 | 0 | 6 | - | 2 | 
 0138bd40 add_node_expression A5 z3 call | 14 | 0 | 10 | 0 | 0 | - | 0 | 
 013ae898 gamecore_sub_013AE898 A5 z3 call | 3 | 0 | 0 | 0 | 0 | - | 0 | 
+014075b8 GetWeaponRange A5 z3 call | 22 | 0 | 10 | 1 | 4 | - | 1 | 
 01458b00 SCRConditionGameFlagCheckByGameObj A5 z3 call | 31 | 0 | 23 | 0 | 4 | - | 0 | 
 010899a8 changeFogParam A5 z3 call | 2 | 0 | 0 | 0 | 0 | - | 0 | 
 0012bf48 ps2___sccl A6 z3 leaf | 9 | 0 | 8 | 0 | 7 | - | 0 | 
@@ -1969,16 +1991,20 @@
 010a17d8 getSolarFlareZoomOfsU A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
 010a17e8 getSolarFlareZoomOfsV A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
 010a54e0 getSpriteDispFlag A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
+010aabd0 texName A6 z3 leaf | 9 | 0 | 4 | 0 | 4 | - | 0 | 
+010aac28 texNameRes A6 z3 leaf | 8 | 0 | 3 | 0 | 4 | - | 0 | a0:S3314
 010aac78 texGetCSM1Idx A6 z2 leaf | 3 | 0 | 1 | 0 | 0 | - | 0 | 
 010aac90 texGetTexByteSize A6 z2 leaf | 3 | 0 | 1 | 0 | 0 | - | 0 | 
 010aacf0 texGetSize A6 z3 leaf | 9 | 0 | 8 | 0 | 0 | - | 0 | a1:S3328 a2:S3329
 010ab088 texGetTextureModuleGroup A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
+010ab660 texNameResErrorCheck A6 z3 leaf | 8 | 0 | 3 | 0 | 4 | - | 0 | a0:S3342
 010ab6b0 getTexTransEnableFlag A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
 010ab6c0 texSetModelName A6 z2 leaf | 3 | 0 | 1 | 0 | 0 | - | 1 | 
 010ac410 getZFogWidth A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
 010ac420 getZFogFarMargin A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
 010ac430 getZFogFar A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
 010ac450 getBgFogOffset A6 z2 leaf | 2 | 0 | 0 | 0 | 0 | - | 0 | 
+010b61b0 SetTRS_Onake_From_ObjectAnimation A6 z3 leaf | 67 | 0 | 56 | 0 | 9 | - | 0 | a0:S3528 a3:S3531 t0:S3532
 010b6c78 GetMotionFrameWithOutsideLimit A6 z3 leaf | 9 | 0 | 8 | 7 | 0 | bool | 0 | a0:S3566 a1:S3567
 010b6fd0 GetMotionNodeParentBaseQuaternion A6 z3 leaf | 8 | 0 | 7 | 11 | 0 | - | 0 | 
 010b74d8 getPosPQSAnimIntFrame A6 z3 leaf | 29 | 0 | 28 | 9 | 0 | - | 0 | a1:S3594
@@ -2053,6 +2079,7 @@
 010f9270 GetNextWorkLightClass A6 z2 leaf | 5 | 0 | 4 | 0 | 0 | - | 0 | 
 010f9300 GetDirColorFromWorkLight A6 z3 leaf | 5 | 0 | 4 | 1 | 0 | - | 0 | 
 010f9530 InitAmbientLightObj A6 z3 leaf | 8 | 0 | 7 | 0 | 0 | - | 0 | a1:S4614
+010fac78 manager_sub_010FAC78 A6 z3 leaf | 114 | 0 | 86 | 59 | 16 | - | 0 | 
 010fc190 IsLwsOrientRootNode A6 z3 leaf | 5 | 0 | 4 | 0 | 0 | - | 0 | 
 01100938 initSkelObjResource A6 z3 leaf | 12 | 0 | 9 | 0 | 0 | - | 0 | 
 011009a8 initDispObjResource A6 z3 leaf | 12 | 0 | 9 | 0 | 1 | - | 0 | 
@@ -2403,6 +2430,7 @@
 013d59a8 getDebugAnimalMode A6 z2 leaf | 1 | 0 | 0 | 0 | 0 | - | 0 | 
 013d59b0 getDebugAnimalDispType A6 z2 leaf | 1 | 0 | 0 | 0 | 0 | - | 0 | 
 013d59b8 getDebugAnimalDispID A6 z2 leaf | 1 | 0 | 0 | 0 | 0 | - | 0 | 
+013d7870 gamecore_sub_013D7870 A6 z3 leaf | 32 | 0 | 26 | 13 | 6 | bool | 0 | 
 013e7cb8 Kite_SetKiteObj A6 z2 leaf | 3 | 0 | 2 | 0 | 0 | - | 0 | a0:S8268
 013f0dd8 getSObjNodeBySubObj A6 z3 leaf | 6 | 0 | 3 | 0 | 1 | - | 0 | 
 013f0e50 setSObjNodeLock A6 z2 leaf | 2 | 0 | 1 | 0 | 0 | - | 0 | a0:S8302
@@ -2659,6 +2687,7 @@
 01451658 SCRFuncSetGameFlagByGameObj A6 z3 call | 31 | 0 | 23 | 0 | 2 | - | 0 | 
 014597b8 SCRConditionExistSoundBow A6 z3 call | 2 | 0 | 0 | 0 | 0 | - | 0 | 
 01464b58 getEventScriptObjWorkSize A6 z3 call | 5 | 0 | 2 | 0 | 0 | - | 1 | 
+01111ac8 SpriteMenuSetDispFlagNoFade A6 z3 call | 9 | 0 | 6 | 0 | 1 | - | 0 | 
 00125998 sub_00125998_x7 A7 z3 leaf | 4 | 0 | 3 | 0 | 0 | - | 0 | a1:S0842
 001259e0 sub_001259E0_x7 A7 z3 leaf | 5 | 0 | 4 | 0 | 0 | - | 0 | a1:S0849
 001271b0 ps2___unpack_d_x7 A7 z3 leaf | 13 | 0 | 13 | 0 | 1 | - | 0 | 
@@ -2697,6 +2726,7 @@
 01088eb8 fsEffectManagerInit_x7 A7 z3 leaf | 38 | 0 | 35 | 0 | 0 | - | 0 | 
 01096a80 modelGetDlLayer_x7 A7 z3 leaf | 4 | 0 | 3 | 0 | 1 | - | 0 | 
 010b2790 getBlendBaseMotion_x7 A7 z3 leaf | 32 | 0 | 25 | 0 | 3 | - | 0 | 
+010b59c0 GetTRS_Onake_From_ObjectAnimation_x7 A7 z3 leaf | 300 | 0 | 256 | 0 | 35 | - | 0 | a3:S3519 t0:S3520
 010b62f0 GetMotionFrameDirectResource_x7 A7 z3 leaf | 10 | 0 | 9 | 7 | 0 | bool | 0 | a0:S3533 a1:S3534
 010c0a70 GetCharacterClass_x7 A7 z3 leaf | 2 | 0 | 1 | 0 | 0 | - | 0 | 
 0110a838 GetScriptAnimationClass_x7 A7 z3 leaf | 2 | 0 | 1 | 0 | 0 | - | 0 | 
@@ -2797,6 +2827,7 @@
 0109a170 ptclDisplayListPut A7 z3 call | 3 | 0 | 0 | 0 | 0 | - | 0 | 
 0109a1f8 ptclmanBegin A7 z3 call | 5 | 0 | 2 | 0 | 0 | - | 2 | 
 0109a280 ptclmanBuildEnvPacket A7 z3 call | 34 | 0 | 29 | 0 | 0 | - | 4 | 
+010b5f10 InterPOrObjectAnimation A7 z3 call | 88 | 0 | 76 | 21 | 16 | - | 0 | 
 010b77b0 GetMotionMatrixOfTargetFromRoot A7 z3 call | 50 | 0 | 47 | 93 | 1 | - | 0 | 
 010ba970 GetAnimationClassCurrentInfoWithOutsideLimit A7 z3 call | 4 | 0 | 2 | 1 | 0 | - | 0 | 
 010ba9e8 GetAnimationClassCurrentInfoDirectResource A7 z3 call | 5 | 0 | 3 | 4 | 0 | - | 0 | 
@@ -2857,6 +2888,7 @@
 013a1e50 gamecore_sub_013A1E50 A7 z3 call | 30 | 0 | 20 | 17 | 6 | bool | 5 | 
 013aa438 get_merge_pitch_nico_sight_on A7 z3 call | 3 | 0 | 1 | 0 | 0 | - | 0 | 
 013c8748 gamecore_sub_013C8748 A7 z3 call | 62 | 0 | 31 | 74 | 0 | bool | 0 | 
+013c8d28 get_sight_on_cntrl_param_player_expression A7 z3 call | 90 | 0 | 83 | 2 | 7 | - | 0 | 
 013d49e8 AI_GetCurMotionKind A7 z3 call | 3 | 0 | 1 | 0 | 0 | - | 0 | 
 013f0ce0 initSmallManager A7 z3 call | 6 | 0 | 2 | 0 | 0 | - | 2 | 
 01407520 chkPossessWeapon A7 z3 call | 13 | 0 | 7 | 0 | 0 | - | 0 | 
@@ -2877,6 +2909,7 @@
 010893c0 foginterp A7 z3 call | 69 | 0 | 60 | 40 | 0 | bool | 46 | 
 010ba018 constructor_motion_ik_interest A7 z3 call | 16 | 0 | 10 | 0 | 0 | - | 0 | 
 010ba090 begin_motion_ik_interest A7 z3 call | 21 | 0 | 14 | 0 | 0 | - | 0 | 
+01102438 GetScriptClass A7 z3 call | 19 | 0 | 2 | 0 | 9 | - | 0 | 
 01160c20 SetVSMatrix A7 z3 call | 7 | 0 | 5 | 0 | 0 | - | 0 | 
 01160e80 init_camera_context_manager A7 z3 call | 7 | 0 | 2 | 0 | 0 | - | 2 | 
 01161fe8 is_main_type_camera_lws_animation_update A7 z3 call | 5 | 0 | 3 | 0 | 0 | - | 1 | 
@@ -2933,8 +2966,10 @@
 010833a0 doit_double_spring_interp_cntrl A7 z3 call | 21 | 0 | 14 | 50 | 13 | bool | 0 | 
 01083ca0 GAMEUTIL_get_spring_interpolate_value_extend A7 z3 call | 4 | 0 | 0 | 25 | 5 | bool | 0 | 
 010848b8 doit_aim_angle_interp_cntrl A7 z3 call | 14 | 0 | 11 | 2 | 4 | bool | 0 | 
+01102a58 SetScriptObjDeleteCallBackFunc A7 z3 call | 4 | 0 | 2 | 0 | 0 | - | 0 | 
 01160f18 pop_camera_context A7 z3 call | 7 | 0 | 3 | 0 | 0 | - | 2 | 
 01347668 update_base_pitch_nico_yaw_pitch_cntrl A7 z3 call | 6 | 0 | 2 | 0 | 0 | - | 0 | 
+013772b8 gamecore_sub_013772B8 A7 z3 call | 31 | 0 | 13 | 13 | 17 | bool | 0 | 
 0139a808 IsDamaged A7 z3 call | 6 | 0 | 3 | 1 | 0 | bool | 0 | 
 013a9e98 set_parameter_nico_sight_on A7 z3 call | 145 | 0 | 133 | 11 | 0 | - | 0 | 
 013d5330 AI_CheckDamage_Bow A7 z3 call | 4 | 0 | 2 | 0 | 0 | - | 0 | 
@@ -2942,12 +2977,19 @@
 013d53d0 AI_CheckDamage_Impact A7 z3 call | 4 | 0 | 1 | 0 | 1 | - | 0 | 
 013d5430 AI_CheckDamage_Sword A7 z3 call | 4 | 0 | 1 | 0 | 1 | - | 0 | 
 013d5490 AI_CheckDamage_Reaction A7 z3 call | 4 | 0 | 1 | 0 | 1 | - | 0 | 
+013d5fc0 gamecore_sub_013D5FC0 A7 z3 call | 33 | 0 | 23 | 0 | 3 | - | 0 | 
+013d9138 gamecore_sub_013D9138 A7 z3 call | 33 | 0 | 23 | 0 | 3 | - | 0 | 
+013e8418 gamecore_sub_013E8418 A7 z3 call | 33 | 0 | 23 | 0 | 3 | - | 0 | 
+013e8588 gamecore_sub_013E8588 A7 z3 call | 33 | 0 | 23 | 0 | 3 | - | 0 | 
+013e86f0 gamecore_sub_013E86F0 A7 z3 call | 43 | 0 | 31 | 0 | 4 | - | 0 | 
+013ebe10 gamecore_sub_013EBE10 A7 z3 call | 34 | 0 | 25 | 0 | 2 | - | 0 | 
 01437df8 calcTurnTime2 A7 z3 call | 7 | 0 | 5 | 0 | 0 | - | 0 | 
 014499a0 gamecore_sub_014499A0 A7 z3 call | 7 | 0 | 5 | 0 | 0 | - | 0 | a0:S9293
 014563f0 SCRConditionDamagedType A7 z3 call | 4 | 0 | 1 | 0 | 0 | - | 0 | 
 01458f58 SCRConditionOverPlayerLife A7 z3 call | 2 | 0 | 0 | 2 | 0 | bool | 0 | 
 01458f98 SCRConditionLessPlayerLife A7 z3 call | 2 | 0 | 0 | 2 | 0 | bool | 0 | 
 01459650 SCRConditionLWSCameraPlay A7 z3 call | 3 | 0 | 0 | 0 | 0 | - | 0 | 
+01378f10 IsBossDeathNextAttack A7 z3 call | 18 | 0 | 16 | 22 | 4 | bool | 0 | 
 013a93a8 gamecore_sub_013A93A8 A7 z3 call | 14 | 0 | 8 | 5 | 9 | bool | 0 | 
 01410ee8 gamecore_sub_01410EE8 A7 z3 call | 5 | 0 | 2 | 0 | 0 | - | 0 | 
 001b9148 iosCopyMatrix_x8 A8 z3 leaf | 9 | 0 | 8 | 0 | 0 | - | 0 | 

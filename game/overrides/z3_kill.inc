@@ -742,14 +742,26 @@ Z3_GEN(gamecore_sub_0144CDF8_0x144cdf8);
 Z3_GEN(sceGsSetDefTexEnv_0x113f10);
 Z3_GEN(scePad2GetButtonInfo_0x1154f8);
 Z3_GEN(iosTransMatrixF_0x1b9628);
+Z3_GEN(GetMirrorQuaternion_0x1bbf90);
 Z3_GEN(GetZDirFromQuaternion_0x1bd9d0);
 Z3_GEN(SetQuaternionByCosineAxisRotateV_0x1bdd00);
+Z3_GEN(isysGetLetterObj_0x1c8298);
+Z3_GEN(isysInitSubThreadExecEnv_0x1c9848);
+Z3_GEN(isysGetSubThreadStackUse_0x1ca4a8);
+Z3_GEN(isysGetSubThreadStackSize_0x1ca558);
 Z3_GEN(GAMEUTIL_is_diff_nearly_equal_zero3D_0x107ed80);
 Z3_GEN(GAMEUTIL_increase_pitch_limit_clip_0x10807e0);
 Z3_GEN(GetBlurRadius_0x108b108);
+Z3_GEN(glEnable_0x108e358);
+Z3_GEN(glDisable_0x108e448);
 Z3_GEN(manager_sub_010965D0_0x10965d0);
+Z3_GEN(ptclmanBuildVtxPacket_0x1099f38);
 Z3_GEN(spriteInitObject_0x10a1d50);
+Z3_GEN(texScaleClut_0x10aaa20);
+Z3_GEN(texGetWorkSize_0x10ab098);
+Z3_GEN(texScaleClutAlpha_0x10ab468);
 Z3_GEN(manager_sub_010B53F8_0x10b53f8);
+Z3_GEN(GetTRS_Onake_From_ObjectAnimation_0x10b59c0);
 Z3_GEN(GetMotionMatrixOfTargetFromParent_0x10b7aa0);
 Z3_GEN(GetCharSuspension1D_0x10c1c30);
 Z3_GEN(charrootdyn_getRegularColFinderPosition_0x10de1a0);
@@ -760,6 +772,7 @@ Z3_GEN(getOutSideVectorXYZSquare_0x10ed580);
 Z3_GEN(UpdateGlobalLightOutRange_0x10f8d60);
 Z3_GEN(setLayoutClassInitParam_0x10fd2b8);
 Z3_GEN(manager_sub_010FDAC8_0x10fdac8);
+Z3_GEN(GetGeometryPointerCollisionDB_0x1132cc8);
 Z3_GEN(GetVirtualVerticalPlane_0x1133df8);
 Z3_GEN(GetPlaneFittingPoint_0x11343d8);
 Z3_GEN(GetPlaneCrossPos_0x1134788);
@@ -771,10 +784,14 @@ Z3_GEN(GetScreenRadius_0x1160b00);
 Z3_GEN(_omakeSelectFlagSet_0x134e530);
 Z3_GEN(omakeGetAndSelectCls_0x134e658);
 Z3_GEN(gameFlagCheckPointSave_0x134e8a8);
+Z3_GEN(gamecore_sub_01358D88_0x1358d88);
 Z3_GEN(gamecore_sub_01387270_0x1387270);
 Z3_GEN(gamecore_sub_01397F38_0x1397f38);
 Z3_GEN(CalcDistancePointAndLine_0x13a7408);
+Z3_GEN(gamecore_sub_013BBE20_0x13bbe20);
+Z3_GEN(gamecore_sub_013C9158_0x13c9158);
 Z3_GEN(AI_GetHitPosPerpendicular_0x13d4ab8);
+Z3_GEN(getPathExFinish_0x14359e8);
 Z3_GEN(setParamBirdCtrlWork_0x143d568);
 Z3_GEN(gamecore_sub_0145EF58_0x145ef58);
 Z3_GEN(iosPadChkConnect_0x1b28a0);
@@ -790,13 +807,16 @@ Z3_GEN(GAMEUTIL_get_spring_interpolate_value3D_0x1084030);
 Z3_GEN(glSetFogFactor_0x108f530);
 Z3_GEN(graphSetFogParam_0x108fb18);
 Z3_GEN(manager_sub_010B5738_0x10b5738);
+Z3_GEN(manager_sub_010EC9C8_0x10ec9c8);
 Z3_GEN(LoopExecAfterLightColMan_0x10f63c8);
+Z3_GEN(manager_sub_010F7900_0x10f7900);
 Z3_GEN(UpdateGlobalLightAmbient_0x10f8e40);
 Z3_GEN(CalcColorParamDistantLight_0x10f90c8);
 Z3_GEN(CalcColorParamAmbientLight_0x10f9110);
 Z3_GEN(InitObjectManagerResourceInfo_0x11008c0);
 Z3_GEN(initScriptSystem_0x1102788);
 Z3_GEN(GetScriptObjWorkSize_0x1102a40);
+Z3_GEN(manager_sub_0110EB10_0x110eb10);
 Z3_GEN(SpriteMenuGetProgressiveOffset_0x1112bd0);
 Z3_GEN(spriteMenuObjPadChangeHorse_0x1113b48);
 Z3_GEN(CopyCollisionPoint_0x1123f68);
@@ -890,11 +910,13 @@ Z3_GEN(gamecore_sub_01462340_0x1462340);
 Z3_GEN(is_reach_src_value_double_spring_interp_cntrl3D_0x10847c8);
 Z3_GEN(setFogImmediate_0x10896f0);
 Z3_GEN(manager_sub_010F6B60_0x10f6b60);
+Z3_GEN(manager_sub_01113BD8_0x1113bd8);
 Z3_GEN(manager_sub_011425F0_0x11425f0);
 Z3_GEN(gamecore_sub_01348008_0x1348008);
 Z3_GEN(backStageGobjLoad_0x1348fb8);
 Z3_GEN(add_node_expression_0x138bd40);
 Z3_GEN(gamecore_sub_013AE898_0x13ae898);
+Z3_GEN(GetWeaponRange_0x14075b8);
 Z3_GEN(SCRConditionGameFlagCheckByGameObj_0x1458b00);
 Z3_GEN(changeFogParam_0x10899a8);
 Z3_GEN(ps2___sccl_0x12bf48);
@@ -916,7 +938,11 @@ Z3_GEN(glPopMatrix_0x108ee38);
 Z3_GEN(glTranslatef_0x108ee58);
 Z3_GEN(CopyAmbFromAmbdef_0x1092790);
 Z3_GEN(getLightVector_0x10927b0);
+Z3_GEN(texName_0x10aabd0);
+Z3_GEN(texNameRes_0x10aac28);
 Z3_GEN(texGetSize_0x10aacf0);
+Z3_GEN(texNameResErrorCheck_0x10ab660);
+Z3_GEN(SetTRS_Onake_From_ObjectAnimation_0x10b61b0);
 Z3_GEN(GetMotionFrameWithOutsideLimit_0x10b6c78);
 Z3_GEN(GetMotionNodeParentBaseQuaternion_0x10b6fd0);
 Z3_GEN(getPosPQSAnimIntFrame_0x10b74d8);
@@ -944,6 +970,7 @@ Z3_GEN(GetLayoutRootMatrix_0x10f3398);
 Z3_GEN(GlobalLightCalcOutSideParam_0x10f8be0);
 Z3_GEN(GetDirColorFromWorkLight_0x10f9300);
 Z3_GEN(InitAmbientLightObj_0x10f9530);
+Z3_GEN(manager_sub_010FAC78_0x10fac78);
 Z3_GEN(IsLwsOrientRootNode_0x10fc190);
 Z3_GEN(initSkelObjResource_0x1100938);
 Z3_GEN(initDispObjResource_0x11009a8);
@@ -1022,6 +1049,7 @@ Z3_GEN(get_snipe_position_nico_sight_on_0x13aa488);
 Z3_GEN(AI_CheckNoAngleVec_0x13d2de8);
 Z3_GEN(AI_GetVelocity2_0x13d45c8);
 Z3_GEN(AI_GetLengthSquarePerpendicular_0x13d4c48);
+Z3_GEN(gamecore_sub_013D7870_0x13d7870);
 Z3_GEN(getSObjNodeBySubObj_0x13f0dd8);
 Z3_GEN(GetTimeAttackNextPhase_0x1402078);
 Z3_GEN(GetReplayNextPhase_0x1402178);
@@ -1176,6 +1204,7 @@ Z3_GEN(gamecore_sub_0143D5F0_0x143d5f0);
 Z3_GEN(SCRFuncSetGameFlagByGameObj_0x1451658);
 Z3_GEN(SCRConditionExistSoundBow_0x14597b8);
 Z3_GEN(getEventScriptObjWorkSize_0x1464b58);
+Z3_GEN(SpriteMenuSetDispFlagNoFade_0x1111ac8);
 Z3_GEN(sub_00125998_0x125998);
 Z3_GEN(sub_001259E0_0x1259e0);
 Z3_GEN(ps2___unpack_d_0x1271b0);
@@ -1214,6 +1243,7 @@ Z3_GEN(fsEffectDefault_0x1088e58);
 Z3_GEN(fsEffectManagerInit_0x1088eb8);
 Z3_GEN(modelGetDlLayer_0x1096a80);
 Z3_GEN(getBlendBaseMotion_0x10b2790);
+Z3_GEN(GetTRS_Onake_From_ObjectAnimation_0x10b59c0);
 Z3_GEN(GetMotionFrameDirectResource_0x10b62f0);
 Z3_GEN(GetCharacterClass_0x10c0a70);
 Z3_GEN(GetScriptAnimationClass_0x110a838);
@@ -1314,6 +1344,7 @@ Z3_GEN(setLight_0x1091ca8);
 Z3_GEN(ptclDisplayListPut_0x109a170);
 Z3_GEN(ptclmanBegin_0x109a1f8);
 Z3_GEN(ptclmanBuildEnvPacket_0x109a280);
+Z3_GEN(InterPOrObjectAnimation_0x10b5f10);
 Z3_GEN(GetMotionMatrixOfTargetFromRoot_0x10b77b0);
 Z3_GEN(GetAnimationClassCurrentInfoWithOutsideLimit_0x10ba970);
 Z3_GEN(GetAnimationClassCurrentInfoDirectResource_0x10ba9e8);
@@ -1374,6 +1405,7 @@ Z3_GEN(gamecore_sub_0138CB48_0x138cb48);
 Z3_GEN(gamecore_sub_013A1E50_0x13a1e50);
 Z3_GEN(get_merge_pitch_nico_sight_on_0x13aa438);
 Z3_GEN(gamecore_sub_013C8748_0x13c8748);
+Z3_GEN(get_sight_on_cntrl_param_player_expression_0x13c8d28);
 Z3_GEN(AI_GetCurMotionKind_0x13d49e8);
 Z3_GEN(initSmallManager_0x13f0ce0);
 Z3_GEN(chkPossessWeapon_0x1407520);
@@ -1394,6 +1426,7 @@ Z3_GEN(manager_sub_01084C30_0x1084c30);
 Z3_GEN(foginterp_0x10893c0);
 Z3_GEN(constructor_motion_ik_interest_0x10ba018);
 Z3_GEN(begin_motion_ik_interest_0x10ba090);
+Z3_GEN(GetScriptClass_0x1102438);
 Z3_GEN(SetVSMatrix_0x1160c20);
 Z3_GEN(init_camera_context_manager_0x1160e80);
 Z3_GEN(is_main_type_camera_lws_animation_update_0x1161fe8);
@@ -1450,8 +1483,10 @@ Z3_GEN(nico_calcTailGenealogicalNodeHead_0x1461a50);
 Z3_GEN(doit_double_spring_interp_cntrl_0x10833a0);
 Z3_GEN(GAMEUTIL_get_spring_interpolate_value_extend_0x1083ca0);
 Z3_GEN(doit_aim_angle_interp_cntrl_0x10848b8);
+Z3_GEN(SetScriptObjDeleteCallBackFunc_0x1102a58);
 Z3_GEN(pop_camera_context_0x1160f18);
 Z3_GEN(update_base_pitch_nico_yaw_pitch_cntrl_0x1347668);
+Z3_GEN(gamecore_sub_013772B8_0x13772b8);
 Z3_GEN(IsDamaged_0x139a808);
 Z3_GEN(set_parameter_nico_sight_on_0x13a9e98);
 Z3_GEN(AI_CheckDamage_Bow_0x13d5330);
@@ -1459,12 +1494,19 @@ Z3_GEN(AI_CheckDamage_SoundBow_0x13d5390);
 Z3_GEN(AI_CheckDamage_Impact_0x13d53d0);
 Z3_GEN(AI_CheckDamage_Sword_0x13d5430);
 Z3_GEN(AI_CheckDamage_Reaction_0x13d5490);
+Z3_GEN(gamecore_sub_013D5FC0_0x13d5fc0);
+Z3_GEN(gamecore_sub_013D9138_0x13d9138);
+Z3_GEN(gamecore_sub_013E8418_0x13e8418);
+Z3_GEN(gamecore_sub_013E8588_0x13e8588);
+Z3_GEN(gamecore_sub_013E86F0_0x13e86f0);
+Z3_GEN(gamecore_sub_013EBE10_0x13ebe10);
 Z3_GEN(calcTurnTime2_0x1437df8);
 Z3_GEN(gamecore_sub_014499A0_0x14499a0);
 Z3_GEN(SCRConditionDamagedType_0x14563f0);
 Z3_GEN(SCRConditionOverPlayerLife_0x1458f58);
 Z3_GEN(SCRConditionLessPlayerLife_0x1458f98);
 Z3_GEN(SCRConditionLWSCameraPlay_0x1459650);
+Z3_GEN(IsBossDeathNextAttack_0x1378f10);
 Z3_GEN(gamecore_sub_013A93A8_0x13a93a8);
 Z3_GEN(gamecore_sub_01410EE8_0x1410ee8);
 Z3_GEN(iosCopyMatrix_0x1b9148);
@@ -21124,6 +21166,30 @@ a1::RetVF iosTransMatrixF(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp,
     return a1::RetVF{k.v0(), k.f0()};
 }
 
+a1::RetVF GetMirrorQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t & io_h2)
+{
+    static Fn s_fn{"GetMirrorQuaternion", &GetMirrorQuaternion_0x1bbf90, kRetVF, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        const z2::RetVF r = z2::GetMirrorQuaternion(z2::S1694{a0}, a1, a2, io_h2);
+        return a1::RetVF{r.v0, r.f0};
+    }
+    k.g(4, z2f::sx64(a0));
+    k.g(5, z2f::sx64(a1));
+    k.g(6, a2);
+    k.h(2, io_h2);
+    uint64_t n_io_h2 = io_h2;
+    z2c::RetVF n{};
+    if (k.check())
+        n = z2c::GetMirrorQuaternion(z2c::S1694{a0}, a1, a2, n_io_h2);
+    k.run();
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n.v0, n.f0);
+    return a1::RetVF{k.v0(), k.f0()};
+}
+
 a1::RetVF GetZDirFromQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
     static Fn s_fn{"GetZDirFromQuaternion", &GetZDirFromQuaternion_0x1bd9d0, kRetVF, &g_a5Typed};
@@ -21226,6 +21292,81 @@ a1::RetVF SetQuaternionByCosineAxisRotateV(PS2Runtime *rt, uint32_t a0, uint32_t
     k.cmp(n_io_vstat, io_vstat);
     k.verdict(n.v0, n.f0);
     return a1::RetVF{k.v0(), k.f0()};
+}
+
+uint64_t isysGetLetterObj(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
+{
+    static Fn s_fn{"isysGetLetterObj", &isysGetLetterObj_0x1c8298, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::isysGetLetterObj(a0, xo);
+    k.g(4, a0);
+    uint64_t xn[1] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(3, xo[0]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::isysGetLetterObj(a0, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(3);
+        k.xo(xn[0], xo[0]);
+    }
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint32_t isysInitSubThreadExecEnv(PS2Runtime *rt, uint64_t a0, uint32_t a1)
+{
+    static Fn s_fn{"isysInitSubThreadExecEnv", &isysInitSubThreadExecEnv_0x1c9848, kRetSx, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::isysInitSubThreadExecEnv(a0, a1);
+    k.g(4, a0);
+    k.g(5, z2f::sx64(a1));
+    uint32_t n = 0;
+    if (k.check())
+        n = z2c::isysInitSubThreadExecEnv(a0, a1);
+    k.run();
+    k.verdict(z2f::sx64(n), 0.0f);
+    return (uint32_t)k.v0();
+}
+
+a1::RetVF isysGetSubThreadStackUse(PS2Runtime *rt, uint32_t a0)
+{
+    static Fn s_fn{"isysGetSubThreadStackUse", &isysGetSubThreadStackUse_0x1ca4a8, kRetVF, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        const z2::RetVF r = z2::isysGetSubThreadStackUse(a0);
+        return a1::RetVF{r.v0, r.f0};
+    }
+    k.g(4, z2f::sx64(a0));
+    z2c::RetVF n{};
+    if (k.check())
+        n = z2c::isysGetSubThreadStackUse(a0);
+    k.run();
+    k.verdict(n.v0, n.f0);
+    return a1::RetVF{k.v0(), k.f0()};
+}
+
+uint32_t isysGetSubThreadStackSize(PS2Runtime *rt, uint64_t a0)
+{
+    static Fn s_fn{"isysGetSubThreadStackSize", &isysGetSubThreadStackSize_0x1ca558, kRetSx, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::isysGetSubThreadStackSize(a0);
+    k.g(4, a0);
+    uint32_t n = 0;
+    if (k.check())
+        n = z2c::isysGetSubThreadStackSize(a0);
+    k.run();
+    k.verdict(z2f::sx64(n), 0.0f);
+    return (uint32_t)k.v0();
 }
 
 a1::RetVF GAMEUTIL_is_diff_nearly_equal_zero3D(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
@@ -21357,6 +21498,62 @@ a1::RetVF GetBlurRadius(PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, flo
     return a1::RetVF{k.v0(), k.f0()};
 }
 
+uint64_t glEnable(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
+{
+    static Fn s_fn{"glEnable", &glEnable_0x108e358, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::glEnable(a0, xo);
+    k.g(4, a0);
+    uint64_t xn[2] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(4, xo[0]);
+        xn[1] = xo[1];
+        k.g(5, xo[1]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::glEnable(a0, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(4);
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(5);
+        k.xo(xn[1], xo[1]);
+    }
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t glDisable(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
+{
+    static Fn s_fn{"glDisable", &glDisable_0x108e448, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::glDisable(a0, xo);
+    k.g(4, a0);
+    uint64_t xn[1] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(4, xo[0]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::glDisable(a0, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(4);
+        k.xo(xn[0], xo[0]);
+    }
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
 uint64_t manager_sub_010965D0(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, uint64_t & io_h2, uint64_t  io_h4)
 {
     static Fn s_fn{"manager_sub_010965D0", &manager_sub_010965D0_0x10965d0, kRetU64, &g_a5Typed};
@@ -21379,6 +21576,67 @@ uint64_t manager_sub_010965D0(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t
     return k.v0();
 }
 
+uint64_t ptclmanBuildVtxPacket(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, uint64_t & io_h14, uint64_t  io_h24, uint64_t *xo)
+{
+    static Fn s_fn{"ptclmanBuildVtxPacket", &ptclmanBuildVtxPacket_0x1099f38, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::ptclmanBuildVtxPacket(a0, a1, sp, io_h14, io_h24, xo);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.sp(sp);
+    k.h(14, io_h14);
+    k.h(24, io_h24);
+    uint64_t n_io_h14 = io_h14;
+    uint64_t xn[8] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(4, xo[0]);
+        xn[1] = xo[1];
+        k.g(5, xo[1]);
+        xn[2] = xo[2];
+        k.g(6, xo[2]);
+        xn[3] = xo[3];
+        k.g(7, xo[3]);
+        xn[4] = xo[4];
+        k.g(8, xo[4]);
+        xn[5] = xo[5];
+        k.g(9, xo[5]);
+        xn[6] = xo[6];
+        k.g(10, xo[6]);
+        xn[7] = xo[7];
+        k.g(11, xo[7]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::ptclmanBuildVtxPacket(a0, a1, sp, n_io_h14, io_h24, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(4);
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(5);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(6);
+        k.xo(xn[2], xo[2]);
+        xo[3] = k.rg(7);
+        k.xo(xn[3], xo[3]);
+        xo[4] = k.rg(8);
+        k.xo(xn[4], xo[4]);
+        xo[5] = k.rg(9);
+        k.xo(xn[5], xo[5]);
+        xo[6] = k.rg(10);
+        k.xo(xn[6], xo[6]);
+        xo[7] = k.rg(11);
+        k.xo(xn[7], xo[7]);
+    }
+    io_h14 = k.rh(14);
+    k.cmp(n_io_h14, io_h14);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
 a1::RetVF spriteInitObject(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp)
 {
     static Fn s_fn{"spriteInitObject", &spriteInitObject_0x10a1d50, kRetVF, &g_a5Typed};
@@ -21397,6 +21655,115 @@ a1::RetVF spriteInitObject(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp
     k.run();
     k.verdict(n.v0, n.f0);
     return a1::RetVF{k.v0(), k.f0()};
+}
+
+uint64_t texScaleClut(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t & io_h3, uint64_t & io_h4, uint64_t *xo)
+{
+    static Fn s_fn{"texScaleClut", &texScaleClut_0x10aaa20, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::texScaleClut(a0, a1, io_h3, io_h4, xo);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.h(3, io_h3);
+    k.h(4, io_h4);
+    uint64_t n_io_h3 = io_h3;
+    uint64_t n_io_h4 = io_h4;
+    uint64_t xn[1] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::texScaleClut(a0, a1, n_io_h3, n_io_h4, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+    }
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    io_h4 = k.rh(4);
+    k.cmp(n_io_h4, io_h4);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t texGetWorkSize(PS2Runtime *rt, uint64_t a0)
+{
+    static Fn s_fn{"texGetWorkSize", &texGetWorkSize_0x10ab098, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::texGetWorkSize(a0);
+    k.g(4, a0);
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::texGetWorkSize(a0);
+    k.run();
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint32_t texScaleClutAlpha(PS2Runtime *rt, uint32_t a0, float f12, uint64_t & io_h3, uint64_t *xo)
+{
+    static Fn s_fn{"texScaleClutAlpha", &texScaleClutAlpha_0x10ab468, kRetSx, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::texScaleClutAlpha(a0, f12, io_h3, xo);
+    k.g(4, z2f::sx64(a0));
+    k.f(12, f12);
+    k.h(3, io_h3);
+    uint64_t n_io_h3 = io_h3;
+    uint64_t xn[8] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.g(4, xo[1]);
+        xn[2] = xo[2];
+        k.g(5, xo[2]);
+        xn[3] = xo[3];
+        k.g(6, xo[3]);
+        xn[4] = xo[4];
+        k.g(7, xo[4]);
+        xn[5] = xo[5];
+        k.g(8, xo[5]);
+        xn[6] = xo[6];
+        k.g(9, xo[6]);
+        xn[7] = xo[7];
+        k.g(10, xo[7]);
+    }
+    uint32_t n = 0;
+    if (k.check())
+        n = z2c::texScaleClutAlpha(a0, f12, n_io_h3, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(4);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(5);
+        k.xo(xn[2], xo[2]);
+        xo[3] = k.rg(6);
+        k.xo(xn[3], xo[3]);
+        xo[4] = k.rg(7);
+        k.xo(xn[4], xo[4]);
+        xo[5] = k.rg(8);
+        k.xo(xn[5], xo[5]);
+        xo[6] = k.rg(9);
+        k.xo(xn[6], xo[6]);
+        xo[7] = k.rg(10);
+        k.xo(xn[7], xo[7]);
+    }
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    k.verdict(z2f::sx64(n), 0.0f);
+    return (uint32_t)k.v0();
 }
 
 float manager_sub_010B53F8(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, uint64_t  io_h8)
@@ -21437,6 +21804,49 @@ float manager_sub_010B53F8(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp
     k.cmp(n_io_vacc, io_vacc);
     k.verdict(0u, n);
     return k.f0();
+}
+
+uint64_t GetTRS_Onake_From_ObjectAnimation(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, const a4::vec4 & io_vf0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    static Fn s_fn{"GetTRS_Onake_From_ObjectAnimation", &GetTRS_Onake_From_ObjectAnimation_0x10b59c0, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::GetTRS_Onake_From_ObjectAnimation(a0, a1, a2, z2::S3519{a3}, z2::S3520{t0}, io_vf0, io_h2, io_h3, xo);
+    k.g(4, a0);
+    k.g(5, z2f::sx64(a1));
+    k.g(6, z2f::sx64(a2));
+    k.g(7, z2f::sx64(a3));
+    k.g(8, z2f::sx64(t0));
+    k.v(0, io_vf0);
+    k.h(2, io_h2);
+    k.h(3, io_h3);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n_io_h3 = io_h3;
+    uint64_t xn[2] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.g(9, xo[1]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::GetTRS_Onake_From_ObjectAnimation(a0, a1, a2, z2c::S3519{a3}, z2c::S3520{t0}, io_vf0, n_io_h2, n_io_h3, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(9);
+        k.xo(xn[1], xo[1]);
+    }
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    k.verdict(n, 0.0f);
+    return k.v0();
 }
 
 uint64_t GetMotionMatrixOfTargetFromParent(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint64_t t2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
@@ -21991,6 +22401,21 @@ a1::RetVF manager_sub_010FDAC8(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_
     k.cmp(n_io_h5, io_h5);
     k.verdict(n.v0, n.f0);
     return a1::RetVF{k.v0(), k.f0()};
+}
+
+uint64_t GetGeometryPointerCollisionDB(PS2Runtime *rt, uint64_t a0)
+{
+    static Fn s_fn{"GetGeometryPointerCollisionDB", &GetGeometryPointerCollisionDB_0x1132cc8, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::GetGeometryPointerCollisionDB(a0);
+    k.g(4, a0);
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::GetGeometryPointerCollisionDB(a0);
+    k.run();
+    k.verdict(n, 0.0f);
+    return k.v0();
 }
 
 a1::RetVF GetVirtualVerticalPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t t0, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
@@ -22647,6 +23072,46 @@ uint64_t gameFlagCheckPointSave(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64
     return k.v0();
 }
 
+uint32_t gamecore_sub_01358D88(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint32_t t0, uint64_t t1, uint64_t t2, uint64_t *xo)
+{
+    static Fn s_fn{"gamecore_sub_01358D88", &gamecore_sub_01358D88_0x1358d88, kRetSx, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::gamecore_sub_01358D88(a0, a1, a2, a3, t0, t1, t2, xo);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.g(6, a2);
+    k.g(7, z2f::sx64(a3));
+    k.g(8, z2f::sx64(t0));
+    k.g(9, t1);
+    k.g(10, t2);
+    uint64_t xn[3] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.g(5, xo[1]);
+        xn[2] = xo[2];
+        k.g(9, xo[2]);
+    }
+    uint32_t n = 0;
+    if (k.check())
+        n = z2c::gamecore_sub_01358D88(a0, a1, a2, a3, t0, t1, t2, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(5);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(9);
+        k.xo(xn[2], xo[2]);
+    }
+    k.verdict(z2f::sx64(n), 0.0f);
+    return (uint32_t)k.v0();
+}
+
 uint64_t gamecore_sub_01387270(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp)
 {
     static Fn s_fn{"gamecore_sub_01387270", &gamecore_sub_01387270_0x1387270, kRetU64, &g_a5Typed};
@@ -22799,6 +23264,51 @@ a1::RetVF CalcDistancePointAndLine(PS2Runtime *rt, uint32_t a0, uint32_t a1, uin
     return a1::RetVF{k.v0(), k.f0()};
 }
 
+a1::RetVF gamecore_sub_013BBE20(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t *xo)
+{
+    static Fn s_fn{"gamecore_sub_013BBE20", &gamecore_sub_013BBE20_0x13bbe20, kRetVF, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        const z2::RetVF r = z2::gamecore_sub_013BBE20(a0, a1, xo);
+        return a1::RetVF{r.v0, r.f0};
+    }
+    k.g(4, a0);
+    k.g(5, z2f::sx64(a1));
+    uint64_t xn[1] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(6, xo[0]);
+    }
+    z2c::RetVF n{};
+    if (k.check())
+        n = z2c::gamecore_sub_013BBE20(a0, a1, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(6);
+        k.xo(xn[0], xo[0]);
+    }
+    k.verdict(n.v0, n.f0);
+    return a1::RetVF{k.v0(), k.f0()};
+}
+
+uint64_t gamecore_sub_013C9158(PS2Runtime *rt, uint64_t a0)
+{
+    static Fn s_fn{"gamecore_sub_013C9158", &gamecore_sub_013C9158_0x13c9158, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::gamecore_sub_013C9158(a0);
+    k.g(4, a0);
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::gamecore_sub_013C9158(a0);
+    k.run();
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
 a1::RetVF AI_GetHitPosPerpendicular(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t t0, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
     static Fn s_fn{"AI_GetHitPosPerpendicular", &AI_GetHitPosPerpendicular_0x13d4ab8, kRetVF, &g_a5Typed};
@@ -22864,6 +23374,22 @@ a1::RetVF AI_GetHitPosPerpendicular(PS2Runtime *rt, uint32_t a0, uint32_t a1, ui
     k.cmp(n_io_h2, io_h2);
     k.verdict(n.v0, n.f0);
     return a1::RetVF{k.v0(), k.f0()};
+}
+
+uint64_t getPathExFinish(PS2Runtime *rt, uint32_t a0, uint32_t a1)
+{
+    static Fn s_fn{"getPathExFinish", &getPathExFinish_0x14359e8, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::getPathExFinish(z2::S9117{a0}, a1);
+    k.g(4, z2f::sx64(a0));
+    k.g(5, z2f::sx64(a1));
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::getPathExFinish(z2c::S9117{a0}, a1);
+    k.run();
+    k.verdict(n, 0.0f);
+    return k.v0();
 }
 
 float setParamBirdCtrlWork(PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo)
@@ -23582,6 +24108,63 @@ float manager_sub_010B5738(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2
     return k.f0();
 }
 
+uint64_t manager_sub_010EC9C8(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo)
+{
+    static Fn s_fn{"manager_sub_010EC9C8", &manager_sub_010EC9C8_0x10ec9c8, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::manager_sub_010EC9C8(a0, a1, a2, io_vf5, io_vf6, io_h2, io_h3, io_h5, xo);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.g(6, z2f::sx64(a2));
+    k.v(5, io_vf5);
+    k.v(6, io_vf6);
+    k.h(2, io_h2);
+    k.h(3, io_h3);
+    k.h(5, io_h5);
+    a4::vec4 n_io_vf5 = io_vf5;
+    a4::vec4 n_io_vf6 = io_vf6;
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n_io_h3 = io_h3;
+    uint64_t xn[4] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.g(6, xo[1]);
+        xn[2] = xo[2];
+        k.g(7, xo[2]);
+        xn[3] = xo[3];
+        k.g(8, xo[3]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::manager_sub_010EC9C8(a0, a1, a2, n_io_vf5, n_io_vf6, n_io_h2, n_io_h3, io_h5, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(6);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(7);
+        k.xo(xn[2], xo[2]);
+        xo[3] = k.rg(8);
+        k.xo(xn[3], xo[3]);
+    }
+    io_vf5 = k.rv(5);
+    k.cmp(n_io_vf5, io_vf5);
+    io_vf6 = k.rv(6);
+    k.cmp(n_io_vf6, io_vf6);
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
 uint32_t LoopExecAfterLightColMan(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
     static Fn s_fn{"LoopExecAfterLightColMan", &LoopExecAfterLightColMan_0x10f63c8, kRetSx, &g_a5Typed};
@@ -23603,6 +24186,63 @@ uint32_t LoopExecAfterLightColMan(PS2Runtime *rt, uint64_t a0, float f12, float 
     k.run();
     k.verdict(z2f::sx64(n), 0.0f);
     return (uint32_t)k.v0();
+}
+
+uint64_t manager_sub_010F7900(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    static Fn s_fn{"manager_sub_010F7900", &manager_sub_010F7900_0x10f7900, kRetU64, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::manager_sub_010F7900(a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_h2, io_h3, xo);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.g(6, z2f::sx64(a2));
+    k.sp(sp);
+    k.v(5, io_vf5);
+    k.v(6, io_vf6);
+    k.v(7, io_vf7);
+    k.h(2, io_h2);
+    k.h(3, io_h3);
+    a4::vec4 n_io_vf5 = io_vf5;
+    a4::vec4 n_io_vf6 = io_vf6;
+    a4::vec4 n_io_vf7 = io_vf7;
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n_io_h3 = io_h3;
+    uint64_t xn[3] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.g(6, xo[1]);
+        xn[2] = xo[2];
+        k.g(7, xo[2]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::manager_sub_010F7900(a0, a1, a2, sp, n_io_vf5, n_io_vf6, n_io_vf7, n_io_h2, n_io_h3, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(6);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(7);
+        k.xo(xn[2], xo[2]);
+    }
+    io_vf5 = k.rv(5);
+    k.cmp(n_io_vf5, io_vf5);
+    io_vf6 = k.rv(6);
+    k.cmp(n_io_vf6, io_vf6);
+    io_vf7 = k.rv(7);
+    k.cmp(n_io_vf7, io_vf7);
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    k.verdict(n, 0.0f);
+    return k.v0();
 }
 
 a1::RetVF UpdateGlobalLightAmbient(PS2Runtime *rt, uint64_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2)
@@ -23733,6 +24373,25 @@ uint32_t GetScriptObjWorkSize(PS2Runtime *rt, uint32_t a0)
     k.run();
     k.verdict(z2f::sx64(n), 0.0f);
     return (uint32_t)k.v0();
+}
+
+a1::RetVF manager_sub_0110EB10(PS2Runtime *rt, uint64_t a0, uint64_t a1)
+{
+    static Fn s_fn{"manager_sub_0110EB10", &manager_sub_0110EB10_0x110eb10, kRetVF, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        const z2::RetVF r = z2::manager_sub_0110EB10(a0, a1);
+        return a1::RetVF{r.v0, r.f0};
+    }
+    k.g(4, a0);
+    k.g(5, a1);
+    z2c::RetVF n{};
+    if (k.check())
+        n = z2c::manager_sub_0110EB10(a0, a1);
+    k.run();
+    k.verdict(n.v0, n.f0);
+    return a1::RetVF{k.v0(), k.f0()};
 }
 
 uint64_t SpriteMenuGetProgressiveOffset(PS2Runtime *rt, uint64_t v0, uint64_t a0)
@@ -26958,6 +27617,32 @@ uint64_t manager_sub_010F6B60(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t
     return k.v0();
 }
 
+uint32_t manager_sub_01113BD8(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
+{
+    static Fn s_fn{"manager_sub_01113BD8", &manager_sub_01113BD8_0x1113bd8, kRetSx, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::manager_sub_01113BD8(a0, xo);
+    k.g(4, a0);
+    uint64_t xn[1] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+    }
+    uint32_t n = 0;
+    if (k.check())
+        n = z2c::manager_sub_01113BD8(a0, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+    }
+    k.verdict(z2f::sx64(n), 0.0f);
+    return (uint32_t)k.v0();
+}
+
 a1::RetVF manager_sub_011425F0(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf23, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h8)
 {
     static Fn s_fn{"manager_sub_011425F0", &manager_sub_011425F0_0x11425f0, kRetVF, &g_a5Typed};
@@ -27219,6 +27904,25 @@ uint32_t gamecore_sub_013AE898(PS2Runtime *rt, uint64_t a0)
     k.run();
     k.verdict(z2f::sx64(n), 0.0f);
     return (uint32_t)k.v0();
+}
+
+a1::RetVF GetWeaponRange(PS2Runtime *rt, uint32_t a0, float f0)
+{
+    static Fn s_fn{"GetWeaponRange", &GetWeaponRange_0x14075b8, kRetVF, &g_a5Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        const z2::RetVF r = z2::GetWeaponRange(a0, f0);
+        return a1::RetVF{r.v0, r.f0};
+    }
+    k.g(4, z2f::sx64(a0));
+    k.f(0, f0);
+    z2c::RetVF n{};
+    if (k.check())
+        n = z2c::GetWeaponRange(a0, f0);
+    k.run();
+    k.verdict(n.v0, n.f0);
+    return a1::RetVF{k.v0(), k.f0()};
 }
 
 uint64_t SCRConditionGameFlagCheckByGameObj(PS2Runtime *rt, uint64_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
@@ -27879,6 +28583,36 @@ uint32_t getLightVector(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0, a4
     return (uint32_t)k.v0();
 }
 
+uint32_t texName(PS2Runtime *rt, uint32_t a0)
+{
+    static Fn s_fn{"texName", &texName_0x10aabd0, kRetSx, &g_a6Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::texName(a0);
+    k.g(4, z2f::sx64(a0));
+    uint32_t n = 0;
+    if (k.check())
+        n = z2c::texName(a0);
+    k.run();
+    k.verdict(z2f::sx64(n), 0.0f);
+    return (uint32_t)k.v0();
+}
+
+uint32_t texNameRes(PS2Runtime *rt, uint32_t a0)
+{
+    static Fn s_fn{"texNameRes", &texNameRes_0x10aac28, kRetSx, &g_a6Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::texNameRes(z2::S3314{a0});
+    k.g(4, z2f::sx64(a0));
+    uint32_t n = 0;
+    if (k.check())
+        n = z2c::texNameRes(z2c::S3314{a0});
+    k.run();
+    k.verdict(z2f::sx64(n), 0.0f);
+    return (uint32_t)k.v0();
+}
+
 uint32_t texGetSize(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
     static Fn s_fn{"texGetSize", &texGetSize_0x10aacf0, kRetSx, &g_a6Typed};
@@ -27905,6 +28639,48 @@ uint32_t texGetSize(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint6
     }
     k.verdict(z2f::sx64(n), 0.0f);
     return (uint32_t)k.v0();
+}
+
+uint32_t texNameResErrorCheck(PS2Runtime *rt, uint32_t a0)
+{
+    static Fn s_fn{"texNameResErrorCheck", &texNameResErrorCheck_0x10ab660, kRetSx, &g_a6Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::texNameResErrorCheck(z2::S3342{a0});
+    k.g(4, z2f::sx64(a0));
+    uint32_t n = 0;
+    if (k.check())
+        n = z2c::texNameResErrorCheck(z2c::S3342{a0});
+    k.run();
+    k.verdict(z2f::sx64(n), 0.0f);
+    return (uint32_t)k.v0();
+}
+
+uint64_t SetTRS_Onake_From_ObjectAnimation(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t & io_h2, uint64_t & io_h3)
+{
+    static Fn s_fn{"SetTRS_Onake_From_ObjectAnimation", &SetTRS_Onake_From_ObjectAnimation_0x10b61b0, kRetU64, &g_a6Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::SetTRS_Onake_From_ObjectAnimation(z2::S3528{a0}, a1, a2, z2::S3531{a3}, z2::S3532{t0}, io_h2, io_h3);
+    k.g(4, z2f::sx64(a0));
+    k.g(5, z2f::sx64(a1));
+    k.g(6, z2f::sx64(a2));
+    k.g(7, z2f::sx64(a3));
+    k.g(8, z2f::sx64(t0));
+    k.h(2, io_h2);
+    k.h(3, io_h3);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n_io_h3 = io_h3;
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::SetTRS_Onake_From_ObjectAnimation(z2c::S3528{a0}, a1, a2, z2c::S3531{a3}, z2c::S3532{t0}, n_io_h2, n_io_h3);
+    k.run();
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    k.verdict(n, 0.0f);
+    return k.v0();
 }
 
 a1::RetVF GetMotionFrameWithOutsideLimit(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, float f12, float f13)
@@ -28777,6 +29553,96 @@ uint32_t InitAmbientLightObj(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t 
     k.cmp(n_io_h4, io_h4);
     k.verdict(z2f::sx64(n), 0.0f);
     return (uint32_t)k.v0();
+}
+
+uint64_t manager_sub_010FAC78(PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h8, uint64_t *xo)
+{
+    static Fn s_fn{"manager_sub_010FAC78", &manager_sub_010FAC78_0x10fac78, kRetU64, &g_a6Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::manager_sub_010FAC78(a0, sp, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf14, io_vf15, io_vacc, io_vq, io_vstat, io_h2, io_h3, io_h8, xo);
+    k.g(4, z2f::sx64(a0));
+    k.sp(sp);
+    k.f(12, f12);
+    k.v(0, io_vf0);
+    k.v(5, io_vf5);
+    k.v(6, io_vf6);
+    k.v(7, io_vf7);
+    k.v(8, io_vf8);
+    k.v(9, io_vf9);
+    k.v(14, io_vf14);
+    k.v(15, io_vf15);
+    k.acc(io_vacc);
+    k.q(io_vq);
+    k.stat(io_vstat);
+    k.h(2, io_h2);
+    k.h(3, io_h3);
+    k.h(8, io_h8);
+    a4::vec4 n_io_vf5 = io_vf5;
+    a4::vec4 n_io_vf6 = io_vf6;
+    a4::vec4 n_io_vf7 = io_vf7;
+    a4::vec4 n_io_vf8 = io_vf8;
+    a4::vec4 n_io_vf9 = io_vf9;
+    a4::vec4 n_io_vf14 = io_vf14;
+    a4::vec4 n_io_vf15 = io_vf15;
+    a4::vec4 n_io_vacc = io_vacc;
+    float n_io_vq = io_vq;
+    uint16_t n_io_vstat = io_vstat;
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n_io_h3 = io_h3;
+    uint64_t xn[4] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.g(7, xo[1]);
+        xn[2] = xo[2];
+        k.g(8, xo[2]);
+        xn[3] = xo[3];
+        k.g(9, xo[3]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::manager_sub_010FAC78(a0, sp, f12, io_vf0, n_io_vf5, n_io_vf6, n_io_vf7, n_io_vf8, n_io_vf9, n_io_vf14, n_io_vf15, n_io_vacc, n_io_vq, n_io_vstat, n_io_h2, n_io_h3, io_h8, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(7);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(8);
+        k.xo(xn[2], xo[2]);
+        xo[3] = k.rg(9);
+        k.xo(xn[3], xo[3]);
+    }
+    io_vf5 = k.rv(5);
+    k.cmp(n_io_vf5, io_vf5);
+    io_vf6 = k.rv(6);
+    k.cmp(n_io_vf6, io_vf6);
+    io_vf7 = k.rv(7);
+    k.cmp(n_io_vf7, io_vf7);
+    io_vf8 = k.rv(8);
+    k.cmp(n_io_vf8, io_vf8);
+    io_vf9 = k.rv(9);
+    k.cmp(n_io_vf9, io_vf9);
+    io_vf14 = k.rv(14);
+    k.cmp(n_io_vf14, io_vf14);
+    io_vf15 = k.rv(15);
+    k.cmp(n_io_vf15, io_vf15);
+    io_vacc = k.racc();
+    k.cmp(n_io_vacc, io_vacc);
+    io_vq = k.rq();
+    k.cmp(n_io_vq, io_vq);
+    io_vstat = k.rstat();
+    k.cmp(n_io_vstat, io_vstat);
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    k.verdict(n, 0.0f);
+    return k.v0();
 }
 
 uint64_t IsLwsOrientRootNode(PS2Runtime *rt, uint32_t a0)
@@ -31092,6 +31958,53 @@ a1::RetVF AI_GetLengthSquarePerpendicular(PS2Runtime *rt, uint32_t a0, uint32_t 
     k.cmp(n_io_h2, io_h2);
     k.verdict(n.v0, n.f0);
     return a1::RetVF{k.v0(), k.f0()};
+}
+
+uint64_t gamecore_sub_013D7870(PS2Runtime *rt, uint64_t a0, uint64_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    static Fn s_fn{"gamecore_sub_013D7870", &gamecore_sub_013D7870_0x13d7870, kRetU64, &g_a6Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::gamecore_sub_013D7870(a0, a1, io_vf5, io_vf6, io_vf7, io_h2, io_h3, xo);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.v(5, io_vf5);
+    k.v(6, io_vf6);
+    k.v(7, io_vf7);
+    k.h(2, io_h2);
+    k.h(3, io_h3);
+    a4::vec4 n_io_vf5 = io_vf5;
+    a4::vec4 n_io_vf6 = io_vf6;
+    a4::vec4 n_io_vf7 = io_vf7;
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n_io_h3 = io_h3;
+    uint64_t xn[1] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::gamecore_sub_013D7870(a0, a1, n_io_vf5, n_io_vf6, n_io_vf7, n_io_h2, n_io_h3, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+    }
+    io_vf5 = k.rv(5);
+    k.cmp(n_io_vf5, io_vf5);
+    io_vf6 = k.rv(6);
+    k.cmp(n_io_vf6, io_vf6);
+    io_vf7 = k.rv(7);
+    k.cmp(n_io_vf7, io_vf7);
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    k.verdict(n, 0.0f);
+    return k.v0();
 }
 
 uint32_t getSObjNodeBySubObj(PS2Runtime *rt, uint64_t a0, uint64_t  io_h2, uint64_t & io_h3, uint64_t *xo)
@@ -35364,6 +36277,27 @@ uint32_t getEventScriptObjWorkSize(PS2Runtime *rt, uint64_t a0)
     return (uint32_t)k.v0();
 }
 
+uint64_t SpriteMenuSetDispFlagNoFade(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2, uint64_t & io_h4)
+{
+    static Fn s_fn{"SpriteMenuSetDispFlagNoFade", &SpriteMenuSetDispFlagNoFade_0x1111ac8, kRetU64, &g_a6Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::SpriteMenuSetDispFlagNoFade(a0, a1, a2, io_h4);
+    k.g(4, a0);
+    k.g(5, z2f::sx64(a1));
+    k.g(6, a2);
+    k.h(4, io_h4);
+    uint64_t n_io_h4 = io_h4;
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::SpriteMenuSetDispFlagNoFade(a0, a1, a2, n_io_h4);
+    k.run();
+    io_h4 = k.rh(4);
+    k.cmp(n_io_h4, io_h4);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
 uint32_t sub_00125998_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
     static Fn s_fn{"sub_00125998_x7", &sub_00125998_0x125998, kRetSx, &g_a7Typed};
@@ -36742,6 +37676,45 @@ uint64_t getBlendBaseMotion_x7(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
         xo[1] = k.rg(9);
         k.xo(xn[1], xo[1]);
     }
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t GetTRS_Onake_From_ObjectAnimation_x7(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, const a4::vec4 & io_vf0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    static Fn s_fn{"GetTRS_Onake_From_ObjectAnimation_x7", &GetTRS_Onake_From_ObjectAnimation_0x10b59c0, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::GetTRS_Onake_From_ObjectAnimation_x7(a0, a1, a2, z2::S3519{a3}, z2::S3520{t0}, io_vf0, io_h2, io_h3, xo);
+    k.g(4, a0);
+    k.g(5, z2f::sx64(a1));
+    k.g(6, z2f::sx64(a2));
+    k.g(7, z2f::sx64(a3));
+    k.g(8, z2f::sx64(t0));
+    k.v(0, io_vf0);
+    k.h(2, io_h2);
+    k.h(3, io_h3);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n_io_h3 = io_h3;
+    uint64_t xn[1] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(9, xo[0]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::GetTRS_Onake_From_ObjectAnimation_x7(a0, a1, a2, z2c::S3519{a3}, z2c::S3520{t0}, io_vf0, n_io_h2, n_io_h3, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(9);
+        k.xo(xn[0], xo[0]);
+    }
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
     k.verdict(n, 0.0f);
     return k.v0();
 }
@@ -41155,6 +42128,112 @@ a1::RetVF ptclmanBuildEnvPacket(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64
     return a1::RetVF{k.v0(), k.f0()};
 }
 
+a1::RetVF InterPOrObjectAnimation(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h4, uint64_t  io_h8, uint64_t *xo)
+{
+    static Fn s_fn{"InterPOrObjectAnimation", &InterPOrObjectAnimation_0x10b5f10, kRetVF, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        const z2::RetVF r = z2::InterPOrObjectAnimation(a0, a1, a2, a3, t0, sp, f12, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf14, io_vf15, io_vacc, io_h2, io_h3, io_h4, io_h8, xo);
+        return a1::RetVF{r.v0, r.f0};
+    }
+    k.g(4, a0);
+    k.g(5, a1);
+    k.g(6, a2);
+    k.g(7, a3);
+    k.g(8, t0);
+    k.sp(sp);
+    k.f(12, f12);
+    k.f(20, f20);
+    k.v(0, io_vf0);
+    k.v(5, io_vf5);
+    k.v(6, io_vf6);
+    k.v(7, io_vf7);
+    k.v(8, io_vf8);
+    k.v(9, io_vf9);
+    k.v(14, io_vf14);
+    k.v(15, io_vf15);
+    k.acc(io_vacc);
+    k.h(2, io_h2);
+    k.h(3, io_h3);
+    k.h(4, io_h4);
+    k.h(8, io_h8);
+    a4::vec4 n_io_vf5 = io_vf5;
+    a4::vec4 n_io_vf6 = io_vf6;
+    a4::vec4 n_io_vf7 = io_vf7;
+    a4::vec4 n_io_vf8 = io_vf8;
+    a4::vec4 n_io_vf9 = io_vf9;
+    a4::vec4 n_io_vf14 = io_vf14;
+    a4::vec4 n_io_vf15 = io_vf15;
+    a4::vec4 n_io_vacc = io_vacc;
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n_io_h3 = io_h3;
+    uint64_t n_io_h4 = io_h4;
+    uint64_t xn[7] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(2, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.f(3, z2f::flt((uint32_t)xo[1]));
+        xn[2] = xo[2];
+        k.f(4, z2f::flt((uint32_t)xo[2]));
+        xn[3] = xo[3];
+        k.f(20, z2f::flt((uint32_t)xo[3]));
+        xn[4] = xo[4];
+        k.g(7, xo[4]);
+        xn[5] = xo[5];
+        k.g(8, xo[5]);
+        xn[6] = xo[6];
+        k.g(9, xo[6]);
+    }
+    z2c::RetVF n{};
+    if (k.check())
+        n = z2c::InterPOrObjectAnimation(a0, a1, a2, a3, t0, sp, f12, f20, io_vf0, n_io_vf5, n_io_vf6, n_io_vf7, n_io_vf8, n_io_vf9, n_io_vf14, n_io_vf15, n_io_vacc, n_io_h2, n_io_h3, n_io_h4, io_h8, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(2));
+        k.xo(xn[0], xo[0]);
+        xo[1] = z2f::bits(k.rf(3));
+        k.xo(xn[1], xo[1]);
+        xo[2] = z2f::bits(k.rf(4));
+        k.xo(xn[2], xo[2]);
+        xo[3] = z2f::bits(k.rf(20));
+        k.xo(xn[3], xo[3]);
+        xo[4] = k.rg(7);
+        k.xo(xn[4], xo[4]);
+        xo[5] = k.rg(8);
+        k.xo(xn[5], xo[5]);
+        xo[6] = k.rg(9);
+        k.xo(xn[6], xo[6]);
+    }
+    io_vf5 = k.rv(5);
+    k.cmp(n_io_vf5, io_vf5);
+    io_vf6 = k.rv(6);
+    k.cmp(n_io_vf6, io_vf6);
+    io_vf7 = k.rv(7);
+    k.cmp(n_io_vf7, io_vf7);
+    io_vf8 = k.rv(8);
+    k.cmp(n_io_vf8, io_vf8);
+    io_vf9 = k.rv(9);
+    k.cmp(n_io_vf9, io_vf9);
+    io_vf14 = k.rv(14);
+    k.cmp(n_io_vf14, io_vf14);
+    io_vf15 = k.rv(15);
+    k.cmp(n_io_vf15, io_vf15);
+    io_vacc = k.racc();
+    k.cmp(n_io_vacc, io_vacc);
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    io_h3 = k.rh(3);
+    k.cmp(n_io_h3, io_h3);
+    io_h4 = k.rh(4);
+    k.cmp(n_io_h4, io_h4);
+    k.verdict(n.v0, n.f0);
+    return a1::RetVF{k.v0(), k.f0()};
+}
+
 uint64_t GetMotionMatrixOfTargetFromRoot(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h3, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
 {
     static Fn s_fn{"GetMotionMatrixOfTargetFromRoot", &GetMotionMatrixOfTargetFromRoot_0x10b77b0, kRetU64, &g_a7Typed};
@@ -43866,6 +44945,46 @@ void gamecore_sub_013C8748(PS2Runtime *rt, uint64_t a0, float f12, float f13, fl
     k.verdict(0u, 0.0f);
 }
 
+a1::RetVF get_sight_on_cntrl_param_player_expression(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint32_t t3, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    static Fn s_fn{"get_sight_on_cntrl_param_player_expression", &get_sight_on_cntrl_param_player_expression_0x13c8d28, kRetVF, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        const z2::RetVF r = z2::get_sight_on_cntrl_param_player_expression(v0, a0, a1, a2, a3, t0, t1, t2, t3, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+        return a1::RetVF{r.v0, r.f0};
+    }
+    k.g(2, v0);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.g(6, a2);
+    k.g(7, a3);
+    k.g(8, t0);
+    k.g(9, t1);
+    k.g(10, t2);
+    k.g(11, z2f::sx64(t3));
+    k.sp(sp);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    z2c::RetVF n{};
+    if (k.check())
+        n = z2c::get_sight_on_cntrl_param_player_expression(v0, a0, a1, a2, a3, t0, t1, t2, t3, sp, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, io_h5);
+    k.run();
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n.v0, n.f0);
+    return a1::RetVF{k.v0(), k.f0()};
+}
+
 uint64_t AI_GetCurMotionKind(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
 {
     static Fn s_fn{"AI_GetCurMotionKind", &AI_GetCurMotionKind_0x13d49e8, kRetU64, &g_a7Typed};
@@ -44739,6 +45858,48 @@ uint64_t begin_motion_ik_interest(PS2Runtime *rt, uint64_t a0, float f20, float 
     k.cmp(n_io_h2, io_h2);
     io_h3 = k.rh(3);
     k.cmp(n_io_h3, io_h3);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t GetScriptClass(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
+{
+    static Fn s_fn{"GetScriptClass", &GetScriptClass_0x1102438, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    k.g(4, a0);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t xn[2] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(4, xo[0]);
+        xn[1] = xo[1];
+        k.g(5, xo[1]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(4);
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(5);
+        k.xo(xn[1], xo[1]);
+    }
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
     k.verdict(n, 0.0f);
     return k.v0();
 }
@@ -47337,6 +48498,51 @@ a1::RetVF doit_aim_angle_interp_cntrl(PS2Runtime *rt, uint64_t a0, uint64_t a1, 
     return a1::RetVF{k.v0(), k.f0()};
 }
 
+uint64_t SetScriptObjDeleteCallBackFunc(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
+{
+    static Fn s_fn{"SetScriptObjDeleteCallBackFunc", &SetScriptObjDeleteCallBackFunc_0x1102a58, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::SetScriptObjDeleteCallBackFunc(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    k.g(2, v0);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.g(6, a2);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t xn[2] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(4, xo[0]);
+        xn[1] = xo[1];
+        k.g(5, xo[1]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::SetScriptObjDeleteCallBackFunc(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(4);
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(5);
+        k.xo(xn[1], xo[1]);
+    }
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
 uint64_t pop_camera_context(PS2Runtime *rt, uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc)
 {
     static Fn s_fn{"pop_camera_context", &pop_camera_context_0x1160f18, kRetU64, &g_a7Typed};
@@ -47440,6 +48646,60 @@ float update_base_pitch_nico_yaw_pitch_cntrl(PS2Runtime *rt, uint64_t v0, uint64
     }
     k.verdict(0u, n);
     return k.f0();
+}
+
+a1::RetVF gamecore_sub_013772B8(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    static Fn s_fn{"gamecore_sub_013772B8", &gamecore_sub_013772B8_0x13772b8, kRetVF, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        const z2::RetVF r = z2::gamecore_sub_013772B8(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_h2, io_h5, xo);
+        return a1::RetVF{r.v0, r.f0};
+    }
+    k.g(4, a0);
+    k.g(5, a1);
+    k.g(6, a2);
+    k.g(7, a3);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.f(20, f20);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t xn[3] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(20, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.g(5, xo[1]);
+        xn[2] = xo[2];
+        k.g(6, xo[2]);
+    }
+    z2c::RetVF n{};
+    if (k.check())
+        n = z2c::gamecore_sub_013772B8(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, f20, n_io_h2, io_h5, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(20));
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(5);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(6);
+        k.xo(xn[2], xo[2]);
+    }
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n.v0, n.f0);
+    return a1::RetVF{k.v0(), k.f0()};
 }
 
 uint64_t IsDamaged(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
@@ -47836,6 +49096,232 @@ uint64_t AI_CheckDamage_Reaction(PS2Runtime *rt, uint64_t v0, uint64_t a1, float
     return k.v0();
 }
 
+uint64_t gamecore_sub_013D5FC0(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    static Fn s_fn{"gamecore_sub_013D5FC0", &gamecore_sub_013D5FC0_0x13d5fc0, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::gamecore_sub_013D5FC0(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    k.g(2, v0);
+    k.g(4, a0);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::gamecore_sub_013D5FC0(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, io_h5);
+    k.run();
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t gamecore_sub_013D9138(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    static Fn s_fn{"gamecore_sub_013D9138", &gamecore_sub_013D9138_0x13d9138, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::gamecore_sub_013D9138(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    k.g(2, v0);
+    k.g(4, a0);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::gamecore_sub_013D9138(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, io_h5);
+    k.run();
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t gamecore_sub_013E8418(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    static Fn s_fn{"gamecore_sub_013E8418", &gamecore_sub_013E8418_0x13e8418, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::gamecore_sub_013E8418(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5, xo);
+    k.g(2, v0);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t xn[3] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.g(4, xo[0]);
+        xn[1] = xo[1];
+        k.g(5, xo[1]);
+        xn[2] = xo[2];
+        k.g(6, xo[2]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::gamecore_sub_013E8418(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, io_h5, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = k.rg(4);
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(5);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(6);
+        k.xo(xn[2], xo[2]);
+    }
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t gamecore_sub_013E8588(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    static Fn s_fn{"gamecore_sub_013E8588", &gamecore_sub_013E8588_0x13e8588, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::gamecore_sub_013E8588(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    k.g(2, v0);
+    k.g(4, a0);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::gamecore_sub_013E8588(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, io_h5);
+    k.run();
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t gamecore_sub_013E86F0(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    static Fn s_fn{"gamecore_sub_013E86F0", &gamecore_sub_013E86F0_0x13e86f0, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::gamecore_sub_013E86F0(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    k.g(2, v0);
+    k.g(4, a0);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::gamecore_sub_013E86F0(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, io_h5);
+    k.run();
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+void gamecore_sub_013EBE10(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    static Fn s_fn{"gamecore_sub_013EBE10", &gamecore_sub_013EBE10_0x13ebe10, kRetVoid, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+    {
+        z2::gamecore_sub_013EBE10(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5, xo);
+        return;
+    }
+    k.g(2, v0);
+    k.g(4, a0);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t xn[6] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(12, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.g(2, xo[1]);
+        xn[2] = xo[2];
+        k.g(4, xo[2]);
+        xn[3] = xo[3];
+        k.g(5, xo[3]);
+        xn[4] = xo[4];
+        k.g(6, xo[4]);
+        xn[5] = xo[5];
+        k.g(7, xo[5]);
+    }
+    if (k.check())
+        z2c::gamecore_sub_013EBE10(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, io_h5, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(12));
+        k.xo(xn[0], xo[0]);
+        xo[1] = k.rg(2);
+        k.xo(xn[1], xo[1]);
+        xo[2] = k.rg(4);
+        k.xo(xn[2], xo[2]);
+        xo[3] = k.rg(5);
+        k.xo(xn[3], xo[3]);
+        xo[4] = k.rg(6);
+        k.xo(xn[4], xo[4]);
+        xo[5] = k.rg(7);
+        k.xo(xn[5], xo[5]);
+    }
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
+    k.verdict(0u, 0.0f);
+}
+
 a1::RetVF calcTurnTime2(PS2Runtime *rt, uint64_t a0, uint32_t sp, float f12, float f20, float f21, float f22, float f23, float f24, uint64_t *xo)
 {
     static Fn s_fn{"calcTurnTime2", &calcTurnTime2_0x1437df8, kRetVF, &g_a7Typed};
@@ -48049,6 +49535,82 @@ uint64_t SCRConditionLWSCameraPlay(PS2Runtime *rt, uint64_t v0, float f12, float
     if (k.check())
         n = z2c::SCRConditionLWSCameraPlay(v0, f12, f13, f14, f15, f16, f17, f18, f19);
     k.run();
+    k.verdict(n, 0.0f);
+    return k.v0();
+}
+
+uint64_t IsBossDeathNextAttack(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    static Fn s_fn{"IsBossDeathNextAttack", &IsBossDeathNextAttack_0x1378f10, kRetU64, &g_a7Typed};
+    Call k(rt, s_fn);
+    if (k.direct())
+        return z2::IsBossDeathNextAttack(a0, a1, a2, a3, t0, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, io_h2, io_h5, xo);
+    k.g(4, a0);
+    k.g(5, a1);
+    k.g(6, a2);
+    k.g(7, a3);
+    k.g(8, t0);
+    k.sp(sp);
+    k.f(12, f12);
+    k.f(13, f13);
+    k.f(14, f14);
+    k.f(15, f15);
+    k.f(16, f16);
+    k.f(17, f17);
+    k.f(18, f18);
+    k.f(19, f19);
+    k.f(20, f20);
+    k.f(21, f21);
+    k.f(22, f22);
+    k.f(23, f23);
+    k.h(2, io_h2);
+    k.h(5, io_h5);
+    uint64_t n_io_h2 = io_h2;
+    uint64_t xn[8] = {};
+    if (xo)
+    {
+        xn[0] = xo[0];
+        k.f(0, z2f::flt((uint32_t)xo[0]));
+        xn[1] = xo[1];
+        k.f(20, z2f::flt((uint32_t)xo[1]));
+        xn[2] = xo[2];
+        k.f(21, z2f::flt((uint32_t)xo[2]));
+        xn[3] = xo[3];
+        k.f(22, z2f::flt((uint32_t)xo[3]));
+        xn[4] = xo[4];
+        k.f(23, z2f::flt((uint32_t)xo[4]));
+        xn[5] = xo[5];
+        k.g(6, xo[5]);
+        xn[6] = xo[6];
+        k.g(7, xo[6]);
+        xn[7] = xo[7];
+        k.g(9, xo[7]);
+    }
+    uint64_t n = 0;
+    if (k.check())
+        n = z2c::IsBossDeathNextAttack(a0, a1, a2, a3, t0, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, n_io_h2, io_h5, xo ? xn : nullptr);
+    k.run();
+    if (xo)
+    {
+        xo[0] = z2f::bits(k.rf(0));
+        k.xo(xn[0], xo[0]);
+        xo[1] = z2f::bits(k.rf(20));
+        k.xo(xn[1], xo[1]);
+        xo[2] = z2f::bits(k.rf(21));
+        k.xo(xn[2], xo[2]);
+        xo[3] = z2f::bits(k.rf(22));
+        k.xo(xn[3], xo[3]);
+        xo[4] = z2f::bits(k.rf(23));
+        k.xo(xn[4], xo[4]);
+        xo[5] = k.rg(6);
+        k.xo(xn[5], xo[5]);
+        xo[6] = k.rg(7);
+        k.xo(xn[6], xo[6]);
+        xo[7] = k.rg(9);
+        k.xo(xn[7], xo[7]);
+    }
+    io_h2 = k.rh(2);
+    k.cmp(n_io_h2, io_h2);
     k.verdict(n, 0.0f);
     return k.v0();
 }

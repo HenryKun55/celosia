@@ -63820,6 +63820,92 @@ inline RetVF iosTransMatrixF(uint32_t a0, uint32_t a1, uint32_t sp, float f12, f
     __builtin_unreachable();
 }
 
+// GetMirrorQuaternion (0x1bbf90): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1694
+inline RetVF GetMirrorQuaternion(S1694 a0, uint32_t a1, uint64_t a2, uint64_t & io_h2)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t h2 = io_h2;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    (v1 = (uint64_t)(((uint64_t)a2 < (uint64_t)(int64_t)(int32_t)7) ? 1 : 0));
+    {
+        const bool c = (int64_t)v1 == 0;
+        arena::stq((uint32_t)(Z2_ADD32(a0.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, 2))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 11168))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case 0x1BBFB8u: goto L_1bbfb8; case 0x1BBFC8u: goto L_1bbfc8; case 0x1BBFD8u: goto L_1bbfd8; case 0x1BBFE8u: goto L_1bbfe8; case 0x1BC008u: goto L_1bc008; case 0x1BC028u: goto L_1bc028; case 0x1BC048u: goto L_1bc048; default: z2f::badJump(0x1BBFB0u, a5_jt); }
+            }
+L_1bbfb8:;
+            f0 = a0.f32_0000();
+            f0 = (-(float)(f0));
+            a0.f32_0000(f0);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+L_1bbfc8:;
+            f0 = a0.f32_0004();
+            f0 = (-(float)(f0));
+            a0.f32_0004(f0);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+L_1bbfd8:;
+            f0 = a0.f32_0008();
+            f0 = (-(float)(f0));
+            a0.f32_0008(f0);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+L_1bbfe8:;
+            f0 = a0.f32_0000();
+            f1 = a0.f32_0004();
+            f0 = (-(float)(f0));
+            f1 = (-(float)(f1));
+            a0.f32_0000(f0);
+            a0.f32_0004(f1);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+L_1bc008:;
+            f0 = a0.f32_0000();
+            f1 = a0.f32_0008();
+            f0 = (-(float)(f0));
+            f1 = (-(float)(f1));
+            a0.f32_0000(f0);
+            a0.f32_0008(f1);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+L_1bc028:;
+            f0 = a0.f32_0004();
+            f1 = a0.f32_0008();
+            f0 = (-(float)(f0));
+            f1 = (-(float)(f1));
+            a0.f32_0004(f0);
+            a0.f32_0008(f1);
+            io_h2 = h2;
+            return RetVF{(uint64_t)v0, f0};
+        }
+    }
+L_1bc048:;
+    f0 = a0.f32_0000();
+    f1 = a0.f32_0004();
+    f2 = a0.f32_0008();
+    f0 = (-(float)(f0));
+    f1 = (-(float)(f1));
+    f2 = (-(float)(f2));
+    a0.f32_0000(f0);
+    a0.f32_0004(f1);
+    a0.f32_0008(f2);
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
 // GetZDirFromQuaternion (0x1bd9d0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1736
 inline RetVF GetZDirFromQuaternion(S1736 a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
@@ -64067,6 +64153,214 @@ inline RetVF SetQuaternionByCosineAxisRotateV(S1749 a0, uint32_t a1, uint32_t sp
     io_vq = vq;
     io_vstat = vstat;
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// isysGetLetterObj (0x1c8298): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t isysGetLetterObj(uint64_t a0, uint64_t *xo)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    (v0 = (uint64_t)(uint32_t)((uint8_t)S2061{(uint32_t)a0}.u8_0008()));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967290))));
+    (v1 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)17) ? 1 : 0));
+    if (!((int64_t)v1 == 0))
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 16400))));
+        {
+            const uint32_t a5_jt = (uint32_t)v1;
+            switch (a5_jt) { case 0x1C82C8u: goto L_1c82c8; case 0x1C82D0u: goto L_1c82d0; default: z2f::badJump(0x1C82BCu, a5_jt); }
+        }
+L_1c82c8:;
+        (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+        if (xo)
+        {
+            xo[0] = v1;
+        }
+        return v0;
+    }
+L_1c82d0:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    if (xo)
+    {
+        xo[0] = v1;
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
+// isysInitSubThreadExecEnv (0x1c9848): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t isysInitSubThreadExecEnv(uint64_t a0, uint32_t a1)
+{
+    uint32_t v0 = 0;
+    uint64_t v1 = 0;
+    (v0 = (uint32_t)((uint8_t)S2163{(uint32_t)a0}.u8_0008()));
+    v0 = v0 - 6u;
+    (v1 = (uint64_t)(((uint64_t)z2f::sx64(v0) < (uint64_t)(int64_t)(int32_t)28) ? 1 : 0));
+    if ((int64_t)v1 == 0)
+    {
+        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    }
+    else
+    {
+        v0 = v0 << 2;
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, v0))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 16640))));
+        {
+            const uint32_t a5_jt = (uint32_t)v1;
+            switch (a5_jt) { case 0x1C9878u: goto L_1c9878; case 0x1C9880u: goto L_1c9880; default: z2f::badJump(0x1C986Cu, a5_jt); }
+        }
+L_1c9878:;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
+        goto L_1c9884;
+L_1c9880:;
+        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    }
+L_1c9884:;
+    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 12))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 20))));
+    arena::stb<uint32_t>((uint32_t)a0, 4, a1);
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)v1))));
+    arena::stb<uint32_t>((uint32_t)a0, 0, a1);
+    arena::stb<uint32_t>((uint32_t)a0, 16, v0);
+    return v0;
+    __builtin_unreachable();
+}
+
+// isysGetSubThreadStackUse (0x1ca4a8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF isysGetSubThreadStackUse(uint32_t a0)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a1 = 0;
+    uint32_t a2 = 0;
+    uint64_t a3 = 0;
+    uint32_t t0 = 0;
+    uint32_t fcr31 = 0;
+    (v0 = (uint64_t)(uint32_t)((uint8_t)S2173{(uint32_t)a0}.u8_0008()));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967290))));
+    (v1 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)28) ? 1 : 0));
+    if ((int64_t)v1 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    }
+    else
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 17536))));
+        {
+            const uint32_t a5_jt = (uint32_t)v1;
+            switch (a5_jt) { case 0x1CA4D8u: goto L_1ca4d8; case 0x1CA4E0u: goto L_1ca4e0; default: z2f::badJump(0x1CA4CCu, a5_jt); }
+        }
+L_1ca4d8:;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a0, 32))));
+        goto L_1ca4e4;
+L_1ca4e0:;
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    }
+L_1ca4e4:;
+    (a2 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 20))));
+    {
+        const bool c = (int32_t)a2 <= 0;
+        (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (a0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 12))));
+            t0 = 0xFEu;
+            (a3 = (uint64_t)((uint64_t)z2f::sx64(a2) + (uint64_t)0ULL));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a0, (uint32_t)a1))));
+            for (;;)
+            {
+                (v1 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)v0, 0)));
+                {
+                    const bool c = (int64_t)v1 != (int64_t)(int32_t)t0;
+                    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        goto L_1ca528;
+                    }
+                }
+                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 1))));
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(a1) < (int64_t)(int64_t)a3) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a0, (uint32_t)a1))));
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)z2f::sx64(a2) + (uint64_t)0ULL));
+L_1ca528:;
+    {
+        uint32_t bits = (uint32_t)v0;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
+    {
+        uint32_t bits = at;
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+    f1 = z2f::flt(a2);
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::sub(f2, f0);
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// isysGetSubThreadStackSize (0x1ca558): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t isysGetSubThreadStackSize(uint64_t a0)
+{
+    uint32_t v0 = 0;
+    uint64_t v1 = 0;
+    (v0 = (uint32_t)((uint8_t)S2174{(uint32_t)a0}.u8_0008()));
+    v0 = v0 - 6u;
+    (v1 = (uint64_t)(((uint64_t)z2f::sx64(v0) < (uint64_t)(int64_t)(int32_t)28) ? 1 : 0));
+    if ((int64_t)v1 == 0)
+    {
+        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 20))));
+        return v0;
+    }
+    v0 = v0 << 2;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, v0))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 17648))));
+    {
+        const uint32_t a5_jt = (uint32_t)v1;
+        switch (a5_jt) { case 0x1CA588u: goto L_1ca588; case 0x1CA590u: goto L_1ca590; default: z2f::badJump(0x1CA57Cu, a5_jt); }
+    }
+L_1ca588:;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
+    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 20))));
+    return v0;
+L_1ca590:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 20))));
+    return v0;
     __builtin_unreachable();
 }
 
@@ -64439,6 +64733,203 @@ inline RetVF GetBlurRadius(uint32_t a0, uint32_t sp, float f12, float f13, a4::v
     io_vf17 = vf17;
     io_vacc = vacc;
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
+// glEnable (0x108e358): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t glEnable(uint64_t a0, uint64_t *xo)
+{
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    (v0 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)21) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        a1 = 1u;
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 2))));
+            v1 = g::a_01190000;
+            (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>(v1, 5968))));
+            {
+                const uint32_t a5_jt = v1;
+                switch (a5_jt) { case g::a_0108e380: goto L_108e380; case g::a_0108e390: goto L_108e390; case g::a_0108e3a0: goto L_108e3a0; case g::a_0108e3b0: goto L_108e3b0; case g::a_0108e3c0: goto L_108e3c0; case g::a_0108e3d0: goto L_108e3d0; case g::a_0108e3e0: goto L_108e3e0; case g::a_0108e3f0: goto L_108e3f0; case g::a_0108e400: goto L_108e400; case g::a_0108e428: goto L_108e428; case g::a_0108e438: goto L_108e438; case g::a_0108e440: goto L_108e440; default: z2f::badJump(g::a_0108e374, a5_jt); }
+            }
+L_108e380:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863a8(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e390:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863c4(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e3a0:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863c8(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e3b0:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863ac(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e3c0:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863b8(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e3d0:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863b0(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e3e0:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863b4(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e3f0:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863c0(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e400:;
+            v1 = g::a_01180000;
+            a1 = 0xFFFFFFFDu;
+            v1 = v1 + 0x6390u;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+            (v0 = (uint64_t)(g::u64_01186540()));
+            (v0 = (uint64_t)(v0 & z2f::sx64(a1)));
+            (v0 = (uint64_t)(v0 | Z2_SX64(a0)));
+            g::u64_01186540(v0);
+            if (xo)
+            {
+                xo[0] = a0;
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e428:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863ec(a1);
+            if (xo)
+            {
+                xo[1] = z2f::sx64(a1);
+            }
+            return v0;
+L_108e438:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863bc(a1);
+        }
+    }
+L_108e440:;
+    if (xo)
+    {
+        xo[1] = z2f::sx64(a1);
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
+// glDisable (0x108e448): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t glDisable(uint64_t a0, uint64_t *xo)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    (v0 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)21) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 2))));
+        if (!c)
+        {
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 6064))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_0108e468: goto L_108e468; case g::a_0108e478: goto L_108e478; case g::a_0108e488: goto L_108e488; case g::a_0108e498: goto L_108e498; case g::a_0108e4a8: goto L_108e4a8; case g::a_0108e4b8: goto L_108e4b8; case g::a_0108e4c8: goto L_108e4c8; case g::a_0108e4d8: goto L_108e4d8; case g::a_0108e4e8: goto L_108e4e8; case g::a_0108e508: goto L_108e508; case g::a_0108e518: goto L_108e518; case g::a_0108e520: goto L_108e520; default: z2f::badJump(g::a_0108e460, a5_jt); }
+            }
+L_108e468:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863a8(0u);
+            return v0;
+L_108e478:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863c4(0u);
+            return v0;
+L_108e488:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863c8(0u);
+            return v0;
+L_108e498:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863ac(0u);
+            return v0;
+L_108e4a8:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863b8(0u);
+            return v0;
+L_108e4b8:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863b0(0u);
+            return v0;
+L_108e4c8:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863b4(0u);
+            return v0;
+L_108e4d8:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863c0(0u);
+            return v0;
+L_108e4e8:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967293))));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 25488))));
+            (v1 = (uint64_t)(g::u64_01186540()));
+            (v1 = (uint64_t)(v1 & Z2_SX64(a0)));
+            g::u64_01186540(v1);
+            if (xo)
+            {
+                xo[0] = a0;
+            }
+            return v0;
+L_108e508:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863ec(0u);
+            return v0;
+L_108e518:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
+            g::u32_011863bc(0u);
+        }
+    }
+L_108e520:;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -64965,6 +65456,264 @@ L_1096820:;
     __builtin_unreachable();
 }
 
+// ptclmanBuildVtxPacket (0x1099f38): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t ptclmanBuildVtxPacket(uint64_t a0, uint64_t a1, uint64_t sp, uint64_t & io_h14, uint64_t  io_h24, uint64_t *xo)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a2 = 0;
+    uint64_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    uint64_t t3 = 0;
+    uint64_t t4 = 0;
+    uint64_t t5 = 0;
+    uint64_t t6 = 0;
+    uint64_t t7 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t s3 = 0;
+    uint64_t t8 = 0;
+    uint64_t t9 = 0;
+    uint64_t h14 = io_h14;
+    uint64_t h24 = io_h24;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    bool a3xw3 = false;
+    bool a3xw4 = false;
+    bool a3xw5 = false;
+    bool a3xw6 = false;
+    bool a3xw7 = false;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967264))));
+    (t8 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s3, 23528))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_01215bec())));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_01215be8())));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 4))));
+    {
+        const bool c = (int64_t)t8 == 0;
+        (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v1))));
+        if (!c)
+        {
+            for (;;)
+            {
+                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)s0, 4))));
+                a3xw1 = true;
+                (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 4))));
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)4096 << 16))));
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)256 << 16))));
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)27650 << 16))));
+                (t5 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s2, (uint32_t)a1))));
+                (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)2));
+                (v1 = (uint64_t)(Z2_SX64(v1) | (uint64_t)(uint16_t)257));
+                (a0 = (uint64_t)(Z2_SX64(a0) | (uint64_t)(uint16_t)32768));
+                arena::stb<uint32_t>((uint32_t)t5, 0, (uint32_t)v0);
+                arena::stb<uint32_t>((uint32_t)t5, 12, (uint32_t)a0);
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                arena::stb<uint32_t>((uint32_t)t5, 8, (uint32_t)v1);
+                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s3, 23528))));
+                a3xw1 = true;
+                arena::stb<uint32_t>((uint32_t)t5, 4, 0u);
+                (v0 = (uint64_t)(((uint64_t)t8 < (uint64_t)(int64_t)(int32_t)31) ? 1 : 0));
+                (t6 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 30))));
+                (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                a3xw3 = true;
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 8))));
+                if (Z2_SX64(v0) != 0)
+                {
+                    do { const a4::q128 _v = (a4::mk128(h24, t8)); h14 = a4::hi64(_v); std::memcpy(&t6, &_v, 8); } while (0);
+                }
+                (t3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)t6, 1))));
+                a3xw7 = true;
+                (t4 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                (v0 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)9) ? 1 : 0));
+                (t9 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t3, (uint32_t)t6))));
+                (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                a3xw2 = true;
+                {
+                    const bool c = (int64_t)v0 == 0;
+                    (t7 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                    if (c)
+                    {
+                        (a0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
+                        (a0 = (uint64_t)(Z2_SX64(a0) << 17));
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 77))));
+                    }
+                    else
+                    {
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 2))));
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 8192))));
+                        {
+                            const uint32_t a5_jt = (uint32_t)v1;
+                            switch (a5_jt) { case g::a_0109a000: goto L_109a000; case g::a_0109a010: goto L_109a010; case g::a_0109a020: goto L_109a020; case g::a_0109a038: goto L_109a038; case g::a_0109a060: goto L_109a060; default: z2f::badJump(g::a_01099ff4, a5_jt); }
+                        }
+L_109a000:;
+                        (a0 = (uint64_t)(a0 << (32 + 0)));
+                        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+                        a3xw3 = true;
+                        (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 126))));
+                        goto L_109a02c;
+L_109a010:;
+                        (a0 = (uint64_t)(a0 << (32 + 0)));
+                        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                        a3xw3 = true;
+                        (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 124))));
+                        goto L_109a02c;
+L_109a020:;
+                        (a0 = (uint64_t)(a0 << (32 + 0)));
+                        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 6))));
+                        a3xw3 = true;
+                        (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 125))));
+L_109a02c:;
+                        (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 3))));
+                        a3xw2 = true;
+                        (t7 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1042))));
+                        goto L_109a064;
+L_109a038:;
+                        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                        a3xw3 = true;
+                        (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 108))));
+                        (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 3))));
+                        a3xw2 = true;
+                        (t7 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1042))));
+                        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        goto L_109a064;
+L_109a060:;
+                        (a0 = (uint64_t)(a0 << (32 + 0)));
+L_109a064:;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 77))));
+                    }
+                }
+                (a0 = (uint64_t)(a0 >> 28));
+                (a0 = (uint64_t)(a0 | Z2_SX64(v0)));
+                (v0 = (uint64_t)(a2 << (32 + 28)));
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 32))));
+                (a1 = (uint64_t)(a3 | (uint64_t)(uint16_t)32768));
+                a3xw1 = true;
+                (a0 = (uint64_t)(a0 | Z2_SX64(v1)));
+                (v1 = (uint64_t)(t4 << (32 + 15)));
+                (a1 = (uint64_t)(a1 | v0));
+                a3xw1 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)27648 << 16))));
+                (t4 = (uint64_t)(a0 << (32 + 0)));
+                (t4 = (uint64_t)((int64_t)t4 >> (32 + 0)));
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)12288 << 16))));
+                (a0 = (uint64_t)(Z2_SX64(a0) | (uint64_t)(uint16_t)16384));
+                (a0 = (uint64_t)(Z2_SX64(a0) << (32 + 0)));
+                (a0 = (uint64_t)(a0 | (uint64_t)(uint16_t)32768));
+                (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)4095 << 16))));
+                a3xw4 = true;
+                (a1 = (uint64_t)(a1 | v1));
+                a3xw1 = true;
+                (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)s0, 4))));
+                a3xw2 = true;
+                (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1))));
+                (v1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
+                (v1 = (uint64_t)(Z2_SX64(v1) << 31));
+                (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)32770));
+                (t3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t3, (uint32_t)t6))));
+                a3xw7 = true;
+                (t4 = (uint64_t)(t4 << (32 + 15)));
+                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)t9, 16))));
+                a3xw3 = true;
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)12288 << 16))));
+                a3xw5 = true;
+                (t0 = (uint64_t)(Z2_SX64(t0) | (uint64_t)(uint16_t)65535));
+                a3xw4 = true;
+                (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)256 << 16))));
+                a3xw6 = true;
+                (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, (uint32_t)s2))));
+                a3xw2 = true;
+                (a1 = (uint64_t)(a1 | v1));
+                a3xw1 = true;
+                (t4 = (uint64_t)(t4 | a0));
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)4096 << 16))));
+                (a3 = (uint64_t)(Z2_SX64(a3) | Z2_SX64(v0)));
+                a3xw3 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1042))));
+                (t0 = (uint64_t)(s1 & Z2_SX64(t0)));
+                a3xw4 = true;
+                (t1 = (uint64_t)(t9 | Z2_SX64(t1)));
+                a3xw5 = true;
+                (t3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)t3, 4))));
+                a3xw7 = true;
+                (t2 = (uint64_t)(Z2_SX64(t2) | (uint64_t)(uint16_t)257));
+                a3xw6 = true;
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)5888 << 16))));
+                (t8 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)t8, (uint32_t)t6))));
+                arena::stb<uint64_t>((uint32_t)t5, 24, t7);
+                (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s1, (uint32_t)t3))));
+                arena::stb<uint32_t>((uint32_t)t5, 60, (uint32_t)a3);
+                arena::stb<uint64_t>((uint32_t)t5, 16, a1);
+                arena::stb<uint64_t>((uint32_t)t5, 32, t4);
+                arena::stb<uint64_t>((uint32_t)t5, 40, Z2_SX64(v0));
+                arena::stb<uint32_t>((uint32_t)t5, 48, (uint32_t)t1);
+                arena::stb<uint32_t>((uint32_t)t5, 52, (uint32_t)t0);
+                arena::stb<uint32_t>((uint32_t)t5, 56, (uint32_t)t2);
+                arena::stb<uint32_t>((uint32_t)t5, 28, (uint32_t)t6);
+                arena::stb<uint32_t>((uint32_t)a2, 12, (uint32_t)v1);
+                arena::stb<uint32_t>((uint32_t)a2, 0, (uint32_t)a0);
+                arena::stb<uint32_t>((uint32_t)a2, 4, 0u);
+                {
+                    const bool c = (int64_t)t8 != 0;
+                    arena::stb<uint32_t>((uint32_t)a2, 8, 0u);
+                    if (!c)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s3, 23528))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 4))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, (uint32_t)s0))));
+    arena::stb<uint32_t>((uint32_t)v1, 4, (uint32_t)v0);
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 32))));
+    if (xo)
+    {
+        xo[0] = a0;
+        if (a3xw1)
+        {
+            xo[1] = a1;
+        }
+        if (a3xw2)
+        {
+            xo[2] = a2;
+        }
+        if (a3xw3)
+        {
+            xo[3] = a3;
+        }
+        if (a3xw4)
+        {
+            xo[4] = t0;
+        }
+        if (a3xw5)
+        {
+            xo[5] = t1;
+        }
+        if (a3xw6)
+        {
+            xo[6] = t2;
+        }
+        if (a3xw7)
+        {
+            xo[7] = t3;
+        }
+    }
+    io_h14 = h14;
+    return v0;
+    __builtin_unreachable();
+}
+
 // spriteInitObject (0x10a1d50): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF spriteInitObject(uint64_t a0, uint64_t a1, uint64_t sp)
 {
@@ -65109,6 +65858,433 @@ inline RetVF spriteInitObject(uint64_t a0, uint64_t a1, uint64_t sp)
     S3257{(uint32_t)a0}.f32_003c(f0);
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// texScaleClut (0x10aaa20): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t texScaleClut(uint64_t a0, uint64_t a1, uint64_t & io_h3, uint64_t & io_h4, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint32_t a2 = 0;
+    uint32_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    uint32_t t3 = 0;
+    uint64_t h3 = io_h3;
+    uint64_t h4 = io_h4;
+    uint8_t a2fr[32];
+    bool a3xw0 = false;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S3311{(uint32_t)a0}.u32_0020())));
+    (t0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (t2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 28))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 12))));
+    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)63));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 24))));
+    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967277))));
+    (a3 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 64))));
+    (v0 = (uint64_t)(((uint64_t)z2f::sx64(a2) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (t3 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)a1))));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(a2, 2))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 11840))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010aaa70: goto L_10aaa70; case g::a_010aaa78: goto L_10aaa78; case g::a_010aaa7c: goto L_10aaa7c; default: z2f::badJump(g::a_010aaa64, a5_jt); }
+            }
+L_10aaa70:;
+            (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 256))));
+            goto L_10aaa7c;
+L_10aaa78:;
+            (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 16))));
+        }
+    }
+L_10aaa7c:;
+    if (!((int64_t)t2 == 0))
+    {
+        {
+            const bool c = (int64_t)t2 == 0;
+            (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            if (!c)
+            {
+                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)t1, 2))));
+                for (;;)
+                {
+                    f1 = S3312{(uint32_t)t0}.f32_0000();
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, t3))));
+                    f2 = S3312{(uint32_t)t0}.f32_0004();
+                    (v0 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)a0, 0)));
+                    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a1, a3))));
+                    f3 = S3312{(uint32_t)t0}.f32_0008();
+                    {
+                        uint32_t bits = (uint32_t)v0;
+                        std::memcpy(&f0, &bits, sizeof(bits));
+                    }
+                    a3xw0 = true;
+                    {
+                        int32_t tmp;
+                        std::memcpy(&tmp, &f0, sizeof(tmp));
+                        f0 = ((float)(int32_t)(tmp));
+                    }
+                    a3xw0 = true;
+                    f4 = S3312{(uint32_t)t0}.f32_000c();
+                    f0 = pf::mul(f0, f1);
+                    a3xw0 = true;
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f1, &tmp, sizeof(tmp));
+                    }
+                    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f1));
+                    (v0 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)a0, 1)));
+                    {
+                        uint32_t bits = (uint32_t)v0;
+                        std::memcpy(&f0, &bits, sizeof(bits));
+                    }
+                    a3xw0 = true;
+                    {
+                        int32_t tmp;
+                        std::memcpy(&tmp, &f0, sizeof(tmp));
+                        f0 = ((float)(int32_t)(tmp));
+                    }
+                    a3xw0 = true;
+                    f0 = pf::mul(f0, f2);
+                    a3xw0 = true;
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f1, &tmp, sizeof(tmp));
+                    }
+                    z2f::frSt<uint32_t>(a2fr, 20, z2f::bits(f1));
+                    (v0 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)a0, 2)));
+                    (v1 = (uint64_t)(z2f::frLd<uint64_t>(a2fr, 16)));
+                    {
+                        uint32_t bits = (uint32_t)v0;
+                        std::memcpy(&f0, &bits, sizeof(bits));
+                    }
+                    a3xw0 = true;
+                    {
+                        int32_t tmp;
+                        std::memcpy(&tmp, &f0, sizeof(tmp));
+                        f0 = ((float)(int32_t)(tmp));
+                    }
+                    a3xw0 = true;
+                    f0 = pf::mul(f0, f3);
+                    a3xw0 = true;
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f1, &tmp, sizeof(tmp));
+                    }
+                    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f1));
+                    (v0 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)a0, 3)));
+                    z2f::frSt<uint64_t>(a2fr, 0, v1);
+                    {
+                        uint32_t bits = (uint32_t)v0;
+                        std::memcpy(&f0, &bits, sizeof(bits));
+                    }
+                    a3xw0 = true;
+                    {
+                        int32_t tmp;
+                        std::memcpy(&tmp, &f0, sizeof(tmp));
+                        f0 = ((float)(int32_t)(tmp));
+                    }
+                    a3xw0 = true;
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)z2f::frLd<uint32_t>(a2fr, 0))));
+                    (v1 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(a0) < (int64_t)(int32_t)256) ? 1 : 0));
+                    f0 = pf::mul(f0, f4);
+                    a3xw0 = true;
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f1, &tmp, sizeof(tmp));
+                    }
+                    z2f::frSt<uint32_t>(a2fr, 28, z2f::bits(f1));
+                    (v0 = (uint64_t)(z2f::frLd<uint64_t>(a2fr, 24)));
+                    {
+                        const bool c = (int64_t)v1 == 0;
+                        z2f::frSt<uint64_t>(a2fr, 8, v0);
+                        if (!c)
+                        {
+                            (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(a0) < (int64_t)(int32_t)0) ? 1 : 0));
+                            if (Z2_SX64(v0) != 0)
+                            {
+                                do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
+                            }
+                            (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+                        }
+                        else
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                        }
+                    }
+                    arena::stb<uint8_t>(a2, 0, (uint8_t)(uint32_t)v0);
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)z2f::frLd<uint32_t>(a2fr, 4))));
+                    (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)256) ? 1 : 0));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, a3))));
+                        if (!c)
+                        {
+                            (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)0) ? 1 : 0));
+                            if (Z2_SX64(v0) != 0)
+                            {
+                                do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+                            }
+                            (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
+                        }
+                        else
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                        }
+                    }
+                    arena::stb<uint8_t>((uint32_t)a0, 1, (uint8_t)(uint32_t)v0);
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)z2f::frLd<uint32_t>(a2fr, 8))));
+                    (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)256) ? 1 : 0));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, a3))));
+                        if (!c)
+                        {
+                            (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)0) ? 1 : 0));
+                            if (Z2_SX64(v0) != 0)
+                            {
+                                do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+                            }
+                            (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
+                        }
+                        else
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                        }
+                    }
+                    arena::stb<uint8_t>((uint32_t)a0, 2, (uint8_t)(uint32_t)v0);
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)z2f::frLd<uint32_t>(a2fr, 12))));
+                    (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)256) ? 1 : 0));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, a3))));
+                        if (!c)
+                        {
+                            (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)0) ? 1 : 0));
+                            if (Z2_SX64(v0) != 0)
+                            {
+                                do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+                            }
+                            (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
+                        }
+                        else
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                        }
+                    }
+                    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
+                    arena::stb<uint8_t>((uint32_t)a0, 3, (uint8_t)(uint32_t)v0);
+                    (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int64_t)t2) ? 1 : 0));
+                    {
+                        const bool c = (int64_t)v0 != 0;
+                        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)t1, 2))));
+                        if (!c)
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+    }
+    io_h3 = h3;
+    io_h4 = h4;
+    return v0;
+    __builtin_unreachable();
+}
+
+// texGetWorkSize (0x10ab098): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t texGetWorkSize(uint64_t a0)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    {
+        const bool c = (int64_t)a0 == 0;
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (c)
+        {
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S3330{(uint32_t)a0}.u32_001c())));
+    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)63));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967277))));
+    (v1 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 12176))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010ab0d0: goto L_10ab0d0; case g::a_010ab0d8: goto L_10ab0d8; case g::a_010ab0e0: goto L_10ab0e0; default: z2f::badJump(g::a_010ab0c8, a5_jt); }
+            }
+L_10ab0d0:;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1024))));
+            goto L_10ab0e4;
+L_10ab0d8:;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 64))));
+            goto L_10ab0e4;
+L_10ab0e0:;
+            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+L_10ab0e4:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, (uint32_t)v1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 280))));
+    return v0;
+    __builtin_unreachable();
+}
+
+// texScaleClutAlpha (0x10ab468): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t texScaleClutAlpha(uint32_t a0, float f12, uint64_t & io_h3, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    uint32_t a2 = 0;
+    uint64_t a3 = 0;
+    uint32_t t0 = 0;
+    uint32_t t1 = 0;
+    uint32_t t2 = 0;
+    uint64_t h3 = io_h3;
+    bool a3xw0 = false;
+    bool a3xw7 = false;
+    v1 = S3341{(uint32_t)a0}.u32_0020();
+    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    v0 = S9582{(uint32_t)v1}.u32_001c();
+    a0 = S9582{(uint32_t)v1}.u32_000c();
+    v0 = v0 & 0x3Fu;
+    a1 = S9582{(uint32_t)v1}.u32_0018();
+    a2 = v0 - 0x13u;
+    t1 = arena::ldb<uint32_t>(a0, 64);
+    v0 = a2 < 0x1Au ? 1u : 0u;
+    {
+        const bool c = v0 == 0;
+        t0 = v1 + a1;
+        if (!c)
+        {
+            v0 = a2 << 2;
+            v1 = g::a_01190000;
+            v1 = v1 + v0;
+            v1 = arena::ldb<uint32_t>(v1, 12400);
+            {
+                const uint32_t a5_jt = v1;
+                switch (a5_jt) { case g::a_010ab4b0: goto L_10ab4b0; case g::a_010ab4b8: goto L_10ab4b8; case g::a_010ab4bc: goto L_10ab4bc; default: z2f::badJump(g::a_010ab4a4, a5_jt); }
+            }
+L_10ab4b0:;
+            (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 256))));
+            goto L_10ab4bc;
+L_10ab4b8:;
+            (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 16))));
+        }
+    }
+L_10ab4bc:;
+    if (!((int64_t)a3 == 0))
+    {
+        {
+            const bool c = (int64_t)a3 == 0;
+            a2 = 0u;
+            if (!c)
+            {
+                t2 = 0xFFFFFFFFu;
+                a3xw7 = true;
+                v1 = a2 << 2;
+                for (;;)
+                {
+                    a0 = v1 + t0;
+                    a1 = v1 + t1;
+                    v0 = arena::ldb<uint8_t>(a0, 3);
+                    f0 = z2f::flt(v0);
+                    a3xw0 = true;
+                    {
+                        int32_t tmp;
+                        std::memcpy(&tmp, &f0, sizeof(tmp));
+                        f0 = ((float)(int32_t)(tmp));
+                    }
+                    a3xw0 = true;
+                    f0 = pf::mul(f0, f12);
+                    a3xw0 = true;
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f1, &tmp, sizeof(tmp));
+                    }
+                    v1 = z2f::bits(f1);
+                    v0 = (int32_t)v1 < 256 ? 1u : 0u;
+                    if (v0 == 0)
+                    {
+                        arena::stb<uint8_t>(a1, 3, (uint8_t)t2);
+                    }
+                    else
+                    {
+                        v0 = (int32_t)v1 < 0 ? 1u : 0u;
+                        if (z2f::sx64(v0) != 0)
+                        {
+                            do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); v1 = (uint32_t)a4::lo64(_v); } while (0);
+                        }
+                        arena::stb<uint8_t>(a1, 3, (uint8_t)v1);
+                    }
+                    a2 = a2 + 1u;
+                    (v0 = (uint32_t)(((int64_t)(int64_t)z2f::sx64(a2) < (int64_t)(int64_t)a3) ? 1 : 0));
+                    {
+                        const bool c = v0 != 0;
+                        v1 = a2 << 2;
+                        if (!c)
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        xo[1] = z2f::sx64(a0);
+        xo[2] = z2f::sx64(a1);
+        xo[3] = z2f::sx64(a2);
+        xo[4] = a3;
+        xo[5] = z2f::sx64(t0);
+        xo[6] = z2f::sx64(t1);
+        if (a3xw7)
+        {
+            xo[7] = z2f::sx64(t2);
+        }
+    }
+    io_h3 = h3;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -65459,6 +66635,610 @@ L_10b5724:;
     io_vf8 = vf8;
     io_vacc = vacc;
     return f0;
+    __builtin_unreachable();
+}
+
+// GetTRS_Onake_From_ObjectAnimation (0x10b59c0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b); views a3: S3519, t0: S3520
+inline uint64_t GetTRS_Onake_From_ObjectAnimation(uint64_t a0, uint32_t a1, uint32_t a2, S3519 a3, S3520 t0, const a4::vec4 & io_vf0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t t1 = 0;
+    a4::vec4 vf0 = io_vf0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    bool a3xw0 = false;
+    (t1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S3516{(uint32_t)t1}.u32_0000())));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294967295))));
+    (v0 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)48) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 2))));
+        if (!c)
+        {
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 13152))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010b59f0: goto L_10b59f0; case g::a_010b5a18: goto L_10b5a18; case g::a_010b5a48: goto L_10b5a48; case g::a_010b5a78: goto L_10b5a78; case g::a_010b5aa8: goto L_10b5aa8; case g::a_010b5ac8: goto L_10b5ac8; case g::a_010b5af0: goto L_10b5af0; case g::a_010b5b18: goto L_10b5b18; case g::a_010b5b48: goto L_10b5b48; case g::a_010b5b70: goto L_10b5b70; case g::a_010b5ba8: goto L_10b5ba8; case g::a_010b5bd8: goto L_10b5bd8; case g::a_010b5c00: goto L_10b5c00; case g::a_010b5c28: goto L_10b5c28; case g::a_010b5c50: goto L_10b5c50; case g::a_010b5c78: goto L_10b5c78; case g::a_010b5ca0: goto L_10b5ca0; case g::a_010b5cc8: goto L_10b5cc8; case g::a_010b5cf0: goto L_10b5cf0; case g::a_010b5d18: goto L_10b5d18; case g::a_010b5d40: goto L_10b5d40; case g::a_010b5d68: goto L_10b5d68; case g::a_010b5d90: goto L_10b5d90; case g::a_010b5db8: goto L_10b5db8; case g::a_010b5de8: goto L_10b5de8; case g::a_010b5e20: goto L_10b5e20; case g::a_010b5e58: goto L_10b5e58; case g::a_010b5e90: goto L_10b5e90; case g::a_010b5ec8: goto L_10b5ec8; case g::a_010b5f04: goto L_10b5f04; default: z2f::badJump(g::a_010b59e4, a5_jt); }
+            }
+L_10b59f0:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+            arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+            f0 = S3516{(uint32_t)t1}.f32_0040();
+            a3xw0 = true;
+            t0.f32_0000(f0);
+            if (xo)
+            {
+                xo[0] = z2f::bits(f0);
+                xo[1] = t1;
+            }
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b5a18:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            {
+                const uint32_t _dynInsn = g::u32_010b5a1c();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            {
+                const uint32_t _dynInsn = g::u32_010b5a20();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+            }
+            arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+            arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+        }
+    }
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5a48:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    {
+        const uint32_t _dynInsn = g::u32_010b5a4c();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5a50();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_0050();
+    a3xw0 = true;
+    t0.f32_0000(f0);
+    if (xo)
+    {
+        xo[0] = z2f::bits(f0);
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5a78:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    {
+        const uint32_t _dynInsn = g::u32_010b5a7c();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5a80();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5aa8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5ac8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5af0:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5b18:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    {
+        const uint32_t _dynInsn = g::u32_010b5b1c();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5b20();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5b48:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::setzero_si128());
+    {
+        const uint32_t _dynInsn = g::u32_010b5b54();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5b58();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+    }
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5b70:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3xw0 = true;
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3xw0 = true;
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    a3xw0 = true;
+    goto L_10b5ef8;
+L_10b5ba8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    {
+        const uint32_t _dynInsn = g::u32_010b5bac();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5bb0();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5bd8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5c00:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5c28:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5c50:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5c78:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5ca0:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5cc8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5cf0:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5d18:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5d40:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5d68:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5d90:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5db8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    f0 = S3516{(uint32_t)t1}.f32_0020();
+    a3xw0 = true;
+    a3.f32_0004(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0028();
+    a3.f32_000c(f1);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_002c();
+    a3xw0 = true;
+    t0.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    t0.f32_0004(f1);
+    if (xo)
+    {
+        xo[0] = z2f::bits(f0);
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5de8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3xw0 = true;
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3xw0 = true;
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    a3xw0 = true;
+    goto L_10b5ef8;
+L_10b5e20:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3xw0 = true;
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3xw0 = true;
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    a3xw0 = true;
+    goto L_10b5ef8;
+L_10b5e58:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3xw0 = true;
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3xw0 = true;
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    a3xw0 = true;
+    goto L_10b5ef8;
+L_10b5e90:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3xw0 = true;
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3xw0 = true;
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    a3xw0 = true;
+    goto L_10b5ef8;
+L_10b5ec8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3xw0 = true;
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3xw0 = true;
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    a3xw0 = true;
+L_10b5ef8:;
+    t0.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0040();
+    t0.f32_0004(f1);
+L_10b5f04:;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        xo[1] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -68328,6 +70108,33 @@ L_10fdbf8:;
     }
     io_h5 = h5;
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// GetGeometryPointerCollisionDB (0x1132cc8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t GetGeometryPointerCollisionDB(uint64_t a0)
+{
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    (v1 = (uint32_t)((int32_t)((int32_t)S5143{(uint32_t)a0}.u32_0030())));
+    (v0 = (uint64_t)(((uint64_t)z2f::sx64(v1) < (uint64_t)(int64_t)(int32_t)9) ? 1 : 0));
+    if (!((int64_t)v0 == 0))
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+        v1 = g::a_01190000;
+        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+        v1 = arena::ldb<uint32_t>(v1, 22512);
+        {
+            const uint32_t a5_jt = v1;
+            switch (a5_jt) { case g::a_01132cf0: goto L_1132cf0; case g::a_01132cf8: goto L_1132cf8; default: z2f::badJump(g::a_01132ce8, a5_jt); }
+        }
+L_1132cf0:;
+        (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+        return v0;
+    }
+L_1132cf8:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    return v0;
     __builtin_unreachable();
 }
 
@@ -72613,6 +74420,1163 @@ L_134ee5c:;
     __builtin_unreachable();
 }
 
+// gamecore_sub_01358D88 (0x1358d88): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t gamecore_sub_01358D88(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint32_t t0, uint64_t t1, uint64_t t2, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t t3 = 0;
+    uint32_t t4 = 0;
+    uint64_t t5 = 0;
+    uint64_t t6 = 0;
+    uint32_t t7 = 0;
+    uint32_t t8 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    bool fcc = false;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    (t5 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    {
+        const bool c = (int32_t)t5 < 0;
+        (t6 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+        if (!c)
+        {
+            v0 = g::a_01460000;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v0, 24192))));
+            (v1 = (uint32_t)((int32_t)((int32_t)g::u32_01465ec8())));
+            (v0 = (uint32_t)(((int64_t)(int64_t)t5 < (int64_t)(int64_t)z2f::sx64(v1)) ? 1 : 0));
+            {
+                const bool c = v0 == 0;
+                t3 = 0xFFFFFFFFu;
+                if (c)
+                {
+                    goto L_1358dcc;
+                }
+            }
+            if ((int32_t)t6 < 0)
+            {
+                goto L_1358dcc;
+            }
+            (v0 = (uint32_t)((int32_t)((int32_t)g::u32_01465ecc())));
+            {
+                int64_t result = (int64_t)(int32_t)t6 * (int64_t)(int32_t)v1;
+                lo = (uint64_t)(int64_t)(int32_t)result;
+                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+            }
+            (v0 = (uint32_t)(((int64_t)(int64_t)t6 < (int64_t)(int64_t)z2f::sx64(v0)) ? 1 : 0));
+            {
+                const bool c = v0 != 0;
+                (t3 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)t5))));
+                if (c)
+                {
+                    goto L_1358dcc;
+                }
+            }
+        }
+    }
+    t3 = 0xFFFFFFFFu;
+L_1358dcc:;
+    {
+        const bool c = (int32_t)t3 < 0;
+        v0 = 0u;
+        if (c)
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+    }
+    v0 = 0xFFFFFFFFu;
+    {
+        const bool c = t3 == v0;
+        v1 = g::a_01460000;
+        if (!c)
+        {
+            v0 = t3 << 1;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_01465e88())));
+            a3xw1 = true;
+            v0 = v0 + t3;
+            v0 = v0 << 3;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, 2))));
+            (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a1))));
+            (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a0))));
+            v1 = arena::ldb<uint32_t>(v0, 8);
+            v1 = v1 & 0xFu;
+        }
+        else
+        {
+            v1 = 7u;
+        }
+    }
+    {
+        const bool c = v1 == 0;
+        v0 = 0xFFFFFFFFu;
+        if (!c)
+        {
+            {
+                const bool c = t3 == v0;
+                v1 = g::a_01460000;
+                if (!c)
+                {
+                    v0 = t3 << 1;
+                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_01465e88())));
+                    a3xw1 = true;
+                    v0 = v0 + t3;
+                    v0 = v0 << 3;
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, 2))));
+                    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a1))));
+                    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a0))));
+                    v1 = arena::ldb<uint32_t>(v0, 8);
+                    v1 = v1 & 0xFu;
+                }
+                else
+                {
+                    v1 = 7u;
+                }
+            }
+            v0 = 5u;
+            {
+                const bool c = v1 != v0;
+                v0 = 0u;
+                if (c)
+                {
+                    if (xo)
+                    {
+                        if (a3xw0)
+                        {
+                            xo[0] = z2f::bits(f0);
+                        }
+                        if (a3xw1)
+                        {
+                            xo[1] = a1;
+                        }
+                        if (a3xw2)
+                        {
+                            xo[2] = t1;
+                        }
+                    }
+                    return v0;
+                }
+            }
+        }
+    }
+    t7 = g::a_01460000;
+    t4 = t3 << 1;
+    v0 = t7 + 0x5E80u;
+    v1 = t4 + t3;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_01465e88())));
+    v1 = v1 << 3;
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)a0))));
+    v0 = arena::ldb<uint32_t>(v1, 16);
+    {
+        const bool c = v0 == 0;
+        (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        a3xw1 = true;
+        if (!c)
+        {
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v0, 0))));
+            a3xw1 = true;
+        }
+    }
+    (v0 = (uint32_t)(((uint64_t)Z2_SX64(a1) < (uint64_t)(int64_t)(int32_t)6) ? 1 : 0));
+    {
+        const bool c = v0 == 0;
+        v0 = 0u;
+        if (c)
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+    }
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a1, 2))));
+    v1 = g::a_01470000;
+    v1 = v1 + v0;
+    v1 = arena::lda<uint32_t>(v1 - 0x7F60u);
+    {
+        const uint32_t a5_jt = v1;
+        switch (a5_jt) { case g::a_01358ea8: goto L_1358ea8; case g::a_01358f20: goto L_1358f20; case g::a_013591a8: goto L_13591a8; default: z2f::badJump(g::a_01358ea0, a5_jt); }
+    }
+L_1358ea8:;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t7, 24192))));
+    v0 = t4 + t3;
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
+    v0 = v0 << 3;
+    {
+        const bool c = (int32_t)t1 < 0;
+        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v0, v1))));
+        a3xw1 = true;
+        if (!c)
+        {
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 72))));
+            (v0 = (uint32_t)(((int64_t)(int64_t)t1 < (int64_t)(int64_t)z2f::sx64(v1)) ? 1 : 0));
+            if (v0 == 0)
+            {
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                a3xw2 = true;
+                goto L_1358ef0;
+            }
+            if ((int32_t)t2 < 0)
+            {
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                a3xw2 = true;
+                goto L_1358ef0;
+            }
+            (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 76))));
+            {
+                int64_t result = (int64_t)(int32_t)t2 * (int64_t)(int32_t)v1;
+                lo = (uint64_t)(int64_t)(int32_t)result;
+                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+            }
+            (v0 = (uint32_t)(((int64_t)(int64_t)t2 < (int64_t)(int64_t)z2f::sx64(v0)) ? 1 : 0));
+            {
+                const bool c = v0 != 0;
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)t1))));
+                a3xw2 = true;
+                if (c)
+                {
+                    goto L_1358ef0;
+                }
+            }
+        }
+    }
+    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+    a3xw2 = true;
+L_1358ef0:;
+    v1 = t7 + 0x5E80u;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)t1, 1))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 8))));
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t1))));
+    v0 = v0 << 3;
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 16))));
+    a3xw1 = true;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a0))));
+    v1 = arena::ldb<uint32_t>(v0, 16);
+    if ((int64_t)a1 != (int64_t)(int32_t)v1)
+    {
+        v0 = 0u;
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = z2f::bits(f0);
+            }
+            if (a3xw1)
+            {
+                xo[1] = a1;
+            }
+            if (a3xw2)
+            {
+                xo[2] = t1;
+            }
+        }
+        return v0;
+    }
+L_1358f18:;
+    v0 = 1u;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        xo[1] = a1;
+        if (a3xw2)
+        {
+            xo[2] = t1;
+        }
+    }
+    return v0;
+L_1358f20:;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t7, 24192))));
+    v0 = t4 + t3;
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
+    v0 = v0 << 3;
+    {
+        const bool c = (int32_t)t1 < 0;
+        t8 = v0 + v1;
+        if (!c)
+        {
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 72))));
+            (v0 = (uint32_t)(((int64_t)(int64_t)t1 < (int64_t)(int64_t)z2f::sx64(v1)) ? 1 : 0));
+            if (v0 == 0)
+            {
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                a3xw2 = true;
+                goto L_1358f68;
+            }
+            if ((int32_t)t2 < 0)
+            {
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+                a3xw2 = true;
+                goto L_1358f68;
+            }
+            (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 76))));
+            {
+                int64_t result = (int64_t)(int32_t)t2 * (int64_t)(int32_t)v1;
+                lo = (uint64_t)(int64_t)(int32_t)result;
+                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+            }
+            (v0 = (uint32_t)(((int64_t)(int64_t)t2 < (int64_t)(int64_t)z2f::sx64(v0)) ? 1 : 0));
+            {
+                const bool c = v0 != 0;
+                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)t1))));
+                a3xw2 = true;
+                if (c)
+                {
+                    goto L_1358f68;
+                }
+            }
+        }
+    }
+    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+    a3xw2 = true;
+L_1358f68:;
+    v1 = t7 + 0x5E80u;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)t1, 1))));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 8))));
+    a3xw1 = true;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t1))));
+    v0 = v0 << 3;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(t8, 16))));
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a1))));
+    v1 = arena::ldb<uint32_t>(v0, 16);
+    {
+        const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+        v0 = t4 + t3;
+        if (!c)
+        {
+            v0 = v0 << 3;
+            (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a1))));
+            v1 = arena::ldb<uint32_t>(v0, 20);
+            {
+                const bool c = v1 == 0;
+                v0 = 0u;
+                if (c)
+                {
+                    if (xo)
+                    {
+                        if (a3xw0)
+                        {
+                            xo[0] = z2f::bits(f0);
+                        }
+                        if (a3xw1)
+                        {
+                            xo[1] = a1;
+                        }
+                        if (a3xw2)
+                        {
+                            xo[2] = t1;
+                        }
+                    }
+                    return v0;
+                }
+            }
+        }
+    }
+    {
+        const bool c = (int64_t)a2 != 0;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)t5, a3))));
+        if (c)
+        {
+            at = 0x3F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f2, &bits, sizeof(bits));
+            }
+            {
+                uint32_t bits = (uint32_t)a0;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            {
+                int32_t tmp;
+                std::memcpy(&tmp, &f1, sizeof(tmp));
+                f1 = ((float)(int32_t)(tmp));
+            }
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
+            a3xw1 = true;
+            f0 = 0.0f;
+            a3xw0 = true;
+            f3 = g::f32_01465e54();
+            {
+                int32_t tmp;
+                std::memcpy(&tmp, &f3, sizeof(tmp));
+                f3 = ((float)(int32_t)(tmp));
+            }
+            f1 = pf::add(f1, f2);
+            fcc = pf::lt(f1, f0);
+            if (!fcc)
+            {
+                goto L_13590a8;
+            }
+            f0 = (-(float)(f1));
+            a3xw0 = true;
+            fcc = pf::le(f0, f3);
+            {
+                const bool c = fcc;
+                (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+                if (c)
+                {
+                    goto L_13590bc;
+                }
+            }
+            goto L_13590ec;
+        }
+    }
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t5, a3))));
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    v1 = g::a_01460000;
+    f0 = 0.0f;
+    a3xw0 = true;
+    f3 = g::f32_01465e54();
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f3, sizeof(tmp));
+        f3 = ((float)(int32_t)(tmp));
+    }
+    f1 = pf::add(f1, f2);
+    fcc = pf::lt(f1, f0);
+    if (fcc)
+    {
+        f0 = (-(float)(f1));
+        a3xw0 = true;
+        fcc = pf::le(f0, f3);
+        if (fcc)
+        {
+            (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+            goto L_1359010;
+        }
+        v0 = 0u;
+        if (xo)
+        {
+            xo[0] = z2f::bits(f0);
+            xo[1] = a1;
+            xo[2] = t1;
+        }
+        return v0;
+    }
+    fcc = pf::le(f1, f3);
+    {
+        const bool c = !fcc;
+        v0 = 0u;
+        if (c)
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+    }
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+L_1359010:;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    a3xw0 = true;
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    a3xw0 = true;
+    f1 = 0.0f;
+    f3 = z2f::flt(arena::ldb<uint32_t>(v1, 24148));
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f3, sizeof(tmp));
+        f3 = ((float)(int32_t)(tmp));
+    }
+    f0 = pf::add(f0, f2);
+    a3xw0 = true;
+    fcc = pf::lt(f0, f1);
+    if (!fcc)
+    {
+        fcc = pf::le(f0, f3);
+        if (!fcc)
+        {
+            v0 = 0u;
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+        goto L_1358f18;
+    }
+    f0 = (-(float)(f0));
+    a3xw0 = true;
+L_1359038:;
+    fcc = pf::le(f0, f3);
+    goto L_135937c;
+L_13590a8:;
+    fcc = pf::le(f1, f3);
+    {
+        const bool c = !fcc;
+        (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+        if (c)
+        {
+            goto L_13590ec;
+        }
+    }
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+L_13590bc:;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    a3xw0 = true;
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    a3xw0 = true;
+    f1 = 0.0f;
+    f3 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 24148));
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f3, sizeof(tmp));
+        f3 = ((float)(int32_t)(tmp));
+    }
+    f0 = pf::add(f0, f2);
+    a3xw0 = true;
+    fcc = pf::lt(f0, f1);
+    if (fcc)
+    {
+        f0 = (-(float)(f0));
+        a3xw0 = true;
+    }
+    fcc = pf::le(f0, f3);
+    {
+        const bool c = fcc;
+        v0 = 0u;
+        if (c)
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+    }
+L_13590ec:;
+    {
+        uint32_t bits = (uint32_t)a0;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    a3xw0 = true;
+    f2 = 0.0f;
+    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 24148))));
+    f0 = pf::add(f1, f0);
+    a3xw0 = true;
+    (v1 = (uint32_t)((int32_t)((int32_t)g::u32_01465e58())));
+    v0 = v0 + v1;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    fcc = pf::lt(f0, f2);
+    if (fcc)
+    {
+        f0 = (-(float)(f0));
+        a3xw0 = true;
+        fcc = pf::le(f0, f1);
+        {
+            const bool c = fcc;
+            (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+            if (c)
+            {
+                goto L_1359150;
+            }
+        }
+        v0 = 0u;
+        if (xo)
+        {
+            xo[0] = z2f::bits(f0);
+            xo[1] = a1;
+            xo[2] = t1;
+        }
+        return v0;
+    }
+    fcc = pf::le(f0, f1);
+    {
+        const bool c = !fcc;
+        v0 = 0u;
+        if (c)
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+    }
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+L_1359150:;
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        uint32_t bits = v1;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    a3xw0 = true;
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    a3xw0 = true;
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 24152))));
+    f2 = 0.0f;
+    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 24148))));
+    f0 = pf::add(f0, f1);
+    a3xw0 = true;
+    v0 = v0 + v1;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    fcc = pf::lt(f0, f2);
+    if (!fcc)
+    {
+        fcc = pf::le(f0, f1);
+        if (!fcc)
+        {
+            v0 = 0u;
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+        goto L_1358f18;
+    }
+    f0 = (-(float)(f0));
+    a3xw0 = true;
+    goto L_1359378;
+L_13591a8:;
+    {
+        const bool c = (int64_t)a2 != 0;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)t5, a3))));
+        if (c)
+        {
+            at = 0x3F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f2, &bits, sizeof(bits));
+            }
+            {
+                uint32_t bits = (uint32_t)a0;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            {
+                int32_t tmp;
+                std::memcpy(&tmp, &f1, sizeof(tmp));
+                f1 = ((float)(int32_t)(tmp));
+            }
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
+            a3xw1 = true;
+            f0 = 0.0f;
+            a3xw0 = true;
+            f3 = g::f32_01465e54();
+            {
+                int32_t tmp;
+                std::memcpy(&tmp, &f3, sizeof(tmp));
+                f3 = ((float)(int32_t)(tmp));
+            }
+            f1 = pf::add(f1, f2);
+            fcc = pf::lt(f1, f0);
+            if (!fcc)
+            {
+                goto L_1359298;
+            }
+            f0 = (-(float)(f1));
+            a3xw0 = true;
+            fcc = pf::le(f0, f3);
+            {
+                const bool c = fcc;
+                (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+                if (c)
+                {
+                    goto L_13592ac;
+                }
+            }
+            goto L_13592dc;
+        }
+    }
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t5, a3))));
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    v1 = g::a_01460000;
+    f0 = 0.0f;
+    a3xw0 = true;
+    f3 = g::f32_01465e54();
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f3, sizeof(tmp));
+        f3 = ((float)(int32_t)(tmp));
+    }
+    f1 = pf::add(f1, f2);
+    fcc = pf::lt(f1, f0);
+    if (fcc)
+    {
+        f0 = (-(float)(f1));
+        a3xw0 = true;
+        fcc = pf::le(f0, f3);
+        if (fcc)
+        {
+            (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+            goto L_1359218;
+        }
+        v0 = 0u;
+        if (xo)
+        {
+            xo[0] = z2f::bits(f0);
+            xo[1] = a1;
+        }
+        return v0;
+    }
+    fcc = pf::le(f1, f3);
+    {
+        const bool c = !fcc;
+        v0 = 0u;
+        if (c)
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+    }
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+L_1359218:;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    a3xw0 = true;
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    a3xw0 = true;
+    f1 = 0.0f;
+    f3 = z2f::flt(arena::ldb<uint32_t>(v1, 24148));
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f3, sizeof(tmp));
+        f3 = ((float)(int32_t)(tmp));
+    }
+    f0 = pf::add(f0, f2);
+    a3xw0 = true;
+    fcc = pf::lt(f0, f1);
+    if (fcc)
+    {
+        f0 = (-(float)(f0));
+        a3xw0 = true;
+        goto L_1359038;
+    }
+    fcc = pf::le(f0, f3);
+    if (!fcc)
+    {
+        v0 = 0u;
+        if (xo)
+        {
+            if (a3xw0)
+            {
+                xo[0] = z2f::bits(f0);
+            }
+            if (a3xw1)
+            {
+                xo[1] = a1;
+            }
+            if (a3xw2)
+            {
+                xo[2] = t1;
+            }
+        }
+        return v0;
+    }
+    goto L_1358f18;
+L_1359298:;
+    fcc = pf::le(f1, f3);
+    {
+        const bool c = !fcc;
+        (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+        if (c)
+        {
+            goto L_13592dc;
+        }
+    }
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+L_13592ac:;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    a3xw0 = true;
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    a3xw0 = true;
+    f1 = 0.0f;
+    f3 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 24148));
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f3, sizeof(tmp));
+        f3 = ((float)(int32_t)(tmp));
+    }
+    f0 = pf::add(f0, f2);
+    a3xw0 = true;
+    fcc = pf::lt(f0, f1);
+    if (fcc)
+    {
+        f0 = (-(float)(f0));
+        a3xw0 = true;
+    }
+    fcc = pf::le(f0, f3);
+    {
+        const bool c = fcc;
+        v0 = 0u;
+        if (c)
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+    }
+L_13592dc:;
+    {
+        uint32_t bits = (uint32_t)a0;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    a3xw0 = true;
+    f2 = 0.0f;
+    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 24148))));
+    f0 = pf::add(f1, f0);
+    a3xw0 = true;
+    (v1 = (uint32_t)((int32_t)((int32_t)g::u32_01465e58())));
+    v0 = v0 + v1;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    fcc = pf::lt(f0, f2);
+    if (fcc)
+    {
+        f0 = (-(float)(f0));
+        a3xw0 = true;
+        fcc = pf::le(f0, f1);
+        {
+            const bool c = fcc;
+            (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+            if (c)
+            {
+                goto L_1359340;
+            }
+        }
+        v0 = 0u;
+        if (xo)
+        {
+            xo[0] = z2f::bits(f0);
+            xo[1] = a1;
+        }
+        return v0;
+    }
+    fcc = pf::le(f0, f1);
+    {
+        const bool c = !fcc;
+        v0 = 0u;
+        if (c)
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+                if (a3xw1)
+                {
+                    xo[1] = a1;
+                }
+                if (a3xw2)
+                {
+                    xo[2] = t1;
+                }
+            }
+            return v0;
+        }
+    }
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)t6, t0))));
+L_1359340:;
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        uint32_t bits = v1;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    a3xw0 = true;
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    a3xw0 = true;
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 24152))));
+    f2 = 0.0f;
+    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 24148))));
+    f0 = pf::add(f0, f1);
+    a3xw0 = true;
+    v0 = v0 + v1;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    fcc = pf::lt(f0, f2);
+    if (fcc)
+    {
+        f0 = (-(float)(f0));
+        a3xw0 = true;
+    }
+L_1359378:;
+    fcc = pf::le(f0, f1);
+L_135937c:;
+    if (fcc)
+    {
+        goto L_1358f18;
+    }
+    v0 = 0u;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        if (a3xw1)
+        {
+            xo[1] = a1;
+        }
+        if (a3xw2)
+        {
+            xo[2] = t1;
+        }
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
 // gamecore_sub_01387270 (0x1387270): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t gamecore_sub_01387270(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp)
 {
@@ -73517,6 +76481,492 @@ inline RetVF CalcDistancePointAndLine(uint32_t a0, uint32_t a1, uint32_t a2, uin
     __builtin_unreachable();
 }
 
+// gamecore_sub_013BBE20 (0x13bbe20): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF gamecore_sub_013BBE20(uint64_t a0, uint32_t a1, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint64_t a2 = 0;
+    at = 0x3F220000u;
+    at = at | 0xF983u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    v1 = a1 - 1u;
+    at = 0x40A00000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (v0 = (uint64_t)(((uint64_t)z2f::sx64(v1) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
+    S7960{(uint32_t)a2}.f32_0018(f0);
+    S7960{(uint32_t)a2}.f32_0000(f1);
+    S7960{(uint32_t)a2}.u32_0004(0u);
+    S7960{(uint32_t)a2}.u32_0008(0u);
+    S7960{(uint32_t)a2}.u32_000c(0u);
+    S7960{(uint32_t)a2}.u32_0010(0u);
+    S7960{(uint32_t)a2}.u32_0014(0u);
+    S7960{(uint32_t)a2}.f32_0024(f0);
+    S7960{(uint32_t)a2}.f32_0020(f0);
+    {
+        const bool c = (int64_t)v0 == 0;
+        S7960{(uint32_t)a2}.f32_001c(f0);
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+            v1 = g::a_01470000;
+            (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+            v1 = arena::lda<uint32_t>(v1 - 0x6950u);
+            {
+                const uint32_t a5_jt = v1;
+                switch (a5_jt) { case g::a_013bbe88: goto L_13bbe88; case g::a_013bbea0: goto L_13bbea0; case g::a_013bbeb0: goto L_13bbeb0; default: z2f::badJump(g::a_013bbe7c, a5_jt); }
+            }
+L_13bbe88:;
+            at = 0x3E990000u;
+            at = at | 0x9999u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            S7960{(uint32_t)a2}.f32_0000(f0);
+            goto L_13bbebc;
+L_13bbea0:;
+            at = 0x3F800000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            S7960{(uint32_t)a2}.f32_0000(f0);
+            goto L_13bbebc;
+L_13bbeb0:;
+            at = 0x3F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            S7960{(uint32_t)a2}.f32_0000(f0);
+        }
+    }
+L_13bbebc:;
+    a1 = a1 - 2u;
+    (v0 = (uint64_t)(((uint64_t)z2f::sx64(a1) < (uint64_t)(int64_t)(int32_t)25) ? 1 : 0));
+    if ((int64_t)v0 == 0)
+    {
+        f4 = S7960{(uint32_t)a2}.f32_0008();
+    }
+    else
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(a1, 2))));
+        v1 = g::a_01470000;
+        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+        v1 = arena::lda<uint32_t>(v1 - 0x68E0u);
+        {
+            const uint32_t a5_jt = v1;
+            switch (a5_jt) { case g::a_013bbee8: goto L_13bbee8; case g::a_013bbf10: goto L_13bbf10; case g::a_013bbf28: goto L_13bbf28; case g::a_013bbf50: goto L_13bbf50; case g::a_013bbf80: goto L_13bbf80; case g::a_013bbf98: goto L_13bbf98; case g::a_013bbfc0: goto L_13bbfc0; case g::a_013bbfd8: goto L_13bbfd8; case g::a_013bc030: goto L_13bc030; case g::a_013bc048: goto L_13bc048; case g::a_013bc088: goto L_13bc088; case g::a_013bc0a0: goto L_13bc0a0; default: z2f::badJump(g::a_013bbedc, a5_jt); }
+        }
+L_13bbee8:;
+        at = 0x42A00000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bbef0();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        S7960{(uint32_t)a2}.u32_0004(0u);
+        {
+            const uint32_t _dynInsn = g::u32_013bbef8();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        at = 0xC28C0000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        S7960{(uint32_t)a2}.f32_0008(f1);
+        goto L_13bc000;
+L_13bbf10:;
+        at = 0x43100000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        at = 0x42A00000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bbf24();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        goto L_13bbfec;
+L_13bbf28:;
+        at = 0x42C80000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bbf30();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        S7960{(uint32_t)a2}.u32_0004(0u);
+        {
+            const uint32_t _dynInsn = g::u32_013bbf38();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        at = 0xC2C80000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        S7960{(uint32_t)a2}.f32_0008(f1);
+        goto L_13bc070;
+L_13bbf50:;
+        at = 0x43340000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bbf58();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        at = 0x42C80000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bbf64();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        S7960{(uint32_t)a2}.f32_0004(f0);
+        at = 0xC2C80000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        S7960{(uint32_t)a2}.f32_0008(f1);
+        goto L_13bc070;
+L_13bbf80:;
+        at = 0x3F220000u;
+        at = at | 0xF983u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        S7960{(uint32_t)a2}.f32_0018(f0);
+        S7960{(uint32_t)a2}.f32_001c(f0);
+        goto L_13bc0b8;
+L_13bbf98:;
+        at = 0x42A00000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bbfa0();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        S7960{(uint32_t)a2}.u32_0004(0u);
+        {
+            const uint32_t _dynInsn = g::u32_013bbfa8();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        at = 0xC28C0000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        S7960{(uint32_t)a2}.f32_0008(f1);
+        goto L_13bc000;
+L_13bbfc0:;
+        at = 0x43100000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        at = 0x42A00000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bbfd4();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        goto L_13bbfec;
+L_13bbfd8:;
+        at = 0xC2900000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bbfe0();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        at = 0x42200000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+L_13bbfec:;
+        {
+            const uint32_t _dynInsn = g::u32_013bbfec();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        S7960{(uint32_t)a2}.f32_0004(f0);
+        S7960{(uint32_t)a2}.f32_0008(f1);
+        at = 0xC2A00000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+L_13bc000:;
+        {
+            const uint32_t _dynInsn = g::u32_013bc000();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v1, _dynSimm)))));
+        }
+        S7960{(uint32_t)a2}.f32_0010(f0);
+        S7960{(uint32_t)a2}.u32_000c((uint32_t)v0);
+        at = 0x3F4B0000u;
+        at = at | 0xB7E5u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bc018();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)a0, _dynSimm)))));
+        }
+        S7960{(uint32_t)a2}.f32_0018(f0);
+        S7960{(uint32_t)a2}.u32_0014((uint32_t)v0);
+        S7960{(uint32_t)a2}.f32_001c(f0);
+        goto L_13bc0b8;
+L_13bc030:;
+        at = 0x42820000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bc038();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        S7960{(uint32_t)a2}.u32_0004(0u);
+        {
+            const uint32_t _dynInsn = g::u32_013bc044();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        goto L_13bc064;
+L_13bc048:;
+        at = 0x43340000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bc050();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        at = 0x42820000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_013bc05c();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        S7960{(uint32_t)a2}.f32_0004(f0);
+L_13bc064:;
+        S7960{(uint32_t)a2}.f32_0008(f1);
+        at = 0xC2FA0000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+L_13bc070:;
+        {
+            const uint32_t _dynInsn = g::u32_013bc070();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+        }
+        S7960{(uint32_t)a2}.f32_0010(f0);
+        S7960{(uint32_t)a2}.u32_000c(v1);
+        {
+            const uint32_t _dynInsn = g::u32_013bc07c();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)a0, _dynSimm)))));
+        }
+        S7960{(uint32_t)a2}.u32_0014((uint32_t)v0);
+        goto L_13bc0b8;
+L_13bc088:;
+        at = 0x3FF40000u;
+        at = at | 0x7646u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        S7960{(uint32_t)a2}.f32_0018(f0);
+        S7960{(uint32_t)a2}.f32_001c(f0);
+        goto L_13bc0b8;
+L_13bc0a0:;
+        at = 0x42AA0000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        at = 0xC2AA0000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        S7960{(uint32_t)a2}.f32_0008(f0);
+        S7960{(uint32_t)a2}.f32_0010(f1);
+L_13bc0b8:;
+        f4 = S7960{(uint32_t)a2}.f32_0008();
+    }
+    f0 = S7960{(uint32_t)a2}.f32_0004();
+    f1 = S7960{(uint32_t)a2}.f32_0010();
+    f3 = (-(float)(f4));
+    f0 = (-(float)(f0));
+    (v1 = (uint32_t)((int32_t)((int32_t)S7960{(uint32_t)a2}.u32_000c())));
+    f1 = (-(float)(f1));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S7960{(uint32_t)a2}.u32_0014())));
+    f4 = S7960{(uint32_t)a2}.f32_0018();
+    f2 = S7960{(uint32_t)a2}.f32_001c();
+    S7960{(uint32_t)a2}.f32_0004(f0);
+    S7960{(uint32_t)a2}.f32_001c(f4);
+    S7960{(uint32_t)a2}.f32_0008(f1);
+    S7960{(uint32_t)a2}.f32_0010(f3);
+    S7960{(uint32_t)a2}.u32_000c((uint32_t)v0);
+    S7960{(uint32_t)a2}.u32_0014(v1);
+    S7960{(uint32_t)a2}.f32_0018(f2);
+    if (xo)
+    {
+        xo[0] = a2;
+    }
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// gamecore_sub_013C9158 (0x13c9158): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_013C9158(uint64_t a0)
+{
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    (v0 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)24) ? 1 : 0));
+    if (!((int64_t)v0 == 0))
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 2))));
+        v1 = g::a_01470000;
+        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+        v1 = arena::lda<uint32_t>(v1 - 0x55D0u);
+        {
+            const uint32_t a5_jt = v1;
+            switch (a5_jt) { case g::a_013c9180: goto L_13c9180; case g::a_013c9188: goto L_13c9188; default: z2f::badJump(g::a_013c9174, a5_jt); }
+        }
+L_13c9180:;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        return v0;
+    }
+L_13c9188:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    return v0;
+    __builtin_unreachable();
+}
+
 // AI_GetHitPosPerpendicular (0x13d4ab8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF AI_GetHitPosPerpendicular(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t t0, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
@@ -73815,6 +77265,38 @@ L_13d4c3c:;
     io_vstat = vstat;
     io_h2 = h2;
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// getPathExFinish (0x14359e8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S9117
+inline uint64_t getPathExFinish(S9117 a0, uint32_t a1)
+{
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    a1 = a1 - 2u;
+    (v0 = (uint64_t)(((uint64_t)z2f::sx64(a1) < (uint64_t)(int64_t)(int32_t)8) ? 1 : 0));
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        return v0;
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(a1, 2))));
+    v1 = g::a_01470000;
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+    v1 = arena::lda<uint32_t>(v1 - 0x3870u);
+    {
+        const uint32_t a5_jt = v1;
+        switch (a5_jt) { case g::a_01435a10: goto L_1435a10; case g::a_01435a18: goto L_1435a18; case g::a_01435a20: goto L_1435a20; default: z2f::badJump(g::a_01435a08, a5_jt); }
+    }
+L_1435a10:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)a0.u32_3ca8())));
+    return v0;
+L_1435a18:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)a0.u32_3ca4())));
+    return v0;
+L_1435a20:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)a0.u32_3cac())));
+    return v0;
     __builtin_unreachable();
 }
 
@@ -75894,6 +79376,542 @@ L_10b599c:;
     __builtin_unreachable();
 }
 
+// manager_sub_010EC9C8 (0x10ec9c8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t manager_sub_010EC9C8(uint64_t a0, uint64_t a1, uint32_t a2, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint32_t a3 = 0;
+    uint64_t t0 = 0;
+    uint64_t s0 = 0;
+    bool fcc = false;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h5 = io_h5;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    (t0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a3 = (uint32_t)((int32_t)((int32_t)S3590{(uint32_t)t0}.u32_0000())));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a3, 4294967281))));
+    (v0 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)18) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 2))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 14752))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010eca08: goto L_10eca08; case g::a_010eca20: goto L_10eca20; case g::a_010eccc0: goto L_10eccc0; case g::a_010eccf8: goto L_10eccf8; case g::a_010ecd68: goto L_10ecd68; default: z2f::badJump(g::a_010eca00, a5_jt); }
+            }
+L_10eca08:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S4312{(uint32_t)s0}.u32_0040())));
+            (v0 = (uint64_t)(Z2_SX64(a1) & (uint64_t)(uint16_t)16));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                if (c)
+                {
+                    goto L_10eca24;
+                }
+            }
+            goto L_10ecd70;
+L_10eca20:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S4312{(uint32_t)s0}.u32_0040())));
+L_10eca24:;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a3, 4294967281))));
+            (v0 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)7) ? 1 : 0));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                if (!c)
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 2))));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 14832))));
+                    {
+                        const uint32_t a5_jt = (uint32_t)v1;
+                        switch (a5_jt) { case g::a_010eca50: goto L_10eca50; case g::a_010eca60: goto L_10eca60; case g::a_010eca70: goto L_10eca70; case g::a_010ecaa0: goto L_10ecaa0; case g::a_010ecad0: goto L_10ecad0; case g::a_010ecb00: goto L_10ecb00; case g::a_010ecb30: goto L_10ecb30; default: z2f::badJump(g::a_010eca44, a5_jt); }
+                    }
+L_10eca50:;
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)17));
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 16))));
+                    goto L_10ecb28;
+L_10eca60:;
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)18));
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 16))));
+                    goto L_10ecb28;
+L_10eca70:;
+                    (v0 = (uint64_t)(a1 & (uint64_t)(uint16_t)16));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 16))));
+                        if (c)
+                        {
+                            (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)21));
+                            goto L_10ecb28;
+                        }
+                    }
+                    (v1 = (uint64_t)(a1 & (uint64_t)(uint16_t)9));
+                    {
+                        const bool c = (int64_t)v1 == 0;
+                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        if (c)
+                        {
+                            goto L_10ecd6c;
+                        }
+                    }
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)32));
+                    S4312{(uint32_t)s0}.u32_0040((uint32_t)v0);
+                    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)21));
+                    goto L_10ecb28;
+L_10ecaa0:;
+                    (v0 = (uint64_t)(a1 & (uint64_t)(uint16_t)16));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 16))));
+                        if (c)
+                        {
+                            (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)22));
+                            goto L_10ecb28;
+                        }
+                    }
+                    (v1 = (uint64_t)(a1 & (uint64_t)(uint16_t)10));
+                    {
+                        const bool c = (int64_t)v1 == 0;
+                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        if (c)
+                        {
+                            goto L_10ecd6c;
+                        }
+                    }
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)32));
+                    S4312{(uint32_t)s0}.u32_0040((uint32_t)v0);
+                    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)22));
+                    goto L_10ecb28;
+L_10ecad0:;
+                    (v0 = (uint64_t)(a1 & (uint64_t)(uint16_t)16));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 16))));
+                        if (c)
+                        {
+                            (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)25));
+                            goto L_10ecb28;
+                        }
+                    }
+                    (v1 = (uint64_t)(a1 & (uint64_t)(uint16_t)5));
+                    {
+                        const bool c = (int64_t)v1 == 0;
+                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        if (c)
+                        {
+                            goto L_10ecd6c;
+                        }
+                    }
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)32));
+                    S4312{(uint32_t)s0}.u32_0040((uint32_t)v0);
+                    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)25));
+                    goto L_10ecb28;
+L_10ecb00:;
+                    (v0 = (uint64_t)(a1 & (uint64_t)(uint16_t)16));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 16))));
+                        if (!c)
+                        {
+                            (v1 = (uint64_t)(a1 & (uint64_t)(uint16_t)6));
+                            {
+                                const bool c = (int64_t)v1 == 0;
+                                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                                if (c)
+                                {
+                                    goto L_10ecd6c;
+                                }
+                            }
+                            (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)32));
+                            S4312{(uint32_t)s0}.u32_0040((uint32_t)v0);
+                            (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+                        }
+                    }
+                    (v0 = (uint64_t)(a1 | (uint64_t)(uint16_t)26));
+L_10ecb28:;
+                    S4312{(uint32_t)s0}.u32_0040((uint32_t)v0);
+                    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+                }
+            }
+L_10ecb30:;
+            (v0 = (uint64_t)(a1 & (uint64_t)(uint16_t)8));
+            {
+                const bool c = (int64_t)v0 == 0;
+                f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 0));
+                a3xw0 = true;
+                if (!c)
+                {
+                    at = 0x4F000000u;
+                    {
+                        uint32_t bits = at;
+                        std::memcpy(&f1, &bits, sizeof(bits));
+                    }
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f2, &tmp, sizeof(tmp));
+                    }
+                    {
+                        uint32_t bits;
+                        std::memcpy(&bits, &f2, sizeof(bits));
+                        (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                    }
+                    fcc = pf::le(f1, f0);
+                    if (!fcc)
+                    {
+                        arena::stb<uint8_t>((uint32_t)s0, 81, (uint8_t)(uint32_t)v1);
+                    }
+                    else
+                    {
+                        f0 = pf::sub(f0, f1);
+                        a3xw0 = true;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
+                        {
+                            int32_t tmp = pf::cvtw(f0);
+                            std::memcpy(&f1, &tmp, sizeof(tmp));
+                        }
+                        {
+                            uint32_t bits;
+                            std::memcpy(&bits, &f1, sizeof(bits));
+                            (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                        }
+                        (v1 = (uint64_t)(Z2_SX64(v1) | Z2_SX64(v0)));
+                        arena::stb<uint8_t>((uint32_t)s0, 81, (uint8_t)(uint32_t)v1);
+                        at = 0x4F000000u;
+                        {
+                            uint32_t bits = at;
+                            std::memcpy(&f1, &bits, sizeof(bits));
+                        }
+                    }
+                    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 4));
+                    a3xw0 = true;
+                    fcc = pf::le(f1, f0);
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f2, &tmp, sizeof(tmp));
+                    }
+                    {
+                        uint32_t bits;
+                        std::memcpy(&bits, &f2, sizeof(bits));
+                        (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                    }
+                    if (!fcc)
+                    {
+                        arena::stb<uint8_t>((uint32_t)s0, 82, (uint8_t)(uint32_t)v1);
+                    }
+                    else
+                    {
+                        f0 = pf::sub(f0, f1);
+                        a3xw0 = true;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
+                        {
+                            int32_t tmp = pf::cvtw(f0);
+                            std::memcpy(&f1, &tmp, sizeof(tmp));
+                        }
+                        {
+                            uint32_t bits;
+                            std::memcpy(&bits, &f1, sizeof(bits));
+                            (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                        }
+                        (v1 = (uint64_t)(Z2_SX64(v1) | Z2_SX64(v0)));
+                        arena::stb<uint8_t>((uint32_t)s0, 82, (uint8_t)(uint32_t)v1);
+                    }
+                    at = 0x4F000000u;
+                    {
+                        uint32_t bits = at;
+                        std::memcpy(&f1, &bits, sizeof(bits));
+                    }
+                    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 8));
+                    a3xw0 = true;
+                    fcc = pf::le(f1, f0);
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f2, &tmp, sizeof(tmp));
+                    }
+                    {
+                        uint32_t bits;
+                        std::memcpy(&bits, &f2, sizeof(bits));
+                        (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                    }
+                    if (!fcc)
+                    {
+                        arena::stb<uint8_t>((uint32_t)s0, 83, (uint8_t)(uint32_t)v1);
+                        goto L_10ecd48;
+                    }
+                    f0 = pf::sub(f0, f1);
+                    a3xw0 = true;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
+                    {
+                        int32_t tmp = pf::cvtw(f0);
+                        std::memcpy(&f1, &tmp, sizeof(tmp));
+                    }
+                    {
+                        uint32_t bits;
+                        std::memcpy(&bits, &f1, sizeof(bits));
+                        (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                    }
+                    (v1 = (uint64_t)(Z2_SX64(v1) | Z2_SX64(v0)));
+                    arena::stb<uint8_t>((uint32_t)s0, 83, (uint8_t)(uint32_t)v1);
+                    goto L_10ecd48;
+                }
+            }
+            at = 0x4F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            {
+                int32_t tmp = pf::cvtw(f0);
+                std::memcpy(&f2, &tmp, sizeof(tmp));
+            }
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &f2, sizeof(bits));
+                (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            fcc = pf::le(f1, f0);
+            if (!fcc)
+            {
+                arena::stb<uint8_t>((uint32_t)s0, 78, (uint8_t)(uint32_t)v1);
+            }
+            else
+            {
+                f0 = pf::sub(f0, f1);
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
+                {
+                    int32_t tmp = pf::cvtw(f0);
+                    std::memcpy(&f1, &tmp, sizeof(tmp));
+                }
+                {
+                    uint32_t bits;
+                    std::memcpy(&bits, &f1, sizeof(bits));
+                    (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                }
+                (v1 = (uint64_t)(Z2_SX64(v1) | Z2_SX64(v0)));
+                arena::stb<uint8_t>((uint32_t)s0, 78, (uint8_t)(uint32_t)v1);
+                at = 0x4F000000u;
+                {
+                    uint32_t bits = at;
+                    std::memcpy(&f1, &bits, sizeof(bits));
+                }
+            }
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 4));
+            a3xw0 = true;
+            fcc = pf::le(f1, f0);
+            {
+                int32_t tmp = pf::cvtw(f0);
+                std::memcpy(&f2, &tmp, sizeof(tmp));
+            }
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &f2, sizeof(bits));
+                (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            if (!fcc)
+            {
+                arena::stb<uint8_t>((uint32_t)s0, 79, (uint8_t)(uint32_t)v1);
+            }
+            else
+            {
+                f0 = pf::sub(f0, f1);
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
+                {
+                    int32_t tmp = pf::cvtw(f0);
+                    std::memcpy(&f1, &tmp, sizeof(tmp));
+                }
+                {
+                    uint32_t bits;
+                    std::memcpy(&bits, &f1, sizeof(bits));
+                    (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                }
+                (v1 = (uint64_t)(Z2_SX64(v1) | Z2_SX64(v0)));
+                arena::stb<uint8_t>((uint32_t)s0, 79, (uint8_t)(uint32_t)v1);
+            }
+            at = 0x4F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 8));
+            a3xw0 = true;
+            fcc = pf::le(f1, f0);
+            {
+                int32_t tmp = pf::cvtw(f0);
+                std::memcpy(&f2, &tmp, sizeof(tmp));
+            }
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &f2, sizeof(bits));
+                (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            if (!fcc)
+            {
+                arena::stb<uint8_t>((uint32_t)s0, 80, (uint8_t)(uint32_t)v1);
+            }
+            else
+            {
+                f0 = pf::sub(f0, f1);
+                a3xw0 = true;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
+                {
+                    int32_t tmp = pf::cvtw(f0);
+                    std::memcpy(&f1, &tmp, sizeof(tmp));
+                }
+                {
+                    uint32_t bits;
+                    std::memcpy(&bits, &f1, sizeof(bits));
+                    (v1 = (uint64_t)((int64_t)(int32_t)(bits)));
+                }
+                (v1 = (uint64_t)(Z2_SX64(v1) | Z2_SX64(v0)));
+                arena::stb<uint8_t>((uint32_t)s0, 80, (uint8_t)(uint32_t)v1);
+            }
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 16));
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 88, z2f::bits(f0));
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 20));
+            arena::stb<uint32_t>((uint32_t)s0, 92, z2f::bits(f1));
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 24));
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 96, z2f::bits(f0));
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 32));
+            arena::stb<uint32_t>((uint32_t)s0, 100, z2f::bits(f1));
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 36));
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 104, z2f::bits(f0));
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 40));
+            arena::stb<uint32_t>((uint32_t)s0, 108, z2f::bits(f1));
+            goto L_10ecd48;
+L_10eccc0:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4312{(uint32_t)s0}.u32_0040())));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 48))));
+            at = 0x3F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 48))));
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)128));
+            S4312{(uint32_t)s0}.u32_0040((uint32_t)v0);
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &f0, sizeof(bits));
+                (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+            {
+                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu, a4v::castps_si128(vf5));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S3590{(uint32_t)t0}.u32_0008())));
+            goto L_10ecd4c;
+L_10eccf8:;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4312{(uint32_t)s0}.u32_0040())));
+            (v1 = (uint64_t)(Z2_SX64(a0) & (uint64_t)(uint16_t)64));
+            {
+                const bool c = (int64_t)v1 != 0;
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                if (c)
+                {
+                    goto L_10ecd6c;
+                }
+            }
+            (v0 = (uint64_t)(Z2_SX64(a0) | (uint64_t)(uint16_t)64));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 32))));
+            S4312{(uint32_t)s0}.u32_0040((uint32_t)v0);
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 16))));
+            at = 0x3F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            a2 = a2 + 0x30u;
+            a3xw1 = true;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &f0, sizeof(bits));
+                (a1 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 16)) & ~0xFu, a4::mk128(h3, v1));
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(a4::mk128(h5, a1));
+            {
+                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
+L_10ecd48:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S3590{(uint32_t)t0}.u32_0008())));
+L_10ecd4c:;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+            v0 = IsFullFixFormat(a0);
+            {
+                const bool c = (int64_t)v0 != 0;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (!c)
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4312{(uint32_t)s0}.u32_0040())));
+                    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)2048));
+                    S4312{(uint32_t)s0}.u32_0040((uint32_t)v0);
+                }
+            }
+        }
+    }
+L_10ecd68:;
+    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+L_10ecd6c:;
+L_10ecd70:;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        if (a3xw1)
+        {
+            xo[1] = z2f::sx64(a2);
+        }
+        xo[2] = z2f::sx64(a3);
+        xo[3] = t0;
+    }
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+    __builtin_unreachable();
+}
+
 // LoopExecAfterLightColMan (0x10f63c8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t LoopExecAfterLightColMan(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
@@ -75909,6 +79927,533 @@ inline uint32_t LoopExecAfterLightColMan(uint64_t a0, float f12, float f13, floa
     v0 = iosSprToMemDmaAdrCopy((uint32_t)a0, a1, a2);
     v0 = g::a_01190000;
     g::u32_0118cb10(s0);
+    return v0;
+    __builtin_unreachable();
+}
+
+// manager_sub_010F7900 (0x10f7900): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t manager_sub_010F7900(uint64_t a0, uint64_t a1, uint32_t a2, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint32_t a3 = 0;
+    uint64_t s0 = 0;
+    uint32_t s1 = 0;
+    uint64_t s2 = 0;
+    uint32_t fcr31 = 0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    sp = sp - 0x40u;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S4530{(uint32_t)s2}.u32_0000())));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 4294967274))));
+    (v0 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)5) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 2))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 17728))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010f7948: goto L_10f7948; case g::a_010f7ad8: goto L_10f7ad8; case g::a_010f7bf0: goto L_10f7bf0; case g::a_010f7c60: goto L_10f7c60; default: z2f::badJump(g::a_010f7940, a5_jt); }
+            }
+L_10f7948:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 25))));
+            s1 = a2 + 0x10u;
+            {
+                const bool c = (int64_t)a1 == (int64_t)v0;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                if (c)
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 288))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)4));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 1))));
+                    arena::stb<uint32_t>((uint32_t)s0, 272, (uint32_t)v0);
+                    arena::stb<uint32_t>((uint32_t)s0, 292, (uint32_t)v1);
+                }
+                else
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 26))));
+                    if ((int64_t)a1 == (int64_t)v0)
+                    {
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 288))));
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                        if ((int64_t)v1 == (int64_t)v0)
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                            (v0 = (uint64_t)(v0 | (uint64_t)(uint16_t)16));
+                            goto L_10f79f4;
+                        }
+                        (v0 = (uint64_t)(((int64_t)(int64_t)v1 < (int64_t)(int32_t)2) ? 1 : 0));
+                        if ((int64_t)v0 == 0)
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+                            {
+                                const bool c = (int64_t)v1 == (int64_t)v0;
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                                if (c)
+                                {
+                                    goto L_10f79e8;
+                                }
+                            }
+                            goto L_10f79fc;
+                        }
+                        if ((int64_t)v1 == 0)
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)8));
+                            goto L_10f79f4;
+                        }
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                        goto L_10f79fc;
+                    }
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(s1, 20))));
+                    goto L_10f7a18;
+L_10f79e8:;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)32));
+L_10f79f4:;
+                    arena::stb<uint32_t>((uint32_t)s0, 272, (uint32_t)v0);
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+L_10f79fc:;
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)v0;
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 1))));
+                        if (!c)
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 292))));
+                            arena::stb<uint32_t>((uint32_t)s0, 288, (uint32_t)v1);
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 1))));
+                            arena::stb<uint32_t>((uint32_t)s0, 292, (uint32_t)v0);
+                        }
+                    }
+                }
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(s1, 20))));
+L_10f7a18:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(s1, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 6))));
+            at = 0x3F800000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, (uint32_t)v0))));
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4::mk128(h3, v1));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 16))));
+            arena::stb<uint32_t>((uint32_t)s0, 36, z2f::bits(f1));
+            f1 = z2f::flt(arena::ldb<uint32_t>(s1, 16));
+            f0 = z2f::flt(arena::ldb<uint32_t>(s1, 24));
+            a3xw0 = true;
+            f0 = pf::mul(f0, f1);
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 16, z2f::bits(f0));
+            f0 = z2f::flt(arena::ldb<uint32_t>(s1, 16));
+            a3xw0 = true;
+            f1 = z2f::flt(arena::ldb<uint32_t>(s1, 28));
+            f1 = pf::mul(f1, f0);
+            arena::stb<uint32_t>((uint32_t)s0, 20, z2f::bits(f1));
+            f1 = z2f::flt(arena::ldb<uint32_t>(s1, 16));
+            f0 = z2f::flt(arena::ldb<uint32_t>(s1, 32));
+            a3xw0 = true;
+            f0 = pf::mul(f0, f1);
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 24, z2f::bits(f0));
+            {
+                const RetVF a2_r = iosCalcFColorToBrightness((uint32_t)a0, vf5, vf6);
+                v0 = a2_r.v0;
+                f0 = a2_r.f0;
+            }
+            a3xw0 = true;
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 36));
+            f2 = 0.0f;
+            f1 = pf::mul(f0, f1);
+            fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            {
+                const bool c = (fcr31 & 0x800000u) == 0u;
+                arena::stb<uint32_t>((uint32_t)s0, 32, z2f::bits(f0));
+                if (!c)
+                {
+                    f1 = (-(float)(f1));
+                }
+            }
+            arena::stb<uint32_t>((uint32_t)s0, 40, z2f::bits(f1));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)arena::ldb<uint8_t>(s1, 36))));
+            if ((int64_t)v0 == 0)
+            {
+                (v0 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>(s1, 20)));
+            }
+            else
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 44))));
+                (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)4096));
+                arena::stb<uint32_t>((uint32_t)s0, 44, (uint32_t)v0);
+                (v0 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>(s1, 20)));
+            }
+            arena::stb<uint8_t>((uint32_t)s0, 48, (uint8_t)(uint32_t)v0);
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S4530{(uint32_t)s2}.u32_0008())));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 0))));
+            v0 = IsFullFixFormat(a0);
+            {
+                const bool c = (int64_t)v0 != 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 44))));
+                if (!c)
+                {
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)2 << 16))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) | Z2_SX64(v1)));
+                    arena::stb<uint32_t>((uint32_t)s0, 44, (uint32_t)v0);
+                    goto L_10f7d64;
+                }
+            }
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)1 << 16))));
+            (v0 = (uint64_t)(Z2_SX64(v0) | Z2_SX64(v1)));
+            arena::stb<uint32_t>((uint32_t)s0, 44, (uint32_t)v0);
+            goto L_10f7d64;
+L_10f7ad8:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 25))));
+            a2 = a2 + 0x10u;
+            a3xw1 = true;
+            {
+                const bool c = (int64_t)a1 == (int64_t)v0;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                if (c)
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 288))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)4));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 1))));
+                    arena::stb<uint32_t>((uint32_t)s0, 272, (uint32_t)v0);
+                    arena::stb<uint32_t>((uint32_t)s0, 292, (uint32_t)v1);
+                }
+                else
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 26))));
+                    if ((int64_t)a1 == (int64_t)v0)
+                    {
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 288))));
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                        if ((int64_t)v1 == (int64_t)v0)
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                            (v0 = (uint64_t)(v0 | (uint64_t)(uint16_t)16));
+                            goto L_10f7b84;
+                        }
+                        (v0 = (uint64_t)(((int64_t)(int64_t)v1 < (int64_t)(int32_t)2) ? 1 : 0));
+                        if ((int64_t)v0 == 0)
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+                            {
+                                const bool c = (int64_t)v1 == (int64_t)v0;
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                                if (c)
+                                {
+                                    goto L_10f7b78;
+                                }
+                            }
+                            goto L_10f7b8c;
+                        }
+                        if ((int64_t)v1 == 0)
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)8));
+                            goto L_10f7b84;
+                        }
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                        goto L_10f7b8c;
+                    }
+                    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+                    goto L_10f7ba8;
+L_10f7b78:;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)32));
+L_10f7b84:;
+                    arena::stb<uint32_t>((uint32_t)s0, 272, (uint32_t)v0);
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+L_10f7b8c:;
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)v0;
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 1))));
+                        if (!c)
+                        {
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 292))));
+                            arena::stb<uint32_t>((uint32_t)s0, 288, (uint32_t)v1);
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 1))));
+                            arena::stb<uint32_t>((uint32_t)s0, 292, (uint32_t)v0);
+                        }
+                    }
+                }
+            }
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+L_10f7ba8:;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 256))));
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 256)) & ~0xFu, a4::mk128(h2, v0));
+            f0 = z2f::flt(S1844{(uint32_t)a2}.u32_0024());
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 300, z2f::bits(f0));
+            {
+                const RetVF a2_r = iosCalcFColorToBrightness((uint32_t)a0, vf5, vf6);
+                v0 = a2_r.v0;
+                f0 = a2_r.f0;
+            }
+            a3xw0 = true;
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 300));
+            f2 = ((float)(f0));
+            f0 = 0.0f;
+            a3xw0 = true;
+            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            {
+                const bool c = (fcr31 & 0x800000u) == 0u;
+                arena::stb<uint32_t>((uint32_t)s0, 320, z2f::bits(f2));
+                if (!c)
+                {
+                    f0 = (-(float)(f1));
+                    a3xw0 = true;
+                    f0 = pf::mul(f0, f2);
+                    a3xw0 = true;
+                    arena::stb<uint32_t>((uint32_t)s0, 304, z2f::bits(f0));
+                    goto L_10f7d40;
+                }
+            }
+            f0 = pf::mul(f1, f2);
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 304, z2f::bits(f0));
+            goto L_10f7d40;
+L_10f7bf0:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 22))));
+            if ((int64_t)a1 == (int64_t)v0)
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 48))));
+                at = 0x3F000000u;
+                {
+                    uint32_t bits = at;
+                    std::memcpy(&f0, &bits, sizeof(bits));
+                }
+                a3xw0 = true;
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 224))));
+                (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)1025));
+            }
+            else
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 23))));
+                if ((int64_t)a1 == (int64_t)v0)
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+                }
+                else
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4530{(uint32_t)s2}.u32_0008())));
+                    goto L_10f7d44;
+                }
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 48))));
+                at = 0x3F000000u;
+                {
+                    uint32_t bits = at;
+                    std::memcpy(&f0, &bits, sizeof(bits));
+                }
+                a3xw0 = true;
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 224))));
+                (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)1026));
+            }
+            arena::stb<uint32_t>((uint32_t)s0, 272, (uint32_t)v0);
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &f0, sizeof(bits));
+                (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+            {
+                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu, a4v::castps_si128(vf5));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4530{(uint32_t)s2}.u32_0008())));
+            goto L_10f7d44;
+L_10f7c60:;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+            a3 = a2 + 0x10u;
+            a3xw2 = true;
+            at = 0x3F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 48))));
+            (v1 = (uint64_t)(Z2_SX64(v1) | (uint64_t)(uint16_t)512));
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 240))));
+            arena::stb<uint32_t>((uint32_t)s0, 272, (uint32_t)v1);
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 192)) & ~0xFu, a4::mk128(h2, v0));
+            {
+                uint32_t bits;
+                std::memcpy(&bits, &f0, sizeof(bits));
+                (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+            }
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a3, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 208)) & ~0xFu, a4::mk128(h3, v1));
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+            {
+                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu, a4v::castps_si128(vf5));
+            f1 = z2f::flt(S4530{(uint32_t)a1}.u32_0000());
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 244));
+            a3xw0 = true;
+            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            if ((fcr31 & 0x800000u) != 0u)
+            {
+                f1 = ((float)(f0));
+            }
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 248));
+            a3xw0 = true;
+            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            if ((fcr31 & 0x800000u) != 0u)
+            {
+                f1 = ((float)(f0));
+            }
+            arena::stb<uint32_t>(sp, 8, z2f::bits(f1));
+            arena::sta<uint32_t>(sp, z2f::bits(f1));
+            arena::stb<uint32_t>(sp, 4, z2f::bits(f1));
+            vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf7, vf7);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 16))));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 224))));
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::sub(vf5, vf6);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu, a4v::castps_si128(vf5));
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::sub(vf5, vf6);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
+            vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf7, vf7);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            f0 = pf::sqrt(fcr31, f0);
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 308, z2f::bits(f0));
+            arena::stb<uint32_t>((uint32_t)s0, 280, z2f::bits(f1));
+            f0 = z2f::flt(arena::ldb<uint32_t>(a3, 48));
+            a3xw0 = true;
+            arena::stb<uint32_t>((uint32_t)s0, 316, z2f::bits(f0));
+L_10f7d40:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4530{(uint32_t)s2}.u32_0008())));
+L_10f7d44:;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+            v0 = IsFullFixFormat(a0);
+            {
+                const bool c = (int64_t)v0 != 0;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (c)
+                {
+                    goto L_10f7d68;
+                }
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 272))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)2 << 16))));
+            (v0 = (uint64_t)(Z2_SX64(v0) | Z2_SX64(v1)));
+            arena::stb<uint32_t>((uint32_t)s0, 272, (uint32_t)v0);
+L_10f7d64:;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        }
+    }
+L_10f7d68:;
+    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    sp = sp + 0x40u;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        if (a3xw1)
+        {
+            xo[1] = z2f::sx64(a2);
+        }
+        if (a3xw2)
+        {
+            xo[2] = z2f::sx64(a3);
+        }
+    }
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_h2 = h2;
+    io_h3 = h3;
     return v0;
     __builtin_unreachable();
 }
@@ -76105,6 +80650,204 @@ inline uint32_t GetScriptObjWorkSize(uint32_t a0)
 {
     a0 = S4617{(uint32_t)a0}.u32_0008();
     return isysGetSubThreadWorkSize(a0);
+    __builtin_unreachable();
+}
+
+// manager_sub_0110EB10 (0x110eb10): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF manager_sub_0110EB10(uint64_t a0, uint64_t a1)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint32_t fcr31 = 0;
+    v1 = 1u;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (v0 = (uint32_t)((int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0008())));
+    (a0 = (uint64_t)(z2f::sx64(v0) & (uint64_t)(uint16_t)15));
+    {
+        const bool c = (int64_t)a0 != (int64_t)(int32_t)v1;
+        (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+        if (!c)
+        {
+            (v0 = (uint32_t)(((uint64_t)s1 < (uint64_t)(int64_t)(int32_t)5) ? 1 : 0));
+            if (v0 == 0)
+            {
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0000())));
+                goto L_110ebf0;
+            }
+            (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)s1, 2))));
+            v1 = g::a_01190000;
+            v1 = v1 + v0;
+            v1 = arena::ldb<uint32_t>(v1, 21152);
+            {
+                const uint32_t a5_jt = v1;
+                switch (a5_jt) { case g::a_0110eb60: goto L_110eb60; case g::a_0110eba0: goto L_110eba0; default: z2f::badJump(g::a_0110eb54, a5_jt); }
+            }
+L_110eb60:;
+            at = 0x3F800000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            S4873{(uint32_t)s0}.f32_0010(f0);
+            goto L_110ebec;
+        }
+    }
+    v0 = 4u;
+    if ((int64_t)a0 != (int64_t)(int32_t)v0)
+    {
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0000())));
+        goto L_110ebf0;
+    }
+    (v0 = (uint32_t)(((uint64_t)s1 < (uint64_t)(int64_t)(int32_t)5) ? 1 : 0));
+    if (v0 == 0)
+    {
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0000())));
+        goto L_110ebf0;
+    }
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)s1, 2))));
+    v1 = g::a_01190000;
+    v1 = v1 + v0;
+    v1 = arena::ldb<uint32_t>(v1, 21184);
+    {
+        const uint32_t a5_jt = v1;
+        switch (a5_jt) { case g::a_0110eba0: goto L_110eba0; case g::a_0110eba8: goto L_110eba8; case g::a_0110ebb8: goto L_110ebb8; case g::a_0110ebc8: goto L_110ebc8; case g::a_0110ebd8: goto L_110ebd8; default: z2f::badJump(g::a_0110eb98, a5_jt); }
+    }
+L_110eba0:;
+    S4873{(uint32_t)s0}.u32_0010(0u);
+    goto L_110ebec;
+L_110eba8:;
+    v0 = getDrawScreenHeight();
+    v0 = 0u - v0;
+    goto L_110ebe0;
+L_110ebb8:;
+    v0 = getDrawScreenWidth();
+    v0 = 0u - v0;
+    goto L_110ebe0;
+L_110ebc8:;
+    v0 = getDrawScreenWidth();
+    goto L_110ebe0;
+L_110ebd8:;
+    v0 = getDrawScreenHeight();
+L_110ebe0:;
+    {
+        uint32_t bits = v0;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    S4873{(uint32_t)s0}.f32_0010(f0);
+L_110ebec:;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0000())));
+L_110ebf0:;
+    f1 = 0.0f;
+    f0 = S4873{(uint32_t)a0}.f32_0010();
+    fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    {
+        const bool c = (fcr31 & 0x800000u) == 0u;
+        v0 = 2u;
+        if (c)
+        {
+            {
+                const bool c = (int64_t)s1 == (int64_t)(int32_t)v0;
+                (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 28))));
+                if (c)
+                {
+                    goto L_110ec90;
+                }
+            }
+            (v0 = (uint32_t)(((int64_t)(int64_t)s1 < (int64_t)(int32_t)3) ? 1 : 0));
+            if (v0 == 0)
+            {
+                v0 = 3u;
+                goto L_110ec78;
+            }
+            v0 = 1u;
+            goto L_110ec84;
+        }
+    }
+    {
+        const bool c = (int64_t)s1 == (int64_t)(int32_t)v0;
+        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 28))));
+        if (!c)
+        {
+            (v0 = (uint32_t)(((int64_t)(int64_t)s1 < (int64_t)(int32_t)3) ? 1 : 0));
+            if (!(v0 == 0))
+            {
+                v0 = 1u;
+            }
+            else
+            {
+                v0 = 3u;
+                {
+                    const bool c = (int64_t)s1 == (int64_t)(int32_t)v0;
+                    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 28))));
+                    if (c)
+                    {
+                        goto L_110ec38;
+                    }
+                }
+                v0 = 4u;
+            }
+            {
+                const bool c = (int64_t)s1 == (int64_t)(int32_t)v0;
+                (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 32))));
+                if (!c)
+                {
+                    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 12))));
+                }
+            }
+        }
+    }
+L_110ec38:;
+    f0 = z2f::flt(arena::lda<uint32_t>(v1));
+    f1 = S4873{(uint32_t)s0}.f32_0010();
+    at = 0x40A00000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+    f1 = pf::sub(f1, f0);
+    f1 = pf::mul(f1, f2);
+    goto L_110ecac;
+L_110ec78:;
+    {
+        const bool c = (int64_t)s1 == (int64_t)(int32_t)v0;
+        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 28))));
+        if (c)
+        {
+            goto L_110ec90;
+        }
+    }
+    v0 = 4u;
+L_110ec84:;
+    {
+        const bool c = (int64_t)s1 == (int64_t)(int32_t)v0;
+        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 32))));
+        if (!c)
+        {
+            (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 12))));
+        }
+    }
+L_110ec90:;
+    f0 = z2f::flt(arena::lda<uint32_t>(v1));
+    f1 = S4873{(uint32_t)s0}.f32_0010();
+    f2 = S4873{(uint32_t)a0}.f32_0010();
+    f1 = pf::sub(f1, f0);
+    f1 = pf::div(fcr31, f1, f2);
+L_110ecac:;
+    S4873{(uint32_t)s0}.f32_0014(f1);
+    f0 = S4873{(uint32_t)a0}.f32_0014();
+    S4873{(uint32_t)s0}.f32_0018(f0);
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
 
@@ -84976,6 +89719,76 @@ L_10f6d2c:;
     __builtin_unreachable();
 }
 
+// manager_sub_01113BD8 (0x1113bd8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t manager_sub_01113BD8(uint64_t a0, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    uint64_t s0 = 0;
+    bool a3xw0 = false;
+    v1 = 1u;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (v0 = (uint32_t)((int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0008())));
+    a1 = v0 & 0xFu;
+    if (a1 == v1)
+    {
+        (v0 = (uint32_t)((int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0000())));
+        a1 = arena::ldb<uint32_t>(v0, 12);
+        {
+            const RetVF a2_r = manager_sub_0110EB10(a0, z2f::sx64(a1));
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        a3xw0 = true;
+        (v0 = (uint32_t)((int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0008())));
+        v1 = 0xFFFFFFF0u;
+        v0 = v0 & v1;
+        v0 = v0 | 2u;
+    }
+    else
+    {
+        v0 = 4u;
+        if (a1 == v0)
+        {
+            (v0 = (uint32_t)((int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0000())));
+        }
+        else
+        {
+            if (xo)
+            {
+                if (a3xw0)
+                {
+                    xo[0] = z2f::bits(f0);
+                }
+            }
+            return v0;
+        }
+        a1 = arena::ldb<uint32_t>(v0, 12);
+        {
+            const RetVF a2_r = manager_sub_0110EB10(a0, z2f::sx64(a1));
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        a3xw0 = true;
+        (v0 = (uint32_t)((int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0008())));
+        v1 = 0xFFFFFFF0u;
+        v0 = v0 & v1;
+        v0 = v0 | 5u;
+    }
+    S4873{(uint32_t)s0}.u32_0008(v0);
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
 // manager_sub_011425F0 (0x11425f0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF manager_sub_011425F0(uint64_t a0, uint64_t a1, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf23, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h8)
 {
@@ -85824,6 +90637,84 @@ inline uint32_t gamecore_sub_013AE898(uint64_t a0)
     _optionWorkSet((uint32_t)a0, (uint32_t)a1);
     (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
     return setSoundMode(a0);
+    __builtin_unreachable();
+}
+
+// GetWeaponRange (0x14075b8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF GetWeaponRange(uint32_t a0, float f0)
+{
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    v0 = g::a_01460000;
+    v1 = g::u32_01466e70();
+    v1 = v1 - 1u;
+    v0 = v1 < 7u ? 1u : 0u;
+    if (!(v0 == 0))
+    {
+        v0 = v1 << 2;
+        v1 = g::a_01470000;
+        v1 = v1 + v0;
+        v1 = arena::lda<uint32_t>(v1 - 0x4050u);
+        {
+            const uint32_t a5_jt = v1;
+            switch (a5_jt) { case g::a_014075f0: goto L_14075f0; case g::a_01407600: goto L_1407600; case g::a_01407620: goto L_1407620; default: z2f::badJump(g::a_014075e4, a5_jt); }
+        }
+L_14075f0:;
+        at = 0x43FA0000u;
+        f0 = z2f::flt(at);
+        return RetVF{(uint64_t)z2f::sx64(v0), f0};
+L_1407600:;
+        {
+            const RetVF a2_r = getPlayerMaxGripRatio(a0, f0);
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        {
+            const uint32_t _dynInsn = g::u32_01407608();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_0140760c();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
+        }
+        f1 = z2f::flt(arena::ldb<uint32_t>(v1, 4));
+        f0 = pf::mul(f0, f1);
+        goto L_1407634;
+L_1407620:;
+        {
+            const uint32_t _dynInsn = g::u32_01407620();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        {
+            const uint32_t _dynInsn = g::u32_01407624();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
+        }
+        f0 = z2f::flt(arena::ldb<uint32_t>(v1, 4));
+    }
+    else
+    {
+        f0 = z2f::flt(0u);
+    }
+L_1407634:;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
 
@@ -88689,6 +93580,83 @@ inline uint32_t getSpriteDispFlag()
     __builtin_unreachable();
 }
 
+// texName (0x10aabd0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t texName(uint32_t a0)
+{
+    uint32_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a1 = 0;
+    a0 = S3313{(uint32_t)a0}.u32_0020();
+    v0 = arena::ldb<uint32_t>(a0, 28);
+    v0 = v0 & 0x3Fu;
+    v0 = v0 - 0x13u;
+    (v1 = (uint64_t)(((uint64_t)z2f::sx64(v0) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            v0 = v0 << 2;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 11952))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010aac08: goto L_10aac08; case g::a_010aac10: goto L_10aac10; case g::a_010aac14: goto L_10aac14; default: z2f::badJump(g::a_010aabfc, a5_jt); }
+            }
+L_10aac08:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1024))));
+            goto L_10aac14;
+L_10aac10:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 64))));
+        }
+    }
+L_10aac14:;
+    v0 = arena::ldb<uint32_t>(a0, 24);
+    v0 = a0 + v0;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a1))));
+    return v0;
+    __builtin_unreachable();
+}
+
+// texNameRes (0x10aac28): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S3314
+inline uint32_t texNameRes(S3314 a0)
+{
+    uint32_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a1 = 0;
+    v0 = a0.u32_001c();
+    v0 = v0 & 0x3Fu;
+    v0 = v0 - 0x13u;
+    (v1 = (uint64_t)(((uint64_t)z2f::sx64(v0) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            v0 = v0 << 2;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 12064))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010aac58: goto L_10aac58; case g::a_010aac60: goto L_10aac60; case g::a_010aac64: goto L_10aac64; default: z2f::badJump(g::a_010aac50, a5_jt); }
+            }
+L_10aac58:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1024))));
+            goto L_10aac64;
+L_10aac60:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 64))));
+        }
+    }
+L_10aac64:;
+    v0 = a0.u32_0018();
+    v0 = a0.a + v0;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a1))));
+    return v0;
+    __builtin_unreachable();
+}
+
 // texGetCSM1Idx (0x10aac78): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t texGetCSM1Idx(uint32_t a0)
 {
@@ -88787,6 +93755,44 @@ inline uint32_t texGetTextureModuleGroup()
     __builtin_unreachable();
 }
 
+// texNameResErrorCheck (0x10ab660): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S3342
+inline uint32_t texNameResErrorCheck(S3342 a0)
+{
+    uint32_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a1 = 0;
+    v0 = a0.u32_001c();
+    v0 = v0 & 0x3Fu;
+    v0 = v0 - 0x13u;
+    (v1 = (uint64_t)(((uint64_t)z2f::sx64(v0) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            v0 = v0 << 2;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 12624))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010ab690: goto L_10ab690; case g::a_010ab698: goto L_10ab698; case g::a_010ab69c: goto L_10ab69c; default: z2f::badJump(g::a_010ab688, a5_jt); }
+            }
+L_10ab690:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1024))));
+            goto L_10ab69c;
+L_10ab698:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 64))));
+        }
+    }
+L_10ab69c:;
+    v0 = a0.u32_0018();
+    v0 = a0.a + v0;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a1))));
+    return v0;
+    __builtin_unreachable();
+}
+
 // getTexTransEnableFlag (0x10ab6b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t getTexTransEnableFlag()
 {
@@ -88843,6 +93849,122 @@ inline uint32_t getBgFogOffset()
     uint32_t v0 = 0;
     v0 = g::a_01190000;
     v0 = v0 - 0x3B84u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SetTRS_Onake_From_ObjectAnimation (0x10b61b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S3528, a3: S3531, t0: S3532
+inline uint64_t SetTRS_Onake_From_ObjectAnimation(S3528 a0, uint32_t a1, uint32_t a2, S3531 a3, S3532 t0, uint64_t & io_h2, uint64_t & io_h3)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)a0.u32_0000())));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294967295))));
+    (v0 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)48) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 2))));
+        if (!c)
+        {
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 13536))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010b61d8: goto L_10b61d8; case g::a_010b6200: goto L_10b6200; case g::a_010b6220: goto L_10b6220; case g::a_010b6238: goto L_10b6238; case g::a_010b6248: goto L_10b6248; case g::a_010b6260: goto L_10b6260; case g::a_010b6280: goto L_10b6280; case g::a_010b62b0: goto L_10b62b0; case g::a_010b62e8: goto L_10b62e8; default: z2f::badJump(g::a_010b61d0, a5_jt); }
+            }
+L_10b61d8:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h3, v1));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 48)) & ~0xFu, a4::mk128(h2, v0));
+            f0 = t0.f32_0000();
+            a0.f32_0040(f0);
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b6200:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
+            f0 = t0.f32_0000();
+            a0.f32_0050(f0);
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b6220:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b6238:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b6248:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b6260:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 48)) & ~0xFu, a4::mk128(h2, v0));
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b6280:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
+            f0 = a3.f32_0004();
+            a0.f32_0020(f0);
+            f1 = a3.f32_000c();
+            a0.f32_0028(f1);
+            f0 = t0.f32_0000();
+            a0.f32_002c(f0);
+            f1 = t0.f32_0004();
+            a0.f32_0030(f1);
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b62b0:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
+            f0 = a3.f32_0000();
+            a0.f32_0034(f0);
+            f1 = a3.f32_0004();
+            a0.f32_0030(f1);
+            f0 = a3.f32_000c();
+            a0.f32_0038(f0);
+            f1 = t0.f32_0000();
+            a0.f32_003c(f1);
+            f0 = t0.f32_0004();
+            a0.f32_0040(f0);
+        }
+    }
+L_10b62e8:;
+    io_h2 = h2;
+    io_h3 = h3;
     return v0;
     __builtin_unreachable();
 }
@@ -91914,6 +97036,712 @@ inline uint32_t InitAmbientLightObj(uint32_t a0, S4614 a1, uint64_t & io_h4)
     a2 = a1.u32_0008();
     arena::stb<uint32_t>(a0, 8, a2);
     io_h4 = h4;
+    return v0;
+    __builtin_unreachable();
+}
+
+// manager_sub_010FAC78 (0x10fac78): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t manager_sub_010FAC78(uint32_t a0, uint32_t sp, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h8, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    uint64_t a3 = 0;
+    uint32_t t0 = 0;
+    uint32_t t1 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf9 = io_vf9;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h8 = io_h8;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    bool a3xw3 = false;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4637{(uint32_t)a0}.u32_0000())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967295))));
+    (v1 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)45) ? 1 : 0));
+    {
+        const bool c = (int64_t)v1 == 0;
+        sp = sp - 0xA0u;
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 18016))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010faca8: goto L_10faca8; case g::a_010fad38: goto L_10fad38; case g::a_010fad80: goto L_10fad80; case g::a_010fadc8: goto L_10fadc8; case g::a_010fae80: goto L_10fae80; case g::a_010faec8: goto L_10faec8; case g::a_010faf10: goto L_10faf10; case g::a_010faf58: goto L_10faf58; case g::a_010fb004: goto L_10fb004; default: z2f::badJump(g::a_010fac9c, a5_jt); }
+            }
+L_10faca8:;
+            {
+                const uint32_t _dynInsn = g::u32_010faca8();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            a0 = a0 + 0x20u;
+            {
+                const uint32_t _dynInsn = g::u32_010facb0();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+            }
+            (a1 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4::mk128(h3, v1));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf15);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            arena::stb<uint32_t>(sp, 128, z2f::bits(f0));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 128))));
+            if (!((int32_t)v0 >= 0))
+            {
+                at = 0xBF800000u;
+                f0 = z2f::flt(at);
+                a3xw0 = true;
+                {
+                    uint32_t bits;
+                    std::memcpy(&bits, &f0, sizeof(bits));
+                    (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+                }
+                vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
+                vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+                {
+                    a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+                    a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                    vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+                }
+                arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
+            }
+            t0 = z2f::bits(f12);
+            a3xw2 = true;
+            vf7 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7));
+                a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+                vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7));
+                vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf9 = a4v::blendv_ps(vf9, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf9));
+            goto L_10fafe0;
+L_10fad38:;
+            {
+                const uint32_t _dynInsn = g::u32_010fad38();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            a0 = a0 + 0x20u;
+            {
+                const uint32_t _dynInsn = g::u32_010fad40();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+            }
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 16))));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            (a2 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            arena::stq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu, a4::mk128(h3, v1));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf15);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            arena::stb<uint32_t>(sp, 132, z2f::bits(f0));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 132))));
+            goto L_10faf9c;
+L_10fad80:;
+            {
+                const uint32_t _dynInsn = g::u32_010fad80();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            a0 = a0 + 0x20u;
+            {
+                const uint32_t _dynInsn = g::u32_010fad88();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+            }
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 32))));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            (a2 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            arena::stq((uint32_t)(Z2_ADD32(sp, 32)) & ~0xFu, a4::mk128(h3, v1));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf15);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            arena::stb<uint32_t>(sp, 136, z2f::bits(f0));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 136))));
+            goto L_10faf9c;
+L_10fadc8:;
+            {
+                const uint32_t _dynInsn = g::u32_010fadc8();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (t1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            a3xw3 = true;
+            a0 = a0 + 0x20u;
+            {
+                const uint32_t _dynInsn = g::u32_010fadd0();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t1, _dynSimm))));
+            }
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 48))));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            (a1 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            (a3 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            a3xw1 = true;
+            arena::stq((uint32_t)(Z2_ADD32(sp, 48)) & ~0xFu, a4::mk128(h3, v1));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf15);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            arena::stb<uint32_t>(sp, 140, z2f::bits(f0));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 140))));
+            if (!((int32_t)v0 >= 0))
+            {
+                at = 0xBF800000u;
+                f0 = z2f::flt(at);
+                a3xw0 = true;
+                {
+                    uint32_t bits;
+                    std::memcpy(&bits, &f0, sizeof(bits));
+                    (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+                }
+                vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 0)) & ~0xFu));
+                vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+                {
+                    a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+                    a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                    vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+                }
+                arena::stq((uint32_t)(Z2_ADD32((uint32_t)a2, 0)) & ~0xFu, a4v::castps_si128(vf5));
+            }
+            t0 = z2f::bits(f12);
+            a3xw2 = true;
+            vf7 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a3, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7));
+                a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+                vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7));
+                vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf9 = a4v::blendv_ps(vf9, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu, a4v::castps_si128(vf9));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf14);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
+                float ft = a4v::cvtss_f32(a4v::bcast<0>(vf15));
+                vq = a4v::rsqrt(vstat, fs, ft);
+            }
+            {
+                a4::vec4 res = a4v::mul(vf14, a4v::set1_ps(vq));
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu, a4v::castps_si128(vf15));
+            {
+                const uint32_t _dynInsn = g::u32_010fae7c();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t1, _dynSimm))));
+            }
+            goto L_10fae8c;
+L_10fae80:;
+            a0 = a0 + 0x20u;
+            {
+                const uint32_t _dynInsn = g::u32_010fae84();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (t1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            a3xw3 = true;
+            {
+                const uint32_t _dynInsn = g::u32_010fae88();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t1, _dynSimm))));
+            }
+L_10fae8c:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 64))));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            (a2 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            arena::stq((uint32_t)(Z2_ADD32(sp, 64)) & ~0xFu, a4::mk128(h3, v1));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf15);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            arena::stb<uint32_t>(sp, 144, z2f::bits(f0));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 144))));
+            goto L_10faf9c;
+L_10faec8:;
+            {
+                const uint32_t _dynInsn = g::u32_010faec8();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            a0 = a0 + 0x20u;
+            {
+                const uint32_t _dynInsn = g::u32_010faed0();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+            }
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 80))));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            (a2 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            arena::stq((uint32_t)(Z2_ADD32(sp, 80)) & ~0xFu, a4::mk128(h3, v1));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf15);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            arena::stb<uint32_t>(sp, 148, z2f::bits(f0));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 148))));
+            goto L_10faf9c;
+L_10faf10:;
+            {
+                const uint32_t _dynInsn = g::u32_010faf10();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            a0 = a0 + 0x20u;
+            {
+                const uint32_t _dynInsn = g::u32_010faf18();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+            }
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 96))));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            (a2 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            arena::stq((uint32_t)(Z2_ADD32(sp, 96)) & ~0xFu, a4::mk128(h3, v1));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf15);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            arena::stb<uint32_t>(sp, 152, z2f::bits(f0));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 152))));
+            goto L_10faf9c;
+L_10faf58:;
+            {
+                const uint32_t _dynInsn = g::u32_010faf58();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            a0 = a0 + 0x20u;
+            {
+                const uint32_t _dynInsn = g::u32_010faf60();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+            }
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 112))));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            (a2 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
+            arena::stq((uint32_t)(Z2_ADD32(sp, 112)) & ~0xFu, a4::mk128(h3, v1));
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf15);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            a3xw0 = true;
+            arena::stb<uint32_t>(sp, 156, z2f::bits(f0));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 156))));
+L_10faf9c:;
+            if (!((int32_t)v0 >= 0))
+            {
+                at = 0xBF800000u;
+                f0 = z2f::flt(at);
+                a3xw0 = true;
+                {
+                    uint32_t bits;
+                    std::memcpy(&bits, &f0, sizeof(bits));
+                    (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+                }
+                vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+                vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+                {
+                    a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+                    a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                    vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+                }
+                arena::stq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu, a4v::castps_si128(vf5));
+            }
+            t0 = z2f::bits(f12);
+            a3xw2 = true;
+            vf7 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7));
+                a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+                vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7));
+                vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+            }
+            {
+                a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8));
+                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf9 = a4v::blendv_ps(vf9, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf9));
+L_10fafe0:;
+            vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::mul(vf14, vf14);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            {
+                float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
+                float ft = a4v::cvtss_f32(a4v::bcast<0>(vf15));
+                vq = a4v::rsqrt(vstat, fs, ft);
+            }
+            {
+                a4::vec4 res = a4v::mul(vf14, a4v::set1_ps(vq));
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+            }
+            arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf15));
+        }
+    }
+L_10fb004:;
+    sp = sp + 0xA0u;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        if (a3xw1)
+        {
+            xo[1] = a3;
+        }
+        if (a3xw2)
+        {
+            xo[2] = z2f::sx64(t0);
+        }
+        if (a3xw3)
+        {
+            xo[3] = z2f::sx64(t1);
+        }
+    }
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vf9 = vf9;
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    io_h2 = h2;
+    io_h3 = h3;
     return v0;
     __builtin_unreachable();
 }
@@ -104012,6 +109840,220 @@ inline uint64_t getDebugAnimalDispID()
     __builtin_unreachable();
 }
 
+// gamecore_sub_013D7870 (0x13d7870): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_013D7870(uint64_t a0, uint64_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a2 = 0;
+    uint64_t a3 = 0;
+    bool fcc = false;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    bool a3xw0 = false;
+    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8174{(uint32_t)a2}.u32_01ac())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967295))));
+    (v1 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)6) ? 1 : 0));
+    {
+        const bool c = (int64_t)v1 == 0;
+        (a3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, -20960))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_013d78a0: goto L_13d78a0; case g::a_013d78b0: goto L_13d78b0; case g::a_013d7928: goto L_13d7928; case g::a_013d7998: goto L_13d7998; default: z2f::badJump(g::a_013d7898, a5_jt); }
+            }
+L_13d78a0:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 1264)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)a3, 0)) & ~0xFu, a4::mk128(h2, v0));
+            io_vf5 = vf5;
+            io_vf6 = vf6;
+            io_vf7 = vf7;
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_13d78b0:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S8174{(uint32_t)a2}.u32_0020())));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 64))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 1264))));
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 44));
+            a3xw0 = true;
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::sub(vf5, vf6);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mulK<1, 1>(vf7, vf7);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            f0 = pf::mul(f0, f0);
+            a3xw0 = true;
+            fcc = pf::le(f1, f0);
+            {
+                const bool c = fcc;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (!c)
+                {
+                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (c)
+                {
+                    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 1264)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+                    S8174{(uint32_t)a2}.u32_026c(0u);
+                    arena::stq((uint32_t)(Z2_ADD32((uint32_t)a3, 0)) & ~0xFu, a4::mk128(h2, v0));
+                    if (xo)
+                    {
+                        xo[0] = z2f::bits(f0);
+                    }
+                    io_vf5 = vf5;
+                    io_vf6 = vf6;
+                    io_vf7 = vf7;
+                    io_h2 = h2;
+                    io_h3 = h3;
+                    return v0;
+                }
+            }
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 64)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            S8174{(uint32_t)a2}.u32_026c((uint32_t)v0);
+            S8174{(uint32_t)a2}.u32_0270((uint32_t)v0);
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16128 << 16))));
+            {
+                uint32_t bits = at;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)a3, 0)) & ~0xFu, a4::mk128(h3, v1));
+            goto L_13d7988;
+L_13d7928:;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S8174{(uint32_t)a2}.u32_0020())));
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 64))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 1264))));
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 44));
+            a3xw0 = true;
+            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu));
+            {
+                a4::vec4 res = a4v::sub(vf5, vf6);
+                a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::mulK<1, 1>(vf7, vf7);
+                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            {
+                a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7));
+                a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+            }
+            do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            {
+                uint32_t bits = (uint32_t)v0;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            f0 = pf::mul(f0, f0);
+            a3xw0 = true;
+            fcc = pf::le(f1, f0);
+            {
+                const bool c = fcc;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (!c)
+                {
+                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (c)
+                {
+                    goto L_13d7998;
+                }
+            }
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 64)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            S8174{(uint32_t)a2}.u32_0270((uint32_t)v0);
+            arena::stq((uint32_t)(Z2_ADD32((uint32_t)a3, 0)) & ~0xFu, a4::mk128(h3, v1));
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
+            {
+                uint32_t bits = at;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+L_13d7988:;
+            f0 = S8177{(uint32_t)a3}.f32_0004();
+            a3xw0 = true;
+            f0 = pf::add(f0, f1);
+            a3xw0 = true;
+            S8177{(uint32_t)a3}.f32_0004(f0);
+            if (xo)
+            {
+                xo[0] = z2f::bits(f0);
+            }
+            io_vf5 = vf5;
+            io_vf6 = vf6;
+            io_vf7 = vf7;
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+        }
+    }
+L_13d7998:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a2, 1184)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)a3, 0)) & ~0xFu, a4::mk128(h2, v0));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+    }
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+    __builtin_unreachable();
+}
+
 // Kite_SetKiteObj (0x13e7cb8): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8268
 inline void Kite_SetKiteObj(S8268 a0, uint32_t a1)
 {
@@ -110476,15 +116518,11 @@ inline uint32_t scrSetFadeColorWhite()
 inline uint32_t gameflowSetCaptionPause(uint64_t a0, uint64_t  io_h2, uint64_t & io_h5)
 {
     uint32_t v0 = 0;
-    uint32_t v1 = 0;
     uint64_t a1 = 0;
     uint32_t a2 = 0;
-    uint32_t a3 = 0;
     uint64_t h2 = io_h2;
     uint64_t h5 = io_h5;
-    a3 = g::a_01460000;
     (a0 = (uint64_t)(a0 ^ (uint64_t)(uint16_t)1));
-    v1 = a3 + 0x5BC8u;
     a2 = g::u32_01465bc8();
     (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 1))));
     v0 = a2 - 1u;
@@ -113614,6 +119652,99 @@ inline uint32_t getEventScriptObjWorkSize(uint64_t a0)
     (a0 = (uint64_t)((uint64_t)z2f::sx64(v0) + (uint64_t)0ULL));
     g::u32_01467420(v1);
     v0 = GetScriptObjWorkSize((uint32_t)a0);
+    return v0;
+    __builtin_unreachable();
+}
+
+// SpriteMenuSetDispFlagNoFade (0x1111ac8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SpriteMenuSetDispFlagNoFade(uint64_t a0, uint32_t a1, uint64_t a2, uint64_t & io_h4)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint32_t a3 = 0;
+    uint64_t h4 = io_h4;
+    a3 = a1 << 4;
+    a3 = a3 + a1;
+    a3 = a3 << 2;
+    (v1 = (uint64_t)(uint32_t)((uint8_t)S4922{(uint32_t)a0}.u8_0008()));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 144))));
+    (v1 = (uint64_t)(Z2_SX64(v1) ^ (uint64_t)(uint16_t)33));
+    if (Z2_SX64(v1) != 0)
+    {
+        do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 4))));
+    {
+        const bool c = (int64_t)a2 == 0;
+        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, a3))));
+        if (!c)
+        {
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 8))));
+            (v1 = (uint64_t)(Z2_SX64(a2) & (uint64_t)(uint16_t)15));
+            if ((int64_t)v1 == 0)
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967280))));
+            }
+            else
+            {
+                {
+                    const bool c = (int32_t)v1 < 0;
+                    (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)6) ? 1 : 0));
+                    if (c)
+                    {
+                        goto L_1111b6c;
+                    }
+                }
+                if ((int64_t)v0 == 0)
+                {
+                    io_h4 = h4;
+                    return v0;
+                }
+                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)4) ? 1 : 0));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967280))));
+                    if (c)
+                    {
+                        io_h4 = h4;
+                        return v0;
+                    }
+                }
+            }
+            (v0 = (uint64_t)(Z2_SX64(a2) & Z2_SX64(v0)));
+            (a0 = (uint64_t)((uint64_t)z2f::sx64(a1) + (uint64_t)0ULL));
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)3));
+            arena::stb<uint32_t>(a1, 8, (uint32_t)v0);
+            {
+                const uint32_t a4_t = manager_sub_01113BD8(a0);
+                io_h4 = h4;
+                return z2f::sx64(a4_t);
+            }
+        }
+    }
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 8))));
+    (v1 = (uint64_t)(Z2_SX64(a2) & (uint64_t)(uint16_t)15));
+    (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)4) ? 1 : 0));
+    if ((int64_t)v0 == 0)
+    {
+        io_h4 = h4;
+        return v0;
+    }
+    {
+        const bool c = (int64_t)v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967280))));
+        if (c)
+        {
+            io_h4 = h4;
+            return v0;
+        }
+    }
+    (a0 = (uint64_t)((uint64_t)z2f::sx64(a1) + (uint64_t)0ULL));
+    (v0 = (uint64_t)(Z2_SX64(a2) & Z2_SX64(v0)));
+    arena::stb<uint32_t>(a1, 8, (uint32_t)v0);
+    v0 = z2f::sx64(manager_sub_01113BD8(a0));
+L_1111b6c:;
+    io_h4 = h4;
     return v0;
     __builtin_unreachable();
 }
@@ -117692,6 +123823,580 @@ L_10b2818:;
         xo[0] = z2f::sx64(t0);
         xo[1] = z2f::sx64(t1);
     }
+    return v0;
+    __builtin_unreachable();
+}
+
+// GetTRS_Onake_From_ObjectAnimation_x7 (0x10b59c0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b); views a3: S3519, t0: S3520
+inline uint64_t GetTRS_Onake_From_ObjectAnimation_x7(uint64_t a0, uint32_t a1, uint32_t a2, S3519 a3, S3520 t0, const a4::vec4 & io_vf0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t t1 = 0;
+    a4::vec4 vf0 = io_vf0;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    (t1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S3516{(uint32_t)t1}.u32_0000())));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294967295))));
+    (v0 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)48) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 2))));
+        if (!c)
+        {
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 13152))));
+            {
+                const uint32_t a5_jt = (uint32_t)v1;
+                switch (a5_jt) { case g::a_010b59f0: goto L_10b59f0; case g::a_010b5a18: goto L_10b5a18; case g::a_010b5a48: goto L_10b5a48; case g::a_010b5a78: goto L_10b5a78; case g::a_010b5aa8: goto L_10b5aa8; case g::a_010b5ac8: goto L_10b5ac8; case g::a_010b5af0: goto L_10b5af0; case g::a_010b5b18: goto L_10b5b18; case g::a_010b5b48: goto L_10b5b48; case g::a_010b5b70: goto L_10b5b70; case g::a_010b5ba8: goto L_10b5ba8; case g::a_010b5bd8: goto L_10b5bd8; case g::a_010b5c00: goto L_10b5c00; case g::a_010b5c28: goto L_10b5c28; case g::a_010b5c50: goto L_10b5c50; case g::a_010b5c78: goto L_10b5c78; case g::a_010b5ca0: goto L_10b5ca0; case g::a_010b5cc8: goto L_10b5cc8; case g::a_010b5cf0: goto L_10b5cf0; case g::a_010b5d18: goto L_10b5d18; case g::a_010b5d40: goto L_10b5d40; case g::a_010b5d68: goto L_10b5d68; case g::a_010b5d90: goto L_10b5d90; case g::a_010b5db8: goto L_10b5db8; case g::a_010b5de8: goto L_10b5de8; case g::a_010b5e20: goto L_10b5e20; case g::a_010b5e58: goto L_10b5e58; case g::a_010b5e90: goto L_10b5e90; case g::a_010b5ec8: goto L_10b5ec8; case g::a_010b5f04: goto L_10b5f04; default: z2f::badJump(g::a_010b59e4, a5_jt); }
+            }
+L_10b59f0:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+            arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+            f0 = S3516{(uint32_t)t1}.f32_0040();
+            t0.f32_0000(f0);
+            if (xo)
+            {
+                xo[0] = t1;
+            }
+            io_h2 = h2;
+            io_h3 = h3;
+            return v0;
+L_10b5a18:;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            {
+                const uint32_t _dynInsn = g::u32_010b5a1c();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+            }
+            {
+                const uint32_t _dynInsn = g::u32_010b5a20();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+            }
+            arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+            arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+            arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+        }
+    }
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5a48:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    {
+        const uint32_t _dynInsn = g::u32_010b5a4c();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5a50();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_0050();
+    t0.f32_0000(f0);
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5a78:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    {
+        const uint32_t _dynInsn = g::u32_010b5a7c();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5a80();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5aa8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5ac8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5af0:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5b18:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    {
+        const uint32_t _dynInsn = g::u32_010b5b1c();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5b20();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5b48:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::setzero_si128());
+    {
+        const uint32_t _dynInsn = g::u32_010b5b54();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5b58();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
+    }
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5b70:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    goto L_10b5ef8;
+L_10b5ba8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    {
+        const uint32_t _dynInsn = g::u32_010b5bac();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+    }
+    {
+        const uint32_t _dynInsn = g::u32_010b5bb0();
+        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+        (void)_dynSimm;
+        (void)_dynImm;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, _dynSimm))));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h3, v1));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5bd8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5c00:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5c28:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5c50:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5c78:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5ca0:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5cc8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5cf0:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5d18:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5d40:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5d68:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5d90:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 48)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu, a4::mk128(h2, v0));
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5db8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h2, v0));
+    f0 = S3516{(uint32_t)t1}.f32_0020();
+    a3.f32_0004(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0028();
+    a3.f32_000c(f1);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_002c();
+    t0.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    t0.f32_0004(f1);
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+L_10b5de8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    goto L_10b5ef8;
+L_10b5e20:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    goto L_10b5ef8;
+L_10b5e58:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    goto L_10b5ef8;
+L_10b5e90:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+    goto L_10b5ef8;
+L_10b5ec8:;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)t1, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4::mk128(h3, v1));
+    f0 = S3516{(uint32_t)t1}.f32_0034();
+    a3.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0030();
+    a3.f32_0004(f1);
+    f0 = S3516{(uint32_t)t1}.f32_0038();
+    a3.f32_000c(f0);
+    arena::stq((uint32_t)(Z2_ADD32(t0.a, 0)) & ~0xFu, a4v::setzero_si128());
+    f0 = S3516{(uint32_t)t1}.f32_003c();
+L_10b5ef8:;
+    t0.f32_0000(f0);
+    f1 = S3516{(uint32_t)t1}.f32_0040();
+    t0.f32_0004(f1);
+L_10b5f04:;
+    if (xo)
+    {
+        xo[0] = t1;
+    }
+    io_h2 = h2;
+    io_h3 = h3;
     return v0;
     __builtin_unreachable();
 }
@@ -129992,6 +136697,335 @@ inline RetVF ptclmanBuildEnvPacket(uint64_t a0, uint64_t a1, uint64_t a2, uint64
     __builtin_unreachable();
 }
 
+// InterPOrObjectAnimation (0x10b5f10): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF InterPOrObjectAnimation(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h4, uint64_t  io_h8, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t t1 = 0;
+    uint64_t s0 = 0;
+    uint32_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t s3 = 0;
+    uint32_t s4 = 0;
+    uint32_t s5 = 0;
+    uint64_t s6 = 0;
+    uint64_t s7 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vf9 = io_vf9;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vacc = io_vacc;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    uint64_t h4 = io_h4;
+    uint64_t h8 = io_h8;
+    bool a3xw0 = false;
+    bool a3xw1 = false;
+    bool a3xw2 = false;
+    sp = sp - 0xB0u;
+    s1 = sp + 0x10u;
+    s4 = sp + 0x20u;
+    s5 = sp + 0x30u;
+    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s3 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    (s6 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+    (s7 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    (a2 = (uint64_t)((uint64_t)z2f::sx64(s1) + (uint64_t)0ULL));
+    (t0 = (uint64_t)((uint64_t)z2f::sx64(s5) + (uint64_t)0ULL));
+    (a3 = (uint64_t)((uint64_t)z2f::sx64(s4) + (uint64_t)0ULL));
+    (a1 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
+    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    arena::stb<uint32_t>(sp, 168, z2f::bits(f20));
+    {
+        f20 = ((float)(f12));
+        uint64_t a7c[1] = {0u};
+        v0 = GetTRS_Onake_From_ObjectAnimation_x7(a0, (uint32_t)a1, (uint32_t)a2, S3519{(uint32_t)((uint32_t)a3)}, S3520{(uint32_t)((uint32_t)t0)}, vf0, h2, h3, a7c);
+        t1 = a7c[0];
+    }
+    {
+        uint32_t bits;
+        std::memcpy(&bits, &f20, sizeof(bits));
+        (t0 = (uint64_t)((int64_t)(int32_t)(bits)));
+    }
+    vf7 = a4v::castsi128_ps(a4::mk128(h8, t0));
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu));
+    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7));
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7));
+        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf9 = a4v::blendv_ps(vf9, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf9));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 64))));
+    arena::stq((uint32_t)(Z2_ADD32(sp, 64)) & ~0xFu, a4::mk128(h3, v1));
+    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu));
+    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::mul(vf14, vf15);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15));
+        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
+    }
+    do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    {
+        uint32_t bits = (uint32_t)v0;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    arena::stb<uint32_t>(sp, 80, z2f::bits(f0));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 80))));
+    if (!((int32_t)v0 >= 0))
+    {
+        (at = (uint32_t)((int32_t)((int32_t)((uint32_t)49024 << 16))));
+        {
+            uint32_t bits = z2f::opq(at);
+            std::memcpy(&f0, &bits, sizeof(bits));
+        }
+        {
+            uint32_t bits;
+            std::memcpy(&bits, &f0, sizeof(bits));
+            (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+        }
+        vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+        vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+        {
+            a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+            a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+            vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+        }
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
+    }
+    {
+        uint32_t bits;
+        std::memcpy(&bits, &f20, sizeof(bits));
+        (t0 = (uint64_t)((int64_t)(int32_t)(bits)));
+    }
+    vf7 = a4v::castsi128_ps(a4::mk128(h8, t0));
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu));
+    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7));
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7));
+        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf9 = a4v::blendv_ps(vf9, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(s1, 0)) & ~0xFu, a4v::castps_si128(vf9));
+    {
+        uint32_t bits;
+        std::memcpy(&bits, &f20, sizeof(bits));
+        (t0 = (uint64_t)((int64_t)(int32_t)(bits)));
+    }
+    vf7 = a4v::castsi128_ps(a4::mk128(h8, t0));
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s7, 0)) & ~0xFu));
+    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s4, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7));
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7));
+        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf9 = a4v::blendv_ps(vf9, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(s4, 0)) & ~0xFu, a4v::castps_si128(vf9));
+    {
+        uint32_t bits;
+        std::memcpy(&bits, &f20, sizeof(bits));
+        (t0 = (uint64_t)((int64_t)(int32_t)(bits)));
+    }
+    vf7 = a4v::castsi128_ps(a4::mk128(h8, t0));
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s6, 0)) & ~0xFu));
+    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s5, 0)) & ~0xFu));
+    {
+        a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7));
+        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+        vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
+    }
+    {
+        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7));
+        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
+    }
+    {
+        a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8));
+        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf9 = a4v::blendv_ps(vf9, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(s5, 0)) & ~0xFu, a4v::castps_si128(vf9));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S3516{(uint32_t)s2}.u32_0000())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967295))));
+    (v1 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)48) ? 1 : 0));
+    if (!((int64_t)v1 == 0))
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, (uint32_t)v0))));
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 13344))));
+        {
+            const uint32_t a5_jt = (uint32_t)v1;
+            switch (a5_jt) { case g::a_010b6078: goto L_10b6078; case g::a_010b60a0: goto L_10b60a0; case g::a_010b60c0: goto L_10b60c0; case g::a_010b60d0: goto L_10b60d0; case g::a_010b60e0: goto L_10b60e0; case g::a_010b60f8: goto L_10b60f8; case g::a_010b6118: goto L_10b6118; case g::a_010b6148: goto L_10b6148; case g::a_010b6180: goto L_10b6180; default: z2f::badJump(g::a_010b6070, a5_jt); }
+        }
+L_10b6078:;
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 32)) & ~0xFu)); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
+        f0 = z2f::flt(arena::ldb<uint32_t>(sp, 48));
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu, a4::mk128(h2, v0));
+        S3516{(uint32_t)s2}.f32_0040(f0);
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 32)) & ~0xFu, a4::mk128(h3, v1));
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 48)) & ~0xFu, a4::mk128(h4, a0));
+        goto L_10b6180;
+L_10b60a0:;
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+        f0 = z2f::flt(arena::ldb<uint32_t>(sp, 48));
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu, a4::mk128(h2, v0));
+        S3516{(uint32_t)s2}.f32_0050(f0);
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 32)) & ~0xFu, a4::mk128(h3, v1));
+        goto L_10b6180;
+L_10b60c0:;
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+        goto L_10b60e8;
+L_10b60d0:;
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu, a4::mk128(h2, v0));
+        goto L_10b6180;
+L_10b60e0:;
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+L_10b60e8:;
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu, a4::mk128(h2, v0));
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 32)) & ~0xFu, a4::mk128(h3, v1));
+        goto L_10b6180;
+L_10b60f8:;
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu)); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 32)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu, a4::mk128(h2, v0));
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 48)) & ~0xFu, a4::mk128(h3, v1));
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 32)) & ~0xFu, a4::mk128(h4, a0));
+        goto L_10b6180;
+L_10b6118:;
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+        f1 = z2f::flt(arena::ldb<uint32_t>(sp, 36));
+        f2 = z2f::flt(arena::ldb<uint32_t>(sp, 44));
+        a3xw0 = true;
+        f3 = z2f::flt(arena::ldb<uint32_t>(sp, 48));
+        a3xw1 = true;
+        f0 = z2f::flt(arena::ldb<uint32_t>(sp, 52));
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu, a4::mk128(h2, v0));
+        S3516{(uint32_t)s2}.f32_0030(f0);
+        S3516{(uint32_t)s2}.f32_0020(f1);
+        S3516{(uint32_t)s2}.f32_0028(f2);
+        S3516{(uint32_t)s2}.f32_002c(f3);
+        goto L_10b6180;
+L_10b6148:;
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+        f1 = z2f::flt(arena::ldb<uint32_t>(sp, 32));
+        f2 = z2f::flt(arena::ldb<uint32_t>(sp, 36));
+        a3xw0 = true;
+        f3 = z2f::flt(arena::ldb<uint32_t>(sp, 44));
+        a3xw1 = true;
+        f4 = z2f::flt(arena::ldb<uint32_t>(sp, 48));
+        a3xw2 = true;
+        f0 = z2f::flt(arena::ldb<uint32_t>(sp, 52));
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu, a4::mk128(h2, v0));
+        S3516{(uint32_t)s2}.f32_0040(f0);
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 32)) & ~0xFu, a4::mk128(h3, v1));
+        S3516{(uint32_t)s2}.f32_0034(f1);
+        S3516{(uint32_t)s2}.f32_0030(f2);
+        S3516{(uint32_t)s2}.f32_0038(f3);
+        S3516{(uint32_t)s2}.f32_003c(f4);
+L_10b6180:;
+    }
+    f20 = z2f::flt(arena::ldb<uint32_t>(sp, 168));
+    sp = sp + 0xB0u;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f2);
+        }
+        if (a3xw1)
+        {
+            xo[1] = z2f::bits(f3);
+        }
+        if (a3xw2)
+        {
+            xo[2] = z2f::bits(f4);
+        }
+        xo[3] = z2f::bits(f20);
+        xo[4] = a3;
+        xo[5] = t0;
+        xo[6] = t1;
+    }
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vf9 = vf9;
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vacc = vacc;
+    io_h2 = h2;
+    io_h3 = h3;
+    io_h4 = h4;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
 // GetMotionMatrixOfTargetFromRoot (0x10b77b0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t GetMotionMatrixOfTargetFromRoot(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h3, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
 {
@@ -136505,6 +143539,340 @@ inline void gamecore_sub_013C8748(uint64_t a0, float f12, float f13, float f20, 
     __builtin_unreachable();
 }
 
+// get_sight_on_cntrl_param_player_expression (0x13c8d28): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF get_sight_on_cntrl_param_player_expression(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint32_t t3, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v1 = 0;
+    uint32_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t s3 = 0;
+    uint32_t s4 = 0;
+    uint32_t s5 = 0;
+    uint64_t s6 = 0;
+    uint64_t s7 = 0;
+    uint64_t fp = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967152))));
+    arena::stb<uint32_t>((uint32_t)sp, 48, (uint32_t)a0);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 232))));
+    (s1 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s3 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    (s6 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+    (s7 = (uint64_t)((uint64_t)t1 + (uint64_t)0ULL));
+    (fp = (uint64_t)((uint64_t)t2 + (uint64_t)0ULL));
+    arena::stb<uint32_t>((uint32_t)sp, 52, t3);
+    (s4 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 208))));
+    (s5 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 216))));
+    v0 = GetCharacterClass(a0, h2, h5);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 1400))));
+    if ((int64_t)v0 == 0)
+    {
+        s0 = 1u;
+    }
+    else
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 108))));
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)v0, 10))));
+        (s0 = (uint32_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)31));
+    }
+    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 48))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)17074 << 16))));
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+    arena::sta<uint32_t>(v1, 0u);
+    v1 = (int32_t)s0 < 13 ? 1u : 0u;
+    S7961{(uint32_t)s2}.u32_0000((uint32_t)v0);
+    arena::stb<uint32_t>((uint32_t)s3, 0, 0u);
+    S7963{(uint32_t)s1}.u32_0000(0u);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 52))));
+    f0 = S7963{(uint32_t)s1}.f32_0000();
+    at = 0xC2B20000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    S7965{(uint32_t)s7}.f32_0000(f0);
+    S7964{(uint32_t)s6}.f32_0000(f0);
+    arena::stb<uint32_t>((uint32_t)a0, 0, z2f::bits(f0));
+    S7966{(uint32_t)fp}.f32_0000(f0);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 152))));
+    arena::stb<uint32_t>((uint32_t)v0, 0, z2f::bits(f0));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 144))));
+    arena::stb<uint32_t>((uint32_t)a0, 0, z2f::bits(f0));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 176))));
+    arena::stb<uint32_t>((uint32_t)v0, 0, 0u);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 168))));
+    arena::stb<uint32_t>((uint32_t)a0, 0, 0u);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 160))));
+    arena::stb<uint32_t>((uint32_t)v0, 0, 0u);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 200))));
+    arena::stb<uint32_t>((uint32_t)a0, 0, z2f::bits(f0));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 192))));
+    arena::stb<uint32_t>((uint32_t)v0, 0, z2f::bits(f0));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 184))));
+    arena::stb<uint32_t>((uint32_t)a0, 0, z2f::bits(f0));
+    arena::stb<uint32_t>(s4, 0, z2f::bits(f2));
+    arena::sta<uint32_t>(s5, z2f::bits(f1));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 224))));
+    {
+        const bool c = v1 == 0;
+        arena::stb<uint32_t>((uint32_t)v0, 0, z2f::bits(f0));
+        if (!c)
+        {
+            (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(s0) < (int64_t)(int32_t)11) ? 1 : 0));
+            if ((int64_t)v0 != 0)
+            {
+                (s3 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(s0) < (int64_t)(int32_t)24) ? 1 : 0));
+                goto L_13c8e4c;
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+            arena::stb<uint32_t>((uint32_t)s3, 0, (uint32_t)v0);
+        }
+    }
+    (s3 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(s0) < (int64_t)(int32_t)24) ? 1 : 0));
+L_13c8e4c:;
+    if (!((int64_t)s3 == 0))
+    {
+        if (!(v1 != 0))
+        {
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16128 << 16))));
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            S7963{(uint32_t)s1}.f32_0000(f0);
+            goto L_13c8e80;
+        }
+    }
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16025 << 16))));
+    (at = (uint32_t)(z2f::sx64(at) | (uint64_t)(uint16_t)39321));
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    S7963{(uint32_t)s1}.f32_0000(f0);
+L_13c8e80:;
+    (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(s0) < (int64_t)(int32_t)27) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 13))));
+        if (!c)
+        {
+            (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(s0) < (int64_t)(int32_t)25) ? 1 : 0));
+            {
+                const bool c = (int64_t)v0 != 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 13))));
+                if (!c)
+                {
+                    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16672 << 16))));
+                    {
+                        uint32_t bits = z2f::opq(at);
+                        std::memcpy(&f0, &bits, sizeof(bits));
+                    }
+                    at = 0xC1200000u;
+                    {
+                        uint32_t bits = z2f::opq(at);
+                        std::memcpy(&f1, &bits, sizeof(bits));
+                    }
+                    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)17056 << 16))));
+                    {
+                        uint32_t bits = z2f::opq(at);
+                        std::memcpy(&f2, &bits, sizeof(bits));
+                    }
+                    S7964{(uint32_t)s6}.f32_0000(f0);
+                    S7965{(uint32_t)s7}.f32_0000(f1);
+                    S7966{(uint32_t)fp}.f32_0000(f2);
+                    at = 0xC2A00000u;
+                    {
+                        uint32_t bits = z2f::opq(at);
+                        std::memcpy(&f3, &bits, sizeof(bits));
+                    }
+                    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 52))));
+                    arena::sta<uint32_t>(v1, z2f::bits(f3));
+                }
+            }
+        }
+    }
+    {
+        const bool c = (int64_t)(int32_t)s0 == (int64_t)v0;
+        (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(s0) < (int64_t)(int32_t)14) ? 1 : 0));
+        if (!c)
+        {
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 24))));
+                if (!c)
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+                    {
+                        const bool c = (int64_t)(int32_t)s0 == (int64_t)v0;
+                        v1 = s0 - 3u;
+                        if (c)
+                        {
+                            goto L_13c8ef8;
+                        }
+                    }
+                    (v0 = (uint64_t)(((uint64_t)z2f::sx64(v1) < (uint64_t)(int64_t)(int32_t)24) ? 1 : 0));
+                    goto L_13c8f20;
+                }
+            }
+            {
+                const bool c = (int64_t)(int32_t)s0 != (int64_t)v0;
+                v1 = s0 - 3u;
+                if (c)
+                {
+                    goto L_13c8f1c;
+                }
+            }
+        }
+    }
+L_13c8ef8:;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 144))));
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16880 << 16))));
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    at = 0xC1F00000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    arena::stb<uint32_t>((uint32_t)a0, 0, z2f::bits(f0));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 152))));
+    arena::stb<uint32_t>((uint32_t)v0, 0, z2f::bits(f1));
+    v1 = s0 - 3u;
+L_13c8f1c:;
+    (v0 = (uint64_t)(((uint64_t)z2f::sx64(v1) < (uint64_t)(int64_t)(int32_t)24) ? 1 : 0));
+L_13c8f20:;
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(s0) < (int64_t)(int32_t)26) ? 1 : 0));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
+            v1 = g::a_01470000;
+            (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+            v1 = arena::lda<uint32_t>(v1 - 0x5630u);
+            {
+                const uint32_t a5_jt = v1;
+                switch (a5_jt) { case g::a_013c8f40: goto L_13c8f40; case g::a_013c8fec: goto L_13c8fec; default: z2f::badJump(g::a_013c8f38, a5_jt); }
+            }
+L_13c8f40:;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(s0, 4294967271))));
+            (v0 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)2) ? 1 : 0));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (!c)
+                {
+                    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 48))));
+                    arena::stb<uint32_t>(v1, 0, (uint32_t)v0);
+                    S7961{(uint32_t)s2}.u32_0000(0u);
+                }
+                else
+                {
+                    S7961{(uint32_t)s2}.u32_0000((uint32_t)v0);
+                }
+            }
+            (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
+            (a1 = (uint64_t)((uint64_t)z2f::sx64(s0) + (uint64_t)0ULL));
+            {
+                const RetVF a2_r = gamecore_sub_013BBE20(a0, (uint32_t)a1);
+                v0 = a2_r.v0;
+                f0 = a2_r.f0;
+            }
+            v1 = 1u;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 160))));
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 4));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 12))));
+            arena::stb<uint32_t>((uint32_t)a0, 0, v1);
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 184))));
+            {
+                const bool c = (int64_t)v0 != 0;
+                arena::stb<uint32_t>((uint32_t)a0, 0, z2f::bits(f0));
+                if (!c)
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 168))));
+                    arena::stb<uint32_t>((uint32_t)v0, 0, v1);
+                }
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 20))));
+            {
+                const bool c = (int64_t)v0 != 0;
+                f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 8));
+                if (!c)
+                {
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 176))));
+                    arena::stb<uint32_t>((uint32_t)a0, 0, v1);
+                    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 8));
+                }
+            }
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 16));
+            arena::sta<uint32_t>(s4, z2f::bits(f0));
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f2, &bits, sizeof(bits));
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 192))));
+            arena::stb<uint32_t>((uint32_t)v0, 0, z2f::bits(f0));
+            arena::sta<uint32_t>(s5, z2f::bits(f1));
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 200))));
+            arena::sta<uint32_t>(v1, z2f::bits(f1));
+            f0 = z2f::flt(arena::lda<uint32_t>(s4));
+            f0 = pf::add(f0, f2);
+            arena::sta<uint32_t>(s4, z2f::bits(f0));
+            f1 = z2f::flt(arena::lda<uint32_t>(s5));
+            f1 = pf::sub(f1, f2);
+            arena::sta<uint32_t>(s5, z2f::bits(f1));
+L_13c8fec:;
+            (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(s0) < (int64_t)(int32_t)26) ? 1 : 0));
+        }
+    }
+    if (!((int64_t)v0 == 0))
+    {
+        {
+            const bool c = (int64_t)s3 != 0;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 224))));
+            if (!c)
+            {
+                at = 0xC0A00000u;
+                {
+                    uint32_t bits = z2f::opq(at);
+                    std::memcpy(&f0, &bits, sizeof(bits));
+                }
+                arena::stb<uint32_t>((uint32_t)a0, 0, z2f::bits(f0));
+                (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 144))));
+                io_h2 = h2;
+                return RetVF{(uint64_t)v0, f0};
+            }
+        }
+    }
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16544 << 16))));
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 224))));
+    arena::stb<uint32_t>((uint32_t)v0, 0, z2f::bits(f0));
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 144))));
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
 // AI_GetCurMotionKind (0x13d49e8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t AI_GetCurMotionKind(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
 {
@@ -138306,6 +145674,119 @@ inline uint64_t begin_motion_ik_interest(uint64_t a0, float f20, float f21, uint
     io_h2 = h2;
     io_h3 = h3;
     return v0;
+    __builtin_unreachable();
+}
+
+// GetScriptClass (0x1102438): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t GetScriptClass(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
+{
+    uint32_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a1 = 0;
+    uint64_t h2 = io_h2;
+    (v0 = (uint32_t)((uint8_t)S1105{(uint32_t)a0}.u8_0008()));
+    v0 = v0 - 6u;
+    (v1 = (uint64_t)(((uint64_t)z2f::sx64(v0) < (uint64_t)(int64_t)(int32_t)28) ? 1 : 0));
+    if ((int64_t)v1 == 0)
+    {
+        v0 = 0u;
+        io_h2 = h2;
+        return z2f::sx64(v0);
+    }
+    v0 = v0 << 2;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, v0))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 19648))));
+    {
+        const uint32_t a5_jt = (uint32_t)v1;
+        switch (a5_jt) { case g::a_01102470: goto L_1102470; case g::a_01102480: goto L_1102480; case g::a_01102490: goto L_1102490; case g::a_011024a0: goto L_11024a0; case g::a_011024b0: goto L_11024b0; case g::a_011024c0: goto L_11024c0; case g::a_011024d0: goto L_11024d0; case g::a_011024d8: goto L_11024d8; case g::a_011024e0: goto L_11024e0; default: z2f::badJump(g::a_01102464, a5_jt); }
+    }
+L_1102470:;
+    {
+        uint64_t a7c[3] = {0u, a0, 0u};
+        const uint64_t a7_t = GetScriptLayoutClass_x7(a0, h2, a7c);
+        a0 = a7c[1];
+        a1 = a7c[2];
+        if (xo)
+        {
+            xo[0] = a0;
+            xo[1] = a1;
+        }
+        io_h2 = h2;
+        return a7_t;
+    }
+L_1102480:;
+    {
+        uint64_t a7c[1] = {0u};
+        const uint64_t a7_t = GetScriptCharacterClass(a0, h2, a7c);
+        a0 = a7c[0];
+        if (xo)
+        {
+            xo[0] = a0;
+        }
+        io_h2 = h2;
+        return a7_t;
+    }
+L_1102490:;
+    {
+        uint64_t a7c[1] = {0u};
+        const uint64_t a7_t = GetWindowClass_x7(a0, h2, a7c);
+        a0 = a7c[0];
+        if (xo)
+        {
+            xo[0] = a0;
+        }
+        io_h2 = h2;
+        return a7_t;
+    }
+L_11024a0:;
+    {
+        uint64_t a7c[2] = {0u, 0u};
+        const uint64_t a7_t = GetScriptAnimationClass_x7(a0, h2, a7c);
+        a0 = a7c[1];
+        if (xo)
+        {
+            xo[0] = a0;
+        }
+        io_h2 = h2;
+        return a7_t;
+    }
+L_11024b0:;
+    {
+        uint64_t a7c[1] = {0u};
+        const uint64_t a7_t = GetScriptSpriteClass_x7(a0, h2, a7c);
+        a0 = a7c[0];
+        if (xo)
+        {
+            xo[0] = a0;
+        }
+        io_h2 = h2;
+        return a7_t;
+    }
+L_11024c0:;
+    {
+        uint64_t a7c[1] = {0u};
+        const uint64_t a7_t = GetScriptSpriteMenuClass_x7(a0, h2, a7c);
+        a0 = a7c[0];
+        if (xo)
+        {
+            xo[0] = a0;
+        }
+        io_h2 = h2;
+        return a7_t;
+    }
+L_11024d0:;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
+    io_h2 = h2;
+    return z2f::sx64(v0);
+L_11024d8:;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 28))));
+    io_h2 = h2;
+    return z2f::sx64(v0);
+L_11024e0:;
+    v0 = 0u;
+    io_h2 = h2;
+    return z2f::sx64(v0);
     __builtin_unreachable();
 }
 
@@ -143345,6 +150826,32 @@ L_1084954:;
     __builtin_unreachable();
 }
 
+// SetScriptObjDeleteCallBackFunc (0x1102a58): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t SetScriptObjDeleteCallBackFunc(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
+{
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t h2 = io_h2;
+    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    {
+        (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+        uint64_t a7c[2] = {a0, a1};
+        v0 = GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, a7c);
+        a0 = a7c[0];
+        a1 = a7c[1];
+    }
+    arena::stb<uint32_t>((uint32_t)v0, 88, (uint32_t)s0);
+    arena::stb<uint32_t>((uint32_t)v0, 84, (uint32_t)s1);
+    if (xo)
+    {
+        xo[0] = a0;
+        xo[1] = a1;
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
 // pop_camera_context (0x1160f18): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t pop_camera_context(uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc)
 {
@@ -143461,6 +150968,232 @@ inline float update_base_pitch_nico_yaw_pitch_cntrl(uint64_t v0, uint64_t a0, ui
         xo[4] = v0;
     }
     return GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(f12, f13);
+    __builtin_unreachable();
+}
+
+// gamecore_sub_013772B8 (0x13772b8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF gamecore_sub_013772B8(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    bool fcc = false;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    uint8_t a2fr[32];
+    bool a3xw1 = false;
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 1))));
+    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f20));
+    (v0 = (uint64_t)(((uint64_t)Z2_SX64(a2) < (uint64_t)(int64_t)(int32_t)7) ? 1 : 0));
+    f20 = 0.0f;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (s1 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
+    {
+        const bool c = (int64_t)v0 == 0;
+        f0 = ((float)(f20));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, 2))));
+            v1 = g::a_01470000;
+            (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>(v1, -31440))));
+            {
+                const uint32_t a5_jt = v1;
+                switch (a5_jt) { case g::a_01377300: goto L_1377300; case g::a_01377368: goto L_1377368; case g::a_013773d0: goto L_13773d0; case g::a_013773e8: goto L_13773e8; case g::a_01377400: goto L_1377400; case g::a_01377410: goto L_1377410; case g::a_01377450: goto L_1377450; default: z2f::badJump(g::a_013772f8, a5_jt); }
+            }
+L_1377300:;
+            f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 4));
+            {
+                const RetVF a2_r = getPlayerMaxGripRatio((uint32_t)a0, f0);
+                v0 = a2_r.v0;
+                f0 = a2_r.f0;
+            }
+            (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+            {
+                f20 = pf::mul(f20, f0);
+                uint64_t a7c[3] = {0u, 0u, 0u};
+                v0 = GetDamageClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+                a1 = a7c[1];
+                a2 = a7c[2];
+                a3xw1 = true;
+            }
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 92));
+            at = 0x40000000u;
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            fcc = pf::eq(f1, f0);
+            if (!fcc)
+            {
+                {
+                    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+                    uint64_t a7c[3] = {0u, 0u, 0u};
+                    v0 = GetDamageClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+                    a1 = a7c[1];
+                    a2 = a7c[2];
+                    a3xw1 = true;
+                }
+                at = 0x40400000u;
+                {
+                    uint32_t bits = z2f::opq(at);
+                    std::memcpy(&f1, &bits, sizeof(bits));
+                }
+                f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 92));
+                fcc = pf::eq(f0, f1);
+                if (fcc)
+                {
+                    f20 = pf::mul(f20, f1);
+                    goto L_1377454;
+                }
+                goto L_1377454;
+            }
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16128 << 16))));
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            f20 = pf::mul(f20, f0);
+            goto L_1377454;
+L_1377368:;
+            f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 4));
+            {
+                const RetVF a2_r = getNowPowerRatio(a0, f0);
+                v0 = a2_r.v0;
+                f0 = a2_r.f0;
+            }
+            (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+            {
+                f20 = pf::mul(f20, f0);
+                uint64_t a7c[3] = {0u, 0u, 0u};
+                v0 = GetDamageClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+                a1 = a7c[1];
+                a2 = a7c[2];
+                a3xw1 = true;
+            }
+            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 92));
+            at = 0x40000000u;
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            fcc = pf::eq(f1, f0);
+            if (!fcc)
+            {
+                {
+                    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+                    uint64_t a7c[3] = {0u, 0u, 0u};
+                    v0 = GetDamageClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+                    a1 = a7c[1];
+                    a2 = a7c[2];
+                    a3xw1 = true;
+                }
+                at = 0x40400000u;
+                {
+                    uint32_t bits = z2f::opq(at);
+                    std::memcpy(&f1, &bits, sizeof(bits));
+                }
+                f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 92));
+                fcc = pf::eq(f0, f1);
+                if (fcc)
+                {
+                    f20 = pf::mul(f20, f1);
+                    goto L_1377454;
+                }
+                goto L_1377454;
+            }
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16128 << 16))));
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            f20 = pf::mul(f20, f0);
+            goto L_1377454;
+L_13773d0:;
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16204 << 16))));
+            at = at | 0xCCCCu;
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 12));
+            goto L_137745c;
+L_13773e8:;
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16204 << 16))));
+            at = at | 0xCCCCu;
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 16));
+            goto L_137745c;
+L_1377400:;
+            f20 = 0.0f;
+            f0 = ((float)(f20));
+            goto L_137745c;
+L_1377410:;
+            (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+            {
+                f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 8));
+                uint64_t a7c[3] = {0u, 0u, 0u};
+                v0 = GetDamageClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+                a1 = a7c[1];
+                a2 = a7c[2];
+                a3xw1 = true;
+            }
+            f1 = 0.0f;
+            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 92));
+            fcc = pf::lt(f1, f0);
+            if (fcc)
+            {
+                (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16128 << 16))));
+                {
+                    uint32_t bits = z2f::opq(at);
+                    std::memcpy(&f0, &bits, sizeof(bits));
+                }
+                f20 = pf::mul(f20, f0);
+            }
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)15948 << 16))));
+            at = at | 0xCCCCu;
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            goto L_137745c;
+L_1377450:;
+            f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 4));
+L_1377454:;
+            (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
+            {
+                uint32_t bits = z2f::opq(at);
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+        }
+    }
+L_137745c:;
+    S6973{(uint32_t)s1}.f32_0000(f0);
+    {
+        const RetVF a2_r = gStatGetPlayerAccessoriesDamgeRaitoToBoss();
+        v0 = a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    f0 = pf::mul(f20, f0);
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f20);
+        if (a3xw1)
+        {
+            xo[1] = a1;
+        }
+        xo[2] = a2;
+    }
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -144130,6 +151863,1463 @@ L_13d54d8:;
     __builtin_unreachable();
 }
 
+// gamecore_sub_013D5FC0 (0x13d5fc0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_013D5FC0(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    uint32_t a2 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = z2f::sx64(isysGetThisSubThread());
+    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    v0 = GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2);
+    v1 = 0x30000u;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 72))));
+    v1 = v1 | 0xFFFFu;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
+    (v0 = (uint64_t)(Z2_SX64(v0) & z2f::sx64(v1)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013d6010();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013d6014();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            if ((int64_t)a0 == (int64_t)(int32_t)v1)
+            {
+                v1 = 0u;
+                goto L_13d602c;
+            }
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
+        }
+        else
+        {
+            v1 = 0u;
+        }
+    }
+L_13d602c:;
+    {
+        const bool c = v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+        if (!c)
+        {
+            a2 = arena::lda<uint32_t>(v1);
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+            (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32(v1, (uint32_t)v0))));
+                if (!c)
+                {
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                }
+                else
+                {
+                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)a0 == 0;
+                {
+                    const uint32_t _dynInsn = g::u32_013d6058();
+                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                    (void)_dynSimm;
+                    (void)_dynImm;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                }
+                if (!c)
+                {
+                    {
+                        const uint32_t _dynInsn = g::u32_013d605c();
+                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                        (void)_dynSimm;
+                        (void)_dynImm;
+                        (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                    }
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                        if (!c)
+                        {
+                            (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
+                            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
+                            v1 = arena::ldb<uint32_t>(a1, 12);
+                            {
+                                int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                lo = (uint64_t)(int64_t)(int32_t)result;
+                                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                            }
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                            goto L_13d608c;
+                        }
+                    }
+                }
+            }
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13d608c:;
+            {
+                const bool c = (int64_t)a0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+                if (!c)
+                {
+                    (a2 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+                    (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+                        if (!c)
+                        {
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                        }
+                        else
+                        {
+                            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        }
+                    }
+                    {
+                        const bool c = (int64_t)a0 == 0;
+                        {
+                            const uint32_t _dynInsn = g::u32_013d60b8();
+                            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                            (void)_dynSimm;
+                            (void)_dynImm;
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                        }
+                        if (!c)
+                        {
+                            {
+                                const uint32_t _dynInsn = g::u32_013d60bc();
+                                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                                (void)_dynSimm;
+                                (void)_dynImm;
+                                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                            }
+                            {
+                                const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                                if (!c)
+                                {
+                                    (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
+                                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
+                                    v1 = arena::ldb<uint32_t>(a1, 12);
+                                    {
+                                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                        lo = (uint64_t)(int64_t)(int32_t)result;
+                                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                                    }
+                                    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                                    goto L_13d60ec;
+                                }
+                            }
+                        }
+                    }
+                    (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13d60ec:;
+                    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+                    v0 = AI_GetCurMotionKind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+                    if ((int64_t)s0 != (int64_t)v0)
+                    {
+                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        io_h2 = h2;
+                        return v0;
+                    }
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                    io_h2 = h2;
+                    return v0;
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_013D9138 (0x13d9138): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_013D9138(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    uint32_t a2 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = z2f::sx64(isysGetThisSubThread());
+    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    v0 = GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2);
+    v1 = 0x30000u;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 72))));
+    v1 = v1 | 0xFFFFu;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
+    (v0 = (uint64_t)(Z2_SX64(v0) & z2f::sx64(v1)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013d9188();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013d918c();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            if ((int64_t)a0 == (int64_t)(int32_t)v1)
+            {
+                v1 = 0u;
+                goto L_13d91a4;
+            }
+            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
+        }
+        else
+        {
+            v1 = 0u;
+        }
+    }
+L_13d91a4:;
+    {
+        const bool c = v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+        if (!c)
+        {
+            a2 = arena::lda<uint32_t>(v1);
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+            (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32(v1, (uint32_t)v0))));
+                if (!c)
+                {
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                }
+                else
+                {
+                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)a0 == 0;
+                {
+                    const uint32_t _dynInsn = g::u32_013d91d0();
+                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                    (void)_dynSimm;
+                    (void)_dynImm;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                }
+                if (!c)
+                {
+                    {
+                        const uint32_t _dynInsn = g::u32_013d91d4();
+                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                        (void)_dynSimm;
+                        (void)_dynImm;
+                        (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                    }
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                        if (!c)
+                        {
+                            (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
+                            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
+                            v1 = arena::ldb<uint32_t>(a1, 12);
+                            {
+                                int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                lo = (uint64_t)(int64_t)(int32_t)result;
+                                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                            }
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                            goto L_13d9204;
+                        }
+                    }
+                }
+            }
+            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13d9204:;
+            {
+                const bool c = (int64_t)v0 == 0;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4))));
+                if (!c)
+                {
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+                    (a2 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+                    (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
+                    {
+                        const bool c = (int64_t)v0 == 0;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+                        if (!c)
+                        {
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                        }
+                        else
+                        {
+                            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        }
+                    }
+                    {
+                        const bool c = (int64_t)a0 == 0;
+                        {
+                            const uint32_t _dynInsn = g::u32_013d9238();
+                            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                            (void)_dynSimm;
+                            (void)_dynImm;
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                        }
+                        if (!c)
+                        {
+                            {
+                                const uint32_t _dynInsn = g::u32_013d923c();
+                                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                                (void)_dynSimm;
+                                (void)_dynImm;
+                                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                            }
+                            {
+                                const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                                if (!c)
+                                {
+                                    (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
+                                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
+                                    v1 = arena::ldb<uint32_t>(a1, 12);
+                                    {
+                                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                        lo = (uint64_t)(int64_t)(int32_t)result;
+                                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                                    }
+                                    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                                    goto L_13d926c;
+                                }
+                            }
+                        }
+                    }
+                    (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13d926c:;
+                    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+                    v0 = AI_GetCurMotionKind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+                    if ((int64_t)s0 != (int64_t)v0)
+                    {
+                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        io_h2 = h2;
+                        return v0;
+                    }
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                    io_h2 = h2;
+                    return v0;
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_013E8418 (0x13e8418): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_013E8418(uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    uint64_t v1 = 0;
+    uint32_t a2 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    bool a3xw2 = false;
+    v0 = z2f::sx64(isysGetThisSubThread());
+    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    {
+        (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+        uint64_t a7c[2] = {0u, a1};
+        v0 = GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, a7c);
+        a1 = a7c[1];
+    }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 72))));
+    (v1 = (uint64_t)(Z2_SX64(v1) | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0000())));
+    (v0 = (uint64_t)(Z2_SX64(v0) & Z2_SX64(v1)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013e8468();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013e846c();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            if ((int64_t)a0 == (int64_t)v1)
+            {
+                (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                goto L_13e8484;
+            }
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+        }
+        else
+        {
+            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+L_13e8484:;
+    {
+        const bool c = (int64_t)v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+        if (!c)
+        {
+            (a2 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 0))));
+            a3xw2 = true;
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+            (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v1, (uint32_t)v0))));
+                if (!c)
+                {
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                }
+                else
+                {
+                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)a0 == 0;
+                {
+                    const uint32_t _dynInsn = g::u32_013e84b0();
+                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                    (void)_dynSimm;
+                    (void)_dynImm;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                }
+                if (!c)
+                {
+                    {
+                        const uint32_t _dynInsn = g::u32_013e84b4();
+                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                        (void)_dynSimm;
+                        (void)_dynImm;
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                    }
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)v1;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                        if (!c)
+                        {
+                            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0008())));
+                            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+                            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 12))));
+                            {
+                                int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                lo = (uint64_t)(int64_t)(int32_t)result;
+                                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                            }
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                            goto L_13e84e4;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13e84e4:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (xo)
+        {
+            xo[0] = a0;
+            xo[1] = a1;
+            if (a3xw2)
+            {
+                xo[2] = z2f::sx64(a2);
+            }
+        }
+        io_h2 = h2;
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 16))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    (a2 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0000())));
+    a3xw2 = true;
+    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013e8518();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013e851c();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            {
+                const bool c = (int64_t)a0 == (int64_t)v1;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                if (!c)
+                {
+                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0008())));
+                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 12))));
+                    {
+                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                        lo = (uint64_t)(int64_t)(int32_t)result;
+                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                    }
+                    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                    goto L_13e854c;
+                }
+            }
+        }
+    }
+    (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13e854c:;
+    {
+        (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+        uint64_t a7c[2] = {0u, 0u};
+        v0 = AI_GetCurMotionKind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
+        a0 = a7c[0];
+        a1 = a7c[1];
+    }
+    {
+        const bool c = (int64_t)s0 == 0;
+        (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+        if (!c)
+        {
+            {
+                const bool c = (int64_t)v1 == 0;
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                if (c)
+                {
+                    if (xo)
+                    {
+                        xo[0] = a0;
+                        xo[1] = a1;
+                        if (a3xw2)
+                        {
+                            xo[2] = z2f::sx64(a2);
+                        }
+                    }
+                    io_h2 = h2;
+                    return v0;
+                }
+            }
+            {
+                const bool c = (int64_t)s0 == (int64_t)v1;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                if (c)
+                {
+                    if (xo)
+                    {
+                        xo[0] = a0;
+                        xo[1] = a1;
+                        if (a3xw2)
+                        {
+                            xo[2] = z2f::sx64(a2);
+                        }
+                    }
+                    io_h2 = h2;
+                    return v0;
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    if (xo)
+    {
+        xo[0] = a0;
+        xo[1] = a1;
+        if (a3xw2)
+        {
+            xo[2] = z2f::sx64(a2);
+        }
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_013E8588 (0x13e8588): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_013E8588(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint64_t v1 = 0;
+    uint32_t a1 = 0;
+    uint32_t a2 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = z2f::sx64(isysGetThisSubThread());
+    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    v0 = GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2);
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 72))));
+    (v1 = (uint64_t)(Z2_SX64(v1) | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0000())));
+    (v0 = (uint64_t)(Z2_SX64(v0) & Z2_SX64(v1)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013e85d8();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013e85dc();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            if ((int64_t)a0 == (int64_t)v1)
+            {
+                (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                goto L_13e85f4;
+            }
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+        }
+        else
+        {
+            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+L_13e85f4:;
+    {
+        const bool c = (int64_t)v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+        if (!c)
+        {
+            (a2 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 0))));
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+            (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v1, (uint32_t)v0))));
+                if (!c)
+                {
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                }
+                else
+                {
+                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)a0 == 0;
+                {
+                    const uint32_t _dynInsn = g::u32_013e8620();
+                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                    (void)_dynSimm;
+                    (void)_dynImm;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                }
+                if (!c)
+                {
+                    {
+                        const uint32_t _dynInsn = g::u32_013e8624();
+                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                        (void)_dynSimm;
+                        (void)_dynImm;
+                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                    }
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)v1;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                        if (!c)
+                        {
+                            (a1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0008())));
+                            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+                            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 12))));
+                            {
+                                int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                lo = (uint64_t)(int64_t)(int32_t)result;
+                                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                            }
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                            goto L_13e8654;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13e8654:;
+    if ((int64_t)v0 == 0)
+    {
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        io_h2 = h2;
+        return v0;
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 20))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    (a2 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0000())));
+    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013e8688();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013e868c();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            {
+                const bool c = (int64_t)a0 == (int64_t)v1;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a2, 18))));
+                if (!c)
+                {
+                    (a1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0008())));
+                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 12))));
+                    {
+                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                        lo = (uint64_t)(int64_t)(int32_t)result;
+                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                    }
+                    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                    goto L_13e86bc;
+                }
+            }
+        }
+    }
+    (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13e86bc:;
+    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    v0 = AI_GetCurMotionKind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+    {
+        const bool c = (int64_t)s0 == 0;
+        (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+        if (!c)
+        {
+            {
+                const bool c = (int64_t)s0 == (int64_t)v1;
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                if (c)
+                {
+                    io_h2 = h2;
+                    return v0;
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_013E86F0 (0x13e86f0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t gamecore_sub_013E86F0(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
+{
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    uint64_t a2 = 0;
+    uint32_t a3 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    v0 = z2f::sx64(isysGetThisSubThread());
+    (s2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
+    v0 = GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2);
+    v1 = 0x30000u;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 72))));
+    v1 = v1 | 0xFFFFu;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0000())));
+    (v0 = (uint64_t)(Z2_SX64(v0) & z2f::sx64(v1)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013e8748();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013e874c();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            if ((int64_t)a0 == (int64_t)(int32_t)v1)
+            {
+                v1 = 0u;
+                goto L_13e8764;
+            }
+            (v1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+        }
+        else
+        {
+            v1 = 0u;
+        }
+    }
+L_13e8764:;
+    {
+        const bool c = v1 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+        if (!c)
+        {
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 0))));
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+            (v0 = (uint64_t)(Z2_SX64(a2) & Z2_SX64(v0)));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32(v1, (uint32_t)v0))));
+                if (!c)
+                {
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                }
+                else
+                {
+                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)a0 == 0;
+                {
+                    const uint32_t _dynInsn = g::u32_013e8790();
+                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                    (void)_dynSimm;
+                    (void)_dynImm;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                }
+                if (!c)
+                {
+                    {
+                        const uint32_t _dynInsn = g::u32_013e8794();
+                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                        (void)_dynSimm;
+                        (void)_dynImm;
+                        (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                    }
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)a2, 18))));
+                        if (!c)
+                        {
+                            (a1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0008())));
+                            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+                            v1 = arena::ldb<uint32_t>(a1, 12);
+                            {
+                                int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                lo = (uint64_t)(int64_t)(int32_t)result;
+                                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                            }
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                            (a2 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+                            goto L_13e87d4;
+                        }
+                    }
+                }
+            }
+            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            (a2 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+        }
+        else
+        {
+            (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+L_13e87d4:;
+    {
+        const bool c = (int64_t)a2 == 0;
+        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 4))));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+            a3 = arena::lda<uint32_t>(v1);
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+            (v0 = (uint64_t)(z2f::sx64(a3) & Z2_SX64(v0)));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32(v1, (uint32_t)v0))));
+                if (!c)
+                {
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                }
+                else
+                {
+                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)a0 == 0;
+                {
+                    const uint32_t _dynInsn = g::u32_013e8808();
+                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                    (void)_dynSimm;
+                    (void)_dynImm;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                }
+                if (!c)
+                {
+                    {
+                        const uint32_t _dynInsn = g::u32_013e880c();
+                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                        (void)_dynSimm;
+                        (void)_dynImm;
+                        (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                    }
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a3, 18))));
+                        if (!c)
+                        {
+                            (a1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0008())));
+                            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+                            v1 = arena::ldb<uint32_t>(a1, 12);
+                            {
+                                int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                lo = (uint64_t)(int64_t)(int32_t)result;
+                                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                            }
+                            (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                            goto L_13e883c;
+                        }
+                    }
+                }
+            }
+            (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13e883c:;
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 8))));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0000())));
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+            (v0 = (uint64_t)(Z2_SX64(a2) & Z2_SX64(v0)));
+            {
+                const bool c = (int64_t)v0 == 0;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+                if (!c)
+                {
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+                }
+                else
+                {
+                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                }
+            }
+            {
+                const bool c = (int64_t)a0 == 0;
+                {
+                    const uint32_t _dynInsn = g::u32_013e8868();
+                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                    (void)_dynSimm;
+                    (void)_dynImm;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+                }
+                if (!c)
+                {
+                    {
+                        const uint32_t _dynInsn = g::u32_013e886c();
+                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                        (void)_dynSimm;
+                        (void)_dynImm;
+                        (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+                    }
+                    {
+                        const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)a2, 18))));
+                        if (!c)
+                        {
+                            (a1 = (uint32_t)((int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0008())));
+                            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a0}.u32_0010())));
+                            v1 = arena::ldb<uint32_t>(a1, 12);
+                            {
+                                int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                                lo = (uint64_t)(int64_t)(int32_t)result;
+                                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                            }
+                            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                            goto L_13e889c;
+                        }
+                    }
+                }
+            }
+            (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13e889c:;
+            (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
+            v0 = AI_GetCurMotionKind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
+            if (!((int64_t)s1 == 0))
+            {
+                if (!((int64_t)v0 == 0))
+                {
+                    if ((int64_t)s1 == (int64_t)v0)
+                    {
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                        io_h2 = h2;
+                        return v0;
+                    }
+                }
+            }
+            if ((int64_t)s0 == 0)
+            {
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                io_h2 = h2;
+                return v0;
+            }
+            if ((int64_t)v0 == 0)
+            {
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                io_h2 = h2;
+                return v0;
+            }
+            if ((int64_t)s0 != (int64_t)v0)
+            {
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                io_h2 = h2;
+                return v0;
+            }
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+            io_h2 = h2;
+            return v0;
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_013EBE10 (0x13ebe10): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void gamecore_sub_013EBE10(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v1 = 0;
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    uint32_t a3 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    bool a3xw5 = false;
+    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    v0 = z2f::sx64(isysGetThisSubThread());
+    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    {
+        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        uint64_t a7c[2] = {0u, 0u};
+        v0 = GetCharacterClass_x7(a0, h2, h5, a7c);
+        a1 = a7c[1];
+    }
+    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+    {
+        (s2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+        uint64_t a7c[2] = {0u, a1};
+        v0 = GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, a7c);
+        a1 = a7c[1];
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 72))));
+    v1 = 0x30000u;
+    v1 = v1 | 0xFFFFu;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
+    (v0 = (uint64_t)(Z2_SX64(v0) & z2f::sx64(v1)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013ebe70();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013ebe74();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            if ((int64_t)a0 == (int64_t)(int32_t)v1)
+            {
+                (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                goto L_13ebe8c;
+            }
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
+        }
+        else
+        {
+            (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+L_13ebe8c:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s2, 4416))));
+    at = 0x3F800000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 68));
+    arena::stb<uint32_t>((uint32_t)s1, 424, z2f::bits(f0));
+    {
+        const bool c = (int64_t)a2 == 0;
+        arena::stb<uint32_t>((uint32_t)s1, 464, z2f::bits(f1));
+        if (c)
+        {
+            if (xo)
+            {
+                xo[1] = v0;
+                xo[2] = a0;
+                xo[3] = a1;
+                xo[4] = a2;
+                if (a3xw5)
+                {
+                    xo[5] = z2f::sx64(a3);
+                }
+            }
+            io_h2 = h2;
+            return;
+        }
+    }
+    (a3 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a2, 0))));
+    a3xw5 = true;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)(z2f::sx64(a3) & Z2_SX64(v0)));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a2, (uint32_t)v0))));
+        if (!c)
+        {
+            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
+        }
+        else
+        {
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        }
+    }
+    {
+        const bool c = (int64_t)a0 == 0;
+        {
+            const uint32_t _dynInsn = g::u32_013ebed0();
+            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+            (void)_dynSimm;
+            (void)_dynImm;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
+        }
+        if (!c)
+        {
+            {
+                const uint32_t _dynInsn = g::u32_013ebed4();
+                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
+                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
+                (void)_dynSimm;
+                (void)_dynImm;
+                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
+            }
+            {
+                const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32(a3, 18))));
+                if (!c)
+                {
+                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
+                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
+                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
+                    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 12))));
+                    {
+                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
+                        lo = (uint64_t)(int64_t)(int32_t)result;
+                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
+                    }
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
+                    goto L_13ebf04;
+                }
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_13ebf04:;
+    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a2, 4));
+    {
+        const bool c = (int64_t)v0 == 0;
+        arena::stb<uint32_t>((uint32_t)s1, 24, z2f::bits(f0));
+        if (c)
+        {
+            if (xo)
+            {
+                xo[1] = v0;
+                xo[2] = a0;
+                xo[3] = a1;
+                xo[4] = a2;
+                if (a3xw5)
+                {
+                    xo[5] = z2f::sx64(a3);
+                }
+            }
+            io_h2 = h2;
+            return;
+        }
+    }
+    arena::stb<uint32_t>((uint32_t)s1, 524, (uint32_t)v0);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s1, 436))));
+    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 0));
+    arena::stb<uint32_t>((uint32_t)s1, 424, z2f::bits(f0));
+    f12 = z2f::flt(arena::ldb<uint32_t>((uint32_t)v0, 12));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f12);
+        xo[1] = v0;
+        xo[2] = a0;
+        xo[3] = a1;
+        xo[4] = a2;
+        xo[5] = z2f::sx64(a3);
+    }
+    AI_SetSurprisedArea(S8072{(uint32_t)((uint32_t)a0)}, f12);
+    io_h2 = h2;
+    return;
+    if (xo)
+    {
+        xo[1] = v0;
+        xo[2] = a0;
+        xo[3] = a1;
+        xo[4] = a2;
+        if (a3xw5)
+        {
+            xo[5] = z2f::sx64(a3);
+        }
+    }
+    io_h2 = h2;
+    return;
+    __builtin_unreachable();
+}
+
 // calcTurnTime2 (0x1437df8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF calcTurnTime2(uint64_t a0, uint32_t sp, float f12, float f20, float f21, float f22, float f23, float f24, uint64_t *xo)
 {
@@ -144322,6 +153512,221 @@ inline uint64_t SCRConditionLWSCameraPlay(uint64_t v0, float f12, float f13, flo
     v0 = z2f::sx64(get_main_cameraman());
     (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
     return is_playing_lws_movie_now_game_camera(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19);
+    __builtin_unreachable();
+}
+
+// IsBossDeathNextAttack (0x1378f10): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t IsBossDeathNextAttack(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    float f5 = 0.0f;
+    uint64_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t t1 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    uint32_t fcr31 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h5 = io_h5;
+    bool a3xw0 = false;
+    bool a3xw5 = false;
+    bool a3xw6 = false;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967216))));
+    (t1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    (s1 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
+    arena::stb<uint32_t>((uint32_t)sp, 72, z2f::bits(f23));
+    arena::stb<uint32_t>((uint32_t)sp, 64, z2f::bits(f22));
+    arena::stb<uint32_t>((uint32_t)sp, 56, z2f::bits(f21));
+    arena::stb<uint32_t>((uint32_t)sp, 48, z2f::bits(f20));
+    f23 = 0.0f;
+    f20 = S6975{(uint32_t)t1}.f32_0044();
+    fcr31 = (pf::le(f20, f23)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    {
+        const bool c = (fcr31 & 0x800000u) != 0u;
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (v1 = (uint64_t)(S6971{(uint32_t)s0}.u64_0028()));
+            (s2 = (uint64_t)(0ULL | (uint64_t)(uint16_t)49152));
+            (s2 = (uint64_t)(Z2_SX64(s2) << (32 + 8)));
+            (v1 = (uint64_t)(v1 & s2));
+            {
+                const bool c = (int64_t)v1 == 0;
+                (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+                if (!c)
+                {
+                    f1 = S7507{(uint32_t)a3}.f32_0000();
+                    (a3 = (uint64_t)((uint64_t)Z2_SX64(sp) + (uint64_t)0ULL));
+                    a3xw6 = true;
+                    f0 = S6971{(uint32_t)s0}.f32_001c();
+                    a3xw0 = true;
+                    (a2 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+                    a3xw5 = true;
+                    f21 = S6975{(uint32_t)t1}.f32_0040();
+                    {
+                        f22 = pf::sub(f0, f1);
+                        uint64_t a7c[3] = {0u, 0u, 0u};
+                        {
+                            const RetVF a2_r = gamecore_sub_013772B8(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, f20, h2, h5, a7c);
+                            v0 = a2_r.v0;
+                            f0 = a2_r.f0;
+                        }
+                        f20 = z2f::flt((uint32_t)a7c[0]);
+                        a2 = a7c[2];
+                        a3xw0 = true;
+                        a3xw5 = true;
+                    }
+                    f5 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 0));
+                    f4 = pf::div(fcr31, f20, f21);
+                    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16256 << 16))));
+                    {
+                        uint32_t bits = (uint32_t)at;
+                        std::memcpy(&f1, &bits, sizeof(bits));
+                    }
+                    f2 = S6971{(uint32_t)s0}.f32_001c();
+                    f1 = pf::sub(f1, f5);
+                    f1 = pf::mul(f2, f1);
+                    fcr31 = (pf::lt(f1, f22)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                    {
+                        const bool c = (fcr31 & 0x800000u) == 0u;
+                        f3 = pf::mul(f2, f0);
+                        if (!c)
+                        {
+                            (v0 = (uint64_t)(S6971{(uint32_t)s0}.u64_0028()));
+                            (v0 = (uint64_t)(v0 & s2));
+                            if ((int64_t)v0 != 0)
+                            {
+                                f0 = pf::sub(f22, f1);
+                                a3xw0 = true;
+                            }
+                            else
+                            {
+                                (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16076 << 16))));
+                                (at = (uint64_t)(Z2_SX64(at) | (uint64_t)(uint16_t)52428));
+                                {
+                                    uint32_t bits = (uint32_t)at;
+                                    std::memcpy(&f0, &bits, sizeof(bits));
+                                }
+                                a3xw0 = true;
+                                fcr31 = (pf::lt(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                                if ((fcr31 & 0x800000u) == 0u)
+                                {
+                                    f3 = ((float)(f23));
+                                    goto L_1378ffc;
+                                }
+                                f0 = pf::sub(f22, f1);
+                                a3xw0 = true;
+                            }
+                            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                            if ((fcr31 & 0x800000u) == 0u)
+                            {
+                                f3 = ((float)(f0));
+                                goto L_1378ffc;
+                            }
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+                            goto L_1379000;
+                        }
+                    }
+                    f3 = ((float)(f23));
+L_1378ffc:;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+L_1379000:;
+                    {
+                        const bool c = (int64_t)s1 == (int64_t)v0;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                        if (!c)
+                        {
+                            {
+                                const bool c = (int64_t)s1 == (int64_t)v0;
+                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                                if (!c)
+                                {
+                                    if ((int64_t)s1 != (int64_t)v0)
+                                    {
+                                        f2 = pf::sub(f20, f3);
+                                        goto L_1379064;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16256 << 16))));
+                    {
+                        uint32_t bits = (uint32_t)at;
+                        std::memcpy(&f0, &bits, sizeof(bits));
+                    }
+                    a3xw0 = true;
+                    f1 = pf::sub(f0, f5);
+                    fcr31 = (pf::le(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                    if (!((fcr31 & 0x800000u) == 0u))
+                    {
+                        f3 = 0.0f;
+                        f2 = pf::sub(f20, f3);
+                    }
+                    else
+                    {
+                        f2 = pf::sub(f20, f3);
+                        f0 = pf::div(fcr31, f2, f21);
+                        a3xw0 = true;
+                        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                        if (!((fcr31 & 0x800000u) == 0u))
+                        {
+                            f0 = pf::mul(f21, f1);
+                            a3xw0 = true;
+                            f3 = pf::sub(f20, f0);
+                            f2 = pf::sub(f20, f3);
+                        }
+                    }
+L_1379064:;
+                    f0 = 0.0f;
+                    a3xw0 = true;
+                    fcr31 = (pf::le(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                    {
+                        const bool c = (fcr31 & 0x800000u) != 0u;
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+                        if (!c)
+                        {
+                            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    f23 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 72));
+    f22 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 64));
+    f21 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 56));
+    f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 48));
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 80))));
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+        xo[1] = z2f::bits(f20);
+        xo[2] = z2f::bits(f21);
+        xo[3] = z2f::bits(f22);
+        xo[4] = z2f::bits(f23);
+        if (a3xw5)
+        {
+            xo[5] = a2;
+        }
+        if (a3xw6)
+        {
+            xo[6] = a3;
+        }
+        xo[7] = t1;
+    }
+    io_h2 = h2;
+    return v0;
     __builtin_unreachable();
 }
 
