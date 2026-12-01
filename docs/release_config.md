@@ -81,6 +81,8 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_T1LOOP=1` | round T1b: the carriers as coroutines on the game thread (with the B1-B10 carrier switches on); off by default: 1 of 4 Vita3K boots with it hung at frame 138 | no |
 | `SOTC_T4=0` | round T4 (docs/decomp_t4.md): the walk reads the clip result from the record and the shown bit from the geometry's +0x260 again (no host shown table); list 2's keys still come from the host list 1 (the same floats by construction) | no |
 | `SOTC_T4SHOWN=0` | round T4: only the host shown table off (the walk reads bit 8 of the geometry's +0x260 as before) | no |
+| `SOTC_T4B=0` | round T4b (docs/decomp_t4b.md): the display walk, the light pass and the draw loop read the layout objects' class, +0x140 / +0x144 and the +0x1B6..+0x1B8 bytes from guest RAM again (the PS2 view) and the writers keep no host object records | no |
+| `SOTC_T4B_CHECK=1` | round T4b's check (getenv, release too): every field taken from a host object record compared with the guest word it replaces (`[t4bchk]`, counters in `[t4b]` every 600 walks; `SOTC_T4B_LOG=1` the counters alone); costs a guest read per field | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):
 if D1NATIVE has to go, turn X1, W2 and X3 off with it. Round F1 checked the all-off set (every kill switch `=0`) in Vita3K.
