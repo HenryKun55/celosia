@@ -1,0 +1,1486 @@
+# z2_converted.txt: round Z2's converted functions (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.
+# address name stage | typed markers deleted | native markers | arena uses | PS2-float helper uses | views
+00101a30 SetHeapStartPoint A1 | 2 | 0 | 1 | 0 | 
+00101a48 GetHeapCurrentPoint A1 | 2 | 0 | 1 | 0 | 
+00102fe0 LoaderSysCheckCDBootMode A1 | 1 | 0 | 0 | 0 | 
+001032f0 LoaderSysSendAbort A1 | 1 | 0 | 0 | 0 | 
+001032f8 LoaderSysFlushPrint A1 | 1 | 0 | 0 | 0 | 
+00103ca8 LoaderSysGetBootArg A1 | 1 | 0 | 0 | 0 | 
+00103e90 LoaderSysHookPoint A1 | 1 | 0 | 0 | 0 | 
+00104088 initmemprintf A1 | 1 | 0 | 0 | 0 | 
+00104e78 padSysGet A1 | 1 | 0 | 0 | 0 | 
+00104f58 LoaderSysSetPowerOffCallBackFunc A1 | 2 | 0 | 1 | 0 | 
+00106380 SetLocate A1 | 3 | 0 | 2 | 0 | 
+00106b58 PutChar A1 | 5 | 0 | 4 | 0 | 
+00107d90 sub_00107D90 A1 | 1 | 0 | 0 | 0 | 
+00109268 sub_00109268 A1 | 4 | 0 | 3 | 0 | a0:S0368
+0010fbe8 ps2___sceKernlGetEhSemaId A1 | 2 | 0 | 1 | 0 | 
+00110640 GetTimerPreScaleFactor A1 | 3 | 0 | 2 | 0 | 
+00110998 sub_00110998 A1 | 9 | 0 | 8 | 0 | a0:S0513
+00110ef0 iGetTimerUsedUnusedCounters A1 | 6 | 0 | 5 | 0 | 
+00111c50 sceSifRemoveRebootNotifyHandler A1 | 4 | 0 | 3 | 0 | 
+00111fc0 ioctl A1 | 1 | 0 | 0 | 0 | 
+00112080 isatty A1 | 1 | 0 | 0 | 0 | 
+00112358 sub_00112358 A1 | 5 | 0 | 4 | 0 | 
+00112380 sub_00112380 A1 | 7 | 0 | 6 | 0 | 
+001123c0 sub_001123C0 A1 | 7 | 0 | 6 | 0 | 
+001128a0 sub_001128A0 A1 | 5 | 0 | 4 | 0 | a0:S0612 a1:S0613
+001128c0 sub_001128C0 A1 | 3 | 0 | 2 | 0 | a0:S0614 a1:S0615
+001148b8 sub_001148B8 A1 | 1 | 0 | 0 | 0 | 
+00117a00 _sceCdSC A1 | 5 | 0 | 4 | 0 | a1:S0711
+00119aa0 sub_00119AA0 A1 | 4 | 0 | 3 | 0 | a0:S0757
+00120f18 ps2__SceMcComGetSysInfo A1 | 1 | 0 | 0 | 0 | 
+00122448 sceNetcnfifSetFNoDecode A1 | 2 | 0 | 1 | 0 | 
+00127048 ps2___unpack_f A1 | 7 | 0 | 6 | 0 | 
+001270d8 ps2___pack_d A1 | 5 | 0 | 4 | 0 | 
+00127390 ps2___pack_f A1 | 5 | 0 | 4 | 0 | 
+00127528 ps2___errno A1 | 2 | 0 | 1 | 0 | 
+00128b00 sub_00128B00 A1 | 1 | 0 | 0 | 0 | 
+0012d7f0 sub_0012D7F0 A1 | 15 | 0 | 14 | 0 | a0:S0994
+0012e520 _localeconv_r A1 | 1 | 0 | 0 | 0 | 
+0012eaf8 _hi0bits A1 | 1 | 0 | 0 | 0 | 
+0012eb78 _lo0bits A1 | 6 | 0 | 5 | 0 | a0:S1024
+0012fa00 isnan A1 | 1 | 0 | 0 | 0 | 
+001ace28 iosCdStStop A1 | 1 | 0 | 0 | 0 | 
+001acf40 iosCdStSkip A1 | 3 | 0 | 2 | 0 | 
+001acfb8 iosCdSetErrorCallback A1 | 3 | 0 | 2 | 0 | 
+001acfd0 iosCdSetMode A1 | 2 | 0 | 1 | 0 | 
+001ad140 iosInitDebPc A1 | 1 | 0 | 0 | 0 | 
+001ad148 iosStopPc A1 | 1 | 0 | 0 | 0 | 
+001ad150 iosDebPcVsyncCounterCheck A1 | 1 | 0 | 0 | 0 | 
+001ad158 iosGetCnt0Pc A1 | 1 | 0 | 0 | 0 | 
+001ad160 iosGetCnt1Pc A1 | 1 | 0 | 0 | 0 | 
+001ad168 InitDebPc A1 | 1 | 0 | 0 | 0 | 
+001ad1f0 iosGetClock A1 | 3 | 0 | 2 | 0 | a0:S1076
+001ad948 iosEE2IopEndChk A1 | 1 | 0 | 0 | 0 | 
+001ad950 iosCreateIopMgr A1 | 1 | 0 | 0 | 0 | 
+001b0530 iosGetMallocPtn A1 | 5 | 0 | 4 | 0 | 
+001b0558 iosGetMallocRootPtnRemainSize A1 | 2 | 0 | 1 | 0 | 
+001b06a8 addMemoryDebugCallback A1 | 2 | 0 | 1 | 0 | 
+001b06b8 getMemorySafetyLockFlag A1 | 1 | 0 | 0 | 0 | 
+001b06c8 kernel_sub_001B06C8 A1 | 1 | 0 | 0 | 0 | 
+001b12b0 iosInitMessageSystem A1 | 1 | 0 | 0 | 0 | 
+001b2438 iosPadGetXZInputLwithThresholdIndepAxis A1 | 12 | 0 | 11 | 26 | a0:S1250 a1:S1251
+001b27a0 iosPadEntryTickFunc A1 | 2 | 0 | 1 | 0 | 
+001b29e8 iosCreatePrintMgr A1 | 1 | 0 | 0 | 0 | 
+001b29f0 iosGetPrintfMode A1 | 1 | 0 | 0 | 0 | 
+001b34f0 endSCEDemo A1 | 1 | 0 | 0 | 0 | 
+001b3c18 Init_ShockVoiceSet A1 | 8 | 0 | 7 | 0 | a0:S1308
+001b3d10 Shock_SetShockVoiceSet A1 | 5 | 0 | 4 | 0 | 
+001b3d48 Init_Player A1 | 6 | 0 | 5 | 0 | a0:S1311
+001b3d88 Init_Controler A1 | 3 | 0 | 2 | 0 | a0:S1312
+001b40c8 kernel_sub_001B40C8 A1 | 1 | 0 | 0 | 0 | 
+001b4118 kernel_sub_001B4118 A1 | 2 | 0 | 1 | 0 | a0:S1317
+001b5f18 IosGetMergeDataFileName A1 | 1 | 0 | 0 | 0 | 
+001b6798 GetSymbolByIndex A1 | 6 | 0 | 5 | 0 | 
+001b6828 isysGetXffWorkSize A1 | 4 | 0 | 3 | 0 | 
+001b6880 isysGetModuleObjMallocSize A1 | 6 | 0 | 5 | 0 | 
+001b69b8 GetExecModuleSize A1 | 2 | 0 | 1 | 0 | 
+001b69c8 getModuleSize A1 | 3 | 0 | 2 | 0 | a0:S1379
+001b7b58 isysCreateExceptionThread A1 | 1 | 0 | 0 | 0 | 
+001b7b78 iosCubicBezier A1 | 4 | 0 | 3 | 9 | a0:S1395
+001b7c20 iosFourthBezier A1 | 5 | 0 | 4 | 11 | a0:S1400
+001b9308 iosFloatModulo A1 | 1 | 0 | 0 | 5 | 
+001ba428 iosIColToMvecSl A1 | 5 | 0 | 4 | 0 | a0:S1609
+001bb868 GetCurrentQuaternion A1 | 2 | 0 | 1 | 0 | 
+001bb888 GetLastQuaternion A1 | 2 | 0 | 1 | 0 | 
+001be2e8 iosGetACos A1 | 1 | 0 | 0 | 10 | 
+001be4d8 iosGetASin A1 | 1 | 0 | 0 | 0 | 
+001be4e8 iosGetATan2 A1 | 1 | 0 | 0 | 0 | 
+001be4f8 resetArcFuncCall A1 | 5 | 0 | 4 | 0 | 
+001be520 iosGetTableSin A1 | 2 | 0 | 1 | 0 | 
+001be8e0 iosDumpFVector A1 | 1 | 0 | 0 | 0 | 
+001be8e8 iosDumpIVector A1 | 1 | 0 | 0 | 0 | 
+001be980 iosGetScaleInverseVector A1 | 9 | 0 | 8 | 4 | a0:S1828 a1:S1829
+001bf0b0 iosSetDCViewPort A1 | 13 | 0 | 12 | 0 | 
+001bf2d8 iosGetRootDC A1 | 2 | 0 | 1 | 0 | 
+001bf308 iosGetCurrentDC A1 | 2 | 0 | 1 | 0 | 
+001bf420 iosGetDCGroup A1 | 1 | 0 | 0 | 0 | 
+001bf430 kernel_sub_001BF430 A1 | 1 | 0 | 0 | 0 | 
+001bf438 kernel_sub_001BF438 A1 | 1 | 0 | 0 | 0 | 
+001bfb80 iosDlGetTransAdrs A1 | 3 | 0 | 2 | 0 | 
+001bfba8 iosGetPacketPtrPath1 A1 | 7 | 0 | 6 | 0 | 
+001bfbf0 iosSetPacketPtrPath1 A1 | 2 | 0 | 1 | 0 | 
+001bfc30 iosDlChainHead A1 | 16 | 0 | 15 | 0 | 
+001bfdc0 iosDlChainHeadCurrent A1 | 17 | 0 | 16 | 0 | 
+001c0138 iosDlGetWorkBufId A1 | 2 | 0 | 1 | 0 | 
+001c0150 iosDlGetTransBufId A1 | 2 | 0 | 1 | 0 | 
+001c0168 iosDlGetEndAdrs A1 | 4 | 0 | 3 | 0 | 
+001c02c8 iosDlGetLayerNum A1 | 2 | 0 | 1 | 0 | 
+001c03b8 iosDlCheckAdrs A1 | 4 | 0 | 3 | 0 | 
+001c03f0 iosDlCheckSize A1 | 10 | 0 | 9 | 0 | 
+001c0480 iosAllocPacketPtrPath1UnCachedA A1 | 4 | 0 | 3 | 0 | 
+001c2018 getDispScreenWidth A1 | 2 | 0 | 1 | 0 | 
+001c2028 getDispScreenHeight A1 | 2 | 0 | 1 | 0 | 
+001c2038 getDrawScreenWidth A1 | 2 | 0 | 1 | 0 | 
+001c2048 getDrawScreenHeight A1 | 2 | 0 | 1 | 0 | 
+001c20e8 getDispBufferAddressTBP A1 | 1 | 0 | 0 | 0 | 
+001c20f0 getDispBufferAddressFBP A1 | 1 | 0 | 0 | 0 | 
+001c2158 getZBufferAddressTBP A1 | 3 | 0 | 2 | 0 | 
+001c2178 getZBufferAddressFBP A1 | 3 | 0 | 2 | 0 | 
+001c2208 getScreenOffsetX A1 | 1 | 0 | 0 | 0 | 
+001c2218 getScreenOffsetY A1 | 1 | 0 | 0 | 0 | 
+001c2228 getAntiAlias A1 | 1 | 0 | 0 | 0 | 
+001c2238 getProgressiveMode A1 | 1 | 0 | 0 | 0 | 
+001c28b0 iosGetField A1 | 2 | 0 | 1 | 0 | 
+001c2a68 iosSetSyncNoReturnFunc A1 | 2 | 0 | 1 | 0 | 
+001c2b98 iosWaitDMA A1 | 1 | 0 | 0 | 0 | 
+001c2be8 getCRTCoffsetU A1 | 1 | 0 | 0 | 0 | 
+001c2bf8 getCRTCoffsetV A1 | 1 | 0 | 0 | 0 | 
+001c3720 iosSetIStartFunc A1 | 2 | 0 | 1 | 0 | 
+001c3730 iosSetGpFinishFunc A1 | 2 | 0 | 1 | 0 | 
+001c3740 iosSetIFinishFunc A1 | 2 | 0 | 1 | 0 | 
+001c3750 getIntrGpCount A1 | 2 | 0 | 1 | 0 | 
+001c3768 iosSetDlTransFunc A1 | 2 | 0 | 1 | 0 | 
+001c3778 iosSetVSchedulerFunc A1 | 2 | 0 | 1 | 0 | 
+001c5b48 getSpriteDrawFirst A1 | 1 | 0 | 0 | 0 | 
+001c5b58 gsReglist A1 | 1 | 0 | 0 | 0 | 
+001c7540 isysSetObjImmediateDeleteFunc A1 | 2 | 0 | 1 | 0 | a0:S1999
+001c7658 isysInitGroup A1 | 3 | 0 | 2 | 0 | a0:S2007
+001c7680 isysObjDeleteLock A1 | 3 | 0 | 2 | 0 | a0:S1447
+001c79a8 isysGetLinkMax A1 | 1 | 0 | 0 | 0 | 
+001c79b0 isysGetObjIdentifierByObj A1 | 4 | 0 | 3 | 0 | a0:S2019
+001c7fa0 iosGetISchedulerExecCnt A1 | 2 | 0 | 1 | 0 | 
+001c7ff0 ischedRestart A1 | 6 | 0 | 5 | 0 | 
+001c8028 iosSetISchedulerSubthreadTask A1 | 2 | 0 | 1 | 0 | 
+001c8038 iosSetIVSyncMode A1 | 2 | 0 | 1 | 0 | 
+001c8048 iosGetIVSyncMode A1 | 2 | 0 | 1 | 0 | 
+001c8058 vschedSetNextFrameForceGarbage A1 | 2 | 0 | 1 | 0 | 
+001c8068 GetGarbageTime A1 | 2 | 0 | 1 | 0 | 
+001c84c0 init_letter A1 | 4 | 0 | 3 | 0 | a0:S2076 a1:S2077 a2:S2078
+001c84d8 is_hope_letter_type A1 | 2 | 0 | 1 | 0 | a0:S2079
+001c84e8 get_letter_contents_data A1 | 2 | 0 | 1 | 0 | a0:S2080
+001c8500 increment_letter_refcount A1 | 3 | 0 | 2 | 0 | a0:S2083
+001c8570 is_letter_reach_time A1 | 4 | 0 | 3 | 2 | a0:S2092
+001c8598 is_init_letter_called A1 | 2 | 0 | 1 | 0 | a0:S2093
+001c85a0 get_reference_letter_type A1 | 2 | 0 | 1 | 0 | a0:S2094
+001c85a8 get_letter_receiver_obj_group A1 | 2 | 0 | 1 | 0 | a0:S2095
+001c85b0 get_letter_receiver_data A1 | 2 | 0 | 1 | 0 | a0:S2083
+001c88f8 get_total_letter_in_post A1 | 2 | 0 | 1 | 0 | a0:S2120
+001c8948 kernel_sub_001C8948 A1 | 6 | 0 | 5 | 0 | a0:S2122
+001c8ad0 constructor_letter_type A1 | 7 | 0 | 6 | 0 | a0:S2125
+001c8b68 get_letter_type A1 | 2 | 0 | 1 | 0 | 
+001c90d0 iosGetDataSizeOfFont A1 | 2 | 0 | 1 | 0 | 
+001c9160 iosGetFontDataWithJIS A1 | 28 | 0 | 27 | 0 | 
+001c9470 iosGetFontIDWithJIS A1 | 1 | 0 | 0 | 0 | 
+001c9620 iosEntryLocaleFontNoLoad A1 | 26 | 0 | 25 | 0 | 
+001c9708 iosGet2ByteCharCode A1 | 3 | 0 | 2 | 0 | a0:S2159
+001c9720 _isysCreateSubMsgQueue A1 | 6 | 0 | 5 | 0 | a0:S2160
+001ca4a0 isysGetSubThreadWorkSize A1 | 1 | 0 | 0 | 0 | 
+001ca5a0 isysDumpSubThreadPC A1 | 1 | 0 | 0 | 0 | 
+001ca5a8 isysDebugSetSubThreadSleepProtection A1 | 2 | 0 | 1 | 0 | 
+001cad30 sndSepSetDefaultParam A1 | 10 | 0 | 9 | 2 | a0:S2189
+001cad90 sndSepPauseAll A1 | 3 | 0 | 2 | 0 | 
+001cadb8 sndSepPause A1 | 3 | 0 | 2 | 0 | 
+001cadd0 sndSepCont A1 | 3 | 0 | 2 | 0 | 
+001caf88 sndVabDelete A1 | 3 | 0 | 2 | 0 | a0:S2196
+001cb168 sndBDClose A1 | 1 | 0 | 0 | 0 | 
+001cb3a0 addAdpcmTickProcFunc A1 | 2 | 0 | 1 | 0 | 
+001cb3b0 setPcmTickProcFunc A1 | 2 | 0 | 1 | 0 | 
+001cb3c0 soundGetTickProcCnt A1 | 2 | 0 | 1 | 0 | 
+001cb3d0 soundSetRevMode A1 | 5 | 0 | 4 | 0 | 
+001cb408 soundGetRevMode A1 | 2 | 0 | 1 | 0 | 
+001cb460 getSoundMode A1 | 2 | 0 | 1 | 0 | 
+001cb920 iosKeybdSetCallBackFunc A1 | 3 | 0 | 2 | 0 | 
+001cbc70 iosMouseSetCallBackFunc A1 | 3 | 0 | 2 | 0 | 
+001cbcb8 GetStrHashWorkBuffer A1 | 1 | 0 | 0 | 0 | 
+001cc028 kernel_sub_001CC028 A1 | 1 | 0 | 0 | 0 | 
+001cc228 Sg2CtrlSetTickMode A1 | 3 | 0 | 2 | 0 | 
+001cc240 Sg2CtrlGetTickMode A1 | 2 | 0 | 1 | 0 | 
+001cc250 Sg2CtrlSetTickTime A1 | 3 | 0 | 2 | 0 | 
+001cc268 Sg2CtrlGetTickTime A1 | 2 | 0 | 1 | 0 | 
+001cc318 Sg2DmaInit A1 | 1 | 0 | 0 | 0 | 
+001cc7d8 Sg2DspGetMasterVolume A1 | 2 | 0 | 1 | 0 | 
+001cc898 Sg2ExStAdpcmStopMode A1 | 2 | 0 | 1 | 0 | 
+001cced0 Sg2ExStAdpcmSetFd A1 | 2 | 0 | 1 | 0 | a0:S2284
+001ccee0 Sg2ExStAdpcmGetFd A1 | 2 | 0 | 1 | 0 | a0:S2285
+001ccee8 Sg2ExStAdpcmSetLsn A1 | 2 | 0 | 1 | 0 | a0:S2286
+001ccef8 Sg2ExStAdpcmGetLsn A1 | 2 | 0 | 1 | 0 | a0:S2287
+001ccf00 Sg2ExStAdpcmGetTargetLsn A1 | 3 | 0 | 2 | 0 | a0:S2288
+001ccf18 Sg2ExStAdpcmSetUserParam A1 | 2 | 0 | 1 | 0 | a0:S2289
+001ccf28 Sg2ExStAdpcmGetUserParam A1 | 2 | 0 | 1 | 0 | a0:S2290
+001cd6f8 Sg2ExStAdpcmLoopSecNum A1 | 5 | 0 | 4 | 0 | a0:S2329 a2:S2331
+001cd710 Sg2ExStAdpcmGetBuffer A1 | 9 | 0 | 8 | 0 | a0:S2332 a2:S2334 a3:S2335 t0:S2336
+001cd738 Sg2ExStAdpcmSetSignal A1 | 2 | 0 | 1 | 0 | 
+001cec38 Sg2ModCheckSndOn A1 | 2 | 0 | 1 | 0 | 
+001cec70 Sg2ModClose A1 | 2 | 0 | 1 | 0 | 
+001cf6e8 Sg2ModGetParam A1 | 9 | 0 | 8 | 0 | a2:S2373 a3:S2374
+001d0d78 kernel_sub_001D0D78 A1 | 6 | 0 | 5 | 0 | 
+001d12a8 kernel_sub_001D12A8 A1 | 6 | 0 | 5 | 0 | 
+001d12e0 kernel_sub_001D12E0 A1 | 6 | 0 | 5 | 0 | 
+001d1318 kernel_sub_001D1318 A1 | 6 | 0 | 5 | 0 | 
+001d1350 kernel_sub_001D1350 A1 | 1 | 0 | 0 | 0 | 
+001d1358 kernel_sub_001D1358 A1 | 1 | 0 | 0 | 0 | 
+001d13e8 kernel_sub_001D13E8 A1 | 6 | 0 | 5 | 0 | 
+001d1470 kernel_sub_001D1470 A1 | 9 | 0 | 8 | 0 | 
+001d14c8 kernel_sub_001D14C8 A1 | 9 | 0 | 8 | 0 | 
+001d1520 kernel_sub_001D1520 A1 | 9 | 0 | 8 | 0 | 
+001d1578 kernel_sub_001D1578 A1 | 1 | 0 | 0 | 0 | 
+001d1580 kernel_sub_001D1580 A1 | 6 | 0 | 5 | 0 | 
+001d1658 kernel_sub_001D1658 A1 | 1 | 0 | 0 | 0 | 
+001d1660 kernel_sub_001D1660 A1 | 6 | 0 | 5 | 0 | 
+001d1698 kernel_sub_001D1698 A1 | 6 | 0 | 5 | 0 | 
+001d1810 kernel_sub_001D1810 A1 | 1 | 0 | 0 | 0 | 
+001d18d8 kernel_sub_001D18D8 A1 | 1 | 0 | 0 | 0 | 
+001d1f08 kernel_sub_001D1F08 A1 | 1 | 0 | 0 | 0 | 
+001d1f10 kernel_sub_001D1F10 A1 | 1 | 0 | 0 | 0 | 
+001d1f18 kernel_sub_001D1F18 A1 | 1 | 0 | 0 | 0 | 
+001d1f20 kernel_sub_001D1F20 A1 | 1 | 0 | 0 | 0 | 
+001d2008 kernel_sub_001D2008 A1 | 1 | 0 | 0 | 0 | 
+001d2150 Sg2RemoteDmaTransStatus A1 | 2 | 0 | 1 | 0 | 
+001d2170 Sg2RemoteGetAdpStmAdr A1 | 2 | 0 | 1 | 0 | 
+001d2188 Sg2RemoteGetPcmStmTransOffset A1 | 2 | 0 | 1 | 0 | 
+001d2198 Sg2RemoteGetSlotReleaseLv A1 | 2 | 0 | 1 | 0 | 
+001d21b0 Sg2RemoteGetDspChangeStatus A1 | 2 | 0 | 1 | 0 | 
+001d2b98 Sg2SepStatus A1 | 2 | 0 | 1 | 0 | 
+001d3428 kernel_sub_001D3428 A1 | 1 | 0 | 0 | 0 | 
+001d3430 kernel_sub_001D3430 A1 | 19 | 0 | 18 | 0 | 
+001d3a48 kernel_sub_001D3A48 A1 | 18 | 0 | 17 | 0 | 
+001d5d28 Sg2SlotFree A1 | 3 | 0 | 2 | 0 | 
+001d6250 Sg2SlotSetGroup A1 | 2 | 0 | 1 | 0 | 
+001d6270 Sg2SlotSetMute A1 | 6 | 0 | 5 | 0 | 
+001d6528 Sg2SlotSetBendRange A1 | 2 | 0 | 1 | 0 | 
+001d6548 Sg2SlotSetBendValue A1 | 4 | 0 | 3 | 0 | 
+001d65f0 Sg2SlotSetPause A1 | 6 | 0 | 5 | 0 | 
+001d6670 Sg2SlotSetDirectPitch A1 | 4 | 0 | 3 | 0 | 
+001d6758 Sg2SlotSetLoop A1 | 3 | 0 | 2 | 0 | 
+001d6780 Sg2SlotSetDumperOn A1 | 3 | 0 | 2 | 0 | 
+001d6950 Sg2SlotSetLfoVolTbl A1 | 4 | 0 | 3 | 0 | 
+001d6c30 Sg2SlotSetTimeVolParam A1 | 5 | 0 | 4 | 0 | 
+001d6c70 Sg2SlotSetTimePitchParam A1 | 5 | 0 | 4 | 0 | 
+001d6cb0 Sg2SlotSetTimePanParam A1 | 5 | 0 | 4 | 0 | 
+001d6d50 Sg2SlotGetVol A1 | 2 | 0 | 1 | 0 | 
+001d6d70 Sg2SlotGetPan A1 | 2 | 0 | 1 | 0 | 
+001d7458 Sg2SlotSetOutputMode A1 | 3 | 0 | 2 | 0 | 
+001d7470 Sg2SlotSetVolShiftDownParam A1 | 3 | 0 | 2 | 0 | 
+001d7488 Sg2SlotGetVolShiftDownParam A1 | 2 | 0 | 1 | 0 | 
+001d8250 kernel_sub_001D8250 A1 | 3 | 0 | 2 | 0 | a0:S2416
+001d88f8 Sg2SmfpStatus A1 | 2 | 0 | 1 | 0 | 
+001d8e78 Sg2SmfpSetSignal A1 | 2 | 0 | 1 | 0 | 
+001d95c8 kernel_sub_001D95C8 A1 | 1 | 0 | 0 | 0 | 
+001d95d0 kernel_sub_001D95D0 A1 | 16 | 0 | 15 | 0 | 
+001d97f0 kernel_sub_001D97F0 A1 | 13 | 0 | 12 | 0 | 
+001da0a0 vab_check_alive A1 | 2 | 0 | 1 | 0 | 
+001da0e0 vab_get_info A1 | 5 | 0 | 4 | 0 | a2:S2434
+001da348 vab_get_veltbl A1 | 4 | 0 | 3 | 0 | a1:S2435
+001da380 vab_get_lfotbl_param A1 | 6 | 0 | 5 | 0 | a1:S2436 a2:S2437
+001da3c8 vab_set_semastervol A1 | 3 | 0 | 2 | 0 | 
+001da3f8 vab_get_semastervol A1 | 2 | 0 | 1 | 0 | 
+001db3c8 kernel_sub_001DB3C8 A1 | 6 | 0 | 5 | 0 | a0:S2472
+001db9e8 Sg2ExPcmInputGetLipFrame A1 | 2 | 0 | 1 | 0 | 
+001dbba0 Sg2ExPcmInputSetOutputMode A1 | 2 | 0 | 1 | 0 | 
+001dbd90 Sg2ExPcmInputAutoFilterCtrl A1 | 2 | 0 | 1 | 0 | 
+001dbfb8 Sg2ExPcmOutputSetOutputMode A1 | 2 | 0 | 1 | 0 | 
+001dc068 Sg2ExPcmOutputGetLipFrame A1 | 2 | 0 | 1 | 0 | 
+001dc1d0 Sg2ExPcmOutputAutoFilterCtrl A1 | 2 | 0 | 1 | 0 | 
+001dc2d0 Sg2ExPcmSetSignal A1 | 2 | 0 | 1 | 0 | 
+001dca28 IirInit A1 | 7 | 0 | 6 | 0 | a0:S2511
+0107d5c8 GAMEUTIL_is_inside_of_region_pitch A1 | 3 | 0 | 2 | 31 | 
+0107ec28 GAMEUTIL_is_nearly_equal_zero A1 | 1 | 0 | 0 | 3 | 
+0107ec70 GAMEUTIL_is_nearly_equal_zero3D A1 | 6 | 0 | 5 | 9 | a0:S2629
+0107ee48 GAMEUTIL_get_answer_of_2jihouteishiki A1 | 6 | 0 | 5 | 12 | a0:S2635 a1:S2636
+0107fb30 GAMEUTIL_get_new_velocity_by_brake_abs A1 | 1 | 0 | 0 | 4 | 
+0107fb60 GAMEUTIL_get_velocity_by_diff_move A1 | 1 | 0 | 0 | 4 | 
+0107fed0 GAMEUTIL_mul_ratio A1 | 1 | 0 | 0 | 4 | 
+010802f0 GAMEUTIL_convert_from_lw_to_game_coord A1 | 5 | 0 | 4 | 0 | a0:S2746
+01080b08 GAMEUTIL_get_difference_pitch_and_pitch A1 | 1 | 0 | 0 | 2 | 
+01080b28 GAMEUTIL_get_move_radi_from_yaw1_to_yaw2 A1 | 1 | 0 | 0 | 5 | 
+01080b90 GAMEUTIL_get_move_radi_from_pitch1_to_pitch2 A1 | 1 | 0 | 0 | 1 | 
+01080b98 GAMEUTIL_is_between_yaw_and_yaw A1 | 1 | 0 | 0 | 8 | 
+01080d58 GAMEUTIL_is_between_pitch_and_pitch A1 | 1 | 0 | 0 | 4 | 
+01080f50 GAMEUTIL_is_reach_aim_yaw_angle A1 | 3 | 0 | 2 | 15 | 
+010829f8 GAMEUTIL_is_nearly_equal_yaw A1 | 1 | 0 | 0 | 5 | 
+01082a50 GAMEUTIL_is_nearly_equal_pitch A1 | 1 | 0 | 0 | 3 | 
+01082c78 manager_sub_01082C78 A1 | 1 | 0 | 0 | 3 | 
+01082cd8 manager_sub_01082CD8 A1 | 1 | 0 | 0 | 3 | 
+01082da0 get_fast_get_malloc_partition A1 | 3 | 0 | 1 | 0 | 
+010832a8 GAMEUTIL_doit_interp_ratio_cntrl A1 | 21 | 0 | 20 | 14 | a0:S2867
+010836c0 GAMEUTIL_get_dist_ratio A1 | 1 | 0 | 0 | 5 | 
+01083828 GAMEUTIL_get_interp_value A1 | 1 | 0 | 0 | 7 | 
+010842d0 GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl A1 | 4 | 0 | 3 | 1 | a0:S2893
+010842e8 GAMEUTIL_get_interp_ratio_interp_ratio_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2894
+010842f0 GAMEUTIL_get_interp_timer_interp_ratio_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2900
+010842f8 GAMEUTIL_set_act_interp_flag_interp_ratio_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2901
+01084300 GAMEUTIL_set_act_max_zero_clip_flag_interp_ratio_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2867
+01084500 GAMEUTIL_get_interp_value_interp_value_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2916
+01084508 GAMEUTIL_get_hope_value_interp_value_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2924
+01084510 set_param_double_spring_interp_common A1 | 5 | 0 | 4 | 0 | a0:S2874
+01084588 set_rot_radi_value_flag_double_spring_interp_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2937
+01084698 set_rot_radi_value_flag_double_spring_interp_cntrl3D A1 | 4 | 0 | 3 | 0 | a0:S2950
+01084880 constructor_aim_angle_interp_cntrl A1 | 5 | 0 | 4 | 0 | a0:S2953
+010848a8 reset_aim_angle_interp_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2954
+01084968 set_interp_param_aim_angle_interp_cntrl A1 | 3 | 0 | 2 | 0 | a0:S2956
+01084978 manager_sub_01084978 A1 | 4 | 0 | 3 | 3 | a0:S2867
+01087108 getNowBossEffect A1 | 3 | 0 | 1 | 0 | 
+01087118 setBossDeathEffect A1 | 9 | 0 | 7 | 4 | 
+01087200 getBossEffectBlurLevel A1 | 2 | 0 | 1 | 0 | 
+01087210 getBossEffectColorR A1 | 2 | 0 | 1 | 0 | 
+01087220 getBossEffectColorG A1 | 2 | 0 | 1 | 0 | 
+01087230 getBossEffectColorB A1 | 2 | 0 | 1 | 0 | 
+01087240 getBossEffectBlendRatio A1 | 2 | 0 | 1 | 0 | 
+01087250 getBossEffectOutLine A1 | 2 | 0 | 1 | 0 | 
+01088190 getDepthOfFieldSw A1 | 2 | 0 | 1 | 0 | 
+010881a0 getDepthOfFieldLevel A1 | 2 | 0 | 1 | 0 | 
+010881b0 getDepthOfFieldPlanes A1 | 2 | 0 | 1 | 0 | 
+010881c0 getDepthOfFieldNearZ A1 | 2 | 0 | 1 | 0 | 
+010898f8 getFogMode A1 | 2 | 0 | 1 | 0 | 
+01089908 getFogNearDist A1 | 2 | 0 | 1 | 0 | 
+01089918 getFogFarDist A1 | 2 | 0 | 1 | 0 | 
+01089928 getFogNearRate A1 | 2 | 0 | 1 | 0 | 
+01089938 getFogFarRate A1 | 2 | 0 | 1 | 0 | 
+01089958 getFogOffset A1 | 2 | 0 | 1 | 0 | 
+01089968 getFogUnderWater A1 | 2 | 0 | 1 | 0 | 
+01089978 getFogColorR A1 | 2 | 0 | 1 | 0 | 
+01089988 getFogColorG A1 | 2 | 0 | 1 | 0 | 
+01089998 getFogColorB A1 | 2 | 0 | 1 | 0 | 
+01089a38 SeemlessInitFogTargetParamWorldLayout A1 | 21 | 0 | 19 | 0 | a0:S3026
+01089b60 fogSetFogColorMulRatio A1 | 3 | 0 | 2 | 0 | 
+01089bb0 getFogFactor1 A1 | 7 | 0 | 6 | 7 | 
+0108b970 setFadeColor A1 | 9 | 0 | 8 | 0 | 
+0108b9b8 setFadeLayer A1 | 3 | 0 | 2 | 0 | 
+0108ba28 getCameraBlurSw A1 | 2 | 0 | 1 | 0 | 
+0108ba38 getBlurAlsoChara A1 | 2 | 0 | 1 | 0 | 
+0108ba48 getBlurWorkSize A1 | 2 | 0 | 1 | 0 | 
+0108ba58 getNBlurPlanes A1 | 2 | 0 | 1 | 0 | 
+0108ba68 getBlurIntensity A1 | 2 | 0 | 1 | 0 | 
+0108ba78 getBlurZBase A1 | 2 | 0 | 1 | 0 | 
+0108ba88 getBlurMinThreshold A1 | 2 | 0 | 1 | 0 | 
+0108ba98 getBlurMaxThreshold A1 | 2 | 0 | 1 | 0 | 
+0108baa8 getBlurShutterSpeed A1 | 2 | 0 | 1 | 0 | 
+0108bab8 getBlurXYZRatio A1 | 2 | 0 | 1 | 0 | 
+0108bac8 getBlurCamMoveThreshold A1 | 2 | 0 | 1 | 0 | 
+0108e9c8 glTexCoord2f A1 | 6 | 0 | 5 | 0 | 
+0108e9f0 glTexCoord2fv A1 | 8 | 0 | 7 | 0 | a0:S3079
+0108f3b0 glZOffset A1 | 3 | 0 | 2 | 0 | 
+0108f608 glSetFogFactorDirect A1 | 3 | 0 | 2 | 0 | 
+0108f7e0 gluGetBrightness A1 | 4 | 0 | 3 | 5 | a0:S3093
+0108fba8 getMBlur A1 | 2 | 0 | 1 | 0 | 
+0108fbc8 getBrightness A1 | 2 | 0 | 1 | 0 | 
+010916f8 kSetTex A1 | 3 | 0 | 2 | 0 | 
+01092470 getSpecularity A1 | 2 | 0 | 1 | 0 | 
+01099590 modelDeleteDispModelClass A1 | 5 | 0 | 4 | 0 | 
+01099658 modelGetWorkSize A1 | 3 | 0 | 2 | 0 | a0:S3195
+01099758 SetDisplayModelNearClippingSwitch A1 | 3 | 0 | 2 | 0 | 
+0109a3d8 ptclmanGet A1 | 4 | 0 | 3 | 0 | 
+0109a3f8 ptclmanPut A1 | 4 | 0 | 3 | 0 | 
+0109a4d0 ptclCounterGet A1 | 1 | 0 | 0 | 0 | 
+0109be88 getRefBlurLevel A1 | 2 | 0 | 1 | 0 | 
+0109d0d8 getIsInWater A1 | 2 | 0 | 1 | 0 | 
+0109d0e8 getRefractBlurSpeed A1 | 2 | 0 | 1 | 0 | 
+0109d0f8 getRefractBlurSpeedRand A1 | 2 | 0 | 1 | 0 | 
+0109d108 getRefractBlurLevel A1 | 2 | 0 | 1 | 0 | 
+0109d118 getRefractBlurLevelRand A1 | 2 | 0 | 1 | 0 | 
+0109d128 getRefractLengthRatio A1 | 2 | 0 | 1 | 0 | 
+0109d138 getRefractBlendRatio A1 | 2 | 0 | 1 | 0 | 
+0109d148 getRefractBrightness A1 | 2 | 0 | 1 | 0 | 
+0109de78 getShadowIntensity A1 | 2 | 0 | 1 | 0 | 
+0109dea8 GetShadowLength A1 | 2 | 0 | 1 | 0 | a0:S3242
+0109df30 shadowModelReInit A1 | 5 | 0 | 4 | 0 | 
+010a1728 getSolarFlareSw A1 | 2 | 0 | 1 | 0 | 
+010a1738 getSolarFlareBlur A1 | 2 | 0 | 1 | 0 | 
+010a1748 getSolarFlareColorR A1 | 2 | 0 | 1 | 0 | 
+010a1758 getSolarFlareColorG A1 | 2 | 0 | 1 | 0 | 
+010a1768 getSolarFlareColorB A1 | 2 | 0 | 1 | 0 | 
+010a1778 getSolarFlareSolarLevel A1 | 2 | 0 | 1 | 0 | 
+010a1788 getSolarGlowLevel A1 | 2 | 0 | 1 | 0 | 
+010a1798 getSolarFlareSamplePix A1 | 2 | 0 | 1 | 0 | 
+010a2040 manager_sub_010A2040 A1 | 14 | 0 | 13 | 26 | a0:S3271
+010a52d0 spriteSetPosition A1 | 3 | 0 | 2 | 0 | a0:S3257
+010a5310 spriteSetTextureCoordinateSTFromUV A1 | 10 | 0 | 9 | 6 | 
+010a53b8 spriteSetTextureCoordinateUV A1 | 9 | 0 | 8 | 6 | 
+010a5410 spriteSetColor A1 | 5 | 0 | 4 | 0 | a0:S3257
+010a5428 spriteSetScale A1 | 3 | 0 | 2 | 0 | a0:S3257
+010a5438 spriteSetRotation A1 | 2 | 0 | 1 | 0 | a0:S3257
+010a54d0 spriteSetFade A1 | 2 | 0 | 1 | 0 | a0:S3257
+010a54d8 spriteSetPriority A1 | 2 | 0 | 1 | 0 | a0:S3257
+010abc48 manager_sub_010ABC48 A1 | 32 | 0 | 31 | 0 | 
+010ac400 getZFogDivide A1 | 2 | 0 | 1 | 0 | 
+010ac440 getZFogScissorMargin A1 | 2 | 0 | 1 | 0 | 
+010ac460 setZFogFar A1 | 3 | 0 | 2 | 0 | 
+010ac478 getZFogNear A1 | 7 | 0 | 4 | 2 | 
+010b6788 GetObjectAnimationParentNodeId A1 | 3 | 0 | 2 | 0 | a0:S3556
+010b74c0 IsFullFixFormat A1 | 1 | 0 | 0 | 0 | 
+010b7650 GetMotionResourceRotAngle A1 | 1 | 0 | 0 | 0 | 
+010b92a8 constructor_motion_ik_base A1 | 2 | 0 | 1 | 0 | a0:S3624
+010b92b0 init_motion_ik_base A1 | 2 | 0 | 1 | 0 | a0:S3624
+010b92b8 doit_motion_ik_base A1 | 2 | 0 | 1 | 0 | a0:S3621
+010ba140 manager_sub_010BA140 A1 | 4 | 0 | 3 | 0 | a0:S3624
+010ba9d8 UpdateAnimationClassPastSimpleInfo A1 | 3 | 0 | 2 | 0 | a0:S3690
+010c0c78 GetCharacterClassInitParamNbOptionNodes A1 | 4 | 0 | 3 | 0 | a0:S3757
+010c11b8 ResetCharacterClassWaterStatus A1 | 6 | 0 | 5 | 0 | a0:S3776
+010c17b0 ResetCharacterClassMotInterpInfo A1 | 10 | 0 | 9 | 0 | a0:S3807
+010c1a08 GetCharacterClassCurAnimationFrameRate A1 | 3 | 0 | 2 | 0 | a0:S3811
+010c66f0 SetCharacterClassGazeAdditionChannelInfo A1 | 5 | 0 | 4 | 0 | a0:S3930 a1:S3931
+010cc6c8 ForceAcceptMotionControlChange A1 | 4 | 0 | 3 | 0 | a0:S3990
+010cc778 YattsukeSetPlayerR1ON A1 | 3 | 0 | 2 | 0 | 
+010d2a88 RequestCharacterClassSlip A1 | 3 | 0 | 2 | 0 | a0:S3946
+010d2aa0 RequestCharacterClassNoClimbableSlip A1 | 2 | 0 | 1 | 0 | a0:S3946
+010d2ae0 RequestCharacterClassAdditionMotionChange A1 | 7 | 0 | 6 | 0 | a0:S3946
+010d2b60 RequestCharacterClassMotionDirectionByGPTop A1 | 2 | 0 | 1 | 0 | a0:S3946
+010d2b70 RequestCharacterClassMotionDirectionByGPTail A1 | 2 | 0 | 1 | 0 | a0:S3946
+010d2b90 RequestCharacterClassMotionTurnLevel A1 | 3 | 0 | 2 | 0 | a0:S3946
+010d2bb0 RequestCharacterClassMotionPlaySpeedUp A1 | 2 | 0 | 1 | 0 | a0:S3946
+010d2bc0 RequestCharacterClassMotionPlaySpeedDown A1 | 2 | 0 | 1 | 0 | a0:S3946
+010d2bd0 RequestCharacterClassMotionPlaySpeedDown2 A1 | 2 | 0 | 1 | 0 | a0:S3946
+010d2be0 RequestCharacterClassWindForceMove A1 | 2 | 0 | 1 | 0 | a0:S3946
+010d2ce8 getTurnLimitInterp A1 | 1 | 0 | 0 | 7 | 
+010d2d48 getRatioFromInterp A1 | 1 | 0 | 0 | 3 | 
+010d37a8 SetCharacterObjMotionJumpSpeedLimit A1 | 6 | 0 | 3 | 0 | 
+010dc3f0 charrootdyn_getUpperEdgeEffectiveHeight A1 | 2 | 0 | 1 | 0 | a0:S4126
+010de368 charrootdyn_getNoLimitMode A1 | 5 | 0 | 4 | 0 | a0:S4191 a1:S1623
+010de380 charrootdyn_getForceNoLimitMode A1 | 4 | 0 | 3 | 0 | a0:S4192
+010df130 charrootdyn_isParentToEdge A1 | 3 | 0 | 2 | 0 | a0:S1623
+010dfd18 manager_sub_010DFD18 A1 | 4 | 0 | 3 | 0 | a2:S4221
+010ed358 SetInitFogColClassFromStageData A1 | 18 | 0 | 17 | 0 | a0:S4323
+010ed520 SetFogColAvailableFlag A1 | 2 | 0 | 1 | 0 | a0:S4328
+010ed528 IsEnvelopeFogType A1 | 2 | 0 | 1 | 0 | a0:S4330
+010ee808 GetJudgeVolumeClassObjectGroup A1 | 3 | 0 | 2 | 0 | a0:S4382 a1:S4363
+010ee830 GetJudgeVolumeClassObjectGroupById A1 | 2 | 0 | 1 | 0 | a0:S4383
+010f31b8 SetLayoutClassCollisionWorkAdr A1 | 2 | 0 | 1 | 0 | a0:S4474
+010f3470 manager_sub_010F3470 A1 | 4 | 0 | 3 | 0 | a0:S1114
+010f3668 manager_sub_010F3668 A1 | 2 | 0 | 1 | 0 | a0:S4488
+010f5810 SetCameraResetSw A1 | 3 | 0 | 2 | 0 | 
+010f5af8 GetResetCameraFlagForDisplay A1 | 3 | 0 | 1 | 0 | 
+010f6358 GetLightColMan A1 | 3 | 0 | 1 | 0 | 
+010f6408 TaskExecLightColMan A1 | 4 | 0 | 2 | 0 | 
+010f7508 SetGameLightAvailable A1 | 2 | 0 | 1 | 0 | a0:S4556
+010f7658 ForceGameLightFlagEnvelope A1 | 3 | 0 | 2 | 0 | a0:S4557
+010f7678 IsEnvelopeGameLightType A1 | 2 | 0 | 1 | 0 | a0:S4558
+010f78a8 SetGameLightUserParam A1 | 2 | 0 | 1 | 0 | a0:S4569
+010f78b0 SetGameLightUserFunc A1 | 2 | 0 | 1 | 0 | a0:S4571
+010f8b40 SetGlobalLightAvailable A1 | 2 | 0 | 1 | 0 | 
+010f8c90 ForceGlobalLightFlagEnvelope A1 | 3 | 0 | 2 | 0 | a0:S4580
+010f8cb0 IsEnvelopeGlobalLightType A1 | 2 | 0 | 1 | 0 | a0:S4581
+010f9b58 SetLwoDemoOrientManagerObjCutFinishFlag A1 | 2 | 0 | 1 | 0 | a0:S4628
+011008a0 GetLayoutObjGroup A1 | 3 | 0 | 1 | 0 | 
+011008b0 GetLayoutDispObjGroup A1 | 3 | 0 | 1 | 0 | 
+01100c48 GetSkeletonFocusNodeDirect A1 | 2 | 0 | 1 | 0 | 
+011016c0 AddObjectManagerSheetWorkSize A1 | 4 | 0 | 3 | 0 | 
+01101718 GetAmbientLightObjGroup A1 | 3 | 0 | 1 | 0 | 
+01102b00 GetScriptPriorityGroup A1 | 2 | 0 | 1 | 0 | 
+01103080 manager_sub_01103080 A1 | 2 | 0 | 1 | 0 | 
+0110a6d8 GetScriptAnimationGlobalBaseInfo A1 | 2 | 0 | 1 | 0 | 
+0110a790 CopyScriptAnimationWindParam A1 | 17 | 0 | 16 | 0 | a0:S4813 a1:S4814
+0110b818 IsNonISysObjTypeRes A1 | 1 | 0 | 0 | 0 | 
+0110cc68 SetScriptCharDefaultScriptFunc A1 | 3 | 0 | 2 | 0 | 
+0110de28 InitSortObj A1 | 4 | 0 | 3 | 0 | a0:S4862
+01114af0 InitViewIntervalClip A1 | 4 | 0 | 3 | 0 | a0:S5018
+011280e0 CopyCollisionEdge A1 | 9 | 0 | 8 | 0 | a0:S5280 a1:S1105
+01128270 MakeCollisionEdgePointer A1 | 6 | 0 | 5 | 0 | a0:S5281 a1:S5100
+011282f0 IsClusterCollision A1 | 2 | 0 | 1 | 0 | a0:S1139
+011283d0 MakeGeometryPointerCollisionEdgeInfo A1 | 10 | 0 | 9 | 0 | a0:S5285 a1:S5286
+011287d0 GetCollisionResource A1 | 3 | 0 | 2 | 0 | a0:S5290
+01128818 CollisionObjectJudgeCallbackExceptOneObj A1 | 1 | 0 | 0 | 0 | 
+011293e0 manager_sub_011293E0 A1 | 2 | 0 | 1 | 1 | a3:S5326
+01129ae8 manager_sub_01129AE8 A1 | 2 | 0 | 1 | 0 | a0:S5346
+01129b00 FlushCollisionEdgeLinkDBVWallFinder A1 | 2 | 0 | 1 | 0 | a0:S5347
+01129b08 GetCollisionEdgeLinkDBWorkSize A1 | 1 | 0 | 0 | 0 | 
+0112a330 GetCollisionFinderWorkSize A1 | 1 | 0 | 0 | 0 | 
+011328a8 InitGeometryPointer A1 | 18 | 0 | 17 | 0 | a0:S5404
+01132cb0 SetGeometryPointerChainPos A1 | 5 | 0 | 4 | 0 | a0:S5420
+01132d58 CheckLegalCollisionGP A1 | 2 | 0 | 1 | 0 | a0:S1105
+01134308 GetYHeightOfPlaneXZProjection A1 | 7 | 0 | 6 | 5 | a0:S4063 a1:S1105
+011398f0 CheckClothChainExist A1 | 2 | 0 | 1 | 0 | a0:S5581
+011399d8 SetClothSingleFixedChainLeafFixNodeOffset A1 | 2 | 0 | 1 | 0 | a0:S5583
+01147ba8 GetTwoWayLinkNext A1 | 2 | 0 | 1 | 0 | a0:S5790
+01147bb0 RelocateTwoWayLinkHeader A1 | 3 | 0 | 2 | 0 | a0:S5797
+01147bc8 GetTwoWayLinkData A1 | 2 | 0 | 1 | 0 | a0:S5798
+01149460 mcReqSetWaitFunc A1 | 3 | 0 | 2 | 0 | 
+01149cf8 mcGetProcessPer A1 | 3 | 0 | 2 | 0 | 
+0114a300 mcGetGameClearFlag A1 | 3 | 0 | 1 | 0 | 
+0114a320 mcGetCompleteTimeAttack A1 | 7 | 0 | 5 | 0 | a0:S5830 a1:S4983
+0114ad38 mouseSetCursorPosition A1 | 4 | 0 | 3 | 0 | 
+0114ae78 mouseMoveCursorPosition A1 | 6 | 0 | 5 | 2 | 
+0114b580 setVibrationEnableWorkAdrs A1 | 3 | 0 | 2 | 0 | 
+0114b6e0 usbdevMouseGetStatus A1 | 2 | 0 | 1 | 0 | 
+01155b50 windowSemiTransRate A1 | 2 | 0 | 1 | 0 | 
+011560f8 windowGetCurrentWindowHandle A1 | 3 | 0 | 1 | 0 | 
+01156338 windowSetTex A1 | 3 | 0 | 2 | 0 | 
+01157870 adpcmOpenChkComplete A1 | 2 | 0 | 1 | 0 | 
+01157940 adpcmCloseReq A1 | 5 | 0 | 4 | 0 | 
+01157978 adpcmCloseFadeReq A1 | 9 | 0 | 8 | 0 | 
+011579d0 adpcmCloseFadeSetVol A1 | 4 | 0 | 3 | 1 | 
+01157a00 adpcmCloseChkComplete A1 | 1 | 0 | 0 | 0 | 
+01157a10 adpcmDeleteAdpcmSeq A1 | 3 | 0 | 2 | 0 | 
+01157a40 adpcmSetVol A1 | 4 | 0 | 3 | 0 | 
+01157a78 adpcmSetPitch A1 | 4 | 0 | 3 | 0 | 
+01157b78 adpcmGamePause A1 | 3 | 0 | 2 | 0 | 
+011587a8 seSetVol A1 | 2 | 0 | 1 | 0 | a0:S6007
+01159008 manager_sub_01159008 A1 | 25 | 0 | 22 | 0 | 
+011590b0 seDelayPlay3DTest A1 | 1 | 0 | 0 | 0 | 
+0115bab8 sheetFsAddStageTexSegIndex A1 | 5 | 0 | 4 | 0 | 
+0115bad8 sheetFsDecStageTexSegIndex A1 | 5 | 0 | 3 | 0 | 
+0115bb98 sheetFsSetStageTexSegTexSegDef A1 | 4 | 0 | 3 | 0 | 
+0115bbb0 sheetFsGetStageTexSegTexSegDef A1 | 4 | 0 | 3 | 0 | 
+0115c1e0 sheetFsGetDirectFileSize A1 | 4 | 0 | 3 | 0 | 
+0115cfc0 sheetFileGetSize A1 | 2 | 0 | 1 | 0 | a0:S1139
+0115ec48 sheetHeaderObjSearchSheetId A1 | 4 | 0 | 3 | 0 | 
+0115ed10 sheetMgrAddSegLoadList A1 | 5 | 0 | 4 | 0 | a0:S6105
+0115ed28 sheetMgrGetSegLoadHeader A1 | 3 | 0 | 1 | 0 | 
+0115ed38 sheetMgrAddSegInitList A1 | 10 | 0 | 9 | 0 | a0:S6106
+0115edb0 sheetMgrGetSegInitHeader A1 | 3 | 0 | 1 | 0 | 
+0115fa20 sheetMgrSetNoWaitMode A1 | 3 | 0 | 2 | 0 | 
+01161c80 get_camera_lws_animation_param A1 | 2 | 0 | 1 | 0 | a0:S1105
+01161f70 get_boot_obj_camera_lws_animation A1 | 2 | 0 | 1 | 0 | a0:S1105
+01161f78 is_loop_camera_lws_animation A1 | 2 | 0 | 1 | 0 | a0:S6195
+01161fa0 is_sub_type_camera_lws_animation A1 | 2 | 0 | 1 | 0 | a0:S1105
+01162018 reset_main_type_camera_lws_animation_update_flag A1 | 3 | 0 | 2 | 0 | 
+01162150 is_same_camera_lws_animation A1 | 2 | 0 | 1 | 0 | 
+01162208 stop_camera_lws_animation_geometry_pointer_reference A1 | 3 | 0 | 2 | 0 | 
+01162238 stop_camera_lws_animation_callback A1 | 3 | 0 | 2 | 0 | 
+011629b8 manager_sub_011629B8 A1 | 3 | 0 | 2 | 1 | a0:S1105
+01162f10 get_clip_screen A1 | 2 | 0 | 1 | 0 | a0:S1105
+01162f18 get_transform_matrix_set A1 | 2 | 0 | 1 | 0 | a0:S6282
+01163808 get_change_grace_time_camera_region A1 | 4 | 0 | 3 | 0 | 
+01164260 manager_sub_01164260 A1 | 2 | 0 | 1 | 0 | 
+01164468 set_screen_wide_and_progressive A1 | 5 | 0 | 4 | 0 | 
+011644c8 set_view_angle A1 | 2 | 0 | 1 | 0 | a0:S6332
+011644f0 get_screen_width A1 | 2 | 0 | 1 | 0 | a0:S6333
+011644f8 get_screen_height A1 | 2 | 0 | 1 | 0 | a0:S6334
+01164500 get_aspect_ratio A1 | 6 | 0 | 4 | 2 | a0:S6335
+01164530 get_view_angle A1 | 2 | 0 | 1 | 0 | a0:S6336
+01164558 get_near_clip_z_clip_screen A1 | 1 | 0 | 0 | 0 | 
+01164570 get_far_clip_z_clip_screen A1 | 1 | 0 | 0 | 0 | 
+01164588 get_z_buf_min_clip_screen A1 | 1 | 0 | 0 | 0 | 
+01164598 get_z_buf_max_clip_screen A1 | 1 | 0 | 0 | 0 | 
+01164ca8 get_scissor_clip_matrix A1 | 1 | 0 | 0 | 0 | 
+01164cb8 get_WV_matrix A1 | 1 | 0 | 0 | 0 | 
+01166de8 ResetDamageClass A1 | 8 | 0 | 7 | 0 | a0:S6362
+01166eb8 SetDamageClassDamageTableType A1 | 3 | 0 | 1 | 0 | 
+01169c30 getEditWorkInitData A1 | 2 | 0 | 1 | 0 | 
+01169d48 getPointData A1 | 2 | 0 | 1 | 0 | 
+01169de0 getLineData A1 | 2 | 0 | 1 | 0 | 
+01169e68 getRootPointData A1 | 2 | 0 | 1 | 0 | 
+01169ea8 getGoalPointData A1 | 2 | 0 | 1 | 0 | 
+01169ee8 getSubPointData A1 | 2 | 0 | 1 | 0 | 
+01169ff0 getInterestPointData A1 | 2 | 0 | 1 | 0 | 
+0116a040 getDeadPointData A1 | 2 | 0 | 1 | 0 | 
+0116a098 getLayoutPointData A1 | 2 | 0 | 1 | 0 | 
+01341920 getSnapShotFormat A1 | 2 | 0 | 1 | 0 | 
+01342b40 GAMEUTIL_get_sight_on_reverse_cntrlLR_bool A1 | 3 | 0 | 1 | 0 | 
+01342b70 GAMEUTIL_get_sight_on_reverse_cntrlUD_bool A1 | 3 | 0 | 1 | 0 | 
+01342c70 GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool A1 | 3 | 0 | 1 | 0 | 
+01342ca0 GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool A1 | 3 | 0 | 1 | 0 | 
+01343b28 GAMEUTIL_set_auto_get_flag_boss_interest_position A1 | 3 | 0 | 2 | 0 | 
+01343cd0 GAMEUTIL_reset_move_angle A1 | 2 | 0 | 1 | 0 | a0:S6536
+01343cd8 GAMEUTIL_set_parameter_move_angle A1 | 7 | 0 | 6 | 5 | a0:S6544
+01343d18 GAMEUTIL_begin_move_angle A1 | 2 | 0 | 1 | 0 | a0:S6545
+01343e10 GAMEUTIL_get_cur_velocity_move_angle A1 | 2 | 0 | 1 | 0 | a0:S6546
+01343ee8 GAMEUTIL_set_need_dir_ratio_flag_look_at_vs_offset A1 | 2 | 0 | 1 | 0 | a0:S6549
+01343ef0 GAMEUTIL_set_enable_side_change_angle_look_at_vs_offset A1 | 2 | 0 | 1 | 0 | a0:S6550
+013440a8 GAMEUTIL_set_parameter_col_plane_info_filter A1 | 3 | 0 | 2 | 0 | a0:S6557
+01344208 GAMEUTIL_set_parameter_position_filter A1 | 2 | 0 | 1 | 0 | a0:S1105
+013445c0 GAMEUTIL_reset_status_manager A1 | 5 | 0 | 4 | 0 | a0:S1105
+01344628 GAMEUTIL_is_status_change_status_manager A1 | 2 | 0 | 1 | 1 | a0:S1105
+01344648 GAMEUTIL_get_status_continue_time_status_manager A1 | 2 | 0 | 1 | 0 | a0:S6591
+01344650 GAMEUTIL_get_cur_status_status_manager A1 | 2 | 0 | 1 | 0 | a0:S1105
+01344658 GAMEUTIL_get_pre_status_status_manager A1 | 2 | 0 | 1 | 0 | a0:S6599
+01344660 GAMEUTIL_get_pre_changed_status_status_manager A1 | 2 | 0 | 1 | 0 | a0:S6604
+01344668 getSightOnRevCntrlLR A1 | 2 | 0 | 1 | 0 | 
+01344678 getSightOnRevCntrlUD A1 | 2 | 0 | 1 | 0 | 
+01344698 getFreeModeRevControlLR A1 | 2 | 0 | 1 | 0 | 
+013446a8 getFreeModeRevControlUD A1 | 2 | 0 | 1 | 0 | 
+013446b8 getFreeModeRevAngleVelRatio A1 | 2 | 0 | 1 | 0 | 
+01345d40 GetGameTimeScaleRatio A1 | 3 | 0 | 2 | 0 | 
+01345e38 GetCurrentGameAnimeTimeScaleRatio A1 | 3 | 0 | 2 | 0 | 
+01345e48 GetGameAnimeTimeScaleRatio A1 | 3 | 0 | 2 | 0 | 
+01345e58 GetPlayerControlButtonContext A1 | 2 | 0 | 1 | 0 | 
+01345e78 RestoreDefaultGameAnimeTimeScaleRatio A1 | 3 | 0 | 2 | 0 | 
+01345e90 SetDefaultGameAnimeTimeScaleRatio A1 | 3 | 0 | 2 | 0 | 
+01345ed0 getFrameRateMode A1 | 2 | 0 | 1 | 0 | 
+01346028 setDefaultPlayerControlButton A1 | 32 | 0 | 31 | 0 | 
+01346210 getFadeValue A1 | 3 | 0 | 2 | 0 | 
+01346df0 set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl A1 | 5 | 0 | 4 | 0 | a0:S6671
+01346fe8 set_base_yaw_parameter_nico_yaw_pitch_cntrl A1 | 8 | 0 | 7 | 5 | a0:S6681
+01347358 set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S6695
+01347360 set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S6696
+01347598 set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S6701
+01347838 is_enable_base_yaw_rot_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2788
+01347840 is_enable_base_pitch_rot_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S2788
+01347848 get_base_yaw_move_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S6718
+01347858 set_base_yaw_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S6720
+01347860 set_base_pitch_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S6721
+01347868 get_base_yaw_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S6722
+01347870 get_base_pitch_nico_yaw_pitch_cntrl A1 | 2 | 0 | 1 | 0 | a0:S6729
+013494a8 backStageGetBossSaveArea A1 | 2 | 0 | 1 | 0 | 
+013494b8 backStageInit A1 | 5 | 0 | 4 | 0 | 
+0134a358 bossStatGetDeadBoss A1 | 3 | 0 | 1 | 0 | 
+0134a778 CheckCamFinalizerReady A1 | 3 | 0 | 1 | 0 | 
+0134a788 SetCamFinalizerReady A1 | 3 | 0 | 2 | 0 | 
+0134a7c0 PauseCamFinalizer A1 | 3 | 0 | 2 | 0 | 
+0134b260 CheckDemoCameraOrientFinished A1 | 2 | 0 | 1 | 0 | a0:S6833
+0134b268 getDemoEnableFlag A1 | 2 | 0 | 1 | 0 | 
+0134c850 demoscrCheckDemoCutSkip A1 | 1 | 0 | 0 | 0 | 
+0134d728 endingflowTickAdpcmSeq A1 | 3 | 0 | 2 | 0 | 
+0134d920 gamecore_sub_0134D920 A1 | 4 | 0 | 3 | 0 | t0:S6907
+0134db40 initFadeParam A1 | 9 | 0 | 8 | 0 | a0:S6915
+0134db68 setFadeParam A1 | 10 | 0 | 9 | 1 | a0:S6916
+0134db98 calcFadeParam A1 | 9 | 0 | 8 | 6 | a0:S6917
+0134dbe8 checkFadeParam A1 | 4 | 0 | 3 | 1 | a0:S6918
+0134dc20 fadeChkStat A1 | 3 | 0 | 1 | 0 | 
+0134e390 setTreeId A1 | 5 | 0 | 3 | 0 | 
+0134ef80 _optionWorkChk A1 | 3 | 0 | 2 | 0 | 
+0134ef98 _optionWorkPtr A1 | 2 | 0 | 1 | 0 | 
+0134f0d8 _gameIWorkSet A1 | 4 | 0 | 3 | 0 | 
+0134f108 _gameWorkChk A1 | 3 | 0 | 2 | 0 | 
+0134f138 _gameIWorkChk A1 | 4 | 0 | 3 | 0 | 
+0134f238 setBossClearCnt A1 | 3 | 0 | 2 | 0 | 
+0134f278 getGameClearCnt A1 | 3 | 0 | 1 | 0 | 
+0134f2a8 getGameHardMode A1 | 3 | 0 | 1 | 0 | 
+0134f320 setSavedClock A1 | 4 | 0 | 3 | 0 | a0:S7004
+0134f330 getSavedPlaceId A1 | 3 | 0 | 1 | 0 | 
+0134fe00 getOptionDataAdrsAndSize A1 | 3 | 0 | 2 | 0 | a0:S7021
+013521e0 gameflowSelectGameoverMenu A1 | 3 | 0 | 2 | 0 | 
+01352418 gameflowSetPauseEnable A1 | 5 | 0 | 4 | 0 | 
+013524a8 gameflowGameOver A1 | 3 | 0 | 1 | 0 | 
+013524b8 gameflowGetJumpSekiban A1 | 3 | 0 | 1 | 0 | 
+013524c8 gameflowSetJumpSekiban A1 | 3 | 0 | 2 | 0 | 
+01352770 gamecore_sub_01352770 A1 | 3 | 0 | 1 | 0 | 
+01353570 gStatGetOmakeStatAdrs A1 | 2 | 0 | 1 | 0 | 
+013535d8 gStatGObjDispChk A1 | 2 | 0 | 1 | 0 | a0:S7088
+013536d0 gStatSetGObjAdrs A1 | 2 | 0 | 1 | 0 | a0:S7097
+01353730 gStatGetPlayerAccessoriesDamgeRaitoToPlayer A1 | 7 | 0 | 6 | 1 | 
+01353768 gStatGetPlayerAccessoriesDamgeRaitoToBoss A1 | 7 | 0 | 6 | 1 | 
+01353e00 gstatBootMcSetExistNicoData A1 | 5 | 0 | 3 | 0 | 
+01353ef8 gstatBootMcSetExistIcoData A1 | 3 | 0 | 2 | 0 | 
+01353f08 gstatBootMcChkExistIcoData A1 | 3 | 0 | 1 | 0 | 
+013549a0 jumphokoraflowDemoStart A1 | 3 | 0 | 1 | 0 | 
+013549b0 jumphokoraflowDemoEnd A1 | 5 | 0 | 4 | 0 | 
+013549d0 jumphokoraGetDemoInfo A1 | 7 | 0 | 5 | 0 | a0:S7123 a1:S7124
+01356570 gcCheckStageLoadFinish A1 | 3 | 0 | 1 | 0 | 
+01357648 opflowOp1End A1 | 4 | 0 | 3 | 0 | 
+01357660 opflowOp2Start A1 | 4 | 0 | 3 | 0 | 
+01357678 opflowOp2End A1 | 4 | 0 | 3 | 0 | 
+013576a8 opflowChkTitleDemoStart A1 | 3 | 0 | 1 | 0 | 
+013576c0 opflowTitleDmoeEnd A1 | 4 | 0 | 3 | 0 | 
+013576f8 opflowChkAbort A1 | 3 | 0 | 1 | 0 | 
+01357708 opflowChkLoadStart A1 | 3 | 0 | 1 | 0 | 
+01358248 getPlayerHp A1 | 3 | 0 | 2 | 0 | 
+013584e8 getPlayerGrip A1 | 3 | 0 | 2 | 0 | 
+01358778 initPowerWork A1 | 3 | 0 | 2 | 0 | 
+01358788 resetAttackPower A1 | 3 | 0 | 2 | 0 | 
+01358798 getAttackPowerRatio A1 | 3 | 0 | 2 | 1 | 
+01358840 setFullPower A1 | 3 | 0 | 2 | 0 | 
+01358878 gamecore_sub_01358878 A1 | 3 | 0 | 2 | 0 | 
+0135d740 getAreaSize A1 | 4 | 0 | 3 | 1 | 
+0135d9c0 getPosOnMap A1 | 10 | 0 | 9 | 4 | a0:S7215 a1:S7216 a2:S7217
+0135dae8 getSeamlessStageHighModelDispDistDefault A1 | 2 | 0 | 1 | 0 | 
+0135daf8 getSeamlessStageMiddleModelDispDistDefault A1 | 2 | 0 | 1 | 0 | 
+0135dd58 getSeamlessStageEnv A1 | 2 | 0 | 1 | 0 | 
+0135df88 forceLoadSeamlessStage A1 | 3 | 0 | 1 | 0 | 
+0135df98 SetSeamlessStageControlObject A1 | 3 | 0 | 2 | 0 | 
+0135e138 PauseSeamlessStageManager A1 | 5 | 0 | 3 | 0 | 
+0135e280 getStageIDWithOffset A1 | 16 | 0 | 15 | 10 | a0:S7242 a1:S7243 a2:S7244 a3:S7245 t0:S7246
+0135e608 isSeamlessStage A1 | 3 | 0 | 1 | 0 | 
+0135efb0 getSpecialEffectObjWork A1 | 2 | 0 | 1 | 0 | a0:S7257
+01365d08 GetWorldLayoutSheetSegHeader A1 | 3 | 0 | 1 | 0 | 
+01366b60 stagemanager_getSegmentVariation A1 | 3 | 0 | 1 | 0 | 
+01366d00 initWorldLayout A1 | 3 | 0 | 2 | 0 | 
+0136a2d0 bgmEnvTickProckMask A1 | 3 | 0 | 2 | 0 | 
+0136a378 bossNormalHook A1 | 3 | 0 | 2 | 0 | t0:S7374
+0136a388 gamecore_sub_0136A388 A1 | 4 | 0 | 3 | 0 | 
+0136aa38 bgmPlay A1 | 4 | 0 | 3 | 0 | a0:S7380
+0136aa50 bgmStop A1 | 6 | 0 | 5 | 0 | a0:S1105
+0136aa70 bgmStopChk A1 | 1 | 0 | 0 | 0 | 
+0136aad0 bgmChangeVol A1 | 5 | 0 | 4 | 0 | a0:S1105
+0136e4f8 gamecore_sub_0136E4F8 A1 | 2 | 0 | 1 | 0 | a0:S7409
+0136e7a0 gamecore_sub_0136E7A0 A1 | 3 | 0 | 2 | 0 | a1:S7411
+013757f8 nico_IK_idDetect A1 | 4 | 0 | 3 | 0 | 
+0137b738 gamecore_sub_0137B738 A1 | 1 | 0 | 0 | 0 | 
+0137b800 menuSelected A1 | 3 | 0 | 1 | 0 | 
+0137c310 GetDebugDispType A1 | 1 | 0 | 0 | 0 | 
+0137e9f0 is_LwsOrientObj A1 | 2 | 0 | 1 | 0 | a0:S7577
+01384de0 CheckDeathTentacle A1 | 4 | 0 | 3 | 0 | 
+01388048 getEffectBloodWorkSize A1 | 1 | 0 | 0 | 0 | 
+01388060 getWeakPointEffectIntensity A1 | 3 | 0 | 2 | 0 | 
+01388080 getTriggerPointEffectIntensity A1 | 3 | 0 | 2 | 0 | 
+013885f0 effectClearDamageWork A1 | 3 | 0 | 2 | 0 | 
+01388600 effectGetDamageWork A1 | 4 | 0 | 3 | 0 | a0:S7696
+013886b8 gamecore_sub_013886B8 A1 | 9 | 0 | 8 | 3 | a0:S7697
+0138f138 gamecore_sub_0138F138 A1 | 5 | 0 | 4 | 0 | 
+01395e00 setHorseAIStopFlag A1 | 3 | 0 | 2 | 0 | 
+01395e10 getHorseStandByMode A1 | 3 | 0 | 1 | 0 | 
+01396328 SCRFuncHorseStandByFlag A1 | 3 | 0 | 2 | 0 | 
+0139a878 ColCont_Reset A1 | 3 | 0 | 2 | 0 | a0:S7804
+0139aa00 ColCont2_IsColStatus A1 | 3 | 0 | 2 | 0 | a0:S7810
+0139aa50 ColCont2_IsEventColStatus A1 | 3 | 0 | 2 | 0 | a0:S7811
+0139ac08 MotSpdCtrl_Reset A1 | 4 | 0 | 3 | 0 | a0:S7814
+0139ac60 MotSpdCtrl_SetParam A1 | 2 | 0 | 1 | 0 | a0:S7824
+0139e988 inInNowLoadingEffect A1 | 3 | 0 | 1 | 0 | 
+013a75f8 DirectTurn_Reset A1 | 3 | 0 | 2 | 0 | a0:S7862
+013aa380 is_doing_nico_sight_on A1 | 2 | 0 | 1 | 0 | a0:S7867
+013b53b0 getPlayerLastAttrStatus A1 | 3 | 0 | 1 | 0 | 
+013b53c0 getPlayerLastParentObj A1 | 3 | 0 | 1 | 0 | 
+013ba418 nico_setPlayerDemoAdditionClothCollisionFloorTable1 A1 | 14 | 0 | 7 | 0 | 
+013ba458 nico_setPlayerDemoAdditionClothCollisionRightArm A1 | 17 | 0 | 11 | 0 | 
+013ba4b0 nico_setPlayerDemoAdditionClothCollisionRightHandAndSwordDeep A1 | 17 | 0 | 11 | 0 | 
+013ba508 nico_setPlayerDemoAdditionClothCollisionRightHandAndSword A1 | 17 | 0 | 11 | 0 | 
+013ba768 nico_resetPlayerDemoAdditionClothCollision A1 | 9 | 0 | 5 | 0 | 
+013cd5f8 player_initSlipEffect A1 | 19 | 0 | 18 | 0 | a1:S8000
+013d0ab8 bossCloudStart A1 | 3 | 0 | 1 | 0 | 
+013d0bc0 bossDemoPlayerBreakDownAccept A1 | 3 | 0 | 1 | 0 | 
+013d0bd0 bossDemoPlayerBreakDownEnd A1 | 3 | 0 | 1 | 0 | 
+013d38a0 AI_InitAnimalOptimize A1 | 4 | 0 | 3 | 0 | a0:S8056
+013d3a48 AI_InitAnimalWork A1 | 6 | 0 | 5 | 0 | a0:S8068
+013d3a68 AI_SetAnimalWorkParam A1 | 2 | 0 | 1 | 0 | a0:S8069
+013d3a70 AI_InitGexCommonWork A1 | 5 | 0 | 4 | 0 | a0:S8070
+013d3a88 AI_InitSurpriseArrow A1 | 3 | 0 | 2 | 0 | a0:S8071
+013d3a98 AI_SetSurprisedArea A1 | 2 | 0 | 1 | 0 | a0:S8072
+013d3da0 AI_UpdateVelocity A1 | 8 | 0 | 7 | 7 | a0:S7610
+013d4008 AI_GetAccelB A1 | 1 | 0 | 0 | 7 | 
+013d4060 AI_GetAccelA A1 | 1 | 0 | 0 | 7 | 
+013d40a8 AI_GetAccelA_at0 A1 | 1 | 0 | 0 | 5 | 
+013d40f0 AI_GetAccelB_at0 A1 | 1 | 0 | 0 | 4 | 
+013d4128 AI_GetAccelA3 A1 | 1 | 0 | 0 | 12 | 
+013d4298 AI_GetAccelB3 A1 | 1 | 0 | 0 | 12 | 
+013d43f0 AI_GetAccelC3 A1 | 1 | 0 | 0 | 9 | 
+013d4540 AI_GetTimeFromAccelC3 A1 | 1 | 0 | 0 | 13 | 
+013d45f0 AI_GetVelocity3 A1 | 1 | 0 | 0 | 11 | 
+013d4ce0 AI_GetAreaDistScale A1 | 1 | 0 | 0 | 3 | 
+013d4d08 AI_GetAreaDistScale2 A1 | 1 | 0 | 0 | 2 | 
+013d5300 AI_GetNegaVector A1 | 9 | 0 | 8 | 0 | a0:S8154 a1:S8155
+013e7c00 Kite_SetAnimalID_KitePathWork A1 | 2 | 0 | 1 | 0 | a0:S8260
+013e7c08 Kite_SetEventIDList A1 | 2 | 0 | 1 | 0 | 
+013e7c28 Kite_InitEventCheck A1 | 5 | 0 | 4 | 0 | a0:S8261
+013e7c40 Kite_ResetEventFrameCheck A1 | 3 | 0 | 2 | 0 | a0:S8262
+013e7c50 Kite_StartEventCheck A1 | 4 | 0 | 3 | 0 | a0:S8263
+013e7c68 Kite_EndEventCheck A1 | 3 | 0 | 2 | 0 | a0:S8264
+013e7cf8 Kite_SucceedKitePathWork A1 | 49 | 0 | 48 | 0 | a0:S8271 a1:S8272
+013f0f90 setSmallManagerSystemLock A1 | 3 | 0 | 2 | 0 | 
+013f1190 gamecore_sub_013F1190 A1 | 9 | 0 | 8 | 0 | a0:S7132
+013f1938 gamecore_sub_013F1938 A1 | 10 | 0 | 9 | 12 | a0:S8315 a1:S8316
+013f62c8 getNowExecEventScriptObj A1 | 3 | 0 | 1 | 0 | 
+013f62f0 setEventScriptEnable A1 | 3 | 0 | 2 | 0 | 
+013fa530 setPlayerStatusSwitch A1 | 3 | 0 | 2 | 0 | 
+013fa628 startAttackEffect A1 | 9 | 0 | 8 | 0 | 
+013fa930 bosslifebar_display A1 | 3 | 0 | 2 | 2 | 
+013fa968 bosslifebar_resethp A1 | 8 | 0 | 6 | 2 | 
+013fab00 PlayerSprStatusEnd A1 | 3 | 0 | 2 | 0 | 
+013fab68 BossSprStatusEnd A1 | 3 | 0 | 2 | 0 | 
+013ff148 GetSwordFlareHitPlaneAttribute A1 | 3 | 0 | 1 | 0 | 
+01407310 getSelectWeapon A1 | 3 | 0 | 1 | 0 | 
+0140ae40 getSprLogWorkAddress A1 | 2 | 0 | 1 | 0 | 
+0140ae58 getSprLogStatusAddress A1 | 2 | 0 | 1 | 0 | 
+0140af68 initPauseMenuMap A1 | 5 | 0 | 4 | 0 | 
+0140afb0 setLoadMapOffset A1 | 9 | 0 | 5 | 0 | 
+0140b0c0 isInLoadWait A1 | 3 | 0 | 1 | 0 | 
+0140b0d0 LoadWaitCancel A1 | 5 | 0 | 3 | 0 | 
+0140ee50 acted_camera_warp A1 | 1 | 0 | 0 | 0 | 
+0140fe00 gamecore_sub_0140FE00 A1 | 3 | 0 | 2 | 2 | 
+0140fe20 gamecore_sub_0140FE20 A1 | 4 | 0 | 3 | 4 | 
+0140fe50 gamecore_sub_0140FE50 A1 | 3 | 0 | 2 | 2 | 
+0140fe70 gamecore_sub_0140FE70 A1 | 1 | 0 | 0 | 2 | 
+01411448 reset_time_interp_param_camera_dist_to_look_at A1 | 4 | 0 | 3 | 0 | a0:S2874
+01411480 is_acting_rewind_camera_dist_to_look_at A1 | 2 | 0 | 1 | 0 | a0:S8483
+01411490 get_rewind_begin_dist_to_target_camera_dist_to_look_at A1 | 3 | 0 | 2 | 0 | a0:S8484
+014114b0 end_rewind_camera_dist_to_look_at A1 | 2 | 0 | 1 | 0 | a0:S8488
+014114b8 is_leave_camera_dist_to_look_at A1 | 3 | 0 | 2 | 0 | a0:S1105
+01412a60 request_end_camera_pause_rise A1 | 3 | 0 | 2 | 0 | a0:S8518
+01412a70 is_end_camera_pause_rise A1 | 2 | 0 | 1 | 0 | a0:S8519
+01412a80 get_begin_interp_finish_time_camera_pause_rise A1 | 3 | 0 | 2 | 0 | 
+01413340 get_place_status_camera_place_status A1 | 2 | 0 | 1 | 0 | a0:S8536
+01413348 get_manage_obj_camera_place_status A1 | 2 | 0 | 1 | 0 | a0:S8537
+01413408 get_hit_camera_region_camera_place_status A1 | 2 | 0 | 1 | 0 | a0:S8545
+014134b8 get_on_boss_camera_col_attr_camera_place_status A1 | 4 | 0 | 3 | 0 | a0:S8552
+014134d0 is_approach_rise_ok_camera_place_status A1 | 3 | 0 | 2 | 0 | 
+014135b8 is_cliff_rise_delay_camera_place_status A1 | 3 | 0 | 2 | 0 | 
+01413668 act_horse_look_at_ofst_decrease_camera_place_status A1 | 3 | 0 | 2 | 0 | 
+014136b8 act_look_at_ofst_cut_camera_place_status A1 | 3 | 0 | 2 | 0 | 
+01413708 gamecore_sub_01413708 A1 | 4 | 0 | 3 | 0 | a0:S8528
+01414200 CAM_get_interp_slope_pitch_ofst A1 | 2 | 0 | 1 | 0 | a0:S8575
+014144d0 gamecore_sub_014144D0 A1 | 1 | 0 | 0 | 3 | 
+01414e60 get_attr_camera_target_lost_angle A1 | 2 | 0 | 1 | 0 | a0:S8598
+01415900 set_parameter_camera_target_visible_angle_manager A1 | 8 | 0 | 7 | 2 | a0:S8626
+01415a40 end_get_yaw_pitch_camera_target_visible_angle_manager A1 | 2 | 0 | 1 | 0 | a0:S8628
+01415ca0 gamecore_sub_01415CA0 A1 | 5 | 0 | 4 | 1 | a0:S8631 a1:S8632
+0141a108 CAM_copy_camera_base_data A1 | 13 | 0 | 12 | 0 | a0:S8658 a1:S1105
+0141a160 CAM_interp_reset_aim_rot_common A1 | 2 | 0 | 1 | 0 | a0:S8665
+0141a658 CAM_motion_kind_is_look_around_motion_target A1 | 2 | 0 | 1 | 0 | a0:S8704
+0141a678 CAM_motion_kind_is_accept_auto_rot_motion_target A1 | 2 | 0 | 1 | 0 | a0:S8706
+0141a7b8 CAM_get_target_obj A1 | 2 | 0 | 1 | 0 | a0:S8590
+0141a7c0 CAM_get_target_riding_obj A1 | 2 | 0 | 1 | 0 | a0:S6492
+0141a7c8 CAM_get_ground_contact_obj A1 | 3 | 0 | 2 | 0 | a0:S1105
+0141aa80 CAM_is_visible_now_target_visibility A1 | 2 | 0 | 1 | 0 | a0:S8713
+0141aa90 CAM_is_return_cam_posi_target_visibility A1 | 2 | 0 | 1 | 0 | a0:S8714
+0141aad0 CAM_reset_camera_warp_cntrl A1 | 14 | 0 | 13 | 0 | a0:S8716
+0141aca8 CAM_set_invisible_warp_apply_range_camera_warp_cntrl A1 | 3 | 0 | 2 | 0 | a0:S8723
+0141acb8 CAM_act_warp_order_camera_warp_cntrl A1 | 2 | 0 | 1 | 0 | a0:S8724
+0141b010 CAM_is_acting_view_cut_avoid_cntrl A1 | 2 | 0 | 1 | 0 | a0:S8728
+0141b020 CAM_set_param_view_cut_avoid_cntrl A1 | 3 | 0 | 2 | 0 | a0:S8729
+0141b030 CAM_reset_obstacle_avoid_cntrl A1 | 6 | 0 | 5 | 0 | a0:S8731
+0141b428 gamecore_sub_0141B428 A1 | 1 | 0 | 0 | 2 | 
+0141b480 gamecore_sub_0141B480 A1 | 2 | 0 | 1 | 0 | a0:S8675
+0141b978 gamecore_sub_0141B978 A1 | 1 | 0 | 0 | 0 | 
+0141b988 gamecore_sub_0141B988 A1 | 1 | 0 | 0 | 0 | 
+0141bb20 gamecore_sub_0141BB20 A1 | 9 | 0 | 8 | 4 | a0:S1105 a1:S1105
+0141bcf8 gamecore_sub_0141BCF8 A1 | 2 | 0 | 1 | 0 | a1:S1105
+0141c0a8 gamecore_sub_0141C0A8 A1 | 1 | 0 | 0 | 4 | 
+0141c9b0 get_view_angle_camera_view_angle_cntrl A1 | 2 | 0 | 1 | 0 | a0:S8771
+0141cd68 get_camera_obj A1 | 2 | 0 | 1 | 0 | a0:S1105
+0141ce48 get_player_collision_group_cameraman A1 | 2 | 0 | 1 | 0 | a0:S1105
+0141ce80 is_camera_target_change A1 | 3 | 0 | 2 | 0 | a0:S1105
+0141ce98 is_camera_target_debug_move A1 | 1 | 0 | 0 | 0 | 
+0141d370 get_main_cameraman A1 | 4 | 0 | 3 | 0 | 
+01424e18 reset_game_camera A1 | 2 | 0 | 1 | 0 | a0:S8850
+01424e28 get_game_camera_cur_mode A1 | 2 | 0 | 1 | 0 | a0:S1105
+01424e30 is_reset_or_lws_movie_game_camera A1 | 2 | 0 | 1 | 0 | 
+01425028 reset_game_camera_standby_flag A1 | 2 | 0 | 1 | 0 | a0:S8858
+01425030 set_object_interest_mode_target_game_camera A1 | 2 | 0 | 1 | 0 | a0:S8859
+01425038 get_object_interest_mode_target_game_camera A1 | 2 | 0 | 1 | 0 | a0:S8860
+01425040 begin_object_interest_game_camera A1 | 2 | 0 | 1 | 0 | a0:S8861
+014252d8 begin_stream_lws_movie_playing_game_camera A1 | 2 | 0 | 1 | 0 | a0:S8862
+014252e8 end_stream_lws_movie_playing_game_camera A1 | 2 | 0 | 1 | 0 | a0:S8863
+01425548 is_view_angle_exist_lws_anime_mode_base A1 | 2 | 0 | 1 | 1 | a0:S8875
+01425568 get_view_angle_lws_anime_mode_base A1 | 3 | 0 | 2 | 1 | a0:S8876
+014256a0 getBossInterestKey A1 | 3 | 0 | 1 | 0 | 
+014256b0 getInterestKey A1 | 3 | 0 | 1 | 0 | 
+014256c0 getZoomKey A1 | 3 | 0 | 1 | 0 | 
+014256d0 setBossInterestKey A1 | 3 | 0 | 2 | 0 | 
+014256e0 setInterestKey A1 | 3 | 0 | 2 | 0 | 
+014256f0 setZoomKey A1 | 3 | 0 | 2 | 0 | 
+01425700 gamecore_sub_01425700 A1 | 3 | 0 | 2 | 0 | 
+01425788 gamecore_sub_01425788 A1 | 2 | 0 | 1 | 1 | a0:S8880
+014257a8 gamecore_sub_014257A8 A1 | 2 | 0 | 1 | 0 | a0:S8881
+01425ac0 gamecore_sub_01425AC0 A1 | 8 | 0 | 7 | 0 | a0:S8888
+014262a0 gamecore_sub_014262A0 A1 | 3 | 0 | 2 | 0 | a1:S8915
+01426b18 gamecore_sub_01426B18 A1 | 2 | 0 | 1 | 0 | a0:S8921
+01426b20 gamecore_sub_01426B20 A1 | 2 | 0 | 1 | 0 | a0:S8922
+01427230 gamecore_sub_01427230 A1 | 1 | 0 | 0 | 0 | 
+01428cd0 gamecore_sub_01428CD0 A1 | 280 | 0 | 279 | 276 | a0:S8956 a1:S8957 a2:S8958
+014296f8 gamecore_sub_014296F8 A1 | 140 | 0 | 139 | 138 | a0:S8959 a1:S8960 a2:S8961
+01429bc0 gamecore_sub_01429BC0 A1 | 101 | 0 | 100 | 117 | a0:S8962 a1:S8963 a2:S8964
+0142b968 gamecore_sub_0142B968 A1 | 103 | 0 | 102 | 105 | a0:S8968 a1:S8969 a2:S8970
+0142c118 is_base_mode_manager_update_game_camera_param_manager A1 | 2 | 0 | 1 | 0 | a0:S8974
+0142c128 get_interp_time_game_camera_param_manager A1 | 3 | 0 | 2 | 1 | a0:S8945
+0142c248 act_camera_cutout_game_camera_param_manager A1 | 3 | 0 | 2 | 0 | a1:S1105
+0142c270 drop_camera_cutout_flag_game_camera_param_manager A1 | 2 | 0 | 1 | 0 | a0:S8977
+0142c278 constructor_game_camera_param_update_data_manager A1 | 3 | 0 | 2 | 0 | a0:S8978
+0142c398 is_already_set_game_camera_param_update_data_manager A1 | 3 | 0 | 2 | 0 | a0:S8979
+0142c3b8 constructor_game_camera_mode_local_parameter A1 | 17 | 0 | 16 | 0 | a0:S8980
+0142c440 gamecore_sub_0142C440 A1 | 8 | 0 | 7 | 21 | a0:S8981 a1:S8982 a2:S8983
+0142c530 gamecore_sub_0142C530 A1 | 7 | 0 | 6 | 0 | 
+01431c38 setBossPathColiGroup A1 | 3 | 0 | 2 | 0 | 
+01431c48 setHorsePathColiGroup A1 | 3 | 0 | 2 | 0 | 
+01431c70 getPathColiGroupByType A1 | 5 | 0 | 4 | 0 | 
+01431ce0 getPassageWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431d18 getPassageNum A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431ed0 setRealColJudgeFunc A1 | 2 | 0 | 1 | 0 | a0:S9024
+01431ed8 getRealColJudgeFunc A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431ee0 setSelfColAndNearMinDist A1 | 3 | 0 | 2 | 0 | a0:S1105
+01431f38 setStabilizeYPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431f40 setAngleStabilizeYPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431f48 setRayByRealColPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431f50 setPassageWideRayPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431f58 setExecRayChkPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431fa8 setForceRouteAttrPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431fb0 setRouteColCheckPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431fb8 setRouteLockPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431fc0 setPlayerWayColCheckPathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01431fc8 setFollowModePathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01432018 setUserPathMode A1 | 2 | 0 | 1 | 0 | a0:S1105
+01432020 setPassageRangeData A1 | 3 | 0 | 2 | 0 | a0:S1105
+01432050 setAttainRangeStruct A1 | 9 | 0 | 8 | 0 | a0:S9031 a1:S9032
+014320b0 setCreateTempAttain A1 | 2 | 0 | 1 | 0 | a0:S9037
+01432700 setAttainModePathWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01432708 setAttainRadPathWork A1 | 2 | 0 | 1 | 0 | a0:S9048
+01432710 getPathInfo A1 | 3 | 0 | 2 | 0 | a0:S9053
+01432740 getWayFinish A1 | 3 | 0 | 2 | 0 | a0:S1105
+01432760 getPathStatus A1 | 5 | 0 | 4 | 0 | a0:S9060
+01432808 getLastPassagePointIdx A1 | 2 | 0 | 1 | 0 | a0:S9064
+01432810 getLastPassageAreaIdx A1 | 2 | 0 | 1 | 0 | a0:S9065
+01432818 getNowPassagePointIdx A1 | 2 | 0 | 1 | 0 | a0:S9066
+01432820 getNowPassageAreaIdx A1 | 2 | 0 | 1 | 0 | a0:S9067
+014328a8 setSearchRadius A1 | 5 | 0 | 4 | 2 | a0:S1105
+014328d0 setSearchPointMax A1 | 3 | 0 | 2 | 0 | a0:S1105
+014328e8 setPathRayWideParam A1 | 3 | 0 | 2 | 0 | a0:S1105
+01433120 resetPassageWork A1 | 2 | 0 | 1 | 0 | a0:S1105
+01433f60 getColiGroupByUserPathWork A1 | 4 | 0 | 3 | 0 | a0:S1105
+01434cf8 gamecore_sub_01434CF8 A1 | 5 | 0 | 4 | 0 | 
+01434f90 gamecore_sub_01434F90 A1 | 3 | 0 | 2 | 1 | a0:S9108
+014359c8 setUserPathExMode A1 | 2 | 0 | 1 | 0 | a0:S9114
+014359d0 setUserPathGroupID A1 | 3 | 0 | 2 | 0 | a0:S9115
+01435a50 setGPSelectMode A1 | 2 | 0 | 1 | 0 | a0:S9119
+01435a58 setForceInitPathEx A1 | 2 | 0 | 1 | 0 | a0:S9120
+01435a60 setGpReferencePathEx A1 | 2 | 0 | 1 | 0 | a0:S9121
+01435ef0 gamecore_sub_01435EF0 A1 | 3 | 0 | 2 | 0 | a0:S1105
+01437a60 _setExecBaseMoveWork A1 | 2 | 0 | 1 | 0 | a0:S7758
+01437a68 _setStopCtrlModeBaseMoveWork A1 | 2 | 0 | 1 | 0 | a0:S8240
+01437a70 _getStopCtrlModeBaseMoveWork A1 | 2 | 0 | 1 | 0 | a0:S9142
+01437a78 _setBackVolumeBaseMoveWork A1 | 2 | 0 | 1 | 0 | a0:S9143
+01437a80 _setSlideVolumeBaseMoveWork A1 | 2 | 0 | 1 | 0 | a0:S9144
+01437b88 _setAttainFlagBaseMoveWork A1 | 2 | 0 | 1 | 0 | a0:S8240
+01438448 gamecore_sub_01438448 A1 | 7 | 0 | 6 | 0 | a0:S9165
+0143d5c8 resetRouteAttackBirdCtrlWork A1 | 3 | 0 | 2 | 0 | a0:S9192
+0143d5d8 setFlapWingBirdCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9193
+0143d5e0 setHoveringBirdCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9194
+0143d5e8 setHoverAttackBirdCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9195
+0143d660 gamecore_sub_0143D660 A1 | 10 | 0 | 9 | 0 | a0:S9196
+01440ef0 setDashFastLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9210
+01440ef8 setFinalAttainWalkFastLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9211
+01440f00 setAllowMaxSpeedFastLegCtrlWork A1 | 3 | 0 | 2 | 1 | a0:S9212
+01440f18 setBackFastLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9213
+01440f20 setNotFastTurnFastLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9214
+01440f28 setRunStopTurnFastLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9215
+01440f30 setWalkStopTurnFastLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9216
+01440f38 setCurveCollisionFastLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9217
+014418d0 setExecGazeCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9227
+014418d8 setViewJudgeGazeCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9228
+014418e0 setNextDistGazeCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9229
+014418e8 setValidPosGazeCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9230
+01441968 setBirdModeGazeCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9234
+01441970 setGazeCoffGazeCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9235
+014444d0 setDashHorseCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9244
+014444d8 setWallStopHorseCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9245
+014444e0 setLimitModeHorseCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9246
+014444e8 setFinalAttainWalkHorseCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9247
+014444f0 setAllowMaxSpeedHorseCtrlWork A1 | 4 | 0 | 3 | 1 | a0:S9248
+01444510 setFreezeHorseCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9249
+014460a8 chkMoveAngle A1 | 1 | 0 | 0 | 7 | 
+01446868 adjustAngleForLimit A1 | 1 | 0 | 0 | 2 | 
+01449810 setDashSlowLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9298
+01449818 setStabilizeYSlowLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9299
+01449820 setMoveModeSlowLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9300
+01449828 setMotScaleMaxSlowLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9301
+01449838 setGuardModeSlowLegCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9303
+014498b8 gamecore_sub_014498B8 A1 | 2 | 0 | 1 | 0 | a0:S8240
+0144cc60 setAttainSpeedWormCtrlWork A1 | 3 | 0 | 2 | 2 | a0:S9324
+0144cc98 setAttackParamWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9325
+0144cd18 setRotParamWormCtrlWork A1 | 3 | 0 | 2 | 1 | a0:S9327
+0144cd38 setChkKeepHitWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9328
+0144cd40 setRotColCheckWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9329
+0144cd50 setObstacleWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9331
+0144cd58 setSelfEvasionUpWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9332
+0144cd60 setTypeWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9333
+0144cd68 setFallGravCoffWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9334
+0144cd70 setMaxFallSpeedWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9335
+0144cd78 setGroundFrictionCoffWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9336
+0144cd80 setUnderFrictionCoffWormCtrlWork A1 | 2 | 0 | 1 | 0 | a0:S9337
+0144cd88 setWorldPitchLimitWormCtrlWork A1 | 3 | 0 | 2 | 2 | a0:S9338
+0144cde8 setColOffsetJudgeFunc A1 | 2 | 0 | 1 | 0 | a0:S9340
+0144cea8 gamecore_sub_0144CEA8 A1 | 10 | 0 | 9 | 0 | a0:S8240
+0144d3a0 createArrowThrustWork A1 | 3 | 0 | 2 | 0 | a1:S9344
+01459a50 SCRConditionChkDisplayOmakeCompleteAlert A1 | 5 | 0 | 4 | 0 | 
+0145ae68 setScrDemoMangerFinishCallback A1 | 5 | 0 | 3 | 0 | 
+0145c100 initInterestWork A1 | 5 | 0 | 4 | 0 | a1:S9394
+0145c118 getInterestExec A1 | 2 | 0 | 1 | 0 | a0:S9395
+0145c990 setPerceptionParam A1 | 2 | 0 | 1 | 0 | a0:S9397
+014617b8 setGoingAngleGazeIKWork A1 | 3 | 0 | 2 | 0 | a0:S9420
+014617f0 setSubParamGazeIKWork A1 | 3 | 0 | 2 | 0 | a0:S9423
+01461808 setGazeModeGazeIKWork A1 | 3 | 0 | 2 | 0 | a0:S9424
+01461820 setExecRootQuatGazeIKWork A1 | 3 | 0 | 2 | 0 | a0:S9425
+01461838 setExecGazeIKWork A1 | 3 | 0 | 2 | 0 | a0:S9426
+014621b8 initTailIKWork A1 | 4 | 0 | 3 | 0 | a2:S9431
+014647e0 setWormIKBoundDynamics A1 | 4 | 0 | 3 | 0 | a0:S9455
+01464820 setWormIKBankInterpSec A1 | 2 | 0 | 1 | 0 | a0:S9457
+01465308 getSScriptWork A1 | 2 | 0 | 1 | 0 | 
+0107c750 DEBUG_set_update_position_method_pointer A6 | 3 | 0 | 2 | 0 | 
+0107c760 DEBUG_is_locking_debug_camera A6 | 3 | 0 | 1 | 0 | 
+0107fc50 GAMEUTIL_get_move_limit_position A6 | 4 | 0 | 3 | 11 | 
+0107fdf0 GAMEUTIL_get_vel_limit_position A6 | 1 | 0 | 0 | 9 | 
+010802c0 GAMEUTIL_is_max_input A6 | 1 | 0 | 0 | 4 | 
+01080c28 GAMEUTIL_is_between_yaw_and_yaw_extend_abs A6 | 1 | 0 | 0 | 16 | 
+01083700 GAMEUTIL_get_dist_ratio_by_dist_squ A6 | 1 | 0 | 0 | 8 | 
+010853e8 getBgAntiLevel A6 | 2 | 0 | 1 | 0 | 
+01088b10 fogEffectSetParam A6 | 3 | 0 | 2 | 0 | 
+01089278 getCurrentFsEffect A6 | 3 | 0 | 1 | 0 | 
+010898c8 GetNowFogColorR A6 | 3 | 0 | 1 | 0 | 
+010898d8 GetNowFogColorG A6 | 3 | 0 | 1 | 0 | 
+010898e8 GetNowFogColorB A6 | 3 | 0 | 1 | 0 | 
+01089948 getFogRate A6 | 2 | 0 | 1 | 0 | 
+01089a28 UnlockBgColor A6 | 3 | 0 | 2 | 0 | 
+0108b960 skipBlur A6 | 3 | 0 | 2 | 0 | 
+0108ed40 glGetZTest A6 | 3 | 0 | 1 | 0 | 
+0108f420 glLightVector A6 | 8 | 0 | 7 | 0 | a0:S3089
+0108f838 glGetZWrite A6 | 3 | 0 | 1 | 0 | 
+0108f848 glGetLineSmooth A6 | 3 | 0 | 1 | 0 | 
+0108faf8 LockFullScreenEffect A6 | 3 | 0 | 1 | 0 | 
+0108fb08 UnlockFullScreenEffect A6 | 3 | 0 | 2 | 0 | 
+0108fbb8 setMBlur A6 | 3 | 0 | 2 | 0 | 
+0108fbd8 graphFrameBufferReInitializeRequest A6 | 3 | 0 | 1 | 0 | 
+0108fe40 getFullScreenEffect A6 | 2 | 0 | 1 | 0 | 
+0108fe50 getFBOfsU A6 | 2 | 0 | 1 | 0 | 
+0108fe60 getFBOfsV A6 | 2 | 0 | 1 | 0 | 
+0108fe70 getFBOfsX A6 | 2 | 0 | 1 | 0 | 
+0108fe80 getFBOfsY A6 | 2 | 0 | 1 | 0 | 
+01091708 kColor A6 | 7 | 0 | 6 | 0 | 
+01091910 iosSetKPrintfColorContext A6 | 6 | 0 | 5 | 0 | a0:S3131
+01091928 iosSetKPrintfLocateContext A6 | 5 | 0 | 4 | 0 | a0:S3132
+01091940 iosSetKPrintfLocateContextRelativePosition A6 | 9 | 0 | 8 | 4 | a0:S3133
+01091978 iosSetKPrintfDynamicsContext A6 | 2 | 0 | 1 | 0 | a0:S3134
+01091980 iosSetKPrintfDlContext A6 | 2 | 0 | 1 | 0 | a0:S3135
+01091988 iosSetKPrintfScaleContext A6 | 2 | 0 | 1 | 0 | a0:S3136
+01091990 getFontBoard A6 | 2 | 0 | 1 | 0 | 
+01092480 setSpecularity A6 | 3 | 0 | 2 | 0 | 
+010924d8 lightsw0 A6 | 2 | 0 | 1 | 0 | 
+010924e8 getlc0_r A6 | 2 | 0 | 1 | 0 | 
+010924f8 getlc0_g A6 | 2 | 0 | 1 | 0 | 
+01092508 getlc0_b A6 | 2 | 0 | 1 | 0 | 
+01092518 getlv0_h A6 | 2 | 0 | 1 | 0 | 
+01092528 getlv0_p A6 | 2 | 0 | 1 | 0 | 
+01092538 getlv0_b A6 | 2 | 0 | 1 | 0 | 
+01092548 lightsw1 A6 | 2 | 0 | 1 | 0 | 
+01092558 getlc1_r A6 | 2 | 0 | 1 | 0 | 
+01092568 getlc1_g A6 | 2 | 0 | 1 | 0 | 
+01092578 getlc1_b A6 | 2 | 0 | 1 | 0 | 
+01092588 getlv1_h A6 | 2 | 0 | 1 | 0 | 
+01092598 getlv1_p A6 | 2 | 0 | 1 | 0 | 
+010925a8 getlv1_b A6 | 2 | 0 | 1 | 0 | 
+010925b8 lightsw2 A6 | 2 | 0 | 1 | 0 | 
+010925c8 getlc2_r A6 | 2 | 0 | 1 | 0 | 
+010925d8 getlc2_g A6 | 2 | 0 | 1 | 0 | 
+010925e8 getlc2_b A6 | 2 | 0 | 1 | 0 | 
+010925f8 getlv2_h A6 | 2 | 0 | 1 | 0 | 
+01092608 getlv2_p A6 | 2 | 0 | 1 | 0 | 
+01092618 getlv2_b A6 | 2 | 0 | 1 | 0 | 
+01092628 lightsw3 A6 | 2 | 0 | 1 | 0 | 
+01092638 getamb_r A6 | 2 | 0 | 1 | 0 | 
+01092648 getamb_g A6 | 2 | 0 | 1 | 0 | 
+01092658 getamb_b A6 | 2 | 0 | 1 | 0 | 
+01099420 modelNameByObj A6 | 3 | 0 | 2 | 0 | a0:S3186
+01099430 modelNameByHeader A6 | 2 | 0 | 1 | 0 | a0:S3187
+01099560 modelGetTextureObjByIndex A6 | 3 | 0 | 2 | 0 | a0:S3189
+01099578 modelGetTextureResourceByIndex A6 | 4 | 0 | 3 | 0 | a0:S3190
+010995d0 modelGetLinkCount A6 | 2 | 0 | 1 | 0 | 
+010995e8 modelIncLinkCount A6 | 3 | 0 | 2 | 0 | 
+01099620 modelDecLinkCount A6 | 3 | 0 | 2 | 0 | 
+01099750 modelGetName A6 | 2 | 0 | 1 | 0 | a0:S3196
+0109acc8 meshGetWorkSize A6 | 1 | 0 | 0 | 0 | 
+0109de88 getShadowDebug A6 | 2 | 0 | 1 | 0 | 
+0109de98 setShadowIntensity A6 | 3 | 0 | 2 | 0 | 
+0109e290 getShadowDispFlag A6 | 2 | 0 | 1 | 0 | 
+010a17a8 getSolarFlarePanelZ A6 | 2 | 0 | 1 | 0 | 
+010a17b8 getSolarFlareReduceOfsU A6 | 2 | 0 | 1 | 0 | 
+010a17c8 getSolarFlareReduceOfsV A6 | 2 | 0 | 1 | 0 | 
+010a17d8 getSolarFlareZoomOfsU A6 | 2 | 0 | 1 | 0 | 
+010a17e8 getSolarFlareZoomOfsV A6 | 2 | 0 | 1 | 0 | 
+010a54e0 getSpriteDispFlag A6 | 2 | 0 | 1 | 0 | 
+010aac78 texGetCSM1Idx A6 | 3 | 0 | 2 | 0 | 
+010aac90 texGetTexByteSize A6 | 3 | 0 | 2 | 0 | 
+010ab088 texGetTextureModuleGroup A6 | 2 | 0 | 1 | 0 | 
+010ab6b0 getTexTransEnableFlag A6 | 2 | 0 | 1 | 0 | 
+010ab6c0 texSetModelName A6 | 3 | 0 | 2 | 0 | 
+010ac410 getZFogWidth A6 | 2 | 0 | 1 | 0 | 
+010ac420 getZFogFarMargin A6 | 2 | 0 | 1 | 0 | 
+010ac430 getZFogFar A6 | 2 | 0 | 1 | 0 | 
+010ac450 getBgFogOffset A6 | 2 | 0 | 1 | 0 | 
+010b7640 SetMotionDynamicCallFunc A6 | 3 | 0 | 2 | 0 | a0:S3597
+010ba138 is_doing_motion_ik_interest A6 | 2 | 0 | 1 | 0 | a0:S3658
+010ba5b0 request_end_neck_turn A6 | 4 | 0 | 3 | 0 | a0:S3672
+010ba5d0 is_doit_neck_turn_need A6 | 2 | 0 | 1 | 0 | a0:S3673
+010ba688 manager_sub_010BA688 A6 | 6 | 0 | 5 | 13 | a0:S3665
+010bb050 GetAnimationDefObjLeaveType A6 | 1 | 0 | 0 | 0 | 
+010bb238 GetAnimationDefObjWorkSize A6 | 4 | 0 | 3 | 0 | 
+010c0c58 GetCharacterClassInitParamNbNodes A6 | 5 | 0 | 4 | 0 | a0:S3756
+010c2e60 getMotionDebugPrintMode A6 | 2 | 0 | 1 | 0 | 
+010c2e70 getAddMotionEnableFlag A6 | 2 | 0 | 1 | 0 | 
+010c2e80 getIkControlEnableFlag A6 | 2 | 0 | 1 | 0 | 
+010c2e90 getRootMoveDisableFlag A6 | 2 | 0 | 1 | 0 | 
+010c2ea0 dispCollisionFinderFlag A6 | 2 | 0 | 1 | 0 | 
+010c2eb0 dispCollisionKeepAreaFlag A6 | 2 | 0 | 1 | 0 | 
+010c2ec0 getCollisionDisableAtDirectPlayFlag A6 | 2 | 0 | 1 | 0 | 
+010cc6e8 getMotionPrintTarget A6 | 2 | 0 | 1 | 0 | 
+010cc6f8 getLocalAccelDispFlag A6 | 2 | 0 | 1 | 0 | 
+010cc708 getScriptSwitchDispSw A6 | 2 | 0 | 1 | 0 | 
+010cc718 resetOutsideScriptCtrlStatus A6 | 2 | 0 | 1 | 0 | a0:S3992
+010cc720 GetPadControlFlag A6 | 3 | 0 | 1 | 0 | 
+010d2ab0 RequestCharacterClassMotionChange A6 | 8 | 0 | 7 | 0 | a0:S4030
+010d2b80 RequestCharacterClassMotionDirectionByGPAirBalanceDir A6 | 2 | 0 | 1 | 0 | a0:S4032
+010d2cd8 CancelCharacterClassMotionChange A6 | 4 | 0 | 3 | 0 | a0:S4034
+010d2fc8 getMotionInterpMode A6 | 2 | 0 | 1 | 0 | 
+010d2fd8 getJumpSpeedLimitEnableFlag A6 | 2 | 0 | 1 | 0 | 
+010dde08 charrootdyn_setEdgeUpperPlaneInfoFlag A6 | 2 | 0 | 1 | 0 | a0:S4169
+010dde18 charrootdyn_resetEdgeUpperPlaneInfoFlag A6 | 2 | 0 | 1 | 0 | a0:S4170
+010de340 charrootdyn_getForceLimitMode A6 | 5 | 0 | 4 | 0 | a0:S4189 a1:S4190
+010df560 getEdgeHangDebugFlag A6 | 2 | 0 | 1 | 0 | 
+010df570 getAirResistEnableFlag A6 | 2 | 0 | 1 | 0 | 
+010df580 getDisableExtendWallFlag A6 | 2 | 0 | 1 | 0 | 
+010e0010 manager_sub_010E0010 A6 | 3 | 0 | 2 | 0 | a1:S4222
+010e1eb8 getIkExpressionSwBool A6 | 3 | 0 | 1 | 0 | 
+010e1ec8 getRootFittingEnableFlag A6 | 2 | 0 | 1 | 0 | 
+010e1ed8 getRootFittingMode A6 | 2 | 0 | 1 | 0 | 
+010e1ee8 getIkExpressionSw A6 | 2 | 0 | 1 | 0 | 
+010ed538 GetFogColMan A6 | 2 | 0 | 1 | 0 | 
+010ed568 ForceFogColFlagEnvelope A6 | 3 | 0 | 2 | 0 | a0:S4332
+010f3450 getSeqNo A6 | 4 | 0 | 3 | 0 | 
+010f5b08 getSubObjDispSw A6 | 2 | 0 | 1 | 0 | 
+010f5b18 getMotionBlurSw A6 | 2 | 0 | 1 | 0 | 
+010f5b28 motionBlurTestType A6 | 2 | 0 | 1 | 0 | 
+010f6570 getColLightDebugSts A6 | 2 | 0 | 1 | 0 | 
+010f6580 GetColLightDebugSts A6 | 3 | 0 | 1 | 0 | 
+010f7830 GameLightCalcOutSideParam A6 | 3 | 0 | 2 | 1 | a0:S4568
+010f78c0 GameLightCalcImpact A6 | 3 | 0 | 2 | 4 | a0:S4572
+010f9270 GetNextWorkLightClass A6 | 5 | 0 | 4 | 0 | 
+01101690 AddObjectManagerCollisionWorkSizeBoss A6 | 4 | 0 | 3 | 0 | 
+011016a8 AddObjectManagerCollisionWorkSizeStage A6 | 4 | 0 | 3 | 0 | 
+011016d8 AddObjectManagerGameObjectSize A6 | 4 | 0 | 3 | 0 | 
+011016f0 AddObjectManagerSeamlessWorkSize A6 | 4 | 0 | 3 | 0 | 
+01101708 getObjInitMessageDebugSw A6 | 2 | 0 | 1 | 0 | 
+01101728 GetModelObjGroup A6 | 3 | 0 | 1 | 0 | 
+011023d0 getMemoryInfoMode A6 | 2 | 0 | 1 | 0 | 
+011023e0 getMemoryInfoLightSw A6 | 2 | 0 | 1 | 0 | 
+01102c78 getStackViewFlag A6 | 2 | 0 | 1 | 0 | 
+011030a8 manager_sub_011030A8 A6 | 2 | 0 | 1 | 0 | 
+0110a828 getLWSDebugMode A6 | 2 | 0 | 1 | 0 | 
+0110c130 getLWSDebugMode2 A6 | 2 | 0 | 1 | 0 | 
+0110c140 getExternalLWSFlag A6 | 2 | 0 | 1 | 0 | 
+0110c7e8 GetMotionResourceTime A6 | 3 | 0 | 2 | 5 | a0:S4849
+0110d9f0 SetScriptLwsOrientObjDefaultScriptFunc A6 | 3 | 0 | 2 | 0 | 
+01114258 GetSpriteObjWorkSize A6 | 2 | 0 | 1 | 0 | a0:S5001
+01114b38 getMicroCodeAddress A6 | 3 | 0 | 2 | 0 | 
+011240a0 ResetCollisionDebug A6 | 3 | 0 | 2 | 0 | 
+011280c0 CopyCollisionEdgePointer A6 | 7 | 0 | 6 | 0 | a0:S5278 a1:S5279
+01128cb0 getVolumeCollisionDebugMode A6 | 2 | 0 | 1 | 0 | 
+01128cc0 getCollisionDebugGraphMode A6 | 2 | 0 | 1 | 0 | 
+01128cd0 getCollisionVirtualWallDispFlag A6 | 2 | 0 | 1 | 0 | 
+01129068 GetColMultiDepVtxInfoVertexNormal A6 | 8 | 0 | 7 | 0 | 
+011290b8 GetColMultiDepVtxInfoVertexNormalWork A6 | 9 | 0 | 8 | 0 | a1:S5318
+01129248 SetColDebug A6 | 3 | 0 | 2 | 0 | 
+01129400 manager_sub_01129400 A6 | 1 | 0 | 0 | 0 | 
+01129628 MakeGeometryPointerGlobalInfo A6 | 2 | 0 | 1 | 0 | a0:S5332
+01129af0 objfilter A6 | 1 | 0 | 0 | 0 | 
+0112a4e0 DebugSetCollisionWideAreaSearchGroup A6 | 3 | 0 | 2 | 0 | 
+01131d70 manager_sub_01131D70 A6 | 1 | 0 | 0 | 0 | 
+01134348 GetYDifferenceOfPlaneXZProjection A6 | 8 | 0 | 7 | 6 | a0:S5460 a1:S5461
+01134ab8 GetCrossPositionOf3Plane A6 | 23 | 0 | 22 | 39 | a0:S5491 a1:S5492 a2:S5493 a3:S5494
+0114a310 mcSetGameClearFlag A6 | 3 | 0 | 1 | 0 | 
+0114a5d8 mcReqSync A6 | 2 | 0 | 1 | 0 | a0:S5837
+0114ad50 mouseClearStatus A6 | 16 | 0 | 15 | 0 | a0:S5855
+0114b6f0 usbdevKeybdGetStatus A6 | 3 | 0 | 2 | 0 | 
+0114fb10 manager_sub_0114FB10 A6 | 3 | 0 | 2 | 0 | a1:S5916
+01155b60 windowDisplayMode A6 | 2 | 0 | 1 | 0 | 
+01155b70 windowFontColor A6 | 9 | 0 | 8 | 0 | a0:S4694 a1:S5942
+011560e8 windowGetMouseStatus A6 | 3 | 0 | 1 | 0 | 
+011561b0 windowCloseRequest A6 | 2 | 0 | 1 | 0 | 
+01157cc0 manager_sub_01157CC0 A6 | 3 | 0 | 1 | 0 | 
+01157cd0 manager_sub_01157CD0 A6 | 3 | 0 | 2 | 0 | 
+01157ce0 manager_sub_01157CE0 A6 | 3 | 0 | 1 | 0 | 
+01157cf0 manager_sub_01157CF0 A6 | 2 | 0 | 1 | 0 | 
+01157e90 manager_sub_01157E90 A6 | 7 | 0 | 6 | 0 | 
+01157f38 manager_sub_01157F38 A6 | 11 | 0 | 10 | 0 | a3:S5995
+01158848 seSetDebugTrigFunc A6 | 3 | 0 | 2 | 0 | 
+0115ec28 sheetIdToName A6 | 6 | 0 | 5 | 0 | 
+0115fe30 getSheetDebugNoLoadMode A6 | 2 | 0 | 1 | 0 | 
+01160160 getDebPcWinSw A6 | 2 | 0 | 1 | 0 | 
+01160170 GetDebPcWinSw A6 | 3 | 0 | 1 | 0 | 
+01160180 getDebPcWinType A6 | 2 | 0 | 1 | 0 | 
+01160190 GetDebPcWinType A6 | 3 | 0 | 1 | 0 | 
+011601a0 getDebPcWinCategory A6 | 2 | 0 | 1 | 0 | 
+011601b0 GetDebPcWinCategory A6 | 3 | 0 | 1 | 0 | 
+01160c58 SetDefaultViewContext A6 | 11 | 0 | 10 | 0 | a0:S6158
+01160cc8 SetViewContext A6 | 9 | 0 | 8 | 1 | a0:S6159
+01161c88 is_camera_lws_animation_using A6 | 2 | 0 | 1 | 0 | a0:S6187
+01161f50 get_motion_data_camera_lws_animation A6 | 2 | 0 | 1 | 0 | 
+01161f88 is_main_type_camera_lws_animation A6 | 2 | 0 | 1 | 0 | a0:S6196
+01161fb8 is_interest_type_camera_lws_animation A6 | 2 | 0 | 1 | 0 | a0:S1105
+01161fd0 is_fixed_point_type_camera_lws_animation A6 | 2 | 0 | 1 | 0 | a0:S6197
+011641c0 get_col_attr_cam_region_select_flag A6 | 2 | 0 | 1 | 0 | 
+011641d0 get_col_attr_cam_region_select_index A6 | 2 | 0 | 1 | 0 | 
+01164848 get_screen_size_scale_screen_matrix A6 | 2 | 0 | 1 | 0 | 
+01166e40 SetDamageClassJudgeExternalFunc A6 | 2 | 0 | 1 | 0 | a0:S6365
+01167098 GetLetterKindVariableData A6 | 1 | 0 | 0 | 0 | 
+011694d8 getSETriggerTestMode A6 | 2 | 0 | 1 | 0 | 
+011694e8 AnimeTableInfoDebugMode A6 | 3 | 0 | 2 | 0 | 
+01169c50 getEditWorkDebugHeader A6 | 2 | 0 | 1 | 0 | 
+01169c70 getEditWorkDebugData A6 | 2 | 0 | 1 | 0 | 
+01341310 DebugGetMutekiMode A6 | 3 | 0 | 1 | 0 | 
+01341650 getForceMemoryAllocSize A6 | 2 | 0 | 1 | 0 | 
+013416f8 getStatusMode A6 | 2 | 0 | 1 | 0 | 
+01341708 getDispCollisionPerfFlag A6 | 2 | 0 | 1 | 0 | 
+01341718 getPrintfPerfWarning A6 | 2 | 0 | 1 | 0 | 
+01341758 is_disp_debug_object_info A6 | 2 | 0 | 1 | 0 | 
+01341768 getCollisionDispMode A6 | 2 | 0 | 1 | 0 | 
+01341778 getGetMutekiMode A6 | 2 | 0 | 1 | 0 | 
+01341788 getPlayerPowerDisp A6 | 2 | 0 | 1 | 0 | 
+01341798 getPlayerPowerMax A6 | 2 | 0 | 1 | 0 | 
+013417a8 getGripCalcCancelMode A6 | 2 | 0 | 1 | 0 | 
+01341910 getSnapShotSize A6 | 2 | 0 | 1 | 0 | 
+01341930 getSnapShotNum A6 | 2 | 0 | 1 | 0 | 
+01341940 getSnapShotRotation A6 | 2 | 0 | 1 | 0 | 
+01341950 getSnapShotAspect A6 | 2 | 0 | 1 | 0 | 
+01341960 getDebugSnapShotSizeX A6 | 2 | 0 | 1 | 0 | 
+01341a48 getFreezeBossFlag A6 | 2 | 0 | 1 | 0 | 
+01341c08 getDispGpsMarker A6 | 2 | 0 | 1 | 0 | 
+01341c18 getGpsGridWidth A6 | 2 | 0 | 1 | 0 | 
+01342a40 convert_from_button_value_to_bool A6 | 1 | 0 | 0 | 0 | 
+01342b20 GAMEUTIL_set_sight_on_reverse_cntrlLR A6 | 3 | 0 | 2 | 0 | 
+01342b30 GAMEUTIL_get_sight_on_reverse_cntrlLR_int A6 | 3 | 0 | 1 | 0 | 
+01342b50 GAMEUTIL_set_sight_on_reverse_cntrlUD A6 | 3 | 0 | 2 | 0 | 
+01342b60 GAMEUTIL_get_sight_on_reverse_cntrlUD_int A6 | 3 | 0 | 1 | 0 | 
+01342b80 GAMEUTIL_set_sight_on_angle_vel_ratio A6 | 3 | 0 | 2 | 0 | 
+01342b90 GAMEUTIL_get_sight_on_angle_vel_ratio_int A6 | 3 | 0 | 1 | 0 | 
+01342c50 GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR A6 | 3 | 0 | 2 | 0 | 
+01342c60 GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int A6 | 3 | 0 | 1 | 0 | 
+01342c80 GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD A6 | 3 | 0 | 2 | 0 | 
+01342c90 GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int A6 | 3 | 0 | 1 | 0 | 
+01342cb0 GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio A6 | 3 | 0 | 2 | 0 | 
+01342cc0 GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int A6 | 3 | 0 | 1 | 0 | 
+01343388 GAMEUTIL_is_sign_change A6 | 1 | 0 | 0 | 3 | 
+013443b0 GAMEUTIL_constructor_record_info A6 | 5 | 0 | 4 | 0 | a0:S6574
+013444a8 GAMEUTIL_reset_record_info A6 | 2 | 0 | 1 | 0 | a0:S6577
+01344620 GAMEUTIL_reset_status_continue_time_status_manager A6 | 2 | 0 | 1 | 0 | a0:S6590
+01344688 getSightOnAngleVelRatio A6 | 2 | 0 | 1 | 0 | 
+01345190 getCullingScreenSize A6 | 2 | 0 | 1 | 0 | 
+013451a0 getScissoringScreenSize A6 | 2 | 0 | 1 | 0 | 
+013451b0 getPlayerAliveInPauseFlag A6 | 2 | 0 | 1 | 0 | 
+01345d50 PauseAI A6 | 3 | 0 | 1 | 0 | 
+01345d60 ReleaseAI A6 | 3 | 0 | 2 | 0 | 
+01345e68 getGameAnimeTimeScaleRatio A6 | 2 | 0 | 1 | 0 | 
+01345ec0 getDummyCount A6 | 3 | 0 | 1 | 0 | 
+013461c0 setLayerFade A6 | 3 | 0 | 2 | 0 | 
+01346220 setFadeValue A6 | 3 | 0 | 2 | 0 | 
+01346230 getDemoBarSw A6 | 2 | 0 | 1 | 0 | 
+01347368 set_base_vel_nico_yaw_pitch_cntrl A6 | 3 | 0 | 2 | 0 | a0:S6697
+01347590 is_doing_nico_yaw_pitch_cntrl A6 | 2 | 0 | 1 | 0 | a0:S6700
+01347828 get_offset_yaw_nico_yaw_pitch_cntrl A6 | 2 | 0 | 1 | 0 | a0:S6716
+01347830 get_offset_pitch_nico_yaw_pitch_cntrl A6 | 2 | 0 | 1 | 0 | a0:S6717
+01347850 get_base_pitch_move_nico_yaw_pitch_cntrl A6 | 2 | 0 | 1 | 0 | a0:S6719
+013487b0 activedemoflowDemoEnd A6 | 4 | 0 | 3 | 0 | 
+013487c8 getActivedemoStage A6 | 3 | 0 | 1 | 0 | 
+013487d8 chkActiveDemoStart A6 | 3 | 0 | 1 | 0 | 
+01348958 activeDemoCancel A6 | 6 | 0 | 5 | 0 | 
+0134b250 SkipCutDemoCameraOrient A6 | 2 | 0 | 1 | 0 | a0:S6832
+0134baf0 SetCaptionPauseFlag A6 | 3 | 0 | 2 | 0 | 
+0134c6d8 SetDefaultStageLoad A6 | 3 | 0 | 2 | 0 | 
+0134d850 endingflowDemoEnd A6 | 4 | 0 | 3 | 0 | 
+0134dc10 fadeCheck A6 | 3 | 0 | 1 | 0 | 
+0134ef68 _optionWorkCls A6 | 3 | 0 | 2 | 0 | 
+0134f0f0 _gameWorkCls A6 | 3 | 0 | 2 | 0 | 
+0134f218 getGameDataExistIcoData A6 | 3 | 0 | 1 | 0 | 
+0134f228 getGameDataExistIcoDataAdrs A6 | 2 | 0 | 1 | 0 | 
+0134f248 getBossIndexTimeAttackBestTime A6 | 3 | 0 | 2 | 0 | 
+0134f260 setBossIndexTimeAttackBestTime A6 | 3 | 0 | 2 | 0 | 
+0134f288 getGameClearCntAdrs A6 | 2 | 0 | 1 | 0 | 
+0134f298 setGmaeClearCnt A6 | 3 | 0 | 2 | 0 | 
+0134f2b8 getGameHardModeAdrs A6 | 2 | 0 | 1 | 0 | 
+0134f2f0 getSavedGameTime A6 | 3 | 0 | 1 | 0 | 
+0134f300 setSavedGameTime A6 | 3 | 0 | 2 | 0 | 
+0134f310 getSavedClock A6 | 4 | 0 | 3 | 0 | a0:S7003
+0134f340 setSavedPlaceId A6 | 3 | 0 | 2 | 0 | 
+0134f798 tailsFlagClr A6 | 4 | 0 | 3 | 0 | 
+0134f880 gexsFlagSet A6 | 4 | 0 | 3 | 0 | 
+0134f8d8 gexsFlagClr A6 | 4 | 0 | 3 | 0 | 
+0134fba8 setClearGameHotStartFlag A6 | 3 | 0 | 2 | 0 | 
+0134fbd0 getClearGameHotStartFlag A6 | 2 | 0 | 1 | 0 | 
+01352760 gamecore_sub_01352760 A6 | 3 | 0 | 1 | 0 | 
+01352780 gamecore_sub_01352780 A6 | 3 | 0 | 1 | 0 | 
+01352790 gamecore_sub_01352790 A6 | 3 | 0 | 1 | 0 | 
+01352878 gamecore_sub_01352878 A6 | 3 | 0 | 1 | 0 | 
+013535b0 gStatGObjDispOn A6 | 3 | 0 | 2 | 0 | a0:S7086
+013535c0 gStatGObjDispOff A6 | 3 | 0 | 2 | 0 | a0:S7087
+01353dd8 gstatBootMcChkExistNicoData A6 | 8 | 0 | 7 | 0 | a0:S7115
+01356678 checkBoot A6 | 3 | 0 | 1 | 0 | 
+01358700 getPlayerO2 A6 | 3 | 0 | 2 | 0 | 
+01358710 setPlayerO2 A6 | 4 | 0 | 3 | 2 | 
+01358740 addPlayerO2 A6 | 4 | 0 | 3 | 3 | 
+0135da20 SetSeamlessZFogDist A6 | 15 | 0 | 13 | 5 | 
+0135dac8 getSeamlessStageHighModelDispDist A6 | 2 | 0 | 1 | 0 | 
+0135dad8 getSeamlessStageMiddleModelDispDist A6 | 2 | 0 | 1 | 0 | 
+0135db08 getStageChipIDReal A6 | 10 | 0 | 9 | 6 | a0:S7218 a1:S7219 a2:S7220
+0135db68 getStageChipIDWithOffset A6 | 14 | 0 | 13 | 8 | a0:S7221 a1:S7222 a2:S7223 a3:S7224 t0:S7225
+0135dbe8 getStageNormalizePosition A6 | 10 | 0 | 9 | 4 | a0:S7226 a1:S7227 a2:S7228
+0135dc40 getCameraPosOnMap A6 | 11 | 0 | 10 | 4 | a0:S7229 a1:S7230
+0135dca8 getSeamlessStageCenter A6 | 12 | 0 | 11 | 14 | a0:S7231
+0135dd68 getStageLayout A6 | 11 | 0 | 10 | 0 | 
+0135de38 getStageStat A6 | 6 | 0 | 5 | 0 | 
+0135deb0 GetLoadAreaGroupData A6 | 3 | 0 | 1 | 0 | 
+0135dfa8 UpdateSeamlessStageLoad A6 | 4 | 0 | 3 | 0 | 
+0135e068 GetStageChipNum A6 | 4 | 0 | 3 | 0 | 
+0135e088 DeleteSeamlessStageObject A6 | 10 | 0 | 9 | 0 | a2:S7241
+0135e128 GetSeamlessStageObjectGroup A6 | 2 | 0 | 1 | 0 | 
+0135e238 getChipNo A6 | 4 | 0 | 3 | 0 | 
+0135e310 getStageStatByChipNo A6 | 4 | 0 | 3 | 0 | 
+0135e410 getStageChipIDFloat A6 | 10 | 0 | 9 | 4 | a0:S7247 a1:S7248 a2:S7249
+0135e940 RestartSeamlessStage A6 | 4 | 0 | 3 | 0 | 
+01366660 stagemanager_GetStageAlignParam A6 | 3 | 0 | 1 | 0 | 
+01366858 stagemanager_getNbWorldLayoutDatas A6 | 7 | 0 | 6 | 0 | 
+01366ce0 getWorldLayoutHead A6 | 3 | 0 | 1 | 0 | 
+01366d10 deleteWorldLayout A6 | 3 | 0 | 2 | 0 | 
+01367b78 getBossExtControl A6 | 2 | 0 | 1 | 0 | 
+01367b88 getTargetAIControlMode A6 | 2 | 0 | 1 | 0 | 
+01367e30 time_attack_get_best_time A6 | 3 | 0 | 2 | 0 | 
+01367e68 time_attack_get_boss_status A6 | 3 | 0 | 1 | 0 | 
+01367e78 time_attack_end A6 | 5 | 0 | 3 | 0 | 
+0136a198 bgmScriptSendSoundSignal A6 | 4 | 0 | 3 | 0 | 
+0136a1b8 bgmScriptRecvSoundSignal A6 | 4 | 0 | 3 | 0 | 
+0136a3f8 scriptNormalHook A6 | 3 | 0 | 2 | 0 | t0:S7375
+0136a410 demoNormalHook A6 | 3 | 0 | 2 | 0 | t0:S7376
+0136fd68 bootmccheckscriptNoBoot A6 | 3 | 0 | 2 | 0 | 
+01379220 GetBossPartsDamage A6 | 6 | 0 | 5 | 2 | a0:S7508
+0137c2c0 getDebugDispType A6 | 1 | 0 | 0 | 0 | 
+0137c2c8 getDebugMotionStop A6 | 1 | 0 | 0 | 0 | 
+0137c2d0 getDebugScrDataPrintf A6 | 1 | 0 | 0 | 0 | 
+0137c2d8 getDebugHorseRoute A6 | 1 | 0 | 0 | 0 | 
+0137c2e0 getDebugHorseBikko A6 | 1 | 0 | 0 | 0 | 
+0137c2e8 getDebugParentAttrReset A6 | 1 | 0 | 0 | 0 | 
+0137c2f0 getDebugTrigerPrintf A6 | 1 | 0 | 0 | 0 | 
+0137c2f8 getDebugHorseInsurance A6 | 1 | 0 | 0 | 0 | 
+0137c300 getDebugHorsePathVirtual A6 | 1 | 0 | 0 | 0 | 
+0137c308 getDebugViewDisp A6 | 1 | 0 | 0 | 0 | 
+0137c318 GetDebugMotionStop A6 | 1 | 0 | 0 | 0 | 
+0137c320 GetDebugScrDataPrintf A6 | 1 | 0 | 0 | 0 | 
+0137c328 GetDebugViewDisp A6 | 1 | 0 | 0 | 0 | 
+0137e238 getBosstatusDispMode A6 | 2 | 0 | 1 | 0 | 
+0137e2a8 getBoneCollisionDebugMode A6 | 2 | 0 | 1 | 0 | 
+01384e98 AI_GetDeathTentWorkSize A6 | 4 | 0 | 3 | 0 | a0:S7636
+01384f30 AI_GetBaseWorkSize A6 | 1 | 0 | 0 | 0 | 
+013862c0 getDynamicsTestType A6 | 2 | 0 | 1 | 0 | 
+013862d0 getPendulumGravityRatio A6 | 2 | 0 | 1 | 0 | 
+013862e0 getPendulumAirResistRatio A6 | 2 | 0 | 1 | 0 | 
+013862f0 getPendulumSideFriction A6 | 2 | 0 | 1 | 0 | 
+01388618 getBloodEffectEnableFlag A6 | 2 | 0 | 1 | 0 | 
+01388628 gamecore_sub_01388628 A6 | 2 | 0 | 1 | 0 | 
+01388638 gamecore_sub_01388638 A6 | 2 | 0 | 1 | 0 | 
+01388648 gamecore_sub_01388648 A6 | 2 | 0 | 1 | 0 | 
+01388658 gamecore_sub_01388658 A6 | 2 | 0 | 1 | 0 | 
+01388668 gamecore_sub_01388668 A6 | 2 | 0 | 1 | 0 | 
+01388678 gamecore_sub_01388678 A6 | 2 | 0 | 1 | 0 | 
+01388688 getWeakGlowSpeed A6 | 2 | 0 | 1 | 0 | 
+01388698 getWeakGlowTime A6 | 2 | 0 | 1 | 0 | 
+013886a8 getTrigGlowTime A6 | 2 | 0 | 1 | 0 | 
+013888e0 gamecore_sub_013888E0 A6 | 5 | 0 | 4 | 0 | 
+0138b8e8 gamecore_sub_0138B8E8 A6 | 2 | 0 | 1 | 0 | a1:S7710
+0138f180 gamecore_sub_0138F180 A6 | 5 | 0 | 4 | 0 | 
+0138f978 gamecore_sub_0138F978 A6 | 5 | 0 | 3 | 0 | 
+0139a0f0 setbar A6 | 13 | 0 | 12 | 12 | a0:S7789
+0139a198 SpriteSetStatus A6 | 7 | 0 | 6 | 6 | a0:S7790
+0139a218 Init_TimeFloatInter A6 | 6 | 0 | 5 | 0 | a0:S7791
+0139a230 Update_TimeFloatInter A6 | 10 | 0 | 9 | 9 | a0:S7792
+0139a348 Init_TimeFloatSpeed A6 | 5 | 0 | 4 | 0 | a0:S7797
+0139a360 Update_TimeFloatSpeed A6 | 9 | 0 | 8 | 7 | a0:S7798
+0139a928 ColCont_IsColStatus A6 | 3 | 0 | 2 | 0 | a0:S7806
+0139a9f8 ColCont2_EventAttrReset A6 | 2 | 0 | 1 | 0 | a0:S7809
+013a6fb0 gamecore_sub_013A6FB0 A6 | 4 | 0 | 3 | 0 | 
+013aa390 get_ofst_yaw_nico_sight_on A6 | 2 | 0 | 1 | 0 | a0:S7887
+013aa398 get_ofst_pitch_nico_sight_on A6 | 1 | 0 | 0 | 0 | 
+013aa3a8 get_base_yaw_nico_sight_on A6 | 2 | 0 | 1 | 0 | a0:S7888
+013aa408 get_base_pitch_nico_sight_on A6 | 2 | 0 | 1 | 0 | a0:S7889
+013aa478 get_hope_yaw_nico_sight_on A6 | 2 | 0 | 1 | 0 | a0:S7892
+013aa480 get_hope_pitch_nico_sight_on A6 | 2 | 0 | 1 | 0 | a0:S7893
+013b5360 player_AutoHorseCtrlOff A6 | 3 | 0 | 2 | 0 | 
+013b5a78 player_IsHorseCtrlOff A6 | 3 | 0 | 1 | 0 | 
+013ba560 nico_setPlayerDemoAdditionClothCollisionFloorTable A6 | 14 | 0 | 7 | 0 | 
+013ba5a0 nico_setPlayerDemoAdditionClothCollisionHomeBaseFloor A6 | 14 | 0 | 7 | 0 | 
+013ba5e0 nico_setPlayerDemoAdditionClothCollisionRightFootAndHomeBaseFloor A6 | 15 | 0 | 8 | 0 | 
+013ba628 nico_setPlayerDemoAdditionClothCollisionEvisFloor A6 | 14 | 0 | 7 | 0 | 
+013ba668 nico_setPlayerDemoAdditionClothCollisionRightHand A6 | 14 | 0 | 7 | 0 | 
+013ba6a8 nico_setPlayerDemoAdditionClothCollisionRightHandY A6 | 14 | 0 | 7 | 0 | 
+013ba6e8 nico_setPlayerDemoAdditionClothCollisionHand A6 | 14 | 0 | 7 | 0 | 
+013ba728 nico_setPlayerDemoAdditionClothCollisionLeftHandY A6 | 14 | 0 | 7 | 0 | 
+013bb470 gamecore_sub_013BB470 A6 | 3 | 0 | 2 | 1 | a0:S7955
+013d0aa8 getBossCloudObj A6 | 3 | 0 | 1 | 0 | 
+013d2580 AI_UpdateVelocityXYZ A6 | 21 | 0 | 20 | 21 | a1:S8039 a2:S8040
+013d3e00 AI_UpdateVelocity2 A6 | 3 | 0 | 2 | 20 | 
+013d5958 AIDebug_GetFirstObjOfMyGroup A6 | 1 | 0 | 0 | 0 | 
+013d5960 AIDebug_GetAnimalMode A6 | 1 | 0 | 0 | 0 | 
+013d5968 AIDebug_CheckPlayerParent A6 | 1 | 0 | 0 | 0 | 
+013d5970 AIDebug_SetID A6 | 1 | 0 | 0 | 0 | 
+013d5978 AIDebug_GetAnimalDispType A6 | 1 | 0 | 0 | 0 | 
+013d5980 AIDebug_GetAnimalDispID A6 | 1 | 0 | 0 | 0 | 
+013d5988 AIDebug_GetAdvertiseLoopFlag A6 | 1 | 0 | 0 | 0 | 
+013d5990 AIDebug_GetAdvertisePauseFlag A6 | 1 | 0 | 0 | 0 | 
+013d59a0 getDebugAdvertiseLoopFlag A6 | 1 | 0 | 0 | 0 | 
+013d59a8 getDebugAnimalMode A6 | 1 | 0 | 0 | 0 | 
+013d59b0 getDebugAnimalDispType A6 | 1 | 0 | 0 | 0 | 
+013d59b8 getDebugAnimalDispID A6 | 1 | 0 | 0 | 0 | 
+013e7cb8 Kite_SetKiteObj A6 | 3 | 0 | 2 | 0 | a0:S8268
+013f0e50 setSObjNodeLock A6 | 2 | 0 | 1 | 0 | a0:S8302
+013f62d8 setLoadingCheckFunc A6 | 5 | 0 | 3 | 0 | 
+013fa540 setPlayerStatusDisableFadeCompareSwitch A6 | 3 | 0 | 2 | 0 | 
+013ff158 getMinAmbient A6 | 2 | 0 | 1 | 0 | 
+013ff168 getMaxAmbient A6 | 2 | 0 | 1 | 0 | 
+013ff178 getMinAmbientLine A6 | 2 | 0 | 1 | 0 | 
+013ff188 getMaxAmbientLine A6 | 2 | 0 | 1 | 0 | 
+013ff198 getMinAngle A6 | 2 | 0 | 1 | 0 | 
+013ff1a8 getMaxAngle A6 | 2 | 0 | 1 | 0 | 
+013ff1b8 getMaxLineAngle A6 | 2 | 0 | 1 | 0 | 
+013ff1c8 getMinAmbientWeak A6 | 2 | 0 | 1 | 0 | 
+013ff1d8 getMaxAmbientWeak A6 | 2 | 0 | 1 | 0 | 
+013ff1e8 getMinAmbientLineWeak A6 | 2 | 0 | 1 | 0 | 
+013ff1f8 getMaxAmbientLineWeak A6 | 2 | 0 | 1 | 0 | 
+013ff208 getMinAngleWeak A6 | 2 | 0 | 1 | 0 | 
+013ff218 getMaxAngleWeak A6 | 2 | 0 | 1 | 0 | 
+013ff228 getMaxLineAngleWeak A6 | 2 | 0 | 1 | 0 | 
+013ff238 getMaxFogMulVal A6 | 2 | 0 | 1 | 0 | 
+013ff248 getFogChangeSpeed A6 | 2 | 0 | 1 | 0 | 
+013ff258 getSwordLineWidthMax A6 | 2 | 0 | 1 | 0 | 
+013ff268 getSwordLineChangeSpeed A6 | 2 | 0 | 1 | 0 | 
+013ff278 getSwordLlineChangeThreshold A6 | 2 | 0 | 1 | 0 | 
+013ff288 getBossHPRatioBase A6 | 2 | 0 | 1 | 0 | 
+013ff348 getSwordGlowDistMin A6 | 2 | 0 | 1 | 0 | 
+013ff358 getSwordGlowDistMax A6 | 2 | 0 | 1 | 0 | 
+013ff368 getCollisionGlowSpeed A6 | 2 | 0 | 1 | 0 | 
+013ff378 getCollisionGlowTime A6 | 2 | 0 | 1 | 0 | 
+013ff388 getCollisionPosOffset A6 | 2 | 0 | 1 | 0 | 
+013ff398 gamecore_sub_013FF398 A6 | 2 | 0 | 1 | 0 | a0:S8375
+013ff3a0 gamecore_sub_013FF3A0 A6 | 1 | 0 | 0 | 0 | 
+013ff560 timeAttackTimeScriptEnd A6 | 5 | 0 | 4 | 0 | 
+014020c8 GetTimeAttackTimer A6 | 3 | 0 | 2 | 0 | 
+014020d8 SetTimeAttackTimeFlag A6 | 3 | 0 | 2 | 0 | 
+014020e8 GetTimeAttackTimeLimit A6 | 4 | 0 | 3 | 1 | 
+01402420 CloseTimeAttackMenu A6 | 6 | 0 | 5 | 0 | 
+0140ae28 SetMapLogDispMode A6 | 3 | 0 | 2 | 0 | 
+0140ae68 getLogLineColorR A6 | 2 | 0 | 1 | 0 | 
+0140ae78 getLogLineColorG A6 | 2 | 0 | 1 | 0 | 
+0140ae88 getLogLineColorB A6 | 2 | 0 | 1 | 0 | 
+0140ae98 getLogLineColorA A6 | 2 | 0 | 1 | 0 | 
+01411460 begin_time_interp_camera_dist_to_look_at A6 | 4 | 0 | 3 | 0 | a0:S8480
+01411470 set_stretch_phase_ratio_camera_dist_to_look_at A6 | 2 | 0 | 1 | 0 | a0:S8481
+01411478 get_stretch_phase_ratio_camera_dist_to_look_at A6 | 2 | 0 | 1 | 0 | a0:S8482
+01412a90 get_end_interp_finish_time_camera_pause_rise A6 | 3 | 0 | 2 | 0 | 
+014134a0 get_cam_region_col_attr_camera_place_status A6 | 4 | 0 | 3 | 0 | a0:S8550
+01414e68 is_exist_camera_target_lost_angle A6 | 2 | 0 | 1 | 0 | a0:S8599
+014158b8 is_exist_camera_target_visible_angle A6 | 2 | 0 | 1 | 0 | a0:S8617
+01419898 CAM_is_reach_aim_yaw A6 | 2 | 0 | 1 | 10 | 
+01419938 CAM_is_reach_aim_pitch A6 | 2 | 0 | 1 | 4 | 
+0141a170 CAM_set_clip_max_rot_vel_aim_rot_common A6 | 2 | 0 | 1 | 1 | a0:S8666
+0141a188 CAM_set_yaw_shortest_rot_flag_aim_rot_common A6 | 2 | 0 | 1 | 0 | a0:S8667
+0141a1f0 CAM_is_inside_of_stop_region_aim_rot_common A6 | 2 | 0 | 1 | 0 | a0:S8673
+0141a620 CAM_is_motion_kind_change_target A6 | 2 | 0 | 1 | 0 | a0:S8696
+0141a668 CAM_motion_kind_act_auto_yaw_rot_target A6 | 2 | 0 | 1 | 0 | a0:S8705
+0141a688 CAM_motion_kind_is_accept_follow_rot_motion_target A6 | 2 | 0 | 1 | 0 | a0:S8707
+0141a6e0 CAM_motion_kind_is_mode_lock_target A6 | 2 | 0 | 1 | 0 | a0:S8708
+0141b0f8 CAM_is_use_obstacle_target_ofst_interp_coe A6 | 1 | 0 | 0 | 1 | 
+0141cd70 set_camera_mode A6 | 2 | 0 | 1 | 0 | a0:S8781
+0141cd78 get_cur_camera_mode A6 | 2 | 0 | 1 | 0 | a0:S8782
+0141cd80 get_camera_mode_name A6 | 9 | 0 | 8 | 0 | 
+0141ce30 get_camera_target_group A6 | 2 | 0 | 1 | 0 | a0:S8783
+0141ce50 get_lws_animation_collision_group_cameraman A6 | 2 | 0 | 1 | 0 | a0:S8785
+0141ce70 is_game_camera_mode_now A6 | 2 | 0 | 1 | 0 | a0:S8792
+0141cea0 change_camera_target A6 | 2 | 0 | 1 | 0 | a0:S8799
+0141d4b0 get_main_cameraman_id A6 | 3 | 0 | 1 | 0 | 
+0141d4c0 is_main_cameraman_exist A6 | 3 | 0 | 1 | 0 | 
+0141d4d8 get_total_cameraman A6 | 3 | 0 | 1 | 0 | 
+0141e630 get_debug_camera_view_angle A6 | 3 | 0 | 2 | 0 | 
+0141e640 get_debug_camera_view_angle_pointer A6 | 2 | 0 | 1 | 0 | 
+0141e650 is_disp_game_camera_model_ok A6 | 3 | 0 | 1 | 0 | 
+0141e660 is_disp_game_camera_model_ok_pointer A6 | 2 | 0 | 1 | 0 | 
+0141e670 get_debug_camera_dist_to_look_at_pointer A6 | 2 | 0 | 1 | 0 | 
+0141e680 set_debug_camera_move_diff A6 | 5 | 0 | 3 | 0 | 
+01424f78 jack_game_camera A6 | 2 | 0 | 1 | 0 | a0:S8854
+01425020 is_game_camera_standby_ok A6 | 2 | 0 | 1 | 0 | a0:S8857
+014250f0 get_look_lws_anime_camera_flag A6 | 2 | 0 | 1 | 0 | 
+0142c108 get_cur_base_mode_condition_game_camera_param_manager A6 | 2 | 0 | 1 | 0 | a0:S8972
+0142c110 get_cur_base_mode_manager_game_camera_param_manager A6 | 2 | 0 | 1 | 0 | a0:S8973
+0142c8b0 gamecore_sub_0142C8B0 A6 | 17 | 0 | 16 | 3 | a0:S8989 a1:S8990 a2:S8991 a3:S8992 t2:S8993
+01431fd0 setPassageCallBack A6 | 3 | 0 | 2 | 0 | a0:S9028
+014327d0 useTempAttain A6 | 3 | 0 | 2 | 0 | a0:S9061
+014327f8 getWayForRoute A6 | 2 | 0 | 1 | 0 | a0:S9062
+01432800 getLastAttainUpdate A6 | 2 | 0 | 1 | 0 | a0:S9063
+014359e0 getUserPathExMode A6 | 2 | 0 | 1 | 0 | a0:S9116
+01435a30 getPPointPasasgeNum A6 | 3 | 0 | 2 | 0 | 
+01435b28 changedDPGroupID A6 | 3 | 0 | 2 | 0 | a1:S9123
+01435b50 setGpCalcDist A6 | 2 | 0 | 1 | 0 | a0:S9124
+01437b80 _getExecBaseMoveWork A6 | 2 | 0 | 1 | 0 | a0:S9153
+0143d5b8 setRouteAttackBirdCtrlWork A6 | 3 | 0 | 2 | 0 | a0:S9191
+01440f40 getChkColWidth A6 | 2 | 0 | 1 | 0 | a0:S9218
+01441a68 chkGazeTool A6 | 3 | 0 | 1 | 0 | 
+014454a8 setDashHumanCtrlWork A6 | 2 | 0 | 1 | 0 | a0:S7758
+01446120 chkMoveAngle2 A6 | 1 | 0 | 0 | 2 | 
+01449830 setAttainMotScaleSlowLegCtrlWork A6 | 2 | 0 | 1 | 0 | a0:S9302
+0144cd48 setMiddleTargetWormCtrlWork A6 | 2 | 0 | 1 | 0 | a0:S9330
+0144cdd8 setAcceleParamWormCtrlWork A6 | 3 | 0 | 2 | 0 | a0:S9339
+0144cdf0 getBuryingWormCtrlWork A6 | 2 | 0 | 1 | 0 | a0:S9341
+01456378 setConditionResultBoss A6 | 3 | 0 | 2 | 0 | 
+01456388 setConditionResultHorse A6 | 3 | 0 | 2 | 0 | 
+01456398 SCRConditionResultBoss A6 | 3 | 0 | 1 | 0 | 
+014563a8 SCRConditionResultHorse A6 | 3 | 0 | 1 | 0 | 
