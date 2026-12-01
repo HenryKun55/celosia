@@ -7,6 +7,10 @@ and the **readers** (the display walk, both light pass bodies, the draw loop) ta
 flags from it. Item 3 (the geometry's +0x260 writers) is started as an audit table (section 7). Base: T4's head
 18c10e9 (main bfd5295 + wip/t4 cherry-picked). "Native" as T3 / T4 define it. No console measurement; no speed claim.
 
+T4's host shown table is off by default in this branch (`SOTC_T4SHOWN=1` opts in): T4's p2 check counted 1 / 4 / 2
+differences (ride / lake / shrine), all "host 1 guest 0"; section 7 names the writer (docs/decomp_t4.md section 7). T4b
+does not use the shown table.
+
 Switches (getenv, every build, release too): `SOTC_T4B=0` (kill switch: the readers read the guest words as T4 did,
 the writers keep no record), `SOTC_T4B_CHECK=1` (every field taken from a record compared with the guest word it
 replaces, `[t4bchk]` lines, counters in `[t4b]`), `SOTC_T4B_LOG=1` (`[t4b]` every 600 walks). Proof lines once a run:
@@ -153,7 +157,7 @@ _013E.., _0141.., _0142.., nico_SmallKiteMinoStart: zero stores and whole values
 | manager_sub_010F5058 (the light pass's parent loop) | 0x10f5224 | bit 3 copied from the parent's geometry (native: lightPass / lightPassD1's put64) |
 | InitLayoutObjMatrix | 0x10f589c | bit 9 (0x200) toggled (= !bit 9; mask in s2) |
 | gamecore_sub_01354040 | 0x135409c | bit 4 (0x10) = s2 & 1 (mask -0x11) |
-| manager_sub_01096C18 (model display class init) | 0x1096d34 / 0x1096d94 / 0x1096dc4 / 0x1096efc | three masks cleared; bit 1 (0x2); bit 2 (0x4); 0x400 cleared (-0x401) and more masks |
+| manager_sub_01096C18 (the rest of modelInitDispModelClass 0x1096b88, which branches into it; reached from the geometry set-up manager_sub_010EF930) | 0x1096d34 / 0x1096d94 / 0x1096dc4 / 0x1096efc | bits 1-3 cleared; bit 1 (0x2); bit 2 (0x4); then bits 4, 5, 6, 7, **8**, 10 cleared (masks -0x11, -0x21, -0x41, -0x81, -0x101, -0x401) before the `sd` at 0x1096efc: **the writer that clears bit 8 outside the walk** (T4 p2's shown check: host 1 guest 0) |
 | CAM_set_target_display_flag | 0x141a7a0 | bit 10 (0x400) = (a1 == 0) (mask -0x401; the object's class looked up by GetLayoutClass) |
 | gamecore_sub_01354158 (a colossus routine's loop) | 0x135416c / 0x13541c0 | bit 7 (0x80, mask -0x81) \| s5; bit 6 (0x40, mask -0x41) \| s7 (s5 / s7 set before the chunk: values not traced) |
 | gamecore_sub_01359D50 | 0x1359d70 | bit 4 (0x10) cleared (mask -0x11) |

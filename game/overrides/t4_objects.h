@@ -22,12 +22,13 @@ namespace t4
         static const int v = []() { const char *e = std::getenv("SOTC_T4"); return (e && e[0] == '0') ? 0 : 1; }();
         return v != 0;
     }
-    // SOTC_T4SHOWN=0: only the shown table off (the walk reads the guest bit 8 of +0x260 as on main). The bit has ~49
-    // PS2 writers of the whole 64-bit word (object creation among them): if the check counts a difference, this part
-    // goes off by default (docs/decomp_t4.md).
+    // The host shown table: OFF by default (T4 p2's checks counted 1 / 4 / 2 differences on ride / lake / shrine, all
+    // "host 1 guest 0": a PS2 writer clears bit 8 of the geometry's +0x260 behind the walk, the model display class init
+    // manager_sub_01096C18 among them, docs/decomp_t4.md section 7); SOTC_T4SHOWN=1 opts in (the walk then reads the
+    // table instead of bit 8).
     inline bool shownOn()
     {
-        static const int v = []() { const char *e = std::getenv("SOTC_T4SHOWN"); return (e && e[0] == '0') ? 0 : 1; }();
+        static const int v = []() { const char *e = std::getenv("SOTC_T4SHOWN"); return (e && e[0] == '1') ? 1 : 0; }();
         return v != 0;
     }
     // SOTC_T4_CHECK=1: every host read compared with the guest word it replaces (the guest words still written).

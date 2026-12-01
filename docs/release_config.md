@@ -80,7 +80,7 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_T1GC=1` | round T1b: opt in to T1's heap policy (the garbage pass only around disc reads, after a failed allocation, or forced) instead of every frame; off by default (it let one allocation return 0 in a T1 ride) | no |
 | `SOTC_T1LOOP=1` | round T1b: the carriers as coroutines on the game thread (with the B1-B10 carrier switches on); off by default: 1 of 4 Vita3K boots with it hung at frame 138 | no |
 | `SOTC_T4=0` | round T4 (docs/decomp_t4.md): the walk reads the clip result from the record and the shown bit from the geometry's +0x260 again (no host shown table); list 2's keys still come from the host list 1 (the same floats by construction) | no |
-| `SOTC_T4SHOWN=0` | round T4: only the host shown table off (the walk reads bit 8 of the geometry's +0x260 as before) | no |
+| `SOTC_T4SHOWN=1` | round T4: opt in to the host shown table (off by default since T4's p2 check counted 1-4 differences a route, all host 1 guest 0: a PS2 writer clears bit 8 of the geometry's +0x260; docs/decomp_t4.md section 7); without it the walk reads bit 8 as before | no |
 | `SOTC_T4B=0` | round T4b (docs/decomp_t4b.md): the display walk, the light pass and the draw loop read the layout objects' class, +0x140 / +0x144 and the +0x1B6..+0x1B8 bytes from guest RAM again (the PS2 view) and the writers keep no host object records | no |
 | `SOTC_T4B_CHECK=1` | round T4b's check (getenv, release too): every field taken from a host object record compared with the guest word it replaces (`[t4bchk]`, counters in `[t4b]` every 600 walks; `SOTC_T4B_LOG=1` the counters alone); costs a guest read per field | no |
 

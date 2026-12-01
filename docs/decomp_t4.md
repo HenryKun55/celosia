@@ -7,7 +7,7 @@ what T3 says (no rdram / guest address arithmetic, no R5900Context, no READ / WR
 vu::, no guest calls, no DMA chain, data in host structs). Base: main 6eaa356. Time-boxed round (~70 min): survey, a
 first slice, the check; the Vita3K runs are the coordinator's (section 6).
 
-Kill switches (getenv, every build): `SOTC_T4=0` (all of T4), `SOTC_T4SHOWN=0` (only the shown table). Check:
+Kill switches (getenv, every build): `SOTC_T4=0` (all of T4); the shown table is opt-in since the p2 validation (`SOTC_T4SHOWN=1`, section 7). Check:
 `SOTC_T4_CHECK=1` (`[t4chk]` lines, counters in `[t4]`). Counters: `SOTC_T4_LOG=1` (`[t4]` every 600 walks; proof line
 `[t4] on 1 shown 1 check 0` once a run).
 
@@ -63,8 +63,8 @@ and the next guest call or the loop's next-object step writes v0 first.
 Still PS2 (and why): everything else in section 1. The guest words T4 now reads from host are still **written**
 because they keep PS2 readers: record +0x20..+0x37 (draw callbacks, shadows), node +4 (AddSortObj on a publication /
 list 2 fallback, late95), geo +0x260 bit 8 (49 whole-word writers / 31 readers in recompiled code). The shown table
-is therefore a host copy of a word PS2 code can also write (object creation resets it): `SOTC_T4SHOWN=0` exists for
-the case the check finds a difference.
+is therefore a host copy of a word PS2 code can also write (object creation resets it): the p2 check found such
+differences (section 7), so it is off by default (`SOTC_T4SHOWN=1` opts in).
 
 ## 3. The check (SOTC_T4_CHECK=1)
 
@@ -129,4 +129,18 @@ code: object creation and the layout class init (`manager_sub_010EFD08`), `updat
 Scratch (the agent is sandboxed to its worktree): `<worktree>/build/agent-scratch/t4/` with `build.sh <tag>` (rsync
 snapshot -> `src/`, configure once, `vita/`), `finish.sh` (waits for p0, builds p2 = this branch, writes
 `gates-p2.txt`), the Vita3K kit adapted from T1 (`setup_tree.sh`, `v3k.sh`, `run.sh`, `chain.sh`, `watchdog.sh`, the
-route inputs and a copy of the console memcard). Results: (to be filled by the runs).
+route inputs and a copy of the console memcard). Results: section 7.
+
+## 7. T4 p2 validation (coordinator's runs, 2026-12-01)
+
+Runs cR / cL / cS (ride7 / lake6 / shrine, Load Game boots) with SOTC_T4_CHECK=1: clip, key, link and draw 0 bad over
+0.25-2.3 M checks each. **shown: bad 1 (cR), 4 (cL), 2 (cS)**, every one "host 1 guest 0" (7 distinct geometries): a PS2
+writer clears bit 8 of the geometry's +0x260 while the host table keeps 1. xR (SOTC_T4SHOWN=0): all 0 bad. 0 Unhandled
+in 6 runs; pictures normal.
+
+Decision: the host shown table is **off by default** (round T4b's branch, t4_objects.h `shownOn`); `SOTC_T4SHOWN=1` opts
+in. The bit-8 clearer outside the walk found by T4b's audit (docs/decomp_t4b.md section 7): manager_sub_01096C18, the
+model display class init reached from the geometry set-up (manager_sub_010EF930 -> modelInitDispModelClass), clears
+bits 4-8 and 10 (masks -0x11, -0x21, -0x41, -0x81, -0x101, -0x401) before its `sd` at 0x1096efc. Feeding the table from
+that writer (or keying it to T4b's object records, which that set-up resets) is what would make it exact; not done.
+
