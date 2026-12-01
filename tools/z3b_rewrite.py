@@ -780,7 +780,12 @@ def main():
                 gt = open(os.path.join(a.runner, g + '.cpp')).read()
                 # a generated body that can reach the scheduler (a call, a jump, a loop checkpoint) cannot run on a context of
                 # its own: a thread switch would return through it (z3_check.cpp runs such a function's native instead)
-                f['gensafe'] = not GEN_UNSAFE.search(gt)
+                # nor one that uses the stack: its frame would land on the 2 KB gap below the thread's sp, where a lifted
+                # caller's own guest frames can live (the lifted code keeps sp in a local)
+                body = gt[gt.index('{'):] if '{' in gt else gt
+                # nor X1's stub (its lifted copy would call back into the typed path)
+                f['gensafe'] = not GEN_UNSAFE.search(gt) and not re.search(r'rc_29|ctx, 29\)', body) and not any(p == 'sp' for t, p in sig[2]) \
+                    and g not in dead
         if why:
             if n in z2names:
                 print('z3b_rewrite: Z2 function %s not convertible: %s' % (n, why), file=sys.stderr)

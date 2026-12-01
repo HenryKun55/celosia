@@ -1988,7 +1988,7 @@ uint32_t GetJudgeVolumeClassWorkSize(PS2Runtime *rt, uint64_t a0)
 
 uint32_t setDefaultMenuControlButton(PS2Runtime *rt)
 {
-    static Fn s_fn{"setDefaultMenuControlButton", &setDefaultMenuControlButton_0x1113ae8, kRetSx, &g_a1Typed, true};
+    static Fn s_fn{"setDefaultMenuControlButton", &setDefaultMenuControlButton_0x1113ae8, kRetSx, &g_a1Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setDefaultMenuControlButton();
@@ -2006,7 +2006,7 @@ uint32_t setDefaultMenuControlButton(PS2Runtime *rt)
 
 uint32_t demoscrCheckDemoFinish(PS2Runtime *rt)
 {
-    static Fn s_fn{"demoscrCheckDemoFinish", &demoscrCheckDemoFinish_0x134c838, kRetSx, &g_a1Typed, true};
+    static Fn s_fn{"demoscrCheckDemoFinish", &demoscrCheckDemoFinish_0x134c838, kRetSx, &g_a1Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::demoscrCheckDemoFinish();
@@ -2062,7 +2062,7 @@ uint32_t getArrowWaterSize(PS2Runtime *rt, uint32_t a0)
 
 void memprintf(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
-    static Fn s_fn{"memprintf", &memprintf_0x103ff8, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"memprintf", &memprintf_0x103ff8, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2089,7 +2089,7 @@ void memprintf(PS2Runtime *rt, float f12, float f13, float f14, float f15, float
 
 void imemprintf(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
-    static Fn s_fn{"imemprintf", &imemprintf_0x104040, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"imemprintf", &imemprintf_0x104040, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2116,7 +2116,7 @@ void imemprintf(PS2Runtime *rt, float f12, float f13, float f14, float f15, floa
 
 void PutString(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
-    static Fn s_fn{"PutString", &PutString_0x105948, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"PutString", &PutString_0x105948, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2143,7 +2143,7 @@ void PutString(PS2Runtime *rt, float f12, float f13, float f14, float f15, float
 
 void PutStringS(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
-    static Fn s_fn{"PutStringS", &PutStringS_0x105990, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"PutStringS", &PutStringS_0x105990, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2170,7 +2170,7 @@ void PutStringS(PS2Runtime *rt, float f12, float f13, float f14, float f15, floa
 
 uint64_t sub_00108D10(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2)
 {
-    static Fn s_fn{"sub_00108D10", &sub_00108D10_0x108d10, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"sub_00108D10", &sub_00108D10_0x108d10, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sub_00108D10(a0, z2::S0360{a1}, a2);
@@ -2191,7 +2191,7 @@ uint64_t sub_00108D10(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2)
 
 void sub_00116C58(PS2Runtime *rt)
 {
-    static Fn s_fn{"sub_00116C58", &sub_00116C58_0x116c58, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"sub_00116C58", &sub_00116C58_0x116c58, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2230,7 +2230,7 @@ uint64_t ps2___fpcmp_parts_d(PS2Runtime *rt, uint64_t a0, uint32_t a1)
 
 uint64_t iosCdStSectorAlignSkip(PS2Runtime *rt)
 {
-    static Fn s_fn{"iosCdStSectorAlignSkip", &iosCdStSectorAlignSkip_0x1acf60, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"iosCdStSectorAlignSkip", &iosCdStSectorAlignSkip_0x1acf60, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosCdStSectorAlignSkip();
@@ -2311,7 +2311,7 @@ uint32_t iosSprToMemDmaAdrCopy(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_
 
 uint64_t kernel_sub_001B4120(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
-    static Fn s_fn{"kernel_sub_001B4120", &kernel_sub_001B4120_0x1b4120, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"kernel_sub_001B4120", &kernel_sub_001B4120_0x1b4120, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::kernel_sub_001B4120(f12, f13, f14, f15, f16, f17, f18, f19);
@@ -2337,7 +2337,7 @@ uint64_t kernel_sub_001B4120(PS2Runtime *rt, float f12, float f13, float f14, fl
 
 uint32_t PopQuaternion(PS2Runtime *rt)
 {
-    static Fn s_fn{"PopQuaternion", &PopQuaternion_0x1bbc08, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"PopQuaternion", &PopQuaternion_0x1bbc08, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::PopQuaternion();
@@ -2355,7 +2355,7 @@ uint32_t PopQuaternion(PS2Runtime *rt)
 
 float iosGetACosf(PS2Runtime *rt, float f12)
 {
-    static Fn s_fn{"iosGetACosf", &iosGetACosf_0x1be260, kRetF, &g_a2Typed, true};
+    static Fn s_fn{"iosGetACosf", &iosGetACosf_0x1be260, kRetF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGetACosf(f12);
@@ -2374,7 +2374,7 @@ float iosGetACosf(PS2Runtime *rt, float f12)
 
 uint32_t iosDlGetCreateAdrs(PS2Runtime *rt)
 {
-    static Fn s_fn{"iosDlGetCreateAdrs", &iosDlGetCreateAdrs_0x1c0458, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"iosDlGetCreateAdrs", &iosDlGetCreateAdrs_0x1c0458, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosDlGetCreateAdrs();
@@ -2392,7 +2392,7 @@ uint32_t iosDlGetCreateAdrs(PS2Runtime *rt)
 
 uint32_t getVIntrCnt(PS2Runtime *rt)
 {
-    static Fn s_fn{"getVIntrCnt", &getVIntrCnt_0x1c7d98, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getVIntrCnt", &getVIntrCnt_0x1c7d98, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getVIntrCnt();
@@ -2410,7 +2410,7 @@ uint32_t getVIntrCnt(PS2Runtime *rt)
 
 uint32_t setVIntrBaseTime(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"setVIntrBaseTime", &setVIntrBaseTime_0x1c7db0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"setVIntrBaseTime", &setVIntrBaseTime_0x1c7db0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setVIntrBaseTime(z2::S2029{a0});
@@ -2429,7 +2429,7 @@ uint32_t setVIntrBaseTime(PS2Runtime *rt, uint32_t a0)
 
 uint64_t iosGetFontDataWithSJIS(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2)
 {
-    static Fn s_fn{"iosGetFontDataWithSJIS", &iosGetFontDataWithSJIS_0x1c91f8, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"iosGetFontDataWithSJIS", &iosGetFontDataWithSJIS_0x1c91f8, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGetFontDataWithSJIS(a0, a1, a2);
@@ -2469,7 +2469,7 @@ uint64_t iosGetFontIDWithSJIS(PS2Runtime *rt, uint64_t a0)
 
 uint32_t kernel_sub_001D1420(PS2Runtime *rt)
 {
-    static Fn s_fn{"kernel_sub_001D1420", &kernel_sub_001D1420_0x1d1420, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"kernel_sub_001D1420", &kernel_sub_001D1420_0x1d1420, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::kernel_sub_001D1420();
@@ -2487,7 +2487,7 @@ uint32_t kernel_sub_001D1420(PS2Runtime *rt)
 
 uint64_t kernel_sub_001D15B8(PS2Runtime *rt)
 {
-    static Fn s_fn{"kernel_sub_001D15B8", &kernel_sub_001D15B8_0x1d15b8, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"kernel_sub_001D15B8", &kernel_sub_001D15B8_0x1d15b8, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::kernel_sub_001D15B8();
@@ -2505,7 +2505,7 @@ uint64_t kernel_sub_001D15B8(PS2Runtime *rt)
 
 uint64_t vab_get_splitchunk(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"vab_get_splitchunk", &vab_get_splitchunk_0x1da330, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"vab_get_splitchunk", &vab_get_splitchunk_0x1da330, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::vab_get_splitchunk(a0);
@@ -2524,7 +2524,7 @@ uint64_t vab_get_splitchunk(PS2Runtime *rt, uint64_t a0)
 
 uint64_t kernel_sub_001DB418(PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
-    static Fn s_fn{"kernel_sub_001DB418", &kernel_sub_001DB418_0x1db418, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"kernel_sub_001DB418", &kernel_sub_001DB418_0x1db418, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::kernel_sub_001DB418(a0, a1);
@@ -2569,7 +2569,7 @@ a1::RetVF GAMEUTIL_is_yaw_pitch_get_direction(PS2Runtime *rt, uint32_t a0)
 
 void entrymanager(PS2Runtime *rt)
 {
-    static Fn s_fn{"entrymanager", &entrymanager_0x1082ed0, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"entrymanager", &entrymanager_0x1082ed0, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2588,7 +2588,7 @@ void entrymanager(PS2Runtime *rt)
 
 a1::RetVF reset_double_spring_interp_cntrl(PS2Runtime *rt, uint32_t a0, float f12)
 {
-    static Fn s_fn{"reset_double_spring_interp_cntrl", &reset_double_spring_interp_cntrl_0x1084590, kRetVF, &g_a2Typed, true};
+    static Fn s_fn{"reset_double_spring_interp_cntrl", &reset_double_spring_interp_cntrl_0x1084590, kRetVF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2614,7 +2614,7 @@ a1::RetVF reset_double_spring_interp_cntrl(PS2Runtime *rt, uint32_t a0, float f1
 
 uint32_t setShadowEffect(PS2Runtime *rt)
 {
-    static Fn s_fn{"setShadowEffect", &setShadowEffect_0x10871c8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"setShadowEffect", &setShadowEffect_0x10871c8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setShadowEffect();
@@ -2632,7 +2632,7 @@ uint32_t setShadowEffect(PS2Runtime *rt)
 
 uint32_t fsEffectDefault(PS2Runtime *rt)
 {
-    static Fn s_fn{"fsEffectDefault", &fsEffectDefault_0x1088e58, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"fsEffectDefault", &fsEffectDefault_0x1088e58, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::fsEffectDefault();
@@ -2650,7 +2650,7 @@ uint32_t fsEffectDefault(PS2Runtime *rt)
 
 void deleteFsEffect(PS2Runtime *rt)
 {
-    static Fn s_fn{"deleteFsEffect", &deleteFsEffect_0x1089118, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"deleteFsEffect", &deleteFsEffect_0x1089118, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2669,7 +2669,7 @@ void deleteFsEffect(PS2Runtime *rt)
 
 void deleteFogEffect(PS2Runtime *rt)
 {
-    static Fn s_fn{"deleteFogEffect", &deleteFogEffect_0x1089270, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"deleteFogEffect", &deleteFogEffect_0x1089270, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2688,7 +2688,7 @@ void deleteFogEffect(PS2Runtime *rt)
 
 uint32_t manager_sub_01089288(PS2Runtime *rt)
 {
-    static Fn s_fn{"manager_sub_01089288", &manager_sub_01089288_0x1089288, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01089288", &manager_sub_01089288_0x1089288, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_01089288();
@@ -2706,7 +2706,7 @@ uint32_t manager_sub_01089288(PS2Runtime *rt)
 
 a1::RetVF getFogFactor0(PS2Runtime *rt)
 {
-    static Fn s_fn{"getFogFactor0", &getFogFactor0_0x1089b70, kRetVF, &g_a2Typed, true};
+    static Fn s_fn{"getFogFactor0", &getFogFactor0_0x1089b70, kRetVF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2730,7 +2730,7 @@ a1::RetVF getFogFactor0(PS2Runtime *rt)
 
 uint32_t ModelDispGetWorkSize(PS2Runtime *rt)
 {
-    static Fn s_fn{"ModelDispGetWorkSize", &ModelDispGetWorkSize_0x1099a00, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"ModelDispGetWorkSize", &ModelDispGetWorkSize_0x1099a00, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::ModelDispGetWorkSize();
@@ -2748,7 +2748,7 @@ uint32_t ModelDispGetWorkSize(PS2Runtime *rt)
 
 void ptclCounterInit(PS2Runtime *rt)
 {
-    static Fn s_fn{"ptclCounterInit", &ptclCounterInit_0x109a4c8, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"ptclCounterInit", &ptclCounterInit_0x109a4c8, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2767,7 +2767,7 @@ void ptclCounterInit(PS2Runtime *rt)
 
 void manager_sub_0109ACF8(PS2Runtime *rt)
 {
-    static Fn s_fn{"manager_sub_0109ACF8", &manager_sub_0109ACF8_0x109acf8, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_0109ACF8", &manager_sub_0109ACF8_0x109acf8, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2786,7 +2786,7 @@ void manager_sub_0109ACF8(PS2Runtime *rt)
 
 void manager_sub_0109AD00(PS2Runtime *rt)
 {
-    static Fn s_fn{"manager_sub_0109AD00", &manager_sub_0109AD00_0x109ad00, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_0109AD00", &manager_sub_0109AD00_0x109ad00, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2805,7 +2805,7 @@ void manager_sub_0109AD00(PS2Runtime *rt)
 
 uint32_t shadowGetWorkSize(PS2Runtime *rt)
 {
-    static Fn s_fn{"shadowGetWorkSize", &shadowGetWorkSize_0x109deb0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"shadowGetWorkSize", &shadowGetWorkSize_0x109deb0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::shadowGetWorkSize();
@@ -2823,7 +2823,7 @@ uint32_t shadowGetWorkSize(PS2Runtime *rt)
 
 void zFogInit(PS2Runtime *rt)
 {
-    static Fn s_fn{"zFogInit", &zFogInit_0x10ac470, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"zFogInit", &zFogInit_0x10ac470, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2842,7 +2842,7 @@ void zFogInit(PS2Runtime *rt)
 
 uint32_t get_type_parameter_segment_motion_ik_base(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_type_parameter_segment_motion_ik_base", &get_type_parameter_segment_motion_ik_base_0x10b92c0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_type_parameter_segment_motion_ik_base", &get_type_parameter_segment_motion_ik_base_0x10b92c0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_type_parameter_segment_motion_ik_base(a0);
@@ -2861,7 +2861,7 @@ uint32_t get_type_parameter_segment_motion_ik_base(PS2Runtime *rt, uint32_t a0)
 
 uint64_t request_end_motion_ik_interest(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"request_end_motion_ik_interest", &request_end_motion_ik_interest_0x10ba120, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"request_end_motion_ik_interest", &request_end_motion_ik_interest_0x10ba120, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::request_end_motion_ik_interest(z2::S3657{a0});
@@ -2880,7 +2880,7 @@ uint64_t request_end_motion_ik_interest(PS2Runtime *rt, uint32_t a0)
 
 uint32_t getSizeGazeIKWork(PS2Runtime *rt)
 {
-    static Fn s_fn{"getSizeGazeIKWork", &getSizeGazeIKWork_0x10ba7a0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getSizeGazeIKWork", &getSizeGazeIKWork_0x10ba7a0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getSizeGazeIKWork();
@@ -2898,7 +2898,7 @@ uint32_t getSizeGazeIKWork(PS2Runtime *rt)
 
 uint64_t GetAnimationDefClass(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"GetAnimationDefClass", &GetAnimationDefClass_0x10bb060, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"GetAnimationDefClass", &GetAnimationDefClass_0x10bb060, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetAnimationDefClass(a0);
@@ -2917,7 +2917,7 @@ uint64_t GetAnimationDefClass(PS2Runtime *rt, uint64_t a0)
 
 void manager_sub_010BB208(PS2Runtime *rt)
 {
-    static Fn s_fn{"manager_sub_010BB208", &manager_sub_010BB208_0x10bb208, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_010BB208", &manager_sub_010BB208_0x10bb208, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -2936,7 +2936,7 @@ void manager_sub_010BB208(PS2Runtime *rt)
 
 uint32_t RequestCharacterMotionShiftFunc(PS2Runtime *rt, uint64_t a0, uint32_t a1)
 {
-    static Fn s_fn{"RequestCharacterMotionShiftFunc", &RequestCharacterMotionShiftFunc_0x10c1530, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"RequestCharacterMotionShiftFunc", &RequestCharacterMotionShiftFunc_0x10c1530, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::RequestCharacterMotionShiftFunc(a0, a1);
@@ -2956,7 +2956,7 @@ uint32_t RequestCharacterMotionShiftFunc(PS2Runtime *rt, uint64_t a0, uint32_t a
 
 uint32_t SetCharacterObjControlCallBackFunc(PS2Runtime *rt, uint64_t a0, uint32_t a1)
 {
-    static Fn s_fn{"SetCharacterObjControlCallBackFunc", &SetCharacterObjControlCallBackFunc_0x10c1d08, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"SetCharacterObjControlCallBackFunc", &SetCharacterObjControlCallBackFunc_0x10c1d08, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetCharacterObjControlCallBackFunc(a0, a1);
@@ -2976,7 +2976,7 @@ uint32_t SetCharacterObjControlCallBackFunc(PS2Runtime *rt, uint64_t a0, uint32_
 
 uint64_t SetInertiaRotInterpMode(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"SetInertiaRotInterpMode", &SetInertiaRotInterpMode_0x10c29a0, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"SetInertiaRotInterpMode", &SetInertiaRotInterpMode_0x10c29a0, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetInertiaRotInterpMode(a0);
@@ -2995,7 +2995,7 @@ uint64_t SetInertiaRotInterpMode(PS2Runtime *rt, uint64_t a0)
 
 uint64_t charrootdyn_getSlideCollisionJudgeCBArg(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2)
 {
-    static Fn s_fn{"charrootdyn_getSlideCollisionJudgeCBArg", &charrootdyn_getSlideCollisionJudgeCBArg_0x10dc898, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"charrootdyn_getSlideCollisionJudgeCBArg", &charrootdyn_getSlideCollisionJudgeCBArg_0x10dc898, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::charrootdyn_getSlideCollisionJudgeCBArg(a0, z2::S4132{a1}, a2);
@@ -3092,7 +3092,7 @@ uint64_t GetGlobalLightClass(PS2Runtime *rt, uint64_t a0)
 
 uint64_t GetAmbientLightClass(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"GetAmbientLightClass", &GetAmbientLightClass_0x10f9508, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"GetAmbientLightClass", &GetAmbientLightClass_0x10f9508, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetAmbientLightClass(a0);
@@ -3263,7 +3263,7 @@ void scriptIntrSegInit(PS2Runtime *rt)
 
 uint64_t GetScriptAnimationClass(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"GetScriptAnimationClass", &GetScriptAnimationClass_0x110a838, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"GetScriptAnimationClass", &GetScriptAnimationClass_0x110a838, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScriptAnimationClass(a0);
@@ -3282,7 +3282,7 @@ uint64_t GetScriptAnimationClass(PS2Runtime *rt, uint64_t a0)
 
 uint32_t SetScriptAnimationObjChildEntryGroup(PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
-    static Fn s_fn{"SetScriptAnimationObjChildEntryGroup", &SetScriptAnimationObjChildEntryGroup_0x110a8e0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"SetScriptAnimationObjChildEntryGroup", &SetScriptAnimationObjChildEntryGroup_0x110a8e0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetScriptAnimationObjChildEntryGroup(a0, a1);
@@ -3302,7 +3302,7 @@ uint32_t SetScriptAnimationObjChildEntryGroup(PS2Runtime *rt, uint32_t a0, uint3
 
 uint32_t SetScariptAnimationObjMotSyncSlotId(PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
-    static Fn s_fn{"SetScariptAnimationObjMotSyncSlotId", &SetScariptAnimationObjMotSyncSlotId_0x110bb30, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"SetScariptAnimationObjMotSyncSlotId", &SetScariptAnimationObjMotSyncSlotId_0x110bb30, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetScariptAnimationObjMotSyncSlotId(a0, a1);
@@ -3343,7 +3343,7 @@ uint32_t SetScriptCharacterObjReleaseCallBackFunc(PS2Runtime *rt, uint32_t a0, u
 
 uint64_t GetScrLwsOriClass(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"GetScrLwsOriClass", &GetScrLwsOriClass_0x110d868, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"GetScrLwsOriClass", &GetScrLwsOriClass_0x110d868, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScrLwsOriClass(a0);
@@ -3425,7 +3425,7 @@ a1::RetVF SpriteMenuIsFadeCheckSelectLayer(PS2Runtime *rt, uint32_t a0)
 
 uint64_t GetScriptSpriteMenuClass(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"GetScriptSpriteMenuClass", &GetScriptSpriteMenuClass_0x11119b8, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"GetScriptSpriteMenuClass", &GetScriptSpriteMenuClass_0x11119b8, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScriptSpriteMenuClass(a0);
@@ -3444,7 +3444,7 @@ uint64_t GetScriptSpriteMenuClass(PS2Runtime *rt, uint64_t a0)
 
 uint32_t SpriteMenuSetLayerPriority(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2)
 {
-    static Fn s_fn{"SpriteMenuSetLayerPriority", &SpriteMenuSetLayerPriority_0x1111e98, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"SpriteMenuSetLayerPriority", &SpriteMenuSetLayerPriority_0x1111e98, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetLayerPriority(a0, a1, a2);
@@ -3465,7 +3465,7 @@ uint32_t SpriteMenuSetLayerPriority(PS2Runtime *rt, uint32_t a0, uint32_t a1, ui
 
 uint32_t SpriteMenuGetSelectLayer(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"SpriteMenuGetSelectLayer", &SpriteMenuGetSelectLayer_0x1112ba0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"SpriteMenuGetSelectLayer", &SpriteMenuGetSelectLayer_0x1112ba0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuGetSelectLayer(a0);
@@ -3484,7 +3484,7 @@ uint32_t SpriteMenuGetSelectLayer(PS2Runtime *rt, uint32_t a0)
 
 uint32_t SpriteMenuGetPadEvent(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"SpriteMenuGetPadEvent", &SpriteMenuGetPadEvent_0x1112bb8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"SpriteMenuGetPadEvent", &SpriteMenuGetPadEvent_0x1112bb8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuGetPadEvent(a0);
@@ -3574,7 +3574,7 @@ a1::RetVF SpriteMenuGetFadeByLayer(PS2Runtime *rt, uint32_t a0, uint32_t a1)
 
 uint64_t GetScriptSpriteClass(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"GetScriptSpriteClass", &GetScriptSpriteClass_0x1114238, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"GetScriptSpriteClass", &GetScriptSpriteClass_0x1114238, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScriptSpriteClass(a0);
@@ -3593,7 +3593,7 @@ uint64_t GetScriptSpriteClass(PS2Runtime *rt, uint64_t a0)
 
 uint64_t GetSubLinkClass(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"GetSubLinkClass", &GetSubLinkClass_0x1114490, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"GetSubLinkClass", &GetSubLinkClass_0x1114490, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetSubLinkClass(a0);
@@ -3612,7 +3612,7 @@ uint64_t GetSubLinkClass(PS2Runtime *rt, uint64_t a0)
 
 uint32_t CheckCollisionFinderAlive(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"CheckCollisionFinderAlive", &CheckCollisionFinderAlive_0x112a450, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"CheckCollisionFinderAlive", &CheckCollisionFinderAlive_0x112a450, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CheckCollisionFinderAlive(z2::S5371{a0});
@@ -3631,7 +3631,7 @@ uint32_t CheckCollisionFinderAlive(PS2Runtime *rt, uint32_t a0)
 
 uint64_t CopyGeometryPointer(PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
-    static Fn s_fn{"CopyGeometryPointer", &CopyGeometryPointer_0x11327b0, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"CopyGeometryPointer", &CopyGeometryPointer_0x11327b0, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CopyGeometryPointer(z2::S5401{a0}, z2::S5402{a1});
@@ -3651,7 +3651,7 @@ uint64_t CopyGeometryPointer(PS2Runtime *rt, uint32_t a0, uint32_t a1)
 
 void free_all_emitter_and_particle_particle_manager(PS2Runtime *rt)
 {
-    static Fn s_fn{"free_all_emitter_and_particle_particle_manager", &free_all_emitter_and_particle_particle_manager_0x113f370, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"free_all_emitter_and_particle_particle_manager", &free_all_emitter_and_particle_particle_manager_0x113f370, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -3670,7 +3670,7 @@ void free_all_emitter_and_particle_particle_manager(PS2Runtime *rt)
 
 uint64_t get_particle_effect_id_from_sheet(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"get_particle_effect_id_from_sheet", &get_particle_effect_id_from_sheet_0x113fa20, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"get_particle_effect_id_from_sheet", &get_particle_effect_id_from_sheet_0x113fa20, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_particle_effect_id_from_sheet(a0);
@@ -3689,7 +3689,7 @@ uint64_t get_particle_effect_id_from_sheet(PS2Runtime *rt, uint64_t a0)
 
 uint64_t get_particle_emitter_from_emitter_id(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"get_particle_emitter_from_emitter_id", &get_particle_emitter_from_emitter_id_0x113fa70, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"get_particle_emitter_from_emitter_id", &get_particle_emitter_from_emitter_id_0x113fa70, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_particle_emitter_from_emitter_id(a0);
@@ -3708,7 +3708,7 @@ uint64_t get_particle_emitter_from_emitter_id(PS2Runtime *rt, uint64_t a0)
 
 uint32_t get_main_particle_effect_lod_from_sheet(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_main_particle_effect_lod_from_sheet", &get_main_particle_effect_lod_from_sheet_0x113fa88, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_main_particle_effect_lod_from_sheet", &get_main_particle_effect_lod_from_sheet_0x113fa88, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_main_particle_effect_lod_from_sheet(z2::S5651{a0});
@@ -3727,7 +3727,7 @@ uint32_t get_main_particle_effect_lod_from_sheet(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_sub_particle_effect_lod_from_sheet(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_sub_particle_effect_lod_from_sheet", &get_sub_particle_effect_lod_from_sheet_0x113fa90, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_sub_particle_effect_lod_from_sheet", &get_sub_particle_effect_lod_from_sheet_0x113fa90, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_sub_particle_effect_lod_from_sheet(z2::S5659{a0});
@@ -3746,7 +3746,7 @@ uint32_t get_sub_particle_effect_lod_from_sheet(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_top_particle_effect_from_lod(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_top_particle_effect_from_lod", &get_top_particle_effect_from_lod_0x113fa98, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_top_particle_effect_from_lod", &get_top_particle_effect_from_lod_0x113fa98, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_top_particle_effect_from_lod(z2::S5660{a0});
@@ -3765,7 +3765,7 @@ uint32_t get_top_particle_effect_from_lod(PS2Runtime *rt, uint32_t a0)
 
 float get_radiate_range_coefficient(PS2Runtime *rt, float f12)
 {
-    static Fn s_fn{"get_radiate_range_coefficient", &get_radiate_range_coefficient_0x11401d8, kRetF, &g_a2Typed, true};
+    static Fn s_fn{"get_radiate_range_coefficient", &get_radiate_range_coefficient_0x11401d8, kRetF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_radiate_range_coefficient(f12);
@@ -3784,7 +3784,7 @@ float get_radiate_range_coefficient(PS2Runtime *rt, float f12)
 
 void unload_npe_file_main(PS2Runtime *rt)
 {
-    static Fn s_fn{"unload_npe_file_main", &unload_npe_file_main_0x1140730, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"unload_npe_file_main", &unload_npe_file_main_0x1140730, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -3803,7 +3803,7 @@ void unload_npe_file_main(PS2Runtime *rt)
 
 void unload_npe_file_sub(PS2Runtime *rt)
 {
-    static Fn s_fn{"unload_npe_file_sub", &unload_npe_file_sub_0x1140738, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"unload_npe_file_sub", &unload_npe_file_sub_0x1140738, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -3822,7 +3822,7 @@ void unload_npe_file_sub(PS2Runtime *rt)
 
 uint64_t manager_sub_01140740(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"manager_sub_01140740", &manager_sub_01140740_0x1140740, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01140740", &manager_sub_01140740_0x1140740, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_01140740(a0);
@@ -3841,7 +3841,7 @@ uint64_t manager_sub_01140740(PS2Runtime *rt, uint64_t a0)
 
 uint32_t manager_sub_01141080(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"manager_sub_01141080", &manager_sub_01141080_0x1141080, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01141080", &manager_sub_01141080_0x1141080, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_01141080(z2::S1893{a0});
@@ -3879,7 +3879,7 @@ float manager_sub_01142030(PS2Runtime *rt, uint32_t a0)
 
 float manager_sub_01144E00(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"manager_sub_01144E00", &manager_sub_01144E00_0x1144e00, kRetF, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01144E00", &manager_sub_01144E00_0x1144e00, kRetF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_01144E00(z2::S5722{a0});
@@ -3898,7 +3898,7 @@ float manager_sub_01144E00(PS2Runtime *rt, uint32_t a0)
 
 float manager_sub_01144E38(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"manager_sub_01144E38", &manager_sub_01144E38_0x1144e38, kRetF, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01144E38", &manager_sub_01144E38_0x1144e38, kRetF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_01144E38(z2::S5674{a0});
@@ -3917,7 +3917,7 @@ float manager_sub_01144E38(PS2Runtime *rt, uint32_t a0)
 
 void manager_sub_01144E50(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"manager_sub_01144E50", &manager_sub_01144E50_0x1144e50, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01144E50", &manager_sub_01144E50_0x1144e50, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -3937,7 +3937,7 @@ void manager_sub_01144E50(PS2Runtime *rt, uint32_t a0)
 
 float manager_sub_01144E58(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"manager_sub_01144E58", &manager_sub_01144E58_0x1144e58, kRetF, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01144E58", &manager_sub_01144E58_0x1144e58, kRetF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_01144E58(z2::S5674{a0});
@@ -3956,7 +3956,7 @@ float manager_sub_01144E58(PS2Runtime *rt, uint32_t a0)
 
 uint32_t manager_sub_01144E70(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"manager_sub_01144E70", &manager_sub_01144E70_0x1144e70, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01144E70", &manager_sub_01144E70_0x1144e70, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_01144E70(z2::S5674{a0});
@@ -3975,7 +3975,7 @@ uint32_t manager_sub_01144E70(PS2Runtime *rt, uint32_t a0)
 
 void manager_sub_01144E88(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"manager_sub_01144E88", &manager_sub_01144E88_0x1144e88, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"manager_sub_01144E88", &manager_sub_01144E88_0x1144e88, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -3995,7 +3995,7 @@ void manager_sub_01144E88(PS2Runtime *rt, uint32_t a0)
 
 a1::RetVF is_eternal_wind(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"is_eternal_wind", &is_eternal_wind_0x11464c0, kRetVF, &g_a2Typed, true};
+    static Fn s_fn{"is_eternal_wind", &is_eternal_wind_0x11464c0, kRetVF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -4077,7 +4077,7 @@ uint32_t end_wind_emitter(PS2Runtime *rt, uint64_t a0)
 
 void add_wind_segment(PS2Runtime *rt)
 {
-    static Fn s_fn{"add_wind_segment", &add_wind_segment_0x1147430, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"add_wind_segment", &add_wind_segment_0x1147430, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -4096,7 +4096,7 @@ void add_wind_segment(PS2Runtime *rt)
 
 uint64_t RelocateModifiedManager(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2)
 {
-    static Fn s_fn{"RelocateModifiedManager", &RelocateModifiedManager_0x1147950, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"RelocateModifiedManager", &RelocateModifiedManager_0x1147950, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::RelocateModifiedManager(a0, a1, a2);
@@ -4117,7 +4117,7 @@ uint64_t RelocateModifiedManager(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint3
 
 uint64_t GetSizeOfModifiedManagerWork(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"GetSizeOfModifiedManagerWork", &GetSizeOfModifiedManagerWork_0x1147a28, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"GetSizeOfModifiedManagerWork", &GetSizeOfModifiedManagerWork_0x1147a28, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetSizeOfModifiedManagerWork(a0);
@@ -4136,7 +4136,7 @@ uint64_t GetSizeOfModifiedManagerWork(PS2Runtime *rt, uint64_t a0)
 
 uint64_t sheetMgrChkStageIndexResolve(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"sheetMgrChkStageIndexResolve", &sheetMgrChkStageIndexResolve_0x115ee68, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"sheetMgrChkStageIndexResolve", &sheetMgrChkStageIndexResolve_0x115ee68, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sheetMgrChkStageIndexResolve(a0);
@@ -4155,7 +4155,7 @@ uint64_t sheetMgrChkStageIndexResolve(PS2Runtime *rt, uint64_t a0)
 
 void add_camera_lws_animation_segment(PS2Runtime *rt)
 {
-    static Fn s_fn{"add_camera_lws_animation_segment", &add_camera_lws_animation_segment_0x1162510, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"add_camera_lws_animation_segment", &add_camera_lws_animation_segment_0x1162510, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -4174,7 +4174,7 @@ void add_camera_lws_animation_segment(PS2Runtime *rt)
 
 uint32_t get_camera_position(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_camera_position", &get_camera_position_0x1162ef0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_camera_position", &get_camera_position_0x1162ef0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_camera_position(a0);
@@ -4193,7 +4193,7 @@ uint32_t get_camera_position(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_camera_direction(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_camera_direction", &get_camera_direction_0x1162ef8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_camera_direction", &get_camera_direction_0x1162ef8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_camera_direction(a0);
@@ -4212,7 +4212,7 @@ uint32_t get_camera_direction(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_camera_up_direction(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_camera_up_direction", &get_camera_up_direction_0x1162f00, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_camera_up_direction", &get_camera_up_direction_0x1162f00, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_camera_up_direction(a0);
@@ -4231,7 +4231,7 @@ uint32_t get_camera_up_direction(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_camera_obj_layout_class(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_camera_obj_layout_class", &get_camera_obj_layout_class_0x1162f08, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_camera_obj_layout_class", &get_camera_obj_layout_class_0x1162f08, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_camera_obj_layout_class(a0);
@@ -4250,7 +4250,7 @@ uint32_t get_camera_obj_layout_class(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_view_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_view_matrix", &get_view_matrix_0x1162fd0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_view_matrix", &get_view_matrix_0x1162fd0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_view_matrix(a0);
@@ -4288,7 +4288,7 @@ uint32_t get_manage_object_id_camera_region(PS2Runtime *rt, uint64_t a0)
 
 uint32_t is_parent_obj_boss_camera_region(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"is_parent_obj_boss_camera_region", &is_parent_obj_boss_camera_region_0x1163788, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"is_parent_obj_boss_camera_region", &is_parent_obj_boss_camera_region_0x1163788, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::is_parent_obj_boss_camera_region(a0);
@@ -4326,7 +4326,7 @@ uint32_t get_priority_camera_region(PS2Runtime *rt, uint64_t a0)
 
 uint32_t get_region_type_camera_region(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"get_region_type_camera_region", &get_region_type_camera_region_0x1163888, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_region_type_camera_region", &get_region_type_camera_region_0x1163888, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_region_type_camera_region(a0);
@@ -4345,7 +4345,7 @@ uint32_t get_region_type_camera_region(PS2Runtime *rt, uint64_t a0)
 
 uint32_t get_clip_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_clip_matrix", &get_clip_matrix_0x1164c70, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_clip_matrix", &get_clip_matrix_0x1164c70, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_clip_matrix(a0);
@@ -4364,7 +4364,7 @@ uint32_t get_clip_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_clip_matrix128(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_clip_matrix128", &get_clip_matrix128_0x1164c78, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_clip_matrix128", &get_clip_matrix128_0x1164c78, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_clip_matrix128(a0);
@@ -4383,7 +4383,7 @@ uint32_t get_clip_matrix128(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_clip_matrix256(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_clip_matrix256", &get_clip_matrix256_0x1164c80, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_clip_matrix256", &get_clip_matrix256_0x1164c80, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_clip_matrix256(a0);
@@ -4402,7 +4402,7 @@ uint32_t get_clip_matrix256(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_clip_matrix_fovignore(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_clip_matrix_fovignore", &get_clip_matrix_fovignore_0x1164c88, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_clip_matrix_fovignore", &get_clip_matrix_fovignore_0x1164c88, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_clip_matrix_fovignore(a0);
@@ -4421,7 +4421,7 @@ uint32_t get_clip_matrix_fovignore(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_screen_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_screen_matrix", &get_screen_matrix_0x1164c90, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_screen_matrix", &get_screen_matrix_0x1164c90, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_screen_matrix(a0);
@@ -4440,7 +4440,7 @@ uint32_t get_screen_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_screen_matrix128(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_screen_matrix128", &get_screen_matrix128_0x1164c98, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_screen_matrix128", &get_screen_matrix128_0x1164c98, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_screen_matrix128(a0);
@@ -4459,7 +4459,7 @@ uint32_t get_screen_matrix128(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_screen_matrix256(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_screen_matrix256", &get_screen_matrix256_0x1164ca0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_screen_matrix256", &get_screen_matrix256_0x1164ca0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_screen_matrix256(a0);
@@ -4478,7 +4478,7 @@ uint32_t get_screen_matrix256(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_VC_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_VC_matrix", &get_VC_matrix_0x1164cc0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_VC_matrix", &get_VC_matrix_0x1164cc0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_VC_matrix(a0);
@@ -4497,7 +4497,7 @@ uint32_t get_VC_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_CS_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_CS_matrix", &get_CS_matrix_0x1164cc8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_CS_matrix", &get_CS_matrix_0x1164cc8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_CS_matrix(a0);
@@ -4516,7 +4516,7 @@ uint32_t get_CS_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_WVC_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_WVC_matrix", &get_WVC_matrix_0x1164cd0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_WVC_matrix", &get_WVC_matrix_0x1164cd0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_WVC_matrix(a0);
@@ -4535,7 +4535,7 @@ uint32_t get_WVC_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_VCS_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_VCS_matrix", &get_VCS_matrix_0x1164cd8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_VCS_matrix", &get_VCS_matrix_0x1164cd8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_VCS_matrix(a0);
@@ -4554,7 +4554,7 @@ uint32_t get_VCS_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_WVCS_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_WVCS_matrix", &get_WVCS_matrix_0x1164ce0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_WVCS_matrix", &get_WVCS_matrix_0x1164ce0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_WVCS_matrix(a0);
@@ -4573,7 +4573,7 @@ uint32_t get_WVCS_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_scissor_VC_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_scissor_VC_matrix", &get_scissor_VC_matrix_0x1164ce8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_scissor_VC_matrix", &get_scissor_VC_matrix_0x1164ce8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_scissor_VC_matrix(a0);
@@ -4592,7 +4592,7 @@ uint32_t get_scissor_VC_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_scissor_WVC_matrix(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_scissor_WVC_matrix", &get_scissor_WVC_matrix_0x1164cf0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_scissor_WVC_matrix", &get_scissor_WVC_matrix_0x1164cf0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_scissor_WVC_matrix(a0);
@@ -4611,7 +4611,7 @@ uint32_t get_scissor_WVC_matrix(PS2Runtime *rt, uint32_t a0)
 
 uint64_t getPointDataHeader(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getPointDataHeader", &getPointDataHeader_0x1169d18, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getPointDataHeader", &getPointDataHeader_0x1169d18, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getPointDataHeader(a0);
@@ -4630,7 +4630,7 @@ uint64_t getPointDataHeader(PS2Runtime *rt, uint64_t a0)
 
 uint64_t getLineDataHeader(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getLineDataHeader", &getLineDataHeader_0x1169d30, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getLineDataHeader", &getLineDataHeader_0x1169d30, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getLineDataHeader(a0);
@@ -4649,7 +4649,7 @@ uint64_t getLineDataHeader(PS2Runtime *rt, uint64_t a0)
 
 uint32_t getConnectLineArray(PS2Runtime *rt, uint64_t a0, uint64_t a1)
 {
-    static Fn s_fn{"getConnectLineArray", &getConnectLineArray_0x1169d88, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getConnectLineArray", &getConnectLineArray_0x1169d88, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getConnectLineArray(a0, a1);
@@ -4669,7 +4669,7 @@ uint32_t getConnectLineArray(PS2Runtime *rt, uint64_t a0, uint64_t a1)
 
 uint64_t getRootDataHeader(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getRootDataHeader", &getRootDataHeader_0x1169e20, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getRootDataHeader", &getRootDataHeader_0x1169e20, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getRootDataHeader(a0);
@@ -4688,7 +4688,7 @@ uint64_t getRootDataHeader(PS2Runtime *rt, uint64_t a0)
 
 uint64_t getGoalDataHeader(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getGoalDataHeader", &getGoalDataHeader_0x1169e38, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getGoalDataHeader", &getGoalDataHeader_0x1169e38, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getGoalDataHeader(a0);
@@ -4707,7 +4707,7 @@ uint64_t getGoalDataHeader(PS2Runtime *rt, uint64_t a0)
 
 uint64_t getSubDataHeader(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getSubDataHeader", &getSubDataHeader_0x1169e50, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getSubDataHeader", &getSubDataHeader_0x1169e50, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getSubDataHeader(a0);
@@ -4726,7 +4726,7 @@ uint64_t getSubDataHeader(PS2Runtime *rt, uint64_t a0)
 
 uint32_t getChildGoalPointIdxArray(PS2Runtime *rt, uint64_t a0, uint64_t a1)
 {
-    static Fn s_fn{"getChildGoalPointIdxArray", &getChildGoalPointIdxArray_0x1169f28, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getChildGoalPointIdxArray", &getChildGoalPointIdxArray_0x1169f28, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getChildGoalPointIdxArray(a0, a1);
@@ -4746,7 +4746,7 @@ uint32_t getChildGoalPointIdxArray(PS2Runtime *rt, uint64_t a0, uint64_t a1)
 
 uint32_t getChildSubPointIdxArray(PS2Runtime *rt, uint64_t a0, uint64_t a1)
 {
-    static Fn s_fn{"getChildSubPointIdxArray", &getChildSubPointIdxArray_0x1169f80, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getChildSubPointIdxArray", &getChildSubPointIdxArray_0x1169f80, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getChildSubPointIdxArray(a0, a1);
@@ -4766,7 +4766,7 @@ uint32_t getChildSubPointIdxArray(PS2Runtime *rt, uint64_t a0, uint64_t a1)
 
 uint64_t getInterestDataHeader(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getInterestDataHeader", &getInterestDataHeader_0x1169fd8, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getInterestDataHeader", &getInterestDataHeader_0x1169fd8, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getInterestDataHeader(a0);
@@ -4785,7 +4785,7 @@ uint64_t getInterestDataHeader(PS2Runtime *rt, uint64_t a0)
 
 uint64_t getDeadDataHeader(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getDeadDataHeader", &getDeadDataHeader_0x116a028, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getDeadDataHeader", &getDeadDataHeader_0x116a028, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getDeadDataHeader(a0);
@@ -4804,7 +4804,7 @@ uint64_t getDeadDataHeader(PS2Runtime *rt, uint64_t a0)
 
 uint64_t getLayoutDataHeader(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getLayoutDataHeader", &getLayoutDataHeader_0x116a080, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getLayoutDataHeader", &getLayoutDataHeader_0x116a080, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getLayoutDataHeader(a0);
@@ -4863,7 +4863,7 @@ uint32_t GAMEUTIL_get_data_record_info(PS2Runtime *rt, uint32_t a0, uint64_t a1)
 
 uint64_t gStatSaveDataGameFlagChk(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"gStatSaveDataGameFlagChk", &gStatSaveDataGameFlagChk_0x1353580, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"gStatSaveDataGameFlagChk", &gStatSaveDataGameFlagChk_0x1353580, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gStatSaveDataGameFlagChk(a0);
@@ -4882,7 +4882,7 @@ uint64_t gStatSaveDataGameFlagChk(PS2Runtime *rt, uint64_t a0)
 
 uint32_t gStatGetGObjAdrs(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"gStatGetGObjAdrs", &gStatGetGObjAdrs_0x13536d8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"gStatGetGObjAdrs", &gStatGetGObjAdrs_0x13536d8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gStatGetGObjAdrs(z2::S7104{a0});
@@ -4920,7 +4920,7 @@ uint64_t getstagenumber(PS2Runtime *rt, uint64_t a0)
 
 void initStageLayout(PS2Runtime *rt)
 {
-    static Fn s_fn{"initStageLayout", &initStageLayout_0x1366cf0, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"initStageLayout", &initStageLayout_0x1366cf0, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -4939,7 +4939,7 @@ void initStageLayout(PS2Runtime *rt)
 
 void deleteStageLayout(PS2Runtime *rt)
 {
-    static Fn s_fn{"deleteStageLayout", &deleteStageLayout_0x1366cf8, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"deleteStageLayout", &deleteStageLayout_0x1366cf8, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -4958,7 +4958,7 @@ void deleteStageLayout(PS2Runtime *rt)
 
 void initAdpcmOrient(PS2Runtime *rt)
 {
-    static Fn s_fn{"initAdpcmOrient", &initAdpcmOrient_0x136a420, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"initAdpcmOrient", &initAdpcmOrient_0x136a420, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -4977,7 +4977,7 @@ void initAdpcmOrient(PS2Runtime *rt)
 
 void bgmStartGameOver(PS2Runtime *rt)
 {
-    static Fn s_fn{"bgmStartGameOver", &bgmStartGameOver_0x136aae8, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"bgmStartGameOver", &bgmStartGameOver_0x136aae8, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -4996,7 +4996,7 @@ void bgmStartGameOver(PS2Runtime *rt)
 
 void bgmStageInit(PS2Runtime *rt)
 {
-    static Fn s_fn{"bgmStageInit", &bgmStageInit_0x136aaf8, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"bgmStageInit", &bgmStageInit_0x136aaf8, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5015,7 +5015,7 @@ void bgmStageInit(PS2Runtime *rt)
 
 void SCRExecBossPostProcess(PS2Runtime *rt)
 {
-    static Fn s_fn{"SCRExecBossPostProcess", &SCRExecBossPostProcess_0x13790a0, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"SCRExecBossPostProcess", &SCRExecBossPostProcess_0x13790a0, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5034,7 +5034,7 @@ void SCRExecBossPostProcess(PS2Runtime *rt)
 
 void SCRPlayerReset(PS2Runtime *rt)
 {
-    static Fn s_fn{"SCRPlayerReset", &SCRPlayerReset_0x13b6198, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"SCRPlayerReset", &SCRPlayerReset_0x13b6198, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5053,7 +5053,7 @@ void SCRPlayerReset(PS2Runtime *rt)
 
 void gamecore_sub_013B6530(PS2Runtime *rt)
 {
-    static Fn s_fn{"gamecore_sub_013B6530", &gamecore_sub_013B6530_0x13b6530, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"gamecore_sub_013B6530", &gamecore_sub_013B6530_0x13b6530, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5072,7 +5072,7 @@ void gamecore_sub_013B6530(PS2Runtime *rt)
 
 void scrInit(PS2Runtime *rt)
 {
-    static Fn s_fn{"scrInit", &scrInit_0x13cfb60, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"scrInit", &scrInit_0x13cfb60, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5116,7 +5116,7 @@ a1::RetVF AI_CheckNormZero(PS2Runtime *rt, uint32_t a0)
 
 void initSavePoint(PS2Runtime *rt)
 {
-    static Fn s_fn{"initSavePoint", &initSavePoint_0x140ae18, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"initSavePoint", &initSavePoint_0x140ae18, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5135,7 +5135,7 @@ void initSavePoint(PS2Runtime *rt)
 
 uint32_t getSprLogWorkSize(PS2Runtime *rt)
 {
-    static Fn s_fn{"getSprLogWorkSize", &getSprLogWorkSize_0x140ae38, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getSprLogWorkSize", &getSprLogWorkSize_0x140ae38, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getSprLogWorkSize();
@@ -5153,7 +5153,7 @@ uint32_t getSprLogWorkSize(PS2Runtime *rt)
 
 uint32_t getSprLogStatusSize(PS2Runtime *rt)
 {
-    static Fn s_fn{"getSprLogStatusSize", &getSprLogStatusSize_0x140ae50, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getSprLogStatusSize", &getSprLogStatusSize_0x140ae50, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getSprLogStatusSize();
@@ -5171,7 +5171,7 @@ uint32_t getSprLogStatusSize(PS2Runtime *rt)
 
 uint32_t get_camera_move_collision_group(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_camera_move_collision_group", &get_camera_move_collision_group_0x141ce38, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_camera_move_collision_group", &get_camera_move_collision_group_0x141ce38, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_camera_move_collision_group(z2::S1105{a0});
@@ -5190,7 +5190,7 @@ uint32_t get_camera_move_collision_group(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_game_camera(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_game_camera", &get_game_camera_0x141ce58, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_game_camera", &get_game_camera_0x141ce58, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_game_camera(a0);
@@ -5209,7 +5209,7 @@ uint32_t get_game_camera(PS2Runtime *rt, uint32_t a0)
 
 uint32_t get_cur_camera_target(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_cur_camera_target", &get_cur_camera_target_0x141ce60, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_cur_camera_target", &get_cur_camera_target_0x141ce60, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_cur_camera_target(z2::S1105{a0});
@@ -5228,7 +5228,7 @@ uint32_t get_cur_camera_target(PS2Runtime *rt, uint32_t a0)
 
 void gamecore_sub_0141D178(PS2Runtime *rt)
 {
-    static Fn s_fn{"gamecore_sub_0141D178", &gamecore_sub_0141D178_0x141d178, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"gamecore_sub_0141D178", &gamecore_sub_0141D178_0x141d178, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5247,7 +5247,7 @@ void gamecore_sub_0141D178(PS2Runtime *rt)
 
 void gamecore_sub_0141D180(PS2Runtime *rt)
 {
-    static Fn s_fn{"gamecore_sub_0141D180", &gamecore_sub_0141D180_0x141d180, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"gamecore_sub_0141D180", &gamecore_sub_0141D180_0x141d180, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5266,7 +5266,7 @@ void gamecore_sub_0141D180(PS2Runtime *rt)
 
 void gamecore_sub_0141D4F0(PS2Runtime *rt)
 {
-    static Fn s_fn{"gamecore_sub_0141D4F0", &gamecore_sub_0141D4F0_0x141d4f0, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"gamecore_sub_0141D4F0", &gamecore_sub_0141D4F0_0x141d4f0, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5285,7 +5285,7 @@ void gamecore_sub_0141D4F0(PS2Runtime *rt)
 
 uint64_t get_cur_using_lws_anime_mode_base_class(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"get_cur_using_lws_anime_mode_base_class", &get_cur_using_lws_anime_mode_base_class_0x1424f38, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"get_cur_using_lws_anime_mode_base_class", &get_cur_using_lws_anime_mode_base_class_0x1424f38, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_cur_using_lws_anime_mode_base_class(a0);
@@ -5304,7 +5304,7 @@ uint64_t get_cur_using_lws_anime_mode_base_class(PS2Runtime *rt, uint64_t a0)
 
 void end_object_interest_game_camera(PS2Runtime *rt)
 {
-    static Fn s_fn{"end_object_interest_game_camera", &end_object_interest_game_camera_0x1425050, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"end_object_interest_game_camera", &end_object_interest_game_camera_0x1425050, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5323,7 +5323,7 @@ void end_object_interest_game_camera(PS2Runtime *rt)
 
 void free_camera_mode_manager_segment(PS2Runtime *rt)
 {
-    static Fn s_fn{"free_camera_mode_manager_segment", &free_camera_mode_manager_segment_0x1425660, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"free_camera_mode_manager_segment", &free_camera_mode_manager_segment_0x1425660, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5361,7 +5361,7 @@ uint32_t gamecore_sub_01425D20(PS2Runtime *rt, uint64_t a0)
 
 void gamecore_sub_01426250(PS2Runtime *rt)
 {
-    static Fn s_fn{"gamecore_sub_01426250", &gamecore_sub_01426250_0x1426250, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"gamecore_sub_01426250", &gamecore_sub_01426250_0x1426250, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5380,7 +5380,7 @@ void gamecore_sub_01426250(PS2Runtime *rt)
 
 void gamecore_sub_014262B0(PS2Runtime *rt)
 {
-    static Fn s_fn{"gamecore_sub_014262B0", &gamecore_sub_014262B0_0x14262b0, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"gamecore_sub_014262B0", &gamecore_sub_014262B0_0x14262b0, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5399,7 +5399,7 @@ void gamecore_sub_014262B0(PS2Runtime *rt)
 
 void gamecore_sub_014262B8(PS2Runtime *rt)
 {
-    static Fn s_fn{"gamecore_sub_014262B8", &gamecore_sub_014262B8_0x14262b8, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"gamecore_sub_014262B8", &gamecore_sub_014262B8_0x14262b8, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5418,7 +5418,7 @@ void gamecore_sub_014262B8(PS2Runtime *rt)
 
 void gamecore_sub_01426368(PS2Runtime *rt)
 {
-    static Fn s_fn{"gamecore_sub_01426368", &gamecore_sub_01426368_0x1426368, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"gamecore_sub_01426368", &gamecore_sub_01426368_0x1426368, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5437,7 +5437,7 @@ void gamecore_sub_01426368(PS2Runtime *rt)
 
 uint32_t get_interp_game_camera_param_game_camera_param_manager(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_interp_game_camera_param_game_camera_param_manager", &get_interp_game_camera_param_game_camera_param_manager_0x142c120, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"get_interp_game_camera_param_game_camera_param_manager", &get_interp_game_camera_param_game_camera_param_manager_0x142c120, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_interp_game_camera_param_game_camera_param_manager(a0);
@@ -5456,7 +5456,7 @@ uint32_t get_interp_game_camera_param_game_camera_param_manager(PS2Runtime *rt, 
 
 a1::RetVF get_mode_common_data_filter_base_dist_to_look_at(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"get_mode_common_data_filter_base_dist_to_look_at", &get_mode_common_data_filter_base_dist_to_look_at_0x142c428, kRetVF, &g_a2Typed, true};
+    static Fn s_fn{"get_mode_common_data_filter_base_dist_to_look_at", &get_mode_common_data_filter_base_dist_to_look_at_0x142c428, kRetVF, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5481,7 +5481,7 @@ a1::RetVF get_mode_common_data_filter_base_dist_to_look_at(PS2Runtime *rt, uint3
 
 void delISysPathObj(PS2Runtime *rt)
 {
-    static Fn s_fn{"delISysPathObj", &delISysPathObj_0x1431c30, kRetVoid, &g_a2Typed, true};
+    static Fn s_fn{"delISysPathObj", &delISysPathObj_0x1431c30, kRetVoid, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -5500,7 +5500,7 @@ void delISysPathObj(PS2Runtime *rt)
 
 uint32_t setDataHeaderFromAreaIdx(PS2Runtime *rt)
 {
-    static Fn s_fn{"setDataHeaderFromAreaIdx", &setDataHeaderFromAreaIdx_0x1431da0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"setDataHeaderFromAreaIdx", &setDataHeaderFromAreaIdx_0x1431da0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setDataHeaderFromAreaIdx();
@@ -5518,7 +5518,7 @@ uint32_t setDataHeaderFromAreaIdx(PS2Runtime *rt)
 
 uint32_t SCRConditionTrue(PS2Runtime *rt)
 {
-    static Fn s_fn{"SCRConditionTrue", &SCRConditionTrue_0x14563b8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"SCRConditionTrue", &SCRConditionTrue_0x14563b8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SCRConditionTrue();
@@ -5536,7 +5536,7 @@ uint32_t SCRConditionTrue(PS2Runtime *rt)
 
 uint32_t getSizeAimIKWork(PS2Runtime *rt)
 {
-    static Fn s_fn{"getSizeAimIKWork", &getSizeAimIKWork_0x145d688, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getSizeAimIKWork", &getSizeAimIKWork_0x145d688, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getSizeAimIKWork();
@@ -5554,7 +5554,7 @@ uint32_t getSizeAimIKWork(PS2Runtime *rt)
 
 uint32_t getSizeAttackIKWork(PS2Runtime *rt)
 {
-    static Fn s_fn{"getSizeAttackIKWork", &getSizeAttackIKWork_0x145dfc8, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getSizeAttackIKWork", &getSizeAttackIKWork_0x145dfc8, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getSizeAttackIKWork();
@@ -5572,7 +5572,7 @@ uint32_t getSizeAttackIKWork(PS2Runtime *rt)
 
 uint32_t getSizeBeardIKWork(PS2Runtime *rt)
 {
-    static Fn s_fn{"getSizeBeardIKWork", &getSizeBeardIKWork_0x145f0e0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getSizeBeardIKWork", &getSizeBeardIKWork_0x145f0e0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getSizeBeardIKWork();
@@ -5590,7 +5590,7 @@ uint32_t getSizeBeardIKWork(PS2Runtime *rt)
 
 uint32_t getSizeTailIKWork(PS2Runtime *rt)
 {
-    static Fn s_fn{"getSizeTailIKWork", &getSizeTailIKWork_0x14621b0, kRetSx, &g_a2Typed, true};
+    static Fn s_fn{"getSizeTailIKWork", &getSizeTailIKWork_0x14621b0, kRetSx, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getSizeTailIKWork();
@@ -5608,7 +5608,7 @@ uint32_t getSizeTailIKWork(PS2Runtime *rt)
 
 uint64_t getEventScriptClass(PS2Runtime *rt, uint64_t a0)
 {
-    static Fn s_fn{"getEventScriptClass", &getEventScriptClass_0x1464aa0, kRetU64, &g_a2Typed, true};
+    static Fn s_fn{"getEventScriptClass", &getEventScriptClass_0x1464aa0, kRetU64, &g_a2Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getEventScriptClass(a0);
@@ -7174,7 +7174,7 @@ uint64_t iGetTimerSystemTime(PS2Runtime *rt, uint64_t *xo)
 
 uint32_t iAllocTimerCounter(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"iAllocTimerCounter", &iAllocTimerCounter_0x110d48, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"iAllocTimerCounter", &iAllocTimerCounter_0x110d48, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iAllocTimerCounter(xo);
@@ -7215,7 +7215,7 @@ uint32_t iAllocTimerCounter(PS2Runtime *rt, uint64_t *xo)
 
 uint64_t iGetTimerBaseTime(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"iGetTimerBaseTime", &iGetTimerBaseTime_0x111288, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"iGetTimerBaseTime", &iGetTimerBaseTime_0x111288, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iGetTimerBaseTime(a0, xo);
@@ -7263,7 +7263,7 @@ uint32_t ps2__InitAlarm(PS2Runtime *rt)
 
 uint64_t sceVif1PkAddGsData(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"sceVif1PkAddGsData", &sceVif1PkAddGsData_0x113368, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"sceVif1PkAddGsData", &sceVif1PkAddGsData_0x113368, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sceVif1PkAddGsData(a0, a1, xo);
@@ -7294,7 +7294,7 @@ uint64_t sceVif1PkAddGsData(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *
 
 uint64_t sceGsSetDefAlphaEnv(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"sceGsSetDefAlphaEnv", &sceGsSetDefAlphaEnv_0x114020, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"sceGsSetDefAlphaEnv", &sceGsSetDefAlphaEnv_0x114020, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sceGsSetDefAlphaEnv(a0, a1, xo);
@@ -7337,7 +7337,7 @@ uint64_t sceGsSetDefAlphaEnv(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t 
 
 uint64_t sceGsSetHalfOffset(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t *xo)
 {
-    static Fn s_fn{"sceGsSetHalfOffset", &sceGsSetHalfOffset_0x114080, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"sceGsSetHalfOffset", &sceGsSetHalfOffset_0x114080, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sceGsSetHalfOffset(a0, a1, a2, a3, xo);
@@ -7519,7 +7519,7 @@ uint32_t _sceMcFatInit(PS2Runtime *rt, uint64_t *xo)
 
 uint32_t _sceMcFatInit2(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"_sceMcFatInit2", &_sceMcFatInit2_0x11c198, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"_sceMcFatInit2", &_sceMcFatInit2_0x11c198, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_sceMcFatInit2(a0, xo);
@@ -7906,7 +7906,7 @@ uint64_t ps2___unpack_d(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 
 void ps2__Bfree(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"ps2__Bfree", &ps2__Bfree_0x12e890, kRetVoid, &g_a3Typed, true};
+    static Fn s_fn{"ps2__Bfree", &ps2__Bfree_0x12e890, kRetVoid, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -8016,7 +8016,7 @@ uint64_t _ulp(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 
 uint64_t iosCdStStart(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"iosCdStStart", &iosCdStStart_0x1acdf8, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"iosCdStStart", &iosCdStStart_0x1acdf8, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosCdStStart(a0, xo);
@@ -8331,7 +8331,7 @@ float kernel_sub_001BA690(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo
 
 a1::RetVF iosGetTableCos(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"iosGetTableCos", &iosGetTableCos_0x1be570, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"iosGetTableCos", &iosGetTableCos_0x1be570, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -8367,7 +8367,7 @@ a1::RetVF iosGetTableCos(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 
 uint64_t iosSetDCViewPortCenter(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t *xo)
 {
-    static Fn s_fn{"iosSetDCViewPortCenter", &iosSetDCViewPortCenter_0x1bf160, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"iosSetDCViewPortCenter", &iosSetDCViewPortCenter_0x1bf160, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosSetDCViewPortCenter(a0, a1, a2, a3, t0, t1, t2, xo);
@@ -8411,7 +8411,7 @@ uint64_t iosSetDCViewPortCenter(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64
 
 a1::RetVF iosUsedPacketBufferSize(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"iosUsedPacketBufferSize", &iosUsedPacketBufferSize_0x1bfad8, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"iosUsedPacketBufferSize", &iosUsedPacketBufferSize_0x1bfad8, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -8450,7 +8450,7 @@ a1::RetVF iosUsedPacketBufferSize(PS2Runtime *rt, uint64_t *xo)
 
 uint32_t iosAllocPacketPtrPath1(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"iosAllocPacketPtrPath1", &iosAllocPacketPtrPath1_0x1bfc08, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"iosAllocPacketPtrPath1", &iosAllocPacketPtrPath1_0x1bfc08, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosAllocPacketPtrPath1(a0, xo);
@@ -8480,7 +8480,7 @@ uint32_t iosAllocPacketPtrPath1(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 
 uint64_t iosDlChainTail(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"iosDlChainTail", &iosDlChainTail_0x1bfcf8, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"iosDlChainTail", &iosDlChainTail_0x1bfcf8, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosDlChainTail(a0, a1, xo);
@@ -8523,7 +8523,7 @@ uint64_t iosDlChainTail(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 
 uint64_t kernel_sub_001C1538(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"kernel_sub_001C1538", &kernel_sub_001C1538_0x1c1538, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"kernel_sub_001C1538", &kernel_sub_001C1538_0x1c1538, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::kernel_sub_001C1538(xo);
@@ -8572,7 +8572,7 @@ uint64_t kernel_sub_001C1538(PS2Runtime *rt, uint64_t *xo)
 
 uint32_t iosGsSetMode(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"iosGsSetMode", &iosGsSetMode_0x1c15f8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"iosGsSetMode", &iosGsSetMode_0x1c15f8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGsSetMode(xo);
@@ -8679,7 +8679,7 @@ uint32_t isysGetLinkNum(PS2Runtime *rt)
 
 a1::RetVF getVIntrDiffTime(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"getVIntrDiffTime", &getVIntrDiffTime_0x1c7dc8, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"getVIntrDiffTime", &getVIntrDiffTime_0x1c7dc8, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -8715,7 +8715,7 @@ a1::RetVF getVIntrDiffTime(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 
 a1::RetVF addVIntrTime(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"addVIntrTime", &addVIntrTime_0x1c7e30, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"addVIntrTime", &addVIntrTime_0x1c7e30, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -8756,7 +8756,7 @@ a1::RetVF addVIntrTime(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 
 uint32_t ischedStop(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"ischedStop", &ischedStop_0x1c7fb0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"ischedStop", &ischedStop_0x1c7fb0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::ischedStop(xo);
@@ -8785,7 +8785,7 @@ uint32_t ischedStop(PS2Runtime *rt, uint64_t *xo)
 
 uint32_t get_next_letter_in_post(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"get_next_letter_in_post", &get_next_letter_in_post_0x1c8910, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"get_next_letter_in_post", &get_next_letter_in_post_0x1c8910, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_next_letter_in_post(z2::S2080{a0}, xo);
@@ -8871,7 +8871,7 @@ uint32_t kernel_sub_001C8B98(PS2Runtime *rt, uint32_t a0)
 
 uint64_t iosGetFontInfo(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"iosGetFontInfo", &iosGetFontInfo_0x1c9678, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"iosGetFontInfo", &iosGetFontInfo_0x1c9678, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGetFontInfo(a0, a1, xo);
@@ -9063,7 +9063,7 @@ uint32_t sndVabInit(PS2Runtime *rt)
 
 uint32_t AddStrHashKey(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"AddStrHashKey", &AddStrHashKey_0x1cbd70, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"AddStrHashKey", &AddStrHashKey_0x1cbd70, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AddStrHashKey(z2::S2246{a0}, z2::S2247{a1}, xo);
@@ -9098,7 +9098,7 @@ uint32_t AddStrHashKey(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 
 uint64_t Sg2CtrlEntryTickProcById(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2CtrlEntryTickProcById", &Sg2CtrlEntryTickProcById_0x1cc0c8, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"Sg2CtrlEntryTickProcById", &Sg2CtrlEntryTickProcById_0x1cc0c8, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2CtrlEntryTickProcById(a0, a1, xo);
@@ -9265,7 +9265,7 @@ uint64_t Sg2SepMidiOut(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2)
 
 uint64_t Sg2SlotGetSlotClassIdx(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotGetSlotClassIdx", &Sg2SlotGetSlotClassIdx_0x1d3b08, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotGetSlotClassIdx", &Sg2SlotGetSlotClassIdx_0x1d3b08, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotGetSlotClassIdx(xo);
@@ -9294,7 +9294,7 @@ uint64_t Sg2SlotGetSlotClassIdx(PS2Runtime *rt, uint64_t *xo)
 
 uint32_t Sg2SlotBlock(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotBlock", &Sg2SlotBlock_0x1d5cb8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotBlock", &Sg2SlotBlock_0x1d5cb8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotBlock(a0, a1, xo);
@@ -9627,7 +9627,7 @@ uint64_t Sg2SlotFindSlotClassChSsaBaseNote(PS2Runtime *rt, uint32_t a0, uint64_t
 
 uint32_t Sg2SlotSetMasVol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetMasVol", &Sg2SlotSetMasVol_0x1d62f0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetMasVol", &Sg2SlotSetMasVol_0x1d62f0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetMasVol(a0, a1, a2, xo);
@@ -9679,7 +9679,7 @@ uint32_t Sg2SlotSetMasVol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2,
 
 uint32_t Sg2SlotSetSeMasVol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetSeMasVol", &Sg2SlotSetSeMasVol_0x1d6360, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetSeMasVol", &Sg2SlotSetSeMasVol_0x1d6360, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetSeMasVol(a0, a1, xo);
@@ -9722,7 +9722,7 @@ uint32_t Sg2SlotSetSeMasVol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *
 
 uint32_t Sg2SlotSetBaseVol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetBaseVol", &Sg2SlotSetBaseVol_0x1d63b8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetBaseVol", &Sg2SlotSetBaseVol_0x1d63b8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetBaseVol(a0, a1, xo);
@@ -9753,7 +9753,7 @@ uint32_t Sg2SlotSetBaseVol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *x
 
 uint32_t Sg2SlotSetVol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetVol", &Sg2SlotSetVol_0x1d6410, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetVol", &Sg2SlotSetVol_0x1d6410, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetVol(a0, a1, xo);
@@ -9784,7 +9784,7 @@ uint32_t Sg2SlotSetVol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 
 uint32_t Sg2SlotSetMasPan(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetMasPan", &Sg2SlotSetMasPan_0x1d6440, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetMasPan", &Sg2SlotSetMasPan_0x1d6440, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetMasPan(a0, a1, xo);
@@ -9827,7 +9827,7 @@ uint32_t Sg2SlotSetMasPan(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo
 
 uint32_t Sg2SlotSetBasePan(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetBasePan", &Sg2SlotSetBasePan_0x1d64a0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetBasePan", &Sg2SlotSetBasePan_0x1d64a0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetBasePan(a0, a1, xo);
@@ -9858,7 +9858,7 @@ uint32_t Sg2SlotSetBasePan(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *x
 
 uint32_t Sg2SlotSetPan(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetPan", &Sg2SlotSetPan_0x1d64f8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetPan", &Sg2SlotSetPan_0x1d64f8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetPan(a0, a1, xo);
@@ -9889,7 +9889,7 @@ uint32_t Sg2SlotSetPan(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 
 uint32_t Sg2SlotSetMasTune(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetMasTune", &Sg2SlotSetMasTune_0x1d66a0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetMasTune", &Sg2SlotSetMasTune_0x1d66a0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetMasTune(a0, a1, xo);
@@ -9920,7 +9920,7 @@ uint32_t Sg2SlotSetMasTune(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *x
 
 uint64_t Sg2SlotSetVolPhase(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetVolPhase", &Sg2SlotSetVolPhase_0x1d6720, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetVolPhase", &Sg2SlotSetVolPhase_0x1d6720, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetVolPhase(a0, a1, a2, xo);
@@ -9960,7 +9960,7 @@ uint64_t Sg2SlotSetVolPhase(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a
 
 uint64_t Sg2SlotSetLfoPitchTbl(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetLfoPitchTbl", &Sg2SlotSetLfoPitchTbl_0x1d67a8, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetLfoPitchTbl", &Sg2SlotSetLfoPitchTbl_0x1d67a8, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetLfoPitchTbl(a0, a1, xo);
@@ -10042,7 +10042,7 @@ uint64_t Sg2SlotSetLfoPitchDepth(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint6
 
 uint32_t Sg2SlotSetPoltamentParam(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetPoltamentParam", &Sg2SlotSetPoltamentParam_0x1d6cf0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Sg2SlotSetPoltamentParam", &Sg2SlotSetPoltamentParam_0x1d6cf0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetPoltamentParam(a0, a1, f12, xo);
@@ -10618,7 +10618,7 @@ a1::RetVF GAMEUTIL_increase_pitch(PS2Runtime *rt, uint64_t a0, uint64_t a1, floa
 
 float GAMEUTIL_get_difference_yaw_and_yaw(PS2Runtime *rt, float f12, float f13, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_get_difference_yaw_and_yaw", &GAMEUTIL_get_difference_yaw_and_yaw_0x1080968, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"GAMEUTIL_get_difference_yaw_and_yaw", &GAMEUTIL_get_difference_yaw_and_yaw_0x1080968, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_get_difference_yaw_and_yaw(f12, f13, xo);
@@ -10757,7 +10757,7 @@ a1::RetVF reset_double_spring_interp_cntrl3D(PS2Runtime *rt, uint32_t a0, uint32
 
 uint32_t endBossDeathEffect(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"endBossDeathEffect", &endBossDeathEffect_0x10871d8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"endBossDeathEffect", &endBossDeathEffect_0x10871d8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::endBossDeathEffect(xo);
@@ -10786,7 +10786,7 @@ uint32_t endBossDeathEffect(PS2Runtime *rt, uint64_t *xo)
 
 uint32_t fsEffectSetParam(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"fsEffectSetParam", &fsEffectSetParam_0x1088a38, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"fsEffectSetParam", &fsEffectSetParam_0x1088a38, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::fsEffectSetParam(a0, xo);
@@ -10895,7 +10895,7 @@ uint64_t initFsEffect(PS2Runtime *rt, uint64_t a0)
 
 uint64_t setFogParamDefault(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"setFogParamDefault", &setFogParamDefault_0x1089aa0, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"setFogParamDefault", &setFogParamDefault_0x1089aa0, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setFogParamDefault(xo);
@@ -11164,7 +11164,7 @@ uint64_t modelGetDlLayer(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, 
 
 uint32_t modelResetSurface(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"modelResetSurface", &modelResetSurface_0x10993c8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"modelResetSurface", &modelResetSurface_0x10993c8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::modelResetSurface(a0, xo);
@@ -11300,7 +11300,7 @@ a1::RetVF ptclmanBuildMatPacket(PS2Runtime *rt, uint64_t a0, float f12, float f1
 
 uint64_t GetMeshClass(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"GetMeshClass", &GetMeshClass_0x109aa48, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"GetMeshClass", &GetMeshClass_0x109aa48, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetMeshClass(a0, xo);
@@ -11330,7 +11330,7 @@ uint64_t GetMeshClass(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint32_t meshFlip(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"meshFlip", &meshFlip_0x109abc8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"meshFlip", &meshFlip_0x109abc8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::meshFlip(a0, xo);
@@ -11360,7 +11360,7 @@ uint32_t meshFlip(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 
 uint64_t spriteSetTextureCoordinateST(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, uint64_t *xo)
 {
-    static Fn s_fn{"spriteSetTextureCoordinateST", &spriteSetTextureCoordinateST_0x10a52e0, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"spriteSetTextureCoordinateST", &spriteSetTextureCoordinateST_0x10a52e0, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::spriteSetTextureCoordinateST(a0, f12, f13, f14, f15, xo);
@@ -11398,7 +11398,7 @@ uint64_t spriteSetTextureCoordinateST(PS2Runtime *rt, uint64_t a0, float f12, fl
 
 uint64_t spriteSetBlendMode(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t *xo)
 {
-    static Fn s_fn{"spriteSetBlendMode", &spriteSetBlendMode_0x10a5440, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"spriteSetBlendMode", &spriteSetBlendMode_0x10a5440, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::spriteSetBlendMode(a0, a1, a2, a3, xo);
@@ -11439,7 +11439,7 @@ uint64_t spriteSetBlendMode(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a
 
 uint64_t texGetTexTBPSize(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"texGetTexTBPSize", &texGetTexTBPSize_0x10aacb8, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"texGetTexTBPSize", &texGetTexTBPSize_0x10aacb8, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::texGetTexTBPSize(a0, a1, a2, xo);
@@ -11604,7 +11604,7 @@ uint32_t GetMotionOptionNodeParentId(PS2Runtime *rt, uint32_t a0, uint32_t a1)
 
 uint32_t InitMotionBoolInfo(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"InitMotionBoolInfo", &InitMotionBoolInfo_0x10b7618, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"InitMotionBoolInfo", &InitMotionBoolInfo_0x10b7618, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::InitMotionBoolInfo(z2::S3596{a0}, xo);
@@ -11664,7 +11664,7 @@ uint32_t ResetCharacterClassIKInfo(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 
 float GetCharacterClassCurAnimationCurFrame(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"GetCharacterClassCurAnimationCurFrame", &GetCharacterClassCurAnimationCurFrame_0x10c1a80, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"GetCharacterClassCurAnimationCurFrame", &GetCharacterClassCurAnimationCurFrame_0x10c1a80, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetCharacterClassCurAnimationCurFrame(a0, xo);
@@ -11694,7 +11694,7 @@ float GetCharacterClassCurAnimationCurFrame(PS2Runtime *rt, uint32_t a0, uint64_
 
 uint32_t SetCharacterObjControlBypassFunc(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"SetCharacterObjControlBypassFunc", &SetCharacterObjControlBypassFunc_0x10c1d38, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SetCharacterObjControlBypassFunc", &SetCharacterObjControlBypassFunc_0x10c1d38, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetCharacterObjControlBypassFunc(a0, a1, xo);
@@ -11725,7 +11725,7 @@ uint32_t SetCharacterObjControlBypassFunc(PS2Runtime *rt, uint64_t a0, uint32_t 
 
 uint32_t SetCharacterObjParentPlaneDiscontinuousJudgeFunc(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"SetCharacterObjParentPlaneDiscontinuousJudgeFunc", &SetCharacterObjParentPlaneDiscontinuousJudgeFunc_0x10c2910, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SetCharacterObjParentPlaneDiscontinuousJudgeFunc", &SetCharacterObjParentPlaneDiscontinuousJudgeFunc_0x10c2910, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetCharacterObjParentPlaneDiscontinuousJudgeFunc(a0, a1, xo);
@@ -11756,7 +11756,7 @@ uint32_t SetCharacterObjParentPlaneDiscontinuousJudgeFunc(PS2Runtime *rt, uint64
 
 uint32_t SetCharacterObjParentPointXZFitGpChangeJudgeFunc(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"SetCharacterObjParentPointXZFitGpChangeJudgeFunc", &SetCharacterObjParentPointXZFitGpChangeJudgeFunc_0x10c2940, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SetCharacterObjParentPointXZFitGpChangeJudgeFunc", &SetCharacterObjParentPointXZFitGpChangeJudgeFunc_0x10c2940, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetCharacterObjParentPointXZFitGpChangeJudgeFunc(a0, a1, a2, xo);
@@ -11819,7 +11819,7 @@ uint64_t manager_sub_010C9888(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t
 
 uint64_t InitScriptControlButtonCallBack(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"InitScriptControlButtonCallBack", &InitScriptControlButtonCallBack_0x10cc4f0, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"InitScriptControlButtonCallBack", &InitScriptControlButtonCallBack_0x10cc4f0, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::InitScriptControlButtonCallBack(a0, xo);
@@ -11897,7 +11897,7 @@ void manager_sub_010CD400(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 
 uint32_t RequestCharacterClassMotionChangeWithParam(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"RequestCharacterClassMotionChangeWithParam", &RequestCharacterClassMotionChangeWithParam_0x10d2b18, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"RequestCharacterClassMotionChangeWithParam", &RequestCharacterClassMotionChangeWithParam_0x10d2b18, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::RequestCharacterClassMotionChangeWithParam(z2::S3946{a0}, a1, a2, f12, xo);
@@ -12026,7 +12026,7 @@ uint32_t GetDemoOrientNext(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 float UpdateFogCol(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"UpdateFogCol", &UpdateFogCol_0x10ed440, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"UpdateFogCol", &UpdateFogCol_0x10ed440, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::UpdateFogCol(z2::S4326{a0}, z2::S4327{a1}, xo);
@@ -12324,7 +12324,7 @@ uint64_t CopyScriptAnimationWindGeometryPointer(PS2Runtime *rt, uint32_t a0, uin
 
 uint64_t GetSpriteMenuClass(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"GetSpriteMenuClass", &GetSpriteMenuClass_0x1111998, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"GetSpriteMenuClass", &GetSpriteMenuClass_0x1111998, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetSpriteMenuClass(a0, xo);
@@ -12354,7 +12354,7 @@ uint64_t GetSpriteMenuClass(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint32_t SpriteMenuSetPadEventCallback(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetPadEventCallback", &SpriteMenuSetPadEventCallback_0x11119d8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuSetPadEventCallback", &SpriteMenuSetPadEventCallback_0x11119d8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetPadEventCallback(a0, a1, a2, xo);
@@ -12386,7 +12386,7 @@ uint32_t SpriteMenuSetPadEventCallback(PS2Runtime *rt, uint32_t a0, uint32_t a1,
 
 uint32_t SpriteSubMenuSetPadEventCallback(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteSubMenuSetPadEventCallback", &SpriteSubMenuSetPadEventCallback_0x1111a08, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteSubMenuSetPadEventCallback", &SpriteSubMenuSetPadEventCallback_0x1111a08, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteSubMenuSetPadEventCallback(a0, a1, a2, xo);
@@ -12418,7 +12418,7 @@ uint32_t SpriteSubMenuSetPadEventCallback(PS2Runtime *rt, uint32_t a0, uint32_t 
 
 uint32_t SpriteMenuSetDispFlag(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetDispFlag", &SpriteMenuSetDispFlag_0x1111a38, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuSetDispFlag", &SpriteMenuSetDispFlag_0x1111a38, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetDispFlag(a0, a1, a2, xo);
@@ -12510,7 +12510,7 @@ uint64_t SpriteMenuSetDispFlagByHash(PS2Runtime *rt, uint64_t a0, uint64_t a1, u
 
 uint32_t SpriteMenuSetLayer(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetLayer", &SpriteMenuSetLayer_0x1111e20, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuSetLayer", &SpriteMenuSetLayer_0x1111e20, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetLayer(a0, a1, xo);
@@ -12553,7 +12553,7 @@ uint32_t SpriteMenuSetLayer(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *
 
 uint32_t SpriteMenuGetLayerStatus(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuGetLayerStatus", &SpriteMenuGetLayerStatus_0x1111f60, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuGetLayerStatus", &SpriteMenuGetLayerStatus_0x1111f60, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuGetLayerStatus(a0, a1, xo);
@@ -12722,7 +12722,7 @@ uint64_t SpriteMenuGetMenuIdByHash(PS2Runtime *rt, uint64_t a0, uint64_t a1, uin
 
 uint32_t SpriteMenuGetSelectMenuIdBySpriteMenuClass(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuGetSelectMenuIdBySpriteMenuClass", &SpriteMenuGetSelectMenuIdBySpriteMenuClass_0x1112e68, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuGetSelectMenuIdBySpriteMenuClass", &SpriteMenuGetSelectMenuIdBySpriteMenuClass_0x1112e68, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuGetSelectMenuIdBySpriteMenuClass(z2::S4952{a0}, xo);
@@ -12752,7 +12752,7 @@ uint32_t SpriteMenuGetSelectMenuIdBySpriteMenuClass(PS2Runtime *rt, uint32_t a0,
 
 uint32_t SpriteMenuSetSelectMenuId(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetSelectMenuId", &SpriteMenuSetSelectMenuId_0x1112ef0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuSetSelectMenuId", &SpriteMenuSetSelectMenuId_0x1112ef0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetSelectMenuId(a0, a1, xo);
@@ -12817,7 +12817,7 @@ uint32_t SpriteMenuGetSelectMenuMode(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 
 uint32_t SpriteMenuSetDefaultSelectMenu(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetDefaultSelectMenu", &SpriteMenuSetDefaultSelectMenu_0x1113130, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuSetDefaultSelectMenu", &SpriteMenuSetDefaultSelectMenu_0x1113130, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetDefaultSelectMenu(a0, a1, a2, xo);
@@ -12861,7 +12861,7 @@ uint32_t SpriteMenuSetDefaultSelectMenu(PS2Runtime *rt, uint32_t a0, uint32_t a1
 
 uint32_t SpriteMenuSetNumPartsFormatByPartsParam(PS2Runtime *rt, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetNumPartsFormatByPartsParam", &SpriteMenuSetNumPartsFormatByPartsParam_0x11137b8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuSetNumPartsFormatByPartsParam", &SpriteMenuSetNumPartsFormatByPartsParam_0x11137b8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetNumPartsFormatByPartsParam(z2::S4968{a1}, a2, xo);
@@ -12892,7 +12892,7 @@ uint32_t SpriteMenuSetNumPartsFormatByPartsParam(PS2Runtime *rt, uint32_t a1, ui
 
 void SpriteMenuSetAnimParam(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, uint64_t a3, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetAnimParam", &SpriteMenuSetAnimParam_0x11137e0, kRetVoid, &g_a3Typed, true};
+    static Fn s_fn{"SpriteMenuSetAnimParam", &SpriteMenuSetAnimParam_0x11137e0, kRetVoid, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -12927,7 +12927,7 @@ void SpriteMenuSetAnimParam(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a
 
 uint64_t GetSpriteClass(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"GetSpriteClass", &GetSpriteClass_0x1114170, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"GetSpriteClass", &GetSpriteClass_0x1114170, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetSpriteClass(a0, xo);
@@ -13001,7 +13001,7 @@ uint32_t ConstructorCollisionObjectJudgeCallbackData(PS2Runtime *rt, uint32_t a0
 
 uint32_t GetGeometryPointerObjectParentNodeId(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"GetGeometryPointerObjectParentNodeId", &GetGeometryPointerObjectParentNodeId_0x1132a00, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"GetGeometryPointerObjectParentNodeId", &GetGeometryPointerObjectParentNodeId_0x1132a00, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetGeometryPointerObjectParentNodeId(a0, xo);
@@ -13131,7 +13131,7 @@ a1::RetVF get_particle_parameter_blend_disp(PS2Runtime *rt, uint32_t a0, uint32_
 
 uint32_t adpcmSetPan(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"adpcmSetPan", &adpcmSetPan_0x1157a98, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"adpcmSetPan", &adpcmSetPan_0x1157a98, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::adpcmSetPan(a0, f12, xo);
@@ -13195,7 +13195,7 @@ uint32_t dsysFileInit(PS2Runtime *rt, uint64_t *xo)
 
 uint32_t sheetFileGetDataAdrs(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"sheetFileGetDataAdrs", &sheetFileGetDataAdrs_0x115cf90, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"sheetFileGetDataAdrs", &sheetFileGetDataAdrs_0x115cf90, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sheetFileGetDataAdrs(a0, xo);
@@ -13305,7 +13305,7 @@ float get_hit_region_ofst_camera_region(PS2Runtime *rt, uint64_t a0, uint64_t *x
 
 uint32_t set_scissor_screen_size(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t *xo)
 {
-    static Fn s_fn{"set_scissor_screen_size", &set_scissor_screen_size_0x11644d0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"set_scissor_screen_size", &set_scissor_screen_size_0x11644d0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::set_scissor_screen_size(a0, a1, a2, a3, xo);
@@ -13338,7 +13338,7 @@ uint32_t set_scissor_screen_size(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint3
 
 uint32_t DecreaseDamageLockTime(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"DecreaseDamageLockTime", &DecreaseDamageLockTime_0x1166e50, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"DecreaseDamageLockTime", &DecreaseDamageLockTime_0x1166e50, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::DecreaseDamageLockTime(z2::S6366{a0}, f12, xo);
@@ -13369,7 +13369,7 @@ uint32_t DecreaseDamageLockTime(PS2Runtime *rt, uint32_t a0, float f12, uint64_t
 
 uint32_t GetDamagerClassDamageSheetType(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"GetDamagerClassDamageSheetType", &GetDamagerClassDamageSheetType_0x1166e98, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"GetDamagerClassDamageSheetType", &GetDamagerClassDamageSheetType_0x1166e98, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetDamagerClassDamageSheetType(z2::S6367{a0}, xo);
@@ -13439,7 +13439,7 @@ uint64_t ResetAnimeFrameTableInfo(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint
 
 a1::RetVF rintf(PS2Runtime *rt, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"rintf", &rintf_0x116ad80, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"rintf", &rintf_0x116ad80, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -13499,7 +13499,7 @@ a1::RetVF rintf(PS2Runtime *rt, float f12, uint64_t *xo)
 
 float GAMEUTIL_set_parameter_look_at_vs_offset(PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15, float f16, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_set_parameter_look_at_vs_offset", &GAMEUTIL_set_parameter_look_at_vs_offset_0x1343eb8, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"GAMEUTIL_set_parameter_look_at_vs_offset", &GAMEUTIL_set_parameter_look_at_vs_offset_0x1343eb8, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_set_parameter_look_at_vs_offset(z2::S6548{a0}, f12, f13, f14, f15, f16, xo);
@@ -13542,7 +13542,7 @@ float GAMEUTIL_set_parameter_look_at_vs_offset(PS2Runtime *rt, uint32_t a0, floa
 
 uint32_t GAMEUTIL_doit_status_manager(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_doit_status_manager", &GAMEUTIL_doit_status_manager_0x13445d8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"GAMEUTIL_doit_status_manager", &GAMEUTIL_doit_status_manager_0x13445d8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_doit_status_manager(z2::S1105{a0}, a1, a2, f12, xo);
@@ -13575,7 +13575,7 @@ uint32_t GAMEUTIL_doit_status_manager(PS2Runtime *rt, uint32_t a0, uint64_t a1, 
 
 uint32_t ReleaseGame(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"ReleaseGame", &ReleaseGame_0x1345ce0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"ReleaseGame", &ReleaseGame_0x1345ce0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::ReleaseGame(a0, xo);
@@ -13605,7 +13605,7 @@ uint32_t ReleaseGame(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 a1::RetVF getDemoBarFade(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"getDemoBarFade", &getDemoBarFade_0x1346300, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"getDemoBarFade", &getDemoBarFade_0x1346300, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -13640,7 +13640,7 @@ a1::RetVF getDemoBarFade(PS2Runtime *rt, uint64_t *xo)
 
 float set_base_pitch_parameter_nico_yaw_pitch_cntrl(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, uint64_t *xo)
 {
-    static Fn s_fn{"set_base_pitch_parameter_nico_yaw_pitch_cntrl", &set_base_pitch_parameter_nico_yaw_pitch_cntrl_0x1347028, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"set_base_pitch_parameter_nico_yaw_pitch_cntrl", &set_base_pitch_parameter_nico_yaw_pitch_cntrl_0x1347028, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::set_base_pitch_parameter_nico_yaw_pitch_cntrl(z2::S6682{a0}, a1, f12, f13, f14, f15, f16, f17, xo);
@@ -13845,7 +13845,7 @@ uint64_t backStageCheckPointLoad(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 void _optionWorkSet(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"_optionWorkSet", &_optionWorkSet_0x134ef50, kRetVoid, &g_a3Typed, true};
+    static Fn s_fn{"_optionWorkSet", &_optionWorkSet_0x134ef50, kRetVoid, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -13877,7 +13877,7 @@ void _optionWorkSet(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 
 uint64_t _gameFlagSet(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"_gameFlagSet", &_gameFlagSet_0x134efb0, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"_gameFlagSet", &_gameFlagSet_0x134efb0, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_gameFlagSet(a0, xo);
@@ -13919,7 +13919,7 @@ uint64_t _gameFlagSet(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint64_t _gameFlagCls(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"_gameFlagCls", &_gameFlagCls_0x134eff0, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"_gameFlagCls", &_gameFlagCls_0x134eff0, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_gameFlagCls(a0, xo);
@@ -13957,7 +13957,7 @@ uint64_t _gameFlagCls(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint64_t _gameFlagChk(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"_gameFlagChk", &_gameFlagChk_0x134f030, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"_gameFlagChk", &_gameFlagChk_0x134f030, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_gameFlagChk(a0, xo);
@@ -13991,7 +13991,7 @@ uint64_t _gameFlagChk(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 void _gameWorkSet(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"_gameWorkSet", &_gameWorkSet_0x134f0a8, kRetVoid, &g_a3Typed, true};
+    static Fn s_fn{"_gameWorkSet", &_gameWorkSet_0x134f0a8, kRetVoid, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -14023,7 +14023,7 @@ void _gameWorkSet(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 
 uint32_t _gameFWorkSet(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"_gameFWorkSet", &_gameFWorkSet_0x134f0c0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"_gameFWorkSet", &_gameFWorkSet_0x134f0c0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_gameFWorkSet(a0, f12, xo);
@@ -14054,7 +14054,7 @@ uint32_t _gameFWorkSet(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 
 a1::RetVF _gameFWorkChk(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"_gameFWorkChk", &_gameFWorkChk_0x134f120, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"_gameFWorkChk", &_gameFWorkChk_0x134f120, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -14261,7 +14261,7 @@ uint32_t gexsFlagChk(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a3, uint
 
 uint64_t _omakeGetFlagChk(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"_omakeGetFlagChk", &_omakeGetFlagChk_0x134fa18, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"_omakeGetFlagChk", &_omakeGetFlagChk_0x134fa18, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_omakeGetFlagChk(a0, xo);
@@ -14291,7 +14291,7 @@ uint64_t _omakeGetFlagChk(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint64_t _omakeSelectFlagChk(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"_omakeSelectFlagChk", &_omakeSelectFlagChk_0x134fb28, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"_omakeSelectFlagChk", &_omakeSelectFlagChk_0x134fb28, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_omakeSelectFlagChk(a0, xo);
@@ -14325,7 +14325,7 @@ uint64_t _omakeSelectFlagChk(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint32_t gameflowBossEyeCameraDisable(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"gameflowBossEyeCameraDisable", &gameflowBossEyeCameraDisable_0x1352030, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"gameflowBossEyeCameraDisable", &gameflowBossEyeCameraDisable_0x1352030, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gameflowBossEyeCameraDisable(a0, xo);
@@ -14524,7 +14524,7 @@ uint32_t gstatBootMcSetLastSaveOmakeStat(PS2Runtime *rt, uint32_t a0, uint64_t *
 
 a1::RetVF opflowSetDemoFrame(PS2Runtime *rt, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"opflowSetDemoFrame", &opflowSetDemoFrame_0x13576d8, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"opflowSetDemoFrame", &opflowSetDemoFrame_0x13576d8, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -14560,7 +14560,7 @@ a1::RetVF opflowSetDemoFrame(PS2Runtime *rt, float f12, uint64_t *xo)
 
 a1::RetVF getStageChipID(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"getStageChipID", &getStageChipID_0x1358888, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"getStageChipID", &getStageChipID_0x1358888, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -14742,7 +14742,7 @@ uint32_t stagemanager_getStageNumberWithStageDataStrptr(PS2Runtime *rt, uint64_t
 
 uint32_t PauseStageBoundaryManager(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"PauseStageBoundaryManager", &PauseStageBoundaryManager_0x13678e8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"PauseStageBoundaryManager", &PauseStageBoundaryManager_0x13678e8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::PauseStageBoundaryManager(a0, xo);
@@ -14856,7 +14856,7 @@ uint32_t gamecore_sub_0136A328(PS2Runtime *rt, uint64_t a0)
 
 a1::RetVF GetBossPartsDamagePerParts(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"GetBossPartsDamagePerParts", &GetBossPartsDamagePerParts_0x1379270, kRetVF, &g_a3Typed, true};
+    static Fn s_fn{"GetBossPartsDamagePerParts", &GetBossPartsDamagePerParts_0x1379270, kRetVF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -14897,7 +14897,7 @@ a1::RetVF GetBossPartsDamagePerParts(PS2Runtime *rt, uint32_t a0, uint32_t a1, u
 
 float getexpressiondatapoint(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"getexpressiondatapoint", &getexpressiondatapoint_0x137def8, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"getexpressiondatapoint", &getexpressiondatapoint_0x137def8, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getexpressiondatapoint(a0, a1, xo);
@@ -14928,7 +14928,7 @@ float getexpressiondatapoint(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t 
 
 uint32_t controllerAlertDisable(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"controllerAlertDisable", &controllerAlertDisable_0x137e828, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"controllerAlertDisable", &controllerAlertDisable_0x137e828, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::controllerAlertDisable(a0, xo);
@@ -15237,7 +15237,7 @@ uint64_t gamecore_sub_0139F3B0(PS2Runtime *rt, uint64_t a0)
 
 float AI_GetPosition3(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetPosition3", &AI_GetPosition3_0x13d46d8, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"AI_GetPosition3", &AI_GetPosition3_0x13d46d8, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_GetPosition3(f12, f13, f14, f15, f16, f17, xo);
@@ -15284,7 +15284,7 @@ float AI_GetPosition3(PS2Runtime *rt, float f12, float f13, float f14, float f15
 
 float AI_GetInterRatio(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetInterRatio", &AI_GetInterRatio_0x13d4a28, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"AI_GetInterRatio", &AI_GetInterRatio_0x13d4a28, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_GetInterRatio(f12, f13, f14, f15, f16, xo);
@@ -15352,7 +15352,7 @@ float AI_GetInterRatioOutCut(PS2Runtime *rt, float f12, float f13, float f14, fl
 
 uint32_t Kite_CmpPathPoint(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Kite_CmpPathPoint", &Kite_CmpPathPoint_0x13e79c8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"Kite_CmpPathPoint", &Kite_CmpPathPoint_0x13e79c8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Kite_CmpPathPoint(a0, z2::S8247{a1}, xo);
@@ -15696,7 +15696,7 @@ a1::RetVF initWeaponSpriteStatus(PS2Runtime *rt)
 
 float get_camera_collision_data_base_filter_radius(PS2Runtime *rt, float f12, float f13, float f14, uint64_t *xo)
 {
-    static Fn s_fn{"get_camera_collision_data_base_filter_radius", &get_camera_collision_data_base_filter_radius_0x140f418, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"get_camera_collision_data_base_filter_radius", &get_camera_collision_data_base_filter_radius_0x140f418, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_camera_collision_data_base_filter_radius(f12, f13, f14, xo);
@@ -15728,7 +15728,7 @@ float get_camera_collision_data_base_filter_radius(PS2Runtime *rt, float f12, fl
 
 uint64_t is_cliff_rise_ok_camera_place_status(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"is_cliff_rise_ok_camera_place_status", &is_cliff_rise_ok_camera_place_status_0x1413538, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"is_cliff_rise_ok_camera_place_status", &is_cliff_rise_ok_camera_place_status_0x1413538, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::is_cliff_rise_ok_camera_place_status(a0, a1, xo);
@@ -15763,7 +15763,7 @@ uint64_t is_cliff_rise_ok_camera_place_status(PS2Runtime *rt, uint64_t a0, uint6
 
 uint64_t act_local_vs_ofst_camera_place_status(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"act_local_vs_ofst_camera_place_status", &act_local_vs_ofst_camera_place_status_0x1413608, kRetU64, &g_a3Typed, true};
+    static Fn s_fn{"act_local_vs_ofst_camera_place_status", &act_local_vs_ofst_camera_place_status_0x1413608, kRetU64, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::act_local_vs_ofst_camera_place_status(a0, a1, xo);
@@ -15819,7 +15819,7 @@ float gamecore_sub_014144F0(PS2Runtime *rt, float f12, float f13, float f14)
 
 uint32_t gamecore_sub_01414E78(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_01414E78", &gamecore_sub_01414E78_0x1414e78, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"gamecore_sub_01414E78", &gamecore_sub_01414E78_0x1414e78, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_01414E78(z2::S8591{a0}, xo);
@@ -15900,7 +15900,7 @@ uint32_t gamecore_sub_0141B900(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_
 
 uint32_t gamecore_sub_0141BA40(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_0141BA40", &gamecore_sub_0141BA40_0x141ba40, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"gamecore_sub_0141BA40", &gamecore_sub_0141BA40_0x141ba40, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_0141BA40(z2::S1105{a0}, f12, xo);
@@ -15931,7 +15931,7 @@ uint32_t gamecore_sub_0141BA40(PS2Runtime *rt, uint32_t a0, float f12, uint64_t 
 
 uint32_t gamecore_sub_0141BC78(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_0141BC78", &gamecore_sub_0141BC78_0x141bc78, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"gamecore_sub_0141BC78", &gamecore_sub_0141BC78_0x141bc78, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_0141BC78(z2::S8753{a0}, z2::S8754{a1}, f12, f13, xo);
@@ -16004,7 +16004,7 @@ void add_camera_mode_manager_segment(PS2Runtime *rt, uint64_t a0)
 
 uint32_t is_base_default_dir_attr_change_game_camera_param_manager(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"is_base_default_dir_attr_change_game_camera_param_manager", &is_base_default_dir_attr_change_game_camera_param_manager_0x142c1a0, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"is_base_default_dir_attr_change_game_camera_param_manager", &is_base_default_dir_attr_change_game_camera_param_manager_0x142c1a0, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::is_base_default_dir_attr_change_game_camera_param_manager(a0, xo);
@@ -16201,7 +16201,7 @@ uint32_t gamecore_sub_01434610(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_
 
 float calcDownSpeedRatio(PS2Runtime *rt, float f12, float f13, float f14, uint64_t *xo)
 {
-    static Fn s_fn{"calcDownSpeedRatio", &calcDownSpeedRatio_0x1437f28, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"calcDownSpeedRatio", &calcDownSpeedRatio_0x1437f28, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::calcDownSpeedRatio(f12, f13, f14, xo);
@@ -16237,7 +16237,7 @@ float calcDownSpeedRatio(PS2Runtime *rt, float f12, float f13, float f14, uint64
 
 uint32_t gamecore_sub_0143D6F8(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_0143D6F8", &gamecore_sub_0143D6F8_0x143d6f8, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"gamecore_sub_0143D6F8", &gamecore_sub_0143D6F8_0x143d6f8, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_0143D6F8(z2::S9022{a0}, xo);
@@ -16271,7 +16271,7 @@ uint32_t gamecore_sub_0143D6F8(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 
 float setRunStopTurnAngleFastLegCtrlWork(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"setRunStopTurnAngleFastLegCtrlWork", &setRunStopTurnAngleFastLegCtrlWork_0x1440f48, kRetF, &g_a3Typed, true};
+    static Fn s_fn{"setRunStopTurnAngleFastLegCtrlWork", &setRunStopTurnAngleFastLegCtrlWork_0x1440f48, kRetF, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setRunStopTurnAngleFastLegCtrlWork(z2::S9219{a0}, f12, xo);
@@ -16302,7 +16302,7 @@ float setRunStopTurnAngleFastLegCtrlWork(PS2Runtime *rt, uint32_t a0, float f12,
 
 uint32_t gamecore_sub_01441020(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_01441020", &gamecore_sub_01441020_0x1441020, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"gamecore_sub_01441020", &gamecore_sub_01441020_0x1441020, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_01441020(a0, xo);
@@ -16332,7 +16332,7 @@ uint32_t gamecore_sub_01441020(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 
 uint32_t gamecore_sub_01441210(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_01441210", &gamecore_sub_01441210_0x1441210, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"gamecore_sub_01441210", &gamecore_sub_01441210_0x1441210, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_01441210(z2::S9222{a0}, a1, xo);
@@ -16447,7 +16447,7 @@ uint32_t initBeardIKWork(PS2Runtime *rt, uint32_t a2)
 
 uint32_t setRatioGazeIKWork(PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, uint64_t *xo)
 {
-    static Fn s_fn{"setRatioGazeIKWork", &setRatioGazeIKWork_0x1461758, kRetSx, &g_a3Typed, true};
+    static Fn s_fn{"setRatioGazeIKWork", &setRatioGazeIKWork_0x1461758, kRetSx, &g_a3Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setRatioGazeIKWork(z2::S9419{a0}, f12, f13, f14, xo);
@@ -17110,7 +17110,7 @@ uint32_t eventBgmAllClose(PS2Runtime *rt, uint64_t a1, uint64_t *xo)
 
 float iosCubicInterVectorXYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, uint64_t  io_h8)
 {
-    static Fn s_fn{"iosCubicInterVectorXYZ", &iosCubicInterVectorXYZ_0x1b7bb8, kRetF, &g_a4Typed, true};
+    static Fn s_fn{"iosCubicInterVectorXYZ", &iosCubicInterVectorXYZ_0x1b7bb8, kRetF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosCubicInterVectorXYZ(a0, a1, a2, z2::S1399{a3}, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vacc, io_h8);
@@ -17155,7 +17155,7 @@ float iosCubicInterVectorXYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t 
 
 a1::RetVF iosCubicBezierVectorXYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2, uint64_t  io_h3)
 {
-    static Fn s_fn{"iosCubicBezierVectorXYZ", &iosCubicBezierVectorXYZ_0x1b7c88, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"iosCubicBezierVectorXYZ", &iosCubicBezierVectorXYZ_0x1b7c88, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17192,7 +17192,7 @@ a1::RetVF iosCubicBezierVectorXYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, floa
 
 void iosUnitCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4)
 {
-    static Fn s_fn{"iosUnitCurrentMatrix", &iosUnitCurrentMatrix_0x1b8620, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosUnitCurrentMatrix", &iosUnitCurrentMatrix_0x1b8620, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17228,7 +17228,7 @@ void iosUnitCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4 & io
 
 uint32_t iosPushVu0RegistersToWork(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf1, const a4::vec4 & io_vf2, const a4::vec4 & io_vf3, const a4::vec4 & io_vf4, const a4::vec4 & io_vf5, const a4::vec4 & io_vf6, const a4::vec4 & io_vf7, const a4::vec4 & io_vf8, const a4::vec4 & io_vf9, const a4::vec4 & io_vf10, const a4::vec4 & io_vf11, const a4::vec4 & io_vf12, const a4::vec4 & io_vf13, const a4::vec4 & io_vf14, const a4::vec4 & io_vf15, const a4::vec4 & io_vf16, const a4::vec4 & io_vf17, const a4::vec4 & io_vf18, const a4::vec4 & io_vf19, const a4::vec4 & io_vf20, const a4::vec4 & io_vf21, const a4::vec4 & io_vf22, const a4::vec4 & io_vf23, const a4::vec4 & io_vf24, const a4::vec4 & io_vf25, const a4::vec4 & io_vf26, const a4::vec4 & io_vf27, const a4::vec4 & io_vf28, const a4::vec4 & io_vf29, const a4::vec4 & io_vf30, const a4::vec4 & io_vf31)
 {
-    static Fn s_fn{"iosPushVu0RegistersToWork", &iosPushVu0RegistersToWork_0x1b8668, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"iosPushVu0RegistersToWork", &iosPushVu0RegistersToWork_0x1b8668, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosPushVu0RegistersToWork(a0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf18, io_vf19, io_vf20, io_vf21, io_vf22, io_vf23, io_vf24, io_vf25, io_vf26, io_vf27, io_vf28, io_vf29, io_vf30, io_vf31);
@@ -17278,7 +17278,7 @@ uint32_t iosPushVu0RegistersToWork(PS2Runtime *rt, uint32_t a0, const a4::vec4 &
 
 uint32_t iosPopVu0RegistersFromWork(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf18, a4::vec4 & io_vf19, a4::vec4 & io_vf20, a4::vec4 & io_vf21, a4::vec4 & io_vf22, a4::vec4 & io_vf23, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31)
 {
-    static Fn s_fn{"iosPopVu0RegistersFromWork", &iosPopVu0RegistersFromWork_0x1b8770, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"iosPopVu0RegistersFromWork", &iosPopVu0RegistersFromWork_0x1b8770, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosPopVu0RegistersFromWork(a0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf18, io_vf19, io_vf20, io_vf21, io_vf22, io_vf23, io_vf24, io_vf25, io_vf26, io_vf27, io_vf28, io_vf29, io_vf30, io_vf31);
@@ -17421,7 +17421,7 @@ uint32_t iosPopVu0RegistersFromWork(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_v
 
 void iosTransCurrentMatrix(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0, const a4::vec4 & io_vf1, const a4::vec4 & io_vf2, const a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf8, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"iosTransCurrentMatrix", &iosTransCurrentMatrix_0x1b8878, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosTransCurrentMatrix", &iosTransCurrentMatrix_0x1b8878, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17457,7 +17457,7 @@ void iosTransCurrentMatrix(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0,
 
 void iosSetTransCurrentMatrix(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf4, a4::vec4 & io_vf8)
 {
-    static Fn s_fn{"iosSetTransCurrentMatrix", &iosSetTransCurrentMatrix_0x1b8898, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosSetTransCurrentMatrix", &iosSetTransCurrentMatrix_0x1b8898, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17485,7 +17485,7 @@ void iosSetTransCurrentMatrix(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf4, a4
 
 void iosClearTransCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4 & io_vf4)
 {
-    static Fn s_fn{"iosClearTransCurrentMatrix", &iosClearTransCurrentMatrix_0x1b88a8, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosClearTransCurrentMatrix", &iosClearTransCurrentMatrix_0x1b88a8, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17509,7 +17509,7 @@ void iosClearTransCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec
 
 void iosScaleCurrentMatrix(PS2Runtime *rt, float f12, float f13, float f14, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t  io_h6, uint64_t  io_h7, uint64_t  io_h8)
 {
-    static Fn s_fn{"iosScaleCurrentMatrix", &iosScaleCurrentMatrix_0x1b8c00, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosScaleCurrentMatrix", &iosScaleCurrentMatrix_0x1b8c00, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17583,7 +17583,7 @@ void iosScaleCurrentMatrix(PS2Runtime *rt, float f12, float f13, float f14, cons
 
 void iosGetCurrentMatrix(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf1, const a4::vec4 & io_vf2, const a4::vec4 & io_vf3, const a4::vec4 & io_vf4)
 {
-    static Fn s_fn{"iosGetCurrentMatrix", &iosGetCurrentMatrix_0x1b8c90, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosGetCurrentMatrix", &iosGetCurrentMatrix_0x1b8c90, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17607,7 +17607,7 @@ void iosGetCurrentMatrix(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf1, c
 
 void iosGetCurrentMatrixTrans(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf4)
 {
-    static Fn s_fn{"iosGetCurrentMatrixTrans", &iosGetCurrentMatrixTrans_0x1b8ca8, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosGetCurrentMatrixTrans", &iosGetCurrentMatrixTrans_0x1b8ca8, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17628,7 +17628,7 @@ void iosGetCurrentMatrixTrans(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_v
 
 void iosSetCurrentMatrix(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4)
 {
-    static Fn s_fn{"iosSetCurrentMatrix", &iosSetCurrentMatrix_0x1b8cb8, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosSetCurrentMatrix", &iosSetCurrentMatrix_0x1b8cb8, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17664,7 +17664,7 @@ void iosSetCurrentMatrix(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf1, a4::vec
 
 void iosMulCurrentMatrixR(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"iosMulCurrentMatrixR", &iosMulCurrentMatrixR_0x1b8cd0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosMulCurrentMatrixR", &iosMulCurrentMatrixR_0x1b8cd0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17720,7 +17720,7 @@ void iosMulCurrentMatrixR(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf1, a4::ve
 
 void iosMulCurrentMatrixL(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"iosMulCurrentMatrixL", &iosMulCurrentMatrixL_0x1b8d38, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosMulCurrentMatrixL", &iosMulCurrentMatrixL_0x1b8d38, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17776,7 +17776,7 @@ void iosMulCurrentMatrixL(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf1, a4::ve
 
 void iosApplyCurrentMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf1, const a4::vec4 & io_vf2, const a4::vec4 & io_vf3, const a4::vec4 & io_vf4, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"iosApplyCurrentMatrix", &iosApplyCurrentMatrix_0x1b8d90, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosApplyCurrentMatrix", &iosApplyCurrentMatrix_0x1b8d90, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17813,7 +17813,7 @@ void iosApplyCurrentMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::v
 
 void iosApplyRotCurrentMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, const a4::vec4 & io_vf1, const a4::vec4 & io_vf2, const a4::vec4 & io_vf3, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"iosApplyRotCurrentMatrix", &iosApplyRotCurrentMatrix_0x1b8db0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosApplyRotCurrentMatrix", &iosApplyRotCurrentMatrix_0x1b8db0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17850,7 +17850,7 @@ void iosApplyRotCurrentMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4
 
 void iosRotTransPersCurrentMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, const a4::vec4 & io_vf1, const a4::vec4 & io_vf2, const a4::vec4 & io_vf3, const a4::vec4 & io_vf4, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat)
 {
-    static Fn s_fn{"iosRotTransPersCurrentMatrix", &iosRotTransPersCurrentMatrix_0x1b8dd0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosRotTransPersCurrentMatrix", &iosRotTransPersCurrentMatrix_0x1b8dd0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17896,7 +17896,7 @@ void iosRotTransPersCurrentMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, cons
 
 void iosTransposeCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17)
 {
-    static Fn s_fn{"iosTransposeCurrentMatrix", &iosTransposeCurrentMatrix_0x1b8e00, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosTransposeCurrentMatrix", &iosTransposeCurrentMatrix_0x1b8e00, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -17952,7 +17952,7 @@ void iosTransposeCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4
 
 void iosTransposeRotationCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf5, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16)
 {
-    static Fn s_fn{"iosTransposeRotationCurrentMatrix", &iosTransposeRotationCurrentMatrix_0x1b8e50, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosTransposeRotationCurrentMatrix", &iosTransposeRotationCurrentMatrix_0x1b8e50, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18000,7 +18000,7 @@ void iosTransposeRotationCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, 
 
 void iosInverseCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"iosInverseCurrentMatrix", &iosInverseCurrentMatrix_0x1b8e80, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosInverseCurrentMatrix", &iosInverseCurrentMatrix_0x1b8e80, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18064,7 +18064,7 @@ void iosInverseCurrentMatrix(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4 &
 
 void iosApplyRotMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"iosApplyRotMatrix", &iosApplyRotMatrix_0x1b9170, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosApplyRotMatrix", &iosApplyRotMatrix_0x1b9170, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18111,7 +18111,7 @@ void iosApplyRotMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, co
 
 void iosUnitMatrix(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17)
 {
-    static Fn s_fn{"iosUnitMatrix", &iosUnitMatrix_0x1b91a0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosUnitMatrix", &iosUnitMatrix_0x1b91a0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18148,7 +18148,7 @@ void iosUnitMatrix(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0, a4::vec
 
 void iosUnitRotation(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17)
 {
-    static Fn s_fn{"iosUnitRotation", &iosUnitRotation_0x1b91c8, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosUnitRotation", &iosUnitRotation_0x1b91c8, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18185,7 +18185,7 @@ void iosUnitRotation(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0, a4::v
 
 void iosScaleMatrixV(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 & io_vf8, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17)
 {
-    static Fn s_fn{"iosScaleMatrixV", &iosScaleMatrixV_0x1b92d0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosScaleMatrixV", &iosScaleMatrixV_0x1b92d0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18227,7 +18227,7 @@ void iosScaleMatrixV(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::
 
 uint64_t iosMakeNormalLightMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, float & io_vq, uint16_t & io_vstat)
 {
-    static Fn s_fn{"iosMakeNormalLightMatrix", &iosMakeNormalLightMatrix_0x1b9468, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"iosMakeNormalLightMatrix", &iosMakeNormalLightMatrix_0x1b9468, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosMakeNormalLightMatrix(a0, a1, a2, a3, t0, io_vf0, io_vf5, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf27, io_vq, io_vstat);
@@ -18295,7 +18295,7 @@ uint64_t iosMakeNormalLightMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint
 
 void iosScaleNormalLightMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28)
 {
-    static Fn s_fn{"iosScaleNormalLightMatrix", &iosScaleNormalLightMatrix_0x1b9560, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosScaleNormalLightMatrix", &iosScaleNormalLightMatrix_0x1b9560, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18337,7 +18337,7 @@ void iosScaleNormalLightMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_
 
 uint64_t iosMakeLightColorMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9)
 {
-    static Fn s_fn{"iosMakeLightColorMatrix", &iosMakeLightColorMatrix_0x1b9598, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"iosMakeLightColorMatrix", &iosMakeLightColorMatrix_0x1b9598, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosMakeLightColorMatrix(a0, a1, a2, a3, t0, io_h6, io_h7, io_h8, io_h9);
@@ -18376,7 +18376,7 @@ uint64_t iosMakeLightColorMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint6
 
 uint64_t iosTransMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9)
 {
-    static Fn s_fn{"iosTransMatrix", &iosTransMatrix_0x1b95d0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"iosTransMatrix", &iosTransMatrix_0x1b95d0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosTransMatrix(a0, a1, a2, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h6, io_h7, io_h8, io_h9);
@@ -18441,7 +18441,7 @@ uint64_t iosTransMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, a
 
 void iosScaleMatrix(PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17)
 {
-    static Fn s_fn{"iosScaleMatrix", &iosScaleMatrix_0x1b96a0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosScaleMatrix", &iosScaleMatrix_0x1b96a0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18481,7 +18481,7 @@ void iosScaleMatrix(PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14
 
 void iosGetYDirXYZFromMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf4)
 {
-    static Fn s_fn{"iosGetYDirXYZFromMatrix", &iosGetYDirXYZFromMatrix_0x1b9cd0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosGetYDirXYZFromMatrix", &iosGetYDirXYZFromMatrix_0x1b9cd0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18506,7 +18506,7 @@ void iosGetYDirXYZFromMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 
 
 void iosGetXDirXYZFromMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf4)
 {
-    static Fn s_fn{"iosGetXDirXYZFromMatrix", &iosGetXDirXYZFromMatrix_0x1b9ce8, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosGetXDirXYZFromMatrix", &iosGetXDirXYZFromMatrix_0x1b9ce8, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18531,7 +18531,7 @@ void iosGetXDirXYZFromMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 
 
 float iosRotTransCurrentMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, const a4::vec4 & io_vf1, const a4::vec4 & io_vf2, const a4::vec4 & io_vf3, const a4::vec4 & io_vf4, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h7)
 {
-    static Fn s_fn{"iosRotTransCurrentMatrix", &iosRotTransCurrentMatrix_0x1b9d18, kRetF, &g_a4Typed, true};
+    static Fn s_fn{"iosRotTransCurrentMatrix", &iosRotTransCurrentMatrix_0x1b9d18, kRetF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosRotTransCurrentMatrix(a0, a1, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf8, io_vf10, io_vf11, io_vf12, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat, io_h7);
@@ -18600,7 +18600,7 @@ float iosRotTransCurrentMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a
 
 uint64_t iosMvecZero(PS2Runtime *rt, uint32_t a0, uint64_t  io_h2)
 {
-    static Fn s_fn{"iosMvecZero", &iosMvecZero_0x1b9d78, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"iosMvecZero", &iosMvecZero_0x1b9d78, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosMvecZero(a0, io_h2);
@@ -18620,7 +18620,7 @@ uint64_t iosMvecZero(PS2Runtime *rt, uint32_t a0, uint64_t  io_h2)
 
 uint32_t MultiCurrentQuaternion(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"MultiCurrentQuaternion", &MultiCurrentQuaternion_0x1bb8a8, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"MultiCurrentQuaternion", &MultiCurrentQuaternion_0x1bb8a8, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::MultiCurrentQuaternion(a0, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
@@ -18667,7 +18667,7 @@ uint32_t MultiCurrentQuaternion(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf11,
 
 uint32_t MultiCurrentQuaternionL(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"MultiCurrentQuaternionL", &MultiCurrentQuaternionL_0x1bb900, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"MultiCurrentQuaternionL", &MultiCurrentQuaternionL_0x1bb900, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::MultiCurrentQuaternionL(a0, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
@@ -18714,7 +18714,7 @@ uint32_t MultiCurrentQuaternionL(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf11
 
 uint32_t InvertCurrentQuaternion(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf11)
 {
-    static Fn s_fn{"InvertCurrentQuaternion", &InvertCurrentQuaternion_0x1bb958, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"InvertCurrentQuaternion", &InvertCurrentQuaternion_0x1bb958, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::InvertCurrentQuaternion(io_vf0, io_vf5, io_vf11);
@@ -18741,7 +18741,7 @@ uint32_t InvertCurrentQuaternion(PS2Runtime *rt, const a4::vec4 & io_vf0, a4::ve
 
 uint32_t SetCurrentQuaternion(PS2Runtime *rt, uint32_t a0, uint64_t & io_h5, uint64_t *xo)
 {
-    static Fn s_fn{"SetCurrentQuaternion", &SetCurrentQuaternion_0x1bb988, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"SetCurrentQuaternion", &SetCurrentQuaternion_0x1bb988, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetCurrentQuaternion(a0, io_h5, xo);
@@ -18775,7 +18775,7 @@ uint32_t SetCurrentQuaternion(PS2Runtime *rt, uint32_t a0, uint64_t & io_h5, uin
 
 uint32_t InitQuaternionDrive(PS2Runtime *rt, const a4::vec4 & io_vf0)
 {
-    static Fn s_fn{"InitQuaternionDrive", &InitQuaternionDrive_0x1bbc28, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"InitQuaternionDrive", &InitQuaternionDrive_0x1bbc28, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::InitQuaternionDrive(io_vf0);
@@ -18794,7 +18794,7 @@ uint32_t InitQuaternionDrive(PS2Runtime *rt, const a4::vec4 & io_vf0)
 
 void DivQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"DivQuaternion", &DivQuaternion_0x1bbe10, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"DivQuaternion", &DivQuaternion_0x1bbe10, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18849,7 +18849,7 @@ void DivQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const 
 
 a1::RetVF SetQuaternionByCosineAxisRotateVWithNoRegularize(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2)
 {
-    static Fn s_fn{"SetQuaternionByCosineAxisRotateVWithNoRegularize", &SetQuaternionByCosineAxisRotateVWithNoRegularize_0x1bc850, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"SetQuaternionByCosineAxisRotateVWithNoRegularize", &SetQuaternionByCosineAxisRotateVWithNoRegularize_0x1bc850, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18920,7 +18920,7 @@ a1::RetVF GetYRotQuaternionFromDir(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4:
 
 void iosFTOI15Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosFTOI15Vector", &iosFTOI15Vector_0x1be6d0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosFTOI15Vector", &iosFTOI15Vector_0x1be6d0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18949,7 +18949,7 @@ void iosFTOI15Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5
 
 void iosFTOI12Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosFTOI12Vector", &iosFTOI12Vector_0x1be6e8, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosFTOI12Vector", &iosFTOI12Vector_0x1be6e8, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -18978,7 +18978,7 @@ void iosFTOI12Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5
 
 void iosFTOI0Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosFTOI0Vector", &iosFTOI0Vector_0x1be718, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosFTOI0Vector", &iosFTOI0Vector_0x1be718, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19007,7 +19007,7 @@ void iosFTOI0Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5,
 
 void iosITOF15Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosITOF15Vector", &iosITOF15Vector_0x1be730, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosITOF15Vector", &iosITOF15Vector_0x1be730, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19036,7 +19036,7 @@ void iosITOF15Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5
 
 void iosITOF12Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosITOF12Vector", &iosITOF12Vector_0x1be748, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosITOF12Vector", &iosITOF12Vector_0x1be748, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19065,7 +19065,7 @@ void iosITOF12Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5
 
 void iosITOF4Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosITOF4Vector", &iosITOF4Vector_0x1be760, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosITOF4Vector", &iosITOF4Vector_0x1be760, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19094,7 +19094,7 @@ void iosITOF4Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5,
 
 void iosITOF0Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosITOF0Vector", &iosITOF0Vector_0x1be778, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosITOF0Vector", &iosITOF0Vector_0x1be778, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19123,7 +19123,7 @@ void iosITOF0Vector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5,
 
 uint64_t iosGetStabXZVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2)
 {
-    static Fn s_fn{"iosGetStabXZVector", &iosGetStabXZVector_0x1be790, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"iosGetStabXZVector", &iosGetStabXZVector_0x1be790, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGetStabXZVector(z2::S1787{a0}, a1, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
@@ -19168,7 +19168,7 @@ uint64_t iosGetStabXZVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::
 
 void iosGetReflectVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7)
 {
-    static Fn s_fn{"iosGetReflectVector", &iosGetReflectVector_0x1be8b0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosGetReflectVector", &iosGetReflectVector_0x1be8b0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19207,7 +19207,7 @@ void iosGetReflectVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, 
 
 uint64_t iosGetStabXYVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2)
 {
-    static Fn s_fn{"iosGetStabXYVector", &iosGetStabXYVector_0x1be9e0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"iosGetStabXYVector", &iosGetStabXYVector_0x1be9e0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGetStabXYVector(z2::S1830{a0}, a1, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
@@ -19252,7 +19252,7 @@ uint64_t iosGetStabXYVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::
 
 uint64_t iosGetStabYZVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2)
 {
-    static Fn s_fn{"iosGetStabYZVector", &iosGetStabYZVector_0x1bea18, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"iosGetStabYZVector", &iosGetStabYZVector_0x1bea18, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGetStabYZVector(z2::S1832{a0}, a1, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
@@ -19297,7 +19297,7 @@ uint64_t iosGetStabYZVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::
 
 a1::RetVF iosGetLengthPointToLine(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2)
 {
-    static Fn s_fn{"iosGetLengthPointToLine", &iosGetLengthPointToLine_0x1bea50, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"iosGetLengthPointToLine", &iosGetLengthPointToLine_0x1bea50, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19354,7 +19354,7 @@ a1::RetVF iosGetLengthPointToLine(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint
 
 a1::RetVF iosGetInverseVectorXYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2)
 {
-    static Fn s_fn{"iosGetInverseVectorXYZ", &iosGetInverseVectorXYZ_0x1beb08, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"iosGetInverseVectorXYZ", &iosGetInverseVectorXYZ_0x1beb08, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19389,7 +19389,7 @@ a1::RetVF iosGetInverseVectorXYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::v
 
 a1::RetVF iosGetExceptAxisVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"iosGetExceptAxisVector", &iosGetExceptAxisVector_0x1beb30, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"iosGetExceptAxisVector", &iosGetExceptAxisVector_0x1beb30, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19437,7 +19437,7 @@ a1::RetVF iosGetExceptAxisVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint3
 
 a1::RetVF iosCalcFColorToBrightness(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosCalcFColorToBrightness", &iosCalcFColorToBrightness_0x1beb88, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"iosCalcFColorToBrightness", &iosCalcFColorToBrightness_0x1beb88, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19470,7 +19470,7 @@ a1::RetVF iosCalcFColorToBrightness(PS2Runtime *rt, uint32_t a0, a4::vec4 & io_v
 
 void iosITOF15VectorXYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosITOF15VectorXYZ", &iosITOF15VectorXYZ_0x1bebc0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"iosITOF15VectorXYZ", &iosITOF15VectorXYZ_0x1bebc0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19499,7 +19499,7 @@ void iosITOF15VectorXYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_
 
 uint32_t iosScaleColorTo255(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf4, a4::vec4 & io_vf5, const a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosScaleColorTo255", &iosScaleColorTo255_0x1bebd8, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"iosScaleColorTo255", &iosScaleColorTo255_0x1bebd8, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosScaleColorTo255(a0, a1, io_vf4, io_vf5, io_vf6);
@@ -19528,7 +19528,7 @@ uint32_t iosScaleColorTo255(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &
 
 uint32_t iosScaleColorToONE(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf4, a4::vec4 & io_vf5, const a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"iosScaleColorToONE", &iosScaleColorToONE_0x1bebf8, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"iosScaleColorToONE", &iosScaleColorToONE_0x1bebf8, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosScaleColorToONE(a0, a1, io_vf4, io_vf5, io_vf6);
@@ -19557,7 +19557,7 @@ uint32_t iosScaleColorToONE(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &
 
 uint32_t kernel_sub_001C84F0(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint64_t & io_h5, uint64_t  io_h6, uint64_t *xo)
 {
-    static Fn s_fn{"kernel_sub_001C84F0", &kernel_sub_001C84F0_0x1c84f0, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"kernel_sub_001C84F0", &kernel_sub_001C84F0_0x1c84f0, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::kernel_sub_001C84F0(z2::S2081{a0}, a1, a2, z2::S2082{a3}, io_h5, io_h6, xo);
@@ -19595,7 +19595,7 @@ uint32_t kernel_sub_001C84F0(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t 
 
 void GAMEUTIL_get_xyz_axis_from_quaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8)
 {
-    static Fn s_fn{"GAMEUTIL_get_xyz_axis_from_quaternion", &GAMEUTIL_get_xyz_axis_from_quaternion_0x107efb8, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"GAMEUTIL_get_xyz_axis_from_quaternion", &GAMEUTIL_get_xyz_axis_from_quaternion_0x107efb8, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19733,7 +19733,7 @@ a1::RetVF GAMEUTIL_check_and_get_normalize_vector(PS2Runtime *rt, uint32_t a0, u
 
 void GAMEUTIL_get_divide_vector_value(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_get_divide_vector_value", &GAMEUTIL_get_divide_vector_value_0x107ffe0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"GAMEUTIL_get_divide_vector_value", &GAMEUTIL_get_divide_vector_value_0x107ffe0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19795,7 +19795,7 @@ void GAMEUTIL_get_divide_vector_value(PS2Runtime *rt, uint64_t a0, uint64_t a1, 
 
 a1::RetVF GAMEUTIL_divide_yaw_pitch_dir(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"GAMEUTIL_divide_yaw_pitch_dir", &GAMEUTIL_divide_yaw_pitch_dir_0x1081a78, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GAMEUTIL_divide_yaw_pitch_dir", &GAMEUTIL_divide_yaw_pitch_dir_0x1081a78, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19933,7 +19933,7 @@ float GAMEUTIL_get_interp_value3D(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint
 
 void getZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"getZ", &getZ_0x1087498, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"getZ", &getZ_0x1087498, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -19984,7 +19984,7 @@ void getZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 
 
 uint64_t manager_sub_0108D358(PS2Runtime *rt, uint64_t a0, const a4::vec4 & io_vf0, a4::vec4 & io_vf23, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vacc, uint64_t & io_h3, uint64_t  io_h7, uint64_t *xo)
 {
-    static Fn s_fn{"manager_sub_0108D358", &manager_sub_0108D358_0x108d358, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"manager_sub_0108D358", &manager_sub_0108D358_0x108d358, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_0108D358(a0, io_vf0, io_vf23, io_vf24, io_vf25, io_vf26, io_vf27, io_vf28, io_vf29, io_vf30, io_vacc, io_h3, io_h7, xo);
@@ -20084,7 +20084,7 @@ uint64_t manager_sub_0108D358(PS2Runtime *rt, uint64_t a0, const a4::vec4 & io_v
 
 a1::RetVF iosgluGetViewCoordPosition(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf18, a4::vec4 & io_vf19, a4::vec4 & io_vf20, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t *xo)
 {
-    static Fn s_fn{"iosgluGetViewCoordPosition", &iosgluGetViewCoordPosition_0x108f678, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"iosgluGetViewCoordPosition", &iosgluGetViewCoordPosition_0x108f678, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -20178,7 +20178,7 @@ a1::RetVF iosgluGetViewCoordPosition(PS2Runtime *rt, uint32_t a0, uint32_t a1, c
 
 uint32_t manager_sub_0108F858(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t & io_h8, uint64_t *xo)
 {
-    static Fn s_fn{"manager_sub_0108F858", &manager_sub_0108F858_0x108f858, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"manager_sub_0108F858", &manager_sub_0108F858_0x108f858, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_0108F858(z2::S3094{a0}, a1, a2, io_h8, xo);
@@ -20283,7 +20283,7 @@ uint64_t manager_sub_010BA150(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t
 
 a1::RetVF initGazeIKWork(PS2Runtime *rt, uint32_t a2, const a4::vec4 & io_vf0)
 {
-    static Fn s_fn{"initGazeIKWork", &initGazeIKWork_0x10ba718, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"initGazeIKWork", &initGazeIKWork_0x10ba718, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -20309,7 +20309,7 @@ a1::RetVF initGazeIKWork(PS2Runtime *rt, uint32_t a2, const a4::vec4 & io_vf0)
 
 void GetCharacterClassControlFrontDirection(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, uint64_t *xo)
 {
-    static Fn s_fn{"GetCharacterClassControlFrontDirection", &GetCharacterClassControlFrontDirection_0x10c0e48, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"GetCharacterClassControlFrontDirection", &GetCharacterClassControlFrontDirection_0x10c0e48, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -20415,7 +20415,7 @@ uint32_t GetCharacterClassOptionNodeLocalQuaternionPos(PS2Runtime *rt, uint32_t 
 
 uint64_t ResetCharacterClassFallDownInfo(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"ResetCharacterClassFallDownInfo", &ResetCharacterClassFallDownInfo_0x10c1138, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"ResetCharacterClassFallDownInfo", &ResetCharacterClassFallDownInfo_0x10c1138, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::ResetCharacterClassFallDownInfo(z2::S3774{a0}, io_h2);
@@ -20438,7 +20438,7 @@ uint64_t ResetCharacterClassFallDownInfo(PS2Runtime *rt, uint32_t a0, uint64_t &
 
 uint32_t ResetCharacterClassSlideStatus(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 {
-    static Fn s_fn{"ResetCharacterClassSlideStatus", &ResetCharacterClassSlideStatus_0x10c17e0, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"ResetCharacterClassSlideStatus", &ResetCharacterClassSlideStatus_0x10c17e0, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::ResetCharacterClassSlideStatus(a0, io_h3);
@@ -20461,7 +20461,7 @@ uint32_t ResetCharacterClassSlideStatus(PS2Runtime *rt, uint32_t a0, uint64_t & 
 
 uint64_t ResetCharacterClassMotionInterpRootOfs(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"ResetCharacterClassMotionInterpRootOfs", &ResetCharacterClassMotionInterpRootOfs_0x10c17f8, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"ResetCharacterClassMotionInterpRootOfs", &ResetCharacterClassMotionInterpRootOfs_0x10c17f8, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::ResetCharacterClassMotionInterpRootOfs(z2::S3809{a0}, io_h2, xo);
@@ -20541,7 +20541,7 @@ a1::RetVF manager_sub_010C6D30(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_
 
 uint64_t RequestCharacterClassMotionDirection(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2)
 {
-    static Fn s_fn{"RequestCharacterClassMotionDirection", &RequestCharacterClassMotionDirection_0x10d2b48, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"RequestCharacterClassMotionDirection", &RequestCharacterClassMotionDirection_0x10d2b48, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::RequestCharacterClassMotionDirection(z2::S3946{a0}, a1, io_h2);
@@ -20565,7 +20565,7 @@ uint64_t RequestCharacterClassMotionDirection(PS2Runtime *rt, uint32_t a0, uint3
 
 uint64_t RequestCharacterClassRootOffset(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2)
 {
-    static Fn s_fn{"RequestCharacterClassRootOffset", &RequestCharacterClassRootOffset_0x10d2ba0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"RequestCharacterClassRootOffset", &RequestCharacterClassRootOffset_0x10d2ba0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::RequestCharacterClassRootOffset(a0, a1, io_h2);
@@ -20719,7 +20719,7 @@ float charrootdyn_getInterpPoint(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint3
 
 uint32_t charrootdyn_getvelocity(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t  io_h2)
 {
-    static Fn s_fn{"charrootdyn_getvelocity", &charrootdyn_getvelocity_0x10dcdc0, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"charrootdyn_getvelocity", &charrootdyn_getvelocity_0x10dcdc0, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::charrootdyn_getvelocity(z2::S4141{a0}, a1, a2, f12, io_vf5, io_vf6, io_vf7, io_h2);
@@ -20806,7 +20806,7 @@ uint64_t SetDemoMotionOrientInfo(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint3
 
 uint64_t SetJudgeVolumeInfo(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, float f12, float f13, float f14, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"SetJudgeVolumeInfo", &SetJudgeVolumeInfo_0x10eec00, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"SetJudgeVolumeInfo", &SetJudgeVolumeInfo_0x10eec00, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetJudgeVolumeInfo(z2::S4388{a0}, a1, a2, a3, t0, t1, t2, f12, f13, f14, io_h2, io_h3);
@@ -20877,7 +20877,7 @@ a1::RetVF UpdateGlobalLightInRange(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4:
 
 uint64_t CopyCollisionDynamics(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"CopyCollisionDynamics", &CopyCollisionDynamics_0x1123fa0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"CopyCollisionDynamics", &CopyCollisionDynamics_0x1123fa0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CopyCollisionDynamics(a0, a1, io_h2, io_h3);
@@ -20905,7 +20905,7 @@ uint64_t CopyCollisionDynamics(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_
 
 a1::RetVF FilterCopyCollisionDynamics(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h3)
 {
-    static Fn s_fn{"FilterCopyCollisionDynamics", &FilterCopyCollisionDynamics_0x1123fd0, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"FilterCopyCollisionDynamics", &FilterCopyCollisionDynamics_0x1123fd0, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -20960,7 +20960,7 @@ a1::RetVF FilterCopyCollisionDynamics(PS2Runtime *rt, uint32_t a0, uint32_t a1, 
 
 a1::RetVF manager_sub_01129258(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
 {
-    static Fn s_fn{"manager_sub_01129258", &manager_sub_01129258_0x1129258, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"manager_sub_01129258", &manager_sub_01129258_0x1129258, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21029,7 +21029,7 @@ a1::RetVF manager_sub_01129258(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_
 
 uint64_t SetCollisionEdgeLinkDBFinderVWallDirectionStatus(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2)
 {
-    static Fn s_fn{"SetCollisionEdgeLinkDBFinderVWallDirectionStatus", &SetCollisionEdgeLinkDBFinderVWallDirectionStatus_0x1129ea8, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"SetCollisionEdgeLinkDBFinderVWallDirectionStatus", &SetCollisionEdgeLinkDBFinderVWallDirectionStatus_0x1129ea8, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetCollisionEdgeLinkDBFinderVWallDirectionStatus(a0, a1, io_h2);
@@ -21053,7 +21053,7 @@ uint64_t SetCollisionEdgeLinkDBFinderVWallDirectionStatus(PS2Runtime *rt, uint32
 
 uint64_t SetCollisionEdgeLinkDBFinderCollectStatus(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint64_t & io_h2)
 {
-    static Fn s_fn{"SetCollisionEdgeLinkDBFinderCollectStatus", &SetCollisionEdgeLinkDBFinderCollectStatus_0x1129eb8, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"SetCollisionEdgeLinkDBFinderCollectStatus", &SetCollisionEdgeLinkDBFinderCollectStatus_0x1129eb8, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetCollisionEdgeLinkDBFinderCollectStatus(z2::S5355{a0}, a1, a2, a3, t0, f12, io_h2);
@@ -21081,7 +21081,7 @@ uint64_t SetCollisionEdgeLinkDBFinderCollectStatus(PS2Runtime *rt, uint32_t a0, 
 
 uint64_t SetGeometryPointerGlobalState(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"SetGeometryPointerGlobalState", &SetGeometryPointerGlobalState_0x11328f8, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"SetGeometryPointerGlobalState", &SetGeometryPointerGlobalState_0x11328f8, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetGeometryPointerGlobalState(z2::S5405{a0}, a1, a2, io_h2, io_h3);
@@ -21110,7 +21110,7 @@ uint64_t SetGeometryPointerGlobalState(PS2Runtime *rt, uint32_t a0, uint32_t a1,
 
 uint64_t SetGeometryPointerGlobalStatePointer(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"SetGeometryPointerGlobalStatePointer", &SetGeometryPointerGlobalStatePointer_0x1132970, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"SetGeometryPointerGlobalStatePointer", &SetGeometryPointerGlobalStatePointer_0x1132970, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetGeometryPointerGlobalStatePointer(z2::S5406{a0}, a1, a2, a3, t0, io_h2, io_h3);
@@ -21141,7 +21141,7 @@ uint64_t SetGeometryPointerGlobalStatePointer(PS2Runtime *rt, uint32_t a0, uint3
 
 uint64_t SetGeometryPointerNodePosState(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"SetGeometryPointerNodePosState", &SetGeometryPointerNodePosState_0x1132c60, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"SetGeometryPointerNodePosState", &SetGeometryPointerNodePosState_0x1132c60, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetGeometryPointerNodePosState(z2::S5414{a0}, a1, a2, a3, t0, io_h2, io_h3);
@@ -21172,7 +21172,7 @@ uint64_t SetGeometryPointerNodePosState(PS2Runtime *rt, uint32_t a0, uint32_t a1
 
 uint64_t SetGeometryPointerNodePosStateGlobalRot(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"SetGeometryPointerNodePosStateGlobalRot", &SetGeometryPointerNodePosStateGlobalRot_0x1132c88, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"SetGeometryPointerNodePosStateGlobalRot", &SetGeometryPointerNodePosStateGlobalRot_0x1132c88, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetGeometryPointerNodePosStateGlobalRot(z2::S5417{a0}, a1, a2, a3, t0, io_h2, io_h3);
@@ -21203,7 +21203,7 @@ uint64_t SetGeometryPointerNodePosStateGlobalRot(PS2Runtime *rt, uint32_t a0, ui
 
 a1::RetVF GetPointDistanceSquareFromUnnormalizedPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetPointDistanceSquareFromUnnormalizedPlane", &GetPointDistanceSquareFromUnnormalizedPlane_0x1134140, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetPointDistanceSquareFromUnnormalizedPlane", &GetPointDistanceSquareFromUnnormalizedPlane_0x1134140, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21250,7 +21250,7 @@ a1::RetVF GetPointDistanceSquareFromUnnormalizedPlane(PS2Runtime *rt, uint32_t a
 
 a1::RetVF GetPointDistanceFromPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetPointDistanceFromPlane", &GetPointDistanceFromPlane_0x1134198, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetPointDistanceFromPlane", &GetPointDistanceFromPlane_0x1134198, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21297,7 +21297,7 @@ a1::RetVF GetPointDistanceFromPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, co
 
 a1::RetVF MultiMatrixByPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"MultiMatrixByPlane", &MultiMatrixByPlane_0x11341c8, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"MultiMatrixByPlane", &MultiMatrixByPlane_0x11341c8, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21369,7 +21369,7 @@ a1::RetVF MultiMatrixByPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t 
 
 void CompletePlaneD(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"CompletePlaneD", &CompletePlaneD_0x1134228, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"CompletePlaneD", &CompletePlaneD_0x1134228, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21403,7 +21403,7 @@ void CompletePlaneD(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & i
 
 a1::RetVF GetSTPositionOfVectorPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetSTPositionOfVectorPlane", &GetSTPositionOfVectorPlane_0x1134250, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetSTPositionOfVectorPlane", &GetSTPositionOfVectorPlane_0x1134250, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21469,7 +21469,7 @@ a1::RetVF GetSTPositionOfVectorPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, u
 
 a1::RetVF GetPlaneFittingDiffVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetPlaneFittingDiffVector", &GetPlaneFittingDiffVector_0x1134390, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetPlaneFittingDiffVector", &GetPlaneFittingDiffVector_0x1134390, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21517,7 +21517,7 @@ a1::RetVF GetPlaneFittingDiffVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, ui
 
 a1::RetVF GetPlaneFittingPointForUnnormalizedPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetPlaneFittingPointForUnnormalizedPlane", &GetPlaneFittingPointForUnnormalizedPlane_0x1134440, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetPlaneFittingPointForUnnormalizedPlane", &GetPlaneFittingPointForUnnormalizedPlane_0x1134440, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21565,7 +21565,7 @@ a1::RetVF GetPlaneFittingPointForUnnormalizedPlane(PS2Runtime *rt, uint32_t a0, 
 
 a1::RetVF GetPlaneFittingVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
 {
-    static Fn s_fn{"GetPlaneFittingVector", &GetPlaneFittingVector_0x1134628, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetPlaneFittingVector", &GetPlaneFittingVector_0x1134628, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21637,7 +21637,7 @@ a1::RetVF GetPlaneFittingVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32
 
 a1::RetVF GetPlaneReflectionVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetPlaneReflectionVector", &GetPlaneReflectionVector_0x11346c8, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetPlaneReflectionVector", &GetPlaneReflectionVector_0x11346c8, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21685,7 +21685,7 @@ a1::RetVF GetPlaneReflectionVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, uin
 
 a1::RetVF GetNormalPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2)
 {
-    static Fn s_fn{"GetNormalPlane", &GetNormalPlane_0x1134730, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetNormalPlane", &GetNormalPlane_0x1134730, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21737,7 +21737,7 @@ a1::RetVF GetNormalPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec
 
 a1::RetVF GetCrossPositionPlaneLine(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
 {
-    static Fn s_fn{"GetCrossPositionPlaneLine", &GetCrossPositionPlaneLine_0x11348e0, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetCrossPositionPlaneLine", &GetCrossPositionPlaneLine_0x11348e0, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21802,7 +21802,7 @@ a1::RetVF GetCrossPositionPlaneLine(PS2Runtime *rt, uint32_t a0, uint32_t a1, ui
 
 a1::RetVF GetPlaneDistance(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetPlaneDistance", &GetPlaneDistance_0x1135b50, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetPlaneDistance", &GetPlaneDistance_0x1135b50, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21844,7 +21844,7 @@ a1::RetVF GetPlaneDistance(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & 
 
 a1::RetVF GetDistanceSquare(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetDistanceSquare", &GetDistanceSquare_0x1135b78, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetDistanceSquare", &GetDistanceSquare_0x1135b78, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21886,7 +21886,7 @@ a1::RetVF GetDistanceSquare(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &
 
 a1::RetVF GetDistanceSquareXZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetDistanceSquareXZ", &GetDistanceSquareXZ_0x1135ba0, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"GetDistanceSquareXZ", &GetDistanceSquareXZ_0x1135ba0, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -21928,7 +21928,7 @@ a1::RetVF GetDistanceSquareXZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4
 
 a1::RetVF ExchangeLWVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2)
 {
-    static Fn s_fn{"ExchangeLWVector", &ExchangeLWVector_0x1135bc8, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"ExchangeLWVector", &ExchangeLWVector_0x1135bc8, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22044,7 +22044,7 @@ uint32_t manager_sub_011422D8(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t
 
 a1::RetVF constructor_camera_lws_anime_data(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"constructor_camera_lws_anime_data", &constructor_camera_lws_anime_data_0x1161c08, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"constructor_camera_lws_anime_data", &constructor_camera_lws_anime_data_0x1161c08, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22077,7 +22077,7 @@ a1::RetVF constructor_camera_lws_anime_data(PS2Runtime *rt, uint32_t a0, uint64_
 
 uint64_t set_camera_position(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2)
 {
-    static Fn s_fn{"set_camera_position", &set_camera_position_0x1162e80, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"set_camera_position", &set_camera_position_0x1162e80, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::set_camera_position(a0, a1, io_h2);
@@ -22101,7 +22101,7 @@ uint64_t set_camera_position(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t 
 
 void set_camera_direction(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat)
 {
-    static Fn s_fn{"set_camera_direction", &set_camera_direction_0x1162e90, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"set_camera_direction", &set_camera_direction_0x1162e90, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22143,7 +22143,7 @@ void set_camera_direction(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::ve
 
 void set_camera_up_direction(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat)
 {
-    static Fn s_fn{"set_camera_up_direction", &set_camera_up_direction_0x1162ec0, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"set_camera_up_direction", &set_camera_up_direction_0x1162ec0, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22185,7 +22185,7 @@ void set_camera_up_direction(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4:
 
 uint64_t InitDamageClass(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"InitDamageClass", &InitDamageClass_0x1166da0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"InitDamageClass", &InitDamageClass_0x1166da0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::InitDamageClass(z2::S6361{a0}, io_h2);
@@ -22208,7 +22208,7 @@ uint64_t InitDamageClass(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 
 uint32_t GAMEUTIL_set_custom_boss_interest_position(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 {
-    static Fn s_fn{"GAMEUTIL_set_custom_boss_interest_position", &GAMEUTIL_set_custom_boss_interest_position_0x1343b38, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"GAMEUTIL_set_custom_boss_interest_position", &GAMEUTIL_set_custom_boss_interest_position_0x1343b38, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_set_custom_boss_interest_position(a0, io_h3);
@@ -22231,7 +22231,7 @@ uint32_t GAMEUTIL_set_custom_boss_interest_position(PS2Runtime *rt, uint32_t a0,
 
 uint64_t GAMEUTIL_constructor_col_plane_info(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"GAMEUTIL_constructor_col_plane_info", &GAMEUTIL_constructor_col_plane_info_0x1343fe0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"GAMEUTIL_constructor_col_plane_info", &GAMEUTIL_constructor_col_plane_info_0x1343fe0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_constructor_col_plane_info(z2::S6555{a0}, io_h2, io_h3);
@@ -22258,7 +22258,7 @@ uint64_t GAMEUTIL_constructor_col_plane_info(PS2Runtime *rt, uint32_t a0, uint64
 
 uint64_t GAMEUTIL_reset_position_filter(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"GAMEUTIL_reset_position_filter", &GAMEUTIL_reset_position_filter_0x13441e8, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"GAMEUTIL_reset_position_filter", &GAMEUTIL_reset_position_filter_0x13441e8, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_reset_position_filter(z2::S1105{a0}, a1, io_h2, io_h3);
@@ -22286,7 +22286,7 @@ uint64_t GAMEUTIL_reset_position_filter(PS2Runtime *rt, uint32_t a0, uint32_t a1
 
 uint64_t GAMEUTIL_doit_position_filter(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_doit_position_filter", &GAMEUTIL_doit_position_filter_0x1344210, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"GAMEUTIL_doit_position_filter", &GAMEUTIL_doit_position_filter_0x1344210, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_doit_position_filter(z2::S1105{a0}, a1, a2, io_vf5, io_vf6, io_vf7, io_h2, io_h3, xo);
@@ -22338,7 +22338,7 @@ uint64_t GAMEUTIL_doit_position_filter(PS2Runtime *rt, uint32_t a0, uint32_t a1,
 
 uint64_t SetCamFinalizerGeometry(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t & io_h6)
 {
-    static Fn s_fn{"SetCamFinalizerGeometry", &SetCamFinalizerGeometry_0x134a7d0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"SetCamFinalizerGeometry", &SetCamFinalizerGeometry_0x134a7d0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SetCamFinalizerGeometry(a0, a1, io_h2, io_h6);
@@ -22398,7 +22398,7 @@ uint32_t fruitsFlagSet(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a3, ui
 
 a1::RetVF gamecore_sub_0137EA00(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0)
 {
-    static Fn s_fn{"gamecore_sub_0137EA00", &gamecore_sub_0137EA00_0x137ea00, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_0137EA00", &gamecore_sub_0137EA00_0x137ea00, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22424,7 +22424,7 @@ a1::RetVF gamecore_sub_0137EA00(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io
 
 uint64_t Init_TimeFVECTORInter(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"Init_TimeFVECTORInter", &Init_TimeFVECTORInter_0x139a2a0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"Init_TimeFVECTORInter", &Init_TimeFVECTORInter_0x139a2a0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Init_TimeFVECTORInter(z2::S7793{a0}, a1, a2, f12, f13, io_h2, io_h3);
@@ -22455,7 +22455,7 @@ uint64_t Init_TimeFVECTORInter(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_
 
 void Update_TimeFVECTORInter(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8)
 {
-    static Fn s_fn{"Update_TimeFVECTORInter", &Update_TimeFVECTORInter_0x139a2c8, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"Update_TimeFVECTORInter", &Update_TimeFVECTORInter_0x139a2c8, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22501,7 +22501,7 @@ void Update_TimeFVECTORInter(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf
 
 a1::RetVF CalcFootVec(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
 {
-    static Fn s_fn{"CalcFootVec", &CalcFootVec_0x13a7218, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"CalcFootVec", &CalcFootVec_0x13a7218, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22595,7 +22595,7 @@ uint64_t MVHIST_Init(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint64_t get_predict_hit_position_nico_sight_on(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2)
 {
-    static Fn s_fn{"get_predict_hit_position_nico_sight_on", &get_predict_hit_position_nico_sight_on_0x13aa498, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"get_predict_hit_position_nico_sight_on", &get_predict_hit_position_nico_sight_on_0x13aa498, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::get_predict_hit_position_nico_sight_on(a0, z2::S7897{a1}, io_h2);
@@ -22619,7 +22619,7 @@ uint64_t get_predict_hit_position_nico_sight_on(PS2Runtime *rt, uint32_t a0, uin
 
 uint32_t AI_InitAnimalLayout(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 {
-    static Fn s_fn{"AI_InitAnimalLayout", &AI_InitAnimalLayout_0x13d3980, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"AI_InitAnimalLayout", &AI_InitAnimalLayout_0x13d3980, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_InitAnimalLayout(z2::S8057{a0}, io_h3);
@@ -22642,7 +22642,7 @@ uint32_t AI_InitAnimalLayout(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 
 uint64_t AI_SetAnimalLayout(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, uint64_t & io_h2)
 {
-    static Fn s_fn{"AI_SetAnimalLayout", &AI_SetAnimalLayout_0x13d39a0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"AI_SetAnimalLayout", &AI_SetAnimalLayout_0x13d39a0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_SetAnimalLayout(z2::S8058{a0}, a1, f12, f13, io_h2);
@@ -22668,7 +22668,7 @@ uint64_t AI_SetAnimalLayout(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12,
 
 a1::RetVF AI_CheckInAnimalLayout(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat)
 {
-    static Fn s_fn{"AI_CheckInAnimalLayout", &AI_CheckInAnimalLayout_0x13d39b8, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"AI_CheckInAnimalLayout", &AI_CheckInAnimalLayout_0x13d39b8, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22755,7 +22755,7 @@ a1::RetVF AI_GetMotionBasicVelocity(PS2Runtime *rt, uint32_t a0, uint32_t a1, fl
 
 a1::RetVF AI_GetAccelA3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t  io_h2)
 {
-    static Fn s_fn{"AI_GetAccelA3XYZ", &AI_GetAccelA3XYZ_0x13d41a0, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"AI_GetAccelA3XYZ", &AI_GetAccelA3XYZ_0x13d41a0, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22799,7 +22799,7 @@ a1::RetVF AI_GetAccelA3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2
 
 a1::RetVF AI_GetAccelB3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t  io_h2)
 {
-    static Fn s_fn{"AI_GetAccelB3XYZ", &AI_GetAccelB3XYZ_0x13d4308, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"AI_GetAccelB3XYZ", &AI_GetAccelB3XYZ_0x13d4308, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22843,7 +22843,7 @@ a1::RetVF AI_GetAccelB3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2
 
 a1::RetVF AI_GetAccelC3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t  io_h2)
 {
-    static Fn s_fn{"AI_GetAccelC3XYZ", &AI_GetAccelC3XYZ_0x13d4458, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"AI_GetAccelC3XYZ", &AI_GetAccelC3XYZ_0x13d4458, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22887,7 +22887,7 @@ a1::RetVF AI_GetAccelC3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2
 
 a1::RetVF AI_GetVelocity3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t  io_h2)
 {
-    static Fn s_fn{"AI_GetVelocity3XYZ", &AI_GetVelocity3XYZ_0x13d4638, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"AI_GetVelocity3XYZ", &AI_GetVelocity3XYZ_0x13d4638, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -22930,7 +22930,7 @@ a1::RetVF AI_GetVelocity3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t 
 
 a1::RetVF AI_GetPosition3XYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t  io_h2)
 {
-    static Fn s_fn{"AI_GetPosition3XYZ", &AI_GetPosition3XYZ_0x13d4740, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"AI_GetPosition3XYZ", &AI_GetPosition3XYZ_0x13d4740, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23020,7 +23020,7 @@ float AI_GetTrgDir(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, const a4
 
 a1::RetVF AI_GetSideSignalFromDirLev(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"AI_GetSideSignalFromDirLev", &AI_GetSideSignalFromDirLev_0x13d4ef8, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"AI_GetSideSignalFromDirLev", &AI_GetSideSignalFromDirLev_0x13d4ef8, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23167,7 +23167,7 @@ uint32_t gamecore_sub_013D8FA0(PS2Runtime *rt, uint64_t a0, const a4::vec4 & io_
 
 uint64_t gamecore_sub_013D9518(PS2Runtime *rt, uint64_t a0, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_013D9518", &gamecore_sub_013D9518_0x13d9518, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_013D9518", &gamecore_sub_013D9518_0x13d9518, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_013D9518(a0, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, xo);
@@ -23222,7 +23222,7 @@ uint64_t gamecore_sub_013D9518(PS2Runtime *rt, uint64_t a0, const a4::vec4 & io_
 
 uint32_t Kite_InitKitePathPoint(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0)
 {
-    static Fn s_fn{"Kite_InitKitePathPoint", &Kite_InitKitePathPoint_0x13e79f8, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"Kite_InitKitePathPoint", &Kite_InitKitePathPoint_0x13e79f8, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Kite_InitKitePathPoint(z2::S8251{a0}, io_vf0);
@@ -23242,7 +23242,7 @@ uint32_t Kite_InitKitePathPoint(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io
 
 a1::RetVF Kite_SetAnimalLayout(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, float f14, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"Kite_SetAnimalLayout", &Kite_SetAnimalLayout_0x13e7c78, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"Kite_SetAnimalLayout", &Kite_SetAnimalLayout_0x13e7c78, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23286,7 +23286,7 @@ a1::RetVF Kite_SetAnimalLayout(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f
 
 uint64_t Kite_SetPathOfs(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"Kite_SetPathOfs", &Kite_SetPathOfs_0x13e7cc8, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"Kite_SetPathOfs", &Kite_SetPathOfs_0x13e7cc8, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Kite_SetPathOfs(a0, a1, io_h2, io_h3);
@@ -23314,7 +23314,7 @@ uint64_t Kite_SetPathOfs(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io
 
 uint64_t sprWeaponSetMarker(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2, uint64_t & io_h2, uint64_t & io_h4)
 {
-    static Fn s_fn{"sprWeaponSetMarker", &sprWeaponSetMarker_0x1407568, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"sprWeaponSetMarker", &sprWeaponSetMarker_0x1407568, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sprWeaponSetMarker(a0, a1, a2, io_h2, io_h4);
@@ -23343,7 +23343,7 @@ uint64_t sprWeaponSetMarker(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a
 
 uint32_t sprWeaponGetMarkerPos(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 {
-    static Fn s_fn{"sprWeaponGetMarkerPos", &sprWeaponGetMarkerPos_0x14075a0, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"sprWeaponGetMarkerPos", &sprWeaponGetMarkerPos_0x14075a0, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sprWeaponGetMarkerPos(a0, io_h3);
@@ -23366,7 +23366,7 @@ uint32_t sprWeaponGetMarkerPos(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 
 uint64_t gamecore_sub_01411708(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"gamecore_sub_01411708", &gamecore_sub_01411708_0x1411708, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_01411708", &gamecore_sub_01411708_0x1411708, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_01411708(z2::S8475{a0}, a1, io_h2, io_h3);
@@ -23394,7 +23394,7 @@ uint64_t gamecore_sub_01411708(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_
 
 uint32_t gamecore_sub_01411AF8(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 {
-    static Fn s_fn{"gamecore_sub_01411AF8", &gamecore_sub_01411AF8_0x1411af8, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_01411AF8", &gamecore_sub_01411AF8_0x1411af8, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_01411AF8(z2::S8501{a0}, io_h3);
@@ -23417,7 +23417,7 @@ uint32_t gamecore_sub_01411AF8(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 
 a1::RetVF constructor_camera_pause_rise(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
 {
-    static Fn s_fn{"constructor_camera_pause_rise", &constructor_camera_pause_rise_0x1412970, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"constructor_camera_pause_rise", &constructor_camera_pause_rise_0x1412970, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23465,7 +23465,7 @@ a1::RetVF constructor_camera_pause_rise(PS2Runtime *rt, uint32_t a0, uint64_t & 
 
 a1::RetVF gamecore_sub_01413720(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h5)
 {
-    static Fn s_fn{"gamecore_sub_01413720", &gamecore_sub_01413720_0x1413720, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_01413720", &gamecore_sub_01413720_0x1413720, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23502,7 +23502,7 @@ a1::RetVF gamecore_sub_01413720(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, u
 
 a1::RetVF constructor_camera_target_lost_angle(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t & io_h5)
 {
-    static Fn s_fn{"constructor_camera_target_lost_angle", &constructor_camera_target_lost_angle_0x1414db0, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"constructor_camera_target_lost_angle", &constructor_camera_target_lost_angle_0x1414db0, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23568,7 +23568,7 @@ a1::RetVF reset_camera_target_visible_angle_manager(PS2Runtime *rt, uint32_t a0,
 
 uint32_t CAM_get_camera_position_by_look_at(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"CAM_get_camera_position_by_look_at", &CAM_get_camera_position_by_look_at_0x1419b48, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"CAM_get_camera_position_by_look_at", &CAM_get_camera_position_by_look_at_0x1419b48, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CAM_get_camera_position_by_look_at(a0, a1, a2, f12, io_vf5, io_vf6, io_h2, xo);
@@ -23610,7 +23610,7 @@ uint32_t CAM_get_camera_position_by_look_at(PS2Runtime *rt, uint32_t a0, uint32_
 
 uint32_t CAM_add_plane_offset_in_position(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2)
 {
-    static Fn s_fn{"CAM_add_plane_offset_in_position", &CAM_add_plane_offset_in_position_0x1419f68, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"CAM_add_plane_offset_in_position", &CAM_add_plane_offset_in_position_0x1419f68, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CAM_add_plane_offset_in_position(a0, a1, a2, f12, io_vf5, io_vf6, io_h2);
@@ -23641,7 +23641,7 @@ uint32_t CAM_add_plane_offset_in_position(PS2Runtime *rt, uint32_t a0, uint32_t 
 
 uint64_t CAM_set_all_camera_base_data(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"CAM_set_all_camera_base_data", &CAM_set_all_camera_base_data_0x141a140, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"CAM_set_all_camera_base_data", &CAM_set_all_camera_base_data_0x141a140, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CAM_set_all_camera_base_data(z2::S8659{a0}, a1, a2, f12, f13, f14, io_h2, io_h3);
@@ -23673,7 +23673,7 @@ uint64_t CAM_set_all_camera_base_data(PS2Runtime *rt, uint32_t a0, uint32_t a1, 
 
 a1::RetVF CAM_constructor_base_look_at(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
 {
-    static Fn s_fn{"CAM_constructor_base_look_at", &CAM_constructor_base_look_at_0x141b110, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"CAM_constructor_base_look_at", &CAM_constructor_base_look_at_0x141b110, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23717,7 +23717,7 @@ a1::RetVF CAM_constructor_base_look_at(PS2Runtime *rt, uint32_t a0, uint64_t & i
 
 a1::RetVF copy_mode_common_camera_data(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"copy_mode_common_camera_data", &copy_mode_common_camera_data_0x1424c30, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"copy_mode_common_camera_data", &copy_mode_common_camera_data_0x1424c30, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23775,7 +23775,7 @@ uint32_t get_boss_interest_position_game_camera(PS2Runtime *rt, uint32_t a0, uin
 
 uint64_t setAttainRangeData(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, float f14, float f15, uint64_t & io_h2)
 {
-    static Fn s_fn{"setAttainRangeData", &setAttainRangeData_0x1432030, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"setAttainRangeData", &setAttainRangeData_0x1432030, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setAttainRangeData(z2::S1105{a0}, a1, f12, f13, f14, f15, io_h2);
@@ -23803,7 +23803,7 @@ uint64_t setAttainRangeData(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12,
 
 uint64_t gamecore_sub_01433F98(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t & io_h3, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_01433F98", &gamecore_sub_01433F98_0x1433f98, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_01433F98", &gamecore_sub_01433F98_0x1433f98, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_01433F98(a0, a1, a2, a3, t0, io_h3, xo);
@@ -23845,7 +23845,7 @@ uint64_t gamecore_sub_01433F98(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_
 
 uint64_t gamecore_sub_014340F0(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"gamecore_sub_014340F0", &gamecore_sub_014340F0_0x14340f0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_014340F0", &gamecore_sub_014340F0_0x14340f0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_014340F0(z2::S1105{a0}, io_h2);
@@ -23868,7 +23868,7 @@ uint64_t gamecore_sub_014340F0(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 
 uint32_t gamecore_sub_0143D718(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_vf0)
 {
-    static Fn s_fn{"gamecore_sub_0143D718", &gamecore_sub_0143D718_0x143d718, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_0143D718", &gamecore_sub_0143D718_0x143d718, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::gamecore_sub_0143D718(a0, io_vf0);
@@ -23888,7 +23888,7 @@ uint32_t gamecore_sub_0143D718(PS2Runtime *rt, uint32_t a0, const a4::vec4 & io_
 
 a1::RetVF gamecore_sub_01440FE0(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"gamecore_sub_01440FE0", &gamecore_sub_01440FE0_0x1440fe0, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_01440FE0", &gamecore_sub_01440FE0_0x1440fe0, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23917,7 +23917,7 @@ a1::RetVF gamecore_sub_01440FE0(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 
 uint64_t setPosGazeCtrlWork(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2)
 {
-    static Fn s_fn{"setPosGazeCtrlWork", &setPosGazeCtrlWork_0x14418f0, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"setPosGazeCtrlWork", &setPosGazeCtrlWork_0x14418f0, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setPosGazeCtrlWork(z2::S9231{a0}, a1, io_h2);
@@ -23941,7 +23941,7 @@ uint64_t setPosGazeCtrlWork(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &
 
 a1::RetVF gamecore_sub_01444568(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"gamecore_sub_01444568", &gamecore_sub_01444568_0x1444568, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"gamecore_sub_01444568", &gamecore_sub_01444568_0x1444568, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -23970,7 +23970,7 @@ a1::RetVF gamecore_sub_01444568(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2)
 
 uint32_t resetVelocityWormCtrlWork(PS2Runtime *rt, uint32_t a1, const a4::vec4 & io_vf0)
 {
-    static Fn s_fn{"resetVelocityWormCtrlWork", &resetVelocityWormCtrlWork_0x144cdb8, kRetSx, &g_a4Typed, true};
+    static Fn s_fn{"resetVelocityWormCtrlWork", &resetVelocityWormCtrlWork_0x144cdb8, kRetSx, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::resetVelocityWormCtrlWork(z2::S8240{a1}, io_vf0);
@@ -23990,7 +23990,7 @@ uint32_t resetVelocityWormCtrlWork(PS2Runtime *rt, uint32_t a1, const a4::vec4 &
 
 a1::RetVF initAimIKWork(PS2Runtime *rt, uint32_t a2, const a4::vec4 & io_vf0)
 {
-    static Fn s_fn{"initAimIKWork", &initAimIKWork_0x145d690, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"initAimIKWork", &initAimIKWork_0x145d690, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -24016,7 +24016,7 @@ a1::RetVF initAimIKWork(PS2Runtime *rt, uint32_t a2, const a4::vec4 & io_vf0)
 
 a1::RetVF initAttackWaistIKWork(PS2Runtime *rt, uint32_t a2, const a4::vec4 & io_vf0)
 {
-    static Fn s_fn{"initAttackWaistIKWork", &initAttackWaistIKWork_0x145dfd0, kRetVF, &g_a4Typed, true};
+    static Fn s_fn{"initAttackWaistIKWork", &initAttackWaistIKWork_0x145dfd0, kRetVF, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -24042,7 +24042,7 @@ a1::RetVF initAttackWaistIKWork(PS2Runtime *rt, uint32_t a2, const a4::vec4 & io
 
 void updateGazeIKWork(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"updateGazeIKWork", &updateGazeIKWork_0x1461850, kRetVoid, &g_a4Typed, true};
+    static Fn s_fn{"updateGazeIKWork", &updateGazeIKWork_0x1461850, kRetVoid, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -24082,7 +24082,7 @@ void updateGazeIKWork(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2
 
 uint64_t ReflectIK_initWormDynamics(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"ReflectIK_initWormDynamics", &ReflectIK_initWormDynamics_0x1462310, kRetU64, &g_a4Typed, true};
+    static Fn s_fn{"ReflectIK_initWormDynamics", &ReflectIK_initWormDynamics_0x1462310, kRetU64, &g_a4Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::ReflectIK_initWormDynamics(z2::S9433{a0}, a1, a2, a3, f12, io_h2, io_h3);
@@ -24632,7 +24632,7 @@ a1::RetVF gamecore_sub_0144CDF8(PS2Runtime *rt, uint64_t a0, uint64_t a1, const 
 
 uint64_t sceGsSetDefTexEnv(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, uint64_t sp, uint64_t *xo)
 {
-    static Fn s_fn{"sceGsSetDefTexEnv", &sceGsSetDefTexEnv_0x113f10, kRetU64, &g_a5Typed, true};
+    static Fn s_fn{"sceGsSetDefTexEnv", &sceGsSetDefTexEnv_0x113f10, kRetU64, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sceGsSetDefTexEnv(a0, a1, a2, a3, t0, t1, t2, t3, sp, xo);
@@ -24686,7 +24686,7 @@ uint64_t sceGsSetDefTexEnv(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2
 
 uint64_t scePad2GetButtonInfo(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t & io_h2)
 {
-    static Fn s_fn{"scePad2GetButtonInfo", &scePad2GetButtonInfo_0x1154f8, kRetU64, &g_a5Typed, true};
+    static Fn s_fn{"scePad2GetButtonInfo", &scePad2GetButtonInfo_0x1154f8, kRetU64, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::scePad2GetButtonInfo(a0, a1, a2, sp, io_h2);
@@ -24712,7 +24712,7 @@ uint64_t scePad2GetButtonInfo(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t
 
 a1::RetVF iosTransMatrixF(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, float f13, float f14, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
 {
-    static Fn s_fn{"iosTransMatrixF", &iosTransMatrixF_0x1b9628, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"iosTransMatrixF", &iosTransMatrixF_0x1b9628, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -24840,7 +24840,7 @@ a1::RetVF GetMirrorQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t
 
 a1::RetVF GetZDirFromQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"GetZDirFromQuaternion", &GetZDirFromQuaternion_0x1bd9d0, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetZDirFromQuaternion", &GetZDirFromQuaternion_0x1bd9d0, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -24904,7 +24904,7 @@ a1::RetVF GetZDirFromQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32
 
 a1::RetVF SetQuaternionByCosineAxisRotateV(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h3)
 {
-    static Fn s_fn{"SetQuaternionByCosineAxisRotateV", &SetQuaternionByCosineAxisRotateV_0x1bdd00, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"SetQuaternionByCosineAxisRotateV", &SetQuaternionByCosineAxisRotateV_0x1bdd00, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -25052,7 +25052,7 @@ uint32_t isysGetSubThreadStackSize(PS2Runtime *rt, uint64_t a0)
 
 a1::RetVF GAMEUTIL_is_diff_nearly_equal_zero3D(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
 {
-    static Fn s_fn{"GAMEUTIL_is_diff_nearly_equal_zero3D", &GAMEUTIL_is_diff_nearly_equal_zero3D_0x107ed80, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GAMEUTIL_is_diff_nearly_equal_zero3D", &GAMEUTIL_is_diff_nearly_equal_zero3D_0x107ed80, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -25088,7 +25088,7 @@ a1::RetVF GAMEUTIL_is_diff_nearly_equal_zero3D(PS2Runtime *rt, uint32_t a0, uint
 
 a1::RetVF GAMEUTIL_increase_pitch_limit_clip(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f15, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_increase_pitch_limit_clip", &GAMEUTIL_increase_pitch_limit_clip_0x10807e0, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GAMEUTIL_increase_pitch_limit_clip", &GAMEUTIL_increase_pitch_limit_clip_0x10807e0, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -25146,7 +25146,7 @@ a1::RetVF GAMEUTIL_increase_pitch_limit_clip(PS2Runtime *rt, uint64_t a0, uint64
 
 a1::RetVF GetBlurRadius(PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, float f13, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"GetBlurRadius", &GetBlurRadius_0x108b108, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetBlurRadius", &GetBlurRadius_0x108b108, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -25266,7 +25266,7 @@ uint64_t glDisable(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint64_t manager_sub_010965D0(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, uint64_t & io_h2, uint64_t  io_h4)
 {
-    static Fn s_fn{"manager_sub_010965D0", &manager_sub_010965D0_0x10965d0, kRetU64, &g_a5Typed, true};
+    static Fn s_fn{"manager_sub_010965D0", &manager_sub_010965D0_0x10965d0, kRetU64, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_010965D0(a0, a1, sp, io_h2, io_h4);
@@ -25357,7 +25357,7 @@ uint64_t ptclmanBuildVtxPacket(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_
 
 a1::RetVF spriteInitObject(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp)
 {
-    static Fn s_fn{"spriteInitObject", &spriteInitObject_0x10a1d50, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"spriteInitObject", &spriteInitObject_0x10a1d50, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -25505,7 +25505,7 @@ uint32_t texScaleClutAlpha(PS2Runtime *rt, uint32_t a0, float f12, uint64_t & io
 
 float manager_sub_010B53F8(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, uint64_t  io_h8)
 {
-    static Fn s_fn{"manager_sub_010B53F8", &manager_sub_010B53F8_0x10b53f8, kRetF, &g_a5Typed, true};
+    static Fn s_fn{"manager_sub_010B53F8", &manager_sub_010B53F8_0x10b53f8, kRetF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::manager_sub_010B53F8(z2::S3508{a0}, a1, sp, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vacc, io_h8);
@@ -25596,7 +25596,7 @@ uint64_t GetTRS_Onake_From_ObjectAnimation(PS2Runtime *rt, uint64_t a0, uint32_t
 
 uint64_t GetMotionMatrixOfTargetFromParent(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint64_t t2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GetMotionMatrixOfTargetFromParent", &GetMotionMatrixOfTargetFromParent_0x10b7aa0, kRetU64, &g_a5Typed, true};
+    static Fn s_fn{"GetMotionMatrixOfTargetFromParent", &GetMotionMatrixOfTargetFromParent_0x10b7aa0, kRetU64, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetMotionMatrixOfTargetFromParent(a0, a1, a2, a3, t0, t1, t2, sp, io_vf0, io_vf4, io_vf5, io_vf6, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf27, io_vacc, io_vq, io_vstat, io_h2, xo);
@@ -25726,7 +25726,7 @@ uint64_t GetMotionMatrixOfTargetFromParent(PS2Runtime *rt, uint64_t a0, uint32_t
 
 float GetCharSuspension1D(PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo)
 {
-    static Fn s_fn{"GetCharSuspension1D", &GetCharSuspension1D_0x10c1c30, kRetF, &g_a5Typed, true};
+    static Fn s_fn{"GetCharSuspension1D", &GetCharSuspension1D_0x10c1c30, kRetF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetCharSuspension1D(z2::S3820{a0}, sp, f12, f13, f14, f15, f16, f17, f18, f19, xo);
@@ -25765,7 +25765,7 @@ float GetCharSuspension1D(PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, f
 
 uint64_t charrootdyn_getRegularColFinderPosition(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t *xo)
 {
-    static Fn s_fn{"charrootdyn_getRegularColFinderPosition", &charrootdyn_getRegularColFinderPosition_0x10de1a0, kRetU64, &g_a5Typed, true};
+    static Fn s_fn{"charrootdyn_getRegularColFinderPosition", &charrootdyn_getRegularColFinderPosition_0x10de1a0, kRetU64, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::charrootdyn_getRegularColFinderPosition(a0, a1, a2, a3, sp, io_vf0, io_vf4, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, xo);
@@ -25844,7 +25844,7 @@ uint64_t charrootdyn_getRegularColFinderPosition(PS2Runtime *rt, uint32_t a0, ui
 
 uint64_t charrootdyn_getOffsetGlobalPos(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, float f13, const a4::vec4 & io_vf0, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"charrootdyn_getOffsetGlobalPos", &charrootdyn_getOffsetGlobalPos_0x10de280, kRetU64, &g_a5Typed, true};
+    static Fn s_fn{"charrootdyn_getOffsetGlobalPos", &charrootdyn_getOffsetGlobalPos_0x10de280, kRetU64, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::charrootdyn_getOffsetGlobalPos(a0, z2::S4188{a1}, sp, f12, f13, io_vf0, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
@@ -25908,7 +25908,7 @@ uint64_t charrootdyn_getOffsetGlobalPos(PS2Runtime *rt, uint32_t a0, uint32_t a1
 
 uint32_t charrootdyn_getEdgeEffectivityCheckRayPosition(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t sp, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h3)
 {
-    static Fn s_fn{"charrootdyn_getEdgeEffectivityCheckRayPosition", &charrootdyn_getEdgeEffectivityCheckRayPosition_0x10df448, kRetSx, &g_a5Typed, true};
+    static Fn s_fn{"charrootdyn_getEdgeEffectivityCheckRayPosition", &charrootdyn_getEdgeEffectivityCheckRayPosition_0x10df448, kRetSx, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::charrootdyn_getEdgeEffectivityCheckRayPosition(a0, a1, a2, a3, t0, t1, t2, sp, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h3);
@@ -25961,7 +25961,7 @@ uint32_t charrootdyn_getEdgeEffectivityCheckRayPosition(PS2Runtime *rt, uint32_t
 
 a1::RetVF UpdateFogAnim(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"UpdateFogAnim", &UpdateFogAnim_0x10ed3a8, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"UpdateFogAnim", &UpdateFogAnim_0x10ed3a8, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26008,7 +26008,7 @@ a1::RetVF UpdateFogAnim(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, a
 
 a1::RetVF getOutSideVectorXYZSquare(PS2Runtime *rt, uint32_t a0, uint32_t sp, a4::vec4 & io_vf7, uint64_t & io_h2)
 {
-    static Fn s_fn{"getOutSideVectorXYZSquare", &getOutSideVectorXYZSquare_0x10ed580, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"getOutSideVectorXYZSquare", &getOutSideVectorXYZSquare_0x10ed580, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26042,7 +26042,7 @@ a1::RetVF getOutSideVectorXYZSquare(PS2Runtime *rt, uint32_t a0, uint32_t sp, a4
 
 a1::RetVF UpdateGlobalLightOutRange(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"UpdateGlobalLightOutRange", &UpdateGlobalLightOutRange_0x10f8d60, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"UpdateGlobalLightOutRange", &UpdateGlobalLightOutRange_0x10f8d60, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26224,7 +26224,7 @@ uint64_t GetGeometryPointerCollisionDB(PS2Runtime *rt, uint64_t a0)
 
 a1::RetVF GetVirtualVerticalPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t t0, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GetVirtualVerticalPlane", &GetVirtualVerticalPlane_0x1133df8, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetVirtualVerticalPlane", &GetVirtualVerticalPlane_0x1133df8, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26314,7 +26314,7 @@ a1::RetVF GetVirtualVerticalPlane(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint
 
 a1::RetVF GetPlaneFittingPoint(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetPlaneFittingPoint", &GetPlaneFittingPoint_0x11343d8, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetPlaneFittingPoint", &GetPlaneFittingPoint_0x11343d8, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26363,7 +26363,7 @@ a1::RetVF GetPlaneFittingPoint(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_
 
 a1::RetVF GetPlaneCrossPos(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
 {
-    static Fn s_fn{"GetPlaneCrossPos", &GetPlaneCrossPos_0x1134788, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetPlaneCrossPos", &GetPlaneCrossPos_0x1134788, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26437,7 +26437,7 @@ a1::RetVF GetPlaneCrossPos(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2
 
 a1::RetVF GetOffsetPositionAxis(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2, uint64_t  io_h3)
 {
-    static Fn s_fn{"GetOffsetPositionAxis", &GetOffsetPositionAxis_0x1135bf8, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetOffsetPositionAxis", &GetOffsetPositionAxis_0x1135bf8, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26481,7 +26481,7 @@ a1::RetVF GetOffsetPositionAxis(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32
 
 a1::RetVF GetOffsetPositionQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, uint64_t  io_h5, uint64_t  io_h6, uint64_t & io_h7, uint64_t *xo)
 {
-    static Fn s_fn{"GetOffsetPositionQuaternion", &GetOffsetPositionQuaternion_0x1135c88, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetOffsetPositionQuaternion", &GetOffsetPositionQuaternion_0x1135c88, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26552,7 +26552,7 @@ a1::RetVF GetOffsetPositionQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, 
 
 a1::RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetRateInOutEllipticalSphereVolumeWithInverseMatrix", &GetRateInOutEllipticalSphereVolumeWithInverseMatrix_0x1136d88, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetRateInOutEllipticalSphereVolumeWithInverseMatrix", &GetRateInOutEllipticalSphereVolumeWithInverseMatrix_0x1136d88, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -26698,7 +26698,7 @@ a1::RetVF manager_sub_01141968(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_
 
 a1::RetVF GetScreenRadius(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t *xo)
 {
-    static Fn s_fn{"GetScreenRadius", &GetScreenRadius_0x1160b00, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"GetScreenRadius", &GetScreenRadius_0x1160b00, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -27088,7 +27088,7 @@ uint64_t gamecore_sub_01397F38(PS2Runtime *rt, uint64_t a0, uint64_t a2, uint32_
 
 a1::RetVF CalcDistancePointAndLine(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
 {
-    static Fn s_fn{"CalcDistancePointAndLine", &CalcDistancePointAndLine_0x13a7408, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"CalcDistancePointAndLine", &CalcDistancePointAndLine_0x13a7408, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -27213,7 +27213,7 @@ uint64_t gamecore_sub_013C9158(PS2Runtime *rt, uint64_t a0)
 
 a1::RetVF AI_GetHitPosPerpendicular(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t t0, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetHitPosPerpendicular", &AI_GetHitPosPerpendicular_0x13d4ab8, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"AI_GetHitPosPerpendicular", &AI_GetHitPosPerpendicular_0x13d4ab8, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -27307,7 +27307,7 @@ uint64_t getPathExFinish(PS2Runtime *rt, uint32_t a0, uint32_t a1)
 
 float setParamBirdCtrlWork(PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo)
 {
-    static Fn s_fn{"setParamBirdCtrlWork", &setParamBirdCtrlWork_0x143d568, kRetF, &g_a5Typed, true};
+    static Fn s_fn{"setParamBirdCtrlWork", &setParamBirdCtrlWork_0x143d568, kRetF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setParamBirdCtrlWork(z2::S9190{a0}, sp, f12, f13, f14, f15, f16, f17, f18, f19, xo);
@@ -27350,7 +27350,7 @@ float setParamBirdCtrlWork(PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, 
 
 a1::RetVF gamecore_sub_0145EF58(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t sp, float f12, float f13, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"gamecore_sub_0145EF58", &gamecore_sub_0145EF58_0x145ef58, kRetVF, &g_a5Typed, true};
+    static Fn s_fn{"gamecore_sub_0145EF58", &gamecore_sub_0145EF58_0x145ef58, kRetVF, &g_a5Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -33420,7 +33420,7 @@ float GAMEUTIL_get_velocity_by_diff_move3D(PS2Runtime *rt, uint32_t a0, uint32_t
 
 a1::RetVF GAMEUTIL_get_move_limit_position3D(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float f12, float f13, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h6)
 {
-    static Fn s_fn{"GAMEUTIL_get_move_limit_position3D", &GAMEUTIL_get_move_limit_position3D_0x107fcf0, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GAMEUTIL_get_move_limit_position3D", &GAMEUTIL_get_move_limit_position3D_0x107fcf0, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -33481,7 +33481,7 @@ a1::RetVF GAMEUTIL_get_move_limit_position3D(PS2Runtime *rt, uint32_t a0, uint64
 
 a1::RetVF GAMEUTIL_is_inverse_move_direction(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GAMEUTIL_is_inverse_move_direction", &GAMEUTIL_is_inverse_move_direction_0x107fe68, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GAMEUTIL_is_inverse_move_direction", &GAMEUTIL_is_inverse_move_direction_0x107fe68, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -33530,7 +33530,7 @@ a1::RetVF GAMEUTIL_is_inverse_move_direction(PS2Runtime *rt, uint32_t a0, uint32
 
 a1::RetVF GAMEUTIL_is_yaw_dir_sandwich(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"GAMEUTIL_is_yaw_dir_sandwich", &GAMEUTIL_is_yaw_dir_sandwich_0x1081dc8, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GAMEUTIL_is_yaw_dir_sandwich", &GAMEUTIL_is_yaw_dir_sandwich_0x1081dc8, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -33574,7 +33574,7 @@ a1::RetVF GAMEUTIL_is_yaw_dir_sandwich(PS2Runtime *rt, uint32_t a0, uint32_t a1,
 
 a1::RetVF GAMEUTIL_is_pitch_dir_sandwich(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"GAMEUTIL_is_pitch_dir_sandwich", &GAMEUTIL_is_pitch_dir_sandwich_0x1081e58, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GAMEUTIL_is_pitch_dir_sandwich", &GAMEUTIL_is_pitch_dir_sandwich_0x1081e58, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -33618,7 +33618,7 @@ a1::RetVF GAMEUTIL_is_pitch_dir_sandwich(PS2Runtime *rt, uint32_t a0, uint32_t a
 
 a1::RetVF GAMEUTIL_is_reach_aim_yaw_dir(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GAMEUTIL_is_reach_aim_yaw_dir", &GAMEUTIL_is_reach_aim_yaw_dir_0x10826c0, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GAMEUTIL_is_reach_aim_yaw_dir", &GAMEUTIL_is_reach_aim_yaw_dir_0x10826c0, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -33667,7 +33667,7 @@ a1::RetVF GAMEUTIL_is_reach_aim_yaw_dir(PS2Runtime *rt, uint64_t a0, uint32_t a1
 
 a1::RetVF GAMEUTIL_is_reach_aim_pitch_dir(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2, uint32_t a3, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GAMEUTIL_is_reach_aim_pitch_dir", &GAMEUTIL_is_reach_aim_pitch_dir_0x1082790, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GAMEUTIL_is_reach_aim_pitch_dir", &GAMEUTIL_is_reach_aim_pitch_dir_0x1082790, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -33844,7 +33844,7 @@ uint32_t glPopMatrix(PS2Runtime *rt, uint64_t & io_h3)
 
 a1::RetVF glTranslatef(PS2Runtime *rt, float f12, float f13, float f14, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc)
 {
-    static Fn s_fn{"glTranslatef", &glTranslatef_0x108ee58, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"glTranslatef", &glTranslatef_0x108ee58, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -34810,7 +34810,7 @@ uint64_t GetFogColClass(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2)
 
 uint64_t GetCenterPositionOfJudgeVolumeInfo(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetCenterPositionOfJudgeVolumeInfo", &GetCenterPositionOfJudgeVolumeInfo_0x10eead0, kRetU64, &g_a6Typed, true};
+    static Fn s_fn{"GetCenterPositionOfJudgeVolumeInfo", &GetCenterPositionOfJudgeVolumeInfo_0x10eead0, kRetU64, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetCenterPositionOfJudgeVolumeInfo(a0, z2::S4387{a1}, sp, io_vf0, io_vf4, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2);
@@ -34965,7 +34965,7 @@ uint32_t GetLayoutRootMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4:
 
 a1::RetVF GlobalLightCalcOutSideParam(PS2Runtime *rt, uint64_t a0, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2)
 {
-    static Fn s_fn{"GlobalLightCalcOutSideParam", &GlobalLightCalcOutSideParam_0x10f8be0, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GlobalLightCalcOutSideParam", &GlobalLightCalcOutSideParam_0x10f8be0, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -35942,7 +35942,7 @@ a1::RetVF GetPlaneGlobalYFittingPoint(PS2Runtime *rt, uint32_t a0, uint32_t a1, 
 
 a1::RetVF IsOppositePlaneLine(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"IsOppositePlaneLine", &IsOppositePlaneLine_0x11349e8, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"IsOppositePlaneLine", &IsOppositePlaneLine_0x11349e8, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -35990,7 +35990,7 @@ a1::RetVF IsOppositePlaneLine(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t
 
 a1::RetVF GetPlaneFrom3Position(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetPlaneFrom3Position", &GetPlaneFrom3Position_0x1134a40, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GetPlaneFrom3Position", &GetPlaneFrom3Position_0x1134a40, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -36070,7 +36070,7 @@ void CopyMultiQuatPos(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uin
 
 uint64_t CopyQuatPos(PS2Runtime *rt, uint32_t a0)
 {
-    static Fn s_fn{"CopyQuatPos", &CopyQuatPos_0x1135b20, kRetU64, &g_a6Typed, true};
+    static Fn s_fn{"CopyQuatPos", &CopyQuatPos_0x1135b20, kRetU64, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CopyQuatPos(z2::S5515{a0});
@@ -36089,7 +36089,7 @@ uint64_t CopyQuatPos(PS2Runtime *rt, uint32_t a0)
 
 a1::RetVF CheckEllipticalSphereVolumeWithInverseMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"CheckEllipticalSphereVolumeWithInverseMatrix", &CheckEllipticalSphereVolumeWithInverseMatrix_0x1136380, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"CheckEllipticalSphereVolumeWithInverseMatrix", &CheckEllipticalSphereVolumeWithInverseMatrix_0x1136380, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -36161,7 +36161,7 @@ a1::RetVF CheckEllipticalSphereVolumeWithInverseMatrix(PS2Runtime *rt, uint32_t 
 
 a1::RetVF CheckCylinderVolumeWithInverseMatrix(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"CheckCylinderVolumeWithInverseMatrix", &CheckCylinderVolumeWithInverseMatrix_0x1136be0, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"CheckCylinderVolumeWithInverseMatrix", &CheckCylinderVolumeWithInverseMatrix_0x1136be0, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -36325,7 +36325,7 @@ uint64_t manager_sub_01150C78(PS2Runtime *rt, uint64_t *xo)
 
 a1::RetVF manager_sub_01152D80(PS2Runtime *rt, uint64_t a0, uint64_t sp, float f20, float f21, float f22, float f23, float f24, float f25, float f26, float f27, float f28, float f29, uint64_t *xo)
 {
-    static Fn s_fn{"manager_sub_01152D80", &manager_sub_01152D80_0x1152d80, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"manager_sub_01152D80", &manager_sub_01152D80_0x1152d80, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -36741,7 +36741,7 @@ uint32_t GAMEUTIL_get_obj_from_stagelayout_sheet(PS2Runtime *rt, uint32_t a0, ui
 
 a1::RetVF GAMEUTIL_is_overtake_aim_position(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GAMEUTIL_is_overtake_aim_position", &GAMEUTIL_is_overtake_aim_position_0x1343060, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GAMEUTIL_is_overtake_aim_position", &GAMEUTIL_is_overtake_aim_position_0x1343060, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -36791,7 +36791,7 @@ a1::RetVF GAMEUTIL_is_overtake_aim_position(PS2Runtime *rt, uint32_t a0, uint32_
 
 a1::RetVF GAMEUTIL_is_advance_near_dir_to_aim_position(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"GAMEUTIL_is_advance_near_dir_to_aim_position", &GAMEUTIL_is_advance_near_dir_to_aim_position_0x13430e0, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"GAMEUTIL_is_advance_near_dir_to_aim_position", &GAMEUTIL_is_advance_near_dir_to_aim_position_0x13430e0, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -37041,7 +37041,7 @@ uint32_t gameflowMpegCancelChk(PS2Runtime *rt)
 
 uint32_t reloadStage(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, const a4::vec4 & io_vf0, uint64_t & io_h3, uint64_t & io_h4, uint64_t & io_h5)
 {
-    static Fn s_fn{"reloadStage", &reloadStage_0x1356688, kRetSx, &g_a6Typed, true};
+    static Fn s_fn{"reloadStage", &reloadStage_0x1356688, kRetSx, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::reloadStage(a0, a1, sp, io_vf0, io_h3, io_h4, io_h5);
@@ -37566,7 +37566,7 @@ uint64_t gamecore_sub_0139BB70(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_
 
 a1::RetVF CalcFootPos(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t  io_h8)
 {
-    static Fn s_fn{"CalcFootPos", &CalcFootPos_0x13a7298, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"CalcFootPos", &CalcFootPos_0x13a7298, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -37615,7 +37615,7 @@ a1::RetVF CalcFootPos(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uin
 
 a1::RetVF CalcDistancePointAnd2Point(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h8)
 {
-    static Fn s_fn{"CalcDistancePointAnd2Point", &CalcDistancePointAnd2Point_0x13a7318, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"CalcDistancePointAnd2Point", &CalcDistancePointAnd2Point_0x13a7318, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -37697,7 +37697,7 @@ uint64_t get_snipe_position_nico_sight_on(PS2Runtime *rt, uint32_t a0, uint32_t 
 
 a1::RetVF AI_CheckNoAngleVec(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2)
 {
-    static Fn s_fn{"AI_CheckNoAngleVec", &AI_CheckNoAngleVec_0x13d2de8, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"AI_CheckNoAngleVec", &AI_CheckNoAngleVec_0x13d2de8, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -37790,7 +37790,7 @@ float AI_GetVelocity2(PS2Runtime *rt, float f12, float f13, float f14, float f15
 
 a1::RetVF AI_GetLengthSquarePerpendicular(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
 {
-    static Fn s_fn{"AI_GetLengthSquarePerpendicular", &AI_GetLengthSquarePerpendicular_0x13d4c48, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"AI_GetLengthSquarePerpendicular", &AI_GetLengthSquarePerpendicular_0x13d4c48, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -38167,7 +38167,7 @@ uint64_t getLandMotionOffset(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t 
 
 a1::RetVF gamecore_sub_0143D690(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2)
 {
-    static Fn s_fn{"gamecore_sub_0143D690", &gamecore_sub_0143D690_0x143d690, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"gamecore_sub_0143D690", &gamecore_sub_0143D690_0x143d690, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -38229,7 +38229,7 @@ uint32_t getGazeToolPos(PS2Runtime *rt, uint32_t a0, uint64_t & io_h3)
 
 a1::RetVF chkLeftPointForLineXZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h7)
 {
-    static Fn s_fn{"chkLeftPointForLineXZ", &chkLeftPointForLineXZ_0x14466d8, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"chkLeftPointForLineXZ", &chkLeftPointForLineXZ_0x14466d8, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -38294,7 +38294,7 @@ a1::RetVF chkLeftPointForLineXZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32
 
 a1::RetVF chkUpPointForLineYZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h7)
 {
-    static Fn s_fn{"chkUpPointForLineYZ", &chkUpPointForLineYZ_0x14467a0, kRetVF, &g_a6Typed, true};
+    static Fn s_fn{"chkUpPointForLineYZ", &chkUpPointForLineYZ_0x14467a0, kRetVF, &g_a6Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -45457,7 +45457,7 @@ uint64_t ps2___unpack_d_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *x
 
 uint32_t sub_0012D7F0_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t *xo)
 {
-    static Fn s_fn{"sub_0012D7F0_x7", &sub_0012D7F0_0x12d7f0, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"sub_0012D7F0_x7", &sub_0012D7F0_0x12d7f0, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sub_0012D7F0_x7(z2::S0994{a0}, a1, a2, a3, xo);
@@ -45561,7 +45561,7 @@ uint32_t Init_Shock_x7(PS2Runtime *rt, uint64_t *xo)
 
 uint64_t Shock_SetShockVoiceSet_x7(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Shock_SetShockVoiceSet_x7", &Shock_SetShockVoiceSet_0x1b3d10, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"Shock_SetShockVoiceSet_x7", &Shock_SetShockVoiceSet_0x1b3d10, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Shock_SetShockVoiceSet_x7(a0, a1, xo);
@@ -45596,7 +45596,7 @@ uint64_t Shock_SetShockVoiceSet_x7(PS2Runtime *rt, uint64_t a0, uint32_t a1, uin
 
 uint32_t Init_Player_x7(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"Init_Player_x7", &Init_Player_0x1b3d48, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"Init_Player_x7", &Init_Player_0x1b3d48, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Init_Player_x7(z2::S1311{a0}, xo);
@@ -45686,7 +45686,7 @@ void iosCopyMatrix_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h6
 
 uint64_t iosMakeNormalLightMatrix_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, float & io_vq, uint16_t & io_vstat, uint64_t *xo)
 {
-    static Fn s_fn{"iosMakeNormalLightMatrix_x7", &iosMakeNormalLightMatrix_0x1b9468, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"iosMakeNormalLightMatrix_x7", &iosMakeNormalLightMatrix_0x1b9468, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosMakeNormalLightMatrix_x7(a0, a1, a2, a3, t0, io_vf0, io_vf5, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf27, io_vq, io_vstat, xo);
@@ -45765,7 +45765,7 @@ uint64_t iosMakeNormalLightMatrix_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, u
 
 uint64_t iosMakeLightColorMatrix_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
 {
-    static Fn s_fn{"iosMakeLightColorMatrix_x7", &iosMakeLightColorMatrix_0x1b9598, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"iosMakeLightColorMatrix_x7", &iosMakeLightColorMatrix_0x1b9598, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosMakeLightColorMatrix_x7(a0, a1, a2, a3, t0, io_h6, io_h7, io_h8, io_h9, xo);
@@ -45819,7 +45819,7 @@ uint64_t iosMakeLightColorMatrix_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, ui
 
 float iosGetScaleInverseVector_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"iosGetScaleInverseVector_x7", &iosGetScaleInverseVector_0x1be980, kRetF, &g_a7Typed, true};
+    static Fn s_fn{"iosGetScaleInverseVector_x7", &iosGetScaleInverseVector_0x1be980, kRetF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGetScaleInverseVector_x7(z2::S1828{a0}, z2::S1829{a1}, xo);
@@ -45850,7 +45850,7 @@ float iosGetScaleInverseVector_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint
 
 uint32_t iosGetPacketPtrPath1_x7(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"iosGetPacketPtrPath1_x7", &iosGetPacketPtrPath1_0x1bfba8, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"iosGetPacketPtrPath1_x7", &iosGetPacketPtrPath1_0x1bfba8, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosGetPacketPtrPath1_x7(xo);
@@ -45883,7 +45883,7 @@ uint32_t iosGetPacketPtrPath1_x7(PS2Runtime *rt, uint64_t *xo)
 
 uint64_t kernel_sub_001C1538_x7(PS2Runtime *rt, uint64_t *xo)
 {
-    static Fn s_fn{"kernel_sub_001C1538_x7", &kernel_sub_001C1538_0x1c1538, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"kernel_sub_001C1538_x7", &kernel_sub_001C1538_0x1c1538, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::kernel_sub_001C1538_x7(xo);
@@ -45978,7 +45978,7 @@ uint64_t sndSepStopTypeAll_x7(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint64_t Sg2CtrlEntryTickProcById_x7(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2CtrlEntryTickProcById_x7", &Sg2CtrlEntryTickProcById_0x1cc0c8, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"Sg2CtrlEntryTickProcById_x7", &Sg2CtrlEntryTickProcById_0x1cc0c8, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2CtrlEntryTickProcById_x7(a0, a1, xo);
@@ -46111,7 +46111,7 @@ uint64_t Sg2SlotFindSlotClass_x7(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint6
 
 uint64_t Sg2SlotSetMute_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetMute_x7", &Sg2SlotSetMute_0x1d6270, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"Sg2SlotSetMute_x7", &Sg2SlotSetMute_0x1d6270, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetMute_x7(a0, a1, xo);
@@ -46154,7 +46154,7 @@ uint64_t Sg2SlotSetMute_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *x
 
 uint64_t Sg2SlotSetPause_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Sg2SlotSetPause_x7", &Sg2SlotSetPause_0x1d65f0, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"Sg2SlotSetPause_x7", &Sg2SlotSetPause_0x1d65f0, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Sg2SlotSetPause_x7(a0, a1, xo);
@@ -46500,7 +46500,7 @@ a1::RetVF GAMEUTIL_increase_pitch_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, f
 
 a1::RetVF GAMEUTIL_increase_pitch_limit_clip_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f15, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_increase_pitch_limit_clip_x7", &GAMEUTIL_increase_pitch_limit_clip_0x10807e0, kRetVF, &g_a7Typed, true};
+    static Fn s_fn{"GAMEUTIL_increase_pitch_limit_clip_x7", &GAMEUTIL_increase_pitch_limit_clip_0x10807e0, kRetVF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -46554,7 +46554,7 @@ a1::RetVF GAMEUTIL_increase_pitch_limit_clip_x7(PS2Runtime *rt, uint64_t a0, uin
 
 float GAMEUTIL_get_difference_yaw_and_yaw_x7(PS2Runtime *rt, float f12, float f13, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_get_difference_yaw_and_yaw_x7", &GAMEUTIL_get_difference_yaw_and_yaw_0x1080968, kRetF, &g_a7Typed, true};
+    static Fn s_fn{"GAMEUTIL_get_difference_yaw_and_yaw_x7", &GAMEUTIL_get_difference_yaw_and_yaw_0x1080968, kRetF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_get_difference_yaw_and_yaw_x7(f12, f13, xo);
@@ -46585,7 +46585,7 @@ float GAMEUTIL_get_difference_yaw_and_yaw_x7(PS2Runtime *rt, float f12, float f1
 
 float GAMEUTIL_get_difference_pitch_and_pitch_x7(PS2Runtime *rt, float f12, float f13, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_get_difference_pitch_and_pitch_x7", &GAMEUTIL_get_difference_pitch_and_pitch_0x1080b08, kRetF, &g_a7Typed, true};
+    static Fn s_fn{"GAMEUTIL_get_difference_pitch_and_pitch_x7", &GAMEUTIL_get_difference_pitch_and_pitch_0x1080b08, kRetF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_get_difference_pitch_and_pitch_x7(f12, f13, xo);
@@ -46763,7 +46763,7 @@ uint32_t fsEffectSetParamSheetSeg_x7(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint32_t fsEffectDefault_x7(PS2Runtime *rt, uint64_t & io_h3, uint64_t *xo)
 {
-    static Fn s_fn{"fsEffectDefault_x7", &fsEffectDefault_0x1088e58, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"fsEffectDefault_x7", &fsEffectDefault_0x1088e58, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::fsEffectDefault_x7(io_h3, xo);
@@ -47034,7 +47034,7 @@ uint64_t GetCharacterClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uin
 
 uint64_t GetScriptAnimationClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GetScriptAnimationClass_x7", &GetScriptAnimationClass_0x110a838, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"GetScriptAnimationClass_x7", &GetScriptAnimationClass_0x110a838, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScriptAnimationClass_x7(a0, io_h2, xo);
@@ -47072,7 +47072,7 @@ uint64_t GetScriptAnimationClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h
 
 uint64_t GetScriptSpriteMenuClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GetScriptSpriteMenuClass_x7", &GetScriptSpriteMenuClass_0x11119b8, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"GetScriptSpriteMenuClass_x7", &GetScriptSpriteMenuClass_0x11119b8, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScriptSpriteMenuClass_x7(a0, io_h2, xo);
@@ -47106,7 +47106,7 @@ uint64_t GetScriptSpriteMenuClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_
 
 uint32_t SpriteMenuSetDispFlag_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t & io_h4, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetDispFlag_x7", &SpriteMenuSetDispFlag_0x1111a38, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"SpriteMenuSetDispFlag_x7", &SpriteMenuSetDispFlag_0x1111a38, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetDispFlag_x7(a0, a1, a2, io_h4, xo);
@@ -47206,7 +47206,7 @@ uint64_t SpriteMenuSetDispFlagByHash_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1
 
 uint32_t SpriteMenuSetLayer_x7(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t  io_h4, uint64_t & io_h7, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetLayer_x7", &SpriteMenuSetLayer_0x1111e20, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"SpriteMenuSetLayer_x7", &SpriteMenuSetLayer_0x1111e20, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetLayer_x7(a0, a1, io_h4, io_h7, xo);
@@ -47338,7 +47338,7 @@ uint32_t SpriteMenuGetPartsDefByHash_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1
 
 uint64_t GetScriptSpriteClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GetScriptSpriteClass_x7", &GetScriptSpriteClass_0x1114238, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"GetScriptSpriteClass_x7", &GetScriptSpriteClass_0x1114238, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScriptSpriteClass_x7(a0, io_h2, xo);
@@ -47372,7 +47372,7 @@ uint64_t GetScriptSpriteClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, 
 
 a1::RetVF manager_sub_01129258_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
 {
-    static Fn s_fn{"manager_sub_01129258_x7", &manager_sub_01129258_0x1129258, kRetVF, &g_a7Typed, true};
+    static Fn s_fn{"manager_sub_01129258_x7", &manager_sub_01129258_0x1129258, kRetVF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -47441,7 +47441,7 @@ a1::RetVF manager_sub_01129258_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint
 
 uint64_t GetSizeOfModifiedManagerWork_x7(PS2Runtime *rt, uint64_t a0, uint64_t  io_h2, uint64_t & io_h5, uint64_t *xo)
 {
-    static Fn s_fn{"GetSizeOfModifiedManagerWork_x7", &GetSizeOfModifiedManagerWork_0x1147a28, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"GetSizeOfModifiedManagerWork_x7", &GetSizeOfModifiedManagerWork_0x1147a28, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetSizeOfModifiedManagerWork_x7(a0, io_h2, io_h5, xo);
@@ -47510,7 +47510,7 @@ uint64_t GetWindowClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uint64
 
 uint64_t sheetMgrChkStageIndexResolve_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uint64_t  io_h7, uint64_t *xo)
 {
-    static Fn s_fn{"sheetMgrChkStageIndexResolve_x7", &sheetMgrChkStageIndexResolve_0x115ee68, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"sheetMgrChkStageIndexResolve_x7", &sheetMgrChkStageIndexResolve_0x115ee68, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::sheetMgrChkStageIndexResolve_x7(a0, io_h2, io_h7, xo);
@@ -47557,7 +47557,7 @@ uint64_t sheetMgrChkStageIndexResolve_x7(PS2Runtime *rt, uint64_t a0, uint64_t &
 
 a1::RetVF constructor_camera_lws_anime_data_x7(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
 {
-    static Fn s_fn{"constructor_camera_lws_anime_data_x7", &constructor_camera_lws_anime_data_0x1161c08, kRetVF, &g_a7Typed, true};
+    static Fn s_fn{"constructor_camera_lws_anime_data_x7", &constructor_camera_lws_anime_data_0x1161c08, kRetVF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -47635,7 +47635,7 @@ uint32_t manager_sub_011629E8_x7(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 
 uint32_t DecreaseDamageLockTime_x7(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"DecreaseDamageLockTime_x7", &DecreaseDamageLockTime_0x1166e50, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"DecreaseDamageLockTime_x7", &DecreaseDamageLockTime_0x1166e50, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::DecreaseDamageLockTime_x7(z2::S6366{a0}, f12, xo);
@@ -47666,7 +47666,7 @@ uint32_t DecreaseDamageLockTime_x7(PS2Runtime *rt, uint32_t a0, float f12, uint6
 
 uint32_t GetDamagerClassDamageSheetType_x7(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"GetDamagerClassDamageSheetType_x7", &GetDamagerClassDamageSheetType_0x1166e98, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"GetDamagerClassDamageSheetType_x7", &GetDamagerClassDamageSheetType_0x1166e98, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetDamagerClassDamageSheetType_x7(z2::S6367{a0}, xo);
@@ -47740,7 +47740,7 @@ uint64_t ResetAnimeFrameTableInfo_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, u
 
 uint32_t getChildSubPointIdxArray_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"getChildSubPointIdxArray_x7", &getChildSubPointIdxArray_0x1169f80, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"getChildSubPointIdxArray_x7", &getChildSubPointIdxArray_0x1169f80, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::getChildSubPointIdxArray_x7(a0, a1, xo);
@@ -47771,7 +47771,7 @@ uint32_t getChildSubPointIdxArray_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, u
 
 uint64_t GAMEUTIL_reset_position_filter_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_reset_position_filter_x7", &GAMEUTIL_reset_position_filter_0x13441e8, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"GAMEUTIL_reset_position_filter_x7", &GAMEUTIL_reset_position_filter_0x13441e8, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_reset_position_filter_x7(z2::S1105{a0}, a1, io_h2, io_h3, xo);
@@ -47810,7 +47810,7 @@ uint64_t GAMEUTIL_reset_position_filter_x7(PS2Runtime *rt, uint32_t a0, uint32_t
 
 uint32_t GAMEUTIL_doit_status_manager_x7(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"GAMEUTIL_doit_status_manager_x7", &GAMEUTIL_doit_status_manager_0x13445d8, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"GAMEUTIL_doit_status_manager_x7", &GAMEUTIL_doit_status_manager_0x13445d8, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GAMEUTIL_doit_status_manager_x7(z2::S1105{a0}, a1, a2, f12, xo);
@@ -47843,7 +47843,7 @@ uint32_t GAMEUTIL_doit_status_manager_x7(PS2Runtime *rt, uint32_t a0, uint64_t a
 
 float set_base_pitch_parameter_nico_yaw_pitch_cntrl_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, uint64_t *xo)
 {
-    static Fn s_fn{"set_base_pitch_parameter_nico_yaw_pitch_cntrl_x7", &set_base_pitch_parameter_nico_yaw_pitch_cntrl_0x1347028, kRetF, &g_a7Typed, true};
+    static Fn s_fn{"set_base_pitch_parameter_nico_yaw_pitch_cntrl_x7", &set_base_pitch_parameter_nico_yaw_pitch_cntrl_0x1347028, kRetF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::set_base_pitch_parameter_nico_yaw_pitch_cntrl_x7(z2::S6682{a0}, a1, f12, f13, f14, f15, f16, f17, xo);
@@ -48001,7 +48001,7 @@ uint64_t gameFlagCheckPointSave_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uin
 
 uint64_t _gameFlagCls_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h3, uint64_t  io_h6, uint64_t *xo)
 {
-    static Fn s_fn{"_gameFlagCls_x7", &_gameFlagCls_0x134eff0, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"_gameFlagCls_x7", &_gameFlagCls_0x134eff0, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_gameFlagCls_x7(a0, io_h3, io_h6, xo);
@@ -48044,7 +48044,7 @@ uint64_t _gameFlagCls_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h3, uint64_t
 
 uint64_t _gameFlagChk_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo)
 {
-    static Fn s_fn{"_gameFlagChk_x7", &_gameFlagChk_0x134f030, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"_gameFlagChk_x7", &_gameFlagChk_0x134f030, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_gameFlagChk_x7(a0, io_h3, io_h5, xo);
@@ -48083,7 +48083,7 @@ uint64_t _gameFlagChk_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h3, uint64_t
 
 a1::RetVF _gameFWorkChk_x7(PS2Runtime *rt, uint32_t a0, uint64_t *xo)
 {
-    static Fn s_fn{"_gameFWorkChk_x7", &_gameFWorkChk_0x134f120, kRetVF, &g_a7Typed, true};
+    static Fn s_fn{"_gameFWorkChk_x7", &_gameFWorkChk_0x134f120, kRetVF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -48199,7 +48199,7 @@ uint32_t fruitsFlagChk_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a3,
 
 void setBossIndexTimeAttackBestTime_x7(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
 {
-    static Fn s_fn{"setBossIndexTimeAttackBestTime_x7", &setBossIndexTimeAttackBestTime_0x134f260, kRetVoid, &g_a7Typed, true};
+    static Fn s_fn{"setBossIndexTimeAttackBestTime_x7", &setBossIndexTimeAttackBestTime_0x134f260, kRetVoid, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -48283,7 +48283,7 @@ uint64_t _omakeSelectFlagCls_x7(PS2Runtime *rt, uint64_t a0, uint64_t sp, uint64
 
 uint64_t _omakeSelectFlagChk_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo)
 {
-    static Fn s_fn{"_omakeSelectFlagChk_x7", &_omakeSelectFlagChk_0x134fb28, kRetU64, &g_a7Typed, true};
+    static Fn s_fn{"_omakeSelectFlagChk_x7", &_omakeSelectFlagChk_0x134fb28, kRetU64, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_omakeSelectFlagChk_x7(a0, io_h3, io_h5, xo);
@@ -48354,7 +48354,7 @@ void set_node_data_expression_x7(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint3
 
 float AI_GetAccelA_x7(PS2Runtime *rt, float f12, float f13, float f14, float f15, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetAccelA_x7", &AI_GetAccelA_0x13d4060, kRetF, &g_a7Typed, true};
+    static Fn s_fn{"AI_GetAccelA_x7", &AI_GetAccelA_0x13d4060, kRetF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_GetAccelA_x7(f12, f13, f14, f15, xo);
@@ -48387,7 +48387,7 @@ float AI_GetAccelA_x7(PS2Runtime *rt, float f12, float f13, float f14, float f15
 
 float AI_GetTimeFromAccelC3_x7(PS2Runtime *rt, float f12, float f13, float f14, float f15, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetTimeFromAccelC3_x7", &AI_GetTimeFromAccelC3_0x13d4540, kRetF, &g_a7Typed, true};
+    static Fn s_fn{"AI_GetTimeFromAccelC3_x7", &AI_GetTimeFromAccelC3_0x13d4540, kRetF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_GetTimeFromAccelC3_x7(f12, f13, f14, f15, xo);
@@ -48420,7 +48420,7 @@ float AI_GetTimeFromAccelC3_x7(PS2Runtime *rt, float f12, float f13, float f14, 
 
 float AI_GetInterRatio_x7(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetInterRatio_x7", &AI_GetInterRatio_0x13d4a28, kRetF, &g_a7Typed, true};
+    static Fn s_fn{"AI_GetInterRatio_x7", &AI_GetInterRatio_0x13d4a28, kRetF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_GetInterRatio_x7(f12, f13, f14, f15, f16, xo);
@@ -48488,7 +48488,7 @@ float AI_GetInterRatioOutCut_x7(PS2Runtime *rt, float f12, float f13, float f14,
 
 a1::RetVF AI_GetHitPosPerpendicular_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t t0, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetHitPosPerpendicular_x7", &AI_GetHitPosPerpendicular_0x13d4ab8, kRetVF, &g_a7Typed, true};
+    static Fn s_fn{"AI_GetHitPosPerpendicular_x7", &AI_GetHitPosPerpendicular_0x13d4ab8, kRetVF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -48562,7 +48562,7 @@ a1::RetVF AI_GetHitPosPerpendicular_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1,
 
 uint32_t Kite_CmpPathPoint_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo)
 {
-    static Fn s_fn{"Kite_CmpPathPoint_x7", &Kite_CmpPathPoint_0x13e79c8, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"Kite_CmpPathPoint_x7", &Kite_CmpPathPoint_0x13e79c8, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::Kite_CmpPathPoint_x7(a0, z2::S8247{a1}, xo);
@@ -48593,7 +48593,7 @@ uint32_t Kite_CmpPathPoint_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t
 
 a1::RetVF Kite_SetAnimalLayout_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, float f14, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"Kite_SetAnimalLayout_x7", &Kite_SetAnimalLayout_0x13e7c78, kRetVF, &g_a7Typed, true};
+    static Fn s_fn{"Kite_SetAnimalLayout_x7", &Kite_SetAnimalLayout_0x13e7c78, kRetVF, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -48746,7 +48746,7 @@ uint32_t getSObjNode_x7(PS2Runtime *rt, uint64_t a0, uint64_t  io_h2, uint64_t &
 
 uint32_t setLoadMapOffset_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, uint64_t *xo)
 {
-    static Fn s_fn{"setLoadMapOffset_x7", &setLoadMapOffset_0x140afb0, kRetSx, &g_a7Typed, true};
+    static Fn s_fn{"setLoadMapOffset_x7", &setLoadMapOffset_0x140afb0, kRetSx, &g_a7Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::setLoadMapOffset_x7(a0, a1, f12, f13, xo);
@@ -64074,7 +64074,7 @@ uint64_t SpriteMenuGetLayerNoByHash_x8(PS2Runtime *rt, uint64_t a0, uint64_t a1,
 
 uint32_t SpriteMenuSetNumPartsFormatByPartsParam_x8(PS2Runtime *rt, uint32_t a1, uint32_t a2, uint64_t *xo)
 {
-    static Fn s_fn{"SpriteMenuSetNumPartsFormatByPartsParam_x8", &SpriteMenuSetNumPartsFormatByPartsParam_0x11137b8, kRetSx, &g_a8Typed, true};
+    static Fn s_fn{"SpriteMenuSetNumPartsFormatByPartsParam_x8", &SpriteMenuSetNumPartsFormatByPartsParam_0x11137b8, kRetSx, &g_a8Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::SpriteMenuSetNumPartsFormatByPartsParam_x8(z2::S4968{a1}, a2, xo);
@@ -64156,7 +64156,7 @@ uint64_t EntryModifiedManager_x8(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint6
 
 a1::RetVF GetScreenRadius_x8(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t *xo)
 {
-    static Fn s_fn{"GetScreenRadius_x8", &GetScreenRadius_0x1160b00, kRetVF, &g_a8Typed, true};
+    static Fn s_fn{"GetScreenRadius_x8", &GetScreenRadius_0x1160b00, kRetVF, &g_a8Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -66096,7 +66096,7 @@ float manager_sub_01082BD8_x9(PS2Runtime *rt, float f12, uint64_t *xo)
 
 float AI_GetAccelA_x9(PS2Runtime *rt, float f12, float f13, float f14, float f15, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetAccelA_x9", &AI_GetAccelA_0x13d4060, kRetF, &g_a9Typed, true};
+    static Fn s_fn{"AI_GetAccelA_x9", &AI_GetAccelA_0x13d4060, kRetF, &g_a9Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_GetAccelA_x9(f12, f13, f14, f15, xo);
@@ -66129,7 +66129,7 @@ float AI_GetAccelA_x9(PS2Runtime *rt, float f12, float f13, float f14, float f15
 
 float AI_GetInterRatio_x9(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetInterRatio_x9", &AI_GetInterRatio_0x13d4a28, kRetF, &g_a9Typed, true};
+    static Fn s_fn{"AI_GetInterRatio_x9", &AI_GetInterRatio_0x13d4a28, kRetF, &g_a9Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::AI_GetInterRatio_x9(f12, f13, f14, f15, f16, xo);
@@ -66163,7 +66163,7 @@ float AI_GetInterRatio_x9(PS2Runtime *rt, float f12, float f13, float f14, float
 
 uint32_t CAM_get_camera_position_by_look_at_x9(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"CAM_get_camera_position_by_look_at_x9", &CAM_get_camera_position_by_look_at_0x1419b48, kRetSx, &g_a9Typed, true};
+    static Fn s_fn{"CAM_get_camera_position_by_look_at_x9", &CAM_get_camera_position_by_look_at_0x1419b48, kRetSx, &g_a9Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CAM_get_camera_position_by_look_at_x9(a0, a1, a2, f12, io_vf5, io_vf6, io_h2, xo);
@@ -77840,7 +77840,7 @@ void iosCopyMatrix_x10(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h
 
 uint64_t GetMeshClass_u10(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetMeshClass_u10", &GetMeshClass_0x109aa48, kRetU64, &g_a10Typed, true};
+    static Fn s_fn{"GetMeshClass_u10", &GetMeshClass_0x109aa48, kRetU64, &g_a10Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetMeshClass_u10(a0, io_h2);
@@ -77863,7 +77863,7 @@ uint64_t GetMeshClass_u10(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2)
 
 uint64_t GetScriptAnimationClass_x10(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GetScriptAnimationClass_x10", &GetScriptAnimationClass_0x110a838, kRetU64, &g_a10Typed, true};
+    static Fn s_fn{"GetScriptAnimationClass_x10", &GetScriptAnimationClass_0x110a838, kRetU64, &g_a10Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScriptAnimationClass_x10(a0, io_h2, xo);
@@ -77901,7 +77901,7 @@ uint64_t GetScriptAnimationClass_x10(PS2Runtime *rt, uint64_t a0, uint64_t & io_
 
 uint64_t GetScrLwsOriClass_u10(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetScrLwsOriClass_u10", &GetScrLwsOriClass_0x110d868, kRetU64, &g_a10Typed, true};
+    static Fn s_fn{"GetScrLwsOriClass_u10", &GetScrLwsOriClass_0x110d868, kRetU64, &g_a10Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScrLwsOriClass_u10(a0, io_h2);
@@ -77949,7 +77949,7 @@ uint64_t SpriteMenuGetMenuIdByHash_u10(PS2Runtime *rt, uint64_t a0, uint64_t a1,
 
 uint64_t GetSubLinkClass_u10(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"GetSubLinkClass_u10", &GetSubLinkClass_0x1114490, kRetU64, &g_a10Typed, true};
+    static Fn s_fn{"GetSubLinkClass_u10", &GetSubLinkClass_0x1114490, kRetU64, &g_a10Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetSubLinkClass_u10(a0, io_h2);
@@ -77972,7 +77972,7 @@ uint64_t GetSubLinkClass_u10(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2)
 
 uint64_t _omakeSelectFlagChk_u10(PS2Runtime *rt, uint64_t a0, uint64_t & io_h3, uint64_t  io_h5)
 {
-    static Fn s_fn{"_omakeSelectFlagChk_u10", &_omakeSelectFlagChk_0x134fb28, kRetU64, &g_a10Typed, true};
+    static Fn s_fn{"_omakeSelectFlagChk_u10", &_omakeSelectFlagChk_0x134fb28, kRetU64, &g_a10Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::_omakeSelectFlagChk_u10(a0, io_h3, io_h5);
@@ -78178,7 +78178,7 @@ a1::RetVF GAMEUTIL_is_nearly_equal_zero3D_x11(PS2Runtime *rt, uint32_t a0, float
 
 uint64_t GetMotionMatrixOfTargetFromParent_x11(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint64_t t2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GetMotionMatrixOfTargetFromParent_x11", &GetMotionMatrixOfTargetFromParent_0x10b7aa0, kRetU64, &g_a11Typed, true};
+    static Fn s_fn{"GetMotionMatrixOfTargetFromParent_x11", &GetMotionMatrixOfTargetFromParent_0x10b7aa0, kRetU64, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetMotionMatrixOfTargetFromParent_x11(a0, a1, a2, a3, t0, t1, t2, sp, io_vf0, io_vf4, io_vf5, io_vf6, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf27, io_vacc, io_vq, io_vstat, io_h2, xo);
@@ -78331,7 +78331,7 @@ uint64_t GetCharacterClass_x11(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, ui
 
 uint64_t GetScriptAnimationClass_x11(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"GetScriptAnimationClass_x11", &GetScriptAnimationClass_0x110a838, kRetU64, &g_a11Typed, true};
+    static Fn s_fn{"GetScriptAnimationClass_x11", &GetScriptAnimationClass_0x110a838, kRetU64, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::GetScriptAnimationClass_x11(a0, io_h2, xo);
@@ -78420,7 +78420,7 @@ uint64_t EntryModifiedManager_x11(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint
 
 a1::RetVF AI_GetAccelB3XYZ_x11(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t  io_h2, uint64_t *xo)
 {
-    static Fn s_fn{"AI_GetAccelB3XYZ_x11", &AI_GetAccelB3XYZ_0x13d4308, kRetVF, &g_a11Typed, true};
+    static Fn s_fn{"AI_GetAccelB3XYZ_x11", &AI_GetAccelB3XYZ_0x13d4308, kRetVF, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -78718,7 +78718,7 @@ uint64_t GetDamageClass_u11(PS2Runtime *rt, uint64_t a0, float f12, float f13, f
 
 uint64_t CompareString16(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10)
 {
-    static Fn s_fn{"CompareString16", &CompareString16_0x1b85d0, kRetU64, &g_a11Typed, true};
+    static Fn s_fn{"CompareString16", &CompareString16_0x1b85d0, kRetU64, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::CompareString16(a0, a1, sp, io_h8, io_h9, io_h10);
@@ -78751,7 +78751,7 @@ uint64_t CompareString16(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, 
 
 void iosTransposeMatrix(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
 {
-    static Fn s_fn{"iosTransposeMatrix", &iosTransposeMatrix_0x1b91f0, kRetVoid, &g_a11Typed, true};
+    static Fn s_fn{"iosTransposeMatrix", &iosTransposeMatrix_0x1b91f0, kRetVoid, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -78827,7 +78827,7 @@ void iosTransposeMatrix(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t & io_
 
 void iosInverseMatrix(PS2Runtime *rt, uint64_t a0, uint64_t a1, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vacc, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
 {
-    static Fn s_fn{"iosInverseMatrix", &iosInverseMatrix_0x1b9238, kRetVoid, &g_a11Typed, true};
+    static Fn s_fn{"iosInverseMatrix", &iosInverseMatrix_0x1b9238, kRetVoid, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {
@@ -78931,7 +78931,7 @@ void iosInverseMatrix(PS2Runtime *rt, uint64_t a0, uint64_t a1, a4::vec4 & io_vf
 
 uint64_t iosSetCameraMatrix(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
 {
-    static Fn s_fn{"iosSetCameraMatrix", &iosSetCameraMatrix_0x1b9348, kRetU64, &g_a11Typed, true};
+    static Fn s_fn{"iosSetCameraMatrix", &iosSetCameraMatrix_0x1b9348, kRetU64, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosSetCameraMatrix(a0, a1, a2, a3, sp, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, io_h8, io_h9, io_h10, io_h11, io_h12, io_h13, io_h14, io_h15, xo);
@@ -79082,7 +79082,7 @@ uint64_t iosSetCameraMatrix(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a
 
 uint64_t iosMvecAllOnes(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2)
 {
-    static Fn s_fn{"iosMvecAllOnes", &iosMvecAllOnes_0x1b9d88, kRetU64, &g_a11Typed, true};
+    static Fn s_fn{"iosMvecAllOnes", &iosMvecAllOnes_0x1b9d88, kRetU64, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosMvecAllOnes(a0, io_h2);
@@ -79105,7 +79105,7 @@ uint64_t iosMvecAllOnes(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2)
 
 uint64_t iosAddMvec(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"iosAddMvec", &iosAddMvec_0x1b9da8, kRetU64, &g_a11Typed, true};
+    static Fn s_fn{"iosAddMvec", &iosAddMvec_0x1b9da8, kRetU64, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosAddMvec(a0, a1, a2, sp, io_h2, io_h3);
@@ -79135,7 +79135,7 @@ uint64_t iosAddMvec(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint6
 
 uint64_t iosSubMvec(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t & io_h2, uint64_t & io_h3)
 {
-    static Fn s_fn{"iosSubMvec", &iosSubMvec_0x1b9e68, kRetU64, &g_a11Typed, true};
+    static Fn s_fn{"iosSubMvec", &iosSubMvec_0x1b9e68, kRetU64, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::iosSubMvec(a0, a1, a2, sp, io_h2, io_h3);
@@ -79165,7 +79165,7 @@ uint64_t iosSubMvec(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint6
 
 uint64_t kernel_sub_001BEC18(PS2Runtime *rt, uint64_t a0, uint64_t sp, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
 {
-    static Fn s_fn{"kernel_sub_001BEC18", &kernel_sub_001BEC18_0x1bec18, kRetU64, &g_a11Typed, true};
+    static Fn s_fn{"kernel_sub_001BEC18", &kernel_sub_001BEC18_0x1bec18, kRetU64, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
         return z2::kernel_sub_001BEC18(a0, sp, io_h2, io_h3, xo);
@@ -79325,7 +79325,7 @@ uint64_t GetMultiLocalizeMatrix(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64
 
 a1::RetVF GetTargetLocalDir(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vacc, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
 {
-    static Fn s_fn{"GetTargetLocalDir", &GetTargetLocalDir_0x11359f8, kRetVF, &g_a11Typed, true};
+    static Fn s_fn{"GetTargetLocalDir", &GetTargetLocalDir_0x11359f8, kRetVF, &g_a11Typed, false};
     Call k(rt, s_fn);
     if (k.direct())
     {

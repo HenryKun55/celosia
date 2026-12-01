@@ -303,6 +303,13 @@ namespace z3x
                 ++g_unsafe;
                 return;
             }
+            if (ps2_worker::isShell(rt))
+            {
+                // a worker lane's call: its runtime is the lane's shell (no scheduler of its own)
+                dir = true;
+                ++g_busy;
+                return;
+            }
             EeScheduler &s = rt->eeScheduler();
             tid = s.currentThreadId();
             R5900Context *cur = tid > 0 ? s.currentContext() : nullptr;
@@ -410,11 +417,7 @@ namespace z3x
         void run()
         {
             settle();
-            if (F.stage)
-            {
-                wasStage = *F.stage;
-                *F.stage = false;
-            }
+
             g_fpGen = fpscr();
             in4 = Ps2GprU32(c, 4);
             in5 = Ps2GprU32(c, 5);
@@ -431,8 +434,7 @@ namespace z3x
                 ++g_tail;
                 fn(g_ps2gmRdram, c, rt);
             }
-            if (F.stage)
-                *F.stage = wasStage;
+
             if (!chk)
             {
                 const uint64_t k = ++g_off;
