@@ -45,6 +45,7 @@ namespace z2shadow
     {
         uint32_t a;
         uint8_t used, wrote, val, rd, rval; // rd: read before any write (rval: the value it saw)
+        uint8_t racy;                       // a byte it only read that changed before the generated leg ran (another thread)
     };
     struct Map
     {
@@ -215,7 +216,7 @@ namespace z3x
     R5900Context *g_stack[kDepth];
     int g_depth = 0;
     std::atomic<int> g_owner{0}; // the guest thread whose z3x call is running (0: none)
-    uint64_t g_chk = 0, g_bad = 0, g_off = 0, g_fns = 0, g_skip = 0, g_busy = 0, g_noctx = 0, g_nested = 0, g_tail = 0, g_unsafe = 0;
+    uint64_t g_chk = 0, g_bad = 0, g_off = 0, g_fns = 0, g_skip = 0, g_busy = 0, g_noctx = 0, g_nested = 0, g_tail = 0, g_unsafe = 0, g_racy = 0;
     uint32_t g_fpNative = 0, g_fpGen = 0;
 
     inline uint32_t fpscr()
@@ -383,8 +384,26 @@ namespace z3x
         float rf(int r) const { return c->f[r]; }
         uint64_t v0() const { return Ps2GprU64(c, 2); }
         float f0() const { return c->f[0]; }
+        // between the legs: a byte the native only read that is already different is another thread's write (a worker lane,
+        // the CD / sound threads), not the function's: left out of the comparison and counted (`racy`)
+        void settle()
+        {
+            if (!chk || !z2shadow::g_map || z2shadow::g_map->overflow)
+                return;
+            z2shadow::Map &m = *z2shadow::g_map;
+            for (uint32_t i = 0; i < m.n; ++i)
+            {
+                z2shadow::Slot &sl = m.s[m.list[i]];
+                if (!sl.wrote && sl.rd && inMemory(sl.a) && z2arena::lda<uint8_t>(sl.a) != sl.rval)
+                {
+                    sl.racy = 1u;
+                    ++g_racy;
+                }
+            }
+        }
         void run()
         {
+            settle();
             if (F.stage)
             {
                 wasStage = *F.stage;
@@ -469,7 +488,7 @@ namespace z3x
             for (uint32_t i = 0; ok && i < m.n; ++i)
             {
                 const z2shadow::Slot &s = m.s[m.list[i]];
-                if (!inMemory(s.a))
+                if (!inMemory(s.a) || s.racy)
                     continue;
                 uint8_t want;
                 if (s.wrote)
@@ -498,8 +517,8 @@ namespace z3x
                                  g_fpNative, g_fpGen, in4, in5, in6, in7);
             }
             if ((k & (k - 1u)) == 0u || (k & 0xFFFFu) == 0u || !ok)
-                std::fprintf(stderr, "[z3b] chk %llu bad %llu (functions checked %llu, skipped %llu, nested %llu busy %llu noctx %llu unsafe %llu; last %s)\n",
-                             (unsigned long long)k, (unsigned long long)g_bad, (unsigned long long)g_fns, (unsigned long long)g_skip,
+                std::fprintf(stderr, "[z3b] chk %llu bad %llu (functions checked %llu, skipped %llu, racy bytes %llu, nested %llu busy %llu noctx %llu unsafe %llu; last %s)\n",
+                             (unsigned long long)k, (unsigned long long)g_bad, (unsigned long long)g_fns, (unsigned long long)g_skip, (unsigned long long)g_racy,
                              (unsigned long long)g_nested, (unsigned long long)g_busy, (unsigned long long)g_noctx, (unsigned long long)g_unsafe, F.name);
         }
     };
