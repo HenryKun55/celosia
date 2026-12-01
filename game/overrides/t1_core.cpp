@@ -276,6 +276,9 @@ namespace t1
                          (c.toExec - g_lastCo.toExec) / f, (c.direct - g_lastCo.direct) / f, (c.ends - g_lastCo.ends) / f,
                          (unsigned long long)c.idleResumes);
             g_lastCo = c;
+            char st[512];
+            if (ps2xT1CoStackReport(st, static_cast<int>(sizeof(st))) > 0)
+                std::fprintf(stderr, "[t1loop] frame %llu: coroutine stacks, deepest use:%s\n", (unsigned long long)frame, st); // round T1c
         }
         if (!rdram || !sotc_decomp::gamecoreEntered())
             return;

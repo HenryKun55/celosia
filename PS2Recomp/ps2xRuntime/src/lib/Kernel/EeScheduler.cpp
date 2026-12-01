@@ -491,6 +491,34 @@ namespace
 #endif
 }
 
+// Round T1c: every coroutine carrier (their stacks filled with 0xA5 at creation) and the report of each stack's deepest use:
+// the lowest word that no longer holds the pattern ("OVERFLOW" when the stack's lowest word itself was written: the stack
+// ran past its block, into the heap below it).
+namespace
+{
+    constexpr int kT1CoMax = 16;
+    EeHostCarrier *g_t1coAll[kT1CoMax] = {};
+    int g_t1coCount = 0;
+}
+int ps2xT1CoStackReport(char *buf, int size)
+{
+    int k = 0;
+    if (size > 0)
+        buf[0] = 0;
+    for (int i = 0; i < g_t1coCount && k >= 0 && k < size - 80; ++i)
+    {
+        const EeHostCarrier *c = g_t1coAll[i];
+        const uint32_t *w = reinterpret_cast<const uint32_t *>(c->coStack);
+        const uint32_t words = c->stackBytes / 4u;
+        uint32_t j = 0;
+        while (j < words && w[j] == 0xA5A5A5A5u)
+            ++j;
+        const uint32_t used = c->stackBytes - j * 4u;
+        k += std::snprintf(buf + k, static_cast<size_t>(size - k), " t%d %uK/%uK%s", c->threadId, used / 1024u, c->stackBytes / 1024u, j == 0u ? " OVERFLOW" : "");
+    }
+    return k;
+}
+
 void EeScheduler::b1Audit(int) const noexcept
 {
     ++g_eeB1.auditChecks;
@@ -545,8 +573,11 @@ bool EeScheduler::claimCarrier(GuestThread &thread, const R5900Context &context)
             c->hostId = std::this_thread::get_id();
             const uintptr_t top = (reinterpret_cast<uintptr_t>(c->coStack) + c->stackBytes) & ~uintptr_t(15);
             c->floor = top - 256u - (c->budgetBytes ? c->budgetBytes : (c->stackBytes - kCarrierStackSlack));
+            std::memset(c->coStack, 0xA5, c->stackBytes); // round T1c: the high-water mark's pattern (ps2xT1CoStackReport)
             c->coSp = t1coMake(c->coStack, c->stackBytes, &carrierCoMain, c);
             c->ready = true;
+            if (g_t1coCount < kT1CoMax)
+                g_t1coAll[g_t1coCount++] = c;
             ++g_eeT1Co.creates;
             g_eeT1Co.stackBytes += c->stackBytes;
         }
@@ -904,6 +935,13 @@ void EeScheduler::t1cHangDump(int n, double stalledSec, bool full)
                           g_b4Returner ? g_b4Returner->threadId : -1, pc ? pc->pc : 0u, pc ? getRegU32(pc, 31) : 0u, (unsigned long long)co.creates,
                           (unsigned long long)co.toCarrier, (unsigned long long)co.toExec, (unsigned long long)co.direct, (unsigned long long)co.ends,
                           (unsigned long long)co.idleResumes);
+    if (k > 0 && k < static_cast<int>(sizeof(buf)) - 600)
+    {
+        k += std::snprintf(buf + k, sizeof(buf) - k, "[t1hang] %d: coroutine stacks used:", n);
+        k += ps2xT1CoStackReport(buf + k, static_cast<int>(sizeof(buf)) - k - 2);
+        buf[k++] = '\n';
+        buf[k] = 0;
+    }
     const uint32_t cnt = std::min<uint32_t>(pos, 40u);
     for (uint32_t i = pos - cnt; i != pos && k > 0 && k < static_cast<int>(sizeof(buf)) - 200; ++i)
     {

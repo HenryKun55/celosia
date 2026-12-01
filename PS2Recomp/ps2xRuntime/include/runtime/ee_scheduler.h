@@ -325,6 +325,9 @@ extern EeT1CoStats g_eeT1Co;
 // semaphore) noted in a small ring with its host time; the host loop (the main thread, which keeps running while the game
 // thread is stuck) prints the ring and the scheduler's records when the game's frame counter has not moved for 2 s.
 extern uint32_t g_ps2xT1Diag;
+// Round T1c: each coroutine carrier's stack, its deepest use so far (" t<id> <used>K/<size>K", OVERFLOW when the stack's
+// lowest word was written); returns the characters written.
+int ps2xT1CoStackReport(char *buf, int size);
 // Round B2 (docs/decomp_b2.md): the carried threads are a table (EeScheduler::addHostCarry: entry, take-over pc, body, its own
 // switch flag and counts); B1's t8 is entry 0 (g_ps2xB1Carry, g_eeB1), B2's loader thread another (g_ps2xB2Carry, g_eeB2).
 // A wait that used to leave only by the exception (waitExternal / waitVSync / delayCurrent: the CD reads, the stream's
