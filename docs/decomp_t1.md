@@ -286,11 +286,15 @@ kernel stack faults instead). Not shown: no run overflowed (the new high-water r
   (`OVERFLOW` when its lowest word was written), printed in the `[t1loop]` line every 600 frames and in the hang dump.
   (T1LOOP only: a one-time memset of 4 MB at the carriers' creation.)
 
-Build: commits p1-p3 compile (each changed translation unit checked with the Vita compiler, -fsyntax-only); the package
-was not linked in this round (another round's full Vita build held the machine's one build slot for the whole window).
-The incremental build and the diagnostic loop are queued in `build/agent-scratch/t1c` (README.txt there).
+Build: the package p0 (this branch, incremental Vita build after the round) passed the gates: 0 errors, spalign 0
+sp-based, sotc_vita_elf_room 0x1e000, no segment overlap.
 
-**Decision:** SOTC_T1LOOP stays off (no fix without a reproduction). Next: the diagnostic loop (`LD`: T1LOOP + checks +
-SOTC_T1_HANGDIAG=1 + SOTC_B5_TRACE=1; `BD`: the B carriers as host threads, the same) for many boots; a hang then leaves
-t1hang.txt (the run's folder) even if the log ring is stuck; the `[t1loop]` stack line says whether any carrier comes near
-its stack's end.
+**Diagnostic loop (Vita3K, p0, 2026-11-30 23:44-23:58):** `LD` (T1LOOP + checks + SOTC_T1_HANGDIAG=1 + SOTC_B5_TRACE=1)
+16 boots, `BD` (B carriers as host threads + the diag) 6 boots: 0 hangs, no t1hang.txt, 0 Unhandled, every run's
+checks `bad 0` (b6sync alone 335 766 checks by frame 1200). Coroutine stacks' deepest use at frame 1200: t9 14K of
+1024K, the others 2-8K of 512K, no OVERFLOW. Together with the round's own loops: T1LOOP 58 boots in T1c, 0 hangs (T1b's
+one hang stays unreproduced: 1 in 62 T1LOOP boots counted over T1b + T1c).
+
+**Decision:** SOTC_T1LOOP stays off (no fix without a reproduction). The diagnostic stays in (debug, off by default): if a
+T1LOOP boot ever hangs again, SOTC_T1_HANGDIAG=1 leaves t1hang.txt even with the log ring stuck. The stack overflow
+theory is out (deepest use under 3% of every stack).
