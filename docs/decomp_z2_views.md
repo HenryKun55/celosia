@@ -184,3 +184,20 @@ converts): 178 554 in all, of which the fall is **estimativa, não medido** (a s
 build/agent-scratch/z2 (not committed): setup.sh, sync.sh, build.sh pN, after_build.sh pN (sync + build + chain; CHAIN_RUNS=...), chain.sh <vpk> <tag> nS nR nL cS cR cL kR lR, runs/<name> (err.txt, shots), fprepro.cpp (the float recomputation),
 run.sh / v3k.sh / watchdog.sh (own Vita3K tree ../vita3k-celosia-z2, muted, memcard copy), regen.sh (pristine typed text
 from a63e2e9 + rewriter), syn.sh (Vita syntax check), py/ (grand total with Z1's method, next-round deletion measure).
+
+## Coordinator's validation (2026-12-01)
+
+- Merged onto Z1b (main df19600); only docs/rounds.json conflicted (both rows kept). Grand total checked with
+  tools/grand_total.py: 2 805 818 (Z1b) -> 2 800 664 (-5 154). Z2 alone against 2c0c8e0: 2 954 072 -> 2 948 918.
+- What "strictly native" means here: 0 in every counted column. The bodies are still MIPS-shaped (register-named
+  locals, an emulated fcr31, goto, `arena::ldb` on guest addresses, `pf::` PS2 float); they are not native code in the
+  plan's strict sense yet. That is Z3+'s job.
+- Merged build m1: 0 errors, spalign 0 sp-based (of 4 128 hinted), `sotc_vita_elf_room` 0001e000, no "segment 1 overlaps".
+- Vita3K, each run alone on the machine: shrine frame 9 978, 44.5 ms; ride7 mounted, 17 538, 31.6 ms; lake6 14 478,
+  39.0 ms; ride7 with SOTC_Z2_CHECK=1: 94 572 checks over 593 functions, 10 bad, all 1 ULP in gamecore_sub_014144D0 and
+  AI_UpdateVelocity (in AI_UpdateVelocity only the f0 scratch differs, the stored field matched); ride7 with
+  SOTC_T4B_CHECK=1 SOTC_T4_CHECK=1: [t4b] chk 4 898 420 bad 0, node 5 512 527 bad 0, [t4] clip 1 930 724 bad 0, key
+  1 841 897 bad 0. 0 Unhandled in all five. Accepted under the user's rule b (plain float with a measured tolerance:
+  1 ULP, max rel 1.2e-7).
+- Screenshots looked at: Wander at the altar (doves crossing the camera in the last shots), riding Agro on the plain,
+  swimming at boss4 with Agro on the rock.
