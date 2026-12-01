@@ -4256,7 +4256,6 @@ namespace decomp_walk
         if (bad && ++t4::stats().chkClipBad <= 20u)
             std::fprintf(stderr, "[t4chk] clip differs: record %08x key host %g guest %g level host %g guest %g\n", rec, r.key, k, r.level, l);
     }
-    float nodeKey(const Ram m, uint32_t node) { return m.f32(node + 4u); } // (SOTC_T4=0: AddSortObj's key, the node's +4)
     __attribute__((noinline)) void t4CheckKey(const Ram m, uint32_t node, float host)
     {
         ++t4::stats().chkKey;
@@ -4944,9 +4943,10 @@ namespace decomp_walk
                     const uint32_t lc = L.buf[i];
                     if (lc != 0u && (m.u64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) != 0u)
                         continue;
-                    // Round T4: the key from the host list (the node's +4 in guest RAM is the same word: the walk
-                    // writes it with the add; SOTC_T4_CHECK compares; SOTC_T4=0 reads the node).
-                    const float key = t4on ? L.key1[i] : nodeKey(m, s0);
+                    // Round T4: the key from the host list. The node's +4 read deleted: the walk writes +4 and adds
+                    // the entry with the same float in one statement (geodispObject / the layout branch), so the two
+                    // are one value by construction (not under SOTC_T4; SOTC_T4_CHECK still compares).
+                    const float key = L.key1[i];
                     if (t4chk)
                         t4CheckKey(m, s0, key);
                     if (t3view::list2Host(list2) && t3view::list2Add(rdram, s0, key))
