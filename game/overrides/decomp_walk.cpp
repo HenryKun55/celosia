@@ -4226,6 +4226,7 @@ namespace decomp_walk
     {
         t3::DrawList list1, list2;
         uint32_t order1[t3::DrawList::kMax], other[t3::DrawList::kMax], buf[t3::DrawList::kMax];
+        float key1[t3::DrawList::kMax]; // round T4: list 1's keys in its order (host)
     };
     T3Lists &t3Lists()
     {
@@ -4255,6 +4256,14 @@ namespace decomp_walk
         if (bad && ++t4::stats().chkClipBad <= 20u)
             std::fprintf(stderr, "[t4chk] clip differs: record %08x key host %g guest %g level host %g guest %g\n", rec, r.key, k, r.level, l);
     }
+    float nodeKey(const Ram m, uint32_t node) { return m.f32(node + 4u); } // (SOTC_T4=0: AddSortObj's key, the node's +4)
+    __attribute__((noinline)) void t4CheckKey(const Ram m, uint32_t node, float host)
+    {
+        ++t4::stats().chkKey;
+        const float g = m.f32(node + 4u);
+        if (std::memcmp(&g, &host, 4) != 0 && ++t4::stats().chkKeyBad <= 20u)
+            std::fprintf(stderr, "[t4chk] key differs: node %08x host %g guest %g\n", node, host, g);
+    }
     __attribute__((noinline)) void t4CheckShown(const Ram m, uint32_t geo, uint64_t host)
     {
         ++t4::stats().chkShown;
@@ -4282,8 +4291,8 @@ namespace decomp_walk
             res.valid = true;
             res.level = (p.noGeo || p.out.fadedOut) ? -1.0f : p.out.levelF; // (writeBack: +0x30 -1 unless it goes on)
             res.key = p.out.recKeys[0];                                       // (+0x20; read only when level >= 0)
-            SET_GPR_S32(g.ctx, 2, static_cast<int32_t>(p.v0));
-            g.ctx->f[0] = p.f0;
+            // (round T4: the callback's v0 / f0 no longer written: the walk's only call site reads neither; the next
+            // guest call or the loop's next-object step writes v0 first)
             return;
         }
         uint8_t er[0x18], eg[0x28];
@@ -4908,7 +4917,7 @@ namespace decomp_walk
         if (t3w.hostOnly || t3w.shadow)
         {
             T3Lists &L = t3Lists();
-            const int n = L.list1.order(L.order1, t3::DrawList::kMax);
+            const int n = L.list1.order(L.order1, L.key1, t3::DrawList::kMax);
             const uint32_t list2 = m.u32(kSortList2);
             if (t3w.shadow)
             {
@@ -4932,7 +4941,11 @@ namespace decomp_walk
                     const uint32_t lc = L.buf[i];
                     if (lc != 0u && (m.u64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) != 0u)
                         continue;
-                    const float key = m.f32(s0 + 4u); // (AddSortObj's key: the node's +4)
+                    // Round T4: the key from the host list (the node's +4 in guest RAM is the same word: the walk
+                    // writes it with the add; SOTC_T4_CHECK compares; SOTC_T4=0 reads the node).
+                    const float key = t4on ? L.key1[i] : nodeKey(m, s0);
+                    if (t4chk)
+                        t4CheckKey(m, s0, key);
                     if (t3view::list2Host(list2) && t3view::list2Add(rdram, s0, key))
                         continue;
                     if (!decomp_dl::addSortHost(rdram, list2, s0))

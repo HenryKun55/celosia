@@ -146,6 +146,9 @@ namespace t3
         uint32_t handleAt(int i) const { return m_handle[i]; } // insertion order
         // The iteration order into `out` (handles); returns the count.
         int order(uint32_t *out, int max);
+        // Round T4: the same with each entry's key as added (the exact float: the copy into the second list takes it
+        // from here, not from the node's +4 in guest RAM).
+        int order(uint32_t *out, float *keys, int max);
         // Live reading, as the game reads its list (entries added between two calls are seen): the cursor is the
         // bucket being read, left as the game leaves its index. 0: the end.
         uint32_t first();
@@ -168,6 +171,7 @@ namespace t3
         int m_n = 0;
         uint32_t m_handle[kMax];
         uint32_t m_order[kMax]; // the key's total order value
+        float m_key[kMax];      // round T4: the key as added
         int16_t m_toward[kMax], m_back[kMax];
         int16_t *m_heads = nullptr; // per bucket: the chain head (-1: empty); allocated once to kMaxBuckets
         int32_t m_touched[kMax]; // the used buckets, ascending

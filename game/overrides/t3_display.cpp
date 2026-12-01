@@ -348,6 +348,7 @@ namespace t3
         const uint32_t ko = keyOrder(key);
         m_handle[i] = handle;
         m_order[i] = ko;
+        m_key[i] = key;
         int16_t node = m_heads[b];
         if (node < 0)
         {
@@ -401,6 +402,18 @@ namespace t3
         for (int t = 0; t < m_nTouched; ++t)
             for (int16_t i = m_heads[m_touched[t]]; i >= 0 && n < max; i = m_toward[i])
                 out[n++] = m_handle[i];
+        return n;
+    }
+
+    int DrawList::order(uint32_t *out, float *keys, int max)
+    {
+        int n = 0;
+        for (int t = 0; t < m_nTouched; ++t)
+            for (int16_t i = m_heads[m_touched[t]]; i >= 0 && n < max; i = m_toward[i])
+            {
+                keys[n] = m_key[i];
+                out[n++] = m_handle[i];
+            }
         return n;
     }
 
