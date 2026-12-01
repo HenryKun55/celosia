@@ -140,7 +140,28 @@ lifetime cases): 0 fails.
 
 ## 6. Build and runs
 
-(filled in below)
+Builds (Vita, nice 20 -j4, one at a time; `build/agent-scratch/t4b/build.sh`): p0 = T4's head 18c10e9 (base), p1 =
+cc8871b (T4b p1-p5 with T4's shown table off by default). Gates on p1's ELF: 0 build errors, 0 "segment 1 overlaps",
+spalign 0 sp-based :128/:256 accesses (of 3 290 hinted), `sotc_vita_elf_room` size 0001e000. Every changed file also
+passed `-fsyntax-only` with the Vita compiler first.
+
+Vita3K runs (own tree ../vita3k-celosia-t4b, 222 MHz, muted, every boot Load Game from a copy of the console card;
+SOTC_VITA_EAT_USER_MB=89; checks SOTC_T4B_CHECK=1 SOTC_T4_CHECK=1; defaults otherwise, so T4's shown table is off):
+
+| run | route | walks | T4b reads from records | T4b check | T4 check | records' life | result |
+|---|---|---|---|---|---|---|---|
+| cSp1 | shrine, 420 s | 5 400 | walk 929 829 objects (miss 0), light 289 621 nodes, draw 289 621, parents 36 508 | class 929 829 / rec 929 829 / geo 2 789 487 / flags 1 859 658 / node 615 750: **0 bad** | clip 648 406, key 697 768, link 289 628, draw 289 621: 0 bad | creates 698, releases 427, live 271; heap moves 2 080, records hit 0 | 0 Unhandled, shots normal (altar) |
+| cRp1 | ride7, 600 s, teleports (area loads) | 9 600 | walk 1 576 559 (miss 0), light 635 888, draw 635 888, parents 66 345 | class 1 576 559 / rec 1 576 559 / geo 4 729 677 / flags 3 153 118 / node 1 338 121: **0 bad** | clip 1 291 275, key 1 218 118, link 635 896, draw 635 888: 0 bad | creates 1 350, releases 1 096, live 254; moves 2 108, hit 0 | mounted at frame 2 175, 0 Unhandled, shots normal (plain, Agro) |
+| cLp1 | lake6, 480 s (teleport to boss4) | 12 600 | walk 1 130 281 (miss 0), light 478 590, draw 478 590, parents 63 694 | class 1 130 281 / rec 1 130 281 / geo 3 390 843 / flags 2 260 562 / node 1 020 874: **0 bad** | clip 657 521, key 1 218 971, link 478 590, draw 478 590: 0 bad | creates 971, releases 807, live 164; moves 3 781, hit 0 | 0 Unhandled, shots normal (swimming in the lake) |
+| oRp1 | ride7, 600 s, SOTC_T4B=0 | 16 800 | none (no `[t4b]` line at all: the kill switch) | - | (not checked) | - | mounted, 0 Unhandled, shots normal |
+
+In every T4b run: resets 0, dropall 0 (no setter entered mid-way), stalerec 0, classdiff 0, full 0, rebuilds 0, lane 0,
+`writers' slots missing 0x00`. The light / draw "guest" counts (408 147 / 582 230 / 740 381) are the geodisp classes
+in the lists (particles), which have no layout record by design; every layout object the walk met had one (miss 0).
+No console measurement; no speed claim (the Vita3K frame times of these runs are check runs and not an A/B).
+
+Kit for more runs: `build/agent-scratch/t4b/README.txt`, `chain.sh <vpk> <tag> cS cR cL tR tS oR sR` (sR: ride with
+checks and SOTC_T4SHOWN=1, T4's opt-in table).
 
 ## 7. Item 3 started: the geometry's +0x260 writers (audit, heuristic)
 
