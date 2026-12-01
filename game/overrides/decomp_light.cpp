@@ -1537,10 +1537,40 @@ namespace decomp_light
         t.flushMoves();
         return &t;
     }
-    // SOTC_T4B_CHECK: the node's +0, the object's class and the class's +0x140 / +0x144 against the record.
-    __attribute__((noinline)) void t4bLightCheck(uint32_t node, const t4b::Obj &o, uint32_t back, uint32_t lc, uint32_t rec, uint32_t geo)
+    // Round T4b's PS2 view (still PS2, docs/decomp_t4b.md): an object with no usable host record (its set-up was not
+    // seen, the record was dropped, SOTC_T4B=0, a geodisp's class in the list) read from the guest words as the old body
+    // read them: the class by the type table (`layoutClass`: the inline cases or a guest call), its +0x140 / +0x144
+    // (`rd`: a guest word) into the host struct the pass reads.
+    template <class RD, class LC>
+    __attribute__((noinline)) const t4b::Obj *t4bLightObjView(RD &&rd, LC &&layoutClass, uint32_t object, uint32_t site, t4b::Obj &v)
+    {
+        v = t4b::Obj{};
+        v.object = object;
+        v.lc = layoutClass(object, site);
+        v.rec = rd(v.lc + 320u);
+        v.geo = rd(v.lc + 324u);
+        return &v;
+    }
+    // A node (a record, or a geodisp's class): its +0 the object.
+    template <class RD, class LC>
+    __attribute__((noinline)) const t4b::Obj *t4bLightView(RD &&rd, LC &&layoutClass, uint32_t node, uint32_t site, t4b::Obj &v)
+    {
+        return t4bLightObjView(rd, layoutClass, rd(node), site, v);
+    }
+    // The geometry handle after a guest call (the old body read +0x144 again): the record while it is the object's.
+    template <class RD>
+    inline uint32_t t4bLightGeoNow(RD &&rd, const t4b::Obj *ob, const t4b::Obj &v, uint32_t id, uint32_t lc)
+    {
+        return ob != &v && t4b::Table::still(ob, id) ? ob->geo : rd(lc + 324u);
+    }
+    // SOTC_T4B_CHECK: the node's +0 (`node` 0: by object), the object's class and the class's +0x140 / +0x144 against
+    // the record.
+    template <class RD, class LC>
+    __attribute__((noinline)) void t4bLightCheck(RD &&rd, LC &&layoutClass, uint32_t node, const t4b::Obj &o, uint32_t site)
     {
         ++t4b::stats().chkNode;
+        const uint32_t back = node ? rd(node) : o.object, lc = layoutClass(back, site);
+        const uint32_t rec = rd(lc + 320u), geo = rd(lc + 324u);
         if ((back != o.object || lc != o.lc || rec != o.rec || geo != o.geo) && ++t4b::stats().chkNodeBad <= 20u)
             std::fprintf(stderr, "[t4bchk] light node %08x +0 %08x (host %08x) class %08x (host %08x) +0x140 %08x (host %08x) +0x144 %08x (host %08x)\n", node, back,
                          o.object, lc, o.lc, rec, o.rec, geo, o.geo);
@@ -1564,6 +1594,8 @@ namespace decomp_light
         const bool t3on = t3view::on();
         t4b::Table *const t4bt = t4bLight(runtime); // round T4b
         const bool t4bchk = t4bt && t4b::checkOn();
+        t4b::Obj t4bv, t4bv2; // (the PS2 view of an object without a usable record)
+        auto t4brd = [&](uint32_t a) { return m.u32(a); }; // (the PS2 view's guest word)
         auto call = [&](uint32_t target, uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, frame); };
         // GetLayoutClass inline: 0 / the class for the three inline cases, 1 when the guest call is needed.
         auto inlineClass = [&](uint32_t object) -> uint32_t
@@ -1617,21 +1649,20 @@ namespace decomp_light
             if (c2)
                 c2scene::lightAhead(rdram, 1, obj);
             // Round T4b: a layout record's object, class, record and geometry from its host record.
-            const t4b::Obj *const ob = t4bt ? t4bt->byRec(obj) : nullptr;
+            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr;
             if (t4bt)
                 ++(ob ? t4b::stats().hostLight : t4b::stats().guestLight);
             if (t4bchk && ob)
-            {
-                const uint32_t back = m.u32(obj), lcg = layoutClass(back, 0x010F5008u);
-                t4bLightCheck(obj, *ob, back, lcg, lcg ? m.u32(lcg + 320u) : 0u, lcg ? m.u32(lcg + 324u) : 0u);
-            }
-            const uint32_t id = ob ? ob->object : m.u32(obj);
-            const uint32_t lc = ob ? ob->lc : layoutClass(id, 0x010F5008u);
+                t4bLightCheck(t4brd, layoutClass, obj, *ob, 0x010F5008u);
+            if (!ob)
+                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F5008u, t4bv);
+            const uint32_t id = ob->object;
+            const uint32_t lc = ob->lc;
             uint32_t callback = 0u;
             if (lc != 0u)
             {
-                const uint32_t geo = ob ? ob->rec : m.u32(lc + 320u);
-                if ((flags64((ob ? ob->geo : m.u32(lc + 324u)) + 608u) & 2u) != 0u && geo != 0u)
+                const uint32_t geo = ob->rec;
+                if ((flags64(ob->geo + 608u) & 2u) != 0u && geo != 0u)
                     callback = m.u32(geo + 224u);
                 if (callback != 0u)
                 {
@@ -1694,21 +1725,22 @@ namespace decomp_light
         bool c = (ctx->fcr31 & 0x800000u) != 0u;
         auto walk2 = [&](uint32_t obj) __attribute__((always_inline))
         {
-            const t4b::Obj *const ob = t4bt ? t4bt->byRec(obj) : nullptr; // round T4b
-            const uint32_t id = ob ? ob->object : m.u32(obj);
-            const uint32_t lc = ob ? ob->lc : layoutClass(id, 0x010F50B8u);
+            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr; // round T4b (the PS2 view without a record)
+            if (!ob)
+                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F50B8u, t4bv);
+            const uint32_t id = ob->object;
+            const uint32_t lc = ob->lc;
             if (lc == 0u)
                 return;
-            uint32_t r = ob ? ob->geo : m.u32(lc + 324u);
+            uint32_t r = ob->geo;
             if ((flags64(r + 608u) & 2u) != 0u)
             {
-                const uint32_t geo = ob ? ob->rec : m.u32(lc + 320u);
+                const uint32_t geo = ob->rec;
                 if (geo != 0u && m.u32(geo + 224u) != 0u && m.u32(lc + 408u) == 0u)
                 {
                     SET_GPR_U32(ctx, 4, id);
                     call(kObjLight, 0x010F5100u);
-                    const t4b::Obj *const obr = t4b::Table::still(ob, id) ? ob : nullptr; // (after the object's light)
-                    r = obr ? obr->geo : m.u32(lc + 324u);
+                    r = t4bLightGeoNow(t4brd, ob, t4bv, id, lc); // (after the object's light)
                 }
             }
             const uint32_t header = m.u32(r);
@@ -1737,31 +1769,31 @@ namespace decomp_light
         auto walk3 = [&](uint32_t obj) __attribute__((always_inline))
         {
             // Round T4b: both objects' records and geometries from their host records (no guest call in this body).
-            const t4b::Obj *const ob = t4bt ? t4bt->byRec(obj) : nullptr;
-            const uint32_t id = ob ? ob->object : m.u32(obj);
-            const uint32_t lc = ob ? ob->lc : layoutClass(id, 0x010F5170u);
+            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr;
+            if (!ob)
+                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F5170u, t4bv);
+            const uint32_t id = ob->object;
+            const uint32_t lc = ob->lc;
             if (lc == 0u)
                 return;
-            const uint32_t geo1 = ob ? ob->geo : m.u32(lc + 324u);
+            const uint32_t geo1 = ob->geo;
             if ((flags64(geo1 + 608u) & 2u) == 0u)
                 return;
-            const uint32_t geo = ob ? ob->rec : m.u32(lc + 320u);
+            const uint32_t geo = ob->rec;
             if (geo == 0u || m.u32(geo + 224u) == 0u)
                 return;
             const uint32_t parent = m.u32(lc + 408u);
             if (parent == 0u)
                 return;
-            const t4b::Obj *const pb = t4bt ? t4bt->byObject(parent) : nullptr;
+            const t4b::Obj *pb = t4bt ? t4bt->byObject(parent) : nullptr;
             if (pb)
                 ++t4b::stats().hostParent;
-            const uint32_t lc2 = pb ? pb->lc : layoutClass(parent, 0x010F51B8u);
             if (t4bchk && pb)
-            {
-                const uint32_t lcg = layoutClass(parent, 0x010F51B8u);
-                t4bLightCheck(0u, *pb, parent, lcg, lcg ? m.u32(lcg + 320u) : 0u, lcg ? m.u32(lcg + 324u) : 0u);
-            }
-            const uint32_t rec1 = geo, rec2 = pb ? pb->rec : m.u32(lc2 + 320u);
-            const uint32_t geo2 = pb ? pb->geo : m.u32(lc2 + 324u);
+                t4bLightCheck(t4brd, layoutClass, 0u, *pb, 0x010F51B8u);
+            if (!pb)
+                pb = t4bLightObjView(t4brd, layoutClass, parent, 0x010F51B8u, t4bv2);
+            const uint32_t rec1 = geo, rec2 = pb->rec;
+            const uint32_t geo2 = pb->geo;
             m.putq(rec1 + 16u, m.q(rec2 + 16u));
             {
                 const uint32_t a1 = rec1, a0 = rec2;
@@ -2605,6 +2637,8 @@ namespace decomp_light
         const bool t3on = t3view::on();
         t4b::Table *const t4bt = t4bLight(runtime); // round T4b
         const bool t4bchk = t4bt && t4b::checkOn();
+        t4b::Obj t4bv, t4bv2; // (the PS2 view of an object without a usable record)
+        auto t4brd = [&](uint32_t a) { return m.d1u32(a); }; // (the PS2 view's guest word)
         auto call = [&](uint32_t target, uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, frame); };
         // Round D3: the slot holds objectLight's dispatcher (d1native on): its D3 body called directly.
         const bool objDirect = sotc_decomp::guestFunction(runtime, kObjLight) == &objectLightSw && !sotc_decomp::onWorkerLane(runtime);
@@ -2647,21 +2681,20 @@ namespace decomp_light
         for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
         {
             // Round T4b: a layout record's object, class, record and geometry from its host record.
-            const t4b::Obj *const ob = t4bt ? t4bt->byRec(obj) : nullptr;
+            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr;
             if (t4bt)
                 ++(ob ? t4b::stats().hostLight : t4b::stats().guestLight);
             if (t4bchk && ob)
-            {
-                const uint32_t back = m.d1u32(obj), lcg = layoutClass(back, 0x010F5008u);
-                t4bLightCheck(obj, *ob, back, lcg, lcg ? m.d1u32(lcg + 320u) : 0u, lcg ? m.d1u32(lcg + 324u) : 0u);
-            }
-            const uint32_t id = ob ? ob->object : m.d1u32(obj);
-            const uint32_t lc = ob ? ob->lc : layoutClass(id, 0x010F5008u);
+                t4bLightCheck(t4brd, layoutClass, obj, *ob, 0x010F5008u);
+            if (!ob)
+                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F5008u, t4bv);
+            const uint32_t id = ob->object;
+            const uint32_t lc = ob->lc;
             if (lc != 0u)
             {
-                const uint32_t geo = ob ? ob->rec : m.d1u32(lc + 320u);
+                const uint32_t geo = ob->rec;
                 uint32_t callback = 0u;
-                if ((flags64((ob ? ob->geo : m.d1u32(lc + 324u)) + 608u) & 2u) != 0u && geo != 0u)
+                if ((flags64(ob->geo + 608u) & 2u) != 0u && geo != 0u)
                     callback = m.d1u32(geo + 224u);
                 if (callback != 0u)
                 {
@@ -2697,15 +2730,17 @@ namespace decomp_light
         bool c = (ctx->fcr31 & 0x800000u) != 0u;
         for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
         {
-            const t4b::Obj *const ob = t4bt ? t4bt->byRec(obj) : nullptr; // round T4b
-            const uint32_t id = ob ? ob->object : m.d1u32(obj);
-            const uint32_t lc = ob ? ob->lc : layoutClass(id, 0x010F50B8u);
+            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr; // round T4b (the PS2 view without a record)
+            if (!ob)
+                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F50B8u, t4bv);
+            const uint32_t id = ob->object;
+            const uint32_t lc = ob->lc;
             if (lc == 0u)
                 continue;
-            uint32_t r = ob ? ob->geo : m.d1u32(lc + 324u);
+            uint32_t r = ob->geo;
             if ((flags64(r + 608u) & 2u) != 0u)
             {
-                const uint32_t geo = ob ? ob->rec : m.d1u32(lc + 320u);
+                const uint32_t geo = ob->rec;
                 if (geo != 0u && m.d1u32(geo + 224u) != 0u && m.d1u32(lc + 408u) == 0u)
                 {
                     SET_GPR_U32(ctx, 4, id);
@@ -2719,8 +2754,7 @@ namespace decomp_light
                     }
                     else
                         call(kObjLight, 0x010F5100u);
-                    const t4b::Obj *const obr = t4b::Table::still(ob, id) ? ob : nullptr; // (after the object's light)
-                    r = obr ? obr->geo : m.d1u32(lc + 324u);
+                    r = t4bLightGeoNow(t4brd, ob, t4bv, id, lc); // (after the object's light)
                 }
             }
             // The scale (the model header's +0x2c) on the matrices' +0x80 unless it is 1: v1 = its bits (mfc1), the
@@ -2744,31 +2778,31 @@ namespace decomp_light
         for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
         {
             // Round T4b: both objects' records and geometries from their host records (no guest call in this body).
-            const t4b::Obj *const ob = t4bt ? t4bt->byRec(obj) : nullptr;
-            const uint32_t id = ob ? ob->object : m.d1u32(obj);
-            const uint32_t lc = ob ? ob->lc : layoutClass(id, 0x010F5170u);
+            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr;
+            if (!ob)
+                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F5170u, t4bv);
+            const uint32_t id = ob->object;
+            const uint32_t lc = ob->lc;
             if (lc == 0u)
                 continue;
-            const uint32_t geo1 = ob ? ob->geo : m.d1u32(lc + 324u);
+            const uint32_t geo1 = ob->geo;
             if ((flags64(geo1 + 608u) & 2u) == 0u)
                 continue;
-            const uint32_t geo = ob ? ob->rec : m.d1u32(lc + 320u);
+            const uint32_t geo = ob->rec;
             if (geo == 0u || m.d1u32(geo + 224u) == 0u)
                 continue;
             const uint32_t parent = m.d1u32(lc + 408u);
             if (parent == 0u)
                 continue;
-            const t4b::Obj *const pb = t4bt ? t4bt->byObject(parent) : nullptr;
+            const t4b::Obj *pb = t4bt ? t4bt->byObject(parent) : nullptr;
             if (pb)
                 ++t4b::stats().hostParent;
-            const uint32_t lc2 = pb ? pb->lc : layoutClass(parent, 0x010F51B8u);
             if (t4bchk && pb)
-            {
-                const uint32_t lcg = layoutClass(parent, 0x010F51B8u);
-                t4bLightCheck(0u, *pb, parent, lcg, lcg ? m.d1u32(lcg + 320u) : 0u, lcg ? m.d1u32(lcg + 324u) : 0u);
-            }
-            const uint32_t rec1 = geo, rec2 = pb ? pb->rec : m.d1u32(lc2 + 320u);
-            const uint32_t geo2 = pb ? pb->geo : m.d1u32(lc2 + 324u);
+                t4bLightCheck(t4brd, layoutClass, 0u, *pb, 0x010F51B8u);
+            if (!pb)
+                pb = t4bLightObjView(t4brd, layoutClass, parent, 0x010F51B8u, t4bv2);
+            const uint32_t rec1 = geo, rec2 = pb->rec;
+            const uint32_t geo2 = pb->geo;
             m.d1putq(rec1 + 16u, m.d1q(rec2 + 16u));
             {
                 const uint32_t a1 = rec1, a0 = rec2;
