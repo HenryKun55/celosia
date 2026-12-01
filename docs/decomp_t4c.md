@@ -204,3 +204,15 @@ recompiled walk for the whole call)` lines and no `[t4b] walks` line; 0 `Unhandl
 - SOTC_T4=0 / SOTC_T4B=0 now drop T3 / C2 / W1 / X3's native walk work too (the whole walk is recompiled): kill switches
   for diagnosis, not A/B arms for those rounds.
 - The hooks remain hand edits in two generated files; regeneration is now detected (records off, logged), not prevented.
+
+**Vita3K results (p2, read by the coordinator, 2026-12-01 04:05-04:56):** 4 runs, 4 booted first try, 0 Unhandled, 0 crash.
+
+| run | env | `[t4b]` chk class / rec / geo / flags / node (all bad 0) | `[t4]` chk clip / key (bad 0) | `[t4c]` fallback walk / object / draw / light, lost / node / parent |
+|---|---|---|---|---|
+| cSp2 shrine | checks | 1 553 184 ×4 / 1 746 600 | 510 701 / 559 244 | 0 / 0 / 0 / 0, 0 / 0 / 0 |
+| cRp2 ride7 | checks | 4 439 902 ×4 / 5 093 195 | 1 779 217 / 1 701 360 | 0 / 0 / 0 / 0, 0 / 0 / 0 |
+| cLp2 lake6 | checks | 2 262 275 ×4 / 3 614 511 | 636 110 / 1 212 325 | 0 / 0 / 0 / 0, 0 / 0 / 0 |
+| oRp2 ride7 | SOTC_T4B=0 | (off) | (off) | fallback walk every call (17 401 by the end), as designed |
+
+Writers' slots missing 0x00 in every run; resets / dropall / classdiff / stalerec / lane 0. Screenshots looked at (shrine,
+ride with dismount / mount, lake swim, kill-switch ride): normal. No console measurement; no speed claim.
