@@ -1,4 +1,4 @@
-# z2_converted.txt: round Z2's converted functions (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.
+# z2_converted.txt: round Z2's converted functions (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.
 # address name stage | typed markers deleted | native markers | arena uses | PS2-float helper uses | views
 00101a30 SetHeapStartPoint A1 | 2 | 0 | 1 | 0 | 
 00101a48 GetHeapCurrentPoint A1 | 2 | 0 | 1 | 0 | 

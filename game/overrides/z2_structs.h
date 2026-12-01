@@ -1,4 +1,4 @@
-// z2_structs.h: round Z2's struct layouts (tools/z2_types.py from docs/z2_census.tsv; docs/decomp_z2.md). Generated: do not edit.
+// z2_structs.h: round Z2's struct layouts (tools/z2_types.py from docs/z2_census.tsv; docs/decomp_z2_views.md). Generated: do not edit.
 // One struct a census class (the parameters joined through call arguments): the PS2 layout, packed (every offset the
 // guest's, static_assert'ed), members by type and offset; pointer fields are gptr<S> (a 32-bit guest address in the
 // arena: data model (a), docs/zero_ps2_plan.md section 2). Compiled in z2_native.cpp only.

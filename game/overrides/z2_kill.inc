@@ -1,4 +1,4 @@
-// z2_kill.inc: round Z2's whole-call entries (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.
+// z2_kill.inc: round Z2's whole-call entries (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.
 // z2x::<name>: SOTC_Z2=0 (or a gp that is not _gp): the generated body, whole call; SOTC_Z2_CHECK=1: the shadow native
 // (z2c::) against the generated body on the same input (z2_check.cpp). Included in z2_check.cpp.
 Z2_GEN(SetHeapStartPoint_0x101a30);

@@ -1,4 +1,4 @@
-// z2_native.inc: round Z2's natives (tools/z2_rewrite.py from typed_a1.inc; docs/decomp_z2.md). Generated: do not edit.
+// z2_native.inc: round Z2's natives (tools/z2_rewrite.py from typed_a1.inc; docs/decomp_z2_views.md). Generated: do not edit.
 // Inline functions, included in namespace z2 (z2_native.h: the arena) and z2c (z2_check.cpp: the shadow arena of the check).
 
 // SetHeapStartPoint (0x101a30): z2 native of the A1 typed body (tools/z2_rewrite.py)

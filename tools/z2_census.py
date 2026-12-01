@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""z2_census.py: round Z2's field census of the game's MIPS (docs/zero_ps2_plan.md sections 3 and 7, docs/decomp_z2.md).
+"""z2_census.py: round Z2's field census of the game's MIPS (docs/zero_ps2_plan.md sections 3 and 7, docs/decomp_z2_views.md).
 
 What it reads: the boot ELF (build/recomp/game/SOTC.elf: .text and the KERNEL / MANAGER / GAMECORE text sections, no
 debug info), the function bounds (build/recomp/game/functions.csv), docs/n5_blocking.txt (BLOCK / NOBLOCK).
 
 What it measures, per function, in one linear pass over its words (no CFG: a census for naming types, not a proof;
-nothing converted depends on it being complete, docs/decomp_z2.md section 2):
+nothing converted depends on it being complete, docs/decomp_z2_views.md section 2):
   - every load / store, by base register: the stack (sp), gp, an absolute address (a `lui` high half plus the
     immediate), or a pointer; a pointer base that holds an entry parameter (a0-a3, t0-t3; followed through
     `move` = addu / or / daddu with zero, through `addiu / daddiu reg, reg, imm` as a parameter plus a delta, and kept
@@ -390,7 +390,7 @@ def main():
             big += 1
         out.append('K %d %d %d %s' % (i, len(ns), nf, ' '.join(nstr(x) for x in ns)))
     hdr = [
-        '# z2_census.tsv: round Z2 field census (tools/z2_census.py; docs/decomp_z2.md). Generated: do not edit.',
+        '# z2_census.tsv: round Z2 field census (tools/z2_census.py; docs/decomp_z2_views.md). Generated: do not edit.',
         '# functions %d; loads/stores: sp %d, pointer %d, absolute %d, gp %d' % (len(funcs), tot['sp'], tot['ptr'], tot['abs'], tot['gp']),
         '# distinct parameter offsets %d; parameter accesses (function, parameter, offset, width, kind) %d; one-dereference accesses %d' % (len(offsets), nacc, ndacc),
         '# parameters used as pointers %d; classes %d (with >= 3 fields %d, >= 10 fields %d); fields summed %d' % (

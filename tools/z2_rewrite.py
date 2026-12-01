@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""z2_rewrite.py: round Z2's rewriter (docs/zero_ps2_plan.md section 6 "Z2", tier T1; docs/decomp_z2.md).
+"""z2_rewrite.py: round Z2's rewriter (docs/zero_ps2_plan.md section 6 "Z2", tier T1; docs/decomp_z2_views.md).
 
 Turns the typed bodies of stage A1 (game/overrides/typed_a1.inc, tools/typed_lift.py: loop-free, ABI-proven leaves, no
 calls, no stack) that are NOBLOCK (docs/n5_blocking.txt) into struct-typed host C++:
@@ -603,15 +603,15 @@ def native_text(r):
 
 def write_outputs(a, od, done, conv, layout_fields, ptrs):
     # natives
-    nat = ['// z2_native.inc: round Z2\'s natives (tools/z2_rewrite.py from typed_a1.inc; docs/decomp_z2.md). Generated: do not edit.',
+    nat = ['// z2_native.inc: round Z2\'s natives (tools/z2_rewrite.py from typed_a1.inc; docs/decomp_z2_views.md). Generated: do not edit.',
            '// Inline functions, included in namespace z2 (z2_native.h: the arena) and z2c (z2_check.cpp: the shadow arena of the check).', '']
     decls = []
-    kill = ['// z2_kill.inc: round Z2\'s whole-call entries (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.',
+    kill = ['// z2_kill.inc: round Z2\'s whole-call entries (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.',
             '// z2x::<name>: SOTC_Z2=0 (or a gp that is not _gp): the generated body, whole call; SOTC_Z2_CHECK=1: the shadow native',
             '// (z2c::) against the generated body on the same input (z2_check.cpp). Included in z2_check.cpp.', '']
     xdecls = []
     gens = []
-    conv_lines = ['# z2_converted.txt: round Z2\'s converted functions (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.',
+    conv_lines = ['# z2_converted.txt: round Z2\'s converted functions (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.',
                   '# address name stage | typed markers deleted | native markers | arena uses | PS2-float helper uses | views']
     idx = 0
     for r in done:
@@ -629,7 +629,7 @@ def write_outputs(a, od, done, conv, layout_fields, ptrs):
                                                              len(PF_RE.findall(r['body'])), ' '.join('%s:S%04d' % (p, c) for p, c in sorted(r['views'].items()))))
     open(os.path.join(od, 'z2_native.inc'), 'w').write('\n'.join(nat))
     # views
-    views = ['// z2_views.inc: round Z2\'s struct views and globals view (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.',
+    views = ['// z2_views.inc: round Z2\'s struct views and globals view (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.',
              '// A view is a guest address of a z2_structs.h layout (data model (a): the arena); its accessors read / write one',
              '// field through the arena (the typed text\'s exact address test and out-of-RAM path). Included in namespace z2',
              '// (z2_native.h: `arena` is z2arena) and z2c (z2_check.cpp: the shadow arena).', '']
@@ -670,7 +670,7 @@ def write_outputs(a, od, done, conv, layout_fields, ptrs):
     open(os.path.join(od, 'z2_views.inc'), 'w').write('\n'.join(views) + '\n')
     open(os.path.join(od, 'z2_asserts.inc'), 'w').write('\n'.join(asserts) + '\n')
     # header
-    hdr = ['// z2_native.h: round Z2\'s natives (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.',
+    hdr = ['// z2_native.h: round Z2\'s natives (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.',
            '// The NOBLOCK A1 leaves as host C++: struct views, no ram / rt / context. typed_a1.inc\'s forwarders call z2::<name>;',
            '// with g_z2Mode != 0 (SOTC_Z2=0: the generated body; SOTC_Z2_CHECK=1: the check) they call z2x::<name>.',
            '#pragma once',

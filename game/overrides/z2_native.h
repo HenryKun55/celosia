@@ -1,4 +1,4 @@
-// z2_native.h: round Z2's natives (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.
+// z2_native.h: round Z2's natives (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.
 // The NOBLOCK A1 leaves as host C++: struct views, no ram / rt / context. typed_a1.inc's forwarders call z2::<name>;
 // with g_z2Mode != 0 (SOTC_Z2=0: the generated body; SOTC_Z2_CHECK=1: the check) they call z2x::<name>.
 #pragma once

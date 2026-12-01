@@ -1,4 +1,4 @@
-# z2_census.tsv: round Z2 field census (tools/z2_census.py; docs/decomp_z2.md). Generated: do not edit.
+# z2_census.tsv: round Z2 field census (tools/z2_census.py; docs/decomp_z2_views.md). Generated: do not edit.
 # functions 9024; loads/stores: sp 87478, pointer 101685, absolute 18488, gp 174
 # distinct parameter offsets 891; parameter accesses (function, parameter, offset, width, kind) 20549; one-dereference accesses 2660
 # parameters used as pointers 5842; classes 10166 (with >= 3 fields 1589, >= 10 fields 328); fields summed 18161

@@ -1,4 +1,4 @@
-// z2_check.cpp: round Z2's whole-call entries and check (docs/decomp_z2.md section 4).
+// z2_check.cpp: round Z2's whole-call entries and check (docs/decomp_z2_views.md section 4).
 //
 // typed_a1.inc's forwarders call z2::<name> (the native) while g_z2Mode is 0, else z2x::<name> (z2_kill.inc, generated):
 //   SOTC_Z2=0         (mode 1) the whole call runs the generated body (build/runner's <name>_0x<addr>; for a body X1 left out

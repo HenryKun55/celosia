@@ -1,4 +1,4 @@
-// z2_arena.h: round Z2's arena (docs/zero_ps2_plan.md section 2, data model (a); docs/decomp_z2.md). The natives
+// z2_arena.h: round Z2's arena (docs/zero_ps2_plan.md section 2, data model (a); docs/decomp_z2_views.md). The natives
 // (z2_native.inc) read and write game data through struct views (z2_views.inc) whose accessors come here: one address
 // test and one host load / store, the same test and the same out-of-RAM path (scratchpad, I/O, the mirrors: the runtime's
 // own slow functions) as the typed text they replace (typed_a1_rt.h a1m::ldb / lda), so a converted access is the old

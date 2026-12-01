@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""z2_unittest.py: round Z2's host unit test (docs/decomp_z2.md section 4): every converted function (docs/z2_converted.txt)
+"""z2_unittest.py: round Z2's host unit test (docs/decomp_z2_views.md section 4): every converted function (docs/z2_converted.txt)
 against the typed body it replaced, on the Mac, on random inputs.
 
 The reference is the typed text as round A1 wrote it, taken from git (`git show <rev>:game/overrides/typed_a1.inc`, default

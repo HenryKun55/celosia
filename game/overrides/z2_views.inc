@@ -1,4 +1,4 @@
-// z2_views.inc: round Z2's struct views and globals view (tools/z2_rewrite.py; docs/decomp_z2.md). Generated: do not edit.
+// z2_views.inc: round Z2's struct views and globals view (tools/z2_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.
 // A view is a guest address of a z2_structs.h layout (data model (a): the arena); its accessors read / write one
 // field through the arena (the typed text's exact address test and out-of-RAM path). Included in namespace z2
 // (z2_native.h: `arena` is z2arena) and z2c (z2_check.cpp: the shadow arena).
