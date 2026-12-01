@@ -233,3 +233,64 @@ callbacks through callGuest), the game's heap in guest RAM.
 
 Open: the T1LOOP hang (1 of 4 boots, early, before the title); thread_locals shared by coroutines and the heap-allocated
 coroutine stacks under the 89 MB eat are untested beyond these runs.
+
+## 8. Round T1c: the T1LOOP hang hunt (2026-11-30)
+
+Goal: reproduce T1b's one hang (sR_2: SOTC_T1LOOP=1 + the B checks, the log stopped at frame 138, ~6 s after boot),
+separate "the coroutine transport" from "the B1-B10 carriers themselves" (never on by default), find and fix the cause.
+Scripts and runs: `build/agent-scratch/t1c/` (loop.sh / multi.sh: short Load Game boots one at a time, a run is a hang
+when its `[stats]` frame counter stands still over its last four lines or it has fewer than four; results.txt), Vita3K tree
+`../vita3k-celosia-t1c` (222 MHz, 3 cores, muted, a copy of the console card).
+
+**Reproduction (package main 6eaa356, which carries T1b; Vita3K):**
+
+| config | env (all with SOTC_VITA_EAT_USER_MB=89 SOTC_FRAME_LOG=1 SOTC_FRAME_SLOW_MS=100) | boots | hangs |
+|---|---|---|---|
+| L | SOTC_T1LOOP=1 + the B checks (B1SOUND / B2LOAD / B3 / B6 / B7 / B8 / B9 / B10 _CHECK=1, SOTC_B5_DOG=10) | 42 (3 x 75 s, 39 x 32 s) | **0** |
+| B | the nine B1-B10 carrier switches =1 by hand (host threads + kernel-semaphore baton), T1LOOP off, the same checks | 15 (3 x 75 s, 12 x 32 s) | **0** |
+| N | defaults | 6 x 32 s | **0** |
+
+Every boot passed frame 138 by far (32 s runs end at frames ~900-1 270, 75 s runs at ~1 250-2 350 inside the Load Game);
+0 `Unhandled`, 0 `[t1loop] fatal`. The B checks: 0 bad everywhere except **B8's step check in 2 T1LOOP boots (Lt_3,
+Lu_14), 0 of 15 B boots**: one `[b8chk] step t9 site 0: record form 3 (depth 0 done 0), dispatcher 1 (depth 1 slot 0)` each
+(t9 has one real invocation not yet done that B8's shadow did not record), both **between frames 2 and 145 of the boot**: the
+window where T1b's hang stopped (frame 138). Not shown to be related (one report, then re-synced; the game went on), but it
+is the one T1LOOP-only difference seen, at the hang's moment: the first thing to look at in a hang's dump. So the hang did not come back in 42 T1LOOP boots: with
+T1b's 1 of 4 it is 1 in 46 T1LOOP boots so far, too rare to bisect by boot loops in a 70-minute round. "B carriers vs
+transport" is not separated yet (0 vs 0).
+
+**What T1b's hang tells by itself.** In sR_2 the whole log stopped, not only the game's frames: with SOTC_B1SOUND_CHECK=1
+the B1 watchdog (a host thread, SOTC_B1_WATCHDOG default 10 s with the check) should have printed `[b1dog]` lines 10 s into
+the stall, and the main thread's `[stats]` every 5 s; neither came in ~230 s. On the Vita stderr is a ring (round 34,
+`logCaptureStderr`) flushed by the LogWriter thread every 50 ms; every writer takes the ring's mutex. So either the
+process as a whole stopped (Vita3K), or a thread stopped while holding a lock every logger needs (the ring's mutex, the
+heap's lock), or the heap / a lock was corrupted. That is not the B1 freeze's picture (B1b: a lost condition-variable
+wake, the watchdog printing all along). One candidate T1b brought in: the coroutine stacks are heap blocks (memalign) with
+no guard below them; a carrier running past its stack would write into the heap block below it silently (a host thread's
+kernel stack faults instead). Not shown: no run overflowed (the new high-water report below says how close they get).
+
+**The diagnostic (new, debug, off by default; default behaviour unchanged):**
+
+- `SOTC_T1_HANGDIAG=1` (ps2_diag::env, so a release build has none of it): every baton hand-over, coroutine switch or
+  semaphore (to a carrier, back to the executor, direct, idle hand-back, body ended, claim) goes into a 64-entry ring with
+  its host time, the frame, from / to guest thread and the carrier's site (EeScheduler.cpp `t1cdiag`). The host loop
+  (PS2Runtime::run, the main thread: it keeps iterating while the game thread is stuck, until its own host frame after 3 s
+  of no GS picture) calls `EeScheduler::t1cHangDump` when the frame counter has not moved for 2, 4 and 8 s: `[t1hang]`
+  lines with the executor's site, the active carrier (its site, its context's pc / ra), the running context's pc / ra,
+  the coroutine counts, the coroutine stacks' deepest use and the last 40 hand-overs (how long ago each); then b5Dump's
+  thread / semaphore records when no hand-over happened for a second (the game thread blocked, not looping). The lines
+  are formatted with integers only into a static buffer and written FIRST straight to `ux0:data/celosia/t1hang.txt` with
+  sceIo (no heap, no log ring), then to stderr. No new host thread; with the switch off the ring's note is one test of a
+  global.
+- The coroutine stacks are filled with 0xA5 at creation; `ps2xT1CoStackReport` gives each stack's deepest use
+  (`OVERFLOW` when its lowest word was written), printed in the `[t1loop]` line every 600 frames and in the hang dump.
+  (T1LOOP only: a one-time memset of 4 MB at the carriers' creation.)
+
+Build: commits p1-p3 compile (each changed translation unit checked with the Vita compiler, -fsyntax-only); the package
+was not linked in this round (another round's full Vita build held the machine's one build slot for the whole window).
+The incremental build and the diagnostic loop are queued in `build/agent-scratch/t1c` (README.txt there).
+
+**Decision:** SOTC_T1LOOP stays off (no fix without a reproduction). Next: the diagnostic loop (`LD`: T1LOOP + checks +
+SOTC_T1_HANGDIAG=1 + SOTC_B5_TRACE=1; `BD`: the B carriers as host threads, the same) for many boots; a hang then leaves
+t1hang.txt (the run's folder) even if the log ring is stuck; the `[t1loop]` stack line says whether any carrier comes near
+its stack's end.
