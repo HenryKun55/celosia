@@ -3,10 +3,10 @@
 // S9 priced it (ride7, Vita3K 222 MHz, game thread 31.8 ms): lifted guest code still running 3.6%, the EE scheduler's
 // checkpoints 0.8%, the natives' guest calls through the table 0.7%, the isys lock's thread-id / semaphore calls 0.5%.
 //
-//   kLock (1)  the isys group / object lock (decomp_isys.cpp, decomp_isys48.cpp): GetThreadId, PollSema and the
-//              release's SignalSema answered from the EE scheduler's state with inline code (the scheduler pointer kept
-//              at install; no out-of-line accessor, no table call for the signal) when the uncontended case applies;
-//              anything else as before. The same values in the same guest registers / kernel objects.
+//   kLock (1)  the isys group / object lock (decomp_isys.cpp, decomp_isys48.cpp): GetThreadId and PollSema answered
+//              from the EE scheduler's state with inline code (the scheduler pointer kept at install; no out-of-line
+//              accessor) when the uncontended case applies; anything else as before. The same values in the same guest
+//              registers / kernel objects. (The release's SignalSema is the table call: round Z3a, signalSema below.)
 //   kIop (2)   the IOP is run behind the EE in larger batches (SOTC_S11RT_IOPBATCH EE cycles, default 16384, instead
 //              of 2048): the game thread's clock gate is set by the IOP batch most of the time, so each batch is one
 //              slow checkpoint (syncAccounting, updateGate, the IOP's runEeCycles). Every EE -> IOP call still brings
@@ -61,7 +61,7 @@ namespace s11rt
 
     struct Stats
     {
-        uint64_t signalFast = 0, signalSlow = 0;
+        uint64_t signalSlow = 0;
         uint64_t motionHost = 0, motionFallback = 0, motionWorker = 0, motionPacked = 0;
     };
     inline Stats g_st;
@@ -80,29 +80,12 @@ namespace s11rt
     {
         return runtime == g_main && g_sched->pollSemaphoreFast(id, rdram, result);
     }
-    // The table's SignalSema while it is decomp_sema's native (set by sotc_decomp::installSemaFast): only then is the
-    // inline signal below what the table call would do.
-    inline PS2Runtime::RecompiledFunction g_signalNative = nullptr;
-    // SignalSema as a jal to 0x107000 from a native (callGuest(..., 0x107000, ra, sp)) when the table holds decomp_sema's
-    // native and its uncontended case applies (no waiter, below the maximum, no reschedule pending, not in an interrupt):
-    // the count up, and the registers as that call leaves them (ra / sp set, pc = ra, v0 = the id). No thread becomes
-    // ready, so no transfer follows. Otherwise the table call, as before.
+    // SignalSema as a jal to 0x107000 from a native: the table call (callGuest(..., 0x107000, ra, sp)). Round Z3a: S11's
+    // inline signal (taken only while the table's SignalSema was decomp_sema's native) was deleted with round B6's
+    // wrapper at 0x107000, which had held that slot in every run since B6, so the inline form never ran.
     __attribute__((always_inline)) inline void signalSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ra, uint32_t sp)
     {
         constexpr uint32_t kSignalSema = 0x00107000u;
-        if (on(kLock) && runtime == g_main && g_signalNative && sotc_decomp::guestFunction(runtime, kSignalSema) == g_signalNative)
-        {
-            const int32_t id = static_cast<int32_t>(GPR_U32(ctx, 4));
-            if (__builtin_expect(g_sched->signalSemaphoreUncontended(id, rdram), 1))
-            {
-                SET_GPR_U32(ctx, 31, ra);
-                SET_GPR_U32(ctx, 29, sp);
-                ctx->pc = ra;
-                setReturnS32(ctx, id);
-                ++g_st.signalFast;
-                return;
-            }
-        }
         ++g_st.signalSlow;
         sotc_decomp::callGuest(rdram, ctx, runtime, kSignalSema, ra, sp);
     }

@@ -108,10 +108,8 @@ namespace sotc_decomp
     // Called before a garbage move (sotc_native: the model jobs on the worker
     // use the memos by address; round 23).
     inline void (*g_beforeGuestMove)() = nullptr;
-    // Round P3's check (SOTC_P3PAR_CHECK, p3_par.h): called right after a garbage move (source / destination offsets in main RAM, bytes).
+    // Called right after a garbage move (source / destination offsets in main RAM, bytes; a1_record's move tracking).
     inline void (*g_afterGuestMove)(uint32_t src, uint32_t dst, uint32_t bytes) = nullptr;
-    // Round P3's diagnostics: the move g_beforeGuestMove is called for (source, destination, bytes; guest addresses as copyViaSpr has them).
-    inline uint32_t g_moveSrc = 0, g_moveDst = 0, g_moveBytes = 0;
     // The game frame (sotc_native syncFrame), for in-run A/B switches.
     inline uint64_t g_gameFrame = 0;
     // Round 65: the camera context GetCameraContext last returned (sotc_native's
@@ -157,9 +155,6 @@ namespace sotc_decomp
     // The idle thread's turn (round 25, sotc_overrides.cpp): called at each
     // game frame's end on the game thread.
     void idleTurn(uint8_t *rdram, PS2Runtime *runtime);
-    // Round B6 (b6_sync.cpp): the function the idle-turn hook on iosRecvMsg (sotc_overrides.cpp) calls inside it, replaced by
-    // f; returns the one it held (null: the hook is not installed, nothing replaced).
-    PS2Runtime::RecompiledFunction swapIosRecvInner(PS2Runtime::RecompiledFunction f);
     // The garbage pass's counts (decomp_gctick.cpp, round 14), read by the
     // [loader] line's "gc" part (SOTC_FRAME_LOG / SOTC_AUDIO_LOG): calls,
     // blocks looked at, moves, calls stopped by its clock (no block left to
@@ -198,7 +193,7 @@ namespace sotc_decomp
         uint32_t first = 0; // the oldest move number the run of recorded serials reaches
     };
     inline GuestMoveIndex g_guestMoveIndex;
-    // Round P4 (p4_move.h): the hook worker sees the garbage moves as they were when the job it runs was handed over (the
+    // Round P4 (docs/perf_p4.md): the hook worker sees the garbage moves as they were when the job it runs was handed over (the
     // serial, the count, its own index of the ring), so a move that went on while older jobs were still queued is not seen
     // by them: exactly what they saw before P4, when every move joined the whole queue first. Defined in sotc_native.cpp;
     // t_moveView is set only on the hook worker. (Equal to the globals whenever no move went on beside queued jobs.)
@@ -622,8 +617,6 @@ namespace sotc_decomp
         kWalk67,      // round 67: the per-object walks' lines asked for ahead (decomp_prefetch, decomp_walk, sotc_native, decomp_ptcldraw, decomp_collision)
         kPref69,      // round 69: the walk's prefetch records deduplicated through a hash (decomp_prefetch)
         kColl71,      // round 71: the root dynamics' collision filters natively, the finder's leaf / duplicate test (decomp_collision)
-        kCharLod78,   // round 78: off-screen characters' geometry at a lower rate through the game's own view interval (decomp_charlod78)
-        kPtcl79,      // round 79: off-screen particle systems stepped at a lower rate with their time kept, not drawn (decomp_hot47e, decomp_walk)
         kSeg80,       // round 80: the segment tests' answers reused while the segment stays within 1 cm, for at most 5 frames (decomp_collision)
         kPose82,      // round 82: the characters' pose (GetMotionMatrix) and bone passes for the A9, not as VU0 code (decomp_pose82)
         kWalk83,      // round 83: the display walk's light colours kept while their inputs stay, the layout objects' clip as plain A9 code (decomp_walk83)
@@ -633,7 +626,6 @@ namespace sotc_decomp
         kPtcl89,      // round 89: the particle emitters' frame without its leaf round trips (the camera context, the effect's name and step kind, as host code; decomp_ptclupdate)
         kJoin95,      // round 95: with ptcl91, the particle geodisps' clip in the job and the walk's join inside the light pass (decomp_walk, decomp_light, decomp_hot47e)
         kDraw95,      // round 95: with join95, the walk's join moved into its draw loop (the particle geodisps put in the drawn list when the job is done or their turn comes; decomp_walk)
-        kObj96,       // round 96: small creatures the camera cannot see woken once in 4 frames by the script pass (decomp_obj96, decomp_hot44d)
         kSel96,       // round 96: ground85's kept surfaces tested sphere and plane first, the tree path after (exact; decomp_hot47j)
         kSel97,       // round 97: sel96's sphere and plane tests four surfaces at a time in NEON (exact; decomp_hot47j)
         kLinks97,     // round 97: charaLinks' second scan from the first entry it acts on, noted by the first scan (exact; decomp_chara)
@@ -747,11 +739,6 @@ namespace sotc_decomp
         kN4Native, // round N4b (SOTC_N4NATIVE=0 off; only while NOCHK is on): NOCHK calls into loop-free ABI-proven leaves
                    // call their native entries (register inputs as values, v0 returned; sotc_decomp.h PS2_N4_FAST,
                    // tools/n4_native.py, docs/n4b_native.txt; SOTC_N4_LOG; docs/native_n4b.md)
-        kC1Keys,   // round C1 (off unless SOTC_C1KEYS=1): the motion keys' decoded rows kept per motion in host memory (rows by frame,
-                   // validated once a frame against the motion's records), so GetMotionFloatFrameNoCaribration / GetMotionIntFrame
-                   // read a compact host row instead of every channel's record and key words (docs/console_c1.md)
-        kC1Rig,    // round C1 (off unless SOTC_C1RIG=1): S3's skeleton rig compared with the guest's bone records once a game frame (the
-                   // frame's first pose of that skeleton) instead of at every pose (docs/console_c1.md)
         kDc1Mot,   // round DC1: the motion accessors, the node base position / rotation and the option nodes as real C++ on typed
                    // views (dc1_motion.cpp), called directly by ExecCharaGeometry and the aim IK (docs/decomp_dc1.md)
         kA1Typed,  // round A1 (SOTC_A1TYPED=0 off): the typed functions (typed_a1.h, tools/typed_lift.py): the lifted leaves' adapters
@@ -761,82 +748,30 @@ namespace sotc_decomp
                    // EE clock, the checkpoint deferred to after the call (n5sched + NOCHK only); extra outputs (docs/decomp_a3.md)
         kA4Typed,  // round A4 (SOTC_A4TYPED=0 off): the typed VU0 / 128-bit functions (typed_a4.h, tools/typed_lift2.py stage 4): the VU0
                    // registers, ACC, Q, status and GPR upper halves as reference parameters (the VU0 ABI), quadword accesses typed (docs/decomp_a4.md)
-        kP1Chara,  // round P1 (off unless SOTC_P1CHARA=1): the character chain on host layouts for the Vita's memory system: C1's key rows
-                   // and once-a-frame rig, the pose reading the rig's host offsets with prefetch, the gaze keys from a host table per gaze
-                   // motion (no curveEval guest calls), the skin palette's lines asked ahead (p1_chara.cpp; docs/perf_p1.md)
         kA5Typed,  // round A5 (SOTC_A5TYPED=0 off): stage 5's typed functions (typed_a5.h, tools/typed_lift2.py stage 5): the typed ABI
                    // proof, relocated calls (A5_JAL), guest frames (sp a local guest address), 64-bit inputs, jump tables (docs/decomp_a5.md)
-        kP2Ptcl,   // round P2 (off unless SOTC_P2PTCL=1): the particle frame's per-geodisp overhead cut and moved to the S5 worker
-                   // (p2_particles.cpp; docs/perf_p2.md)
         kA6Typed,  // round A6 (SOTC_A6TYPED=0 off): stage 6's typed functions (typed_a6.h, tools/typed_lift2.py stage 6): never-lifted
                    // functions and MIPS-step hand natives typed from their MIPS, the typed libc / thread-id stubs, break (docs/decomp_a6.md)
-        kDc2Chara, // round DC2 (off unless SOTC_DC2CHARA=1): the hottest character-chain functions by console time as real C++ on typed views
-                   // (the cloth step / constraint / velocity / tension and getClothDynamics, the character / animation class getters,
-                   // findRecord, GetMotionIntFrame): no R5900 context, no callGuest between them (dc2_chara.cpp; docs/decomp_dc2.md)
-        kP3Par,    // round P3 (off unless SOTC_P3PAR=1): the heap's garbage moves stop waiting for the deferred kick pass (the skinned
-                   // palettes' pass on the hook worker, which reads no guest memory): it runs on cores 1-2 beside the move and the
-                   // game's logic (p3_par.h, sotc_native.cpp; docs/perf_p3.md)
-        kP4Move,   // round P4 (off unless SOTC_P4MOVE=1): a heap garbage move waits only for the queued hook jobs whose guest reads
-                   // meet the moved span (source or destination), not for the whole queue (p4_move.h, sotc_native.cpp; docs/perf_p4.md)
         kA7Typed,  // round A7 (SOTC_A7TYPED=0 off): stage 7's typed functions (typed_a7.h, tools/typed_lift2.py stage 7): typed callers take
                    // their callees' extra outputs back, the printf-family cores, more MIPS-step natives (docs/decomp_a7.md)
-        kB1Sound,  // round B1 (off unless SOTC_B1SOUND=1): the VBlank / sound thread (0x1c80a0) runs on a host carrier thread (one baton
-                   // with the EE dispatcher: no unwinding, no resume entries), tickProcSound / Sg2CtrlTickProc as host functions
-                   // (b1_sound.cpp, EeScheduler's carrier; docs/decomp_b1.md)
-        kB2Load,   // round B2 (off unless SOTC_B2LOAD=1): the loader / CD streaming thread (0x115e4c0, the sheet manager) runs on a host
-                   // carrier of its own (B1's carrier as a table; its CD / stream waits park in place) (b2_load.cpp; docs/decomp_b2.md)
         kA8Typed,  // round A8 (SOTC_A8TYPED=0 off): stage 8's typed functions (typed_a8.h, tools/typed_lift2.py stage 8): the varargs
                    // functions' spills, more MIPS-step natives (docs/a8_natives.txt; docs/decomp_a8.md)
-        kB3Threads, // round B3 (off unless SOTC_B3THREADS=1): the callback thread t4, the idle thread t5, the GP thread t10 and the
-                    // main thread t9 on host carriers (with B1 / B2: every live thread after GAMECORE), the semaphore / sleep
-                    // syscalls in place on a carrier (b3_threads.cpp, b3_sync.h; docs/decomp_b3.md)
         kA9Typed,  // round A9 (SOTC_A9TYPED=0 off): stage 9's typed functions (typed_a9.h, tools/typed_lift2.py stage 9): the quat122 /
                    // geo126 natives as typed calls to their shared host-float cores (typed_a9_ext.h; docs/decomp_a9.md)
-        kB4Fast,    // round B4 (off unless SOTC_B4FAST=1): a carrier that yields runs the dispatcher's loop in place (the handlers,
-                    // the woken threads, other carriers resumed from there) and goes on with no hand-over when its thread is
-                    // picked again (EeScheduler::carrierNest; needs b1sound / b2load / b3threads' carriers; docs/decomp_b4.md)
         kA10Typed, // round A10 (SOTC_A10TYPED=0 off): stage 10's typed functions (typed_a10.h, tools/typed_lift2.py stage 10):
                    // recursion, the upper-half class, the camera hook's note on the typed path and the slot holders proven
                    // equal to their typed functions (typed_a10_note.h, typed_a6_rt.h a6Is; docs/decomp_a10.md)
         kA11Typed, // round A11 (SOTC_A11TYPED=0 off): stage 11's typed functions (typed_a11.h, tools/typed_lift2.py stage 11):
                    // the matrix stack (iosPush / PopCurrentMatrix as typed calls on VU0's data memory, vi15 a slot of the
                    // VU0 interface: typed_a11_ext.h) and the MMI instructions' exact hi / lo uses (docs/decomp_a11.md)
-        kB6Sync,    // round B6 (off unless SOTC_B6SYNC=1): the message boxes with carriers at both ends as host wait lists (the
-                    // receive wakes the senders itself, no callback-thread hop) and the EE semaphore stubs as host calls on a
-                    // carrier (b6_sync.cpp; needs the carrier switches; docs/decomp_b6.md)
-        kA12Typed, // round A12 (off unless SOTC_A12TYPED=1; F1: opt-in in the table too): stage 12's typed functions (typed_a12.h, tools/typed_lift2.py stage 12):
-                   // the motion natives typed from their MIPS (docs/a12_natives.txt, taken per native: g_a12HoldMask), the spin
-                   // rule's list walk, a likely branch's restore, 64-bit pass-through via extra outputs (docs/decomp_a12.md)
-        kB7Irq,     // round B7 (off unless SOTC_B7IRQ=1): the live interrupt handlers (VBlank start 0x1c8180, GS 0x1c37f0) as host
-                    // functions run where the dispatcher would run their invocations, and the carriers' checkpoints without the
-                    // IOP batch (b7_irq.cpp; needs the carrier switches; docs/decomp_b7.md)
-        kB8Sched,   // round B8 (off unless SOTC_B8SCHED=1): host-form interrupts delivered by the dispatcher without an invocation
-                    // record (a slot per thread: the run a plain host call, the pop a flush test), and a timer read on a carrier
-                    // re-setting the EE clock's gate in place (b8_sched.cpp; needs b7irq and the carrier switches;
-                    // docs/decomp_b8.md)
-        kA13Typed, // round A13 (SOTC_A13TYPED=0 off): stage 13's typed functions (typed_a13.h, tools/typed_lift2.py stage 13):
-                   // the non-GPR extra outputs (docs/decomp_a13.md)
-        kB9Loop,    // round B9 (off unless SOTC_B9LOOP=1): a host-form delivery in one turn of the dispatcher's loop (push, run,
-                    // pop and the thread's own path while the tops between them would do nothing), the ready queues as a
-                    // host bitmap (b9_loop.cpp; needs b8sched, b7irq and the carrier switches; docs/decomp_b9.md)
-        kA14Typed, // round A14 (off unless SOTC_A14TYPED=1): stage 14's typed functions (typed_a14.h, tools/typed_lift2.py stage 14):
-                   // the runtime state lift_d1 left opaque as VU0-interface slots, a likely branch's break slot; acts only with
-                   // a13typed's flag (so only with SOTC_A12TYPED=1) (docs/decomp_a14.md)
-        kB10Switch, // round B10 (off unless SOTC_B10SWITCH=1): the thread switch without the dispatcher's loop top (the pick and
-                    // the next thread's dispatch right after the settle while the top would do nothing) (b10_switch.cpp; needs
-                    // b9loop, b8sched, b7irq and the carrier switches; docs/decomp_b10.md)
         kD1Native, // round D1 (F1: on; SOTC_D1NATIVE=0 the kill switch): the hand natives' D1 bodies (d1_native.h: plain float / vec4 math,
                    // arguments read at the entry, typed guest memory, natives' cores called directly; docs/decomp_d1.md)
-        kR1Char,   // round R1 (off unless SOTC_R1CHAR=1; acts inside d1native's D bodies): the characters' per-frame walks for
-                   // the A9's caches (software prefetch along the cloth rows / pins and the link entries, host mirrors;
-                   // docs/decomp_r1.md; SOTC_R1CHAR_LOG / SOTC_R1CHAR_CENSUS)
         kW2,       // round W2 (F1: on, SOTC_W2=0 the kill switch; acts inside d1native's D bodies): the character pipeline's hot math batched
                    // for the A9 (the pose's normalisations, the node quaternions, the root blend's bones; w2_chara.h, docs/decomp_w2.md)
         kSwitchCount
     };
-    inline const char *const kSwitchEnv[kSwitchCount] = {"SOTC_CAMCOLL", "SOTC_COLLPROBE", "SOTC_MOTION", "SOTC_LEAVES", "SOTC_HOTLIST", "SOTC_HOTLIST44", "SOTC_HOTLIST46", "SOTC_HOTLIST47",
-                                                         "SOTC_SCRIPTVM", "SOTC_ISYS", "SOTC_HOTLIST48", "SOTC_FASTNATIVE", "SOTC_FASTNATIVE2", "SOTC_FASTNATIVE3", "SOTC_PTCL62", "SOTC_COLL63", "SOTC_TEX64", "SOTC_WALK67", "SOTC_PREF69", "SOTC_COLL71", "SOTC_CHARLOD78", "SOTC_PTCL79", "SOTC_SEG80", "SOTC_POSE82", "SOTC_WALK83", "SOTC_PTCL83", "SOTC_PROBE84", "SOTC_GROUND85", "SOTC_PTCL89", "SOTC_JOIN95", "SOTC_DRAW95", "SOTC_OBJ96", "SOTC_SEL96", "SOTC_SEL97", "SOTC_LINKS97", "SOTC_PATH97", "SOTC_PLAN97", "SOTC_WALK101", "SOTC_SKIN101", "SOTC_LEAF101", "SOTC_OBJ101", "SOTC_SW102", "SOTC_PTCL103", "SOTC_SOLID103", "SOTC_GRP106", "SOTC_AI106", "SOTC_COLL115", "SOTC_PKT117", "SOTC_GLV117", "SOTC_DRAW117", "SOTC_LEAF117", "SOTC_SYM120", "SOTC_HEAP120", "SOTC_PTCL123", "SOTC_BLEND123", "SOTC_CLOTH122", "SOTC_QUAT122", "SOTC_KEYS122", "SOTC_FIN125", "SOTC_OBJ125", "SOTC_SCROLL127", "SOTC_GEO126", "SOTC_IMM128", "SOTC_PF134", "SOTC_CLIP134", "SOTC_KEY136", "SOTC_EULER136", "SOTC_PF135", "SOTC_FIN138", "SOTC_SUB139", "SOTC_RND139", "SOTC_GC139", "SOTC_SORT140", "SOTC_QUAD140", "SOTC_PF141", "SOTC_PFC141", "SOTC_LIFTD1", "SOTC_LIFTD2", "SOTC_LIFTD3", "SOTC_LIFTD4", "SOTC_LIFTD5", "SOTC_LIFTD6", "SOTC_LIFTD7", "SOTC_LIFTD8", "SOTC_LIFTD9", "SOTC_LIFTD10", "SOTC_LIFTD11", "SOTC_LIFTD12", "SOTC_LIFTD13", "SOTC_LIFTD14", "SOTC_LIFTD15", "SOTC_LIFTD16", "SOTC_LIFTD17", "SOTC_LIFTD18", "SOTC_LIFTD20", "SOTC_LIFTALT", "SOTC_S1PTCL", "SOTC_S2COLL", "SOTC_S3CHARA", "SOTC_A9CMP", "SOTC_S4DISP", "SOTC_A9SWEEP", "SOTC_S5PTCL", "SOTC_S6COLL", "SOTC_S9RT", "SOTC_S10DRAW", "SOTC_S11RT", "SOTC_S17IOP", "SOTC_S21LIGHT", "SOTC_N2SND", "SOTC_N5SCHED", "SOTC_N3DIRECT", "SOTC_R1SORT", "SOTC_N6NOCHK", "SOTC_N4NATIVE", "SOTC_C1KEYS", "SOTC_C1RIG", "SOTC_DC1MOT", "SOTC_A1TYPED", "SOTC_A2TYPED", "SOTC_A3TYPED", "SOTC_A4TYPED", "SOTC_P1CHARA", "SOTC_A5TYPED", "SOTC_P2PTCL", "SOTC_A6TYPED", "SOTC_DC2CHARA", "SOTC_P3PAR", "SOTC_P4MOVE", "SOTC_A7TYPED", "SOTC_B1SOUND", "SOTC_B2LOAD", "SOTC_A8TYPED", "SOTC_B3THREADS", "SOTC_A9TYPED", "SOTC_B4FAST", "SOTC_A10TYPED", "SOTC_A11TYPED", "SOTC_B6SYNC", "SOTC_A12TYPED", "SOTC_B7IRQ", "SOTC_B8SCHED", "SOTC_A13TYPED", "SOTC_B9LOOP", "SOTC_A14TYPED", "SOTC_B10SWITCH", "SOTC_D1NATIVE", "SOTC_R1CHAR", "SOTC_W2"};
-    inline signed char g_switch[kSwitchCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}; // -1: not read yet (kA9Sweep: 0, off, until a9sweep::init reads it; kN5Sched: 0 until sotc_native's init reads SOTC_N5SCHED)
+    inline const char *const kSwitchEnv[kSwitchCount] = {"SOTC_CAMCOLL", "SOTC_COLLPROBE", "SOTC_MOTION", "SOTC_LEAVES", "SOTC_HOTLIST", "SOTC_HOTLIST44", "SOTC_HOTLIST46", "SOTC_HOTLIST47", "SOTC_SCRIPTVM", "SOTC_ISYS", "SOTC_HOTLIST48", "SOTC_FASTNATIVE", "SOTC_FASTNATIVE2", "SOTC_FASTNATIVE3", "SOTC_PTCL62", "SOTC_COLL63", "SOTC_TEX64", "SOTC_WALK67", "SOTC_PREF69", "SOTC_COLL71", "SOTC_SEG80", "SOTC_POSE82", "SOTC_WALK83", "SOTC_PTCL83", "SOTC_PROBE84", "SOTC_GROUND85", "SOTC_PTCL89", "SOTC_JOIN95", "SOTC_DRAW95", "SOTC_SEL96", "SOTC_SEL97", "SOTC_LINKS97", "SOTC_PATH97", "SOTC_PLAN97", "SOTC_WALK101", "SOTC_SKIN101", "SOTC_LEAF101", "SOTC_OBJ101", "SOTC_SW102", "SOTC_PTCL103", "SOTC_SOLID103", "SOTC_GRP106", "SOTC_AI106", "SOTC_COLL115", "SOTC_PKT117", "SOTC_GLV117", "SOTC_DRAW117", "SOTC_LEAF117", "SOTC_SYM120", "SOTC_HEAP120", "SOTC_PTCL123", "SOTC_BLEND123", "SOTC_CLOTH122", "SOTC_QUAT122", "SOTC_KEYS122", "SOTC_FIN125", "SOTC_OBJ125", "SOTC_SCROLL127", "SOTC_GEO126", "SOTC_IMM128", "SOTC_PF134", "SOTC_CLIP134", "SOTC_KEY136", "SOTC_EULER136", "SOTC_PF135", "SOTC_FIN138", "SOTC_SUB139", "SOTC_RND139", "SOTC_GC139", "SOTC_SORT140", "SOTC_QUAD140", "SOTC_PF141", "SOTC_PFC141", "SOTC_LIFTD1", "SOTC_LIFTD2", "SOTC_LIFTD3", "SOTC_LIFTD4", "SOTC_LIFTD5", "SOTC_LIFTD6", "SOTC_LIFTD7", "SOTC_LIFTD8", "SOTC_LIFTD9", "SOTC_LIFTD10", "SOTC_LIFTD11", "SOTC_LIFTD12", "SOTC_LIFTD13", "SOTC_LIFTD14", "SOTC_LIFTD15", "SOTC_LIFTD16", "SOTC_LIFTD17", "SOTC_LIFTD18", "SOTC_LIFTD20", "SOTC_LIFTALT", "SOTC_S1PTCL", "SOTC_S2COLL", "SOTC_S3CHARA", "SOTC_A9CMP", "SOTC_S4DISP", "SOTC_A9SWEEP", "SOTC_S5PTCL", "SOTC_S6COLL", "SOTC_S9RT", "SOTC_S10DRAW", "SOTC_S11RT", "SOTC_S17IOP", "SOTC_S21LIGHT", "SOTC_N2SND", "SOTC_N5SCHED", "SOTC_N3DIRECT", "SOTC_R1SORT", "SOTC_N6NOCHK", "SOTC_N4NATIVE", "SOTC_DC1MOT", "SOTC_A1TYPED", "SOTC_A2TYPED", "SOTC_A3TYPED", "SOTC_A4TYPED", "SOTC_A5TYPED", "SOTC_A6TYPED", "SOTC_A7TYPED", "SOTC_A8TYPED", "SOTC_A9TYPED", "SOTC_A10TYPED", "SOTC_A11TYPED", "SOTC_D1NATIVE", "SOTC_W2"};
+    inline signed char g_switch[kSwitchCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}; // -1: not read yet (kA9Sweep: 0, off, until a9sweep::init reads it; kN5Sched: 0 until sotc_native's init reads SOTC_N5SCHED)
     inline bool switchOn(int which)
     {
         signed char v = g_switch[which];
@@ -920,11 +855,7 @@ namespace sotc_decomp
             // c2scene (now part of W1), clip140, s14hook, s16plan, s13mot, ctl126; the comments above are their history.
             // Round F1 (docs/release_config.md): d1native and w2 on with no env (SOTC_D1NATIVE=0 / SOTC_W2=0: the kill switches,
             // read in every build); a12typed opt-in here too (SOTC_A12TYPED=1), so the table says what a12FlagsNow does.
-            v = (which == kObj96 || which == kCharLod78 ||
-                 which == kPtcl79 ||
-                 which == kC1Keys || which == kC1Rig || which == kP1Chara || which == kP2Ptcl || which == kDc2Chara || which == kP3Par || which == kP4Move || which == kB1Sound || which == kB2Load || which == kB3Threads || which == kB4Fast || which == kB6Sync || which == kB7Irq || which == kB8Sched || which == kB9Loop || which == kA14Typed || which == kB10Switch || which == kR1Char || which == kA12Typed)
-                    ? (e && e[0] >= '1' && e[0] <= '3')
-                    : !(e && e[0] == '0');
+            v = !(e && e[0] == '0'); // round Z3a deleted the last opt-in switches (docs/decomp_z3a.md)
             g_switch[which] = v;
         }
         return v != 0;
@@ -956,28 +887,8 @@ namespace sotc_decomp
     // subsystem, decomp_charageo.cpp). SOTC_MOTION=0 puts the recompiled
     // code back for all of them (read at first use).
     inline bool motionOn() { return switchOn(kMotion); }
-    // Round P1 (SOTC_P1CHARA, A/B p1chara; off by default): the character chain for the Vita's memory system. While on it
-    // also turns on C1's key rows and once-a-frame rig (c1keys / c1rig: exact, docs/console_c1.md), whatever their own
-    // switches say (p1_chara.h, docs/perf_p1.md).
-    inline bool p1charaOn() { return switchOn(kP1Chara); }
-    // Round R1 (SOTC_R1CHAR, A/B r1char; off by default): the characters' walks for the A9's caches, inside d1native's D bodies
-    // (r1_chara.h, docs/decomp_r1.md).
-    inline bool r1charOn() { return switchOn(kR1Char); }
     // Round W2 (SOTC_W2, A/B w2; off by default): the character pipeline's hot math batched for the A9 (w2_chara.h, docs/decomp_w2.md).
     inline bool w2On() { return switchOn(kW2); }
-    // Round P2 (SOTC_P2PTCL, A/B p2ptcl; off by default): the particle frame (p2_particles.cpp, docs/perf_p2.md).
-    inline bool p2ptclOn() { return switchOn(kP2Ptcl); }
-    // Round DC2 (SOTC_DC2CHARA, A/B dc2chara): the character chain's hottest functions as real C++ (dc2_chara.cpp, docs/decomp_dc2.md).
-    inline bool dc2charaOn() { return switchOn(kDc2Chara); }
-    // Round P3 (SOTC_P3PAR, A/B p3par; off by default): the garbage moves do not wait for the deferred kick pass (p3_par.h).
-    inline bool p3parOn() { return switchOn(kP3Par); }
-    inline bool p4moveOn() { return switchOn(kP4Move); }
-    // Round B1 (SOTC_B1SOUND, A/B b1sound; off by default): the VBlank / sound thread on a host carrier (b1_sound.cpp).
-    inline bool b1soundOn() { return switchOn(kB1Sound); }
-    // Round B2 (SOTC_B2LOAD, A/B b2load; off by default): the loader / CD streaming thread on a host carrier (b2_load.cpp).
-    inline bool b2loadOn() { return switchOn(kB2Load); }
-    // Round B3 (SOTC_B3THREADS, A/B b3threads; off by default): t4 / t5 / t10 / t9 on host carriers (b3_threads.cpp).
-    inline bool b3threadsOn() { return switchOn(kB3Threads); }
     // Round 42's natives (the small leaves the natives call most, the layer
     // stack and the camera context behind sotc_native's hooks, the 2D sprite,
     // the collision work flush and the IK attribute filter; decomp_leaves.cpp,
@@ -1031,8 +942,6 @@ namespace sotc_decomp
     inline bool walk67On() { return switchOn(kWalk67); }
     inline bool pref69On() { return switchOn(kPref69); }
     inline bool coll71On() { return switchOn(kColl71); }
-    inline bool charLod78On() { return switchOn(kCharLod78); }
-    inline bool ptcl79On() { return switchOn(kPtcl79); }
     inline bool seg80On() { return switchOn(kSeg80); }
     inline bool pose82On() { return switchOn(kPose82); }
     inline bool walk83On() { return switchOn(kWalk83); }
@@ -1040,7 +949,6 @@ namespace sotc_decomp
     inline bool probe84On() { return switchOn(kProbe84); }
     inline bool ground85On() { return switchOn(kGround85); }
     inline bool ptcl89On() { return switchOn(kPtcl89); }
-    inline bool obj96On() { return switchOn(kObj96); }
     inline bool sel96On() { return switchOn(kSel96); }
     inline bool sel97On() { return switchOn(kSel97); }
     inline bool plan97On() { return switchOn(kPlan97); }
@@ -1089,10 +997,6 @@ namespace sotc_decomp
     // light callbacks of the sort nodes it returns; the display walk sets it around its light pass call).
     using LightMid95 = void (*)(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes);
     inline LightMid95 g_lightMid95 = nullptr;
-    // Round 79 (decomp_hot47e.cpp): the particle geodisp object the manager
-    // found wholly outside the camera's clip volume this frame and the frame
-    // before (its step put off, its draw not needed).
-    bool ptcl79Culled(uint32_t object);
     // Round 91: the geodisp was freed by the auto-end check of the last job (decomp_hot47e; read after the join).
     bool ptcl91Freed(uint32_t object);
     // Round 83 (decomp_hot43b.cpp): the light pass's start and end, the light colours' cache around them.

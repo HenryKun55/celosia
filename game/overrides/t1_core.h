@@ -26,7 +26,7 @@ namespace t1
     {
         uint32_t addr;
         PS2Runtime::RecompiledFunction fn;
-        uint32_t kind; // 0 exact, 6 a6Is, 12 a12Is
+        uint32_t kind; // 0 exact, 6 a6Is (round Z3a deleted kind 12, stages A12-A14)
     };
     struct JalPair
     {
@@ -42,11 +42,4 @@ namespace t1
     void frame(uint64_t frame, uint8_t *rdram);             // endFrame (sotc_native.cpp), the game thread
     bool gcSkip(uint8_t *rdram);                            // decomp_gctick.cpp: this frame's pass stops at its first block
     extern uint32_t g_allocFails;                           // decomp_heap120.cpp: allocations that returned 0
-
-    // Round T1b, part 1's first slice (SOTC_T1LOOP, docs/decomp_t1.md section 6): the guest threads after GAMECORE on
-    // carriers that are coroutines on the game thread (EeScheduler g_ps2xT1Co: a stack switch, no host threads, no baton).
-    // On: the carrier switches B1-B10 (b1sound b2load b3threads b4fast b6sync b7irq b8sched b9loop b10switch) default to on
-    // (an explicit SOTC_B<n>...=0 still wins) and the carriers are coroutines. installLoop runs before the B installs.
-    void installLoop();
-    bool loopOn();
 }

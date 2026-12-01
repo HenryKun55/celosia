@@ -2,10 +2,9 @@
 #include "t1_core.h"
 
 #include "sotc_decomp.h"
-#include "typed_a12_rt.h" // a6Is / a12Is / a12HolderBit, d1::aliasOf
+#include "typed_a11_rt.h" // a6Is, d1::aliasOf
 #include "runtime/ps2_diag.h"
 #include "runtime/ps2_stats.h"
-#include "runtime/ee_scheduler.h" // round T1b: g_ps2xT1Co, g_eeT1Co
 
 #include <algorithm>
 #include <cstdio>
@@ -83,9 +82,8 @@ namespace t1
         }
 
         // The pair's test as the release macro computes it AND with no flag-dependent rule: a slot that holds `known`
-        // itself, its D1 dispatcher, or one of a6IsBase's two fixed entries (characlass / layoutclass). a12Is's
-        // holder-bit functions (their answer follows g_a12HoldMask / g_a12MotionOk) and a10Holds' hook holders are left
-        // to the table.
+        // itself, its D1 dispatcher, or one of a6IsBase's two fixed entries (characlass / layoutclass). a10Holds' hook
+        // holders are left to the table.
         bool strictHolds(const HoldPair &p)
         {
             PS2Runtime::RecompiledFunction got = slotOf(p.addr);
@@ -96,11 +94,8 @@ namespace t1
             {
             case 0:
                 return got == p.fn;
-            case 6:
+            default: // 6 (stages A6-A11; kind 12, stages A12-A14, was deleted with them in round Z3a)
                 old = a6Is(got, p.fn);
-                break;
-            default:
-                old = a12Is(got, p.fn) && a12HolderBit(p.fn) == 0u;
                 break;
             }
             if (!old)
@@ -203,39 +198,6 @@ namespace t1
         return g_on;
     }
 
-    namespace
-    {
-        // Round T1b: SOTC_T1LOOP (off by default until its Vita3K checks say otherwise; docs/decomp_t1.md section 6).
-        constexpr bool kLoopDefaultOn = false;
-        bool g_loopOn = false;
-        EeT1CoStats g_lastCo;
-    }
-
-    void installLoop()
-    {
-        const char *e = std::getenv("SOTC_T1LOOP");
-        g_loopOn = e && *e ? std::atoi(e) != 0 : kLoopDefaultOn;
-#if !defined(__vita__)
-        g_loopOn = false; // the coroutine switch is the Vita's (ARM) only: elsewhere the carriers stay host threads
-#endif
-        if (g_loopOn)
-        {
-            static const char *const kCarrierSwitches[] = {"SOTC_B1SOUND", "SOTC_B2LOAD", "SOTC_B3THREADS", "SOTC_B4FAST", "SOTC_B6SYNC",
-                                                           "SOTC_B7IRQ", "SOTC_B8SCHED", "SOTC_B9LOOP", "SOTC_B10SWITCH"};
-            for (const char *name : kCarrierSwitches)
-                setenv(name, "1", 0); // (0: an explicit value in env.txt is kept)
-            // (read again at their first use after this, should anything have asked before)
-            for (const int w : {sotc_decomp::kB1Sound, sotc_decomp::kB2Load, sotc_decomp::kB3Threads, sotc_decomp::kB4Fast, sotc_decomp::kB6Sync,
-                                sotc_decomp::kB7Irq, sotc_decomp::kB8Sched, sotc_decomp::kB9Loop, sotc_decomp::kB10Switch})
-                sotc_decomp::g_switch[w] = -1;
-            g_ps2xT1Co = 1u;
-        }
-        std::fprintf(stderr, "[t1loop] on %d (carriers as coroutines on the game thread%s)\n", g_loopOn ? 1 : 0,
-                     g_loopOn ? "; B1-B10 carrier switches default on" : ": off, the EE scheduler as on main");
-    }
-
-    bool loopOn() { return g_loopOn; }
-
     bool gcSkip(uint8_t *rdram)
     {
         readEnv();
@@ -264,20 +226,6 @@ namespace t1
     {
         readEnv();
         g_curFrame = frame;
-        if (g_loopOn && g_logEvery && frame % g_logEvery == 0u)
-        {
-            const EeT1CoStats c = g_eeT1Co;
-            const double f = static_cast<double>(g_logEvery);
-            std::fprintf(stderr,
-                         "[t1loop] frame %llu: coroutines %llu (%u KB of stacks) | a frame: to carrier %.2f, back %.2f, direct %.2f, bodies ended %.3f | idle resumes %llu\n",
-                         (unsigned long long)frame, (unsigned long long)c.creates, c.stackBytes / 1024u, (c.toCarrier - g_lastCo.toCarrier) / f,
-                         (c.toExec - g_lastCo.toExec) / f, (c.direct - g_lastCo.direct) / f, (c.ends - g_lastCo.ends) / f,
-                         (unsigned long long)c.idleResumes);
-            g_lastCo = c;
-            char st[512];
-            if (ps2xT1CoStackReport(st, static_cast<int>(sizeof(st))) > 0)
-                std::fprintf(stderr, "[t1loop] frame %llu: coroutine stacks, deepest use:%s\n", (unsigned long long)frame, st); // round T1c
-        }
         if (!rdram || !sotc_decomp::gamecoreEntered())
             return;
         if (!g_on)

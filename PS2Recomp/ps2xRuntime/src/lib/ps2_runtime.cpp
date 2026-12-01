@@ -3014,8 +3014,7 @@ bool PS2Runtime::eeCheckpointSlowBody() noexcept
                              [resumePc](R5900Context &context)
                              {
                                  context.pc = resumePc;
-                             },
-                             false); // round B2: the exception always (the thread goes on at resumePc, not at its caller)
+                             });
     __builtin_unreachable();
 }
 
@@ -3361,40 +3360,6 @@ void PS2Runtime::run()
 #endif
     while (!isStopRequested() && !gameThreadFinished.load(std::memory_order_acquire))
     {
-        {
-            // Round T1c (debug, SOTC_T1_HANGDIAG=1): the hang dump. This loop keeps running while the game thread is stuck
-            // (until the host frame at its end waits on a GL a stuck frame holds; this runs first in
-            // the loop, before the [stats] lines, whose stderr goes through the log ring a stuck thread may hold), so when the game's frame counter has not moved
-            // for 2 s it prints the baton's last hand-overs (EeScheduler::t1cHangDump), again at 4 and 8 s; the scheduler's
-            // records too when no hand-over happened for a second (the game thread blocked, not looping).
-            static const int hangDiag = [] {
-                const char *e = ps2_diag::env("SOTC_T1_HANGDIAG");
-                const int on = e && std::atoi(e) != 0 ? 1 : 0;
-                g_ps2xT1Diag = static_cast<uint32_t>(on);
-                return on;
-            }();
-            if (hangDiag)
-            {
-                static uint64_t lastChains = 0;
-                static double lastMove = 0.0;
-                static int dumps = 0;
-                const uint64_t chains = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-                const double t = GetTime();
-                if (chains != lastChains || lastMove == 0.0)
-                {
-                    if (dumps > 0)
-                        std::fprintf(stderr, "[t1hang] frame %llu: frames again after %.1f s\n", (unsigned long long)chains, t - lastMove);
-                    lastChains = chains;
-                    lastMove = t;
-                    dumps = 0;
-                }
-                else if (chains > 0u && dumps < 3 && t - lastMove >= 2.0 * static_cast<double>(1 << dumps))
-                {
-                    eeScheduler().t1cHangDump(dumps, t - lastMove, true);
-                    ++dumps;
-                }
-            }
-        }
         {
             // Renderer setting 'Cap at 30 fps': the picture shown every other
             // vblank at most (the Vita: vsync interval 2), so a game frame

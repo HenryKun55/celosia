@@ -1450,7 +1450,7 @@ namespace native_renderer
             }
             // Round C1 (docs/decomp_c1.md): SOTC_C1MAP=<n>, the threads re-mapped over cores 1-3 (unset / 0: the layout
             // above, unchanged). Core 3 (0x80000) only when SOTC_C1CORE3's test passed (ps2x_c1_core3); without it each
-            // map falls back to the core-3-less map named below. In every map the game thread (and the EE carrier) stays
+            // map falls back to the core-3-less map named below. In every map the game thread stays
             // alone on core 0 and no helper has core 0 in its mask, so no helper can preempt it; priorities unchanged.
             //   1  render alone on core 2; every helper on core 1 (no core 3 needed)
             //   2  render alone on core 2; worker / lane / guest / build / recorder core 1; audio / log / loader / main /

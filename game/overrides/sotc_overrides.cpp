@@ -850,7 +850,6 @@ namespace
         {
             // (dst, src, bytes): 16 KB at a time through the scratchpad.
             uint32_t dst = GPR_U32(ctx, 4), src = GPR_U32(ctx, 5), qwc = GPR_U32(ctx, 6) >> 4;
-            sotc_decomp::g_moveSrc = src, sotc_decomp::g_moveDst = dst, sotc_decomp::g_moveBytes = qwc * 16u; // (round P3's diagnostics)
             if (sotc_decomp::g_beforeGuestMove)
                 sotc_decomp::g_beforeGuestMove();
             ++sotc_decomp::g_guestMoveSerial; // the native hooks' memos sample again
@@ -1111,14 +1110,6 @@ namespace
 }
 
 PS2_REGISTER_GAME_OVERRIDE("Shadow of the Colossus (USA)", "SCUS_974.72", 0u, 0u, applySotcOverrides)
-
-PS2Runtime::RecompiledFunction sotc_decomp::swapIosRecvInner(PS2Runtime::RecompiledFunction f)
-{
-    PS2Runtime::RecompiledFunction old = g_iosRecvMsg;
-    if (old)
-        g_iosRecvMsg = f;
-    return old;
-}
 
 // The idle thread's turn once a game frame (round 25: the console's loader
 // stall). A thread that waits for the EE to be idle (the loader, t11, in a

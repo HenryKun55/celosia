@@ -25,6 +25,9 @@ _ap = argparse.ArgumentParser()
 _ap.add_argument('--runner', default=None)
 _ap.add_argument('--out', default='.')
 _ap.add_argument('--write', default=None)
+_ap.add_argument('--exclude', action='append', default=[],
+                 help='--write leaves these names out (a file of <name>_0x<addr> lines, or a converted-functions list such as '
+                      'docs/z2_converted.txt: address name ... ; another round decides their bodies)')
 ARGS = _ap.parse_args()
 if ARGS.runner:
     RUN = os.path.abspath(ARGS.runner)
@@ -37,8 +40,8 @@ OUT = os.path.abspath(ARGS.out)
 sys.path.insert(0, WT + '/tools')
 from t2_markers import COLS, strip_comments  # noqa: E402
 
-# Files another round is editing right now (flag holders there).
-BUSY = re.compile(r'^(decomp_walk\.cpp|decomp_light\.cpp|t3_.*|t4_.*|t4b_.*|decomp_liftd6_00\.cpp|decomp_liftd7_03\.cpp|decomp_hot46i\.cpp)$')
+# Files another round is editing right now (flag holders there). Round Z3a emptied the list (X1's busy files are done).
+BUSY = re.compile(r'(?!)')
 
 # Default of each lift switch: sotc_decomp.h switchOn (all SOTC_LIFTDn are "on unless =0").
 LIFT_MACRO_SW = {'': 'SOTC_LIFTD1', 'FALLBACK': 'SOTC_LIFTD5'}
@@ -46,7 +49,7 @@ for n in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20):
     LIFT_MACRO_SW['_D%d' % n] = 'SOTC_LIFTD%d' % n
     LIFT_MACRO_SW['FALLBACK_D%d' % n] = 'SOTC_LIFTD%d' % n
 
-ENV_HOOK_FILES = {'sotc_prof.cpp', 'sotc_replay.cpp', 'a1_record.cpp', 'a13_watch.cpp', 'sotc_p2.cpp', 'decomp_collcensus.cpp',
+ENV_HOOK_FILES = {'sotc_prof.cpp', 'sotc_replay.cpp', 'a1_record.cpp', 'sotc_p2.cpp', 'decomp_collcensus.cpp',
                   'decomp_readcensus.cpp', 'sotc_overrides.cpp', 'y3_objanim.cpp', 'b1_sound.cpp', 'b2_load.cpp', 'b3_threads.cpp', 'b6_sync.cpp',
                   'z3_rootdyn.cpp', 'decomp_char104.cpp'}
 SW_RANGE = {('SOTC_LIFTD%d' % n): ('SOTC_LIFTD%d_RANGE' % n) for n in range(2, 21)}
@@ -449,7 +452,25 @@ if __name__ == '__main__':
         print('  markers', k, dict(mk[k]))
     print('busy-flagged DEAD-default:', sum(1 for r in rows if r[9] == 'DEAD-default' and 'BUSY' in r[10]))
     if ARGS.write:
-        dead = sorted(r[0] for r in rows if r[9] == 'DEAD-default' and r[2] == 'lifted' and 'BUSY' not in r[10])
+        excl = set()  # addresses
+        for xf in ARGS.exclude:
+            for line in open(xf):
+                p_ = line.split()
+                if not p_ or p_[0].startswith('#'):
+                    continue
+                if re.match(r'^\w+_0x[0-9a-f]+$', p_[0]):
+                    excl.add(int(p_[0].rsplit('_0x', 1)[1], 16))
+                elif re.match(r'^[0-9a-fA-F]{8}$', p_[0]):
+                    excl.add(int(p_[0], 16))
+
+        def excluded(n):
+            return int(n.rsplit('_0x', 1)[1], 16) in excl
+        # an excluded name keeps the line it has in the list now (in or out): another round decides it
+        kept = set()
+        if os.path.exists(ARGS.write):
+            kept = {x.strip() for x in open(ARGS.write) if re.match(r'^\w+_0x[0-9a-f]+$', x.strip()) and excluded(x.strip())}
+        dead = sorted(set(r[0] for r in rows if r[9] == 'DEAD-default' and r[2] == 'lifted' and 'BUSY' not in r[10] and not excluded(r[0])) | kept)
+        print('left out by --exclude:', sum(1 for r in rows if r[9] == 'DEAD-default' and r[2] == 'lifted' and excluded(r[0])))
         with open(ARGS.write, 'w') as f:
             f.write('# Generated bodies left out of the build (tools/x1_dead_generated.py; docs/decomp_x1_delete.md section 5).\n')
             f.write('# Each is held by a lifted function that never gives its slot back by default; CMake defines the symbol as a\n')

@@ -27,7 +27,7 @@
 #include <vector>
 #include <unordered_map>
 
-// Round B3 (EeScheduler.cpp, declared in runtime/ee_scheduler.h): true on the EE executor and on every guest-thread carrier.
+// Round B3 (EeScheduler.cpp, declared in runtime/ee_scheduler.h): true on the EE executor.
 extern thread_local bool t_ps2xEeGuestRunner;
 
 namespace
@@ -3106,8 +3106,6 @@ uint32_t PS2Memory::readIORegister(uint32_t address)
         if (address == kVif1Stat)
             return value | 0x01000000u; // FQC: data still queued
         m_timerIrqLatched |= syncAndFlushEeTimers();
-        if (m_eeRegate)
-            m_eeRegate(m_eeClockSyncArg); // round B8
         return value | 0x00000C00u; // APATH: PATH3 transferring
     }
     if ((address >= 0x10003000u && address < 0x10003100u) || (address >= 0x10003C00u && address < 0x10003E00u))
@@ -3115,8 +3113,6 @@ uint32_t PS2Memory::readIORegister(uint32_t address)
     if (address == 0x10003020u || address < 0x10002000u)
     {
         m_timerIrqLatched |= syncAndFlushEeTimers(); // timers and GIF_STAT.FQC see the elapsed cycles
-        if (m_eeRegate)
-            m_eeRegate(m_eeClockSyncArg); // round B8: the gate set again in place (b8sched), else at the next checkpoint
     }
     size_t timerIndex = 0u;
     uint32_t timerOffset = 0u;
@@ -3791,7 +3787,7 @@ bool PS2Memory::vif1AsyncJoin(int reason)
     if (!m_vif1AsyncPending.load(std::memory_order_relaxed) || !m_vif1A)
         return false;
     Vif1Async &a = *m_vif1A;
-    // Round B3: the game thread's role, wherever its code runs (the executor or a carrier: t_ps2xEeGuestRunner).
+    // Round B3: the game thread's role (the EE executor: t_ps2xEeGuestRunner).
     if (std::this_thread::get_id() != a.owner && !t_ps2xEeGuestRunner)
         return false; // only the game thread applies (no other thread looks)
     m_vif1AsyncPending.store(false, std::memory_order_relaxed);

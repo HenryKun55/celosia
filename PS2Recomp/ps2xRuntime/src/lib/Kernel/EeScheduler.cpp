@@ -23,16 +23,6 @@
 #include <stdexcept>
 #if !defined(__vita__)
 #include <execinfo.h>
-#include <pthread.h>
-#endif
-#include "ThreadNaming.h"
-#if defined(__vita__)
-#include <psp2/kernel/threadmgr.h>
-#include <psp2/io/fcntl.h> // round T1c: the hang dump's file
-#include <malloc.h> // round T1b: memalign (the carriers' coroutine stacks)
-#endif
-#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-#include "runtime/native_renderer.h"
 #endif
 
 void (*g_eeDispatchProbe)(R5900Context *, int) = nullptr;
@@ -51,905 +41,8 @@ uint32_t g_ps2xN5Log = 0u;
 // rule, at 1 / g_ps2xN5Spin of its rate); 0: never (the kernel's rule only). Set by the game (SOTC_N5_SPIN).
 uint32_t g_ps2xN5Spin = 0u;
 
-// ---- Round B1: host-carried guest threads (ee_scheduler.h, g_ps2xB1Carry; docs/decomp_b1.md) ------------------------
-uint32_t g_ps2xB1Carry = 0u;
-uint32_t g_ps2xB1BatonUs = 1000u;
-uint32_t g_ps2xB1BatonSema = 1u;
-uint32_t g_ps2xT1Co = 0u; // round T1b (ee_scheduler.h)
-EeT1CoStats g_eeT1Co;
-uint32_t g_ps2xT1Diag = 0u; // round T1c (ee_scheduler.h)
-EeB1Stats g_eeB1;
-uint32_t g_ps2xB2Carry = 0u; // round B2 (b2_load.cpp)
-EeB1Stats g_eeB2;
-EeB2Waits g_eeB2Waits;
-uint32_t g_ps2xB3Carry = 0u; // round B3 (b3_threads.cpp)
-EeB1Stats g_eeB3[kB3Count];
-uint32_t g_ps2xB3Sync = 0u;
-EeB3Sync g_eeB3Sync;
-void (*g_ps2xSemaNote)(int op, int id, int thread, bool carrier, int result) = nullptr;
+// Round B3 (ee_scheduler.h): true on the host thread that runs guest code for the EE scheduler (PS2Memory's owner checks).
 thread_local bool t_ps2xEeGuestRunner = false;
-uint32_t g_ps2xB4Fast = 0u; // round B4 (b3_threads.cpp)
-EeB4Stats g_eeB4;
-// Round B5 (docs/decomp_b5.md; set once a frame by b3_threads.cpp: on with b3threads, SOTC_B5_DEFER=0 / 1 overrides): a thread
-// that parks while no other thread of its priority or higher is ready leaves the EE clock's host catch-up to the next
-// thread's park (or the idle thread's idle wait), so a VBlank that fell due while it ran is taken after the lower-priority
-// thread that runs next has had its turn, not on that thread's first dispatch (the memory-card manager's livelock).
-uint32_t g_ps2xB5Defer = 0u;
-EeB5Stats g_eeB5;
-// Round B7 (docs/decomp_b7.md; b7_irq.cpp sets them once a frame): the host interrupt handlers, the checkpoint parts.
-uint32_t g_ps2xB7Irq = 0u;
-uint32_t g_ps2xB7Cp = 0u;
-uint32_t g_ps2xB8Sched = 0u; // round B8 (b8_sched.cpp)
-uint32_t g_ps2xB8Regate = 0u;
-uint32_t g_ps2xB9Loop = 0u; // round B9 (b9_loop.cpp)
-uint32_t g_ps2xB10Switch = 0u; // round B10 (b10_switch.cpp)
-EeB8Stats g_eeB8;
-EeB9Stats g_eeB9;
-EeB10Stats g_eeB10;
-EeB7Stats g_eeB7;
-namespace
-{
-    bool g_b5Deferred = false; // a park's catch-up is pending (the scheduler's state: the host thread holding the baton)
-    std::chrono::steady_clock::time_point g_b5DeferredAt{};
-}
-// Round B5 (debug; SOTC_B5_TRACE, b3_threads.cpp): the last scheduling decisions in a ring, written by the host thread that
-// holds the baton (one writer at a time; the baton's fences order them), printed by b5Dump.
-uint32_t g_ps2xB5Trace = 0u;
-namespace b5trace
-{
-    struct Entry
-    {
-        uint32_t frame;
-        uint8_t kind, who;
-        int16_t tid;
-        uint32_t a;
-    };
-    constexpr uint32_t kSize = 2048u;
-    Entry g_ring[kSize];
-    uint32_t g_pos = 0u;
-    thread_local uint8_t t_who = 0u; // 0 the executor's host thread (run()), slot + 1 a carrier
-    enum : uint8_t
-    {
-        kPick = 1, kEnqueue, kPark, kNest, kBail, kHandover, kPush, kWait, kResume, kPop, kReady, kGenerated, kToExec, kGoOn, kEvent, kYield
-    };
-    inline void note(uint8_t kind, int tid, uint32_t a = 0u)
-    {
-        if (__builtin_expect(g_ps2xB5Trace == 0u, 1))
-            return;
-        Entry &e = g_ring[g_pos++ & (kSize - 1u)];
-        e.frame = static_cast<uint32_t>(ps2_stats::vif1Chains.load(std::memory_order_relaxed));
-        e.kind = kind;
-        e.who = t_who;
-        e.tid = static_cast<int16_t>(tid);
-        e.a = a;
-    }
-}
-
-// Round T1c (debug, g_ps2xT1Diag): the last baton hand-overs with their host time (written by whoever holds the baton, the one
-// writer at a time; read racily by t1cHangDump from the host loop's thread). Kinds: 1 to a carrier (resumeCarrier / the
-// unwind answer), 2 back to the executor (a yield), 3 a direct hand-over (carrierNest), 4 an idle resume handed straight back,
-// 5 a body ended, 6 a carrier claimed.
-namespace t1cdiag
-{
-    struct Entry
-    {
-        uint64_t us;
-        uint32_t frame;
-        uint8_t kind, who, site, co;
-        int16_t from, to;
-    };
-    constexpr uint32_t kSize = 64u;
-    Entry g_ring[kSize];
-    volatile uint32_t g_pos = 0u;
-    inline void note(uint8_t kind, int from, int to, int site, bool co)
-    {
-        if (__builtin_expect(g_ps2xT1Diag == 0u, 1))
-            return;
-        Entry &e = g_ring[g_pos & (kSize - 1u)];
-        e.us = ps2_stats::nowUs();
-        e.frame = static_cast<uint32_t>(ps2_stats::vif1Chains.load(std::memory_order_relaxed));
-        e.kind = kind;
-        e.who = b5trace::t_who;
-        e.site = static_cast<uint8_t>(site);
-        e.co = co ? 1u : 0u;
-        e.from = static_cast<int16_t>(from);
-        e.to = static_cast<int16_t>(to);
-        g_pos = g_pos + 1u;
-    }
-}
-
-// ---- Round T1b: the coroutine switch (g_ps2xT1Co; docs/decomp_t1.md section 6) ---------------------------------------
-// t1coSwitch(save, to): the callee-saved state (r4-r11, lr, d8-d15, FPSCR) pushed on the current stack, the stack pointer
-// stored to *save, `to` loaded as the stack pointer and the state it was saved with popped: execution goes on where that
-// stack's own t1coSwitch was called (or, for a new stack, at t1coStart). Both sides run on the same host thread, so no
-// fence or kernel call is involved. The frame, from the saved sp up: FPSCR, pad, d8-d15, pad, r4-r11, lr (112 bytes, the
-// 8-byte alignment kept). A new stack's frame has r4 = the argument, r5 = the function, lr = t1coStart.
-#if defined(__vita__) && defined(__arm__)
-#define PS2X_T1CO 1
-extern "C" __attribute__((naked, noinline)) void t1coSwitch(void ** /*save*/, void * /*to*/)
-{
-    __asm__ volatile(
-        "push {r4-r11, lr}\n\t"
-        "sub sp, sp, #4\n\t"
-        "vpush {d8-d15}\n\t"
-        "vmrs r2, fpscr\n\t"
-        "push {r2, r3}\n\t"
-        "mov r2, sp\n\t"
-        "str r2, [r0]\n\t"
-        "mov sp, r1\n\t"
-        "pop {r2, r3}\n\t"
-        "vmsr fpscr, r2\n\t"
-        "vpop {d8-d15}\n\t"
-        "add sp, sp, #4\n\t"
-        "pop {r4-r11, pc}\n\t");
-}
-// A new stack's first frame returns here: fn(arg); fn never returns (the carrier's loop switches away for good).
-extern "C" __attribute__((naked, noinline)) void t1coStart()
-{
-    __asm__ volatile(
-        "mov r0, r4\n\t"
-        "blx r5\n\t"
-        "udf #0\n\t");
-}
-namespace
-{
-    uint32_t t1coFpscr()
-    {
-        uint32_t v;
-        __asm__ volatile("vmrs %0, fpscr" : "=r"(v));
-        return v;
-    }
-    // The first frame of a new coroutine on [base, base + bytes): t1coSwitch to the result starts fn(arg) on that stack,
-    // with the creator's FPSCR (the game thread's EE rounding / flush-to-zero).
-    void *t1coMake(uint8_t *base, uint32_t bytes, void (*fn)(void *), void *arg)
-    {
-        const uintptr_t top = (reinterpret_cast<uintptr_t>(base) + bytes) & ~uintptr_t(15);
-        uint32_t *f = reinterpret_cast<uint32_t *>(top - 112u);
-        std::memset(f, 0, 112u);
-        f[0] = t1coFpscr();                              // FPSCR (popped with r3: pad)
-        // f[2..17]: d8-d15 = 0; f[18]: pad
-        f[19] = reinterpret_cast<uint32_t>(arg);         // r4
-        f[20] = reinterpret_cast<uint32_t>(fn);          // r5
-        f[27] = reinterpret_cast<uint32_t>(&t1coStart);  // lr -> pc (Thumb bit kept: interworking pop)
-        return f;
-    }
-}
-#else
-#define PS2X_T1CO 0
-#endif
-
-// One host thread that runs a guest thread's own code (the body the game registered) while it holds the baton. The
-// dispatcher's host thread (the executor) and the carrier pass the baton through `carrierTurn`: the one that hands it
-// over waits until it comes back, so exactly one of them runs guest-visible code at a time, and every hand-over is a
-// mutex hand-over (the other side sees everything written before it).
-struct EeHostCarrier
-{
-    std::mutex m;
-    std::condition_variable cv;
-    bool carrierTurn = false; // the baton: the carrier's while true
-    bool ready = false;       // the host thread is up (hostId / floor set)
-    bool haveJob = false;     // a body to start at the next hand-over
-    bool unwind = false;      // the dispatcher's answer at a yield: unwind there (the thread is handed back)
-    bool ended = false;       // the body returned (or an exception ended it): the thread is generated code again
-    bool threw = false;
-    std::thread::id hostId{};
-    uintptr_t floor = 0;
-    // The per-stack state of the generated code's calls, the carrier's own while it holds the baton (as S17's nested
-    // dispatch keeps the home thread's): the frames that cannot return early, the guest jumps' serial.
-    int throwDepth = 0;
-    uint32_t jumpSerial = 0;
-    EeScheduler::HostBody body = nullptr;
-    const uint32_t *gate = nullptr; // round B2: the table entry's switch flag (zero: hand the thread back at its next yield)
-    EeB1Stats *stats = nullptr;     // round B2: the table entry's counts
-    int slot = 0;                   // round B2: the table entry
-    int threadId = 0;               // round B4: the carried guest thread
-    unsigned stackBytes = 0, budgetBytes = 0; // round B3: the host stack, the guest calls' budget below its start
-    int pinned = 0;                 // round B3: inside a carrier* call (EeScheduler::carrierWaitSema ...): never handed back
-    uint8_t *rdram = nullptr;
-    R5900Context *ctx = nullptr;
-    PS2Runtime *runtime = nullptr;
-    // Round B1b (the watchdog): where the carrier is (0 not started, 1 the body runs, 2 yielded at a checkpoint,
-    // 3 yielded at a park / switch, 4 waiting for a body to start, 5 the body ended) and its hand-overs.
-    std::atomic<int> site{0};
-    std::atomic<uint64_t> passes{0};
-    std::atomic<int> execWaiting{0}, carrierWaiting{0}; // inside the condition variable's wait
-    // Round B1b: the Vita's baton (g_ps2xB1BatonSema): one kernel semaphore per side, signalled by the side that hands
-    // the baton over (a count, not a notify: a hand-over can never be missed). Fixed for the carrier's life.
-    bool sema = false;
-#if defined(__vita__)
-    SceUID semCarrier = -1, semExec = -1;
-#endif
-    // Round T1b (g_ps2xT1Co): a coroutine on the executor's host thread instead of a host thread. coSp: the carrier's stack
-    // pointer while it does not hold the baton; execSp: the stack pointer of whoever handed it the baton (passBaton toward
-    // the carrier) while it waits for it back (the twins of semCarrier / semExec).
-    bool co = false;
-    void *coSp = nullptr;
-    void *execSp = nullptr;
-    uint8_t *coStack = nullptr;
-};
-
-namespace
-{
-    // Round B1b (the watchdog): where the executor's host thread is (0 elsewhere, 1 waiting for the carrier in
-    // resumeCarrier, 2 waiting for it to unwind (hand-back), 3 waitForEvent's idle wait, 4 a generated function).
-    std::atomic<int> g_b1ExecSite{0};
-    std::atomic<uint64_t> g_b1ExecPasses{0};
-    constexpr unsigned kCarrierStack = 512u * 1024u;     // the carrier's host stack
-    constexpr unsigned kCarrierStackSlack = 96u * 1024u; // left below its host stack floor
-    // Round B4: the carrier whose semExec the dispatcher waiting in resumeCarrier waits on (set by its hand-over; a carrier
-    // that hands the baton back signals that one, whichever carrier it is: with b4fast's direct hand-overs the carrier that
-    // gives the baton back is not always the one the dispatcher resumed), and the one that gave it back.
-    EeHostCarrier *g_b4ExecWait = nullptr;
-    EeHostCarrier *g_b4Returner = nullptr;
-    // Hand the baton to the other side (toCarrier: to the carrier) and wait until it comes back.
-    // Round B1b: the wait re-checks the baton every g_ps2xB1BatonUs microseconds (0: an untimed wait, B1's form). A wake
-    // that never arrives (the hand-over's notify lost by the platform's condition variable: Vita3K froze with the
-    // baton already handed back and the other side still asleep in its wait, docs/decomp_b1.md section 7) then costs
-    // one period instead of the game; each such rescue is counted (g_eeB1.rescues).
-    void passBaton(EeHostCarrier &c, bool toCarrier)
-    {
-        std::atomic<int> &waiting = toCarrier ? c.execWaiting : c.carrierWaiting;
-        t1cdiag::note(toCarrier ? 1 : 2, toCarrier ? 0 : c.threadId, toCarrier ? c.threadId : (g_b4ExecWait ? g_b4ExecWait->threadId : c.threadId),
-                      c.site.load(std::memory_order_relaxed), c.co);
-        if (toCarrier)
-            g_b4ExecWait = &c;
-        else
-            g_b4Returner = &c;
-#if PS2X_T1CO
-        if (c.co)
-        {
-            // Round T1b: the same hand-over as the semaphores' (the carrier's side waits on its own, the exec side on the
-            // carrier it resumed, a carrier handing back wakes g_b4ExecWait's waiter), as one stack switch.
-            const uint8_t who = b5trace::t_who;
-            c.carrierTurn = toCarrier;
-            waiting.store(1, std::memory_order_relaxed);
-            if (toCarrier)
-            {
-                ++g_eeT1Co.toCarrier;
-                t1coSwitch(&c.execSp, c.coSp);
-            }
-            else
-            {
-                ++g_eeT1Co.toExec;
-                EeHostCarrier &e = g_b4ExecWait ? *g_b4ExecWait : c;
-                t1coSwitch(&c.coSp, e.execSp);
-            }
-            waiting.store(0, std::memory_order_relaxed);
-            b5trace::t_who = who;
-            return;
-        }
-#endif
-#if defined(__vita__)
-        if (c.sema)
-        {
-            c.carrierTurn = toCarrier;
-            EeHostCarrier &e = !toCarrier && g_b4ExecWait ? *g_b4ExecWait : c;
-            std::atomic_thread_fence(std::memory_order_seq_cst);
-            sceKernelSignalSema(toCarrier ? c.semCarrier : e.semExec, 1);
-            waiting.store(1, std::memory_order_relaxed);
-            sceKernelWaitSema(toCarrier ? c.semExec : c.semCarrier, 1, nullptr);
-            waiting.store(0, std::memory_order_relaxed);
-            std::atomic_thread_fence(std::memory_order_seq_cst);
-            return;
-        }
-#endif
-        std::unique_lock<std::mutex> lock(c.m);
-        c.carrierTurn = toCarrier;
-        c.cv.notify_all();
-        if (g_ps2xB1BatonUs == 0u)
-        {
-            waiting.store(1, std::memory_order_relaxed);
-            c.cv.wait(lock, [&] { return c.carrierTurn != toCarrier; });
-            waiting.store(0, std::memory_order_relaxed);
-            return;
-        }
-        const auto period = std::chrono::microseconds(g_ps2xB1BatonUs);
-        while (c.carrierTurn == toCarrier)
-        {
-            waiting.store(1, std::memory_order_relaxed);
-            const bool timedOut = c.cv.wait_for(lock, period) == std::cv_status::timeout;
-            waiting.store(0, std::memory_order_relaxed);
-            if (timedOut)
-            {
-                if (c.carrierTurn != toCarrier)
-                    ++(toCarrier ? g_eeB1.rescuesExec : g_eeB1.rescuesCarrier); // handed back, and no wake came
-                else
-                    ++g_eeB1.batonTimeouts; // (the other side simply still runs)
-            }
-        }
-    }
-    void carrierMain(EeHostCarrier *c)
-    {
-        ThreadNaming::SetCurrentThreadName("EeCarrier");
-#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-        native_renderer::threads::place(native_renderer::threads::kGame); // the game thread's core: the two never run at once
-#endif
-        ps2_load::setThreadSlot(ps2_load::kGame);
-        ps2SetEeFloatingPointMode(); // the game thread's rounding (toward zero) and flush-to-zero
-        t_ps2xEeGuestRunner = true;  // round B3: the game thread's role (PS2Memory's owner checks)
-        b5trace::t_who = static_cast<uint8_t>(c->slot + 1); // (claimCarrier sets the slot before the first hand-over)
-        {
-            char probe = 0;
-            std::lock_guard<std::mutex> lock(c->m);
-            c->hostId = std::this_thread::get_id();
-            c->floor = reinterpret_cast<uintptr_t>(&probe) - (c->budgetBytes ? c->budgetBytes : (kCarrierStack - kCarrierStackSlack));
-            c->ready = true;
-            c->cv.notify_all();
-        }
-        for (;;)
-        {
-            c->site.store(4, std::memory_order_relaxed);
-#if defined(__vita__)
-            if (c->sema)
-            {
-                // (the dispatcher's first hand-over to a new body: haveJob was set before its signal)
-                c->carrierWaiting.store(1, std::memory_order_relaxed);
-                sceKernelWaitSema(c->semCarrier, 1, nullptr);
-                c->carrierWaiting.store(0, std::memory_order_relaxed);
-                std::atomic_thread_fence(std::memory_order_seq_cst);
-                c->haveJob = false;
-            }
-            else
-#endif
-            {
-                std::unique_lock<std::mutex> lock(c->m);
-                c->cv.wait(lock, [c] { return c->carrierTurn && c->haveJob; });
-                c->haveJob = false;
-            }
-            c->site.store(1, std::memory_order_relaxed);
-            b5trace::t_who = static_cast<uint8_t>(c->slot + 1); // (the table entry, set by claimCarrier before this hand-over)
-            bool threw = false;
-            try
-            {
-                c->body(c->rdram, c->ctx, c->runtime);
-            }
-            catch (const EeDispatcherTransfer &)
-            {
-                threw = true; // a thread switch by the exception (blockCurrent, exitCurrent, invokeCurrent ...): unwound
-            }
-            c->site.store(5, std::memory_order_relaxed);
-#if defined(__vita__)
-            if (c->sema)
-            {
-                t1cdiag::note(5, c->threadId, g_b4ExecWait ? g_b4ExecWait->threadId : c->threadId, threw ? 1 : 0, false);
-                c->ended = true;
-                c->threw = threw;
-                c->carrierTurn = false;
-                g_b4Returner = c;
-                EeHostCarrier *e = g_b4ExecWait ? g_b4ExecWait : c;
-                std::atomic_thread_fence(std::memory_order_seq_cst);
-                sceKernelSignalSema(e->semExec, 1);
-                continue;
-            }
-#endif
-            std::lock_guard<std::mutex> lock(c->m);
-            g_b4Returner = c;
-            c->ended = true;
-            c->threw = threw;
-            c->carrierTurn = false;
-            c->cv.notify_all();
-        }
-    }
-#if PS2X_T1CO
-    // Round T1b: carrierMain's loop as a coroutine on the executor's host thread. The host-thread setup (name, core, load
-    // slot, float mode, guest-runner flag) is the executor's already; the hand-overs are passBaton's stack switches. A body
-    // that ends hands the baton back as carrierMain's does (to g_b4ExecWait's waiter) and the coroutine waits for its next
-    // body (claimCarrier sets haveJob before the hand-over that resumes it).
-    void carrierCoMain(void *arg)
-    {
-        EeHostCarrier *c = static_cast<EeHostCarrier *>(arg);
-        for (;;)
-        {
-            while (!c->haveJob)
-            {
-                // (resumed with no body to start: nothing in the protocol does that; hand the baton straight back)
-                ++g_eeT1Co.idleResumes;
-                t1cdiag::note(4, c->threadId, g_b4ExecWait ? g_b4ExecWait->threadId : c->threadId, 4, true);
-                c->site.store(4, std::memory_order_relaxed);
-                EeHostCarrier *e = g_b4ExecWait ? g_b4ExecWait : c;
-                c->carrierTurn = false;
-                g_b4Returner = c;
-                t1coSwitch(&c->coSp, e->execSp);
-            }
-            c->haveJob = false;
-            c->site.store(1, std::memory_order_relaxed);
-            b5trace::t_who = static_cast<uint8_t>(c->slot + 1);
-            bool threw = false;
-            try
-            {
-                c->body(c->rdram, c->ctx, c->runtime);
-            }
-            catch (const EeDispatcherTransfer &)
-            {
-                threw = true; // a thread switch by the exception (blockCurrent, exitCurrent, invokeCurrent ...): unwound
-            }
-            catch (...)
-            {
-                // (nothing may unwind past this frame: below it is t1coStart, with no unwind entry)
-                std::fprintf(stderr, "[t1loop] fatal: an exception other than the dispatcher's left carrier t%d's body\n", c->threadId);
-                std::fflush(stderr);
-                std::abort();
-            }
-            c->site.store(5, std::memory_order_relaxed);
-            ++g_eeT1Co.ends;
-            t1cdiag::note(5, c->threadId, g_b4ExecWait ? g_b4ExecWait->threadId : c->threadId, threw ? 1 : 0, true);
-            c->ended = true;
-            c->threw = threw;
-            c->carrierTurn = false;
-            g_b4Returner = c;
-            EeHostCarrier *e = g_b4ExecWait ? g_b4ExecWait : c;
-            c->site.store(4, std::memory_order_relaxed);
-            t1coSwitch(&c->coSp, e->execSp);
-        }
-    }
-#endif
-}
-
-// Round T1c: every coroutine carrier (their stacks filled with 0xA5 at creation) and the report of each stack's deepest use:
-// the lowest word that no longer holds the pattern ("OVERFLOW" when the stack's lowest word itself was written: the stack
-// ran past its block, into the heap below it).
-namespace
-{
-    constexpr int kT1CoMax = 16;
-    EeHostCarrier *g_t1coAll[kT1CoMax] = {};
-    int g_t1coCount = 0;
-}
-int ps2xT1CoStackReport(char *buf, int size)
-{
-    int k = 0;
-    if (size > 0)
-        buf[0] = 0;
-    for (int i = 0; i < g_t1coCount && k >= 0 && k < size - 80; ++i)
-    {
-        const EeHostCarrier *c = g_t1coAll[i];
-        const uint32_t *w = reinterpret_cast<const uint32_t *>(c->coStack);
-        const uint32_t words = c->stackBytes / 4u;
-        uint32_t j = 0;
-        while (j < words && w[j] == 0xA5A5A5A5u)
-            ++j;
-        const uint32_t used = c->stackBytes - j * 4u;
-        k += std::snprintf(buf + k, static_cast<size_t>(size - k), " t%d %uK/%uK%s", c->threadId, used / 1024u, c->stackBytes / 1024u, j == 0u ? " OVERFLOW" : "");
-    }
-    return k;
-}
-
-// The dispatcher is about to run `thread`'s own context: take it over when it is the carried thread at its take-over
-// pc and B1 is on (the body then starts at the next resumeCarrier).
-bool EeScheduler::claimCarrier(GuestThread &thread, const R5900Context &context)
-{
-    // Round B2: the table (B1's t8 and B2's loader thread), each entry behind its own switch flag.
-    int slot = -1;
-    for (int i = 0; i < m_carryCount; ++i)
-    {
-        const CarrySpec &spec = m_carry[i];
-        if (*spec.gate != 0u && thread.entry == spec.entry)
-        {
-            bool at = context.pc == spec.claimPc;
-            for (int k = 0; !at && k < spec.claimCount; ++k)
-                at = context.pc == spec.claimPcs[k];
-            if (at)
-            {
-                slot = i;
-                break;
-            }
-        }
-    }
-    if (__builtin_expect(slot < 0, 1) || m_activeCarrier != nullptr || m_stopRequested.load(std::memory_order_relaxed))
-        return false;
-    const CarrySpec &spec = m_carry[slot];
-    EeHostCarrier *c = m_spareCarrier[slot];
-    m_spareCarrier[slot] = nullptr;
-    if (!c)
-    {
-        c = new EeHostCarrier;
-        c->stackBytes = spec.stackKb * 1024u;
-        c->budgetBytes = spec.budgetKb * 1024u;
-#if PS2X_T1CO
-        if (g_ps2xT1Co != 0u)
-        {
-            // Round T1b: a coroutine: its stack from the heap, the executor's host thread and identity, the same host stack
-            // floor rule as carrierMain's (the budget below the stack's top, or the stack less the slack).
-            c->coStack = static_cast<uint8_t *>(memalign(16, c->stackBytes));
-            if (!c->coStack)
-            {
-                std::fprintf(stderr, "[t1loop] fatal: no memory for a %u KB carrier stack\n", c->stackBytes / 1024u);
-                std::fflush(stderr);
-                std::abort();
-            }
-            c->co = true;
-            c->hostId = std::this_thread::get_id();
-            const uintptr_t top = (reinterpret_cast<uintptr_t>(c->coStack) + c->stackBytes) & ~uintptr_t(15);
-            c->floor = top - 256u - (c->budgetBytes ? c->budgetBytes : (c->stackBytes - kCarrierStackSlack));
-            std::memset(c->coStack, 0xA5, c->stackBytes); // round T1c: the high-water mark's pattern (ps2xT1CoStackReport)
-            c->coSp = t1coMake(c->coStack, c->stackBytes, &carrierCoMain, c);
-            c->ready = true;
-            if (g_t1coCount < kT1CoMax)
-                g_t1coAll[g_t1coCount++] = c;
-            ++g_eeT1Co.creates;
-            g_eeT1Co.stackBytes += c->stackBytes;
-        }
-        else
-#endif
-        {
-#if defined(__vita__)
-        if (g_ps2xB1BatonSema != 0u)
-        {
-            c->semCarrier = sceKernelCreateSema("B1BatonCarrier", 0, 0, 1, nullptr);
-            c->semExec = sceKernelCreateSema("B1BatonExec", 0, 0, 1, nullptr);
-            c->sema = c->semCarrier >= 0 && c->semExec >= 0;
-        }
-#endif
-#if defined(PLATFORM_VITA)
-        extern unsigned int _pthread_stack_default_user;
-        const unsigned int stackDefault = _pthread_stack_default_user;
-        _pthread_stack_default_user = c->stackBytes;
-        std::thread(carrierMain, c).detach();
-        _pthread_stack_default_user = stackDefault;
-#else
-        {
-            // Round B3: the entry's stack size (std::thread takes the platform's default: 512 KB on macOS).
-            pthread_attr_t attr;
-            pthread_attr_init(&attr);
-            pthread_attr_setstacksize(&attr, c->stackBytes);
-            pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-            pthread_t tid;
-            pthread_create(&tid, &attr, [](void *p) -> void * { carrierMain(static_cast<EeHostCarrier *>(p)); return nullptr; }, c);
-            pthread_attr_destroy(&attr);
-        }
-#endif
-        std::unique_lock<std::mutex> lock(c->m);
-        c->cv.wait(lock, [c] { return c->ready; });
-        }
-    }
-    c->body = spec.body;
-    c->gate = spec.gate;
-    c->stats = spec.stats;
-    c->slot = slot;
-    c->threadId = thread.id;
-    c->rdram = m_rdram;
-    c->ctx = &thread.context;
-    c->runtime = &m_runtime;
-    c->haveJob = true;
-    c->unwind = c->ended = c->threw = false;
-    c->throwDepth = 0;
-    c->jumpSerial = m_runtime.m_guestJumpSerial;
-    thread.carrier = c;
-    ++c->stats->claims;
-    t1cdiag::note(6, 0, thread.id, 0, c->co);
-    return true;
-}
-
-// Instead of calling the thread's generated code: the carrier runs until it yields (a checkpoint for the scheduler, a
-// park or a thread switch) or its body ends. The executor's identity and the host stack floors are the carrier's while
-// it holds the baton (syncAccounting, the S17 checks, the calls' depth test read them). At a yield with B1 off the
-// carrier is told to unwind there, as the generated code would have: the thread is handed back.
-void EeScheduler::resumeCarrier(GuestThread &thread)
-{
-    EeHostCarrier &c = *thread.carrier;
-    const std::thread::id executor = m_executorThread;
-    const uintptr_t floor = m_runtime.m_hostStackFloor, noCheckFloor = m_runtime.m_noCheckFloor;
-    const int throwDepth = m_xferThrowDepth;
-    const uint32_t jumpSerial = m_runtime.m_guestJumpSerial;
-    EeHostCarrier *const execWait = g_b4ExecWait; // (round B4: b4fast's nested form resumes carriers from a carrier)
-    m_xferThrowDepth = c.throwDepth;
-    m_runtime.m_guestJumpSerial = c.jumpSerial;
-    m_executorThread = c.hostId;
-    m_runtime.m_hostStackFloor = c.floor;
-    if (noCheckFloor != UINTPTR_MAX)
-        m_runtime.m_noCheckFloor = c.floor;
-    m_activeCarrier = &c;
-    ++c.stats->resumes;
-    g_b1ExecSite.store(1, std::memory_order_relaxed);
-    g_b1ExecPasses.fetch_add(1, std::memory_order_relaxed);
-    g_b4Returner = &c;
-    b5trace::note(b5trace::kResume, thread.id);
-    passBaton(c, true);
-    // Round B4: with b4fast's direct hand-overs (carrierNest) the baton may come back from another carrier than c: the one
-    // that gave it back is the one handed back / told to unwind, and its state is the one saved.
-    EeHostCarrier &h = g_b4Returner ? *g_b4Returner : c;
-    EeB1Stats &st = *h.stats;
-    if (!h.ended && h.pinned == 0 && (*h.gate == 0u || m_stopRequested.load(std::memory_order_relaxed)))
-    {
-        h.unwind = true;
-        ++(m_stopRequested.load(std::memory_order_relaxed) ? st.handBackStop : st.handBackSwitch);
-        g_b1ExecSite.store(2, std::memory_order_relaxed);
-        passBaton(h, true);
-    }
-    g_b1ExecSite.store(0, std::memory_order_relaxed);
-    g_b4ExecWait = execWait;
-    m_activeCarrier = nullptr;
-    h.throwDepth = m_xferThrowDepth;
-    h.jumpSerial = m_runtime.m_guestJumpSerial;
-    m_xferThrowDepth = throwDepth;
-    m_runtime.m_guestJumpSerial = jumpSerial;
-    m_executorThread = executor;
-    m_runtime.m_hostStackFloor = floor;
-    // Round B3: NOCHK turned on / off while the carrier ran (the game's endFrame runs on the main thread, now a carrier:
-    // PS2Runtime::setNoCheck) stays so; its floor is the executor's again.
-    m_runtime.m_noCheckFloor = m_runtime.m_noCheckFloor != UINTPTR_MAX ? floor : UINTPTR_MAX;
-    (void)noCheckFloor;
-    if (h.ended)
-    {
-        if (h.threw)
-            ++st.handBackThrow;
-        else if (!h.unwind)
-            ++st.handBackUnwind;
-        if (GuestThread *owner = (&h == &c) ? &thread : this->thread(h.threadId))
-            if (owner->carrier == &h)
-                owner->carrier = nullptr;
-        m_spareCarrier[h.slot] = &h; // (one guest thread per entry in SotC: the slot's spare is free)
-    }
-}
-
-// On the carrier: hand the baton back where the generated code would have unwound to the dispatcher (why: 0 a
-// checkpoint, 1 a park / thread switch). The dispatcher does what it does after an unwind and resumes the carrier
-// where it would have dispatched the thread again. True: unwind here after all (the thread is handed back).
-bool EeScheduler::carrierYield(int why)
-{
-    EeHostCarrier &c = *m_activeCarrier;
-    ++(why == 0 ? c.stats->yieldCheckpoint : c.stats->yieldLeave);
-    // Round B4: the dispatcher's loop in place first: the thread goes on with no hand-over, or the baton goes straight to
-    // the next carrier and this returns when this thread is picked again (-1: the baton goes back to the executor below).
-    if (g_ps2xB4Fast != 0u)
-    {
-        const int r = carrierNest(c, why);
-        if (r >= 0)
-            return r != 0;
-    }
-    c.site.store(why == 0 ? 2 : 3, std::memory_order_relaxed);
-    c.passes.fetch_add(1, std::memory_order_relaxed);
-    b5trace::note(b5trace::kToExec, c.threadId, static_cast<uint32_t>(why));
-    passBaton(c, false);
-    c.site.store(1, std::memory_order_relaxed);
-    return c.unwind;
-}
-
-
-// Round B1b: the watchdog (debug; SOTC_B1_WATCHDOG=<seconds>, b1_sound.cpp). Its reads of the scheduler's state are
-// racy by design: it looks only once nothing has moved for seconds.
-void EeScheduler::startB1Watchdog(unsigned seconds)
-{
-    if (seconds == 0u || m_watchdogStarted)
-        return;
-    m_watchdogStarted = true; // round B2: one watchdog for every carrier (b1sound's and b2load's may both ask)
-    std::thread([this, seconds] {
-        ThreadNaming::SetCurrentThreadName("B1Watchdog");
-        uint64_t lastFrame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-        auto lastMove = std::chrono::steady_clock::now();
-        int dumps = 0;
-        for (;;)
-        {
-            std::this_thread::sleep_for(std::chrono::seconds(1));
-            if (m_stopRequested.load(std::memory_order_relaxed))
-                return;
-            const uint64_t f = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-            const auto now = std::chrono::steady_clock::now();
-            if (f != lastFrame)
-            {
-                lastFrame = f;
-                lastMove = now;
-                dumps = 0;
-                continue;
-            }
-            if (dumps < 6 && now - lastMove >= std::chrono::seconds(seconds) * (dumps + 1))
-                b1WatchdogDump(dumps++);
-        }
-    }).detach();
-}
-
-void EeScheduler::b1WatchdogDump(int n, const char *tag)
-{
-    static const char *const execSites[] = {"elsewhere", "waits for the carrier", "waits for the carrier's unwind", "idle wait", "generated code"};
-    static const char *const carrierSites[] = {"not started", "runs the body", "yielded (checkpoint)", "yielded (park / switch)", "waits for a body", "ended"};
-    const int es = g_b1ExecSite.load(std::memory_order_relaxed);
-    std::fprintf(stderr, "[%s] %d: no frame for a while (frame %llu, ee cycle %llu, next deadline %llu) | executor: %s, passes %llu, "
-                 "guest executing %d, current thread %d, reschedule %d, checkpoint pending %d, s17 depth %d, inside interrupt %d | b1 carry %u, "
-                 "claims %llu resumes %llu yields cp %llu park %llu, active carrier %p spare %p | b2 carry %u, claims %llu resumes %llu yields cp %llu park %llu, in-place waits %llu\n",
-                 tag, n, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), (unsigned long long)eeNow(),
-                 (unsigned long long)m_nextDeadlineCycle.load(std::memory_order_relaxed), es >= 0 && es < 5 ? execSites[es] : "?",
-                 (unsigned long long)g_b1ExecPasses.load(std::memory_order_relaxed), m_guestExecuting.load(std::memory_order_relaxed) ? 1 : 0,
-                 m_currentThreadId, m_rescheduleRequested ? 1 : 0, m_checkpointPending.load(std::memory_order_relaxed) ? 1 : 0, m_s17Depth,
-                 m_insideInterrupt ? 1 : 0, g_ps2xB1Carry, (unsigned long long)g_eeB1.claims, (unsigned long long)g_eeB1.resumes,
-                 (unsigned long long)g_eeB1.yieldCheckpoint, (unsigned long long)g_eeB1.yieldLeave, (void *)m_activeCarrier, (void *)m_spareCarrier[0],
-                 g_ps2xB2Carry, (unsigned long long)g_eeB2.claims, (unsigned long long)g_eeB2.resumes, (unsigned long long)g_eeB2.yieldCheckpoint,
-                 (unsigned long long)g_eeB2.yieldLeave, (unsigned long long)g_eeB2Waits.inPlace);
-    // Round B3: the b3threads carriers (t4 t5 t10 t9) and the in-place kernel calls.
-    std::fprintf(stderr, "[%s] %d: b3 carry %u sync %u:", tag, n, g_ps2xB3Carry, g_ps2xB3Sync);
-    for (int i = 0; i < kB3Count; ++i)
-        std::fprintf(stderr, " [%d] claims %llu resumes %llu yields cp %llu park %llu hand-backs %llu/%llu/%llu", i, (unsigned long long)g_eeB3[i].claims,
-                     (unsigned long long)g_eeB3[i].resumes, (unsigned long long)g_eeB3[i].yieldCheckpoint, (unsigned long long)g_eeB3[i].yieldLeave,
-                     (unsigned long long)g_eeB3[i].handBackSwitch, (unsigned long long)g_eeB3[i].handBackUnwind, (unsigned long long)g_eeB3[i].handBackThrow);
-    std::fprintf(stderr, " | in-place calls %llu %llu %llu %llu %llu yielded %llu %llu %llu %llu %llu refused %llu\n",
-                 (unsigned long long)g_eeB3Sync.calls[0], (unsigned long long)g_eeB3Sync.calls[1], (unsigned long long)g_eeB3Sync.calls[2],
-                 (unsigned long long)g_eeB3Sync.calls[3], (unsigned long long)g_eeB3Sync.calls[4], (unsigned long long)g_eeB3Sync.yielded[0],
-                 (unsigned long long)g_eeB3Sync.yielded[1], (unsigned long long)g_eeB3Sync.yielded[2], (unsigned long long)g_eeB3Sync.yielded[3],
-                 (unsigned long long)g_eeB3Sync.yielded[4], (unsigned long long)g_eeB3Sync.refused);
-    for (const auto &[id, t] : m_threads)
-    {
-        if (id < 0 && t.status == EeThreadStatus::Dormant && t.invocations.empty())
-            continue;
-        const R5900Context &own = t.context;
-        const R5900Context *act = t.invocations.empty() ? &own : &t.invocations.back().context;
-        std::fprintf(stderr, "[%s] %d:   t%d entry %x prio %d status %d wait %d wakeups %u suspend %u invocations %u pc %x ra %x (own pc %x ra %x sp %x) carrier %p",
-                     tag, n, id, t.entry, t.currentPriority, static_cast<int>(t.status), static_cast<int>(t.wait.reason), static_cast<unsigned>(t.wakeupCount),
-                     static_cast<unsigned>(t.suspendCount), static_cast<unsigned>(t.invocations.size()), act->pc, getRegU32(act, 31), own.pc,
-                     getRegU32(&own, 31), getRegU32(&own, 29), (void *)t.carrier);
-        if (const EeHostCarrier *c = t.carrier)
-        {
-            const int cs = c->site.load(std::memory_order_relaxed);
-            std::fprintf(stderr, " [carrier: %s, turn %s, ended %d unwind %d have job %d, passes %llu, ctx pc %x ra %x, in the cv wait: executor %d carrier %d; "
-                         "rescues executor %llu carrier %llu, timeouts %llu, baton period %u us, sema %d]", cs >= 0 && cs < 6 ? carrierSites[cs] : "?",
-                         c->carrierTurn ? "carrier" : "dispatcher", c->ended ? 1 : 0, c->unwind ? 1 : 0, c->haveJob ? 1 : 0,
-                         (unsigned long long)c->passes.load(std::memory_order_relaxed), c->ctx ? c->ctx->pc : 0u, c->ctx ? getRegU32(c->ctx, 31) : 0u,
-                         c->execWaiting.load(std::memory_order_relaxed), c->carrierWaiting.load(std::memory_order_relaxed),
-                         (unsigned long long)g_eeB1.rescuesExec, (unsigned long long)g_eeB1.rescuesCarrier, (unsigned long long)g_eeB1.batonTimeouts,
-                         g_ps2xB1BatonUs, c->sema ? 1 : 0);
-        }
-        std::fprintf(stderr, "\n");
-    }
-    {
-        std::lock_guard lock(m_eventMutex);
-        std::fprintf(stderr, "[%s] %d: events %u:", tag, n, static_cast<unsigned>(m_events.size()));
-        for (size_t i = 0; i < m_events.size() && i < 8; ++i)
-            std::fprintf(stderr, " (type %d id %x)", static_cast<int>(m_events[i].type), m_events[i].id);
-        std::fprintf(stderr, " | deadlines %u:", static_cast<unsigned>(m_deadlines.size()));
-        for (size_t i = 0; i < m_deadlines.size() && i < 8; ++i)
-            std::fprintf(stderr, " (type %d id %x at %lld cycles)", static_cast<int>(m_deadlines[i].event.type), m_deadlines[i].event.id,
-                         (long long)(m_deadlines[i].deadlineCycle - eeNow()));
-        std::fprintf(stderr, " | pending invocations %u", static_cast<unsigned>(m_pendingInvocations.size()));
-        if (!m_pendingInvocations.empty())
-            std::fprintf(stderr, " (first pc %x)", m_pendingInvocations.front().context.pc);
-        std::fprintf(stderr, " | ready:");
-        for (int p = 0; p < kPriorityCount; ++p)
-            for (int id : m_readyQueues[p])
-                std::fprintf(stderr, " t%d@%d", id, p);
-        std::fprintf(stderr, "\n");
-    }
-}
-// Round B5 (docs/decomp_b5.md): the idle thread's watchdog dump (b3_threads.cpp calls it from the frame's end, on the host
-// thread that holds the baton, so the records are consistent): b1WatchdogDump's records, then the baton's owners, each
-// carrier's thread / pin / the Vita semaphores' counts, and every semaphore with a waiter or one of the ids asked for.
-void EeScheduler::b5Dump(int n, const int *semaIds, int semaCount)
-{
-    auto carrierThread = [](const EeHostCarrier *c) { return c ? c->threadId : -1; };
-    std::fprintf(stderr, "[b5dog] %d: baton: active carrier t%d, executor waits on t%d's carrier, returner t%d | "
-                 "b4fast %u mode %u, s17 depth %d, current t%d, reschedule %d, slice expired %d, pending invocations %u, picks t5 %llu t12 %llu\n",
-                 n, carrierThread(m_activeCarrier), carrierThread(g_b4ExecWait), carrierThread(g_b4Returner),
-                 g_ps2xB4Fast, g_ps2xB4Mode, m_s17Depth, m_currentThreadId, m_rescheduleRequested ? 1 : 0,
-                 m_timeSliceExpired ? 1 : 0, static_cast<unsigned>(m_pendingInvocations.size()), (unsigned long long)g_eeS11.runs[5],
-                 (unsigned long long)g_eeS11.runs[12]);
-    b1WatchdogDump(n, "b5dog");
-    for (const auto &[id, t] : m_threads)
-    {
-        const EeHostCarrier *c = t.carrier;
-        if (!c)
-            continue;
-        int semC = -9, semE = -9;
-#if defined(__vita__)
-        if (c->sema)
-        {
-            SceKernelSemaInfo info{};
-            info.size = sizeof(info);
-            if (sceKernelGetSemaInfo(c->semCarrier, &info) >= 0)
-                semC = info.currentCount;
-            info = SceKernelSemaInfo{};
-            info.size = sizeof(info);
-            if (sceKernelGetSemaInfo(c->semExec, &info) >= 0)
-                semE = info.currentCount;
-        }
-#endif
-        std::fprintf(stderr, "[b5dog] %d:   t%d's carrier: thread t%d slot %d pinned %d site %d turn %d, semaphore counts carrier %d exec %d\n", n, id, c->threadId,
-                     c->slot, c->pinned, c->site.load(std::memory_order_relaxed), c->carrierTurn ? 1 : 0, semC, semE);
-    }
-    for (const auto &[id, sema] : m_semaphores)
-    {
-        bool asked = false;
-        for (int i = 0; i < semaCount; ++i)
-            asked = asked || semaIds[i] == id;
-        if (!asked && sema.waiters.empty())
-            continue;
-        char buf[256];
-        int k = std::snprintf(buf, sizeof(buf), "[b5dog] %d:   semaphore %d count %d max %d waiters", n, id, sema.count, sema.maxCount);
-        for (int w : sema.waiters)
-            if (k > 0 && k < 230)
-                k += std::snprintf(buf + k, sizeof(buf) - k, " t%d", w);
-        std::fprintf(stderr, "%s\n", buf);
-    }
-    if (g_ps2xB5Trace != 0u)
-    {
-        // The ring, oldest first: frame, who (x the executor, cN carrier slot N-1), kind + thread [: arg]. Kinds: P pick (arg:
-        // invocations), E enqueue (1 front), K park (wait reason), N carrier loop opened (why), B loop given back (reason),
-        // H direct hand-over to (from), I invocation pushed (pc), W run() idle wait, R resumeCarrier, O invocation popped,
-        // Y made ready (by), G generated dispatch (pc), X yield to the executor (why), C went on in place, V event (type<<24|id).
-        static const char kinds[] = "?PEKNBHIWROYGXCVy";
-        const uint32_t n = std::min<uint32_t>(b5trace::g_pos, std::min<uint32_t>(b5trace::kSize, 1200u));
-        char buf[1100];
-        int k = 0;
-        uint32_t lastFrame = ~0u;
-        for (uint32_t i = b5trace::g_pos - n; i != b5trace::g_pos; ++i)
-        {
-            const b5trace::Entry &e = b5trace::g_ring[i & (b5trace::kSize - 1u)];
-            if (k == 0)
-                k = std::snprintf(buf, sizeof(buf), "[b5trace] %d:", n);
-            if (e.frame != lastFrame)
-            {
-                k += std::snprintf(buf + k, sizeof(buf) - k, " |f%u", e.frame);
-                lastFrame = e.frame;
-            }
-            const char kc = e.kind < sizeof(kinds) - 1 ? kinds[e.kind] : '?';
-            if (e.who == 0u)
-                k += std::snprintf(buf + k, sizeof(buf) - k, " x%c%d", kc, e.tid);
-            else
-                k += std::snprintf(buf + k, sizeof(buf) - k, " c%u%c%d", static_cast<unsigned>(e.who - 1u), kc, e.tid);
-            if (e.a != 0u)
-                k += std::snprintf(buf + k, sizeof(buf) - k, ":%x", e.a);
-            if (k > 1000)
-            {
-                std::fprintf(stderr, "%s\n", buf);
-                k = 0;
-            }
-        }
-        if (k > 0)
-            std::fprintf(stderr, "%s\n", buf);
-    }
-}
-
-// Round T1c (debug): see ee_scheduler.h. Called from the host loop's thread while the game thread is stuck. The lines are
-// formatted into a static buffer with integers only (no float formatting: newlib's may allocate, and a stuck thread may hold
-// the heap's lock) and written first straight to ux0:data/celosia/t1hang.txt with sceIo (stderr goes through the log ring,
-// whose lock a stuck thread may hold), then to stderr.
-void EeScheduler::t1cHangDump(int n, double stalledSec, bool full)
-{
-    static const char *const kinds[] = {"?", "to-carrier", "to-exec", "direct", "idle-back", "ended", "claim"};
-    static char buf[12288];
-    const uint64_t now = ps2_stats::nowUs();
-    const uint32_t pos = t1cdiag::g_pos;
-    const t1cdiag::Entry *last = pos ? &t1cdiag::g_ring[(pos - 1u) & (t1cdiag::kSize - 1u)] : nullptr;
-    const EeT1CoStats co = g_eeT1Co;
-    const R5900Context *pc = m_profileContext.load(std::memory_order_relaxed);
-    const EeHostCarrier *ac = m_activeCarrier;
-    int k = std::snprintf(buf, sizeof(buf), "[t1hang] %d: frame %llu, no new frame for %d ms | hand-overs %u, the last %lld ms ago | executor site %d passes %llu, "
-                          "guest executing %d, current t%d, s17 depth %d, inside interrupt %d | active carrier t%d (site %d, ctx pc %x ra %x), executor waits on t%d, returner t%d | "
-                          "running ctx pc %x ra %x | coroutines %llu: to carrier %llu back %llu direct %llu ends %llu idle %llu\n",
-                          n, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), static_cast<int>(stalledSec * 1000.0), pos,
-                          last ? static_cast<long long>((now - last->us) / 1000u) : -1ll, g_b1ExecSite.load(std::memory_order_relaxed),
-                          (unsigned long long)g_b1ExecPasses.load(std::memory_order_relaxed), m_guestExecuting.load(std::memory_order_relaxed) ? 1 : 0,
-                          m_currentThreadId, m_s17Depth, m_insideInterrupt ? 1 : 0, ac ? ac->threadId : -1, ac ? ac->site.load(std::memory_order_relaxed) : -1,
-                          ac && ac->ctx ? ac->ctx->pc : 0u, ac && ac->ctx ? getRegU32(ac->ctx, 31) : 0u, g_b4ExecWait ? g_b4ExecWait->threadId : -1,
-                          g_b4Returner ? g_b4Returner->threadId : -1, pc ? pc->pc : 0u, pc ? getRegU32(pc, 31) : 0u, (unsigned long long)co.creates,
-                          (unsigned long long)co.toCarrier, (unsigned long long)co.toExec, (unsigned long long)co.direct, (unsigned long long)co.ends,
-                          (unsigned long long)co.idleResumes);
-    if (k > 0 && k < static_cast<int>(sizeof(buf)) - 600)
-    {
-        k += std::snprintf(buf + k, sizeof(buf) - k, "[t1hang] %d: coroutine stacks used:", n);
-        k += ps2xT1CoStackReport(buf + k, static_cast<int>(sizeof(buf)) - k - 2);
-        buf[k++] = '\n';
-        buf[k] = 0;
-    }
-    const uint32_t cnt = std::min<uint32_t>(pos, 40u);
-    for (uint32_t i = pos - cnt; i != pos && k > 0 && k < static_cast<int>(sizeof(buf)) - 200; ++i)
-    {
-        const t1cdiag::Entry &e = t1cdiag::g_ring[i & (t1cdiag::kSize - 1u)];
-        k += std::snprintf(buf + k, sizeof(buf) - k, "[t1hang] %d:   -%lld us f%u %s%s t%d -> t%d (who %u, site %u)\n", n, static_cast<long long>(now - e.us),
-                           (unsigned)e.frame, e.kind < 7u ? kinds[e.kind] : "?", e.co ? " co" : "", (int)e.from, (int)e.to, static_cast<unsigned>(e.who),
-                           static_cast<unsigned>(e.site));
-    }
-    if (k > 0)
-    {
-#if defined(__vita__)
-        const SceUID fd = sceIoOpen("ux0:data/celosia/t1hang.txt", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0666);
-        if (fd >= 0)
-        {
-            sceIoWrite(fd, buf, static_cast<SceSize>(std::min<int>(k, static_cast<int>(sizeof(buf)) - 1)));
-            sceIoClose(fd);
-        }
-#endif
-        std::fputs(buf, stderr);
-    }
-    if (full && (!last || now - last->us > 1000000u)) // (the game thread blocked: its records stand still)
-        b5Dump(n, nullptr, 0);
-    std::fflush(stderr);
-}
 
 namespace n5stat
 {
@@ -1111,8 +204,6 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     m_runtime.memory().setEeClockSync([](void *self)
                                       { static_cast<EeScheduler *>(self)->syncAccounting(); },
                                       this, &m_runtime.m_eeClock);
-    m_runtime.memory().setEeRegate([](void *self) // round B8 (b8Regate: acts only with b8sched's part 2)
-                                   { static_cast<EeScheduler *>(self)->b8Regate(); });
     m_hostClockBase = std::chrono::steady_clock::now();
     m_sliceEndCycle = kDefaultTimeSliceCycles;
     m_stopRequested.store(false, std::memory_order_release);
@@ -1148,36 +239,11 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     main.status = EeThreadStatus::Ready;
     m_threads.emplace(main.id, std::move(main));
     m_readyQueues[0].push_back(kMainThreadId);
-    b9MaskRebuild(); // round B9
     scheduleEvent(eeNow() + kVBlankPeriodCycles,
                   std::chrono::steady_clock::now() + kVBlankPeriod,
                   EeEvent{EeEventType::VBlankStart, 0, 0});
     publishSnapshot();
 }
-
-// Round B1: the dispatch itself: the carrier's turn for a carried thread's own context, else its generated code.
-#define B1_INVOKE()                                  \
-    do                                               \
-    {                                                \
-        if (carried)                                          \
-            resumeCarrier(*running);                          \
-        else if (hostIrq)                                     \
-            b7RunIrq(*hostIrq, *running, context);            \
-        else                                                  \
-        {                                                     \
-            g_b1ExecSite.store(4, std::memory_order_relaxed); \
-            function(m_rdram, &context, &m_runtime);          \
-            g_b1ExecSite.store(0, std::memory_order_relaxed); \
-        }                                                     \
-    } while (0)
-
-// Round B10: a loop's `continue` with no thread running: the pick follows at once when the top would do nothing (b10Skip).
-#define B10_ROUND(loop, where, label)                                                 \
-    do                                                                                \
-    {                                                                                 \
-        if (__builtin_expect(g_ps2xB10Switch != 0u, 0) && b10Skip((loop), (where))) \
-            goto label;                                                               \
-    } while (0)
 
 void EeScheduler::run()
 {
@@ -1201,19 +267,14 @@ void EeScheduler::run()
     while (!m_stopRequested.load(std::memory_order_relaxed))
     {
         processPendingEvents();
-        if (__builtin_expect(m_b10Hook, 0))
-            b10Top(); // round B10's counts
         if (m_stopRequested.load(std::memory_order_relaxed))
         {
             break;
         }
 
-    b10Pick0: // round B10: a switch whose top would do nothing comes straight here
         if (m_currentThreadId == 0)
         {
             GuestThread *next = selectReady();
-            if (__builtin_expect(m_b10Hook, 0))
-                b10Pick(next, -1);
             if (!next && m_pendingInvocations.empty())
             {
                 copyMainContextToRuntime();
@@ -1253,8 +314,6 @@ void EeScheduler::run()
         assert(running != nullptr);
         if (running->resumeCompletion)
         {
-            if (__builtin_expect(running->b8State != 0u, 0))
-                b8Materialize(*running, 2); // round B8: the record form runs it on the invocation's context
             auto completion = std::move(running->resumeCompletion);
             running->resumeCompletion = {};
             try
@@ -1268,26 +327,9 @@ void EeScheduler::run()
             m_clock.transferred = false;
             if (m_currentThreadId == 0)
             {
-                B10_ROUND(0, 3, b10Pick0);
                 continue;
             }
         }
-        // Round B8: a slot-held interrupt's dispatch (its run, or its pop) as the record's would be.
-        if (__builtin_expect(running->b8State != 0u, 0))
-        {
-            // Round B9: the slot's steps and the turns after them while their tops are quiet (b9Dispatch).
-            if (g_ps2xB9Loop != 0u)
-            {
-                if (b9Dispatch(*running, 0, false) == 0)
-                {
-                    B10_ROUND(0, 2, b10Pick0); // round B10: the handler made another thread the one to run
-                    continue;
-                }
-            }
-            else if (b8Dispatch(*running, 0))
-                continue;
-        }
-    b9Own0: // round B9: a delivery done in this turn goes on here with the thread's own path
         R5900Context &context = running->activeContext();
         if (m_debugPublishCountdown == 0u)
         {
@@ -1303,9 +345,7 @@ void EeScheduler::run()
         publishDebugContext(context);
         m_profileContext.store(&context, std::memory_order_relaxed);
 
-        // Round B1: a carried thread's own context is its carrier's (its pc is not looked at).
-        const bool carriedOwn = running->carrier != nullptr && running->invocations.empty();
-        if (!carriedOwn && context.pc == 0u)
+        if (context.pc == 0u)
         {
             if (!running->invocations.empty())
             {
@@ -1314,7 +354,6 @@ void EeScheduler::run()
                     flushVu0Owner();
                 GuestInvocation completed = std::move(running->invocations.back());
                 running->invocations.pop_back();
-                b5trace::note(b5trace::kPop, running->id, 0u);
                 if (completed.onComplete)
                 {
                     try
@@ -1334,26 +373,17 @@ void EeScheduler::run()
             copyMainContextToRuntime();
             publishIdleDebugContext();
             publishSnapshot();
-            B10_ROUND(0, 3, b10Pick0);
             continue;
         }
 
         if (!m_pendingInvocations.empty() && running->invocations.empty())
         {
-            if (b8Push(*running)) // round B8: a host-form interrupt into the thread's slot
-            {
-                if (g_ps2xB9Loop != 0u && b9AfterPush(*running, 0) != 0)
-                    goto b9Own0; // round B9: delivered in this turn
-                B10_ROUND(0, 2, b10Pick0); // round B10: the handler made another thread the one to run
-                continue;
-            }
             const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
             const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
             GuestInvocation &invocation = running->invocations.emplace_back(std::move(m_pendingInvocations.front()));
             m_pendingInvocations.pop_front();
             if (needsStack)
                 SET_GPR_U32(&invocation.context, 29, stackTop);
-            b5trace::note(b5trace::kPush, running->id, invocation.context.pc);
             if (__builtin_expect(m_s17Open, 0))
             {
                 s17Note(6, invocation.context.pc);
@@ -1362,8 +392,7 @@ void EeScheduler::run()
             continue;
         }
 
-        const bool carried = carriedOwn || (running->invocations.empty() && claimCarrier(*running, context));
-        if (!carried && !m_runtime.hasFunction(context.pc))
+        if (!m_runtime.hasFunction(context.pc))
         {
             if (!running->invocations.empty())
             {
@@ -1382,23 +411,19 @@ void EeScheduler::run()
             }
             continue;
         }
-        PS2Runtime::RecompiledFunction function = carried ? nullptr : m_runtime.lookupFunction(context.pc);
+        PS2Runtime::RecompiledFunction function = m_runtime.lookupFunction(context.pc);
 
         if (checkpointDue(kGuestDispatchCycles))
         {
             continue;
         }
-        // Round B7: a handler invocation with a host form runs it in B1_INVOKE (no VU0 hand-over: it touches no VU0 register).
-        const EeHostIrq *const hostIrq = (!carried && __builtin_expect(g_ps2xB7Irq != 0u, 0)) ? b7Find(*running, context) : nullptr;
-        if (!carried)
-            b5trace::note(b5trace::kGenerated, running->id, context.pc);
 
         // VU0 registers are one hardware unit shared by every thread and
         // interrupt handler, but each guest context carries its own copy.
         // Keep them coherent by moving the live VU0 state into whichever
         // context runs next.
         static const bool sharedVu0 = std::getenv("PS2X_VU0_PER_THREAD") == nullptr;
-        if (sharedVu0 && !hostIrq)
+        if (sharedVu0)
         {
             const Vu0OwnerKey key{m_currentThreadId, running->invocations.size(),
                                   running->invocations.empty() ? 0u : running->invocations.back().sequence};
@@ -1512,14 +537,14 @@ void EeScheduler::run()
                     for (auto &e : stat139::leavePc)
                         e = {};
                 }
-                B1_INVOKE();
+                function(m_rdram, &context, &m_runtime);
                 lastEnd = ps2_stats::nowUs();
             }
             else if (__builtin_expect(g_ps2xN5Log != 0u, 0))
             {
                 const uint64_t t0 = ps2_stats::nowUs(), n0 = n5stat::nestedUs;
                 const uint32_t tid = static_cast<uint32_t>(running->id) & 31u;
-                B1_INVOKE();
+                function(m_rdram, &context, &m_runtime);
                 n5stat::us[tid] += (ps2_stats::nowUs() - t0) - (n5stat::nestedUs - n0);
                 ++n5stat::runs[tid];
                 if (n5stat::line(ps2_stats::vif1Chains.load(std::memory_order_relaxed)))
@@ -1542,7 +567,7 @@ void EeScheduler::run()
                 }
             }
             else
-                B1_INVOKE();
+                function(m_rdram, &context, &m_runtime);
             m_guestExecuting.store(false, std::memory_order_relaxed);
             m_insideInterrupt = false;
             // A switch made by returning (leaveThread) ends here as the
@@ -1585,7 +610,6 @@ void EeScheduler::run()
             m_rescheduleRequested = false;
             m_timeSliceExpired = false;
         }
-        B10_ROUND(0, 0, b10Pick0); // round B10: the thread parked / gave way / ended: the next one at once
     }
 
     m_guestExecuting.store(false, std::memory_order_release);
@@ -1624,29 +648,7 @@ bool EeScheduler::checkpointDue(uint32_t cycles) noexcept
 
 EeS11Stats g_eeS11;
 
-// Round B1: on a carrier a checkpoint that must reach the scheduler hands the baton back and goes on in place.
 bool EeScheduler::checkpointSlow() noexcept
-{
-    const bool r = checkpointSlowInner();
-    // Round B7: the outcome, by where it ran (a carrier or not)
-    ++(m_activeCarrier != nullptr ? g_eeB7.cpCarrier : g_eeB7.cpExec)[m_slowOutcome];
-    if (__builtin_expect(m_activeCarrier != nullptr, 0))
-    {
-        if (r && !m_stopRequested.load(std::memory_order_relaxed))
-        {
-            m_unwinding = false;
-            if (carrierYield(0))
-            {
-                m_unwinding = true;
-                return true;
-            }
-            return false;
-        }
-    }
-    return r;
-}
-
-bool EeScheduler::checkpointSlowInner() noexcept
 {
     ++g_eeS11.slow;
 #if !defined(__vita__)
@@ -1672,7 +674,6 @@ bool EeScheduler::checkpointSlowInner() noexcept
         m_stopRequested.load(std::memory_order_relaxed))
     {
         // Round S17: the dispatch nested here instead of the unwind (s17Checkpoint).
-        m_slowOutcome = 0; // round B7
         if (__builtin_expect((g_ps2xS17Parts | g_ps2xS17Log) != 0u, 0))
         {
             if (g_ps2xS17Log != 0u)
@@ -1690,7 +691,6 @@ bool EeScheduler::checkpointSlowInner() noexcept
     if (nextEventCycle != 0u && eeNow() >= nextEventCycle)
     {
         ++g_eeS11.deadline;
-        m_slowOutcome = 1; // round B7
         flagCheckpoint(3);
         if (__builtin_expect((g_ps2xS17Parts | g_ps2xS17Log) != 0u, 0))
         {
@@ -1707,7 +707,6 @@ bool EeScheduler::checkpointSlowInner() noexcept
         m_sliceEndCycle = eeNow() + kDefaultTimeSliceCycles;
     if (eeNow() < m_sliceEndCycle)
     {
-        m_slowOutcome = 2; // round B7
         ++g_eeS11.cont;
         updateGate();
         return false;
@@ -1719,7 +718,6 @@ bool EeScheduler::checkpointSlowInner() noexcept
     if (running != nullptr && hasReadyAtOrAbovePriority(running->currentPriority - (g_ps2xN5Sched != 0u && g_ps2xN5Spin == 0u ? 1 : 0)))
     {
         ++g_eeS11.preempt;
-        m_slowOutcome = 3; // round B7
         if (g_ps2xN5Sched != 0u)
             ++n5stat::spinPreempts;
         m_rescheduleRequested = true;
@@ -1735,7 +733,6 @@ bool EeScheduler::checkpointSlowInner() noexcept
     }
 
     ++g_eeS11.renew;
-    m_slowOutcome = 4; // round B7
     if (g_ps2xN5Sched != 0u)
         ++n5stat::spinRenews;
     renewTimeSlice();
@@ -1827,9 +824,6 @@ void EeScheduler::flagCheckpoint(int site) noexcept
 
 void EeScheduler::updateGate() noexcept
 {
-#if !PS2X_EE_CLOCK64
-    g_eeB7.charged += m_clock.run; // round B7: the cycles guest code charged since the last fold
-#endif
     m_clock.fold();
     if (!m_gateEnabled)
     {
@@ -1838,8 +832,6 @@ void EeScheduler::updateGate() noexcept
     }
     int by = 0;
     const uint64_t gate = gateNow(by);
-    if (m_activeCarrier != nullptr)
-        ++g_eeB7.gateCarrier[by]; // round B7
     m_clock.setGate(gate);
     ++(by == 0 ? g_eeS11.gateTimer : by == 1 ? g_eeS11.gateIop : by == 2 ? g_eeS11.gateDeadline : g_eeS11.gateSlice);
     // The pending flag lives in the gate (flagCheckpoint): one posted while
@@ -1862,27 +854,6 @@ uint64_t EeScheduler::gateNow(int &byOut) noexcept
     {
         gate = nextEventCycle;
         by = 2;
-    }
-    if (__builtin_expect(g_ps2xB7Cp != 0u && m_activeCarrier != nullptr, 0))
-    {
-        // Round B7 (part 1): on a carrier the IOP batch is left out of the gate. The IOP's CPU is halted after the native
-        // IOP's boot (its clock only counts: IopEmulator::runCycles), and every reader of the IOP (an RPC, a module call, the
-        // SIF) brings it up to date first (PS2Runtime::catchUpIopNow: syncAccounting, then catchUpIop): the cycles still
-        // reach it, all of them, at the next checkpoint that goes to the scheduler (a delivery: an event, a deadline, a timer
-        // interrupt) or at the next park / dispatch. (The time slice needs nothing: with n5sched it does not end after
-        // GAMECORE, renewTimeSlice.)
-        if (iopSlack < timerSlack)
-        {
-            ++g_eeB7.dropIop;
-            // (no timer interrupt set up: the slack is the maximum; saturate)
-            gate = timerSlack > UINT64_MAX - m_accountedCycle ? UINT64_MAX : m_accountedCycle + timerSlack;
-            by = 0;
-            if (nextEventCycle != 0u && nextEventCycle < gate)
-            {
-                gate = nextEventCycle;
-                by = 2;
-            }
-        }
     }
     if (m_sliceEndCycle < gate)
     {
@@ -2656,9 +1627,7 @@ void EeScheduler::queueInvocation(GuestInvocation invocation)
 {
     assertExecutor();
     invocation.sequence = ++m_invocationSequence;
-    ++g_eeB7.byKind[static_cast<unsigned>(invocation.kind) & 7u]; // round B7
     m_pendingInvocations.push_back(std::move(invocation));
-    ++g_eeB4.invocations;
     flagCheckpoint(5);
 }
 
@@ -2866,7 +1835,6 @@ void EeScheduler::dispatchIrq(bool dmac, uint32_t cause)
         SET_GPR_U32(&invocation.context, 28, handler.gp);
         SET_GPR_U32(&invocation.context, 29, 0u);
         SET_GPR_U32(&invocation.context, 31, 0u);
-        ++g_eeB7.byKind[0]; // round B7 (GuestInvocationKind::Interrupt)
         s17Note(5, handler.handler);
         flagCheckpoint(6);
     }
@@ -2905,28 +1873,9 @@ uint32_t EeScheduler::setGsVSyncCallback(uint32_t callback, uint32_t gp, uint32_
     return previous;
 }
 
-// Round B2: on a carrier the thread parks in place: the baton goes back to the dispatcher, which readies the thread when
-// the wait ends and runs its completion as it would before re-dispatching it; the carrier then gets the baton back and
-// this returns true (the caller returns at once: the generated code goes on at ctx->pc, where the completion left it, as
-// it would after the unwind). At the yield with the switch off (or the stop) the dispatcher answers "unwind": the
-// exception, after the wait, which leaves ctx->pc where the generated code goes on.
-bool EeScheduler::parkInPlace(EeWaitState &wait)
-{
-    if (__builtin_expect(m_activeCarrier == nullptr, 1))
-        return false;
-    parkCurrent(std::move(wait));
-    ++g_eeB2Waits.inPlace;
-    if (!carrierYield(1))
-        return true;
-    ++g_eeB2Waits.handedBack;
-    throw EeDispatcherTransfer{};
-}
-
-void EeScheduler::waitVSync(uint64_t afterTick, int fixedResult, std::function<void(R5900Context &)> completion, bool inPlace)
+void EeScheduler::waitVSync(uint64_t afterTick, int fixedResult, std::function<void(R5900Context &)> completion)
 {
     EeWaitState wait{EeWaitReason::VSync, EeVSyncWait{afterTick, fixedResult}, std::move(completion)};
-    if (inPlace && parkInPlace(wait))
-        return;
     blockCurrent(std::move(wait));
 }
 
@@ -2991,8 +1940,6 @@ void EeScheduler::waitExternal(EeWaitReason reason,
                                std::function<void(R5900Context &)> completion)
 {
     EeWaitState wait{reason, EeExternalWait{type, token}, std::move(completion)};
-    if (parkInPlace(wait))
-        return;
     blockCurrent(std::move(wait));
 }
 
@@ -3210,7 +2157,7 @@ void EeScheduler::publishSnapshot()
         snapshot.waitId = waitObjectId(item.wait);
         snapshot.suspendCount = item.suspendCount;
         snapshot.wakeupCount = item.wakeupCount;
-        snapshot.invocationDepth = static_cast<uint32_t>(item.invocations.size() + (item.b8State != 0u ? 1u : 0u)); // (round B8: a slot)
+        snapshot.invocationDepth = static_cast<uint32_t>(item.invocations.size());
         next.threads.push_back(snapshot);
     }
     std::sort(next.threads.begin(), next.threads.end(), [](const auto &left, const auto &right)
@@ -3283,7 +2230,6 @@ void EeScheduler::enqueueReady(GuestThread &item, bool front)
 {
     assert(item.currentPriority >= 0 && item.currentPriority < kPriorityCount);
     item.status = EeThreadStatus::Ready;
-    b5trace::note(b5trace::kEnqueue, item.id, front ? 1u : 0u);
     auto &queue = m_readyQueues[item.currentPriority];
     if (front)
     {
@@ -3293,7 +2239,6 @@ void EeScheduler::enqueueReady(GuestThread &item, bool front)
     {
         queue.push_back(item.id);
     }
-    b9MaskSet(item.currentPriority); // round B9: the ready bitmap
     if (m_sliceStretched)
         sliceStretchCut(item);
 }
@@ -3308,29 +2253,10 @@ void EeScheduler::removeReady(GuestThread &item)
     auto it = std::find(queue.begin(), queue.end(), item.id);
     assert(it != queue.end());
     queue.erase(it);
-    if (queue.empty())
-        b9MaskClear(item.currentPriority); // round B9
 }
 
 GuestThread *EeScheduler::selectReady()
 {
-    if (__builtin_expect(g_ps2xB9Loop != 0u, 0))
-    {
-        // Round B9 (2): the highest non-empty queue from the bitmap (the scan's answer).
-        const int p = b9FirstReady();
-        ++g_eeB9.picks;
-        if (p < 0)
-            return nullptr;
-        auto &queue = m_readyQueues[static_cast<size_t>(p)];
-        const int id = queue.front();
-        queue.pop_front();
-        if (queue.empty())
-            b9MaskClear(p);
-        GuestThread *selected = thread(id);
-        assert(selected != nullptr);
-        assert(selected->status == EeThreadStatus::Ready);
-        return selected;
-    }
     for (auto &queue : m_readyQueues)
     {
         if (queue.empty())
@@ -3339,8 +2265,6 @@ GuestThread *EeScheduler::selectReady()
         }
         const int id = queue.front();
         queue.pop_front();
-        if (queue.empty())
-            b9MaskClear(static_cast<int>(&queue - &m_readyQueues[0])); // round B9: the bitmap kept in both forms
         GuestThread *selected = thread(id);
         assert(selected != nullptr);
         assert(selected->status == EeThreadStatus::Ready);
@@ -3356,7 +2280,6 @@ void EeScheduler::makeRunning(GuestThread &item)
     item.status = EeThreadStatus::Running;
     m_currentThreadId = item.id;
     ++g_eeS11.runs[item.id < 15 ? item.id : 15];
-    b5trace::note(b5trace::kPick, item.id, static_cast<uint32_t>(item.invocations.size()));
     if (__builtin_expect(m_s17Open, 0))
     {
         s17Note(0, static_cast<uint32_t>(item.id));
@@ -3379,7 +2302,6 @@ void EeScheduler::makeDormant(GuestThread &item)
     item.suspendCount = 0;
     item.wakeupCount = 0;
     item.invocations.clear();
-    item.b8State = 0u; // round B8: a slot-held interrupt goes with its thread as a record would
 }
 
 void EeScheduler::removeFromWaitObject(GuestThread &item)
@@ -3455,13 +2377,6 @@ namespace
 
 void EeScheduler::leaveThread()
 {
-    // Round B1: on a carrier the thread just parks / gives way where it is: the baton goes back to the dispatcher and
-    // this returns when the thread runs again (unless it is handed back: then it leaves as below).
-    if (__builtin_expect(m_activeCarrier != nullptr, 0))
-    {
-        if (!carrierYield(1))
-            return;
-    }
     // Round 52. The thread switch used to throw EeDispatcherTransfer to
     // run(); on the Vita each throw is an ARM EHABI unwind (the table
     // lookups, every frame's register pops, the personality routine's LSDA
@@ -3502,26 +2417,7 @@ void EeScheduler::parkCurrent(EeWaitState wait)
                   << std::hex << " ra=0x" << GPR_U32(selfCtx, 31)
                   << " a0=0x" << GPR_U32(selfCtx, 4) << std::dec << std::endl;
     }
-    // Round B5: the catch-up left to the next park when only lower-priority threads can run next and the catch-up would make
-    // a deadline due (an interrupt that fell due while this thread ran: taken after the next thread's turn) (g_ps2xB5Defer).
-    if (__builtin_expect(g_ps2xB5Defer != 0u, 0) && m_hostClockSync && !hasReadyAtOrAbovePriority(self->currentPriority) && [this]
-        {
-            const uint64_t next = m_nextDeadlineCycle.load(std::memory_order_relaxed);
-            if (next == 0u || next <= eeNow())
-                return false; // (nothing scheduled, or already due by the cycles run: no catch-up decides it)
-            const uint64_t us = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - m_hostClockBase).count());
-            return microsecondsToEeCycles(us) >= next;
-        }())
-    {
-        ++g_eeB5.deferred;
-        if (!g_b5Deferred)
-        {
-            g_b5Deferred = true;
-            g_b5DeferredAt = std::chrono::steady_clock::now();
-        }
-    }
-    else
-        syncCyclesToHostClock();
+    syncCyclesToHostClock();
     if (__builtin_expect(stat139::on(), 0))
     {
         ++stat139::leaves;
@@ -3530,7 +2426,6 @@ void EeScheduler::parkCurrent(EeWaitState wait)
     s17Note(1, static_cast<uint32_t>(wait.reason) << 16 | static_cast<uint32_t>(self->id));
     self->wait = std::move(wait);
     self->status = self->suspendCount == 0 ? EeThreadStatus::Waiting : EeThreadStatus::WaitingSuspended;
-    b5trace::note(b5trace::kPark, self->id, static_cast<uint32_t>(self->wait.reason));
     m_currentThreadId = 0;
     publishSnapshot();
 }
@@ -3549,7 +2444,6 @@ void EeScheduler::makeReady(GuestThread &item, int result, bool interruptSafe)
         std::cerr << std::endl;
     }
     s17Note(4, static_cast<uint32_t>(item.id));
-    b5trace::note(b5trace::kReady, item.id, static_cast<uint32_t>(m_currentThreadId));
     auto completion = std::move(item.wait.completion);
     item.wait = {};
     setReturnS32(&item.activeContext(), result);
@@ -3609,12 +2503,6 @@ void EeScheduler::processPendingEvents()
     {
         applyPendingPreemption();
         return;
-    }
-    // Round B5: a park's deferred catch-up still pending after 4 ms (the lower-priority thread ran on without parking): now.
-    if (__builtin_expect(g_b5Deferred, 0) && std::chrono::steady_clock::now() - g_b5DeferredAt > std::chrono::milliseconds(4))
-    {
-        ++g_eeB5.late;
-        syncCyclesToHostClock();
     }
     processDueDeadlines();
     const uint32_t timerInterrupts = m_pendingEeTimerInterrupts;
@@ -3764,7 +2652,6 @@ void EeScheduler::processDueDeadlines()
 
 void EeScheduler::processEvent(const EeEvent &event)
 {
-    b5trace::note(b5trace::kEvent, m_currentThreadId, static_cast<uint32_t>(event.type) << 24 | (event.id & 0xFFFFFFu));
     switch (event.type)
     {
     case EeEventType::Stop:
@@ -3911,9 +2798,7 @@ void EeScheduler::writeGuestU32(uint32_t address, uint32_t value)
 
 void EeScheduler::waitForEvent()
 {
-    b5trace::note(b5trace::kWait, 0);
     m_profileContext.store(nullptr, std::memory_order_relaxed);
-    g_b1ExecSite.store(3, std::memory_order_relaxed); // round B1b's watchdog (left at 3 until the next dispatch)
     std::unique_lock lock(m_eventMutex);
     if (!m_events.empty() || m_stopRequested.load(std::memory_order_acquire))
     {
@@ -4013,14 +2898,6 @@ void EeScheduler::updateNextDeadline()
 bool EeScheduler::hasReadyAtOrAbovePriority(int priority) const
 {
     const int last = std::clamp(priority, 0, kPriorityCount - 1);
-    if (__builtin_expect(g_ps2xB9Loop != 0u, 0))
-    {
-        // Round B9 (2): from the bitmap.
-        const int first = b9FirstReady();
-        const bool r = first >= 0 && first <= last;
-        ++g_eeB9.readyTests;
-        return r;
-    }
     for (int p = 0; p <= last; ++p)
     {
         if (!m_readyQueues[static_cast<size_t>(p)].empty())
@@ -4039,11 +2916,6 @@ void EeScheduler::syncCyclesToHostClock()
     if (!m_hostClockSync)
     {
         return;
-    }
-    if (g_b5Deferred)
-    {
-        g_b5Deferred = false; // round B5: a deferred park catch-up, done here
-        ++g_eeB5.applied;
     }
     const auto elapsed = std::chrono::steady_clock::now() - m_hostClockBase;
     // Round A9 sweep: the two 64-bit divisions (nanoseconds -> microseconds, then microsecondsToEeCycles' / 10^6) without
@@ -4099,7 +2971,6 @@ void EeScheduler::syncCyclesToHostClock()
             m_hostClockBase += std::chrono::microseconds((lag - maxLag) * 1000000ull / kEeClockHz);
             lag = maxLag;
         }
-        g_eeB7.synced += lag; // round B7
         while (lag != 0u)
         {
             const uint64_t step = std::min<uint64_t>(lag, kVBlankPeriodCycles);
@@ -4112,16 +2983,6 @@ void EeScheduler::syncCyclesToHostClock()
 void EeScheduler::idleWait()
 {
     assertExecutor();
-    // Round B5: a park's deferred catch-up is pending (a deadline fell due on the host clock): do it now and let the next
-    // checkpoint take the deadline, instead of waiting (the wait below looks only at host deadlines still ahead: an overdue one
-    // would cost the full 1 ms).
-    if (__builtin_expect(g_b5Deferred, 0))
-    {
-        ++g_eeB5.idle;
-        syncCyclesToHostClock();
-        flagCheckpoint(10);
-        return;
-    }
     if (!m_hostClockSync || !m_pendingInvocations.empty() || m_pendingEeTimerInterrupts != 0u)
     {
         ++n5stat::idleRet[!m_hostClockSync ? 0 : !m_pendingInvocations.empty() ? 1 : 2];
@@ -4384,8 +3245,6 @@ int EeScheduler::s17Checkpoint() noexcept
     };
     if (m_s17Depth != 0)
         return no(7, nullptr);
-    if (m_activeCarrier != nullptr)
-        return no(9, nullptr); // round B1: a carried thread's checkpoints yield to the dispatcher instead
     GuestThread *home = currentThread();
     if (!home || std::this_thread::get_id() != m_executorThread)
         return no(2, nullptr);
@@ -4444,8 +3303,6 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
     int bail = -1;
     auto pushInvocation = [this](GuestThread &owner)
     {
-        if (b8Push(owner)) // round B8: a host-form interrupt into the thread's slot
-            return true;
         const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
         const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
         GuestInvocation &invocation = owner.invocations.emplace_back(std::move(m_pendingInvocations.front()));
@@ -4457,7 +3314,6 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
             s17Note(6, invocation.context.pc);
             s17NotePc(127u << 25 | (invocation.context.pc & 0x1FFFFFFu));
         }
-        return false;
     };
     auto handOverVu0 = [this](GuestThread &running, R5900Context &context)
     {
@@ -4482,7 +3338,6 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
         m_rescheduleRequested = false;
         m_timeSliceExpired = false;
     }
-    B10_ROUND(2, 1, b10Pick2); // round B10: the switch's pick at once when the loop's first top would do nothing
     for (;;)
     {
         if (m_stopRequested.load(std::memory_order_relaxed))
@@ -4491,14 +3346,11 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
             break;
         }
         processPendingEvents();
-        if (__builtin_expect(m_b10Hook, 0))
-            b10Top(); // round B10's counts
         if (m_stopRequested.load(std::memory_order_relaxed))
         {
             bail = 1;
             break;
         }
-    b10Pick2: // round B10
         if (m_currentThreadId == 0)
         {
             const GuestThread *h = thread(homeId); // (looked up: a nested thread may terminate and delete it)
@@ -4508,8 +3360,6 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
                 break;
             }
             GuestThread *next = selectReady();
-            if (__builtin_expect(m_b10Hook, 0))
-                b10Pick(next, homeId); // round B10
             if (!next)
             {
                 bail = 2;
@@ -4529,8 +3379,6 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
         GuestThread *running = currentThread();
         if (running->resumeCompletion)
         {
-            if (__builtin_expect(running->b8State != 0u, 0))
-                b8Materialize(*running, 2); // round B8: the record form runs it on the invocation's context
             auto completion = std::move(running->resumeCompletion);
             running->resumeCompletion = {};
             try
@@ -4544,25 +3392,10 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
             m_clock.transferred = false;
             if (m_currentThreadId == 0)
             {
-                B10_ROUND(2, 3, b10Pick2);
                 continue;
             }
             running = currentThread();
         }
-        if (__builtin_expect(running->b8State != 0u, 0))
-        {
-            if (g_ps2xB9Loop != 0u) // round B9 (as run())
-            {
-                if (b9Dispatch(*running, 2, false) == 0)
-                {
-                    B10_ROUND(2, 2, b10Pick2); // round B10
-                    continue;
-                }
-            }
-            else if (b8Dispatch(*running, 2))
-                continue;
-        }
-    b9Own2: // round B9: a delivery done in this turn goes on here
         if (running->id == homeId && running->invocations.empty())
         {
             // run() would dispatch the home thread at its checkpoint's pc now (after the handlers queued for it).
@@ -4573,9 +3406,7 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
                     bail = 3; // (part 4: no handler run nested either)
                     break;
                 }
-                if (pushInvocation(*running) && g_ps2xB9Loop != 0u && b9AfterPush(*running, 2) != 0)
-                    goto b9Own2;
-                B10_ROUND(2, 2, b10Pick2); // round B10
+                pushInvocation(*running);
                 continue;
             }
             if (checkpointDue(kGuestDispatchCycles))
@@ -4586,8 +3417,7 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
         }
         R5900Context &context = running->activeContext();
         m_profileContext.store(&context, std::memory_order_relaxed);
-        const bool carriedOwn = running->carrier != nullptr && running->invocations.empty(); // round B1 (as run())
-        if (!carriedOwn && context.pc == 0u)
+        if (context.pc == 0u)
         {
             if (!running->invocations.empty())
             {
@@ -4611,18 +3441,14 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
             }
             makeDormant(*running);
             m_currentThreadId = 0;
-            B10_ROUND(2, 3, b10Pick2);
             continue;
         }
         if (!m_pendingInvocations.empty() && running->invocations.empty())
         {
-            if (pushInvocation(*running) && g_ps2xB9Loop != 0u && b9AfterPush(*running, 2) != 0)
-                goto b9Own2;
-            B10_ROUND(2, 2, b10Pick2); // round B10
+            pushInvocation(*running);
             continue;
         }
-        const bool carried = carriedOwn || (running->invocations.empty() && claimCarrier(*running, context));
-        if (!carried && !m_runtime.hasFunction(context.pc))
+        if (!m_runtime.hasFunction(context.pc))
         {
             if (!running->invocations.empty())
                 context.pc = 0u;
@@ -4634,12 +3460,10 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
             }
             continue;
         }
-        PS2Runtime::RecompiledFunction function = carried ? nullptr : m_runtime.lookupFunction(context.pc);
+        PS2Runtime::RecompiledFunction function = m_runtime.lookupFunction(context.pc);
         if (checkpointDue(kGuestDispatchCycles))
             continue;
-        const EeHostIrq *const hostIrq = (!carried && __builtin_expect(g_ps2xB7Irq != 0u, 0)) ? b7Find(*running, context) : nullptr; // round B7
-        if (!hostIrq)
-            handOverVu0(*running, context);
+        handOverVu0(*running, context);
         try
         {
             m_insideInterrupt = !running->invocations.empty() && running->invocations.back().kind == GuestInvocationKind::Interrupt;
@@ -4651,14 +3475,14 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
                 // Round N5: a nested thread's time, taken out of the home thread's run around it (run() above).
                 const uint64_t t0 = ps2_stats::nowUs(), n0 = n5stat::nestedUs;
                 const uint32_t tid = static_cast<uint32_t>(running->id) & 31u;
-                B1_INVOKE();
+                function(m_rdram, &context, &m_runtime);
                 const uint64_t d = ps2_stats::nowUs() - t0;
                 n5stat::us[tid] += d - (n5stat::nestedUs - n0);
                 ++n5stat::runs[tid];
                 n5stat::nestedUs = n0 + d;
             }
             else
-                B1_INVOKE();
+                function(m_rdram, &context, &m_runtime);
         }
         catch (const EeDispatcherTransfer &)
         {
@@ -4673,7 +3497,6 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
             m_rescheduleRequested = false;
             m_timeSliceExpired = false;
         }
-        B10_ROUND(2, 0, b10Pick2); // round B10
     }
     --m_s17Depth;
     m_xferThrowDepth = saveThrow;
@@ -4699,920 +3522,4 @@ int EeScheduler::s17Nest(GuestThread &home) noexcept
     m_insideInterrupt = false;
     updateGate();
     return 0;
-}
-
-// Round B3: a park / switch yield inside a carrier* call: the dispatcher never answers "unwind" to it (pinned).
-void EeScheduler::carrierYieldPinned()
-{
-    EeHostCarrier &c = *m_activeCarrier;
-    ++c.pinned;
-    (void)carrierYield(1);
-    --c.pinned;
-}
-
-bool EeScheduler::carrierCallable() const noexcept
-{
-    if (m_activeCarrier == nullptr || m_currentThreadId == 0 || m_insideInterrupt)
-        return false;
-    const auto it = m_threads.find(m_currentThreadId);
-    return it != m_threads.end() && it->second.carrier == m_activeCarrier && it->second.invocations.empty();
-}
-
-// Round B3: WaitSema in place (waitSemaphore's records; blockCurrentOrReturn's park, the yield pinned).
-bool EeScheduler::carrierWaitSema(int id, int &result)
-{
-    if (!carrierCallable())
-    {
-        ++g_eeB3Sync.refused;
-        return false;
-    }
-    ++g_eeB3Sync.calls[0];
-    GuestThread *self = currentThread();
-    R5900Context &ctx = self->context;
-    EeSemaphore *object = semaphore(id);
-    if (!object)
-    {
-        result = KE_UNKNOWN_SEMID;
-        setReturnS32(&ctx, result);
-        return true;
-    }
-    if (object->count != 0)
-    {
-        --object->count;
-        result = id;
-        setReturnS32(&ctx, id);
-        publishSnapshot();
-        return true;
-    }
-    object->waiters.push_back(self->id);
-    parkCurrent(EeWaitState{EeWaitReason::Semaphore, EeSemaphoreWait{id}});
-    ++g_eeB3Sync.yielded[0];
-    carrierYieldPinned();
-    result = static_cast<int32_t>(getRegU32(&ctx, 2)); // makeReady's result (the id, or the wait's release / deletion)
-    return true;
-}
-
-// Round B3: SignalSema in place (signalSemaphore, then transferIfRequested's switch as a pinned yield).
-bool EeScheduler::carrierSignalSema(int id, int &result)
-{
-    if (!carrierCallable())
-    {
-        ++g_eeB3Sync.refused;
-        return false;
-    }
-    ++g_eeB3Sync.calls[1];
-    GuestThread *self = currentThread();
-    R5900Context &ctx = self->context;
-    result = signalSemaphore(id, false);
-    setReturnS32(&ctx, result);
-    if (m_rescheduleRequested)
-    {
-        enqueueReady(*self, true);
-        m_currentThreadId = 0;
-        m_rescheduleRequested = false;
-        m_timeSliceExpired = false;
-        publishSnapshot();
-        ++g_eeB3Sync.yielded[1];
-        carrierYieldPinned();
-    }
-    return true;
-}
-
-bool EeScheduler::carrierPollSema(int id, int &result)
-{
-    if (!carrierCallable())
-    {
-        ++g_eeB3Sync.refused;
-        return false;
-    }
-    ++g_eeB3Sync.calls[2];
-    result = pollSemaphore(id);
-    setReturnS32(&currentThread()->context, result);
-    return true;
-}
-
-// Round B3: SleepThread in place (sleepCurrent; the stub's KE_OK after the wake).
-bool EeScheduler::carrierSleep(int &result)
-{
-    if (!carrierCallable())
-    {
-        ++g_eeB3Sync.refused;
-        return false;
-    }
-    ++g_eeB3Sync.calls[3];
-    GuestThread *self = currentThread();
-    R5900Context &ctx = self->context;
-    if (self->wakeupCount != 0u)
-    {
-        --self->wakeupCount;
-        result = KE_OK;
-        setReturnS32(&ctx, KE_OK);
-        return true;
-    }
-    parkCurrent(EeWaitState{EeWaitReason::Sleep, std::monostate{}});
-    ++g_eeB3Sync.yielded[3];
-    carrierYieldPinned();
-    result = KE_OK;
-    setReturnS32(&ctx, KE_OK);
-    return true;
-}
-
-// Round B3: WakeupThread in place (wakeupThread, then transferIfRequested's switch as a pinned yield).
-bool EeScheduler::carrierWakeup(int id, int &result)
-{
-    if (!carrierCallable())
-    {
-        ++g_eeB3Sync.refused;
-        return false;
-    }
-    ++g_eeB3Sync.calls[4];
-    GuestThread *self = currentThread();
-    R5900Context &ctx = self->context;
-    result = wakeupThread(id, false);
-    setReturnS32(&ctx, result);
-    if (m_rescheduleRequested)
-    {
-        enqueueReady(*self, true);
-        m_currentThreadId = 0;
-        m_rescheduleRequested = false;
-        m_timeSliceExpired = false;
-        publishSnapshot();
-        ++g_eeB3Sync.yielded[4];
-        carrierYieldPinned();
-    }
-    return true;
-}
-
-// Round B6 (docs/decomp_b6.md): the wakes of an ios receive's sender list, made by the receiver (see the header).
-bool EeScheduler::carrierWakeList(const int *ids, int n, int *results, bool &yielded)
-{
-    yielded = false;
-    if (!carrierCallable())
-    {
-        ++g_eeB3Sync.refused;
-        return false;
-    }
-    GuestThread *self = currentThread();
-    for (int i = 0; i < n; ++i)
-        results[i] = wakeupThread(ids[i], false);
-    if (m_rescheduleRequested)
-    {
-        enqueueReady(*self, true);
-        m_currentThreadId = 0;
-        m_rescheduleRequested = false;
-        m_timeSliceExpired = false;
-        publishSnapshot();
-        yielded = true;
-        carrierYieldPinned();
-    }
-    return true;
-}
-
-// Round B4 (docs/decomp_b4.md): the dispatcher's loop on the carrier that yields (b4fast). A carrier that yields (why 0: a
-// checkpoint that must reach the scheduler, its thread still running; 1: a park or a switch, its thread no longer current)
-// runs run()'s loop right here on its own host thread, which holds the baton and is the executor while it does (its
-// m_executorThread, host stack floor, guest jumps' serial are installed): the events taken where run() takes them, the
-// interrupt handlers queued on the thread run() would queue them on and run as generated code here, the woken threads
-// picked by priority, the shared VU0 registers handed over as run() hands them (S17's nested dispatch, for carriers).
-//  - The loop picks this carrier's own thread at its own context (run() would resume this carrier there): the thread goes
-//    on in place, no hand-over at all (0).
-//  - It picks another carried thread (SOTC_B4_MODE=2, the default with the Vita's semaphore baton): the baton goes straight
-//    to that carrier, with its executor identity installed as resumeCarrier installs it, and this carrier waits until a
-//    loop picks its own thread again (whoever runs it then: another carrier's loop or the executor's run()): one hand-over a
-//    thread switch instead of two through the executor. SOTC_B4_MODE=1 (the nested form): that carrier is resumed from
-//    here and yields back here; resumed so, its own yields run the loop only until it would run another thread, which goes
-//    back to the front of its queue for this loop to pick.
-//  - Where run() would wait for an event (no thread ready), the next thread runs as generated code (run() runs it on the
-//    executor, where S17 nests the game thread's checkpoints), the yielding thread stopped being ready or waiting
-//    (suspended, deleted), at the stop, with the switch off or the carrier handed back, or with less than 192 KB of host
-//    stack left: the baton goes back to the executor exactly as before (-1), with the scheduler's state as run() would have
-//    it at that point of its loop, and run() goes on from there.
-// The decisions are run()'s own, in its order; what differs is only which host thread runs them.
-uint32_t g_ps2xB4Mode = 2u;
-
-int EeScheduler::carrierNest(EeHostCarrier &c, int why)
-{
-    if (*c.gate == 0u || c.unwind || c.ended || m_stopRequested.load(std::memory_order_relaxed))
-    {
-        ++g_eeB4.bailed[3];
-        return -1;
-    }
-    if (reinterpret_cast<uintptr_t>(__builtin_frame_address(0)) < m_runtime.m_hostStackFloor + 192u * 1024u)
-    {
-        ++g_eeB4.bailed[4];
-        return -1;
-    }
-    // SOTC_B4_MODE=3 (self only): only a checkpoint's loop, and only until it would run another thread (which the executor
-    // then runs as before): what goes on in place is the thread's own checkpoints that only ran events / handlers.
-    const bool selfOnly = g_ps2xB4Mode == 3u;
-    if (selfOnly && why != 0)
-        return -1;
-    const int homeId = c.threadId;
-    const int w = why != 0 ? 1 : 0;
-    // The direct hand-over needs the semaphore baton (a carrier waits on its own semaphore whoever wakes it).
-    const bool direct = g_ps2xB4Mode == 2u && (c.sema || c.co); // round T1b: or the coroutines' switch
-    // Nested form, resumed from a nested loop (another carrier's, or S17's on the executor): only the events, the handlers
-    // queued on this thread and this thread again; the first other thread goes back to that loop.
-    const bool local = m_s17Depth != 0 || selfOnly;
-    ++g_eeB4.nests[w];
-    b5trace::note(b5trace::kNest, homeId, static_cast<uint32_t>(why));
-    if (local)
-        ++g_eeB4.local;
-    EeHostCarrier *const self = m_activeCarrier;
-    m_activeCarrier = nullptr; // this host thread is the dispatcher now
-    const int saveThrow = m_xferThrowDepth;
-    const uint32_t saveSerial = m_runtime.m_guestJumpSerial;
-    const int saveDepth = m_s17Depth;
-    m_xferThrowDepth = 0; // (the carrier's frames that cannot return are below: the nested threads' are their own)
-    ++m_s17Depth;
-    int bail = -1;
-    EeHostCarrier *to = nullptr; // the direct hand-over's carrier
-    auto pushInvocation = [this](GuestThread &owner)
-    {
-        if (b8Push(owner)) // round B8: a host-form interrupt into the thread's slot
-            return true;
-        const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
-        const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
-        GuestInvocation &invocation = owner.invocations.emplace_back(std::move(m_pendingInvocations.front()));
-        m_pendingInvocations.pop_front();
-        if (needsStack)
-            SET_GPR_U32(&invocation.context, 29, stackTop);
-        b5trace::note(b5trace::kPush, owner.id, invocation.context.pc);
-        return false;
-    };
-    auto handOverVu0 = [this](GuestThread &running, R5900Context &context)
-    {
-        static const bool sharedVu0 = std::getenv("PS2X_VU0_PER_THREAD") == nullptr;
-        if (!sharedVu0)
-            return;
-        const Vu0OwnerKey key{m_currentThreadId, running.invocations.size(), running.invocations.empty() ? 0u : running.invocations.back().sequence};
-        if (!m_vu0OwnerValid || !(key == m_vu0Owner))
-        {
-            flushVu0Owner();
-            loadGlobalVu0(context);
-            m_vu0Owner = key;
-            m_vu0OwnerValid = true;
-        }
-    };
-    // As run() after the function returned (where the yield hands the baton back to it).
-    processPendingEvents();
-    if (m_rescheduleRequested && m_currentThreadId != 0)
-    {
-        enqueueReady(*currentThread(), !m_timeSliceExpired);
-        m_currentThreadId = 0;
-        m_rescheduleRequested = false;
-        m_timeSliceExpired = false;
-    }
-    B10_ROUND(1, 1, b10Pick1); // round B10: the switch's pick at once when the loop's first top would do nothing
-    for (;;)
-    {
-        if (m_stopRequested.load(std::memory_order_relaxed))
-        {
-            bail = 1;
-            break;
-        }
-        processPendingEvents();
-        if (__builtin_expect(m_b10Hook, 0))
-            b10Top(); // round B10's counts
-        if (m_stopRequested.load(std::memory_order_relaxed))
-        {
-            bail = 1;
-            break;
-        }
-    b10Pick1: // round B10
-        if (m_currentThreadId == 0)
-        {
-            const GuestThread *h = thread(homeId);
-            // (a parked thread waits here while the others run; suspended / deleted: run() takes over)
-            if (!h || (h->status != EeThreadStatus::Ready && h->status != EeThreadStatus::Waiting))
-            {
-                bail = 0;
-                break;
-            }
-            GuestThread *next = selectReady();
-            if (__builtin_expect(m_b10Hook, 0))
-                b10Pick(next, homeId); // round B10
-            if (!next)
-            {
-                bail = 2; // (run() would wait for an event here, or start a pending invocation's owner: the executor does)
-                break;
-            }
-            if (next->id != homeId && local)
-            {
-                enqueueReady(*next, true);
-                bail = 6;
-                break;
-            }
-            if (next->id != homeId && next->carrier == nullptr)
-            {
-                // A thread that runs as generated code (t12, a carrier handed back, b3threads off): put back where it was
-                // (the front of its queue) and run() takes it on the executor, as before (S17 nests the game thread's
-                // checkpoints there; nested here they would unwind).
-                enqueueReady(*next, true);
-                bail = 5;
-                break;
-            }
-            makeRunning(*next);
-        }
-        GuestThread *running = currentThread();
-        if (running->resumeCompletion)
-        {
-            if (__builtin_expect(running->b8State != 0u, 0))
-                b8Materialize(*running, 2); // round B8: the record form runs it on the invocation's context
-            auto completion = std::move(running->resumeCompletion);
-            running->resumeCompletion = {};
-            try
-            {
-                const ThrowScope noReturn(*this);
-                completion(running->activeContext());
-            }
-            catch (const EeDispatcherTransfer &)
-            {
-            }
-            m_clock.transferred = false;
-            if (m_currentThreadId == 0)
-            {
-                B10_ROUND(1, 3, b10Pick1);
-                continue;
-            }
-            running = currentThread();
-        }
-        if (__builtin_expect(running->b8State != 0u, 0))
-        {
-            if (g_ps2xB9Loop != 0u) // round B9 (as run())
-            {
-                if (b9Dispatch(*running, 1, false) == 0)
-                {
-                    B10_ROUND(1, 2, b10Pick1); // round B10
-                    continue;
-                }
-            }
-            else if (b8Dispatch(*running, 1))
-                continue;
-        }
-    b9Own1: // round B9: a delivery done in this turn goes on here
-        if (running->id == homeId && running->invocations.empty())
-        {
-            // run() would resume this carrier now (after the handlers queued for its thread).
-            if (!m_pendingInvocations.empty())
-            {
-                if (pushInvocation(*running) && g_ps2xB9Loop != 0u && b9AfterPush(*running, 1) != 0)
-                    goto b9Own1;
-                B10_ROUND(1, 2, b10Pick1); // round B10
-                continue;
-            }
-            if (running->carrier != &c)
-            {
-                bail = 3; // (not this carrier's any more: run() takes it)
-                break;
-            }
-            if (checkpointDue(kGuestDispatchCycles))
-                continue;
-            handOverVu0(*running, running->context);
-            m_profileContext.store(&running->context, std::memory_order_relaxed);
-            break;
-        }
-        R5900Context &context = running->activeContext();
-        m_profileContext.store(&context, std::memory_order_relaxed);
-        const bool carriedOwn = running->carrier != nullptr && running->invocations.empty();
-        if (!carriedOwn && context.pc == 0u)
-        {
-            if (!running->invocations.empty())
-            {
-                if (m_vu0OwnerValid && m_vu0Owner.threadId == running->id && m_vu0Owner.depth == running->invocations.size())
-                    flushVu0Owner();
-                GuestInvocation completed = std::move(running->invocations.back());
-                running->invocations.pop_back();
-                b5trace::note(b5trace::kPop, running->id, 1u);
-                if (completed.onComplete)
-                {
-                    try
-                    {
-                        const ThrowScope noReturn(*this);
-                        completed.onComplete(completed.context, running->activeContext());
-                    }
-                    catch (const EeDispatcherTransfer &)
-                    {
-                    }
-                    m_clock.transferred = false;
-                }
-                continue;
-            }
-            makeDormant(*running);
-            m_currentThreadId = 0;
-            B10_ROUND(1, 3, b10Pick1);
-            continue;
-        }
-        if (!m_pendingInvocations.empty() && running->invocations.empty())
-        {
-            if (pushInvocation(*running) && g_ps2xB9Loop != 0u && b9AfterPush(*running, 1) != 0)
-                goto b9Own1;
-            B10_ROUND(1, 2, b10Pick1); // round B10
-            continue;
-        }
-        const bool carried = carriedOwn || (running->invocations.empty() && claimCarrier(*running, context));
-        if (!carried && !m_runtime.hasFunction(context.pc))
-        {
-            if (!running->invocations.empty())
-                context.pc = 0u;
-            else
-            {
-                m_runtime.reportMissingFunction(m_rdram, &context, context.pc, context.pc, PS2Runtime::GuestBranchKind::DirectJump, "EE scheduler (B4)");
-                makeDormant(*running);
-                m_currentThreadId = 0;
-            }
-            continue;
-        }
-        PS2Runtime::RecompiledFunction function = carried ? nullptr : m_runtime.lookupFunction(context.pc);
-        if (checkpointDue(kGuestDispatchCycles))
-            continue;
-        const EeHostIrq *const hostIrq = (!carried && __builtin_expect(g_ps2xB7Irq != 0u, 0)) ? b7Find(*running, context) : nullptr; // round B7
-        if (!hostIrq)
-            handOverVu0(*running, context);
-        if (carried && direct && (running->carrier->sema || running->carrier->co))
-        {
-            // run() would resume that carrier now: the baton goes straight to it (below).
-            m_insideInterrupt = false;
-            m_unwinding = false;
-            m_clock.transferred = false;
-            updateGate();
-            to = running->carrier;
-            break;
-        }
-        ++g_eeB4.runs;
-        if (carried)
-            ++g_eeB4.carrierRuns;
-        else if (!running->invocations.empty())
-            ++g_eeB4.handlers;
-        try
-        {
-            m_insideInterrupt = !running->invocations.empty() && running->invocations.back().kind == GuestInvocationKind::Interrupt;
-            m_unwinding = false;
-            m_clock.transferred = false;
-            updateGate();
-            B1_INVOKE();
-        }
-        catch (const EeDispatcherTransfer &)
-        {
-        }
-        m_insideInterrupt = false;
-        m_clock.transferred = false;
-        processPendingEvents();
-        if (m_rescheduleRequested && m_currentThreadId != 0)
-        {
-            enqueueReady(*currentThread(), !m_timeSliceExpired);
-            m_currentThreadId = 0;
-            m_rescheduleRequested = false;
-            m_timeSliceExpired = false;
-        }
-        B10_ROUND(1, 0, b10Pick1); // round B10
-    }
-    m_s17Depth = saveDepth;
-    m_unwinding = false;
-    m_clock.transferred = false;
-    m_insideInterrupt = false;
-#if defined(__vita__)
-    if (to)
-    {
-        // The direct hand-over: this carrier's state kept (as resumeCarrier keeps it after a yield), the next carrier's
-        // executor identity installed (as resumeCarrier installs it), its semaphore signalled; this carrier then waits on
-        // its own until a loop picks its thread again and installs its identity the same way.
-        ++g_eeB4.handoffs;
-        EeHostCarrier &n = *to;
-        b5trace::note(b5trace::kHandover, n.threadId, static_cast<uint32_t>(homeId));
-        t1cdiag::note(3, homeId, n.threadId, n.site.load(std::memory_order_relaxed), c.co);
-        c.throwDepth = saveThrow;
-        c.jumpSerial = saveSerial;
-        m_xferThrowDepth = n.throwDepth;
-        m_runtime.m_guestJumpSerial = n.jumpSerial;
-        m_executorThread = n.hostId;
-        m_runtime.m_hostStackFloor = n.floor;
-        if (m_runtime.m_noCheckFloor != UINTPTR_MAX)
-            m_runtime.m_noCheckFloor = n.floor;
-        m_activeCarrier = &n;
-        ++n.stats->resumes;
-        n.carrierTurn = true;
-        c.carrierTurn = false;
-        c.site.store(3, std::memory_order_relaxed);
-        c.passes.fetch_add(1, std::memory_order_relaxed);
-#if PS2X_T1CO
-        if (c.co)
-        {
-            // Round T1b: the direct hand-over as one stack switch (this carrier's stack saved, the next one's resumed).
-            ++g_eeT1Co.direct;
-            const uint8_t who = b5trace::t_who;
-            c.carrierWaiting.store(1, std::memory_order_relaxed);
-            t1coSwitch(&c.coSp, n.coSp);
-            c.carrierWaiting.store(0, std::memory_order_relaxed);
-            b5trace::t_who = who;
-            c.site.store(1, std::memory_order_relaxed);
-            return c.unwind ? 1 : 0;
-        }
-#endif
-        std::atomic_thread_fence(std::memory_order_seq_cst);
-        sceKernelSignalSema(n.semCarrier, 1);
-        c.carrierWaiting.store(1, std::memory_order_relaxed);
-        sceKernelWaitSema(c.semCarrier, 1, nullptr);
-        c.carrierWaiting.store(0, std::memory_order_relaxed);
-        std::atomic_thread_fence(std::memory_order_seq_cst);
-        c.site.store(1, std::memory_order_relaxed);
-        return c.unwind ? 1 : 0;
-    }
-#endif
-    m_xferThrowDepth = saveThrow;
-    m_runtime.m_guestJumpSerial = saveSerial;
-    m_activeCarrier = self;
-    if (bail >= 0)
-    {
-        // The executor takes over from here: the baton goes back (the yield's hand-over) and its run() goes on where this
-        // loop stopped (after a dispatch / at its loop's top), as after the unwind.
-        ++g_eeB4.bailed[bail];
-        b5trace::note(b5trace::kBail, homeId, static_cast<uint32_t>(bail));
-        if (m_currentThreadId != 0 && m_currentThreadId != homeId)
-        {
-            enqueueReady(*currentThread(), true);
-            m_currentThreadId = 0;
-        }
-        return -1;
-    }
-    ++g_eeB4.goOn[w];
-    b5trace::note(b5trace::kGoOn, homeId);
-    updateGate();
-    return 0;
-}
-
-// Round B7 (docs/decomp_b7.md): the host interrupt handlers. The dispatcher pushes a queued handler invocation onto the thread it
-// picks, charges the dispatch checkpoint and runs the invocation's context at the handler's entry (B1_INVOKE); then (pc 0 on
-// return) the reschedule and, at the thread's next dispatch, the pop. With b7irq the run itself is the handler's host function
-// when it has one: the same invocation record, the same charges, pop and reschedule; no VU0 hand-over (no handler touches a VU0
-// register: the hand-over and the pop's flush would move the same values back and forth). A handler already started (resumed
-// at a label after an unwind) or a path the host form does not cover (accept) runs as generated code.
-const EeHostIrq *EeScheduler::b7Find(const GuestThread &running, const R5900Context &context) noexcept
-{
-    if (running.invocations.empty())
-        return nullptr;
-    const GuestInvocation &top = running.invocations.back();
-    if (top.kind != GuestInvocationKind::Interrupt || &top.context != &context)
-        return nullptr;
-    if (context.pc == 0u || getRegU32(&context, 31) != 0u) // not at its entry (ra is 0 until the handler's first call)
-        return nullptr;
-    for (int i = 0; i < m_hostIrqCount; ++i)
-        if (m_hostIrq[i].pc == context.pc)
-        {
-            if (m_hostIrq[i].accept && !m_hostIrq[i].accept(m_rdram))
-            {
-                ++g_eeB7.guest[i];
-                return nullptr;
-            }
-            return &m_hostIrq[i];
-        }
-    ++g_eeB7.other;
-    return nullptr;
-}
-
-void EeScheduler::b7RunIrq(const EeHostIrq &spec, GuestThread &running, R5900Context &context)
-{
-    (void)running;
-    ++g_eeB7.host[&spec - m_hostIrq];
-    spec.fn(*this, m_rdram, &context, &m_runtime);
-}
-
-// Round B8 (docs/decomp_b8.md): the deliveries of host-form interrupts without an invocation record.
-//
-// The record form (run(), carrierNest, s17Nest): a queued handler invocation is pushed onto the thread the dispatcher runs
-// (when that thread has none); the loop goes round (its top: the events); the thread's next dispatch charges the dispatch
-// checkpoint (a checkpoint due: round again) and runs the handler (B7: its host function) with the interrupt flag up and the
-// gate set, then the events and the reschedule; the dispatch after that pops the completed invocation (the VU0 owner's flush
-// test) and the loop goes round again before the thread's own code. b8sched keeps every one of those steps in its place and
-// drops what only the record needed: the invocation moves into the thread's slot instead of its record vector (b8Push), the
-// run is the host function called by the dispatcher itself on the slot's context (b8Dispatch, b8State 1), the pop is the
-// flush test alone (b8Dispatch, b8State 2). The slot is the record for every reader that matters: the loops' "has an
-// invocation" tests (b8State), the snapshot's depth, a thread made dormant (cleared).
-bool EeScheduler::b8Push(GuestThread &owner)
-{
-    if (__builtin_expect(g_ps2xB8Sched == 0u || g_ps2xB7Irq == 0u, 1))
-        return false;
-    GuestInvocation &front = m_pendingInvocations.front();
-    if (front.kind != GuestInvocationKind::Interrupt || front.onComplete || owner.id <= 0 || owner.id >= kB8Slots ||
-        !owner.invocations.empty() || owner.b8State != 0u || front.context.pc == 0u || getRegU32(&front.context, 31) != 0u)
-        return false;
-    int idx = -1;
-    for (int i = 0; i < m_hostIrqCount; ++i)
-        if (m_hostIrq[i].pc == front.context.pc)
-        {
-            idx = i;
-            break;
-        }
-    if (idx < 0)
-        return false;
-    GuestInvocation *&slot = m_b8Slot[owner.id];
-    if (!slot)
-        slot = new GuestInvocation;
-    // As the record's push: its stack top from the thread's depth (0), taken before the move.
-    const bool needsStack = getRegU32(&front.context, 29) == 0u;
-    const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
-    *slot = std::move(front);
-    m_pendingInvocations.pop_front();
-    if (needsStack)
-        SET_GPR_U32(&slot->context, 29, stackTop);
-    owner.b8State = 1u;
-    owner.b8Irq = static_cast<uint8_t>(idx);
-    b5trace::note(b5trace::kPush, owner.id, slot->context.pc);
-    ++g_eeB8.pushed;
-    return true;
-}
-
-// The slot back into the record it stands for (pushed as the record form would hold it at this point); the record path goes on.
-void EeScheduler::b8Materialize(GuestThread &thread, int why)
-{
-    GuestInvocation &slot = *m_b8Slot[thread.id];
-    thread.invocations.emplace_back(std::move(slot));
-    thread.b8State = 0u;
-    ++g_eeB8.materialized[why & 3];
-}
-
-// The record form's two dispatches of a slot-held invocation (site: 0 run(), 1 carrierNest, 2 s17Nest). True: done, the loop
-// goes round (as after the record's dispatch / pop); false: the slot became its record, the caller's record path runs now.
-bool EeScheduler::b8Dispatch(GuestThread &running, int site)
-{
-    GuestInvocation &inv = *m_b8Slot[running.id];
-    if (running.b8State == 2u)
-    {
-        // The pop: the VU0 owner's flush as the pop calls it (flushVu0Owner: the owner is this record when its depth and
-        // sequence match), no completion (interrupts have none).
-        if (m_vu0OwnerValid && m_vu0Owner.threadId == running.id && m_vu0Owner.depth == running.invocations.size() + 1u)
-        {
-            m_vu0OwnerValid = false;
-            if (m_vu0Owner.sequence == inv.sequence)
-                saveGlobalVu0(inv.context);
-        }
-        running.b8State = 0u;
-        b5trace::note(b5trace::kPop, running.id, static_cast<uint32_t>(site));
-        ++g_eeB8.popped;
-        return true;
-    }
-    // The run. A path the host form does not take (b7irq off now, the GS handler with another callback) runs the record.
-    const EeHostIrq &spec = m_hostIrq[running.b8Irq];
-    if (g_ps2xB7Irq == 0u || spec.pc != inv.context.pc || (spec.accept && !spec.accept(m_rdram)))
-    {
-        b8Materialize(running, 0);
-        return false;
-    }
-    if (checkpointDue(kGuestDispatchCycles))
-    {
-        ++g_eeB8.deferred;
-        return true;
-    }
-    if (site == 1)
-    {
-        ++g_eeB4.runs;
-        ++g_eeB4.handlers;
-    }
-    try
-    {
-        m_insideInterrupt = true;
-        if (site == 0)
-            m_guestExecuting.store(true, std::memory_order_relaxed);
-        m_unwinding = false;
-        m_clock.transferred = false;
-        updateGate();
-        if (site == 0 && g_eeDispatchProbe)
-            g_eeDispatchProbe(&inv.context, 0);
-        b7RunIrq(spec, running, inv.context);
-        if (site == 0)
-            m_guestExecuting.store(false, std::memory_order_relaxed);
-        m_insideInterrupt = false;
-        if (m_clock.transferred)
-        {
-            m_clock.transferred = false;
-            if (site == 0 && m_xferAudit)
-                updateGate();
-        }
-    }
-    catch (const EeDispatcherTransfer &)
-    {
-        if (site == 0)
-            m_guestExecuting.store(false, std::memory_order_relaxed);
-        m_insideInterrupt = false;
-        m_clock.transferred = false;
-    }
-    m_insideInterrupt = false;
-    m_clock.transferred = false;
-    if (site == 0 && g_eeDispatchProbe)
-        g_eeDispatchProbe(&inv.context, m_currentThreadId == running.id ? 1 : 2);
-    ++g_eeB8.ran;
-    if (inv.context.pc != 0u)
-        b8Materialize(running, 1);
-    else
-        running.b8State = 2u;
-    processPendingEvents();
-    if (m_rescheduleRequested && m_currentThreadId != 0)
-    {
-        enqueueReady(*currentThread(), !m_timeSliceExpired);
-        m_currentThreadId = 0;
-        m_rescheduleRequested = false;
-        m_timeSliceExpired = false;
-    }
-    return true;
-}
-
-// Round B8 (2): a timer register read on a carrier closed the gate (PS2Memory::flushEeTimers, after the clock's sync). The next
-// checkpoint's slow path would only sync again and set the gate (B7's "below the slice" outcome); set here, the gate is the
-// same absolute cycle: the timers' slack counts down from this sync by the cycles charged since, the deadline and the slice
-// end are absolute, the IOP is out of a carrier's gate (B7). A pending flag, a latched timer interrupt or a deadline already
-// due still close it (updateGate).
-void EeScheduler::b8Regate() noexcept
-{
-    if (g_ps2xB8Regate == 0u)
-        return;
-    if (m_activeCarrier == nullptr || g_ps2xB7Cp == 0u || std::this_thread::get_id() != m_executorThread)
-    {
-        ++g_eeB8.regateOff;
-        return;
-    }
-    ++g_eeB8.regate;
-    updateGate();
-}
-
-// Round B9 (docs/decomp_b9.md): the dispatcher's loop around a slot-held delivery, host-shaped.
-//
-// B8 kept the record form's turns: push (turn 1), run (turn 2), pop (turn 3), the thread's own path (turn 4); every turn
-// begins with the loop's top (the stop test, processPendingEvents, the pick when no thread runs). With b9loop the delivery
-// is one host call at the push point (b9AfterPush -> b9Dispatch): after each step the next turn's top is looked at where it
-// would run (b9SkipTop): when it would do nothing (b9Quiet), the turn's next step follows at once; when it would do
-// something (an event posted, a deadline due by cycles, a reschedule, the thread no longer running...) the loop goes round
-// as before and the slot's state (B8's 1 / 2) carries the delivery on at the thread's next dispatch, again through
-// b9Dispatch. So the steps, their order, the picks and the EE cycles are the record form's: only tops that do nothing are
-// left out. A top's work is decided by state the executor alone changes (between two steps nothing runs) and by flags other
-// host threads set (flagCheckpoint: an event, an invocation queued from elsewhere, the stop): a flag set after the test is
-// seen at the next top that runs, as one set a moment later would be in the record form.
-
-// The reason the next turn's top would not be a no-op (-1: it would be one). processPendingEvents' own fast test (nothing
-// flagged, no timer interrupt latched, no deadline due by cycles), its applyPendingPreemption (no reschedule asked), the
-// loops' stop tests, the pick (the thread still the running one) and the completion test (none to run).
-int EeScheduler::b9Quiet(const GuestThread &t) const noexcept
-{
-    if (m_stopRequested.load(std::memory_order_relaxed))
-        return 0;
-    if (m_checkpointPending.load(std::memory_order_relaxed))
-        return 1;
-    if (m_pendingEeTimerInterrupts != 0u)
-        return 2;
-    const uint64_t next = m_nextDeadlineCycle.load(std::memory_order_relaxed);
-    if (next != 0u && eeNow() >= next)
-        return 3;
-    if (m_rescheduleRequested)
-        return 4;
-    if (m_currentThreadId != t.id)
-        return 5;
-    if (t.resumeCompletion)
-        return 6;
-    return -1;
-}
-
-// The next turn's top at a skip point: true, it would do nothing and the caller takes the turn's step now.
-bool EeScheduler::b9SkipTop(GuestThread &t, int site)
-{
-    (void)site;
-    const int why = b9Quiet(t);
-    if (why >= 0)
-    {
-        ++g_eeB9.round[why];
-        return false;
-    }
-    ++g_eeB9.skipped;
-    return true;
-}
-
-// A slot just filled (b8Push, at the push point): when the run turn would not turn it into its record (B8's refusals: b7irq
-// off, another handler at the pc, the GS callback refused), the delivery goes on here. 1 / -1: the caller goes on with the
-// thread's own path (-1: the slot became its record there, as b8Dispatch's false), 0: the loop goes round.
-int EeScheduler::b9AfterPush(GuestThread &t, int site)
-{
-    const GuestInvocation &inv = *m_b8Slot[t.id];
-    const EeHostIrq &spec = m_hostIrq[t.b8Irq];
-    if (g_ps2xB7Irq == 0u || spec.pc != inv.context.pc || (spec.accept && !spec.accept(m_rdram)))
-    {
-        ++g_eeB9.round[7];
-        return 0;
-    }
-    return b9Dispatch(t, site, true);
-}
-
-// The slot's steps (B8's b8Dispatch: the run, the pop) each after a skipped top while the tops are quiet. topFirst: the
-// caller is a step past a top (the push); else the loop's top just ran. Returns as b9AfterPush.
-int EeScheduler::b9Dispatch(GuestThread &t, int site, bool topFirst)
-{
-    const bool fromPush = topFirst;
-    for (;;)
-    {
-        if (topFirst && !b9SkipTop(t, site))
-            return 0;
-        topFirst = true;
-        if (t.b8State == 2u)
-        {
-            b8Dispatch(t, site); // the pop (B8: always done)
-            if (!b9SkipTop(t, site))
-                return 0;
-            if (fromPush)
-                ++g_eeB9.merged;
-            return 1;
-        }
-        if (!b8Dispatch(t, site))
-        {
-            ++g_eeB9.afterRun[2];
-            return -1; // the record path, in this turn (as B8)
-        }
-        if (t.b8State != 2u)
-        {
-            ++g_eeB9.afterRun[t.b8State == 1u ? 0 : 2]; // deferred by the checkpoint / a run that unwound
-            return 0;
-        }
-        ++g_eeB9.afterRun[1];
-    }
-}
-
-void EeScheduler::b9MaskRebuild() noexcept
-{
-    for (uint32_t &w : m_b9Ready)
-        w = 0u;
-    for (int p = 0; p < kPriorityCount; ++p)
-        if (!m_readyQueues[static_cast<size_t>(p)].empty())
-            b9MaskSet(p);
-}
-
-int EeScheduler::b9FirstReady() const noexcept
-{
-    for (int w = 0; w < 4; ++w)
-        if (m_b9Ready[w] != 0u)
-            return w * 32 + __builtin_ctz(m_b9Ready[w]);
-    return -1;
-}
-
-// Round B10 (docs/decomp_b10.md): the thread switch without the dispatcher's loop top.
-//
-// Every switch went through a loop's top: after a run that parked / gave way / was preempted / ended (run() and both nests:
-// processPendingEvents and the reschedule test after the run, then `continue`), at a nest's entry (a carrier's switch yield,
-// an unwind S17 nests: processPendingEvents and the reschedule test as after a run, then the loop), after a completion or a
-// delivery whose handler made another thread the one to run (B9's "not running"), the loop went round: the stop test,
-// processPendingEvents, the stop test again, then the pick. Right after the after-run processPendingEvents that top does
-// nothing unless something came in between (a flag or a post, a timer interrupt latched, a deadline due by the cycles, a
-// reschedule still pending). With b10switch the pick and the next thread's dispatch follow at once when it would do nothing
-// (b10Quiet), and the loop goes round as before when it would not. So the steps (after-run settle, pick, dispatch, hand-over),
-// their order, the picks and the EE cycles are the record form's: only tops that do nothing are left out. With B4's direct
-// hand-over a carrier's park now goes: settle, pick, the next carrier's dispatch, the baton, in one pass.
-
-// The reason the top before the pick would not be a no-op (-1: it would be one). With no thread running,
-// processPendingEvents' fast path (nothing flagged, no timer interrupt latched, no deadline due by cycles) is
-// applyPendingPreemption alone, which does nothing without a reschedule pending; the loops' stop tests.
-int EeScheduler::b10Quiet() const noexcept
-{
-    if (m_stopRequested.load(std::memory_order_relaxed))
-        return 0;
-    if (m_checkpointPending.load(std::memory_order_relaxed))
-        return 1;
-    if (m_pendingEeTimerInterrupts != 0u)
-        return 2;
-    const uint64_t next = m_nextDeadlineCycle.load(std::memory_order_relaxed);
-    if (next != 0u && eeNow() >= next)
-        return 3;
-    if (m_rescheduleRequested)
-        return 4;
-    return -1;
-}
-
-// At a loop's `continue` (loop: 0 run() 1 carrierNest 2 S17's nest; where: see EeB10Stats): true, no thread runs and the top
-// would do nothing: the caller goes straight to its pick.
-bool EeScheduler::b10Skip(int loop, int where)
-{
-    if (m_currentThreadId != 0)
-        return false; // (not a switch: the running thread is dispatched again after the top)
-    const int why = b10Quiet();
-    if (why >= 0)
-    {
-        ++g_eeB10.round[why];
-        return false;
-    }
-    ++g_eeB10.skipped[loop][where];
-    m_b10From = loop + 1;
-    m_b10Hook = true;
-    return true;
-}
-
-// A loop's real top (after its processPendingEvents): a skipped top's pick not taken is dropped (the loop went elsewhere).
-void EeScheduler::b10Top() noexcept
-{
-    m_b10From = 0;
-    m_b10Hook = false;
-}
-
-// The pick after a skipped top (counted by what it took).
-void EeScheduler::b10Pick(const GuestThread *next, int homeId) noexcept
-{
-    if (m_b10From != 0)
-    {
-        ++g_eeB10.picked[!next ? 0 : next->id == homeId ? 1 : next->carrier != nullptr ? 2 : 3];
-        m_b10From = 0;
-    }
-    m_b10Hook = false;
 }

@@ -26,10 +26,6 @@ uint32_t a8InstallAdapters(PS2Runtime &runtime); // typed_a8_adapters.cpp (round
 uint32_t a9InstallAdapters(PS2Runtime &runtime); // typed_a9_adapters.cpp (round A9)
 uint32_t a10InstallAdapters(PS2Runtime &runtime); // typed_a10_adapters.cpp (round A10)
 uint32_t a11InstallAdapters(PS2Runtime &runtime); // typed_a11_adapters.cpp (round A11)
-uint32_t a12InstallAdapters(PS2Runtime &runtime); // typed_a12_adapters.cpp (round A12)
-uint32_t a13InstallAdapters(PS2Runtime &runtime); // typed_a13_adapters.cpp (round A13)
-uint32_t a14InstallAdapters(PS2Runtime &runtime); // typed_a14_adapters.cpp (round A14)
-#include "typed_a12_rt.h"
 #include "typed_a11_rt.h"
 
 namespace sotc_decomp
@@ -778,27 +774,8 @@ namespace sotc_decomp
                 std::cerr << "[a11] adapters installed over " << ::a11InstallAdapters(runtime) << " never-lifted functions" << std::endl;
             }
         }
-        // Round A12: likewise the never-lifted functions stage 12 typed (typed_a12_adapters.cpp). SOTC_A12AD=0: left out. A check
-        // build also wraps the twelve motion natives' slots (A12_NCHK: the lifted reference against the native, every register and byte).
-        {
-            const char *e = std::getenv("SOTC_A12AD");
-            if (!(e && e[0] == '0'))
-            {
-                std::cerr << "[a12] adapters installed over " << ::a12InstallAdapters(runtime) << " never-lifted functions" << std::endl;
-            }
-        }
-        // Round A13: likewise the never-lifted functions stage 13 typed (typed_a13_adapters.cpp). SOTC_A13AD=0: left out.
-        {
-            const char *e = std::getenv("SOTC_A13AD");
-            if (!(e && e[0] == '0'))
-                std::cerr << "[a13] adapters installed over " << ::a13InstallAdapters(runtime) << " never-lifted functions" << std::endl;
-        }
-        // Round A14: likewise the never-lifted functions stage 14 typed (typed_a14_adapters.cpp). SOTC_A14AD=0: left out.
-        {
-            const char *e = std::getenv("SOTC_A14AD");
-            if (!(e && e[0] == '0'))
-                std::cerr << "[a14] adapters installed over " << ::a14InstallAdapters(runtime) << " never-lifted functions" << std::endl;
-        }
+        // Rounds A12-A14's adapters (stages 12-14, opt-in, off by default) were deleted in round Z3a (docs/decomp_z3a.md): the
+        // slots they held (passing through to the recompiled function while their stage was off) hold the recompiled function.
         if (!g_lift.empty() || !g_lift2.empty() || !g_lift3.empty() || !g_lift4.empty() || !g_lift5.empty() || !g_lift6.empty() || !g_lift7.empty() || !g_lift8.empty() || !g_lift9.empty() || !g_lift10.empty() || !g_lift11.empty() || !g_lift12.empty() || !g_lift13.empty() || !g_lift14.empty() || !g_lift15.empty() || !g_lift16.empty() || !g_lift17.empty() || !g_lift18.empty() || !g_lift19.empty())
         {
             g_liftRuntime = &runtime;
