@@ -154,11 +154,15 @@ _013E.., _0141.., _0142.., nico_SmallKiteMinoStart: zero stores and whole values
 | InitLayoutObjMatrix | 0x10f589c | bit 9 (0x200) toggled (= !bit 9; mask in s2) |
 | gamecore_sub_01354040 | 0x135409c | bit 4 (0x10) = s2 & 1 (mask -0x11) |
 | manager_sub_01096C18 (model display class init) | 0x1096d34 / 0x1096d94 / 0x1096dc4 / 0x1096efc | three masks cleared; bit 1 (0x2); bit 2 (0x4); 0x400 cleared (-0x401) and more masks |
-| CAM_set_target_display_flag | 0x141a7a0 | (+0x260 & a1) \| v1: masks from its arguments (not traced) |
-| gamecore_sub_01354158 | 0x135416c / 0x13541c0 | (& a0) \| s5 / s7: register masks (not traced) |
-| gamecore_sub_01359D50 | 0x1359d70 | & a0 (not traced) |
-| gamecore_sub_0135E9D8 / gamecore_sub_0138EC38 | 0x135ea2c / 0x138ec44 | \| a0 / \| s2 (not traced) |
+| CAM_set_target_display_flag | 0x141a7a0 | bit 10 (0x400) = (a1 == 0) (mask -0x401; the object's class looked up by GetLayoutClass) |
+| gamecore_sub_01354158 (a colossus routine's loop) | 0x135416c / 0x13541c0 | bit 7 (0x80, mask -0x81) \| s5; bit 6 (0x40, mask -0x41) \| s7 (s5 / s7 set before the chunk: values not traced) |
+| gamecore_sub_01359D50 | 0x1359d70 | bit 4 (0x10) cleared (mask -0x11) |
+| gamecore_sub_0135E9D8 | 0x135ea2c | bit 4 (0x10) set |
+| gamecore_sub_0138EC38 (in doit_game_camera_model) | 0x138ec44 | \| s2, s2 = 0x400 at doit_game_camera_model's entry: bit 10 set |
 | natives (T4): decomp_group (bit 0x200), decomp_hot43b (read-modify-write) | | |
 
-Not done: tracing the register masks of the last five rows back to their constants, and the 32-bit `sw` sites' bases
-(to prove they are not geometry words).
+Bits seen: 1, 2 (model display class init), 3 (lights, the light parent), 4 (colossus routines), 6, 7 (colossus
+routine), 8 (the walk), 9 (InitLayoutObjMatrix, decomp_group), 10 (camera target display flag, camera model), 0x400
+cleared at the model init. Not done: the values of s5 / s7 at gamecore_sub_01354158, the natives' read-modify-writes in
+detail, and the 32-bit `sw` sites' bases (to prove they are not geometry words). Each bit with one or two writers is a
+candidate for its own host byte in the record, as T4b did for +0x1B6..+0x1B8.
