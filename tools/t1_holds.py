@@ -6,7 +6,8 @@ Scans game/overrides for every typed adapter's slot test (A<n>_HOLDS / A<n>_HOLD
 (site, target) pairs that t1_core.cpp verifies before it freezes the table (g_t1Frozen: every foldable test is then
 `true` without reading the function table / guest code).
 
-kind: 0 the slot must hold exactly `known` (A2-A5_HOLDS, every HOLDSX), 6 a6Is (A6-A11), 12 a12Is (A12-A14).
+kind: 0 the slot must hold exactly `known` (A2-A5_HOLDS, every HOLDSX), 6 a6Is (A6-A11); 12 (a12Is, A12-A14) is gone since
+round Z3a deleted those stages (a test of a stage above 11 is refused).
 Usage: tools/t1_holds.py [--count]   (--count: print the marker counts only)
 """
 import os
@@ -28,7 +29,7 @@ def kind_of(stage, x):
         return 0
     if stage <= 11:
         return 6
-    return 12
+    raise SystemExit(f't1_holds: a slot test of stage A{stage} (stages A12-A14 were deleted in round Z3a)')
 
 
 def main():
