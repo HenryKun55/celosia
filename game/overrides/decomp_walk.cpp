@@ -4396,7 +4396,8 @@ namespace decomp_walk
         t4b::Table *const t4bt = t4bBegin(runtime);
         if (!t4bt)
         {
-            ++t4b::stats().fbWalk;
+            if (t4b::stats().fbWalk++ % 600u == 0u)
+                std::fprintf(stderr, "[t4c] fallback walk %llu (the recompiled walk for the whole call)\n", (unsigned long long)t4b::stats().fbWalk);
             return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
         }
         const bool t4bchk = t4b::checkOn();
