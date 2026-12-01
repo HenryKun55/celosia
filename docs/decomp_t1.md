@@ -206,3 +206,30 @@ code; a stack switch is that baton with no second host thread. What differs:
 - the cost: a hand-over is a 112-byte register save / restore instead of a kernel semaphore signal + wait and two host
   thread switches (B3 measured the host-thread carriers 0.17 ms slower than the generated code in Vita3K).
 - the coroutine stacks are user heap (memalign), the host threads' were kernel-allocated thread stacks.
+
+## 7. Round T1b results (Vita3K only; no console numbers, no speed claim)
+
+Build p2 (T1b on main 22bf2c7), 11 runs, all Load Game boots reached gameplay except the one noted:
+
+| run | env | result |
+|---|---|---|
+| cR_2 / cS_2 / cL_2 | SOTC_T1_CHECK=1 | table frozen all run (1 freeze, 0 thaws, verify 0 failed); checks 550 / 349 / 459, 0 bad; gc off (main's pass every frame), 0 alloc fails |
+| nR_2 / nS_2 | defaults | ride mounted at frame 4 579; shrine altar; 0 crashes |
+| kR_2 | SOTC_T1=0 | table not frozen, rides normally |
+| gR_2 | SOTC_T1GC=1 | 3 314 passes run, 13 943 skipped, 0 alloc fails, rides normally |
+| lR_2 / lL_2 / lS_2 | SOTC_T1LOOP=1 + B checks | 7 coroutines (4 MB stacks), rode the whole route on all three |
+| sR_2 | SOTC_T1LOOP=1 + B checks (240 s smoke) | **hung at frame 138** (6 s after boot; the log stops, killed at the timeout). 1 of 4 T1LOOP boots: SOTC_T1LOOP stays off |
+
+Build p3 (T1b rebased on main d9a7f4b: T3fix + T2d in), gates 0 errors / spalign 0 / room 0x1e000 / no overlaps:
+cR_3 (frozen all run, checks 579 bad 0, mounted), cL_3 (checks 489 bad 0), nS_3 (altar; one 21 s host stall at t≈300-415 s
+with the render lock and the scheduler wait both stalled, then back to 24 fps; the rerun nS_4 rode clean at 20-25 fps the whole run). `[t1] on`, `[t2d] on 1`,
+`[t3] on 1` in every run. Shots looked at: nR_2, nS_2, cL_2, gR_2, lR_2, kR_2, cR_3, cL_3 (ground, Agro, Wander, the altar,
+the lake): normal.
+
+Markers: part 3 removes the per-call table lookups while frozen (guards 8 023 -> 784 sites, guest code reads 3 851 -> 0);
+the source markers do not change (every function still takes rdram / ctx). Part 1's slice changes the transport only
+(0 marker change). Still PS2: the whole EeScheduler (per-thread R5900Context, emulated interrupts, guest-pointer frame
+callbacks through callGuest), the game's heap in guest RAM.
+
+Open: the T1LOOP hang (1 of 4 boots, early, before the title); thread_locals shared by coroutines and the heap-allocated
+coroutine stacks under the 89 MB eat are untested beyond these runs.
