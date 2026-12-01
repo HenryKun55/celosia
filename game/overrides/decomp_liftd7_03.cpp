@@ -861,36 +861,7 @@ void EnableCharacterObjMotionRootRotDynamics(uint8_t *rdram, R5900Context *ctx, 
 {
     if (__builtin_expect(ctx->pc != 0x10DEF88u, 0)) { EnableCharacterObjMotionRootRotDynamics_0x10def88(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x10C0A70u, ::decomp_characlass::getCharacterClass), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(EnableCharacterObjMotionRootRotDynamics, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A7_IN(66); const uint64_t a2_r = typed::EnableCharacterObjMotionRootRotDynamics(rdram, runtime, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h5); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4);
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x10DEF98u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x10C0A70u;
-        if (!PS2_CALL_GUEST_KNOWN(0x10C0A70u, GetCharacterClass_0x10c0a70, 0x10DEF98u, 0x10DEF90u, DirectCall, "JAL")) { return; }
-    }
-    v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
-    (v1 = (uint64_t)(uint32_t)((uint8_t)READ8_B(v0, 2598)));
-    (a0 = (uint64_t)(READ64_B(v0, 2608)));
-    a1 = READ32_B(v0, 412);
-    WRITE8_B(v0, 1321, (uint8_t)(uint32_t)v1);
-    WRITE64_B(a1, 64, a0);
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    (v1 = (uint64_t)(READ64_B(v0, 2616)));
-    WRITE64_B(a1, 72, v1);
-    (a0 = (uint64_t)(READ64_B(v0, 2624)));
-    WRITE64_B(a1, 80, a0);
-    (v1 = (uint64_t)(READ64_B(v0, 2632)));
-    WRITE64_B(a1, 88, v1);
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); EnableCharacterObjMotionRootRotDynamics_0x10def88(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // charrootdyn_getLocalOffsetFromParentGPwithGPCoordinate (0x10df310-0x10df400)
@@ -982,86 +953,7 @@ void charrootdyn_getLocalOffsetFromParentGPwithGPCoordinate(uint8_t *rdram, R590
 void charrootdyn_getEdgeEffectivityCheckRayPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A5_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const uint32_t a2_7 = Ps2GprU32(ctx, 7); const uint32_t a2_8 = Ps2GprU32(ctx, 8); const uint32_t a2_9 = Ps2GprU32(ctx, 9); const uint32_t a2_10 = Ps2GprU32(ctx, 10); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; A5_CHK(charrootdyn_getEdgeEffectivityCheckRayPosition, a2_4, a2_5, a2_6, a2_7, a2_8, a2_9, a2_10, a2_29, a2_f12); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h3 = a4::hi64(ctx->r[3]); const uint32_t a2_r = typed::charrootdyn_getEdgeEffectivityCheckRayPosition(rdram, runtime, a2_4, a2_5, a2_6, a2_7, a2_8, a2_9, a2_10, a2_29, a2_f12, a4_vf0, a4_vf5, a4_vf6, a4_vf7, a4_vacc, a4_vq, a4_vstat, a4_h3); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), t2 = Ps2GprU32(ctx, 10), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12];
-    __m128 vf0 = ctx->vu0_vf[0], vf5 = ctx->vu0_vf[5], vf6 = ctx->vu0_vf[6], vf7 = ctx->vu0_vf[7];
-    __m128 vacc = ctx->vu0_acc;
-    float vq = ctx->vu0_q;
-    uint16_t vstat = ctx->vu0_status;
-    sp = sp - 0x20u;
-    v1 = lift_d1::bits(f12);
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a3, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32(t0, 0)));
-    { __m128 res = PS2_VADD(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a0, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a0, 0)));
-    { __m128 res = PS2_VMUL(vf5, vf5); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf7 = PS2_VBLEND(vf7, res, _mm_castsi128_ps(mask)); }
-    { __m128 res = PS2_VMUL_K(1, 1, vf0, _mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(0,0,0,0))); vacc = _mm_blendv_ps(vacc, res, _mm_castsi128_ps(_mm_set_epi32(-1, 0, 0, 0))); }
-    { __m128 mul_res = PS2_VMUL_K(1, 1, vf0, _mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, vacc, mul_res); vacc = _mm_blendv_ps(vacc, res, _mm_castsi128_ps(_mm_set_epi32(-1, 0, 0, 0))); }
-    { __m128 mul_res = PS2_VMUL_K(1, 1, vf0, _mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, vacc, mul_res); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); vf7 = _mm_blendv_ps(vf7, res, _mm_castsi128_ps(mask)); }
-    { float fs = _mm_cvtss_f32(_mm_shuffle_ps(vf0, vf0, _MM_SHUFFLE(0,0,0,3))); float ft = _mm_cvtss_f32(_mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(0,0,0,3))); vq = ps2VuRsqrt(vstat, fs, ft); }
-    { __m128 res = PS2_VMUL(vf5, _mm_set1_ps(vq)); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a0, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a0, 0)));
-    vf6 = _mm_castsi128_ps(Ps2GprVecWithLow(ctx->r[3], sx64(v1)));
-    { __m128 res = PS2_VMUL(vf5, _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a0, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(t1, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32(a0, 0)));
-    { __m128 res = PS2_VADD(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a0, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a3, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32(t2, 0)));
-    { __m128 fs_yzx = _mm_shuffle_ps(vf5, vf5, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(3,1,0,2)); __m128 res = PS2_VMUL(fs_yzx, ft_zxy); vacc = _mm_blendv_ps(vacc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
-    { __m128 fs_yzx = _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(vf5, vf5, _MM_SHUFFLE(3,1,0,2)); __m128 mul_res = PS2_VMUL(fs_yzx, ft_zxy); __m128 res = PS2_VSUB_K(1, 1, vacc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf7 = _mm_blendv_ps(vf7, res, _mm_castsi128_ps(mask)); }
-    { __m128 res = PS2_VSUB(vf7, vf7); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); vf7 = PS2_VBLEND(vf7, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a1, 0), _mm_castps_si128(vf7));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a1, 0)));
-    vf6 = _mm_castsi128_ps(Ps2GprVecWithLow(ctx->r[3], sx64(v1)));
-    { __m128 res = PS2_VMUL(vf5, _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a1, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a3, 0)));
-    vf6 = _mm_castsi128_ps(Ps2GprVecWithLow(ctx->r[3], sx64(v1)));
-    { __m128 res = PS2_VMUL(vf5, _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(sp, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a1, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32(sp, 0)));
-    { __m128 res = PS2_VADD(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a1, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(t1, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32(a1, 0)));
-    { __m128 res = PS2_VADD(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a1, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(t2, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32(t0, 0)));
-    { __m128 fs_yzx = _mm_shuffle_ps(vf5, vf5, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(3,1,0,2)); __m128 res = PS2_VMUL(fs_yzx, ft_zxy); vacc = _mm_blendv_ps(vacc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
-    { __m128 fs_yzx = _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(vf5, vf5, _MM_SHUFFLE(3,1,0,2)); __m128 mul_res = PS2_VMUL(fs_yzx, ft_zxy); __m128 res = PS2_VSUB_K(1, 1, vacc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf7 = _mm_blendv_ps(vf7, res, _mm_castsi128_ps(mask)); }
-    { __m128 res = PS2_VSUB(vf7, vf7); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); vf7 = PS2_VBLEND(vf7, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a2, 0), _mm_castps_si128(vf7));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a2, 0)));
-    vf6 = _mm_castsi128_ps(Ps2GprVecWithLow(ctx->r[3], sx64(v1)));
-    { __m128 res = PS2_VMUL(vf5, _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a2, 0), _mm_castps_si128(vf5));
-    v0 = sp + 0x10u;
-    vf5 = _mm_castsi128_ps(READ128(ADD32(t0, 0)));
-    vf6 = _mm_castsi128_ps(Ps2GprVecWithLow(ctx->r[3], sx64(v1)));
-    { __m128 res = PS2_VMUL(vf5, _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(v0, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a2, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32(v0, 0)));
-    { __m128 res = PS2_VADD(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a2, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(t1, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32(a2, 0)));
-    { __m128 res = PS2_VADD(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a2, 0), _mm_castps_si128(vf5));
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x20u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); ctx->vu0_vf[5] = vf5; ctx->vu0_vf[6] = vf6; ctx->vu0_vf[7] = vf7; ctx->vu0_acc = vacc; ctx->vu0_q = vq; ctx->vu0_status = vstat;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); charrootdyn_getEdgeEffectivityCheckRayPosition_0x10df448(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // motrootdyn_startfreefall (0x10dfb40-0x10dfb88)
@@ -1105,110 +997,7 @@ void manager_sub_010DFC58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 {
     if (__builtin_expect(ctx->pc != 0x10DFC58u, 0)) { manager_sub_010DFC58_0x10dfc58(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x1125B30u, lift_d1::GetCollisionDBAttributeAdr) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(manager_sub_010DFC58, a2_2, a2_4, a2_5, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); A7_IN(710); const uint64_t a2_r = typed::manager_sub_010DFC58(rdram, runtime, a2_2, a2_4, a2_5, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967280))));
-    WRITE64_B((uint32_t)sp, 0, s0);
-    WRITE64_B((uint32_t)sp, 8, ra);
-    {
-        ra = 0x10DFC6Cu;
-        (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 31, ra);
-        ctx->pc = 0x1125B30u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1125B30u, GetCollisionDBAttributeAdr_0x1125b30, 0x10DFC6Cu, 0x10DFC64u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6);
-    (a2 = (uint64_t)(READ64_B((uint32_t)v0, 0)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)31744 << 16))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)s0, 0))));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (a1 = (uint64_t)(a2 & RC_U64X(v0)));
-        if (!c) {
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)5120 << 16))));
-            {
-                const bool c = (int64_t)a1 == (int64_t)v1;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c) {
-                    goto L_10dfd08;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)s0, 1))));
-    {
-        const bool c = (int64_t)v0 != 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)13312 << 16))));
-        if (!c) {
-            (v1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)63488));
-            (v1 = (uint64_t)(RC_U64X(v1) << 20));
-            (a0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)36864));
-            (a0 = (uint64_t)(RC_U64X(a0) << 19));
-            (v1 = (uint64_t)(a2 & v1));
-            {
-                const bool c = (int64_t)v1 == (int64_t)a0;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c) {
-                    goto L_10dfd08;
-                }
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)13312 << 16))));
-        }
-    }
-    {
-        const bool c = (int64_t)a1 == (int64_t)v0;
-        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)25600 << 16))));
-            {
-                const bool c = (int64_t)a1 == (int64_t)v0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)26624 << 16))));
-                if (!c) {
-                    if ((int64_t)a1 != (int64_t)v0) {
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)s0, 2))));
-                        goto L_10dfcdc;
-                    }
-                }
-            }
-        }
-    }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)s0, 2))));
-L_10dfcdc:
-    (v1 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)v0 == 0;
-        WRITE8_B((uint32_t)s0, 4, (uint8_t)(uint32_t)a0);
-        if (!c) {
-            {
-                const bool c = (int64_t)v1 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-                if (c) {
-                    goto L_10dfd08;
-                }
-            }
-            (v1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-            (v1 = (uint64_t)(RC_U64X(v1) << (32 + 15)));
-            (v1 = (uint64_t)(a2 & v1));
-            {
-                const bool c = (int64_t)v1 == 0;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c) {
-                    goto L_10dfd08;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-L_10dfd08:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint64_t)v; } // restore ra
-    {
-        const uint32_t target = (uint32_t)ra;
-        (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 16))));
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); manager_sub_010DFC58_0x10dfc58(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010DFD18 (0x10dfd18-0x10dfd48)
@@ -1216,33 +1005,7 @@ void manager_sub_010DFD18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 {
     if (__builtin_expect(ctx->pc != 0x10DFD18u, 0)) { manager_sub_010DFD18_0x10dfd18(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_6 = Ps2GprU32(ctx, 6); const uint64_t a1_5 = Ps2GprU64(ctx, 5); A1_CHK(manager_sub_010DFD18, a1_6, a1_5); const uint32_t a1_r = typed::manager_sub_010DFD18(rdram, runtime, a1_6, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a2 = Ps2GprU32(ctx, 6), ra = Ps2GprU32(ctx, 31);
-    uint64_t a1 = Ps2GprU64(ctx, 5);
-    v0 = (uint32_t)(int8_t)READ8_B(a2, 4);
-    {
-        const bool c = v0 == 0;
-        v0 = 1u;
-        if (!c) {
-            {
-                const uint32_t target = ra;
-                WRITE8_B(a2, 3, (uint8_t)v0);
-                Ps2SetGpr64(ctx, 2, sx64(v0));
-                ctx->pc = target;
-                return;
-            }
-        }
-    }
-    v0 = 1u;
-    if ((int64_t)a1 == (int64_t)(int32_t)v0) {
-        WRITE8_B(a2, 2, (uint8_t)(uint32_t)a1);
-    } else {
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); manager_sub_010DFD18_0x10dfd18(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010E2A48 (0x10e2a48-0x10e2d28)
@@ -3831,133 +3594,7 @@ void SetDemoMotionOrientInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
 {
     if (__builtin_expect(ctx->pc != 0x10EBC80u, 0)) { SetDemoMotionOrientInfo_0x10ebc80(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A4_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); A4_CHK(SetDemoMotionOrientInfo, a2_4, a2_5, a2_6); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a3_xo[4] = {Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9)}; const uint64_t a2_r = typed::SetDemoMotionOrientInfo(rdram, runtime, a2_4, a2_5, a2_6, a4_h2, a4_h3, a3_xo); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); Ps2SetGpr64(ctx, 8, a3_xo[2]); Ps2SetGpr64(ctx, 9, a3_xo[3]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a4
-    uint32_t a2 = Ps2GprU32(ctx, 6), t1 = Ps2GprU32(ctx, 9), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8);
-    uint64_t hi = ctx->hi;
-    uint64_t lo = ctx->lo;
-    bool df_t1 = false;
-    (a3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)a3 == 0;
-        (t0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        if (!c) {
-            WRITE32_B((uint32_t)t0, 16, (uint32_t)a3);
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-            (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-            (t1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a3, 0)))); df_t1 = true;
-            (v0 = (uint64_t)(sx64(t1) & RC_U64X(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a3, (uint32_t)v0))));
-                if (!c) {
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                    goto L_10ebcb4;
-                }
-            }
-            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10ebcb4:
-            {
-                const bool c = (int64_t)a0 == 0;
-                { const uint32_t _dynInsn = READ32(0x10EBCB8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-                if (!c) {
-                    { const uint32_t _dynInsn = READ32(0x10EBCBCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); }
-                    {
-                        const bool c = (int64_t)a0 == (int64_t)v1;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(t1, 18))));
-                        if (!c) {
-                            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 8))));
-                            (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-                            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-                            { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-                            goto L_10ebcec;
-                        }
-                    }
-                }
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10ebcec:
-            WRITE32_B((uint32_t)t0, 20, (uint32_t)v0);
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-            (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a3, 0))));
-            (v0 = (uint64_t)(RC_U64X(v1) & RC_U64X(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a3, (uint32_t)v0))));
-                if (!c) {
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                    goto L_10ebd14;
-                }
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10ebd14:
-            if ((int64_t)v0 == 0) {
-                goto L_10ebda8;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-            (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-            (v0 = (uint64_t)(RC_U64X(v1) & RC_U64X(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a3, (uint32_t)v0))));
-                if (!c) {
-                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                    goto L_10ebd3c;
-                }
-            }
-            (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10ebd3c:
-            { const uint32_t _dynInsn = READ32(0x10EBD3Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-            { const uint32_t _dynInsn = READ32(0x10EBD40u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32(ADD32((uint32_t)a3, _dynSimm))))); }
-            if ((int64_t)a1 == (int64_t)v0) {
-                goto L_10ebda8;
-            }
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)t0, 20))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-            (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 0))));
-            (v1 = (uint64_t)(RC_U64X(v1) & RC_U64X(v0)));
-            {
-                const bool c = (int64_t)v1 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v1))));
-                if (!c) {
-                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                    goto L_10ebd74;
-                }
-            }
-            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10ebd74:
-            { const uint32_t _dynInsn = READ32(0x10EBD74u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32(ADD32((uint32_t)a3, _dynSimm))))); }
-            if ((int64_t)v1 == (int64_t)v0) {
-                goto L_10ebda8;
-            }
-            do { const __m128i _v = (READ128(ADD32(a2, 0))); ctx->r[3] = _v; std::memcpy(&v1, &_v, 8); } while (0);
-            (v0 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL));
-            {
-                const uint32_t target = ra;
-                WRITE128(ADD32((uint32_t)t0, 0), Ps2GprVecWithLow(ctx->r[3], v1));
-                Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->hi = hi; ctx->lo = lo;
-                ctx->pc = target;
-                return;
-            }
-        }
-    }
-    WRITE32_B((uint32_t)t0, 16, 0u);
-    { const uint32_t _dynInsn = READ32(0x10EBD94u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    WRITE32_B((uint32_t)t0, 20, 0u);
-    { const uint32_t _dynInsn = READ32(0x10EBD9Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, _dynSimm)))); }
-    do { const __m128i _v = (READ128(ADD32((uint32_t)v1, 0))); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    WRITE128(ADD32((uint32_t)t0, 0), Ps2GprVecWithLow(ctx->r[2], v0));
-L_10ebda8:
-    {
-        const uint32_t target = ra;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->hi = hi; ctx->lo = lo;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetDemoMotionOrientInfo_0x10ebc80(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010ECD80 (0x10ecd80-0x10ecfe0)
@@ -4248,65 +3885,7 @@ void InitFogColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10ECFE0u, 0)) { InitFogColMan_0x10ecfe0(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1283D0u, ::memset_0x1283d0) && A7_HOLDS(0x1C7658u, lift_d1::isysInitGroup) && A5_JAL(0x10ECFFCu, 0x1283D0u) && A5_JAL(0x10ED02Cu, 0x1C7658u) && A5_JAL(0x10ED034u, 0x1C7658u) && A5_JAL(0x10ED048u, 0x1C7658u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(InitFogColMan, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a3_xo[3] = {Ps2GprU64(ctx, 2), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6)}; A7_IN(70); typed::InitFogColMan(rdram, runtime, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h4, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
-    sp = sp - 0x10u;
-    v0 = 0x1210000u;
-    WRITE64(sp, Ps2GprU64(ctx, 16));
-    s0 = v0 + 0x5E80u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    a2 = 0x2B0u;
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10ECFFCu) & 0x3FFFFFFu) << 2);
-        ra = 0x10ED004u;
-        (a0 = (uint64_t)((uint64_t)sx64(s0) + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, memset_0x1283d0, 0x10ED004u, 0x10ECFFCu, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6);
-    v1 = 0x7Fu;
-    v0 = s0 + 0x2A0u;
-L_10ed010:
-    v1 = v1 - 1u;
-    WRITE32(v0, 0u);
-    {
-        const bool c = (int32_t)v1 >= 0;
-        v0 = v0 - 4u;
-        if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); ctx->pc = 0x10ED010u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); }
-            goto L_10ed010;
-        }
-    }
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10ED02Cu) & 0x3FFFFFFu) << 2);
-        ra = 0x10ED034u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s0, 152))));
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x10ED034u, 0x10ED02Cu, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10ED034u) & 0x3FFFFFFu) << 2);
-        ra = 0x10ED03Cu;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s0, 156))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x10ED03Cu, 0x10ED034u, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s0, 160))));
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint32_t)v; } // restore s0
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10ED048u) & 0x3FFFFFFu) << 2);
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        PS2_JUMP_GUEST(jumpTarget); return;
-    }
+    z1fb::note(runtime); InitFogColMan_0x10ecfe0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // DeleteCollMan (0x10ed198-0x10ed280)
@@ -4537,60 +4116,21 @@ L_10ed2c0:
 void SetInitFogColClassFromStageData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(SetInitFogColClassFromStageData, a1_4); const a1::RetVF a1_r = typed::SetInitFogColClassFromStageData(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1];
-    f1 = lift_d1::flt(READ32_B(a0, 4));
-    a1 = 0x1210000u;
-    a1 = a1 + 0x5E80u;
-    WRITE32_B(a1, 88, lift_d1::bits(f1));
-    f0 = lift_d1::flt(READ32_B(a0, 8));
-    WRITE32_B(a1, 92, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a0, 12));
-    WRITE32_B(a1, 100, lift_d1::bits(f1));
-    f0 = lift_d1::flt(READ32_B(a0, 16));
-    WRITE32_B(a1, 104, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a0, 24));
-    { int32_t tmp; std::memcpy(&tmp, &f1, sizeof(tmp)); f1 = FPU_CVT_S_W(tmp); }
-    WRITE32_B(a1, 96, lift_d1::bits(f1));
-    v0 = READ8_B(a0, 28);
-    WRITE8_B(a1, 78, (uint8_t)v0);
-    v1 = READ8_B(a0, 32);
-    WRITE8_B(a1, 79, (uint8_t)v1);
-    v0 = READ8_B(a0, 36);
-    {
-        const uint32_t target = ra;
-        WRITE8_B(a1, 80, (uint8_t)v0);
-        ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetInitFogColClassFromStageData_0x10ed358(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SetFogColAvailableFlag (0x10ed520-0x10ed528)
 void SetFogColAvailableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); A1_CHK(SetFogColAvailableFlag, a1_4, a1_5); typed::SetFogColAvailableFlag(rdram, runtime, a1_4, a1_5); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 128, a1);
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetFogColAvailableFlag_0x10ed520(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010ED778 (0x10ed778-0x10ed780)
 void manager_sub_010ED778(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(manager_sub_010ED778); typed::manager_sub_010ED778(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); manager_sub_010ED778_0x10ed778(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CheckPositionInsideOfJudgeVolumeInfo (0x10ed7b0-0x10edae8)
@@ -4948,67 +4488,14 @@ L_10ee5e0:
 void FlushJudgeVolumeClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(FlushJudgeVolumeClass); typed::FlushJudgeVolumeClass(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); FlushJudgeVolumeClass_0x10ee6f8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // GetJudgeVolumeClassWorkSize (0x10ee768-0x10ee7c8)
 void GetJudgeVolumeClassWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); A1_CHK(GetJudgeVolumeClassWorkSize, a1_4); const uint32_t a1_r = typed::GetJudgeVolumeClassWorkSize(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4);
-    v0 = 0x30000u;
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0))));
-    v0 = v0 | 0xFFFFu;
-    v0 = v1 & v0;
-    {
-        const bool c = v0 == 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)SUB32((uint32_t)a0, v0))));
-        if (!c) {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(v0, 0))));
-            goto L_10ee78c;
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10ee78c:
-    {
-        const bool c = (int64_t)a0 == 0;
-        { const uint32_t _dynInsn = READ32(0x10EE790u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x10EE794u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32(v0, _dynSimm))))); }
-            if ((int64_t)a0 == (int64_t)(int32_t)v1) {
-                v0 = 0u;
-                goto L_10ee7ac;
-            }
-            (v0 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 12))));
-            goto L_10ee7ac;
-        }
-    }
-    v0 = 0u;
-L_10ee7ac:
-    if (v0 != 0) {
-        v0 = v0 << 2;
-        {
-            const uint32_t target = ra;
-            v0 = v0 + 0x33u;
-            Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-            ctx->pc = target;
-            return;
-        }
-    }
-    {
-        const uint32_t target = ra;
-        v0 = 0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetJudgeVolumeClassWorkSize_0x10ee768(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CheckPositionInsideOfJudgeVolumeObject (0x10ee850-0x10ee978)
@@ -5184,129 +4671,7 @@ void SearchJudgeVolumeByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
 {
     if (__builtin_expect(ctx->pc != 0x10EEC40u, 0)) { SearchJudgeVolumeByName_0x10eec40(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x128E6Cu, ::decomp_leaves::strCmp) && A5_JAL(0x10EED14u, 0x128E6Cu), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(SearchJudgeVolumeByName, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(834); const uint64_t a2_r = typed::SearchJudgeVolumeByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
-    uint64_t hi = ctx->hi;
-    uint64_t lo = ctx->lo;
-    bool df_v1 = false, df_a2 = false, df_sp = false;
-    sp = sp - 0x30u; df_sp = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    WRITE64_B(sp, 24, s3);
-    WRITE64_B(sp, 0, s0);
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    WRITE64_B(sp, 8, s1);
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 32, Ps2GprU64(ctx, 31));
-    (a2 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0)))); df_a2 = true;
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_10eec84;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10eec84:
-    {
-        const bool c = (int64_t)a1 == 0;
-        { const uint32_t _dynInsn = READ32(0x10EEC88u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x10EEC8Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a1 == (int64_t)(int32_t)v1) {
-                (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_10eeca4;
-            }
-            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-            goto L_10eeca4;
-        }
-    }
-    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10eeca4:
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-        if (!c) {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_10eecc4;
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10eecc4:
-    {
-        const bool c = (int64_t)a0 == 0;
-        { const uint32_t _dynInsn = READ32(0x10EECC8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x10EECCCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            {
-                const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(a2, 18))));
-                if (!c) {
-                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 8))));
-                    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-                    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a1, 12)))); df_v1 = true;
-                    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-                    goto L_10eecfc;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10eecfc:
-    {
-        const bool c = (int32_t)s2 <= 0;
-        (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-L_10eed10:
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4))));
-            {
-                const uint32_t jumpTarget = 0x0u | ((READ32(0x10EED14u) & 0x3FFFFFFu) << 2);
-                ra = 0x10EED1Cu;
-                (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2)); ctx->hi = hi; ctx->lo = lo;
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, strcmp_0x128e6c, 0x10EED1Cu, 0x10EED14u, IndirectCall, "JALR")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); hi = ctx->hi; lo = ctx->lo; df_v1 = false; df_a2 = false; df_sp = false;
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-                if (c) {
-                    goto L_10eed38;
-                }
-            }
-            (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1))));
-            (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s1) < (int64_t)(int64_t)s2) ? 1 : 0));
-            if ((int64_t)v0 != 0) {
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-                if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x10EED10u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); hi = ctx->hi; lo = ctx->lo; df_v1 = false; df_a2 = false; df_sp = false; }
-                goto L_10eed10;
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_10eed38:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint64_t)v; } // restore s3
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2)); ctx->hi = hi; ctx->lo = lo;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SearchJudgeVolumeByName_0x10eec40(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010EF660 (0x10ef660-0x10ef930)
@@ -6551,117 +5916,7 @@ void ForceParentLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 {
     if (__builtin_expect(ctx->pc != 0x10F20C0u, 0)) { ForceParentLayoutObj_0x10f20c0(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x11327B0u, lift_d1::CopyGeometryPointer) && A7_HOLDS(0x11329C0u, lift_d1::GetGeometryPointerObject) && A7_HOLDS(0x1147A88u, lift_d1::AddTwoWayLinkNext) && A7_HOLDS(0x1147AB0u, lift_d1::DeleteTwoWayLink) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(ForceParentLayoutObj, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; A7_IN(471); const uint64_t a2_r = typed::ForceParentLayoutObj(rdram, runtime, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20);
-    bool df_v1 = false;
-    sp = sp - 0x30u;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, s1);
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 24, s3);
-    WRITE64_B(sp, 32, s4);
-    WRITE64_B(sp, 40, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x10F20E4u;
-        (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x10F1A20u;
-        if (!PS2_CALL_GUEST_KNOWN(0x10F1A20u, GetLayoutClass_0x10f1a20, 0x10F20E4u, 0x10F20DCu, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false;
-    (s2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    {
-        ra = 0x10F20F4u;
-        (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 192))));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = 0x11329C0u;
-        if (!PS2_CALL_GUEST_KNOWN(0x11329C0u, GetGeometryPointerObject_0x11329c0, 0x10F20F4u, 0x10F20ECu, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false;
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    {
-        ra = 0x10F2100u;
-        (s3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = 0x11329C0u;
-        if (!PS2_CALL_GUEST_KNOWN(0x11329C0u, GetGeometryPointerObject_0x11329c0, 0x10F2100u, 0x10F20F8u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false;
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    {
-        ra = 0x10F2110u;
-        (s4 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
-        ctx->pc = 0x11327B0u;
-        if (!PS2_CALL_GUEST_NOCHK(0x11327B0u, lift_d1::CopyGeometryPointer, 0x10F2110u, 0x10F2108u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false;
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s2, 292)))); df_v1 = true;
-    {
-        const bool c = v1 != 0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-            WRITE32_B((uint32_t)s2, 292, (uint32_t)v0);
-            goto L_10f2138;
-        }
-    }
-    {
-        const bool c = (int64_t)s4 == (int64_t)s3;
-        { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-        if (c) {
-            goto L_10f215c;
-        }
-    }
-    {
-        ra = 0x10F2138u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 256))));
-        Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = 0x1147AB0u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1147AB0u, DeleteTwoWayLink_0x1147ab0, 0x10F2138u, 0x10F2130u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false;
-L_10f2138:
-    {
-        const bool c = (int64_t)s3 == 0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            {
-                ra = 0x10F2148u;
-                (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-                ctx->pc = 0x10F1A20u;
-                if (!PS2_CALL_GUEST_KNOWN(0x10F1A20u, GetLayoutClass_0x10f1a20, 0x10F2148u, 0x10F2140u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false;
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 256))));
-            {
-                ra = 0x10F2154u;
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 268))));
-                Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
-                ctx->pc = 0x1147A88u;
-                if (!PS2_CALL_GUEST_KNOWN(0x1147A88u, AddTwoWayLinkNext_0x1147a88, 0x10F2154u, 0x10F214Cu, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false;
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-L_10f215c:
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint64_t)v; } // restore s3
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 20, v); s4 = (uint64_t)v; } // restore s4
-    { const uint64_t v = READ64_B(sp, 40); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); ForceParentLayoutObj_0x10f20c0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CheckLayoutObjChainExist (0x10f2e40-0x10f2ee8)
@@ -6669,96 +5924,7 @@ void CheckLayoutObjChainExist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *run
 {
     if (__builtin_expect(ctx->pc != 0x10F2E40u, 0)) { CheckLayoutObjChainExist_0x10f2e40(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x11398F0u, lift_d1::CheckClothChainExist) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(CheckLayoutObjChainExist, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; A7_IN(183); const uint64_t a2_r = typed::CheckLayoutObjChainExist(rdram, runtime, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4);
-    bool df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)READ8_B((uint32_t)a0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967287))));
-    (v1 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)14) ? 1 : 0));
-    if ((int64_t)v1 == 0) {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    } else {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 17008))));
-        {
-            const uint32_t jumpTarget = (uint32_t)v1;
-            Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-            ctx->pc = jumpTarget;
-            switch (jumpTarget) { case 0x10F2E78u: goto L_10f2e78; case 0x10F2E80u: goto L_10f2e80; case 0x10F2E90u: goto L_10f2e90; case 0x10F2EA8u: goto L_10f2ea8; case 0x10F2EB8u: goto L_10f2eb8; case 0x10F2EC0u: goto L_10f2ec0; default: break; }
-            PS2_JUMP_GUEST(jumpTarget);
-            return;
-        }
-L_10f2e78:
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 32))));
-        goto L_10f2ec4;
-L_10f2e80:
-        {
-            ra = 0x10F2E88u;
-            Ps2SetGpr64(ctx, 31, sx64(ra));
-            ctx->pc = 0x110D058u;
-            if (!PS2_CALL_GUEST_KNOWN(0x110D058u, GetScriptLayoutClass_0x110d058, 0x10F2E88u, 0x10F2E80u, DirectCall, "JAL")) { return; }
-        }
-        v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 112))));
-        goto L_10f2ec4;
-L_10f2e90:
-        {
-            ra = 0x10F2E98u;
-            Ps2SetGpr64(ctx, 31, sx64(ra));
-            ctx->pc = 0x1162E08u;
-            if (!PS2_CALL_GUEST_NOCHK(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj, 0x10F2E98u, 0x10F2E90u, DirectCall, "JAL")) { return; }
-        }
-        v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-        {
-            ra = 0x10F2EA0u;
-            (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-            Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-            ctx->pc = 0x1162F08u;
-            if (!PS2_CALL_GUEST_NOCHK(0x1162F08u, lift_d1::get_camera_obj_layout_class, 0x10F2EA0u, 0x10F2E98u, DirectCall, "JAL")) { return; }
-        }
-        v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-        goto L_10f2ec4;
-L_10f2ea8:
-        {
-            ra = 0x10F2EB0u;
-            Ps2SetGpr64(ctx, 31, sx64(ra));
-            ctx->pc = 0x10F93F0u;
-            if (!PS2_CALL_GUEST_KNOWN(0x10F93F0u, GetLightClass_0x10f93f0, 0x10F2EB0u, 0x10F2EA8u, DirectCall, "JAL")) { return; }
-        }
-        v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-        goto L_10f2ec4;
-L_10f2eb8:
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-        goto L_10f2ec4;
-L_10f2ec0:
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-L_10f2ec4:
-    {
-        const bool c = (int64_t)v0 == 0;
-        { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-        if (!c) {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 376))));
-            {
-                sp = sp + 0x10u; df_sp = true;
-                Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0);
-                ctx->pc = 0x11398F0u;
-                PS2_TAIL_GUEST_DIRECT(0x11398F0u, lift_d1::CheckClothChainExist); return;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); CheckLayoutObjChainExist_0x10f2e40(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SetLayoutObjDebugResetFunc (0x10f2ee8-0x10f2f80)
@@ -6766,91 +5932,7 @@ void SetLayoutObjDebugResetFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
 {
     if (__builtin_expect(ctx->pc != 0x10F2EE8u, 0)) { SetLayoutObjDebugResetFunc_0x10f2ee8(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A6_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A6_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A6_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A6_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(SetLayoutObjDebugResetFunc, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(1031); const uint64_t a2_r = typed::SetLayoutObjDebugResetFunc(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16);
-    bool df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)READ8_B((uint32_t)a0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967287))));
-    (v1 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)14) ? 1 : 0));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 17072))));
-            {
-                const uint32_t jumpTarget = (uint32_t)v1;
-                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-                ctx->pc = jumpTarget;
-                switch (jumpTarget) { case 0x10F2F20u: goto L_10f2f20; case 0x10F2F28u: goto L_10f2f28; case 0x10F2F38u: goto L_10f2f38; case 0x10F2F50u: goto L_10f2f50; case 0x10F2F60u: goto L_10f2f60; case 0x10F2F68u: goto L_10f2f68; default: break; }
-                PS2_JUMP_GUEST(jumpTarget);
-                return;
-            }
-L_10f2f20:
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 32))));
-            goto L_10f2f6c;
-L_10f2f28:
-            {
-                ra = 0x10F2F30u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x110D058u;
-                if (!PS2_CALL_GUEST_KNOWN(0x110D058u, GetScriptLayoutClass_0x110d058, 0x10F2F30u, 0x10F2F28u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 112))));
-            goto L_10f2f6c;
-L_10f2f38:
-            {
-                ra = 0x10F2F40u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x1162E08u;
-                if (!PS2_CALL_GUEST_NOCHK(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj, 0x10F2F40u, 0x10F2F38u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            {
-                ra = 0x10F2F48u;
-                (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-                ctx->pc = 0x1162F08u;
-                if (!PS2_CALL_GUEST_NOCHK(0x1162F08u, lift_d1::get_camera_obj_layout_class, 0x10F2F48u, 0x10F2F40u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            WRITE32_B((uint32_t)v0, 332, (uint32_t)s0);
-            goto L_10f2f70;
-L_10f2f50:
-            {
-                ra = 0x10F2F58u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x10F93F0u;
-                if (!PS2_CALL_GUEST_KNOWN(0x10F93F0u, GetLightClass_0x10f93f0, 0x10F2F58u, 0x10F2F50u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            WRITE32_B((uint32_t)v0, 332, (uint32_t)s0);
-            goto L_10f2f70;
-L_10f2f60:
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-            goto L_10f2f6c;
-        }
-    }
-L_10f2f68:
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10f2f6c:
-    WRITE32_B((uint32_t)v0, 332, (uint32_t)s0);
-L_10f2f70:
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetLayoutObjDebugResetFunc_0x10f2ee8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CallLayoutObjDebugResetFunc (0x10f2f80-0x10f3030)
@@ -6964,94 +6046,7 @@ void SetLayoutObjCollisionEnableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runti
 {
     if (__builtin_expect(ctx->pc != 0x10F3080u, 0)) { SetLayoutObjCollisionEnableFlag_0x10f3080(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A6_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A6_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A6_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A6_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(SetLayoutObjCollisionEnableFlag, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(1032); const uint64_t a2_r = typed::SetLayoutObjCollisionEnableFlag(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16);
-    bool df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)READ8_B((uint32_t)a0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967287))));
-    (v1 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)14) ? 1 : 0));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 17200))));
-            {
-                const uint32_t jumpTarget = (uint32_t)v1;
-                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-                ctx->pc = jumpTarget;
-                switch (jumpTarget) { case 0x10F30B8u: goto L_10f30b8; case 0x10F30C0u: goto L_10f30c0; case 0x10F30D0u: goto L_10f30d0; case 0x10F30E8u: goto L_10f30e8; case 0x10F30F8u: goto L_10f30f8; case 0x10F3100u: goto L_10f3100; default: break; }
-                PS2_JUMP_GUEST(jumpTarget);
-                return;
-            }
-L_10f30b8:
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 32))));
-            goto L_10f3104;
-L_10f30c0:
-            {
-                ra = 0x10F30C8u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x110D058u;
-                if (!PS2_CALL_GUEST_KNOWN(0x110D058u, GetScriptLayoutClass_0x110d058, 0x10F30C8u, 0x10F30C0u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 112))));
-            goto L_10f3104;
-L_10f30d0:
-            {
-                ra = 0x10F30D8u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x1162E08u;
-                if (!PS2_CALL_GUEST_NOCHK(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj, 0x10F30D8u, 0x10F30D0u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            {
-                ra = 0x10F30E0u;
-                (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-                ctx->pc = 0x1162F08u;
-                if (!PS2_CALL_GUEST_NOCHK(0x1162F08u, lift_d1::get_camera_obj_layout_class, 0x10F30E0u, 0x10F30D8u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-            goto L_10f3104;
-L_10f30e8:
-            {
-                ra = 0x10F30F0u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x10F93F0u;
-                if (!PS2_CALL_GUEST_KNOWN(0x10F93F0u, GetLightClass_0x10f93f0, 0x10F30F0u, 0x10F30E8u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-            goto L_10f3104;
-L_10f30f8:
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-            goto L_10f3104;
-        }
-    }
-L_10f3100:
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10f3104:
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 372))));
-    if ((int64_t)v0 != 0) {
-        WRITE8_B((uint32_t)a0, 443, (uint8_t)(uint32_t)s0);
-    } else {
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetLayoutObjCollisionEnableFlag_0x10f3080(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // GetLayoutObjCollisionEnableFlag (0x10f3120-0x10f31b8)
@@ -7059,101 +6054,14 @@ void GetLayoutObjCollisionEnableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runti
 {
     if (__builtin_expect(ctx->pc != 0x10F3120u, 0)) { GetLayoutObjCollisionEnableFlag_0x10f3120(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A6_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A6_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A6_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A6_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(GetLayoutObjCollisionEnableFlag, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(1033); const uint64_t a2_r = typed::GetLayoutObjCollisionEnableFlag(rdram, runtime, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4);
-    bool df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)READ8_B((uint32_t)a0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967287))));
-    (v1 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)14) ? 1 : 0));
-    if ((int64_t)v1 == 0) {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    } else {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 17264))));
-        {
-            const uint32_t jumpTarget = (uint32_t)v1;
-            Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-            ctx->pc = jumpTarget;
-            switch (jumpTarget) { case 0x10F3158u: goto L_10f3158; case 0x10F3160u: goto L_10f3160; case 0x10F3170u: goto L_10f3170; case 0x10F3188u: goto L_10f3188; case 0x10F3198u: goto L_10f3198; case 0x10F31A0u: goto L_10f31a0; default: break; }
-            PS2_JUMP_GUEST(jumpTarget);
-            return;
-        }
-L_10f3158:
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 32))));
-        goto L_10f31a4;
-L_10f3160:
-        {
-            ra = 0x10F3168u;
-            Ps2SetGpr64(ctx, 31, sx64(ra));
-            ctx->pc = 0x110D058u;
-            if (!PS2_CALL_GUEST_KNOWN(0x110D058u, GetScriptLayoutClass_0x110d058, 0x10F3168u, 0x10F3160u, DirectCall, "JAL")) { return; }
-        }
-        v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 112))));
-        goto L_10f31a4;
-L_10f3170:
-        {
-            ra = 0x10F3178u;
-            Ps2SetGpr64(ctx, 31, sx64(ra));
-            ctx->pc = 0x1162E08u;
-            if (!PS2_CALL_GUEST_NOCHK(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj, 0x10F3178u, 0x10F3170u, DirectCall, "JAL")) { return; }
-        }
-        v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-        {
-            ra = 0x10F3180u;
-            (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-            Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-            ctx->pc = 0x1162F08u;
-            if (!PS2_CALL_GUEST_NOCHK(0x1162F08u, lift_d1::get_camera_obj_layout_class, 0x10F3180u, 0x10F3178u, DirectCall, "JAL")) { return; }
-        }
-        v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)v0, 443))));
-        goto L_10f31a8;
-L_10f3188:
-        {
-            ra = 0x10F3190u;
-            Ps2SetGpr64(ctx, 31, sx64(ra));
-            ctx->pc = 0x10F93F0u;
-            if (!PS2_CALL_GUEST_KNOWN(0x10F93F0u, GetLightClass_0x10f93f0, 0x10F3190u, 0x10F3188u, DirectCall, "JAL")) { return; }
-        }
-        v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)v0, 443))));
-        goto L_10f31a8;
-L_10f3198:
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-        goto L_10f31a4;
-L_10f31a0:
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-L_10f31a4:
-    (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)v0, 443))));
-L_10f31a8:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetLayoutObjCollisionEnableFlag_0x10f3120(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010F3668 (0x10f3668-0x10f3670)
 void manager_sub_010F3668(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(manager_sub_010F3668, a1_4); typed::manager_sub_010F3668(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        WRITE32(a0, 0u);
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); manager_sub_010F3668_0x10f3668(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010F3780 (0x10f3780-0x10f3798)
@@ -7273,47 +6181,7 @@ void GetAmbientBrightnessOfLayoutObject(uint8_t *rdram, R5900Context *ctx, PS2Ru
 {
     if (__builtin_expect(ctx->pc != 0x10F5B70u, 0)) { GetAmbientBrightnessOfLayoutObject_0x10f5b70(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1BEB88u, lift_d1::iosCalcFColorToBrightness) && A7_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class) && A5_JAL(0x10F5BACu, 0x1BEB88u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(GetAmbientBrightnessOfLayoutObject, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; A7_IN(472); const a1::RetVF a2_r = typed::GetAmbientBrightnessOfLayoutObject(rdram, runtime, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_vf5, a4_vf6, a4_h2, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3);
-    float f0 = ctx->f[0];
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x10F5B80u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x10F1A20u;
-        if (!PS2_CALL_GUEST_KNOWN(0x10F1A20u, GetLayoutClass_0x10f1a20, 0x10F5B80u, 0x10F5B78u, DirectCall, "JAL")) { return; }
-    }
-    f0 = ctx->f[0]; v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4);
-    (a0 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 324))));
-    f0 = lift_d1::flt(0u);
-    (v0 = (uint64_t)(READ64_B(a0, 608)));
-    (v1 = (uint64_t)(v0 & (uint64_t)(uint16_t)2));
-    (v0 = (uint64_t)(v0 & (uint64_t)(uint16_t)16));
-    {
-        const bool c = (int64_t)v0 != 0;
-        { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-        if (!c) {
-            if ((int64_t)v1 != 0) {
-                a0 = READ32_B(a0, 12);
-                a0 = a0 + 0x80u;
-                {
-                    const uint32_t jumpTarget = 0x0u | ((READ32(0x10F5BACu) & 0x3FFFFFFu) << 2);
-                    sp = sp + 0x10u;
-                    ctx->f[0] = f0; Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, sx64(a0));
-                    ctx->pc = jumpTarget;
-                    PS2_JUMP_GUEST(jumpTarget); return;
-                }
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetAmbientBrightnessOfLayoutObject_0x10f5b70(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CreateLightColMan (0x10f5bc8-0x10f5cf8)
@@ -7724,15 +6592,7 @@ L_10f6344:
 void GetLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(GetLightColMan); const uint32_t a1_r = typed::GetLightColMan(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    v1 = 0x1190000u;
-    {
-        const uint32_t target = ra;
-        v0 = READ32(v1 - 0x34F0u);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetLightColMan_0x10f6358(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // InitLightColMan (0x10f6368-0x10f63c8)
@@ -7740,72 +6600,7 @@ void InitLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10F6368u, 0)) { InitLightColMan_0x10f6368(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1283D0u, ::memset_0x1283d0) && A7_HOLDS(0x1C7658u, lift_d1::isysInitGroup) && A5_JAL(0x10F638Cu, 0x1283D0u) && A5_JAL(0x10F6394u, 0x1C7658u) && A5_JAL(0x10F639Cu, 0x1C7658u) && A5_JAL(0x10F63A4u, 0x1C7658u) && A5_JAL(0x10F63ACu, 0x1C7658u) && A5_JAL(0x10F63C0u, 0x1C7658u), 1)) { const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(InitLightColMan, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a3_xo[2] = {Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6)}; A7_IN(74); typed::InitLightColMan(rdram, runtime, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h4, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 5, a3_xo[0]); Ps2SetGpr64(ctx, 6, a3_xo[1]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), a2 = Ps2GprU32(ctx, 6), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
-    sp = sp - 0x10u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    WRITE64(sp, Ps2GprU64(ctx, 16));
-    s0 = 0x1210000u;
-    s0 = s0 + 0x6130u;
-    a2 = 0xBD0u;
-    (a0 = (uint64_t)((uint64_t)sx64(s0) + (uint64_t)0ULL));
-    v0 = 0x1190000u;
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F638Cu) & 0x3FFFFFFu) << 2);
-        ra = 0x10F6394u;
-        WRITE32(v0 - 0x34F0u, s0);
-        Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, memset_0x1283d0, 0x10F6394u, 0x10F638Cu, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F6394u) & 0x3FFFFFFu) << 2);
-        ra = 0x10F639Cu;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s0, 1300))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x10F639Cu, 0x10F6394u, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F639Cu) & 0x3FFFFFFu) << 2);
-        ra = 0x10F63A4u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s0, 1304))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x10F63A4u, 0x10F639Cu, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F63A4u) & 0x3FFFFFFu) << 2);
-        ra = 0x10F63ACu;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s0, 1308))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x10F63ACu, 0x10F63A4u, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F63ACu) & 0x3FFFFFFu) << 2);
-        ra = 0x10F63B4u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s0, 1316))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x10F63B4u, 0x10F63ACu, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s0, 1320))));
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint32_t)v; } // restore s0
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F63C0u) & 0x3FFFFFFu) << 2);
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        PS2_JUMP_GUEST(jumpTarget); return;
-    }
+    z1fb::note(runtime); InitLightColMan_0x10f6368(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SetGeoDispClassLightColMan (0x10f64c0-0x10f6570)
@@ -8349,34 +7144,14 @@ L_10f6954:
 void GetGameLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(GetGameLightClass, a2_4); const uint64_t a2_r = typed::GetGameLightClass(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 26))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)READ8_B((uint32_t)v0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 32))));
-    (v1 = (uint64_t)(RC_U64X(v1) ^ RC_U64X(a0)));
-    {
-        const uint32_t target = ra;
-        if (RC_U64X(v1) != 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetGameLightClass_0x10f74e8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SetGameLightAvailable (0x10f7508-0x10f7510)
 void SetGameLightAvailable(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); A1_CHK(SetGameLightAvailable, a1_4, a1_5); typed::SetGameLightAvailable(rdram, runtime, a1_4, a1_5); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        WRITE8_B(a0, 57, (uint8_t)a1);
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetGameLightAvailable_0x10f7508(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // AddGaLightMan (0x10f7510-0x10f7658)
@@ -8554,37 +7329,14 @@ L_10f7580:
 void ForceGameLightFlagEnvelope(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(ForceGameLightFlagEnvelope, a1_4); const uint32_t a1_r = typed::ForceGameLightFlagEnvelope(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    v1 = READ32_B(a0, 44);
-    a1 = 0x20000u;
-    v0 = 0xFFFE0000u;
-    v0 = v0 | 0xFFFFu;
-    v1 = v1 | a1;
-    v1 = v1 & v0;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 44, v1);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); ForceGameLightFlagEnvelope_0x10f7658(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // IsEnvelopeGameLightType (0x10f7678-0x10f7690)
 void IsEnvelopeGameLightType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(IsEnvelopeGameLightType, a1_4); const uint32_t a1_r = typed::IsEnvelopeGameLightType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    v0 = READ32_B(a0, 44);
-    v1 = 0x20000u;
-    v0 = v0 & v1;
-    {
-        const uint32_t target = ra;
-        v0 = 0u < v0 ? 1u : 0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); IsEnvelopeGameLightType_0x10f7678(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // UpdateGameLight (0x10f7690-0x10f77d8)
@@ -8717,140 +7469,28 @@ void UpdateGameLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void GetGlobalLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(GetGlobalLightClass, a2_4); const uint64_t a2_r = typed::GetGlobalLightClass(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 25))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)READ8_B((uint32_t)v0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 32))));
-    (v1 = (uint64_t)(RC_U64X(v1) ^ RC_U64X(a0)));
-    {
-        const uint32_t target = ra;
-        if (RC_U64X(v1) != 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetGlobalLightClass_0x10f8b20(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // ForceGlobalLightFlagEnvelope (0x10f8c90-0x10f8cb0)
 void ForceGlobalLightFlagEnvelope(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(ForceGlobalLightFlagEnvelope, a1_4); const uint32_t a1_r = typed::ForceGlobalLightFlagEnvelope(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    v1 = READ32_B(a0, 272);
-    a1 = 0x20000u;
-    v0 = 0xFFFE0000u;
-    v0 = v0 | 0xFFFFu;
-    v1 = v1 | a1;
-    v1 = v1 & v0;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 272, v1);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); ForceGlobalLightFlagEnvelope_0x10f8c90(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // UpdateGlobalLightInRange (0x10f8d30-0x10f8d60)
 void UpdateGlobalLightInRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A4_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); A4_CHK(UpdateGlobalLightInRange, a2_4, a2_5); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); const a1::RetVF a2_r = typed::UpdateGlobalLightInRange(rdram, runtime, a2_4, a2_5, a4_vf5, a4_vf6, a4_h2); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->pc = Ps2GprU32(ctx, 31); return; } // a4
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0];
-    __m128 vf5 = ctx->vu0_vf[5], vf6 = ctx->vu0_vf[6];
-    at = 0x3F000000u;
-    f0 = lift_d1::flt(at);
-    a0 = a0 + 0xE0u;
-    a1 = a1 + 0x30u;
-    v0 = lift_d1::bits(f0);
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a1, 0)));
-    vf6 = _mm_castsi128_ps(Ps2GprVecWithLow(ctx->r[2], sx64(v0)));
-    { __m128 res = PS2_VMUL(vf5, _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a0, 0), _mm_castps_si128(vf5));
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1)); ctx->vu0_vf[5] = vf5; ctx->vu0_vf[6] = vf6;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); UpdateGlobalLightInRange_0x10f8d30(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // UpdateGlobalLightOutRange (0x10f8d60-0x10f8e40)
 void UpdateGlobalLightOutRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A5_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_29 = Ps2GprU32(ctx, 29); A5_CHK(UpdateGlobalLightOutRange, a2_4, a2_5, a2_29); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); const a1::RetVF a2_r = typed::UpdateGlobalLightOutRange(rdram, runtime, a2_4, a2_5, a2_29, a4_vf5, a4_vf6, a4_vf7, a4_h2, a4_h3); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t at = Ps2GprU32(ctx, 1), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3);
-    float f0 = ctx->f[0], f1 = ctx->f[1];
-    __m128 vf5 = ctx->vu0_vf[5], vf6 = ctx->vu0_vf[6], vf7 = ctx->vu0_vf[7];
-    uint32_t fcr31 = ctx->fcr31;
-    a3 = a1 + 0x10u;
-    a1 = a1 + 0x30u;
-    do { const __m128i _v = (READ128(ADD32(a3, 0))); ctx->r[3] = _v; std::memcpy(&v1, &_v, 8); } while (0);
-    sp = sp - 0x20u;
-    at = 0x3F000000u;
-    f0 = lift_d1::flt(at);
-    a2 = a0 + 0xF0u;
-    WRITE128(ADD32(a0, 192), Ps2GprVecWithLow(ctx->r[3], v1));
-    do { const __m128i _v = (READ128(ADD32(a3, 16))); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    WRITE128(ADD32(a0, 208), Ps2GprVecWithLow(ctx->r[2], v0));
-    { uint32_t bits; std::memcpy(&bits, &f0, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a1, 0)));
-    vf6 = _mm_castsi128_ps(Ps2GprVecWithLow(ctx->r[2], v0));
-    { __m128 res = PS2_VMUL(vf5, _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a2, 0), _mm_castps_si128(vf5));
-    f1 = lift_d1::flt(READ32(a2));
-    f0 = lift_d1::flt(READ32_B(a0, 244));
-    fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        f1 = FPU_MOV_S(f0);
-    } else {
-    }
-    f0 = lift_d1::flt(READ32_B(a0, 248));
-    fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        f1 = FPU_MOV_S(f0);
-    } else {
-    }
-    WRITE32_B(sp, 8, lift_d1::bits(f1));
-    WRITE32(sp, lift_d1::bits(f1));
-    WRITE32_B(sp, 4, lift_d1::bits(f1));
-    vf7 = _mm_castsi128_ps(READ128(ADD32(sp, 0)));
-    { __m128 res = PS2_VMUL(vf7, vf7); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf7 = PS2_VBLEND(vf7, res, _mm_castsi128_ps(mask)); }
-    { __m128 res = PS2_VADD_K(1, 1, vf7, _mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(1,1,1,1))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); vf7 = _mm_blendv_ps(vf7, res, _mm_castsi128_ps(mask)); }
-    { __m128 res = PS2_VADD_K(1, 1, vf7, _mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(2,2,2,2))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); vf7 = _mm_blendv_ps(vf7, res, _mm_castsi128_ps(mask)); }
-    do { const __m128i _v = (_mm_castps_si128(vf7)); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a0, 224))));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(a2, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32((uint32_t)v0, 0)));
-    { __m128 res = PS2_VSUB(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32((uint32_t)v1, 0), _mm_castps_si128(vf5));
-    vf5 = _mm_castsi128_ps(READ128(ADD32(sp, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32((uint32_t)v1, 0)));
-    { __m128 res = PS2_VSUB(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(sp, 0), _mm_castps_si128(vf5));
-    vf7 = _mm_castsi128_ps(READ128(ADD32(a2, 0)));
-    { __m128 res = PS2_VMUL(vf7, vf7); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf7 = PS2_VBLEND(vf7, res, _mm_castsi128_ps(mask)); }
-    { __m128 res = PS2_VADD_K(1, 1, vf7, _mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(1,1,1,1))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); vf7 = _mm_blendv_ps(vf7, res, _mm_castsi128_ps(mask)); }
-    { __m128 res = PS2_VADD_K(1, 1, vf7, _mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(2,2,2,2))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); vf7 = _mm_blendv_ps(vf7, res, _mm_castsi128_ps(mask)); }
-    do { const __m128i _v = (_mm_castps_si128(vf7)); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    f0 = ps2FpuSqrt(fcr31, f0);
-    WRITE32_B(a0, 308, lift_d1::bits(f0));
-    WRITE32_B(a0, 280, lift_d1::bits(f1));
-    f0 = lift_d1::flt(READ32_B(a3, 48));
-    WRITE32_B(a0, 316, lift_d1::bits(f0));
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x20u;
-        ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, sx64(a2)); Ps2SetGpr64(ctx, 7, sx64(a3)); ctx->vu0_vf[5] = vf5; ctx->vu0_vf[6] = vf6; ctx->vu0_vf[7] = vf7; ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); UpdateGlobalLightOutRange_0x10f8d60(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // UpdateGlobalLightAmbient (0x10f8e40-0x10f8ea8)
@@ -8858,53 +7498,7 @@ void UpdateGlobalLightAmbient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *run
 {
     if (__builtin_expect(ctx->pc != 0x10F8E40u, 0)) { UpdateGlobalLightAmbient_0x10f8e40(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1BEB88u, lift_d1::iosCalcFColorToBrightness) && A5_JAL(0x10F8E64u, 0x1BEB88u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); A5_CHK(UpdateGlobalLightAmbient, a2_4, a2_5); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); A5_IN(79); const a1::RetVF a2_r = typed::UpdateGlobalLightAmbient(rdram, runtime, a2_4, a2_5, a4_vf5, a4_vf6, a4_h2); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2];
-    uint32_t fcr31 = ctx->fcr31;
-    sp = sp - 0x10u;
-    a1 = a1 + 0x10u;
-    WRITE64_B(sp, 0, s0);
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 256))));
-    do { const __m128i _v = (READ128(ADD32(a1, 0))); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    WRITE128(ADD32((uint32_t)s0, 256), Ps2GprVecWithLow(ctx->r[2], v0));
-    f0 = lift_d1::flt(READ32_B(a1, 36));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F8E64u) & 0x3FFFFFFu) << 2);
-        ra = 0x10F8E6Cu;
-        { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 300, bits); }
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::iosCalcFColorToBrightness, 0x10F8E6Cu, 0x10F8E64u, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31;
-    { uint32_t bits = READ32_B((uint32_t)s0, 300); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f2 = FPU_MOV_S(f0);
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) == 0u;
-        { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 320, bits); }
-        if (!c) {
-            f0 = FPU_NEG_S(f1);
-            f0 = FPU_MUL_S(f0, f2);
-            goto L_10f8e94;
-        }
-    }
-    f0 = FPU_MUL_S(f1, f2);
-L_10f8e94:
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 304, bits); }
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; Ps2SetGpr64(ctx, 29, sx64(sp)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); UpdateGlobalLightAmbient_0x10f8e40(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // UpdateGlobalLightDistant (0x10f8ea8-0x10f8f90)
@@ -9007,94 +7601,7 @@ void globalLightCalcLightNum(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
 {
     if (__builtin_expect(ctx->pc != 0x10F8FF0u, 0)) { globalLightCalcLightNum_0x10f8ff0(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); A3_CHK(globalLightCalcLightNum, a2_4, a2_5); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; const uint32_t a2_r = typed::globalLightCalcLightNum(rdram, runtime, a2_4, a2_5, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a2 = Ps2GprU32(ctx, 6), ra = Ps2GprU32(ctx, 31);
-    uint64_t a1 = Ps2GprU64(ctx, 5);
-    bool df_v1 = false;
-    v0 = 0x19u;
-    {
-        const bool c = (int64_t)a1 == (int64_t)(int32_t)v0;
-        a2 = 4u;
-        if (!c) {
-            v0 = 0x1Au;
-            {
-                const bool c = (int64_t)a1 == (int64_t)(int32_t)v0;
-                v0 = a2;
-                if (c) {
-                    goto L_10f9030;
-                }
-            }
-            goto L_10f90c0;
-        }
-    }
-    v1 = READ32_B(a0, 272); df_v1 = true;
-    a2 = 3u;
-    v0 = READ32_B(a0, 288);
-    v1 = v1 | 4u; df_v1 = true;
-    v0 = v0 + 1u;
-    WRITE32_B(a0, 272, v1);
-    goto L_10f90b8;
-L_10f9030:
-    v1 = READ32_B(a0, 288); df_v1 = true;
-    v0 = 1u;
-    if (v1 == v0) {
-        v0 = READ32_B(a0, 272);
-    } else {
-        v0 = (int32_t)v1 < 2 ? 1u : 0u;
-        if (v0 == 0) {
-            v0 = 2u;
-        } else {
-            if (v1 == 0) {
-                v0 = READ32_B(a0, 272);
-                goto L_10f9070;
-            }
-            v0 = 4u;
-            goto L_10f90a4;
-        }
-        {
-            const bool c = v1 == v0;
-            v0 = 4u;
-            if (c) {
-                goto L_10f9090;
-            }
-        }
-        goto L_10f90a4;
-L_10f9070:
-        a2 = 0u;
-        v0 = v0 | 8u;
-        goto L_10f909c;
-    }
-    a2 = 1u;
-    v0 = v0 | 0x10u;
-    goto L_10f909c;
-L_10f9090:
-    v0 = READ32_B(a0, 272);
-    a2 = 2u;
-    v0 = v0 | 0x20u;
-L_10f909c:
-    WRITE32_B(a0, 272, v0);
-    v0 = 4u;
-L_10f90a4:
-    {
-        const bool c = a2 == v0;
-        v1 = v1 + 1u; df_v1 = true;
-        if (c) {
-            goto L_10f90bc;
-        }
-    }
-    v0 = READ32_B(a0, 292);
-    WRITE32_B(a0, 288, v1);
-    v0 = v0 + 1u;
-L_10f90b8:
-    WRITE32_B(a0, 292, v0);
-L_10f90bc:
-    v0 = a2;
-L_10f90c0:
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); globalLightCalcLightNum_0x10f8ff0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CalcColorParamDistantLight (0x10f90c8-0x10f9110)
@@ -9102,44 +7609,7 @@ void CalcColorParamDistantLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
 {
     if (__builtin_expect(ctx->pc != 0x10F90C8u, 0)) { CalcColorParamDistantLight_0x10f90c8(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1BEB88u, lift_d1::iosCalcFColorToBrightness) && A5_JAL(0x10F90D8u, 0x1BEB88u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f0 = ctx->f[0]; A5_CHK(CalcColorParamDistantLight, a2_4, a2_f0); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; A5_IN(80); const a1::RetVF a2_r = typed::CalcColorParamDistantLight(rdram, runtime, a2_4, a2_f0, a4_vf5, a4_vf6); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2];
-    uint32_t fcr31 = ctx->fcr31;
-    sp = sp - 0x10u;
-    WRITE64_B(sp, 0, s0);
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F90D8u) & 0x3FFFFFFu) << 2);
-        ra = 0x10F90E0u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 16))));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::iosCalcFColorToBrightness, 0x10F90E0u, 0x10F90D8u, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; s0 = Ps2GprU64(ctx, 16); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); fcr31 = ctx->fcr31;
-    { uint32_t bits = READ32_B((uint32_t)s0, 36); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    { uint32_t bits = 0u; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f1 = FPU_MUL_S(f0, f1);
-    fcr31 = (FPU_C_OLT_S(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) == 0u;
-        { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 32, bits); }
-        if (!c) {
-            f1 = FPU_NEG_S(f1);
-        }
-    }
-    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 40, bits); }
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[1] = f1; ctx->f[2] = f2; Ps2SetGpr64(ctx, 29, sx64(sp)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); CalcColorParamDistantLight_0x10f90c8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CalcColorParamAmbientLight (0x10f9110-0x10f9168)
@@ -9147,48 +7617,7 @@ void CalcColorParamAmbientLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
 {
     if (__builtin_expect(ctx->pc != 0x10F9110u, 0)) { CalcColorParamAmbientLight_0x10f9110(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1BEB88u, lift_d1::iosCalcFColorToBrightness) && A5_JAL(0x10F9120u, 0x1BEB88u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f0 = ctx->f[0]; A5_CHK(CalcColorParamAmbientLight, a2_4, a2_f0); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; A5_IN(81); const a1::RetVF a2_r = typed::CalcColorParamAmbientLight(rdram, runtime, a2_4, a2_f0, a4_vf5, a4_vf6); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2];
-    uint32_t fcr31 = ctx->fcr31;
-    sp = sp - 0x10u;
-    WRITE64_B(sp, 0, s0);
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10F9120u) & 0x3FFFFFFu) << 2);
-        ra = 0x10F9128u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 256))));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::iosCalcFColorToBrightness, 0x10F9128u, 0x10F9120u, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; s0 = Ps2GprU64(ctx, 16); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); fcr31 = ctx->fcr31;
-    { uint32_t bits = READ32_B((uint32_t)s0, 300); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f2 = FPU_MOV_S(f0);
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) == 0u;
-        { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 320, bits); }
-        if (!c) {
-            f0 = FPU_NEG_S(f1);
-            f0 = FPU_MUL_S(f0, f2);
-            goto L_10f9154;
-        }
-    }
-    f0 = FPU_MUL_S(f1, f2);
-L_10f9154:
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 304, bits); }
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; Ps2SetGpr64(ctx, 29, sx64(sp)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); CalcColorParamAmbientLight_0x10f9110(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // GetImpactWorstWorkLightClass (0x10f92b0-0x10f9300)
@@ -9196,46 +7625,7 @@ void GetImpactWorstWorkLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime 
 {
     if (__builtin_expect(ctx->pc != 0x10F92B0u, 0)) { GetImpactWorstWorkLightClass_0x10f92b0(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A3_CHK(GetImpactWorstWorkLightClass, a2_4); A3_IN(176); const uint32_t a2_r = typed::GetImpactWorstWorkLightClass(rdram, runtime, a2_4); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1];
-    uint32_t fcr31 = ctx->fcr31;
-    bool df_a0 = false;
-    v1 = READ32_B(a0, 1328);
-    v0 = 1u;
-    v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
-    {
-        const bool c = v0 == 0;
-        a1 = READ32_B(a0, 1332);
-        if (!c) {
-            a0 = a0 + 0x538u; df_a0 = true;
-            v0 = v1 - 1u;
-            v1 = READ32(a0);
-L_10f92d0:
-            f1 = lift_d1::flt(READ32_B(a1, 56));
-            f0 = lift_d1::flt(READ32_B(v1, 56));
-            fcr31 = (FPU_C_OLT_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            {
-                const bool c = (fcr31 & 0x800000u) == 0u;
-                a0 = a0 + 4u; df_a0 = true;
-                if (!c) {
-                    a1 = v1;
-                }
-            }
-            v0 = v0 - 1u;
-            if (v0 != 0) {
-                v1 = READ32(a0);
-                if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1)); ctx->fcr31 = fcr31; ctx->pc = 0x10F92D0u; if (runtime->eeCheckpointSlow()) return; f0 = ctx->f[0]; f1 = ctx->f[1]; v0 = Ps2GprU32(ctx, 2); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; df_a0 = false; }
-                goto L_10f92d0;
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        v0 = a1;
-        ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetImpactWorstWorkLightClass_0x10f92b0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CreateAmbientLightObj (0x10f9410-0x10f9480)
@@ -9294,13 +7684,7 @@ void CreateAmbientLightObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 void manager_sub_010F9528(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(manager_sub_010F9528); typed::manager_sub_010F9528(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); manager_sub_010F9528_0x10f9528(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // ExecLwsDemoOrientManagerObj (0x10f9850-0x10f99f8)
@@ -9689,14 +8073,7 @@ void CreateLwsDemoOrientManagerObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime
 void SetLwoDemoOrientManagerObjCutFinishFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); A1_CHK(SetLwoDemoOrientManagerObjCutFinishFlag, a1_4, a1_5); typed::SetLwoDemoOrientManagerObjCutFinishFlag(rdram, runtime, a1_4, a1_5); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 176, a1);
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetLwoDemoOrientManagerObjCutFinishFlag_0x10f9b58(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010F9B78 (0x10f9b78-0x10f9c08)
@@ -11094,42 +9471,7 @@ L_10fc0b0:
 void GetMotKToMotP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1B3410u, ::iosJumpRecoverPoint_0x1b3410) && A7_HOLDS(0x10B70B8u, lift_d1::getAnimObjResource) && A5_JAL(0x10B7138u, 0x1B3410u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_7 = Ps2GprU32(ctx, 7); const uint32_t a2_8 = Ps2GprU32(ctx, 8); const uint32_t a2_9 = Ps2GprU32(ctx, 9); const uint32_t a2_10 = Ps2GprU32(ctx, 10); const uint32_t a2_11 = Ps2GprU32(ctx, 11); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(GetMotKToMotP, a2_4, a2_5, a2_7, a2_8, a2_9, a2_10, a2_11, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[2] = {Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6)}; A7_IN(185); const uint64_t a2_r = typed::GetMotKToMotP(rdram, runtime, a2_4, a2_5, a2_7, a2_8, a2_9, a2_10, a2_11, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); Ps2SetGpr64(ctx, 6, a3_xo[1]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    bool df_v1 = false;
-    sp = sp - 0x10u;
-    {
-        const bool c = (int64_t)a0 == 0;
-        WRITE64(sp, Ps2GprU64(ctx, 31));
-        if (!c) {
-            v1 = 0xFFFFFFB0u; df_v1 = true;
-            {
-                const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c) {
-                    goto L_10fc29c;
-                }
-            }
-            { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 80))));
-            {
-                sp = sp + 0x10u;
-                Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-                ctx->pc = 0x10B70B8u;
-                PS2_TAIL_GUEST_DIRECT(0x10B70B8u, lift_d1::getAnimObjResource); return;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10fc29c:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetMotKToMotP_0x10fc270(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // ExecScriptLwsOrientClass (0x10fc2a8-0x10fc428)
@@ -11327,187 +9669,7 @@ void manager_sub_010FC618(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 {
     if (__builtin_expect(ctx->pc != 0x10FC618u, 0)) { manager_sub_010FC618_0x10fc618(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A3_CHK(manager_sub_010FC618, a2_4); uint64_t a3_xo[5] = {Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11)}; A3_IN(178); const uint64_t a2_r = typed::manager_sub_010FC618(rdram, runtime, a2_4, a3_xo); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 7, a3_xo[0]); Ps2SetGpr64(ctx, 8, a3_xo[1]); Ps2SetGpr64(ctx, 9, a3_xo[2]); Ps2SetGpr64(ctx, 10, a3_xo[3]); Ps2SetGpr64(ctx, 11, a3_xo[4]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v1 = Ps2GprU32(ctx, 3), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), t2 = Ps2GprU32(ctx, 10), t3 = Ps2GprU32(ctx, 11), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7);
-    uint64_t hi = ctx->hi;
-    uint64_t lo = ctx->lo;
-    bool df_v1 = false, df_t0 = false, df_t1 = false, df_t2 = false, df_t3 = false;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(RC_U64X(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-        if (!c) {
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_10fc63c;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10fc63c:
-    {
-        const bool c = (int64_t)a1 == 0;
-        { const uint32_t _dynInsn = READ32(0x10FC640u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x10FC644u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a1 == (int64_t)(int32_t)v1) {
-                (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_10fc65c;
-            }
-            (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-            goto L_10fc65c;
-        }
-    }
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10fc65c:
-    {
-        const bool c = (int64_t)a3 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-        if (!c) {
-            (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-            (v0 = (uint64_t)(RC_U64X(a2) & RC_U64X(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-                if (!c) {
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                    goto L_10fc684;
-                }
-            }
-            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10fc684:
-            {
-                const bool c = (int64_t)a0 == 0;
-                { const uint32_t _dynInsn = READ32(0x10FC688u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-                if (!c) {
-                    { const uint32_t _dynInsn = READ32(0x10FC68Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-                    {
-                        const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)a2, 18))));
-                        if (!c) {
-                            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 8))));
-                            (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-                            (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a1, 12)))); df_v1 = true;
-                            { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-                            goto L_10fc6bc;
-                        }
-                    }
-                }
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10fc6bc:
-            (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-            {
-                const bool c = (int64_t)a3 == 0;
-                (t0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a3, 4294967295)))); df_t0 = true;
-                if (!c) {
-                    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-                    { const uint32_t _dynInsn = READ32(0x10FC6CCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-                    { const uint32_t _dynInsn = READ32(0x10FC6D0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (t1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, _dynSimm)))); } df_t1 = true;
-                    (a3 = (uint64_t)(RC_U64X(a3) | (uint64_t)(uint16_t)65535));
-                    t3 = 0xFFFFFFFFu; df_t3 = true;
-                    t2 = 0xFFFFFFFFu; df_t2 = true;
-L_10fc6e0:
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 4))));
-                    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0)))); df_v1 = true;
-                    (v0 = (uint64_t)(sx64(v1) & a3));
-                    {
-                        const bool c = (int64_t)v0 == 0;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-                        if (!c) {
-                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                            goto L_10fc704;
-                        }
-                    }
-                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10fc704:
-                    {
-                        const bool c = (int64_t)a0 == 0;
-                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                        if (!c) {
-                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(t1, 0))));
-                            {
-                                const bool c = (int64_t)a0 == (int64_t)v0;
-                                v1 = v1 >> 18; df_v1 = true;
-                                if (!c) {
-                                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 8))));
-                                    v1 = v1 & 0xFFFu; df_v1 = true;
-                                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-                                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-                                    { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v1 = (uint32_t)((int32_t)((int32_t)result))); } df_v1 = true;
-                                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, v1))));
-                                    goto L_10fc73c;
-                                }
-                            }
-                            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                        }
-                    }
-L_10fc73c:
-                    (v0 = (uint64_t)(uint32_t)((uint16_t)READ16_B((uint32_t)v0, 8)));
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 28))));
-                    WRITE16_B((uint32_t)a2, 8, (uint16_t)(uint32_t)v0);
-                    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0)))); df_v1 = true;
-                    (v0 = (uint64_t)(sx64(v1) & a3));
-                    {
-                        const bool c = (int64_t)v0 == 0;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-                        if (!c) {
-                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                            goto L_10fc764;
-                        }
-                    }
-                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10fc764:
-                    {
-                        const bool c = (int64_t)a0 == 0;
-                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                        if (!c) {
-                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(t1, 0))));
-                            {
-                                const bool c = (int64_t)a0 == (int64_t)v0;
-                                v1 = v1 >> 18; df_v1 = true;
-                                if (!c) {
-                                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 8))));
-                                    v1 = v1 & 0xFFFu; df_v1 = true;
-                                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-                                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-                                    { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v1 = (uint32_t)((int32_t)((int32_t)result))); } df_v1 = true;
-                                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, v1))));
-                                    goto L_10fc79c;
-                                }
-                            }
-                            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                        }
-                    }
-L_10fc79c:
-                    if ((int64_t)v0 == 0) {
-                        WRITE16_B((uint32_t)a2, 32, (uint16_t)t3);
-                    } else {
-                        (v0 = (uint64_t)(uint32_t)((uint16_t)READ16_B((uint32_t)v0, 8)));
-                        WRITE16_B((uint32_t)a2, 32, (uint16_t)(uint32_t)v0);
-                    }
-                    t0 = t0 - 1u; df_t0 = true;
-                    {
-                        const bool c = t0 != t2;
-                        (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 52))));
-                        if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { if (df_t2) Ps2SetGpr64(ctx, 10, sx64(t2)); if (df_t3) Ps2SetGpr64(ctx, 11, sx64(t3)); Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); if (df_t0) Ps2SetGpr64(ctx, 8, sx64(t0)); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->hi = hi; ctx->lo = lo; ctx->pc = 0x10FC6E0u; if (runtime->eeCheckpointSlow()) return; t2 = Ps2GprU32(ctx, 10); t3 = Ps2GprU32(ctx, 11); v0 = Ps2GprU64(ctx, 2); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); hi = ctx->hi; lo = ctx->lo; df_v1 = false; df_t0 = false; df_t1 = false; df_t2 = false; df_t3 = false; }
-                            goto L_10fc6e0;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        if (df_t2) Ps2SetGpr64(ctx, 10, sx64(t2)); if (df_t3) Ps2SetGpr64(ctx, 11, sx64(t3)); Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); if (df_t0) Ps2SetGpr64(ctx, 8, sx64(t0)); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->hi = hi; ctx->lo = lo;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); manager_sub_010FC618_0x10fc618(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // loadCdNsoFile (0x10fc9d0-0x10fcb68)
@@ -13270,105 +11432,14 @@ void InitObjectManagerResourceInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime
 {
     if (__builtin_expect(ctx->pc != 0x11008C0u, 0)) { InitObjectManagerResourceInfo_0x11008c0(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1C7658u, lift_d1::isysInitGroup) && A5_JAL(0x11008DCu, 0x1C7658u) && A5_JAL(0x11008E4u, 0x1C7658u) && A5_JAL(0x11008F0u, 0x1C7658u) && A5_JAL(0x11008FCu, 0x1C7658u) && A5_JAL(0x1100908u, 0x1C7658u) && A5_JAL(0x1100914u, 0x1C7658u) && A5_JAL(0x110092Cu, 0x1C7658u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A5_CHK(InitObjectManagerResourceInfo, a2_4); A5_IN(82); typed::InitObjectManagerResourceInfo(rdram, runtime, a2_4); A5_OUT(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    sp = sp - 0x10u;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64(sp, Ps2GprU64(ctx, 16));
-    s0 = 0x1190000u;
-    s0 = s0 - 0x34E0u;
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    WRITE32_B(s0, 0, (uint32_t)v0);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x11008DCu) & 0x3FFFFFFu) << 2);
-        ra = 0x11008E4u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4))));
-        Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x11008E4u, 0x11008DCu, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x11008E4u) & 0x3FFFFFFu) << 2);
-        ra = 0x11008ECu;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s0, 0))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x11008ECu, 0x11008E4u, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s0, 0))));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x11008F0u) & 0x3FFFFFFu) << 2);
-        ra = 0x11008F8u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 8))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x11008F8u, 0x11008F0u, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s0, 0))));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x11008FCu) & 0x3FFFFFFu) << 2);
-        ra = 0x1100904u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 12))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x1100904u, 0x11008FCu, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s0, 0))));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1100908u) & 0x3FFFFFFu) << 2);
-        ra = 0x1100910u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 16))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x1100910u, 0x1100908u, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s0, 0))));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1100914u) & 0x3FFFFFFu) << 2);
-        ra = 0x110091Cu;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 20))));
-        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x110091Cu, 0x1100914u, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s0, 0))));
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint32_t)v; } // restore s0
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 24))));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x110092Cu) & 0x3FFFFFFu) << 2);
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        PS2_JUMP_GUEST(jumpTarget); return;
-    }
+    z1fb::note(runtime); InitObjectManagerResourceInfo_0x11008c0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // GetSkeletonFocusNodeDirect (0x1100c48-0x1100c60)
 void GetSkeletonFocusNodeDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); A1_CHK(GetSkeletonFocusNodeDirect, a1_4); const uint32_t a1_r = typed::GetSkeletonFocusNodeDirect(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4);
-    {
-        const bool c = (int64_t)a0 == 0;
-        v0 = 0xFFFFFFFFu;
-        if (!c) {
-            (v0 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 8))));
-        }
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetSkeletonFocusNodeDirect_0x1100c48(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SearchScriptLayoutObjDefByName (0x1100d60-0x1100e60)
@@ -13376,127 +11447,7 @@ void SearchScriptLayoutObjDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtim
 {
     if (__builtin_expect(ctx->pc != 0x1100D60u, 0)) { SearchScriptLayoutObjDefByName_0x1100d60(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x128E6Cu, ::decomp_leaves::strCmp) && A5_JAL(0x1100E24u, 0x128E6Cu), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(SearchScriptLayoutObjDefByName, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(840); const uint64_t a2_r = typed::SearchScriptLayoutObjDefByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), s1 = Ps2GprU32(ctx, 17), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
-    bool df_v1 = false, df_a2 = false, df_sp = false;
-    sp = sp - 0x30u; df_sp = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    WRITE64_B(sp, 24, s3);
-    WRITE64_B(sp, 0, s0);
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 17));
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 32, Ps2GprU64(ctx, 31));
-    (a2 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0)))); df_a2 = true;
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_1100da4;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100da4:
-    {
-        const bool c = (int64_t)a1 == 0;
-        { const uint32_t _dynInsn = READ32(0x1100DA8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x1100DACu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a1 == (int64_t)(int32_t)v1) {
-                (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_1100dc4;
-            }
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-            goto L_1100dc4;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100dc4:
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-        if (!c) {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_1100de4;
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100de4:
-    {
-        const bool c = (int64_t)a0 == 0;
-        { const uint32_t _dynInsn = READ32(0x1100DE8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (c) {
-            goto L_1100e08;
-        }
-    }
-    { const uint32_t _dynInsn = READ32(0x1100DECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        goto L_1100e0c;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-    goto L_1100e0c;
-L_1100e00:
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1100e40;
-L_1100e08:
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100e0c:
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)a1 == 0;
-        (s1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295))));
-        if (!c) {
-            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_1100e20:
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-            {
-                const uint32_t jumpTarget = 0x0u | ((READ32(0x1100E24u) & 0x3FFFFFFu) << 2);
-                ra = 0x1100E2Cu;
-                (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, sx64(s1)); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, strcmp_0x128e6c, 0x1100E2Cu, 0x1100E24u, IndirectCall, "JALR")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false;
-            {
-                const bool c = (int64_t)v0 == 0;
-                s1 = s1 - 1u;
-                if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, sx64(s1)); ctx->pc = 0x1100E00u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                    goto L_1100e00;
-                }
-            }
-            {
-                const bool c = (int64_t)(int32_t)s1 != (int64_t)s2;
-                (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 52))));
-                if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, sx64(s1)); ctx->pc = 0x1100E20u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                    goto L_1100e20;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100e40:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint32_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint64_t)v; } // restore s3
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SearchScriptLayoutObjDefByName_0x1100d60(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SearchLwsOrientObjDefByName (0x1100e60-0x1100f60)
@@ -13504,127 +11455,7 @@ void SearchLwsOrientObjDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *
 {
     if (__builtin_expect(ctx->pc != 0x1100E60u, 0)) { SearchLwsOrientObjDefByName_0x1100e60(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x128E6Cu, ::decomp_leaves::strCmp) && A5_JAL(0x1100F24u, 0x128E6Cu), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(SearchLwsOrientObjDefByName, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(841); const uint64_t a2_r = typed::SearchLwsOrientObjDefByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), s1 = Ps2GprU32(ctx, 17), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
-    bool df_v1 = false, df_a2 = false, df_sp = false;
-    sp = sp - 0x30u; df_sp = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    WRITE64_B(sp, 24, s3);
-    WRITE64_B(sp, 0, s0);
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 17));
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 32, Ps2GprU64(ctx, 31));
-    (a2 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0)))); df_a2 = true;
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_1100ea4;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100ea4:
-    {
-        const bool c = (int64_t)a1 == 0;
-        { const uint32_t _dynInsn = READ32(0x1100EA8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x1100EACu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a1 == (int64_t)(int32_t)v1) {
-                (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_1100ec4;
-            }
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-            goto L_1100ec4;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100ec4:
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-        if (!c) {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_1100ee4;
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100ee4:
-    {
-        const bool c = (int64_t)a0 == 0;
-        { const uint32_t _dynInsn = READ32(0x1100EE8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (c) {
-            goto L_1100f08;
-        }
-    }
-    { const uint32_t _dynInsn = READ32(0x1100EECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        goto L_1100f0c;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-    goto L_1100f0c;
-L_1100f00:
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1100f40;
-L_1100f08:
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100f0c:
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)a1 == 0;
-        (s1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295))));
-        if (!c) {
-            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_1100f20:
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-            {
-                const uint32_t jumpTarget = 0x0u | ((READ32(0x1100F24u) & 0x3FFFFFFu) << 2);
-                ra = 0x1100F2Cu;
-                (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, sx64(s1)); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, strcmp_0x128e6c, 0x1100F2Cu, 0x1100F24u, IndirectCall, "JALR")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false;
-            {
-                const bool c = (int64_t)v0 == 0;
-                s1 = s1 - 1u;
-                if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, sx64(s1)); ctx->pc = 0x1100F00u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                    goto L_1100f00;
-                }
-            }
-            {
-                const bool c = (int64_t)(int32_t)s1 != (int64_t)s2;
-                (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 24))));
-                if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, sx64(s1)); ctx->pc = 0x1100F20u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                    goto L_1100f20;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100f40:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint32_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint64_t)v; } // restore s3
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SearchLwsOrientObjDefByName_0x1100e60(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // initScriptSpriteMenuObj (0x1101390-0x1101500)
@@ -13851,106 +11682,49 @@ void InitBinarySize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1101650u, 0)) { InitBinarySize_0x1101650(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO(), 1)) { A3_CHK(InitBinarySize); A3_IN(180); const uint32_t a2_r = typed::InitBinarySize(rdram, runtime); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1210000u;
-    v1 = 0xBu;
-    v0 = v0 + 0x6D00u;
-    v0 = v0 + 0x2Cu;
-L_1101660:
-    v1 = v1 - 1u;
-    WRITE32(v0, 0u);
-    {
-        const bool c = (int32_t)v1 >= 0;
-        v0 = v0 - 4u;
-        if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); ctx->pc = 0x1101660u; if (runtime->eeCheckpointSlow()) return; v0 = Ps2GprU32(ctx, 2); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); }
-            goto L_1101660;
-        }
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); InitBinarySize_0x1101650(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // createBinaryMemoryInfoWindow (0x1101688-0x1101690)
 void createBinaryMemoryInfoWindow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(createBinaryMemoryInfoWindow); typed::createBinaryMemoryInfoWindow(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); createBinaryMemoryInfoWindow_0x1101688(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // skelSegDel (0x11017e0-0x11017e8)
 void skelSegDel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(skelSegDel); typed::skelSegDel(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); skelSegDel_0x11017e0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // debugCreateAnimObjSegmentDisp (0x11017e8-0x11017f0)
 void debugCreateAnimObjSegmentDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(debugCreateAnimObjSegmentDisp); typed::debugCreateAnimObjSegmentDisp(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); debugCreateAnimObjSegmentDisp_0x11017e8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // debugDeleteAnimObjSegmentDisp (0x11017f0-0x11017f8)
 void debugDeleteAnimObjSegmentDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(debugDeleteAnimObjSegmentDisp); typed::debugDeleteAnimObjSegmentDisp(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); debugDeleteAnimObjSegmentDisp_0x11017f0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // debugCreateAnimObjSegmentDefDisp (0x11017f8-0x1101800)
 void debugCreateAnimObjSegmentDefDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(debugCreateAnimObjSegmentDefDisp); typed::debugCreateAnimObjSegmentDefDisp(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); debugCreateAnimObjSegmentDefDisp_0x11017f8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // debugDeleteAnimObjSegmentDefDisp (0x1101800-0x1101808)
 void debugDeleteAnimObjSegmentDefDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(debugDeleteAnimObjSegmentDefDisp); typed::debugDeleteAnimObjSegmentDefDisp(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); debugDeleteAnimObjSegmentDefDisp_0x1101800(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // garbageNsoCallBack (0x1101a38-0x1101a68)
@@ -14597,46 +12371,7 @@ void initScriptSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1102788u, 0)) { initScriptSystem_0x1102788(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1C7658u, lift_d1::isysInitGroup) && A5_JAL(0x11027ACu, 0x1C7658u), 1)) { A5_CHK(initScriptSystem); A5_IN(83); const uint32_t a2_r = typed::initScriptSystem(rdram, runtime); A5_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t v0 = Ps2GprU32(ctx, 2), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
-    bool df_v0 = false, df_sp = false;
-    sp = sp - 0x20u; df_sp = true;
-    v0 = 0x1190000u; df_v0 = true;
-    WRITE64_B(sp, 16, Ps2GprU64(ctx, 31));
-    WRITE64_B(sp, 0, s0);
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(v0, 4294954096))));
-    WRITE64_B(sp, 8, s1);
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 15))));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL));
-L_11027a8:
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4))));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x11027ACu) & 0x3FFFFFFu) << 2);
-        ra = 0x11027B4u;
-        (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 4294967295))));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::isysInitGroup, 0x11027B4u, 0x11027ACu, IndirectCall, "JALR")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v0 = false; df_sp = false;
-    {
-        const bool c = (int32_t)s1 >= 0;
-        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x11027A8u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v0 = false; df_sp = false; }
-            goto L_11027a8;
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x20u; df_sp = true;
-        if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); initScriptSystem_0x1102788(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // execScript (0x1102930-0x1102978)
@@ -14689,50 +12424,14 @@ void SetScriptObjDeleteCallBackFunc2(uint8_t *rdram, R5900Context *ctx, PS2Runti
 {
     if (__builtin_expect(ctx->pc != 0x1102A90u, 0)) { SetScriptObjDeleteCallBackFunc2_0x1102a90(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1102438u, ::decomp_scriptvm3::getScriptClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110CB28u, ::decomp_scriptvm3::getScriptCharacterClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x11119B8u, lift_d1::GetScriptSpriteMenuClass) && A7_HOLDS(0x1114238u, lift_d1::GetScriptSpriteClass) && A7_HOLDS(0x1156628u, ::a6ad::GetWindowClass), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(SetScriptObjDeleteCallBackFunc2, a2_2, a2_4, a2_5, a2_6, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; A7_IN(474); const uint64_t a2_r = typed::SetScriptObjDeleteCallBackFunc2(rdram, runtime, a2_2, a2_4, a2_5, a2_6, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
-    sp = sp - 0x20u;
-    WRITE64_B(sp, 0, s0);
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    WRITE64_B(sp, 8, s1);
-    WRITE64_B(sp, 16, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x1102AACu;
-        (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x1102438u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1102438u, GetScriptClass_0x1102438, 0x1102AACu, 0x1102AA4u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6);
-    WRITE32_B(v0, 96, (uint32_t)s0);
-    WRITE32_B(v0, 92, (uint32_t)s1);
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x20u;
-        Ps2SetGpr64(ctx, 29, sx64(sp));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetScriptObjDeleteCallBackFunc2_0x1102a90(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // GetScriptPriorityGroup (0x1102b00-0x1102b18)
 void GetScriptPriorityGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(GetScriptPriorityGroup, a1_4); const uint32_t a1_r = typed::GetScriptPriorityGroup(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    v0 = a0 << 2;
-    at = 0x1190000u;
-    at = at - 0x3390u;
-    v0 = at + v0;
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetScriptPriorityGroup_0x1102b00(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // setScriptObjArgument (0x1102b18-0x1102b40)
@@ -14740,29 +12439,7 @@ void setScriptObjArgument(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 {
     if (__builtin_expect(ctx->pc != 0x1102B18u, 0)) { setScriptObjArgument_0x1102b18(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1102438u, ::decomp_scriptvm3::getScriptClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110CB28u, ::decomp_scriptvm3::getScriptCharacterClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x11119B8u, lift_d1::GetScriptSpriteMenuClass) && A7_HOLDS(0x1114238u, lift_d1::GetScriptSpriteClass) && A7_HOLDS(0x1156628u, ::a6ad::GetWindowClass), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(setScriptObjArgument, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); A7_IN(476); const uint64_t a2_r = typed::setScriptObjArgument(rdram, runtime, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16);
-    sp = sp - 0x10u;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x1102B2Cu;
-        (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x1102438u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1102438u, GetScriptClass_0x1102438, 0x1102B2Cu, 0x1102B24u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a1 = Ps2GprU64(ctx, 5);
-    WRITE32_B(v0, 36, (uint32_t)s0);
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); setScriptObjArgument_0x1102b18(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // scriptIntrSignal (0x1102c88-0x1102df0)
@@ -15099,44 +12776,14 @@ void scriptIntrEntryChildThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
 void scriptIntrSegInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(scriptIntrSegInit); typed::scriptIntrSegInit(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); scriptIntrSegInit_0x1102fd8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_01103080 (0x1103080-0x11030a8)
 void manager_sub_01103080(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); A1_CHK(manager_sub_01103080, a1_4); const uint64_t a1_r = typed::manager_sub_01103080(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    bool df_v1 = false;
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            v1 = 0xA5A50000u; df_v1 = true;
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 0))));
-            v1 = v1 | 0xA5A5u; df_v1 = true;
-            {
-                const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-                if (!c) {
-                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); manager_sub_01103080_0x1103080(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_01103908 (0x1103908-0x1103ae8)
@@ -16739,67 +14386,14 @@ L_11071f4:
 void SetScriptAnimationGlobalBaseInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A3_CHK(SetScriptAnimationGlobalBaseInfo, a2_4); uint64_t a3_xo[3] = {Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7)}; const uint64_t a2_r = typed::SetScriptAnimationGlobalBaseInfo(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); Ps2SetGpr64(ctx, 6, a3_xo[1]); Ps2SetGpr64(ctx, 7, a3_xo[2]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), ra = Ps2GprU64(ctx, 31);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294954176))));
-    { uint32_t addr = ADD32((uint32_t)a0, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (v1 = (uint64_t)((v1 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)a0, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (v1 = (uint64_t)((v1 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)a0, 15); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a1 = (uint64_t)((a1 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)a0, 8); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)a0, 23); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a2 = (uint64_t)((a2 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)a0, 16); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a2 = (uint64_t)((a2 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)a3, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = v1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = v1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 15); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 8); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 23); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a2; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 16); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a2; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a0, 31); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (v1 = (uint64_t)((v1 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)a0, 24); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (v1 = (uint64_t)((v1 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)a0, 39); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a1 = (uint64_t)((a1 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)a0, 32); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift))); }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 40))));
-    { uint32_t addr = ADD32((uint32_t)a3, 31); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = v1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 24); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = v1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 39); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 32); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    WRITE32_B((uint32_t)a3, 40, (uint32_t)a2);
-    {
-        const uint32_t target = (uint32_t)ra;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetScriptAnimationGlobalBaseInfo_0x110a670(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CopyScriptAnimationWindParam (0x110a790-0x110a7d8)
 void CopyScriptAnimationWindParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); A1_CHK(CopyScriptAnimationWindParam, a1_4, a1_5); const uint64_t a1_r = typed::CopyScriptAnimationWindParam(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3);
-    (v0 = (uint64_t)(READ64_B(a1, 0)));
-    WRITE64_B(a0, 0, v0);
-    (v1 = (uint64_t)(READ64_B(a1, 8)));
-    WRITE64_B(a0, 8, v1);
-    (v0 = (uint64_t)(READ64_B(a1, 16)));
-    WRITE64_B(a0, 16, v0);
-    (v1 = (uint64_t)(READ64_B(a1, 24)));
-    WRITE64_B(a0, 24, v1);
-    (v0 = (uint64_t)(READ64_B(a1, 32)));
-    WRITE64_B(a0, 32, v0);
-    (v1 = (uint64_t)(READ64_B(a1, 40)));
-    WRITE64_B(a0, 40, v1);
-    (v0 = (uint64_t)(READ64_B(a1, 48)));
-    WRITE64_B(a0, 48, v0);
-    (v1 = (uint64_t)(READ64_B(a1, 56)));
-    {
-        const uint32_t target = ra;
-        WRITE64_B(a0, 56, v1);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); CopyScriptAnimationWindParam_0x110a790(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CopyScriptAnimationWindGeometryPointer (0x110a7d8-0x110a828)
@@ -16807,38 +14401,7 @@ void CopyScriptAnimationWindGeometryPointer(uint8_t *rdram, R5900Context *ctx, P
 {
     if (__builtin_expect(ctx->pc != 0x110A7D8u, 0)) { CopyScriptAnimationWindGeometryPointer_0x110a7d8(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); A3_CHK(CopyScriptAnimationWindGeometryPointer, a2_4, a2_5); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 8)}; A3_IN(182); const uint64_t a2_r = typed::CopyScriptAnimationWindGeometryPointer(rdram, runtime, a2_4, a2_5, a3_xo); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 8, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8);
-    bool df_a0 = false, df_a1 = false;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a1, 64))));
-L_110a7dc:
-    (v1 = (uint64_t)(READ64_B(a1, 0)));
-    (a2 = (uint64_t)(READ64_B(a1, 8)));
-    (a3 = (uint64_t)(READ64_B(a1, 16)));
-    (t0 = (uint64_t)(READ64_B(a1, 24)));
-    WRITE64_B(a0, 0, v1);
-    WRITE64_B(a0, 8, a2);
-    WRITE64_B(a0, 16, a3);
-    WRITE64_B(a0, 24, t0);
-    a1 = a1 + 0x20u; df_a1 = true;
-    {
-        const bool c = (int64_t)(int32_t)a1 != (int64_t)v0;
-        a0 = a0 + 0x20u; df_a0 = true;
-        if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); if (df_a1) Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0); ctx->pc = 0x110A7DCu; if (runtime->eeCheckpointSlow()) return; v0 = Ps2GprU64(ctx, 2); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_a0 = false; df_a1 = false; }
-            goto L_110a7dc;
-        }
-    }
-    (v0 = (uint64_t)(READ64_B(a1, 0)));
-    (v1 = (uint64_t)(READ64_B(a1, 8)));
-    WRITE64_B(a0, 0, v0);
-    {
-        const uint32_t target = ra;
-        WRITE64_B(a0, 8, v1);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); if (df_a1) Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); CopyScriptAnimationWindGeometryPointer_0x110a7d8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // updateLWSTriggerGeo (0x110ad58-0x110b038)
@@ -17535,34 +15098,14 @@ void manager_sub_0110C420(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 void SetScriptCharDefaultScriptFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(SetScriptCharDefaultScriptFunc, a1_4); const uint32_t a1_r = typed::SetScriptCharDefaultScriptFunc(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1190000u;
-    {
-        const uint32_t target = ra;
-        WRITE32(v0 - 0x3280u, a0);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetScriptCharDefaultScriptFunc_0x110cc68(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SetScriptCharacterObjReleaseCallBackFunc (0x110cc78-0x110cc98)
 void SetScriptCharacterObjReleaseCallBackFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); A2_CHK(SetScriptCharacterObjReleaseCallBackFunc, a2_4, a2_5, a2_6); const uint32_t a2_r = typed::SetScriptCharacterObjReleaseCallBackFunc(rdram, runtime, a2_4, a2_5, a2_6); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), ra = Ps2GprU32(ctx, 31);
-    v0 = READ8_B(a0, 8);
-    a0 = a0 + 0x20u;
-    v0 = v0 ^ 9u;
-    if (sx64(v0) != 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[4] = _v; a0 = (uint32_t)_mm_cvtsi128_si32(_v); } while (0);
-    WRITE32_B(a0, 4620, a2);
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 4616, a1);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetScriptCharacterObjReleaseCallBackFunc_0x110cc78(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_0110CCF0 (0x110ccf0-0x110cd50)
@@ -17968,47 +15511,7 @@ void SetScriptLayoutObjLetterProcMode(uint8_t *rdram, R5900Context *ctx, PS2Runt
 {
     if (__builtin_expect(ctx->pc != 0x110D0A0u, 0)) { SetScriptLayoutObjLetterProcMode_0x110d0a0(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO() && A3_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); A3_CHK(SetScriptLayoutObjLetterProcMode, a2_4, a2_5); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A3_IN(320); const uint64_t a2_r = typed::SetScriptLayoutObjLetterProcMode(rdram, runtime, a2_4, a2_5, a3_xo); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16);
-    bool df_v1 = false, df_a2 = false, df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64_B(sp, 0, s0);
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    v1 = 0xBu; df_v1 = true;
-    (a2 = (uint32_t)((uint8_t)READ8_B((uint32_t)v0, 8))); df_a2 = true;
-    {
-        const bool c = a2 == v1;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 32))));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 13))));
-            if ((int64_t)(int32_t)a2 != (int64_t)v0) {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            } else {
-                {
-                    ra = 0x110D0D8u;
-                    Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-                    ctx->pc = 0x110A838u;
-                    if (!PS2_CALL_GUEST_NOCHK(0x110A838u, lift_d1::GetScriptAnimationClass, 0x110D0D8u, 0x110D0D0u, DirectCall, "JAL")) { return; }
-                }
-                s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false;
-                WRITE32_B((uint32_t)v0, 720, (uint32_t)s0);
-                goto L_110d0e4;
-            }
-        }
-    }
-    WRITE32_B((uint32_t)v0, 720, (uint32_t)s0);
-L_110d0e4:
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SetScriptLayoutObjLetterProcMode_0x110d0a0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_0110D250 (0x110d250-0x110d2a0)
@@ -18171,20 +15674,7 @@ void CreateScriptLwsOrientDefObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *
 void GetScriptLwsOrientDefinfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(GetScriptLwsOrientDefinfo, a2_4); const uint64_t a2_r = typed::GetScriptLwsOrientDefinfo(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 23))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)READ8_B((uint32_t)v0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 32))));
-    (v1 = (uint64_t)(RC_U64X(v1) ^ RC_U64X(a0)));
-    {
-        const uint32_t target = ra;
-        if (RC_U64X(v1) != 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetScriptLwsOrientDefinfo_0x110da90(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_0110DAB0 (0x110dab0-0x110db38)
@@ -18273,13 +15763,7 @@ void manager_sub_0110DAB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 void manager_sub_0110DC18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(manager_sub_0110DC18); typed::manager_sub_0110DC18(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); manager_sub_0110DC18_0x110dc18(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // CreateSortList (0x110de70-0x110df48)

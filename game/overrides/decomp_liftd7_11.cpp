@@ -145,27 +145,7 @@ void SCRConditionChkDisplayOmakeCompleteAlert(uint8_t *rdram, R5900Context *ctx,
 {
     if (__builtin_expect(ctx->pc != 0x1459A50u, 0)) { SCRConditionChkDisplayOmakeCompleteAlert_0x1459a50(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint32_t a1_r = typed::SCRConditionChkDisplayOmakeCompleteAlert(rdram, runtime, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    uint64_t a1 = Ps2GprU64(ctx, 5);
-    if ((int64_t)a1 == 0) {
-        v0 = 0x1460000u;
-    } else {
-        v0 = 0x1460000u;
-        {
-            const uint32_t target = ra;
-            v0 = READ32_B(v0, 26756);
-            Ps2SetGpr64(ctx, 2, sx64(v0));
-            ctx->pc = target;
-            return;
-        }
-    }
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(v0, 26752);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); SCRConditionChkDisplayOmakeCompleteAlert_0x1459a50(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SCRConditionBossDeathStartMotion (0x1459e40-0x1459ed0)
@@ -369,81 +349,7 @@ void createEyeWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x145B760u, 0)) { createEyeWork_0x145b760(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x110CB28u, ::decomp_scriptvm3::getScriptCharacterClass) && A7_HOLDS(0x13CFAE8u, ::decomp_scriptvm2::getSCRCharaAIWorkPtr) && A7_HOLDS(0x1455F80u, ::decomp_scriptvm2::getSCRDataCtrlWork) && A5_JAL(0x13CFAF0u, 0x110CB28u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; a4::vec4 a4_vf0 = ctx->vu0_vf[0]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 7)}; A7_IN(694); const uint64_t a2_r = typed::createEyeWork(rdram, runtime, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_vf0, a4_h2, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 7, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16);
-    __m128 vf0 = ctx->vu0_vf[0];
-    uint64_t hi = ctx->hi;
-    uint64_t lo = ctx->lo;
-    sp = sp - 0x10u;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x145B774u;
-        (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x1455F80u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1455F80u, getSCRDataCtrlWork_0x1455f80, 0x145B774u, 0x145B76Cu, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); vf0 = ctx->vu0_vf[0]; hi = ctx->hi; lo = ctx->lo;
-    (a3 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-    v1 = 0x30000u;
-    v1 = v1 | 0xFFFFu;
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 16640))));
-    (v0 = (uint64_t)(sx64(a3) & sx64(v1)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)s0, (uint32_t)v0))));
-        if (!c) {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_145b79c;
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_145b79c:
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x145B7A4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-            { const uint32_t _dynInsn = READ32(0x145B7A8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); }
-            if ((int64_t)a0 == (int64_t)(int32_t)v1) {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            } else {
-                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 8))));
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(a3, 18))));
-                (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-                (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-                { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-            }
-        }
-    }
-    WRITE32_B(a2, 4, 0u);
-    v1 = 4u;
-    WRITE32_B(a2, 8, 0u);
-    WRITE32_B(a2, 0, (uint32_t)v0);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a2, 16))));
-L_145b7e8:
-    WRITE128(ADD32((uint32_t)v0, 0), _mm_castps_si128(vf0));
-    v1 = v1 - 1u;
-    {
-        const bool c = (int32_t)v1 >= 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 16))));
-        if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, sx64(a2)); Ps2SetGpr64(ctx, 7, sx64(a3)); ctx->hi = hi; ctx->lo = lo; ctx->pc = 0x145B7E8u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); vf0 = ctx->vu0_vf[0]; hi = ctx->hi; lo = ctx->lo; }
-            goto L_145b7e8;
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, sx64(a2)); Ps2SetGpr64(ctx, 7, sx64(a3)); ctx->hi = hi; ctx->lo = lo;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); createEyeWork_0x145b760(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // createHintWork (0x145b9f0-0x145bab0)
@@ -451,92 +357,7 @@ void createHintWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x145B9F0u, 0)) { createHintWork_0x145b9f0(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x110CB28u, ::decomp_scriptvm3::getScriptCharacterClass) && A7_HOLDS(0x13CFAE8u, ::decomp_scriptvm2::getSCRCharaAIWorkPtr) && A7_HOLDS(0x1455F80u, ::decomp_scriptvm2::getSCRDataCtrlWork) && A5_JAL(0x13CFAF0u, 0x110CB28u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); A7_IN(695); const uint64_t a2_r = typed::createHintWork(rdram, runtime, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16);
-    bool df_v0 = false;
-    sp = sp - 0x10u;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x145BA04u;
-        (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x1455F80u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1455F80u, getSCRDataCtrlWork_0x1455f80, 0x145BA04u, 0x145B9FCu, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v0 = false;
-    (a0 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-    v1 = 0x30000u;
-    v1 = v1 | 0xFFFFu;
-    a0 = a0 & v1;
-    {
-        const bool c = a0 == 0;
-        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(v0, 16608))));
-        if (!c) {
-            (v0 = (uint32_t)((int32_t)((int32_t)SUB32((uint32_t)s0, a0)))); df_v0 = true;
-            a0 = READ32(v0);
-            goto L_145ba2c;
-        }
-    }
-    a0 = 0u;
-L_145ba2c:
-    {
-        const bool c = a0 == 0;
-        { const uint32_t _dynInsn = READ32(0x145BA30u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } df_v0 = true;
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x145BA34u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32(v0, _dynSimm))))); }
-            if (a0 == v1) {
-                v0 = 0u; df_v0 = true;
-                goto L_145ba4c;
-            }
-            v0 = READ32_B(a0, 16); df_v0 = true;
-            goto L_145ba4c;
-        }
-    }
-    v0 = 0u; df_v0 = true;
-L_145ba4c:
-    WRITE32_B((uint32_t)a1, 0, v0);
-    v0 = 0x30000u; df_v0 = true;
-    v0 = v0 | 0xFFFFu; df_v0 = true;
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-    v0 = v1 & v0; df_v0 = true;
-    {
-        const bool c = v0 == 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)SUB32((uint32_t)s0, v0)))); df_v0 = true;
-        if (!c) {
-            a0 = READ32(v0);
-            goto L_145ba74;
-        }
-    }
-    a0 = 0u;
-L_145ba74:
-    {
-        const bool c = a0 == 0;
-        { const uint32_t _dynInsn = READ32(0x145BA78u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } df_v0 = true;
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x145BA7Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32(v0, _dynSimm))))); }
-            if (a0 == v1) {
-                v0 = 0u; df_v0 = true;
-                goto L_145ba94;
-            }
-            v0 = READ32_B(a0, 12); df_v0 = true;
-            goto L_145ba94;
-        }
-    }
-    v0 = 0u; df_v0 = true;
-L_145ba94:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    WRITE32_B((uint32_t)a1, 4, v0);
-    WRITE32_B((uint32_t)a1, 12, 0u);
-    WRITE32_B((uint32_t)a1, 8, 0u);
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, a1);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); createHintWork_0x145b9f0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // updateInterestWork (0x145bc48-0x145c100)

@@ -2286,6 +2286,16 @@ namespace sotc_decomp
     }
 }
 
+// Round Z1 (sotc_decomp.h z1fb): the whole-call fallbacks of the typed lifted functions, counted per lane.
+namespace z1fb
+{
+    uint32_t g_calls[2] = {0u, 0u};
+    void noteSlow(uint32_t n, int lane)
+    {
+        std::fprintf(stderr, "[z1fb] %u whole-call fallbacks to generated bodies on the %s\n", (unsigned)n, lane ? "worker shell" : "game threads");
+    }
+}
+
 // Round X1 (docs/decomp_x1_delete.md section 5): the generated bodies game/runner_dead.txt lists are not in the build;
 // CMake defines each of their symbols as a call here. Each is held by a lifted function that never gives the slot back
 // by default, so nothing reaches this in a default run; what can (a lift switch turned off, SOTC_DECOMP_SKIP, an A/B

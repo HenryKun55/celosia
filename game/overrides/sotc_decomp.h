@@ -1333,3 +1333,21 @@ namespace sotc_decomp
 // A context switch that returns into the other context (sleep).
 #define SOTC_DECOMP_SWITCH_ONCE_FUNCTION(address, name, fn) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, false, true, true}
+
+// Round Z1 (docs/decomp_z1.md section 3, tools/z1_fallback.py): a lifted function whose typed fast path is on by default
+// (stages A1-A11) keeps no lifted copy of its body behind the adapter: when the adapter declines (its stage switch off,
+// the NOCHK floor: a worker shell or the scheduler's slow form, a callee slot that changed) the whole call runs the
+// recompiler's generated body of the same function. z1fb::note counts those calls per lane (0 the game threads, 1 a
+// worker shell) and prints [z1fb] at powers of two.
+namespace z1fb
+{
+    extern uint32_t g_calls[2];
+    void noteSlow(uint32_t n, int lane);
+    __attribute__((always_inline)) inline void note(const PS2Runtime *runtime)
+    {
+        const int lane = ps2_worker::isShell(runtime) ? 1 : 0;
+        const uint32_t n = ++g_calls[lane]; // (one writer a lane: the worker thread, or the thread holding the scheduler's baton)
+        if (__builtin_expect((n & (n - 1u)) == 0u, 0))
+            noteSlow(n, lane);
+    }
+}

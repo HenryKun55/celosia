@@ -1713,155 +1713,7 @@ void kernel_sub_001BA690(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1BA690u, 0)) { kernel_sub_001BA690_0x1ba690(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 2)}; const float a2_r = typed::kernel_sub_001BA690(rdram, runtime, a2_4, a2_5, a3_xo); ctx->f[0] = a2_r; Ps2SetGpr64(ctx, 2, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t1 = Ps2GprU32(ctx, 9), t3 = Ps2GprU32(ctx, 11), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), t0 = Ps2GprU64(ctx, 8), t2 = Ps2GprU64(ctx, 10), t4 = Ps2GprU64(ctx, 12);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f5 = ctx->f[5];
-    uint32_t fcr31 = ctx->fcr31;
-    (t0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { uint32_t bits = 0u; std::memcpy(&f5, &bits, sizeof(bits)); }
-    { uint32_t bits = READ32_B((uint32_t)t0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = READ32_B((uint32_t)t0, 20); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    { uint32_t bits = READ32_B((uint32_t)t0, 40); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    f0 = FPU_ADD_S(f3, f2);
-    f1 = FPU_ADD_S(f0, f4);
-    fcr31 = (FPU_C_OLT_S(f5, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) == 0u;
-        (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        if (!c) {
-            at = 0x3F800000u;
-            { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-            f0 = FPU_ADD_SF(f1, f0);
-            f3 = ps2FpuSqrt(fcr31, f0);
-            at = 0x3F000000u;
-            { uint32_t bits = at; std::memcpy(&f1, &bits, sizeof(bits)); }
-            f2 = FPU_MUL_SF(f3, f1);
-            f4 = ps2FpuDivide(fcr31, f1, f3);
-            { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)t2, 12, bits); }
-            { uint32_t bits = READ32_B((uint32_t)t0, 36); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-            { uint32_t bits = READ32_B((uint32_t)t0, 24); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-            f0 = FPU_SUB_S(f0, f1);
-            f0 = FPU_MUL_SF(f0, f4);
-            { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)t2, 0, bits); }
-            { uint32_t bits = READ32_B((uint32_t)t0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-            { uint32_t bits = READ32_B((uint32_t)t0, 32); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-            f1 = FPU_SUB_S(f1, f0);
-            f1 = FPU_MUL_SF(f1, f4);
-            { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)t2, 4, bits); }
-            { uint32_t bits = READ32_B((uint32_t)t0, 16); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-            { uint32_t bits = READ32_B((uint32_t)t0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-            f0 = FPU_SUB_S(f0, f2);
-            f0 = FPU_MUL_SF(f0, f4);
-            {
-                const uint32_t target = ra;
-                { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)t2, 8, bits); }
-                ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; ctx->f[5] = f5; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 10, t2); Ps2SetGpr64(ctx, 8, t0); ctx->fcr31 = fcr31;
-                ctx->pc = target;
-                return;
-            }
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) == 0u;
-        (t4 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-        }
-    }
-    (t1 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)t4, 2))));
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(t1, (uint32_t)t4))));
-    v0 = v0 << 2;
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, (uint32_t)t0))));
-    f0 = lift_d1::flt(READ32(v0));
-    fcr31 = (FPU_C_OLT_S(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) == 0u;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
-        if (!c) {
-            (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
-            t1 = 8u;
-        }
-    }
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(t1, (uint32_t)t4))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 3944))));
-    v0 = v0 << 2;
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(t1, (uint32_t)a0))));
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, (uint32_t)t0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(v1, 0))));
-    f2 = lift_d1::flt(READ32(v0));
-    (a3 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a1, 2))));
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f3, &bits, sizeof(bits)); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a3, (uint32_t)a0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(a3, (uint32_t)a1))));
-    (t3 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0))));
-    v1 = v1 << 2;
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)t0))));
-    a2 = t3 << 2;
-    f1 = lift_d1::flt(READ32(v1));
-    v0 = a2 + t3;
-    v0 = v0 << 2;
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, (uint32_t)t0))));
-    f0 = lift_d1::flt(READ32(v0));
-    f1 = FPU_ADD_S(f1, f0);
-    f2 = FPU_SUB_S(f2, f1);
-    f2 = FPU_ADD_SF(f2, f3);
-    f3 = ps2FpuSqrt(fcr31, f2);
-    at = 0x3F000000u;
-    { uint32_t bits = at; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f4 = FPU_MOV_S(f5);
-    fcr31 = (FPU_C_EQ_S(f3, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(t1, (uint32_t)t2))));
-    f0 = FPU_MUL_SF(f3, f1);
-    {
-        const bool c = (fcr31 & 0x800000u) != 0u;
-        WRITE32(v0, lift_d1::bits(f0));
-        if (!c) {
-            f4 = ps2FpuDivide(fcr31, f1, f3);
-        }
-    }
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(a2, (uint32_t)a1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(t1, (uint32_t)a1))));
-    v0 = a3 + t3;
-    v1 = v1 << 2;
-    v0 = v0 << 2;
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)t0))));
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, (uint32_t)t0))));
-    f0 = lift_d1::flt(READ32(v1));
-    f1 = lift_d1::flt(READ32(v0));
-    v0 = t1 + t3;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a3, (uint32_t)t4))));
-    (a3 = (uint32_t)((int32_t)((int32_t)ADD32(a3, (uint32_t)t2))));
-    f1 = FPU_SUB_S(f1, f0);
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a1, 2))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a0, 2))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, (uint32_t)t0))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)t0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(a2, (uint32_t)t4))));
-    v0 = v0 << 2;
-    v1 = v1 << 2;
-    f1 = FPU_MUL_S(f1, f4);
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)t0))));
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, (uint32_t)t0))));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32(a2, (uint32_t)t2))));
-    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)t2, 12, bits); }
-    { uint32_t bits = READ32_B((uint32_t)a0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    { uint32_t bits = READ32_B((uint32_t)a1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = FPU_ADD_S(f0, f1);
-    f0 = FPU_MUL_S(f0, f4);
-    WRITE32(a3, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32(v0));
-    f0 = lift_d1::flt(READ32(v1));
-    f1 = FPU_ADD_S(f1, f0);
-    f1 = FPU_MUL_S(f1, f4);
-    {
-        const uint32_t target = ra;
-        WRITE32(a2, lift_d1::bits(f1));
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; ctx->f[5] = f5; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 10, t2); Ps2SetGpr64(ctx, 11, sx64(t3)); Ps2SetGpr64(ctx, 12, t4); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, sx64(a2)); Ps2SetGpr64(ctx, 7, sx64(a3)); Ps2SetGpr64(ctx, 8, t0); Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); kernel_sub_001BA690_0x1ba690(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // GetCurrentQuaternion (0x1bb868-0x1bb888)
@@ -2096,114 +1948,7 @@ void GetMirrorQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1BBF90u, 0)) { GetMirrorQuaternion_0x1bbf90(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A5_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); uint64_t a4_h2 = a4::hi64(ctx->r[2]); const a1::RetVF a2_r = typed::GetMirrorQuaternion(rdram, runtime, a2_4, a2_5, a2_6, a4_h2); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a2 = Ps2GprU64(ctx, 6);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2];
-    do { const __m128i _v = (READ128(ADD32(a1, 0))); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    (v1 = (uint64_t)(((uint64_t)a2 < (uint64_t)(int64_t)(int32_t)7) ? 1 : 0));
-    {
-        const bool c = (int64_t)v1 == 0;
-        WRITE128(ADD32(a0, 0), Ps2GprVecWithLow(ctx->r[2], v0));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a2, 2))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 11168))));
-            {
-                const uint32_t jumpTarget = (uint32_t)v1;
-                Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1);
-                ctx->pc = jumpTarget;
-                switch (jumpTarget) { case 0x1BBFB8u: goto L_1bbfb8; case 0x1BBFC8u: goto L_1bbfc8; case 0x1BBFD8u: goto L_1bbfd8; case 0x1BBFE8u: goto L_1bbfe8; case 0x1BC008u: goto L_1bc008; case 0x1BC028u: goto L_1bc028; case 0x1BC048u: goto L_1bc048; default: break; }
-                PS2_JUMP_GUEST(jumpTarget);
-                return;
-            }
-L_1bbfb8:
-            f0 = lift_d1::flt(READ32(a0));
-            f0 = FPU_NEG_S(f0);
-            {
-                const uint32_t target = ra;
-                WRITE32(a0, lift_d1::bits(f0));
-                ctx->f[0] = f0;
-                ctx->pc = target;
-                return;
-            }
-L_1bbfc8:
-            f0 = lift_d1::flt(READ32_B(a0, 4));
-            f0 = FPU_NEG_S(f0);
-            {
-                const uint32_t target = ra;
-                WRITE32_B(a0, 4, lift_d1::bits(f0));
-                ctx->f[0] = f0;
-                ctx->pc = target;
-                return;
-            }
-L_1bbfd8:
-            f0 = lift_d1::flt(READ32_B(a0, 8));
-            f0 = FPU_NEG_S(f0);
-            {
-                const uint32_t target = ra;
-                WRITE32_B(a0, 8, lift_d1::bits(f0));
-                ctx->f[0] = f0;
-                ctx->pc = target;
-                return;
-            }
-L_1bbfe8:
-            f0 = lift_d1::flt(READ32(a0));
-            f1 = lift_d1::flt(READ32_B(a0, 4));
-            f0 = FPU_NEG_S(f0);
-            f1 = FPU_NEG_S(f1);
-            WRITE32(a0, lift_d1::bits(f0));
-            {
-                const uint32_t target = ra;
-                WRITE32_B(a0, 4, lift_d1::bits(f1));
-                ctx->f[0] = f0; ctx->f[1] = f1;
-                ctx->pc = target;
-                return;
-            }
-L_1bc008:
-            f0 = lift_d1::flt(READ32(a0));
-            f1 = lift_d1::flt(READ32_B(a0, 8));
-            f0 = FPU_NEG_S(f0);
-            f1 = FPU_NEG_S(f1);
-            WRITE32(a0, lift_d1::bits(f0));
-            {
-                const uint32_t target = ra;
-                WRITE32_B(a0, 8, lift_d1::bits(f1));
-                ctx->f[0] = f0; ctx->f[1] = f1;
-                ctx->pc = target;
-                return;
-            }
-L_1bc028:
-            f0 = lift_d1::flt(READ32_B(a0, 4));
-            f1 = lift_d1::flt(READ32_B(a0, 8));
-            f0 = FPU_NEG_S(f0);
-            f1 = FPU_NEG_S(f1);
-            WRITE32_B(a0, 4, lift_d1::bits(f0));
-            {
-                const uint32_t target = ra;
-                WRITE32_B(a0, 8, lift_d1::bits(f1));
-                ctx->f[0] = f0; ctx->f[1] = f1;
-                ctx->pc = target;
-                return;
-            }
-        }
-    }
-L_1bc048:
-    f0 = lift_d1::flt(READ32(a0));
-    f1 = lift_d1::flt(READ32_B(a0, 4));
-    { uint32_t bits = READ32_B(a0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = FPU_NEG_S(f0);
-    f1 = FPU_NEG_S(f1);
-    f2 = FPU_NEG_S(f2);
-    WRITE32(a0, lift_d1::bits(f0));
-    WRITE32_B(a0, 4, lift_d1::bits(f1));
-    {
-        const uint32_t target = ra;
-        { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B(a0, 8, bits); }
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetMirrorQuaternion_0x1bbf90(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SetQuaternionByCosineAxisRotateVWithNoRegularize (0x1bc850-0x1bc898)
@@ -2243,45 +1988,7 @@ void GetYRotQuaternionFromDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *run
 {
     if (__builtin_expect(ctx->pc != 0x1BC8F8u, 0)) { GetYRotQuaternionFromDir_0x1bc8f8(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A4_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; uint64_t a4_h3 = a4::hi64(ctx->r[3]); const a1::RetVF a2_r = typed::GetYRotQuaternionFromDir(rdram, runtime, a2_4, a2_5, a4_vf5, a4_vf6, a4_h3); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->pc = Ps2GprU32(ctx, 31); return; } // a4
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3];
-    __m128 vf5 = ctx->vu0_vf[5], vf6 = ctx->vu0_vf[6];
-    uint32_t fcr31 = ctx->fcr31;
-    f1 = lift_d1::flt(0u);
-    f0 = lift_d1::flt(READ32(a1));
-    fcr31 = (FPU_C_OLT_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        v0 = 0x1E0000u;
-    } else {
-        v0 = 0x1E0000u;
-        v0 = v0 + 0xFB0u;
-        goto L_1bc91c;
-    }
-    v0 = v0 + 0x1000u;
-L_1bc91c:
-    f3 = lift_d1::flt(READ32_B(a1, 8));
-    at = 0x3F800000u;
-    f0 = lift_d1::flt(at);
-    at = 0x3F000000u;
-    f2 = lift_d1::flt(at);
-    f1 = FPU_ADD_S(f3, f0);
-    f1 = FPU_MUL_SF(f1, f2);
-    f1 = ps2FpuSqrt(fcr31, f1);
-    f0 = FPU_SUB_S(f0, f3);
-    f0 = FPU_MUL_SF(f0, f2);
-    f0 = ps2FpuSqrt(fcr31, f0);
-    v1 = lift_d1::bits(f0);
-    vf5 = _mm_castsi128_ps(READ128(ADD32(v0, 0)));
-    vf6 = _mm_castsi128_ps(Ps2GprVecWithLow(ctx->r[3], sx64(v1)));
-    { __m128 res = PS2_VMUL(vf5, _mm_shuffle_ps(vf6, vf6, _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); vf5 = _mm_blendv_ps(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(a0, 0), _mm_castps_si128(vf5));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 12, lift_d1::bits(f1));
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); ctx->vu0_vf[5] = vf5; ctx->vu0_vf[6] = vf6; ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); GetYRotQuaternionFromDir_0x1bc8f8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // GetZDirFromQuaternion (0x1bd9d0-0x1bda70)
@@ -4367,32 +4074,7 @@ void getCRTCoffsetV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void iosChkGpDlTransExec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (PS2_EXPECT(A3_GO_LEAF(), 1)) { uint64_t a3_xo[1] = {Ps2GprU64(ctx, 4)}; const uint64_t a2_r = typed::iosChkGpDlTransExec(rdram, runtime, a3_xo); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 4, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)4096 << 16))));
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v1 = v1 | 0x9000u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(v1, 0))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)256));
-    if ((int64_t)v0 != 0) {
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    } else {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)4096 << 16))));
-        (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)40960));
-        (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-        v1 = v1 & 0x100u;
-        if (v1 != 0) {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-        } else {
-        }
-    }
-    {
-        const uint32_t target = ra;
-        (v0 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); iosChkGpDlTransExec_0x1c35e8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // iosSetIStartFunc (0x1c3720-0x1c3730)
@@ -4525,48 +4207,7 @@ void getTWH(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1C5E00u, 0)) { getTWH_0x1c5e00(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A3_IN(69); const uint64_t a2_r = typed::getTWH(rdram, runtime, a2_4); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v0) < (int64_t)(int64_t)a0) ? 1 : 0));
-    {
-        const bool c = (int64_t)v0 != 0;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            goto L_1c5e4c;
-        }
-    }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, 1))));
-L_1c5e24:
-    (v0 = (uint64_t)(((int64_t)(int64_t)v1 < (int64_t)(int32_t)11) ? 1 : 0));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-        if (c) {
-            goto L_1c5e50;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, (uint32_t)v1 & 0x1F))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v0) < (int64_t)(int64_t)a0) ? 1 : 0));
-    if ((int64_t)v0 != 0) {
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, 1))));
-        if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, a1); ctx->pc = 0x1C5E24u; if (runtime->eeCheckpointSlow()) return; v0 = Ps2GprU64(ctx, 2); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); }
-        goto L_1c5e24;
-    }
-    (a1 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-L_1c5e4c:
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-L_1c5e50:
-    (v1 = (uint64_t)(((int64_t)0LL < (int64_t)(int64_t)a1) ? 1 : 0));
-    {
-        const uint32_t target = ra;
-        if (RC_U64X(v1) != 0) do { const __m128i _v = (Ps2GprVecWithLow(ctx->r[5], a1)); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, a1);
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); getTWH_0x1c5e00(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // isysSetObjImmediateDeleteFunc (0x1c7540-0x1c7548)
@@ -4625,49 +4266,7 @@ void isysGetLinkNum(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1C7948u, 0)) { isysGetLinkNum_0x1c7948(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO(), 1)) { A3_IN(70); const uint32_t a2_r = typed::isysGetLinkNum(rdram, runtime); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4);
-    bool df_a1 = false;
-    v0 = 0x270000u;
-    v1 = READ32(v0 - 0x2680u);
-    {
-        const bool c = v1 == 0;
-        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            v0 = 0x220000u;
-            a1 = v0 - 0x4700u; df_a1 = true;
-            v0 = READ16_B(v1, 14);
-L_1c7968:
-            {
-                const bool c = v0 == 0;
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 1))));
-                if (!c) {
-                    v1 = v0;
-                    v0 = v1 << 1;
-                    v0 = v0 + v1;
-                    v0 = v0 << 3;
-                    v0 = v0 + a1;
-                    goto L_1c798c;
-                }
-            }
-            v0 = 0u;
-L_1c798c:
-            v1 = v0;
-            if (v1 != 0) {
-                v0 = READ16_B(v1, 14);
-                if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); if (df_a1) Ps2SetGpr64(ctx, 5, sx64(a1)); ctx->pc = 0x1C7968u; if (runtime->eeCheckpointSlow()) return; v0 = Ps2GprU32(ctx, 2); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5); df_a1 = false; }
-                goto L_1c7968;
-            }
-        }
-    }
-    v0 = 0x36B0u;
-    {
-        const uint32_t target = ra;
-        (v0 = (uint32_t)((int32_t)((int32_t)SUB32(v0, (uint32_t)a0))));
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); if (df_a1) Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = target;
-        return;
-    }
+    z1fb::note(runtime); isysGetLinkNum_0x1c7948(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // isysGetLinkMax (0x1c79a8-0x1c79b0)

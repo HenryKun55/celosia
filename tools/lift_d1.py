@@ -140,6 +140,9 @@ test knob SOTC_LIFTD20_RANGE; `--d20 --fallback`: SOTC_DECOMP_LIFT_FALLBACK_D20)
 
 Z1 (docs/decomp_z1.md): a batch no longer declares the lifted functions it calls; it includes lift_decls.h, which
 tools/lift_decls.py (run last, over all batches) writes from every batch's definitions (bookkeeping, not decompilation).
+Behind a typed adapter of a stage on by default (A1-A11) a lifted function keeps no lifted body: tools/z1_fallback.py
+(run before the last pass; with --undo before the first, from its archive) makes the declined call a whole call of the
+generated body.
 
 Usage: lift_d1.py -o out_{n}.cpp [--chunk 160] [--leaf] [--d2 | --d3 | --d4] [--alt] [--summary [--summary-cache f.pkl]
        [--summary-log f.txt]] [--resume-delegate] [--extern @file] [--refused refused.txt] addr|@file ...
@@ -2310,6 +2313,9 @@ def main():
         outdir = os.path.dirname(os.path.abspath(args.out))
         batches = [f for f in glob.glob(os.path.join(outdir, 'decomp_liftd*_*.cpp')) if re.search(r'decomp_liftd\d+_\d+\.cpp$', f)]
         if batches:
+            # Z1: the lifted bodies behind the on-by-default typed adapters back first (tools/z1_fallback.py's archive),
+            # so the passes below analyse the same text as before Z1
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z1_fallback.py'), '--undo'] + sorted(batches), check=True)
             # A2: the second stage's adapters out first, then A1's typed functions' adapters and sites (they wrap N4b's
             # sites), then N4b's
             subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift2.py'), '--undo'] + sorted(batches), check=True)
@@ -2328,6 +2334,11 @@ def main():
                         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift2.py')]
                                        + sorted(batches), check=True)
         if batches:
+            # Z1: one copy per function: behind an on-by-default typed adapter (A1-A11) the whole generated body, not
+            # the lifted one (tools/z1_fallback.py; only with every typed pass run: --no-typed and the rest leave them)
+            if not args.no_nochk and not args.no_n4native and not args.no_typed:
+                subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z1_fallback.py')]
+                               + sorted(batches), check=True)
             # Z1: the lifted functions' declarations once (lift_decls.h), over all batches
             subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lift_decls.py')]
                            + sorted(batches), check=True)
