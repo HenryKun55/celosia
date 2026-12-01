@@ -19,6 +19,12 @@ Idempotent; the header is rebuilt from the batches' definitions on every run, so
 the include itself) gives the same files. A name is declared in every batch now, not only in the batches that knew it:
 --check lists the batches whose code uses such a name unqualified as a call (it would hide a library function), none
 on 2026-12-01. Bookkeeping, not decompilation: no function body changes.
+
+Round Z1b (docs/decomp_z1b.md, group 3): the typed stages' headers typed_a<N>.h next to the header (tools/typed_lift2.py
+writes them) declared again the lifted functions their adapters test (a `namespace lift_d1` block, ~1 450 lines) and
+repeated one-line declarations an earlier header of their include chain (typed_a<N-1>.h, included first) already has.
+This pass replaces the block's lines that lift_decls.h declares with its include and drops the repeated one-line
+declarations (typed_headers(); idempotent, run on every run, so a regenerated header comes out the same).
 """
 import argparse
 import os
@@ -78,6 +84,60 @@ def strip(t, libc):
     return t[:k] + ''.join(kept) + t[m:]
 
 
+TINC = '#include "lift_decls.h" // Z1b: the lifted functions the adapters test (tools/lift_decls.py)'
+TDECL = re.compile(r'^void (\w+)\(uint8_t \*rdram, R5900Context \*ctx, PS2Runtime \*runtime\);$')
+TONE = re.compile(r'^namespace \w+ \{ void \w+\(uint8_t \*rdram, R5900Context \*ctx, PS2Runtime \*runtime\); \}$')
+
+
+def typed_headers(d, names):
+    """Z1b: typed_a<N>.h's lift_d1 declaration block -> lift_decls.h's include (the names it declares); the one-line
+    declarations an earlier header of the include chain already has out. Returns the lines removed."""
+    seen = set()
+    removed = 0
+    n = 1
+    while os.path.exists(os.path.join(d, f'typed_a{n}.h')):
+        f = os.path.join(d, f'typed_a{n}.h')
+        n += 1
+        t = open(f).read()
+        lines = t.split('\n')
+        out = []
+        i = 0
+        while i < len(lines):
+            l = lines[i]
+            if l == 'namespace lift_d1' and i + 1 < len(lines) and lines[i + 1] == '{':
+                j = i + 2
+                keep = []
+                drop = 0
+                while j < len(lines) and lines[j] != '}':
+                    m = TDECL.match(lines[j])
+                    if not m:
+                        break
+                    if m.group(1) in names:
+                        drop += 1
+                    else:
+                        keep.append(lines[j])
+                    j += 1
+                if j < len(lines) and lines[j] == '}' and drop:
+                    out.append(TINC)
+                    if keep:
+                        out += ['namespace lift_d1', '{'] + keep + ['}']
+                    removed += drop
+                    i = j + 1
+                    continue
+            if TONE.match(l):
+                if l in seen:
+                    removed += 1
+                    i += 1
+                    continue
+                seen.add(l)
+            out.append(l)
+            i += 1
+        t2 = '\n'.join(out)
+        if t2 != t:
+            open(f, 'w').write(t2)
+    return removed
+
+
 def run(files, header=None, check=False):
     files = sorted(set(files))
     texts = {f: open(f, errors='surrogateescape').read() for f in files}
@@ -109,6 +169,9 @@ def run(files, header=None, check=False):
             changed += 1
     print(f'lift_decls: {len(names)} functions declared once in {os.path.basename(header)}; {removed} declaration lines '
           f'out of {changed} of {len(files)} batches', file=sys.stderr)
+    tr = typed_headers(os.path.dirname(os.path.abspath(header)), names)
+    if tr:
+        print(f'lift_decls: {tr} repeated declaration lines out of the typed headers', file=sys.stderr)
 
 
 def main():
