@@ -13,8 +13,9 @@ Kill switches (getenv, every build): `SOTC_T4=0` (all of T4), `SOTC_T4SHOWN=0` (
 
 **Result in short.** Survey done (section 1). The slice moves the three things whose writer is already native (T3's clip
 core, the walk itself) to host memory: the clip's result to the cull test, list 1's keys to the copy into list 2, the
-walk's "shown last walk" decision. Markers: the walk 239 -> 238, t3Clip 18 -> 15 (its dead v0 / f0 stores deleted),
-4 check helpers +9; **decomp_walk.cpp's file total 2 867 -> 2 867 (no net fall)**. Every other field the walk reads has
+walk's "shown last walk" decision. Markers: the walk 239 -> 238, t3Clip 18 -> 15 (its dead v0 / f0 stores deleted), the list-2
+copy's node +4 read and the walk's second +0x140 read deleted, 5 check helpers +10; **decomp_walk.cpp's file total
+2 867 -> 2 867 (no net fall)**. Every other field the walk reads has
 PS2 writers (section 2), so a host copy of it would be the "PS2 adapter" pattern again; nothing lost its last reader
 this round, so no guest publish was deleted. Not run in Vita3K by me (build queued behind a fresh scratch build).
 
@@ -50,7 +51,7 @@ natives above; rec +0x20..+0x37 by the draw callbacks and shadows (T3 section 2)
 | host data | what | writer | reader |
 |---|---|---|---|
 | `t4::ClipResult` | the clip's result as the cull test reads it (record +0x20 key, +0x30 level) | T3's native clip (`t3Clip`), same object, same walk | the walk's cull test and list-1 key (no guest read when valid) |
-| `DrawList::m_key` (t3_display) | list 1's keys as added (exact floats) | the walk's add | the copy into list 2 (`L.key1[i]` in place of the node's +4) |
+| `DrawList::m_key` (t3_display) | list 1's keys as added (exact floats) | the walk's add | the copy into list 2 (`L.key1[i]`; the node's +4 read is deleted, not kept behind SOTC_T4: the walk writes +4 and adds the entry with the same float in one statement) |
 | `t4::ObjTable` (4 096 entries, open addressing, preallocated, generation = guest heap moves) | per (layout object, geometry) handle: the walk's last culled / shown decision | the walk | the walk on the next walk (the told-callback test) |
 
 Exactness rules: the host clip result is used only when nothing ran between the clip and the read that could write the
@@ -72,9 +73,15 @@ compared with the word it replaces at the moment of the read:
 
 - **clip**: host result vs record +0x20 / +0x30 (decision identical; level bit for bit; key bit for bit when drawn);
 - **key**: list 1's host key vs node +4 at the copy;
-- **shown**: host table vs geo +0x260 bit 8.
+- **shown**: host table vs geo +0x260 bit 8;
+- **link** (the next slice's invariant, nothing reads host data for it yet): a layout sort node's +0 is the object the
+  walk visited and that object's class +0x140 is the node again;
+- **draw**: in the draw loop, the class +0x140 of the node's object is the node.
 
-`[t4]` prints `chk clip N bad B shown N bad B key N bad B` every 600 walks. With 0 checked a "0 bad" means nothing:
+If link / draw hold on every route, the light pass's and the draw loop's node -> object -> GetLayoutClass -> +0x140
+round trip (per node: m.u32(node), the class lookup, +0x140, +0x144) can be host data written by the walk.
+
+`[t4]` prints `chk clip N bad B shown N bad B key N bad B link N bad B draw N bad B` every 600 walks. With 0 checked a "0 bad" means nothing:
 read the checked counts first.
 
 ## 4. Markers (tools/t3_markers.py, tools/t2_filetotals.py; before = 6eaa356)
@@ -83,8 +90,7 @@ read the checked counts first.
 |---|---|---|
 | dispDispObjGroupModel (walk) | 239 (ram 149, ctx 59, call 31) | **238** (ram 148, ctx 59, call 31) |
 | t3Clip | 18 (ram 9, ctx 8, call 1) | **15** (ram 9, ctx 5, call 1) |
-| new: t4CheckClip / t4CheckKey / t4CheckShown (check only) | - | 3 / 2 / 2 |
-| new: nodeKey (SOTC_T4=0 path) | - | 2 |
+| new: t4CheckClip / t4CheckKey / t4CheckShown / t4CheckLink / t4CheckDrawNode (check only) | - | 3 / 2 / 2 / 3 / 0 |
 | lightPass | 140 | 140 (not touched) |
 
 | file | before | after |
@@ -95,8 +101,10 @@ read the checked counts first.
 | t3_ps2view.cpp | 71 | 71 |
 
 Honest reading: per call the walk reads less guest RAM (the cull test's two record reads, the list-2 key read and, once
-an object is in the table, the bit-8 read are host reads), but the file totals do not fall: each converted read keeps a
-guest fallback (the old clip, first sight, the kill switch) and the check adds its own reads.
+an object is in the table, the bit-8 read are host reads; the copy's +4 read and a duplicate +0x140 read are gone), but
+the file total does not fall: the converted reads keep a guest fallback (the old clip when T3's core declines, first
+sight in the table, the kill switch), the told callback forces a re-read of the geometry pointer as before, and the
+check adds its own reads (10 markers of the file's count are check-only).
 
 ## 5. Why nothing was deleted, and the plan (estimativas, não medido)
 
