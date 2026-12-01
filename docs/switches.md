@@ -103,19 +103,19 @@ default). K3 (in `k3/env-k3-on.txt`) stays off: it is F until a console run prov
 | switch | round | evidence | console | sub-knobs |
 |---|---|---|---|---|
 | D1NATIVE | D1-D3 | D1/D2/D3 bodies: difftest of each body vs its old body 0 differences on ride7 / attract / lake6 (D1: 39-43 natives a route; D2: only A/A noise bytes; D3 runs through). Console A/B run 2026-11-24 (run-20261124-d1, d1pre) and base env of every console run since (k2pmu, p3, wx). Note: clip140 never runs with it on (decomp_w1.md). | yes | debug: D1_LOG |
-| DT1 | DT1 | Checks 0 bad / 0 void: ride7 303, lake6 208, altar 230, control 170 (decomp_dt1.md). Adds a core-1 worker thread (priority 140). NOT in env-all-on (only k3/env-k3-dt1). | no | knobs: PALETTE, PIN, PRIO, WAKE; debug: CHECK, LOG, VERIFY |
-| W1 | W1 | W1_CHECK ride7 0 differences in 1.99 M locks, 1.39 M getters, 128 600 palettes; lake6 0 (decomp_w1.md). Console wxon run 2026-11-26 ([w1] lines, differ 0). | yes (run-20261126-wxon) | knobs: PARTS; debug: CHECK, LOG |
-| W2 | W2 | W2_CHECK ride7 3.72 M nodes / 1.59 M bones 0 mismatches; GetMotionMatrix difftest 0 of 100 (decomp_w2.md). Console wxon run. Needs D1NATIVE. | yes (run-20261126-wxon) | debug: CHECK |
-| W3 | W3 | W3_CHECK 0 of 815 805 differ (decomp_w3.md). Console wxon run ([w3] on). | yes (run-20261126-wxon) | debug: CHECK, LOG |
+| DT1 | DT1 | Checks 0 bad / 0 void: ride7 303, lake6 208, altar 230, control 170 (decomp_dt1.md). Adds a core-1 worker thread (priority 140). NOT in env-all-on (only k3/env-k3-dt1). | no | knobs: PALETTE, PIN, PRIO, WAKE; debug: LOG, VERIFY |
+| W1 | W1 | W1_CHECK ride7 0 differences in 1.99 M locks, 1.39 M getters, 128 600 palettes; lake6 0 (decomp_w1.md). Console wxon run 2026-11-26 ([w1] lines, differ 0). | yes (run-20261126-wxon) | knobs: PARTS; debug: LOG |
+| W2 | W2 | W2_CHECK ride7 3.72 M nodes / 1.59 M bones 0 mismatches; GetMotionMatrix difftest 0 of 100 (decomp_w2.md). Console wxon run. Needs D1NATIVE. | yes (run-20261126-wxon) |  |
+| W3 | W3 | W3_CHECK 0 of 815 805 differ (decomp_w3.md). Console wxon run ([w3] on). | yes (run-20261126-wxon) | debug: LOG |
 | X1 | X1 | X1_CHECK ride7 body 38 613 calls / xz 4 956 calls 0 mismatches (decomp_x1.md; the check was deleted in round X1, 2026-12-01). In all/env-all-on.txt. Needs D1NATIVE. | no | debug: CHECK |
-| X2 | X2 | X2_CHECK ride7 662 856 / lake6 4 073 checks, 0 differ (decomp_x2.md). In env-all-on. | no | debug: CHECK, LOG, RANK, ZONE |
-| X3 | X3 | HOOK_ASYNC_VERIFY 2.87 M jobs 0 differ; jobs, contents and order unchanged (decomp_x3.md). In env-all-on. | no | knobs: PARTS; debug: BRACKET, CHECK, LOG |
-| Y1 | Y1 | Y1_CHECK ride7 192/256/257, lake6 144/149/151 checks, 0 bad (decomp_y1.md). In env-all-on. | no | knobs: PARTS; debug: CHECK, LOG |
+| X2 | X2 | X2_CHECK ride7 662 856 / lake6 4 073 checks, 0 differ (decomp_x2.md). In env-all-on. | no | debug: LOG, RANK, ZONE |
+| X3 | X3 | HOOK_ASYNC_VERIFY 2.87 M jobs 0 differ; jobs, contents and order unchanged (decomp_x3.md). In env-all-on. | no | knobs: PARTS; debug: BRACKET, LOG |
+| Y1 | Y1 | Y1_CHECK ride7 192/256/257, lake6 144/149/151 checks, 0 bad (decomp_y1.md). In env-all-on. | no | knobs: PARTS; debug: LOG |
 | Y2 | Y2 | Y2_CHECK step 650 104 / strands 59 708 / velocity 174 988 compared, 0 differ; 1 729 RAM scans 0 pages outside (decomp_y2.md; Y2's driver and check deleted in round X1, the strand solver stays). In env-all-on. | no | debug: CHECK, LOG |
-| Y3 | Y3 | Y3_CHECK ride7 564 659 samples / 301 159 light kicks / 225 084 object kicks, lake6 0 differ (decomp_y3.md). In env-all-on. | no | debug: BRACKET, CHECK, LOG |
-| Z1 | Z1 | Z1_CHECK ride7 OneObj 508 / MultiDep 26, lake6 255/145/58: 0 bad (decomp_z1.md). In env-all-on. | no | knobs: PARTS; debug: CHECK, LOG |
-| Z3 | Z3 | Z3_CHECK ride7 and lake6 0 bad, 0 void (decomp_z3.md). NOT in env-all-on (round after it). | no | knobs: PARTS; debug: CHECK, LOG |
-| Z4 | Z4 | Z4_CHECK ride7 95 lines / 504 passes, lake6 58 lines: 0 differ (decomp_z4.md). NOT in env-all-on. | no | debug: BRACKET, CHECK, LOG |
+| Y3 | Y3 | Y3_CHECK ride7 564 659 samples / 301 159 light kicks / 225 084 object kicks, lake6 0 differ (decomp_y3.md). In env-all-on. | no | debug: BRACKET, LOG |
+| Z1 | Z1 | Z1_CHECK ride7 OneObj 508 / MultiDep 26, lake6 255/145/58: 0 bad (decomp_z1.md). In env-all-on. | no | knobs: PARTS; debug: LOG |
+| Z3 | Z3 | Z3_CHECK ride7 and lake6 0 bad, 0 void (decomp_z3.md). NOT in env-all-on (round after it). | no | knobs: PARTS; debug: LOG |
+| Z4 | Z4 | Z4_CHECK ride7 95 lines / 504 passes, lake6 58 lines: 0 differ (decomp_z4.md). NOT in env-all-on. | no | debug: BRACKET, LOG |
 
 ## A: already default (keep on; the off path can go)
 
@@ -214,8 +214,8 @@ The table below is F0's record.
 | switch | default now | round | why | sub-knobs |
 |---|---|---|---|---|
 | BLOOM_OLD | off |  | Old GL bloom; the GS chain (as Metal) replaced it (native_renderer_gl.cpp). |  |
-| C2SCENE | off (switch table) | C2 | W1 turns on C2 host scene list itself at prefetch level 2 (decomp_w1.md); the standalone switch is redundant once W1 is default. | knobs: PF; debug: CHECK, LOG |
-| CHAR104 | 0 on the Vita (kChar104Default) | r104-r114 | Character geometry jobs on the worker. Default 0 on the Vita since round 111: the jobs lost 0.7 ms (route 6) and 3.5 on the real Vita (decomp_char104.cpp). | knobs: ANIME108, ANIME109, CALLS, JOIN, NEAR, RECOMP, CHAR111_MIN, CUR109, DELTA111, GAIN114, HOLD111, NAT108, NET114, OBJ109, OPEN109, SNAP108, SPR111; debug: CHECK, LOG, CHAR108_REF, CHAR111_DIFF |
+| C2SCENE | off (switch table) | C2 | W1 turns on C2 host scene list itself at prefetch level 2 (decomp_w1.md); the standalone switch is redundant once W1 is default. | knobs: PF; debug: LOG |
+| CHAR104 | 0 on the Vita (kChar104Default) | r104-r114 | Character geometry jobs on the worker. Default 0 on the Vita since round 111: the jobs lost 0.7 ms (route 6) and 3.5 on the real Vita (decomp_char104.cpp). | knobs: ANIME108, ANIME109, CALLS, JOIN, NEAR, RECOMP, CHAR111_MIN, CUR109, DELTA111, GAIN114, HOLD111, NAT108, NET114, OBJ109, OPEN109, SNAP108, SPR111; debug: LOG, CHAR108_REF, CHAR111_DIFF |
 | CLIP140 | on (switch table) | r140 | clip140::post declines whenever SOTC_D1NATIVE=1 (decomp_w1.md): dead once D1NATIVE is the default. | debug: CHECK, LOG |
 | CTL126 | off (switch table) | r126 | Route 6 hangs after the shrine cutscene; console r129 Wander loaded under the ground. |  |
 | EARLY95 | off (switch table) | r95 | Only acts with ptcl91 mode 1 (rejected). |  |
@@ -237,7 +237,7 @@ The table below is F0's record.
 | K1RAM | off | K1 | Kernel-allocated guest RAM via K1; K1 superseded by K2, M1RAM / K2REMAP cover the same idea; never verified on console. | knobs: PICK, TYPES |
 | MOVE_WALK | off |  | Old walk, 13 ms in calibrated Vita3K; only with =1. |  |
 | NATIVE_BGFOG | off |  | "=1: on every one" (old behaviour). |  |
-| OAN106 | off (switch table) | r106 | Exact but no faster than the recompiled code (sampler 0.30% either way). | debug: CHECK |
+| OAN106 | off (switch table) | r106 | Exact but no faster than the recompiled code (sampler 0.30% either way). |  |
 | PART119 | off (switch table) | r119 | Exact, each call 2-9% faster but whole-frame A/B even to slower (r119all -0.2..+0.14). | debug: CHECK |
 | POSE136 | off (switch table) | r136 / r128 | Exact but no gain in Vita3K (pose136 A/B -0.036 +- 0.325 ms; texr128 sampler cost up); "the console A/B decides" never run with a result (ab_s20.md). | debug: CHECK, LOG |
 | PS2_LISTS | off (Tuning false) |  | "=1: built as before" (Tuning ps2Lists false). |  |
@@ -247,7 +247,7 @@ The table below is F0's record.
 | S13MOT | off (s13mot.h overrides the table) | S12-S23 | Exact (0 differences) but even in the Vita3K frame A/B (z < 2); decisions in display_s12/s14/s16, lights_s19/s23, ptcl_s22, motion_s13, ab_s20.md. | knobs: PARTS, STRETCH; debug: CHECK, LOG |
 | S14HOOK | off (switch table) | S12-S23 | Exact (0 differences) but even in the Vita3K frame A/B (z < 2); decisions in display_s12/s14/s16, lights_s19/s23, ptcl_s22, motion_s13, ab_s20.md. | knobs: PARTS; debug: CHECK, LOG |
 | S16PLAN | off (switch table) | S12-S23 | Exact (0 differences) but even in the Vita3K frame A/B (z < 2); decisions in display_s12/s14/s16, lights_s19/s23, ptcl_s22, motion_s13, ab_s20.md. | knobs: MOVES; debug: CHECK, LOG |
-| S19AMB | off (switch table) | S12-S23 | Exact (0 differences) but even in the Vita3K frame A/B (z < 2); decisions in display_s12/s14/s16, lights_s19/s23, ptcl_s22, motion_s13, ab_s20.md. | debug: CHECK, LOG |
+| S19AMB | off (switch table) | S12-S23 | Exact (0 differences) but even in the Vita3K frame A/B (z < 2); decisions in display_s12/s14/s16, lights_s19/s23, ptcl_s22, motion_s13, ab_s20.md. | debug: LOG |
 | S22PTCL | off (switch table) | S12-S23 | Exact (0 differences) but even in the Vita3K frame A/B (z < 2); decisions in display_s12/s14/s16, lights_s19/s23, ptcl_s22, motion_s13, ab_s20.md. | debug: CHECK, LOG |
 | S23LIGHT | off (switch table) | S12-S23 | Exact (0 differences) but even in the Vita3K frame A/B (z < 2); decisions in display_s12/s14/s16, lights_s19/s23, ptcl_s22, motion_s13, ab_s20.md. | debug: CHECK, LOG |
 | S8CLOTH | off | S8 | Decision: stays off (A/B z > 2 against, characters_s8.md); Y2 / Z2 replaced the cloth path. | knobs: GATEMASK, GEOFILTER, INSTALL, LEARN, SPIN_US; debug: CHECK, LOG |
@@ -256,7 +256,7 @@ The table below is F0's record.
 | SHADOW_HARD | off |  | Mac-side hard shadows as before (SHADOW_SOFT_VITA=0 is the Vita twin). |  |
 | SYSTEM_EMULATED | off (unset) |  | Set: the native system-call hooks are not installed (the emulated path, as before). |  |
 | TEXR128 | off (switch table) | r136 / r128 | Exact but no gain in Vita3K (pose136 A/B -0.036 +- 0.325 ms; texr128 sampler cost up); "the console A/B decides" never run with a result (ab_s20.md). | debug: CHECK, LOG |
-| VIEW119 | off (switch table) | r119 | Exact, each call 2-9% faster but whole-frame A/B even to slower (r119all -0.2..+0.14). | debug: CHECK |
+| VIEW119 | off (switch table) | r119 | Exact, each call 2-9% faster but whole-frame A/B even to slower (r119all -0.2..+0.14). |  |
 | WALK119 | off (switch table) | r119 | Exact, each call 2-9% faster but whole-frame A/B even to slower (r119all -0.2..+0.14). |  |
 | ZFOG_JOIN | unset (off) | r32 | "=1: as before" (round 32). |  |
 
@@ -269,8 +269,8 @@ The table below is F0's record.
 | A14TYPED | off (switch table) | A12-A14 | Exact (A12 422 113 in-run checks 0). Off because of an intermittent ride7 freeze; A15 showed the freeze is older than the typed code (S10/S11 froze too) and 14 of 14 rides with a12+a13+a14 on had 0 freezes. Table says on, but A12TYPED is opt-in in sotc_native.cpp and A13/A14 ride on it. Missing: an explicit decision + console run. | knobs: A14AD |
 | A15_LOADCENTER | off | A15 | Opt-in fix for the ride7 freeze; never acted in 14 rides, cause and fix unproven. |  |
 | B10SWITCH | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B10_CHECK, B10_LOG |
-| B1SOUND | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B1_BATON, B1_BATON_US, B1_HOSTFN; debug: CHECK, B1_LOG, B1_WATCHDOG |
-| B2LOAD | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: CHECK, B2_COUNT, B2_LOG, B2_WATCHDOG |
+| B1SOUND | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B1_BATON, B1_BATON_US, B1_HOSTFN; debug: B1_LOG, B1_WATCHDOG |
+| B2LOAD | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B2_COUNT, B2_LOG, B2_WATCHDOG |
 | B3THREADS | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B3_MASK, B3_SYNC, B5_DEFER; debug: B3_CHECK, B3_COUNT, B3_LOG, B3_WATCHDOG, B5_DOG, B5_DUMP_AT, B5_DUMP_EVERY, B5_TRACE |
 | B4FAST | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B4_MODE |
 | B6SYNC | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B6_T12; debug: B6_CHECK, B6_LOG |
@@ -278,9 +278,9 @@ The table below is F0's record.
 | B8SCHED | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B8_REGATE; debug: B8_CHECK, B8_LOG |
 | B9LOOP | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B9_CHECK, B9_LOG |
 | C1CORE3 | off | C1 | Core 3 for the game alone through K2 (isIllegalAffinity hook). Vita3K fallback only; console runs pending (decomp_c1.md). K3 reuses its hook. Missing: console run. | debug: EXPECT |
-| C1KEYS | off (switch table) | C1 (console) | Exact by construction; memory-traffic change; console A/B pending (console_c1.md). P1 builds on C1 key rows. | knobs: KB, ROT; debug: CHECK, LOG |
+| C1KEYS | off (switch table) | C1 (console) | Exact by construction; memory-traffic change; console A/B pending (console_c1.md). P1 builds on C1 key rows. | knobs: KB, ROT; debug: LOG |
 | C1MAP | off (unset: today's map) | C1 | Helper threads re-mapped over cores 1-3; Vita3K fallback only; console pending. | debug: FORCE3 |
-| C1RIG | off (switch table) | C1 (console) | Exact by construction; memory-traffic change; console A/B pending (console_c1.md). P1 builds on C1 key rows. | debug: CHECK |
+| C1RIG | off (switch table) | C1 (console) | Exact by construction; memory-traffic change; console A/B pending (console_c1.md). P1 builds on C1 key rows. |  |
 | DC2CHARA | off (switch table) | DC2 | Exact (0 differences in 26 M calls) but ~0.1 ms slower in Vita3K (z -3); console A/B never run. | knobs: DC2_CALLBACK, DC2_RAMAA; debug: DC2_CHECK, DC2_LOG, DC2_RAMCHECK |
 | EE_TRUST | off (Tuning trustFinite false) | r26 | Plain host floats for the lean code: not exact (1 ulp), off by default; no speed verdict recorded. Debug menu item. | debug: AB |
 | FRAME_INTERVAL | unset |  | Releases a frame only n VBlanks after the last; recorder test knob? no doc verdict. |  |
@@ -291,10 +291,10 @@ The table below is F0's record.
 | K3 | off | K3 | Light misc threads (audio, loader, log, main, watch) on core 3 through K2 C1 hook. Vita3K ran only the fallback ([k3] core 3 OFF, 0 of 17 moved): the real path has never executed anywhere. Missing: one console run with the [k3] line showing core 3 ON and no regressions; then A. | knobs: SET, WIDE; debug: EVERY, FIRST |
 | M1ALLOC | off | M1 | Removes the scheduler checkpoint per-call deque; console A/B pending. |  |
 | M1RAM | off | M1 | Guest RAM in its own 1 MB-aligned 33 MB block before the heap. Vita3K boots normal; console A/B pending (decomp_m1.md). Missing: console A/B. |  |
-| P1CHARA | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | knobs: ROT; debug: CHECK, LOG |
-| P2PTCL | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | knobs: LAYERS, PF, PFCODE; debug: CHECK, LOG, RAMCHECK |
-| P3PAR | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | debug: CHECK, LOG, RAMCHECK |
-| P4MOVE | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | debug: CHECK, LOG |
+| P1CHARA | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | knobs: ROT; debug: LOG |
+| P2PTCL | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | knobs: LAYERS, PF, PFCODE; debug: LOG |
+| P3PAR | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | debug: LOG |
+| P4MOVE | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | debug: LOG |
 | PTCL79 | off (switch table) | r79 | Off-screen particle geodisps put off (world time conserved). Off since the 2026-11-07 Avion-reveal bisect; A2-lod left the ptcl79 half unproven. Behavioural like charlod78: needs a user decision (C?) or a console Avion run. | knobs: INVERT, LOCAL, MARGIN, OFF; debug: LOG |
 | R1CHAR | off (switch table) | R1 | Difftest ride7 0 mismatches, but Vita3K has no cache model and no console run; estimate 0.05-0.2 ms. Not in env-all-on. Missing: console A/B. | debug: CENSUS, LOG |
 | RENDER_PRIO | off (Tuning default) | r74 | Render thread priority 149 (A/B rprio74); default 0; no recorded verdict found. | knobs: VALUE |
@@ -302,11 +302,13 @@ The table below is F0's record.
 
 ## D: debug, profiling, checks
 
+**Round Z1b (2026-12-01)** deleted the round-level check code: 171 names (every `*_CHECK` / `*_RAMCHECK` / `*_CHECK_*` knob but `T4_CHECK` / `T4B_CHECK`, the difftest and its knobs, `COLL63_VERIFY`, `DMA_ASYNC_DELAY_US`, `DC2_RAMAA`); their JSON entries say `deleted (round Z1b)` (docs/decomp_z1b.md).
+
 All off in release. They belong behind one debug build flag (`PS2X_VITA_RELEASE` / `SOTC_RELEASE`: route every one through
 `ps2_diag::env`, or delete it). `*` = read only through `ps2_diag::env` today (already compiled out of a release build).
 Sub-knobs that are checks / logs of a non-D switch are listed with their parent in the tables above and in the JSON.
 
-**Checks, verifies, difftest** (26): `CENSUS`*, `CHAR122_CHECK`, `COLLISION_FASTCHECK`, `COLL_CENSUS`*, `DIFFTEST`, `DMACACHE_CHECK`*, `EXIDX_CHECK`, `FAT116_CHECK`*, `GL_PROG_CHECK`*, `GL_SELFCHECK`, `GL_TEX_VERIFY`*, `GSREG_CENSUS`*, `HOOK_ORDER_CHECK`*, `LIFEBAR_CHECK`*, `MATH_CHECK`*, `MODELDISP_CHECK`*, `R2_CHECK`*, `RACE_CHECK`*, `READ_CENSUS`*, `SCROLL_CHECK`*, `SHADOW_CHECK`*, `SPR_COPY_CHECK`*, `STALE_CHECK`*, `TEX_DECODE_CHECK`*, `VIEW_CHECK`*, `X_CHECK`*
+**Checks, verifies, difftest** (6): `CENSUS`*, `COLL_CENSUS`*, `GL_TEX_VERIFY`*, `GSREG_CENSUS`*, `READ_CENSUS`*, `X_CHECK`*
 
 **Logs and log routing** (42): `A1_LOG`, `AUDIO_LOG`, `BLOOM_LOG`, `CAM126_LOG`, `CHAR122_LOG`, `CHARGEO80_LOG`*, `CPU_LOG`*, `FEEDBACK_LOG`*, `FRAME_LOG`, `GLV116_LOG`*, `GL_ARENA_LOG`*, `GL_CACHE_LOG`*, `GL_DRAW_LOG`*, `GL_EVENT_LOG`*, `GL_LAYER_LOG`*, `GL_MEM_LOG`*, `GL_PHASE_LOG`*, `GL_SCENE_LOG`*, `GL_SPIKE_LOG`*, `GL_TEX_LOG`*, `GPU86_LOG`*, `HITCH112_LOG`*, `IK80_LOG`*, `LOG_2D_ALPHA`, `LOG_GSREG`, `LOG_HEADER`, `LOG_LAYER`*, `LOG_MALLOC`, `LOG_SG2`, `LOG_STDERR`, `LOG_SURFACE_REGS`, `MESHDISP_LOG`*, `NATIVE_LOG`*, `NATIVE_LOGMAT`*, `PASS87_LOG`*, `POS_LOG`*, `PTCL_DRAWLOG`, `SBLUR_LOG`*, `SHADOW_LOG`*, `SKIN_KICK_LOG`*, `SORT87_LOG`*, `WALK79_LOG`*
 

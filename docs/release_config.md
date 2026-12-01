@@ -92,8 +92,9 @@ The older class-A rounds keep their own `SOTC_<NAME>=0` in the switch table (`so
 A dev build (`PS2X_VITA_RELEASE=OFF`, what the scratch scripts build) reads every class-D variable from `env.txt` as before:
 
 - frame summary: `SOTC_FRAME_LOG=1` (`[frame]` lines), `SOTC_FRAME_SLOW_MS=<ms>`;
-- a round's own check / log: `SOTC_<ROUND>_CHECK=1`, `SOTC_<ROUND>_LOG=<frames>` (for example `SOTC_W1_LOG=1`,
-  `SOTC_X3_LOG=1`, `SOTC_DT1_LOG=600`, which F1 turned off by default);
+- a round's own log: `SOTC_<ROUND>_LOG=<frames>` (for example `SOTC_W1_LOG=1`, `SOTC_X3_LOG=1`, `SOTC_DT1_LOG=600`,
+  which F1 turned off by default). The rounds' own checks (`SOTC_<ROUND>_CHECK=1`) and the difftest (`SOTC_DIFFTEST`)
+  were deleted in round Z1b (docs/decomp_z1b.md); the only checks left are T4 / T4b's (`SOTC_T4_CHECK`, `SOTC_T4B_CHECK`, above);
 - profilers: `SOTC_P2BRACKET=1`, `SOTC_PROF129=1`, `SOTC_K2=1` + `SOTC_M1PMU=<n>` (console), `SOTC_SUBSYS_PROF=1`;
 - recorder / replay / route aids: `SOTC_INPUT_*`, `SOTC_REC_*`, `SOTC_TELEPORT`, `SOTC_RIDE_STEER`, `SOTC_VITA_EAT_USER_MB`.
 
