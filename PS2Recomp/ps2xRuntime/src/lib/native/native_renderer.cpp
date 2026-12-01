@@ -2707,9 +2707,9 @@ namespace native_renderer
         const uint64_t id = (mesh & 0x00FFFFFFFF000000ull) == 0u ? (mesh & 0xFF00000000000000ull) : mesh;
         h = tapHash(h, &id, 8);
         h = tapHash(h, &s.texture, 8);
-        const uint32_t ints[] = {s.clamp, static_cast<uint32_t>(s.blend), s.order, s.background, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay, s.screen,
+        const uint32_t ints[] = {s.clamp, static_cast<uint32_t>(s.blend), s.order, s.background, s.noVertexFog, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay, s.screen,
                                  s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.fresnel, s.screenCopy,
-                                 s.previousFrame, s.skinPaletteCount, s.skinPalette != 0u, s.lit};
+                                 s.previousFrame, s.skinPaletteCount, s.skinPalette != 0u, s.lit, s.mirrorBlur};
         h = tapHash(h, ints, sizeof(ints));
         const float floats[] = {s.opacity, s.uvOffset[0], s.uvOffset[1], s.lodK, s.lodScale, s.maxLod, s.shadow, s.reflectionTint[0], s.reflectionTint[1],
                                 s.reflectionTint[2], s.reflectionTint[3], s.mirrorRipple[0], s.mirrorRipple[1]};
