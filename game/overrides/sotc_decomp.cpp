@@ -2285,3 +2285,27 @@ namespace sotc_decomp
                   << (checked ? std::to_string(checked) + " checked against the recompiled code" : std::string()) << std::endl;
     }
 }
+
+// Round X1 (docs/decomp_x1_delete.md section 5): the generated bodies game/runner_dead.txt lists are not in the build;
+// CMake defines each of their symbols as a call here. Each is held by a lifted function that never gives the slot back
+// by default, so nothing reaches this in a default run; what can (a lift switch turned off, SOTC_DECOMP_SKIP, an A/B
+// window, a difftest leg, recompiled() of the address) runs the lifted copy of the same function: the same MIPS,
+// lifted exactly. No lifted copy (a lift deleted since the list was written): the run stops here, loudly.
+void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    static const std::unordered_map<uint32_t, PS2Runtime::RecompiledFunction> lifted = []
+    {
+        std::unordered_map<uint32_t, PS2Runtime::RecompiledFunction> m;
+        for (const sotc_decomp::Function &f : sotc_decomp::registry())
+            if (f.lift && f.native && !m.count(f.address))
+                m.emplace(f.address, f.native);
+        return m;
+    }();
+    const auto it = lifted.find(address);
+    if (__builtin_expect(it != lifted.end(), 1))
+        return it->second(rdram, ctx, runtime);
+    std::fprintf(stderr, "[x1dead] the generated body of 0x%08x is not built (game/runner_dead.txt) and has no lifted copy (pc %08x): stop\n",
+                 (unsigned)address, (unsigned)ctx->pc);
+    std::fflush(stderr);
+    std::abort();
+}
