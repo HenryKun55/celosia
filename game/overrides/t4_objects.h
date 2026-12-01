@@ -112,7 +112,7 @@ namespace t4
     struct Stats
     {
         uint64_t walks = 0, hostClips = 0, guestClips = 0, shownHost = 0, shownGuest = 0, inserts = 0, full = 0;
-        uint64_t chkClip = 0, chkClipBad = 0, chkShown = 0, chkShownBad = 0, chkKey = 0, chkKeyBad = 0;
+        uint64_t chkClip = 0, chkClipBad = 0, chkShown = 0, chkShownBad = 0, chkKey = 0, chkKeyBad = 0, chkLink = 0, chkLinkBad = 0, chkDraw = 0, chkDrawBad = 0;
     };
     inline Stats &stats()
     {
@@ -140,11 +140,12 @@ namespace t4
         if ((!log && !checkOn()) || s.walks % 600u != 0u)
             return;
         std::fprintf(stderr,
-                     "[t4] walks %llu clip host %llu guest %llu shown host %llu guest %llu inserts %llu full %llu clears %llu | chk clip %llu bad %llu shown %llu bad %llu key %llu bad %llu\n",
+                     "[t4] walks %llu clip host %llu guest %llu shown host %llu guest %llu inserts %llu full %llu clears %llu | chk clip %llu bad %llu shown %llu bad %llu key %llu bad %llu link %llu bad %llu draw %llu bad %llu\n",
                      (unsigned long long)s.walks, (unsigned long long)s.hostClips, (unsigned long long)s.guestClips,
                      (unsigned long long)s.shownHost, (unsigned long long)s.shownGuest, (unsigned long long)s.inserts,
                      (unsigned long long)s.full, (unsigned long long)table().clears, (unsigned long long)s.chkClip,
                      (unsigned long long)s.chkClipBad, (unsigned long long)s.chkShown, (unsigned long long)s.chkShownBad,
-                     (unsigned long long)s.chkKey, (unsigned long long)s.chkKeyBad);
+                     (unsigned long long)s.chkKey, (unsigned long long)s.chkKeyBad, (unsigned long long)s.chkLink,
+                     (unsigned long long)s.chkLinkBad, (unsigned long long)s.chkDraw, (unsigned long long)s.chkDrawBad);
     }
 }

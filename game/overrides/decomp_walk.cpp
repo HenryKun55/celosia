@@ -4263,6 +4263,23 @@ namespace decomp_walk
         if (std::memcmp(&g, &host, 4) != 0 && ++t4::stats().chkKeyBad <= 20u)
             std::fprintf(stderr, "[t4chk] key differs: node %08x host %g guest %g\n", node, host, g);
     }
+    // The next slice's invariants (SOTC_T4_CHECK): a layout sort node's +0 is the object the walk visited and that
+    // object's class +0x140 is the node again; in the draw loop, the class's +0x140 of the node's object is the node.
+    // If they hold on every route, the light pass's and the draw loop's node -> object -> class -> record round trip
+    // (m.u32(node), GetLayoutClass, +0x140) can come from host data the walk writes.
+    __attribute__((noinline)) void t4CheckLink(const Ram m, uint32_t node, uint32_t object, uint32_t cls)
+    {
+        ++t4::stats().chkLink;
+        const uint32_t back = m.u32(node), rec = m.u32(cls + 0x140u);
+        if ((back != object || rec != node) && ++t4::stats().chkLinkBad <= 20u)
+            std::fprintf(stderr, "[t4chk] link differs: node %08x +0 %08x object %08x class %08x +0x140 %08x\n", node, back, object, cls, rec);
+    }
+    __attribute__((noinline)) void t4CheckDrawNode(uint32_t node, uint32_t rec)
+    {
+        ++t4::stats().chkDraw;
+        if (rec != node && ++t4::stats().chkDrawBad <= 20u)
+            std::fprintf(stderr, "[t4chk] draw node %08x: its object's class +0x140 %08x\n", node, rec);
+    }
     __attribute__((noinline)) void t4CheckShown(const Ram m, uint32_t geo, uint64_t host)
     {
         ++t4::stats().chkShown;
@@ -4821,6 +4838,8 @@ namespace decomp_walk
                 if (s5 == 0u)
                 {
                     const float key = t4res.valid ? t4res.key : m.f32(s2 + 0x20u);
+                    if (t4chk)
+                        t4CheckLink(m, s2, s3, s0); // the next slice's invariant (docs/decomp_t4.md section 5)
                     m.putf(s2 + 4u, key);
                     addList1(s2, key, [&]()
                              {
@@ -5215,6 +5234,8 @@ namespace decomp_walk
                 if (lc != 0u)
                 {
                     cls = m.u32(lc + 0x140u);
+                    if (t4chk)
+                        t4CheckDrawNode(s2, cls);
                     set(17, cls);
                     if (obj != 0u)
                     {
