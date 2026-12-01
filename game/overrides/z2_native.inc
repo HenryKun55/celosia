@@ -1250,7 +1250,7 @@ inline RetVF iosPadGetXZInputLwithThresholdIndepAxis(S1250 a0, S1251 a1, float f
     float f2 = 0.0f;
     float f3 = 0.0f;
     float f4 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = a1.u8_0054();
     at = 0x3C000000u;
     at = at | 0x8080u;
@@ -1268,7 +1268,7 @@ inline RetVF iosPadGetXZInputLwithThresholdIndepAxis(S1250 a0, S1251 a1, float f
     f0 = pf::mul(f0, f3);
     f4 = pf::subFinite(f0, f2);
     a0.f32_0000(f4);
-    fcr31 = (pf::lt(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f4, f1);
     v0 = a1.u8_0055();
     a0.f32_000c(f1);
     f0 = z2f::flt(v0);
@@ -1280,18 +1280,18 @@ inline RetVF iosPadGetXZInputLwithThresholdIndepAxis(S1250 a0, S1251 a1, float f
     f0 = pf::mul(f0, f3);
     f0 = pf::subFinite(f0, f2);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         a0.f32_0008(f0);
         if (!c)
         {
             f0 = (-(float)(f4));
-            fcr31 = (pf::lt(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f12);
             goto L_1b24a4;
         }
     }
-    fcr31 = (pf::lt(f4, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f4, f12);
 L_1b24a4:;
-    if ((fcr31 & 0x800000u) == 0u)
+    if (!fcc)
     {
         at = 0x3F800000u;
         f3 = z2f::flt(at);
@@ -1300,18 +1300,18 @@ L_1b24a4:;
         f1 = pf::sub(f3, f12);
         at = 0xBF800000u;
         f4 = z2f::flt(at);
-        fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        f1 = pf::div(fcr31, f3, f1);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f2, f0);
+        f1 = pf::divq(f3, f1);
+        if (!fcc)
         {
             f4 = ((float)(f3));
         }
         else
         {
             f0 = z2f::flt(0u);
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f2, f0);
         }
-        if ((fcr31 & 0x800000u) != 0u)
+        if (fcc)
         {
             f0 = (-(float)(f2));
         }
@@ -1330,20 +1330,20 @@ L_1b24fc:;
 L_1b250c:;
     f2 = a0.f32_0008();
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f2, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         a0.f32_0000(f1);
         if (!c)
         {
             f0 = (-(float)(f2));
-            fcr31 = (pf::lt(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f12);
             goto L_1b2534;
         }
     }
-    fcr31 = (pf::lt(f2, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f2, f12);
 L_1b2534:;
-    if ((fcr31 & 0x800000u) == 0u)
+    if (!fcc)
     {
         at = 0x3F800000u;
         f3 = z2f::flt(at);
@@ -1351,18 +1351,18 @@ L_1b2534:;
         f1 = pf::sub(f3, f12);
         at = 0xBF800000u;
         f4 = z2f::flt(at);
-        fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        f1 = pf::div(fcr31, f3, f1);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f2, f0);
+        f1 = pf::divq(f3, f1);
+        if (!fcc)
         {
             f4 = ((float)(f3));
         }
         else
         {
             f0 = z2f::flt(0u);
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f2, f0);
         }
-        if ((fcr31 & 0x800000u) != 0u)
+        if (fcc)
         {
             f0 = (-(float)(f2));
         }
@@ -1717,13 +1717,13 @@ inline float iosFloatModulo(float f12, float f13)
     uint32_t v0 = 0;
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool df_v0 = false;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::eq(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::eq(f13, f0);
+    if (!fcc)
     {
-        f0 = pf::div(fcr31, f12, f13);
+        f0 = pf::divq(f12, f13);
         {
             int32_t tmp = pf::cvtw(f0);
             std::memcpy(&f1, &tmp, sizeof(tmp));
@@ -1929,20 +1929,20 @@ inline float iosGetScaleInverseVector(S1828 a0, S1829 a1)
     float f0 = 0.0f;
     float f1 = 0.0f;
     float f2 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = a1.f32_0000();
     at = 0x3F800000u;
     f2 = z2f::flt(at);
-    f1 = pf::div(fcr31, f2, f1);
+    f1 = pf::divq(f2, f1);
     a0.f32_0000(f1);
     f0 = a1.f32_0004();
-    f0 = pf::div(fcr31, f2, f0);
+    f0 = pf::divq(f2, f0);
     a0.f32_0004(f0);
     f1 = a1.f32_0008();
-    f1 = pf::div(fcr31, f2, f1);
+    f1 = pf::divq(f2, f1);
     a0.f32_0008(f1);
     f0 = a1.f32_000c();
-    f2 = pf::div(fcr31, f2, f0);
+    f2 = pf::divq(f2, f0);
     a0.f32_000c(f2);
     return f0;
 }
@@ -5750,7 +5750,7 @@ inline RetVF GAMEUTIL_get_answer_of_2jihouteishiki(S2635 a0, S2636 a1, float f12
     float f1 = 0.0f;
     float f2 = 0.0f;
     float f3 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x40800000u;
     f0 = z2f::flt(at);
     f1 = pf::mul(f13, f13);
@@ -5758,27 +5758,27 @@ inline RetVF GAMEUTIL_get_answer_of_2jihouteishiki(S2635 a0, S2636 a1, float f12
     f0 = pf::mul(f12, f0);
     f0 = pf::mul(f0, f14);
     f3 = pf::subFinite(f1, f0);
-    fcr31 = (pf::lt(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f3, f2);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = 1u;
         if (!c)
         {
             v0 = 0u;
         }
     }
-    f3 = pf::sqrt(fcr31, f3);
+    f3 = pf::sqrtq(f3);
     f0 = (-(float)(f13));
     f2 = pf::add(f12, f12);
     f1 = pf::sub(f3, f13);
     f0 = pf::sub(f0, f3);
-    f1 = pf::div(fcr31, f1, f2);
-    f0 = pf::div(fcr31, f0, f2);
+    f1 = pf::divq(f1, f2);
+    f0 = pf::divq(f0, f2);
     a0.f32_0000(f1);
     a1.f32_0000(f0);
     f1 = a0.f32_0000();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         a0.f32_0000(f0);
         a1.f32_0000(f1);
@@ -5815,20 +5815,20 @@ inline float GAMEUTIL_get_velocity_by_diff_move(uint64_t a0, float f12, float f1
 {
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = 0.0f;
-    fcr31 = (pf::eq(f15, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f15, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f12));
         if (!c)
         {
             f0 = pf::sub(f14, f13);
-            f0 = pf::div(fcr31, f0, f15);
+            f0 = pf::divq(f0, f15);
             if ((int64_t)a0 != 0)
             {
-                fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f0, f1);
+                if (fcc)
                 {
                     f0 = (-(float)(f0));
                 }
@@ -6406,7 +6406,7 @@ inline RetVF GAMEUTIL_doit_interp_ratio_cntrl(S2867 a0, float f12)
     float f1 = 0.0f;
     float f2 = 0.0f;
     float f3 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool df_at = false;
     v0 = a0.u32_0000();
     v1 = 1u;
@@ -6418,16 +6418,16 @@ inline RetVF GAMEUTIL_doit_interp_ratio_cntrl(S2867 a0, float f12)
     {
         f3 = a0.f32_000c();
         f0 = z2f::flt(0u);
-        fcr31 = (pf::lt(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f0, f3);
+        if (fcc)
         {
             a0.u32_0008(0u);
         }
         else
         {
         }
-        fcr31 = (pf::le(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::le(f0, f12);
+        if (!fcc)
         {
             f0 = a0.f32_001c();
         }
@@ -6448,8 +6448,8 @@ L_10832e8:;
             if (!c)
             {
                 f0 = z2f::flt(0u);
-                fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) == 0u)
+                fcc = pf::lt(f3, f0);
+                if (!fcc)
                 {
                     f0 = a0.f32_0014();
                 }
@@ -6461,8 +6461,8 @@ L_10832e8:;
                 }
                 f1 = a0.f32_0018();
                 f2 = pf::add(f0, f1);
-                fcr31 = (pf::lt(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) == 0u)
+                fcc = pf::lt(f2, f3);
+                if (!fcc)
                 {
                     goto L_1083340;
                 }
@@ -6474,20 +6474,20 @@ L_10832e8:;
         f0 = a0.f32_0014();
         f1 = a0.f32_0018();
 L_1083340:;
-        fcr31 = (pf::le(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f3, f0);
         f2 = pf::add(f0, f1);
         f1 = z2f::flt(0u);
-        if ((fcr31 & 0x800000u) != 0u)
+        if (fcc)
         {
             a0.f32_0010(f1);
         }
         else
         {
-            fcr31 = (pf::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f2, f3);
             at = 0x3F800000u;
             df_at = true;
             f1 = z2f::flt(at);
-            if ((fcr31 & 0x800000u) != 0u)
+            if (fcc)
             {
                 a0.f32_0010(f1);
             }
@@ -6495,7 +6495,7 @@ L_1083340:;
             {
                 f1 = pf::sub(f2, f0);
                 f0 = pf::sub(f3, f0);
-                f1 = pf::div(fcr31, f0, f1);
+                f1 = pf::divq(f0, f1);
                 a0.f32_0010(f1);
             }
         }
@@ -6516,21 +6516,21 @@ inline float GAMEUTIL_get_dist_ratio(float f12, float f13, float f14)
     uint32_t at = 0;
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool df_at = false;
-    fcr31 = (pf::le(f12, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f12, f13);
     f0 = z2f::flt(0u);
-    if ((fcr31 & 0x800000u) == 0u)
+    if (!fcc)
     {
-        fcr31 = (pf::le(f14, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f14, f12);
         at = 0x3F800000u;
         df_at = true;
         f0 = z2f::flt(at);
-        if ((fcr31 & 0x800000u) == 0u)
+        if (!fcc)
         {
             f1 = pf::sub(f14, f13);
             f0 = pf::sub(f12, f13);
-            f0 = pf::div(fcr31, f0, f1);
+            f0 = pf::divq(f0, f1);
         }
     }
     return f0;
@@ -7180,7 +7180,7 @@ inline RetVF getFogFactor1()
     float f3 = 0.0f;
     float f4 = 0.0f;
     float f5 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = g::a_01210000;
     v0 = v0 + 0x47D8u;
     f2 = g::f32_012147e4();
@@ -7193,7 +7193,7 @@ inline RetVF getFogFactor1()
     f2 = pf::add(f1, f4);
     f1 = pf::sub(f1, f4);
     f0 = ((float)(f0) * (float)(f2));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     f0 = pf::addFinite(f0, f3);
     f0 = pf::mul(f0, f5);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
@@ -7929,7 +7929,7 @@ inline RetVF spriteSetTextureCoordinateSTFromUV(uint64_t a0, float f12, float f1
     float f1 = 0.0f;
     float f2 = 0.0f;
     float f3 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S3297{(uint32_t)a0}.u32_0000())));
     (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
     (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16256 << 16))));
@@ -7976,9 +7976,9 @@ inline RetVF spriteSetTextureCoordinateSTFromUV(uint64_t a0, float f12, float f1
     S3297{(uint32_t)a0}.u64_0048(a1);
     f12 = pf::add(f12, f3);
     f15 = pf::add(f13, f15);
-    f0 = pf::div(fcr31, f1, f0);
+    f0 = pf::divq(f1, f0);
     f14 = pf::add(f12, f14);
-    f1 = pf::div(fcr31, f1, f2);
+    f1 = pf::divq(f1, f2);
     f14 = ((float)(f14) * (float)(f0));
     f12 = ((float)(f12) * (float)(f0));
     S3297{(uint32_t)a0}.f32_0028(f14);
@@ -8537,22 +8537,22 @@ inline float getTurnLimitInterp(float f12, float f13, float f14, float f15)
     uint32_t at = 0;
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3A830000u;
     at = at | 0x126Eu;
     f0 = z2f::flt(at);
-    fcr31 = (pf::le(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f14, f0);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f13));
         if (!c)
         {
-            f1 = pf::div(fcr31, f15, f14);
+            f1 = pf::divq(f15, f14);
             at = 0x3F800000u;
             f0 = z2f::flt(at);
             f14 = ((float)(f1));
-            fcr31 = (pf::le(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::le(f14, f0);
+            if (!fcc)
             {
                 f14 = ((float)(f0));
             }
@@ -8577,20 +8577,20 @@ inline float getRatioFromInterp(float f12, float f13)
     uint32_t at = 0;
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3A830000u;
     at = at | 0x126Eu;
     f1 = z2f::flt(at);
     at = 0x3F800000u;
     f0 = z2f::flt(at);
-    fcr31 = (pf::le(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::le(f12, f1);
+    if (!fcc)
     {
-        f0 = pf::div(fcr31, f13, f12);
+        f0 = pf::divq(f13, f12);
         at = 0x3F800000u;
         f1 = z2f::flt(at);
-        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::le(f0, f1);
+        if (!fcc)
         {
             f0 = ((float)(f1));
         }
@@ -9459,7 +9459,7 @@ inline float GetYHeightOfPlaneXZProjection(S4063 a0, S1105 a1)
     float f2 = 0.0f;
     float f3 = 0.0f;
     float f4 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f2 = a1.f32_0000();
     f4 = a1.f32_0008();
     f0 = a0.f32_0000();
@@ -9471,7 +9471,7 @@ inline float GetYHeightOfPlaneXZProjection(S4063 a0, S1105 a1)
     f0 = pf::addFinite(f0, f1);
     f0 = pf::add(f0, f3);
     f0 = (-(float)(f0));
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     return f0;
 }
 
@@ -10372,13 +10372,13 @@ inline RetVF get_aspect_ratio(S6335 a0)
     float f0 = 0.0f;
     float f1 = 0.0f;
     float f2 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f0 = a0.f32_0008();
     f2 = g::f32_0118fe64();
     v0 = g::a_01190000;
     f1 = g::f32_0118fe68();
     f0 = pf::mul(f0, f2);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
 }
 
@@ -11588,13 +11588,13 @@ inline RetVF calcFadeParam(S6917 a0)
     float f2 = 0.0f;
     float f3 = 0.0f;
     float f4 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = g::a_01460000;
     f4 = a0.f32_0004();
     f3 = g::f32_014657b8();
-    fcr31 = (pf::le(f3, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f3, f4);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f0 = a0.f32_000c();
         if (!c)
         {
@@ -11603,7 +11603,7 @@ inline RetVF calcFadeParam(S6917 a0)
             f3 = pf::sub(f3, f1);
             f1 = pf::sub(f4, f1);
             f0 = pf::sub(f0, f2);
-            f3 = pf::div(fcr31, f3, f1);
+            f3 = pf::divq(f3, f1);
             f0 = ((float)(f0) * (float)(f3));
             f2 = pf::add(f2, f0);
             a0.f32_0010(f2);
@@ -12185,7 +12185,7 @@ inline RetVF getPosOnMap(S7215 a0, S7216 a1, S7217 a2)
     float f0 = 0.0f;
     float f1 = 0.0f;
     float f2 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = a0.f32_0000();
     v0 = g::a_01460000;
     v0 = v0 + 0x5E80u;
@@ -12198,7 +12198,7 @@ inline RetVF getPosOnMap(S7215 a0, S7216 a1, S7217 a2)
     f2 = g::f32_01465ed0();
     f1 = (-(float)(f1));
     f1 = pf::mul(f1, f0);
-    f1 = pf::div(fcr31, f1, f2);
+    f1 = pf::divq(f1, f2);
     a1.f32_0000(f1);
     f0 = a0.f32_0008();
     f1 = g::f32_01465eac();
@@ -12210,7 +12210,7 @@ inline RetVF getPosOnMap(S7215 a0, S7216 a1, S7217 a2)
     f2 = g::f32_01465ed4();
     f0 = (-(float)(f0));
     f0 = pf::mul(f0, f1);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     a2.f32_0000(f0);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
 }
@@ -12291,7 +12291,7 @@ inline RetVF getStageIDWithOffset(S7242 a0, S7243 a1, S7244 a2, S7245 a3, S7246 
     float f5 = 0.0f;
     float f6 = 0.0f;
     float f7 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = a0.f32_0000();
     v0 = g::a_01460000;
     v0 = v0 + 0x5E80u;
@@ -12317,8 +12317,8 @@ inline RetVF getStageIDWithOffset(S7242 a0, S7243 a1, S7244 a2, S7245 a3, S7246 
     f2 = pf::sub(f2, f4);
     f1 = pf::sub(f1, f5);
     f3 = pf::mul(f3, f6);
-    f1 = pf::div(fcr31, f1, f0);
-    f2 = pf::div(fcr31, f2, f3);
+    f1 = pf::divq(f1, f0);
+    f2 = pf::divq(f2, f3);
     {
         int32_t tmp = pf::cvtw(f1);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -13320,28 +13320,28 @@ inline float AI_GetAccelB(float f12, float f13, float f14, float f15)
     float f1 = 0.0f;
     float f2 = 0.0f;
     float f3 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
     f2 = ((float)(f0));
-    fcr31 = (pf::lt(f15, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f15, f2);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f3 = pf::sub(f12, f13);
         if (!c)
         {
             f2 = ((float)(f15));
         }
     }
-    f0 = pf::div(fcr31, f14, f2);
+    f0 = pf::divq(f14, f2);
     at = 0x40400000u;
     f1 = z2f::flt(at);
     f0 = pf::sub(f12, f0);
     f0 = ((float)(f0) * (float)(f1));
     f0 = pf::sub(f3, f0);
     f0 = pf::addFinite(f0, f0);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     return f0;
 }
 
@@ -13351,14 +13351,14 @@ inline float AI_GetAccelA(float f12, float f13, float f14, float f15)
     uint32_t at = 0;
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
     f1 = ((float)(f0));
-    fcr31 = (pf::lt(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f13 = pf::sub(f13, f12);
         if (!c)
         {
@@ -13369,7 +13369,7 @@ inline float AI_GetAccelA(float f12, float f13, float f14, float f15)
     f1 = pf::mul(f1, f1);
     f0 = pf::sub(f13, f0);
     f0 = pf::addFinite(f0, f0);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     return f0;
 }
 
@@ -13379,14 +13379,14 @@ inline float AI_GetAccelA_at0(float f12, float f13, float f14)
     uint32_t at = 0;
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
     f1 = ((float)(f0));
-    fcr31 = (pf::lt(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f13 = pf::sub(f13, f12);
         if (!c)
         {
@@ -13397,7 +13397,7 @@ inline float AI_GetAccelA_at0(float f12, float f13, float f14)
     f0 = z2f::flt(at);
     f1 = pf::mul(f1, f1);
     f0 = pf::mul(f13, f0);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     return f0;
 }
 
@@ -13406,21 +13406,21 @@ inline float AI_GetAccelB_at0(float f12, float f13, float f14)
 {
     uint32_t at = 0;
     float f0 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
     f13 = pf::sub(f13, f12);
-    fcr31 = (pf::lt(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f14, f0);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f13 = pf::add(f13, f13);
         if (!c)
         {
             f0 = ((float)(f14));
         }
     }
-    f0 = pf::div(fcr31, f13, f0);
+    f0 = pf::divq(f13, f0);
     return f0;
 }
 
@@ -13433,14 +13433,14 @@ inline float AI_GetAccelA3(float f12, float f13, float f14, float f15, float f16
     float f2 = 0.0f;
     float f3 = 0.0f;
     float f4 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
     f4 = pf::sub(f14, f13);
-    fcr31 = (pf::lt(f16, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f16, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f14 = pf::add(f17, f17);
         if (!c)
         {
@@ -13452,10 +13452,10 @@ inline float AI_GetAccelA3(float f12, float f13, float f14, float f15, float f16
     f0 = z2f::flt(at);
     at = 0xC0000000u;
     f2 = z2f::flt(at);
-    f1 = pf::div(fcr31, f0, f16);
-    f0 = pf::div(fcr31, f0, f3);
+    f1 = pf::divq(f0, f16);
+    f0 = pf::divq(f0, f3);
     f1 = pf::mul(f1, f12);
-    f2 = pf::div(fcr31, f2, f3);
+    f2 = pf::divq(f2, f3);
     f0 = ((float)(f0) * (float)(f4));
     f0 = pf::sub(f0, f14);
     f0 = pf::subFinite(f0, f1);
@@ -13473,13 +13473,13 @@ inline float AI_GetAccelB3(float f12, float f13, float f14, float f15, float f16
     float f2 = 0.0f;
     float f3 = 0.0f;
     float f4 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
-    fcr31 = (pf::lt(f16, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f16, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f15 = pf::sub(f15, f14);
         if (!c)
         {
@@ -13492,11 +13492,11 @@ inline float AI_GetAccelB3(float f12, float f13, float f14, float f15, float f16
     at = 0x40400000u;
     f2 = z2f::flt(at);
     f4 = pf::mul(f17, f16);
-    f0 = pf::div(fcr31, f0, f16);
+    f0 = pf::divq(f0, f16);
     at = 0x40C00000u;
     f1 = z2f::flt(at);
     f2 = pf::mul(f12, f2);
-    f1 = pf::div(fcr31, f1, f3);
+    f1 = pf::divq(f1, f3);
     f0 = pf::mul(f0, f15);
     f0 = pf::sub(f0, f13);
     f0 = pf::subFinite(f0, f2);
@@ -13512,14 +13512,14 @@ inline float AI_GetAccelC3(float f12, float f13, float f14, float f15, float f16
     float f0 = 0.0f;
     float f1 = 0.0f;
     float f2 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
     f13 = pf::add(f13, f12);
-    fcr31 = (pf::lt(f17, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f17, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f15 = pf::sub(f15, f14);
         if (!c)
         {
@@ -13531,12 +13531,12 @@ inline float AI_GetAccelC3(float f12, float f13, float f14, float f15, float f16
     f2 = pf::mul(f16, f17);
     at = 0x40C00000u;
     f1 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f17);
+    f0 = pf::divq(f0, f17);
     f1 = ((float)(f13) * (float)(f1));
     f0 = pf::mul(f0, f15);
     f0 = pf::subFinite(f0, f1);
     f0 = pf::addFinite(f0, f2);
-    f0 = pf::div(fcr31, f0, f17);
+    f0 = pf::divq(f0, f17);
     return f0;
 }
 
@@ -13547,13 +13547,13 @@ inline float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15)
     float f0 = 0.0f;
     float f1 = 0.0f;
     float f2 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3DCC0000u;
     at = at | 0xCCCCu;
     f0 = z2f::flt(at);
-    fcr31 = (pf::lt(f15, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f15, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f13 = pf::add(f13, f12);
         if (!c)
         {
@@ -13561,9 +13561,9 @@ inline float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15)
         }
     }
     f1 = z2f::flt(0u);
-    fcr31 = (pf::lt(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f0 = ((float)(f1));
         if (!c)
         {
@@ -13579,15 +13579,15 @@ inline float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15)
     f2 = pf::mul(f2, f13);
     f1 = pf::mul(f1, f14);
     f2 = pf::addFinite(f2, f1);
-    fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f2, f0);
+    if (!fcc)
     {
-        f1 = pf::sqrt(fcr31, f2);
+        f1 = pf::sqrtq(f2);
         at = 0xC0400000u;
         f0 = z2f::flt(at);
         f0 = pf::mul(f13, f0);
         f0 = pf::addFinite(f0, f1);
-        f0 = pf::div(fcr31, f0, f15);
+        f0 = pf::divq(f0, f15);
     }
     return f0;
 }
@@ -13598,13 +13598,13 @@ inline float AI_GetVelocity3(float f12, float f13, float f14, float f15, float f
     uint32_t at = 0;
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x40400000u;
     f1 = z2f::flt(at);
     f14 = pf::mul(f14, f16);
     at = 0x3F000000u;
     f0 = z2f::flt(at);
-    f12 = pf::div(fcr31, f12, f1);
+    f12 = pf::divq(f12, f1);
     f13 = pf::mul(f13, f0);
     f13 = pf::mul(f13, f16);
     f12 = pf::mul(f12, f16);
@@ -13621,17 +13621,17 @@ inline float AI_GetVelocity3(float f12, float f13, float f14, float f15, float f
 inline float AI_GetAreaDistScale(float f12, float f13)
 {
     float f0 = 0.0f;
-    uint32_t fcr31 = 0;
-    fcr31 = (pf::lt(f12, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    bool fcc = false;
+    fcc = pf::lt(f12, f13);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f12));
         if (!c)
         {
             f0 = ((float)(f13));
         }
     }
-    f0 = pf::div(fcr31, f0, f12);
+    f0 = pf::divq(f0, f12);
     f0 = pf::mul(f0, f0);
     return f0;
 }
@@ -13640,17 +13640,17 @@ inline float AI_GetAreaDistScale(float f12, float f13)
 inline float AI_GetAreaDistScale2(float f12, float f13)
 {
     float f0 = 0.0f;
-    uint32_t fcr31 = 0;
-    fcr31 = (pf::lt(f12, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    bool fcc = false;
+    fcc = pf::lt(f12, f13);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f12));
         if (!c)
         {
             f0 = ((float)(f13));
         }
     }
-    f0 = pf::div(fcr31, f0, f12);
+    f0 = pf::divq(f0, f12);
     return f0;
 }
 
@@ -14068,8 +14068,8 @@ inline RetVF bosslifebar_resethp(float f12, float f13)
     uint32_t at = 0;
     uint32_t v0 = 0;
     float f0 = 0.0f;
-    uint32_t fcr31 = 0;
-    f13 = pf::div(fcr31, f13, f12);
+    bool fcc = false;
+    f13 = pf::divq(f13, f12);
     at = 0x3C230000u;
     at = at | 0xD70Au;
     f0 = z2f::flt(at);
@@ -14609,7 +14609,7 @@ inline RetVF set_parameter_camera_target_visible_angle_manager(S8626 a0, uint32_
     uint32_t a2 = 0;
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = a1 >> 31;
     v1 = a1 - 1u;
     v0 = a1 + v0;
@@ -14646,7 +14646,7 @@ inline RetVF set_parameter_camera_target_visible_angle_manager(S8626 a0, uint32_
     }
     a0.f32_03e4(f13);
     f0 = pf::mul(f12, f0);
-    f1 = pf::div(fcr31, f0, f1);
+    f1 = pf::divq(f0, f1);
     a0.f32_03e0(f0);
     a0.f32_03e8(f1);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
@@ -14858,13 +14858,13 @@ inline float gamecore_sub_0141B428(float f12, float f13)
 {
     uint32_t at = 0;
     float f0 = 0.0f;
-    uint32_t fcr31 = 0;
-    fcr31 = (pf::le(f13, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    bool fcc = false;
+    fcc = pf::le(f13, f12);
     at = 0x3F800000u;
     f0 = z2f::flt(at);
-    if ((fcr31 & 0x800000u) == 0u)
+    if (!fcc)
     {
-        f0 = pf::div(fcr31, f12, f13);
+        f0 = pf::divq(f12, f13);
     }
     return f0;
 }
@@ -14959,23 +14959,23 @@ inline uint32_t gamecore_sub_0141BCF8(S1105 a1)
 inline float gamecore_sub_0141C0A8(float f12, float f13, float f14)
 {
     float f0 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f13, f0);
+    if (fcc)
     {
         f0 = (-(float)(f13));
-        f0 = pf::div(fcr31, f0, f12);
-        fcr31 = (pf::lt(f0, f14)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        f0 = pf::divq(f0, f12);
+        fcc = pf::lt(f0, f14);
+        if (fcc)
         {
             f0 = ((float)(f14));
         }
         return f0;
     }
-    f0 = pf::div(fcr31, f13, f12);
-    fcr31 = (pf::lt(f0, f14)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    f0 = pf::divq(f13, f12);
+    fcc = pf::lt(f0, f14);
+    if (fcc)
     {
         f0 = ((float)(f14));
     }
@@ -17932,16 +17932,16 @@ inline RetVF setSearchRadius(S1105 a0, float f12)
 {
     uint32_t v0 = 0;
     float f0 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f12, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = g::a_01470000;
         if (!c)
         {
             f0 = g::f32_0146c70c();
-            f0 = pf::sqrt(fcr31, f0);
+            f0 = pf::sqrtq(f0);
             a0.f32_03b8(f0);
             return RetVF{(uint64_t)z2f::sx64(v0), f0};
         }
@@ -19205,7 +19205,7 @@ inline RetVF iosGetCpuRapCountPar1Int()
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t a0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = 0x10000000u;
     v0 = v0 | 0x800u;
     v0 = g::u32_10000800();
@@ -19243,7 +19243,7 @@ inline RetVF iosGetCpuRapCountPar1Int()
     at = 0x1E0000u;
     at = at + v0;
     f0 = z2f::flt(arena::ldb<uint32_t>(at, 3032));
-    f0 = pf::div(fcr31, f1, f0);
+    f0 = pf::divq(f1, f0);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
@@ -20177,7 +20177,7 @@ inline RetVF getFogFactor0()
     float f3 = 0.0f;
     float f4 = 0.0f;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = g::a_01210000;
     v0 = v0 + 0x47D8u;
     f2 = g::f32_012147e0();
@@ -20188,7 +20188,7 @@ inline RetVF getFogFactor0()
     f2 = pf::sub(f2, f3);
     f1 = pf::sub(f1, f4);
     f0 = ((float)(f0) * (float)(f1));
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
@@ -28101,7 +28101,7 @@ inline float kernel_sub_001BA690(uint64_t a0, uint64_t a1, uint64_t *xo)
     uint64_t t2 = 0;
     uint32_t t3 = 0;
     uint64_t t4 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     (t0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
     f5 = 0.0f;
     f3 = S1621{(uint32_t)t0}.f32_0000();
@@ -28109,9 +28109,9 @@ inline float kernel_sub_001BA690(uint64_t a0, uint64_t a1, uint64_t *xo)
     f4 = S1621{(uint32_t)t0}.f32_0028();
     f0 = pf::add(f3, f2);
     f1 = pf::add(f0, f4);
-    fcr31 = (pf::lt(f5, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f5, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
         if (!c)
         {
@@ -28121,14 +28121,14 @@ inline float kernel_sub_001BA690(uint64_t a0, uint64_t a1, uint64_t *xo)
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
             f0 = pf::addFinite(f1, f0);
-            f3 = pf::sqrt(fcr31, f0);
+            f3 = pf::sqrtq(f0);
             at = 0x3F000000u;
             {
                 uint32_t bits = at;
                 std::memcpy(&f1, &bits, sizeof(bits));
             }
             f2 = ((float)(f3) * (float)(f1));
-            f4 = pf::div(fcr31, f1, f3);
+            f4 = pf::divq(f1, f3);
             S1620{(uint32_t)t2}.f32_000c(f2);
             f1 = S1621{(uint32_t)t0}.f32_0024();
             f0 = S1621{(uint32_t)t0}.f32_0018();
@@ -28148,9 +28148,9 @@ inline float kernel_sub_001BA690(uint64_t a0, uint64_t a1, uint64_t *xo)
             return f0;
         }
     }
-    fcr31 = (pf::lt(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f3, f2);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         (t4 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
         if (!c)
         {
@@ -28162,9 +28162,9 @@ inline float kernel_sub_001BA690(uint64_t a0, uint64_t a1, uint64_t *xo)
     v0 = v0 << 2;
     (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t0))));
     f0 = z2f::flt(arena::lda<uint32_t>(v0));
-    fcr31 = (pf::lt(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f4);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
         if (!c)
         {
@@ -28199,22 +28199,22 @@ inline float kernel_sub_001BA690(uint64_t a0, uint64_t a1, uint64_t *xo)
     f1 = pf::add(f1, f0);
     f2 = pf::sub(f2, f1);
     f2 = pf::addFinite(f2, f3);
-    f3 = pf::sqrt(fcr31, f2);
+    f3 = pf::sqrtq(f2);
     at = 0x3F000000u;
     {
         uint32_t bits = at;
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     f4 = ((float)(f5));
-    fcr31 = (pf::eq(f3, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f3, f4);
     (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(t1, (uint32_t)t2))));
     f0 = ((float)(f3) * (float)(f1));
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         arena::sta<uint32_t>(v0, z2f::bits(f0));
         if (!c)
         {
-            f4 = pf::div(fcr31, f1, f3);
+            f4 = pf::divq(f1, f3);
         }
     }
     (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, (uint32_t)a1))));
@@ -28363,7 +28363,7 @@ inline RetVF iosUsedPacketBufferSize(uint64_t *xo)
     uint32_t v1 = 0;
     uint32_t a0 = 0;
     uint32_t a1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v1 = 0x210000u;
     v1 = v1 + 0x32D8u;
     v0 = g::u32_002132f0();
@@ -28407,7 +28407,7 @@ inline RetVF iosUsedPacketBufferSize(uint64_t *xo)
         std::memcpy(&tmp, &f0, sizeof(tmp));
         f0 = ((float)(int32_t)(tmp));
     }
-    f0 = pf::div(fcr31, f1, f0);
+    f0 = pf::divq(f1, f0);
     if (xo)
     {
         xo[0] = z2f::sx64(a0);
@@ -32214,7 +32214,7 @@ inline RetVF ps2___ieee754_fmodf(float f12, float f13)
     uint32_t t0 = 0;
     uint64_t t1 = 0;
     uint64_t t2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[16];
     f0 = ((float)(f12));
     {
@@ -32270,7 +32270,7 @@ inline RetVF ps2___ieee754_fmodf(float f12, float f13)
         }
     }
     f0 = pf::mul(f0, f13);
-    f0 = pf::div(fcr31, f0, f0);
+    f0 = pf::divq(f0, f0);
     return RetVF{(uint64_t)v0, f0};
 L_1de7b8:;
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967170))));
@@ -33113,7 +33113,7 @@ inline RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor(uint64_t a
     uint32_t v1 = 0;
     uint64_t t1 = 0;
     uint64_t t2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f6 = 0.0f;
     (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
     (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
@@ -33159,27 +33159,27 @@ inline RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor(uint64_t a
     f4 = pf::subFinite(f4, f2);
     f0 = ((float)(f0) * (float)(f4));
     f3 = pf::subFinite(f3, f0);
-    fcr31 = (pf::lt(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f3, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = 1u;
         if (!c)
         {
             v0 = 0u;
         }
     }
-    f3 = pf::sqrt(fcr31, f3);
+    f3 = pf::sqrtq(f3);
     f0 = (-(float)(f5));
     f2 = pf::addFinite(f6, f6);
     f1 = pf::sub(f3, f5);
     f0 = pf::sub(f0, f3);
-    f1 = pf::div(fcr31, f1, f2);
-    f0 = pf::div(fcr31, f0, f2);
+    f1 = pf::divq(f1, f2);
+    f0 = pf::divq(f0, f2);
     S2637{(uint32_t)t2}.f32_0000(f1);
     a1.f32_0000(f0);
     f1 = S2637{(uint32_t)t2}.f32_0000();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f1, f0);
+    if (!fcc)
     {
         if (xo)
         {
@@ -38101,7 +38101,7 @@ inline void manager_sub_010CD400(S4012 a0, float f12, uint64_t *xo)
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t a1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     bool a3xw1 = false;
     bool a3xw2 = false;
@@ -38166,14 +38166,14 @@ inline void manager_sub_010CD400(S4012 a0, float f12, uint64_t *xo)
                             f1 = z2f::flt(arena::ldb<uint32_t>(a1, 28));
                             f0 = pf::mul(f0, f12);
                             a3xw0 = true;
-                            f0 = pf::div(fcr31, f0, f2);
+                            f0 = pf::divq(f0, f2);
                             a3xw0 = true;
                             f0 = pf::mul(f0, f3);
                             a3xw0 = true;
                             f1 = pf::add(f1, f0);
-                            fcr31 = (pf::lt(f5, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                            fcc = pf::lt(f5, f1);
                             {
-                                const bool c = (fcr31 & 0x800000u) == 0u;
+                                const bool c = !fcc;
                                 arena::stb<uint32_t>(a1, 28, z2f::bits(f1));
                                 if (c)
                                 {
@@ -38204,14 +38204,14 @@ inline void manager_sub_010CD400(S4012 a0, float f12, uint64_t *xo)
             f1 = z2f::flt(arena::ldb<uint32_t>(a1, 28));
             f0 = pf::mul(f0, f12);
             a3xw0 = true;
-            f0 = pf::div(fcr31, f0, f2);
+            f0 = pf::divq(f0, f2);
             a3xw0 = true;
             f0 = pf::mul(f0, f3);
             a3xw0 = true;
             f1 = pf::sub(f1, f0);
-            fcr31 = (pf::lt(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f4);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 arena::stb<uint32_t>(a1, 28, z2f::bits(f1));
                 if (!c)
                 {
@@ -38223,8 +38223,8 @@ L_10cd4d4:;
             a3xw0 = true;
 L_10cd4d8:;
             f1 = z2f::flt(arena::ldb<uint32_t>(a1, 28));
-            fcr31 = (pf::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::le(f1, f0);
+            if (!fcc)
             {
                 f0 = a0.f32_05dc();
                 a3xw0 = true;
@@ -38238,8 +38238,8 @@ L_10cd4d8:;
                 f0 = a0.f32_05dc();
                 a3xw0 = true;
             }
-            fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::le(f0, f1);
+            if (!fcc)
             {
                 a0.u32_0c90(0u);
                 if (xo)
@@ -41914,7 +41914,7 @@ inline float gamecore_sub_01347B88(S6739 a0, S6740 a1, S2788 a2, uint64_t *xo)
     uint32_t v0 = 0;
     uint64_t v1 = 0;
     uint32_t a3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     f3 = 0.0f;
     a3 = a2.u32_0000();
@@ -41951,7 +41951,7 @@ inline float gamecore_sub_01347B88(S6739 a0, S6740 a1, S2788 a2, uint64_t *xo)
         std::memcpy(&tmp, &f0, sizeof(tmp));
         f0 = ((float)(int32_t)(tmp));
     }
-    f0 = pf::div(fcr31, f2, f0);
+    f0 = pf::divq(f2, f0);
     a0.f32_0000(f0);
     f1 = a2.f32_0000();
     {
@@ -41959,7 +41959,7 @@ inline float gamecore_sub_01347B88(S6739 a0, S6740 a1, S2788 a2, uint64_t *xo)
         std::memcpy(&tmp, &f1, sizeof(tmp));
         f1 = ((float)(int32_t)(tmp));
     }
-    f1 = pf::div(fcr31, f3, f1);
+    f1 = pf::divq(f3, f1);
     a1.f32_0000(f1);
     if (xo)
     {
@@ -44613,11 +44613,11 @@ inline RetVF opflowSetDemoFrame(float f12, uint64_t *xo)
     float f0 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x41F00000u;
     f0 = z2f::flt(at);
     v0 = g::a_011e0000;
-    f12 = pf::div(fcr31, f12, f0);
+    f12 = pf::divq(f12, f0);
     g::f32_011e3ed8(f12);
     if (xo)
     {
@@ -44638,7 +44638,7 @@ inline RetVF getStageChipID(S7165 a0, S7166 a1, S7167 a2, uint64_t *xo)
     uint32_t v0 = 0;
     uint64_t v1 = 0;
     uint32_t a3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f0 = a0.f32_0000();
     v0 = g::a_01460000;
     a3 = v0 + 0x5E80u;
@@ -44652,7 +44652,7 @@ inline RetVF getStageChipID(S7165 a0, S7166 a1, S7167 a2, uint64_t *xo)
     f1 = g::f32_01465ed0();
     f2 = g::f32_01465ec0();
     f0 = pf::sub(f0, f1);
-    f1 = pf::div(fcr31, f0, f2);
+    f1 = pf::divq(f0, f2);
     {
         int32_t tmp = pf::cvtw(f1);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -44665,16 +44665,16 @@ inline RetVF getStageChipID(S7165 a0, S7166 a1, S7167 a2, uint64_t *xo)
         f0 = ((float)(int32_t)(tmp));
     }
     f0 = pf::sub(f1, f0);
-    fcr31 = (pf::lt(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f3);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v1 = (uint64_t)((uint64_t)z2f::sx64(v0) + (uint64_t)0ULL));
         if (!c)
         {
             f0 = z2f::flt(0u);
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f0);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v0, 4294967295))));
                 if (!c)
                 {
@@ -44694,7 +44694,7 @@ inline RetVF getStageChipID(S7165 a0, S7166 a1, S7167 a2, uint64_t *xo)
     f0 = (-(float)(f0));
     f1 = z2f::flt(arena::ldb<uint32_t>(a3, 68));
     f0 = pf::sub(f0, f2);
-    f1 = pf::div(fcr31, f0, f1);
+    f1 = pf::divq(f0, f1);
     {
         int32_t tmp = pf::cvtw(f1);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -44707,9 +44707,9 @@ inline RetVF getStageChipID(S7165 a0, S7166 a1, S7167 a2, uint64_t *xo)
         f0 = ((float)(int32_t)(tmp));
     }
     f0 = pf::sub(f1, f0);
-    fcr31 = (pf::lt(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f3);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v1 = (uint64_t)((uint64_t)z2f::sx64(v0) + (uint64_t)0ULL));
         if (c)
         {
@@ -44722,9 +44722,9 @@ inline RetVF getStageChipID(S7165 a0, S7166 a1, S7167 a2, uint64_t *xo)
         }
     }
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f0);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v0, 4294967295))));
         if (c)
         {
@@ -45500,7 +45500,7 @@ inline RetVF GetBossPartsDamagePerParts(S7509 a0, uint32_t a1, uint64_t *xo)
     uint32_t v1 = 0;
     uint32_t a2 = 0;
     uint32_t a3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = a1 << 1;
     a2 = a0.u32_00e8();
     v0 = v0 + a1;
@@ -45514,7 +45514,7 @@ inline RetVF GetBossPartsDamagePerParts(S7509 a0, uint32_t a1, uint64_t *xo)
     v0 = v0 + a3;
     f1 = z2f::flt(arena::ldb<uint32_t>(v0, 28));
     f0 = pf::sub(f1, f0);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     if (xo)
     {
         xo[0] = z2f::sx64(a2);
@@ -46739,7 +46739,7 @@ inline float AI_GetPosition3(float f12, float f13, float f14, float f15, float f
     float f3 = 0.0f;
     float f4 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f2 = pf::mul(f17, f17);
     at = 0x41400000u;
     f4 = z2f::flt(at);
@@ -46754,8 +46754,8 @@ inline float AI_GetPosition3(float f12, float f13, float f14, float f15, float f
     f13 = pf::mul(f13, f1);
     f14 = ((float)(f14) * (float)(f2));
     f12 = pf::mul(f12, f17);
-    f13 = pf::div(fcr31, f13, f3);
-    f12 = pf::div(fcr31, f12, f4);
+    f13 = pf::divq(f13, f3);
+    f12 = pf::divq(f12, f4);
     f0 = pf::add(f15, f12);
     f0 = pf::addFinite(f0, f13);
     f0 = pf::addFinite(f0, f14);
@@ -46776,12 +46776,12 @@ inline float AI_GetInterRatio(float f12, float f13, float f14, float f15, float 
 {
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f14 = pf::sub(f14, f13);
     f1 = z2f::flt(0u);
-    fcr31 = (pf::eq(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f15));
         if (c)
         {
@@ -46795,7 +46795,7 @@ inline float AI_GetInterRatio(float f12, float f13, float f14, float f15, float 
     f0 = pf::sub(f12, f13);
     f1 = pf::sub(f16, f15);
     f0 = ((float)(f0) * (float)(f1));
-    f0 = pf::div(fcr31, f0, f14);
+    f0 = pf::divq(f0, f14);
     f0 = pf::add(f0, f15);
     if (xo)
     {
@@ -46810,11 +46810,11 @@ inline float AI_GetInterRatioOutCut(float f12, float f13, float f14, float f15, 
 {
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
-    fcr31 = (pf::le(f12, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f12, f13);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f15));
         if (c)
         {
@@ -46828,9 +46828,9 @@ inline float AI_GetInterRatioOutCut(float f12, float f13, float f14, float f15, 
             return f0;
         }
     }
-    fcr31 = (pf::le(f14, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f14, f12);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f16));
         if (c)
         {
@@ -46847,8 +46847,8 @@ inline float AI_GetInterRatioOutCut(float f12, float f13, float f14, float f15, 
     f14 = pf::sub(f14, f13);
     a3xw0 = true;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::eq(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::eq(f14, f0);
+    if (fcc)
     {
         f0 = ((float)(f15));
         if (xo)
@@ -46863,7 +46863,7 @@ inline float AI_GetInterRatioOutCut(float f12, float f13, float f14, float f15, 
     f0 = pf::sub(f12, f13);
     f1 = pf::sub(f16, f15);
     f0 = ((float)(f0) * (float)(f1));
-    f0 = pf::div(fcr31, f0, f14);
+    f0 = pf::divq(f0, f14);
     f0 = pf::add(f0, f15);
     if (xo)
     {
@@ -47634,7 +47634,7 @@ inline uint32_t gamecore_sub_013F2558(S7469 a0, uint64_t *xo)
     float f3 = 0.0f;
     uint32_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     v1 = a0.u32_0158();
     v0 = 2u;
@@ -47719,9 +47719,9 @@ inline uint32_t gamecore_sub_013F2558(S7469 a0, uint64_t *xo)
             f1 = a0.f32_0218();
             f0 = z2f::flt(0u);
             a3xw0 = true;
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f2 = a0.f32_0210();
                 if (!c)
                 {
@@ -47751,26 +47751,26 @@ L_13f2610:;
     f0 = a0.f32_0214();
     a3xw0 = true;
     v0 = a0.u32_0064();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f0);
     f2 = S10009{(uint32_t)v0}.f32_0014();
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f3 = S10009{(uint32_t)v0}.f32_0030();
         if (!c)
         {
             f0 = (-(float)(f1));
             a3xw0 = true;
-            f2 = pf::div(fcr31, f0, f2);
+            f2 = pf::divq(f0, f2);
         }
         else
         {
-            f2 = pf::div(fcr31, f1, f2);
+            f2 = pf::divq(f1, f2);
         }
     }
     f0 = z2f::flt(0u);
     a3xw0 = true;
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f1, f0);
+    if (!fcc)
     {
         f0 = pf::mul(f1, f3);
         a3xw0 = true;
@@ -48044,18 +48044,18 @@ inline float gamecore_sub_014144F0(float f12, float f13, float f14)
     float f2 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::eq(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f14, f0);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f13));
         if (c)
         {
             return f0;
         }
     }
-    f0 = pf::div(fcr31, f12, f14);
+    f0 = pf::divq(f12, f14);
     at = 0x3F000000u;
     f1 = z2f::flt(at);
     {
@@ -48070,9 +48070,9 @@ inline float gamecore_sub_014144F0(float f12, float f13, float f14)
         f2 = ((float)(int32_t)(tmp));
     }
     f0 = pf::sub(f0, f2);
-    fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f0, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = v0 + 1u;
         if (!c)
         {
@@ -48090,7 +48090,7 @@ inline float gamecore_sub_014144F0(float f12, float f13, float f14)
         }
     }
     f0 = pf::sub(f13, f2);
-    f0 = pf::div(fcr31, f0, f14);
+    f0 = pf::divq(f0, f14);
     {
         int32_t tmp = pf::cvtw(f0);
         std::memcpy(&f1, &tmp, sizeof(tmp));
@@ -49453,16 +49453,16 @@ inline float calcDownSpeedRatio(float f12, float f13, float f14, uint64_t *xo)
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3BA30000u;
     at = at | 0xD70Au;
     f1 = z2f::flt(at);
     f2 = ((float)(f13));
     f0 = z2f::flt(0u);
     f12 = pf::sub(f12, f1);
-    fcr31 = (pf::lt(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f12);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f13 = ((float)(f0));
         if (c)
         {
@@ -49479,9 +49479,9 @@ inline float calcDownSpeedRatio(float f12, float f13, float f14, uint64_t *xo)
     at = 0x3F800000u;
     f1 = z2f::flt(at);
     f0 = pf::mul(f0, f14);
-    f13 = pf::div(fcr31, f12, f0);
-    fcr31 = (pf::le(f1, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    f13 = pf::divq(f12, f0);
+    fcc = pf::le(f1, f13);
+    if (fcc)
     {
         f13 = ((float)(f1));
         f0 = ((float)(f13));
@@ -49653,7 +49653,7 @@ inline uint32_t gamecore_sub_01441210(S9222 a0, uint64_t a1, uint64_t *xo)
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t a2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a2 = a0.u32_00cc();
     v0 = S10098{(uint32_t)a2}.u32_0034();
     {
@@ -49681,9 +49681,9 @@ inline uint32_t gamecore_sub_01441210(S9222 a0, uint64_t a1, uint64_t *xo)
         f1 = a0.f32_0130();
         f0 = pf::mul(f0, f2);
         f1 = std::fabs((float)(f1));
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f0, f1);
         {
-            const bool c = (fcr31 & 0x800000u) != 0u;
+            const bool c = fcc;
             v0 = 0u;
             if (c)
             {
@@ -49702,9 +49702,9 @@ inline uint32_t gamecore_sub_01441210(S9222 a0, uint64_t a1, uint64_t *xo)
         f1 = S10098{(uint32_t)a2}.f32_00c4();
         at = 0x3F800000u;
         f2 = z2f::flt(at);
-        f0 = pf::div(fcr31, f0, f1);
-        fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        f0 = pf::divq(f0, f1);
+        fcc = pf::lt(f0, f2);
+        if (fcc)
         {
             f0 = S10098{(uint32_t)a2}.f32_0078();
             at = 0x3F000000u;
@@ -49712,9 +49712,9 @@ inline uint32_t gamecore_sub_01441210(S9222 a0, uint64_t a1, uint64_t *xo)
             f1 = a0.f32_0134();
             f0 = pf::mul(f0, f2);
             f1 = std::fabs((float)(f1));
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v0 = 0u;
                 if (c)
                 {
@@ -49753,10 +49753,10 @@ inline uint32_t gamecore_sub_01441210(S9222 a0, uint64_t a1, uint64_t *xo)
     f2 = std::fabs((float)(f2));
     f0 = a0.f32_013c();
     f1 = S10098{(uint32_t)a2}.f32_00c4();
-    f0 = pf::div(fcr31, f0, f1);
-    f2 = pf::div(fcr31, f2, f3);
-    fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    f0 = pf::divq(f0, f1);
+    f2 = pf::divq(f2, f3);
+    fcc = pf::lt(f2, f0);
+    if (!fcc)
     {
         v0 = 0u;
         if (xo)
@@ -49783,7 +49783,7 @@ inline uint32_t gamecore_sub_01444370(S9243 a0, uint64_t a1, uint64_t *xo)
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t a2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     a2 = a0.u32_00cc();
     v0 = S10109{(uint32_t)a2}.u32_0034();
@@ -49818,9 +49818,9 @@ inline uint32_t gamecore_sub_01444370(S9243 a0, uint64_t a1, uint64_t *xo)
         f0 = pf::mul(f0, f2);
         a3xw0 = true;
         f1 = std::fabs((float)(f1));
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f0, f1);
         {
-            const bool c = (fcr31 & 0x800000u) != 0u;
+            const bool c = fcc;
             v0 = 0u;
             if (c)
             {
@@ -49844,10 +49844,10 @@ inline uint32_t gamecore_sub_01444370(S9243 a0, uint64_t a1, uint64_t *xo)
         f1 = S10109{(uint32_t)a2}.f32_0088();
         at = 0x3F800000u;
         f2 = z2f::flt(at);
-        f0 = pf::div(fcr31, f0, f1);
+        f0 = pf::divq(f0, f1);
         a3xw0 = true;
-        fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f0, f2);
+        if (fcc)
         {
             f0 = S10109{(uint32_t)a2}.f32_0064();
             a3xw0 = true;
@@ -49857,9 +49857,9 @@ inline uint32_t gamecore_sub_01444370(S9243 a0, uint64_t a1, uint64_t *xo)
             f0 = pf::mul(f0, f2);
             a3xw0 = true;
             f1 = std::fabs((float)(f1));
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v0 = 0u;
                 if (c)
                 {
@@ -49887,10 +49887,10 @@ inline uint32_t gamecore_sub_01444370(S9243 a0, uint64_t a1, uint64_t *xo)
         f1 = S10109{(uint32_t)a2}.f32_0088();
         at = 0x3F800000u;
         f2 = z2f::flt(at);
-        f0 = pf::div(fcr31, f0, f1);
+        f0 = pf::divq(f0, f1);
         a3xw0 = true;
-        fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f0, f2);
+        if (!fcc)
         {
             v0 = 1u;
             if (xo)
@@ -49908,9 +49908,9 @@ inline uint32_t gamecore_sub_01444370(S9243 a0, uint64_t a1, uint64_t *xo)
         f1 = std::fabs((float)(f1));
         f0 = pf::mul(f0, f2);
         a3xw0 = true;
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f0, f1);
         {
-            const bool c = (fcr31 & 0x800000u) != 0u;
+            const bool c = fcc;
             v0 = 0u;
             if (c)
             {
@@ -49954,9 +49954,9 @@ inline uint32_t gamecore_sub_01444370(S9243 a0, uint64_t a1, uint64_t *xo)
     at = 0x41100000u;
     f1 = z2f::flt(at);
     f2 = S10109{(uint32_t)a2}.f32_0088();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    f2 = pf::div(fcr31, f0, f2);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f1, f0);
+    f2 = pf::divq(f0, f2);
+    if (!fcc)
     {
         v0 = 0u;
         if (xo)
@@ -49974,10 +49974,10 @@ inline uint32_t gamecore_sub_01444370(S9243 a0, uint64_t a1, uint64_t *xo)
     f1 = S10109{(uint32_t)a2}.f32_0064();
     f0 = std::fabs((float)(f0));
     a3xw0 = true;
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     a3xw0 = true;
-    fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f0, f2);
+    if (!fcc)
     {
         v0 = 0u;
         if (xo)
@@ -50728,7 +50728,7 @@ inline RetVF getPlayerMaxGripRatio(uint32_t a0, float f0)
     float f1 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a0 = 0xCu;
     {
         const RetVF a2_r = _gameFWorkChk(a0);
@@ -50737,7 +50737,7 @@ inline RetVF getPlayerMaxGripRatio(uint32_t a0, float f0)
     }
     at = 0x42C80000u;
     f1 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
@@ -53940,7 +53940,7 @@ inline RetVF SetQuaternionByCosineAxisRotateVWithNoRegularize(S1712 a0, uint32_t
     float f2 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     uint64_t h2 = io_h2;
@@ -53950,10 +53950,10 @@ inline RetVF SetQuaternionByCosineAxisRotateVWithNoRegularize(S1712 a0, uint32_t
     f2 = z2f::flt(at);
     f1 = pf::add(f12, f0);
     f1 = ((float)(f1) * (float)(f2));
-    f1 = pf::sqrt(fcr31, f1);
+    f1 = pf::sqrtq(f1);
     f0 = pf::sub(f0, f12);
     f0 = ((float)(f0) * (float)(f2));
-    f0 = pf::sqrt(fcr31, f0);
+    f0 = pf::sqrtq(f0);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -53980,14 +53980,14 @@ inline RetVF GetYRotQuaternionFromDir(S1719 a0, S1720 a1, a4::vec4 & io_vf5, a4:
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     uint64_t h3 = io_h3;
     f1 = z2f::flt(0u);
     f0 = a1.f32_0000();
-    fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f0, f1);
+    if (fcc)
     {
         v0 = 0x1E0000u;
         v0 = v0 + 0xFB0u;
@@ -54004,10 +54004,10 @@ inline RetVF GetYRotQuaternionFromDir(S1719 a0, S1720 a1, a4::vec4 & io_vf5, a4:
     f2 = z2f::flt(at);
     f1 = pf::add(f3, f0);
     f1 = ((float)(f1) * (float)(f2));
-    f1 = pf::sqrt(fcr31, f1);
+    f1 = pf::sqrtq(f1);
     f0 = pf::sub(f0, f3);
     f0 = ((float)(f0) * (float)(f2));
-    f0 = pf::sqrt(fcr31, f0);
+    f0 = pf::sqrtq(f0);
     v1 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h3, z2f::sx64(v1)));
@@ -54390,7 +54390,7 @@ inline RetVF iosGetLengthPointToLine(uint32_t a0, uint32_t a1, uint32_t a2, uint
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -54509,7 +54509,7 @@ inline RetVF iosGetLengthPointToLine(uint32_t a0, uint32_t a1, uint32_t a2, uint
     f0 = (-(float)(f0));
     f1 = pf::mul(f1, f1);
     f0 = pf::add(f0, f2);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     {
         uint32_t bits;
         std::memcpy(&bits, &f0, sizeof(bits));
@@ -54982,13 +54982,13 @@ inline RetVF GAMEUTIL_get_vector_velocity_by_diff_move3D(uint32_t a0, uint32_t a
     float f0 = 0.0f;
     uint32_t at = 0;
     uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     uint64_t h2 = io_h2;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::le(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::le(f12, f0);
+    if (!fcc)
     {
         vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
         vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
@@ -55000,7 +55000,7 @@ inline RetVF GAMEUTIL_get_vector_velocity_by_diff_move3D(uint32_t a0, uint32_t a
         arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
         at = 0x3F800000u;
         f0 = z2f::flt(at);
-        f0 = pf::div(fcr31, f0, f12);
+        f0 = pf::divq(f0, f12);
         {
             uint32_t bits;
             std::memcpy(&bits, &f0, sizeof(bits));
@@ -55036,7 +55036,7 @@ inline RetVF GAMEUTIL_check_and_get_normalize_vector(uint32_t a0, uint64_t a1, u
     float f2 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -55084,12 +55084,12 @@ inline RetVF GAMEUTIL_check_and_get_normalize_vector(uint32_t a0, uint64_t a1, u
     at = 0x38D10000u;
     at = at | 0xB717u;
     f2 = z2f::flt(at);
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f0 = (-(float)(f1));
-        fcr31 = (pf::le(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::le(f0, f2);
+        if (fcc)
         {
             v0 = 1u;
             goto L_107ff78;
@@ -55098,8 +55098,8 @@ inline RetVF GAMEUTIL_check_and_get_normalize_vector(uint32_t a0, uint64_t a1, u
     }
     else
     {
-        fcr31 = (pf::le(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::le(f1, f2);
+        if (!fcc)
         {
             v0 = 0u;
         }
@@ -55122,7 +55122,7 @@ L_107ff78:;
     }
     at = 0x3F800000u;
     f0 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -55511,22 +55511,22 @@ inline float manager_sub_01082BD8(float f12, uint64_t *xo)
     float f3 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     at = 0x40490000u;
     at = at | 0xFDAu;
     f0 = z2f::flt(at);
-    fcr31 = (pf::le(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f12, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = ((float)(f12));
         if (!c)
         {
             at = 0xC0490000u;
             at = at | 0xFDAu;
             f0 = z2f::flt(at);
-            fcr31 = (pf::le(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::le(f0, f12);
+            if (fcc)
             {
                 f0 = ((float)(f1));
                 if (xo)
@@ -55546,7 +55546,7 @@ inline float manager_sub_01082BD8(float f12, uint64_t *xo)
     at = 0x40490000u;
     at = at | 0xFDAu;
     f2 = z2f::flt(at);
-    f1 = pf::div(fcr31, f12, f3);
+    f1 = pf::divq(f12, f3);
     {
         int32_t tmp = pf::cvtw(f1);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -55561,8 +55561,8 @@ inline float manager_sub_01082BD8(float f12, uint64_t *xo)
     }
     f0 = pf::mul(f0, f3);
     f1 = pf::sub(f12, f0);
-    fcr31 = (pf::lt(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f2, f1);
+    if (fcc)
     {
         f1 = pf::sub(f1, f3);
         f0 = ((float)(f1));
@@ -55578,8 +55578,8 @@ inline float manager_sub_01082BD8(float f12, uint64_t *xo)
     at = 0xC0490000u;
     at = at | 0xFDAu;
     f0 = z2f::flt(at);
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f1 = pf::add(f1, f3);
         f0 = ((float)(f1));
@@ -57271,7 +57271,7 @@ inline RetVF FilterCopyCollisionDynamics(uint32_t a0, uint32_t a1, const a4::vec
     uint32_t v0 = 0;
     uint64_t v1 = 0;
     uint32_t a2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -57317,7 +57317,7 @@ inline RetVF FilterCopyCollisionDynamics(uint32_t a0, uint32_t a1, const a4::vec
     at = 0x3F800000u;
     f0 = z2f::flt(at);
     v0 = a0 + 0x10u;
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     {
         uint32_t bits;
         std::memcpy(&bits, &f0, sizeof(bits));
@@ -57356,7 +57356,7 @@ inline RetVF manager_sub_01129258(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
     uint32_t at = 0;
     uint64_t v0 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -57415,7 +57415,7 @@ inline RetVF manager_sub_01129258(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
-    f0 = pf::sqrt(fcr31, f0);
+    f0 = pf::sqrtq(f0);
     f0 = pf::mul(f0, f1);
     arena::sta<uint32_t>(a1, z2f::bits(f0));
     if (xo)
@@ -57548,7 +57548,7 @@ inline RetVF GetPointDistanceSquareFromUnnormalizedPlane(uint32_t a0, uint32_t a
     float f0 = 0.0f;
     float f1 = 0.0f;
     uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -57614,7 +57614,7 @@ inline RetVF GetPointDistanceSquareFromUnnormalizedPlane(uint32_t a0, uint32_t a
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     f0 = pf::mul(f0, f0);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     io_vf5 = vf5;
     io_vf6 = vf6;
     io_vf7 = vf7;
@@ -57826,7 +57826,7 @@ inline RetVF GetSTPositionOfVectorPlane(S5456 a0, uint32_t a1, uint32_t a2, uint
     float f2 = 0.0f;
     float f3 = 0.0f;
     uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -57938,7 +57938,7 @@ inline RetVF GetSTPositionOfVectorPlane(S5456 a0, uint32_t a1, uint32_t a2, uint
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f3, &bits, sizeof(bits));
     }
-    f0 = pf::div(fcr31, f2, f3);
+    f0 = pf::divq(f2, f3);
     {
         a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf8, vf8);
         a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5);
@@ -58018,7 +58018,7 @@ inline RetVF GetSTPositionOfVectorPlane(S5456 a0, uint32_t a1, uint32_t a2, uint
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f3, &bits, sizeof(bits));
     }
-    f1 = pf::div(fcr31, f2, f3);
+    f1 = pf::divq(f2, f3);
     a0.f32_0000(f0);
     arena::sta<uint32_t>(a1, z2f::bits(f1));
     io_vf5 = vf5;
@@ -58112,7 +58112,7 @@ inline RetVF GetPlaneFittingPointForUnnormalizedPlane(uint32_t a0, uint32_t a1, 
     float f0 = 0.0f;
     float f1 = 0.0f;
     uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -58178,7 +58178,7 @@ inline RetVF GetPlaneFittingPointForUnnormalizedPlane(uint32_t a0, uint32_t a1, 
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f1, &bits, sizeof(bits));
     }
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     f0 = (-(float)(f0));
     {
         uint32_t bits;
@@ -58388,7 +58388,7 @@ inline RetVF GetNormalPlane(uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a
     float f1 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -58430,7 +58430,7 @@ inline RetVF GetNormalPlane(uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a
     f1 = z2f::flt(v0);
     at = 0x3F800000u;
     f0 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -58460,7 +58460,7 @@ inline RetVF GetCrossPositionPlaneLine(uint32_t a0, uint32_t a1, uint32_t a2, ui
     uint32_t at = 0;
     uint64_t v0 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -58512,26 +58512,26 @@ inline RetVF GetCrossPositionPlaneLine(uint32_t a0, uint32_t a1, uint32_t a2, ui
         std::memcpy(&f3, &bits, sizeof(bits));
     }
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f3, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
         if (!c)
         {
             at = 0xB8D10000u;
             at = at | 0xB717u;
             f0 = z2f::flt(at);
-            fcr31 = (pf::lt(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f3);
         }
         else
         {
             at = 0x38D10000u;
             at = at | 0xB717u;
             f0 = z2f::flt(at);
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f3, f0);
         }
     }
-    if (!((fcr31 & 0x800000u) != 0u))
+    if (!fcc)
     {
         vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
         vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
@@ -58569,17 +58569,17 @@ inline RetVF GetCrossPositionPlaneLine(uint32_t a0, uint32_t a1, uint32_t a2, ui
         f2 = 0.0f;
         f0 = pf::add(f0, f1);
         f0 = (-(float)(f0));
-        f1 = pf::div(fcr31, f0, f3);
-        fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        f1 = pf::divq(f0, f3);
+        fcc = pf::lt(f1, f2);
         {
-            const bool c = (fcr31 & 0x800000u) != 0u;
+            const bool c = fcc;
             (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
             if (!c)
             {
                 at = 0x3F800000u;
                 f0 = z2f::flt(at);
-                fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if (!((fcr31 & 0x800000u) != 0u))
+                fcc = pf::lt(f0, f1);
+                if (!fcc)
                 {
                     t0 = z2f::bits(f1);
                     a3xw0 = true;
@@ -59497,7 +59497,7 @@ inline void Update_TimeFVECTORInter(S7796 a0, const a4::vec4 & io_vf0, a4::vec4 
     uint32_t v1 = 0;
     uint32_t a1 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -59509,9 +59509,9 @@ inline void Update_TimeFVECTORInter(S7796 a0, const a4::vec4 & io_vf0, a4::vec4 
     f3 = z2f::flt(0u);
     a1 = a0.a + 0x20u;
     f1 = a0.f32_0034();
-    fcr31 = (pf::lt(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f3, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v1 = a0.a + 0x10u;
         if (!c)
         {
@@ -59521,7 +59521,7 @@ inline void Update_TimeFVECTORInter(S7796 a0, const a4::vec4 & io_vf0, a4::vec4 
             f0 = pf::sub(f1, f0);
             f1 = pf::sub(f2, f0);
             a0.f32_0034(f0);
-            f1 = pf::div(fcr31, f1, f2);
+            f1 = pf::divq(f1, f2);
             t0 = z2f::bits(f1);
             vf7 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
             vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
@@ -59543,8 +59543,8 @@ inline void Update_TimeFVECTORInter(S7796 a0, const a4::vec4 & io_vf0, a4::vec4 
             }
             arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4v::castps_si128(vf5));
             f0 = a0.f32_0034();
-            fcr31 = (pf::le(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if (!((fcr31 & 0x800000u) == 0u))
+            fcc = pf::le(f0, f3);
+            if (fcc)
             {
                 do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
                 arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4::mk128(h2, v0));
@@ -59568,7 +59568,7 @@ inline RetVF CalcFootVec(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, a4:
     float f1 = 0.0f;
     uint64_t v0 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf4 = io_vf4;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -59628,7 +59628,7 @@ inline RetVF CalcFootVec(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, a4:
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     f0 = (-(float)(f0));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     vf7 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
     vf4 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
     t0 = z2f::bits(f0);
@@ -59859,15 +59859,15 @@ inline RetVF AI_GetMotionBasicVelocity(uint32_t a0, uint32_t a1, float f12, a4::
     float f1 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     uint64_t h2 = io_h2;
     v0 = g::a_01460000;
     f0 = z2f::flt(0u);
     f1 = g::f32_014657e0();
-    fcr31 = (pf::eq(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) != 0u))
+    fcc = pf::eq(f1, f0);
+    if (!fcc)
     {
         at = 0x3F800000u;
         f0 = z2f::flt(at);
@@ -59882,7 +59882,7 @@ inline RetVF AI_GetMotionBasicVelocity(uint32_t a0, uint32_t a1, float f12, a4::
         f0 = z2f::flt(at);
         f1 = pf::mul(f12, f1);
     }
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -59907,7 +59907,7 @@ inline RetVF AI_GetAccelA3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     float f3 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -59916,8 +59916,8 @@ inline RetVF AI_GetAccelA3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
-    fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f12, f0);
+    if (fcc)
     {
         f12 = ((float)(f0));
     }
@@ -59932,7 +59932,7 @@ inline RetVF AI_GetAccelA3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf7));
     at = 0x40C00000u;
     f2 = z2f::flt(at);
-    f0 = pf::div(fcr31, f2, f3);
+    f0 = pf::divq(f2, f3);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -59961,7 +59961,7 @@ inline RetVF AI_GetAccelA3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
         vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
     }
     arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf7));
-    f2 = pf::div(fcr31, f2, f12);
+    f2 = pf::divq(f2, f12);
     v0 = z2f::bits(f2);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -59989,7 +59989,7 @@ inline RetVF AI_GetAccelA3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf7));
     at = 0xC0000000u;
     f0 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -60013,7 +60013,7 @@ inline RetVF AI_GetAccelB3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     float f1 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -60022,8 +60022,8 @@ inline RetVF AI_GetAccelB3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
-    fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f12, f0);
+    if (fcc)
     {
         f12 = ((float)(f0));
     }
@@ -60038,7 +60038,7 @@ inline RetVF AI_GetAccelB3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf7));
     at = 0x40800000u;
     f0 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f12);
+    f0 = pf::divq(f0, f12);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -60094,7 +60094,7 @@ inline RetVF AI_GetAccelB3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf7));
     at = 0x40C00000u;
     f0 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -60117,7 +60117,7 @@ inline RetVF AI_GetAccelC3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     float f0 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -60126,8 +60126,8 @@ inline RetVF AI_GetAccelC3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
-    fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f12, f0);
+    if (fcc)
     {
         f12 = ((float)(f0));
     }
@@ -60141,7 +60141,7 @@ inline RetVF AI_GetAccelC3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf7));
     at = 0x41400000u;
     f0 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f12);
+    f0 = pf::divq(f0, f12);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -60197,7 +60197,7 @@ inline RetVF AI_GetAccelC3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf7));
     at = 0x3F800000u;
     f0 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f12);
+    f0 = pf::divq(f0, f12);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -60222,7 +60222,7 @@ inline RetVF AI_GetVelocity3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t 
     float f2 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -60232,7 +60232,7 @@ inline RetVF AI_GetVelocity3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t 
     at = 0x40400000u;
     f1 = z2f::flt(at);
     f0 = pf::mul(f2, f12);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -60303,7 +60303,7 @@ inline RetVF AI_GetPosition3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t 
     float f3 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -60314,7 +60314,7 @@ inline RetVF AI_GetPosition3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t 
     f2 = z2f::flt(at);
     f1 = pf::mul(f3, f12);
     f0 = pf::mul(f1, f12);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -60326,7 +60326,7 @@ inline RetVF AI_GetPosition3XYZ(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t 
     arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
     at = 0x40C00000u;
     f2 = z2f::flt(at);
-    f1 = pf::div(fcr31, f1, f2);
+    f1 = pf::divq(f1, f2);
     v0 = z2f::bits(f1);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -60404,7 +60404,7 @@ inline float AI_GetTrgDir(S8138 a0, S8139 a1, float f12, const a4::vec4 & io_vf0
     float f2 = 0.0f;
     float f3 = 0.0f;
     uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf7 = io_vf7;
@@ -60414,8 +60414,8 @@ inline float AI_GetTrgDir(S8138 a0, S8139 a1, float f12, const a4::vec4 & io_vf0
     uint64_t h2 = io_h2;
     f3 = z2f::flt(0u);
     f0 = a1.f32_0044();
-    fcr31 = (pf::eq(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::eq(f0, f3);
+    if (fcc)
     {
         do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1.a, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
         arena::stq((uint32_t)(Z2_ADD32(a0.a, 0)) & ~0xFu, a4::mk128(h2, v0));
@@ -60434,7 +60434,7 @@ inline float AI_GetTrgDir(S8138 a0, S8139 a1, float f12, const a4::vec4 & io_vf0
     f1 = a1.f32_0048();
     f2 = a1.f32_0044();
     f0 = pf::mul(f12, f1);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     f1 = pf::add(f1, f0);
     f1 = (-(float)(f1));
     a0.f32_0004(f1);
@@ -60550,7 +60550,7 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint64_t a1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -60572,9 +60572,9 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
                 uint32_t bits = at;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v0 = 1u;
                 if (c)
                 {
@@ -60587,16 +60587,16 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
                 uint32_t bits = at;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_13d8f98;
             }
             (v0 = (uint32_t)((int32_t)((int32_t)S8180{(uint32_t)a1}.u32_0020())));
             f1 = S8180{(uint32_t)a1}.f32_0158();
             f0 = z2f::flt(arena::ldb<uint32_t>(v0, 8));
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::lt(f1, f0);
+            if (!fcc)
             {
                 v0 = 0u;
                 goto L_13d8f74;
@@ -60615,8 +60615,8 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
     {
         f0 = S8180{(uint32_t)a1}.f32_058c();
         f1 = 0.0f;
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             f0 = ((float)(f1));
         }
@@ -60630,7 +60630,7 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
         f2 = S8180{(uint32_t)a1}.f32_0218();
         f0 = z2f::flt(arena::ldb<uint32_t>(v1, 8));
         f0 = pf::mul(f0, f1);
-        fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f2, f0);
         v0 = 1u;
     }
     else
@@ -60647,8 +60647,8 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
             uint32_t bits = at;
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        fcr31 = (pf::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f4, f0);
+        if (!fcc)
         {
             f1 = S8180{(uint32_t)a1}.f32_02e8();
         }
@@ -60704,10 +60704,10 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
             f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 1460));
             f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 1428));
             f0 = pf::sub(f0, f1);
-            f0 = pf::div(fcr31, f0, f2);
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            f0 = pf::divq(f0, f2);
+            fcc = pf::lt(f3, f0);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v1 = 1u;
                 if (!c)
                 {
@@ -60729,9 +60729,9 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
             uint32_t bits = at;
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f1, f0);
         {
-            const bool c = (fcr31 & 0x800000u) != 0u;
+            const bool c = fcc;
             v0 = 1u;
             if (c)
             {
@@ -60741,15 +60741,15 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
         (v1 = (uint32_t)((int32_t)((int32_t)S8180{(uint32_t)a1}.u32_0020())));
         f1 = S8180{(uint32_t)a1}.f32_0218();
         f0 = z2f::flt(arena::ldb<uint32_t>(v1, 8));
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             goto L_13d8f98;
         }
         f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 440));
         f0 = 0.0f;
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             goto L_13d8f98;
         }
@@ -60758,9 +60758,9 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
             uint32_t bits = at;
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        fcr31 = (pf::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f4, f0);
     }
-    if ((fcr31 & 0x800000u) != 0u)
+    if (fcc)
     {
         goto L_13d8f98;
     }
@@ -60770,8 +60770,8 @@ inline RetVF gamecore_sub_013D8DC8(uint64_t a0, const a4::vec4 & io_vf0, a4::vec
         uint32_t bits = at;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f1, f0);
+    if (!fcc)
     {
         v0 = 0u;
     }
@@ -60786,9 +60786,9 @@ L_13d8f74:;
 L_13d8f80:;
     f1 = S8180{(uint32_t)a1}.f32_0158();
     f0 = z2f::flt(arena::ldb<uint32_t>(v1, 8));
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f0);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         v0 = 1u;
         if (c)
         {
@@ -60818,7 +60818,7 @@ inline uint32_t gamecore_sub_013D8FA0(uint64_t a0, const a4::vec4 & io_vf0, a4::
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint64_t a1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -60864,8 +60864,8 @@ inline uint32_t gamecore_sub_013D8FA0(uint64_t a0, const a4::vec4 & io_vf0, a4::
     }
     f0 = z2f::flt(arena::ldb<uint32_t>(v0, 4));
     a3xw0 = true;
-    fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f0, f1);
+    if (!fcc)
     {
         v0 = 0u;
         goto L_13d9130;
@@ -60892,9 +60892,9 @@ L_13d9008:;
             f1 = S8181{(uint32_t)a1}.f32_0218();
             f0 = z2f::flt(arena::ldb<uint32_t>(v1, 4));
             a3xw0 = true;
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f0);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v0 = 0u;
                 if (c)
                 {
@@ -60904,8 +60904,8 @@ L_13d9008:;
             f1 = S8181{(uint32_t)a1}.f32_01b8();
             f0 = 0.0f;
             a3xw0 = true;
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_13d9130;
             }
@@ -60916,8 +60916,8 @@ L_13d9008:;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
             a3xw0 = true;
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f2, f0);
+            if (fcc)
             {
                 goto L_13d9130;
             }
@@ -60928,8 +60928,8 @@ L_13d9008:;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
             a3xw0 = true;
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_13d9130;
             }
@@ -60940,8 +60940,8 @@ L_13d9008:;
                 uint32_t bits = at;
                 std::memcpy(&f3, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f0, f3);
+            if (fcc)
             {
                 goto L_13d9130;
             }
@@ -60952,8 +60952,8 @@ L_13d9008:;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
             a3xw0 = true;
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_13d9130;
             }
@@ -60963,9 +60963,9 @@ L_13d9008:;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
             a3xw0 = true;
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f2, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 1456))));
                 if (c)
                 {
@@ -61018,11 +61018,11 @@ L_13d9008:;
             a3xw0 = true;
             f0 = pf::sub(f0, f1);
             a3xw0 = true;
-            f0 = pf::div(fcr31, f0, f2);
+            f0 = pf::divq(f0, f2);
             a3xw0 = true;
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f3, f0);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v1 = 1u;
                 if (c)
                 {
@@ -61052,9 +61052,9 @@ L_13d9008:;
     f1 = S8181{(uint32_t)a1}.f32_0158();
     f0 = z2f::flt(arena::ldb<uint32_t>(v1, 4));
     a3xw0 = true;
-    fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         v0 = 1u;
         if (!c)
         {
@@ -62295,7 +62295,7 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset3D(uint64_t a0, uint32_t a1, 
     uint64_t v0 = 0;
     uint64_t v1 = 0;
     uint64_t s0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -62372,9 +62372,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset3D(uint64_t a0, uint32_t a1, 
         f0 = 0.0f;
         f1 = pf::sub(f0, f23);
         f21 = ((float)(f0));
-        fcr31 = (pf::lt(f21, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f21, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = (-(float)(f0));
             if (!c)
             {
@@ -62382,9 +62382,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset3D(uint64_t a0, uint32_t a1, 
             }
             else
             {
-                fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                fcc = pf::lt(f1, f0);
                 {
-                    const bool c = (fcr31 & 0x800000u) == 0u;
+                    const bool c = !fcc;
                     f20 = ((float)(f21));
                     if (!c)
                     {
@@ -62404,9 +62404,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset3D(uint64_t a0, uint32_t a1, 
         {
             f1 = 0.0f;
             f12 = (-(float)(f20));
-            fcr31 = (pf::le(f1, f24)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f1, f24);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f2 = ((float)(f12));
                 if (!c)
                 {
@@ -62414,44 +62414,44 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset3D(uint64_t a0, uint32_t a1, 
                     f12 = pf::mul(f12, f0);
                 }
             }
-            fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f12, f1);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f0 = ((float)(f12));
                 if (!c)
                 {
                     f0 = (-(float)(f12));
                 }
             }
-            fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if (!((fcr31 & 0x800000u) == 0u))
+            fcc = pf::lt(f20, f1);
+            if (fcc)
             {
-                fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f2, f0);
+                if (fcc)
                 {
                     goto L_1083f5c;
                 }
                 f21 = pf::add(f21, f12);
                 goto L_1083f90;
             }
-            fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::lt(f20, f0);
+            if (!fcc)
             {
                 f21 = pf::add(f21, f12);
                 goto L_1083f90;
             }
 L_1083f5c:;
             f1 = 0.0f;
-            fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::eq(f12, f1);
+            if (fcc)
             {
                 f21 = pf::add(f21, f12);
             }
             else
             {
-                f0 = pf::div(fcr31, f20, f12);
-                fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                f0 = pf::divq(f20, f12);
+                fcc = pf::lt(f0, f1);
+                if (fcc)
                 {
                     f0 = (-(float)(f0));
                 }
@@ -62462,17 +62462,17 @@ L_1083f5c:;
         }
 L_1083f90:;
         f0 = 0.0f;
-        fcr31 = (pf::lt(f0, f26)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f0, f26);
+        if (fcc)
         {
-            fcr31 = (pf::le(f0, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f21);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f13 = pf::mul(f26, f25);
                 if (!c)
                 {
-                    fcr31 = (pf::lt(f13, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f13, f21);
+                    if (fcc)
                     {
                         f21 = ((float)(f13));
                         goto L_1083fd0;
@@ -62481,8 +62481,8 @@ L_1083f90:;
                 else
                 {
                     f0 = (-(float)(f21));
-                    fcr31 = (pf::lt(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f13, f0);
+                    if (fcc)
                     {
                         f21 = (-(float)(f13));
                     }
@@ -62490,7 +62490,7 @@ L_1083f90:;
             }
         }
 L_1083fd0:;
-        f0 = pf::div(fcr31, f21, f23);
+        f0 = pf::divq(f21, f23);
         {
             uint32_t bits;
             std::memcpy(&bits, &f0, sizeof(bits));
@@ -64079,7 +64079,7 @@ inline RetVF SetQuaternionByCosineAxisRotateV(S1749 a0, uint32_t a1, uint32_t sp
     uint32_t at = 0;
     uint64_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -64131,10 +64131,10 @@ inline RetVF SetQuaternionByCosineAxisRotateV(S1749 a0, uint32_t a1, uint32_t sp
     }
     f1 = pf::add(f12, f0);
     f1 = ((float)(f1) * (float)(f2));
-    f1 = pf::sqrt(fcr31, f1);
+    f1 = pf::sqrtq(f1);
     f0 = pf::sub(f0, f12);
     f0 = ((float)(f0) * (float)(f2));
-    f0 = pf::sqrt(fcr31, f0);
+    f0 = pf::sqrtq(f0);
     v1 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h3, z2f::sx64(v1)));
@@ -64244,7 +64244,7 @@ inline RetVF isysGetSubThreadStackUse(uint32_t a0)
     uint32_t a2 = 0;
     uint64_t a3 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     (v0 = (uint64_t)(uint32_t)((uint8_t)S2173{(uint32_t)a0}.u8_0008()));
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967290))));
     (v1 = (uint64_t)(((uint64_t)Z2_SX64(v0) < (uint64_t)(int64_t)(int32_t)28) ? 1 : 0));
@@ -64325,7 +64325,7 @@ L_1ca528:;
         std::memcpy(&tmp, &f1, sizeof(tmp));
         f1 = ((float)(int32_t)(tmp));
     }
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     f0 = pf::sub(f2, f0);
     return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
@@ -64672,7 +64672,7 @@ inline RetVF GetBlurRadius(uint32_t a0, uint32_t sp, float f12, float f13, a4::v
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf8 = io_vf8;
     a4::vec4 vf10 = io_vf10;
     a4::vec4 vf14 = io_vf14;
@@ -64722,7 +64722,7 @@ inline RetVF GetBlurRadius(uint32_t a0, uint32_t sp, float f12, float f13, a4::v
     f1 = z2f::flt(arena::ldb<uint32_t>(sp, 28));
     at = 0x45000000u;
     f2 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     f0 = pf::subFinite(f0, f2);
     sp = sp + 0x30u;
     io_vf8 = vf8;
@@ -68610,7 +68610,7 @@ inline RetVF UpdateGlobalLightOutRange(S4585 a0, uint32_t a1, uint32_t sp, a4::v
     uint64_t v1 = 0;
     uint32_t a2 = 0;
     uint32_t a3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -68641,14 +68641,14 @@ inline RetVF UpdateGlobalLightOutRange(S4585 a0, uint32_t a1, uint32_t sp, a4::v
     arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf5));
     f1 = z2f::flt(arena::lda<uint32_t>(a2));
     f0 = a0.f32_00f4();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f1 = ((float)(f0));
     }
     f0 = a0.f32_00f8();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f1 = ((float)(f0));
     }
@@ -68715,7 +68715,7 @@ inline RetVF UpdateGlobalLightOutRange(S4585 a0, uint32_t a1, uint32_t sp, a4::v
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
-    f0 = pf::sqrt(fcr31, f0);
+    f0 = pf::sqrtq(f0);
     a0.f32_0134(f0);
     a0.f32_0118(f1);
     f0 = z2f::flt(arena::ldb<uint32_t>(a3, 48));
@@ -70161,7 +70161,7 @@ inline RetVF GetVirtualVerticalPlane(uint32_t a0, S5447 a1, S5448 a2, uint32_t a
     uint32_t at = 0;
     uint64_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf4 = io_vf4;
     a4::vec4 vf5 = io_vf5;
@@ -70223,9 +70223,9 @@ inline RetVF GetVirtualVerticalPlane(uint32_t a0, S5447 a1, S5448 a2, uint32_t a
     at = 0x3A830000u;
     (at = (uint32_t)(z2f::sx64(at) | (uint64_t)(uint16_t)4718));
     f1 = z2f::flt(at);
-    fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
         if (!c)
         {
@@ -70323,8 +70323,8 @@ inline RetVF GetVirtualVerticalPlane(uint32_t a0, S5447 a1, S5448 a2, uint32_t a
                     uint32_t bits = (uint32_t)v0;
                     std::memcpy(&f0, &bits, sizeof(bits));
                 }
-                fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) == 0u)
+                fcc = pf::lt(f0, f1);
+                if (!fcc)
                 {
                     goto L_1133ed8;
                 }
@@ -70491,7 +70491,7 @@ L_1133ef0:;
             f1 = pf::mul(f15, f1);
             f4 = pf::mul(f12, f4);
             f10 = pf::mul(f10, f14);
-            f9 = pf::div(fcr31, f9, f5);
+            f9 = pf::divq(f9, f5);
             f2 = pf::subFinite(f2, f11);
             f0 = pf::addFinite(f0, f7);
             f1 = pf::subFinite(f1, f13);
@@ -70536,18 +70536,18 @@ L_1133ef0:;
             arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf4));
             f1 = z2f::flt(arena::ldb<uint32_t>(sp, 4));
             f0 = z2f::flt(0u);
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 v1 = 0u;
                 if (!c)
                 {
                     at = 0xBC230000u;
                     at = at | 0xD70Au;
                     f0 = z2f::flt(at);
-                    fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                    fcc = pf::lt(f0, f1);
                     {
-                        const bool c = (fcr31 & 0x800000u) != 0u;
+                        const bool c = fcc;
                         (v0 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
                         if (c)
                         {
@@ -70560,9 +70560,9 @@ L_1133ef0:;
             at = 0x3C230000u;
             at = at | 0xD70Au;
             f0 = z2f::flt(at);
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 (v0 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
                 if (c)
                 {
@@ -70571,14 +70571,14 @@ L_1133ef0:;
             }
 L_11340a0:;
             f1 = z2f::flt(0u);
-            fcr31 = (pf::le(f1, f15)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f1, f15);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 (v0 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
                 if (!c)
                 {
-                    fcr31 = (pf::le(f1, f16)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if (!((fcr31 & 0x800000u) == 0u))
+                    fcc = pf::le(f1, f16);
+                    if (fcc)
                     {
                         vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1.a, 0)) & ~0xFu));
                         vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2.a, 0)) & ~0xFu));
@@ -70612,8 +70612,8 @@ L_11340a0:;
                             uint32_t bits = (uint32_t)v0;
                             std::memcpy(&f0, &bits, sizeof(bits));
                         }
-                        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                        if ((fcr31 & 0x800000u) != 0u)
+                        fcc = pf::le(f0, f1);
+                        if (fcc)
                         {
                             v1 = 1u;
                         }
@@ -70755,7 +70755,7 @@ inline RetVF GetPlaneCrossPos(uint64_t a0, uint32_t a1, uint64_t a2, uint64_t a3
     uint64_t v1 = 0;
     uint32_t t0 = 0;
     uint64_t t1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -70845,14 +70845,14 @@ inline RetVF GetPlaneCrossPos(uint64_t a0, uint32_t a1, uint64_t a2, uint64_t a3
     }
     f0 = pf::mul(f1, f2);
     f3 = 0.0f;
-    fcr31 = (pf::lt(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f0, f3);
+    if (fcc)
     {
         f0 = pf::sub(f2, f1);
-        fcr31 = (pf::eq(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) != 0u))
+        fcc = pf::eq(f0, f3);
+        if (!fcc)
         {
-            f0 = pf::div(fcr31, f2, f0);
+            f0 = pf::divq(f2, f0);
             t0 = z2f::bits(f0);
             a3xw1 = true;
             vf7 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
@@ -70879,22 +70879,22 @@ inline RetVF GetPlaneCrossPos(uint64_t a0, uint32_t a1, uint64_t a2, uint64_t a3
         }
     }
     f0 = 0.0f;
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f1 = (-(float)(f1));
     }
-    fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f2, f0);
+    if (fcc)
     {
         f0 = (-(float)(f2));
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f1, f0);
     }
     else
     {
-        fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f1, f2);
     }
-    if ((fcr31 & 0x800000u) == 0u)
+    if (!fcc)
     {
         (v1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
     }
@@ -71365,7 +71365,7 @@ inline RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, ui
     uint32_t at = 0;
     uint64_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -71383,11 +71383,11 @@ inline RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, ui
     f3 = z2f::flt(at);
     f0 = a3.f32_0000();
     f2 = a3.f32_0008();
-    f1 = pf::div(fcr31, f3, f1);
+    f1 = pf::divq(f3, f1);
     arena::stb<uint32_t>(sp, 44, 0u);
-    f0 = pf::div(fcr31, f3, f0);
+    f0 = pf::divq(f3, f0);
     arena::stb<uint32_t>(sp, 36, z2f::bits(f1));
-    f2 = pf::div(fcr31, f3, f2);
+    f2 = pf::divq(f3, f2);
     arena::stb<uint32_t>(sp, 32, z2f::bits(f0));
     (v0 = (uint64_t)(arena::ldb<uint64_t>(sp, 32)));
     arena::stb<uint64_t>(sp, 16, v0);
@@ -71450,9 +71450,9 @@ inline RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, ui
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
-    f2 = pf::sqrt(fcr31, f0);
-    fcr31 = (pf::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    f2 = pf::sqrtq(f0);
+    fcc = pf::le(f2, f3);
+    if (fcc)
     {
         vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3.a, 0)) & ~0xFu));
         {
@@ -71475,7 +71475,7 @@ inline RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, ui
             uint32_t bits = (uint32_t)v0;
             std::memcpy(&f1, &bits, sizeof(bits));
         }
-        f1 = pf::sqrt(fcr31, f1);
+        f1 = pf::sqrtq(f1);
         vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
         {
             a4::vec4 res = a4v::mul(vf7, vf7);
@@ -71497,10 +71497,10 @@ inline RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, ui
             uint32_t bits = (uint32_t)v0;
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        f0 = pf::sqrt(fcr31, f0);
-        f1 = pf::div(fcr31, f0, f1);
-        fcr31 = (pf::le(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        f0 = pf::sqrtq(f0);
+        f1 = pf::divq(f0, f1);
+        fcc = pf::le(f2, f1);
+        if (fcc)
         {
             f2 = ((float)(f3));
             goto L_1136ec0;
@@ -71508,7 +71508,7 @@ inline RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, ui
         f0 = pf::subFinite(f2, f1);
         f1 = pf::subFinite(f3, f1);
         f0 = pf::subFinite(f1, f0);
-        f2 = pf::div(fcr31, f0, f1);
+        f2 = pf::divq(f0, f1);
         f0 = ((float)(f2));
         goto L_1136ec4;
     }
@@ -71825,7 +71825,7 @@ inline RetVF GetScreenRadius(uint32_t a0, uint32_t a1, uint32_t sp, float f12, a
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t a2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf8 = io_vf8;
     a4::vec4 vf10 = io_vf10;
     a4::vec4 vf14 = io_vf14;
@@ -71865,9 +71865,9 @@ inline RetVF GetScreenRadius(uint32_t a0, uint32_t a1, uint32_t sp, float f12, a
     f1 = z2f::flt(arena::ldb<uint32_t>(sp, 24));
     a2 = sp + 0x30u;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = sp + 0x50u;
         if (!c)
         {
@@ -71970,7 +71970,7 @@ inline RetVF GetScreenRadius(uint32_t a0, uint32_t a1, uint32_t sp, float f12, a
     f1 = z2f::flt(arena::ldb<uint32_t>(sp, 108));
     at = 0x45000000u;
     f2 = z2f::flt(at);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     f0 = pf::subFinite(f0, f2);
     sp = sp + 0x80u;
     if (xo)
@@ -76067,7 +76067,7 @@ inline uint64_t gamecore_sub_01397F38(uint64_t a0, uint64_t a2, uint32_t sp, con
     uint32_t t7 = 0;
     uint32_t t8 = 0;
     uint32_t t9 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -76153,15 +76153,15 @@ inline uint64_t gamecore_sub_01397F38(uint64_t a0, uint64_t a2, uint32_t sp, con
                                         arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf10));
                                         f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 132));
                                         f1 = z2f::flt(arena::ldb<uint32_t>(sp, 8));
-                                        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                        if ((fcr31 & 0x800000u) == 0u)
+                                        fcc = pf::lt(f0, f1);
+                                        if (!fcc)
                                         {
                                             a1 = a1 - 1u;
                                         }
                                         else
                                         {
-                                            fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                            if ((fcr31 & 0x800000u) == 0u)
+                                            fcc = pf::lt(f1, f2);
+                                            if (!fcc)
                                             {
                                                 a1 = a1 - 1u;
                                             }
@@ -76184,15 +76184,15 @@ inline uint64_t gamecore_sub_01397F38(uint64_t a0, uint64_t a2, uint32_t sp, con
                                                     std::memcpy(&f1, &bits, sizeof(bits));
                                                 }
                                                 f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 128));
-                                                fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                if ((fcr31 & 0x800000u) == 0u)
+                                                fcc = pf::lt(f1, f0);
+                                                if (!fcc)
                                                 {
                                                     a1 = a1 - 1u;
                                                 }
                                                 else
                                                 {
-                                                    f0 = pf::div(fcr31, f0, f1);
-                                                    f0 = pf::sqrt(fcr31, f0);
+                                                    f0 = pf::divq(f0, f1);
+                                                    f0 = pf::sqrtq(f0);
                                                     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
                                                     t0 = z2f::bits(f0);
                                                     vf6 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
@@ -76280,8 +76280,8 @@ inline uint64_t gamecore_sub_01397F38(uint64_t a0, uint64_t a2, uint32_t sp, con
                                 uint32_t bits = (uint32_t)v0;
                                 std::memcpy(&f0, &bits, sizeof(bits));
                             }
-                            fcr31 = (pf::lt(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                            if ((fcr31 & 0x800000u) == 0u)
+                            fcc = pf::lt(f0, f4);
+                            if (!fcc)
                             {
                                 t2 = t2 - 1u;
                             }
@@ -76354,7 +76354,7 @@ inline RetVF CalcDistancePointAndLine(uint32_t a0, uint32_t a1, uint32_t a2, uin
     uint64_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf4 = io_vf4;
     a4::vec4 vf5 = io_vf5;
@@ -76419,7 +76419,7 @@ inline RetVF CalcDistancePointAndLine(uint32_t a0, uint32_t a1, uint32_t a2, uin
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     f0 = (-(float)(f0));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
     vf4 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
     t0 = z2f::bits(f0);
@@ -76976,7 +76976,7 @@ inline RetVF AI_GetHitPosPerpendicular(uint32_t a0, uint32_t a1, uint32_t a2, ui
     uint64_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t t1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -77041,9 +77041,9 @@ inline RetVF AI_GetHitPosPerpendicular(uint32_t a0, uint32_t a1, uint32_t a2, ui
         (void)_dynImm;
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, _dynSimm))));
     }
-    fcr31 = (pf::eq(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f2, f0);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         t1 = sp + 0x20u;
         if (!c)
         {
@@ -77079,7 +77079,7 @@ inline RetVF AI_GetHitPosPerpendicular(uint32_t a0, uint32_t a1, uint32_t a2, ui
                 uint32_t bits = (uint32_t)v0;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            f0 = pf::div(fcr31, f0, f2);
+            f0 = pf::divq(f0, f2);
             {
                 uint32_t bits;
                 std::memcpy(&bits, &f0, sizeof(bits));
@@ -77207,8 +77207,8 @@ inline RetVF AI_GetHitPosPerpendicular(uint32_t a0, uint32_t a1, uint32_t a2, ui
             std::memcpy(&f1, &bits, sizeof(bits));
         }
         f0 = z2f::flt(0u);
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
         }
@@ -77241,8 +77241,8 @@ inline RetVF AI_GetHitPosPerpendicular(uint32_t a0, uint32_t a1, uint32_t a2, ui
                 uint32_t bits = (uint32_t)v0;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::lt(f2, f0);
+            if (!fcc)
             {
                 goto L_13d4c3c;
             }
@@ -78257,7 +78257,7 @@ inline RetVF GAMEUTIL_get_spring_damp_offset(uint64_t v0, uint32_t sp, float f12
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     bool a3xw3 = false;
     at = 0x3F000000u;
@@ -78275,13 +78275,13 @@ inline RetVF GAMEUTIL_get_spring_damp_offset(uint64_t v0, uint32_t sp, float f12
     f24 = ((float)(f16));
     arena::stb<uint32_t>(sp, 32, z2f::bits(f23));
     f26 = ((float)(f17));
-    fcr31 = (pf::lt(f12, f15)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f12, f15);
     arena::stb<uint32_t>(sp, 16, z2f::bits(f21));
     f0 = (-(float)(f12));
     arena::stb<uint32_t>(sp, 8, z2f::bits(f20));
     f21 = z2f::flt(0u);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f23 = z2f::flt(arena::ldb<uint32_t>(sp, 64));
         if (!c)
         {
@@ -78289,9 +78289,9 @@ inline RetVF GAMEUTIL_get_spring_damp_offset(uint64_t v0, uint32_t sp, float f12
         }
         else
         {
-            fcr31 = (pf::lt(f15, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f15, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f20 = ((float)(f21));
                 if (!c)
                 {
@@ -78310,9 +78310,9 @@ inline RetVF GAMEUTIL_get_spring_damp_offset(uint64_t v0, uint32_t sp, float f12
     {
         f1 = z2f::flt(0u);
         f12 = (-(float)(f20));
-        fcr31 = (pf::le(f1, f22)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f1, f22);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f2 = ((float)(f12));
             a3xw0 = true;
             if (!c)
@@ -78321,43 +78321,43 @@ inline RetVF GAMEUTIL_get_spring_damp_offset(uint64_t v0, uint32_t sp, float f12
                 f12 = pf::mul(f12, f0);
             }
         }
-        fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f12, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = ((float)(f12));
             if (!c)
             {
                 f0 = (-(float)(f12));
             }
         }
-        fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f20, f1);
+        if (fcc)
         {
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f2, f0);
+            if (fcc)
             {
                 goto L_1083a7c;
             }
             f21 = pf::add(f21, f12);
             goto L_1083ab0;
         }
-        fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f20, f0);
+        if (!fcc)
         {
             f21 = pf::add(f21, f12);
             goto L_1083ab0;
         }
 L_1083a7c:;
         f1 = z2f::flt(0u);
-        fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::eq(f12, f1);
+        if (fcc)
         {
             f21 = pf::add(f21, f12);
             goto L_1083ab4;
         }
-        f0 = pf::div(fcr31, f20, f12);
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        f0 = pf::divq(f20, f12);
+        fcc = pf::lt(f0, f1);
+        if (fcc)
         {
             f0 = (-(float)(f0));
         }
@@ -78368,28 +78368,28 @@ L_1083a7c:;
 L_1083ab0:;
     f1 = z2f::flt(0u);
 L_1083ab4:;
-    fcr31 = (pf::eq(f24, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) != 0u))
+    fcc = pf::eq(f24, f1);
+    if (!fcc)
     {
         f0 = pf::mul(f24, f26);
         f0 = pf::mul(f0, f23);
         f21 = pf::add(f21, f0);
     }
-    fcr31 = (pf::lt(f1, f25)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f25);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f0 = ((float)(f21));
         if (!c)
         {
-            fcr31 = (pf::le(f1, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f1, f21);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f18 = pf::mul(f25, f23);
                 a3xw3 = true;
                 if (!c)
                 {
-                    fcr31 = (pf::lt(f18, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f18, f21);
+                    if (fcc)
                     {
                         f21 = ((float)(f18));
                         goto L_1083b08;
@@ -78398,8 +78398,8 @@ L_1083ab4:;
                 }
             }
             f0 = (-(float)(f21));
-            fcr31 = (pf::lt(f18, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f18, f0);
+            if (fcc)
             {
                 f21 = (-(float)(f18));
             }
@@ -78446,14 +78446,14 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset(uint64_t v0, float f12, floa
     float f0 = 0.0f;
     float f1 = 0.0f;
     float f2 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[48];
     f14 = pf::sub(f14, f15);
     f0 = z2f::flt(0u);
     z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f21));
     f21 = ((float)(f0));
     f0 = (-(float)(f0));
-    fcr31 = (pf::lt(f21, f14)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f21, f14);
     z2f::frSt<uint32_t>(a2fr, 40, z2f::bits(f24));
     z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f23));
     f23 = ((float)(f17));
@@ -78462,7 +78462,7 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset(uint64_t v0, float f12, floa
     f24 = ((float)(f13));
     f13 = ((float)(f16));
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
         if (!c)
         {
@@ -78470,9 +78470,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset(uint64_t v0, float f12, floa
         }
         else
         {
-            fcr31 = (pf::lt(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f14, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f20 = ((float)(f21));
                 if (!c)
                 {
@@ -78491,9 +78491,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset(uint64_t v0, float f12, floa
     {
         f1 = z2f::flt(0u);
         f12 = (-(float)(f20));
-        fcr31 = (pf::le(f1, f22)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f1, f22);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f2 = ((float)(f12));
             if (!c)
             {
@@ -78501,44 +78501,44 @@ inline RetVF GAMEUTIL_get_spring_interpolate_offset(uint64_t v0, float f12, floa
                 f12 = pf::mul(f12, f0);
             }
         }
-        fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f12, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = ((float)(f12));
             if (!c)
             {
                 f0 = (-(float)(f12));
             }
         }
-        fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f20, f1);
+        if (fcc)
         {
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f2, f0);
+            if (fcc)
             {
                 goto L_1083c04;
             }
             f21 = pf::add(f21, f12);
             goto L_1083c38;
         }
-        fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f20, f0);
+        if (!fcc)
         {
             f21 = pf::add(f21, f12);
             goto L_1083c38;
         }
 L_1083c04:;
         f1 = z2f::flt(0u);
-        fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::eq(f12, f1);
+        if (fcc)
         {
             f21 = pf::add(f21, f12);
         }
         else
         {
-            f0 = pf::div(fcr31, f20, f12);
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            f0 = pf::divq(f20, f12);
+            fcc = pf::lt(f0, f1);
+            if (fcc)
             {
                 f0 = (-(float)(f0));
             }
@@ -78549,21 +78549,21 @@ L_1083c04:;
     }
 L_1083c38:;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f0, f24)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f0, f24);
+    if (!fcc)
     {
         f0 = ((float)(f21));
     }
     else
     {
-        fcr31 = (pf::le(f0, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f0, f21);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f13 = pf::mul(f24, f23);
             if (!c)
             {
-                fcr31 = (pf::lt(f13, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f13, f21);
+                if (fcc)
                 {
                     f21 = ((float)(f13));
                     goto L_1083c78;
@@ -78573,8 +78573,8 @@ L_1083c38:;
             }
         }
         f0 = (-(float)(f21));
-        fcr31 = (pf::lt(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f13, f0);
+        if (fcc)
         {
             f21 = (-(float)(f13));
         }
@@ -78603,7 +78603,7 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value3D(uint64_t a0, uint64_t a1, u
     uint32_t s1 = 0;
     uint64_t s2 = 0;
     uint64_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -78683,9 +78683,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value3D(uint64_t a0, uint64_t a1, u
         f0 = 0.0f;
         f1 = pf::sub(f0, f23);
         f21 = ((float)(f0));
-        fcr31 = (pf::lt(f21, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f21, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = (-(float)(f0));
             if (!c)
             {
@@ -78693,9 +78693,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value3D(uint64_t a0, uint64_t a1, u
             }
             else
             {
-                fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                fcc = pf::lt(f1, f0);
                 {
-                    const bool c = (fcr31 & 0x800000u) == 0u;
+                    const bool c = !fcc;
                     f20 = ((float)(f21));
                     if (!c)
                     {
@@ -78715,9 +78715,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value3D(uint64_t a0, uint64_t a1, u
         {
             f1 = 0.0f;
             f12 = (-(float)(f20));
-            fcr31 = (pf::le(f1, f24)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f1, f24);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f2 = ((float)(f12));
                 if (!c)
                 {
@@ -78725,44 +78725,44 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value3D(uint64_t a0, uint64_t a1, u
                     f12 = pf::mul(f12, f0);
                 }
             }
-            fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f12, f1);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f0 = ((float)(f12));
                 if (!c)
                 {
                     f0 = (-(float)(f12));
                 }
             }
-            fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if (!((fcr31 & 0x800000u) == 0u))
+            fcc = pf::lt(f20, f1);
+            if (fcc)
             {
-                fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f2, f0);
+                if (fcc)
                 {
                     goto L_108416c;
                 }
                 f21 = pf::add(f21, f12);
                 goto L_10841a0;
             }
-            fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::lt(f20, f0);
+            if (!fcc)
             {
                 f21 = pf::add(f21, f12);
                 goto L_10841a0;
             }
 L_108416c:;
             f1 = 0.0f;
-            fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::eq(f12, f1);
+            if (fcc)
             {
                 f21 = pf::add(f21, f12);
             }
             else
             {
-                f0 = pf::div(fcr31, f20, f12);
-                fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                f0 = pf::divq(f20, f12);
+                fcc = pf::lt(f0, f1);
+                if (fcc)
                 {
                     f0 = (-(float)(f0));
                 }
@@ -78773,17 +78773,17 @@ L_108416c:;
         }
 L_10841a0:;
         f0 = 0.0f;
-        fcr31 = (pf::lt(f0, f26)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f0, f26);
+        if (fcc)
         {
-            fcr31 = (pf::le(f0, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f21);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f13 = pf::mul(f26, f25);
                 if (!c)
                 {
-                    fcr31 = (pf::lt(f13, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f13, f21);
+                    if (fcc)
                     {
                         f21 = ((float)(f13));
                         goto L_10841e0;
@@ -78792,8 +78792,8 @@ L_10841a0:;
                 else
                 {
                     f0 = (-(float)(f21));
-                    fcr31 = (pf::lt(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f13, f0);
+                    if (fcc)
                     {
                         f21 = (-(float)(f13));
                     }
@@ -78801,7 +78801,7 @@ L_10841a0:;
             }
         }
 L_10841e0:;
-        f0 = pf::div(fcr31, f21, f23);
+        f0 = pf::divq(f21, f23);
         {
             uint32_t bits;
             std::memcpy(&bits, &f0, sizeof(bits));
@@ -79944,7 +79944,7 @@ inline uint64_t manager_sub_010F7900(uint64_t a0, uint64_t a1, uint32_t a2, uint
     uint64_t s0 = 0;
     uint32_t s1 = 0;
     uint64_t s2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -80087,9 +80087,9 @@ L_10f7a18:;
             f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 36));
             f2 = 0.0f;
             f1 = pf::mul(f0, f1);
-            fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f2);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 arena::stb<uint32_t>((uint32_t)s0, 32, z2f::bits(f0));
                 if (!c)
                 {
@@ -80222,9 +80222,9 @@ L_10f7ba8:;
             f2 = ((float)(f0));
             f0 = 0.0f;
             a3xw0 = true;
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 arena::stb<uint32_t>((uint32_t)s0, 320, z2f::bits(f2));
                 if (!c)
                 {
@@ -80327,15 +80327,15 @@ L_10f7c60:;
             f1 = z2f::flt(S4530{(uint32_t)a1}.u32_0000());
             f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 244));
             a3xw0 = true;
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 f1 = ((float)(f0));
             }
             f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 248));
             a3xw0 = true;
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 f1 = ((float)(f0));
             }
@@ -80403,7 +80403,7 @@ L_10f7c60:;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
             a3xw0 = true;
-            f0 = pf::sqrt(fcr31, f0);
+            f0 = pf::sqrtq(f0);
             a3xw0 = true;
             arena::stb<uint32_t>((uint32_t)s0, 308, z2f::bits(f0));
             arena::stb<uint32_t>((uint32_t)s0, 280, z2f::bits(f1));
@@ -80664,7 +80664,7 @@ inline RetVF manager_sub_0110EB10(uint64_t a0, uint64_t a1)
     uint32_t v1 = 0;
     uint64_t s0 = 0;
     uint64_t s1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v1 = 1u;
     (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
     (v0 = (uint32_t)((int32_t)((int32_t)S4873{(uint32_t)s0}.u32_0008())));
@@ -80750,9 +80750,9 @@ L_110ebec:;
 L_110ebf0:;
     f1 = 0.0f;
     f0 = S4873{(uint32_t)a0}.f32_0010();
-    fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f0, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = 2u;
         if (c)
         {
@@ -80842,7 +80842,7 @@ L_110ec90:;
     f1 = S4873{(uint32_t)s0}.f32_0010();
     f2 = S4873{(uint32_t)a0}.f32_0010();
     f1 = pf::sub(f1, f0);
-    f1 = pf::div(fcr31, f1, f2);
+    f1 = pf::divq(f1, f2);
 L_110ecac:;
     S4873{(uint32_t)s0}.f32_0014(f1);
     f0 = S4873{(uint32_t)a0}.f32_0014();
@@ -81998,7 +81998,7 @@ inline RetVF manager_sub_011601C8(uint32_t v0, uint64_t a0, uint32_t sp, float f
     uint32_t s1 = 0;
     uint64_t s2 = 0;
     uint64_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf14 = io_vf14;
     a4::vec4 vf15 = io_vf15;
@@ -82067,10 +82067,10 @@ inline RetVF manager_sub_011601C8(uint32_t v0, uint64_t a0, uint32_t sp, float f
     f20 = pf::addFinite(f20, f0);
     (a2 = (uint64_t)(arena::ldb<uint64_t>(sp, 24)));
     arena::stb<uint64_t>(sp, 0, a1);
-    f21 = pf::div(fcr31, f21, f1);
+    f21 = pf::divq(f21, f1);
     arena::stb<uint64_t>(sp, 8, a2);
     arena::stb<uint64_t>(sp, 16, v1);
-    f20 = pf::div(fcr31, f20, f1);
+    f20 = pf::divq(f20, f1);
     arena::stb<uint64_t>(sp, 24, a3);
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = S6147{(uint32_t)s0}.f32_0010();
@@ -82201,26 +82201,26 @@ inline RetVF manager_sub_011601C8(uint32_t v0, uint64_t a0, uint32_t sp, float f
         std::memcpy(&f20, &bits, sizeof(bits));
     }
     f0 = pf::mul(f0, f2);
-    f21 = pf::div(fcr31, f1, f3);
-    f23 = pf::div(fcr31, f0, f3);
+    f21 = pf::divq(f1, f3);
+    f23 = pf::divq(f0, f3);
     (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 256))));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = S6147{(uint32_t)s0}.f32_002c();
     (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    f0 = pf::div(fcr31, f0, f21);
+    f0 = pf::divq(f0, f21);
     arena::sta<uint32_t>(s1, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 108, z2f::bits(f22));
     f1 = S6147{(uint32_t)s0}.f32_002c();
     f0 = S6147{(uint32_t)s0}.f32_0030();
-    f4 = pf::div(fcr31, f1, f23);
+    f4 = pf::divq(f1, f23);
     arena::stb<uint32_t>((uint32_t)s0, 124, 0u);
     f2 = pf::mul(f0, f1);
     f3 = pf::sub(f0, f1);
     f0 = pf::add(f0, f1);
     f2 = pf::mul(f2, f20);
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     arena::stb<uint32_t>((uint32_t)s0, 84, z2f::bits(f4));
-    f2 = pf::div(fcr31, f2, f3);
+    f2 = pf::divq(f2, f3);
     arena::stb<uint32_t>((uint32_t)s0, 104, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 120, z2f::bits(f2));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
@@ -82237,7 +82237,7 @@ inline RetVF manager_sub_011601C8(uint32_t v0, uint64_t a0, uint32_t sp, float f
         std::memcpy(&f10, &bits, sizeof(bits));
     }
     f0 = pf::mul(f0, f21);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     arena::stb<uint32_t>((uint32_t)s2, 0, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 188, z2f::bits(f22));
     f8 = S6147{(uint32_t)s0}.f32_0010();
@@ -82255,24 +82255,24 @@ inline RetVF manager_sub_011601C8(uint32_t v0, uint64_t a0, uint32_t sp, float f
     arena::stb<uint32_t>((uint32_t)s0, 176, z2f::bits(f4));
     f2 = pf::sub(f2, f6);
     arena::stb<uint32_t>((uint32_t)s0, 180, z2f::bits(f5));
-    f21 = pf::div(fcr31, f7, f8);
+    f21 = pf::divq(f7, f8);
     f0 = pf::mul(f0, f23);
     f1 = ((float)(f1) * (float)(f10));
     f2 = ((float)(f2) * (float)(f10));
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     arena::stb<uint32_t>((uint32_t)s0, 184, z2f::bits(f1));
     arena::stb<uint32_t>((uint32_t)s0, 168, z2f::bits(f2));
-    f23 = pf::div(fcr31, f9, f8);
+    f23 = pf::divq(f9, f8);
     arena::stb<uint32_t>((uint32_t)s0, 148, z2f::bits(f0));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = S6147{(uint32_t)s0}.f32_002c();
-    f0 = pf::div(fcr31, f0, f21);
+    f0 = pf::divq(f0, f21);
     f21 = z2f::flt(arena::ldb<uint32_t>(sp, 144));
     arena::stb<uint32_t>((uint32_t)s3, 0, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 300, z2f::bits(f22));
     f1 = S6147{(uint32_t)s0}.f32_002c();
     f0 = S6147{(uint32_t)s0}.f32_0030();
-    f4 = pf::div(fcr31, f1, f23);
+    f4 = pf::divq(f1, f23);
     f23 = z2f::flt(arena::ldb<uint32_t>(sp, 160));
     f2 = pf::mul(f0, f1);
     arena::stb<uint32_t>((uint32_t)s0, 316, 0u);
@@ -82281,9 +82281,9 @@ inline RetVF manager_sub_011601C8(uint32_t v0, uint64_t a0, uint32_t sp, float f
     f22 = z2f::flt(arena::ldb<uint32_t>(sp, 152));
     f2 = pf::mul(f2, f20);
     f20 = z2f::flt(arena::ldb<uint32_t>(sp, 136));
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     arena::stb<uint32_t>((uint32_t)s0, 276, z2f::bits(f4));
-    f2 = pf::div(fcr31, f2, f3);
+    f2 = pf::divq(f2, f3);
     arena::stb<uint32_t>((uint32_t)s0, 296, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 312, z2f::bits(f2));
     sp = sp + 0xB0u;
@@ -82389,7 +82389,7 @@ inline RetVF set_screen_size(uint64_t v0, uint64_t a0, uint32_t a1, uint32_t a2,
     uint64_t s1 = 0;
     uint64_t s2 = 0;
     uint32_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[48];
     {
         uint32_t bits = a1;
@@ -82417,12 +82417,12 @@ inline RetVF set_screen_size(uint64_t v0, uint64_t a0, uint32_t a1, uint32_t a2,
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    f0 = pf::div(fcr31, f0, f20);
+    f0 = pf::divq(f0, f20);
     s3 = g::a_01190000;
     s3 = s3 - 0x198u;
     S1939{(uint32_t)s0}.u32_0000(a1);
     S1939{(uint32_t)s0}.u32_0004(a2);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     S1939{(uint32_t)s0}.f32_0008(f0);
     v0 = z2f::sx64(getDispScreenWidth());
     (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
@@ -82467,12 +82467,12 @@ inline RetVF set_screen_size(uint64_t v0, uint64_t a0, uint32_t a1, uint32_t a2,
         uint32_t bits = at;
         std::memcpy(&f4, &bits, sizeof(bits));
     }
-    f0 = pf::div(fcr31, f0, f2);
-    f20 = pf::div(fcr31, f20, f1);
-    f0 = pf::div(fcr31, f0, f20);
+    f0 = pf::divq(f0, f2);
+    f20 = pf::divq(f20, f1);
+    f0 = pf::divq(f0, f20);
     f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 40));
     f0 = pf::mul(f0, f3);
-    f0 = pf::div(fcr31, f0, f4);
+    f0 = pf::divq(f0, f4);
     g::f32_0118fe68(f0);
     if (xo)
     {
@@ -82492,7 +82492,7 @@ inline RetVF manager_sub_01164AC0(uint64_t a0, float f12, float f13, float f14, 
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint64_t s0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf14 = io_vf14;
     a4::vec4 vf15 = io_vf15;
@@ -82519,15 +82519,15 @@ inline RetVF manager_sub_01164AC0(uint64_t a0, float f12, float f13, float f14, 
     f12 = pf::mul(f12, f0);
     v0 = g::a_01190000;
     z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f22));
-    f20 = pf::div(fcr31, f23, f20);
+    f20 = pf::divq(f23, f20);
     f0 = g::f32_0118fe68();
     f22 = ((float)(f15));
     z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f21));
     f21 = ((float)(f16));
-    f23 = pf::div(fcr31, f23, f12);
+    f23 = pf::divq(f23, f12);
     f20 = pf::mul(f20, f1);
-    f20 = pf::div(fcr31, f20, f2);
-    f20 = pf::div(fcr31, f20, f0);
+    f20 = pf::divq(f20, f2);
+    f20 = pf::divq(f20, f0);
     (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = pf::mul(f21, f22);
@@ -82548,11 +82548,11 @@ inline RetVF manager_sub_01164AC0(uint64_t a0, float f12, float f13, float f14, 
     f0 = ((float)(f0) * (float)(f2));
     S1456{(uint32_t)s0}.f32_002c(f1);
     S1456{(uint32_t)s0}.u32_003c(0u);
-    f21 = pf::div(fcr31, f21, f3);
+    f21 = pf::divq(f21, f3);
     S1456{(uint32_t)s0}.f32_0014(f20);
     f23 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 40));
     f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     S1456{(uint32_t)s0}.f32_0028(f21);
     f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
     S1456{(uint32_t)s0}.f32_0038(f0);
@@ -82959,7 +82959,7 @@ inline RetVF is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(uint64_t v0,
     uint64_t s0 = 0;
     uint32_t s1 = 0;
     uint32_t s2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -82994,33 +82994,33 @@ inline RetVF is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(uint64_t v0,
     {
         f3 = z2f::flt(arena::lda<uint32_t>(sp));
         f0 = 0.0f;
-        fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f3, f0);
+        if (fcc)
         {
             f3 = (-(float)(f3));
         }
         f1 = z2f::flt(arena::ldb<uint32_t>(sp, 4));
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             f0 = (-(float)(f1));
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f3, f0);
+            if (fcc)
             {
                 goto L_1346bc4;
             }
             goto L_1346bd8;
         }
-        fcr31 = (pf::lt(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f3, f1);
+        if (!fcc)
         {
             goto L_1346bd8;
         }
 L_1346bc4:;
         f0 = 0.0f;
         f3 = ((float)(f1));
-        fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f3, f0);
+        if (fcc)
         {
             f3 = (-(float)(f3));
         }
@@ -83031,38 +83031,38 @@ L_1346bd8:;
             std::memcpy(&f4, &bits, sizeof(bits));
         }
         f2 = 0.0f;
-        f3 = pf::div(fcr31, f4, f3);
+        f3 = pf::divq(f4, f3);
         f1 = pf::mul(f3, f20);
         f0 = pf::mul(f3, f21);
         arena::sta<uint32_t>(s1, z2f::bits(f0));
         arena::sta<uint32_t>(s2, z2f::bits(f1));
         f1 = z2f::flt(arena::lda<uint32_t>(s1));
-        fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f2);
+        if (fcc)
         {
             at = 0xBF800000u;
             {
                 uint32_t bits = at;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_1346c3c;
             }
             f1 = z2f::flt(arena::lda<uint32_t>(s2));
             goto L_1346c70;
         }
-        fcr31 = (pf::lt(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f4, f1);
+        if (!fcc)
         {
             f1 = z2f::flt(arena::lda<uint32_t>(s2));
             goto L_1346c70;
         }
 L_1346c3c:;
         f0 = 0.0f;
-        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::le(f0, f1);
+        if (fcc)
         {
             at = 0x3F800000u;
             {
@@ -83083,16 +83083,16 @@ L_1346c3c:;
         f1 = z2f::flt(arena::lda<uint32_t>(s2));
 L_1346c70:;
         f0 = 0.0f;
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             at = 0xBF800000u;
             {
                 uint32_t bits = at;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_1346cb4;
             }
@@ -83104,16 +83104,16 @@ L_1346c70:;
             uint32_t bits = at;
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f0, f1);
+        if (!fcc)
         {
             (v1 = (uint32_t)((int32_t)((int32_t)S6669{(uint32_t)s0}.u32_00cc())));
             goto L_1346cf0;
         }
 L_1346cb4:;
         f0 = 0.0f;
-        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::le(f0, f1);
+        if (fcc)
         {
             at = 0x3F800000u;
             {
@@ -83158,8 +83158,8 @@ L_1346cf0:;
                     }
                 }
                 f0 = 0.0f;
-                fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f12, f0);
+                if (fcc)
                 {
                     f12 = (-(float)(f12));
                 }
@@ -83179,9 +83179,9 @@ L_1346d50:;
     f1 = 0.0f;
 L_1346d54:;
     f0 = 0.0f;
-    fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
         if (!c)
         {
@@ -83226,7 +83226,7 @@ inline RetVF gamecore_sub_01347948(uint64_t v0, uint64_t a0, uint64_t a1, uint32
     uint64_t a2 = 0;
     uint64_t s0 = 0;
     uint64_t s1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -83259,33 +83259,33 @@ inline RetVF gamecore_sub_01347948(uint64_t v0, uint64_t a0, uint64_t a1, uint32
     {
         f3 = z2f::flt(arena::lda<uint32_t>(sp));
         f0 = 0.0f;
-        fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f3, f0);
+        if (fcc)
         {
             f3 = (-(float)(f3));
         }
         f1 = z2f::flt(arena::ldb<uint32_t>(sp, 4));
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             f0 = (-(float)(f1));
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f3, f0);
+            if (fcc)
             {
                 goto L_13479e4;
             }
             goto L_13479f8;
         }
-        fcr31 = (pf::lt(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f3, f1);
+        if (!fcc)
         {
             goto L_13479f8;
         }
 L_13479e4:;
         f0 = 0.0f;
         f3 = ((float)(f1));
-        fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f3, f0);
+        if (fcc)
         {
             f3 = (-(float)(f3));
         }
@@ -83296,38 +83296,38 @@ L_13479f8:;
             std::memcpy(&f4, &bits, sizeof(bits));
         }
         f2 = 0.0f;
-        f3 = pf::div(fcr31, f4, f3);
+        f3 = pf::divq(f4, f3);
         f1 = pf::mul(f3, f20);
         f0 = pf::mul(f3, f21);
         S6738{(uint32_t)s0}.f32_0000(f0);
         S6698{(uint32_t)s1}.f32_0000(f1);
         f1 = S6738{(uint32_t)s0}.f32_0000();
-        fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f2);
+        if (fcc)
         {
             at = 0xBF800000u;
             {
                 uint32_t bits = at;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_1347a5c;
             }
             f1 = S6698{(uint32_t)s1}.f32_0000();
             goto L_1347a90;
         }
-        fcr31 = (pf::lt(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f4, f1);
+        if (!fcc)
         {
             f1 = S6698{(uint32_t)s1}.f32_0000();
             goto L_1347a90;
         }
 L_1347a5c:;
         f0 = 0.0f;
-        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::le(f0, f1);
+        if (fcc)
         {
             at = 0x3F800000u;
             {
@@ -83348,16 +83348,16 @@ L_1347a5c:;
         f1 = S6698{(uint32_t)s1}.f32_0000();
 L_1347a90:;
         f0 = 0.0f;
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             at = 0xBF800000u;
             {
                 uint32_t bits = at;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_1347ad4;
             }
@@ -83368,15 +83368,15 @@ L_1347a90:;
             uint32_t bits = at;
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f0, f1);
+        if (!fcc)
         {
             goto L_1347b10;
         }
 L_1347ad4:;
         f0 = 0.0f;
-        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::le(f0, f1);
+        if (fcc)
         {
             at = 0x3F800000u;
             {
@@ -87704,7 +87704,7 @@ inline RetVF calcProgRotRatio(float f0, float f12, float f13, float f14, float f
     float f6 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[64];
     v0 = g::a_01470000;
     z2f::frSt<uint32_t>(a2fr, 40, z2f::bits(f24));
@@ -87729,9 +87729,9 @@ inline RetVF calcProgRotRatio(float f0, float f12, float f13, float f14, float f
     f1 = z2f::flt(at);
     f4 = ((float)(f0));
     f6 = z2f::flt(0u);
-    fcr31 = (pf::le(f1, f20)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f1, f20);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f2 = ((float)(f6));
         if (!c)
         {
@@ -87740,15 +87740,15 @@ inline RetVF calcProgRotRatio(float f0, float f12, float f13, float f14, float f
             at = at | 0xFA35u;
             f3 = z2f::flt(at);
             f0 = std::fabs((float)(f0));
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if (!((fcr31 & 0x800000u) == 0u))
+            fcc = pf::lt(f3, f0);
+            if (fcc)
             {
                 f1 = pf::mul(f21, f1);
                 f2 = pf::add(f1, f2);
                 f0 = pf::add(f2, f23);
                 f0 = std::fabs((float)(f0));
-                fcr31 = (pf::le(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if (!((fcr31 & 0x800000u) != 0u))
+                fcc = pf::le(f0, f3);
+                if (!fcc)
                 {
                     f5 = pf::mul(f4, f6);
                     for (;;)
@@ -87763,8 +87763,8 @@ inline RetVF calcProgRotRatio(float f0, float f12, float f13, float f14, float f
                         f21 = pf::add(f5, f1);
                         f0 = pf::sub(f6, f21);
                         f0 = std::fabs((float)(f0));
-                        fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                        if ((fcr31 & 0x800000u) == 0u)
+                        fcc = pf::lt(f3, f0);
+                        if (!fcc)
                         {
                             goto L_1445fd4;
                         }
@@ -87775,8 +87775,8 @@ inline RetVF calcProgRotRatio(float f0, float f12, float f13, float f14, float f
                         f2 = pf::add(f2, f0);
                         f1 = pf::add(f2, f23);
                         f1 = std::fabs((float)(f1));
-                        fcr31 = (pf::le(f1, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                        if (!((fcr31 & 0x800000u) == 0u))
+                        fcc = pf::le(f1, f3);
+                        if (fcc)
                         {
                             break;
                         }
@@ -87787,9 +87787,9 @@ inline RetVF calcProgRotRatio(float f0, float f12, float f13, float f14, float f
     }
 L_1445fd4:;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f0, f24)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f24);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f14 = pf::mul(f24, f25);
         if (!c)
         {
@@ -87798,9 +87798,9 @@ L_1445fd4:;
             at = at | 0xFA35u;
             f1 = z2f::flt(at);
             f0 = std::fabs((float)(f2));
-            fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v0 = 1u;
                 if (!c)
                 {
@@ -87818,32 +87818,32 @@ L_1445fd4:;
             f1 = z2f::flt(at);
             at = 0x3F800000u;
             f3 = z2f::flt(at);
-            f0 = pf::div(fcr31, f0, f14);
+            f0 = pf::divq(f0, f14);
             f0 = pf::mul(f0, f1);
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f3, f0);
+            if (fcc)
             {
                 f0 = ((float)(f3));
             }
             f1 = z2f::flt(0u);
-            fcr31 = (pf::lt(f1, f22)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if (!((fcr31 & 0x800000u) == 0u))
+            fcc = pf::lt(f1, f22);
+            if (fcc)
             {
-                fcr31 = (pf::lt(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f2, f1);
+                if (fcc)
                 {
                     f0 = (-(float)(f0));
                     goto L_1446080;
                 }
             }
-            fcr31 = (pf::lt(f22, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::lt(f22, f1);
+            if (!fcc)
             {
                 goto L_1446084;
             }
-            fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f2);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f25 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 48));
                 if (c)
                 {
@@ -88354,7 +88354,7 @@ inline uint32_t gamecore_sub_0145FCD8(uint64_t a0, uint32_t a1, uint64_t a2, flo
     uint64_t t1 = 0;
     uint64_t hi = 0;
     uint64_t lo = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = 0x30000u;
     v0 = v0 | 0xFFFFu;
     (t1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
@@ -88480,9 +88480,9 @@ L_145fd4c:;
 L_145fdb4:;
     f0 = 0.0f;
     arena::stb<uint32_t>(t0, 184, z2f::bits(f13));
-    fcr31 = (pf::le(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f0, f12);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         arena::stb<uint32_t>(t0, 180, z2f::bits(f12));
         if (!c)
         {
@@ -88499,8 +88499,8 @@ L_145fdb4:;
                 uint32_t bits = at;
                 std::memcpy(&f2, &bits, sizeof(bits));
             }
-            f12 = pf::div(fcr31, f0, f1);
-            fcr31 = (pf::lt(f2, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            f12 = pf::divq(f0, f1);
+            fcc = pf::lt(f2, f12);
         }
         else
         {
@@ -88517,17 +88517,17 @@ L_145fdb4:;
                 uint32_t bits = at;
                 std::memcpy(&f2, &bits, sizeof(bits));
             }
-            f12 = pf::div(fcr31, f0, f1);
-            fcr31 = (pf::lt(f12, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            f12 = pf::divq(f0, f1);
+            fcc = pf::lt(f12, f2);
         }
     }
-    if ((fcr31 & 0x800000u) != 0u)
+    if (fcc)
     {
         f12 = ((float)(f2));
     }
     f0 = 0.0f;
-    fcr31 = (pf::le(f0, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::le(f0, f13);
+    if (fcc)
     {
         at = 0x42650000u;
         at = at | 0x2EE0u;
@@ -88542,8 +88542,8 @@ L_145fdb4:;
             uint32_t bits = at;
             std::memcpy(&f2, &bits, sizeof(bits));
         }
-        f13 = pf::div(fcr31, f0, f1);
-        fcr31 = (pf::lt(f2, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        f13 = pf::divq(f0, f1);
+        fcc = pf::lt(f2, f13);
     }
     else
     {
@@ -88560,10 +88560,10 @@ L_145fdb4:;
             uint32_t bits = at;
             std::memcpy(&f2, &bits, sizeof(bits));
         }
-        f13 = pf::div(fcr31, f0, f1);
-        fcr31 = (pf::lt(f13, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        f13 = pf::divq(f0, f1);
+        fcc = pf::lt(f13, f2);
     }
-    if ((fcr31 & 0x800000u) != 0u)
+    if (fcc)
     {
         f13 = ((float)(f2));
     }
@@ -88602,7 +88602,7 @@ inline RetVF gamecore_sub_01462340(uint64_t a0, uint64_t a1, uint64_t a2, uint32
     uint64_t s1 = 0;
     uint64_t s2 = 0;
     uint64_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -88696,7 +88696,7 @@ inline RetVF gamecore_sub_01462340(uint64_t a0, uint64_t a1, uint64_t a2, uint32
                     for (;;)
                     {
                         (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32(t0, (uint32_t)a2))));
-                        fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                        fcc = pf::lt(f12, f0);
                         (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, 32))));
                         v1 = v1 + 0x3Fu;
                         (a0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(a1) < (int64_t)(int32_t)0) ? 1 : 0));
@@ -88708,7 +88708,7 @@ inline RetVF gamecore_sub_01462340(uint64_t a0, uint64_t a1, uint64_t a2, uint32
                         (s0 = (uint32_t)((int32_t)(Z2_SRA32((int32_t)v0, 5))));
                         v1 = s0 << 5;
                         {
-                            const bool c = (fcr31 & 0x800000u) == 0u;
+                            const bool c = !fcc;
                             (s0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)a1, v1))));
                             if (!c)
                             {
@@ -88720,16 +88720,16 @@ inline RetVF gamecore_sub_01462340(uint64_t a0, uint64_t a1, uint64_t a2, uint32
                                     uint32_t bits = at;
                                     std::memcpy(&f1, &bits, sizeof(bits));
                                 }
-                                f6 = pf::div(fcr31, f0, f7);
+                                f6 = pf::divq(f0, f7);
                                 f0 = ((float)(f6));
-                                fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                if ((fcr31 & 0x800000u) == 0u)
+                                fcc = pf::le(f0, f1);
+                                if (!fcc)
                                 {
                                     f0 = ((float)(f1));
                                 }
                                 f1 = 0.0f;
-                                fcr31 = (pf::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                if ((fcr31 & 0x800000u) == 0u)
+                                fcc = pf::le(f1, f0);
+                                if (!fcc)
                                 {
                                     f0 = ((float)(f1));
                                 }
@@ -89063,7 +89063,7 @@ inline RetVF setFogImmediate(uint64_t sp)
     uint64_t s1 = 0;
     uint64_t s2 = 0;
     uint64_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967248))));
     (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 18392))));
@@ -89355,8 +89355,8 @@ inline RetVF setFogImmediate(uint64_t sp)
             f0 = pf::add(f0, f2);
             f13 = ((float)(f13) * (float)(f5));
             f12 = ((float)(f12) * (float)(f3));
-            f13 = pf::div(fcr31, f13, f4);
-            f12 = pf::div(fcr31, f12, f4);
+            f13 = pf::divq(f13, f4);
+            f12 = pf::divq(f12, f4);
             f13 = pf::addFinite(f13, f0);
             f13 = pf::mul(f13, f6);
             v0 = graphSetFogParam(a0, a1, a2, a3, sp, f12, f13);
@@ -89436,7 +89436,7 @@ inline uint64_t manager_sub_010F6B60(uint64_t a0, uint64_t a1, uint64_t a2, uint
     uint64_t s1 = 0;
     uint64_t s2 = 0;
     uint64_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf4 = io_vf4;
     a4::vec4 vf5 = io_vf5;
@@ -89645,7 +89645,7 @@ L_10f6bd8:;
             uint32_t bits = at;
             std::memcpy(&f1, &bits, sizeof(bits));
         }
-        f2 = pf::div(fcr31, f2, f3);
+        f2 = pf::divq(f2, f3);
         f0 = S4551{(uint32_t)s2}.f32_0024();
         a3xw0 = true;
         f1 = pf::subFinite(f1, f2);
@@ -89669,8 +89669,8 @@ L_10f6bd8:;
         f2 = S4551{(uint32_t)s2}.f32_0048();
         f0 = S4552{(uint32_t)s3}.f32_001c();
         a3xw0 = true;
-        fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f0, f2);
+        if (!fcc)
         {
             (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
             goto L_10f6d2c;
@@ -91178,7 +91178,7 @@ inline float GAMEUTIL_get_velocity_by_diff_move3D(uint32_t a0, uint32_t a1, floa
     float f0 = 0.0f;
     float f1 = 0.0f;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -91187,9 +91187,9 @@ inline float GAMEUTIL_get_velocity_by_diff_move3D(uint32_t a0, uint32_t a1, floa
     float vq = io_vq;
     uint16_t vstat = io_vstat;
     f1 = z2f::flt(0u);
-    fcr31 = (pf::eq(f13, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f13, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f12));
         if (!c)
         {
@@ -91230,7 +91230,7 @@ inline float GAMEUTIL_get_velocity_by_diff_move3D(uint32_t a0, uint32_t a1, floa
                 (v0 = (uint32_t)((int32_t)(bits)));
             }
             f0 = z2f::flt(v0);
-            f0 = pf::div(fcr31, f0, f13);
+            f0 = pf::divq(f0, f13);
         }
     }
     io_vf5 = vf5;
@@ -91249,26 +91249,26 @@ inline float GAMEUTIL_get_move_limit_position(uint64_t a0, float f12, float f13,
     float f0 = 0.0f;
     float f1 = 0.0f;
     float f2 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f2 = pf::sub(f13, f12);
     f0 = 0.0f;
-    fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f2, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = pf::mul(f14, f15);
         if (!c)
         {
             f0 = (-(float)(f2));
-            fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::le(f0, f1);
+            if (fcc)
             {
                 goto L_107fc8c;
             }
             goto L_107fcc8;
         }
     }
-    fcr31 = (pf::le(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::le(f2, f1);
+    if (!fcc)
     {
         goto L_107fcc8;
     }
@@ -91279,16 +91279,16 @@ L_107fc8c:;
         return f0;
     }
     f0 = 0.0f;
-    fcr31 = (pf::eq(f15, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::eq(f15, f0);
+    if (fcc)
     {
         S2715{(uint32_t)a0}.f32_0000(f14);
         f0 = ((float)(f13));
         return f0;
     }
-    f14 = pf::div(fcr31, f2, f15);
-    fcr31 = (pf::lt(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    f14 = pf::divq(f2, f15);
+    fcc = pf::lt(f14, f0);
+    if (fcc)
     {
         f14 = (-(float)(f14));
     }
@@ -91301,8 +91301,8 @@ L_107fcc8:;
         S2715{(uint32_t)a0}.f32_0000(f14);
     }
     f0 = 0.0f;
-    fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f0, f2);
+    if (!fcc)
     {
         f0 = pf::sub(f12, f1);
         return f0;
@@ -91320,7 +91320,7 @@ inline RetVF GAMEUTIL_get_move_limit_position3D(uint32_t a0, uint64_t a1, uint32
     float f2 = 0.0f;
     uint64_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -91365,8 +91365,8 @@ inline RetVF GAMEUTIL_get_move_limit_position3D(uint32_t a0, uint64_t a1, uint32
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     f0 = ((float)(f2) * (float)(f2));
-    fcr31 = (pf::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::le(f1, f0);
+    if (fcc)
     {
         do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
         {
@@ -91379,8 +91379,8 @@ inline RetVF GAMEUTIL_get_move_limit_position3D(uint32_t a0, uint64_t a1, uint32
             }
         }
         f0 = z2f::flt(0u);
-        fcr31 = (pf::eq(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::eq(f13, f0);
+        if (fcc)
         {
             arena::stb<uint32_t>((uint32_t)a1, 0, z2f::bits(f12));
             (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
@@ -91426,14 +91426,14 @@ inline RetVF GAMEUTIL_get_move_limit_position3D(uint32_t a0, uint64_t a1, uint32
             uint32_t bits = (uint32_t)v0;
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        f12 = pf::div(fcr31, f0, f13);
+        f12 = pf::divq(f0, f13);
         arena::stb<uint32_t>((uint32_t)a1, 0, z2f::bits(f12));
         (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
     }
     else
     {
-        f0 = pf::sqrt(fcr31, f1);
-        f0 = pf::div(fcr31, f2, f0);
+        f0 = pf::sqrtq(f1);
+        f0 = pf::divq(f2, f0);
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 32))));
         a2 = z2f::bits(f0);
         vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
@@ -92414,26 +92414,26 @@ inline float GAMEUTIL_get_dist_ratio_by_dist_squ(float f12, float f13, float f14
     float f0 = 0.0f;
     float f1 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = pf::mul(f13, f13);
     f0 = z2f::flt(0u);
-    fcr31 = (pf::le(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::le(f12, f1);
+    if (fcc)
     {
         return f0;
     }
     f1 = pf::mul(f14, f14);
     at = 0x3F800000u;
     f0 = z2f::flt(at);
-    fcr31 = (pf::le(f1, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::le(f1, f12);
+    if (fcc)
     {
         return f0;
     }
-    f0 = pf::sqrt(fcr31, f12);
+    f0 = pf::sqrtq(f12);
     f1 = pf::sub(f14, f13);
     f0 = pf::sub(f0, f13);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     return f0;
     __builtin_unreachable();
 }
@@ -95313,7 +95313,7 @@ inline float manager_sub_010BA688(S3665 a0, float f12, float f13, float f14)
     float f5 = 0.0f;
     float f6 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3C8E0000u;
     at = at | 0xFA35u;
     f0 = z2f::flt(at);
@@ -95328,9 +95328,9 @@ inline float manager_sub_010BA688(S3665 a0, float f12, float f13, float f14)
     f3 = pf::mul(f3, f0);
     f4 = ((float)(f1));
     f2 = pf::mul(f2, f0);
-    fcr31 = (pf::lt(f12, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f12, f4);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f1 = ((float)(f6));
         if (!c)
         {
@@ -95338,10 +95338,10 @@ inline float manager_sub_010BA688(S3665 a0, float f12, float f13, float f14)
             f4 = pf::add(f12, f0);
         }
     }
-    fcr31 = (pf::lt(f13, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f13, f2);
+    if (fcc)
     {
-        f1 = pf::div(fcr31, f13, f2);
+        f1 = pf::divq(f13, f2);
         at = 0x3F800000u;
         f0 = z2f::flt(at);
         f0 = pf::subFinite(f0, f1);
@@ -95349,8 +95349,8 @@ inline float manager_sub_010BA688(S3665 a0, float f12, float f13, float f14)
         f0 = ((float)(f0) * (float)(f3));
         f1 = pf::addFinite(f1, f0);
     }
-    fcr31 = (pf::lt(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f4);
+    if (fcc)
     {
         f4 = ((float)(f1));
         f0 = ((float)(f4));
@@ -96819,17 +96819,17 @@ inline float GameLightCalcImpact(S4572 a0, float f12)
     float f2 = 0.0f;
     float f3 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = a0.f32_0028();
     at = 0x3F800000u;
     f0 = z2f::flt(at);
-    f12 = pf::div(fcr31, f12, f1);
+    f12 = pf::divq(f12, f1);
     f3 = a0.f32_0040();
     f2 = z2f::flt(0u);
     f0 = pf::subFinite(f0, f12);
     f0 = pf::mul(f3, f0);
-    fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f0, f2);
+    if (fcc)
     {
         f0 = (-(float)(f0));
         return f0;
@@ -96846,7 +96846,7 @@ inline RetVF GlobalLightCalcOutSideParam(uint64_t a0, uint32_t sp, a4::vec4 & io
     uint64_t v0 = 0;
     uint32_t v1 = 0;
     uint64_t a1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -96854,9 +96854,9 @@ inline RetVF GlobalLightCalcOutSideParam(uint64_t a0, uint32_t sp, a4::vec4 & io
     (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
     f1 = S4579{(uint32_t)a1}.f32_00f0();
     f0 = S4579{(uint32_t)a1}.f32_00f4();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         sp = sp - 0x20u;
         if (!c)
         {
@@ -96864,8 +96864,8 @@ inline RetVF GlobalLightCalcOutSideParam(uint64_t a0, uint32_t sp, a4::vec4 & io
         }
     }
     f0 = S4579{(uint32_t)a1}.f32_00f8();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f1 = ((float)(f0));
     }
@@ -96933,7 +96933,7 @@ inline RetVF GlobalLightCalcOutSideParam(uint64_t a0, uint32_t sp, a4::vec4 & io
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
-    f0 = pf::sqrt(fcr31, f0);
+    f0 = pf::sqrtq(f0);
     arena::stb<uint32_t>((uint32_t)a1, 308, z2f::bits(f0));
     f0 = ((float)(f1));
     arena::stb<uint32_t>((uint32_t)a1, 280, z2f::bits(f1));
@@ -98392,7 +98392,7 @@ inline RetVF GetScriptAnimationObjResourcePlayTime(uint32_t a0, uint64_t & io_h4
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint64_t h4 = io_h4;
     v0 = S4844{(uint32_t)a0}.u8_0008();
     a0 = a0 + 0x20u;
@@ -98453,7 +98453,7 @@ inline RetVF GetScriptAnimationObjResourcePlayTime(uint32_t a0, uint64_t & io_h4
         f0 = ((float)(int32_t)(tmp));
     }
     f0 = pf::mul(f0, f1);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     io_h4 = h4;
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
@@ -98488,7 +98488,7 @@ inline RetVF GetMotionResourceTime(S4849 a0, float f12)
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = a0.u32_0004();
     at = 0x3F800000u;
     f2 = z2f::flt(at);
@@ -98527,7 +98527,7 @@ inline RetVF GetMotionResourceTime(S4849 a0, float f12)
     at = 0x3F800000u;
     f1 = z2f::flt(at);
     v0 = (uint32_t)(int16_t)a0.u16_0004();
-    f1 = pf::div(fcr31, f1, f12);
+    f1 = pf::divq(f1, f12);
     v0 = v0 - 1u;
     f0 = z2f::flt(v0);
     {
@@ -98536,7 +98536,7 @@ inline RetVF GetMotionResourceTime(S4849 a0, float f12)
         f0 = ((float)(int32_t)(tmp));
     }
     f0 = pf::mul(f0, f1);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
@@ -100104,7 +100104,7 @@ inline RetVF GetPlaneGlobalYFittingPoint(S5449 a0, S5450 a1, S5451 a2, uint64_t 
     float f3 = 0.0f;
     float f4 = 0.0f;
     uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint64_t h2 = io_h2;
     do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2.a, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
     arena::stq((uint32_t)(Z2_ADD32(a0.a, 0)) & ~0xFu, a4::mk128(h2, v0));
@@ -100119,7 +100119,7 @@ inline RetVF GetPlaneGlobalYFittingPoint(S5449 a0, S5450 a1, S5451 a2, uint64_t 
     f0 = pf::addFinite(f0, f1);
     f0 = pf::add(f0, f3);
     f0 = (-(float)(f0));
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     a0.f32_0004(f0);
     io_h2 = h2;
     return RetVF{(uint64_t)v0, f0};
@@ -100134,7 +100134,7 @@ inline float GetYDifferenceOfPlaneXZProjection(S5460 a0, S5461 a1)
     float f2 = 0.0f;
     float f3 = 0.0f;
     float f4 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f2 = a1.f32_0000();
     f3 = a1.f32_0008();
     f0 = a0.f32_0000();
@@ -100147,7 +100147,7 @@ inline float GetYDifferenceOfPlaneXZProjection(S5460 a0, S5461 a1)
     f0 = pf::addFinite(f0, f1);
     f0 = pf::add(f0, f4);
     f0 = (-(float)(f0));
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     f0 = pf::sub(f0, f3);
     return f0;
     __builtin_unreachable();
@@ -100343,7 +100343,7 @@ inline float GetCrossPositionOf3Plane(S5491 a0, S5492 a1, S5493 a2, S5494 a3)
     float f15 = 0.0f;
     float f16 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f9 = a2.f32_0004();
     f4 = a3.f32_0008();
     f6 = a3.f32_0004();
@@ -100382,7 +100382,7 @@ inline float GetCrossPositionOf3Plane(S5491 a0, S5492 a1, S5493 a2, S5494 a3)
     f6 = pf::subFinite(f6, f9);
     f5 = pf::mul(f5, f12);
     f1 = pf::subFinite(f1, f7);
-    f3 = pf::div(fcr31, f15, f3);
+    f3 = pf::divq(f15, f3);
     f8 = pf::mul(f8, f6);
     f11 = pf::mul(f11, f13);
     f1 = pf::subFinite(f1, f8);
@@ -100514,7 +100514,7 @@ inline RetVF CheckEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, uint32_t 
     uint64_t v0 = 0;
     uint32_t v1 = 0;
     uint64_t a3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -100533,12 +100533,12 @@ inline RetVF CheckEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, uint32_t 
     (a3 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
     f1 = a2.f32_0004();
     f2 = a2.f32_0000();
-    f0 = pf::div(fcr31, f3, f0);
+    f0 = pf::divq(f3, f0);
     arena::stb<uint32_t>(sp, 44, 0u);
-    f2 = pf::div(fcr31, f3, f2);
+    f2 = pf::divq(f3, f2);
     arena::stb<uint32_t>(sp, 40, z2f::bits(f0));
     (v0 = (uint64_t)(arena::ldb<uint64_t>(sp, 40)));
-    f1 = pf::div(fcr31, f3, f1);
+    f1 = pf::divq(f3, f1);
     arena::stb<uint64_t>(sp, 24, v0);
     arena::stb<uint32_t>(sp, 32, z2f::bits(f2));
     arena::stb<uint32_t>(sp, 36, z2f::bits(f1));
@@ -100600,9 +100600,9 @@ inline RetVF CheckEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, uint32_t 
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
-    fcr31 = (pf::le(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f0, f3);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
         if (!c)
         {
@@ -102663,7 +102663,7 @@ inline float SetViewContext(S6159 a0, uint32_t a1, uint32_t a2, float f12, float
 {
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f0 = z2f::flt(a1);
     {
         int32_t tmp;
@@ -102681,7 +102681,7 @@ inline float SetViewContext(S6159 a0, uint32_t a1, uint32_t a2, float f12, float
     a0.f32_0024(f13);
     a0.f32_0028(f14);
     a0.f32_002c(f15);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     a0.u32_0000(a1);
     a0.u32_0004(a2);
     a0.f32_0008(f0);
@@ -104856,7 +104856,7 @@ inline uint32_t SetSeamlessZFogDist(uint64_t a0, uint64_t a1)
     uint64_t t0 = 0;
     uint32_t t1 = 0;
     uint32_t t2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = g::a_01460000;
     (t0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
     t2 = v0 + 0x5E5Cu;
@@ -104913,7 +104913,7 @@ inline uint32_t SetSeamlessZFogDist(uint64_t a0, uint64_t a1)
     g::u32_01465ef4(v0);
     f0 = pf::addFinite(f0, f1);
     f0 = pf::sub(f0, f2);
-    f0 = pf::div(fcr31, f0, f4);
+    f0 = pf::divq(f0, f4);
     g::f32_011e3eec(f0);
     return v0;
     __builtin_unreachable();
@@ -104946,7 +104946,7 @@ inline RetVF getStageChipIDReal(S7218 a0, S7219 a1, S7220 a2)
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = a0.f32_0000();
     v0 = g::a_01460000;
     v0 = v0 + 0x5E80u;
@@ -104954,7 +104954,7 @@ inline RetVF getStageChipIDReal(S7218 a0, S7219 a1, S7220 a2)
     f2 = g::f32_01465ed0();
     f0 = g::f32_01465ec0();
     f1 = pf::sub(f1, f2);
-    f1 = pf::div(fcr31, f1, f0);
+    f1 = pf::divq(f1, f0);
     {
         int32_t tmp = pf::cvtw(f1);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -104965,7 +104965,7 @@ inline RetVF getStageChipIDReal(S7218 a0, S7219 a1, S7220 a2)
     f0 = (-(float)(f0));
     f1 = g::f32_01465ec4();
     f0 = pf::sub(f0, f2);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     {
         int32_t tmp = pf::cvtw(f0);
         std::memcpy(&f1, &tmp, sizeof(tmp));
@@ -104985,7 +104985,7 @@ inline RetVF getStageChipIDWithOffset(S7221 a0, S7222 a1, S7223 a2, S7224 a3, S7
     float f4 = 0.0f;
     float f5 = 0.0f;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f2 = a0.f32_0008();
     v0 = g::a_01460000;
     f1 = a0.f32_0000();
@@ -104998,8 +104998,8 @@ inline RetVF getStageChipIDWithOffset(S7221 a0, S7222 a1, S7223 a2, S7224 a3, S7
     f3 = g::f32_01465ec0();
     f2 = pf::sub(f2, f0);
     f1 = pf::sub(f1, f5);
-    f2 = pf::div(fcr31, f2, f4);
-    f1 = pf::div(fcr31, f1, f3);
+    f2 = pf::divq(f2, f4);
+    f1 = pf::divq(f1, f3);
     {
         int32_t tmp = pf::cvtw(f1);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -105037,7 +105037,7 @@ inline RetVF getStageNormalizePosition(S7226 a0, S7227 a1, S7228 a2)
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = a0.f32_0000();
     v0 = g::a_01460000;
     v0 = v0 + 0x5E80u;
@@ -105045,14 +105045,14 @@ inline RetVF getStageNormalizePosition(S7226 a0, S7227 a1, S7228 a2)
     f2 = g::f32_01465ed0();
     f0 = g::f32_01465ec0();
     f1 = pf::sub(f1, f2);
-    f1 = pf::div(fcr31, f1, f0);
+    f1 = pf::divq(f1, f0);
     a1.f32_0000(f1);
     f0 = a0.f32_0008();
     f2 = g::f32_01465ed4();
     f0 = (-(float)(f0));
     f1 = g::f32_01465ec4();
     f0 = pf::sub(f0, f2);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     a2.f32_0000(f0);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
@@ -105066,7 +105066,7 @@ inline RetVF getCameraPosOnMap(S7229 a0, S7230 a1)
     float f2 = 0.0f;
     uint32_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v1 = g::a_01460000;
     v0 = g::a_01460000;
     v1 = v1 + 0x5990u;
@@ -105081,7 +105081,7 @@ inline RetVF getCameraPosOnMap(S7229 a0, S7230 a1)
     f2 = g::f32_01465ed0();
     f0 = (-(float)(f0));
     f0 = pf::mul(f0, f1);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     a0.f32_0000(f0);
     f1 = g::f32_01465998();
     f0 = g::f32_01465eac();
@@ -105093,7 +105093,7 @@ inline RetVF getCameraPosOnMap(S7229 a0, S7230 a1)
     f2 = g::f32_01465ed4();
     f1 = (-(float)(f1));
     f1 = pf::mul(f1, f0);
-    f1 = pf::div(fcr31, f1, f2);
+    f1 = pf::divq(f1, f2);
     a1.f32_0000(f1);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
@@ -105113,7 +105113,7 @@ inline RetVF getSeamlessStageCenter(S7231 a0, uint32_t a1)
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f2 = S7232{(uint32_t)a1}.f32_0000();
     v1 = g::a_01460000;
     v1 = v1 + 0x5E80u;
@@ -105129,8 +105129,8 @@ inline RetVF getSeamlessStageCenter(S7231 a0, uint32_t a1)
     f4 = z2f::flt(at);
     f1 = pf::sub(f1, f5);
     f6 = pf::mul(f3, f4);
-    f2 = pf::div(fcr31, f2, f3);
-    f1 = pf::div(fcr31, f1, f0);
+    f2 = pf::divq(f2, f3);
+    f1 = pf::divq(f1, f0);
     {
         int32_t tmp = pf::cvtw(f2);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -105580,7 +105580,7 @@ inline RetVF getStageChipIDFloat(S7247 a0, S7248 a1, S7249 a2)
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = a0.f32_0000();
     v0 = g::a_01460000;
     v0 = v0 + 0x5E80u;
@@ -105588,14 +105588,14 @@ inline RetVF getStageChipIDFloat(S7247 a0, S7248 a1, S7249 a2)
     f2 = g::f32_01465ed0();
     f0 = g::f32_01465ec0();
     f1 = pf::sub(f1, f2);
-    f1 = pf::div(fcr31, f1, f0);
+    f1 = pf::divq(f1, f0);
     a1.f32_0000(f1);
     f0 = a0.f32_0008();
     f2 = g::f32_01465ed4();
     f0 = (-(float)(f0));
     f1 = g::f32_01465ec4();
     f0 = pf::sub(f0, f2);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     a2.f32_0000(f0);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
@@ -106402,7 +106402,7 @@ inline RetVF GetBossPartsDamage(S7508 a0, uint32_t a1)
     uint32_t v1 = 0;
     uint32_t a2 = 0;
     uint32_t a3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = a1 << 1;
     a3 = a0.u32_0010();
     v0 = v0 + a1;
@@ -106417,7 +106417,7 @@ inline RetVF GetBossPartsDamage(S7508 a0, uint32_t a1)
     f1 = a0.f32_0068();
     f0 = z2f::flt(arena::ldb<uint32_t>(v0, 28));
     f0 = pf::sub(f0, f2);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
@@ -106947,7 +106947,7 @@ inline RetVF gamecore_sub_01394F18(uint64_t *xo)
     uint32_t a0 = 0;
     uint32_t a1 = 0;
     uint32_t a2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     {
         const uint32_t _dynInsn = g::u32_01394f18();
         const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
@@ -106999,32 +106999,32 @@ inline RetVF gamecore_sub_01394F18(uint64_t *xo)
         std::memcpy(&tmp, &f2, sizeof(tmp));
         f2 = ((float)(int32_t)(tmp));
     }
-    f1 = pf::div(fcr31, f1, f4);
-    f0 = pf::div(fcr31, f0, f4);
+    f1 = pf::divq(f1, f4);
+    f0 = pf::divq(f0, f4);
     f12 = pf::subFinite(f1, f8);
     f11 = (-(float)(f12));
-    f2 = pf::div(fcr31, f2, f4);
+    f2 = pf::divq(f2, f4);
     f0 = pf::subFinite(f0, f8);
     f1 = ((float)(f11) * (float)(f11));
     f6 = (-(float)(f0));
-    f3 = pf::div(fcr31, f3, f4);
+    f3 = pf::divq(f3, f4);
     f2 = pf::subFinite(f2, f8);
     f0 = ((float)(f6) * (float)(f6));
     f7 = (-(float)(f2));
     f1 = pf::addFinite(f1, f0);
     f3 = pf::subFinite(f3, f8);
-    fcr31 = (pf::lt(f1, f5)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f5);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f10 = (-(float)(f3));
         if (c)
         {
-            f0 = pf::sqrt(fcr31, f1);
-            f1 = pf::div(fcr31, f8, f0);
-            fcr31 = (pf::lt(f8, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            f0 = pf::sqrtq(f1);
+            f1 = pf::divq(f8, f0);
+            fcc = pf::lt(f8, f0);
             f2 = pf::mul(f6, f1);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f1 = pf::mul(f11, f1);
                 if (c)
                 {
@@ -107042,43 +107042,43 @@ inline RetVF gamecore_sub_01394F18(uint64_t *xo)
 L_1395010:;
     f0 = z2f::flt(0u);
     f4 = ((float)(f1));
-    fcr31 = (pf::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f4, f0);
+    if (fcc)
     {
         f4 = (-(float)(f4));
     }
     f5 = ((float)(f2));
-    fcr31 = (pf::lt(f5, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f5, f0);
+    if (fcc)
     {
         f5 = (-(float)(f5));
     }
-    fcr31 = (pf::lt(f11, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f11, f0);
     at = 0x3ECC0000u;
     at = at | 0xCCCCu;
     f0 = z2f::flt(at);
     f9 = pf::mul(f5, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f2 = pf::mul(f4, f0);
         if (!c)
         {
-            fcr31 = (pf::lt(f12, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f12, f2);
         }
         else
         {
-            fcr31 = (pf::lt(f11, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f11, f2);
         }
     }
-    if (!((fcr31 & 0x800000u) != 0u))
+    if (!fcc)
     {
         f0 = z2f::flt(0u);
         f1 = pf::sub(f4, f2);
         at = 0xBF800000u;
         f8 = z2f::flt(at);
-        fcr31 = (pf::lt(f11, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        f1 = pf::div(fcr31, f4, f1);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f11, f0);
+        f1 = pf::divq(f4, f1);
+        if (fcc)
         {
             f0 = (-(float)(f11));
         }
@@ -107086,7 +107086,7 @@ L_1395010:;
         {
             at = 0x3F800000u;
             f8 = z2f::flt(at);
-            if ((fcr31 & 0x800000u) != 0u)
+            if (fcc)
             {
                 f0 = (-(float)(f11));
             }
@@ -107108,29 +107108,29 @@ L_1395010:;
     }
 L_13950c4:;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f6, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f6, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f11 = ((float)(f1));
         if (!c)
         {
             f0 = (-(float)(f6));
-            fcr31 = (pf::lt(f0, f9)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f9);
         }
         else
         {
-            fcr31 = (pf::lt(f6, f9)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f6, f9);
         }
     }
-    if (!((fcr31 & 0x800000u) != 0u))
+    if (!fcc)
     {
         f0 = z2f::flt(0u);
         f1 = pf::sub(f5, f9);
         at = 0xBF800000u;
         f2 = z2f::flt(at);
-        fcr31 = (pf::lt(f6, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        f1 = pf::div(fcr31, f5, f1);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f6, f0);
+        f1 = pf::divq(f5, f1);
+        if (fcc)
         {
             f0 = (-(float)(f6));
         }
@@ -107138,7 +107138,7 @@ L_13950c4:;
         {
             at = 0x3F800000u;
             f2 = z2f::flt(at);
-            if ((fcr31 & 0x800000u) != 0u)
+            if (fcc)
             {
                 f0 = (-(float)(f6));
             }
@@ -107167,17 +107167,17 @@ L_1395150:;
     f2 = z2f::flt(at);
     f1 = pf::mul(f7, f7);
     f0 = pf::addFinite(f0, f1);
-    fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f0, f2);
+    if (!fcc)
     {
-        f0 = pf::sqrt(fcr31, f0);
+        f0 = pf::sqrtq(f0);
         at = 0x3F800000u;
         f1 = z2f::flt(at);
-        f2 = pf::div(fcr31, f1, f0);
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        f2 = pf::divq(f1, f0);
+        fcc = pf::lt(f1, f0);
         f5 = pf::mul(f7, f2);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f1 = pf::mul(f10, f2);
             if (c)
             {
@@ -107194,43 +107194,43 @@ L_1395150:;
 L_13951b8:;
     f0 = z2f::flt(0u);
     f4 = ((float)(f1));
-    fcr31 = (pf::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f4, f0);
+    if (fcc)
     {
         f4 = (-(float)(f4));
     }
-    fcr31 = (pf::lt(f5, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f5, f0);
+    if (fcc)
     {
         f5 = (-(float)(f5));
     }
-    fcr31 = (pf::lt(f10, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f10, f0);
     at = 0x3ECC0000u;
     at = at | 0xCCCCu;
     f0 = z2f::flt(at);
     f9 = pf::mul(f5, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f3 = pf::mul(f4, f0);
         if (!c)
         {
             f0 = (-(float)(f10));
-            fcr31 = (pf::lt(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f3);
         }
         else
         {
-            fcr31 = (pf::lt(f10, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f10, f3);
         }
     }
-    if (!((fcr31 & 0x800000u) != 0u))
+    if (!fcc)
     {
         f0 = z2f::flt(0u);
         f1 = pf::sub(f4, f3);
         at = 0xBF800000u;
         f8 = z2f::flt(at);
-        fcr31 = (pf::lt(f10, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        f1 = pf::div(fcr31, f4, f1);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f10, f0);
+        f1 = pf::divq(f4, f1);
+        if (fcc)
         {
             f0 = (-(float)(f10));
         }
@@ -107238,7 +107238,7 @@ L_13951b8:;
         {
             at = 0x3F800000u;
             f8 = z2f::flt(at);
-            if ((fcr31 & 0x800000u) != 0u)
+            if (fcc)
             {
                 f0 = (-(float)(f10));
             }
@@ -107260,29 +107260,29 @@ L_13951b8:;
     }
 L_139526c:;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f7, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f7, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f10 = ((float)(f1));
         if (!c)
         {
             f0 = (-(float)(f7));
-            fcr31 = (pf::lt(f0, f9)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f9);
         }
         else
         {
-            fcr31 = (pf::lt(f7, f9)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f7, f9);
         }
     }
-    if (!((fcr31 & 0x800000u) != 0u))
+    if (!fcc)
     {
         f0 = z2f::flt(0u);
         f1 = pf::sub(f5, f9);
         at = 0xBF800000u;
         f2 = z2f::flt(at);
-        fcr31 = (pf::lt(f7, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        f1 = pf::div(fcr31, f5, f1);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f7, f0);
+        f1 = pf::divq(f5, f1);
+        if (fcc)
         {
             f0 = (-(float)(f7));
         }
@@ -107290,7 +107290,7 @@ L_139526c:;
         {
             at = 0x3F800000u;
             f2 = z2f::flt(at);
-            if ((fcr31 & 0x800000u) != 0u)
+            if (fcc)
             {
                 f0 = (-(float)(f7));
             }
@@ -107493,9 +107493,9 @@ L_13952f8:;
         return RetVF{(uint64_t)z2f::sx64(v0), f0};
     }
     f0 = z2f::flt(0u);
-    fcr31 = (pf::eq(f11, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f11, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = 0u;
         if (c)
         {
@@ -107508,8 +107508,8 @@ L_13952f8:;
             return RetVF{(uint64_t)z2f::sx64(v0), f0};
         }
     }
-    fcr31 = (pf::eq(f6, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::eq(f6, f0);
+    if (!fcc)
     {
         if (xo)
         {
@@ -107519,8 +107519,8 @@ L_13952f8:;
         }
         return RetVF{(uint64_t)z2f::sx64(v0), f0};
     }
-    fcr31 = (pf::eq(f10, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::eq(f10, f0);
+    if (!fcc)
     {
         if (xo)
         {
@@ -107530,9 +107530,9 @@ L_13952f8:;
         }
         return RetVF{(uint64_t)z2f::sx64(v0), f0};
     }
-    fcr31 = (pf::eq(f7, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f7, f0);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         v0 = 1u;
         if (c)
         {
@@ -107579,7 +107579,7 @@ inline uint64_t gamecore_sub_01398678(uint32_t a0, uint64_t a2, uint32_t sp, con
     uint32_t s0 = 0;
     uint32_t t8 = 0;
     uint32_t t9 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -107662,8 +107662,8 @@ inline uint64_t gamecore_sub_01398678(uint32_t a0, uint64_t a2, uint32_t sp, con
                                 uint32_t bits = (uint32_t)v0;
                                 std::memcpy(&f0, &bits, sizeof(bits));
                             }
-                            fcr31 = (pf::lt(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                            if ((fcr31 & 0x800000u) == 0u)
+                            fcc = pf::lt(f0, f4);
+                            if (!fcc)
                             {
                                 (a3 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a2, 288))));
                             }
@@ -107727,15 +107727,15 @@ inline uint64_t gamecore_sub_01398678(uint32_t a0, uint64_t a2, uint32_t sp, con
                                         arena::stq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu, a4v::castps_si128(vf10));
                                         f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 132));
                                         f1 = z2f::flt(arena::ldb<uint32_t>(sp, 24));
-                                        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                        if ((fcr31 & 0x800000u) == 0u)
+                                        fcc = pf::lt(f0, f1);
+                                        if (!fcc)
                                         {
                                             a3 = a3 - 1u;
                                         }
                                         else
                                         {
-                                            fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                            if ((fcr31 & 0x800000u) == 0u)
+                                            fcc = pf::lt(f1, f2);
+                                            if (!fcc)
                                             {
                                                 a3 = a3 - 1u;
                                             }
@@ -107758,15 +107758,15 @@ inline uint64_t gamecore_sub_01398678(uint32_t a0, uint64_t a2, uint32_t sp, con
                                                     std::memcpy(&f1, &bits, sizeof(bits));
                                                 }
                                                 f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 128));
-                                                fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                if ((fcr31 & 0x800000u) == 0u)
+                                                fcc = pf::lt(f1, f0);
+                                                if (!fcc)
                                                 {
                                                     a3 = a3 - 1u;
                                                 }
                                                 else
                                                 {
-                                                    f0 = pf::div(fcr31, f0, f1);
-                                                    f0 = pf::sqrt(fcr31, f0);
+                                                    f0 = pf::divq(f0, f1);
+                                                    f0 = pf::sqrtq(f0);
                                                     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
                                                     t0 = z2f::bits(f0);
                                                     vf6 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
@@ -107854,8 +107854,8 @@ inline uint64_t gamecore_sub_01398678(uint32_t a0, uint64_t a2, uint32_t sp, con
                                 uint32_t bits = (uint32_t)v0;
                                 std::memcpy(&f0, &bits, sizeof(bits));
                             }
-                            fcr31 = (pf::lt(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                            if ((fcr31 & 0x800000u) == 0u)
+                            fcc = pf::lt(f0, f4);
+                            if (!fcc)
                             {
                                 t2 = t2 - 1u;
                             }
@@ -107972,32 +107972,32 @@ inline float setbar(S7789 a0, float f12)
     float f3 = 0.0f;
     float f4 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f0 = a0.f32_0048();
-    fcr31 = (pf::eq(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::eq(f0, f12);
+    if (fcc)
     {
         return f0;
     }
     f1 = a0.f32_0040();
     a0.f32_0048(f12);
-    fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f12, f1);
     f4 = ((float)(f1));
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         a0.f32_0044(f1);
         if (!c)
         {
             f0 = z2f::flt(0u);
-            fcr31 = (pf::lt(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f12);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f3 = a0.f32_0038();
                 if (!c)
                 {
                     f0 = pf::sub(f1, f12);
                     f1 = a0.f32_0030();
-                    f0 = pf::div(fcr31, f0, f3);
+                    f0 = pf::divq(f0, f3);
                     f0 = pf::mul(f0, f1);
                     a0.f32_004c(f0);
                 }
@@ -108008,7 +108008,7 @@ inline float setbar(S7789 a0, float f12)
             f1 = pf::sub(f4, f12);
             at = 0x3F800000u;
             f2 = z2f::flt(at);
-            f1 = pf::div(fcr31, f1, f3);
+            f1 = pf::divq(f1, f3);
             f1 = pf::mul(f1, f0);
             f1 = pf::addFinite(f1, f2);
             a0.f32_0054(f1);
@@ -108110,12 +108110,12 @@ inline RetVF Update_TimeFloatInter(S7792 a0)
     float f6 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f6 = z2f::flt(0u);
     f0 = a0.f32_0010();
-    fcr31 = (pf::lt(f6, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f6, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = g::a_01460000;
         if (c)
         {
@@ -108131,14 +108131,14 @@ inline RetVF Update_TimeFloatInter(S7792 a0)
     f2 = a0.f32_0004();
     f0 = pf::sub(f4, f1);
     a0.f32_0010(f1);
-    fcr31 = (pf::le(f1, f6)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    f0 = pf::div(fcr31, f0, f4);
+    fcc = pf::le(f1, f6);
+    f0 = pf::divq(f0, f4);
     f3 = pf::subFinite(f3, f0);
     f0 = pf::mul(f5, f0);
     f2 = pf::mul(f2, f3);
     f0 = pf::addFinite(f0, f2);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         a0.f32_000c(f0);
         if (c)
         {
@@ -108501,7 +108501,7 @@ inline RetVF CalcFootPos(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, a4:
     float f1 = 0.0f;
     uint64_t v0 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf4 = io_vf4;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -108561,7 +108561,7 @@ inline RetVF CalcFootPos(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, a4:
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     f0 = (-(float)(f0));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
     vf4 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
     t0 = z2f::bits(f0);
@@ -108597,7 +108597,7 @@ inline RetVF CalcDistancePointAnd2Point(uint32_t a0, uint32_t a1, uint32_t a2, u
     uint64_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf4 = io_vf4;
     a4::vec4 vf5 = io_vf5;
@@ -108675,14 +108675,14 @@ inline RetVF CalcDistancePointAnd2Point(uint32_t a0, uint32_t a1, uint32_t a2, u
     at = 0xBF800000u;
     f0 = z2f::flt(at);
     f2 = 0.0f;
-    f3 = pf::div(fcr31, f1, f3);
-    fcr31 = (pf::lt(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) != 0u))
+    f3 = pf::divq(f1, f3);
+    fcc = pf::lt(f3, f2);
+    if (!fcc)
     {
         at = 0x3F800000u;
         f1 = z2f::flt(at);
-        fcr31 = (pf::lt(f1, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) != 0u))
+        fcc = pf::lt(f1, f3);
+        if (!fcc)
         {
             vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
             vf4 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
@@ -109535,13 +109535,13 @@ inline RetVF AI_UpdateVelocity2(float f12, float f13, float f14, float f15)
     float f6 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     v0 = g::a_01460000;
     f6 = pf::sub(f13, f12);
     f4 = g::f32_014657e0();
-    fcr31 = (pf::lt(f15, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f15, f4);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f5 = pf::sub(f12, f13);
         if (!c)
         {
@@ -109552,24 +109552,24 @@ inline RetVF AI_UpdateVelocity2(float f12, float f13, float f14, float f15)
     at = at | 0xAB85u;
     f0 = z2f::flt(at);
     f3 = ((float)(f0));
-    fcr31 = (pf::lt(f15, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f15, f3);
+    if (!fcc)
     {
         f3 = ((float)(f15));
     }
-    f0 = pf::div(fcr31, f14, f3);
+    f0 = pf::divq(f14, f3);
     at = 0x40400000u;
     f2 = z2f::flt(at);
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f1 = z2f::flt(at);
-    fcr31 = (pf::lt(f15, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f15, f1);
     f0 = pf::sub(f12, f0);
     f0 = ((float)(f0) * (float)(f2));
     f0 = pf::sub(f5, f0);
     f0 = pf::addFinite(f0, f0);
-    f3 = pf::div(fcr31, f0, f3);
-    if ((fcr31 & 0x800000u) == 0u)
+    f3 = pf::divq(f0, f3);
+    if (!fcc)
     {
         f1 = ((float)(f15));
     }
@@ -109580,7 +109580,7 @@ inline RetVF AI_UpdateVelocity2(float f12, float f13, float f14, float f15)
     f3 = pf::mul(f3, f4);
     f0 = pf::subFinite(f6, f0);
     f0 = pf::addFinite(f0, f0);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     f0 = ((float)(f0) * (float)(f2));
     f0 = pf::mul(f0, f4);
     f0 = pf::mul(f0, f4);
@@ -109620,7 +109620,7 @@ inline RetVF AI_GetLengthSquarePerpendicular(uint32_t a0, uint32_t a1, uint32_t 
     float f2 = 0.0f;
     uint64_t v0 = 0;
     uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -109720,7 +109720,7 @@ inline RetVF AI_GetLengthSquarePerpendicular(uint32_t a0, uint32_t a1, uint32_t 
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     f0 = pf::mul(f0, f0);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     f0 = pf::sub(f2, f0);
     sp = sp + 0x20u;
     io_vf5 = vf5;
@@ -115369,7 +115369,7 @@ inline RetVF GetPleneFittingPointWithNormal(uint64_t a0, uint64_t a1, uint64_t a
     uint64_t s0 = 0;
     uint64_t s1 = 0;
     uint64_t s2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -115415,9 +115415,9 @@ inline RetVF GetPleneFittingPointWithNormal(uint64_t a0, uint64_t a1, uint64_t a
         std::memcpy(&f20, &bits, sizeof(bits));
     }
     f0 = 0.0f;
-    fcr31 = (pf::eq(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f20, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
         if (!c)
         {
@@ -115432,7 +115432,7 @@ inline RetVF GetPleneFittingPointWithNormal(uint64_t a0, uint64_t a1, uint64_t a
                 f0 = a2_r.f0;
             }
             f0 = (-(float)(f0));
-            f0 = pf::div(fcr31, f0, f20);
+            f0 = pf::divq(f0, f20);
             {
                 uint32_t bits;
                 std::memcpy(&bits, &f0, sizeof(bits));
@@ -116518,11 +116518,15 @@ inline uint32_t scrSetFadeColorWhite()
 inline uint32_t gameflowSetCaptionPause(uint64_t a0, uint64_t  io_h2, uint64_t & io_h5)
 {
     uint32_t v0 = 0;
+    uint32_t v1 = 0;
     uint64_t a1 = 0;
     uint32_t a2 = 0;
+    uint32_t a3 = 0;
     uint64_t h2 = io_h2;
     uint64_t h5 = io_h5;
+    a3 = g::a_01460000;
     (a0 = (uint64_t)(a0 ^ (uint64_t)(uint16_t)1));
+    v1 = a3 + 0x5BC8u;
     a2 = g::u32_01465bc8();
     (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a2, 1))));
     v0 = a2 - 1u;
@@ -116777,7 +116781,7 @@ inline RetVF getNowPower(uint32_t a0, float f0)
     float f2 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a0 = 0xCu;
     {
         const RetVF a2_r = _gameFWorkChk(a0);
@@ -116787,7 +116791,7 @@ inline RetVF getNowPower(uint32_t a0, float f0)
     at = 0x42C80000u;
     f1 = z2f::flt(at);
     v0 = g::a_011e0000;
-    f2 = pf::div(fcr31, f0, f1);
+    f2 = pf::divq(f0, f1);
     f0 = g::f32_011e3ee8();
     f0 = pf::mul(f0, f2);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
@@ -117331,7 +117335,7 @@ inline RetVF gamecore_sub_013E5880(uint64_t v0, uint64_t a0, uint64_t a1, uint64
     uint64_t s4 = 0;
     uint64_t s5 = 0;
     uint64_t s6 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     uint64_t h2 = io_h2;
@@ -117386,7 +117390,7 @@ inline RetVF gamecore_sub_013E5880(uint64_t v0, uint64_t a0, uint64_t a1, uint64
             f2 = pf::sub(f2, f4);
             f1 = pf::sub(f1, f3);
             f0 = ((float)(f0) * (float)(f2));
-            f0 = pf::div(fcr31, f0, f1);
+            f0 = pf::divq(f0, f1);
             f0 = pf::add(f0, f4);
         }
         else
@@ -117431,7 +117435,7 @@ inline RetVF gamecore_sub_013E5880(uint64_t v0, uint64_t a0, uint64_t a1, uint64
     f12 = ((float)(f20));
     S8228{(uint32_t)s2}.u32_031c(0u);
     f13 = ((float)(f20));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     S8228{(uint32_t)s2}.u32_0274(0u);
     S8228{(uint32_t)s2}.f32_02cc(f0);
     {
@@ -117470,10 +117474,10 @@ inline RetVF gamecore_sub_013E5880(uint64_t v0, uint64_t a0, uint64_t a1, uint64
         uint32_t bits = at;
         std::memcpy(&f13, &bits, sizeof(bits));
     }
-    fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f2);
     f0 = pf::mul(f0, f20);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = pf::sub(f3, f0);
         if (!c)
         {
@@ -117522,7 +117526,7 @@ inline RetVF gamecore_sub_013E5A70(uint64_t v0, uint64_t a0, uint64_t a1, uint64
     uint64_t s3 = 0;
     uint64_t s4 = 0;
     uint64_t s5 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     uint64_t h2 = io_h2;
@@ -117577,7 +117581,7 @@ inline RetVF gamecore_sub_013E5A70(uint64_t v0, uint64_t a0, uint64_t a1, uint64
             f2 = pf::sub(f2, f4);
             f1 = pf::sub(f1, f3);
             f0 = ((float)(f0) * (float)(f2));
-            f0 = pf::div(fcr31, f0, f1);
+            f0 = pf::divq(f0, f1);
             f0 = pf::add(f0, f4);
         }
         else
@@ -117623,7 +117627,7 @@ inline RetVF gamecore_sub_013E5A70(uint64_t v0, uint64_t a0, uint64_t a1, uint64
     f12 = ((float)(f20));
     S8228{(uint32_t)s2}.f32_031c(f21);
     f13 = ((float)(f20));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     S8228{(uint32_t)s2}.f32_0274(f21);
     S8228{(uint32_t)s2}.f32_02cc(f0);
     {
@@ -117655,7 +117659,7 @@ inline RetVF gamecore_sub_013E5A70(uint64_t v0, uint64_t a0, uint64_t a1, uint64
         uint32_t bits = at;
         std::memcpy(&f12, &bits, sizeof(bits));
     }
-    fcr31 = (pf::lt(f21, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f21, f1);
     at = 0x3DCC0000u;
     at = at | 0xCCCCu;
     {
@@ -117664,7 +117668,7 @@ inline RetVF gamecore_sub_013E5A70(uint64_t v0, uint64_t a0, uint64_t a1, uint64
     }
     f0 = pf::mul(f0, f20);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = pf::sub(f2, f0);
         if (!c)
         {
@@ -120568,20 +120572,20 @@ inline float iosGetScaleInverseVector_x7(S1828 a0, S1829 a1, uint64_t *xo)
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f1 = a1.f32_0000();
     at = 0x3F800000u;
     f2 = z2f::flt(z2f::opq(at));
-    f1 = pf::div(fcr31, f2, f1);
+    f1 = pf::divq(f2, f1);
     a0.f32_0000(f1);
     f0 = a1.f32_0004();
-    f0 = pf::div(fcr31, f2, f0);
+    f0 = pf::divq(f2, f0);
     a0.f32_0004(f0);
     f1 = a1.f32_0008();
-    f1 = pf::div(fcr31, f2, f1);
+    f1 = pf::divq(f2, f1);
     a0.f32_0008(f1);
     f0 = a1.f32_000c();
-    f2 = pf::div(fcr31, f2, f0);
+    f2 = pf::divq(f2, f0);
     a0.f32_000c(f2);
     if (xo)
     {
@@ -122125,7 +122129,7 @@ inline RetVF GAMEUTIL_check_and_get_normalize_vector_x7(uint32_t a0, uint64_t a1
     float f2 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -122173,12 +122177,12 @@ inline RetVF GAMEUTIL_check_and_get_normalize_vector_x7(uint32_t a0, uint64_t a1
     at = 0x38D10000u;
     at = at | 0xB717u;
     f2 = z2f::flt(z2f::opq(at));
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f0 = (-(float)(f1));
-        fcr31 = (pf::le(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::le(f0, f2);
+        if (fcc)
         {
             v0 = 1u;
             goto L_107ff78;
@@ -122187,8 +122191,8 @@ inline RetVF GAMEUTIL_check_and_get_normalize_vector_x7(uint32_t a0, uint64_t a1
     }
     else
     {
-        fcr31 = (pf::le(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::le(f1, f2);
+        if (!fcc)
         {
             v0 = 0u;
         }
@@ -122215,7 +122219,7 @@ L_107ff78:;
     }
     at = 0x3F800000u;
     f0 = z2f::flt(z2f::opq(at));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -122692,23 +122696,23 @@ inline float manager_sub_01082BD8_x7(float f12, uint64_t *xo)
     float f3 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw1 = false;
     bool a3xw2 = false;
     at = 0x40490000u;
     at = at | 0xFDAu;
     f0 = z2f::flt(z2f::opq(at));
-    fcr31 = (pf::le(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f12, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = ((float)(f12));
         if (!c)
         {
             at = 0xC0490000u;
             at = at | 0xFDAu;
             f0 = z2f::flt(z2f::opq(at));
-            fcr31 = (pf::le(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::le(f0, f12);
+            if (fcc)
             {
                 f0 = ((float)(f1));
                 if (xo)
@@ -122734,7 +122738,7 @@ inline float manager_sub_01082BD8_x7(float f12, uint64_t *xo)
     at = 0x40490000u;
     at = at | 0xFDAu;
     f2 = z2f::flt(z2f::opq(at));
-    f1 = pf::div(fcr31, f12, f3);
+    f1 = pf::divq(f12, f3);
     {
         int32_t tmp = pf::cvtw(f1);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -122749,8 +122753,8 @@ inline float manager_sub_01082BD8_x7(float f12, uint64_t *xo)
     }
     f0 = pf::mul(f0, f3);
     f1 = pf::sub(f12, f0);
-    fcr31 = (pf::lt(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f2, f1);
+    if (fcc)
     {
         f1 = pf::sub(f1, f3);
         f0 = ((float)(f1));
@@ -122771,8 +122775,8 @@ inline float manager_sub_01082BD8_x7(float f12, uint64_t *xo)
     at = 0xC0490000u;
     at = at | 0xFDAu;
     f0 = z2f::flt(z2f::opq(at));
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f1 = pf::add(f1, f3);
         f0 = ((float)(f1));
@@ -125219,7 +125223,7 @@ inline RetVF manager_sub_01129258_x7(uint32_t a0, uint32_t a1, uint32_t a2, uint
     uint32_t at = 0;
     uint64_t v0 = 0;
     uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -125278,7 +125282,7 @@ inline RetVF manager_sub_01129258_x7(uint32_t a0, uint32_t a1, uint32_t a2, uint
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
-    f0 = pf::sqrt(fcr31, f0);
+    f0 = pf::sqrtq(f0);
     f0 = pf::mul(f0, f1);
     arena::sta<uint32_t>(a1, z2f::bits(f0));
     if (xo)
@@ -128768,14 +128772,14 @@ inline float AI_GetAccelA_x7(float f12, float f13, float f14, float f15, uint64_
     float f0 = 0.0f;
     float f1 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(z2f::opq(at));
     f1 = ((float)(f0));
-    fcr31 = (pf::lt(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f13 = pf::sub(f13, f12);
         if (!c)
         {
@@ -128786,7 +128790,7 @@ inline float AI_GetAccelA_x7(float f12, float f13, float f14, float f15, uint64_
     f1 = pf::mul(f1, f1);
     f0 = pf::sub(f13, f0);
     f0 = pf::addFinite(f0, f0);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     if (xo)
     {
         xo[0] = z2f::bits(f13);
@@ -128802,14 +128806,14 @@ inline float AI_GetTimeFromAccelC3_x7(float f12, float f13, float f14, float f15
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     at = 0x3DCC0000u;
     at = at | 0xCCCCu;
     f0 = z2f::flt(z2f::opq(at));
-    fcr31 = (pf::lt(f15, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f15, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f13 = pf::add(f13, f12);
         if (!c)
         {
@@ -128818,9 +128822,9 @@ inline float AI_GetTimeFromAccelC3_x7(float f12, float f13, float f14, float f15
         }
     }
     f1 = z2f::flt(0u);
-    fcr31 = (pf::lt(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f0 = ((float)(f1));
         if (!c)
         {
@@ -128836,8 +128840,8 @@ inline float AI_GetTimeFromAccelC3_x7(float f12, float f13, float f14, float f15
     f2 = pf::mul(f2, f13);
     f1 = pf::mul(f1, f14);
     f2 = pf::addFinite(f2, f1);
-    fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f2, f0);
+    if (fcc)
     {
         if (xo)
         {
@@ -128848,12 +128852,12 @@ inline float AI_GetTimeFromAccelC3_x7(float f12, float f13, float f14, float f15
         }
         return f0;
     }
-    f1 = pf::sqrt(fcr31, f2);
+    f1 = pf::sqrtq(f2);
     at = 0xC0400000u;
     f0 = z2f::flt(z2f::opq(at));
     f0 = pf::mul(f13, f0);
     f0 = pf::addFinite(f0, f1);
-    f0 = pf::div(fcr31, f0, f15);
+    f0 = pf::divq(f0, f15);
     if (xo)
     {
         if (a3xw0)
@@ -128870,12 +128874,12 @@ inline float AI_GetInterRatio_x7(float f12, float f13, float f14, float f15, flo
 {
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f14 = pf::sub(f14, f13);
     f1 = z2f::flt(0u);
-    fcr31 = (pf::eq(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f15));
         if (c)
         {
@@ -128889,7 +128893,7 @@ inline float AI_GetInterRatio_x7(float f12, float f13, float f14, float f15, flo
     f0 = pf::sub(f12, f13);
     f1 = pf::sub(f16, f15);
     f0 = ((float)(f0) * (float)(f1));
-    f0 = pf::div(fcr31, f0, f14);
+    f0 = pf::divq(f0, f14);
     f0 = pf::add(f0, f15);
     if (xo)
     {
@@ -128904,11 +128908,11 @@ inline float AI_GetInterRatioOutCut_x7(float f12, float f13, float f14, float f1
 {
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
-    fcr31 = (pf::le(f12, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f12, f13);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f15));
         if (c)
         {
@@ -128922,9 +128926,9 @@ inline float AI_GetInterRatioOutCut_x7(float f12, float f13, float f14, float f1
             return f0;
         }
     }
-    fcr31 = (pf::le(f14, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f14, f12);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f16));
         if (c)
         {
@@ -128941,8 +128945,8 @@ inline float AI_GetInterRatioOutCut_x7(float f12, float f13, float f14, float f1
     f14 = pf::sub(f14, f13);
     a3xw0 = true;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::eq(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::eq(f14, f0);
+    if (fcc)
     {
         f0 = ((float)(f15));
         if (xo)
@@ -128957,7 +128961,7 @@ inline float AI_GetInterRatioOutCut_x7(float f12, float f13, float f14, float f1
     f0 = pf::sub(f12, f13);
     f1 = pf::sub(f16, f15);
     f0 = ((float)(f0) * (float)(f1));
-    f0 = pf::div(fcr31, f0, f14);
+    f0 = pf::divq(f0, f14);
     f0 = pf::add(f0, f15);
     if (xo)
     {
@@ -128984,7 +128988,7 @@ inline RetVF AI_GetHitPosPerpendicular_x7(uint32_t a0, uint32_t a1, uint32_t a2,
     uint64_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t t1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -129049,9 +129053,9 @@ inline RetVF AI_GetHitPosPerpendicular_x7(uint32_t a0, uint32_t a1, uint32_t a2,
         (void)_dynImm;
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, _dynSimm))));
     }
-    fcr31 = (pf::eq(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f2, f0);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         t1 = sp + 0x20u;
         if (!c)
         {
@@ -129087,7 +129091,7 @@ inline RetVF AI_GetHitPosPerpendicular_x7(uint32_t a0, uint32_t a1, uint32_t a2,
                 uint32_t bits = (uint32_t)v0;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            f0 = pf::div(fcr31, f0, f2);
+            f0 = pf::divq(f0, f2);
             {
                 uint32_t bits;
                 std::memcpy(&bits, &f0, sizeof(bits));
@@ -129215,8 +129219,8 @@ inline RetVF AI_GetHitPosPerpendicular_x7(uint32_t a0, uint32_t a1, uint32_t a2,
             std::memcpy(&f1, &bits, sizeof(bits));
         }
         f0 = z2f::flt(0u);
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
         }
@@ -129249,8 +129253,8 @@ inline RetVF AI_GetHitPosPerpendicular_x7(uint32_t a0, uint32_t a1, uint32_t a2,
                 uint32_t bits = (uint32_t)v0;
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::lt(f2, f0);
+            if (!fcc)
             {
                 goto L_13d4c3c;
             }
@@ -129784,7 +129788,7 @@ inline uint32_t gamecore_sub_01444370_x7(S9243 a0, uint64_t a1, uint64_t *xo)
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t a2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     a2 = a0.u32_00cc();
     v0 = S10109{(uint32_t)a2}.u32_0034();
@@ -129819,9 +129823,9 @@ inline uint32_t gamecore_sub_01444370_x7(S9243 a0, uint64_t a1, uint64_t *xo)
         f0 = pf::mul(f0, f2);
         a3xw0 = true;
         f1 = std::fabs((float)(f1));
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f0, f1);
         {
-            const bool c = (fcr31 & 0x800000u) != 0u;
+            const bool c = fcc;
             v0 = 0u;
             if (c)
             {
@@ -129845,10 +129849,10 @@ inline uint32_t gamecore_sub_01444370_x7(S9243 a0, uint64_t a1, uint64_t *xo)
         f1 = S10109{(uint32_t)a2}.f32_0088();
         at = 0x3F800000u;
         f2 = z2f::flt(z2f::opq(at));
-        f0 = pf::div(fcr31, f0, f1);
+        f0 = pf::divq(f0, f1);
         a3xw0 = true;
-        fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f0, f2);
+        if (fcc)
         {
             f0 = S10109{(uint32_t)a2}.f32_0064();
             a3xw0 = true;
@@ -129858,9 +129862,9 @@ inline uint32_t gamecore_sub_01444370_x7(S9243 a0, uint64_t a1, uint64_t *xo)
             f0 = pf::mul(f0, f2);
             a3xw0 = true;
             f1 = std::fabs((float)(f1));
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v0 = 0u;
                 if (c)
                 {
@@ -129888,10 +129892,10 @@ inline uint32_t gamecore_sub_01444370_x7(S9243 a0, uint64_t a1, uint64_t *xo)
         f1 = S10109{(uint32_t)a2}.f32_0088();
         at = 0x3F800000u;
         f2 = z2f::flt(z2f::opq(at));
-        f0 = pf::div(fcr31, f0, f1);
+        f0 = pf::divq(f0, f1);
         a3xw0 = true;
-        fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f0, f2);
+        if (!fcc)
         {
             v0 = 1u;
             if (xo)
@@ -129909,9 +129913,9 @@ inline uint32_t gamecore_sub_01444370_x7(S9243 a0, uint64_t a1, uint64_t *xo)
         f1 = std::fabs((float)(f1));
         f0 = pf::mul(f0, f2);
         a3xw0 = true;
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f0, f1);
         {
-            const bool c = (fcr31 & 0x800000u) != 0u;
+            const bool c = fcc;
             v0 = 0u;
             if (c)
             {
@@ -129955,9 +129959,9 @@ inline uint32_t gamecore_sub_01444370_x7(S9243 a0, uint64_t a1, uint64_t *xo)
     at = 0x41100000u;
     f1 = z2f::flt(z2f::opq(at));
     f2 = S10109{(uint32_t)a2}.f32_0088();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    f2 = pf::div(fcr31, f0, f2);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f1, f0);
+    f2 = pf::divq(f0, f2);
+    if (!fcc)
     {
         v0 = 0u;
         if (xo)
@@ -129975,10 +129979,10 @@ inline uint32_t gamecore_sub_01444370_x7(S9243 a0, uint64_t a1, uint64_t *xo)
     f1 = S10109{(uint32_t)a2}.f32_0064();
     f0 = std::fabs((float)(f0));
     a3xw0 = true;
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     a3xw0 = true;
-    fcr31 = (pf::lt(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f0, f2);
+    if (!fcc)
     {
         v0 = 0u;
         if (xo)
@@ -130792,7 +130796,7 @@ inline RetVF manager_sub_011601C8_x7(uint32_t v0, uint64_t a0, uint32_t sp, floa
     uint32_t s1 = 0;
     uint64_t s2 = 0;
     uint64_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf14 = io_vf14;
     a4::vec4 vf15 = io_vf15;
@@ -130861,10 +130865,10 @@ inline RetVF manager_sub_011601C8_x7(uint32_t v0, uint64_t a0, uint32_t sp, floa
     f20 = pf::addFinite(f20, f0);
     (a2 = (uint64_t)(arena::ldb<uint64_t>(sp, 24)));
     arena::stb<uint64_t>(sp, 0, a1);
-    f21 = pf::div(fcr31, f21, f1);
+    f21 = pf::divq(f21, f1);
     arena::stb<uint64_t>(sp, 8, a2);
     arena::stb<uint64_t>(sp, 16, v1);
-    f20 = pf::div(fcr31, f20, f1);
+    f20 = pf::divq(f20, f1);
     arena::stb<uint64_t>(sp, 24, a3);
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = S6147{(uint32_t)s0}.f32_0010();
@@ -130995,26 +130999,26 @@ inline RetVF manager_sub_011601C8_x7(uint32_t v0, uint64_t a0, uint32_t sp, floa
         std::memcpy(&f20, &bits, sizeof(bits));
     }
     f0 = pf::mul(f0, f2);
-    f21 = pf::div(fcr31, f1, f3);
-    f23 = pf::div(fcr31, f0, f3);
+    f21 = pf::divq(f1, f3);
+    f23 = pf::divq(f0, f3);
     (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 256))));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = S6147{(uint32_t)s0}.f32_002c();
     (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    f0 = pf::div(fcr31, f0, f21);
+    f0 = pf::divq(f0, f21);
     arena::sta<uint32_t>(s1, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 108, z2f::bits(f22));
     f1 = S6147{(uint32_t)s0}.f32_002c();
     f0 = S6147{(uint32_t)s0}.f32_0030();
-    f4 = pf::div(fcr31, f1, f23);
+    f4 = pf::divq(f1, f23);
     arena::stb<uint32_t>((uint32_t)s0, 124, 0u);
     f2 = pf::mul(f0, f1);
     f3 = pf::sub(f0, f1);
     f0 = pf::add(f0, f1);
     f2 = pf::mul(f2, f20);
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     arena::stb<uint32_t>((uint32_t)s0, 84, z2f::bits(f4));
-    f2 = pf::div(fcr31, f2, f3);
+    f2 = pf::divq(f2, f3);
     arena::stb<uint32_t>((uint32_t)s0, 104, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 120, z2f::bits(f2));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
@@ -131031,7 +131035,7 @@ inline RetVF manager_sub_011601C8_x7(uint32_t v0, uint64_t a0, uint32_t sp, floa
         std::memcpy(&f10, &bits, sizeof(bits));
     }
     f0 = pf::mul(f0, f21);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     arena::stb<uint32_t>((uint32_t)s2, 0, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 188, z2f::bits(f22));
     f8 = S6147{(uint32_t)s0}.f32_0010();
@@ -131049,24 +131053,24 @@ inline RetVF manager_sub_011601C8_x7(uint32_t v0, uint64_t a0, uint32_t sp, floa
     arena::stb<uint32_t>((uint32_t)s0, 176, z2f::bits(f4));
     f2 = pf::sub(f2, f6);
     arena::stb<uint32_t>((uint32_t)s0, 180, z2f::bits(f5));
-    f21 = pf::div(fcr31, f7, f8);
+    f21 = pf::divq(f7, f8);
     f0 = pf::mul(f0, f23);
     f1 = ((float)(f1) * (float)(f10));
     f2 = ((float)(f2) * (float)(f10));
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     arena::stb<uint32_t>((uint32_t)s0, 184, z2f::bits(f1));
     arena::stb<uint32_t>((uint32_t)s0, 168, z2f::bits(f2));
-    f23 = pf::div(fcr31, f9, f8);
+    f23 = pf::divq(f9, f8);
     arena::stb<uint32_t>((uint32_t)s0, 148, z2f::bits(f0));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = S6147{(uint32_t)s0}.f32_002c();
-    f0 = pf::div(fcr31, f0, f21);
+    f0 = pf::divq(f0, f21);
     f21 = z2f::flt(arena::ldb<uint32_t>(sp, 144));
     arena::stb<uint32_t>((uint32_t)s3, 0, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 300, z2f::bits(f22));
     f1 = S6147{(uint32_t)s0}.f32_002c();
     f0 = S6147{(uint32_t)s0}.f32_0030();
-    f4 = pf::div(fcr31, f1, f23);
+    f4 = pf::divq(f1, f23);
     f23 = z2f::flt(arena::ldb<uint32_t>(sp, 160));
     f2 = pf::mul(f0, f1);
     arena::stb<uint32_t>((uint32_t)s0, 316, 0u);
@@ -131075,9 +131079,9 @@ inline RetVF manager_sub_011601C8_x7(uint32_t v0, uint64_t a0, uint32_t sp, floa
     f22 = z2f::flt(arena::ldb<uint32_t>(sp, 152));
     f2 = pf::mul(f2, f20);
     f20 = z2f::flt(arena::ldb<uint32_t>(sp, 136));
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     arena::stb<uint32_t>((uint32_t)s0, 276, z2f::bits(f4));
-    f2 = pf::div(fcr31, f2, f3);
+    f2 = pf::divq(f2, f3);
     arena::stb<uint32_t>((uint32_t)s0, 296, z2f::bits(f0));
     arena::stb<uint32_t>((uint32_t)s0, 312, z2f::bits(f2));
     sp = sp + 0xB0u;
@@ -131187,7 +131191,7 @@ inline RetVF set_screen_size_x7(uint64_t v0, uint64_t a0, uint32_t a1, uint32_t 
     uint64_t s1 = 0;
     uint64_t s2 = 0;
     uint32_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[48];
     {
         uint32_t bits = z2f::opq(a1);
@@ -131215,12 +131219,12 @@ inline RetVF set_screen_size_x7(uint64_t v0, uint64_t a0, uint32_t a1, uint32_t 
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    f0 = pf::div(fcr31, f0, f20);
+    f0 = pf::divq(f0, f20);
     s3 = g::a_01190000;
     s3 = s3 - 0x198u;
     S1939{(uint32_t)s0}.u32_0000(a1);
     S1939{(uint32_t)s0}.u32_0004(a2);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     S1939{(uint32_t)s0}.f32_0008(f0);
     v0 = z2f::sx64(getDispScreenWidth());
     (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
@@ -131265,12 +131269,12 @@ inline RetVF set_screen_size_x7(uint64_t v0, uint64_t a0, uint32_t a1, uint32_t 
         uint32_t bits = z2f::opq(at);
         std::memcpy(&f4, &bits, sizeof(bits));
     }
-    f0 = pf::div(fcr31, f0, f2);
-    f20 = pf::div(fcr31, f20, f1);
-    f0 = pf::div(fcr31, f0, f20);
+    f0 = pf::divq(f0, f2);
+    f20 = pf::divq(f20, f1);
+    f0 = pf::divq(f0, f20);
     f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 40));
     f0 = pf::mul(f0, f3);
-    f0 = pf::div(fcr31, f0, f4);
+    f0 = pf::divq(f0, f4);
     g::f32_0118fe68(f0);
     if (xo)
     {
@@ -131290,7 +131294,7 @@ inline RetVF manager_sub_01164AC0_x7(uint64_t a0, float f12, float f13, float f1
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint64_t s0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf14 = io_vf14;
     a4::vec4 vf15 = io_vf15;
@@ -131317,15 +131321,15 @@ inline RetVF manager_sub_01164AC0_x7(uint64_t a0, float f12, float f13, float f1
     f12 = pf::mul(f12, f0);
     v0 = g::a_01190000;
     z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f22));
-    f20 = pf::div(fcr31, f23, f20);
+    f20 = pf::divq(f23, f20);
     f0 = g::f32_0118fe68();
     f22 = ((float)(f15));
     z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f21));
     f21 = ((float)(f16));
-    f23 = pf::div(fcr31, f23, f12);
+    f23 = pf::divq(f23, f12);
     f20 = pf::mul(f20, f1);
-    f20 = pf::div(fcr31, f20, f2);
-    f20 = pf::div(fcr31, f20, f0);
+    f20 = pf::divq(f20, f2);
+    f20 = pf::divq(f20, f0);
     (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = pf::mul(f21, f22);
@@ -131346,11 +131350,11 @@ inline RetVF manager_sub_01164AC0_x7(uint64_t a0, float f12, float f13, float f1
     f0 = ((float)(f0) * (float)(f2));
     S1456{(uint32_t)s0}.f32_002c(f1);
     S1456{(uint32_t)s0}.u32_003c(0u);
-    f21 = pf::div(fcr31, f21, f3);
+    f21 = pf::divq(f21, f3);
     S1456{(uint32_t)s0}.f32_0014(f20);
     f23 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 40));
     f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     S1456{(uint32_t)s0}.f32_0028(f21);
     f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
     S1456{(uint32_t)s0}.f32_0038(f0);
@@ -131690,7 +131694,7 @@ inline RetVF is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl_x7(uint64_t 
     uint64_t s0 = 0;
     uint32_t s1 = 0;
     uint32_t s2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -131730,26 +131734,26 @@ inline RetVF is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl_x7(uint64_t 
         f3 = z2f::flt(arena::lda<uint32_t>(sp));
         a3xw1 = true;
         f0 = 0.0f;
-        fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f3, f0);
+        if (fcc)
         {
             f3 = (-(float)(f3));
             a3xw1 = true;
         }
         f1 = z2f::flt(arena::ldb<uint32_t>(sp, 4));
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             f0 = (-(float)(f1));
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f3, f0);
+            if (fcc)
             {
                 goto L_1346bc4;
             }
             goto L_1346bd8;
         }
-        fcr31 = (pf::lt(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f3, f1);
+        if (!fcc)
         {
             goto L_1346bd8;
         }
@@ -131757,8 +131761,8 @@ L_1346bc4:;
         f0 = 0.0f;
         f3 = ((float)(f1));
         a3xw1 = true;
-        fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::lt(f3, f0);
+        if (fcc)
         {
             f3 = (-(float)(f3));
             a3xw1 = true;
@@ -131770,39 +131774,39 @@ L_1346bd8:;
             std::memcpy(&f4, &bits, sizeof(bits));
         }
         f2 = 0.0f;
-        f3 = pf::div(fcr31, f4, f3);
+        f3 = pf::divq(f4, f3);
         a3xw1 = true;
         f1 = pf::mul(f3, f20);
         f0 = pf::mul(f3, f21);
         arena::sta<uint32_t>(s1, z2f::bits(f0));
         arena::sta<uint32_t>(s2, z2f::bits(f1));
         f1 = z2f::flt(arena::lda<uint32_t>(s1));
-        fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f2);
+        if (fcc)
         {
             at = 0xBF800000u;
             {
                 uint32_t bits = z2f::opq(at);
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_1346c3c;
             }
             f1 = z2f::flt(arena::lda<uint32_t>(s2));
             goto L_1346c70;
         }
-        fcr31 = (pf::lt(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f4, f1);
+        if (!fcc)
         {
             f1 = z2f::flt(arena::lda<uint32_t>(s2));
             goto L_1346c70;
         }
 L_1346c3c:;
         f0 = 0.0f;
-        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::le(f0, f1);
+        if (fcc)
         {
             at = 0x3F800000u;
             {
@@ -131823,16 +131827,16 @@ L_1346c3c:;
         f1 = z2f::flt(arena::lda<uint32_t>(s2));
 L_1346c70:;
         f0 = 0.0f;
-        fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f1, f0);
+        if (fcc)
         {
             at = 0xBF800000u;
             {
                 uint32_t bits = z2f::opq(at);
                 std::memcpy(&f0, &bits, sizeof(bits));
             }
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 goto L_1346cb4;
             }
@@ -131844,16 +131848,16 @@ L_1346c70:;
             uint32_t bits = z2f::opq(at);
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f0, f1);
+        if (!fcc)
         {
             (v1 = (uint32_t)((int32_t)((int32_t)S6669{(uint32_t)s0}.u32_00cc())));
             goto L_1346cf0;
         }
 L_1346cb4:;
         f0 = 0.0f;
-        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::le(f0, f1);
+        if (fcc)
         {
             at = 0x3F800000u;
             {
@@ -131898,8 +131902,8 @@ L_1346cf0:;
                     }
                 }
                 f0 = 0.0f;
-                fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f12, f0);
+                if (fcc)
                 {
                     f12 = (-(float)(f12));
                 }
@@ -131918,9 +131922,9 @@ L_1346d50:;
     f1 = 0.0f;
 L_1346d54:;
     f0 = 0.0f;
-    fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
         if (!c)
         {
@@ -132556,7 +132560,7 @@ inline RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, floa
     float f6 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[64];
     v0 = g::a_01470000;
     z2f::frSt<uint32_t>(a2fr, 40, z2f::bits(f24));
@@ -132581,9 +132585,9 @@ inline RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, floa
     f1 = z2f::flt(z2f::opq(at));
     f4 = ((float)(f0));
     f6 = z2f::flt(0u);
-    fcr31 = (pf::le(f1, f20)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f1, f20);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f2 = ((float)(f6));
         if (!c)
         {
@@ -132592,15 +132596,15 @@ inline RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, floa
             at = at | 0xFA35u;
             f3 = z2f::flt(z2f::opq(at));
             f0 = std::fabs((float)(f0));
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if (!((fcr31 & 0x800000u) == 0u))
+            fcc = pf::lt(f3, f0);
+            if (fcc)
             {
                 f1 = pf::mul(f21, f1);
                 f2 = pf::add(f1, f2);
                 f0 = pf::add(f2, f23);
                 f0 = std::fabs((float)(f0));
-                fcr31 = (pf::le(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if (!((fcr31 & 0x800000u) != 0u))
+                fcc = pf::le(f0, f3);
+                if (!fcc)
                 {
                     f5 = pf::mul(f4, f6);
                     for (;;)
@@ -132615,8 +132619,8 @@ inline RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, floa
                         f21 = pf::add(f5, f1);
                         f0 = pf::sub(f6, f21);
                         f0 = std::fabs((float)(f0));
-                        fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                        if ((fcr31 & 0x800000u) == 0u)
+                        fcc = pf::lt(f3, f0);
+                        if (!fcc)
                         {
                             goto L_1445fd4;
                         }
@@ -132627,8 +132631,8 @@ inline RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, floa
                         f2 = pf::add(f2, f0);
                         f1 = pf::add(f2, f23);
                         f1 = std::fabs((float)(f1));
-                        fcr31 = (pf::le(f1, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                        if (!((fcr31 & 0x800000u) == 0u))
+                        fcc = pf::le(f1, f3);
+                        if (fcc)
                         {
                             break;
                         }
@@ -132639,9 +132643,9 @@ inline RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, floa
     }
 L_1445fd4:;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f0, f24)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f24);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f14 = pf::mul(f24, f25);
         if (!c)
         {
@@ -132650,9 +132654,9 @@ L_1445fd4:;
             at = at | 0xFA35u;
             f1 = z2f::flt(z2f::opq(at));
             f0 = std::fabs((float)(f2));
-            fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v0 = 1u;
                 if (!c)
                 {
@@ -132670,32 +132674,32 @@ L_1445fd4:;
             f1 = z2f::flt(z2f::opq(at));
             at = 0x3F800000u;
             f3 = z2f::flt(z2f::opq(at));
-            f0 = pf::div(fcr31, f0, f14);
+            f0 = pf::divq(f0, f14);
             f0 = pf::mul(f0, f1);
-            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f3, f0);
+            if (fcc)
             {
                 f0 = ((float)(f3));
             }
             f1 = z2f::flt(0u);
-            fcr31 = (pf::lt(f1, f22)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if (!((fcr31 & 0x800000u) == 0u))
+            fcc = pf::lt(f1, f22);
+            if (fcc)
             {
-                fcr31 = (pf::lt(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f2, f1);
+                if (fcc)
                 {
                     f0 = (-(float)(f0));
                     goto L_1446080;
                 }
             }
-            fcr31 = (pf::lt(f22, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::lt(f22, f1);
+            if (!fcc)
             {
                 goto L_1446084;
             }
-            fcr31 = (pf::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f1, f2);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f25 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 48));
                 if (c)
                 {
@@ -141882,7 +141886,7 @@ inline RetVF getNowPowerRatio(uint64_t a0, float f0, uint64_t *xo)
     float f2 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     {
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 12))));
         uint64_t a7c[1] = {0u};
@@ -141899,10 +141903,10 @@ inline RetVF getNowPowerRatio(uint64_t a0, float f0, uint64_t *xo)
         std::memcpy(&f2, &bits, sizeof(bits));
     }
     v0 = g::a_011e0000;
-    f1 = pf::div(fcr31, f0, f2);
+    f1 = pf::divq(f0, f2);
     f0 = g::f32_011e3ee8();
     f0 = pf::mul(f0, f1);
-    f0 = pf::div(fcr31, f0, f2);
+    f0 = pf::divq(f0, f2);
     if (xo)
     {
         xo[0] = a0;
@@ -142365,7 +142369,7 @@ inline uint32_t gamecore_sub_0138CB48(uint64_t a0, uint64_t a1, float f20, const
     uint32_t s0 = 0;
     uint64_t s1 = 0;
     uint64_t s2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     uint8_t a2fr[48];
     bool a3xw0 = false;
@@ -142400,7 +142404,7 @@ inline uint32_t gamecore_sub_0138CB48(uint64_t a0, uint64_t a1, float f20, const
             f0 = z2f::flt(arena::ldb<uint32_t>(v1, 72));
             a3xw0 = true;
             f20 = 0.0f;
-            f15 = pf::div(fcr31, f15, f0);
+            f15 = pf::divq(f15, f0);
             a3xw4 = true;
             f12 = z2f::flt(arena::ldb<uint32_t>(s0, 4));
             a3xw1 = true;
@@ -142422,24 +142426,24 @@ inline uint32_t gamecore_sub_0138CB48(uint64_t a0, uint64_t a1, float f20, const
             a3xw3 = true;
             f2 = z2f::flt(arena::ldb<uint32_t>(v0, 80));
             f3 = pf::mul(f3, f0);
-            fcr31 = (pf::lt(f14, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f14, f12);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f2 = pf::mul(f2, f0);
                 if (c)
                 {
                     f13 = pf::sub(f14, f2);
                     a3xw2 = true;
-                    fcr31 = (pf::lt(f13, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                    fcc = pf::lt(f13, f12);
                     {
-                        const bool c = (fcr31 & 0x800000u) == 0u;
+                        const bool c = !fcc;
                         f16 = ((float)(f20));
                         a3xw5 = true;
                         if (c)
                         {
-                            fcr31 = (pf::lt(f3, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                            fcc = pf::lt(f3, f12);
                             {
-                                const bool c = (fcr31 & 0x800000u) == 0u;
+                                const bool c = !fcc;
                                 f13 = ((float)(f20));
                                 a3xw2 = true;
                                 if (c)
@@ -144653,7 +144657,7 @@ inline RetVF manager_sub_01084A70(uint64_t v0, uint64_t a0, uint64_t sp, float f
     float f2 = 0.0f;
     uint32_t at = 0;
     uint64_t a1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw2 = false;
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967216))));
     (a1 = (uint64_t)(a0 ^ (uint64_t)(uint16_t)1));
@@ -144690,9 +144694,9 @@ inline RetVF manager_sub_01084A70(uint64_t v0, uint64_t a0, uint64_t sp, float f
         f26 = z2f::flt((uint32_t)a7c[6]);
     }
     f0 = pf::sub(f20, f0);
-    fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f20, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = (-(float)(f20));
         if (!c)
         {
@@ -144700,8 +144704,8 @@ inline RetVF manager_sub_01084A70(uint64_t v0, uint64_t a0, uint64_t sp, float f
         }
         else
         {
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f0, f1);
+            if (fcc)
             {
                 f20 = pf::sub(f0, f1);
             }
@@ -144723,9 +144727,9 @@ inline RetVF manager_sub_01084A70(uint64_t v0, uint64_t a0, uint64_t sp, float f
     {
         f1 = 0.0f;
         f12 = (-(float)(f20));
-        fcr31 = (pf::le(f1, f23)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f1, f23);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f2 = ((float)(f12));
             if (!c)
             {
@@ -144733,44 +144737,44 @@ inline RetVF manager_sub_01084A70(uint64_t v0, uint64_t a0, uint64_t sp, float f
                 f12 = pf::mul(f12, f0);
             }
         }
-        fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f12, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = ((float)(f12));
             if (!c)
             {
                 f0 = (-(float)(f12));
             }
         }
-        fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f20, f1);
+        if (fcc)
         {
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f2, f0);
+            if (fcc)
             {
                 goto L_1084b64;
             }
             f21 = pf::add(f21, f12);
             goto L_1084b98;
         }
-        fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f20, f0);
+        if (!fcc)
         {
             f21 = pf::add(f21, f12);
             goto L_1084b98;
         }
 L_1084b64:;
         f1 = 0.0f;
-        fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::eq(f12, f1);
+        if (fcc)
         {
             f21 = pf::add(f21, f12);
         }
         else
         {
-            f0 = pf::div(fcr31, f20, f12);
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            f0 = pf::divq(f20, f12);
+            fcc = pf::lt(f0, f1);
+            if (fcc)
             {
                 f0 = (-(float)(f0));
             }
@@ -144781,21 +144785,21 @@ L_1084b64:;
     }
 L_1084b98:;
     f0 = 0.0f;
-    fcr31 = (pf::lt(f0, f25)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f25);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f13 = ((float)(f21));
         if (!c)
         {
-            fcr31 = (pf::le(f0, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f21);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f16 = pf::mul(f25, f24);
                 a3xw2 = true;
                 if (!c)
                 {
-                    fcr31 = (pf::lt(f16, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f16, f21);
+                    if (fcc)
                     {
                         f21 = ((float)(f16));
                         goto L_1084bd8;
@@ -144805,8 +144809,8 @@ L_1084b98:;
                 }
             }
             f0 = (-(float)(f21));
-            fcr31 = (pf::lt(f16, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f16, f0);
+            if (fcc)
             {
                 f21 = (-(float)(f16));
             }
@@ -144875,7 +144879,7 @@ inline RetVF manager_sub_01084C30(uint64_t v0, uint64_t a2, uint64_t sp, float f
     uint32_t at = 0;
     uint64_t a0 = 0;
     uint64_t a1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967216))));
     arena::stb<uint32_t>((uint32_t)sp, 64, z2f::bits(f25));
     f25 = ((float)(f12));
@@ -144894,9 +144898,9 @@ inline RetVF manager_sub_01084C30(uint64_t v0, uint64_t a2, uint64_t sp, float f
     f1 = 0.0f;
     f0 = pf::sub(f1, f0);
     f21 = ((float)(f1));
-    fcr31 = (pf::lt(f21, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f21, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = (-(float)(f1));
         if (!c)
         {
@@ -144904,9 +144908,9 @@ inline RetVF manager_sub_01084C30(uint64_t v0, uint64_t a2, uint64_t sp, float f
         }
         else
         {
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f20 = ((float)(f21));
                 if (!c)
                 {
@@ -144931,9 +144935,9 @@ inline RetVF manager_sub_01084C30(uint64_t v0, uint64_t a2, uint64_t sp, float f
     {
         f1 = 0.0f;
         f12 = (-(float)(f20));
-        fcr31 = (pf::le(f1, f22)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f1, f22);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f2 = ((float)(f12));
             if (!c)
             {
@@ -144941,44 +144945,44 @@ inline RetVF manager_sub_01084C30(uint64_t v0, uint64_t a2, uint64_t sp, float f
                 f12 = pf::mul(f12, f0);
             }
         }
-        fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f12, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = ((float)(f12));
             if (!c)
             {
                 f0 = (-(float)(f12));
             }
         }
-        fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f20, f1);
+        if (fcc)
         {
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f2, f0);
+            if (fcc)
             {
                 goto L_1084d14;
             }
             f21 = pf::add(f21, f12);
             goto L_1084d48;
         }
-        fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f20, f0);
+        if (!fcc)
         {
             f21 = pf::add(f21, f12);
             goto L_1084d48;
         }
 L_1084d14:;
         f1 = 0.0f;
-        fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::eq(f12, f1);
+        if (fcc)
         {
             f21 = pf::add(f21, f12);
         }
         else
         {
-            f0 = pf::div(fcr31, f20, f12);
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            f0 = pf::divq(f20, f12);
+            fcc = pf::lt(f0, f1);
+            if (fcc)
             {
                 f0 = (-(float)(f0));
             }
@@ -144989,17 +144993,17 @@ L_1084d14:;
     }
 L_1084d48:;
     f0 = 0.0f;
-    fcr31 = (pf::lt(f0, f24)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f0, f24);
+    if (fcc)
     {
-        fcr31 = (pf::le(f0, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f0, f21);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f16 = pf::mul(f24, f23);
             if (!c)
             {
-                fcr31 = (pf::lt(f16, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f16, f21);
+                if (fcc)
                 {
                     f21 = ((float)(f16));
                     goto L_1084d88;
@@ -145008,8 +145012,8 @@ L_1084d48:;
             else
             {
                 f0 = (-(float)(f21));
-                fcr31 = (pf::lt(f16, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::lt(f16, f0);
+                if (fcc)
                 {
                     f21 = (-(float)(f16));
                 }
@@ -145108,7 +145112,7 @@ inline RetVF foginterp(uint32_t sp)
     uint64_t s0 = 0;
     uint64_t s1 = 0;
     uint64_t s2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
     (t5 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 25376))));
     t4 = g::u32_01186320();
@@ -145159,7 +145163,7 @@ inline RetVF foginterp(uint32_t sp)
         v1 = t6 + 0x47D8u;
         (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 18352))));
         t0 = g::u32_012147f0();
-        f1 = pf::div(fcr31, f1, f0);
+        f1 = pf::divq(f1, f0);
         f0 = g::f32_012147c0();
         (a3 = (uint32_t)((int32_t)((int32_t)g::u32_012147d4())));
         {
@@ -145383,8 +145387,8 @@ inline RetVF foginterp(uint32_t sp)
             f0 = pf::add(f0, f2);
             f13 = ((float)(f13) * (float)(f5));
             f12 = ((float)(f12) * (float)(f3));
-            f13 = pf::div(fcr31, f13, f4);
-            f12 = pf::div(fcr31, f12, f4);
+            f13 = pf::divq(f13, f4);
+            f12 = pf::divq(f12, f4);
             f13 = pf::addFinite(f13, f0);
             f13 = pf::mul(f13, f6);
             v0 = graphSetFogParam(a0, a1, a2, z2f::sx64(a3), z2f::sx64((uint32_t)(sp + 0xFFFFFFD0u)), f12, f13);
@@ -147583,7 +147587,7 @@ L_134a46c:;
 inline RetVF endingflowSetTimePlayerHpMax(float f0, float f12, float f20, float f21)
 {
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[32];
     z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f21));
     z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
@@ -147601,7 +147605,7 @@ inline RetVF endingflowSetTimePlayerHpMax(float f0, float f12, float f20, float 
     }
     f21 = pf::sub(f21, f0);
     v0 = g::a_01460000;
-    f21 = pf::div(fcr31, f21, f20);
+    f21 = pf::divq(f21, f20);
     f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
     g::f32_01465b4c(f21);
     f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
@@ -147782,7 +147786,7 @@ inline RetVF _getPlayerHpRatio(float f0, float f20, uint64_t *xo)
 {
     uint32_t v0 = 0;
     uint64_t a0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[16];
     z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
     {
@@ -147800,7 +147804,7 @@ inline RetVF _getPlayerHpRatio(float f0, float f20, uint64_t *xo)
         }
         a0 = a7c[0];
     }
-    f0 = pf::div(fcr31, f20, f0);
+    f0 = pf::divq(f20, f0);
     f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
     if (xo)
     {
@@ -147816,7 +147820,7 @@ inline RetVF getPlayerHpRatio(float f0, float f20, uint64_t *xo)
 {
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[16];
     z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
     {
@@ -147830,7 +147834,7 @@ inline RetVF getPlayerHpRatio(float f0, float f20, uint64_t *xo)
         v0 = (uint32_t)a2_r.v0;
         f0 = a2_r.f0;
     }
-    f20 = pf::div(fcr31, f20, f0);
+    f20 = pf::divq(f20, f0);
     at = 0x42C80000u;
     f0 = z2f::flt(z2f::opq(at));
     f0 = ((float)(f20) * (float)(f0));
@@ -149523,16 +149527,16 @@ inline RetVF calcAngleTime(uint32_t sp, float f12, float f13, float f14, float f
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint64_t a0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     sp = sp - 0x30u;
     f0 = 0.0f;
     arena::stb<uint32_t>(sp, 24, z2f::bits(f20));
     f20 = ((float)(f12));
-    fcr31 = (pf::le(f0, f20)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f0, f20);
     arena::stb<uint32_t>(sp, 32, z2f::bits(f21));
     f21 = ((float)(f14));
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f14 = ((float)(f15));
         if (!c)
         {
@@ -149579,43 +149583,43 @@ inline RetVF calcAngleTime(uint32_t sp, float f12, float f13, float f14, float f
         std::memcpy(&f1, &bits, sizeof(bits));
     }
     f0 = std::fabs((float)(f3));
-    fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f0, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         v0 = 1u;
         if (!c)
         {
             f0 = 0.0f;
-            fcr31 = (pf::le(f0, f20)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if (!((fcr31 & 0x800000u) == 0u))
+            fcc = pf::le(f0, f20);
+            if (fcc)
             {
-                fcr31 = (pf::le(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u)
+                fcc = pf::le(f0, f2);
+                if (fcc)
                 {
                     f1 = std::fabs((float)(f2));
                     goto L_1445e7c;
                 }
             }
-            fcr31 = (pf::le(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f20, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 v0 = 0u;
                 if (c)
                 {
                     goto L_1445e90;
                 }
             }
-            fcr31 = (pf::le(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::le(f2, f0);
+            if (!fcc)
             {
                 goto L_1445e90;
             }
             f1 = std::fabs((float)(f2));
 L_1445e7c:;
             f0 = std::fabs((float)(f20));
-            fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) != 0u;
+                const bool c = fcc;
                 v0 = 1u;
                 if (!c)
                 {
@@ -149631,7 +149635,7 @@ L_1445e90:;
         if (!c)
         {
             f1 = std::fabs((float)(f3));
-            f1 = pf::div(fcr31, f1, f21);
+            f1 = pf::divq(f1, f21);
             f0 = pf::add(f0, f1);
             arena::sta<uint32_t>(sp, z2f::bits(f0));
         }
@@ -149905,7 +149909,7 @@ inline uint64_t nico_calcTailGenealogicalNodeHead(uint64_t v0, uint64_t a0, uint
     uint64_t s1 = 0;
     uint32_t s2 = 0;
     uint32_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf4 = io_vf4;
     a4::vec4 vf5 = io_vf5;
@@ -149998,8 +150002,8 @@ inline uint64_t nico_calcTailGenealogicalNodeHead(uint64_t v0, uint64_t a0, uint
         else
         {
             f2 = z2f::flt(arena::ldb<uint32_t>(s3, 968));
-            fcr31 = (pf::lt(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u)
+            fcc = pf::lt(f3, f2);
+            if (!fcc)
             {
                 arena::stb<uint32_t>(s3, 964, 0u);
             }
@@ -150012,12 +150016,12 @@ inline uint64_t nico_calcTailGenealogicalNodeHead(uint64_t v0, uint64_t a0, uint
                     std::memcpy(&f1, &bits, sizeof(bits));
                 }
                 f0 = g::f32_014657e0();
-                f0 = pf::div(fcr31, f0, f1);
+                f0 = pf::divq(f0, f1);
                 f0 = pf::sub(f2, f0);
                 f1 = ((float)(f0));
-                fcr31 = (pf::le(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                fcc = pf::le(f3, f1);
                 {
-                    const bool c = (fcr31 & 0x800000u) != 0u;
+                    const bool c = fcc;
                     arena::stb<uint32_t>(s3, 968, z2f::bits(f0));
                     if (!c)
                     {
@@ -150068,7 +150072,7 @@ inline RetVF doit_double_spring_interp_cntrl(uint64_t a0, uint64_t a1, float f0,
     uint64_t v0 = 0;
     uint64_t s0 = 0;
     uint64_t s1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[96];
     bool a3xw0 = false;
     bool a3xw1 = false;
@@ -150104,9 +150108,9 @@ inline RetVF doit_double_spring_interp_cntrl(uint64_t a0, uint64_t a1, float f0,
             f1 = 0.0f;
             f0 = pf::sub(f1, f0);
             f21 = ((float)(f1));
-            fcr31 = (pf::lt(f21, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f21, f0);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f1 = (-(float)(f1));
                 if (c)
                 {
@@ -150124,9 +150128,9 @@ inline RetVF doit_double_spring_interp_cntrl(uint64_t a0, uint64_t a1, float f0,
     S2874{(uint32_t)s0}.f32_0018(f12);
     goto L_108368c;
 L_1083440:;
-    fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f20 = ((float)(f21));
         if (!c)
         {
@@ -150146,9 +150150,9 @@ L_1083450:;
     {
         f1 = 0.0f;
         f12 = (-(float)(f20));
-        fcr31 = (pf::le(f1, f23)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f1, f23);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f2 = ((float)(f12));
             a3xw0 = true;
             if (!c)
@@ -150157,44 +150161,44 @@ L_1083450:;
                 f12 = pf::mul(f12, f0);
             }
         }
-        fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f12, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = ((float)(f12));
             if (!c)
             {
                 f0 = (-(float)(f12));
             }
         }
-        fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f20, f1);
+        if (fcc)
         {
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f2, f0);
+            if (fcc)
             {
                 goto L_10834bc;
             }
             f21 = pf::add(f21, f12);
             goto L_10834f0;
         }
-        fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f20, f0);
+        if (!fcc)
         {
             f21 = pf::add(f21, f12);
             goto L_10834f0;
         }
 L_10834bc:;
         f1 = 0.0f;
-        fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::eq(f12, f1);
+        if (fcc)
         {
             f21 = pf::add(f21, f12);
         }
         else
         {
-            f0 = pf::div(fcr31, f20, f12);
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            f0 = pf::divq(f20, f12);
+            fcc = pf::lt(f0, f1);
+            if (fcc)
             {
                 f0 = (-(float)(f0));
             }
@@ -150205,20 +150209,20 @@ L_10834bc:;
     }
 L_10834f0:;
     f0 = 0.0f;
-    fcr31 = (pf::lt(f0, f25)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f25);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f12 = ((float)(f26));
         if (!c)
         {
-            fcr31 = (pf::le(f0, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f21);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f1 = pf::mul(f25, f24);
                 if (!c)
                 {
-                    fcr31 = (pf::lt(f1, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f1, f21);
+                    if (fcc)
                     {
                         f21 = ((float)(f1));
                         goto L_1083534;
@@ -150229,8 +150233,8 @@ L_10834f0:;
                 }
             }
             f0 = (-(float)(f21));
-            fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f1, f0);
+            if (fcc)
             {
                 f21 = (-(float)(f1));
             }
@@ -150272,9 +150276,9 @@ L_1083538:;
     f1 = 0.0f;
     f0 = pf::sub(f1, f0);
     f21 = ((float)(f1));
-    fcr31 = (pf::lt(f21, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f21, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = (-(float)(f1));
         if (!c)
         {
@@ -150282,9 +150286,9 @@ L_1083538:;
         }
         else
         {
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f20 = ((float)(f21));
                 if (!c)
                 {
@@ -150305,9 +150309,9 @@ L_1083538:;
     {
         f1 = 0.0f;
         f12 = (-(float)(f20));
-        fcr31 = (pf::le(f1, f23)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f1, f23);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f2 = ((float)(f12));
             a3xw0 = true;
             if (!c)
@@ -150316,44 +150320,44 @@ L_1083538:;
                 f12 = pf::mul(f12, f0);
             }
         }
-        fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f12, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = ((float)(f12));
             if (!c)
             {
                 f0 = (-(float)(f12));
             }
         }
-        fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f20, f1);
+        if (fcc)
         {
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f2, f0);
+            if (fcc)
             {
                 goto L_1083604;
             }
             f21 = pf::add(f21, f12);
             goto L_1083638;
         }
-        fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f20, f0);
+        if (!fcc)
         {
             f21 = pf::add(f21, f12);
             goto L_1083638;
         }
 L_1083604:;
         f1 = 0.0f;
-        fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::eq(f12, f1);
+        if (fcc)
         {
             f21 = pf::add(f21, f12);
         }
         else
         {
-            f0 = pf::div(fcr31, f20, f12);
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            f0 = pf::divq(f20, f12);
+            fcc = pf::lt(f0, f1);
+            if (fcc)
             {
                 f0 = (-(float)(f0));
             }
@@ -150364,21 +150368,21 @@ L_1083604:;
     }
 L_1083638:;
     f0 = 0.0f;
-    fcr31 = (pf::lt(f0, f25)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f25);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f12 = ((float)(f26));
         if (!c)
         {
-            fcr31 = (pf::le(f0, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f21);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f13 = pf::mul(f25, f24);
                 a3xw2 = true;
                 if (!c)
                 {
-                    fcr31 = (pf::lt(f13, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f13, f21);
+                    if (fcc)
                     {
                         f21 = ((float)(f13));
                         goto L_108367c;
@@ -150389,8 +150393,8 @@ L_1083638:;
                 }
             }
             f0 = (-(float)(f21));
-            fcr31 = (pf::lt(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f13, f0);
+            if (fcc)
             {
                 f21 = (-(float)(f13));
             }
@@ -150455,7 +150459,7 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value_extend(uint64_t v0, uint64_t 
     float f1 = 0.0f;
     float f2 = 0.0f;
     uint64_t s0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint8_t a2fr[80];
     z2f::frSt<uint32_t>(a2fr, 64, z2f::bits(f26));
     f26 = ((float)(f14));
@@ -150480,9 +150484,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value_extend(uint64_t v0, uint64_t 
     f1 = 0.0f;
     f0 = pf::sub(f1, f0);
     f21 = ((float)(f1));
-    fcr31 = (pf::lt(f21, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f21, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = (-(float)(f1));
         if (!c)
         {
@@ -150490,9 +150494,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value_extend(uint64_t v0, uint64_t 
         }
         else
         {
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::lt(f0, f1);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f20 = ((float)(f21));
                 if (!c)
                 {
@@ -150512,9 +150516,9 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value_extend(uint64_t v0, uint64_t 
     {
         f1 = 0.0f;
         f12 = (-(float)(f20));
-        fcr31 = (pf::le(f1, f23)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::le(f1, f23);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f2 = ((float)(f12));
             if (!c)
             {
@@ -150522,44 +150526,44 @@ inline RetVF GAMEUTIL_get_spring_interpolate_value_extend(uint64_t v0, uint64_t 
                 f12 = pf::mul(f12, f0);
             }
         }
-        fcr31 = (pf::lt(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+        fcc = pf::lt(f12, f1);
         {
-            const bool c = (fcr31 & 0x800000u) == 0u;
+            const bool c = !fcc;
             f0 = ((float)(f12));
             if (!c)
             {
                 f0 = (-(float)(f12));
             }
         }
-        fcr31 = (pf::lt(f20, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if (!((fcr31 & 0x800000u) == 0u))
+        fcc = pf::lt(f20, f1);
+        if (fcc)
         {
-            fcr31 = (pf::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f2, f0);
+            if (fcc)
             {
                 goto L_1083d8c;
             }
             f21 = pf::add(f21, f12);
             goto L_1083dc0;
         }
-        fcr31 = (pf::lt(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u)
+        fcc = pf::lt(f20, f0);
+        if (!fcc)
         {
             f21 = pf::add(f21, f12);
             goto L_1083dc0;
         }
 L_1083d8c:;
         f1 = 0.0f;
-        fcr31 = (pf::eq(f12, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u)
+        fcc = pf::eq(f12, f1);
+        if (fcc)
         {
             f21 = pf::add(f21, f12);
         }
         else
         {
-            f0 = pf::div(fcr31, f20, f12);
-            fcr31 = (pf::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            f0 = pf::divq(f20, f12);
+            fcc = pf::lt(f0, f1);
+            if (fcc)
             {
                 f0 = (-(float)(f0));
             }
@@ -150570,20 +150574,20 @@ L_1083d8c:;
     }
 L_1083dc0:;
     f0 = 0.0f;
-    fcr31 = (pf::lt(f0, f25)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f0, f25);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f12 = ((float)(f26));
         if (!c)
         {
-            fcr31 = (pf::le(f0, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+            fcc = pf::le(f0, f21);
             {
-                const bool c = (fcr31 & 0x800000u) == 0u;
+                const bool c = !fcc;
                 f13 = pf::mul(f25, f24);
                 if (!c)
                 {
-                    fcr31 = (pf::lt(f13, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) != 0u)
+                    fcc = pf::lt(f13, f21);
+                    if (fcc)
                     {
                         f21 = ((float)(f13));
                         goto L_1083e04;
@@ -150593,8 +150597,8 @@ L_1083dc0:;
                 }
             }
             f0 = (-(float)(f21));
-            fcr31 = (pf::lt(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::lt(f13, f0);
+            if (fcc)
             {
                 f21 = (-(float)(f13));
             }
@@ -153531,7 +153535,7 @@ inline uint64_t IsBossDeathNextAttack(uint64_t a0, uint64_t a1, uint64_t a2, uin
     uint64_t s0 = 0;
     uint64_t s1 = 0;
     uint64_t s2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     uint64_t h2 = io_h2;
     uint64_t h5 = io_h5;
     bool a3xw0 = false;
@@ -153547,9 +153551,9 @@ inline uint64_t IsBossDeathNextAttack(uint64_t a0, uint64_t a1, uint64_t a2, uin
     arena::stb<uint32_t>((uint32_t)sp, 48, z2f::bits(f20));
     f23 = 0.0f;
     f20 = S6975{(uint32_t)t1}.f32_0044();
-    fcr31 = (pf::le(f20, f23)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f20, f23);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
         if (!c)
         {
@@ -153584,7 +153588,7 @@ inline uint64_t IsBossDeathNextAttack(uint64_t a0, uint64_t a1, uint64_t a2, uin
                         a3xw5 = true;
                     }
                     f5 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 0));
-                    f4 = pf::div(fcr31, f20, f21);
+                    f4 = pf::divq(f20, f21);
                     (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16256 << 16))));
                     {
                         uint32_t bits = (uint32_t)at;
@@ -153593,9 +153597,9 @@ inline uint64_t IsBossDeathNextAttack(uint64_t a0, uint64_t a1, uint64_t a2, uin
                     f2 = S6971{(uint32_t)s0}.f32_001c();
                     f1 = pf::sub(f1, f5);
                     f1 = pf::mul(f2, f1);
-                    fcr31 = (pf::lt(f1, f22)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                    fcc = pf::lt(f1, f22);
                     {
-                        const bool c = (fcr31 & 0x800000u) == 0u;
+                        const bool c = !fcc;
                         f3 = pf::mul(f2, f0);
                         if (!c)
                         {
@@ -153615,8 +153619,8 @@ inline uint64_t IsBossDeathNextAttack(uint64_t a0, uint64_t a1, uint64_t a2, uin
                                     std::memcpy(&f0, &bits, sizeof(bits));
                                 }
                                 a3xw0 = true;
-                                fcr31 = (pf::lt(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                if ((fcr31 & 0x800000u) == 0u)
+                                fcc = pf::lt(f0, f4);
+                                if (!fcc)
                                 {
                                     f3 = ((float)(f23));
                                     goto L_1378ffc;
@@ -153624,8 +153628,8 @@ inline uint64_t IsBossDeathNextAttack(uint64_t a0, uint64_t a1, uint64_t a2, uin
                                 f0 = pf::sub(f22, f1);
                                 a3xw0 = true;
                             }
-                            fcr31 = (pf::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                            if ((fcr31 & 0x800000u) == 0u)
+                            fcc = pf::lt(f3, f0);
+                            if (!fcc)
                             {
                                 f3 = ((float)(f0));
                                 goto L_1378ffc;
@@ -153664,8 +153668,8 @@ L_1379000:;
                     }
                     a3xw0 = true;
                     f1 = pf::sub(f0, f5);
-                    fcr31 = (pf::le(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if (!((fcr31 & 0x800000u) == 0u))
+                    fcc = pf::le(f4, f1);
+                    if (fcc)
                     {
                         f3 = 0.0f;
                         f2 = pf::sub(f20, f3);
@@ -153673,10 +153677,10 @@ L_1379000:;
                     else
                     {
                         f2 = pf::sub(f20, f3);
-                        f0 = pf::div(fcr31, f2, f21);
+                        f0 = pf::divq(f2, f21);
                         a3xw0 = true;
-                        fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                        if (!((fcr31 & 0x800000u) == 0u))
+                        fcc = pf::le(f0, f1);
+                        if (fcc)
                         {
                             f0 = pf::mul(f21, f1);
                             a3xw0 = true;
@@ -153687,9 +153691,9 @@ L_1379000:;
 L_1379064:;
                     f0 = 0.0f;
                     a3xw0 = true;
-                    fcr31 = (pf::le(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                    fcc = pf::le(f2, f0);
                     {
-                        const bool c = (fcr31 & 0x800000u) != 0u;
+                        const bool c = fcc;
                         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
                         if (!c)
                         {
@@ -154343,7 +154347,7 @@ inline RetVF GetScreenRadius_x8(uint32_t a0, uint32_t a1, uint32_t sp, float f12
     uint32_t v0 = 0;
     uint32_t v1 = 0;
     uint32_t a2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf8 = io_vf8;
     a4::vec4 vf10 = io_vf10;
     a4::vec4 vf14 = io_vf14;
@@ -154383,9 +154387,9 @@ inline RetVF GetScreenRadius_x8(uint32_t a0, uint32_t a1, uint32_t sp, float f12
     f1 = z2f::flt(arena::ldb<uint32_t>(sp, 24));
     a2 = sp + 0x30u;
     f0 = z2f::flt(0u);
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f1, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = sp + 0x50u;
         if (!c)
         {
@@ -154488,7 +154492,7 @@ inline RetVF GetScreenRadius_x8(uint32_t a0, uint32_t a1, uint32_t sp, float f12
     f1 = z2f::flt(arena::ldb<uint32_t>(sp, 108));
     at = 0x45000000u;
     f2 = z2f::flt(z2f::opq(at));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     f0 = pf::subFinite(f0, f2);
     sp = sp + 0x80u;
     if (xo)
@@ -155199,7 +155203,7 @@ inline RetVF gamecore_sub_01462628(uint64_t a0, uint32_t sp, const a4::vec4 & io
     uint64_t t6 = 0;
     uint64_t t7 = 0;
     uint32_t t8 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -155414,7 +155418,7 @@ L_146272c:;
             uint32_t bits = (uint32_t)v0;
             std::memcpy(&f0, &bits, sizeof(bits));
         }
-        f0 = pf::div(fcr31, f1, f0);
+        f0 = pf::divq(f1, f0);
         {
             uint32_t bits;
             std::memcpy(&bits, &f0, sizeof(bits));
@@ -159078,7 +159082,7 @@ inline RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9(uint64_
     uint32_t v1 = 0;
     uint64_t t1 = 0;
     uint64_t t2 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f6 = 0.0f;
     (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
     (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
@@ -159124,27 +159128,27 @@ inline RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9(uint64_
     f4 = pf::subFinite(f4, f2);
     f0 = ((float)(f0) * (float)(f4));
     f3 = pf::subFinite(f3, f0);
-    fcr31 = (pf::lt(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f3, f1);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         v0 = 1u;
         if (!c)
         {
             v0 = 0u;
         }
     }
-    f3 = pf::sqrt(fcr31, f3);
+    f3 = pf::sqrtq(f3);
     f0 = (-(float)(f5));
     f2 = pf::addFinite(f6, f6);
     f1 = pf::sub(f3, f5);
     f0 = pf::sub(f0, f3);
-    f1 = pf::div(fcr31, f1, f2);
-    f0 = pf::div(fcr31, f0, f2);
+    f1 = pf::divq(f1, f2);
+    f0 = pf::divq(f0, f2);
     S2637{(uint32_t)t2}.f32_0000(f1);
     a1.f32_0000(f0);
     f1 = S2637{(uint32_t)t2}.f32_0000();
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u)
+    fcc = pf::lt(f1, f0);
+    if (!fcc)
     {
         if (xo)
         {
@@ -159410,22 +159414,22 @@ inline float manager_sub_01082BD8_x9(float f12, uint64_t *xo)
     float f3 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     bool a3xw0 = false;
     at = 0x40490000u;
     at = at | 0xFDAu;
     f0 = z2f::flt(z2f::opq(at));
-    fcr31 = (pf::le(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f12, f0);
     {
-        const bool c = (fcr31 & 0x800000u) == 0u;
+        const bool c = !fcc;
         f1 = ((float)(f12));
         if (!c)
         {
             at = 0xC0490000u;
             at = at | 0xFDAu;
             f0 = z2f::flt(z2f::opq(at));
-            fcr31 = (pf::le(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u)
+            fcc = pf::le(f0, f12);
+            if (fcc)
             {
                 f0 = ((float)(f1));
                 if (xo)
@@ -159445,7 +159449,7 @@ inline float manager_sub_01082BD8_x9(float f12, uint64_t *xo)
     at = 0x40490000u;
     at = at | 0xFDAu;
     f2 = z2f::flt(z2f::opq(at));
-    f1 = pf::div(fcr31, f12, f3);
+    f1 = pf::divq(f12, f3);
     {
         int32_t tmp = pf::cvtw(f1);
         std::memcpy(&f0, &tmp, sizeof(tmp));
@@ -159460,8 +159464,8 @@ inline float manager_sub_01082BD8_x9(float f12, uint64_t *xo)
     }
     f0 = pf::mul(f0, f3);
     f1 = pf::sub(f12, f0);
-    fcr31 = (pf::lt(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f2, f1);
+    if (fcc)
     {
         f1 = pf::sub(f1, f3);
         f0 = ((float)(f1));
@@ -159477,8 +159481,8 @@ inline float manager_sub_01082BD8_x9(float f12, uint64_t *xo)
     at = 0xC0490000u;
     at = at | 0xFDAu;
     f0 = z2f::flt(z2f::opq(at));
-    fcr31 = (pf::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u)
+    fcc = pf::lt(f1, f0);
+    if (fcc)
     {
         f1 = pf::add(f1, f3);
         f0 = ((float)(f1));
@@ -159509,14 +159513,14 @@ inline float AI_GetAccelA_x9(float f12, float f13, float f14, float f15, uint64_
     float f0 = 0.0f;
     float f1 = 0.0f;
     uint32_t at = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(z2f::opq(at));
     f1 = ((float)(f0));
-    fcr31 = (pf::lt(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::lt(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f13 = pf::sub(f13, f12);
         if (!c)
         {
@@ -159527,7 +159531,7 @@ inline float AI_GetAccelA_x9(float f12, float f13, float f14, float f15, uint64_
     f1 = pf::mul(f1, f1);
     f0 = pf::sub(f13, f0);
     f0 = pf::addFinite(f0, f0);
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     if (xo)
     {
         xo[0] = z2f::bits(f13);
@@ -159541,12 +159545,12 @@ inline float AI_GetInterRatio_x9(float f12, float f13, float f14, float f15, flo
 {
     float f0 = 0.0f;
     float f1 = 0.0f;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     f14 = pf::sub(f14, f13);
     f1 = z2f::flt(0u);
-    fcr31 = (pf::eq(f14, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::eq(f14, f1);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         f0 = ((float)(f15));
         if (c)
         {
@@ -159560,7 +159564,7 @@ inline float AI_GetInterRatio_x9(float f12, float f13, float f14, float f15, flo
     f0 = pf::sub(f12, f13);
     f1 = pf::sub(f16, f15);
     f0 = ((float)(f0) * (float)(f1));
-    f0 = pf::div(fcr31, f0, f14);
+    f0 = pf::divq(f0, f14);
     f0 = pf::add(f0, f15);
     if (xo)
     {
@@ -159734,7 +159738,7 @@ inline RetVF manager_sub_01164AC0_x9(uint64_t a0, float f12, float f13, float f1
     uint32_t at = 0;
     uint32_t v0 = 0;
     uint64_t s0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf14 = io_vf14;
     a4::vec4 vf15 = io_vf15;
@@ -159761,15 +159765,15 @@ inline RetVF manager_sub_01164AC0_x9(uint64_t a0, float f12, float f13, float f1
     f12 = pf::mul(f12, f0);
     v0 = g::a_01190000;
     z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f22));
-    f20 = pf::div(fcr31, f23, f20);
+    f20 = pf::divq(f23, f20);
     f0 = g::f32_0118fe68();
     f22 = ((float)(f15));
     z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f21));
     f21 = ((float)(f16));
-    f23 = pf::div(fcr31, f23, f12);
+    f23 = pf::divq(f23, f12);
     f20 = pf::mul(f20, f1);
-    f20 = pf::div(fcr31, f20, f2);
-    f20 = pf::div(fcr31, f20, f0);
+    f20 = pf::divq(f20, f2);
+    f20 = pf::divq(f20, f0);
     (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
     iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
     f0 = pf::mul(f21, f22);
@@ -159790,11 +159794,11 @@ inline RetVF manager_sub_01164AC0_x9(uint64_t a0, float f12, float f13, float f1
     f0 = ((float)(f0) * (float)(f2));
     S1456{(uint32_t)s0}.f32_002c(f1);
     S1456{(uint32_t)s0}.u32_003c(0u);
-    f21 = pf::div(fcr31, f21, f3);
+    f21 = pf::divq(f21, f3);
     S1456{(uint32_t)s0}.f32_0014(f20);
     f23 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 40));
     f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
-    f0 = pf::div(fcr31, f0, f3);
+    f0 = pf::divq(f0, f3);
     S1456{(uint32_t)s0}.f32_0028(f21);
     f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
     S1456{(uint32_t)s0}.f32_0038(f0);
@@ -161816,7 +161820,7 @@ inline RetVF AI_GetAccelB3XYZ_x11(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
     float f1 = 0.0f;
     uint32_t at = 0;
     uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
     a4::vec4 vf7 = io_vf7;
@@ -161826,8 +161830,8 @@ inline RetVF AI_GetAccelB3XYZ_x11(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
     at = 0x3D080000u;
     at = at | 0xAB85u;
     f0 = z2f::flt(z2f::opq(at));
-    fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if (!((fcr31 & 0x800000u) == 0u))
+    fcc = pf::lt(f12, f0);
+    if (fcc)
     {
         f12 = ((float)(f0));
         a3xw0 = true;
@@ -161843,7 +161847,7 @@ inline RetVF AI_GetAccelB3XYZ_x11(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
     z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf7));
     at = 0x40800000u;
     f0 = z2f::flt(z2f::opq(at));
-    f0 = pf::div(fcr31, f0, f12);
+    f0 = pf::divq(f0, f12);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -161899,7 +161903,7 @@ inline RetVF AI_GetAccelB3XYZ_x11(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
     arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf7));
     at = 0x40C00000u;
     f0 = z2f::flt(z2f::opq(at));
-    f0 = pf::div(fcr31, f0, f1);
+    f0 = pf::divq(f0, f1);
     v0 = z2f::bits(f0);
     vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
     vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
@@ -162143,7 +162147,7 @@ inline RetVF gamecore_sub_01462340_x11(uint64_t a0, uint64_t a1, uint64_t a2, ui
     uint64_t s1 = 0;
     uint64_t s2 = 0;
     uint64_t s3 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -162243,7 +162247,7 @@ inline RetVF gamecore_sub_01462340_x11(uint64_t a0, uint64_t a1, uint64_t a2, ui
                     for (;;)
                     {
                         (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32(t0, (uint32_t)a2))));
-                        fcr31 = (pf::lt(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+                        fcc = pf::lt(f12, f0);
                         (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, 32))));
                         v1 = v1 + 0x3Fu;
                         (a0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(a1) < (int64_t)(int32_t)0) ? 1 : 0));
@@ -162255,7 +162259,7 @@ inline RetVF gamecore_sub_01462340_x11(uint64_t a0, uint64_t a1, uint64_t a2, ui
                         (s0 = (uint32_t)((int32_t)(Z2_SRA32((int32_t)v0, 5))));
                         v1 = s0 << 5;
                         {
-                            const bool c = (fcr31 & 0x800000u) == 0u;
+                            const bool c = !fcc;
                             (s0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)a1, v1))));
                             if (!c)
                             {
@@ -162268,17 +162272,17 @@ inline RetVF gamecore_sub_01462340_x11(uint64_t a0, uint64_t a1, uint64_t a2, ui
                                     uint32_t bits = z2f::opq(at);
                                     std::memcpy(&f1, &bits, sizeof(bits));
                                 }
-                                f6 = pf::div(fcr31, f0, f7);
+                                f6 = pf::divq(f0, f7);
                                 a3xw5 = true;
                                 f0 = ((float)(f6));
-                                fcr31 = (pf::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                if ((fcr31 & 0x800000u) == 0u)
+                                fcc = pf::le(f0, f1);
+                                if (!fcc)
                                 {
                                     f0 = ((float)(f1));
                                 }
                                 f1 = 0.0f;
-                                fcr31 = (pf::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                if ((fcr31 & 0x800000u) == 0u)
+                                fcc = pf::le(f1, f0);
+                                if (!fcc)
                                 {
                                     f0 = ((float)(f1));
                                 }
@@ -165397,7 +165401,7 @@ inline RetVF CheckEllipticalSphereVolume(uint64_t a0, uint64_t a1, uint64_t a2, 
     uint32_t v1 = 0;
     uint64_t s0 = 0;
     uint64_t s1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf1 = io_vf1;
     a4::vec4 vf2 = io_vf2;
     a4::vec4 vf3 = io_vf3;
@@ -165438,12 +165442,12 @@ inline RetVF CheckEllipticalSphereVolume(uint64_t a0, uint64_t a1, uint64_t a2, 
     }
     f2 = S1470{(uint32_t)s0}.f32_0004();
     f1 = S1470{(uint32_t)s0}.f32_0000();
-    f0 = pf::div(fcr31, f3, f0);
+    f0 = pf::divq(f3, f0);
     arena::stb<uint32_t>(sp, 108, 0u);
-    f1 = pf::div(fcr31, f3, f1);
+    f1 = pf::divq(f3, f1);
     arena::stb<uint32_t>(sp, 104, z2f::bits(f0));
     (v0 = (uint64_t)(arena::ldb<uint64_t>(sp, 104)));
-    f2 = pf::div(fcr31, f3, f2);
+    f2 = pf::divq(f3, f2);
     arena::stb<uint64_t>(sp, 88, v0);
     arena::stb<uint32_t>(sp, 96, z2f::bits(f1));
     arena::stb<uint32_t>(sp, 100, z2f::bits(f2));
@@ -165505,9 +165509,9 @@ inline RetVF CheckEllipticalSphereVolume(uint64_t a0, uint64_t a1, uint64_t a2, 
         uint32_t bits = (uint32_t)v0;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
-    fcr31 = (pf::le(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    fcc = pf::le(f0, f3);
     {
-        const bool c = (fcr31 & 0x800000u) != 0u;
+        const bool c = fcc;
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
         if (!c)
         {
@@ -165791,7 +165795,7 @@ inline RetVF SCRGetTargetPosXZDirOnMyCtrlGeo(uint64_t v0, uint64_t a0, uint64_t 
     uint64_t t7 = 0;
     uint64_t s0 = 0;
     uint64_t s1 = 0;
-    uint32_t fcr31 = 0;
+    bool fcc = false;
     a4::vec4 vf0 = io_vf0;
     a4::vec4 vf5 = io_vf5;
     a4::vec4 vf6 = io_vf6;
@@ -166097,7 +166101,7 @@ inline RetVF SCRGetTargetPosXZDirOnMyCtrlGeo(uint64_t v0, uint64_t a0, uint64_t 
         uint32_t bits = (uint32_t)at;
         std::memcpy(&f1, &bits, sizeof(bits));
     }
-    f1 = pf::div(fcr31, f1, f0);
+    f1 = pf::divq(f1, f0);
     {
         uint32_t bits;
         std::memcpy(&bits, &f1, sizeof(bits));

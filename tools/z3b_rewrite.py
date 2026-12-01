@@ -629,7 +629,7 @@ def fcr_pass(body):
     b = re.sub(r'fcr31 = \(([^;]*?)\) \? \(fcr31 \| 0x800000u?\) : \(fcr31 & ~0x800000u?\);', lambda m: 'fcc = %s;' % m.group(1), b)
     b = re.sub(r'\(fcr31 & 0x800000u?\) == 0u', '!fcc', b)
     b = re.sub(r'\(fcr31 & 0x800000u?\) != 0u', 'fcc', b)
-    b = re.sub(r'\bpf::(div|sqrt|rsqrt)\(fcr31, ', lambda m: 'pf::%sq(' % m.group(1), b)
+    b = re.sub(r'\b(pf|a1f)::(div|sqrt|rsqrt)\(fcr31, ', lambda m: 'pf::%sq(' % m.group(2), b)
     if re.search(r'\bfcr31\b', b):
         return body, False
     return b, True
