@@ -78,6 +78,7 @@
 #include "sotc_p2.h"
 #include "t3_display.h"
 #include "t3_ps2view.h"
+#include "t4_objects.h"
 
 namespace decomp_light
 {
@@ -4243,8 +4244,29 @@ namespace decomp_walk
     // callback runs and draws, the native result is compared with every word it left. The walk's call site is the
     // class's update slot (+0xd8, 0x10f5504), where the layout classes keep ClipLayoutObjModel (the old path: the
     // function table, D1's dispatcher); their clip slot (+0xdc) holds 0 (T3's p1 hook there met none in 9 runs).
-    __attribute__((noinline)) void t3Clip(const G &g, uint32_t object, uint32_t sp, bool chk)
+    // SOTC_T4_CHECK: a host read against the guest word it replaces (the guest words are still written).
+    __attribute__((noinline)) void t4CheckClip(const Ram m, uint32_t rec, const t4::ClipResult &r)
     {
+        ++t4::stats().chkClip;
+        const float k = m.f32(rec + 0x20u), l = m.f32(rec + 0x30u);
+        // The decision and, when drawn, the key must match bit for bit (the key is not read when level < 0).
+        const bool drawH = t3::flt(0.0f, r.key) && t3::fle(0.0f, r.level), drawG = t3::flt(0.0f, k) && t3::fle(0.0f, l);
+        const bool bad = drawH != drawG || std::memcmp(&r.level, &l, 4) != 0 || (drawG && std::memcmp(&r.key, &k, 4) != 0);
+        if (bad && ++t4::stats().chkClipBad <= 20u)
+            std::fprintf(stderr, "[t4chk] clip differs: record %08x key host %g guest %g level host %g guest %g\n", rec, r.key, k, r.level, l);
+    }
+    __attribute__((noinline)) void t4CheckShown(const Ram m, uint32_t geo, uint64_t host)
+    {
+        ++t4::stats().chkShown;
+        const uint64_t g = (m.u64(geo + 0x260u) >> 8) & 1u;
+        if (g != host && ++t4::stats().chkShownBad <= 20u)
+            std::fprintf(stderr, "[t4chk] shown differs: geometry %08x host %llu guest %llu\n", geo, (unsigned long long)host, (unsigned long long)g);
+    }
+    // Round T4: `res` gets the native result as the walk's cull test reads it (record +0x20 / +0x30) when the native
+    // core decided (not in T3's check, where the old callback's words are the truth).
+    __attribute__((noinline)) void t3Clip(const G &g, uint32_t object, uint32_t sp, bool chk, t4::ClipResult &res)
+    {
+        res.valid = false;
         auto old = [&]() { g.call(kClip, 0x010F5504u, sp); };
         t3view::ClipPlan p;
         if (!t3view::clipPlan(g.rdram, object, p))
@@ -4257,6 +4279,9 @@ namespace decomp_walk
         if (!chk)
         {
             t3view::clipPublish(g.rdram, p);
+            res.valid = true;
+            res.level = (p.noGeo || p.out.fadedOut) ? -1.0f : p.out.levelF; // (writeBack: +0x30 -1 unless it goes on)
+            res.key = p.out.recKeys[0];                                       // (+0x20; read only when level >= 0)
             SET_GPR_S32(g.ctx, 2, static_cast<int32_t>(p.v0));
             g.ctx->f[0] = p.f0;
             return;
@@ -4419,6 +4444,16 @@ namespace decomp_walk
         const bool t3on = t3view::on() && !sotc_decomp::onWorkerLane(runtime) && d1::on();
         const bool t3chk = t3on && t3view::checkOn();
         const bool t3clip = t3on && t3ClipOldIsD1(runtime);
+        // Round T4 (t4_objects.h, SOTC_T4): the clip's result handed to the cull test in host memory, the "shown"
+        // bit kept in a host table (the guest bit still written for its PS2 readers); on the game thread only.
+        t4::announce();
+        const bool t4on = t4::on() && !sotc_decomp::onWorkerLane(runtime);
+        const bool t4chk = t4on && t4::checkOn();
+        if (t4on)
+        {
+            ++t4::stats().walks;
+            t4::table().follow(sotc_decomp::moveCountSeen());
+        }
         if (t3on)
         {
             t3view::walkBegin(rdram);
@@ -4685,6 +4720,7 @@ namespace decomp_walk
                     }
                 }
                 uint32_t c2flags = c2scene::kLayout;
+                t4::ClipResult t4res; // round T4: the native clip's result (valid only when nothing ran after it)
                 if (m.s8(s0 + 0x1B8u) != 0)
                 {
                     if (const uint32_t update = m.u32(s2 + 0xD8u))
@@ -4695,7 +4731,7 @@ namespace decomp_walk
                             // Round T3: the layout classes keep ClipLayoutObjModel in this slot (+0xd8), not in the
                             // clip slot (+0xdc, 0 for them): the native cull / LOD core here.
                             if (update == kClip && t3clip)
-                                t3Clip(g, s3, sp, t3chk);
+                                t3Clip(g, s3, sp, t3chk, t4res);
                             else
                                 g.call(update, 0x010F5504u, sp);
                             if (wp) wprof::add('U', update, sotc_prof::ticks() - t0_);
@@ -4706,6 +4742,7 @@ namespace decomp_walk
                         c2flags |= c2scene::kClipOk;
                     if (clip)
                     {
+                        t4res.valid = false; // (a callback after the clip may write the record)
                         g.a(4, s3);
                         const uint64_t t0_ = wprof::now();
                         if (clip == kClip)
@@ -4717,18 +4754,48 @@ namespace decomp_walk
                         SET_GPR_U64(ctx, 23, s7);
                     }
                     // (round T3fix: the game's float order on the host; f0 left in no register)
-                    if (t3::flt(0.0f, m.f32(s2 + 0x20u)))
+                    // Round T4: the native clip's result from host memory; the record (+0x20 / +0x30) when the old
+                    // clip ran or SOTC_T4=0.
+                    t4res.valid = t4res.valid && t4on;
+                    if (t4res.valid)
+                        ++t4::stats().hostClips;
+                    else
                     {
-                        if (t3::fle(0.0f, m.f32(s2 + 0x30u)))
+                        t4res.key = m.f32(s2 + 0x20u);
+                        t4res.level = m.f32(s2 + 0x30u);
+                        ++t4::stats().guestClips;
+                    }
+                    if (t4chk && t4res.valid)
+                        t4CheckClip(m, s2, t4res);
+                    if (t3::flt(0.0f, t4res.key))
+                    {
+                        if (t3::fle(0.0f, t4res.level))
                         {
                             s5 = s7 < 1u ? 1u : 0u;
                             SET_GPR_U64(ctx, 21, s5);
                         }
                     }
                 }
-                const uint64_t shown = (m.u64(m.u32(s0 + 0x144u) + 0x260u) >> 8) & 1u;
+                const uint32_t geo = m.u32(s0 + 0x144u);
+                // Round T4: the walk's last decision for this object from the host table (the guest bit 8 of +0x260
+                // when the object is not in it yet, or SOTC_T4=0).
+                t4::ObjState *t4st = t4on ? t4::table().find(s3, geo) : nullptr;
+                uint64_t shown;
+                if (t4st)
+                {
+                    shown = t4st->shown;
+                    ++t4::stats().shownHost;
+                    if (t4chk)
+                        t4CheckShown(m, geo, shown);
+                }
+                else
+                {
+                    shown = (m.u64(geo + 0x260u) >> 8) & 1u;
+                    ++t4::stats().shownGuest;
+                }
                 if (s5 != shown)
                 {
+                    t4res.valid = false; // (the character class's callback may write the record)
                     const uint32_t cc = characterClass(m, s3);
                     if (cc != 0u)
                         if (const uint32_t told = m.u32(cc + 0xCC0u))
@@ -4744,7 +4811,7 @@ namespace decomp_walk
                 }
                 if (s5 == 0u)
                 {
-                    const float key = m.f32(s2 + 0x20u);
+                    const float key = t4res.valid ? t4res.key : m.f32(s2 + 0x20u);
                     m.putf(s2 + 4u, key);
                     addList1(s2, key, [&]()
                              {
@@ -4757,8 +4824,18 @@ namespace decomp_walk
                              });
                     if (wp) ++wprof::g_cnt[3];
                 }
-                const uint32_t geo = m.u32(s0 + 0x144u);
+                // The guest bit: still read by PS2 code (decomp_group's / decomp_hot43b's whole-word updates, the
+                // recompiled readers; docs/decomp_t4.md section 2).
                 m.put64(geo + 0x260u, (m.u64(geo + 0x260u) & ~0x100ull) | (s5 << 8));
+                if (t4st)
+                    t4st->shown = static_cast<uint8_t>(s5);
+                else if (t4on)
+                {
+                    if (t4::table().insert(s3, geo, static_cast<uint8_t>(s5)))
+                        ++t4::stats().inserts;
+                    else
+                        ++t4::stats().full;
+                }
                 if (c2on)
                     c2::note(s4, s3, s0, s2, geo, c2flags);
             }
@@ -5203,6 +5280,8 @@ namespace decomp_walk
             t3view::list2End(); // round T3: the draw loop is done with the second list
             t3view::report();
         }
+        if (t4on)
+            t4::report(); // round T4
         g.callRel(0x010F57ACu, sp); // isysObjSignalSema
         m.put32(kStripsOff, 0u);
         finish();
