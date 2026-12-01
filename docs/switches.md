@@ -186,8 +186,6 @@ in debug builds and ignore it in release.
 
 | switch | round | evidence | sub-knobs |
 |---|---|---|---|
-| CHARLOD78 | r78 / A2-lod | Characters nobody sees skip geometry updates. User decision: test only. A2-lod made it safe in Vita3K (stale 0) but Avion intro unproven (decomp_a2lod.md). | knobs: CAM_NEAR, CUT_COS, CUT_MOVE, FAR, GUARD, HOLD, K, LEGACY, MARGIN, MAXR, MINVIS, NEAR, OFF; debug: AUDIT_R, LOG |
-| OBJ96 | r96 | Small creatures the camera cannot see run their frame less often ("skip unseen animals"). 2026-11-07 console: left Avion frozen at the screen edges; ~1 ms (sotc_decomp.h comment). Behavioural. | knobs: MAXR, NEAR, PERIOD; debug: LOG |
 
 ## E: dead or superseded (delete the code)
 
@@ -264,10 +262,6 @@ The table below is F0's record.
 
 | switch | default now | round | evidence so far / missing | sub-knobs |
 |---|---|---|---|---|
-| A12TYPED | off (opt-in in sotc_native.cpp; table says on) | A12-A14 | Exact (A12 422 113 in-run checks 0). Off because of an intermittent ride7 freeze; A15 showed the freeze is older than the typed code (S10/S11 froze too) and 14 of 14 rides with a12+a13+a14 on had 0 freezes. Table says on, but A12TYPED is opt-in in sotc_native.cpp and A13/A14 ride on it. Missing: an explicit decision + console run. | knobs: A12AD, A12HOLD, A12MMPATHS, A12NCHK |
-| A13TYPED | off (rides on a12typed) | A12-A14 | Exact (A12 422 113 in-run checks 0). Off because of an intermittent ride7 freeze; A15 showed the freeze is older than the typed code (S10/S11 froze too) and 14 of 14 rides with a12+a13+a14 on had 0 freezes. Table says on, but A12TYPED is opt-in in sotc_native.cpp and A13/A14 ride on it. Missing: an explicit decision + console run. | knobs: A13AD |
-| A14TYPED | off (switch table) | A12-A14 | Exact (A12 422 113 in-run checks 0). Off because of an intermittent ride7 freeze; A15 showed the freeze is older than the typed code (S10/S11 froze too) and 14 of 14 rides with a12+a13+a14 on had 0 freezes. Table says on, but A12TYPED is opt-in in sotc_native.cpp and A13/A14 ride on it. Missing: an explicit decision + console run. | knobs: A14AD |
-| A15_LOADCENTER | off | A15 | Opt-in fix for the ride7 freeze; never acted in 14 rides, cause and fix unproven. |  |
 | B10SWITCH | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B10_CHECK, B10_LOG |
 | B1SOUND | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B1_BATON, B1_BATON_US, B1_HOSTFN; debug: B1_LOG, B1_WATCHDOG |
 | B2LOAD | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B2_COUNT, B2_LOG, B2_WATCHDOG |
@@ -278,10 +272,7 @@ The table below is F0's record.
 | B8SCHED | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B8_REGATE; debug: B8_CHECK, B8_LOG |
 | B9LOOP | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B9_CHECK, B9_LOG |
 | C1CORE3 | off | C1 | Core 3 for the game alone through K2 (isIllegalAffinity hook). Vita3K fallback only; console runs pending (decomp_c1.md). K3 reuses its hook. Missing: console run. | debug: EXPECT |
-| C1KEYS | off (switch table) | C1 (console) | Exact by construction; memory-traffic change; console A/B pending (console_c1.md). P1 builds on C1 key rows. | knobs: KB, ROT; debug: LOG |
 | C1MAP | off (unset: today's map) | C1 | Helper threads re-mapped over cores 1-3; Vita3K fallback only; console pending. | debug: FORCE3 |
-| C1RIG | off (switch table) | C1 (console) | Exact by construction; memory-traffic change; console A/B pending (console_c1.md). P1 builds on C1 key rows. |  |
-| DC2CHARA | off (switch table) | DC2 | Exact (0 differences in 26 M calls) but ~0.1 ms slower in Vita3K (z -3); console A/B never run. | knobs: DC2_CALLBACK, DC2_RAMAA; debug: DC2_CHECK, DC2_LOG, DC2_RAMCHECK |
 | EE_TRUST | off (Tuning trustFinite false) | r26 | Plain host floats for the lean code: not exact (1 ulp), off by default; no speed verdict recorded. Debug menu item. | debug: AB |
 | FRAME_INTERVAL | unset |  | Releases a frame only n VBlanks after the last; recorder test knob? no doc verdict. |  |
 | GL_G1 | off | G1 | Same GL calls (pixel-identical over 15 toggles); Vita3K speed unchanged; "console decides, expected within noise" (decomp_g1.md). |  |
@@ -291,12 +282,6 @@ The table below is F0's record.
 | K3 | off | K3 | Light misc threads (audio, loader, log, main, watch) on core 3 through K2 C1 hook. Vita3K ran only the fallback ([k3] core 3 OFF, 0 of 17 moved): the real path has never executed anywhere. Missing: one console run with the [k3] line showing core 3 ON and no regressions; then A. | knobs: SET, WIDE; debug: EVERY, FIRST |
 | M1ALLOC | off | M1 | Removes the scheduler checkpoint per-call deque; console A/B pending. |  |
 | M1RAM | off | M1 | Guest RAM in its own 1 MB-aligned 33 MB block before the heap. Vita3K boots normal; console A/B pending (decomp_m1.md). Missing: console A/B. |  |
-| P1CHARA | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | knobs: ROT; debug: LOG |
-| P2PTCL | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | knobs: LAYERS, PF, PFCODE; debug: LOG |
-| P3PAR | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | debug: LOG |
-| P4MOVE | off (switch table) | P1-P4 | Exact (own *_CHECK) but memory-system changes Vita3K does not model: "the console A/B decides", never run (perf_p1-p4.md). | debug: LOG |
-| PTCL79 | off (switch table) | r79 | Off-screen particle geodisps put off (world time conserved). Off since the 2026-11-07 Avion-reveal bisect; A2-lod left the ptcl79 half unproven. Behavioural like charlod78: needs a user decision (C?) or a console Avion run. | knobs: INVERT, LOCAL, MARGIN, OFF; debug: LOG |
-| R1CHAR | off (switch table) | R1 | Difftest ride7 0 mismatches, but Vita3K has no cache model and no console run; estimate 0.05-0.2 ms. Not in env-all-on. Missing: console A/B. | debug: CENSUS, LOG |
 | RENDER_PRIO | off (Tuning default) | r74 | Render thread priority 149 (A/B rprio74); default 0; no recorded verdict found. | knobs: VALUE |
 | VGL_GC | off (unset) | G1 | Same GL calls (pixel-identical over 15 toggles); Vita3K speed unchanged; "console decides, expected within noise" (decomp_g1.md). |  |
 
@@ -328,9 +313,6 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 |---|---|---|
 | A10TYPED | A | A10AD, A10HOLD |
 | A11TYPED | A | A11AD |
-| A12TYPED | F | A12AD, A12HOLD, A12MMPATHS, A12NCHK |
-| A13TYPED | F | A13AD |
-| A14TYPED | F | A14AD |
 | A6TYPED | A | A6AD |
 | A7TYPED | A | A7AD |
 | A8TYPED | A | A8AD |
@@ -342,17 +324,12 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | B7IRQ | F | B7_CP, B7_HANDLERS |
 | B8SCHED | F | B8_REGATE |
 | BG_DEPTH | A | BG_DEPTH_RESET |
-| C1KEYS | F | C1KEYS_KB, C1KEYS_ROT |
 | C2SCENE | E | C2SCENE_PF |
 | CAP20 | B | CAP20_QUEUE |
 | CAP30 | B | CAP30_ALWAYS |
 | CD_AHEAD100 | A | CD_AHEAD100_KB |
 | CHAR104 | E | ANIME108, ANIME109, CHAR104_CALLS, CHAR104_JOIN, CHAR104_NEAR, CHAR104_RECOMP, CHAR111_MIN, CUR109, DELTA111, GAIN114, HOLD111, NAT108, NET114, OBJ109, OPEN109, SNAP108, SPR111 |
-| CHARLOD78 | C | CHARLOD78_CAM_NEAR, CHARLOD78_CUT_COS, CHARLOD78_CUT_MOVE, CHARLOD78_FAR, CHARLOD78_GUARD, CHARLOD78_HOLD, CHARLOD78_K, CHARLOD78_LEGACY, CHARLOD78_MARGIN, CHARLOD78_MAXR, CHARLOD78_MINVIS, CHARLOD78_NEAR, CHARLOD78_OFF |
-| CHARLOD78_FAR | C | CHARLOD78_FAR_S |
-| CHARLOD78_OFF | C | CHARLOD78_OFF_BIG |
 | COLL115 | A | COLL115_MB |
-| DC2CHARA | F | DC2_CALLBACK, DC2_RAMAA |
 | DMA_ASYNC | A | DMA_ASYNC_DELAY_US |
 | DRAW95 | A | DRAW95_ORDER |
 | DT1 | A | DT1_PALETTE, DT1_PIN, DT1_PRIO, DT1_WAKE |
@@ -392,18 +369,11 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | MIX90_REVFLUSH | A | MIX90_REVFLUSH_MAX |
 | NET114 | E | NET114_US, NET114_WIN |
 | OBJ109 | E | OBJ109_R |
-| OBJ96 | C | OBJ96_MAXR, OBJ96_NEAR, OBJ96_PERIOD |
-| OBJ96_MAXR | C | OBJ96_MAXR_BIG |
-| OBJ96_NEAR | C | OBJ96_NEAR_SMALL |
-| OBJ96_PERIOD | C | OBJ96_PERIOD_BIG |
-| P1CHARA | F | P1CHARA_ROT |
-| P2PTCL | F | P2PTCL_LAYERS, P2PTCL_PF, P2PTCL_PFCODE |
 | PACE110 | A | PACE110_CALM, PACE110_HYST |
 | PF141 | A | PF141_AHEAD |
 | PLAN | A | PLAN_BUDGET, PLAN_RUNS |
 | PRIO100 | A | PRIO100_VALUE |
 | PROBE84 | A | PROBE84_AGE, PROBE84_WATER_AGE |
-| PTCL79 | F | PTCL79_INVERT, PTCL79_LOCAL, PTCL79_MARGIN, PTCL79_OFF |
 | PTCL83 | A | PTCL83_FAR |
 | RENDER_PRIO | F | RENDER_PRIO_VALUE |
 | RUNSRC118 | A | RUNSRC118_MB |

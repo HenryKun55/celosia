@@ -97,7 +97,7 @@
  },
  "SOTC_A12AD": {
   "class": "F",
-  "default_now": "on",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/sotc_decomp.cpp"
@@ -110,11 +110,12 @@
    "docs/decomp.md",
    "docs/decomp_a12.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A12HOLD": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/sotc_native.cpp"
@@ -127,11 +128,12 @@
    "docs/decomp_a12.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A12MMPATHS": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/sotc_native.cpp"
@@ -143,11 +145,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A12NCHK": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/typed_a12_check_rt.h"
@@ -159,11 +162,12 @@
   "docs": [
    "docs/decomp_a12.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A12TYPED": {
   "class": "F",
-  "default_now": "off (opt-in, SOTC_A12TYPED=1; round F1: the switch table now says opt-in too)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/sotc_decomp.h",
@@ -178,11 +182,12 @@
    "docs/rounds.json",
    "docs/decomp_a12.md"
   ],
-  "f1": "switch table fixed (opt-in), behaviour unchanged"
+  "f1": "switch table fixed (opt-in), behaviour unchanged",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A13AD": {
   "class": "F",
-  "default_now": "on",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/sotc_decomp.cpp"
@@ -195,11 +200,12 @@
    "docs/decomp.md",
    "docs/decomp_a13.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A13TYPED": {
   "class": "F",
-  "default_now": "off (rides on a12typed)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -210,11 +216,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A13_WATCH": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/a13_watch.cpp"
@@ -229,11 +236,12 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A13_WATCH_ACT": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/a13_watch.cpp"
@@ -247,11 +255,12 @@
    "docs/decomp_a13.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A13_WSHELL": {
   "class": "D",
-  "default_now": "on (from comment)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/a13_watch.cpp"
@@ -260,11 +269,12 @@
   "evidence": "name marks a log / check / profiler / test knob",
   "role": "switch",
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A14AD": {
   "class": "F",
-  "default_now": "on",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/sotc_decomp.cpp"
@@ -277,11 +287,12 @@
    "docs/decomp.md",
    "docs/decomp_a14.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A14TYPED": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -293,11 +304,12 @@
    "docs/decomp.md",
    "docs/decomp_a14.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A15_LOADCENTER": {
   "class": "F",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off",
   "files": [
    "game/overrides/a13_watch.cpp"
@@ -311,11 +323,12 @@
    "docs/decomp_100_plan.md",
    "docs/rounds.json"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A15_STAGE": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/a13_watch.cpp"
@@ -330,7 +343,8 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_A1TYPED": {
   "class": "A",
@@ -2263,7 +2277,7 @@
  },
  "SOTC_C1KEYS": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until measured",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -2275,7 +2289,8 @@
    "docs/console_c1.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: C1KEYS / C1RIG, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_C1KEYS_CHECK": {
   "class": "D",
@@ -2298,7 +2313,7 @@
  },
  "SOTC_C1KEYS_KB": {
   "class": "F",
-  "default_now": "value 1024",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/decomp_char122.cpp"
@@ -2311,11 +2326,12 @@
    "docs/console_c1.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: C1KEYS / C1RIG, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_C1KEYS_LOG": {
   "class": "D",
-  "default_now": "value 0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_char122.cpp"
@@ -2328,11 +2344,12 @@
    "docs/console_c1.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: C1KEYS / C1RIG, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_C1KEYS_ROT": {
   "class": "F",
-  "default_now": "value 8",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/decomp_char122.cpp"
@@ -2345,7 +2362,8 @@
    "docs/console_c1.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: C1KEYS / C1RIG, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_C1MAP": {
   "class": "F",
@@ -2385,7 +2403,7 @@
  },
  "SOTC_C1RIG": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until measured",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -2397,7 +2415,8 @@
    "docs/console_c1.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: C1KEYS / C1RIG, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_C1RIG_CHECK": {
   "class": "D",
@@ -2974,7 +2993,7 @@
  },
  "SOTC_CHARLOD78": {
   "class": "C",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off (never in packages)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -2989,11 +3008,12 @@
    "docs/decomp.md",
    "docs/rounds.json"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_AUDIT_R": {
   "class": "D",
-  "default_now": "value 6.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3003,11 +3023,12 @@
   "parent": "SOTC_CHARLOD78",
   "role": "sub-knob",
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_CAM_NEAR": {
   "class": "C",
-  "default_now": "value 15.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3019,11 +3040,12 @@
   "docs": [
    "docs/decomp_a2lod.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_CUT_COS": {
   "class": "C",
-  "default_now": "value 0.95",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3032,11 +3054,12 @@
   "evidence": "tuning knob of SOTC_CHARLOD78 (class follows the parent)",
   "parent": "SOTC_CHARLOD78",
   "role": "sub-knob",
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_CUT_MOVE": {
   "class": "C",
-  "default_now": "value 2.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3045,11 +3068,12 @@
   "evidence": "tuning knob of SOTC_CHARLOD78 (class follows the parent)",
   "parent": "SOTC_CHARLOD78",
   "role": "sub-knob",
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_FAR": {
   "class": "C",
-  "default_now": "value 0.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3061,11 +3085,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_FAR_S": {
   "class": "C",
-  "default_now": "value 0.066",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3074,11 +3099,12 @@
   "evidence": "tuning knob of SOTC_CHARLOD78_FAR (class follows the parent)",
   "parent": "SOTC_CHARLOD78_FAR",
   "role": "sub-knob",
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_GUARD": {
   "class": "C",
-  "default_now": "value 30.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3090,11 +3116,12 @@
   "docs": [
    "docs/decomp_a2lod.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_HOLD": {
   "class": "C",
-  "default_now": "value 8.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3106,11 +3133,12 @@
   "docs": [
    "docs/decomp_a2lod.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_K": {
   "class": "C",
-  "default_now": "value 1.35",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3122,11 +3150,12 @@
   "docs": [
    "docs/decomp_a2lod.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_LEGACY": {
   "class": "C",
-  "default_now": "value 0.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3139,11 +3168,12 @@
    "docs/decomp_a2lod.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_LOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3157,11 +3187,12 @@
    "docs/decomp_a2lod.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_MARGIN": {
   "class": "C",
-  "default_now": "value 1.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3170,11 +3201,12 @@
   "evidence": "tuning knob of SOTC_CHARLOD78 (class follows the parent)",
   "parent": "SOTC_CHARLOD78",
   "role": "sub-knob",
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_MAXR": {
   "class": "C",
-  "default_now": "value 2.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3186,11 +3218,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_MINVIS": {
   "class": "C",
-  "default_now": "value 6.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3202,11 +3235,12 @@
   "docs": [
    "docs/decomp_a2lod.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_NEAR": {
   "class": "C",
-  "default_now": "value 12.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3218,11 +3252,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_OFF": {
   "class": "C",
-  "default_now": "value 0.25",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3235,11 +3270,12 @@
    "docs/decomp.md",
    "docs/decomp_a2lod.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CHARLOD78_OFF_BIG": {
   "class": "C",
-  "default_now": "value 0.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_charlod78.cpp"
@@ -3252,11 +3288,12 @@
    "docs/decomp.md",
    "docs/decomp_a2lod.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: CHARLOD78, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CK_EVERY": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_native.cpp"
@@ -3271,7 +3308,8 @@
    "docs/decomp_a14.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: stages A12-A14 typed, A13 freeze watch, A15 load centre, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_CLIP134": {
   "class": "A",
@@ -3742,7 +3780,7 @@
  },
  "SOTC_DC2CHARA": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until measured",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -3753,11 +3791,12 @@
   "docs": [
    "docs/decomp_dc2.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: DC2CHARA bodies, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_DC2_CALLBACK": {
   "class": "F",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/dc2_chara.cpp"
@@ -3771,7 +3810,8 @@
    "docs/decomp.md",
    "docs/rounds.json"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: DC2CHARA bodies, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_DC2_CHECK": {
   "class": "D",
@@ -3795,7 +3835,7 @@
  },
  "SOTC_DC2_LOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/dc2_chara.cpp"
@@ -3808,7 +3848,8 @@
    "docs/decomp_dc2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: DC2CHARA bodies, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_DC2_RAMAA": {
   "class": "F",
@@ -11364,7 +11405,7 @@
  },
  "SOTC_OBJ96": {
   "class": "C",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off (never in packages)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -11376,11 +11417,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: OBJ96, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_OBJ96_LOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_obj96.cpp"
@@ -11393,11 +11435,12 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: OBJ96, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_OBJ96_MAXR": {
   "class": "C",
-  "default_now": "value 0.3",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_obj96.cpp"
@@ -11409,11 +11452,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: OBJ96, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_OBJ96_MAXR_BIG": {
   "class": "C",
-  "default_now": "value 2.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_obj96.cpp"
@@ -11425,11 +11469,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: OBJ96, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_OBJ96_NEAR": {
   "class": "C",
-  "default_now": "value 12.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_obj96.cpp"
@@ -11441,11 +11486,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: OBJ96, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_OBJ96_NEAR_SMALL": {
   "class": "C",
-  "default_now": "value 6.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_obj96.cpp"
@@ -11457,11 +11503,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: OBJ96, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_OBJ96_PERIOD": {
   "class": "C",
-  "default_now": "value 4.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_obj96.cpp"
@@ -11473,11 +11520,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: OBJ96, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_OBJ96_PERIOD_BIG": {
   "class": "C",
-  "default_now": "value 2.0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "test only, with parent",
   "files": [
    "game/overrides/decomp_obj96.cpp"
@@ -11489,7 +11537,8 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: OBJ96, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_OBJ_PREFETCH": {
   "class": "A",
@@ -11524,7 +11573,7 @@
  },
  "SOTC_P1CHARA": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until measured",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -11536,7 +11585,8 @@
    "docs/perf_p1.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: P1CHARA, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P1CHARA_CHECK": {
   "class": "D",
@@ -11560,7 +11610,7 @@
  },
  "SOTC_P1CHARA_LOG": {
   "class": "D",
-  "default_now": "value 0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/p1_chara.h"
@@ -11573,11 +11623,12 @@
    "docs/perf_p1.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: P1CHARA, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P1CHARA_ROT": {
   "class": "F",
-  "default_now": "value 8",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/decomp_gaze.cpp"
@@ -11586,7 +11637,8 @@
   "evidence": "tuning knob of SOTC_P1CHARA (class follows the parent)",
   "parent": "SOTC_P1CHARA",
   "role": "sub-knob",
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: P1CHARA, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P2BRACKET": {
   "class": "D",
@@ -11702,7 +11754,7 @@
  },
  "SOTC_P2PTCL": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until measured",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -11714,7 +11766,8 @@
    "docs/perf_p2.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: P2PTCL, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P2PTCL_CHECK": {
   "class": "D",
@@ -11738,7 +11791,7 @@
  },
  "SOTC_P2PTCL_LAYERS": {
   "class": "F",
-  "default_now": "value 1",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/p2_particles.h"
@@ -11750,11 +11803,12 @@
   "docs": [
    "docs/perf_p2.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: P2PTCL, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P2PTCL_LOG": {
   "class": "D",
-  "default_now": "value 0",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/p2_particles.h"
@@ -11767,11 +11821,12 @@
    "docs/perf_p2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: P2PTCL, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P2PTCL_PF": {
   "class": "F",
-  "default_now": "value 1",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/p2_particles.h"
@@ -11783,11 +11838,12 @@
   "docs": [
    "docs/perf_p2.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: P2PTCL, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P2PTCL_PFCODE": {
   "class": "F",
-  "default_now": "value 1",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/p2_particles.cpp"
@@ -11799,7 +11855,8 @@
   "docs": [
    "docs/perf_p2.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: P2PTCL, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P2PTCL_RAMCHECK": {
   "class": "D",
@@ -11822,7 +11879,7 @@
  },
  "SOTC_P3PAR": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until measured",
   "files": [
    "game/overrides/sotc_decomp.h",
@@ -11835,7 +11892,8 @@
    "docs/perf_p3.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: P3PAR, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P3PAR_CHECK": {
   "class": "D",
@@ -11859,7 +11917,7 @@
  },
  "SOTC_P3PAR_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_native.cpp"
@@ -11872,7 +11930,8 @@
    "docs/perf_p3.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: P3PAR, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P3PAR_RAMCHECK": {
   "class": "D",
@@ -11894,7 +11953,7 @@
  },
  "SOTC_P4MOVE": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until measured",
   "files": [
    "game/overrides/sotc_decomp.h",
@@ -11907,7 +11966,8 @@
    "docs/perf_p4.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: P4MOVE, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_P4MOVE_CHECK": {
   "class": "D",
@@ -11931,7 +11991,7 @@
  },
  "SOTC_P4MOVE_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_native.cpp"
@@ -11944,7 +12004,8 @@
    "docs/perf_p4.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: P4MOVE, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_PACE110": {
   "class": "A",
@@ -12893,7 +12954,7 @@
  },
  "SOTC_PTCL79": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -12905,11 +12966,12 @@
    "docs/decomp.md",
    "docs/rounds.json"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: PTCL79, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_PTCL79_INVERT": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/decomp_walk.cpp"
@@ -12921,11 +12983,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: PTCL79, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_PTCL79_LOCAL": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/decomp_hot47e.cpp"
@@ -12937,11 +13000,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: PTCL79, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_PTCL79_LOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_hot47e.cpp"
@@ -12954,11 +13018,12 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: PTCL79, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_PTCL79_MARGIN": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/decomp_hot47e.cpp"
@@ -12970,11 +13035,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: PTCL79, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_PTCL79_OFF": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/decomp_hot47e.cpp"
@@ -12986,7 +13052,8 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: PTCL79, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_PTCL83": {
   "class": "A",
@@ -13006,7 +13073,7 @@
  },
  "SOTC_PTCL83_FAR": {
   "class": "A",
-  "default_now": "built-in value at the read site",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "constant (keep current built-in default)",
   "files": [
    "game/overrides/decomp_hot47e.cpp"
@@ -13017,7 +13084,8 @@
   "role": "sub-knob",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "z3a": "deleted (round Z3a: PTCL79, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_PTCL89": {
   "class": "A",
@@ -13171,7 +13239,7 @@
  },
  "SOTC_R1CHAR": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until measured",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -13183,11 +13251,12 @@
    "docs/decomp_r1.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: R1CHAR, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_R1CHAR_CENSUS": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/r1_chara.h"
@@ -13202,11 +13271,12 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: R1CHAR, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_R1CHAR_LOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/r1_chara.h"
@@ -13219,7 +13289,8 @@
    "docs/decomp_r1.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: R1CHAR, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_R1SORT": {
   "class": "A",

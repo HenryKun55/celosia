@@ -429,6 +429,7 @@ Sg2RemoteGetAdpStmAdr_0x1d2170
 Sg2RemoteGetDspChangeStatus_0x1d21b0
 Sg2RemoteGetPcmStmTransOffset_0x1d2188
 Sg2RemoteGetSlotReleaseLv_0x1d2198
+Sg2RemoteSyncStatus_0x1d21c8
 Sg2SepPlay_0x1d25b8
 Sg2SepStatus_0x1d2b98
 Sg2SlotBlock_0x1d5cb8
@@ -756,6 +757,7 @@ gameflowGetJumpSekiban_0x13524b8
 gameflowSelectGameoverMenu_0x13521e0
 gameflowSetJumpSekiban_0x13524c8
 gameflowSetPauseEnable_0x1352418
+garbageColResCallBack_0x1101ea0
 gcCheckStageLoadFinish_0x1356570
 gcCreateScriptObj_0x1345d78
 getAntiAlias_0x1c2228
@@ -1064,6 +1066,7 @@ iosCdStSectorAlignSkip_0x1acf60
 iosCdStSkip_0x1acf40
 iosCdStStart_0x1acdf8
 iosCdStStop_0x1ace28
+iosCheckDrawFinish_0x1c2a78
 iosClampSW_AddMvec_0x1b9de8
 iosClampUW_AddMvec_0x1b9e28
 iosClearTransCurrentMatrix_0x1b88a8
@@ -1193,6 +1196,7 @@ iosSetSyncNoReturnFunc_0x1c2a68
 iosSetTransCurrentMatrix_0x1b8898
 iosSetVSchedulerFunc_0x1c3778
 iosSignalIopSema_0x1cb680
+iosSleepThread_0x1b30b0
 iosStopPc_0x1ad148
 iosSubMvec_0x1b9e68
 iosSwClip255Mvec_0x1ba0d8
@@ -1210,7 +1214,9 @@ iosUnitRotation_0x1b91c8
 iosUsedPacketBufferSize_0x1bfad8
 iosWaitDMA_0x1c2b98
 iosWaitIdleThread_0x1ad170
+iosWaitIopSema_0x1cb660
 iosgluGetViewCoordPosition_0x108f678
+iosiWakeupThread_0x1b3128
 isInLoadWait_0x140b0c0
 isSeamlessStage_0x135e608
 is_LwsOrientObj_0x137e9f0
@@ -1246,6 +1252,7 @@ isnan_0x12fa00
 isysCreateExceptionThread_0x1b7b58
 isysDebugSetSubThreadSleepProtection_0x1ca5a8
 isysDumpSubThreadPC_0x1ca5a0
+isysFlushISYSLetterObj_0x1c8280
 isysGetLinkMax_0x1c79a8
 isysGetModuleObjMallocSize_0x1b6880
 isysGetObjIdentifierByObj_0x1c79b0
@@ -1257,10 +1264,12 @@ jumphokoraGetDemoInfo_0x13549d0
 jumphokoraflowDemoEnd_0x13549b0
 jumphokoraflowDemoStart_0x13549a0
 kSetTex_0x10916f8
+kernel_sub_001AD850_0x1ad850
 kernel_sub_001B1328_0x1b1328
 kernel_sub_001B40C8_0x1b40c8
 kernel_sub_001B4118_0x1b4118
 kernel_sub_001B4120_0x1b4120
+kernel_sub_001B6A00_0x1b6a00
 kernel_sub_001B70A8_0x1b70a8
 kernel_sub_001BEC18_0x1bec18
 kernel_sub_001BF430_0x1bf430
@@ -1301,6 +1310,7 @@ kernel_sub_001D97F0_0x1d97f0
 kernel_sub_001DB3C8_0x1db3c8
 kernel_sub_001DB418_0x1db418
 kickEffect_0x110b500
+kickParticle_0x110b518
 languageMenuUnload_0x1356800
 manager_sub_01089288_0x1089288
 manager_sub_0108D358_0x108d358
@@ -1313,6 +1323,9 @@ manager_sub_010ABC48_0x10abc48
 manager_sub_010BA140_0x10ba140
 manager_sub_010BB208_0x10bb208
 manager_sub_010F3470_0x10f3470
+manager_sub_010F3780_0x10f3780
+manager_sub_010F3798_0x10f3798
+manager_sub_010F37B0_0x10f37b0
 manager_sub_0110C400_0x110c400
 manager_sub_0110C7D0_0x110c7d0
 manager_sub_01113D00_0x1113d00
@@ -1425,6 +1438,7 @@ sceSifRemoveRebootNotifyHandler_0x111c50
 sceVif1PkAddGsData_0x113368
 scrDemoInit_0x145b0d0
 scrInit_0x13cfb60
+scriptIntrAllDeleteJump_0x1102eb8
 seDelayPlay3DTest_0x11590b0
 seSetVol_0x11587a8
 seSopStageTypeAll_0x1158830
@@ -1657,6 +1671,7 @@ vab_get_splitchunk_0x1da330
 vab_get_veltbl_0x1da348
 vab_set_semastervol_0x1da3c8
 vschedSetNextFrameForceGarbage_0x1c8058
+waitVscheduler_0x1c7e98
 windowGetCurrentWindowHandle_0x11560f8
 windowSemiTransRate_0x1155b50
 windowSetTex_0x1156338
