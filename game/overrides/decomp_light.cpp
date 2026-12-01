@@ -25,6 +25,7 @@
 #include "c2scene.h"
 #include "t3_ps2view.h" // round T3: the walk's second sort list as a host list
 #include "t4b_objects.h" // round T4b
+#include "t4c_check.h" // round T4c: the checks (SOTC_T4B_CHECK)
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -1524,12 +1525,14 @@ namespace decomp_light
 
     // (Round F1: round S23's host list for the light pass's second and third walks, s23light / SOTC_S23LIGHT, deleted: exact but even.)
 
-    // Round T4b (t4b_objects.h, SOTC_T4B): the light pass's nodes are layout records (or geodisp classes): a record's
-    // object, class and geometry from its host record (written by their writers), the guest words without one. The
-    // display walk decides whether the writers are hooked (t4b::writersOk); nullptr: the guest words.
-    t4b::Table *t4bLight(PS2Runtime *runtime)
+    // Round T4b / T4c (t4b_objects.h): the light pass's nodes are layout records (their object, class, record and
+    // geometry from the host record their writers keep) or geodisp nodes the display walk registered (their object; the
+    // node is their GetGeoDispClass). Native only when called from a native display walk that registered every node it
+    // put in the list (t4b::Nodes known); otherwise (SOTC_T4=0 / SOTC_T4B=0, the recompiled walk, the records off) the
+    // recompiled light pass for the whole call (nullptr).
+    t4b::Table *t4cLight(PS2Runtime *runtime)
     {
-        if (!t4b::on() || !t4b::writersOk() || sotc_decomp::onWorkerLane(runtime))
+        if (!t4b::nodes().known() || sotc_decomp::onWorkerLane(runtime))
             return nullptr;
         t4b::Table &t = t4b::table();
         if (t.poisoned())
@@ -1537,43 +1540,47 @@ namespace decomp_light
         t.flushMoves();
         return &t;
     }
-    // Round T4b's PS2 view (still PS2, docs/decomp_t4b.md): an object with no usable host record (its set-up was not
-    // seen, the record was dropped, SOTC_T4B=0, a geodisp's class in the list) read from the guest words as the old body
-    // read them: the class by the type table (`layoutClass`: the inline cases or a guest call), its +0x140 / +0x144
-    // (`rd`: a guest word) into the host struct the pass reads.
-    template <class RD, class LC>
-    __attribute__((noinline)) const t4b::Obj *t4bLightObjView(RD &&rd, LC &&layoutClass, uint32_t object, uint32_t site, t4b::Obj &v)
+    // A node's record (nullptr: a geodisp node of the walk, or a node whose record went since the walk put it in the
+    // list: counted as lostNode, its light work skipped).
+    inline const t4b::Obj *t4cRecord(t4b::Table &t, uint32_t node)
     {
-        v = t4b::Obj{};
-        v.object = object;
-        v.lc = layoutClass(object, site);
-        v.rec = rd(v.lc + 320u);
-        v.geo = rd(v.lc + 324u);
-        return &v;
+        const t4b::Obj *o = t.byRec(node);
+        uint32_t object;
+        if (!o && !t4b::nodes().find(node, object))
+            ++t4b::stats().lostNode;
+        return o;
     }
-    // A node (a record, or a geodisp's class): its +0 the object.
-    template <class RD, class LC>
-    __attribute__((noinline)) const t4b::Obj *t4bLightView(RD &&rd, LC &&layoutClass, uint32_t node, uint32_t site, t4b::Obj &v)
+    // The first walk's node: its record, or its object when it is a geodisp node (false: neither, counted).
+    inline bool t4cNode(t4b::Table &t, uint32_t node, const t4b::Obj *&o, uint32_t &object)
     {
-        return t4bLightObjView(rd, layoutClass, rd(node), site, v);
+        o = t.byRec(node);
+        if (o)
+        {
+            object = o->object;
+            ++t4b::stats().hostLight;
+            return true;
+        }
+        if (t4b::nodes().find(node, object))
+        {
+            ++t4b::stats().geoLight;
+            return true;
+        }
+        ++t4b::stats().lostNode;
+        return false;
     }
-    // The geometry handle after a guest call (the old body read +0x144 again): the record while it is the object's.
-    template <class RD>
-    inline uint32_t t4bLightGeoNow(RD &&rd, const t4b::Obj *ob, const t4b::Obj &v, uint32_t id, uint32_t lc)
+    // The light parent's record (nullptr: none, counted; the takeover skipped).
+    inline const t4b::Obj *t4cParent(t4b::Table &t, uint32_t parent, const uint8_t *rdram, bool chk)
     {
-        return ob != &v && t4b::Table::still(ob, id) ? ob->geo : rd(lc + 324u);
-    }
-    // SOTC_T4B_CHECK: the node's +0 (`node` 0: by object), the object's class and the class's +0x140 / +0x144 against
-    // the record.
-    template <class RD, class LC>
-    __attribute__((noinline)) void t4bLightCheck(RD &&rd, LC &&layoutClass, uint32_t node, const t4b::Obj &o, uint32_t site)
-    {
-        ++t4b::stats().chkNode;
-        const uint32_t back = node ? rd(node) : o.object, lc = layoutClass(back, site);
-        const uint32_t rec = rd(lc + 320u), geo = rd(lc + 324u);
-        if ((back != o.object || lc != o.lc || rec != o.rec || geo != o.geo) && ++t4b::stats().chkNodeBad <= 20u)
-            std::fprintf(stderr, "[t4bchk] light node %08x +0 %08x (host %08x) class %08x (host %08x) +0x140 %08x (host %08x) +0x144 %08x (host %08x)\n", node, back,
-                         o.object, lc, o.lc, rec, o.rec, geo, o.geo);
+        const t4b::Obj *p = t.byObject(parent);
+        if (!p)
+        {
+            ++t4b::stats().lostParent;
+            return nullptr;
+        }
+        ++t4b::stats().hostParent;
+        if (chk)
+            t4c_check::object(rdram, parent, *p);
+        return p;
     }
 
     void lightPass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1583,48 +1590,19 @@ namespace decomp_light
         const bool fast = sotc_decomp::fastNativeOn();
         const Mem m(rdram, runtime);
         const uint32_t list = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0x30u;
-        const uint32_t classTable = 0x01194070u;
-        if (!Mem::ok(list, 0x14u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F523Cu) != kCopyMatrix ||
+        // Round T4c: the nodes' objects, classes, records and geometries from host data (t4cLight), else the
+        // recompiled light pass for the whole call (no class lookup and no PS2 view below).
+        t4b::Table *const t4bt = t4cLight(runtime);
+        if (!t4bt || !Mem::ok(list, 0x14u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F523Cu) != kCopyMatrix ||
             sotc_decomp::jalTarget(rdram, 0x010F5258u) != kCopyMatrix)
         {
+            t4b::stats().fbLight += t4bt ? 0u : 1u;
             t3view::list2Publish(rdram); // round T3: the recompiled light pass reads the PS2 list
             return sotc_decomp::recompiled(kLightPass)(rdram, ctx, runtime);
         }
         const SortList sorted{m, list, fast};
-        const bool t3on = t3view::on();
-        t4b::Table *const t4bt = t4bLight(runtime); // round T4b
-        const bool t4bchk = t4bt && t4b::checkOn();
-        t4b::Obj t4bv, t4bv2; // (the PS2 view of an object without a usable record)
-        auto t4brd = [&](uint32_t a) { return m.u32(a); }; // (the PS2 view's guest word)
+        const bool t4bchk = t4b::checkOn();
         auto call = [&](uint32_t target, uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, frame); };
-        // GetLayoutClass inline: 0 / the class for the three inline cases, 1 when the guest call is needed.
-        auto inlineClass = [&](uint32_t object) -> uint32_t
-        {
-            const uint32_t index = static_cast<uint32_t>(rdram[(object + 8u) & PS2_RAM_MASK]) - 9u;
-            if (index >= 0xEu)
-                return 0u;
-            const uint32_t target = m.u32(classTable + index * 4u);
-            if (target == 0x010F1A58u)
-                return object + 0x20u;
-            if (target == 0x010F1A98u)
-                return object + 0x90u;
-            if (target == 0x010F1AA0u)
-                return 0u;
-            return 1u;
-        };
-        // GetLayoutClass (decomp_layout.cpp's cases inline; another one as a guest call).
-        auto layoutClass = [&](uint32_t object, uint32_t site) -> uint32_t
-        {
-            const uint32_t lc = inlineClass(object);
-            if (lc != 1u)
-                return lc;
-            uint32_t host; // round T3fix: the script / camera / light objects' class with no guest call (SOTC_T3=0: the call)
-            if (t3on && t3view::layoutClass(rdram, object, host))
-                return host;
-            SET_GPR_U32(ctx, 4, object);
-            call(kGetLayoutClass, site);
-            return GPR_U32(ctx, 2);
-        };
         auto flags64 = [&](uint32_t a)
         {
             uint64_t v;
@@ -1648,18 +1626,16 @@ namespace decomp_light
         {
             if (c2)
                 c2scene::lightAhead(rdram, 1, obj);
-            // Round T4b: a layout record's object, class, record and geometry from its host record.
-            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr;
-            if (t4bt)
-                ++(ob ? t4b::stats().hostLight : t4b::stats().guestLight);
-            if (t4bchk && ob)
-                t4bLightCheck(t4brd, layoutClass, obj, *ob, 0x010F5008u);
-            if (!ob)
-                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F5008u, t4bv);
-            const uint32_t id = ob->object;
-            const uint32_t lc = ob->lc;
+            // Round T4b / T4c: a layout record's object, record and geometry from its host record; a geodisp node's
+            // object from the walk's registration.
+            const t4b::Obj *ob;
+            uint32_t id;
+            if (!t4cNode(*t4bt, obj, ob, id))
+                continue;
+            if (t4bchk)
+                t4c_check::node(rdram, obj, ob, id);
             uint32_t callback = 0u;
-            if (lc != 0u)
+            if (ob)
             {
                 const uint32_t geo = ob->rec;
                 if ((flags64(ob->geo + 608u) & 2u) != 0u && geo != 0u)
@@ -1673,8 +1649,8 @@ namespace decomp_light
             }
             else
             {
-                const uint32_t geo = rdram[(id + 8u) & PS2_RAM_MASK] == 0x24u ? id + 32u : 0u; // GetGeoDispClass
-                if (geo != 0u && (callback = m.u32(geo + 224u)) != 0u)
+                const uint32_t geo = obj; // (GetGeoDispClass of the node's object: the node, as the walk registered it)
+                if ((callback = m.u32(geo + 224u)) != 0u)
                 {
                     SET_GPR_U32(ctx, 4, id);
                     SET_GPR_U32(ctx, 5, obj);
@@ -1725,13 +1701,11 @@ namespace decomp_light
         bool c = (ctx->fcr31 & 0x800000u) != 0u;
         auto walk2 = [&](uint32_t obj) __attribute__((always_inline))
         {
-            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr; // round T4b (the PS2 view without a record)
+            const t4b::Obj *ob = t4cRecord(*t4bt, obj); // round T4b / T4c
             if (!ob)
-                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F50B8u, t4bv);
+                return; // (a geodisp: GetLayoutClass 0)
             const uint32_t id = ob->object;
             const uint32_t lc = ob->lc;
-            if (lc == 0u)
-                return;
             uint32_t r = ob->geo;
             if ((flags64(r + 608u) & 2u) != 0u)
             {
@@ -1740,7 +1714,10 @@ namespace decomp_light
                 {
                     SET_GPR_U32(ctx, 4, id);
                     call(kObjLight, 0x010F5100u);
-                    r = t4bLightGeoNow(t4brd, ob, t4bv, id, lc); // (after the object's light)
+                    if (t4b::Table::still(ob, id)) // (after the object's light: the record, else the handle taken before)
+                        r = ob->geo;
+                    else
+                        ++t4b::stats().lost;
                 }
             }
             const uint32_t header = m.u32(r);
@@ -1769,13 +1746,10 @@ namespace decomp_light
         auto walk3 = [&](uint32_t obj) __attribute__((always_inline))
         {
             // Round T4b: both objects' records and geometries from their host records (no guest call in this body).
-            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr;
+            const t4b::Obj *ob = t4cRecord(*t4bt, obj);
             if (!ob)
-                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F5170u, t4bv);
-            const uint32_t id = ob->object;
+                return; // (a geodisp: GetLayoutClass 0)
             const uint32_t lc = ob->lc;
-            if (lc == 0u)
-                return;
             const uint32_t geo1 = ob->geo;
             if ((flags64(geo1 + 608u) & 2u) == 0u)
                 return;
@@ -1785,13 +1759,9 @@ namespace decomp_light
             const uint32_t parent = m.u32(lc + 408u);
             if (parent == 0u)
                 return;
-            const t4b::Obj *pb = t4bt ? t4bt->byObject(parent) : nullptr;
-            if (pb)
-                ++t4b::stats().hostParent;
-            if (t4bchk && pb)
-                t4bLightCheck(t4brd, layoutClass, 0u, *pb, 0x010F51B8u);
+            const t4b::Obj *pb = t4cParent(*t4bt, parent, rdram, t4bchk);
             if (!pb)
-                pb = t4bLightObjView(t4brd, layoutClass, parent, 0x010F51B8u, t4bv2);
+                return;
             const uint32_t rec1 = geo, rec2 = pb->rec;
             const uint32_t geo2 = pb->geo;
             m.putq(rec1 + 16u, m.q(rec2 + 16u));
@@ -2605,23 +2575,9 @@ namespace decomp_light
 
     // ---- manager_sub_010F4FB8 (lightPass) --------------------------------------------------------------------------------
     // The three walks over the sort list with the callbacks as guest calls (the old body's frame, return addresses and
-    // registers); GetLayoutClass's inline cases a typed lookup; the scale of the second walk as d1 math (FPU_C_EQ_S ->
-    // d1::eq, the vmulx -> d1::vmul); f0 / the condition bit as locals stored at the exit. fastnative off, s23light or
-    // c2scene on: the old fn (their host lists / prefetches).
-    inline uint32_t d1InlineLayoutClass(const D1Spr m, uint32_t object)
-    {
-        const uint32_t index = static_cast<uint32_t>(m.ram[(object + 8u) & PS2_RAM_MASK]) - 9u;
-        if (index >= 0xEu)
-            return 0u;
-        const uint32_t target = m.d1u32(0x01194070u + index * 4u);
-        if (target == 0x010F1A58u)
-            return object + 0x20u;
-        if (target == 0x010F1A98u)
-            return object + 0x90u;
-        if (target == 0x010F1AA0u)
-            return 0u;
-        return 1u;
-    }
+    // registers); the nodes' objects, classes, records and geometries from host data (round T4b / T4c, no GetLayoutClass);
+    // the scale of the second walk as d1 math (FPU_C_EQ_S -> d1::eq, the vmulx -> d1::vmul); f0 / the condition bit as
+    // locals stored at the exit. fastnative off, s23light or c2scene on: the old fn (their host lists / prefetches).
     void lightPassD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ++c_d1LightPass.n;
@@ -2630,36 +2586,20 @@ namespace decomp_light
         const Mem mo(rdram, runtime);
         const D1Spr m{mo.rdram, mo.spr};
         const uint32_t list = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0x30u;
-        if (!Mem::ok(list, 0x14u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F523Cu) != kCopyMatrix ||
+        // Round T4c: the nodes from host data (t4cLight), else lightPass (which runs the recompiled light pass).
+        t4b::Table *const t4bt = t4cLight(runtime);
+        if (!t4bt || !Mem::ok(list, 0x14u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F523Cu) != kCopyMatrix ||
             sotc_decomp::jalTarget(rdram, 0x010F5258u) != kCopyMatrix)
             return lightPass(rdram, ctx, runtime);
         const SortList sorted{mo, list, true};
-        const bool t3on = t3view::on();
-        t4b::Table *const t4bt = t4bLight(runtime); // round T4b
-        const bool t4bchk = t4bt && t4b::checkOn();
-        t4b::Obj t4bv, t4bv2; // (the PS2 view of an object without a usable record)
-        auto t4brd = [&](uint32_t a) { return m.d1u32(a); }; // (the PS2 view's guest word)
+        const bool t4bchk = t4b::checkOn();
         auto call = [&](uint32_t target, uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, frame); };
         // Round D3: the slot holds objectLight's dispatcher (d1native on): its D3 body called directly.
         const bool objDirect = sotc_decomp::guestFunction(runtime, kObjLight) == &objectLightSw && !sotc_decomp::onWorkerLane(runtime);
-        // GetLayoutClass (the inline cases; another one as a guest call).
-        auto layoutClass = [&](uint32_t object, uint32_t site) -> uint32_t
-        {
-            const uint32_t lc = d1InlineLayoutClass(m, object);
-            if (lc != 1u)
-                return lc;
-            uint32_t host; // round T3fix: the script / camera / light objects' class with no guest call (SOTC_T3=0: the call)
-            if (t3on && t3view::layoutClass(rdram, object, host))
-                return host;
-            SET_GPR_U32(ctx, 4, object);
-            call(kGetLayoutClass, site);
-            return GPR_U32(ctx, 2);
-        };
         auto flags64 = [&](uint32_t a) { return m.d1u64(a); };
-        // A particle / other object's light callback (GetGeoDispClass: type 0x24 -> +0x20).
-        auto otherCallback = [&](uint32_t id, uint32_t obj)
+        // A particle / other object's light callback (`geo` its GetGeoDispClass, 0: none).
+        auto geoCallback = [&](uint32_t id, uint32_t obj, uint32_t geo)
         {
-            const uint32_t geo = m.ram[(id + 8u) & PS2_RAM_MASK] == 0x24u ? id + 32u : 0u;
             uint32_t callback;
             if (geo != 0u && (callback = m.d1u32(geo + 224u)) != 0u)
             {
@@ -2680,17 +2620,15 @@ namespace decomp_light
         // The objects' light callbacks.
         for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
         {
-            // Round T4b: a layout record's object, class, record and geometry from its host record.
-            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr;
-            if (t4bt)
-                ++(ob ? t4b::stats().hostLight : t4b::stats().guestLight);
-            if (t4bchk && ob)
-                t4bLightCheck(t4brd, layoutClass, obj, *ob, 0x010F5008u);
-            if (!ob)
-                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F5008u, t4bv);
-            const uint32_t id = ob->object;
-            const uint32_t lc = ob->lc;
-            if (lc != 0u)
+            // Round T4b / T4c: a layout record's object, record and geometry from its host record; a geodisp node's
+            // object from the walk's registration.
+            const t4b::Obj *ob;
+            uint32_t id;
+            if (!t4cNode(*t4bt, obj, ob, id))
+                continue;
+            if (t4bchk)
+                t4c_check::node(rdram, obj, ob, id);
+            if (ob)
             {
                 const uint32_t geo = ob->rec;
                 uint32_t callback = 0u;
@@ -2704,7 +2642,7 @@ namespace decomp_light
                 }
             }
             else
-                otherCallback(id, obj);
+                geoCallback(id, obj, obj); // (round T4c: the node is the geodisp's class, as the walk registered it)
         }
 
         // Round 95 (join95): the display walk's particle geodisps joined here, then their own callbacks.
@@ -2720,7 +2658,10 @@ namespace decomp_light
             ctx->f[2] = fs2;
             ctx->fcr31 = fcr;
             for (const uint32_t obj : nodes)
-                otherCallback(m.d1u32(obj), obj);
+            {
+                const uint32_t id = m.d1u32(obj);
+                geoCallback(id, obj, m.ram[(id + 8u) & PS2_RAM_MASK] == 0x24u ? id + 32u : 0u); // (GetGeoDispClass: type 0x24 -> +0x20)
+            }
         }
 
         sotc_decomp::walk83LightEnd();
@@ -2730,13 +2671,11 @@ namespace decomp_light
         bool c = (ctx->fcr31 & 0x800000u) != 0u;
         for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
         {
-            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr; // round T4b (the PS2 view without a record)
+            const t4b::Obj *ob = t4cRecord(*t4bt, obj); // round T4b / T4c
             if (!ob)
-                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F50B8u, t4bv);
+                continue; // (a geodisp: GetLayoutClass 0)
             const uint32_t id = ob->object;
             const uint32_t lc = ob->lc;
-            if (lc == 0u)
-                continue;
             uint32_t r = ob->geo;
             if ((flags64(r + 608u) & 2u) != 0u)
             {
@@ -2754,7 +2693,10 @@ namespace decomp_light
                     }
                     else
                         call(kObjLight, 0x010F5100u);
-                    r = t4bLightGeoNow(t4brd, ob, t4bv, id, lc); // (after the object's light)
+                    if (t4b::Table::still(ob, id)) // (after the object's light: the record, else the handle taken before)
+                        r = ob->geo;
+                    else
+                        ++t4b::stats().lost;
                 }
             }
             // The scale (the model header's +0x2c) on the matrices' +0x80 unless it is 1: v1 = its bits (mfc1), the
@@ -2778,13 +2720,10 @@ namespace decomp_light
         for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
         {
             // Round T4b: both objects' records and geometries from their host records (no guest call in this body).
-            const t4b::Obj *ob = t4bt ? t4bt->byRec(obj) : nullptr;
+            const t4b::Obj *ob = t4cRecord(*t4bt, obj);
             if (!ob)
-                ob = t4bLightView(t4brd, layoutClass, obj, 0x010F5170u, t4bv);
-            const uint32_t id = ob->object;
+                continue; // (a geodisp: GetLayoutClass 0)
             const uint32_t lc = ob->lc;
-            if (lc == 0u)
-                continue;
             const uint32_t geo1 = ob->geo;
             if ((flags64(geo1 + 608u) & 2u) == 0u)
                 continue;
@@ -2794,13 +2733,9 @@ namespace decomp_light
             const uint32_t parent = m.d1u32(lc + 408u);
             if (parent == 0u)
                 continue;
-            const t4b::Obj *pb = t4bt ? t4bt->byObject(parent) : nullptr;
-            if (pb)
-                ++t4b::stats().hostParent;
-            if (t4bchk && pb)
-                t4bLightCheck(t4brd, layoutClass, 0u, *pb, 0x010F51B8u);
+            const t4b::Obj *pb = t4cParent(*t4bt, parent, rdram, t4bchk);
             if (!pb)
-                pb = t4bLightObjView(t4brd, layoutClass, parent, 0x010F51B8u, t4bv2);
+                continue;
             const uint32_t rec1 = geo, rec2 = pb->rec;
             const uint32_t geo2 = pb->geo;
             m.d1putq(rec1 + 16u, m.d1q(rec2 + 16u));

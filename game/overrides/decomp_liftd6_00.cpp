@@ -5,6 +5,7 @@
 #include "sotc_decomp.h"
 #include "typed_a1.h" // a1
 #include "t4b_hooks.h" // round T4b
+T4B_HOOKS_IN(kFileD6); // round T4c: this file holds T4b's hooks (t4b_hooks.h)
 
 #include "ps2_runtime_macros.h"
 #include "ps2_runtime.h"
@@ -12909,9 +12910,9 @@ L_10ee6b0:
 void manager_sub_010EF930(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10EF930u, 0)) { manager_sub_010EF930_0x10ef930(rdram, ctx, runtime); return; }
-    const uint32_t t4bObject = Ps2GprU32(ctx, 4); // round T4b: the object (t4b_hooks.h)
     uint32_t at = Ps2GprU32(ctx, 1), t0 = Ps2GprU32(ctx, 8), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22);
+    const uint32_t t4bObject = (uint32_t)a0; // round T4b: the object (t4b_hooks.h)
     float f0 = ctx->f[0];
     bool df_at = false, df_sp = false;
     sp = sp - 0x40u; df_sp = true;
@@ -13160,10 +13161,10 @@ L_10efb24:
 void manager_sub_010EFD08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10EFD08u, 0)) { manager_sub_010EFD08_0x10efd08(rdram, ctx, runtime); return; }
-    const uint32_t t4bObject = Ps2GprU32(ctx, 4); // round T4b: the object (t4b_hooks.h)
-    t4b_hooks::begin(runtime, t4bObject); // round T4b: a record it had waits for this set-up's stores
     uint32_t t1 = Ps2GprU32(ctx, 9), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t2 = Ps2GprU64(ctx, 10), t3 = Ps2GprU64(ctx, 11), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), s7 = Ps2GprU64(ctx, 23), sp = Ps2GprU64(ctx, 29), fp = Ps2GprU64(ctx, 30);
+    const uint32_t t4bObject = (uint32_t)a0; // round T4b: the object (t4b_hooks.h)
+    t4b_hooks::begin(runtime, t4bObject); // round T4b: a record it had waits for this set-up's stores
     float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f20 = ctx->f[20];
     __m128 vf0 = ctx->vu0_vf[0], vf5 = ctx->vu0_vf[5], vf6 = ctx->vu0_vf[6], vf8 = ctx->vu0_vf[8], vf10 = ctx->vu0_vf[10], vf11 = ctx->vu0_vf[11], vf12 = ctx->vu0_vf[12], vf13 = ctx->vu0_vf[13], vf14 = ctx->vu0_vf[14], vf15 = ctx->vu0_vf[15], vf16 = ctx->vu0_vf[16], vf17 = ctx->vu0_vf[17];
     uint32_t fcr31 = ctx->fcr31;
@@ -14825,9 +14826,9 @@ L_10f0aa8:
 void FlushLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10F0E08u, 0)) { FlushLayoutObj_0x10f0e08(rdram, ctx, runtime); return; }
-    t4b_hooks::release(runtime, Ps2GprU32(ctx, 4)); // round T4b: the object's host record freed
     uint32_t a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
+    t4b_hooks::release(runtime, (uint32_t)a0); // round T4b: the object's host record freed
     bool df_a1 = false, df_sp = false;
     sp = sp - 0x20u; df_sp = true;
     WRITE64_B(sp, 0, s0);
@@ -14979,9 +14980,9 @@ L_10f0e94:
 void FlushLayoutObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x10F0F18u, 0)) { FlushLayoutObjImmediate_0x10f0f18(rdram, ctx, runtime); return; }
-    t4b_hooks::release(runtime, Ps2GprU32(ctx, 4)); // round T4b: the object's host record freed
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
+    t4b_hooks::release(runtime, (uint32_t)a0); // round T4b: the object's host record freed
     bool df_sp = false;
     sp = sp - 0x20u; df_sp = true;
     WRITE64_B(sp, 0, s0);
@@ -15642,11 +15643,10 @@ L_10f1c00:
 // SetLayoutObjAccessSwitchThisObjOnly (0x10f2ba8-0x10f2c78)
 void SetLayoutObjAccessSwitchThisObjOnly(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x10F2BA8u, 0)) t4b_hooks::resumed(runtime); // round T4b: its store not seen
-    if (__builtin_expect(ctx->pc != 0x10F2BA8u, 0)) { SetLayoutObjAccessSwitchThisObjOnly_0x10f2ba8(rdram, ctx, runtime); return; }
-    const uint32_t t4bObject = Ps2GprU32(ctx, 4); // round T4b: the object (t4b_hooks.h)
+    if (__builtin_expect(ctx->pc != 0x10F2BA8u, 0)) { t4b_hooks::resumed(runtime); SetLayoutObjAccessSwitchThisObjOnly_0x10f2ba8(rdram, ctx, runtime); return; } // (round T4b: its store not seen)
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
+    const uint32_t t4bObject = (uint32_t)a0; // round T4b: the object (t4b_hooks.h)
     bool df_sp = false;
     sp = sp - 0x20u; df_sp = true;
     WRITE64_B(sp, 8, s1);

@@ -81,6 +81,7 @@
 #include "t4_objects.h"
 #include "t4b_objects.h"
 #include "t4b_hooks.h" // (the writers' slot test)
+#include "t4c_check.h" // round T4c: the checks (SOTC_T4_CHECK / SOTC_T4B_CHECK)
 
 namespace decomp_light
 {
@@ -4189,6 +4190,7 @@ namespace decomp_walk
                     t3view::list2ShadowAdd(gdc, f1);
                 }
                 nodes.push_back(gdc);
+                t4b::nodes().add(gdc, obj); // round T4c: a geodisp node of this walk (its object)
                 if (g_lastKey.size() > 4096u)
                     g_lastKey.clear();
                 g_lastKey[obj] = f1;
@@ -4229,6 +4231,7 @@ namespace decomp_walk
         t3::DrawList list1, list2;
         uint32_t order1[t3::DrawList::kMax], other[t3::DrawList::kMax], buf[t3::DrawList::kMax];
         float key1[t3::DrawList::kMax]; // round T4: list 1's keys in its order (host)
+        uint32_t geo1[t3::DrawList::kMax]; // round T4c: list 1's layout entries' geometry handles in its order (host)
     };
     T3Lists &t3Lists()
     {
@@ -4243,67 +4246,23 @@ namespace decomp_walk
         static const bool clipPart = !(std::getenv("SOTC_WALK83_CLIP") && std::getenv("SOTC_WALK83_CLIP")[0] == '0');
         return clipPart && sotc_decomp::walk83On() && clip83::checkMode() != 2 && runtime->guestFunctionAt(kClip) == clipLayoutObjModelSw;
     }
-    // ClipLayoutObjModel through T3's native core (the PS2 view gathers and writes back); SOTC_T3_CHECK: the old
-    // callback runs and draws, the native result is compared with every word it left. The walk's call site is the
-    // class's update slot (+0xd8, 0x10f5504), where the layout classes keep ClipLayoutObjModel (the old path: the
-    // function table, D1's dispatcher); their clip slot (+0xdc) holds 0 (T3's p1 hook there met none in 9 runs).
-    // SOTC_T4_CHECK: a host read against the guest word it replaces (the guest words are still written).
-    __attribute__((noinline)) void t4CheckClip(const Ram m, uint32_t rec, const t4::ClipResult &r)
-    {
-        ++t4::stats().chkClip;
-        const float k = m.f32(rec + 0x20u), l = m.f32(rec + 0x30u);
-        // The decision and, when drawn, the key must match bit for bit (the key is not read when level < 0).
-        const bool drawH = t3::flt(0.0f, r.key) && t3::fle(0.0f, r.level), drawG = t3::flt(0.0f, k) && t3::fle(0.0f, l);
-        const bool bad = drawH != drawG || std::memcmp(&r.level, &l, 4) != 0 || (drawG && std::memcmp(&r.key, &k, 4) != 0);
-        if (bad && ++t4::stats().chkClipBad <= 20u)
-            std::fprintf(stderr, "[t4chk] clip differs: record %08x key host %g guest %g level host %g guest %g\n", rec, r.key, k, r.level, l);
-    }
-    __attribute__((noinline)) void t4CheckKey(const Ram m, uint32_t node, float host)
-    {
-        ++t4::stats().chkKey;
-        const float g = m.f32(node + 4u);
-        if (std::memcmp(&g, &host, 4) != 0 && ++t4::stats().chkKeyBad <= 20u)
-            std::fprintf(stderr, "[t4chk] key differs: node %08x host %g guest %g\n", node, host, g);
-    }
-    // The next slice's invariants (SOTC_T4_CHECK): a layout sort node's +0 is the object the walk visited and that
-    // object's class +0x140 is the node again; in the draw loop, the class's +0x140 of the node's object is the node.
-    // If they hold on every route, the light pass's and the draw loop's node -> object -> class -> record round trip
-    // (m.u32(node), GetLayoutClass, +0x140) can come from host data the walk writes.
-    __attribute__((noinline)) void t4CheckLink(const Ram m, uint32_t node, uint32_t object, uint32_t cls)
-    {
-        ++t4::stats().chkLink;
-        const uint32_t back = m.u32(node), rec = m.u32(cls + 0x140u);
-        if ((back != object || rec != node) && ++t4::stats().chkLinkBad <= 20u)
-            std::fprintf(stderr, "[t4chk] link differs: node %08x +0 %08x object %08x class %08x +0x140 %08x\n", node, back, object, cls, rec);
-    }
-    __attribute__((noinline)) void t4CheckDrawNode(uint32_t node, uint32_t rec)
-    {
-        ++t4::stats().chkDraw;
-        if (rec != node && ++t4::stats().chkDrawBad <= 20u)
-            std::fprintf(stderr, "[t4chk] draw node %08x: its object's class +0x140 %08x\n", node, rec);
-    }
-    __attribute__((noinline)) void t4CheckShown(const Ram m, uint32_t geo, uint64_t host)
-    {
-        ++t4::stats().chkShown;
-        const uint64_t g = (m.u64(geo + 0x260u) >> 8) & 1u;
-        if (g != host && ++t4::stats().chkShownBad <= 20u)
-            std::fprintf(stderr, "[t4chk] shown differs: geometry %08x host %llu guest %llu\n", geo, (unsigned long long)host, (unsigned long long)g);
-    }
-    // The table for this walk (nullptr: the guest words): on, the game thread, the writers hooked; the heap's moves
-    // since the last walk handled, tombstones cleared out (no record is held across this).
+    // Round T4b / T4c: the host object records for this walk (nullptr: the walk runs in the recompiled code for the whole
+    // call, docs/decomp_t4c.md section 2): T4 and T4b on, the game thread, the writers' slots and hooked files, the
+    // records not poisoned; the heap's moves since the last walk handled, tombstones cleared out (no record is held
+    // across this).
     t4b::Table *t4bBegin(PS2Runtime *runtime)
     {
-        if (!t4b::on() || sotc_decomp::onWorkerLane(runtime))
+        t4::announce();
+        if (!t4::on() || !t4b::on() || sotc_decomp::onWorkerLane(runtime))
             return nullptr;
         const uint32_t miss = t4b_hooks::writersMissing(runtime);
         static uint32_t lastMiss = 0xFFFFFFFFu;
         if (miss != lastMiss)
         {
             lastMiss = miss;
-            std::fprintf(stderr, "[t4b] writers' slots missing 0x%02x (records %s)\n", miss, miss ? "not used" : "used");
+            std::fprintf(stderr, "[t4b] writers' slots missing 0x%02x (records %s)\n", miss, miss ? "not used: the recompiled walk" : "used");
         }
         t4b::Table &t = t4b::table();
-        t4b::writersOk() = miss == 0u;
         t4b::announce(miss == 0u && !t.poisoned());
         if (miss != 0u || t.poisoned())
             return nullptr;
@@ -4312,110 +4271,19 @@ namespace decomp_walk
         t.maintain();
         return &t;
     }
-    // SOTC_T4B_CHECK: every field taken from the record against the guest word it replaces.
-    __attribute__((noinline)) void t4bCheckObject(const G &g, uint32_t object, const t4b::Obj &o, uint32_t sp)
+    // Round T4c: an object's record fields after a guest call that may store them: the record while it is still the
+    // object's, else the values as taken before the call (no guest read; counted as lost).
+    inline void t4bRetake(const t4b::Obj *ob, uint32_t object, t4b::Obj &cur)
     {
-        const Ram m{g.rdram};
-        t4b::Stats &st = t4b::stats();
-        ++st.chkClass;
-        const uint32_t lc = layoutClass(g, object, 0x010F5348u, sp);
-        if (lc != o.lc)
-        {
-            if (++st.chkClassBad <= 20u)
-                std::fprintf(stderr, "[t4bchk] object %08x class guest %08x host %08x\n", object, lc, o.lc);
-            return;
-        }
-        ++st.chkRec;
-        ++st.chkGeo;
-        const uint32_t rec = m.u32(lc + 0x140u), geo = m.u32(lc + 0x144u);
-        if (rec != o.rec && ++st.chkRecBad <= 20u)
-            std::fprintf(stderr, "[t4bchk] object %08x class %08x +0x140 guest %08x host %08x\n", object, lc, rec, o.rec);
-        if (geo != o.geo && ++st.chkGeoBad <= 20u)
-            std::fprintf(stderr, "[t4bchk] object %08x class %08x +0x144 guest %08x host %08x\n", object, lc, geo, o.geo);
-        ++st.chkFlags;
-        const uint8_t b = m.u8(lc + 0x1B6u), c = m.u8(lc + 0x1B7u), a = m.u8(lc + 0x1B8u);
-        if ((b != o.billboard || c != o.camLinked || a != o.access) && ++st.chkFlagsBad <= 20u)
-            std::fprintf(stderr, "[t4bchk] object %08x class %08x flags guest %u %u %u host %u %u %u\n", object, lc, b, c, a, o.billboard, o.camLinked, o.access);
+        if (__builtin_expect(t4b::Table::still(ob, object), 1))
+            cur = *ob;
+        else
+            ++t4b::stats().lost;
     }
-    // One field re-read after a callback (the record's value against the guest word).
-    __attribute__((noinline)) void t4bCheckWord(const Ram m, uint32_t addr, uint32_t host, const char *what)
-    {
-        ++t4b::stats().chkGeo;
-        const uint32_t v = m.u32(addr);
-        if (v != host && ++t4b::stats().chkGeoBad <= 20u)
-            std::fprintf(stderr, "[t4bchk] %s at %08x guest %08x host %08x\n", what, addr, v, host);
-    }
-    __attribute__((noinline)) void t4bCheckByte(const Ram m, uint32_t addr, uint8_t host, const char *what)
-    {
-        ++t4b::stats().chkFlags;
-        const uint8_t v = m.u8(addr);
-        if (v != host && ++t4b::stats().chkFlagsBad <= 20u)
-            std::fprintf(stderr, "[t4bchk] %s at %08x guest %u host %u\n", what, addr, v, host);
-    }
-    // The draw loop's node: its +0 is the record's object, and that object's class / +0x140 / +0x144 are the record's.
-    __attribute__((noinline)) void t4bCheckNode(const G &g, uint32_t node, const t4b::Obj &o, uint32_t sp)
-    {
-        const Ram m{g.rdram};
-        ++t4b::stats().chkNode;
-        const uint32_t back = m.u32(node);
-        const uint32_t lc = layoutClass(g, back, 0x010F5710u, sp);
-        if ((back != o.object || lc != o.lc || m.u32(lc + 0x140u) != o.rec || m.u32(lc + 0x144u) != o.geo) && ++t4b::stats().chkNodeBad <= 20u)
-            std::fprintf(stderr, "[t4bchk] node %08x +0 %08x (host %08x) class %08x (host %08x)\n", node, back, o.object, lc, o.lc);
-    }
-    const t4b::Obj *t4bReread(const G &g, t4b::Obj &v);
-    // Round T4b's PS2 view (still PS2, docs/decomp_t4b.md): an object with no usable host record (its set-up was not
-    // seen, the record was dropped, SOTC_T4B=0) read from the guest words as before (the class by the type table, +0x140
-    // and +0x144 behind the walk's bounds tests, the three flag bytes) into the host struct the walk reads.
-    __attribute__((noinline)) const t4b::Obj *t4bView(const G &g, uint32_t object, uint32_t site, uint32_t sp, t4b::Obj &v)
-    {
-        v = t4b::Obj{};
-        v.object = object;
-        v.state = t4b::kLive;
-        v.lc = layoutClass(g, object, site, sp);
-        return t4bReread(g, v);
-    }
-    // The class's words again (the old code read them again after a guest call that may store them).
-    __attribute__((noinline)) const t4b::Obj *t4bReread(const G &g, t4b::Obj &v)
-    {
-        const Ram m = g.m;
-        const uint32_t lc = v.lc;
-        v.have = t4b::kHaveAll;
-        if (lc == 0u || !Ram::ok(lc, 0x1C0u))
-            return &v; // (not usable: the walk resumes the recompiled code, as the bounds test did)
-        v.rec = m.u32(lc + 0x140u);
-        v.geo = m.u32(lc + 0x144u);
-        v.billboard = m.u8(lc + 0x1B6u);
-        v.camLinked = m.u8(lc + 0x1B7u);
-        v.access = m.u8(lc + 0x1B8u);
-        if (Ram::ok(v.rec, 0x40u))
-            v.have |= t4b::kSaneRec;
-        if (Ram::ok(v.geo, 0x268u))
-            v.have |= t4b::kSaneGeo;
-        return &v;
-    }
-    // The draw loop's node (the PS2 view): its +0 and that object's class and +0x140.
-    __attribute__((noinline)) const t4b::Obj *t4bNodeView(const G &g, uint32_t node, uint32_t sp, t4b::Obj &v)
-    {
-        v = t4b::Obj{};
-        v.object = g.m.u32(node);
-        v.lc = layoutClass(g, v.object, 0x010F5710u, sp);
-        v.rec = v.lc ? g.m.u32(v.lc + 0x140u) : 0u;
-        return &v;
-    }
-    // The object's fields after a guest call: the host record while it is still the object's, else the guest words.
-    inline const t4b::Obj *t4bNow(const G &g, const t4b::Obj *ob, uint32_t object, uint32_t lc, t4b::Obj &v)
-    {
-        if (ob != &v && t4b::Table::still(ob, object))
-            return ob;
-        if (ob != &v)
-        {
-            v = t4b::Obj{}; // (the record was released / reused by the call: the guest words of the class)
-            v.object = object;
-            v.state = t4b::kLive;
-            v.lc = lc;
-        }
-        return t4bReread(g, v);
-    }
+    // ClipLayoutObjModel through T3's native core (the PS2 view gathers and writes back); SOTC_T3_CHECK: the old
+    // callback runs and draws, the native result is compared with every word it left. The walk's call site is the
+    // class's update slot (+0xd8, 0x10f5504), where the layout classes keep ClipLayoutObjModel (the old path: the
+    // function table, D1's dispatcher); their clip slot (+0xdc) holds 0 (T3's p1 hook there met none in 9 runs).
     // Round T4: `res` gets the native result as the walk's cull test reads it (record +0x20 / +0x30) when the native
     // core decided (not in T3's check, where the old callback's words are the truth).
     __attribute__((noinline)) void t3Clip(const G &g, uint32_t object, uint32_t sp, bool chk, t4::ClipResult &res)
@@ -4522,6 +4390,25 @@ namespace decomp_walk
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x80u;
         if (!Ram::ok(sp, 0x80u))
             return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
+        // Round T4b / T4c: the layout objects' class, record, geometry and flag bytes from their host records (written
+        // by their writers); when they cannot be used (SOTC_T4=0, SOTC_T4B=0, a writer's slot or hooked file missing,
+        // the records off) the recompiled walk for the whole call (no per-read guest branch below).
+        t4b::Table *const t4bt = t4bBegin(runtime);
+        if (!t4bt)
+        {
+            ++t4b::stats().fbWalk;
+            return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
+        }
+        const bool t4bchk = t4b::checkOn();
+        // Round T4c: the walk's geodisp nodes registered for the light pass and the draw loop (t4b::Nodes), valid until
+        // the walk ends or goes on in the recompiled code.
+        t4b::Nodes &t4cNodes = t4b::nodes();
+        t4cNodes.begin();
+        struct EndNodes
+        {
+            t4b::Nodes &n;
+            ~EndNodes() { n.end(); }
+        } endNodes{t4cNodes};
         // The prologue's saves (the recompiled code's epilogue reads them when it goes on from a label).
         uint64_t in[32];
         for (int r : {16, 17, 18, 19, 20, 21, 22, 23, 30, 31})
@@ -4580,6 +4467,7 @@ namespace decomp_walk
         // The recompiled code from one of its loop heads with the registers it has there.
         auto resume = [&](uint32_t label)
         {
+            t4cNodes.end(); // (round T4c: the recompiled walk registers no node: its light pass runs in the recompiled code)
             t3w.publish();
             if (t3w.rdram)
                 t3view::list2Publish(rdram);
@@ -4598,23 +4486,9 @@ namespace decomp_walk
         const bool t3on = t3view::on() && !sotc_decomp::onWorkerLane(runtime) && d1::on();
         const bool t3chk = t3on && t3view::checkOn();
         const bool t3clip = t3on && t3ClipOldIsD1(runtime);
-        // Round T4 (t4_objects.h, SOTC_T4): the clip's result handed to the cull test in host memory, the "shown"
-        // bit kept in a host table (the guest bit still written for its PS2 readers); on the game thread only.
-        t4::announce();
-        const bool t4on = t4::on() && !sotc_decomp::onWorkerLane(runtime);
-        const bool t4chk = t4on && t4::checkOn();
-        const bool t4shown = t4on && t4::shownOn();
-        // (once a walk: the function-local static's guard not on every object; not allocated with the table off)
-        t4::ObjTable *const t4tab = t4shown ? &t4::table() : nullptr;
-        if (t4on)
-            ++t4::stats().walks;
-        if (t4tab)
-            t4tab->follow(sotc_decomp::moveCountSeen());
-        // Round T4b (t4b_objects.h, SOTC_T4B): each layout object's class, record, geometry and flag bytes from its host
-        // record (written by their writers); the guest words for an object without one (or SOTC_T4B=0).
-        t4b::Table *const t4bt = t4bBegin(runtime);
-        const bool t4bchk = t4bt && t4b::checkOn();
-        t4b::Obj t4bv; // (the PS2 view of an object without a usable record)
+        // Round T4 (t4_objects.h): the clip's result handed to the cull test in host memory (t4bt above: on).
+        const bool t4chk = t4::checkOn();
+        ++t4::stats().walks;
         if (t3on)
         {
             t3view::walkBegin(rdram);
@@ -4719,6 +4593,7 @@ namespace decomp_walk
                 if (t3::fle(0.0f, f0) && draw79)
                 {
                     m.putf(gdc + 4u, f1);
+                    t4cNodes.add(gdc, s3); // round T4c: a geodisp node of this walk (its object)
                     addList1(gdc, f1, [&]()
                              {
                                  r1sort::add(rdram, m.u32(kSortList), gdc, [&]()
@@ -4791,15 +4666,25 @@ namespace decomp_walk
             else if (c2pf)
                 c2::groupAhead(rdram, c2ahead, s3);
             set(19, s3);
-            // Round T4b: the object's host record (its class, record, geometry and flag bytes from their writers); the
-            // PS2 view (t4bView: the guest words) for an object without a usable one.
-            const t4b::Obj *ob = t4bt ? t4bt->byObject(s3) : nullptr;
-            const bool hostOb = ob != nullptr;
-            if (t4bchk && hostOb)
-                t4bCheckObject(g, s3, *ob, sp);
-            if (!hostOb)
-                ob = t4bView(g, s3, 0x010F5348u, sp, t4bv);
-            const uint32_t s0 = ob->lc;
+            // Round T4b: the object's host record (its class, record, geometry and flag bytes from their writers). Round
+            // T4c: an object without one is a geodisp (its class by the type table: 0) or the walk goes on in the
+            // recompiled code from this object (a layout object whose set-up the records did not see).
+            const t4b::Obj *ob = t4bt->byObject(s3);
+            t4b::Obj cur; // (the record's fields, re-taken after each guest call that may store them)
+            uint32_t s0 = 0u;
+            if (ob)
+            {
+                cur = *ob;
+                s0 = cur.lc;
+                if (t4bchk)
+                    t4c_check::object(rdram, s3, cur);
+            }
+            else if (layoutClass(g, s3, 0x010F5348u, sp) != 0u)
+            {
+                ++t4b::stats().fbObject;
+                flush91();
+                return resume(0x010F5348u);
+            }
             set(16, s0);
             if (wp) { ++wprof::g_cnt[0]; ++wprof::g_cnt[s0 ? 1 : 2]; }
             if (s0 != 0u)
@@ -4820,13 +4705,11 @@ namespace decomp_walk
                 else
                     s1 = layoutClass(g, s6, 0x010F5360u, sp);
                 set(17, s1);
-                // Round T4b: the record handle from the host record (its writer tested the bounds below for the class,
-                // the record and the geometry); the guest word without one.
-                // (round T4: the record read once; the old code read +0x140 twice back to back)
-                if (t4bt)
-                    ++(hostOb ? t4b::stats().hostWalk : t4b::stats().missWalk);
-                const uint32_t s2 = ob->rec;
-                if (!ob->usable() || !Ram::ok(s1, 0x160u))
+                // Round T4b: the record handle from the host record (its writer tested the bounds the old code tested on
+                // the class, the record and the geometry).
+                ++t4b::stats().hostWalk;
+                const uint32_t s2 = cur.rec;
+                if (!Ram::ok(s1, 0x160u))
                 {
                     flush91();
                     return resume(0x010F5348u);
@@ -4837,7 +4720,7 @@ namespace decomp_walk
                 bool simple = false;
                 // Round T4b: the three flag bytes from the host record (written by manager_sub_010EFD08,
                 // updateObjectGeo and the access switch setters); re-taken after each guest call that may store one.
-                if (ob->billboard != 0u)
+                if (cur.billboard != 0u)
                 {
                     // The billboard: the camera's quaternion as its z and y axes
                     // (into the frame at +0x10 and +0), the turn between them,
@@ -4864,8 +4747,8 @@ namespace decomp_walk
                     simple = true;
                 }
                 if (simple)
-                    ob = t4bNow(g, ob, s3, s0, t4bv); // (after GetQuaternionByAxisDirZY)
-                if (ob->camLinked != 0u)
+                    t4bRetake(ob, s3, cur); // (after GetQuaternionByAxisDirZY)
+                if (cur.camLinked != 0u)
                 {
                     // Linked to the camera object: its matrix x our point (+0x40)
                     // into +0x134, its quaternion x ours (+0x80) into +0x13c.
@@ -4900,10 +4783,8 @@ namespace decomp_walk
                 uint32_t c2flags = c2scene::kLayout;
                 t4::ClipResult t4res; // round T4: the native clip's result (valid only when nothing ran after it)
                 if (simple)
-                    ob = t4bNow(g, ob, s3, s0, t4bv); // (after the simple geometry's update)
-                if (t4bchk && ob != &t4bv)
-                    t4bCheckByte(m, s0 + 0x1B8u, ob->access, "access");
-                if (ob->access != 0u)
+                    t4bRetake(ob, s3, cur); // (after the simple geometry's update)
+                if (cur.access != 0u)
                 {
                     if (const uint32_t update = m.u32(s2 + 0xD8u))
                     {
@@ -4937,18 +4818,19 @@ namespace decomp_walk
                     }
                     // (round T3fix: the game's float order on the host; f0 left in no register)
                     // Round T4: the native clip's result from host memory; the record (+0x20 / +0x30) when the old
-                    // clip ran or SOTC_T4=0.
-                    t4res.valid = t4res.valid && t4on;
+                    // clip ran (T3's core declined, T3's check, another callback: they write the guest record).
                     if (t4res.valid)
+                    {
                         ++t4::stats().hostClips;
+                        if (t4chk)
+                            t4c_check::clip(rdram, s2, t4res);
+                    }
                     else
                     {
                         t4res.key = m.f32(s2 + 0x20u);
                         t4res.level = m.f32(s2 + 0x30u);
                         ++t4::stats().guestClips;
                     }
-                    if (t4chk && t4res.valid)
-                        t4CheckClip(m, s2, t4res);
                     if (t3::flt(0.0f, t4res.key))
                     {
                         if (t3::fle(0.0f, t4res.level))
@@ -4959,26 +4841,8 @@ namespace decomp_walk
                     }
                 }
                 // Round T4b: the geometry handle from the host record (after the update / clip callbacks).
-                ob = t4bNow(g, ob, s3, s0, t4bv);
-                if (t4bchk && ob != &t4bv)
-                    t4bCheckWord(m, s0 + 0x144u, ob->geo, "geometry");
-                const uint32_t geo = ob->geo;
-                // Round T4: the walk's last decision for this object from the host table (the guest bit 8 of +0x260
-                // when the object is not in it yet, or SOTC_T4=0).
-                t4::ObjState *t4st = t4tab ? t4tab->find(s3, geo) : nullptr;
-                uint64_t shown;
-                if (t4st)
-                {
-                    shown = t4st->shown;
-                    ++t4::stats().shownHost;
-                    if (t4chk)
-                        t4CheckShown(m, geo, shown);
-                }
-                else
-                {
-                    shown = (m.u64(geo + 0x260u) >> 8) & 1u;
-                    ++t4::stats().shownGuest;
-                }
+                t4bRetake(ob, s3, cur);
+                const uint64_t shown = (m.u64(cur.geo + 0x260u) >> 8) & 1u; // (round T4c: T4's host shown table deleted)
                 if (s5 != shown)
                 {
                     t4res.valid = false; // (the character class's callback may write the record)
@@ -4998,8 +4862,6 @@ namespace decomp_walk
                 if (s5 == 0u)
                 {
                     const float key = t4res.valid ? t4res.key : m.f32(s2 + 0x20u);
-                    if (t4chk)
-                        t4CheckLink(m, s2, s3, s0); // the next slice's invariant (docs/decomp_t4.md section 5)
                     m.putf(s2 + 4u, key);
                     addList1(s2, key, [&]()
                              {
@@ -5015,25 +4877,17 @@ namespace decomp_walk
                 // The guest bit: still read by PS2 code (decomp_group's / decomp_hot43b's whole-word updates, the
                 // recompiled readers; docs/decomp_t4.md section 2). The geometry read again, as the old code did (the
                 // character class's callback or the add may have changed it).
-                ob = t4bNow(g, ob, s3, s0, t4bv); // (round T4b: after the told callback)
-                if (t4bchk && ob != &t4bv)
-                    t4bCheckWord(m, s0 + 0x144u, ob->geo, "geometry (again)");
-                const uint32_t geoNow = ob->geo;
+                t4bRetake(ob, s3, cur); // (round T4b: after the told callback)
+                if (t4bchk)
+                    t4c_check::object(rdram, s3, cur);
+                const uint32_t geoNow = cur.geo;
                 m.put64(geoNow + 0x260u, (m.u64(geoNow + 0x260u) & ~0x100ull) | (s5 << 8));
-                if (t4st && geoNow == geo)
-                    t4st->shown = static_cast<uint8_t>(s5);
-                else if (t4tab)
-                {
-                    if (t4tab->insert(s3, geoNow, static_cast<uint8_t>(s5)))
-                        ++t4::stats().inserts;
-                    else
-                        ++t4::stats().full;
-                }
                 if (c2on)
                     c2::note(s4, s3, s0, s2, geoNow, c2flags);
             }
             else
             {
+                ++t4b::stats().geoWalk;
                 const uint32_t gdc91 = geoDispClass(m, s3);
                 if (c2on)
                     c2::note(s4, s3, 0u, gdc91, 0u, 0u);
@@ -5109,11 +4963,26 @@ namespace decomp_walk
                 if (!t3SameOrder(m, m.u32(kSortList), L.order1, n, L.buf, "list1"))
                     ++t3view::g_st.chkListBad;
             }
-            // Every entry's layout class without a guest call (GetLayoutClass's table: the three plain cases and
-            // its script / camera / light cases, whose callees only add a constant: t3view::layoutClass).
+            // Round T4c: every entry's layout class and geometry from its host record, or a geodisp node of this walk
+            // (class 0); an entry that is neither: the PS2 list and the old loop below.
             bool plain = t3view::list2Begin(rdram, list2, t3w.shadow);
             for (int i = 0; i < n && plain; ++i)
-                plain = t3view::layoutClass(rdram, m.u32(L.order1[i]), L.buf[i]);
+            {
+                const uint32_t node = L.order1[i];
+                uint32_t object = 0u;
+                const t4b::Obj *o = t4bt->byRec(node);
+                if (o)
+                {
+                    L.buf[i] = o->lc;
+                    L.geo1[i] = o->geo;
+                }
+                else if (t4cNodes.find(node, object))
+                    L.buf[i] = 0u;
+                else
+                    plain = false;
+                if (t4bchk && plain)
+                    t4c_check::node(rdram, node, o, object);
+            }
             if (plain)
             {
                 t3w.consumed = true;
@@ -5123,14 +4992,14 @@ namespace decomp_walk
                     set(16, s0);
                     set(17, i + 1 < n ? L.order1[i + 1] : 0u);
                     const uint32_t lc = L.buf[i];
-                    if (lc != 0u && (m.u64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) != 0u)
+                    if (lc != 0u && (m.u64(L.geo1[i] + 0x260u) & 0x10u) != 0u)
                         continue;
                     // Round T4: the key from the host list. The node's +4 read deleted: the walk writes +4 and adds
                     // the entry with the same float in one statement (geodispObject / the layout branch), so the two
                     // are one value by construction (not under SOTC_T4; SOTC_T4_CHECK still compares).
                     const float key = L.key1[i];
                     if (t4chk)
-                        t4CheckKey(m, s0, key);
+                        t4c_check::key(rdram, s0, key);
                     if (t3view::list2Host(list2) && t3view::list2Add(rdram, s0, key))
                         continue;
                     if (!decomp_dl::addSortHost(rdram, list2, s0))
@@ -5362,21 +5231,24 @@ namespace decomp_walk
             };
             uint32_t s2 = t3First(m, list);
             set(18, s2);
+            // The recompiled draw loop from node s2 (the held particle geodisps joined first).
+            auto drawResume = [&]()
+            {
+                if (pending95)
+                {
+                    pending95 = false;
+                    nodes95.clear();
+                    late95::run(rdram, ctx, runtime, sp, nodes95);
+                    for (const uint32_t node : nodes95)
+                        light95(node);
+                    set(18, s2);
+                }
+                resume(0x010F5710u);
+            };
             while (s2 != 0u)
             {
                 if (!Ram::ok(s2, 0x10u))
-                {
-                    if (pending95)
-                    {
-                        pending95 = false;
-                        nodes95.clear();
-                        late95::run(rdram, ctx, runtime, sp, nodes95);
-                        for (const uint32_t node : nodes95)
-                            light95(node);
-                        set(18, s2);
-                    }
-                    return resume(0x010F5710u);
-                }
+                    return drawResume();
                 if (pending95 && ((t3view::list2Host(list) ? t3view::list2Index() : static_cast<int32_t>(m.u32(list + 16u))) >= first95 || sotc_worker::done()))
                 {
                     late95::g_forced += sotc_worker::done() ? 0u : 1u;
@@ -5389,25 +5261,31 @@ namespace decomp_walk
                     ++turn;
                     decomp_prefetch::aheadWalkDisp(rdram, m.u32(s2));
                 }
-                // Round T4b: a layout record's object and class from its host record (the list holds records; a
-                // geodisp's class or an object without a record: the node's +0 and the type-table lookup).
-                const t4b::Obj *ob = t4bt ? t4bt->byRec(s2) : nullptr;
-                if (t4bchk && ob)
-                    t4bCheckNode(g, s2, *ob, sp);
-                if (t4bt)
-                    ++(ob ? t4b::stats().hostDraw : t4b::stats().guestDraw);
+                // Round T4b / T4c: a layout record's object, class and record from its host record; a geodisp node's
+                // object from the walk's registration (its class is the node); a node that is neither: the recompiled
+                // draw loop from it.
+                const t4b::Obj *ob = t4bt->byRec(s2);
+                uint32_t obj = 0u;
+                if (ob)
+                {
+                    obj = ob->object;
+                    ++t4b::stats().hostDraw;
+                }
+                else if (t4cNodes.find(s2, obj))
+                    ++t4b::stats().geoDraw;
+                else
+                {
+                    ++t4b::stats().fbDraw;
+                    return drawResume();
+                }
+                if (t4bchk)
+                    t4c_check::node(rdram, s2, ob, obj);
                 x3::Scope brLock(x3::bLockLayout); // round X3 (SOTC_X3_BRACKET)
-                if (!ob)
-                    ob = t4bNodeView(g, s2, sp, t4bv);
-                const uint32_t obj = ob->object;
                 set(16, obj);
-                const uint32_t lc = ob->lc;
                 uint32_t cls;
-                if (lc != 0u)
+                if (ob)
                 {
                     cls = ob->rec;
-                    if (t4chk)
-                        t4CheckDrawNode(s2, cls);
                     set(17, cls);
                     if (obj != 0u)
                     {
@@ -5449,7 +5327,7 @@ namespace decomp_walk
                 }
                 else
                 {
-                    cls = geoDispClass(m, obj);
+                    cls = s2; // (GetGeoDispClass of the node's object: the node, as the walk registered it)
                     set(17, cls);
                     if (obj != 0u)
                     {
@@ -5489,10 +5367,8 @@ namespace decomp_walk
             t3view::list2End(); // round T3: the draw loop is done with the second list
             t3view::report();
         }
-        if (t4on)
-            t4::report(); // round T4
-        if (t4bt)
-            t4b::report(); // round T4b
+        t4::report(); // round T4
+        t4b::report(); // round T4b
         g.callRel(0x010F57ACu, sp); // isysObjSignalSema
         m.put32(kStripsOff, 0u);
         finish();

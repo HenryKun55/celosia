@@ -502,7 +502,6 @@ namespace decomp_hot46i
         if (!sotc_decomp::hotList46On())
             return fallback(kUpdateObjectGeo, rdram, ctx, runtime);
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0xE0u;
-        const uint32_t t4bObject = GPR_U32(ctx, 4); // round T4b: the object (t4b_hooks.h)
         const uint64_t animId64 = GPR_U64(ctx, 5), node64 = GPR_U64(ctx, 6); // s5, s2
         const uint32_t record = GPR_U32(ctx, 7);                              // s0
         const uint32_t pos = record + 0x10u, quat = record + 0x20u;          // s4 (fp), s7
@@ -510,7 +509,8 @@ namespace decomp_hot46i
 
         // The prologue (its order).
         WRITE64(sp + 0xA8u, GPR_U64(ctx, 21));
-        WRITE32(sp + 0x70u, GPR_U32(ctx, 4)); // the object's id
+        const uint32_t t4bObject = GPR_U32(ctx, 4); // the object's id (round T4b: kept for t4b_hooks.h)
+        WRITE32(sp + 0x70u, t4bObject);
         WRITE64(sp + 0x80u, GPR_U64(ctx, 16));
         WRITE64(sp + 0x88u, GPR_U64(ctx, 17));
         WRITE64(sp + 0x90u, GPR_U64(ctx, 18));

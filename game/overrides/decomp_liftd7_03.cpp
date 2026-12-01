@@ -5,6 +5,7 @@
 #include "sotc_decomp.h"
 #include "typed_a1.h" // a1
 #include "t4b_hooks.h" // round T4b
+T4B_HOOKS_IN(kFileD7); // round T4c: this file holds T4b's hooks (t4b_hooks.h)
 #include "typed_a2.h" // a2
 #include "typed_a3.h" // a3
 #include "typed_a4.h" // a4
@@ -9719,11 +9720,10 @@ L_10f0d78:
 // SetLayoutObjAccessSwitch (0x10f13a0-0x10f14d8)
 void SetLayoutObjAccessSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x10F13A0u, 0)) t4b_hooks::resumed(runtime); // round T4b: its store not seen
-    if (__builtin_expect(ctx->pc != 0x10F13A0u, 0)) { SetLayoutObjAccessSwitch_0x10f13a0(rdram, ctx, runtime); return; }
-    const uint32_t t4bObject = Ps2GprU32(ctx, 4); // round T4b: the object (t4b_hooks.h)
+    if (__builtin_expect(ctx->pc != 0x10F13A0u, 0)) { t4b_hooks::resumed(runtime); SetLayoutObjAccessSwitch_0x10f13a0(rdram, ctx, runtime); return; } // (round T4b: its store not seen)
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
+    const uint32_t t4bObject = (uint32_t)a0; // round T4b: the object (t4b_hooks.h)
     bool df_sp = false;
     sp = sp - 0x20u; df_sp = true;
     WRITE64_B(sp, 8, s1);
