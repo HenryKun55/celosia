@@ -28,6 +28,7 @@
 #include "ThreadNaming.h"
 #if defined(__vita__)
 #include <psp2/kernel/threadmgr.h>
+#include <psp2/io/fcntl.h> // round T1c: the hang dump's file
 #include <malloc.h> // round T1b: memalign (the carriers' coroutine stacks)
 #endif
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
@@ -878,29 +879,50 @@ void EeScheduler::b5Dump(int n, const int *semaIds, int semaCount)
     }
 }
 
-// Round T1c (debug): see ee_scheduler.h. Called from the host loop's thread while the game thread is stuck.
+// Round T1c (debug): see ee_scheduler.h. Called from the host loop's thread while the game thread is stuck. The lines are
+// formatted into a static buffer with integers only (no float formatting: newlib's may allocate, and a stuck thread may hold
+// the heap's lock) and written first straight to ux0:data/celosia/t1hang.txt with sceIo (stderr goes through the log ring,
+// whose lock a stuck thread may hold), then to stderr.
 void EeScheduler::t1cHangDump(int n, double stalledSec, bool full)
 {
     static const char *const kinds[] = {"?", "to-carrier", "to-exec", "direct", "idle-back", "ended", "claim"};
+    static char buf[12288];
     const uint64_t now = ps2_stats::nowUs();
     const uint32_t pos = t1cdiag::g_pos;
     const t1cdiag::Entry *last = pos ? &t1cdiag::g_ring[(pos - 1u) & (t1cdiag::kSize - 1u)] : nullptr;
     const EeT1CoStats co = g_eeT1Co;
-    std::fprintf(stderr, "[t1hang] %d: frame %llu, no new frame for %.1f s | hand-overs %u, the last %.0f ms ago | executor site %d passes %llu, "
-                 "guest executing %d, current t%d, s17 depth %d, inside interrupt %d | active carrier t%d, executor waits on t%d, returner t%d | "
-                 "coroutines %llu: to carrier %llu back %llu direct %llu ends %llu idle %llu\n",
-                 n, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), stalledSec, pos, last ? (now - last->us) / 1000.0 : -1.0,
-                 g_b1ExecSite.load(std::memory_order_relaxed), (unsigned long long)g_b1ExecPasses.load(std::memory_order_relaxed),
-                 m_guestExecuting.load(std::memory_order_relaxed) ? 1 : 0, m_currentThreadId, m_s17Depth, m_insideInterrupt ? 1 : 0,
-                 m_activeCarrier ? m_activeCarrier->threadId : -1, g_b4ExecWait ? g_b4ExecWait->threadId : -1, g_b4Returner ? g_b4Returner->threadId : -1,
-                 (unsigned long long)co.creates, (unsigned long long)co.toCarrier, (unsigned long long)co.toExec, (unsigned long long)co.direct,
-                 (unsigned long long)co.ends, (unsigned long long)co.idleResumes);
-    const uint32_t k = std::min<uint32_t>(pos, 40u);
-    for (uint32_t i = pos - k; i != pos; ++i)
+    const R5900Context *pc = m_profileContext.load(std::memory_order_relaxed);
+    const EeHostCarrier *ac = m_activeCarrier;
+    int k = std::snprintf(buf, sizeof(buf), "[t1hang] %d: frame %llu, no new frame for %d ms | hand-overs %u, the last %lld ms ago | executor site %d passes %llu, "
+                          "guest executing %d, current t%d, s17 depth %d, inside interrupt %d | active carrier t%d (site %d, ctx pc %x ra %x), executor waits on t%d, returner t%d | "
+                          "running ctx pc %x ra %x | coroutines %llu: to carrier %llu back %llu direct %llu ends %llu idle %llu\n",
+                          n, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), static_cast<int>(stalledSec * 1000.0), pos,
+                          last ? static_cast<long long>((now - last->us) / 1000u) : -1ll, g_b1ExecSite.load(std::memory_order_relaxed),
+                          (unsigned long long)g_b1ExecPasses.load(std::memory_order_relaxed), m_guestExecuting.load(std::memory_order_relaxed) ? 1 : 0,
+                          m_currentThreadId, m_s17Depth, m_insideInterrupt ? 1 : 0, ac ? ac->threadId : -1, ac ? ac->site.load(std::memory_order_relaxed) : -1,
+                          ac && ac->ctx ? ac->ctx->pc : 0u, ac && ac->ctx ? getRegU32(ac->ctx, 31) : 0u, g_b4ExecWait ? g_b4ExecWait->threadId : -1,
+                          g_b4Returner ? g_b4Returner->threadId : -1, pc ? pc->pc : 0u, pc ? getRegU32(pc, 31) : 0u, (unsigned long long)co.creates,
+                          (unsigned long long)co.toCarrier, (unsigned long long)co.toExec, (unsigned long long)co.direct, (unsigned long long)co.ends,
+                          (unsigned long long)co.idleResumes);
+    const uint32_t cnt = std::min<uint32_t>(pos, 40u);
+    for (uint32_t i = pos - cnt; i != pos && k > 0 && k < static_cast<int>(sizeof(buf)) - 200; ++i)
     {
         const t1cdiag::Entry &e = t1cdiag::g_ring[i & (t1cdiag::kSize - 1u)];
-        std::fprintf(stderr, "[t1hang] %d:   -%.1f ms f%u %s%s t%d -> t%d (who %u, site %u)\n", n, (now - e.us) / 1000.0, (unsigned)e.frame,
-                     e.kind < 7u ? kinds[e.kind] : "?", e.co ? " co" : "", (int)e.from, (int)e.to, static_cast<unsigned>(e.who), static_cast<unsigned>(e.site));
+        k += std::snprintf(buf + k, sizeof(buf) - k, "[t1hang] %d:   -%lld us f%u %s%s t%d -> t%d (who %u, site %u)\n", n, static_cast<long long>(now - e.us),
+                           (unsigned)e.frame, e.kind < 7u ? kinds[e.kind] : "?", e.co ? " co" : "", (int)e.from, (int)e.to, static_cast<unsigned>(e.who),
+                           static_cast<unsigned>(e.site));
+    }
+    if (k > 0)
+    {
+#if defined(__vita__)
+        const SceUID fd = sceIoOpen("ux0:data/celosia/t1hang.txt", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0666);
+        if (fd >= 0)
+        {
+            sceIoWrite(fd, buf, static_cast<SceSize>(std::min<int>(k, static_cast<int>(sizeof(buf)) - 1)));
+            sceIoClose(fd);
+        }
+#endif
+        std::fputs(buf, stderr);
     }
     if (full && (!last || now - last->us > 1000000u)) // (the game thread blocked: its records stand still)
         b5Dump(n, nullptr, 0);
