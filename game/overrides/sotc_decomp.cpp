@@ -858,8 +858,12 @@ namespace z1fb
 // by default, so nothing reaches this in a default run; what can (a lift switch turned off, SOTC_DECOMP_SKIP, an A/B
 // window, recompiled() of the address) runs the lifted copy of the same function: the same MIPS,
 // lifted exactly. No lifted copy (a lift deleted since the list was written): the run stops here, loudly.
+// Round Z3b: round Z2's retired generated bodies run their natives (z2_stubs.cpp) first.
+bool z2RunStub(uint32_t address, R5900Context *c);
 void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (z2RunStub(address, ctx))
+        return;
     static const std::unordered_map<uint32_t, PS2Runtime::RecompiledFunction> lifted = []
     {
         std::unordered_map<uint32_t, PS2Runtime::RecompiledFunction> m;

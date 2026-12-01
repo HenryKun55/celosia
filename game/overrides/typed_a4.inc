@@ -1949,54 +1949,12 @@ L_1081b8c:;
     __builtin_unreachable();
 }
 
-// manager_sub_01082BD8 (0x1082bd8): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=v0; VU0 in -, out -)
-inline float manager_sub_01082BD8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, float f12, uint64_t *xo = nullptr)
+// manager_sub_01082BD8 (0x1082bd8): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=v0; VU0 in -, out -) // z3: the body is z2::manager_sub_01082BD8 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline float manager_sub_01082BD8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
-    bool a3xw0 = false;
-    at = 0x40490000u;
-    at = at | 0xFDAu;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::le(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; f1 = ((float)(f12)); if (c) goto L_1082c08; }
-    at = 0xC0490000u;
-    at = at | 0xFDAu;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::le(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) goto L_1082c70;
-L_1082c08:;
-    at = 0x40C90000u;
-    at = at | 0xFDAu;
-    f3 = a1_flt(at);
-    at = 0x40490000u;
-    at = at | 0xFDAu;
-    f2 = a1_flt(at);
-    f1 = a1f::div(fcr31, f12, f3);
-    { int32_t tmp = a1f::cvtw(f1); std::memcpy(&f0, &tmp, sizeof(tmp)); }
-    v0 = a1_bits(f0); a3xw0 = true;
-    f0 = a1_flt(v0);
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); }
-    f0 = a1f::mul(f0, f3);
-    f1 = a1f::sub(f12, f0);
-    fcr31 = (a1f::lt(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1082c58;
-    f1 = a1f::sub(f1, f3);
-    goto L_1082c70;
-L_1082c58:;
-    at = 0xC0490000u;
-    at = at | 0xFDAu;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { f1 = a1f::add(f1, f3); goto L_1082c70; }
-L_1082c70:;
-    { f0 = ((float)(f1)); if (xo) { if (a3xw0) xo[0] = a1_sx64(v0); } return f0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::manager_sub_01082BD8(rt, f12, xo);
+    return z2::manager_sub_01082BD8(f12, xo);
 }
 
 // GAMEUTIL_get_interp_value3D (0x1083870): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf8 vacc h8, out vf5 vf6 vf7 vf8 vacc h2)
@@ -4231,37 +4189,12 @@ inline uint64_t SetCamFinalizerGeometry(uint8_t *ram, [[maybe_unused]] PS2Runtim
     __builtin_unreachable();
 }
 
-// fruitsFlagSet (0x134f150): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a3; VU0 in -, out -)
-inline uint32_t fruitsFlagSet(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a3, uint64_t *xo = nullptr)
+// fruitsFlagSet (0x134f150): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a3; VU0 in -, out -) // z3: the body is z2::fruitsFlagSet (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t fruitsFlagSet(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a3, uint64_t *xo = nullptr)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a2 = 0;
-    uint32_t t0 = 0;
-    bool a3xw0 = false;
-    v0 = 0x11E0000u;
-    (v1 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)100) ? 1 : 0));
-    (a2 = (uint64_t)(((int64_t)(int64_t)a1 < (int64_t)(int32_t)32) ? 1 : 0));
-    { const bool c = (int64_t)v1 == 0; t0 = v0 - 0x778u; if (c) goto L_134f174; }
-    if ((int64_t)a2 == 0) { (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_134f190; }
-    if ((int32_t)a1 >= 0) { (v0 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a0, 5)))); goto L_134f180; }
-L_134f174:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    goto L_134f190;
-L_134f180:;
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, (uint32_t)a1))));
-    (v1 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, 3))));
-    a3 = v0 & 7u; a3xw0 = true;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, t0))));
-L_134f190:;
-    { const bool c = (int64_t)a0 == 0; v0 = 1u; if (c) goto L_134f1a8; }
-    (v1 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 0)));
-    v0 = v0 << (a3 & 31);
-    (v1 = (uint64_t)(RC_U64X(v1) | a1_sx64(v0)));
-    A1_W8B((uint32_t)a0, 0, (uint8_t)(uint32_t)v1);
-L_134f1a8:;
-    { if (xo) { if (a3xw0) xo[0] = a1_sx64(a3); } return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::fruitsFlagSet(rt, a0, a1, a3, xo);
+    return z2::fruitsFlagSet(a0, a1, a3, xo);
 }
 
 // gamecore_sub_0137EA00 (0x137ea00): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0, out -)
@@ -4466,27 +4399,12 @@ inline a1::RetVF CalcFootVec(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint
     __builtin_unreachable();
 }
 
-// MVHIST_Init (0x13a74b0): typed by tools/typed_lift2.py (round A4; loop leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in -, out -)
-inline uint64_t MVHIST_Init(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
+// MVHIST_Init (0x13a74b0): typed by tools/typed_lift2.py (round A4; loop leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in -, out -) // z3: the body is z2::MVHIST_Init (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t MVHIST_Init(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    a2 = 0x59u;
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 2896))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 1440))));
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-L_13a74c0:;
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::setzero_si128());
-    A4_W128(ADD32(v1, 0), a4v::setzero_si128());
-    a2 = a2 - 1u;
-    A1_W32(a1, 0u);
-    v1 = v1 + 0x10u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 16))));
-    { const bool c = (int32_t)a2 >= 0; a1 = a1 + 4u; if (c) { A3_BACK(); goto L_13a74c0; } }
-    { A1_W32B((uint32_t)a0, 3256, 0u); if (xo) { xo[0] = a1_sx64(a1); xo[1] = a1_sx64(a2); } return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::MVHIST_Init(rt, a0, xo);
+    return z2::MVHIST_Init(a0, xo);
 }
 
 // get_predict_hit_position_nico_sight_on (0x13aa498): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2)
