@@ -18,8 +18,7 @@
 //     bones ahead and the locals' lines up front.
 //
 // Exactness: prefetches change no value; the mirrors are compared with the guest's words before their use; the order of
-// every guest read and write and every float operation is the D body's. The difftest (SOTC_DIFFTEST_SELF=1
-// SOTC_DIFFTEST_SWITCH=r1char) runs a native with r1char on against itself with it off.
+// every guest read and write and every float operation is the D body's.
 //
 // Census (SOTC_R1CHAR_CENSUS=1, any switch state, game thread): per walk, per frame, the calls, records, bytes and the
 // guest lines touched first in the frame (a stamp per 32-byte line of the 32 MB guest RAM: 2 MB, made at the first use);

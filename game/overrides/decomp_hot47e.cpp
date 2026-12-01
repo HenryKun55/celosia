@@ -55,7 +55,6 @@
 #include <algorithm>
 #include <unordered_map>
 #include <vector>
-#include <new>
 #include <chrono>
 #if defined(__vita__)
 #include <psp2/kernel/processmgr.h>
@@ -878,131 +877,6 @@ namespace decomp_hot47e
                 p2ptcl::noteGeodisps(g_gds);
             return true;
         }
-
-        // SOTC_P2PTCL_CHECK: the original first (its writes and registers kept), the state put back, the host pass, both
-        // compared; the run goes on with the original's state. Every SOTC_P2PTCL_RAMCHECK passes all of main RAM too.
-        uint8_t *g_ram0 = nullptr, *g_ram1 = nullptr;
-        bool g_ramTried = false;
-        uint64_t g_checkNo = 0;
-        void checked(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, bool pp, bool p83)
-        {
-            p2ptcl::Stats &st = p2ptcl::stats();
-            uint32_t count = 0;
-            if (!compute(rdram, count))
-            {
-                ++st.checkFallback;
-                layers(rdram, ctx, runtime, sp, pp, p83, nullptr, nullptr);
-                return;
-            }
-            static const int ramEvery = p2ptcl::envI("SOTC_P2PTCL_RAMCHECK", 120);
-            bool ram = ramEvery > 0 && (g_checkNo++ % static_cast<uint64_t>(ramEvery)) == 0u;
-            if (ram && !g_ram0 && !g_ramTried)
-            {
-                g_ramTried = true;
-                g_ram0 = new (std::nothrow) uint8_t[PS2_RAM_SIZE];
-                g_ram1 = new (std::nothrow) uint8_t[PS2_RAM_SIZE];
-                if (!g_ram0 || !g_ram1)
-                {
-                    delete[] g_ram0;
-                    delete[] g_ram1;
-                    g_ram0 = g_ram1 = nullptr;
-                    std::fprintf(stderr, "[p2ptcl] RAM check: no room for two copies of main RAM; node checks only\n");
-                }
-            }
-            if (ram && !g_ram0)
-                ram = false, ++st.ramSkipped;
-            // The values before (the nodes' E +0x198 and the count), and the context.
-            std::vector<uint32_t> pre(g_items.size());
-            for (size_t i = 0; i < g_items.size(); ++i)
-                pre[i] = r32(rdram, g_items[i].E + 0x198u);
-            const uint32_t preCount = r32(rdram, kCleared);
-            static R5900Context ctx0, ctxO; // (static: no aligned context copy on the stack)
-            ctx0 = *ctx;
-            if (ram)
-                std::memcpy(g_ram0, rdram, PS2_RAM_SIZE);
-            layers(rdram, ctx, runtime, sp, pp, p83, nullptr, nullptr);
-            ctxO = *ctx;
-            std::vector<uint32_t> post(g_items.size());
-            for (size_t i = 0; i < g_items.size(); ++i)
-                post[i] = r32(rdram, g_items[i].E + 0x198u);
-            const uint32_t postCount = r32(rdram, kCleared);
-            if (ram)
-            {
-                std::memcpy(g_ram1, rdram, PS2_RAM_SIZE);
-                std::memcpy(rdram, g_ram0, PS2_RAM_SIZE);
-            }
-            else
-            {
-                for (size_t i = 0; i < g_items.size(); ++i)
-                    std::memcpy(rdram + g_items[i].E + 0x198u, &pre[i], 4);
-                std::memcpy(rdram + kCleared, &preCount, 4);
-            }
-            // The host pass from the same state.
-            uint32_t count2 = 0;
-            const bool ok = compute(rdram, count2);
-            if (ok)
-                apply(rdram, count2);
-            ++st.checks;
-            if (!ok)
-                ++st.checkFallback;
-            for (size_t i = 0; ok && i < g_items.size(); ++i)
-            {
-                ++st.checkNodes;
-                const uint32_t mine = r32(rdram, g_items[i].E + 0x198u);
-                if (mine != post[i] && st.checkDiffer++ < 20u)
-                    std::fprintf(stderr, "[p2ptcl] check: emitter %08x layer %d: host %u, original %u\n", g_items[i].E, g_items[i].layer, mine, post[i]);
-            }
-            if (ok && r32(rdram, kCleared) != postCount && st.counterDiffer++ < 20u)
-                std::fprintf(stderr, "[p2ptcl] check: budget count host %u, original %u\n", r32(rdram, kCleared), postCount);
-            if (ram)
-            {
-                // All of main RAM: the host pass's against the original's; the dead stack below sp counted apart.
-                const uint32_t deadLo = sp > 0x4000u ? sp - 0x4000u : 0u;
-                uint32_t shown = 0;
-                ++st.ramChecks;
-                for (uint32_t a = 0; a < PS2_RAM_SIZE; a += 4u)
-                {
-                    uint32_t x, y;
-                    std::memcpy(&x, rdram + a, 4);
-                    std::memcpy(&y, g_ram1 + a, 4);
-                    if (x == y)
-                        continue;
-                    if (a >= deadLo && a < sp)
-                    {
-                        ++st.ramDead;
-                        continue;
-                    }
-                    ++st.ramDiffer;
-                    if (shown++ < 8u)
-                        std::fprintf(stderr, "[p2ptcl] RAM check: %08x host %08x original %08x\n", a, x, y);
-                }
-                std::memcpy(rdram, g_ram1, PS2_RAM_SIZE);
-            }
-            else
-            {
-                for (size_t i = 0; i < g_items.size(); ++i)
-                    std::memcpy(rdram + g_items[i].E + 0x198u, &post[i], 4);
-                std::memcpy(rdram + kCleared, &postCount, 4);
-            }
-            // The registers the original leaves that the host pass (which leaves the context as it found it) does not.
-            for (int r = 0; r < 32; ++r)
-                if (std::memcmp(&ctx0.r[r], &ctxO.r[r], sizeof(ctx0.r[r])) != 0)
-                    ++st.regDiffer[r];
-            if (std::memcmp(&ctx0.f[0], &ctxO.f[0], sizeof(float)) != 0)
-                ++st.regDiffer[32];
-            if (ctx0.fcr31 != ctxO.fcr31)
-                ++st.regDiffer[33];
-            if (std::memcmp(ctx0.vu0_vf, ctxO.vu0_vf, sizeof(ctx0.vu0_vf)) != 0)
-                ++st.regDiffer[34];
-            if (std::memcmp(&ctx0.vu0_acc, &ctxO.vu0_acc, sizeof(ctx0.vu0_acc)) != 0)
-                ++st.regDiffer[35];
-            if (std::memcmp(&ctx0.vu0_q, &ctxO.vu0_q, sizeof(ctx0.vu0_q)) != 0)
-                ++st.regDiffer[36];
-            if (std::memcmp(&ctx0.f[1], &ctxO.f[1], sizeof(float) * 31) != 0)
-                ++st.regDiffer[37];
-            if (p2ptcl::prefetchOn())
-                p2ptcl::noteGeodisps(g_gds);
-        }
     }
 
     // ---- Round 91 (SOTC_PTCL91; A/B ptcl91, r91all): the step loop and the
@@ -1291,9 +1165,7 @@ namespace decomp_hot47e
             // Round P2 (p2ptcl): the layers pass as one host pass (exact; the original when it cannot vouch for an address).
             if (p2ptcl::on() && p2ptcl::layersOn())
             {
-                if (p2ptcl::checkOn())
-                    p2layers::checked(rdram, ctx, runtime, sp, pp, p83);
-                else if (!p2layers::run(rdram))
+                if (!p2layers::run(rdram))
                     layers(rdram, ctx, runtime, sp, pp, p83, nullptr, nullptr);
             }
             else
@@ -1364,7 +1236,6 @@ namespace decomp_hot47e
 
     void blendOriginal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     A9S_HOIST(bool, a9s_decomp_hot47e_statsOn_1162, ps2_diag::env("SOTC_PTCL_STATS") != nullptr); // round A9 sweep (a9sweep.h)
-    A9S_HOIST(bool, a9s_decomp_hot47e_check_1234, [] { const char *e = ps2_diag::env("SOTC_BLEND123_CHECK"); return e && e[0] == '1'; }()); // round A9 sweep (a9sweep.h)
     void blend(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (!sotc_decomp::hotList47On())
@@ -1443,15 +1314,12 @@ namespace decomp_hot47e
                     }
                     using af = float __attribute__((may_alias));
                     const af *a = reinterpret_cast<const af *>(rdram + rec1), *b = reinterpret_cast<const af *>(rdram + rec2);
-                    const bool check = A9S_VAL(::a9sweep::on(), a9s_decomp_hot47e_check_1234, bool, [] { const char *e = ps2_diag::env("SOTC_BLEND123_CHECK"); return e && e[0] == '1'; }());
-                    float tmp[88];
-                    af *o = check ? tmp : reinterpret_cast<af *>(rdram + out);
+                    af *o = reinterpret_cast<af *>(rdram + out);
                     o[0] = w0 * fb(READ32(set + 0x78u)) + w1 * fb(READ32(other + 0x78u));
                     o[1] = w0 * fb(READ32(set + 0xACu)) + w1 * fb(READ32(other + 0xACu));
                     const float c = w0 * static_cast<float>(static_cast<int32_t>(READ32(rec1 + 4u))) + w1 * static_cast<float>(static_cast<int32_t>(READ32(rec2 + 4u)));
                     const int32_t ci = static_cast<int32_t>(c);
-                    if (!check)
-                        WRITE32(out + 8u, static_cast<uint32_t>(ci));
+                    WRITE32(out + 8u, static_cast<uint32_t>(ci));
                     for (int i = 0; i < 85; ++i)
                     {
                         const uint32_t k = kSrc[i] / 4u;
@@ -1462,32 +1330,6 @@ namespace decomp_hot47e
                         else
                             v = w0 * x + w1 * y;
                         o[3 + i] = v;
-                    }
-                    if (check)
-                    {
-                        // SOTC_BLEND123_CHECK=1: the original runs and is used; compared ([blend123c] every 600 frames).
-                        blendOriginal(rdram, ctx, runtime);
-                        static uint64_t n = 0, over = 0, ints = 0, frame = 0;
-                        static double maxRel = 0.0;
-                        ++n;
-                        ints += static_cast<int32_t>(READ32(out + 8u)) != ci;
-                        for (int i = 0; i < 88; ++i)
-                        {
-                            if (i == 2)
-                                continue;
-                            const double x = tmp[i], y = fb(READ32(out + 4u * i)), d = std::fabs(x - y), r = d / std::max(1e-6, std::fabs(y));
-                            if (d > 1e-5 && r > 1e-4)
-                                ++over;
-                            if (d > 1e-5 && r > maxRel)
-                                maxRel = r;
-                        }
-                        if (sotc_decomp::g_gameFrame >= frame + 600u)
-                        {
-                            frame = sotc_decomp::g_gameFrame;
-                            std::fprintf(stderr, "[blend123c] frame %llu: blends %llu fields over 1e-4 rel %llu (max rel %.3g) count differs %llu\n", (unsigned long long)frame,
-                                         (unsigned long long)n, (unsigned long long)over, maxRel, (unsigned long long)ints);
-                        }
-                        return;
                     }
                     ctx->f[0] = w0;
                     ctx->f[1] = w1;
@@ -1799,8 +1641,8 @@ D1_ALIAS(0x01144F68u, get_particle_parameter_blend_doit, decomp_hot47e::blendSw,
 // ---- Round D1 (switch d1native, d1_native.h): get_particle_parameter_blend_doit as native C++ ------------------------------
 // The default configuration's body (round 123's host copy / host blend, already plain host float math): the record copy
 // and the weighted blend on typed memory (may_alias host pointers, the same reads and writes in the same order), the
-// arguments read once by the adapter, f0 / f1 / f3-f7 / v0 written at the exit. hotlist47 or blend123 off, the stats /
-// check diagnostics, a record outside main RAM: the old body (before anything is written).
+// arguments read once by the adapter, f0 / f1 / f3-f7 / v0 written at the exit. hotlist47 or blend123 off, the stats
+// diagnostics, a record outside main RAM: the old body (before anything is written).
 namespace decomp_hot47e
 {
     D1_COUNTER(c_d1Blend, "get_particle_parameter_blend_doit");
@@ -1885,8 +1727,7 @@ namespace decomp_hot47e
     {
         ++c_d1Blend.n;
         const bool statsOn = A9S_VAL(::a9sweep::on(), a9s_decomp_hot47e_statsOn_1162, bool, ps2_diag::env("SOTC_PTCL_STATS") != nullptr);
-        const bool check = A9S_VAL(::a9sweep::on(), a9s_decomp_hot47e_check_1234, bool, [] { const char *e = ps2_diag::env("SOTC_BLEND123_CHECK"); return e && e[0] == '1'; }());
-        if (!sotc_decomp::hotList47On() || !sotc_decomp::switchOn(sotc_decomp::kBlend123) || statsOn || check)
+        if (!sotc_decomp::hotList47On() || !sotc_decomp::switchOn(sotc_decomp::kBlend123) || statsOn)
             return blend(rdram, ctx, runtime);
         const uint32_t out = GPR_U32(ctx, 4), set = GPR_U32(ctx, 5), other = GPR_U32(ctx, 6), idx = GPR_U32(ctx, 7);
         const d1::Mem m{rdram};

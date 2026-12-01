@@ -287,64 +287,9 @@ namespace decomp_bridle
         }
     }
 
-    // SOTC_CHAR122_CHECK: every 8th call the plain walk on the grid, its points kept aside, the grid put back,
-    // the old walk run (its results stay) and the two compared ([bridle122c]: the largest difference in a point).
-    template <class F>
-    bool checked(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, F self)
-    {
-        static const bool on = ps2_diag::env("SOTC_CHAR122_CHECK") && std::atoi(ps2_diag::env("SOTC_CHAR122_CHECK")) > 0;
-        static uint64_t n = 0;
-        if (!on || (++n % 8u) != 0u)
-            return false;
-        const Ram ram{rdram};
-        const Grid g(ram, GPR_U32(ctx, 4));
-        if (!g.ok)
-            return false;
-        std::vector<uint8_t> save, mine;
-        for (uint32_t r = 0; r < g.rows; ++r)
-        {
-            const uint8_t *p = rdram + (ram.u32(g.rowsAt + r * 0x18u + 0x10u) & PS2_RAM_MASK);
-            save.insert(save.end(), p, p + g.cols * 16u);
-        }
-        static R5900Context in; // static: the context is a 16-aligned type (no stack copy)
-        in = *ctx;
-        self(rdram, ctx, runtime); // the plain walk
-        for (uint32_t r = 0; r < g.rows; ++r)
-        {
-            uint8_t *p = rdram + (ram.u32(g.rowsAt + r * 0x18u + 0x10u) & PS2_RAM_MASK);
-            mine.insert(mine.end(), p, p + g.cols * 16u);
-            std::memcpy(p, save.data() + r * g.cols * 16u, g.cols * 16u);
-        }
-        *ctx = in;
-        sotc_decomp::setSwitch(sotc_decomp::kCloth122, false);
-        self(rdram, ctx, runtime); // the old walk
-        sotc_decomp::setSwitch(sotc_decomp::kCloth122, true);
-        double worst = 0.0;
-        for (uint32_t r = 0; r < g.rows; ++r)
-        {
-            const uint8_t *p = rdram + (ram.u32(g.rowsAt + r * 0x18u + 0x10u) & PS2_RAM_MASK);
-            for (uint32_t i = 0; i < g.cols * 4u; ++i)
-            {
-                float a, b;
-                std::memcpy(&a, p + i * 4u, 4);
-                std::memcpy(&b, mine.data() + r * g.cols * 16u + i * 4u, 4);
-                worst = std::max(worst, static_cast<double>(std::fabs(a - b)));
-            }
-        }
-        static double all = 0.0;
-        static uint64_t checks = 0;
-        ++checks;
-        all = std::max(all, worst);
-        if (checks % 200u == 1u || worst > 1e-3)
-            std::fprintf(stderr, "[bridle122c] checks %llu worst %.3g this %.3g\n", (unsigned long long)checks, all, worst);
-        return true;
-    }
-
     // 013978E8(a0 the cloth, a2 the three shapes).
     void three(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (sotc_decomp::switchOn(sotc_decomp::kCloth122) && checked(rdram, ctx, runtime, three))
-            return;
         if (sotc_decomp::switchOn(sotc_decomp::kCloth122))
         {
             const Ram ram{rdram};
@@ -420,8 +365,6 @@ namespace decomp_bridle
     // 013976B8(a0 the cloth, a1 the object): the head's cylinder.
     void head(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (sotc_decomp::switchOn(sotc_decomp::kCloth122) && checked(rdram, ctx, runtime, head))
-            return;
         const Ram ram{rdram};
         const uint32_t cloth = GPR_U32(ctx, 4), object = GPR_U32(ctx, 5);
         const Grid g(ram, cloth);
@@ -516,12 +459,8 @@ namespace decomp_bridle
 // C++. bridleCollide: the plain NEON walk (round 122's plain:: helpers, the same operations in the same order) as a core
 // on typed guest memory. bridleCollideHead: the two matrix guest calls stay in the adapter with the old register state
 // (iosTransMatrixF, 01B96D0); the inverse (VU0 statements -> d1:: NEON vec4, its stale-lane operand clamps kept) and the
-// walk in a core. cloth122 off, SOTC_CHAR122_CHECK, a grid / shape / object outside RAM: the old body at the entry.
+// walk in a core. cloth122 off, a grid / shape / object outside RAM: the old body at the entry.
 // =====================================================================================================================
-namespace char122
-{
-    int checkEvery(); // decomp_char122.cpp: SOTC_CHAR122_CHECK's period (0: off; the same env as checked()'s)
-}
 namespace decomp_bridle
 {
     namespace d1b
@@ -680,7 +619,7 @@ namespace decomp_bridle
     void threeD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t cloth = GPR_U32(ctx, 4), shapes = GPR_U32(ctx, 6);
-        if (!sotc_decomp::switchOn(sotc_decomp::kCloth122) || char122::checkEvery() > 0)
+        if (!sotc_decomp::switchOn(sotc_decomp::kCloth122))
             return three(rdram, ctx, runtime);
         const Grid g(Ram{rdram}, cloth);
         if (!g.ok || !inRam(shapes, 0x190u))
@@ -702,7 +641,7 @@ namespace decomp_bridle
     void headD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t cloth = GPR_U32(ctx, 4), object = GPR_U32(ctx, 5);
-        if (!sotc_decomp::switchOn(sotc_decomp::kCloth122) || char122::checkEvery() > 0)
+        if (!sotc_decomp::switchOn(sotc_decomp::kCloth122))
             return head(rdram, ctx, runtime);
         const d1::Mem m{rdram};
         const Grid g(Ram{rdram}, cloth);

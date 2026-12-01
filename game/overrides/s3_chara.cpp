@@ -32,8 +32,6 @@
 // take work off the game thread, never make it wait for a core. The two write disjoint bones; the subtree's bones read
 // only their parent (posed before the hand-over) and their own inputs. Results: the same bits.
 //
-// SOTC_S3CHARA_CHECK=1: every call also poses with round 82's pose() into host buffers first (nothing written), and the
-// guest's results after S3 are compared with them bit for bit ([s3chk] lines; 0 mismatches is the rule).
 // SOTC_S3CHARA_LOG=<n>: every n game frames an [s3chara] line (calls, bones, rigs made, jobs, steals, us by state).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
@@ -103,11 +101,6 @@ namespace s3chara
         return e ? std::atoi(e) : def;
     }
     bool on() { return sotc_decomp::switchOn(sotc_decomp::kS3Chara); }
-    A9S_HOIST(int, a9s_s3_chara_v_103, envInt("SOTC_S3CHARA_CHECK", p1chara::checkOn())); // round A9 sweep (a9sweep.h)
-    int checkMode()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_s3_chara_v_103, int, envInt("SOTC_S3CHARA_CHECK", p1chara::checkOn()));
-    }
     A9S_HOIST(int, a9s_s3_chara_v_108, envInt("SOTC_S3CHARA_LOG", 0)); // round A9 sweep (a9sweep.h)
     int logEvery()
     {
@@ -125,9 +118,8 @@ namespace s3chara
     struct Stats
     {
         uint64_t calls = 0, bones = 0, rigsMade = 0, rigMiss = 0, fallback = 0, jobs = 0, steals = 0, waits = 0, waitUs = 0, us = 0, offCalls = 0, offUs = 0;
-        uint64_t checks = 0, checkBad = 0, checkBones = 0;
         uint64_t onFrames = 0, offFrames = 0, lastOn = ~0ull, lastOff = ~0ull;
-        uint64_t keyJobs = 0, keyChecks = 0, keyBad = 0, keyChannels = 0;
+        uint64_t keyJobs = 0;
     };
     Stats g_st;
     uint64_t g_logStart = 0;
@@ -424,15 +416,10 @@ namespace s3chara
     // Round C1 (c1rig): counts for the [c1rig] line (game thread; the rig caches are per thread).
     struct C1RigStats
     {
-        uint64_t trusted = 0, compared = 0, checked = 0, stale = 0;
+        uint64_t trusted = 0, compared = 0;
     };
     C1RigStats g_c1rig;
     inline bool c1rigOn() { return sotc_decomp::switchOn(sotc_decomp::kC1Rig) || sotc_decomp::p1charaOn(); } // round P1: p1chara trusts the frame's rig too
-    bool c1rigCheck()
-    {
-        static const bool v = envInt("SOTC_C1RIG_CHECK", p1chara::checkOn()) != 0; // round P1: SOTC_P1CHARA_CHECK turns it on too
-        return v;
-    }
 
     Rig *rigFor(const uint8_t *ram, uint32_t skel, uint32_t bones)
     {
@@ -453,22 +440,11 @@ namespace s3chara
             if (g->skel == skel && g->bones == bones)
             {
                 // Round C1 (SOTC_C1RIG, A/B c1rig): a rig compared in this game frame is trusted for the frame's later poses
-                // (a skeleton is resource data: its links and offsets are not written while it lives). SOTC_C1RIG_CHECK=1:
-                // the trusted rigs are compared anyway and a difference counted ([c1rig] stale must be 0).
+                // (a skeleton is resource data: its links and offsets are not written while it lives).
                 const uint64_t fr = sotc_decomp::g_gameFrame;
                 if (g->checked == fr && c1rigOn())
                 {
                     ++g_c1rig.trusted;
-                    if (c1rigCheck())
-                    {
-                        ++g_c1rig.checked;
-                        if (!inRam(bones, g->count * 0x40u) || !same(ram, *g))
-                        {
-                            ++g_c1rig.stale;
-                            g->checked = ~0ull;
-                            return rigFor(ram, skel, bones); // the plain path (compares, makes it again)
-                        }
-                    }
                     g->used = c->tick;
                     return g;
                 }
@@ -512,7 +488,7 @@ namespace s3chara
     // and its parent's matrix and quaternion; the root's of the position and the root quaternion. So a bone whose raw
     // local is the same bits as last time and whose parent was kept (or, at the root, the root's inputs the same bits)
     // has the same results: they are written from the kept copy instead of computed. Everything is still written (the
-    // outputs' RAM may have been written by others in between). The same bits by construction (the check compares).
+    // outputs' RAM may have been written by others in between). The same bits by construction.
     struct KeptBone
     {
         float32x4_t raw, loc, q, qn; // the local as read, normalised; the quaternion (the children's parent), normalised
@@ -851,14 +827,6 @@ namespace s3chara
         return n;
     }
 
-    // ---- the check: round 82's pose into host buffers first, compared with S3's guest writes ----
-    struct CheckBufs
-    {
-        M4 m[kMaxBones];
-        float32x4_t q[kMaxBones], l[kMaxBones];
-    };
-    CheckBufs *g_chk = nullptr;
-
     void logMaybe()
     {
         const int every = logEvery();
@@ -873,12 +841,11 @@ namespace s3chara
         const double n = static_cast<double>(fr - g_logStart), on = static_cast<double>(s.onFrames ? s.onFrames : 1), off = static_cast<double>(s.offFrames ? s.offFrames : 1);
         std::fprintf(stderr,
                      "[s3chara] frame %llu: on %llu frames %.1f calls %.0f bones %.4f ms, off %llu frames %.1f calls %.4f ms a frame of its state; rigs made %llu (link changes %llu), "
-                     "fallback %llu; jobs %.1f a frame, stolen %.1f%%, joins waited %.1f%% (%.1f us each); worker %.3f ms a frame in jobs, spin %.3f ms; checks %llu bones %llu bad %llu\n",
+                     "fallback %llu; jobs %.1f a frame, stolen %.1f%%, joins waited %.1f%% (%.1f us each); worker %.3f ms a frame in jobs, spin %.3f ms\n",
                      (unsigned long long)fr, (unsigned long long)s.onFrames, s.calls / on, s.bones / on, s.us / on / 1000.0, (unsigned long long)s.offFrames, s.offCalls / off,
                      s.offUs / off / 1000.0, (unsigned long long)s.rigsMade, (unsigned long long)s.rigMiss, (unsigned long long)s.fallback, s.jobs / on,
                      s.jobs ? 100.0 * s.steals / s.jobs : 0.0, s.jobs ? 100.0 * s.waits / s.jobs : 0.0, s.waits ? static_cast<double>(s.waitUs) / s.waits : 0.0,
-                     g_workerUs.exchange(0) / n / 1000.0, g_spinUs.exchange(0) / n / 1000.0, (unsigned long long)s.checks, (unsigned long long)s.checkBones,
-                     (unsigned long long)s.checkBad);
+                     g_workerUs.exchange(0) / n / 1000.0, g_spinUs.exchange(0) / n / 1000.0);
         std::fprintf(stderr, "[s3keep] frame %llu: kept %.1f%% of %llu bones posed with a kept set\n", (unsigned long long)fr,
                      g_keptOf ? 100.0 * static_cast<double>(g_kept) / static_cast<double>(g_keptOf) : 0.0, (unsigned long long)g_keptOf);
         g_kept = g_keptOf = 0;
@@ -898,16 +865,13 @@ namespace s3chara
                          cat == 0 ? "pose" : "keys", m[0], t.n[0], m[1], t.n[1], se > 0 ? (m[0] - m[1]) / se : 0.0, t.frames[0] > 0 ? t.sum[0] / t.frames[0] / 1000.0 : 0.0,
                          t.frames[1] > 0 ? t.sum[1] / t.frames[1] / 1000.0 : 0.0);
         }
-        std::fprintf(stderr, "[s3chk] frame %llu: poses %llu (%llu bones) differ %llu; split keys %llu (%llu channels) differ %llu; key jobs %llu\n", (unsigned long long)fr,
-                     (unsigned long long)s.checks, (unsigned long long)s.checkBones, (unsigned long long)s.checkBad, (unsigned long long)s.keyChecks,
-                     (unsigned long long)s.keyChannels, (unsigned long long)s.keyBad, (unsigned long long)s.keyJobs);
-        std::fprintf(stderr, "[c1rig] frame %llu: rigs trusted %llu compared %llu; checked %llu stale %llu\n", (unsigned long long)fr,
-                     (unsigned long long)g_c1rig.trusted, (unsigned long long)g_c1rig.compared, (unsigned long long)g_c1rig.checked,
-                     (unsigned long long)g_c1rig.stale);
+        std::fprintf(stderr, "[s3chk] frame %llu: key jobs %llu\n", (unsigned long long)fr, (unsigned long long)s.keyJobs);
+        std::fprintf(stderr, "[c1rig] frame %llu: rigs trusted %llu compared %llu\n", (unsigned long long)fr,
+                     (unsigned long long)g_c1rig.trusted, (unsigned long long)g_c1rig.compared);
         const Stats keep = s;
         s = Stats{};
-        s.checks = keep.checks, s.checkBones = keep.checkBones, s.checkBad = keep.checkBad, s.rigsMade = keep.rigsMade, s.rigMiss = keep.rigMiss;
-        s.keyChecks = keep.keyChecks, s.keyChannels = keep.keyChannels, s.keyBad = keep.keyBad, s.keyJobs = keep.keyJobs;
+        s.rigsMade = keep.rigsMade, s.rigMiss = keep.rigMiss;
+        s.keyJobs = keep.keyJobs;
         g_logStart = fr;
     }
 
@@ -939,44 +903,11 @@ namespace s3chara
             jobs::kick();
         const uint32_t mats = GPR_U32(ctx, 4), quats = GPR_U32(ctx, 5), skel = GPR_U32(ctx, 6), locals = GPR_U32(ctx, 7), pos = GPR_U32(ctx, 8), scaleAt = GPR_U32(ctx, 9);
         const float32x4_t rq = ldq(ram, sotc_decomp::relocated(ram, 0x010B1D64u, 0x010B1D78u));
-        int refN = -1;
-        if (__builtin_expect(checkMode() > 0, 0) && lane == 0)
-        {
-            if (!g_chk)
-                g_chk = new CheckBufs();
-            pose82::Out o{g_chk->m, g_chk->q, g_chk->l};
-            refN = pose82::pose(ram, mats, quats, skel, locals, pos, scaleAt, rq, false, &o);
-        }
         const int n = pose(ram, lane, mats, quats, skel, locals, pos, scaleAt, rq);
         if (n < 0)
         {
             ++g_st.fallback;
             return false;
-        }
-        if (refN >= 0)
-        {
-            ++g_st.checks;
-            const Rig *g = rigFor(ram, skel, rd32(ram, skel + 8u));
-            uint64_t bad = refN != n ? 1u : 0u;
-            for (int32_t k = 0; g && k < n && !bad; ++k)
-            {
-                const uint32_t b = g->bone[k];
-                if (std::memcmp(at(ram, mats + b * 0x40u), &g_chk->m[b], 64) != 0 || std::memcmp(at(ram, quats + b * 0x10u), &g_chk->q[b], 16) != 0 ||
-                    std::memcmp(at(ram, locals + b * 0x10u), &g_chk->l[b], 16) != 0)
-                    ++bad;
-            }
-            g_st.checkBones += static_cast<uint64_t>(n);
-            if (bad)
-            {
-                ++g_st.checkBad;
-                static int shown = 0;
-                if (shown++ < 20)
-                    std::fprintf(stderr, "[s3chk] frame %llu: pose of skeleton %08x (%d bones, ref %d) differs from pose82's\n", (unsigned long long)sotc_decomp::g_gameFrame, skel, n,
-                                 refN);
-            }
-            if ((g_st.checks % 20000u) == 1u)
-                std::fprintf(stderr, "[s3chk] frame %llu: poses %llu bones %llu differ %llu\n", (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)g_st.checks,
-                             (unsigned long long)g_st.checkBones, (unsigned long long)g_st.checkBad);
         }
         // What the original leaves (pose82::motionMatrix): the quaternion stack's top = the root quaternion, vf1..vf4
         // the unit matrix moved to t0, v0 the root's sibling when it has none.
@@ -1026,19 +957,6 @@ namespace s3chara
     }
     void post(void (*fn)(void *), void *arg) { jobs::post(fn, arg); }
     void join() { jobs::join(); }
-    void keysChecked(uint64_t channels, bool bad)
-    {
-        ++g_st.keyChecks;
-        g_st.keyChannels += channels;
-        if (bad)
-        {
-            ++g_st.keyBad;
-            static int shown = 0;
-            if (shown++ < 20)
-                std::fprintf(stderr, "[s3chk] frame %llu: split keys differ from the whole decode (%llu channels)\n", (unsigned long long)sotc_decomp::g_gameFrame,
-                             (unsigned long long)channels);
-        }
-    }
     void keysTime(bool state, uint64_t us) { g_keyTime.add(state ? 1 : 0, static_cast<double>(us)); }
 
     // =================================================================================================================

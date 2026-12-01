@@ -1,6 +1,6 @@
 // Round P4 (SOTC_P4MOVE, A/B `p4move`, kP4Move; off by default): a heap garbage move waits only for the queued hook jobs
 // whose guest reads meet the moved span, not for the whole queue. Code: sotc_native.cpp (hookjobs: p4Partial, p4Touches,
-// the plans' span lists, the check), sotc_decomp.h (the hook worker's view of the moves: moveSerialSeen / moveCountSeen).
+// the plans' span lists), sotc_decomp.h (the hook worker's view of the moves: moveSerialSeen / moveCountSeen).
 // Docs: docs/perf_p4.md.
 //
 // Before P4 every garbage move (copyViaSpr -> g_beforeGuestMove -> hookJoin(k_move)) waited until the hook worker had run
@@ -39,23 +39,12 @@
 // differs (the view equals the globals then). (3) Jobs still run in their order and draw in it; the worker's memos change
 // in the same order. (4) Nothing else the move does is read by the jobs (the GC byte count, s16plan's serial: game thread).
 // The premise kept from rounds 23 / 32 / 34: what a job reads is left as it is by the game until the job runs (the PS2's
-// DMA reads it at the kick); P4 makes that window longer by the moves it lets go on, which the check measures.
+// DMA reads it at the kick); P4 makes that window longer by the moves it lets go on.
 //
-// SOTC_P4MOVE_CHECK=1 in a build with -DPS2X_P4_CHECK=1 (SOTC_READ_TRACK on: every guest read of the hook worker noted):
-// at each move that goes on with jobs queued, main RAM is copied before the move (at most 2 copies live; a copy serves the
-// jobs queued when it was made, and every later move that goes on past them adds its spans to it). Each guest read a
-// worker job then makes is checked (a) against the spans of every move that went on past that job (must not meet them)
-// and (b) byte for byte against the copy (must equal: the bytes the job would have read in the full join's path, where it
-// ran before the move). (c) Right after the move main RAM is compared with the copy word for word (the destination span
-// against the copy's source bytes): nothing but the move wrote guest memory in the move. No room for a copy: that move
-// joins as before (counted). SOTC_P4MOVE_LOG=<frames> (default 600 when on or checking): `[p4move]` lines.
+// SOTC_P4MOVE_LOG=<frames> (default 600 when on): `[p4move]` lines.
 #pragma once
 
 #include <cstdint>
-
-#ifndef PS2X_P4_CHECK
-#define PS2X_P4_CHECK 0
-#endif
 
 namespace p4move
 {
@@ -78,7 +67,7 @@ namespace p4move
         uint64_t pending = 0;    // ... with hook jobs queued
         uint64_t free = 0;       // ... no queued job meets the spans: went on at once
         uint64_t partial = 0;    // ... waited for the jobs up to the newest one that meets them, went on with the rest queued
-        uint64_t full = 0;       // ... the newest job queued meets them (or the move ring guard / no check copy): the whole join
+        uint64_t full = 0;       // ... the newest job queued meets them (or the move ring guard): the whole join
         uint64_t doneMeanwhile = 0; // ... the queue ran out during the walk / wait
         uint64_t guard = 0;      // ... the whole join because the oldest queued job is too many moves back (the ring)
         uint64_t jobsLeft = 0;   // jobs left queued when a move went on (summed)
@@ -88,7 +77,5 @@ namespace p4move
         uint64_t asked[8] = {};  // jobs asked by kind (model, cloth, shadow, ptcl, 2d, kick)
         uint64_t planMakes = 0, frameMakes = 0, frameHeld = 0, frameMakesLate = 0, frameUs = 0; // span lists made, frame lists that held (words read again), asked again within the frame
         uint64_t moveUsOn = 0, moveUsOff = 0, framesOn = 0, framesOff = 0; // the move joins' wait by p4move's state
-        // The check (PS2X_P4_CHECK + SOTC_P4MOVE_CHECK).
-        uint64_t snaps = 0, noRoom = 0, ramChecks = 0, ramChecksDiffer = 0, ramWordsDiffer = 0, ramSkipped = 0;
     };
 }

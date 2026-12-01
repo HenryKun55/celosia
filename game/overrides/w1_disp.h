@@ -13,8 +13,8 @@
 //    reads, not guest calls through the table (up to 2 + 4 per attachment step per lit object);
 //  - the model hook's bone palette (readChainPaletteLean): one pass with a bulk copy per UNPACK, no zero fill when the
 //    UNPACKs cover the range, no per-qword bounds test (the same floats).
-// SOTC_W1_CHECK=1: the palette compared against the old copy on every call; [w1] counts every 600 walks (SOTC_W1_LOG=0:
-// none). The draw-stream check of the whole switch: SOTC_W1DRAWS=<file> (a hash of each frame's draws, sotc_native.cpp).
+// [w1] counts every 600 walks with SOTC_W1_LOG=1. The draw-stream check of the whole switch: SOTC_W1DRAWS=<file> (a hash
+// of each frame's draws, sotc_native.cpp).
 #pragma once
 
 #include <cstdint>
@@ -23,7 +23,7 @@
 
 namespace w1
 {
-    inline signed char g_on = -1, g_check = -1;
+    inline signed char g_on = -1;
     // Read at first use (the Vita's env.txt is read after static init).
     inline bool on()
     {
@@ -46,20 +46,11 @@ namespace w1
     };
     constexpr unsigned kParts = 15u;
     inline bool part(unsigned p) { return on() && (kParts & p) != 0u; }
-    inline bool checkOn()
-    {
-        if (__builtin_expect(g_check < 0, 0))
-        {
-            const char *e = ps2_diag::env("SOTC_W1_CHECK");
-            g_check = (e && e[0] == '1') ? 1 : 0;
-        }
-        return g_check != 0;
-    }
     struct Stats
     {
-        uint64_t lockHost = 0, lockGuest = 0, lockChecks = 0, lockDiffer = 0;
-        uint64_t palHost = 0, palChecks = 0, palDiffer = 0, palBytes = 0;
-        uint64_t lightGetters = 0, lightGuest = 0, lightChecks = 0, lightDiffer = 0;
+        uint64_t lockHost = 0, lockGuest = 0;
+        uint64_t palHost = 0, palBytes = 0;
+        uint64_t lightGetters = 0, lightGuest = 0;
         uint64_t walks = 0;
     };
     inline Stats g_st;

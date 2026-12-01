@@ -60,7 +60,7 @@ namespace t3view
         t3::FrameParams g_fp{};
         int g_camState = 0; // 0 not converted this walk, 1 converted, -1 no camera (the old code runs)
 
-        signed char g_on = -1, g_check = -1, g_log = -1;
+        signed char g_on = -1, g_log = -1;
 
         void convertCamera(const uint8_t *rdram)
         {
@@ -153,15 +153,6 @@ namespace t3view
             g_on = (e && e[0] == '0') ? 0 : 1;
         }
         return g_on != 0;
-    }
-    bool checkOn()
-    {
-        if (__builtin_expect(g_check < 0, 0))
-        {
-            const char *e = ps2_diag::env("SOTC_T3_CHECK");
-            g_check = (e && e[0] == '1') ? 1 : 0;
-        }
-        return g_check != 0;
     }
 
     void announce()
@@ -287,14 +278,6 @@ namespace t3view
         writeBack(p, rdram + p.rec + 0x20u, p.noGeo ? nullptr : rdram + p.geo + 0x230u);
     }
 
-    void clipExpect(const uint8_t *rdram, const ClipPlan &p, uint8_t rec[0x18], uint8_t geo[0x28])
-    {
-        std::memcpy(rec, rdram + p.rec + 0x20u, 0x18u);
-        if (!p.noGeo)
-            std::memcpy(geo, rdram + p.geo + 0x230u, 0x28u);
-        writeBack(p, rec, geo);
-    }
-
     bool nodeOk(uint32_t node) { return node < PS2_RAM_SIZE && 0x10u <= PS2_RAM_SIZE - node && (node & 3u) == 0u; }
 
     bool listBegin(const uint8_t *rdram, uint32_t list, t3::DrawList &dl)
@@ -317,33 +300,27 @@ namespace t3view
             return *l;
         }
         uint32_t g_list2 = 0u;
-        bool g_l2Host = false, g_l2Shadow = false;
+        bool g_l2Host = false;
         inline void putIndex(uint8_t *rdram, uint32_t v) { std::memcpy(rdram + g_list2 + 0x10u, &v, 4); }
     }
 
-    bool list2Begin(const uint8_t *rdram, uint32_t list, bool shadow)
+    bool list2Begin(const uint8_t *rdram, uint32_t list)
     {
-        g_l2Host = g_l2Shadow = false;
+        g_l2Host = false;
         if (!listBegin(rdram, list, list2Pool()))
             return false;
         g_list2 = list;
-        (shadow ? g_l2Shadow : g_l2Host) = true;
+        g_l2Host = true;
         ++g_st.list2Walks;
         return true;
     }
     bool list2Host(uint32_t list) { return g_l2Host && list == g_list2; }
-    bool list2Shadow(uint32_t list) { return g_l2Shadow && list == g_list2; }
     bool list2Add(uint8_t *rdram, uint32_t node, float key)
     {
         if (nodeOk(node) && list2Pool().add(node, key))
             return true;
         list2Publish(rdram);
         return false;
-    }
-    void list2ShadowAdd(uint32_t node, float key)
-    {
-        if (g_l2Shadow && !(nodeOk(node) && list2Pool().add(node, key)))
-            g_l2Shadow = false;
     }
     uint32_t list2First()
     {
@@ -399,26 +376,8 @@ namespace t3view
     }
     void list2End()
     {
-        g_l2Host = g_l2Shadow = false;
+        g_l2Host = false;
         list2Pool().end();
-    }
-    void list2CheckFirst(uint32_t guest)
-    {
-        if (!g_l2Shadow)
-            return;
-        ++g_st.chkReads;
-        const uint32_t h = list2Pool().first();
-        if (h != guest && ++g_st.chkReadBad <= 20u)
-            std::fprintf(stderr, "[t3chk] list2 first: PS2 %08x host %08x\n", guest, h);
-    }
-    void list2CheckNext(uint32_t cur, uint32_t guest)
-    {
-        if (!g_l2Shadow)
-            return;
-        ++g_st.chkReads;
-        const uint32_t h = list2Pool().next(cur);
-        if (h != guest && ++g_st.chkReadBad <= 20u)
-            std::fprintf(stderr, "[t3chk] list2 next after %08x: PS2 %08x host %08x\n", cur, guest, h);
     }
 
     void report()
@@ -428,7 +387,7 @@ namespace t3view
             const char *e = ps2_diag::env("SOTC_T3_LOG");
             g_log = (e && e[0] == '1') ? 1 : 0;
         }
-        if (!g_log && !checkOn())
+        if (!g_log)
             return;
         if (g_st.walks % 600u != 0u)
             return;
@@ -439,13 +398,5 @@ namespace t3view
                      (unsigned long long)g_st.listDeclined, (unsigned long long)g_st.listPublished, (unsigned long long)g_st.copyFallback);
         std::fprintf(stderr, "[t3] list2 walks %llu published %llu live reads %llu | classes on the host %llu\n", (unsigned long long)g_st.list2Walks,
                      (unsigned long long)g_st.list2Published, (unsigned long long)g_st.list2Reads, (unsigned long long)g_st.classHost);
-        if (checkOn())
-            std::fprintf(stderr, "[t3chk] clips %llu bad %llu | list1 orders %llu bad %llu | list2 orders %llu bad %llu | list2 live reads %llu bad %llu\n",
-                         (unsigned long long)g_st.chkClips, (unsigned long long)g_st.chkClipBad, (unsigned long long)g_st.chkLists,
-                         (unsigned long long)g_st.chkListBad, (unsigned long long)g_st.chkList2, (unsigned long long)g_st.chkList2Bad,
-                         (unsigned long long)g_st.chkReads, (unsigned long long)g_st.chkReadBad);
-        if (checkOn())
-            std::fprintf(stderr, "[t3chk] orient %llu of %llu bad %llu\n", (unsigned long long)g_st.chkOrient, (unsigned long long)g_st.orient,
-                         (unsigned long long)g_st.chkOrientBad);
     }
 }

@@ -242,6 +242,5 @@ namespace a4mem
 #define A4_OUT() ((void)0)
 #endif
 
-// The in-run check (a check build, PS2X_A4_CHECK=1): each adapter call is first compared with the lifted text on the
-// same state (a4_typed_check.cpp); the call itself then runs as usual.
+// A4_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A4_CHK(fn, ...) ((void)0)

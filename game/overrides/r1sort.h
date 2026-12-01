@@ -25,18 +25,7 @@ namespace decomp_dl
         uint32_t back;   // +0xc: the other way (0: the bucket's head end)
     };
 
-    // SOTC_R1SORT_CHECK: the host version's stores recorded (not applied) and the words it read the links of.
-    struct SortWrites
-    {
-        static constexpr int kMax = 8, kWatch = 64;
-        uint32_t addr[kMax], val[kMax];
-        int n = 0;
-        uint32_t watch[kWatch];
-        int nw = 0;
-    };
-
     // false: an address the guest version would treat otherwise (out of RAM, misaligned): nothing written, the
     // caller calls the guest function.
     bool addSortHost(uint8_t *rdram, uint32_t list, uint32_t obj);
-    bool addSortRecord(uint8_t *rdram, uint32_t list, uint32_t obj, SortWrites &w);
 }

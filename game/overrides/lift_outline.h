@@ -13,16 +13,12 @@
 // store (callGuestFnBody / callGuestKnownBody / callGuestKnownNoCheck's fast path / jumpGuestFnBody), with nothing
 // reading ctx->pc before it; tail jumps are always preceded by the generator's own `ctx->pc = target;` (the runtime's
 // comment on PS2_TAIL_GUEST_KNOWN; checked over every site of the 52 files in round I2), so the macro's store repeats
-// it. Vita only: the Mac difftest's trace hooks (PS2X_DIFFTRACE) record ctx->pc at the call event, before that store.
+// it.
 // What it costs: one more call level per guest call (the A9's return stack is 8 deep) and an indirect blx to the
 // callee instead of a direct bl; the console's counters judge (docs/decomp_i2.md).
 #pragma once
 
 #include "sotc_decomp.h" // ps2_runtime.h, ps2_runtime_macros.h, the table's bounds (PS2_GUEST_FN)
-
-#if PS2X_DIFFTRACE
-#error "lift_outline.h (PS2X_VITA_LIFTED_OUTLINE): Vita only; the difftest's trace hooks read ctx->pc at the call event"
-#endif
 
 namespace ps2lift
 {

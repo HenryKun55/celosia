@@ -370,11 +370,6 @@ namespace decomp_leaves
         {
             ++s9rt::g_st.copies;
             s9rt::copyBytes(rdram + to, rdram + from, kBytes);
-            if (__builtin_expect(s9rt::g_check, 0))
-            {
-                ++s9rt::g_st.checks;
-                s9rt::g_st.differ += std::memcmp(rdram + to, rdram + from, kBytes) != 0;
-            }
         }
         else
         {
@@ -515,7 +510,7 @@ namespace decomp_leaves
 // d1::add / d1::lt (FPU_ADD_S / FPU_C_OLT_S: x is finite there, |x| < 2^23, so the sum is finite) -> math 2 sites; the
 // adapter writes f0 / f1 / f12, the condition bit and v0 exactly where the old body does.
 // gamecore_sub_014274A8: the 0x654-byte camera parameter record copied (round S9's copy when s9rt kCopy is on, else
-// memcpy: the same bytes) on d1::Mem, v0 the last word. Overlapping or out-of-RAM records, SOTC_S9_CHECK, leaves off: the
+// memcpy: the same bytes) on d1::Mem, v0 the last word. Overlapping or out-of-RAM records, leaves off: the
 // old body.
 namespace decomp_leaves
 {
@@ -628,7 +623,7 @@ namespace decomp_leaves
     {
         constexpr uint32_t kBytes = 0x654u;
         const uint32_t to = GPR_U32(ctx, 4), from = GPR_U32(ctx, 5);
-        if (!sotc_decomp::leavesOn() || s9rt::g_check || to >= PS2_RAM_SIZE - kBytes || from >= PS2_RAM_SIZE - kBytes ||
+        if (!sotc_decomp::leavesOn() || to >= PS2_RAM_SIZE - kBytes || from >= PS2_RAM_SIZE - kBytes ||
             (to < from + kBytes && from < to + kBytes))
             return cameraParamCopy(rdram, ctx, runtime);
         ++c_d3CamParamCopy.n;

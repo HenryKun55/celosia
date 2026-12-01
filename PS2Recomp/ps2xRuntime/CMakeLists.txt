@@ -1091,7 +1091,7 @@ if(PS2X_IS_VITA)
     # Round M1: crt0's heap set-up through ps2_vita_runtime.cpp (SOTC_M1RAM: the guest RAM's own block, taken first).
     target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=_init_vita_heap")
     # Round 130: PS2X_VITA_RELEASE=ON: the build the player plays. SOTC_RELEASE=1 (runtime/ps2_diag.h): the
-    # diagnostics' switches (checks, verifies, per-subsystem logs and stats, the difftest, the A/B rotation, the
+    # diagnostics' switches (checks, verifies, per-subsystem logs and stats, the A/B rotation, the
     # profilers) read as off at compile time and their paths dropped; no per-call timers. The frame summary
     # (SOTC_FRAME_LOG=1) still works. OFF (default): the dev build, every switch from env.txt as before.
     # (the option and its definitions: above, with the overrides' options)

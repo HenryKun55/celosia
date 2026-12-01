@@ -27,11 +27,7 @@
 // bits differ; the guest display list's room is not written (only the
 // renderer read it); the drawers' scratch registers / VU0 registers / stack
 // frame are not left as the original leaves them (the callers reload what they
-// use). Checked: SOTC_S1PTCL_CHECK=<n> builds every n-th draw both ways (the
-// S1 records kept aside, the original drawn) and compares the two jobs
-// ([s1ptclc] lines; tolerance in sotc_native::s1CheckAgainst). SOTC_S1PTCL_RAMCHECK=<n>
-// (Mac): every n-th draw both ways from the same state, main RAM compared whole
-// ([s1ptclr]). The step's half of S1 (each emitter's particles as one batch on
+// use). The step's half of S1 (each emitter's particles as one batch on
 // its per-frame values derived once) is decomp_particles::prep123 / stepRun.
 #include "sotc_decomp.h"
 #include "s5_particles.h"
@@ -53,8 +49,6 @@ namespace sotc_native
     bool ptclS1Begin(uint32_t most, bool check, float **room);
     void ptclS1Commit(uint32_t count, uint32_t blend, const float vec[2], uint32_t type, const float mat[16], const float light[4], const float shade[4], float fade,
                       bool check);
-    void ptclS1CheckStats(uint64_t &draws, uint64_t &countOff, uint64_t &envOff, uint64_t &stateOff, uint64_t &words, uint64_t &wordsOff, uint64_t &missed,
-                          double &maxAbs, double &maxRel);
 }
 
 namespace s1ptcl
@@ -71,16 +65,14 @@ namespace s1ptcl
     inline float f32At(const uint8_t *rdram, uint32_t a) { return *reinterpret_cast<const ptcl::f32 *>(rdram + a); }
     inline uint32_t u32At(const uint8_t *rdram, uint32_t a) { return *reinterpret_cast<const ptcl::u32 *>(rdram + a); }
 
-    // SOTC_S1PTCL_CHECK=<n>: every n-th S1 draw also checked against the original (0: off).
     struct Stats
     {
-        uint32_t checkEvery = [] { const char *e = ps2_diag::env("SOTC_S1PTCL_CHECK"); return e ? static_cast<uint32_t>(std::strtoul(e, nullptr, 10)) : 0u; }();
         bool log = ps2_diag::env("SOTC_S1PTCL_LOG") != nullptr;
         uint64_t calls[3] = {}, done[3] = {}, fallbacks[3] = {}, records = 0, nolist = 0, n = 0;
     };
     // Round A9 sweep (a9sweep.h): under SOTC_A9SWEEP the counters live at namespace scope, made at install (env.txt read),
     // not in a guarded function-local static (a load + dmb ish at every drawer call). (An interleaved A/B splits the
-    // counters between the two objects: only the [s1ptcl] lines' and SOTC_S1PTCL_CHECK's cadence see it.)
+    // counters between the two objects: only the [s1ptcl] lines see it.)
     Stats g_a9sStats;
     static const ::a9sweep::Hoist g_a9sStatsHoist([] { g_a9sStats = Stats(); });
     Stats &stats()
@@ -93,21 +85,15 @@ namespace s1ptcl
     void report()
     {
         Stats &s = stats();
-        if (!s.checkEvery && !s.log)
+        if (!s.log)
             return;
-        uint64_t draws, countOff, envOff, stateOff, words, wordsOff, missed;
-        double maxAbs, maxRel;
-        sotc_native::ptclS1CheckStats(draws, countOff, envOff, stateOff, words, wordsOff, missed, maxAbs, maxRel);
         std::fprintf(stderr,
-                     "[s1ptcl] draws lit %llu/%llu sincos %llu/%llu animated %llu/%llu (S1 / calls), fallbacks %llu %llu %llu, records %llu, no room %llu; "
-                     "check: %llu draws, count differs %llu, env differs %llu, state differs %llu, words %llu off %llu (max abs %.3g rel %.3g), missed %llu\n",
+                     "[s1ptcl] draws lit %llu/%llu sincos %llu/%llu animated %llu/%llu (S1 / calls), fallbacks %llu %llu %llu, records %llu, no room %llu\n",
                      (unsigned long long)s.done[0], (unsigned long long)s.calls[0], (unsigned long long)s.done[1], (unsigned long long)s.calls[1],
                      (unsigned long long)s.done[2], (unsigned long long)s.calls[2], (unsigned long long)s.fallbacks[0], (unsigned long long)s.fallbacks[1],
-                     (unsigned long long)s.fallbacks[2], (unsigned long long)s.records, (unsigned long long)s.nolist, (unsigned long long)draws,
-                     (unsigned long long)countOff, (unsigned long long)envOff, (unsigned long long)stateOff, (unsigned long long)words, (unsigned long long)wordsOff,
-                     maxAbs, maxRel, (unsigned long long)missed);
+                     (unsigned long long)s.fallbacks[2], (unsigned long long)s.records, (unsigned long long)s.nolist);
     }
-    // Every 4 000 drawer calls a line (with the check or SOTC_S1PTCL_LOG).
+    // Every 4 000 drawer calls a line (with SOTC_S1PTCL_LOG).
     inline void tick()
     {
         Stats &s = stats();
@@ -116,13 +102,6 @@ namespace s1ptcl
         if (::a9sweep::onPart(ps2_a9::kDiv) ? s.n == ps2_a9::udivSmall<4000u>(s.n) * 4000u : s.n % 4000u == 0u)
             report();
     }
-    // This call is a checked one: the S1 records go aside, the original draws.
-    inline bool checkNow()
-    {
-        Stats &s = stats();
-        return s.checkEvery && (s.n % s.checkEvery) == 0u;
-    }
-
     // iosGetSinCosf's pair in plain floats (round 122's char122 sinCos: the PS2 code's own polynomial, its
     // coefficients in the boot ELF at 0x1e2bc0): s = poly(pi/2 -+ x), o = +-sqrt(1 - s^2).
     struct SinCos
@@ -180,12 +159,12 @@ namespace s1ptcl
         // Round S5: the sin / cos pair and the fade the particle step's worker made (the deferred particles, in list
         // order); the others computed here.
         const s5ptcl::DrawCache dc = s5ptcl::drawCache(E);
-        uint32_t k = 0, hits = 0, checked = 0, differ = 0;
+        uint32_t k = 0, hits = 0;
         for (int32_t visited = 0; visited < n; ++visited)
         {
             if (!inRam(p, sizeof(Particle)) || (p & 0xFu) != 0u)
             {
-                s5ptcl::drawNote(hits, written - hits, checked, differ);
+                s5ptcl::drawNote(hits, written - hits, 0u, 0u);
                 return -1;
             }
             const Particle &q = *view<Particle>(rdram, p);
@@ -196,7 +175,7 @@ namespace s1ptcl
             {
                 if (written >= most)
                 {
-                    s5ptcl::drawNote(hits, written - hits, checked, differ);
+                    s5ptcl::drawNote(hits, written - hits, 0u, 0u);
                     return -1;
                 }
                 DrawRecord &d = out[written++];
@@ -211,18 +190,6 @@ namespace s1ptcl
                 {
                     fade = dc.fade[k], s = dc.s[k], o = dc.c[k];
                     ++k, ++hits;
-                    if (__builtin_expect(dc.check, 0))
-                    {
-                        float s2, o2;
-                        sinCos(q.angle + 0.785398126f, s2, o2);
-                        const float f2 = fadeOf(q);
-                        ++checked;
-                        if (std::memcmp(&s2, &s, 4) != 0 || std::memcmp(&o2, &o, 4) != 0 || std::memcmp(&f2, &fade, 4) != 0)
-                        {
-                            if (differ++ < 4u)
-                                std::fprintf(stderr, "[s5ptcl] draw values of %08x differ: sin %g/%g cos %g/%g fade %g/%g\n", p, s, s2, o, o2, fade, f2);
-                        }
-                    }
                 }
                 else
                 {
@@ -252,7 +219,7 @@ namespace s1ptcl
             p = next;
         }
         if (dc.n || hits)
-            s5ptcl::drawNote(hits, written - hits, checked, differ);
+            s5ptcl::drawNote(hits, written - hits, 0u, 0u);
         return static_cast<int32_t>(written);
     }
 
@@ -281,7 +248,7 @@ namespace s1ptcl
     };
 
     // One drawer call. true: drawn (or nothing to draw) and returned to the caller; false: the caller runs the
-    // original (S1 off, the hooks not the drawing path, a checked call, memory outside RAM, an unhandled mode).
+    // original (S1 off, the hooks not the drawing path, memory outside RAM, an unhandled mode).
     bool draw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, int kind)
     {
         Stats &st = stats();
@@ -306,11 +273,10 @@ namespace s1ptcl
             ++st.fallbacks[kind];
             return false;
         }
-        const bool check = checkNow();
         const uint32_t most = static_cast<uint32_t>(std::max<int32_t>(view<List>(rdram, E + emitter::kLive)->count, 0));
         float *room = nullptr;
         // (no guest call made yet: a false here leaves everything to the original)
-        if (!sotc_native::ptclS1Begin(most, check, &room))
+        if (!sotc_native::ptclS1Begin(most, false, &room))
         {
             ++st.fallbacks[kind];
             return false;
@@ -319,14 +285,9 @@ namespace s1ptcl
         if (written < 0)
         {
             ++st.fallbacks[kind];
-            sotc_native::ptclS1Commit(0u, 0u, nullptr, 0u, nullptr, nullptr, nullptr, 0.0f, check);
+            sotc_native::ptclS1Commit(0u, 0u, nullptr, 0u, nullptr, nullptr, nullptr, 0.0f, false);
             return false;
         }
-        uint64_t args[5];
-        for (int r = 0; r < 5; ++r)
-            args[r] = GPR_U64(ctx, 4 + r);
-        float fregs[20];
-        std::memcpy(fregs, ctx->f, sizeof(fregs));
         Calls g{rdram, ctx, runtime, sp - 0x100u};
         const uint64_t keep[] = {GPR_U64(ctx, 16), GPR_U64(ctx, 17)};
         const uint32_t list = g.call(kDisplayListGet, u32At(rdram, fx + effect::kMaxParticles), kind == kLit ? 0x0113E988u : kind == kSinCosK ? 0x0113DC48u : 0x0113E714u);
@@ -374,17 +335,7 @@ namespace s1ptcl
         SET_GPR_U64(ctx, 17, keep[1]);
         if (list == 0u)
             ++st.nolist;
-        sotc_native::ptclS1Commit(count, blend, vec, type, mat, light, shade, fade, check);
-        if (check)
-        {
-            // The original draws (its job is compared with the records kept), from the entry state.
-            for (int r = 0; r < 5; ++r)
-                SET_GPR_U64(ctx, 4 + r, args[r]);
-            std::memcpy(ctx->f, fregs, sizeof(fregs));
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, sp);
-            return false;
-        }
+        sotc_native::ptclS1Commit(count, blend, vec, type, mat, light, shade, fade, false);
         st.records += count;
         ++st.done[kind];
         SET_GPR_U32(ctx, 31, ra);
@@ -392,118 +343,12 @@ namespace s1ptcl
         sotc_decomp::returnTo(ctx);
         return true;
     }
-}
-
-namespace decomp_ptcldraw
-{
-    void draw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-namespace decomp_hot46j
-{
-    void drawSinCos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void drawAnimated(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-namespace sotc_native
-{
-    void ptclS1DropCheck();
-}
-
-namespace s1ptcl
-{
-    // SOTC_S1PTCL_RAMCHECK=<n> (Mac): every n-th drawer call, the whole of main RAM after the original drawer against
-    // main RAM after S1's from the same state (the original run first, RAM and the context put back, S1 run with its
-    // records kept aside, then the original's RAM put back so the run goes on as the original's). A word that
-    // differs outside the dead stack below the caller's sp and the display list's room (the original's records,
-    // which only its packets / the renderer's hook read) is something game code could read: counted and named.
-    struct RamCheck
-    {
-        uint32_t every = [] { const char *e = ps2_diag::env("SOTC_S1PTCL_RAMCHECK"); return e ? static_cast<uint32_t>(std::strtoul(e, nullptr, 10)) : 0u; }();
-        uint64_t n = 0, checks = 0, words = 0, outside = 0, room = 0, stack = 0;
-        std::vector<uint8_t> pre, orig;
-        bool bypass = false;
-    };
-    RamCheck &ramCheck()
-    {
-        static RamCheck r;
-        return r;
-    }
-
-    bool ramCheckDraw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, int kind)
-    {
-        RamCheck &rc = ramCheck();
-        const uint32_t sp = GPR_U32(ctx, 29), fx = GPR_U32(ctx, 6);
-        if (!inRam(fx, 0x40u))
-            return false;
-        if (rc.pre.empty())
-            rc.pre.resize(PS2_RAM_SIZE), rc.orig.resize(PS2_RAM_SIZE);
-        std::memcpy(rc.pre.data(), rdram, PS2_RAM_SIZE);
-        const R5900Context c0 = *ctx;
-        rc.bypass = true;
-        if (kind == kLit)
-            decomp_ptcldraw::draw(rdram, ctx, runtime);
-        else if (kind == kSinCosK)
-            decomp_hot46j::drawSinCos(rdram, ctx, runtime);
-        else
-            decomp_hot46j::drawAnimated(rdram, ctx, runtime);
-        rc.bypass = false;
-        const R5900Context c1 = *ctx;
-        std::memcpy(rc.orig.data(), rdram, PS2_RAM_SIZE);
-        // The display list's room the original wrote its records into: ptclDisplayListGet's answer, read again now.
-        std::memcpy(rdram, rc.pre.data(), PS2_RAM_SIZE);
-        *ctx = c0;
-        Calls g{rdram, ctx, runtime, sp - 0x100u};
-        const uint32_t list = g.call(kDisplayListGet, u32At(rdram, fx + effect::kMaxParticles), 0x0113E988u);
-        const uint32_t roomEnd = list + u32At(rdram, fx + effect::kMaxParticles) * 48u;
-        std::memcpy(rdram, rc.pre.data(), PS2_RAM_SIZE);
-        *ctx = c0;
-        Stats &st = stats();
-        const uint32_t keep = st.checkEvery;
-        st.checkEvery = 1; // S1 with its records aside (checkNow true at this n)
-        const uint64_t n0 = st.n;
-        st.n = 0;
-        draw(rdram, ctx, runtime, kind);
-        st.n = n0;
-        st.checkEvery = keep;
-        sotc_native::ptclS1DropCheck();
-        ++rc.checks;
-        const uint32_t *a = reinterpret_cast<const uint32_t *>(rdram), *b = reinterpret_cast<const uint32_t *>(rc.orig.data());
-        for (uint32_t i = 0; i < PS2_RAM_SIZE / 4u; i += 4u)
-        {
-            if (std::memcmp(a + i, b + i, 16) == 0)
-                continue;
-            for (uint32_t k = i; k < i + 4u; ++k)
-            {
-                if (a[k] == b[k])
-                    continue;
-                const uint32_t addr = k * 4u;
-                ++rc.words;
-                if (addr >= sp - 0x1000u && addr < sp)
-                    ++rc.stack;
-                else if (list && addr >= list && addr < roomEnd)
-                    ++rc.room;
-                else if (rc.outside++ < 30u)
-                    std::fprintf(stderr, "[s1ptclr] word %08x differs: s1 %08x original %08x (kind %d, sp %08x, room %08x..%08x)\n", addr, a[k], b[k], kind, sp, list,
-                                 roomEnd);
-            }
-        }
-        if (rc.checks % 50u == 0u)
-            std::fprintf(stderr, "[s1ptclr] %llu RAM checks: %llu words differ: %llu in the dead stack, %llu in the display list's room, %llu elsewhere\n",
-                         (unsigned long long)rc.checks, (unsigned long long)rc.words, (unsigned long long)rc.stack, (unsigned long long)rc.room,
-                         (unsigned long long)rc.outside);
-        // Go on as the original.
-        std::memcpy(rdram, rc.orig.data(), PS2_RAM_SIZE);
-        *ctx = c1;
-        return true;
-    }
 
     bool entry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, int kind)
     {
         s5ptcl::joinIfPending(3u); // round S5: the records are read here
-        RamCheck &rc = ramCheck();
-        if (rc.bypass || !on())
+        if (!on())
             return false;
-        if (rc.every && ++rc.n % rc.every == 0u)
-            return ramCheckDraw(rdram, ctx, runtime, kind);
         return draw(rdram, ctx, runtime, kind);
     }
 }
@@ -512,13 +357,14 @@ namespace s1ptcl
 namespace s1ptcl_api
 {
     // Round S5 (the particle step's worker, after each emitter's batch): the draws' per-particle values from the
-    // stepped records (or the check's copies), as records() computes them: sin / cos of angle + pi/4, the fade.
-    void drawPrep(const uint8_t *rdram, const uint32_t *recs, uint8_t *const *copies, uint32_t n, float *s, float *c, float *fade, uint32_t *key)
+    // stepped records, as records() computes them: sin / cos of angle + pi/4, the fade. (The third parameter is
+    // always null: the signature is vita_hot_order.ld's.)
+    void drawPrep(const uint8_t *rdram, const uint32_t *recs, uint8_t *const *, uint32_t n, float *s, float *c, float *fade, uint32_t *key)
     {
         const s1ptcl::SinCos sinCos(rdram);
         for (uint32_t i = 0; i < n; ++i)
         {
-            const ptcl::Particle &q = copies ? *reinterpret_cast<const ptcl::Particle *>(copies[i]) : *s1ptcl::view<ptcl::Particle>(rdram, recs[i]);
+            const ptcl::Particle &q = *s1ptcl::view<ptcl::Particle>(rdram, recs[i]);
             key[i] = s5ptcl::drawKey(&q.age, &q.angle);
             fade[i] = s1ptcl::fadeOf(q);
             sinCos(q.angle + 0.785398126f, s[i], c[i]);

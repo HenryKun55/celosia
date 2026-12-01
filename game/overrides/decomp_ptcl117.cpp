@@ -48,9 +48,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <functional>
-#include <vector>
-#include "a9sweep.h"
 
 namespace decomp_ptcl117
 {
@@ -251,189 +248,6 @@ namespace decomp_ptcl117
         wr32(rdram, E + 0x110u, flag);
     }
 
-    // ---- SOTC_DRAW117_CHECK=<n> -----------------------------------------
-    // Every n-th call of each native the recompiled function and the native
-    // are run from the same state with their callees replaced by a recorder
-    // (the target, a0 - a3, t0, ra, sp, s0 - s7, fp and f12 at each call; the
-    // callee not run: 01141E80, a pure leaf, still runs), the two call lists
-    // and the registers / frame each leaves compared; then state put back and
-    // the native run for real. 0113B408 (viewOnce) against the recompiled
-    // one directly: the emitter's 0x200 bytes, vf5 - vf8, ACC, Q, f0 - f2.
-    // [draw117c] every 1000 checks and at each difference (first 20).
-    struct Rec
-    {
-        uint32_t target, a[5], ra, sp;
-        uint64_t sreg[9];
-        uint32_t f12;
-        bool operator==(const Rec &o) const
-        {
-            if (target != o.target || ra != o.ra || sp != o.sp || !A9_MEMEQ(sreg, o.sreg, sizeof sreg))
-                return false;
-            const int n = argsRead(target);
-            for (int i = 0; i < n; ++i)
-                if (a[i] != o.a[i])
-                    return false;
-            return target != 0x01145BA8u || f12 == o.f12;
-        }
-        // The argument registers each callee reads (a0 .. a3, t0).
-        static int argsRead(uint32_t t)
-        {
-            switch (t)
-            {
-            case 0x0113E940u: case 0x0113EC40u: case 0x0113DEA0u: case 0x010AAD48u: case 0x01140ED0u: return 3;
-            case 0x0113E6C8u: case 0x01141D20u: case 0x01140418u: case 0x01145BA8u: case 0x0116A310u: return 4;
-            case 0x0113DBF8u: case 0x0113E218u: return 5;
-            case 0x010993C8u: case 0x001C0210u: return 1;
-            case 0x001BF8C0u: return 0;
-            default: return 1; // the layer push (a0); the pop reads none, its a0 the push's
-            }
-        }
-    };
-    std::vector<Rec> *g_recs = nullptr;
-    void recorder(uint8_t *, R5900Context *ctx, PS2Runtime *)
-    {
-        Rec r{};
-        r.target = ctx->pc;
-        for (int i = 0; i < 4; ++i)
-            r.a[i] = GPR_U32(ctx, 4 + i);
-        r.a[4] = GPR_U32(ctx, 8);
-        r.ra = GPR_U32(ctx, 31);
-        r.sp = GPR_U32(ctx, 29);
-        for (int i = 0; i < 8; ++i)
-            r.sreg[i] = GPR_U64(ctx, 16 + i);
-        r.sreg[8] = GPR_U64(ctx, 30);
-        std::memcpy(&r.f12, &ctx->f[12], 4);
-        if (g_recs)
-            g_recs->push_back(r);
-        ctx->pc = GPR_U32(ctx, 31);
-    }
-    struct Spy
-    {
-        uint32_t at[16];
-        PS2Runtime::RecompiledFunction was[16];
-        int n = 0;
-        void on(uint32_t target)
-        {
-            const uint32_t slot = (target - g_ps2RecompiledFunctionTableBase) >> 2;
-            if ((target & 3u) || slot >= g_ps2RecompiledFunctionTableSlotCount || n >= 16)
-                return;
-            if (n == 0)
-                ps2DirectSuspend(true); // round N3: the recorder in the slots while the spy lives
-            at[n] = slot;
-            was[n] = g_ps2RecompiledFunctionTable[slot];
-            g_ps2RecompiledFunctionTable[slot] = &recorder;
-            ++n;
-        }
-        ~Spy()
-        {
-            for (int i = n - 1; i >= 0; --i)
-                g_ps2RecompiledFunctionTable[at[i]] = was[i];
-            if (n > 0)
-                ps2DirectSuspend(false);
-        }
-    };
-    struct Check117
-    {
-        int every = -1;
-        uint64_t calls[3] = {}, checks[3] = {}, differ[3] = {};
-    };
-    Check117 g_check;
-    inline bool checkDue(int which)
-    {
-        Check117 &c = g_check;
-        if (c.every < 0)
-            c.every = ps2_diag::env("SOTC_DRAW117_CHECK") ? std::atoi(ps2_diag::env("SOTC_DRAW117_CHECK")) : 0;
-        return c.every > 0 && ++c.calls[which] % static_cast<uint64_t>(c.every) == 0u;
-    }
-    void noteCheck(int which, bool same, const char *what)
-    {
-        static const char *const names[3] = {"dispEmitter", "list", "viewOnce"};
-        Check117 &c = g_check;
-        ++c.checks[which];
-        if (!same && c.differ[which]++ < 20u)
-            std::fprintf(stderr, "[draw117c] DIFFERS %s: %s\n", names[which], what);
-        if ((c.checks[0] + c.checks[1] + c.checks[2]) % 1000u == 0u)
-            std::fprintf(stderr, "[draw117c] checks: dispEmitter %llu (%llu differ), list %llu (%llu), viewOnce %llu (%llu)\n", (unsigned long long)c.checks[0],
-                         (unsigned long long)c.differ[0], (unsigned long long)c.checks[1], (unsigned long long)c.differ[1], (unsigned long long)c.checks[2],
-                         (unsigned long long)c.differ[2]);
-    }
-    // Both runs of `fn` (recompiled, then native) from the same context and stack window, spied.
-    template <class Run>
-    void spyCompare(int which, uint8_t *rdram, R5900Context *ctx, const uint32_t *targets, int nt, uint32_t lo, uint32_t hi, Run recompiledRun, Run nativeRun)
-    {
-        static std::vector<uint8_t> ctx0, ctxA, stack0, stackA;
-        ctx0.resize(sizeof(R5900Context));
-        ctxA.resize(sizeof(R5900Context));
-        std::memcpy(ctx0.data(), ctx, sizeof(R5900Context));
-        stack0.assign(rdram + lo, rdram + hi);
-        std::vector<Rec> a, b;
-        {
-            Spy spy;
-            for (int i = 0; i < nt; ++i)
-                spy.on(targets[i]);
-            g_recs = &a;
-            recompiledRun();
-            std::memcpy(ctxA.data(), ctx, sizeof(R5900Context));
-            stackA.assign(rdram + lo, rdram + hi);
-            std::memcpy(ctx, ctx0.data(), sizeof(R5900Context));
-            std::memcpy(rdram + lo, stack0.data(), hi - lo);
-            g_recs = &b;
-            nativeRun();
-            g_recs = nullptr;
-        }
-        if (reinterpret_cast<const R5900Context *>(ctxA.data())->pc != GPR_U32(reinterpret_cast<const R5900Context *>(ctx0.data()), 31))
-        {
-            // The recompiled leg stopped at a checkpoint: not compared.
-            std::memcpy(ctx, ctx0.data(), sizeof(R5900Context));
-            std::memcpy(rdram + lo, stack0.data(), hi - lo);
-            return;
-        }
-        bool same = a.size() == b.size();
-        for (size_t i = 0; same && i < a.size(); ++i)
-            same = a[i] == b[i];
-        char what[400];
-        if (!same)
-        {
-            size_t i = 0;
-            while (i < a.size() && i < b.size() && a[i] == b[i])
-                ++i;
-            int n = std::snprintf(what, sizeof what, "calls %u / %u, first differing #%u", static_cast<unsigned>(a.size()), static_cast<unsigned>(b.size()),
-                                  static_cast<unsigned>(i));
-            auto dump = [&](const char *tag, const std::vector<Rec> &v)
-            {
-                if (i >= v.size() || n >= static_cast<int>(sizeof what) - 8)
-                    return;
-                const Rec &r = v[i];
-                n += std::snprintf(what + n, sizeof what - n, " %s{t %08x a %08x %08x %08x %08x t0 %08x ra %08x sp %08x s0 %08x s1 %08x s2 %08x s3 %08x s4 %08x s5 %08x s6 %08x s7 %08x fp %08x}", tag,
-                                   r.target, r.a[0], r.a[1], r.a[2], r.a[3], r.a[4], r.ra, r.sp, (unsigned)r.sreg[0], (unsigned)r.sreg[1], (unsigned)r.sreg[2],
-                                   (unsigned)r.sreg[3], (unsigned)r.sreg[4], (unsigned)r.sreg[5], (unsigned)r.sreg[6], (unsigned)r.sreg[7], (unsigned)r.sreg[8]);
-            };
-            dump("rec", a);
-            dump("nat", b);
-        }
-        else
-        {
-            const R5900Context *ra = reinterpret_cast<const R5900Context *>(ctxA.data());
-            bool regs = ra->pc == ctx->pc && GPR_U64(ra, 29) == GPR_U64(ctx, 29) && GPR_U64(ra, 31) == GPR_U64(ctx, 31) && GPR_U64(ra, 30) == GPR_U64(ctx, 30);
-            for (int r = 16; r < 24; ++r)
-                regs = regs && GPR_U64(ra, r) == GPR_U64(ctx, r);
-            const bool stack = std::memcmp(stackA.data(), rdram + lo, hi - lo) == 0;
-            same = regs && stack;
-            uint32_t firstByte = hi - lo;
-            for (uint32_t k = 0; k < hi - lo; ++k)
-                if (stackA[k] != rdram[lo + k])
-                {
-                    firstByte = k;
-                    break;
-                }
-            std::snprintf(what, sizeof what, "same calls (%u); saved registers %d, frame %d (first byte sp0-%x), pc %08x/%08x", static_cast<unsigned>(a.size()),
-                          regs ? 1 : 0, stack ? 1 : 0, (hi - lo) - firstByte, ra->pc, ctx->pc);
-        }
-        noteCheck(which, same, what);
-        std::memcpy(ctx, ctx0.data(), sizeof(R5900Context));
-        std::memcpy(rdram + lo, stack0.data(), hi - lo);
-    }
-
     struct Frame
     {
         uint8_t *rdram;
@@ -576,17 +390,6 @@ namespace decomp_ptcl117
     void dispEmitter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         s5ptcl::joinIfPending(0x0113D988u); // round S5
-        if (on() && checkDue(0))
-        {
-            const uint32_t sp0 = GPR_U32(ctx, 29);
-            if (ram(sp0 - 0x100u, 0x100u))
-            {
-                static const uint32_t targets[] = {kTexTransRequest, kWorldMatrix, kBlendDisp, kParticleDraw, kDrawAnimated, kDrawSinCos, kQuads, kDrawEC40, kDrawSpan, kDrawLit};
-                auto rec = [&] { sotc_decomp::recompiled(kEmitter)(rdram, ctx, runtime); };
-                auto nat = [&] { dispEmitterImpl(rdram, ctx, runtime); };
-                spyCompare(0, rdram, ctx, targets, 10, sp0 - 0x100u, sp0, std::function<void()>(rec), std::function<void()>(nat));
-            }
-        }
         dispEmitterImpl(rdram, ctx, runtime);
     }
 
@@ -613,62 +416,7 @@ namespace decomp_ptcl117
         wr64(rdram, sp, GPR_U64(ctx, 16));
         wr64(rdram, sp + 8u, GPR_U64(ctx, 17));
         wr64(rdram, sp + 0x10u, GPR_U64(ctx, 31));
-        if (checkDue(2))
-        {
-            // viewOnce against the recompiled 0113B408 from the same state.
-            static std::vector<uint8_t> ctx0, ctxA;
-            ctx0.resize(sizeof(R5900Context));
-            ctxA.resize(sizeof(R5900Context));
-            std::memcpy(ctx0.data(), ctx, sizeof(R5900Context));
-            uint8_t e0[0x200], eA[0x200], s0[0x10], sA[0x10];
-            std::memcpy(e0, rdram + E, 0x200);
-            std::memcpy(s0, rdram + sp - 0x10u, 0x10);
-            viewOnce(rdram, ctx, E, Mr, rd(rdram, Mr + 0xD4u), a1, a2, sp - 0x10u);
-            std::memcpy(eA, rdram + E, 0x200);
-            std::memcpy(sA, rdram + sp - 0x10u, 0x10);
-            std::memcpy(ctxA.data(), ctx, sizeof(R5900Context));
-            std::memcpy(ctx, ctx0.data(), sizeof(R5900Context));
-            std::memcpy(rdram + E, e0, 0x200);
-            std::memcpy(rdram + sp - 0x10u, s0, 0x10);
-            SET_GPR_U32(ctx, 4, E);
-            SET_GPR_U32(ctx, 5, Mr);
-            SET_GPR_U32(ctx, 6, rd(rdram, Mr + 0xD4u));
-            SET_GPR_U32(ctx, 7, a1);
-            SET_GPR_U32(ctx, 8, a2);
-            callGuest(rdram, ctx, runtime, 0x0113B408u, 0x01140F04u, sp);
-            const R5900Context *A = reinterpret_cast<const R5900Context *>(ctxA.data());
-            const bool mem = A9_MEMEQ(eA, rdram + E, 0x200) && A9_MEMEQ(sA, rdram + sp - 0x10u, 0x10);
-            bool vu = A9_MEMEQ(&A->vu0_acc, &ctx->vu0_acc, 16) && A9_MEMEQ(&A->vu0_q, &ctx->vu0_q, 4);
-            for (int i = 5; i <= 8; ++i)
-                vu = vu && A9_MEMEQ(&A->vu0_vf[i], &ctx->vu0_vf[i], 16);
-            const bool fl = std::memcmp(A->f, ctx->f, 3 * sizeof(float)) == 0;
-            char what[300];
-            int wn = std::snprintf(what, sizeof what, "emitter / frame %d, vu0 %d, f0-f2 %d", mem ? 1 : 0, vu ? 1 : 0, fl ? 1 : 0);
-            if (!vu)
-            {
-                auto lanes = [&](const char *tag, const __m128 &x, const __m128 &y)
-                {
-                    uint32_t p[4], q[4];
-                    std::memcpy(p, &x, 16);
-                    std::memcpy(q, &y, 16);
-                    if (!A9_MEMEQ(p, q, 16) && wn < static_cast<int>(sizeof what) - 80)
-                        wn += std::snprintf(what + wn, sizeof what - wn, " %s nat %08x %08x %08x %08x rec %08x %08x %08x %08x", tag, p[0], p[1], p[2], p[3], q[0], q[1], q[2], q[3]);
-                };
-                lanes("acc", A->vu0_acc, ctx->vu0_acc);
-                lanes("vf5", A->vu0_vf[5], ctx->vu0_vf[5]);
-                lanes("vf6", A->vu0_vf[6], ctx->vu0_vf[6]);
-                lanes("vf7", A->vu0_vf[7], ctx->vu0_vf[7]);
-                lanes("vf8", A->vu0_vf[8], ctx->vu0_vf[8]);
-                if (!A9_MEMEQ(&A->vu0_q, &ctx->vu0_q, 4))
-                    wn += std::snprintf(what + wn, sizeof what - wn, " q differs");
-            }
-            noteCheck(2, mem && vu && fl, what);
-            // The guest's result goes on (the same, when it matches); sp / ra as at entry.
-            SET_GPR_U32(ctx, 29, sp0);
-            SET_GPR_U64(ctx, 31, GPR_U64(A, 31));
-        }
-        else
-            viewOnce(rdram, ctx, E, Mr, rd(rdram, Mr + 0xD4u), a1, a2, sp - 0x10u);
+        viewOnce(rdram, ctx, E, Mr, rd(rdram, Mr + 0xD4u), a1, a2, sp - 0x10u);
         SET_GPR_U32(ctx, 7, a1);
         SET_GPR_U32(ctx, 8, a2);
         if (rd(rdram, E + 0x164u) != 1u)
@@ -827,17 +575,6 @@ namespace decomp_ptcl117
 
     void list(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (on() && checkDue(1))
-        {
-            const uint32_t sp0 = GPR_U32(ctx, 29);
-            if (ram(sp0 - 0x800u, 0x800u))
-            {
-                const uint32_t targets[] = {kNode, kQsort, kResetSurface, sotc_decomp::jalTarget(rdram, 0x0113ADC4u), sotc_decomp::jalTarget(rdram, 0x0113AEB8u)};
-                auto rec = [&] { sotc_decomp::recompiled(kList)(rdram, ctx, runtime); };
-                auto nat = [&] { listImpl(rdram, ctx, runtime); };
-                spyCompare(1, rdram, ctx, targets, 5, sp0 - 0x800u, sp0, std::function<void()>(rec), std::function<void()>(nat));
-            }
-        }
         listImpl(rdram, ctx, runtime);
     }
 

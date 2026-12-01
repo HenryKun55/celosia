@@ -1098,7 +1098,6 @@ namespace decomp_hot44b
 }
 namespace char122
 {
-    int checkEvery(); // decomp_char122.cpp: SOTC_CHAR122_CHECK's period (0: off)
     namespace quat
     {
         bool on();
@@ -1140,7 +1139,7 @@ namespace decomp_hot44d
         }
         inline bool d3axisRotateReady(const PS2Runtime *runtime)
         {
-            return char122::quat::on() && char122::checkEvery() <= 0 &&
+            return char122::quat::on() &&
                    d3holds(sotc_decomp::guestFunction(runtime, kD3AxisRotate), &decomp_quat::axisRotateSw, &decomp_quat::axisRotate);
         }
         // round 122's guest-RAM test (decomp_quat's d1in122: the axis-rotation D core's own condition).

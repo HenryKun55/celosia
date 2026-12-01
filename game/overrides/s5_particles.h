@@ -66,7 +66,6 @@ namespace s5ptcl
         const uint32_t *recs = nullptr, *key = nullptr;
         const float *s = nullptr, *c = nullptr, *fade = nullptr;
         uint32_t n = 0;
-        bool check = false; // SOTC_S5PTCL_CHECK: compare them with the values computed from the record
     };
     DrawCache drawCache(uint32_t E);
     void drawNote(uint32_t hits, uint32_t miss, uint32_t checked, uint32_t differ);

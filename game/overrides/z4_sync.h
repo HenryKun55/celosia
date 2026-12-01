@@ -93,25 +93,22 @@ namespace z4sync
     }
     inline int id(Bracket b) { return g_bracket[b]; }
 
-    // The switch (round F1: on with no env, SOTC_Z4=0 the kill switch), its check (SOTC_Z4_CHECK=1) and log
-    // (SOTC_Z4_LOG=<frames>): read at the first frame change
-    // (the Vita's env.txt comes after static init), before anything of the frame change uses them.
-    inline bool g_on = false, g_check = false;
+    // The switch (round F1: on with no env, SOTC_Z4=0 the kill switch) and log (SOTC_Z4_LOG=<frames>): read at the first
+    // frame change (the Vita's env.txt comes after static init), before anything of the frame change uses them.
+    inline bool g_on = false;
     inline uint64_t g_log = 0;
     inline bool g_nativeLog = false; // SOTC_NATIVE_LOG, read once (endFrame's five tests of it a frame were getenv calls)
     __attribute__((cold, noinline)) inline void init()
     {
         const char *e = std::getenv("SOTC_Z4"); // the kill switch: read in every build
         g_on = !(e && e[0] == '0');
-        const char *c = ps2_diag::env("SOTC_Z4_CHECK");
-        g_check = g_on && c && std::atoi(c) != 0;
         const char *l = ps2_diag::env("SOTC_Z4_LOG");
-        g_log = l ? std::strtoull(l, nullptr, 10) : (g_check ? 600u : 0u);
+        g_log = l ? std::strtoull(l, nullptr, 10) : 0u;
         g_nativeLog = ps2_diag::env("SOTC_NATIVE_LOG") != nullptr;
         if (g_on)
             std::fprintf(stderr, "[z4] on: the frame change's renderer bookkeeping ([gl:mem] walks and print on the render thread, the heap-texture pass's "
-                                 "empty walk skipped), endFrame's SOTC_NATIVE_LOG tests read once (check %d, log %llu)\n",
-                         g_check ? 1 : 0, static_cast<unsigned long long>(g_log));
+                                 "empty walk skipped), endFrame's SOTC_NATIVE_LOG tests read once (log %llu)\n",
+                         static_cast<unsigned long long>(g_log));
     }
     inline bool nativeLog() { return g_on ? g_nativeLog : ps2_diag::env("SOTC_NATIVE_LOG") != nullptr; }
 }

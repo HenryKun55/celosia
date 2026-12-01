@@ -19,8 +19,7 @@
 // Exact: each lane gets the same operations in the same order as the one-at-a-time code (the same NEON ops, the same
 // operand / result clamps, the same VU0 rsqrt helper called in the same order, so the status flags accumulate the same);
 // only the order of independent guest stores changes, and the batched paths run only where the arrays they read and write
-// do not overlap (else the old code). SOTC_DIFFTEST_SELF=1 SOTC_DIFFTEST_SWITCH=w2 compares each native with w2 on against
-// itself with w2 off on the same state.
+// do not overlap (else the old code).
 #pragma once
 
 #include "sotc_decomp.h"

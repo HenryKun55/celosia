@@ -34,7 +34,7 @@
 // validated once a game frame per motion as C1 validates a motion (the format and channel words every frame, the
 // channels' 0x30-byte records in turns, the curve table). The last key of a call is always the real call (the
 // registers, fcr31 and VU0's vf1 it leaves are then the original's), and the last node's two other keys are stored where
-// curveEval would have put them. SOTC_P1CHARA_CHECK=1 runs every call both ways from the same state and compares.
+// curveEval would have put them.
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "p1_chara.h"
@@ -357,16 +357,6 @@ namespace decomp_gaze
             lru->res = 0;
             return fill(*lru, ram, res, formats, chans, width) ? lru : nullptr;
         }
-
-        // ---- the check: both ways from the same state ----
-        struct alignas(16) Snap
-        {
-            uint8_t ctx[sizeof(R5900Context)];
-            uint8_t quats[512 * 16];
-            uint8_t stack[0x400];
-        };
-        Snap *g_snap[3] = {nullptr, nullptr, nullptr}; // 0: before, 1: P1's results, 2: the original's
-        alignas(16) uint8_t g_ta[sizeof(R5900Context)], g_tb[sizeof(R5900Context)];
     }
 
     void gazeImpl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, bool useTable);
@@ -379,95 +369,7 @@ namespace decomp_gaze
         const bool p1 = sotc_decomp::p1charaOn() && sotc_decomp::lane(runtime) == 0;
         if (p1)
             p1chara::logMaybe();
-        if (!p1 || !p1chara::checkOn())
-            return gazeImpl(rdram, ctx, runtime, p1);
-        // SOTC_P1CHARA_CHECK: P1's way first, its results kept, the state put back, then the original's way (whose results
-        // the game goes on with), compared.
-        const uint32_t quats = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), res = Ram{rdram}.u32(GPR_U32(ctx, 6) + 8u);
-        const int32_t n = static_cast<int32_t>(Ram{rdram}.u32(GPR_U32(ctx, 5) + 4u));
-        const uint32_t qBytes = n > 0 ? static_cast<uint32_t>(n) * 16u : 0u;
-        if (n < 0 || n > 512 || !inRam(quats, qBytes ? qBytes : 16u) || !inRam(sp0 - 0x400u, 0x400u))
-            return gazeImpl(rdram, ctx, runtime, true);
-        for (auto *&sn : p1::g_snap)
-            if (!sn && !(sn = new (std::nothrow) p1::Snap()))
-                return gazeImpl(rdram, ctx, runtime, true);
-        uint8_t *const qp = rdram + (quats & PS2_RAM_MASK), *const stp = rdram + ((sp0 - 0x400u) & PS2_RAM_MASK);
-        auto take = [&](p1::Snap *sn)
-        {
-            std::memcpy(sn->ctx, ctx, sizeof(R5900Context));
-            std::memcpy(sn->quats, qp, qBytes);
-            std::memcpy(sn->stack, stp, 0x400u);
-        };
-        take(p1::g_snap[0]);
-        gazeImpl(rdram, ctx, runtime, true);
-        take(p1::g_snap[1]);
-        std::memcpy(ctx, p1::g_snap[0]->ctx, sizeof(R5900Context));
-        std::memcpy(qp, p1::g_snap[0]->quats, qBytes);
-        std::memcpy(stp, p1::g_snap[0]->stack, 0x400u);
-        gazeImpl(rdram, ctx, runtime, false);
-        take(p1::g_snap[2]);
-        p1chara::Stats &st = p1chara::g_st;
-        ++st.gazeChecks;
-        const bool outDiff = std::memcmp(p1::g_snap[1]->quats, p1::g_snap[2]->quats, qBytes) != 0;
-        // The registers the gaze itself leaves (v0, v1, f0, VU0 vf5-vf16, ACC, Q, status, fcr31, sp, ra, pc) and the rest.
-        const R5900Context *a = reinterpret_cast<const R5900Context *>(p1::g_snap[1]->ctx), *b = reinterpret_cast<const R5900Context *>(p1::g_snap[2]->ctx);
-        const bool regDiff = std::memcmp(&a->r[2], &b->r[2], 32) != 0 || std::memcmp(&a->r[29], &b->r[29], 16) != 0 || std::memcmp(&a->r[31], &b->r[31], 16) != 0 ||
-                             a->pc != b->pc || std::memcmp(&a->f[0], &b->f[0], 4) != 0 || std::memcmp(&a->vu0_vf[5], &b->vu0_vf[5], 12 * 16) != 0 ||
-                             std::memcmp(&a->vu0_acc, &b->vu0_acc, 16) != 0 || std::memcmp(&a->vu0_q, &b->vu0_q, 4) != 0 || a->vu0_status != b->vu0_status ||
-                             a->fcr31 != b->fcr31;
-        // Everything else in the context (the scratch GPRs, the other FPU / VU0 registers, ...), compared as bytes with the
-        // fields above made equal.
-        std::memcpy(p1::g_ta, a, sizeof(R5900Context));
-        std::memcpy(p1::g_tb, b, sizeof(R5900Context));
-        {
-            R5900Context *x = reinterpret_cast<R5900Context *>(p1::g_ta);
-            const R5900Context *y = reinterpret_cast<const R5900Context *>(p1::g_tb);
-            std::memcpy(&x->r[2], &y->r[2], 32);
-            std::memcpy(&x->r[29], &y->r[29], 16);
-            std::memcpy(&x->r[31], &y->r[31], 16);
-            x->pc = y->pc;
-            std::memcpy(&x->f[0], &y->f[0], 4);
-            std::memcpy(&x->vu0_vf[5], &y->vu0_vf[5], 12 * 16);
-            std::memcpy(&x->vu0_acc, &y->vu0_acc, 16);
-            std::memcpy(&x->vu0_q, &y->vu0_q, 4);
-            x->vu0_status = y->vu0_status;
-            x->fcr31 = y->fcr31;
-        }
-        const bool scratchDiff = std::memcmp(p1::g_ta, p1::g_tb, sizeof(R5900Context)) != 0;
-        const bool stackDiff = std::memcmp(p1::g_snap[1]->stack, p1::g_snap[2]->stack, 0x400u) != 0;
-        st.gazeDiffOut += outDiff;
-        st.gazeDiffRegs += regDiff;
-        st.gazeDiffScratch += scratchDiff;
-        st.gazeDiffStack += stackDiff;
-        static int shownRegs = 0;
-        if (regDiff && shownRegs < 30)
-        {
-            ++shownRegs;
-            std::fprintf(stderr, "[p1chk] frame %llu: gaze regs differ: v0 %d v1 %d sp %d ra %d pc %d f0 %d vf5-16 %d acc %d q %d status %04x/%04x fcr31 %08x/%08x\n",
-                         (unsigned long long)sotc_decomp::g_gameFrame, std::memcmp(&a->r[2], &b->r[2], 16) != 0, std::memcmp(&a->r[3], &b->r[3], 16) != 0,
-                         std::memcmp(&a->r[29], &b->r[29], 16) != 0, std::memcmp(&a->r[31], &b->r[31], 16) != 0, a->pc != b->pc,
-                         std::memcmp(&a->f[0], &b->f[0], 4) != 0, std::memcmp(&a->vu0_vf[5], &b->vu0_vf[5], 12 * 16) != 0,
-                         std::memcmp(&a->vu0_acc, &b->vu0_acc, 16) != 0, std::memcmp(&a->vu0_q, &b->vu0_q, 4) != 0, a->vu0_status, b->vu0_status, a->fcr31,
-                         b->fcr31);
-        }
-        static int shown = 0;
-        if ((outDiff || regDiff || scratchDiff) && shown < 30)
-        {
-            ++shown;
-            int firstR = -1, firstF = -1, firstV = -1;
-            for (int i = 0; i < 32 && firstR < 0; ++i)
-                if (std::memcmp(&a->r[i], &b->r[i], 16) != 0)
-                    firstR = i;
-            for (int i = 0; i < 32 && firstF < 0; ++i)
-                if (std::memcmp(&a->f[i], &b->f[i], 4) != 0)
-                    firstF = i;
-            for (int i = 0; i < 32 && firstV < 0; ++i)
-                if (std::memcmp(&a->vu0_vf[i], &b->vu0_vf[i], 16) != 0)
-                    firstV = i;
-            std::fprintf(stderr, "[p1chk] frame %llu: gaze res %08x nodes %d differ: out %d regs %d scratch %d (first GPR %d FPR %d VF %d fcr31 %08x/%08x)\n",
-                         (unsigned long long)sotc_decomp::g_gameFrame, res, n, outDiff ? 1 : 0, regDiff ? 1 : 0, scratchDiff ? 1 : 0, firstR, firstF, firstV,
-                         a->fcr31, b->fcr31);
-        }
+        return gazeImpl(rdram, ctx, runtime, p1);
     }
 
     void gazeImpl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, bool useTable)
@@ -794,18 +696,15 @@ namespace p1chara
         std::fprintf(stderr,
                      "[p1chara] frame %llu: %llu frames (%llu on); a frame: gaze %.2f calls %.1f nodes, keys served %.1f filled %.2f real %.2f, fallback %.3f, "
                      "tables valid %.2f made %llu; proxy gaze old ld %.0f B st %.0f B (%.1f calls) new ld %.0f B st %.0f B (%.1f calls); "
-                     "pose %.2f calls %.1f bones (host offsets %.2f) ld old %.0f B new %.0f B; palettes %.2f (%.1f bones); "
-                     "checks gaze %llu differ out %llu regs %llu scratch %llu (dead stack %llu)\n",
+                     "pose %.2f calls %.1f bones (host offsets %.2f) ld old %.0f B new %.0f B; palettes %.2f (%.1f bones)\n",
                      (unsigned long long)fr, (unsigned long long)s.frames, (unsigned long long)s.onFrames, s.gazeCalls / f, s.gazeNodes / f, s.keysServed / f,
                      s.keysFilled / f, s.keysReal / f, s.gazeFallback / f, s.tableValid / f, (unsigned long long)s.tableMade, s.gazeOldLd / f, s.gazeOldSt / f,
                      s.gazeOldCalls / f, s.gazeNewLd / f, s.gazeNewSt / f, s.gazeNewCalls / f, s.poses / f, s.poseBones / f, s.poseHostOff / f, s.poseOldLd / f,
-                     s.poseNewLd / f, s.palettes / f, s.paletteBones / f, (unsigned long long)s.gazeChecks, (unsigned long long)s.gazeDiffOut,
-                     (unsigned long long)s.gazeDiffRegs, (unsigned long long)s.gazeDiffScratch, (unsigned long long)s.gazeDiffStack);
+                     s.poseNewLd / f, s.palettes / f, s.paletteBones / f);
         const Stats keep = s;
         s = Stats{};
         s.lastFrame = fr;
-        s.gazeChecks = keep.gazeChecks, s.gazeDiffOut = keep.gazeDiffOut, s.gazeDiffRegs = keep.gazeDiffRegs, s.gazeDiffScratch = keep.gazeDiffScratch;
-        s.gazeDiffStack = keep.gazeDiffStack, s.tableMade = keep.tableMade;
+        s.tableMade = keep.tableMade;
         g_logStart = fr;
     }
 }
@@ -1159,7 +1058,6 @@ namespace decomp_quat
 }
 namespace char122
 {
-    int checkEvery(); // decomp_char122.cpp: SOTC_CHAR122_CHECK's period (0: off)
     namespace quat
     {
         bool on();
@@ -1415,7 +1313,7 @@ namespace decomp_gaze
     void gazeD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (!sotc_decomp::motionOn() || sotc_decomp::p1charaOn() || sotc_decomp::onWorkerLane(runtime) || !decomp_curve::d3CurveDefault() ||
-            !char122::quat::on() || char122::checkEvery() > 0 || jalTarget(rdram, 0x010C62F0u) != kAtan2 || jalTarget(rdram, 0x010C63C4u) != kWrapper ||
+            !char122::quat::on() || jalTarget(rdram, 0x010C62F0u) != kAtan2 || jalTarget(rdram, 0x010C63C4u) != kWrapper ||
             jalTarget(rdram, 0x010C63D8u) != kWrapper || jalTarget(rdram, 0x010C63ECu) != kWrapper || jalTarget(rdram, 0x010B64E8u) != kCurveEval)
             return gazeD1(rdram, ctx, runtime);
         const PS2Runtime::RecompiledFunction at = sotc_decomp::guestFunction(runtime, kAtan2), ce = sotc_decomp::guestFunction(runtime, kCurveEval);

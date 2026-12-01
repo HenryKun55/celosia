@@ -2105,48 +2105,12 @@ namespace native_renderer
             return static_cast<int>(o.n);
         }
     }
-    // SOTC_LOG105_CHECK=1 (checking): every fmt105 / logf105 text against
-    // vsnprintf's ([log105c] every 20 000 texts: compared, differ).
-    std::atomic<uint64_t> g_log105Checks{0}, g_log105Differ{0};
-    void check105(const char *mine, int n, size_t room, const char *format, va_list args)
-    {
-        char ref[2048];
-        const int m = std::vsnprintf(ref, std::min(room, sizeof(ref)), format, args);
-        const uint64_t k = g_log105Checks.fetch_add(1, std::memory_order_relaxed) + 1u;
-        if (m != n || std::strcmp(ref, mine) != 0)
-        {
-            const uint64_t d = g_log105Differ.fetch_add(1, std::memory_order_relaxed);
-            if (d < 10u)
-            {
-                char line[4300];
-                std::snprintf(line, sizeof(line), "[log105c] DIFFERS (%d / %d):\n  fmt105 %s\n  printf %s\n", n, m, mine, ref);
-                logBytes(line, std::strlen(line));
-            }
-        }
-        if (k % 20000u == 0u)
-        {
-            char line[128];
-            std::snprintf(line, sizeof(line), "[log105c] %llu texts compared, %llu differ\n", (unsigned long long)k,
-                          (unsigned long long)g_log105Differ.load(std::memory_order_relaxed));
-            logBytes(line, std::strlen(line));
-        }
-    }
-    bool check105On()
-    {
-        static const bool on = ps2_diag::env("SOTC_LOG105_CHECK") && std::atoi(ps2_diag::env("SOTC_LOG105_CHECK")) != 0;
-        return on;
-    }
     int fmt105(char *out, size_t room, const char *format, ...)
     {
         va_list args;
         va_start(args, format);
-        va_list again;
-        va_copy(again, args);
         const int n = vfmt105(out, room, format, args);
         va_end(args);
-        if (check105On() && room && room <= 2048u)
-            check105(out, n, room, format, again);
-        va_end(again);
         return n;
     }
     void logf105(const char *format, ...)
@@ -2160,13 +2124,8 @@ namespace native_renderer
             va_end(args);
             return;
         }
-        va_list again;
-        va_copy(again, args);
         int n = vfmt105(line, sizeof(line), format, args);
         va_end(args);
-        if (check105On())
-            check105(line, n, sizeof(line), format, again);
-        va_end(again);
         if (n <= 0)
             return;
         if (static_cast<size_t>(n) >= sizeof(line))
@@ -2339,7 +2298,6 @@ namespace native_renderer
         void loop()
         {
             ThreadNaming::SetCurrentThreadName("BuildWorker");
-            setRaceLabel("build worker");
             // Off core 0 (the game thread's); the render thread has core 2.
             threads::place(threads::kBuild);
             for (;;)
@@ -2551,74 +2509,11 @@ namespace native_renderer
         return a.anyPending() && a.pending.count(id);
     }
 
-    // SOTC_RACE_CHECK=1 (debugging, round 55): the frame's recording (meshes,
-    // the vertex room, draws, uploads) used by two threads at once, or by one
-    // while another thread's frameMesh room is still open (its arena can move
-    // under it): counted and the first ones printed.
-    std::atomic<int> g_raceDepth{0};
-    std::atomic<const void *> g_raceRoomOwner{nullptr};
-    thread_local char t_raceTag = 0;
-    thread_local const char *t_raceLabel = nullptr;
-    inline const char *threadLabel() { return t_raceLabel ? t_raceLabel : "unnamed"; }
-    std::atomic<uint64_t> g_races{0};
-    std::atomic<const char *> g_raceHolder{nullptr}, g_raceRoomWhat{nullptr};
-    std::atomic<const void *> g_raceHolderThread{nullptr};
-    bool raceCheckOn()
-    {
-        static const bool on = ps2_diag::env("SOTC_RACE_CHECK") != nullptr; // (first use is after the Vita's env.txt)
-        return on;
-    }
-    thread_local int t_raceNest = 0; // this thread's own nesting (beginFrame -> uploads, drawMulti -> draw)
-    struct RaceScope
-    {
-        bool on;
-        explicit RaceScope(const char *what) : on(raceCheckOn() && t_raceNest++ == 0)
-        {
-            if (!on)
-            {
-                if (raceCheckOn() && t_raceNest == 0)
-                    ++t_raceNest; // (balanced by the destructor)
-                return;
-            }
-            const int depth = g_raceDepth.fetch_add(1, std::memory_order_acq_rel);
-            const void *owner = g_raceRoomOwner.load(std::memory_order_acquire);
-            const char *other = g_raceHolder.load(std::memory_order_relaxed);
-            const void *otherThread = g_raceHolderThread.load(std::memory_order_relaxed);
-            if (depth == 0)
-            {
-                g_raceHolder.store(what, std::memory_order_relaxed);
-                g_raceHolderThread.store(&t_raceTag, std::memory_order_relaxed);
-            }
-            if (depth != 0 || (owner && owner != &t_raceTag))
-            {
-                const uint64_t n = g_races.fetch_add(1, std::memory_order_relaxed) + 1u;
-                if (n <= 60u || (n & 1023u) == 0u)
-                    std::fprintf(stderr, "[race] %s from thread %p (%s): %s %s from %p (%llu so far)\n", what, static_cast<const void *>(&t_raceTag),
-                                 threadLabel(), depth != 0 ? "while" : "with the vertex room open by", depth != 0 ? (other ? other : "?") : g_raceRoomWhat.load(),
-                                 depth != 0 ? otherThread : owner, (unsigned long long)n);
-            }
-        }
-        ~RaceScope()
-        {
-            if (on)
-                g_raceDepth.fetch_sub(1, std::memory_order_acq_rel);
-            if (raceCheckOn())
-                --t_raceNest;
-        }
-    };
-    inline void raceRoom(bool open)
-    {
-        if (raceCheckOn())
-            g_raceRoomOwner.store(open ? &t_raceTag : nullptr, std::memory_order_release);
-    }
-    // The thread's name, for the [race] lines.
-    void setRaceLabel(const char *label) { t_raceLabel = label; }
     // While the scene recorder records, what it has not got yet is "not
     // there": the hooks build and upload it again, and it is recorded.
     inline bool recorded(uint64_t id) { return !native_recorder::active() || native_recorder::front::known(id); }
     bool hasMesh(uint64_t id)
     {
-        RaceScope race("hasMesh");
         return backend() && ((g_backend->hasMesh(id) && recorded(id)) || asyncPending(id));
     }
     bool meshKnown(uint64_t id) { return backend() && g_backend->hasMesh(id) && recorded(id); }
@@ -2631,20 +2526,10 @@ namespace native_renderer
         uint64_t frames = 0, staticMeshes = 0, staticBytes = 0, frameMeshes = 0, frameBytes = 0, textures = 0, textureBytes = 0, draws = 0;
     } g_uploads;
     std::vector<uint64_t> *g_drawTap = nullptr;
-    Vertex *g_tapFrameMesh = nullptr;
     bool g_drawTapOnly = false;
     void setDrawTap(std::vector<uint64_t> *tap) { g_drawTap = tap; }
     std::vector<uint64_t> *drawTap() { return g_drawTap; }
     void setDrawTapOnly(bool only) { g_drawTapOnly = only; }
-    void (*g_drawCheck)() = nullptr;
-    void setDrawCheck(void (*check)()) { g_drawCheck = check; }
-    // SOTC_DIFFTEST_DRAWS=2: the per-frame meshes' vertices and the skin
-    // palettes too (some are made once a frame: only the first leg has them).
-    bool tapMeshes()
-    {
-        static const bool on = ps2_diag::env("SOTC_DIFFTEST_DRAWS") && std::atoi(ps2_diag::env("SOTC_DIFFTEST_DRAWS")) >= 2;
-        return on;
-    }
     uint64_t tapHash(uint64_t h, const void *p, size_t n)
     {
         const uint8_t *b = static_cast<const uint8_t *>(p);
@@ -2654,9 +2539,6 @@ namespace native_renderer
     }
     void uploadMesh(uint64_t id, const Vertex *vertices, uint32_t count, bool perFrame)
     {
-        RaceScope race("uploadMesh");
-        if (g_drawTap && perFrame && tapMeshes())
-            g_drawTap->push_back(tapHash(0xcbf29ce484222325ull, vertices, static_cast<size_t>(count) * sizeof(Vertex)));
         if (g_uploads.on)
         {
             (perFrame ? g_uploads.frameMeshes : g_uploads.staticMeshes) += 1;
@@ -2680,19 +2562,13 @@ namespace native_renderer
     }
     Vertex *frameMesh(uint32_t count)
     {
-        RaceScope race("frameMesh");
         Vertex *v = backend() ? g_backend->frameMesh(count) : nullptr;
-        raceRoom(v != nullptr);
-        if (v && raceCheckOn())
-            g_raceRoomWhat.store(threadLabel(), std::memory_order_relaxed);
-        g_tapFrameMesh = v;
         if (native_recorder::active())
             native_recorder::front::frameMeshRoom(v, nullptr, 0);
         return v;
     }
     uint32_t *frameMeshIndices(uint32_t count, uint32_t &base)
     {
-        RaceScope race("frameMeshIndices");
         base = 0;
         uint32_t *indices = backend() ? g_backend->frameMeshIndices(count, base) : nullptr;
         if (native_recorder::active() && indices)
@@ -2701,10 +2577,6 @@ namespace native_renderer
     }
     void commitFrameMesh(uint64_t id, uint32_t count, uint32_t indexCount)
     {
-        RaceScope race("commitFrameMesh");
-        raceRoom(false);
-        if (g_drawTap && g_tapFrameMesh && tapMeshes())
-            g_drawTap->push_back(tapHash(0xcbf29ce484222325ull, g_tapFrameMesh, static_cast<size_t>(count) * sizeof(Vertex)));
         const uint64_t bytes = static_cast<uint64_t>(count) * sizeof(Vertex) + static_cast<uint64_t>(indexCount) * 4u;
         if (g_uploads.on)
         {
@@ -2726,7 +2598,6 @@ namespace native_renderer
     bool gpuSkinning() { return tuning().gpuSkinning && backend() && g_backend->canSkin(); }
     void uploadSkinnedMesh(uint64_t id, const SkinVertex *vertices, uint32_t count, const uint32_t *indices, uint32_t indexCount)
     {
-        RaceScope race("uploadSkinnedMesh");
         if (native_recorder::active())
             native_recorder::front::skinnedMesh(id, vertices, count, indices, indexCount);
         if (!backend())
@@ -2743,9 +2614,6 @@ namespace native_renderer
     }
     uint32_t framePalette(const float *qwords, uint32_t count)
     {
-        RaceScope race("framePalette");
-        if (g_drawTap && tapMeshes())
-            g_drawTap->push_back(tapHash(0xcbf29ce484222325ull, qwords, static_cast<size_t>(count) * 16u));
         const uint32_t handle = backend() ? g_backend->framePalette(qwords, count) : 0u;
         if (native_recorder::active())
             native_recorder::front::palette(handle, qwords, count, false);
@@ -2760,19 +2628,15 @@ namespace native_renderer
     }
     void cancelFrameMesh()
     {
-        RaceScope race("cancelFrameMesh");
-        raceRoom(false);
         if (backend())
             g_backend->cancelFrameMesh();
     }
     bool hasTexture(uint64_t id)
     {
-        RaceScope race("hasTexture");
         return backend() && ((g_backend->hasTexture(id) && recorded(id)) || asyncPending(id));
     }
     void uploadTexture(uint64_t id, uint32_t width, uint32_t height, const uint8_t *rgba, uint32_t levels)
     {
-        RaceScope race("uploadTexture");
         if (g_uploads.on)
         {
             ++g_uploads.textures;
@@ -2806,9 +2670,6 @@ namespace native_renderer
 
     void beginFrame()
     {
-        if (!t_raceLabel)
-            t_raceLabel = "game (beginFrame)";
-        RaceScope race("beginFrame");
         if (g_dumpState == 1)
         {
             g_dumpFile = std::fopen(g_dumpPath.c_str(), "w");
@@ -2836,13 +2697,13 @@ namespace native_renderer
     {
         // 2D draws are batched and flushed by the next draw of a frame, wherever
         // that falls (their content comes from guest packets, which a difftest
-        // compares itself): the 3D draws only, unless =2.
-        if (s.screen && !tapMeshes())
+        // compares itself): the 3D draws only.
+        if (s.screen)
             return;
         uint64_t h = 0xcbf29ce484222325ull;
         // A per-frame mesh's id is a family tag (top byte) and a frame counter
-        // (the skinned draws 1 << 63, the particles 1 << 58 ...): the tag only
-        // (=2: its vertices were hashed at its commit). Packet ids are hashes.
+        // (the skinned draws 1 << 63, the particles 1 << 58 ...): the tag only.
+        // Packet ids are hashes.
         const uint64_t id = (mesh & 0x00FFFFFFFF000000ull) == 0u ? (mesh & 0xFF00000000000000ull) : mesh;
         h = tapHash(h, &id, 8);
         h = tapHash(h, &s.texture, 8);
@@ -2857,19 +2718,6 @@ namespace native_renderer
         if (s.lit || s.fresnel)
             h = tapHash(h, s.light, sizeof(s.light));
         g_drawTap->push_back(h);
-        // SOTC_DIFFTEST_DRAWS_LOG=1: the first draws of each leg, readable (debugging the tap).
-        // =<n>: the draws from the n-th on.
-        static const long logFrom = ps2_diag::env("SOTC_DIFFTEST_DRAWS_LOG") ? std::atol(ps2_diag::env("SOTC_DIFFTEST_DRAWS_LOG")) : -1;
-        if (logFrom >= 0 && g_drawTap->size() >= static_cast<size_t>(logFrom) && g_drawTap->size() < static_cast<size_t>(logFrom) + 4u)
-        {
-            uint64_t ch = tapHash(0xcbf29ce484222325ull, clip, 64), lh = tapHash(0xcbf29ce484222325ull, s.light, sizeof(s.light));
-            std::fprintf(stderr, "[tap %p #%zu] mesh %016llx tex %016llx order %u blend %d op %08x clip %016llx light %016llx lit %d fres %d scr %d uv %g %g lod %g %g %g tint %g %g %g %g skin %u/%u flags %d%d%d%d%d%d%d%d%d%d%d%d\n",
-                         (void *)g_drawTap, g_drawTap->size(), (unsigned long long)mesh, (unsigned long long)s.texture, s.order, (int)s.blend,
-                         *reinterpret_cast<const uint32_t *>(&s.opacity), (unsigned long long)ch, (unsigned long long)lh, s.lit, s.fresnel, s.screen,
-                         s.uvOffset[0], s.uvOffset[1], s.lodK, s.lodScale, s.maxLod, s.reflectionTint[0], s.reflectionTint[1], s.reflectionTint[2],
-                         s.reflectionTint[3], s.skinPalette, s.skinPaletteCount, s.clamp, s.background, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay,
-                         s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.screenCopy);
-        }
     }
 
     void dumpDraw(uint64_t mesh, const float clip[16], const DrawState &state)
@@ -2896,9 +2744,6 @@ namespace native_renderer
     inline bool heldTexture(uint64_t id) { return id && asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasTexture(id)); }
     void draw(uint64_t mesh, const float clip[16], const DrawState &state)
     {
-        RaceScope race("draw");
-        if (g_drawCheck)
-            g_drawCheck();
         if (g_drawTap)
         {
             tapDraw(mesh, clip, state);
@@ -2949,11 +2794,8 @@ namespace native_renderer
     }
     void drawMulti(const uint64_t *meshes, uint32_t count, const float clip[16], const DrawState &state)
     {
-        RaceScope race("drawMulti");
         if (count == 1u)
             return draw(meshes[0], clip, state);
-        if (g_drawCheck)
-            g_drawCheck();
         if (g_drawTap)
         {
             for (uint32_t i = 0; i < count; ++i)
@@ -3051,8 +2893,6 @@ namespace native_renderer
     }
     void addScreenBlur(const ScreenBlur &blur)
     {
-        if (g_drawCheck)
-            g_drawCheck();
         if (native_recorder::active())
             native_recorder::front::blur(blur);
         if (backend())
@@ -3074,7 +2914,6 @@ namespace native_renderer
     }
     void endFrame(uint32_t width, uint32_t height)
     {
-        RaceScope race("endFrame");
         z4br::Part z4Pre(z4br::kHoPre); // round Z4
         g_lastFrameDraws.store(g_frameDraws.exchange(0u, std::memory_order_relaxed), std::memory_order_relaxed);
         if (g_asyncBuilds)

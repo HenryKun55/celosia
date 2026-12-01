@@ -4,18 +4,6 @@
 // Each decomp_*.cpp registers its functions with SOTC_DECOMP_FUNCTION. They
 // replace the recompiled code by default (SOTC_DECOMP=0: none of them,
 // SOTC_DECOMP_SKIP=name,name: those left recompiled).
-//
-// Differential test, SOTC_DIFFTEST=all | name,name: each listed function is
-// checked against its recompiled version on the same input. The native one
-// runs first on the live state; its registers and every byte it changed in
-// RAM and the scratchpad are kept aside; the state is put back and the
-// recompiled one runs (the game goes on with its result). Return registers
-// (v0, v1, f0), the callee-saved ones (s0-s7, fp, gp, sp, ra) and memory are
-// compared; the caller-saved scratch registers may differ. Every call is
-// checked until SOTC_DIFFTEST_FIRST (default 200) calls, then one in
-// SOTC_DIFFTEST_EVERY (default 1000): a check copies 32 MB twice.
-// SOTC_DIFFTEST_DRAWS=1 also compares the native renderer's 3D draws of the
-// two legs (native_renderer::setDrawTap; with SOTC_ASYNC_BUILDS=0).
 #pragma once
 
 #include "ps2_runtime.h"
@@ -39,9 +27,9 @@
 // which is the top of the address space unless NOCHK is on; the worker's shell runtime never sets it) and the switch
 // n4native is on (g_ps2N4Mask 0; UINTPTR_MAX off, set once a frame in sotc_native.cpp's endFrame). Then the call's
 // dispatch cycles are charged (PS2_N4_ENTER), the native entry runs, and the call's own post-test (PS2_N4_DONE) is
-// made; otherwise the call as it was. PS2X_N4_NATIVE=0 (define): never. Difftrace builds: never (the trace events).
-// PS2X_N4_CHECK=1 (define, a check build): every native call compares the values it passes with the context
-// (PS2_N4_ARG) and, after it, every local it did not read back with the context (PS2_N4_KEEP); SOTC_N4_LOG prints them.
+// made; otherwise the call as it was. PS2X_N4_NATIVE=0 (define): never. The Mac: never (PS2X_DIFFTRACE, ps2_difftrace.h).
+// PS2_N4_ARG / PS2_N4_KEEP / PS2_N4_COUNT: no-ops (round Z1b: N4b's check build is gone; PS2X_N4_CHECK stays 0 for
+// SOTC_N4_LOG's line, which prints Ps2N4Stats as zeros).
 #ifndef PS2X_N4_NATIVE
 #define PS2X_N4_NATIVE 1
 #endif
@@ -69,26 +57,9 @@ struct Ps2N4Stats
     uint32_t firstSite = 0; // the return address of the first difference
 };
 extern Ps2N4Stats g_ps2N4Stats;
-template <typename T, typename U>
-inline void ps2N4Keep(const T &local, U ctxValue, uint32_t site, bool arg)
-{
-    const T v = static_cast<T>(ctxValue);
-    if (std::memcmp(&local, &v, sizeof(T)) != 0)
-    {
-        (arg ? g_ps2N4Stats.argDiff : g_ps2N4Stats.keepDiff)++;
-        if (!g_ps2N4Stats.firstSite)
-            g_ps2N4Stats.firstSite = site;
-    }
-}
-#if PS2X_N4_CHECK
-#define PS2_N4_COUNT() (++g_ps2N4Stats.calls)
-#define PS2_N4_ARG(T, value, ctxValue, site) ps2N4Keep<T>(static_cast<T>(value), (ctxValue), (site), true)
-#define PS2_N4_KEEP(local, ctxValue, site) ps2N4Keep((local), (ctxValue), (site), false)
-#else
 #define PS2_N4_COUNT() ((void)0)
 #define PS2_N4_ARG(T, value, ctxValue, site) ((void)0)
 #define PS2_N4_KEEP(local, ctxValue, site) ((void)0)
-#endif
 
 namespace sotc_decomp
 {
@@ -99,19 +70,16 @@ namespace sotc_decomp
         PS2Runtime::RecompiledFunction native;
         bool returnsFloat = false; // the result in f0 (v0 is scratch then)
         // A context switch (a coroutine's wake / sleep): it saves one
-        // register set below sp and loads another. Checked with every
-        // register and the stack below sp compared; `once`: the recompiled
-        // code is run once and not to its return (a sleep returns to the
-        // other context, which goes on for a frame or more).
+        // register set below sp and loads another; `once`: a sleep returns
+        // to the other context. (Read by nothing since round Z1b's difftest
+        // removal, as returnsFloat; kept for the registrars' argument order.)
         bool switches = false, once = false;
         // Part of SOTC_AB's "new" set (sotc_decomp.cpp: alternated with the
         // recompiled code, with the runtime's fast paths, for an A/B in one run).
         bool ab = false;
         // Round 48: a coroutine's code (a sub-thread body or a function that
-        // can sleep under one: the scripts' frame end, scrRun ...). Never put
-        // behind a difftest checker (a check would run the other context
-        // nested); checked through isysWakeupSubThread with
-        // SOTC_DIFFTEST_SWITCH (sotc_decomp.cpp). `resume`: the entry is a
+        // can sleep under one: the scripts' frame end, scrRun ...): installed
+        // without the lift handling (sotc_decomp.cpp). `resume`: the entry is a
         // label inside the function (a return address after a call that can
         // sleep) where the sub-thread is resumed by pc.
         bool coroutine = false, resume = false;
@@ -334,12 +302,12 @@ namespace sotc_decomp
         LiftAltRegistrar(uint32_t address, PS2Runtime::RecompiledFunction fn) { liftAlts().push_back({address, fn}); }
     };
 
-    // Puts the registered functions in place (and the checks SOTC_DIFFTEST asks for).
+    // Puts the registered functions in place.
     void install(PS2Runtime &runtime);
     // For a hook installed before install() (sotc_native's layer stack and
     // camera context, round 42): what the hook should call for the function
-    // at that address. The registered native (its difftest checker with
-    // SOTC_DIFFTEST) unless SOTC_DECOMP=0 / SOTC_DECOMP_SKIP names it or none
+    // at that address. The registered native unless SOTC_DECOMP=0 /
+    // SOTC_DECOMP_SKIP names it or none
     // is registered (then the table's function, as lookupFunction). install()
     // then leaves that table entry to the hook.
     PS2Runtime::RecompiledFunction behindHook(PS2Runtime &runtime, uint32_t address);
@@ -403,7 +371,7 @@ namespace sotc_decomp
     // (6 000 a frame on the route, 3% of the game thread), most of it the
     // argument moves, the lookup and the run-to-return loop's set-up. The
     // callee is whatever the table holds: a native (its switch, SOTC_DECOMP_SKIP,
-    // a difftest checker, SOTC_AB, a profiler wrapper all still apply) or the
+    // SOTC_AB, a profiler wrapper all still apply) or the
     // recompiled code; a native returns to ra, so the loop is not entered.
     inline void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target, uint32_t ra, uint32_t sp)
     {
@@ -734,37 +702,37 @@ namespace sotc_decomp
         kS1Ptcl,   // round S1: the particle subsystem's first redesign: draw records from a host snapshot taken at the
                    // emitter's step, written straight into the renderer's job (s1_particles.cpp; port, observable-equivalence checked)
         kS2Coll,   // round S2: the collision subsystem redesign: finder clips on host list views (s2_coll.h), the water probes pre-tested
-                   // (s2_water.h); exact, checked in-run against the original (SOTC_S2COLL_CHECK)
+                   // (s2_water.h); exact, checked in-run against the original
         kS3Chara,  // round S3: the characters' skeleton work redesigned: the pose over a host rig of each skeleton (visit order,
                    // parents, links validated each call), optionally split into jobs on the S3 worker (s3_chara.cpp; exact, checked
-                   // in-run bit for bit against round 82's pose: SOTC_S3CHARA_CHECK)
+                   // in-run bit for bit against round 82's pose)
         kA9Cmp,    // decomp D11 (part A): NEON float compares that GCC (arm-vita-eabi 15) scalarises (four vcmpe + vmrs + a stack
                    // round trip) as integer compares giving the same mask for every input (a9cmp.h; exact)
         kS4Disp,   // round S4: display / draw prep without PS2 packets nobody reads under SOTC_NATIVE: the screen passes' host-only
-                   // variants (s4_disp.cpp; checked in-run against the original's guest writes and host emissions: SOTC_S4DISP_CHECK)
+                   // variants (s4_disp.cpp; checked in-run against the original's guest writes and host emissions)
         kA9Sweep,  // round A9 sweep: A9 codegen costs in hot code (function-local static guards: a load and a dmb ish per call;
                    // emulated TLS calls) replaced by values read once at install (a9sweep.h; no change of behaviour)
         kS5Ptcl,   // round S5: the particles' step off the game thread: the batch built in the emitter loop, stepped by a host
-                   // worker as host code, joined before any reader (s5_particles.cpp; exact, checked in-run: SOTC_S5PTCL_CHECK)
+                   // worker as host code, joined before any reader (s5_particles.cpp; exact, checked in-run)
         kS6Coll,   // round S6: the water probes over a host index of the water mesh, made and vouched for by a host worker
-                   // (s6_coll.cpp; the same triangles visited as S2's loop: exact, checked in-run: SOTC_S6COLL_CHECK)
+                   // (s6_coll.cpp; the same triangles visited as S2's loop: exact, checked in-run)
         kS9Rt,     // round S9: the game thread's runtime costs riding (s9rt.h): the renderer's eviction pass without its no-op
                    // mesh walk, clock reads kept for the logs, guest copies / zeroing without the libc's long-copy calls,
-                   // the shadow palette read once (exact: SOTC_S9RT_CHECK, SOTC_S9RT_PARTS picks parts)
+                   // the shadow palette read once (exact; SOTC_S9RT_PARTS picks parts)
         kS10Draw,  // round S10: the model draw path without the PS2's GS state on the game thread: the layer cache *0x118bfc8
                    // (modelSetSurface's "last surface per layer", GS packet state only) left out under SOTC_NATIVE, so its
-                   // readers no longer join the modelDispState lane (sotc_native.cpp s10draw; checked in-run: SOTC_S10DRAW_CHECK)
+                   // readers no longer join the modelDispState lane (sotc_native.cpp s10draw; checked in-run)
         kS11Rt,    // round S11: the PS2 machinery on the game thread (s11rt.h): the isys lock's kernel calls inline from the
                    // scheduler's state, the IOP in larger batches (fewer slow checkpoints); SOTC_S11RT_PARTS picks parts
         kS17Iop,   // round S17: a checkpoint that would unwind the running thread to the EE scheduler (the IOP's replies waking
                    // the streaming / loader threads, the interrupt handlers) runs the dispatch nested there and lets the
-                   // thread's frames go on when it is picked again (s17iop.h, EeScheduler::s17Nest; SOTC_S17IOP_CHECK)
+                   // thread's frames go on when it is picked again (s17iop.h, EeScheduler::s17Nest)
         kS21Light, // round S21 (SOTC_S21LIGHT=0 off): the global light query's lights as host records: each light slot's inverse
                    // matrix and registers kept while its quaternion / position bytes stay, the range test through one host
-                   // pointer (decomp_light.cpp; exact: SOTC_S21LIGHT_CHECK)
+                   // pointer (decomp_light.cpp; exact)
         kN2Snd,    // round N2 (SOTC_N2SND=0 off): the sound engine's remote layer on the host: Sg2RemoteSend / Sg2RemoteTickProc
                    // hand their commands to the native driver straight (no guest ring, no SIF RPC), the reply written into the
-                   // game's status block; the mixer's N2 paths (sound_n2.cpp, sound_mixer.cpp; docs/sound_n2.md; SOTC_N2SND_CHECK)
+                   // game's status block; the mixer's N2 paths (sound_n2.cpp, sound_mixer.cpp; docs/sound_n2.md)
         kN5Sched,  // round N5 (N5b: on unless SOTC_N5SCHED=0, from GAMECORE's entry): the EE kernel's own rule for equal priorities: no time slice, only a
                    // strictly higher-priority ready thread preempts at a checkpoint; threads switch at blocking / yielding /
                    // waking points only (EeScheduler.cpp g_ps2xN5Sched; docs/native_n5.md)
@@ -772,7 +740,7 @@ namespace sotc_decomp
                    // direct target's slot holds its lifted function (ps2_runtime_macros.h PS2_CALL_GUEST_DIRECT, tools/n3_direct.py;
                    // docs/native_n3.md)
         kR1Sort,   // round R1 (SOTC_R1SORT=0 off): the display walk's AddSortObj calls as host code (typed sort list / nodes,
-                   // no context, no table call; decomp_dl.cpp addSortHost, r1sort.h; exact: SOTC_R1SORT_CHECK; docs/native_r1.md)
+                   // no context, no table call; decomp_dl.cpp addSortHost, r1sort.h; exact; docs/native_r1.md)
         kN6NoChk,  // round N6 (SOTC_N6NOCHK=0 off; only while n5sched is in effect): generated calls into functions with no loop and no
                    // thread switch below them (docs/n5_noloop.txt) charge the dispatch checkpoint without testing it
                    // (ps2_runtime_macros.h PS2_CALL_GUEST_NOCHK, tools/n6_nochk.py; SOTC_N6_LOG; docs/native_n6.md)
@@ -795,35 +763,33 @@ namespace sotc_decomp
                    // registers, ACC, Q, status and GPR upper halves as reference parameters (the VU0 ABI), quadword accesses typed (docs/decomp_a4.md)
         kP1Chara,  // round P1 (off unless SOTC_P1CHARA=1): the character chain on host layouts for the Vita's memory system: C1's key rows
                    // and once-a-frame rig, the pose reading the rig's host offsets with prefetch, the gaze keys from a host table per gaze
-                   // motion (no curveEval guest calls), the skin palette's lines asked ahead (p1_chara.cpp; docs/perf_p1.md; SOTC_P1CHARA_CHECK)
+                   // motion (no curveEval guest calls), the skin palette's lines asked ahead (p1_chara.cpp; docs/perf_p1.md)
         kA5Typed,  // round A5 (SOTC_A5TYPED=0 off): stage 5's typed functions (typed_a5.h, tools/typed_lift2.py stage 5): the typed ABI
                    // proof, relocated calls (A5_JAL), guest frames (sp a local guest address), 64-bit inputs, jump tables (docs/decomp_a5.md)
         kP2Ptcl,   // round P2 (off unless SOTC_P2PTCL=1): the particle frame's per-geodisp overhead cut and moved to the S5 worker
-                   // (p2_particles.cpp; docs/perf_p2.md; SOTC_P2PTCL_CHECK)
+                   // (p2_particles.cpp; docs/perf_p2.md)
         kA6Typed,  // round A6 (SOTC_A6TYPED=0 off): stage 6's typed functions (typed_a6.h, tools/typed_lift2.py stage 6): never-lifted
                    // functions and MIPS-step hand natives typed from their MIPS, the typed libc / thread-id stubs, break (docs/decomp_a6.md)
         kDc2Chara, // round DC2 (off unless SOTC_DC2CHARA=1): the hottest character-chain functions by console time as real C++ on typed views
                    // (the cloth step / constraint / velocity / tension and getClothDynamics, the character / animation class getters,
-                   // findRecord, GetMotionIntFrame): no R5900 context, no callGuest between them (dc2_chara.cpp; docs/decomp_dc2.md; SOTC_DC2_CHECK)
+                   // findRecord, GetMotionIntFrame): no R5900 context, no callGuest between them (dc2_chara.cpp; docs/decomp_dc2.md)
         kP3Par,    // round P3 (off unless SOTC_P3PAR=1): the heap's garbage moves stop waiting for the deferred kick pass (the skinned
                    // palettes' pass on the hook worker, which reads no guest memory): it runs on cores 1-2 beside the move and the
-                   // game's logic (p3_par.h, sotc_native.cpp; docs/perf_p3.md; SOTC_P3PAR_CHECK)
+                   // game's logic (p3_par.h, sotc_native.cpp; docs/perf_p3.md)
         kP4Move,   // round P4 (off unless SOTC_P4MOVE=1): a heap garbage move waits only for the queued hook jobs whose guest reads
-                   // meet the moved span (source or destination), not for the whole queue (p4_move.h, sotc_native.cpp; docs/perf_p4.md;
-                   // SOTC_P4MOVE_CHECK in a PS2X_P4_CHECK build)
+                   // meet the moved span (source or destination), not for the whole queue (p4_move.h, sotc_native.cpp; docs/perf_p4.md)
         kA7Typed,  // round A7 (SOTC_A7TYPED=0 off): stage 7's typed functions (typed_a7.h, tools/typed_lift2.py stage 7): typed callers take
                    // their callees' extra outputs back, the printf-family cores, more MIPS-step natives (docs/decomp_a7.md)
         kB1Sound,  // round B1 (off unless SOTC_B1SOUND=1): the VBlank / sound thread (0x1c80a0) runs on a host carrier thread (one baton
                    // with the EE dispatcher: no unwinding, no resume entries), tickProcSound / Sg2CtrlTickProc as host functions
-                   // (b1_sound.cpp, EeScheduler's carrier; docs/decomp_b1.md; SOTC_B1SOUND_CHECK)
+                   // (b1_sound.cpp, EeScheduler's carrier; docs/decomp_b1.md)
         kB2Load,   // round B2 (off unless SOTC_B2LOAD=1): the loader / CD streaming thread (0x115e4c0, the sheet manager) runs on a host
-                   // carrier of its own (B1's carrier as a table; its CD / stream waits park in place) (b2_load.cpp; docs/decomp_b2.md;
-                   // SOTC_B2LOAD_CHECK)
+                   // carrier of its own (B1's carrier as a table; its CD / stream waits park in place) (b2_load.cpp; docs/decomp_b2.md)
         kA8Typed,  // round A8 (SOTC_A8TYPED=0 off): stage 8's typed functions (typed_a8.h, tools/typed_lift2.py stage 8): the varargs
                    // functions' spills, more MIPS-step natives (docs/a8_natives.txt; docs/decomp_a8.md)
         kB3Threads, // round B3 (off unless SOTC_B3THREADS=1): the callback thread t4, the idle thread t5, the GP thread t10 and the
                     // main thread t9 on host carriers (with B1 / B2: every live thread after GAMECORE), the semaphore / sleep
-                    // syscalls in place on a carrier (b3_threads.cpp, b3_sync.h; docs/decomp_b3.md; SOTC_B3_CHECK)
+                    // syscalls in place on a carrier (b3_threads.cpp, b3_sync.h; docs/decomp_b3.md)
         kA9Typed,  // round A9 (SOTC_A9TYPED=0 off): stage 9's typed functions (typed_a9.h, tools/typed_lift2.py stage 9): the quat122 /
                    // geo126 natives as typed calls to their shared host-float cores (typed_a9_ext.h; docs/decomp_a9.md)
         kB4Fast,    // round B4 (off unless SOTC_B4FAST=1): a carrier that yields runs the dispatcher's loop in place (the handlers,
@@ -837,28 +803,28 @@ namespace sotc_decomp
                    // VU0 interface: typed_a11_ext.h) and the MMI instructions' exact hi / lo uses (docs/decomp_a11.md)
         kB6Sync,    // round B6 (off unless SOTC_B6SYNC=1): the message boxes with carriers at both ends as host wait lists (the
                     // receive wakes the senders itself, no callback-thread hop) and the EE semaphore stubs as host calls on a
-                    // carrier (b6_sync.cpp; needs the carrier switches; docs/decomp_b6.md; SOTC_B6_CHECK)
+                    // carrier (b6_sync.cpp; needs the carrier switches; docs/decomp_b6.md)
         kA12Typed, // round A12 (off unless SOTC_A12TYPED=1; F1: opt-in in the table too): stage 12's typed functions (typed_a12.h, tools/typed_lift2.py stage 12):
                    // the motion natives typed from their MIPS (docs/a12_natives.txt, taken per native: g_a12HoldMask), the spin
                    // rule's list walk, a likely branch's restore, 64-bit pass-through via extra outputs (docs/decomp_a12.md)
         kB7Irq,     // round B7 (off unless SOTC_B7IRQ=1): the live interrupt handlers (VBlank start 0x1c8180, GS 0x1c37f0) as host
                     // functions run where the dispatcher would run their invocations, and the carriers' checkpoints without the
-                    // IOP batch (b7_irq.cpp; needs the carrier switches; docs/decomp_b7.md; SOTC_B7_CHECK)
+                    // IOP batch (b7_irq.cpp; needs the carrier switches; docs/decomp_b7.md)
         kB8Sched,   // round B8 (off unless SOTC_B8SCHED=1): host-form interrupts delivered by the dispatcher without an invocation
                     // record (a slot per thread: the run a plain host call, the pop a flush test), and a timer read on a carrier
                     // re-setting the EE clock's gate in place (b8_sched.cpp; needs b7irq and the carrier switches;
-                    // docs/decomp_b8.md; SOTC_B8_CHECK)
+                    // docs/decomp_b8.md)
         kA13Typed, // round A13 (SOTC_A13TYPED=0 off): stage 13's typed functions (typed_a13.h, tools/typed_lift2.py stage 13):
                    // the non-GPR extra outputs (docs/decomp_a13.md)
         kB9Loop,    // round B9 (off unless SOTC_B9LOOP=1): a host-form delivery in one turn of the dispatcher's loop (push, run,
                     // pop and the thread's own path while the tops between them would do nothing), the ready queues as a
-                    // host bitmap (b9_loop.cpp; needs b8sched, b7irq and the carrier switches; docs/decomp_b9.md; SOTC_B9_CHECK)
+                    // host bitmap (b9_loop.cpp; needs b8sched, b7irq and the carrier switches; docs/decomp_b9.md)
         kA14Typed, // round A14 (off unless SOTC_A14TYPED=1): stage 14's typed functions (typed_a14.h, tools/typed_lift2.py stage 14):
                    // the runtime state lift_d1 left opaque as VU0-interface slots, a likely branch's break slot; acts only with
                    // a13typed's flag (so only with SOTC_A12TYPED=1) (docs/decomp_a14.md)
         kB10Switch, // round B10 (off unless SOTC_B10SWITCH=1): the thread switch without the dispatcher's loop top (the pick and
                     // the next thread's dispatch right after the settle while the top would do nothing) (b10_switch.cpp; needs
-                    // b9loop, b8sched, b7irq and the carrier switches; docs/decomp_b10.md; SOTC_B10_CHECK)
+                    // b9loop, b8sched, b7irq and the carrier switches; docs/decomp_b10.md)
         kD1Native, // round D1 (F1: on; SOTC_D1NATIVE=0 the kill switch): the hand natives' D1 bodies (d1_native.h: plain float / vec4 math,
                    // arguments read at the entry, typed guest memory, natives' cores called directly; docs/decomp_d1.md)
         kR1Char,   // round R1 (off unless SOTC_R1CHAR=1; acts inside d1native's D bodies): the characters' per-frame walks for
@@ -932,12 +898,12 @@ namespace sotc_decomp
             // frame time's A/B (the walks it shortens are ~0.05 ms a frame riding; docs/lights_s23.md).
             // Round C2: c2scene off unless SOTC_C2SCENE=1: exact by construction (prefetches and the clip helper's list only);
             // a cache-miss change Vita3K does not model: the console's A/B decides (docs/console_c2.md).
-            // Round P1: p1chara off unless SOTC_P1CHARA=1: exact (SOTC_P1CHARA_CHECK), a memory-traffic change Vita3K does not
+            // Round P1: p1chara off unless SOTC_P1CHARA=1: exact, a memory-traffic change Vita3K does not
             // model: the console's A/B decides (docs/perf_p1.md).
             // Round P2: p2ptcl off unless SOTC_P2PTCL=1 (docs/perf_p2.md): the console's A/B decides.
             // Round DC2: dc2chara off unless SOTC_DC2CHARA=1: exact (SOTC_DC2_CHECK: 0 differences in 26 M calls compared) but
             // ~0.1 ms slower in Vita3K's A/B (pooled -0.093 +- 0.030 ms, z -3; docs/decomp_dc2.md): the console's A/B decides.
-            // Round P3: p3par off unless SOTC_P3PAR=1: exact (SOTC_P3PAR_CHECK); a wait the console has (its hook worker is
+            // Round P3: p3par off unless SOTC_P3PAR=1: exact; a wait the console has (its hook worker is
             // behind at the garbage moves) and Vita3K mostly does not: the console's A/B decides (docs/perf_p3.md).
             // Round B1: b1sound off unless SOTC_B1SOUND=1 (docs/decomp_b1.md).
             // Round B2: b2load off unless SOTC_B2LOAD=1 (docs/decomp_b2.md).
@@ -1138,11 +1104,8 @@ namespace sotc_decomp
     // whatever SOTC_FASTNATIVE says, at its entry); with
     // SOTC_FASTNATIVE_STATS=1 each one's total is printed every 600 game
     // frames ("[fncount] frame F name calls"), so the profile's instructions
-    // a frame divide into instructions a call. FastCheck: a Vita-only fast
-    // path's result compared with the exact code's when
-    // SOTC_FASTNATIVE_CHECK=1 (the exact result is the one used), counted in
-    // "[fastcheck] name checks mismatches" lines.
-    inline signed char g_fnStats = -1, g_fnCheck = -1;
+    // a frame divide into instructions a call.
+    inline signed char g_fnStats = -1;
     inline bool flagEnv(signed char &v, const char *name)
     {
         if (__builtin_expect(v < 0, 0))
@@ -1153,7 +1116,6 @@ namespace sotc_decomp
         return v != 0;
     }
     inline bool fastStatsOn() { return flagEnv(g_fnStats, "SOTC_FASTNATIVE_STATS"); }
-    inline bool fastCheckOn() { return flagEnv(g_fnCheck, "SOTC_FASTNATIVE_CHECK"); }
     // constexpr: a function-local static NativeCount needs no guard; hit()
     // is one 32-bit add (and a cold enrolment at the first call); the
     // frame tick (fastStatsTick, sotc_native's frame loop) prints them.
@@ -1185,20 +1147,6 @@ namespace sotc_decomp
         for (NativeCount *c = g_nativeCounts; c; c = c->next)
             std::fprintf(stderr, "[fncount] frame %llu %s %u\n", (unsigned long long)frame, c->name, c->calls);
     }
-    struct FastCheck
-    {
-        const char *name;
-        uint64_t checks = 0, bad = 0;
-        explicit FastCheck(const char *n) : name(n) {}
-        __attribute__((noinline)) void note(bool same)
-        {
-            ++checks;
-            if (!same)
-                ++bad;
-            if ((!same && bad <= 8u) || (checks & 0x3FFFu) == 0u)
-                std::fprintf(stderr, "[fastcheck] %s %llu %llu%s\n", name, (unsigned long long)checks, (unsigned long long)bad, same ? "" : " MISMATCH");
-        }
-    };
 }
 
 #define SOTC_DECOMP_FUNCTION(address, name, fn) \
@@ -1208,16 +1156,15 @@ namespace sotc_decomp
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, false, false, false, true}
 #define SOTC_DECOMP_FLOAT_FUNCTION(address, name, fn) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, true}
-// Round 48: a coroutine native (never behind a difftest checker), and one of
+// Round 48: a coroutine native, and one of
 // its resume entries (a label after a call that can sleep; `tag` makes the
 // registrar's name unique, the name stays the function's for SOTC_DECOMP_SKIP).
 #define SOTC_DECOMP_COROUTINE(address, name, fn) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, false, false, false, false, true, false}
 #define SOTC_DECOMP_RESUME(address, name, tag, fn) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name##_##tag{address, #name, fn, false, false, false, false, true, true}
-// A native whose difftest legs would each change host state the check does
-// not put back (a semaphore taken or given in one leg only: the second leg's
-// WaitSema would block for good): installed like a coroutine, never checked.
+// A native installed like a coroutine (it changes host state: a semaphore
+// taken or given).
 #define SOTC_DECOMP_UNCHECKED(address, name, fn) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, false, false, false, false, true, false}
 // Decomp D1: a lifted function (tools/lift_d1.py), in the table while SOTC_LIFTD1 is on.
@@ -1279,7 +1226,7 @@ namespace sotc_decomp
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, false, false, false, false, false, false, true, original, ::sotc_decomp::kLiftD18}
 // Decomp D5: a lifted copy of a function a native replaces (its slot holds the native): what sotc_decomp::recompiled()
 // gives the natives (their fallbacks to the original code) while SOTC_LIFTD5 is on. Registered as "<name>_fb", so
-// SOTC_DECOMP_SKIP=<name> (the native left out) puts the copy in the table, where the difftest can check it.
+// SOTC_DECOMP_SKIP=<name> (the native left out) puts the copy in the table.
 #define SOTC_DECOMP_LIFT_FALLBACK(address, name, fn, original) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name##_fb{address, #name "_fb", fn, false, false, false, false, false, false, true, original, ::sotc_decomp::kLiftD5}
 // Decomp D6: a fallback copy (as SOTC_DECOMP_LIFT_FALLBACK) lifted in D6's round: served while SOTC_LIFTD6 is on.

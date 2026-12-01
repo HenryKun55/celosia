@@ -33,8 +33,6 @@ namespace decomp_particles
     // false: the emitter stays with update123 (pointers out of RAM, the damage test on).
     bool prep123(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t list, uint32_t a2, uint32_t kind, uint32_t params, uint32_t t1, uint32_t sp0,
                  Emitter123 &e);
-    // One particle (update123's answer: false = the original's path); every n-th also checked against update123.
-    bool step123Checked(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const Emitter123 &e, uint32_t p, float &f0out, uint32_t every);
     // A live particle the batch does not step: the caller's original path (p, nodes left, its link, f0 in / out).
     using Fallback = void (*)(void *arg, uint32_t p, int32_t left, uint32_t next, float &f0);
     // The emitter's first n list nodes as one batch; returns the particles it stepped (every n-th checked).

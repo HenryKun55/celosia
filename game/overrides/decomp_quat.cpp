@@ -622,8 +622,7 @@ namespace decomp_quat
     // Written: out (x, y, z, 0) and f0 = z; the scratch registers the
     // original leaves (VU0 vf4..vf17, ACC, Q, fcr31's condition bit, v0) are
     // not (setNodeHPB and the other callers reload their operands; as
-    // quat122). SOTC_EULER136_CHECK=1: the old code after it on the same
-    // input (its result kept), the angles compared ([euler136c]).
+    // quat122).
     namespace e136
     {
         inline float atan2c(float y, float x)
@@ -726,35 +725,9 @@ namespace decomp_quat
             const Ram ram{rdram};
             float r[4];
             e136::run(ram, qa, r);
-            static const bool chk = [] { const char *e = ps2_diag::env("SOTC_EULER136_CHECK"); return e && std::atoi(e) != 0; }();
-            if (!chk)
-            {
-                std::memcpy(rdram + out, r, 16);
-                ctx->f[0] = r[2];
-                return returnTo(ctx);
-            }
-            eulerYXZOld(rdram, ctx, runtime);
-            static double worst[3] = {0, 0, 0};
-            static uint64_t calls = 0, over = 0;
-            double d[3];
-            bool bad = false;
-            for (int i = 0; i < 3; ++i)
-            {
-                double x = std::fabs(static_cast<double>(ram.f32(out + 4u * i)) - r[i]);
-                if (x > 3.14159265358979)
-                    x = std::fabs(x - 6.28318530717959);
-                d[i] = x;
-                worst[i] = std::max(worst[i], x);
-                bad |= x > 1e-3;
-            }
-            ++calls;
-            if (bad)
-                ++over;
-            if (calls % 4000u == 1u || (bad && over <= 20u))
-                std::fprintf(stderr, "[euler136c] frame %llu calls %llu worst x %.3g y %.3g z %.3g rad; this %.3g %.3g %.3g; over 1e-3 %llu\n",
-                             (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)calls, worst[0], worst[1], worst[2], d[0], d[1], d[2],
-                             (unsigned long long)over);
-            return;
+            std::memcpy(rdram + out, r, 16);
+            ctx->f[0] = r[2];
+            return returnTo(ctx);
         }
         eulerYXZOld(rdram, ctx, runtime);
     }
@@ -1281,7 +1254,7 @@ namespace decomp_quat
         returnTo(ctx);
     }
 
-    // Round 122: the plain float paths first (SOTC_QUAT122), these as the old paths and the checks' reference.
+    // Round 122: the plain float paths first (SOTC_QUAT122), these as the old paths.
     void atanf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (!char122::quat::on() || !char122::quat::atanf(rdram, ctx, runtime, atanfOld))
@@ -2288,13 +2261,9 @@ namespace decomp_quat
 // Round D2 (switch d1native, docs/decomp_d1.md): iosGetATan2fExact (0x1be458) and GetDifferencialQuaternionWithNoRegularize
 // (0x1ba4d0) for the default configuration (quat122 on): round 122's host cores (typed_a9_core.h: atan2ExactCore,
 // diffCore) called directly with the arguments read once, what char122::quat::atan2Exact / diffQuat do in the slot's
-// native (f0 / the output qword; nothing else is left: those paths write no other register). quat122 off, its check mode
-// (SOTC_CHAR122_CHECK) or a pointer outside round 122's guest-RAM test: the old body, before any side effect.
+// native (f0 / the output qword; nothing else is left: those paths write no other register). quat122 off
+// or a pointer outside round 122's guest-RAM test: the old body, before any side effect.
 // =====================================================================================================================
-namespace char122
-{
-    int checkEvery(); // decomp_char122.cpp: SOTC_CHAR122_CHECK's period (0: off)
-}
 namespace decomp_quat
 {
     namespace d2q
@@ -2314,7 +2283,7 @@ namespace decomp_quat
 
     void atan2ExactD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!char122::quat::on() || char122::checkEvery() > 0)
+        if (!char122::quat::on())
             return atan2Exact(rdram, ctx, runtime);
         ++d2q::c_d2Atan2Exact.n;
         ctx->f[0] = d2q::atan2ExactD1Core(ctx->f[12], ctx->f[13]);
@@ -2331,7 +2300,7 @@ namespace decomp_quat
     void diffQuatD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), from = GPR_U32(ctx, 5), to = GPR_U32(ctx, 6), axis = GPR_U32(ctx, 7);
-        if (!char122::quat::on() || char122::checkEvery() > 0 || !d1q::d1in122(out, 16u) || !d1q::d1in122(from, 16u) ||
+        if (!char122::quat::on() || !d1q::d1in122(out, 16u) || !d1q::d1in122(from, 16u) ||
             !d1q::d1in122(to, 16u) || !d1q::d1in122(axis, 16u))
             return diffQuat(rdram, ctx, runtime);
         ++d2q::c_d2DiffQuat.n;

@@ -25,9 +25,7 @@
 // the current matrix) and v0 (the root's sibling when it has none). Results
 // differ from the PS2's in the last bits of the floats.
 //
-// SOTC_POSE82_CHECK=1: the new pose made into host buffers, then the
-// previous code run as before (its results kept), the two compared:
-// [pose82c] lines with the largest differences. SOTC_POSE82_LOG=<n>: every
+// SOTC_POSE82_LOG=<n>: every
 // n game frames a [pose82] line (calls, bones, host us a frame).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
@@ -279,30 +277,8 @@ namespace pose82
     {
         return A9S_VAL(::a9sweep::on(), a9s_decomp_pose82_on_564, bool, envInt("SOTC_POSE82_LOG", 0) > 0);
     }
-    A9S_HOIST(bool, a9s_decomp_pose82_on_569, envInt("SOTC_POSE82_CHECK", 0) != 0); // round A9 sweep (a9sweep.h)
-    bool checkOn()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_decomp_pose82_on_569, bool, envInt("SOTC_POSE82_CHECK", 0) != 0);
-    }
-
     // The previous code's call, measured (SOTC_POSE82_LOG, pose82 off).
     uint64_t g_t0 = 0;
-
-    // The check: the new pose into host buffers before the previous code runs.
-    struct Pending
-    {
-        bool on = false;
-        int n = 0;
-        uint32_t mats = 0, quats = 0, skel = 0;
-        M4 m[kMaxBones];
-        float32x4_t q[kMaxBones], l[kMaxBones];
-    };
-    Pending *g_pending = nullptr;
-    struct CheckStats
-    {
-        uint64_t calls = 0, bad = 0, start = 0;
-        float maxM = 0, maxT = 0, maxQ = 0;
-    } g_cs;
 
     float32x4_t rootQuat(uint8_t *ram)
     {
@@ -317,19 +293,6 @@ namespace pose82
             g_t0 = on ? 0u : nowUs();
         if (GPR_U64(ctx, 5) == 0u || !sotc_decomp::motionOn())
             return false;
-        if (checkOn())
-        {
-            if (!g_pending)
-                g_pending = new Pending();
-            Pending &pd = *g_pending;
-            Out o{pd.m, pd.q, pd.l};
-            pd.n = pose(ram, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), GPR_U32(ctx, 8), GPR_U32(ctx, 9), rootQuat(ram), false, &o);
-            pd.on = pd.n > 0;
-            pd.mats = GPR_U32(ctx, 4);
-            pd.quats = GPR_U32(ctx, 5);
-            pd.skel = GPR_U32(ctx, 6);
-            return false;
-        }
         if (!on)
             return false;
         const int32_t top = static_cast<int32_t>(rd32(ram, kQuatTop));
@@ -362,80 +325,13 @@ namespace pose82
         return true;
     }
 
-    // After the previous code ran (pose82 off, or the check).
-    void after(uint8_t *ram)
+    // After the previous code ran (pose82 off).
+    void after(uint8_t *)
     {
         if (logOn() && g_t0 != 0)
         {
             account(nowUs() - g_t0, 0, false);
             g_t0 = 0;
-        }
-        if (!g_pending || !g_pending->on)
-            return;
-        Pending &pd = *g_pending;
-        pd.on = false;
-        float dm = 0, dt = 0, dq = 0;
-        float ref[16];
-        // The walk's bones: recompute the index set by walking again.
-        uint32_t stack[kMaxDepth];
-        uint32_t depth = 0, cur = 0;
-        for (int guard = 0; guard < static_cast<int>(kMaxBones); ++guard)
-        {
-            std::memcpy(ref, at(ram, pd.mats + cur * 0x40u), 64);
-            float got[16];
-            std::memcpy(got, &pd.m[cur], 64);
-            for (int k = 0; k < 12; ++k)
-                dm = std::fmax(dm, std::fabs(ref[k] - got[k]));
-            for (int k = 12; k < 15; ++k)
-                dt = std::fmax(dt, std::fabs(ref[k] - got[k]));
-            float rq[4], gq[4];
-            std::memcpy(rq, at(ram, pd.quats + cur * 0x10u), 16);
-            std::memcpy(gq, &pd.q[cur], 16);
-            for (int k = 0; k < 4; ++k)
-                dq = std::fmax(dq, std::fabs(rq[k] - gq[k]));
-            const uint32_t b = rd32(ram, pd.skel + 8u) + cur * 0x40u;
-            const uint32_t child = rd32(ram, b + 0x30u), sib = rd32(ram, b + 0x34u);
-            if (child != 0xFFFFFFFFu)
-            {
-                stack[depth++] = sib;
-                cur = child;
-                continue;
-            }
-            if (sib != 0xFFFFFFFFu)
-            {
-                cur = sib;
-                continue;
-            }
-            bool more = false;
-            while (depth > 0)
-            {
-                const uint32_t s = stack[--depth];
-                if (s != 0xFFFFFFFFu)
-                {
-                    cur = s;
-                    more = true;
-                    break;
-                }
-            }
-            if (!more)
-                break;
-        }
-        CheckStats &c = g_cs;
-        const uint64_t fr = sotc_decomp::g_gameFrame;
-        if (c.start == 0)
-            c.start = fr;
-        ++c.calls;
-        if (dm > 1e-3f || dt > 1e-2f || dq > 1e-3f)
-            ++c.bad;
-        c.maxM = std::fmax(c.maxM, dm);
-        c.maxT = std::fmax(c.maxT, dt);
-        c.maxQ = std::fmax(c.maxQ, dq);
-        if (fr - c.start >= 300u)
-        {
-            std::fprintf(stderr, "[pose82c] frame %llu: %llu poses, %llu over 1e-3, largest rotation %.6g translation %.6g quaternion %.6g\n", (unsigned long long)fr,
-                         (unsigned long long)c.calls, (unsigned long long)c.bad, c.maxM, c.maxT, c.maxQ);
-            c = CheckStats{};
-            c.start = fr;
         }
     }
 
@@ -595,63 +491,6 @@ namespace pose82
         SET_GPR_U64(ctx, 2, v0);
         sotc_decomp::returnTo(ctx);
         return true;
-    }
-
-    // SOTC_POSE82_CHECK=1 for the layout pass: after the previous code ran,
-    // its outputs kept, the new pass run on a copy of the context, compared
-    // ([pose82l] lines), the previous outputs put back.
-    void layoutCheck(uint8_t *ram, R5900Context *ctx)
-    {
-        if (!checkOn())
-            return;
-        const uint32_t o = GPR_U32(ctx, 4);
-        if (o < 0x1000u || o >= 0x01FFFE00u)
-            return;
-        int16_t c16;
-        std::memcpy(&c16, at(ram, o + 0x1B4u), 2);
-        if (c16 <= 0 || c16 > 1024)
-            return;
-        const uint32_t bytes = static_cast<uint32_t>(c16) * 0x40u;
-        const uint32_t outs[4] = {rd32(ram, o + 0x164u), rd32(ram, o + 0x15Cu), rd32(ram, o + 0x16Cu), rd32(ram, o + 0x170u)};
-        const uint8_t f = *at(ram, o + 0x1BCu);
-        const bool used[4] = {(f & 0x12u) == 0x12u, (f & 0x06u) == 0x06u, (f & 0x46u) == 0x46u, (f & 0x86u) == 0x86u};
-        static std::vector<uint8_t> keep[4];
-        for (int k = 0; k < 4; ++k)
-            if (used[k] && inRam(outs[k], bytes))
-                keep[k].assign(at(ram, outs[k]), at(ram, outs[k]) + bytes);
-            else
-                keep[k].clear();
-        R5900Context copy = *ctx; // (its pc set by layout: a copy)
-        if (!layout(ram, &copy))
-            return;
-        static float worst[4];
-        static uint64_t calls = 0, start = 0;
-        for (int k = 0; k < 4; ++k)
-        {
-            if (keep[k].empty())
-                continue;
-            const float *a = reinterpret_cast<const float *>(keep[k].data()), *b = reinterpret_cast<const float *>(at(ram, outs[k]));
-            for (uint32_t i = 0; i < bytes / 4u; ++i)
-            {
-                const float d = std::fabs(a[i] - b[i]) / std::fmax(1.0f, std::fabs(a[i]));
-                if (d > worst[k] || d != d)
-                    worst[k] = d != d ? 1e30f : d;
-            }
-            std::memcpy(at(ram, outs[k]), keep[k].data(), bytes);
-        }
-        ++calls;
-        const uint64_t fr = sotc_decomp::g_gameFrame;
-        if (!start)
-            start = fr;
-        if (fr - start >= 300u)
-        {
-            std::fprintf(stderr, "[pose82l] frame %llu: %llu layouts, largest relative difference inv %.3g scaled %.3g m40 %.3g m80 %.3g\n", (unsigned long long)fr,
-                         (unsigned long long)calls, worst[0], worst[1], worst[2], worst[3]);
-            calls = 0;
-            start = fr;
-            for (float &w : worst)
-                w = 0;
-        }
     }
 
     // manager_sub_01137F78's two loops (decomp_cloth, round 82): each grid

@@ -18,9 +18,7 @@
 //   The kinds are recognised by the table's label (read from guest RAM at
 //   each call, so a module placed elsewhere falls back).
 //
-// SOTC_GEO126_CHECK=1: every 16th call of the three getters runs the
-// recompiled function too (on a copy of the output) and compares
-// ([geo126c]: the largest difference, calls compared). SOTC_CAM126_LOG=<n>:
+// SOTC_CAM126_LOG=<n>:
 // [cam126] lines every n game frames (calls by kind). (Round 126's ctl126 helpers: deleted, rounds F1 / X1.)
 //
 // The lifter tools/lift126.py (whole camera / character subtrees lifted to
@@ -85,8 +83,6 @@ namespace cam126
     {
         uint64_t pos[4] = {}, quat[4] = {}, qp[4] = {}, posFall = 0, quatFall = 0, qpFall = 0;
         uint64_t mat = 0, exch = 0, nodeQP = 0, ccNode = 0, ccNodeMotion = 0;
-        uint64_t checks = 0, bad = 0;
-        double worst = 0.0;
     };
     Counts g_counts;
     // A [cam126] line every SOTC_CAM126_LOG game frames (called from the getters: no frame hook of its own).
@@ -94,13 +90,13 @@ namespace cam126
     {
         const Counts &c = g_counts;
         std::fprintf(stderr,
-                     "[cam126] frame %llu geo pos %llu/%llu/%llu/%llu fb %llu quat %llu/%llu/%llu/%llu fb %llu qp %llu/%llu/%llu/%llu fb %llu mat %llu exch %llu nodeQP %llu ccNode %llu (motion %llu) | geo126c %llu bad %llu worst %.3g\n",
+                     "[cam126] frame %llu geo pos %llu/%llu/%llu/%llu fb %llu quat %llu/%llu/%llu/%llu fb %llu qp %llu/%llu/%llu/%llu fb %llu mat %llu exch %llu nodeQP %llu ccNode %llu (motion %llu)\n",
                      (unsigned long long)f, (unsigned long long)c.pos[0], (unsigned long long)c.pos[1],
                      (unsigned long long)c.pos[2], (unsigned long long)c.pos[3], (unsigned long long)c.posFall, (unsigned long long)c.quat[0],
                      (unsigned long long)c.quat[1], (unsigned long long)c.quat[2], (unsigned long long)c.quat[3], (unsigned long long)c.quatFall,
                      (unsigned long long)c.qp[0], (unsigned long long)c.qp[1], (unsigned long long)c.qp[2], (unsigned long long)c.qp[3],
                      (unsigned long long)c.qpFall, (unsigned long long)c.mat, (unsigned long long)c.exch, (unsigned long long)c.nodeQP,
-                     (unsigned long long)c.ccNode, (unsigned long long)c.ccNodeMotion, (unsigned long long)c.checks, (unsigned long long)c.bad, c.worst);
+                     (unsigned long long)c.ccNode, (unsigned long long)c.ccNodeMotion);
     }
     inline void logTick()
     {
@@ -200,11 +196,6 @@ namespace cam126
     constexpr uint32_t kPosTable = 0x011955C0u, kQuatTable = 0x011955F0u, kQuatPosTable = 0x01195640u;
 
     inline bool geoOn() { return sotc_decomp::switchOn(sotc_decomp::kGeo126); }
-    A9S_HOIST(int, a9s_decomp_cam126_n_210, envInt("SOTC_GEO126_CHECK", 0) > 0 ? 16 : 0); // round A9 sweep (a9sweep.h)
-    int checkEvery()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_decomp_cam126_n_210, int, envInt("SOTC_GEO126_CHECK", 0) > 0 ? 16 : 0);
-    }
 
     // The callee-saved registers around a guest call made by a native (some natives the call reaches leave them as
     // their callers' epilogues would restore them; this native has no epilogue of its own): s0-s7, gp, fp, sp, ra.
@@ -237,50 +228,6 @@ namespace cam126
         const Saved saved(ctx);
         sotc_decomp::callGuest(rdram, ctx, runtime, kNodeQuatPos, ra, sp);
         saved.restore(ctx);
-    }
-
-    // Check mode: the recompiled getter on the same input, its output read from a scratch copy.
-    template <typename F>
-    void checkAgainst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t address, uint32_t out, uint32_t bytes, F &&native)
-    {
-        static uint32_t n = 0;
-        const int every = checkEvery();
-        if (every == 0 || (++n % static_cast<uint32_t>(every)) != 0u)
-        {
-            native();
-            return;
-        }
-        uint8_t saved[32], mine[32];
-        std::memcpy(saved, at(rdram, out), bytes);
-        R5900Context keep = *ctx;
-        native();
-        std::memcpy(mine, at(rdram, out), bytes);
-        R5900Context after = *ctx;
-        std::memcpy(at(rdram, out), saved, bytes);
-        *ctx = keep;
-        sotc_decomp::recompiled(address)(rdram, ctx, runtime);
-        float a[8], b[8];
-        std::memcpy(a, mine, bytes);
-        std::memcpy(b, at(rdram, out), bytes);
-        double worst = 0.0;
-        for (uint32_t k = 0; k < bytes / 4u; ++k)
-        {
-            const double d = std::fabs(static_cast<double>(a[k]) - b[k]);
-            if (d > worst)
-                worst = d;
-        }
-        ++g_counts.checks;
-        if (worst > 1e-3)
-        {
-            ++g_counts.bad;
-            if (g_counts.bad <= 16u)
-                std::fprintf(stderr, "[geo126c] %08x out %08x differ %.4g kind %u: native %g %g %g %g old %g %g %g %g\n", address, out, worst,
-                             rd32(rdram, GPR_U32(&keep, 5) + 0x30u), a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]);
-        }
-        if (worst > g_counts.worst)
-            g_counts.worst = worst;
-        std::memcpy(at(rdram, out), mine, bytes); // the native's result stays (what the game sees without the check)
-        *ctx = after;
     }
 
     // GetGeometryPointerPosition (0x1131d80): a0 the position out, a1 the pointer.
@@ -335,7 +282,7 @@ namespace cam126
         };
         if (k >= 0)
             ++g_counts.pos[k];
-        checkAgainst(rdram, ctx, runtime, kGeoPos, out, 16u, run);
+        run();
         returnTo(ctx);
     }
 
@@ -387,7 +334,7 @@ namespace cam126
             }
         };
         ++g_counts.quat[k > 3 ? 0 : k];
-        checkAgainst(rdram, ctx, runtime, kGeoQuat, out, 16u, run);
+        run();
         returnTo(ctx);
     }
 
@@ -444,7 +391,7 @@ namespace cam126
             }
         };
         ++g_counts.qp[k];
-        checkAgainst(rdram, ctx, runtime, kGeoQuatPos, out, 32u, run);
+        run();
         returnTo(ctx);
     }
 
@@ -686,7 +633,7 @@ namespace cam126
     }
     void geoPosD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!geoOn() || checkEvery() != 0)
+        if (!geoOn())
             return geoPos(rdram, ctx, runtime);
         const uint32_t out = GPR_U32(ctx, 4), gp = GPR_U32(ctx, 5), sp0 = GPR_U32(ctx, 29);
         if (!okAddr(gp) || !okAddr(out))
@@ -763,8 +710,6 @@ namespace cam126
             ++c_d2GeoQuat.n;
             return returnTo(ctx);
         }
-        if (checkEvery() != 0)
-            return geoQuat(rdram, ctx, runtime);
         int k;
         switch (m.u32(kQuatTable + kind * 4u))
         {
@@ -1008,7 +953,7 @@ namespace cam126
 // D3 core (decomp_hot44d.cpp); that core replaces the node kinds' nodeFrame guest call in GetGeometryPointerPosition /
 // Quaternion / QuatPos (full: every geo126 kind a core) and in GetMotionNodeQuaternionPos (full). The adapters write back
 // the registers manager_sub_010AC4A0 leaves (v0 / v1 128 bits, a0-t0) and nodeFrame's t1. Any other state (a path
-// 010AC4A0's core does not take, its slot or its callees' slots held by something else, a worker lane, a check mode) runs
+// 010AC4A0's core does not take, its slot or its callees' slots held by something else, a worker lane) runs
 // the D2 body / the old body. GetCharacterClassNodeQuaternionPos itself keeps its old function in the slot (rounds A12 /
 // A13 test the slot by identity: A12_HOLDSX / A13_HOLDSX).
 namespace decomp_hot44d
@@ -1169,7 +1114,7 @@ namespace cam126
         // (a node kind 010AC4A0's core does not take). sp0: the getter's entry sp.
         int geoPosD3Plan(const PS2Runtime *runtime, const d1::Mem &m, uint32_t out, uint32_t gp, uint32_t sp0, int64_t plan[6])
         {
-            if (!geoOn() || checkEvery() != 0 || !okAddr(gp) || !okAddr(out))
+            if (!geoOn() || !okAddr(gp) || !okAddr(out))
                 return 0;
             const uint32_t kind = m.u32(gp + 0x30u);
             const uint32_t label = kind < 11u ? m.u32(kPosTable + kind * 4u) : 0x0113206Cu;
@@ -1215,8 +1160,6 @@ namespace cam126
                 plan[0] = 99;
                 return 1;
             }
-            if (checkEvery() != 0)
-                return 0;
             int k;
             switch (m.u32(kQuatTable + kind * 4u))
             {
@@ -1300,7 +1243,7 @@ namespace cam126
     void geoQuatPosD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), gp = GPR_U32(ctx, 5), sp0 = GPR_U32(ctx, 29);
-        if (!geoOn() || checkEvery() != 0 || !okAddr(gp) || !okAddr(out))
+        if (!geoOn() || !okAddr(gp) || !okAddr(out))
             return geoQuatPos(rdram, ctx, runtime);
         const d1::Mem m{rdram};
         const uint32_t kind = m.u32(gp + 0x30u);

@@ -321,31 +321,6 @@ namespace decomp_sym120
             // the clock move (charging nothing left the boot waiting for good).
             (void)runtime->m_eeClock.charge(40u * (len + 2u));
         }
-        static const bool check = ps2_diag::env("SOTC_SYM120_CHECK") && std::atoi(ps2_diag::env("SOTC_SYM120_CHECK")) != 0;
-        if (check)
-        {
-            // The original on the same state (it writes nothing but its frame): v0 compared.
-            static uint64_t n = 0, bad = 0;
-            const uint64_t lo = ctx->lo, hi = ctx->hi;
-            // To its return (its loop can leave for a checkpoint).
-            sotc_decomp::callRecompiled(rdram, ctx, runtime, kMakeHash, GPR_U32(ctx, 31), GPR_U32(ctx, 29));
-            ++n;
-            if (GPR_U32(ctx, 2) != hash || ctx->lo != lo || ctx->hi != hi)
-            {
-                ++bad;
-                if (bad <= 20u)
-                {
-                    char text[64] = {};
-                    for (unsigned i = 0; i < 63u && ram.u8(str + i); ++i)
-                        text[i] = static_cast<char>(ram.u8(str + i));
-                    std::fprintf(stderr, "[sym120c] MakeStrHashValue %08x \"%s\": native %08x recompiled %08x lo %d hi %d\n", str, text, hash,
-                                 GPR_U32(ctx, 2), ctx->lo == lo, ctx->hi == hi);
-                }
-            }
-            if ((n % 5000u) == 0u)
-                std::fprintf(stderr, "[sym120c] MakeStrHashValue checks %llu differ %llu\n", (unsigned long long)n, (unsigned long long)bad);
-            return;
-        }
         SET_GPR_U64(ctx, 2, sx(hash));
         sotc_decomp::returnTo(ctx);
     }
@@ -810,7 +785,7 @@ namespace decomp_sym120
 // makeHash's steps on d1::Mem: the compare with the string at 0x1e4608, then hash = hash * 77 + (c - 0x2d) over the even
 // characters and then the odd ones (32-bit), the last mult's product for LO / HI. Integer only, 0 math. The adapter reads
 // a0 once and writes v0 (sign-extended), LO / HI (when the string was hashed) and charges the EE clock as the old body;
-// sym120 off, SOTC_SYM120_CHECK on, or a string outside main RAM: the old body.
+// sym120 off or a string outside main RAM: the old body.
 namespace decomp_sym120
 {
     D1_COUNTER(c_d3MakeHash, "MakeStrHashValue");
@@ -860,9 +835,8 @@ namespace decomp_sym120
 
     void makeHashD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        static const bool check = ps2_diag::env("SOTC_SYM120_CHECK") && std::atoi(ps2_diag::env("SOTC_SYM120_CHECK")) != 0;
         const uint32_t str = GPR_U32(ctx, 4);
-        if (!sotc_decomp::switchOn(sotc_decomp::kSym120) || check || str >= PS2_RAM_SIZE)
+        if (!sotc_decomp::switchOn(sotc_decomp::kSym120) || str >= PS2_RAM_SIZE)
             return makeHash(rdram, ctx, runtime);
         ++c_d3MakeHash.n;
         D3HashOut o;

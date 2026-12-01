@@ -851,7 +851,7 @@ SOTC_DECOMP_FUNCTION(0x010BC900u, manager_sub_010BC900, decomp_hot47a::geometryS
 // keep stay the caller's), the operand clamps of the old PS2_VMUL / VADD / VSUB kept (d2c: the local positions' w lanes
 // are read, and a lane the game may not have written is not finite data); VU0 Q / status by ps2VuRsqrt as before. v0 /
 // v1 (all 128 bits), f0 / f1 and the FPU condition as the old body and its callees leave them; the other scratch GPRs
-// (a0-t1) are not reproduced (no caller reads them; the difftest does not compare them).
+// (a0-t1) are not reproduced (no caller reads them).
 namespace lift_d1
 {
     void GetMotionOptionNodeParentId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);

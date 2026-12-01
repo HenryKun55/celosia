@@ -1130,7 +1130,6 @@ namespace decomp_libm
 }
 namespace char122
 {
-    int checkEvery(); // decomp_char122.cpp: SOTC_CHAR122_CHECK's period (0: off)
     namespace quat
     {
         bool on();
@@ -1435,7 +1434,7 @@ namespace decomp_hot47c
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t s1 = GPR_U32(ctx, 4);
         if (!sotc_decomp::hotList47On() || entrySp < 0x1300u || entrySp > PS2_RAM_SIZE || s1 < 0x1000u || s1 > PS2_RAM_SIZE - 0x1100u ||
-            sotc_decomp::onWorkerLane(runtime) || !char122::quat::on() || char122::checkEvery() > 0)
+            sotc_decomp::onWorkerLane(runtime) || !char122::quat::on())
             return rootDynamicsAfterD1(rdram, ctx, runtime);
         const d1::Mem m{rdram};
         const uint32_t sp = entrySp - 0xB0u;

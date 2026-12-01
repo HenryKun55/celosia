@@ -40,14 +40,13 @@ namespace decomp_wind
     // copy it was made from: one memcmp a call), and weighs the sphere zones (kind 0, manager_sub_01146EB8: the distance
     // falloff between the zone's inner and outer radii) as host code with the original's own operations, leaving the
     // registers, the frame and the outputs as the guest function leaves them. Kinds 1 / 2 (a box volume, a script's judge
-    // volume) stay guest calls. Lane 0 only (the worker shell runs the original). SOTC_S7WIND_CHECK=1: every call run both
-    // ways from the same state and compared (results, count, registers, the frame); SOTC_S7WIND_LOG=1: [s7wind] counts
+    // volume) stay guest calls. Lane 0 only (the worker shell runs the original). SOTC_S7WIND_LOG=1: [s7wind] counts
     // and [s7time] the host time a call by state, every 600 frames.
     bool g_s7AbOff = false; // set by sotc_native's A/B windows (`s7wind`)
     bool g_s7AbOn = false;  // round S20: listed in SOTC_AB_FLAG, its on windows turn it on even without SOTC_S7WIND=1
     namespace s7
     {
-        int g_on = -1, g_check = 0, g_log = 0;
+        int g_on = -1, g_log = 0;
         inline bool envOn(const char *name, bool def)
         {
             const char *e = ps2_diag::env(name);
@@ -61,9 +60,8 @@ namespace decomp_wind
                 // A/Bs pooled with S20's ride7 seed 13 (+0.22 +- 0.39) read +0.12 +- 0.06 ms (2 SE), z about 4 (docs/ab_s20.md).
                 // SOTC_S7WIND=0 turns it off.
                 g_on = envOn("SOTC_S7WIND", true) ? 1 : 0;
-                g_check = envOn("SOTC_S7WIND_CHECK", false) ? 1 : 0;
                 g_log = envOn("SOTC_S7WIND_LOG", false) ? 1 : 0;
-                std::fprintf(stderr, "[s7wind] init: on %d, check %d, log %d\n", g_on, g_check, g_log);
+                std::fprintf(stderr, "[s7wind] init: on %d, log %d\n", g_on, g_log);
             }
             return (g_on || g_s7AbOn) && !g_s7AbOff;
         }
@@ -71,7 +69,7 @@ namespace decomp_wind
         uint8_t g_list[kCount];
         int g_listN = -1; // -1: never made
         // Statistics (lane 0).
-        uint64_t g_calls[2] = {0, 0}, g_us[2] = {0, 0}, g_rebuilds = 0, g_live = 0, g_kind[3] = {0, 0, 0}, g_checked = 0, g_differ = 0, g_lastLog = 0;
+        uint64_t g_calls[2] = {0, 0}, g_us[2] = {0, 0}, g_rebuilds = 0, g_live = 0, g_kind[3] = {0, 0, 0}, g_lastLog = 0;
         inline uint64_t nowUs()
         {
             return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
@@ -112,12 +110,6 @@ namespace decomp_wind
             return f;
         }
         inline void swc1(uint8_t *rdram, uint32_t a, float f) { std::memcpy(rdram + (a & PS2_RAM_MASK), &f, 4); }
-        inline uint32_t bitsOf(float f)
-        {
-            uint32_t b;
-            std::memcpy(&b, &f, 4);
-            return b;
-        }
         // manager_sub_01146EB8 (the sphere zone's weight) as host code: a0 the distance out, a1 the 16-byte offset out,
         // a2 the point, a3 the zone; returns in f0. The same operations in the same order as the recompiled function (its
         // delay slots included), so f0..f4, at / v0 / v1, vf5 / vf6 / vf7, the C bit and both outputs end as it leaves them.
@@ -245,34 +237,7 @@ namespace decomp_wind
     {
         const bool lane0 = !sotc_decomp::onWorkerLane(runtime);
         const bool s7 = lane0 && s7::on();
-        if (lane0 && __builtin_expect(s7::g_check == 1 && s7, 0))
-        {
-            // The check: the S7 path and the original from the same state; the original's outcome is kept.
-            const uint32_t sp0 = GPR_U32(ctx, 29), frame = (sp0 - 0x70u) & PS2_RAM_MASK;
-            static uint8_t res0[kCount * 32 + 32], fr0[0x70], resS[kCount * 32 + 32], frS[0x70];
-            static R5900Context start, afterS;
-            start = *ctx;
-            std::memcpy(res0, rdram + kResults, sizeof(res0));
-            std::memcpy(fr0, rdram + frame, sizeof(fr0));
-            windZonesBody(rdram, ctx, runtime, true);
-            afterS = *ctx;
-            std::memcpy(resS, rdram + kResults, sizeof(resS));
-            std::memcpy(frS, rdram + frame, sizeof(frS));
-            *ctx = start;
-            std::memcpy(rdram + kResults, res0, sizeof(res0));
-            std::memcpy(rdram + frame, fr0, sizeof(fr0));
-            windZonesBody(rdram, ctx, runtime, false);
-            bool same = std::memcmp(resS, rdram + kResults, sizeof(resS)) == 0 && std::memcmp(frS, rdram + frame, sizeof(frS)) == 0 &&
-                        ctx->pc == afterS.pc && ctx->fcr31 == afterS.fcr31 && std::memcmp(ctx->r, afterS.r, sizeof(ctx->r)) == 0 &&
-                        std::memcmp(ctx->f, afterS.f, sizeof(ctx->f)) == 0;
-            for (int v = 5; v <= 7; ++v)
-                same = same && std::memcmp(&ctx->vu0_vf[v], &afterS.vu0_vf[v], sizeof(ctx->vu0_vf[v])) == 0;
-            ++s7::g_checked;
-            if (!same && ++s7::g_differ <= 20u)
-                std::fprintf(stderr, "[s7wind] frame %llu: call DIFFERS (n %d / %d, f0 %08x / %08x)\n", (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
-                             GPR_S32(&afterS, 2), GPR_S32(ctx, 2), s7::bitsOf(afterS.f[0]), s7::bitsOf(ctx->f[0]));
-        }
-        else if (lane0 && __builtin_expect(s7::g_log == 1, 0))
+        if (lane0 && __builtin_expect(s7::g_log == 1, 0))
         {
             const uint64_t t0 = s7::nowUs();
             windZonesBody(rdram, ctx, runtime, s7);
@@ -282,18 +247,16 @@ namespace decomp_wind
         else
             windZonesBody(rdram, ctx, runtime, s7);
         const uint64_t frameNow = ps2_stats::vif1Chains.load(std::memory_order_relaxed); // the game frame (as the input script's clock)
-        if (lane0 && __builtin_expect(s7::g_log == 1 || s7::g_check == 1, 0) && frameNow >= s7::g_lastLog + 600u)
+        if (lane0 && __builtin_expect(s7::g_log == 1, 0) && frameNow >= s7::g_lastLog + 600u)
         {
             s7::g_lastLog = frameNow;
             const double c0 = static_cast<double>(s7::g_calls[0]), c1 = static_cast<double>(s7::g_calls[1]);
-            std::fprintf(stderr, "[s7wind] frame %llu: list rebuilt %llu, live zones %llu, weighed by kind %llu / %llu / %llu, checked %llu, differ %llu\n",
+            std::fprintf(stderr, "[s7wind] frame %llu: list rebuilt %llu, live zones %llu, weighed by kind %llu / %llu / %llu\n",
                          (unsigned long long)frameNow, (unsigned long long)s7::g_rebuilds, (unsigned long long)s7::g_live,
-                         (unsigned long long)s7::g_kind[0], (unsigned long long)s7::g_kind[1], (unsigned long long)s7::g_kind[2], (unsigned long long)s7::g_checked,
-                         (unsigned long long)s7::g_differ);
-            if (s7::g_log == 1)
-                std::fprintf(stderr, "[s7time] frame %llu: off %llu calls %.2f us, on %llu calls %.2f us\n", (unsigned long long)frameNow,
-                             (unsigned long long)s7::g_calls[0], c0 > 0 ? static_cast<double>(s7::g_us[0]) / c0 : 0.0, (unsigned long long)s7::g_calls[1],
-                             c1 > 0 ? static_cast<double>(s7::g_us[1]) / c1 : 0.0);
+                         (unsigned long long)s7::g_kind[0], (unsigned long long)s7::g_kind[1], (unsigned long long)s7::g_kind[2]);
+            std::fprintf(stderr, "[s7time] frame %llu: off %llu calls %.2f us, on %llu calls %.2f us\n", (unsigned long long)frameNow,
+                         (unsigned long long)s7::g_calls[0], c0 > 0 ? static_cast<double>(s7::g_us[0]) / c0 : 0.0, (unsigned long long)s7::g_calls[1],
+                         c1 > 0 ? static_cast<double>(s7::g_us[1]) / c1 : 0.0);
         }
     }
 
@@ -688,7 +651,7 @@ namespace decomp_wind
     {
         ++c_d1Zones.n;
         const bool lane0 = !sotc_decomp::onWorkerLane(runtime);
-        if (lane0 && (!s7::on() || s7::g_check == 1 || s7::g_log == 1))
+        if (lane0 && (!s7::on() || s7::g_log == 1))
             return windZones(rdram, ctx, runtime);
         const uint32_t sp0 = GPR_U32(ctx, 29), frame = sp0 - 0x70u;
         const uint32_t point = GPR_U32(ctx, 4);
@@ -768,7 +731,7 @@ namespace decomp_wind
         if (maxLive < kCount)
             return false;
         const bool lane0 = !sotc_decomp::onWorkerLane(runtime);
-        if (lane0 && (!s7::on() || s7::g_check == 1 || s7::g_log == 1))
+        if (lane0 && (!s7::on() || s7::g_log == 1))
             return false;
         auto ok = [](uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE && (a & 3u) == 0u; };
         if (!ok(frame, 0x70u) || (frame & 0xFu) != 0u || !ok(point & ~0xFu, 16u) || sotc_decomp::jalTarget(rdram, 0x01145FF4u) != 0x01146EB8u)

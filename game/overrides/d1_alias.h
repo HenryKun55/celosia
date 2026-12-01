@@ -58,9 +58,9 @@ namespace d1
         }
     };
     // Puts the dispatchers (d1native on) or the old functions (off) in the table where the slot holds the other one (a
-    // difftest checker, a profiler wrapper ... is left alone). Called once a frame and at install.
+    // profiler wrapper ... is left alone). Called once a frame and at install.
     void syncTable(PS2Runtime *runtime, bool on);
-    // Round D3: the difftest's fixed game step (d1_native.cpp). Called at the game thread's frame end.
+    // Round D3: the fixed game step (SOTC_FIXED_STEP, d1_native.cpp). Called at the game thread's frame end.
     void fixedStepFrameEnd(uint8_t *rdram, unsigned long long frame);
 } // namespace d1
 

@@ -27,10 +27,9 @@
 // saved registers; VU0: vf8 / vf10 / vf14-vf17 / ACC of the last product,
 // vf29-vf31 of the last sum; and its stack frame (0x70 below sp: a2, a3,
 // t2, the counter, the saved registers, t3 where the original stores it).
-// The frame matters: with 0 difftest mismatches but the frame left out,
-// Wander walked off a ledge on the Mac's fixed-30 fps route (one of the
-// ~35 callers reads it later as uninitialised locals; the difftest does not
-// compare the dead stack). A blend list with no entry (the original would
+// The frame matters: with the frame left out, Wander walked off a ledge on
+// the Mac's fixed-30 fps route (one of the ~35 callers reads it later as
+// uninitialised locals). A blend list with no entry (the original would
 // count down from -2 and run away) goes to the recompiled code.
 #include "sotc_decomp.h"
 #include "d1_native.h"

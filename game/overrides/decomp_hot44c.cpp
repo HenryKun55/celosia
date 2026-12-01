@@ -65,7 +65,6 @@
 #include <cstring>
 
 #include "decomp_group.h" // decomp_group.cpp: isysGroupForNext's work (round 106's caller)
-#include "a9sweep.h"
 
 namespace decomp_hot44c
 {
@@ -100,10 +99,6 @@ namespace decomp_hot44c
                jalTarget(rdram, kSiteSrhNext2) == 0x001C79E0u && jalTarget(rdram, kSiteForNext) == 0x001C76D0u;
     }
 
-    A9S_HOIST(bool, a9s_decomp_hot44c_check_153, [] {
-            const char *e = ps2_diag::env("SOTC_GRP106_CHECK");
-            return e && e[0] == '1';
-        }()); // round A9 sweep (a9sweep.h)
     void groupFix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (!sotc_decomp::hotList44On())
@@ -151,36 +146,12 @@ namespace decomp_hot44c
         // after the last ForNext its registers are set as it leaves them).
         // Anything else (a call-out case of GetLayoutClass, an entry or object
         // outside main RAM) is the guest call as before.
-        // SOTC_GRP106_CHECK=1: each leaf done here is also called as before and
-        // the two results compared ([grp106c] checks / differ; the guest
-        // call's result is the one used). isysGroupForNext is not (it writes:
-        // decomp_group::next is the native it would call). =2: the difftest.
         const bool fast = sotc_decomp::grp106On() && grp106SitesOk(rdram);
-        const bool check = A9S_VAL(::a9sweep::on(), a9s_decomp_hot44c_check_153, bool, [] {
-            const char *e = ps2_diag::env("SOTC_GRP106_CHECK");
-            return e && e[0] == '1';
-        }());
-        static uint64_t checks = 0, differ = 0;
         auto guestLeaf = [&](uint64_t arg, uint32_t site) -> uint64_t
         {
             SET_GPR_U64(ctx, 4, arg);
             call(site);
             return GPR_U64(ctx, 2);
-        };
-        auto compared = [&](uint64_t mine, uint64_t arg, uint32_t site) -> uint64_t
-        {
-            // Against the recompiled leaf (not the native the table may hold).
-            SET_GPR_U64(ctx, 4, arg);
-            sotc_decomp::callRecompiled(rdram, ctx, runtime, jalTarget(rdram, site), site + 8u, sp);
-            const uint64_t theirs = GPR_U64(ctx, 2);
-            ++checks;
-            if (mine != theirs)
-                ++differ;
-            if ((mine != theirs && differ <= 8u) || checks == 1u || (checks & 0x3FFFFu) == 0u)
-                std::fprintf(stderr, "[grp106c] checks %llu differ %llu%s (site %08x arg %08x: %08x / %08x)\n", (unsigned long long)checks,
-                             (unsigned long long)differ, mine != theirs ? " MISMATCH" : "", site, static_cast<uint32_t>(arg),
-                             static_cast<uint32_t>(mine), static_cast<uint32_t>(theirs));
-            return theirs;
         };
         auto layoutClass = [&](uint64_t obj, uint32_t site) -> uint32_t
         {
@@ -198,7 +169,7 @@ namespace decomp_hot44c
                     mine = target == 0x010F1A58u ? a0 + 0x20u : target == 0x010F1A98u ? a0 + 0x90u : 0u;
                 }
                 if (done)
-                    return __builtin_expect(check, 0) ? static_cast<uint32_t>(compared(sx(mine), obj, site)) : mine;
+                    return mine;
             }
             return static_cast<uint32_t>(guestLeaf(obj, site));
         };
@@ -209,7 +180,7 @@ namespace decomp_hot44c
             {
                 const uint8_t type = rdram[a0 + 8u];
                 const uint32_t mine = (type == 9u || type == 0x16u) ? a0 + 0x90u : 0u;
-                return __builtin_expect(check, 0) ? static_cast<uint32_t>(compared(sx(mine), obj, site)) : mine;
+                return mine;
             }
             return static_cast<uint32_t>(guestLeaf(obj, site));
         };
@@ -219,7 +190,7 @@ namespace decomp_hot44c
             {
                 const uint32_t index = READ16(static_cast<uint32_t>(entry) + 0xEu);
                 const uint64_t mine = index == 0u ? 0u : sx(index * 24u + 0x0021B900u);
-                return __builtin_expect(check, 0) ? compared(mine, entry, site) : mine;
+                return mine;
             }
             return guestLeaf(entry, site);
         };

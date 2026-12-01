@@ -443,7 +443,7 @@ namespace decomp_particles
         // iosGetRandom's [0, 1) from a host generator (xorshift32, 23 bits of mantissa): the particles' jitter
         // and shape 4's random axis no longer step VU0's R register (the game's other random draws get another
         // sequence: random either way).
-        uint32_t g_rndState = 0x2545F491u; // (round S1: at namespace scope, so its check can put it back)
+        uint32_t g_rndState = 0x2545F491u; // (round S1: at namespace scope)
         inline float rndOf(uint32_t &x)
         {
             x ^= x << 13;
@@ -501,7 +501,7 @@ namespace decomp_particles
     uint64_t g_damageCalls = 0, g_damageSkipped = 0;
 
     bool update123(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t p, uint32_t list, uint32_t a2, uint32_t kind, uint32_t params,
-                   uint32_t t1, uint32_t sp0, float &f0out, bool guestRandom)
+                   uint32_t t1, uint32_t sp0, float &f0out)
     {
         const Guest g{rdram, ctx, runtime};
         auto inRam = [](uint32_t a) { return a != 0u && a < PS2_RAM_SIZE - 0x200u && (a & 3u) == 0u; };
@@ -632,10 +632,9 @@ namespace decomp_particles
         if (K[0x11C / 4] != 0u && 0.0f < dt)
         {
             const float j = A[0x118 / 4], half = j * 0.5f;
-            const uint32_t sites[3] = {0x0113D548u, 0x0113D564u, 0x0113D580u};
             for (uint32_t i = 0; i < 3u; ++i)
             {
-                const float r = guestRandom ? g.random(sites[i], sp2) : rnd();
+                const float r = rnd();
                 P[i] += r * j - half;
             }
         }
@@ -712,9 +711,9 @@ namespace decomp_particles
             P[0x9C / 4] = (speed + turn * dt) * f0;
             if (shape == 4u && K[0x174 / 4] != 0u && 0.0f < dt)
             {
-                const float r0 = guestRandom ? g.random(0x0113D150u, sp1) : rnd();
+                const float r0 = rnd();
                 P[0x30 / 4] = A[0x14C / 4] + A[0x150 / 4] * r0;
-                const float r1 = guestRandom ? g.random(0x0113D168u, sp1) : rnd();
+                const float r1 = rnd();
                 f0 = A[0x150 / 4] * r1;
                 P[0x38 / 4] = 0.0f;
                 P[0x3C / 4] = 0.0f;
@@ -885,7 +884,7 @@ namespace decomp_particles
     // One particle's step on the emitter's derived values: update123's statements in its order.
     // kHost (round S5): the step as host code that needs no guest context: P any host copy of the record, the floor /
     // ceiling's reflections by reflectHost, no damage test (S5 defers only emitters whose test is off), no ctx.
-    // The same statements otherwise, so the same bits (SOTC_S5PTCL_CHECK compares them).
+    // The same statements otherwise, so the same bits.
     template <bool kHost>
     __attribute__((always_inline)) inline bool stepT(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const Emitter123 &e, uint32_t p, af *P, float &f0out,
                                                      uint32_t &rs)
@@ -1083,10 +1082,11 @@ namespace decomp_particles
         return stepT<false>(rdram, ctx, runtime, e, p, reinterpret_cast<af *>(rdram + p), f0out, g_rndState);
     }
 
-    // Round S5 (s5_particles.cpp): the host step of a deferred batch. `P` the record (in guest RAM, or a check copy);
+    // Round S5 (s5_particles.cpp): the host step of a deferred batch. `P` the record (in guest RAM);
     // its emitter's values in a local (the record's may_alias stores cannot touch them). The random state is
-    // rsIo: g_rndState (the job owns it while it runs) or the check's own copy.
-    void stepHostRun(uint8_t *rdram, const Emitter123 &eIn, const uint32_t *recs, uint8_t *const *copies, uint32_t n, uint32_t &rsIo)
+    // rsIo: g_rndState (the job owns it while it runs). (The fourth parameter is always null: the signature is
+    // vita_hot_order.ld's.)
+    void stepHostRun(uint8_t *rdram, const Emitter123 &eIn, const uint32_t *recs, uint8_t *const *, uint32_t n, uint32_t &rsIo)
     {
         const Emitter123 e = eIn;
         uint32_t rs = rsIo;
@@ -1094,8 +1094,8 @@ namespace decomp_particles
         for (uint32_t i = 0; i < n; ++i)
         {
             const uint32_t p = recs[i];
-            af *P = copies ? reinterpret_cast<af *>(copies[i]) : reinterpret_cast<af *>(rdram + p);
-            if (i + 1u < n && !copies)
+            af *P = reinterpret_cast<af *>(rdram + p);
+            if (i + 1u < n)
                 __builtin_prefetch(rdram + recs[i + 1u] + 0x40u);
             stepT<true>(rdram, nullptr, nullptr, e, p, P, f0, rs);
         }
@@ -1103,50 +1103,16 @@ namespace decomp_particles
     }
     uint32_t &rndState() { return g_rndState; }
 
-    // SOTC_S1PTCL_CHECK (the step's half): every n-th batched particle also run through update123 on a copy, from the
-    // same random state; the two records compared bit for bit ([s1step] lines).
     inline uint32_t u32At(const uint8_t *rdram, uint32_t a) { return *reinterpret_cast<const au *>(rdram + (a & PS2_RAM_MASK)); }
-    struct Check123
-    {
-        uint64_t n = 0, checks = 0, differ = 0, refused = 0;
-    } g_check123;
-    bool step123Checked(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const Emitter123 &e, uint32_t p, float &f0out, uint32_t every)
-    {
-        Check123 &c = g_check123;
-        // (a particle whose damage test calls the guest is not checked: the call would be made twice)
-        if (!every || ++c.n % every != 0u || p == 0u || p >= PS2_RAM_SIZE - 0x200u ||
-            (u32At(rdram, kDamageOn) != 0u && u32At(rdram, e.a2 + 0xD8u) != 0u && damageWanted(rdram, e.a2)))
-            return step123(rdram, ctx, runtime, e, p, f0out);
-        uint8_t before[0xB0], mine[0xB0];
-        std::memcpy(before, rdram + p, 0xB0u);
-        const uint32_t rs = g_rndState;
-        float fm = 0.0f;
-        const bool did = step123(rdram, ctx, runtime, e, p, fm);
-        std::memcpy(mine, rdram + p, 0xB0u);
-        const uint32_t rsMine = g_rndState;
-        std::memcpy(rdram + p, before, 0xB0u);
-        g_rndState = rs;
-        float fo = 0.0f;
-        const bool did0 = update123(rdram, ctx, runtime, p, e.list, e.a2, e.kind, e.params, e.t1, e.sp0, fo, false);
-        ++c.checks;
-        const bool same = did == did0 && std::memcmp(mine, rdram + p, 0xB0u) == 0 && rsMine == g_rndState && (!did || std::memcmp(&fm, &fo, 4) == 0);
-        if (!same && c.differ++ < 20u)
-            std::fprintf(stderr, "[s1step] particle %08x differs: did %d/%d f0 %g/%g rnd %d\n", p, did, did0, fm, fo, rsMine == g_rndState);
-        if (c.checks % 20000u == 0u)
-            std::fprintf(stderr, "[s1step] %llu particle steps checked, %llu differ\n", (unsigned long long)c.checks, (unsigned long long)c.differ);
-        if (did0)
-            f0out = fo;
-        return did0;
-    }
 
     // The emitter's first n list nodes from `first`: each live one stepped by step123 on a local copy of the emitter's
     // values (a local the particle stores, may_alias floats, cannot touch: the values stay in registers across them),
     // or handed to `fallback` (the original's path). f0 as the original loop leaves it; `last` the last node's link.
-    uint32_t stepRun(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const Emitter123 &eIn, uint32_t first, int32_t n, uint32_t every, float &f0,
+    // (The `every` parameter of s1_particles.h is unused: always 0.)
+    uint32_t stepRun(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const Emitter123 &eIn, uint32_t first, int32_t n, uint32_t, float &f0,
                      Fallback fallback, void *arg, uint32_t &last)
     {
         const Emitter123 e = eIn;
-        static uint64_t dueN = 0;
         uint32_t stepped = 0, p = first, next = 0;
         for (int32_t left = n; left != 0; --left)
         {
@@ -1170,8 +1136,7 @@ namespace decomp_particles
             if (life != 0.0f)
             {
                 float r = life;
-                const bool due = every && (++dueN % every) == 0u;
-                const bool ok = due ? step123Checked(rdram, ctx, runtime, eIn, p, r, 1u) : step123(rdram, ctx, runtime, e, p, r);
+                const bool ok = step123(rdram, ctx, runtime, e, p, r);
                 if (ok)
                 {
                     f0 = r;

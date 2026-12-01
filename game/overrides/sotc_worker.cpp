@@ -1008,11 +1008,11 @@ namespace sotc_worker
         bool wanted()
         {
             // Off with the tools that wrap the table or keep host state per
-            // call (the profiler, the difftest, the call statistics): the
+            // call (the profiler, the call statistics): the
             // worker would run their wrappers beside the game thread.
             static const int v = [] {
                 const char *e = std::getenv("SOTC_WORKER91");
-                if (ps2_diag::env("SOTC_SUBSYS_PROF") || ps2_diag::env("SOTC_DIFFTEST") || ps2_diag::env("SOTC_CALLGUEST_STATS") || ps2_diag::env("SOTC_TRACE_CALLS"))
+                if (ps2_diag::env("SOTC_SUBSYS_PROF") || ps2_diag::env("SOTC_CALLGUEST_STATS") || ps2_diag::env("SOTC_TRACE_CALLS"))
                     return 0;
                 return e ? std::atoi(e) : 1;
             }();

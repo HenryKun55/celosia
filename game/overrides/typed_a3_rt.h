@@ -44,6 +44,5 @@ extern bool g_a3Typed; // the switch a3typed (sotc_decomp::kA3Typed, SOTC_A3TYPE
 #define A3_OUT() ((void)0)
 #endif
 
-// The in-run check (a check build, PS2X_A3_CHECK=1): each adapter call is first compared with the lifted text on the
-// same state (a3_typed_check.cpp); the call itself then runs as usual.
+// A3_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A3_CHK(fn, ...) ((void)0)

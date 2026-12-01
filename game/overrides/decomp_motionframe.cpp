@@ -42,7 +42,6 @@ namespace char122::keys
     bool intKeys(const uint8_t *rdram, uint32_t formats, uint32_t chans, int32_t n, uint32_t frame, float *tmp, uint64_t &v0);
     bool intKeysC1(const uint8_t *rdram, const PS2Runtime *runtime, uint32_t header, uint32_t formats, uint32_t chans, int32_t n, uint32_t frame, float *tmp,
                    uint64_t &v0);
-    void intKeysCheck(const uint8_t *rdram, uint32_t out, const float *tmp, int32_t n);
 }
 
 namespace decomp_motionframe
@@ -293,25 +292,17 @@ namespace decomp_motionframe
         const uint64_t frame = GPR_U64(ctx, 6);
         // Round 136 (SOTC_KEY136, A/B key136): the keys decoded as host code (round 122's decodeKey, as keys122 does a
         // float frame with no fraction) instead of a curveEval guest call a channel; v0 / v1 as the loop leaves them.
-        // SOTC_KEY136_CHECK=1: every 16th call the old loop runs after the decode and its keys are compared ([key136c]).
         float tmp136[256 * 4];
-        bool check136 = false;
         if (s2 <= 256 && (out & 0xFu) == 0u && out >= 0x1000u && out + static_cast<uint32_t>(s2) * 16u <= PS2_RAM_SIZE && sotc_decomp::switchOn(sotc_decomp::kKey136))
         {
             uint64_t v0 = 0;
             // Round C1 (SOTC_C1KEYS): through the motion's host rows when on (intKeysC1 falls back to intKeys itself).
             if (char122::keys::intKeysC1(rdram, runtime, header, formats, r.u32(header + 0x10u), static_cast<int32_t>(s2), static_cast<uint32_t>(frame), tmp136, v0))
             {
-                static const bool chk = [] { const char *e = ps2_diag::env("SOTC_KEY136_CHECK"); return e && std::atoi(e) != 0; }();
-                static uint64_t n136 = 0;
-                if (!chk || (++n136 % 16u) != 0u)
-                {
-                    std::memcpy(rdram + out, tmp136, static_cast<size_t>(s2) * 16u);
-                    SET_GPR_U64(ctx, 2, v0);
-                    SET_GPR_U64(ctx, 3, 0u);
-                    return returnTo(ctx);
-                }
-                check136 = true;
+                std::memcpy(rdram + out, tmp136, static_cast<size_t>(s2) * 16u);
+                SET_GPR_U64(ctx, 2, v0);
+                SET_GPR_U64(ctx, 3, 0u);
+                return returnTo(ctx);
             }
         }
         // a do-while: blez tested the low word, the loop's slt the whole registers
@@ -328,8 +319,6 @@ namespace decomp_motionframe
             if (more)
                 formats = r.u32(header + 8u);
         }
-        if (check136)
-            char122::keys::intKeysCheck(rdram, out, tmp136, static_cast<int32_t>(s2));
         SET_GPR_U32(ctx, 29, sp0);
         SET_GPR_U32(ctx, 31, ra0);
         returnTo(ctx);
@@ -544,7 +533,7 @@ SOTC_DECOMP_FUNCTION(0x010B7158u, getMotionFloatFrameWithLimitCaribration, decom
 // (copied below as d3Key: the same host float operations in the same order, the same round 141 prefetch notes), two keys
 // blended by keys122's blend (the same NEON operations: the dot's pairwise sum, the vmul / vmla), into a per-lane host
 // buffer, then copied out. The adapter leaves what keys122 leaves: f0 = k (frac 0) or 1 - frac, v0 = n << 4. Gates at
-// the entry (the old body): keys122 / SOTC_MOTION off, keys122's log / check, round C1's rows (c1keys / p1chara on the
+// the entry (the old body): keys122 / SOTC_MOTION off, keys122's log, round C1's rows (c1keys / p1chara on the
 // game thread), S3's key split (SOTC_S3CHARA_JOBS) or timing (SOTC_S3CHARA_LOG). A call keys122 refuses (a range, a
 // format decodeKey does not know: nothing written but the host buffer) runs the old body's floatFrameOld, as it does.
 #include "sotc_pf141.h"
@@ -554,7 +543,6 @@ SOTC_DECOMP_FUNCTION(0x010B7158u, getMotionFloatFrameWithLimitCaribration, decom
 namespace char122
 {
     int logEvery();
-    int checkEvery();
 }
 namespace s3chara
 {
@@ -727,11 +715,11 @@ namespace decomp_motionframe
         return true;
     }
 
-    // keys122's default state (else the old body): its switch, SOTC_MOTION, no log / check, no C1 rows, no S3 split / timing.
+    // keys122's default state (else the old body): its switch, SOTC_MOTION, no log, no C1 rows, no S3 split / timing.
     inline bool d3KeysDefault(const PS2Runtime *runtime)
     {
         const int lane = sotc_decomp::lane(runtime);
-        return sotc_decomp::switchOn(sotc_decomp::kKeys122) && sotc_decomp::motionOn() && char122::logEvery() <= 0 && char122::checkEvery() <= 0 &&
+        return sotc_decomp::switchOn(sotc_decomp::kKeys122) && sotc_decomp::motionOn() && char122::logEvery() <= 0 &&
                !((sotc_decomp::switchOn(sotc_decomp::kC1Keys) || sotc_decomp::p1charaOn()) && lane == 0) && !s3chara::timing() &&
                !(lane == 0 && s3chara::on() && s3chara::jobsOn());
     }

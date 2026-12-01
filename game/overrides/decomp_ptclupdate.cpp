@@ -7,7 +7,7 @@
 // types 2 / 3, the wind, each live particle's step (particleUpdate,
 // decomp_particles.cpp, called straight), new particles from the free
 // list). Each calls the next straight when the function table holds it
-// (else through the table: a difftest check, SOTC_DECOMP_SKIP, a profiler
+// (else through the table: SOTC_DECOMP_SKIP, a profiler
 // probe); the rest stay guest calls with the original's frame and
 // callee-saved registers (strcmp, 01141090 / 011410D0 / 01141150 /
 // 01141230 / 01141400 / 01141080, the parameter blend, the wind, the
@@ -37,13 +37,12 @@ namespace decomp_particles
 {
     void particleUpdate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     bool update123(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t p, uint32_t list, uint32_t a2, uint32_t kind, uint32_t params,
-                   uint32_t t1, uint32_t sp0, float &f0out, bool guestRandom = false);
+                   uint32_t t1, uint32_t sp0, float &f0out);
     bool damageWanted(const uint8_t *rdram, uint32_t a2);
     extern uint64_t g_damageCalls, g_damageSkipped;
 }
 #include "s1_particles.h" // round S1: the emitter's particle step as one batch
 #include "s5_particles.h" // round S5: the batch on a worker
-#include "a9sweep.h"
 #include "d1_native.h"
 namespace decomp_hot47e
 {
@@ -314,104 +313,6 @@ namespace decomp_ptclupdate
         // 01141400 (a0 E, a1 the kind): kinds +0x104 == 1 / 2 call further
         // down: true when there is nothing to do.
         inline bool kindIdle(const Mem &m, uint32_t K) { return m.u32(K + 0x104u) - 1u > 1u; }
-
-        // SOTC_LEAF117_CHECK=<n>: every n-th emitter frame each native leaf
-        // is run, its result kept, the state put back, the guest call run
-        // from the same state, and the two compared (the emitter's 0x200
-        // bytes or the blend's 0x160-byte block, f0 - f7, the condition bit,
-        // vf8 / vf10 / vf14 - vf17 / ACC); the guest's result goes on.
-        // [leaf117c] every 2000 checks and at each difference (first 20).
-        struct Snap
-        {
-            uint8_t block[0x200];
-            uint32_t at = 0, len = 0, fcr = 0;
-            float f[8];
-            __m128 vf[6], acc;
-            void take(const Mem &m, const R5900Context *ctx, uint32_t a, uint32_t n)
-            {
-                at = a;
-                len = n;
-                std::memcpy(block, m.p(a), n);
-                std::memcpy(f, ctx->f, sizeof f);
-                fcr = ctx->fcr31 & 0x800000u;
-                const int idx[6] = {8, 10, 14, 15, 16, 17};
-                for (int i = 0; i < 6; ++i)
-                    vf[i] = ctx->vu0_vf[idx[i]];
-                acc = ctx->vu0_acc;
-            }
-            void put(const Mem &m, R5900Context *ctx) const
-            {
-                std::memcpy(m.p(at), block, len);
-                std::memcpy(ctx->f, f, sizeof f);
-                ctx->fcr31 = (ctx->fcr31 & ~0x800000u) | fcr;
-                const int idx[6] = {8, 10, 14, 15, 16, 17};
-                for (int i = 0; i < 6; ++i)
-                    ctx->vu0_vf[idx[i]] = vf[i];
-                ctx->vu0_acc = acc;
-            }
-        };
-        struct Check
-        {
-            int every = -1;
-            uint64_t frames = 0, checks = 0, differ = 0;
-            uint64_t perLeaf[5] = {}, perDiffer[5] = {};
-        };
-        inline Check &check()
-        {
-            static Check c;
-            if (c.every < 0)
-                c.every = ps2_diag::env("SOTC_LEAF117_CHECK") ? std::atoi(ps2_diag::env("SOTC_LEAF117_CHECK")) : 0;
-            return c;
-        }
-        inline bool due()
-        {
-            Check &c = check();
-            return c.every > 0 && ++c.frames % static_cast<uint64_t>(c.every) == 0u;
-        }
-        // native: runs the leaf natively (false: it did not, nothing to compare); guest: the guest call.
-        template <class N, class Gc>
-        inline void compare(int leaf, const Mem &m, R5900Context *ctx, uint32_t at, uint32_t len, bool vu, N native, Gc guest)
-        {
-            static const char *const names[5] = {"keepFrame", "distanceFade", "lodIndex", "blend", "-"};
-            static Snap before, a, b; // (static: no 16-aligned objects on the stack)
-            before.take(m, ctx, at, len);
-            const bool did = native();
-            a.take(m, ctx, at, len);
-            before.put(m, ctx);
-            guest();
-            if (!did)
-                return;
-            b.take(m, ctx, at, len);
-            Check &c = check();
-            ++c.checks;
-            ++c.perLeaf[leaf];
-            bool same = std::memcmp(a.block, b.block, len) == 0 && A9_MEMEQ(a.f, b.f, sizeof a.f) && a.fcr == b.fcr;
-            if (vu)
-                same = same && A9_MEMEQ(a.vf, b.vf, sizeof a.vf) && A9_MEMEQ(&a.acc, &b.acc, sizeof a.acc);
-            if (!same)
-            {
-                ++c.perDiffer[leaf];
-                if (c.differ++ < 20u)
-                {
-                    uint32_t first = len;
-                    for (uint32_t i = 0; i < len; ++i)
-                        if (a.block[i] != b.block[i])
-                        {
-                            first = i;
-                            break;
-                        }
-                    std::fprintf(stderr, "[leaf117c] DIFFERS %s at %08x: first byte +%x, f %d, c %d, vu %d (f0 %08x / %08x f1 %08x / %08x)\n", names[leaf], at, first,
-                                 A9_MEMEQ(a.f, b.f, sizeof a.f) ? 0 : 1, a.fcr == b.fcr ? 0 : 1,
-                                 vu && (!A9_MEMEQ(a.vf, b.vf, sizeof a.vf) || !A9_MEMEQ(&a.acc, &b.acc, sizeof a.acc)) ? 1 : 0, fbits(a.f[0]),
-                                 fbits(b.f[0]), fbits(a.f[1]), fbits(b.f[1]));
-                }
-            }
-            if (c.checks % 2000u == 0u)
-                std::fprintf(stderr, "[leaf117c] %llu checks, %llu differ (keepFrame %llu/%llu, distanceFade %llu/%llu, lodIndex %llu/%llu, blend %llu/%llu)\n",
-                             (unsigned long long)c.checks, (unsigned long long)c.differ, (unsigned long long)c.perLeaf[0], (unsigned long long)c.perDiffer[0],
-                             (unsigned long long)c.perLeaf[1], (unsigned long long)c.perDiffer[1], (unsigned long long)c.perLeaf[2],
-                             (unsigned long long)c.perDiffer[2], (unsigned long long)c.perLeaf[3], (unsigned long long)c.perDiffer[3]);
-        }
     }
 
     // Runs recompiled code until it returns to ra with sp: what
@@ -671,53 +572,6 @@ namespace decomp_ptclupdate
     // record (+0x1c the particle count wanted), a2 its kind K (+0 type, +0x10
     // the generation mode), a3 the blend parameters P (0113B610's frame), t0
     // 1: new particles this frame. v0 1 when the emitter is done.
-    // Round 123's check (SOTC_PTCL123_CHECK=1): the host step against the original, per float field: the largest
-    // relative difference and the count of fields over 1e-4 relative (and 1e-5 absolute), every 600 frames.
-    A9S_HOIST(bool, a9s_decomp_ptclupdate_on_675, [] { const char *e = ps2_diag::env("SOTC_PTCL123_CHECK"); return e && e[0] == '1'; }()); // round A9 sweep (a9sweep.h)
-    inline bool check123()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_decomp_ptclupdate_on_675, bool, [] { const char *e = ps2_diag::env("SOTC_PTCL123_CHECK"); return e && e[0] == '1'; }());
-    }
-    struct Check123
-    {
-        uint64_t n = 0, fields = 0, over = 0, ints = 0, frame = 0;
-        double maxRel = 0.0;
-        int worst = -1;
-    } g_c123;
-    inline void note123(const uint8_t *host, const uint8_t *orig)
-    {
-        Check123 &c = g_c123;
-        ++c.n;
-        for (int i = 0; i < 0xB0 / 4; ++i)
-        {
-            if (i == 0xA4 / 4 || i == 0xA8 / 4)
-            {
-                c.ints += !A9_MEMEQ(host + i * 4, orig + i * 4, 4);
-                continue;
-            }
-            float a, b;
-            std::memcpy(&a, host + i * 4, 4);
-            std::memcpy(&b, orig + i * 4, 4);
-            ++c.fields;
-            const double d = std::fabs((double)a - (double)b), r = d / std::max(1e-6, std::fabs((double)b));
-            if (d > 1e-5 && r > 1e-4)
-                ++c.over;
-            if (d > 1e-5 && r > c.maxRel)
-            {
-                c.maxRel = r;
-                c.worst = i * 4;
-            }
-        }
-        if (sotc_decomp::g_gameFrame >= c.frame + 600u)
-        {
-            c.frame = sotc_decomp::g_gameFrame;
-            std::fprintf(stderr, "[ptcl123c] frame %llu: particles %llu fields %llu over 1e-4 rel %llu (max rel %.3g at +0x%x) links differ %llu\n",
-                         (unsigned long long)c.frame, (unsigned long long)c.n, (unsigned long long)c.fields, (unsigned long long)c.over, c.maxRel, c.worst,
-                         (unsigned long long)c.ints);
-        }
-    }
-
-    A9S_HOIST(uint32_t, a9s_decomp_ptclupdate_s1Every_1249, [] { const char *v = ps2_diag::env("SOTC_S1PTCL_CHECK"); return v ? static_cast<uint32_t>(std::strtoul(v, nullptr, 10)) : 0u; }()); // round A9 sweep (a9sweep.h)
     void step(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         G g(rdram, ctx, runtime);
@@ -1248,10 +1102,9 @@ namespace decomp_ptclupdate
             const float zero = 0.0f;
             (count ? f20 : f21) = zero;
             const bool p123 = sotc_decomp::switchOn(sotc_decomp::kPtcl123);
-            // Round S1: the emitter's per-frame values derived once for its particles (not with round 123's check).
-            const uint32_t s1Every = A9S_VAL(::a9sweep::on(), a9s_decomp_ptclupdate_s1Every_1249, uint32_t, [] { const char *v = ps2_diag::env("SOTC_S1PTCL_CHECK"); return v ? static_cast<uint32_t>(std::strtoul(v, nullptr, 10)) : 0u; }());
+            // Round S1: the emitter's per-frame values derived once for its particles.
             decomp_particles::Emitter123 e123;
-            const bool s1 = p123 && sotc_decomp::switchOn(sotc_decomp::kS1Ptcl) && !check123() &&
+            const bool s1 = p123 && sotc_decomp::switchOn(sotc_decomp::kS1Ptcl) &&
                             decomp_particles::prep123(rdram, ctx, runtime, E, Mr, K, P, sp + 0x10u, sp, e123);
             const uint64_t t123 = st.on ? coll115t::nowUs() : 0u;
             struct Done
@@ -1299,7 +1152,7 @@ namespace decomp_ptclupdate
                 if (!s5)
                     s5ptcl::beforeInlineStep();
                 const uint32_t stepped = s5 ? s5ptcl::deferRun(rdram, ctx, runtime, e123, a0, n, f0, fbThunk, &fallback, last)
-                                            : decomp_particles::stepRun(rdram, ctx, runtime, e123, a0, n, s1Every, f0, fbThunk, &fallback, last);
+                                            : decomp_particles::stepRun(rdram, ctx, runtime, e123, a0, n, 0u, f0, fbThunk, &fallback, last);
                 st.h123 += st.on ? stepped : 0u;
                 if (count)
                     s3 += stepped;
@@ -1315,39 +1168,6 @@ namespace decomp_ptclupdate
                 if (!FPU_C_EQ_S(f0, zero))
                 {
                     // Round 123 (SOTC_PTCL123): the step in plain host floats, no call frame (v0 0 as the original's).
-                    if (p123 && __builtin_expect(check123(), 0) && !decomp_particles::damageWanted(rdram, Mr) && inRam(a0, 0xB0u))
-                    {
-                        // SOTC_PTCL123_CHECK=1: the host step on the record, kept aside; the original from the same
-                        // record is the answer used; the two compared field by field ([ptcl123c]).
-                        uint8_t before[0xB0], host[0xB0];
-                        std::memcpy(before, m.p(a0), 0xB0u);
-                        regs();
-                        float r0 = f0;
-                        // (VU0's R kept: the host step draws the jitter from the guest generator here, and the
-                        // original then draws the same numbers)
-                        const __m128 r = ctx->vu0_r;
-                        const bool did = decomp_particles::update123(rdram, ctx, runtime, a0, E, Mr, K, P, sp + 0x10u, sp, r0, true);
-                        ctx->vu0_r = r;
-                        std::memcpy(host, m.p(a0), 0xB0u);
-                        std::memcpy(m.p(a0), before, 0xB0u);
-                        g.a(4, a0);
-                        g.a(5, E);
-                        g.a(6, Mr);
-                        g.a(7, K);
-                        g.a(8, P);
-                        g.a(9, sp + 0x10u);
-                        regs();
-                        ctx->f[0] = f0;
-                        g.callNative(&decomp_particles::particleUpdate, kUpdate, site, sp);
-                        f0 = ctx->f[0];
-                        if (count && g.v0() == 0u)
-                            ++s3;
-                        if (did)
-                            note123(host, m.p(a0));
-                        s0 = static_cast<uint64_t>(static_cast<int64_t>(left - 1));
-                        a0 = static_cast<uint32_t>(s2);
-                        continue;
-                    }
                     if (p123)
                     {
                         regs();
@@ -1655,7 +1475,6 @@ namespace decomp_ptclupdate
         m.put32(0x0118CFE8u, stepPtr);
         m.put32(E + 0x198u, 0u);
         const bool l117 = sotc_decomp::leaf117On();
-        const bool chk117 = l117 && leaf117::due();
         auto keepGuest = [&]
         {
             g.a(4, E);
@@ -1664,9 +1483,7 @@ namespace decomp_ptclupdate
             g.call(0x0113AEF8u, 0x0113B6C0u, sp);
         };
         auto keepNative = [&]() -> bool { return leaf117::keepFrame(m, ctx, E) || leaf117::keepNode(g, E, Mr, sp); };
-        if (chk117)
-            leaf117::compare(0, m, ctx, E, 0x200u, true, keepNative, keepGuest);
-        else if (!(l117 && keepNative()))
+        if (!(l117 && keepNative()))
             keepGuest();
         s0 = E + 0x10u;
         regs();
@@ -1839,20 +1656,12 @@ namespace decomp_ptclupdate
             g.a(5, Mr);
             g.call(0x01141150u, 0x0113B7DCu, sp);
         };
-        if (chk117)
-        {
-            leaf117::compare(1, m, ctx, E, 0x200u, false, [&] { leaf117::distanceFade(m, ctx, E, Mr); return true; }, fadeGuest);
-            leaf117::compare(2, m, ctx, E, 0x200u, true, [&] { return leaf117::lodIndex(m, ctx, E, Mr); }, lodGuest);
-        }
+        if (l117)
+            leaf117::distanceFade(m, ctx, E, Mr);
         else
-        {
-            if (l117)
-                leaf117::distanceFade(m, ctx, E, Mr);
-            else
-                fadeGuest();
-            if (!(l117 && leaf117::lodIndex(m, ctx, E, Mr)))
-                lodGuest();
-        }
+            fadeGuest();
+        if (!(l117 && leaf117::lodIndex(m, ctx, E, Mr)))
+            lodGuest();
         // The effect's LOD record (+0xd4 + 0x1bc x E+0x118): the near / far planes.
         s0 = m.u32(Mr + 0xD4u) + m.u32(E + 0x118u) * 0x1BCu;
         const uint32_t R = static_cast<uint32_t>(s0);
@@ -1894,27 +1703,7 @@ namespace decomp_ptclupdate
         ctx->f[12] = m.f32(E + 0x16Cu);
         g.a(5, Mr);
         g.a(6, A2);
-        if (chk117)
-        {
-            // The blend with its leaves inline, then with the guest leaves (the switch off for that call).
-            const uint64_t a4 = GPR_U64(ctx, 4), a5 = GPR_U64(ctx, 5), a6 = GPR_U64(ctx, 6), a7 = GPR_U64(ctx, 7);
-            const float f12 = ctx->f[12];
-            leaf117::compare(3, m, ctx, sp, 0x160u, false,
-                             [&]
-                             {
-                                 g.callNative(&decomp_hot47e::blend, 0x01144F68u, 0x0113B8D4u, sp);
-                                 return true;
-                             },
-                             [&]
-                             {
-                                 g.a64(4, a4), g.a64(5, a5), g.a64(6, a6), g.a64(7, a7);
-                                 ctx->f[12] = f12;
-                                 sotc_decomp::setSwitch(sotc_decomp::kLeaf117, false);
-                                 g.callNative(&decomp_hot47e::blend, 0x01144F68u, 0x0113B8D4u, sp);
-                                 sotc_decomp::setSwitch(sotc_decomp::kLeaf117, true);
-                             });
-        }
-        else if (l117)
+        if (l117)
             g.callNative(&decomp_hot47e::blend, 0x01144F68u, 0x0113B8D4u, sp);
         else
             g.call(0x01144F68u, 0x0113B8D4u, sp);
@@ -2700,10 +2489,9 @@ namespace decomp_ptclupdate
             const float zero = 0.0f;
             (count ? f20 : f21) = zero;
             const bool p123 = sotc_decomp::switchOn(sotc_decomp::kPtcl123);
-            // Round S1: the emitter's per-frame values derived once for its particles (not with round 123's check).
-            const uint32_t s1Every = A9S_VAL(::a9sweep::on(), a9s_decomp_ptclupdate_s1Every_1249, uint32_t, [] { const char *v = ps2_diag::env("SOTC_S1PTCL_CHECK"); return v ? static_cast<uint32_t>(std::strtoul(v, nullptr, 10)) : 0u; }());
+            // Round S1: the emitter's per-frame values derived once for its particles.
             decomp_particles::Emitter123 e123;
-            const bool s1 = p123 && sotc_decomp::switchOn(sotc_decomp::kS1Ptcl) && !check123() &&
+            const bool s1 = p123 && sotc_decomp::switchOn(sotc_decomp::kS1Ptcl) &&
                             decomp_particles::prep123(rdram, ctx, runtime, E, Mr, K, P, sp + 0x10u, sp, e123);
             const uint64_t t123 = st.on ? coll115t::nowUs() : 0u;
             struct Done
@@ -2751,7 +2539,7 @@ namespace decomp_ptclupdate
                 if (!s5)
                     s5ptcl::beforeInlineStep();
                 const uint32_t stepped = s5 ? s5ptcl::deferRun(rdram, ctx, runtime, e123, a0, n, f0, fbThunk, &fallback, last)
-                                            : decomp_particles::stepRun(rdram, ctx, runtime, e123, a0, n, s1Every, f0, fbThunk, &fallback, last);
+                                            : decomp_particles::stepRun(rdram, ctx, runtime, e123, a0, n, 0u, f0, fbThunk, &fallback, last);
                 st.h123 += st.on ? stepped : 0u;
                 if (count)
                     s3 += stepped;
@@ -2767,39 +2555,6 @@ namespace decomp_ptclupdate
                 if (!d1::eq(f0, zero))
                 {
                     // Round 123 (SOTC_PTCL123): the step in plain host floats, no call frame (v0 0 as the original's).
-                    if (p123 && __builtin_expect(check123(), 0) && !decomp_particles::damageWanted(rdram, Mr) && inRam(a0, 0xB0u))
-                    {
-                        // SOTC_PTCL123_CHECK=1: the host step on the record, kept aside; the original from the same
-                        // record is the answer used; the two compared field by field ([ptcl123c]).
-                        uint8_t before[0xB0], host[0xB0];
-                        std::memcpy(before, m.p(a0), 0xB0u);
-                        regs();
-                        float r0 = f0;
-                        // (VU0's R kept: the host step draws the jitter from the guest generator here, and the
-                        // original then draws the same numbers)
-                        const __m128 r = ctx->vu0_r;
-                        const bool did = decomp_particles::update123(rdram, ctx, runtime, a0, E, Mr, K, P, sp + 0x10u, sp, r0, true);
-                        ctx->vu0_r = r;
-                        std::memcpy(host, m.p(a0), 0xB0u);
-                        std::memcpy(m.p(a0), before, 0xB0u);
-                        g.a(4, a0);
-                        g.a(5, E);
-                        g.a(6, Mr);
-                        g.a(7, K);
-                        g.a(8, P);
-                        g.a(9, sp + 0x10u);
-                        regs();
-                        ctx->f[0] = f0;
-                        g.callNative(&decomp_particles::particleUpdate, kUpdate, site, sp);
-                        f0 = ctx->f[0];
-                        if (count && g.v0() == 0u)
-                            ++s3;
-                        if (did)
-                            note123(host, m.p(a0));
-                        s0 = static_cast<uint64_t>(static_cast<int64_t>(left - 1));
-                        a0 = static_cast<uint32_t>(s2);
-                        continue;
-                    }
                     if (p123)
                     {
                         regs();
@@ -3109,7 +2864,6 @@ namespace decomp_ptclupdate
         m.put32(0x0118CFE8u, stepPtr);
         m.put32(E + 0x198u, 0u);
         const bool l117 = sotc_decomp::leaf117On();
-        const bool chk117 = l117 && leaf117::due();
         auto keepGuest = [&]
         {
             g.a(4, E);
@@ -3118,9 +2872,7 @@ namespace decomp_ptclupdate
             g.call(0x0113AEF8u, 0x0113B6C0u, sp);
         };
         auto keepNative = [&]() -> bool { return leaf117::keepFrame(m, ctx, E) || leaf117::keepNode(g, E, Mr, sp); };
-        if (chk117)
-            leaf117::compare(0, m, ctx, E, 0x200u, true, keepNative, keepGuest);
-        else if (!(l117 && keepNative()))
+        if (!(l117 && keepNative()))
             keepGuest();
         s0 = E + 0x10u;
         regs();
@@ -3290,20 +3042,12 @@ namespace decomp_ptclupdate
             g.a(5, Mr);
             g.call(0x01141150u, 0x0113B7DCu, sp);
         };
-        if (chk117)
-        {
-            leaf117::compare(1, m, ctx, E, 0x200u, false, [&] { leaf117::distanceFade(m, ctx, E, Mr); return true; }, fadeGuest);
-            leaf117::compare(2, m, ctx, E, 0x200u, true, [&] { return leaf117::lodIndex(m, ctx, E, Mr); }, lodGuest);
-        }
+        if (l117)
+            leaf117::distanceFade(m, ctx, E, Mr);
         else
-        {
-            if (l117)
-                leaf117::distanceFade(m, ctx, E, Mr);
-            else
-                fadeGuest();
-            if (!(l117 && leaf117::lodIndex(m, ctx, E, Mr)))
-                lodGuest();
-        }
+            fadeGuest();
+        if (!(l117 && leaf117::lodIndex(m, ctx, E, Mr)))
+            lodGuest();
         // The effect's LOD record (+0xd4 + 0x1bc x E+0x118): the near / far planes.
         s0 = m.u32(Mr + 0xD4u) + m.u32(E + 0x118u) * 0x1BCu;
         const uint32_t R = static_cast<uint32_t>(s0);
@@ -3345,27 +3089,7 @@ namespace decomp_ptclupdate
         ctx->f[12] = m.f32(E + 0x16Cu);
         g.a(5, Mr);
         g.a(6, A2);
-        if (chk117)
-        {
-            // The blend with its leaves inline, then with the guest leaves (the switch off for that call).
-            const uint64_t a4 = GPR_U64(ctx, 4), a5 = GPR_U64(ctx, 5), a6 = GPR_U64(ctx, 6), a7 = GPR_U64(ctx, 7);
-            const float f12 = ctx->f[12];
-            leaf117::compare(3, m, ctx, sp, 0x160u, false,
-                             [&]
-                             {
-                                 g.callNative(&decomp_hot47e::blendSw, 0x01144F68u, 0x0113B8D4u, sp);
-                                 return true;
-                             },
-                             [&]
-                             {
-                                 g.a64(4, a4), g.a64(5, a5), g.a64(6, a6), g.a64(7, a7);
-                                 ctx->f[12] = f12;
-                                 sotc_decomp::setSwitch(sotc_decomp::kLeaf117, false);
-                                 g.callNative(&decomp_hot47e::blendSw, 0x01144F68u, 0x0113B8D4u, sp);
-                                 sotc_decomp::setSwitch(sotc_decomp::kLeaf117, true);
-                             });
-        }
-        else if (l117)
+        if (l117)
             g.callNative(&decomp_hot47e::blendSw, 0x01144F68u, 0x0113B8D4u, sp);
         else
             g.call(0x01144F68u, 0x0113B8D4u, sp);

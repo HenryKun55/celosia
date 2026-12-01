@@ -60,6 +60,5 @@ namespace a2
 #define A2_SLOT(addr, known) (g_ps2N4Mask == 0u && PS2_GUEST_FN(addr) == &known)
 
 
-// The in-run check (a check build, PS2X_A2_CHECK=1): each adapter call is first compared with the lifted text on the
-// same state (a2_typed_check.cpp); the call itself then runs as usual.
+// A2_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A2_CHK(fn, ...) ((void)0)

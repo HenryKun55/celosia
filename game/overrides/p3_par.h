@@ -1,6 +1,5 @@
 // Round P3 (SOTC_P3PAR, A/B `p3par`, kP3Par; off by default): the heap's garbage moves stop waiting for the deferred kick
-// pass. Code: sotc_native.cpp (hookjobs: p3Partial, p3KickStart, the check; skinAtKickCore), sotc_overrides.cpp
-// (copyViaSpr's after-move call). Docs: docs/perf_p3.md.
+// pass. Code: sotc_native.cpp (hookjobs: p3Partial, p3KickStart; skinAtKickCore). Docs: docs/perf_p3.md.
 //
 // What runs in parallel. Round 34 (SOTC_KICK_DEFER) hands the display list kick's skinned pass (skinAtKick: each skinned
 // instance's bone palette as the kick's DMA reads it, a draw posed again / its GPU palette rewritten when it changed
@@ -26,13 +25,7 @@
 // serial) and the logic after it touch none of what the pass reads; round 34 already runs the pass beside that logic in
 // every frame without a move. So guest memory, the game's registers and the draws are the same with p3par on or off.
 //
-// SOTC_P3PAR_CHECK=1 (any build): (a) every kick job's inputs are copied at its start (records, the VU picture, the job's
-// palettes) and its outputs hashed (each rewritten frame palette, each posed mesh); for every kick job a move did not
-// wait for, the pass is run again at the join that ends it, alone, on the copies, into a dry sink (hashes only, nothing
-// drawn), and the two hashes compared; (b) readChainPalette calls made by a kick job a move did not wait for are counted
-// (must be 0); (c) every SOTC_P3PAR_RAMCHECK-th such move (default 16; 0 off) main RAM is copied before the move, the move
-// applied to the copy, and the copy compared with main RAM word for word right after the move (another thread's write in
-// the window would show). SOTC_P3PAR_LOG=<frames> (default 600 when on or checking): `[p3par]` lines.
+// SOTC_P3PAR_LOG=<frames> (default 600 when on): `[p3par]` lines.
 #pragma once
 
 #include <cstdint>
@@ -50,7 +43,5 @@ namespace p3par
         uint64_t partialUs = 0;     // the game thread's wait in the elided moves (the jobs before the kick, the kick's start)
         uint64_t kicksFlagged = 0;  // kick jobs handed over with p3par on
         uint64_t moveUsOn = 0, moveUsOff = 0, framesOn = 0, framesOff = 0; // the move joins' wait (frame timing on) by p3par's state
-        // The check (SOTC_P3PAR_CHECK).
-        uint64_t checked = 0, checkedElided = 0, differ = 0, reads = 0, ramChecks = 0, ramWordsDiffer = 0, ramChecksDiffer = 0, missed = 0;
     };
 }

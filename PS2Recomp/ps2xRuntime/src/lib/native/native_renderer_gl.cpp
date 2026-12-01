@@ -79,14 +79,14 @@ namespace native_renderer
 {
     // Round S9 (game/overrides/s9rt.h, part kEvict; sotc_native sets it each frame): GlBackend::evictKept's heap-only
     // pressure pass over the textures alone (no mesh can go in that pass). Counts for the [s9rt] log: full passes,
-    // textures-only passes, passes checked against the full candidate list (SOTC_S9RT_CHECK), differ, evicted.
-    bool g_s9Evict = false, g_s9Check = false;
+    // textures-only passes, (2, 3: unused since round Z1b deleted the check), evicted.
+    bool g_s9Evict = false;
     uint64_t g_s9Stats[5] = {};
     // Round Z4 (game/overrides/z4_sync.h; sotc_native sets them at the first frame change): the [gl:mem] line's walks and
     // print on the render thread (logMemory), the textures-only pressure pass's walk skipped when no texture lives in the
-    // newlib heap (evictKept), and their check. Counts: passes without the walk, of them with a heap texture found by the
-    // check's walk (must stay 0), memory lines handed over, walks compared (the check), differ.
-    bool g_z4Mem = false, g_z4Check = false;
+    // newlib heap (evictKept). Counts: passes without the walk, (1: unused since round Z1b deleted the check), memory lines
+    // handed over, (3, 4: unused).
+    bool g_z4Mem = false;
     uint64_t g_z4Stats[5] = {};
 }
 
@@ -2147,31 +2147,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         uint64_t sourceBytes = 0;   // round 118: the pools' RAM sources (spares included)
         std::vector<std::pair<int, uint8_t *>> sourceSpares; // round 118: blocks of pools let go
         uint32_t ramCopies118 = 0;  // round 118: run copy / compaction spans copied from RAM sources this frame
-        // Round 118 (SOTC_RUNSRC118_CHECK=1, a test: it reads GPU memory): each
-        // span read from a RAM source compared with the pool's own bytes.
-        uint64_t checkSpans118 = 0, checkBytes118 = 0, checkDiffer118 = 0;
-        void sourceCheck118(const Pool &p, uint32_t first, size_t bytes)
-        {
-            static const bool on = ps2_diag::env("SOTC_RUNSRC118_CHECK") && std::atoi(ps2_diag::env("SOTC_RUNSRC118_CHECK")) != 0;
-            if (!on || !p.mapped || !p.source)
-                return;
-            const size_t at = static_cast<size_t>(first) * sizeof(native_renderer::Vertex);
-            ++checkSpans118;
-            checkBytes118 += bytes;
-            checkDiffer118 += std::memcmp(p.mapped + at, p.source + at, bytes) != 0 ? 1u : 0u;
-        }
         std::vector<std::pair<uint32_t, uint32_t>> planRanges; // scratch: a run's (first, count)
         void planFrame();
-        // Round 116 (SOTC_FAT116_CHECK=<n>): every n-th frame the plan made
-        // again without fat116's two short cuts (the texture looked up for
-        // every member, every member compared in full) and compared with it
-        // field by field ([fat116] every 600 frames).
-        bool shareOff = false;
-        struct
-        {
-            uint64_t frames = 0, members = 0, records = 0, differ = 0, leaders = 0;
-        } fat116Stats;
-        void fat116Check();
         void mergeStats();
         struct SortKey87
         {
@@ -2205,7 +2182,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         struct
         {
             uint64_t frames = 0, draws = 0, calls = 0, merged = 0, ranges = 0, indexed = 0, noDiscard = 0, bufferSwitches = 0;
-            uint64_t progOff = 0, progZero = 0; // SOTC_GL_PROG_CHECK=1: draws with another GL program bound than the cache says / none
             uint64_t alphaSecond = 0; // the alpha test's second passes (round 38)
             uint64_t cut = 0, cutDepth = 0, soft = 0; // round 75: GL calls with discard (with depth writes), through the SOFT programs
             uint64_t vertsCut = 0, vertsSoft = 0, vertsMain = 0, vertsPlain = 0, mainKind[6] = {}, cutWhy[6] = {}, guarded = 0, guardOff = 0; // round 75: vertices by program kind; the full program's draws by textured
@@ -2654,14 +2630,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              "[hitch118s] %llu frames: run copies whole %.1f ms (slowest frame %.1f ms): %llu new, %llu made again (%llu within 60 frames), spans from RAM %llu | "
                              "GPU memory read %.2f MB %.1f ms | runs one by one for no RAM source %llu | copies let go: budget %llu, compaction %llu, unused %llu | "
                              "runs known %u, copied now %u (%.1f of %.1f MB) | RAM sources %u pools %.1f MB (made %u, not made %u) | "
-                             "textures %llu, %.1f MB, %.1f ms (slowest frame %.1f): alpha %.1f, swizzle %.1f, vitaGL %.1f | meshes %llu, %.1f ms | source check: spans %llu, %.1f MB, differ %llu\n",
+                             "textures %llu, %.1f MB, %.1f ms (slowest frame %.1f): alpha %.1f, swizzle %.1f, vitaGL %.1f | meshes %llu, %.1f ms\n",
                              (unsigned long long)h.wFrames, g.wCopyUs / 1000.0, g.wCopyMaxUs / 1000.0, (unsigned long long)g.wFresh, (unsigned long long)g.wRemade,
                              (unsigned long long)g.wRemadeSoon, (unsigned long long)g.wRam, g.wGpuReadBytes / 1048576.0, g.wGpuReadUs / 1000.0, (unsigned long long)g.wNoSource,
                              (unsigned long long)g.wLostBudget, (unsigned long long)g.wLostCompact, (unsigned long long)g.wLostAged, static_cast<unsigned>(runs.size()), copiesLive,
                              runVertices * sizeof(native_renderer::Vertex) / 1048576.0, runBudget * sizeof(native_renderer::Vertex) / 1048576.0,
                              [&] { unsigned n = 0; for (const Pool &q : pools) n += q.source ? 1u : 0u; return n; }(), sourceBytes / 1048576.0, g.sourceBlocks, g.sourceFails,
                              (unsigned long long)g.wTexN, g.wTexBytes / 1048576.0, g.wTexUs / 1000.0, g.wTexMaxUs / 1000.0, g.wTexAlphaUs / 1000.0, g.wTexSwzUs / 1000.0,
-                             g.wTexVglUs / 1000.0, (unsigned long long)g.wMeshN, g.wMeshUs / 1000.0, (unsigned long long)checkSpans118, checkBytes118 / 1048576.0, (unsigned long long)checkDiffer118);
+                             g.wTexVglUs / 1000.0, (unsigned long long)g.wMeshN, g.wMeshUs / 1000.0);
                 h.wFrames = h.wHitches = h.wCopyUs = h.wCopyBytes = h.wCopyMaxUs = h.wCompactUs = h.wUpUs = h.wUpMaxUs = h.wNewVar = h.wNewVarUs = h.wNewVarMaxUs = h.wDma =
                     h.wCpu = 0;
                 const uint32_t blocks = g.sourceBlocks, fails = g.sourceFails;
@@ -3880,74 +3856,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
 
         void render(uint32_t w, uint32_t h);
-        void selfCheck(uint32_t w, uint32_t h)
-        {
-            native_renderer::Tuning &t = native_renderer::tuning();
-            const native_renderer::Tuning saved = t;
-            std::vector<uint8_t> a(static_cast<size_t>(w) * h * 4u), b(a.size());
-            // SOTC_GL_SELFCHECK_OFF=<names> (round 45): the reference frame drawn
-            // with these off instead of the merges and lean programs: fewcopies,
-            // atmerge, volprog, depthkeep, merge, lean (comma separated).
-            static const char *offList = ps2_diag::env("SOTC_GL_SELFCHECK_OFF");
-            if (offList)
-            {
-                const std::string l = std::string(",") + offList + ",";
-                auto has = [&](const char *n) { return l.find(std::string(",") + n + ",") != std::string::npos; };
-                t.glFewCopies = t.glFewCopies && !has("fewcopies");
-                t.alphaTestMerge = t.alphaTestMerge && !has("atmerge");
-                t.glVolumeProgram = t.glVolumeProgram && !has("volprog");
-                t.glDepthKeep = t.glDepthKeep && !has("depthkeep");
-                t.glMergeDraws = t.glMergeDraws && !has("merge");
-                t.glLeanPrograms = t.glLeanPrograms && !has("lean");
-            }
-            else
-                t.glMergeDraws = t.glLeanPrograms = false;
-            render(w, h);
-            glBindFramebuffer(GL_FRAMEBUFFER, colorPlain.fbo);
-            glReadPixels(0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h), GL_RGBA, GL_UNSIGNED_BYTE, a.data());
-            t.glFewCopies = saved.glFewCopies;
-            t.alphaTestMerge = saved.alphaTestMerge;
-            t.glVolumeProgram = saved.glVolumeProgram;
-            t.glDepthKeep = saved.glDepthKeep;
-            t.glMergeDraws = saved.glMergeDraws;
-            t.glLeanPrograms = saved.glLeanPrograms;
-            const uint64_t calls = drawStats.calls;
-            render(w, h);
-            glBindFramebuffer(GL_FRAMEBUFFER, colorPlain.fbo);
-            glReadPixels(0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h), GL_RGBA, GL_UNSIGNED_BYTE, b.data());
-            glBindFramebuffer(GL_FRAMEBUFFER, 0);
-            boundFbo = ~0u;
-            uint32_t differ = 0, worst = 0;
-            for (size_t i = 0; i < a.size(); i += 4)
-            {
-                uint32_t d = 0;
-                for (size_t c = 0; c < 3; ++c)
-                    d = std::max<uint32_t>(d, static_cast<uint32_t>(std::abs(int(a[i + c]) - int(b[i + c]))));
-                differ += d ? 1u : 0u;
-                worst = std::max(worst, d);
-            }
-            static int dumps = ps2_diag::env("SOTC_GL_SELFCHECK_DUMP") ? std::atoi(ps2_diag::env("SOTC_GL_SELFCHECK_DUMP")) : 0;
-            if (differ && dumps > 0)
-            {
-                --dumps;
-                for (int k = 0; k < 2; ++k)
-                {
-                    char name[96];
-                    std::snprintf(name, sizeof(name), "selfcheck_%llu_%c.ppm", (unsigned long long)arenaFrame, k ? 'b' : 'a');
-                    if (FILE *f = std::fopen(name, "wb"))
-                    {
-                        std::fprintf(f, "P6\n%u %u\n255\n", w, h);
-                        const std::vector<uint8_t> &img = k ? b : a;
-                        for (uint32_t y = 0; y < h; ++y)
-                            for (uint32_t x = 0; x < w; ++x)
-                                std::fwrite(&img[(static_cast<size_t>(h - 1u - y) * w + x) * 4u], 1, 3, f);
-                        std::fclose(f);
-                    }
-                }
-            }
-            std::fprintf(stderr, "[gl:selfcheck] frame %llu draws %zu calls %llu: %u of %u pixels differ (most %u)\n", (unsigned long long)arenaFrame, memberMesh.size(),
-                         (unsigned long long)(drawStats.calls - calls), differ, w * h, worst);
-        }
 
         // The frame's shared vertex / index buffer filled (bound to `target`).
         // Round 65b, the Vita: glBufferData copies the data in with
@@ -4411,7 +4319,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (uint8_t *dstSource = pools[static_cast<size_t>(pool)].source)
                     std::memcpy(dstSource + static_cast<size_t>(first) * stride, src, n);
                 ++ramCopies118;
-                sourceCheck118(from, m.first, n);
             }
             else
                 poolCopy(pools[static_cast<size_t>(pool)].mapped + static_cast<size_t>(first) * stride, from.mapped + static_cast<size_t>(m.first) * stride,
@@ -5111,7 +5018,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             Planned &p = plan[k];
             // Round 116: a record's later members (one after the other in
             // the order) have its texture: looked up once a record.
-            const bool sameRecord = !shareOff && k > 0u && recAt(k) == recAt(k - 1u);
+            const bool sameRecord = k > 0u && recAt(k) == recAt(k - 1u);
             Mesh *m = meshes.find(meshAt(k));
             if (m && m->count)
             {
@@ -5308,10 +5215,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              live ? 100.0 * free / (live * double(kPoolVertices)) : 0.0, static_cast<unsigned>(meshes.size()), meshBytes / 1048576.0);
                 const double f = 300.0;
                 std::fprintf(stderr, "[gl:draws] per frame: draws %.0f, GL draw calls %.0f (all passes), merged away %.0f in %.0f ranges + %.0f run copies, "
-                                     "no-discard %.0f, discard %.0f (%.0f writing depth), soft cut %.0f, vertex buffer switches %.0f | pools %u, run copies %u (%.0f KB) | program off %.0f, none %.0f\n",
+                                     "no-discard %.0f, discard %.0f (%.0f writing depth), soft cut %.0f, vertex buffer switches %.0f | pools %u, run copies %u (%.0f KB)\n",
                              drawStats.draws / f, drawStats.calls / f, drawStats.merged / f, drawStats.ranges / f, drawStats.indexed / f,
                              drawStats.noDiscard / f, drawStats.cut / f, drawStats.cutDepth / f, drawStats.soft / f, drawStats.bufferSwitches / f, static_cast<unsigned>(pools.size()), static_cast<unsigned>(runs.size()),
-                             runVertices * sizeof(native_renderer::Vertex) / 1024.0, drawStats.progOff / f, drawStats.progZero / f);
+                             runVertices * sizeof(native_renderer::Vertex) / 1024.0);
                 std::fprintf(stderr, "[gl:cut] per frame: vertices through discard %.0f, soft cut %.0f, no cut %.0f, the full program %.0f | the full program's calls by textured 0-5: %.0f %.0f %.0f %.0f %.0f %.0f | depth-writing discards: alpha test %.0f, layer 1's near plane %.0f, least alpha not known: frame mesh %.0f, fresnel %.0f, other %.0f; under 0.03 %.0f | layer 1's near plane: %.0f draws, %.0f wholly past it\n",
                              drawStats.vertsCut / f, drawStats.vertsSoft / f, drawStats.vertsPlain / f, drawStats.vertsMain / f, drawStats.mainKind[0] / f,
                              drawStats.mainKind[1] / f, drawStats.mainKind[2] / f, drawStats.mainKind[3] / f, drawStats.mainKind[4] / f, drawStats.mainKind[5] / f,
@@ -5342,7 +5249,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     // as that one did (the same state and matrix bit for bit);
                     // the record's first comparison is made in full.
                     if (!plainMesh(o) || o->dynamic != m->dynamic || total + o->count > 0xC000u || plan[end].tex != plan[k].tex ||
-                        !((!shareOff && end - 1u > k && recAt(end) == recAt(end - 1u)) || sameDraw(lead, drawAt(end))))
+                        !((end - 1u > k && recAt(end) == recAt(end - 1u)) || sameDraw(lead, drawAt(end))))
                         break;
                     total += o->count;
                     ++end;
@@ -5406,48 +5313,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     // Round 74 (SOTC_GL_MERGE_STATS=1, analysis): why two draws next to each
     // other in the frame's order were not drawn as one, counted a frame and
     // printed every 300 frames ([gl:merge]).
-    void Renderer::fat116Check()
-    {
-        static const int every = ps2_diag::env("SOTC_FAT116_CHECK") ? std::atoi(ps2_diag::env("SOTC_FAT116_CHECK")) : 0;
-        if (every <= 0 || arenaFrame % static_cast<uint64_t>(every) != 0u)
-            return;
-        static std::vector<Planned> made;
-        made = plan;
-        shareOff = true;
-        planFrame(); // (its run copies: made by the first plan or left to later frames by it, the same answers)
-        shareOff = false;
-        uint64_t differ = 0;
-        auto bits = [](float f)
-        {
-            uint32_t b;
-            std::memcpy(&b, &f, 4);
-            return b;
-        };
-        for (size_t k = 0; k < plan.size() && k < made.size(); ++k)
-        {
-            const Planned &a = made[k], &b = plan[k];
-            const bool same = a.mesh == b.mesh && a.tex == b.tex && a.run == b.run && a.mergedCount == b.mergedCount && a.runPool == b.runPool &&
-                              a.runFirst == b.runFirst && a.minAlpha == b.minAlpha && a.maxAlpha == b.maxAlpha && bits(a.minW) == bits(b.minW) &&
-                              bits(a.maxW) == bits(b.maxW);
-            if (!same && differ++ < 4u && fat116Stats.differ < 20u)
-                std::fprintf(stderr, "[fat116] frame %llu member %zu differs: mesh %p/%p tex %p/%p run %u/%u count %u/%u pool %d/%d first %u/%u alpha %u-%u/%u-%u\n",
-                             (unsigned long long)arenaFrame, k, (void *)a.mesh, (void *)b.mesh, (void *)a.tex, (void *)b.tex, a.run, b.run, a.mergedCount,
-                             b.mergedCount, a.runPool, b.runPool, a.runFirst, b.runFirst, a.minAlpha, a.maxAlpha, b.minAlpha, b.maxAlpha);
-            fat116Stats.leaders += a.run ? 1u : 0u;
-        }
-        if (plan.size() != made.size())
-            ++differ;
-        plan = made; // (the same; what was planned first is drawn)
-        ++fat116Stats.frames;
-        fat116Stats.members += plan.size();
-        fat116Stats.records += draws.size();
-        fat116Stats.differ += differ;
-        if (fat116Stats.frames % 600u == 0u || (differ && fat116Stats.differ == differ))
-            std::fprintf(stderr, "[fat116] check: %llu frames, %llu draws (%llu records, %llu drawn after the merges), %llu plan entries differ (fat116 %d)\n",
-                         (unsigned long long)fat116Stats.frames, (unsigned long long)fat116Stats.members, (unsigned long long)fat116Stats.records,
-                         (unsigned long long)fat116Stats.leaders, (unsigned long long)fat116Stats.differ, native_renderer::tuning().glFat116 ? 1 : 0);
-    }
-
     void Renderer::mergeStats()
     {
         static const bool on = ps2_diag::env("SOTC_GL_MERGE_STATS") && std::atoi(ps2_diag::env("SOTC_GL_MERGE_STATS")) != 0;
@@ -5765,7 +5630,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             {
                 std::memcpy(dst, src.source + static_cast<size_t>(spanFirst) * stride, n);
                 ++ramCopies118;
-                sourceCheck118(src, spanFirst, n);
             }
             else
                 poolCopy(dst, src.mapped + static_cast<size_t>(spanFirst) * stride, n);
@@ -6062,7 +5926,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             std::sort(drawOrder.begin(), drawOrder.end());
         }
         planFrame();
-        fat116Check(); // round 116 (SOTC_FAT116_CHECK)
         // The draws a pass may draw (not merged into an earlier one), in order.
         leaders.clear();
         if (leanPass)
@@ -7005,14 +6868,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     (cutUsed ? drawStats.vertsCut : softUsed ? drawStats.vertsSoft : full ? drawStats.vertsMain : drawStats.vertsPlain) += nv;
                     if (full)
                         ++drawStats.mainKind[std::min(textured, 5)];
-                }
-                static const bool progCheck = ps2_diag::env("SOTC_GL_PROG_CHECK") != nullptr;
-                if (progCheck)
-                {
-                    GLint cur = 0;
-                    glGetIntegerv(GL_CURRENT_PROGRAM, &cur);
-                    drawStats.progOff += static_cast<GLuint>(cur) != boundProgram;
-                    drawStats.progZero += cur == 0;
                 }
                 const uint64_t callStart = spike.on || phases.on ? native_renderer::nowUs() : 0u;
                 // Round 112: a program / blend / layout combination new this
@@ -9059,13 +8914,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             std::unique_lock<std::mutex> lock(m_mutex);
             waitData(lock);
             z4Lock.close();
-            if (m_z4MinePending && m_z4DonePending)
-            {
-                // Round Z4's check: the render thread's walk of the last [gl:mem] line against the game thread's own.
-                ++native_renderer::g_z4Stats[3];
-                native_renderer::g_z4Stats[4] += (m_z4Mine == m_z4Done) ? 0u : 1u;
-                m_z4MinePending = m_z4DonePending = false;
-            }
             z4br::Part z4Swap(z4br::kHoSwap);
             // The render thread waits: what it holds changes hands. What the
             // last frame drawn cost goes into this frame's counters.
@@ -9347,8 +9195,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // working set, the mesh pools: numbers for the line only) and the print. SOTC_Z4=1 (native_renderer::g_z4Mem):
         // the walks and the print on the render thread at its pick-up of the frame handed over, before anything of it
         // changes (the same maps the game thread would have walked); the game thread keeps the snapshot and the heap
-        // reading at the same place. SOTC_Z4_CHECK=1: the game thread walks too, and compares its walk with the render
-        // thread's at the next hand-over (on the game thread, the render thread waiting).
+        // reading at the same place.
         struct MemSnap
         {
             bool asked = false;
@@ -9360,15 +9207,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint32_t kept = 0, pools = 0;
             uint64_t recentBytes = 0, poolFree = 0, poolLargest = 0, poolPending = 0;
-            bool operator==(const MemWalk &o) const
-            {
-                return kept == o.kept && pools == o.pools && recentBytes == o.recentBytes && poolFree == o.poolFree && poolLargest == o.poolLargest &&
-                       poolPending == o.poolPending;
-            }
         };
-        MemSnap m_z4Ask;            // under m_mutex: the snapshot handed to the render thread (asked: a line wanted)
-        MemWalk m_z4Done, m_z4Mine; // under m_mutex: the render thread's last walk; the game thread's own (SOTC_Z4_CHECK)
-        bool m_z4DonePending = false, m_z4MinePending = false;
+        MemSnap m_z4Ask; // under m_mutex: the snapshot handed to the render thread (asked: a line wanted)
         MemSnap memSnap()
         {
             MemSnap S;
@@ -9479,11 +9319,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // Round Z4: the walks and the print go to the render thread (its pick-up of this frame).
                 m_z4Ask = S;
                 ++native_renderer::g_z4Stats[2];
-                if (native_renderer::g_z4Check)
-                {
-                    m_z4Mine = memWalk();
-                    m_z4MinePending = true;
-                }
             }
             else
                 memPrint(S, memWalk());
@@ -9647,8 +9482,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             // is spared below: not aged, no budget) and only the textures that live in the newlib heap: riding, the heap
             // sits over its high mark and this pass came every 16 frames, walking ~7 600 meshes and every draw's ids
             // into two hash sets for nothing. Here it lists those textures alone (the kept-texture set only when one is
-            // old enough to go); the same evictions. SOTC_S9RT_CHECK=1 also builds the full list and compares the
-            // entries each path would evict.
+            // old enough to go); the same evictions.
             if (s9 && heapOnly && !budgetBefore && !agedBefore)
             {
                 ++native_renderer::g_s9Stats[1];
@@ -9658,13 +9492,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     // Round Z4: every texture's bytes are > 0 and a texture in the heap adds them to textureHeapBytes
                     // (uploadTexture; forget takes them away): none in the heap, none can be a candidate.
                     ++native_renderer::g_z4Stats[0];
-                    if (native_renderer::g_z4Check)
-                    {
-                        bool full = false;
-                        r->textures.forEach([&](uint64_t, const Texture &t) { full |= t.used < oldest && t.inHeap; });
-                        native_renderer::g_z4Stats[1] += full ? 1u : 0u;
-                        any = full;
-                    }
                 }
                 else
                     r->textures.forEach([&](uint64_t, const Texture &t) { any |= t.used < oldest && t.inHeap; });
@@ -9676,29 +9503,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         if (t.used < oldest && t.inHeap && !m_keepTextures.count(id))
                             m_candidates.push_back({t.used, id, t.bytes, true});
                     });
-                }
-                if (native_renderer::g_s9Check)
-                {
-                    // The full pass's list, and the entries its loop below would evict (aged / pressed / budget as
-                    // there; here neither aged nor budget can hold): the same set as S9's?
-                    ++native_renderer::g_s9Stats[2];
-                    buildKeep(true);
-                    std::vector<uint64_t> full, mine;
-                    r->meshes.forEach([&](uint64_t id, const Mesh &m)
-                    {
-                        if (!m.dynamic && m.used < oldest && !m_keepMeshes.count(id) && !(heapOnly && !budgetBefore && !(m.used < agedBefore)))
-                            full.push_back(id << 1);
-                    });
-                    r->textures.forEach([&](uint64_t id, const Texture &t)
-                    {
-                        if (t.used < oldest && !m_keepTextures.count(id) && t.used < pressureBefore && t.inHeap)
-                            full.push_back((id << 1) | 1u);
-                    });
-                    for (const Candidate &c : m_candidates)
-                        mine.push_back((c.id << 1) | (c.texture ? 1u : 0u));
-                    std::sort(full.begin(), full.end());
-                    std::sort(mine.begin(), mine.end());
-                    native_renderer::g_s9Stats[3] += full != mine;
                 }
             }
             else
@@ -9861,11 +9665,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     const MemWalk walk = memWalk();
                     memPrint(ask, walk);
                     lock.lock();
-                    if (native_renderer::g_z4Check)
-                    {
-                        m_z4Done = walk;
-                        m_z4DonePending = true;
-                    }
                 }
                 // Flushed uploads first (they were asked for before this frame's).
                 if (!m_side.empty())
@@ -9909,21 +9708,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     // Round 86: the present after the data is given back (below).
                     r->deferPresent = native_renderer::tuning().glPresent86 && native_renderer::tuning().renderThread;
                     if (!r->hold) // held: the last picture stays on screen
-                    {
-                        // SOTC_GL_SELFCHECK=N (debugging, with bloom and the
-                        // motion trail off: they carry the last frame over):
-                        // every N frames the frame is drawn first with the
-                        // draw merges and lean programs off, then as set, and
-                        // the two pictures compared.
-                        static const int check = ps2_diag::env("SOTC_GL_SELFCHECK") ? std::atoi(ps2_diag::env("SOTC_GL_SELFCHECK")) : 0;
-                        if (check > 0 && r->arenaFrame % static_cast<uint64_t>(check) == 0u)
-                        {
-                            r->deferPresent = false;
-                            r->selfCheck(width, height);
-                        }
-                        else
-                            r->render(width, height);
-                    }
+                        r->render(width, height);
                     const uint64_t drawn = native_renderer::nowUs();
                     r->stats.drawUs += (drawn - uploaded) - (r->stats.presentUs - present);
                     if (r->spike.on)

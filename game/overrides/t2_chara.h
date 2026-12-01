@@ -14,11 +14,11 @@
 //     (GetMotionMatrix, UpdateLayoutClassGeometry, ExecCharaGeometry's bone products, GetMotionFloatFrameNoCaribration).
 //     They read the call's arguments, convert / validate the PS2 data once, gather the per-frame inputs the unconverted
 //     code wrote, run the native core, and publish the outputs to the PS2 buffers that unconverted code still reads
-//     (the camera, IK, collision, the display walk, the scripts). The check (SOTC_T2_CHECK=1) lives there too.
+//     (the camera, IK, collision, the display walk, the scripts).
 //
 // Exactness: the cores do the same float operations in the same order as the paths they replace (round 82 / S3 / W2's
-// NEON pose, pose82's layout and bone products, keys122's decode and blend), so the outputs are the same bits; the
-// check compares them with the old path's in the run.
+// NEON pose, pose82's layout and bone products, keys122's decode and blend), so the outputs are the same bits (round
+// T2's check compared them with the old path's; deleted).
 #pragma once
 
 #include <arm_neon.h>

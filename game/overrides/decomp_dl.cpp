@@ -234,45 +234,23 @@ namespace decomp_dl
 
 // ---- Round R1: AddSortObj as host code (r1sort.h; docs/native_r1.md) ------------------------------------------
 // The same reads, the same order of compares (the EE FPU's compare / multiply / convert helpers), the same stores as
-// addSortObj above; the list and nodes through typed host pointers, nothing in the context. Rec: the stores recorded
-// for SOTC_R1SORT_CHECK instead of applied.
+// addSortObj above; the list and nodes through typed host pointers, nothing in the context.
 namespace decomp_dl
 {
     namespace
     {
         inline bool okNode(uint32_t a) { return Ram::ok(a, 0x10u) && (a & 3u) == 0u; }
-        template <bool Rec>
         struct Out
         {
             uint8_t *rdram;
-            SortWrites *w;
-            inline void put(uint32_t a, uint32_t v) const
-            {
-                if (Rec)
-                {
-                    if (w->n < SortWrites::kMax)
-                    {
-                        w->addr[w->n] = a;
-                        w->val[w->n] = v;
-                        ++w->n;
-                    }
-                }
-                else
-                    *reinterpret_cast<uint32_t *>(rdram + a) = v;
-            }
-            inline void watch(uint32_t a) const
-            {
-                if (Rec && w->nw < SortWrites::kWatch)
-                    w->watch[w->nw++] = a;
-            }
+            inline void put(uint32_t a, uint32_t v) const { *reinterpret_cast<uint32_t *>(rdram + a) = v; }
         };
 
-        template <bool Rec>
-        inline bool addSortT(uint8_t *rdram, uint32_t list, uint32_t obj, SortWrites *w)
+        inline bool addSortT(uint8_t *rdram, uint32_t list, uint32_t obj)
         {
             if (!okNode(list) || !okNode(obj))
                 return false;
-            const Out<Rec> out{rdram, w};
+            const Out out{rdram};
             const SortList &L = *reinterpret_cast<const SortList *>(rdram + list);
             const float key = reinterpret_cast<const SortNode *>(rdram + obj)->key;
             const int32_t count = L.count;
@@ -286,9 +264,6 @@ namespace decomp_dl
             if (!Ram::ok(slot, 4u) || (slot & 3u))
                 return false;
             const uint32_t head = *reinterpret_cast<const uint32_t *>(rdram + slot);
-            out.watch(slot);
-            out.watch(obj + 8u);
-            out.watch(obj + 0xCu);
             if (head == 0u)
             {
                 out.put(slot, obj);
@@ -303,8 +278,6 @@ namespace decomp_dl
                 if (!okNode(node) || steps > (1u << 20))
                     return false;
                 const SortNode &N = *reinterpret_cast<const SortNode *>(rdram + node);
-                out.watch(node + 8u);
-                out.watch(node + 0xCu);
                 const bool goPrev = mode == 0 ? FPU_C_OLT_S(N.key, key) : mode == 1 ? FPU_C_OLT_S(key, N.key) : false;
                 if (goPrev)
                 {
@@ -337,7 +310,6 @@ namespace decomp_dl
             }
             if (!Ram::ok(next, 0x10u))
                 return false;
-            out.watch(next + 8u);
             out.put(next + 8u, obj);
             // The original reads node+0xc after that store (the same word only if next + 8 == node + 0xc).
             const uint32_t v0 = (next + 8u == node + 0xCu) ? obj : reinterpret_cast<const SortNode *>(rdram + node)->back;
@@ -348,8 +320,7 @@ namespace decomp_dl
         }
     }
 
-    bool addSortHost(uint8_t *rdram, uint32_t list, uint32_t obj) { return addSortT<false>(rdram, list, obj, nullptr); }
-    bool addSortRecord(uint8_t *rdram, uint32_t list, uint32_t obj, SortWrites &w) { return addSortT<true>(rdram, list, obj, &w); }
+    bool addSortHost(uint8_t *rdram, uint32_t list, uint32_t obj) { return addSortT(rdram, list, obj); }
 }
 
 // Round 42 (SOTC_LEAVES=0: recompiled).

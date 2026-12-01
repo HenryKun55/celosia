@@ -6,7 +6,7 @@
 // same values, so a typed caller gets what the native leaves on its default path.
 //
 // A9_GO: A8's condition with g_a9Typed, which sotc_native sets once a frame to the switch a9typed AND the natives' default
-// path in effect (quat122 and geo126 on, quat122's own check off: SOTC_CHAR122_CHECK makes every 4th call run the old path).
+// path in effect (quat122 and geo126 on).
 // Inside that, a core meets the rest of the native's own tests (an address outside main RAM / below 0x1000, iosGetSinCosf's
 // angle not finite or past 1e6): there the native would run the recompiled MIPS; the core counts it (g_a9Outside, the [a9]
 // line) and writes nothing. Never seen in a run (docs/decomp_a9.md).
@@ -40,6 +40,5 @@ namespace a9
 #define A9_OUT() ((void)0)
 #endif
 
-// The in-run check (a check build, PS2X_A9_CHECK=1): each adapter call is first compared with the lifted text on the same
-// state (a9_typed_check.cpp); the call itself then runs as usual.
+// (The in-run check build is gone; the generated adapters still name A9_CHK: a no-op.)
 #define A9_CHK(fn, ...) ((void)0)

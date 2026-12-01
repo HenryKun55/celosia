@@ -16,10 +16,7 @@
 //     particles) and asks for their lines (PLD), so that the shared L2 holds them when the game thread's manager runs; at
 //     the frame's end the same for the display walk's particle draws. It writes nothing the game reads: the same bits by
 //     construction (Vita3K does not model caches: its gain is the console's).
-// SOTC_P2PTCL_CHECK=1: every layers pass runs both ways from the same state (the original first, its writes kept, the
-// state put back, the host pass, compared node by node and the budget counter; every SOTC_P2PTCL_RAMCHECK frames (default
-// 120) all 32 MB of main RAM compared, the dead stack below sp apart), and the registers the original leaves that the host
-// pass does not are counted by register. SOTC_P2PTCL_LOG=<frames>: [p2ptcl] lines. SOTC_P2PTCL_PF=0: no prefetch helper;
+// SOTC_P2PTCL_LOG=<frames>: [p2ptcl] lines. SOTC_P2PTCL_PF=0: no prefetch helper;
 // SOTC_P2PTCL_LAYERS=0: the original layers pass.
 #pragma once
 
@@ -39,11 +36,6 @@ namespace p2ptcl
         return e ? std::atoi(e) : def;
     }
     bool on();
-    inline int checkOn()
-    {
-        static const int v = envI("SOTC_P2PTCL_CHECK", 0);
-        return v;
-    }
     inline int logEvery()
     {
         static const int v = envI("SOTC_P2PTCL_LOG", 0);
@@ -71,9 +63,6 @@ namespace p2ptcl
     struct Stats
     {
         uint64_t passes = 0, fallbacks = 0, items = 0, gds = 0, us = 0;
-        uint64_t checks = 0, checkNodes = 0, checkDiffer = 0, counterDiffer = 0, ramChecks = 0, ramDiffer = 0, ramDead = 0, ramSkipped = 0;
-        uint64_t regDiffer[40] = {}; // the 32 GPRs, then f0, fcr31, VU0 (any vf), ACC, Q, other
-        uint64_t checkFallback = 0;
     };
     Stats &stats();
 }

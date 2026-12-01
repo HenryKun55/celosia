@@ -61,6 +61,5 @@ namespace a4v
 #define A7_OUT() ((void)0)
 #endif
 
-// The in-run check (a check build, PS2X_A7_CHECK=1): each adapter call is first compared with the lifted text on the same
-// state (a7_typed_check.cpp); the call itself then runs as usual.
+// A7_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A7_CHK(fn, ...) ((void)0)

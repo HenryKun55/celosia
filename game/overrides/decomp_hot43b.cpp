@@ -105,8 +105,7 @@ namespace decomp_hot43b
     // stay the same. Every entry is made again at least every
     // SOTC_WALK83_REFRESH passes (16, staggered by address), so an input the
     // signature does not see (outdoors the colours drift by up to ~2/255
-    // while every hashed input stays put) shows within half a second. SOTC_WALK83_CHECK=1 runs the game's code on every hit too and
-    // counts the differences ([walk83l] lines, SOTC_WALK83_LOG=<frames>).
+    // while every hashed input stays put) shows within half a second ([walk83l] lines, SOTC_WALK83_LOG=<frames>).
     namespace walk83light
     {
         struct Entry
@@ -122,14 +121,12 @@ namespace decomp_hot43b
         bool g_active = false;
         uint64_t g_env = 0, g_pass = 0;
         uint64_t g_dXyz = 0, g_dW = 0, g_dFlags = 0, g_dCol = 0, g_tGuest = 0, g_nGuest = 0;
-        uint64_t g_calls = 0, g_hits = 0, g_missKey = 0, g_missEnv = 0, g_refresh = 0, g_new = 0, g_checks = 0, g_bad = 0;
-        float g_worst = 0.0f, g_worstN = 0.0f, g_worstC = 0.0f;
-        uint64_t g_part = 0, g_visible = 0;
+        uint64_t g_calls = 0, g_hits = 0, g_missKey = 0, g_missEnv = 0, g_refresh = 0, g_new = 0;
+        uint64_t g_part = 0;
         struct Params
         {
             int log = 0, refresh = 16;
             float tol = 0.05f;
-            bool check = false;
             Params()
             {
                 if (const char *e = std::getenv("SOTC_WALK83_TOL"))
@@ -138,7 +135,6 @@ namespace decomp_hot43b
                     log = std::atoi(e);
                 if (const char *e = std::getenv("SOTC_WALK83_REFRESH"))
                     refresh = std::max(1, std::atoi(e));
-                check = ps2_diag::env("SOTC_WALK83_CHECK") && std::atoi(ps2_diag::env("SOTC_WALK83_CHECK")) != 0;
             }
         };
         const Params &params()
@@ -227,9 +223,9 @@ namespace decomp_hot43b
             std::fprintf(stderr, "[walk83l] key changes: xyz %.1f w %.1f flags %.1f colman %.1f | game code %.3f ms x%.1f\n", g_dXyz * k, g_dW * k, g_dFlags * k, g_dCol * k,
                          g_tGuest * k / 1000.0, g_nGuest * k);
             g_dXyz = g_dW = g_dFlags = g_dCol = g_tGuest = g_nGuest = 0;
-            std::fprintf(stderr, "[walk83l] passes %llu: calls %.1f hits %.1f miss key %.1f env %.1f refresh %.1f new %.1f | entries %u | check %llu bad %llu worst %.3g (normals %.3g, colours %.3g), a step of 1/255 or more %llu | particle systems %.1f\n",
+            std::fprintf(stderr, "[walk83l] passes %llu: calls %.1f hits %.1f miss key %.1f env %.1f refresh %.1f new %.1f | entries %u | particle systems %.1f\n",
                          (unsigned long long)g_pass, g_calls * k, g_hits * k, g_missKey * k, g_missEnv * k, g_refresh * k, g_new * k, static_cast<unsigned>(g_cache.size()),
-                         (unsigned long long)g_checks, (unsigned long long)g_bad, g_worst, g_worstN, g_worstC, (unsigned long long)g_visible, g_part * k);
+                         g_part * k);
             g_part = 0;
             g_calls = g_hits = g_missKey = g_missEnv = g_refresh = g_new = 0;
         }
@@ -287,43 +283,6 @@ namespace decomp_hot43b
         if (known && near && e.key == key && e.env == g_env && !stale)
         {
             ++g_hits;
-            if (P.check)
-            {
-                guest();
-                ++g_checks;
-                bool bad = false;
-                for (int i = 0; i < 32; ++i)
-                {
-                    float a, c;
-                    std::memcpy(&a, b + 0x40u + i * 4u, 4);
-                    std::memcpy(&c, &e.out[i], 4);
-                    const float d = std::fabs(a - c);
-                    if (!(d <= 1e-5f * (1.0f + std::fabs(a))))
-                    {
-                        bad = true;
-                        if (!(d <= g_worst))
-                            g_worst = d;
-                    }
-                    float &w = i < 16 ? g_worstN : g_worstC;
-                    if (!(d <= w))
-                        w = d;
-                }
-                uint64_t f2;
-                std::memcpy(&f2, b + 0xC0u, 8);
-                bad |= ((f2 >> 1) & 1u) != e.flag2;
-                g_bad += bad;
-                // A difference of a whole step of 255 in a colour (or 0.004 in a normal entry).
-                bool step = false;
-                for (int i = 0; i < 32; ++i)
-                {
-                    float a, c;
-                    std::memcpy(&a, b + 0x40u + i * 4u, 4);
-                    std::memcpy(&c, &e.out[i], 4);
-                    step |= !(std::fabs(a - c) < 1.0f / 255.0f);
-                }
-                g_visible += step;
-                return;
-            }
             std::memcpy(b + 0x40u, e.out, 0x80u);
             uint64_t f2;
             std::memcpy(&f2, b + 0xC0u, 8);
@@ -948,23 +907,8 @@ namespace decomp_hot43b
         // (and GetCharacterClass's a0 / a1) they leave; GetLayoutClass's other cases and GetGeometryPointerObject's other
         // jump targets the guest call as before.
         const bool w1h = w1::part(w1::kGetters);
-        // A getter done on the host; SOTC_W1_CHECK=1: the guest call too (its registers kept), v0 / v1 compared.
-        auto hostDone = [&](uint32_t target, uint32_t ret)
-        {
-            ++w1::g_st.lightGetters;
-            if (__builtin_expect(w1::checkOn(), 0))
-            {
-                const uint64_t v0 = GPR_U64(ctx, 2), v1 = GPR_U64(ctx, 3);
-                if (target == kGetCharacterClass)
-                    SET_GPR_S32(ctx, 4, static_cast<int32_t>(GPR_U32(ctx, 5) - 144u)); // (the argument back for the call: a1 is a0 + 0x90)
-                call(target, ret);
-                ++w1::g_st.lightChecks;
-                if ((v0 & 0xFFFFFFFFu) != (GPR_U64(ctx, 2) & 0xFFFFFFFFu) || (v1 & 0xFFFFFFFFu) != (GPR_U64(ctx, 3) & 0xFFFFFFFFu))
-                    if (w1::g_st.lightDiffer++ < 10u)
-                        std::fprintf(stderr, "[w1] getter %08x DIFFERS: v0 %08x / %08x, v1 %08x / %08x\n", target, static_cast<uint32_t>(v0), GPR_U32(ctx, 2),
-                                     static_cast<uint32_t>(v1), GPR_U32(ctx, 3));
-            }
-        };
+        // A getter done on the host.
+        auto hostDone = [&](uint32_t, uint32_t) { ++w1::g_st.lightGetters; };
         auto getLayoutClassW1 = [&](uint32_t ret)
         {
             if (w1h)

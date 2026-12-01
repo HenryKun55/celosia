@@ -952,14 +952,10 @@ namespace decomp_copymatrix
 // ---- Round D2 (d1native): iosGetSinCosf / iosGetACosfExact for the default configuration (quat122 on) ----
 // Round 122's host cores (typed_a9_core.h: sinCosCore, acosCore) called directly with the arguments read once: what
 // char122::quat::sinCos / acos do in the slots' natives (the output qword / f0; those paths leave no other register).
-// quat122 off, its check mode (SOTC_CHAR122_CHECK), an output outside round 122's guest-RAM test or an angle outside
+// quat122 off, an output outside round 122's guest-RAM test or an angle outside
 // sinCosCore's domain: the old body, before any side effect.
 #include "typed_a9_core.h"
 
-namespace char122
-{
-    int checkEvery(); // decomp_char122.cpp: SOTC_CHAR122_CHECK's period (0: off)
-}
 namespace decomp_math
 {
     namespace
@@ -982,7 +978,7 @@ namespace decomp_math
     void sinCosD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4);
-        if (!char122::quat::on() || char122::checkEvery() > 0 || !d2in122(out, 16u) || !sinCosD1Core(d1::Mem{rdram}, out, ctx->f[12]))
+        if (!char122::quat::on() || !d2in122(out, 16u) || !sinCosD1Core(d1::Mem{rdram}, out, ctx->f[12]))
             return getSinCos(rdram, ctx, runtime);
         ++c_d2SinCos.n;
         returnTo(ctx);
@@ -1007,7 +1003,7 @@ namespace decomp_libm
 
     void acosExactD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!char122::quat::on() || char122::checkEvery() > 0)
+        if (!char122::quat::on())
             return acosExact(rdram, ctx, runtime);
         ++c_d2AcosExactL.n;
         ctx->f[0] = acosExactD1Core(ctx->f[12]);

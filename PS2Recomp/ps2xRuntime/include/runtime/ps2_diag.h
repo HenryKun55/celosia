@@ -5,7 +5,7 @@
 // (the Vita's env.txt) as before. PS2X_VITA_RELEASE=ON (CMake; SOTC_RELEASE=1)
 // builds the version the player plays: ps2_diag::env() is a constexpr nullptr
 // for the switches routed through it (*_CHECK, *_VERIFY, *_LOG, *_STATS, the
-// difftest, the A/B rotation, the profilers), so `static const bool x =
+// A/B rotation, the profilers), so `static const bool x =
 // ps2_diag::env("SOTC_X_CHECK") != nullptr` is a constant false and the
 // compiler drops the check / log / timer paths behind it. kTimers says whether
 // the per-call timers exist at all (the frame log's own per-frame clock reads

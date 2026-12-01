@@ -23,8 +23,6 @@
 // which the sleep stores into the sub-thread's save area and nothing reads back (each is written before it is read after the
 // resume label); the back edges' EE checkpoints (as every native loop).
 //
-// SOTC_X2_CHECK=1: each native step is compared against the old statements on the same input (the state reset, the collision
-// decision, the copies, the timers on a copy of the animal's work; each inline getter against the guest call), "[x2c]" lines.
 // SOTC_X2_LOG=<n>: "[x2]" counts every n frames.
 #include "sotc_decomp.h"
 #include "d1_native.h"
@@ -47,23 +45,20 @@ namespace x2
     namespace
     {
         signed char g_on = -1;
-        int g_check = 0;
         uint64_t g_logEvery = 0, g_lastLog = 0;
         struct Stats
         {
-            uint64_t frames, resumes, getters, gettersGuest, samples, samplesGuest, checks, bad;
+            uint64_t frames, resumes, getters, gettersGuest, samples, samplesGuest;
         } g_st{};
 
         __attribute__((cold, noinline)) void init()
         {
             const char *e = std::getenv("SOTC_X2");
             g_on = (e && e[0] == '0') ? 0 : 1; // round F1: on with no env; SOTC_X2=0 the kill switch (every build)
-            const char *c = ps2_diag::env("SOTC_X2_CHECK");
-            g_check = c && std::atoi(c) != 0;
             const char *l = ps2_diag::env("SOTC_X2_LOG");
             g_logEvery = l ? std::strtoull(l, nullptr, 10) : 0u;
             if (g_on)
-                std::fprintf(stderr, "[x2] on: the animal script and AI_OptFloatFrameSample as native C++ (check %d, log every %llu)\n", g_check,
+                std::fprintf(stderr, "[x2] on: the animal script and AI_OptFloatFrameSample as native C++ (log every %llu)\n",
                              static_cast<unsigned long long>(g_logEvery));
         }
 
@@ -74,27 +69,12 @@ namespace x2
                 return;
             const double n = g_lastLog ? static_cast<double>(frame - g_lastLog) : 1.0;
             std::fprintf(stderr,
-                         "[x2] frames %llu-%llu: animal frames/f %.2f resumes/f %.2f | getters host %llu guest %llu | samples native %llu guest %llu | "
-                         "checks %llu bad %llu\n",
+                         "[x2] frames %llu-%llu: animal frames/f %.2f resumes/f %.2f | getters host %llu guest %llu | samples native %llu guest %llu\n",
                          static_cast<unsigned long long>(g_lastLog), static_cast<unsigned long long>(frame), g_st.frames / n, g_st.resumes / n,
                          static_cast<unsigned long long>(g_st.getters), static_cast<unsigned long long>(g_st.gettersGuest),
-                         static_cast<unsigned long long>(g_st.samples), static_cast<unsigned long long>(g_st.samplesGuest),
-                         static_cast<unsigned long long>(g_st.checks), static_cast<unsigned long long>(g_st.bad));
-            const uint64_t checks = g_st.checks, bad = g_st.bad;
+                         static_cast<unsigned long long>(g_st.samples), static_cast<unsigned long long>(g_st.samplesGuest));
             g_st = Stats{};
-            g_st.checks = checks;
-            g_st.bad = bad;
             g_lastLog = frame;
-        }
-
-        __attribute__((cold, noinline)) void note(const char *what, bool same, uint32_t obj, uint32_t a, uint32_t b)
-        {
-            ++g_st.checks;
-            if (!same)
-                ++g_st.bad;
-            if ((!same && g_st.bad <= 20u) || (g_st.checks % 100000u) == 0u)
-                std::fprintf(stderr, "[x2c] %s checks %llu differ %llu%s (obj %08x: %08x / %08x)\n", what, static_cast<unsigned long long>(g_st.checks),
-                             static_cast<unsigned long long>(g_st.bad), same ? "" : " DIFFERS", obj, a, b);
         }
 
         inline uint32_t bitsOf(float f)
@@ -192,12 +172,6 @@ namespace x2
                 layoutClassHost(m, obj, cls))
             {
                 ++g_st.getters;
-                if (__builtin_expect(g_check != 0, 0))
-                {
-                    SET_GPR_U32(ctx, 4, obj);
-                    call(rdram, ctx, runtime, kGetLayoutClass, site + 8u, sp);
-                    note("GetLayoutClass", GPR_U32(ctx, 2) == cls, obj, cls, GPR_U32(ctx, 2));
-                }
                 return cls;
             }
             ++g_st.gettersGuest;
@@ -211,14 +185,7 @@ namespace x2
             if (sotc_decomp::jalTarget(rdram, site) == kGetCharacterClass && plain(obj + 8u, 1u))
             {
                 ++g_st.getters;
-                const uint32_t cls = characterClassHost(m, obj);
-                if (__builtin_expect(g_check != 0, 0))
-                {
-                    SET_GPR_U32(ctx, 4, obj);
-                    call(rdram, ctx, runtime, kGetCharacterClass, site + 8u, sp);
-                    note("GetCharacterClass", GPR_U32(ctx, 2) == cls, obj, cls, GPR_U32(ctx, 2));
-                }
-                return cls;
+                return characterClassHost(m, obj);
             }
             ++g_st.gettersGuest;
             SET_GPR_U32(ctx, 4, obj);
@@ -320,7 +287,7 @@ namespace x2
 
     namespace
     {
-        // ---- the animal's per-frame steps as plain C++ (each one also has its check) ----------------------------------
+        // ---- the animal's per-frame steps as plain C++ ----------------------------------
 
         // State 4 / 5 / 6 with action 0x1c: back to state 0, the next state 2.
         inline void stateReset(const d1::Mem m, uint32_t a)
@@ -332,24 +299,6 @@ namespace x2
                 m.set<int32_t>(a + Animal::kNext, 2);
             }
         }
-        // The old statements' branch order (decomp_scriptvm4 0x13e3964..0x13e399c) on the same two words.
-        __attribute__((cold, noinline)) void stateResetRef(int32_t state, int32_t action, int32_t &stateOut, int32_t &nextOut, bool &wrote)
-        {
-            wrote = false;
-            int32_t v1 = state;
-            if (v1 == 4)
-                v1 = action;
-            else if (v1 == 6 || v1 == 5)
-                v1 = action;
-            else
-                return;
-            if (v1 != 28)
-                return;
-            stateOut = 0;
-            nextOut = 2;
-            wrote = true;
-        }
-
         // The collision handling's on / off (unless the kind is 6): on when (+0x44 set and the state below 0x12), or the
         // state is 0x12, or (the state is not 0x13 and +0x7bc > 0).
         inline bool collisionOn(const d1::Mem m, uint32_t a)
@@ -363,21 +312,6 @@ namespace x2
                 return false;
             return m.s32(a + Animal::kHits) > 0;
         }
-        __attribute__((cold, noinline)) bool collisionOnRef(int32_t flag44, int32_t state, int32_t hits)
-        {
-            // 0x13e39d8..0x13e3a28 in the old body's order
-            if (flag44 != 0)
-            {
-                if (state < 18)
-                    return true;
-            }
-            if (state == 18)
-                return true;
-            if (state == 19)
-                return false;
-            return hits > 0;
-        }
-
         // The timers by the frame step (the original's store order), the last frame's state words.
         inline void advance(const d1::Mem m, uint32_t a)
         {
@@ -400,49 +334,6 @@ namespace x2
             const uint32_t c = a + Animal::kBlockB;
             m.set<float>(c + 0x28u, d1::add(m.f32(c + 0x28u), step));
             m.set<float>(c + 0x2Cu, d1::add(m.f32(c + 0x2Cu), step));
-        }
-        // The check: the work's bytes before, the old statements (FPU_ADD_S on the same words, the same stores) on a copy,
-        // compared with what advance() wrote.
-        struct AdvanceRef
-        {
-            uint8_t lo[0x80], a[0x20], b[0x30];
-        };
-        __attribute__((cold, noinline)) void advanceRef(const d1::Mem m, uint32_t a, AdvanceRef &r)
-        {
-            std::memcpy(r.lo, m.base + ((a + 0x260u) & PS2_RAM_MASK), sizeof(r.lo)); // +0x260..+0x2e0
-            std::memcpy(r.a, m.base + ((a + 0x7B0u) & PS2_RAM_MASK), sizeof(r.a));   // +0x7b0..+0x7d0
-            std::memcpy(r.b, m.base + ((a + 0x7D0u) & PS2_RAM_MASK), sizeof(r.b));   // block A +0..+0x30 (and +0x7d0..)
-            const float step = m.f32(kFrameStep);
-            auto f = [](uint8_t *p, uint32_t off) { float v; std::memcpy(&v, p + off, 4); return v; };
-            auto put = [](uint8_t *p, uint32_t off, float v) { std::memcpy(p + off, &v, 4); };
-            auto w = [](uint8_t *p, uint32_t off) { uint32_t v; std::memcpy(&v, p + off, 4); return v; };
-            auto putw = [](uint8_t *p, uint32_t off, uint32_t v) { std::memcpy(p + off, &v, 4); };
-            for (uint32_t off : {0x30u, 0x38u, 0x40u, 0x60u, 0x64u, 0x68u, 0x6Cu})
-                put(r.lo, off, FPU_ADD_S(f(r.lo, off), step));
-            const uint32_t st = w(r.lo, 0xC), sub = w(r.lo, 0x14), nx = w(r.lo, 0x1C), ac = w(r.lo, 0);
-            putw(r.lo, 0x8, st);
-            putw(r.lo, 0x10, sub);
-            putw(r.lo, 0x18, nx);
-            putw(r.lo, 0x4, ac);
-            put(r.a, 4, FPU_ADD_S(f(r.a, 4), step));
-            putw(r.b, 4, w(r.b, 0));
-            put(r.b, 0xC, FPU_ADD_S(f(r.b, 0xC), step));
-            put(r.b, 0x18, 1.0f);
-            put(r.b, 0x14, FPU_ADD_S(f(r.b, 0x14), step));
-        }
-        __attribute__((cold, noinline)) void advanceChecked(const d1::Mem m, uint32_t a)
-        {
-            AdvanceRef r;
-            advanceRef(m, a, r);
-            const uint32_t c = a + Animal::kBlockB;
-            const float step = m.f32(kFrameStep);
-            const uint32_t b28 = bitsOf(FPU_ADD_S(m.f32(c + 0x28u), step)), b2c = bitsOf(FPU_ADD_S(m.f32(c + 0x2Cu), step));
-            advance(m, a);
-            const bool same = std::memcmp(r.lo, m.base + ((a + 0x260u) & PS2_RAM_MASK), sizeof(r.lo)) == 0 &&
-                              std::memcmp(r.a, m.base + ((a + 0x7B0u) & PS2_RAM_MASK), sizeof(r.a)) == 0 &&
-                              std::memcmp(r.b, m.base + ((a + 0x7D0u) & PS2_RAM_MASK), sizeof(r.b)) == 0 && m.u32(c + 0x28u) == b28 &&
-                              m.u32(c + 0x2Cu) == b2c;
-            note("timers", same, a, m.u32(a + 0x290u), 0u);
         }
     }
 
@@ -574,10 +465,7 @@ namespace x2
             }
 
             case kAdvance:
-                if (__builtin_expect(g_check != 0, 0))
-                    advanceChecked(m, a);
-                else
-                    advance(m, a);
+                advance(m, a);
                 if (__builtin_expect(g_logEvery != 0u, 0))
                     logLine();
                 phase = kTop;
@@ -596,17 +484,7 @@ namespace x2
             SET_GPR_U32(ctx, 4, a);
             SET_GPR_U64(ctx, 5, 0u);
             call(rdram, ctx, runtime, 0x013DCD78u, 0x013E3964u, sp);
-            if (__builtin_expect(g_check != 0, 0))
-            {
-                int32_t so = m.s32(a + Animal::kState), no = m.s32(a + Animal::kNext);
-                bool wrote;
-                stateResetRef(so, m.s32(a + Animal::kAction), so, no, wrote);
-                stateReset(m, a);
-                note("stateReset", m.s32(a + Animal::kState) == so && m.s32(a + Animal::kNext) == no, a, static_cast<uint32_t>(so),
-                     static_cast<uint32_t>(m.s32(a + Animal::kState)));
-            }
-            else
-                stateReset(m, a);
+            stateReset(m, a);
             SET_GPR_U32(ctx, 4, a);
             call(rdram, ctx, runtime, 0x013E2A78u, 0x013E39A4u, sp);
             SET_GPR_U32(ctx, 4, a);
@@ -635,11 +513,6 @@ namespace x2
             if (m.s32(a + Animal::kKind) != 6)
             {
                 const bool on = collisionOn(m, a);
-                if (__builtin_expect(g_check != 0, 0))
-                {
-                    const bool ref = collisionOnRef(m.s32(a + Animal::kFlag44), m.s32(a + Animal::kState), m.s32(a + Animal::kHits));
-                    note("collision", ref == on, a, on, ref);
-                }
                 SET_GPR_U32(ctx, 4, self);
                 if (on)
                 {

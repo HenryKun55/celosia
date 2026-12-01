@@ -24,16 +24,10 @@
 // frame differ, nothing else). Otherwise the recompiled 013F8668 runs.
 // SOTC_LIFEBAR_SHORTCUT=0: always the recompiled one.
 //
-// SOTC_LIFEBAR_CHECK=1 (checking): when the shortcut applies, its writes
-// are kept aside, the recompiled function runs as usual, and the two state
-// blocks (0x1466b28..b80, 0x11f8520..8630) are compared with what the
-// shortcut would have left; the first calls also list every other RAM
-// range the recompiled function changed (outside its frame).
-//
 // 013F8958 tail-jumps (j) into 013F8668: the recompiler makes that a
 // direct C++ call past the function table, so 8958 is here too (its own
 // part as the recompiled code, then 8668's native, or the recompiled 8668
-// when the table does not hold the native: a difftest check, SKIP).
+// when the table does not hold the native: SOTC_DECOMP_SKIP).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 
@@ -43,7 +37,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <vector>
 #include "a9sweep.h"
 
 namespace decomp_lifebar
@@ -81,34 +74,14 @@ namespace decomp_lifebar
     {
         return A9S_VAL(::a9sweep::on(), a9s_decomp_lifebar_on_80, bool, !(std::getenv("SOTC_LIFEBAR_SHORTCUT") && std::atoi(std::getenv("SOTC_LIFEBAR_SHORTCUT")) == 0));
     }
-    A9S_HOIST(bool, a9s_decomp_lifebar_on_85, ps2_diag::env("SOTC_LIFEBAR_CHECK") != nullptr); // round A9 sweep (a9sweep.h)
-    bool checkOn()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_decomp_lifebar_on_85, bool, ps2_diag::env("SOTC_LIFEBAR_CHECK") != nullptr);
-    }
 
-    // The shortcut's memory: words written straight, or (the check) kept in
-    // a log that later reads see.
+    // The shortcut's memory: words written straight.
     struct Mem
     {
         uint8_t *rdram;
-        bool logOnly;
-        std::vector<std::pair<uint32_t, uint32_t>> log;
-        uint32_t w(uint32_t a) const
-        {
-            for (auto it = log.rbegin(); it != log.rend(); ++it)
-                if (it->first == a)
-                    return it->second;
-            return ramWord(rdram, a);
-        }
+        uint32_t w(uint32_t a) const { return ramWord(rdram, a); }
         float f(uint32_t a) const { return bitsF(w(a)); }
-        void put(uint32_t a, uint32_t v)
-        {
-            if (logOnly)
-                log.emplace_back(a, v);
-            else
-                std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4);
-        }
+        void put(uint32_t a, uint32_t v) { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
         void putF(uint32_t a, float v) { put(a, fBits(v)); }
     };
 
@@ -215,95 +188,15 @@ namespace decomp_lifebar
                !FPU_C_OLT_S(zero, bitsF(ramWord(rdram, kFlash2)));
     }
 
-    // The check: the shortcut's writes against what the recompiled code left.
-    void check(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, float dt)
-    {
-        static uint64_t calls = 0, bad = 0;
-        static std::vector<uint8_t> before;
-        const bool listOthers = calls < 4u;
-        constexpr uint32_t kBlockA = 0x01466B28u, kBlockAEnd = 0x01466B80u, kBlockB = 0x011F8520u, kBlockBEnd = 0x011F8630u;
-        const R5900Context input = *ctx;
-        const uint32_t sp = GPR_U32(ctx, 29);
-        Mem m{rdram, true, {}};
-        sotc_decomp::callGuest(rdram, ctx, runtime, kGripRatio, 0x013F8690u, sp - 0x5C0u);
-        ringState(ctx, m, dt, ctx->f[0]);
-        std::vector<uint8_t> expectA(rdram + kBlockA, rdram + kBlockAEnd), expectB(rdram + kBlockB, rdram + kBlockBEnd);
-        for (const auto &e : m.log)
-        {
-            if (e.first >= kBlockA && e.first + 4u <= kBlockAEnd)
-                std::memcpy(expectA.data() + (e.first - kBlockA), &e.second, 4);
-            else if (e.first >= kBlockB && e.first + 4u <= kBlockBEnd)
-                std::memcpy(expectB.data() + (e.first - kBlockB), &e.second, 4);
-        }
-        if (listOthers)
-            before.assign(rdram, rdram + PS2_RAM_SIZE);
-        *ctx = input;
-        sotc_decomp::callRecompiled(rdram, ctx, runtime, kRing, GPR_U32(&input, 31), sp);
-        ++calls;
-        const bool same = std::memcmp(expectA.data(), rdram + kBlockA, expectA.size()) == 0 && std::memcmp(expectB.data(), rdram + kBlockB, expectB.size()) == 0;
-        if (!same)
-        {
-            ++bad;
-            for (uint32_t a = kBlockA; a < kBlockAEnd; a += 4u)
-                if (std::memcmp(expectA.data() + (a - kBlockA), rdram + a, 4) != 0 && bad < 10u)
-                    std::fprintf(stderr, "[lifebar-check] %08x: shortcut %08x recompiled %08x\n", a, ramWord(expectA.data(), a - kBlockA), ramWord(rdram, a));
-            for (uint32_t a = kBlockB; a < kBlockBEnd; a += 4u)
-                if (std::memcmp(expectB.data() + (a - kBlockB), rdram + a, 4) != 0 && bad < 10u)
-                    std::fprintf(stderr, "[lifebar-check] %08x: shortcut %08x recompiled %08x\n", a, ramWord(expectB.data(), a - kBlockB), ramWord(rdram, a));
-        }
-        if (listOthers)
-        {
-            // Every other range the recompiled code wrote (its frame and the
-            // two blocks left out).
-            const uint32_t frameLo = (sp - 0x800u) & PS2_RAM_MASK, frameHi = sp & PS2_RAM_MASK;
-            for (uint32_t a = 0; a < PS2_RAM_SIZE;)
-            {
-                if (before[a] == rdram[a] || (a >= frameLo && a < frameHi) || (a >= kBlockA && a < kBlockAEnd) || (a >= kBlockB && a < kBlockBEnd))
-                {
-                    ++a;
-                    continue;
-                }
-                uint32_t end = a + 1u;
-                while (end < PS2_RAM_SIZE && (end - a) < 0x100000u)
-                {
-                    uint32_t gap = 0;
-                    while (end + gap < PS2_RAM_SIZE && gap < 64u && before[end + gap] == rdram[end + gap])
-                        ++gap;
-                    if (gap >= 64u || end + gap >= PS2_RAM_SIZE)
-                        break;
-                    end += gap + 1u;
-                }
-                std::fprintf(stderr, "[lifebar-check] call %llu: also written %08x..%08x", (unsigned long long)calls, a, end);
-                if (end - a <= 32u)
-                    for (uint32_t k = a & ~3u; k < end; k += 4u)
-                        std::fprintf(stderr, " %08x:%08x->%08x", k, ramWord(before.data(), k), ramWord(rdram, k));
-                std::fprintf(stderr, "\n");
-                a = end;
-            }
-        }
-        if (calls == 1u || calls % 200u == 0u || !same)
-            std::fprintf(stderr, "[lifebar-check] %llu hidden calls checked, %llu differ\n", (unsigned long long)calls, (unsigned long long)bad);
-    }
-
     void ring(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ctx->pc = kRing;
         if (!shortcutOn() || !ringHidden(rdram))
-        {
-            if (checkOn())
-            {
-                static uint64_t shown = 0;
-                if (++shown % 30u == 1u)
-                    std::fprintf(stderr, "[lifebar-check] ring shown (recompiled): %llu calls, alpha %08x\n", (unsigned long long)shown, ramWord(rdram, kAlpha));
-            }
             return sotc_decomp::recompiled(kRing)(rdram, ctx, runtime);
-        }
         const float dt = ctx->f[12];
-        if (checkOn())
-            return check(rdram, ctx, runtime, dt);
         const uint32_t sp = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
         sotc_decomp::callGuest(rdram, ctx, runtime, kGripRatio, 0x013F8690u, sp - 0x5C0u);
-        Mem m{rdram, false, {}};
+        Mem m{rdram};
         ringState(ctx, m, dt, ctx->f[0]);
         SET_GPR_U32(ctx, 29, sp);
         SET_GPR_U32(ctx, 31, ra);
@@ -359,7 +252,7 @@ namespace decomp_lifebar
         ctx->pc = kRing;
         if (runtime->guestFunctionAt(kRing) == &ring)
             return ring(rdram, ctx, runtime);
-        // Through the table (a check of 8668, SOTC_DECOMP_SKIP): ra / sp as the j leaves them.
+        // Through the table (SOTC_DECOMP_SKIP): ra / sp as the j leaves them.
         sotc_decomp::callGuest(rdram, ctx, runtime, kRing, ra, sp);
     }
 

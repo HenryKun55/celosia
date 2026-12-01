@@ -818,48 +818,6 @@ namespace decomp_isys
         if (static_cast<uint32_t>(tid) != m.u32(kOwner) || depth < 1)
             return false;
         const uint32_t ra = site + 8u;
-        // SOTC_W1_CHECK=1: the guest call first (the words it may write kept), those words put back, then the host code
-        // below; the words and the registers read after the call compared ([w1] lock lines).
-        struct Span
-        {
-            uint32_t a, n;
-        };
-        Span spans[10];
-        int ns = 0;
-        uint8_t before[10][0x18], want[10][0x18];
-        uint64_t wantRegs[6] = {};
-        const bool check = w1::checkOn();
-        if (check)
-        {
-            auto add = [&](uint32_t a, uint32_t n)
-            {
-                if (a != 0u && M::ok(a, n) && ns < 10)
-                    spans[ns++] = Span{a, n};
-            };
-            add(object, 0x10u);
-            add(sp, 0x18u);
-            add(link, 0x18u);
-            add(group, 4u);
-            add(kFree, 4u);
-            add(kDepth, 4u);
-            add((m.u32(kD3LockDl + 0x18u) << 2) + kD3LockDl + 0x28u, 4u);
-            const uint32_t last = linkAt(m.u16(group + 2u));
-            add(last, 0x18u);
-            if (last != 0u && m.u16(last + 0xEu) != 0u)
-                add(linkAt(m.u16(last + 0xEu)), 0x18u);
-            if (m.u16(object + 0xCu) != 0u)
-                add(linkAt(m.u16(object + 0xEu)), 0x18u);
-            for (int i = 0; i < ns; ++i)
-                std::memcpy(before[i], rdram + spans[i].a, spans[i].n);
-            const uint64_t s0 = GPR_U64(ctx, 16), s1 = GPR_U64(ctx, 17);
-            sotc_decomp::callGuest(rdram, ctx, runtime, kLockObj, ra, spIn);
-            for (int i = 0; i < ns; ++i)
-                std::memcpy(want[i], rdram + spans[i].a, spans[i].n);
-            for (int i = ns - 1; i >= 0; --i)
-                std::memcpy(rdram + spans[i].a, before[i], spans[i].n);
-            wantRegs[0] = GPR_U64(ctx, 2), wantRegs[1] = GPR_U64(ctx, 4), wantRegs[2] = GPR_U64(ctx, 5);
-            wantRegs[3] = GPR_U64(ctx, 6), wantRegs[4] = GPR_U64(ctx, 7), wantRegs[5] = (GPR_U64(ctx, 16) != s0 || GPR_U64(ctx, 17) != s1) ? 1u : 0u;
-        }
         // isysObjDeleteLock, the frame (s0, s1 at sp, ra at sp + 0x10).
         const uint32_t w = m.u32(object + 8u);
         m.put32(object + 8u, (w & 0xFFFFu) | (((w >> 17) + 1u) << 17));
@@ -882,22 +840,6 @@ namespace decomp_isys
         SET_GPR_U32(ctx, 31, ra);
         SET_GPR_U32(ctx, 29, spIn);
         ctx->pc = ra;
-        if (check)
-        {
-            bool differ = wantRegs[5] != 0u || wantRegs[0] != GPR_U64(ctx, 2) || wantRegs[1] != GPR_U64(ctx, 4) || wantRegs[2] != GPR_U64(ctx, 5) ||
-                          wantRegs[3] != GPR_U64(ctx, 6) || wantRegs[4] != GPR_U64(ctx, 7);
-            for (int i = 0; i < ns; ++i)
-                differ |= std::memcmp(want[i], rdram + spans[i].a, spans[i].n) != 0;
-            ++w1::g_st.lockChecks;
-            if (differ)
-            {
-                for (int i = 0; i < ns; ++i)
-                    std::memcpy(rdram + spans[i].a, want[i], spans[i].n); // the guest call's words stay
-                if (w1::g_st.lockDiffer++ < 10u)
-                    std::fprintf(stderr, "[w1] lock of %08x at %08x DIFFERS (v0 %llx / %llx)\n", object, site, (unsigned long long)wantRegs[0],
-                                 (unsigned long long)GPR_U64(ctx, 2));
-            }
-        }
         return true;
     }
 }

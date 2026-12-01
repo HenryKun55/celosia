@@ -86,16 +86,11 @@ namespace coll119
     inline uint64_t g_viewUse = 0;
     struct Stats
     {
-        uint64_t builds = 0, uses = 0, tested = 0, rejected = 0, checked = 0, differ = 0, made = 0;
+        uint64_t builds = 0, uses = 0, tested = 0, rejected = 0, made = 0;
     };
     inline Stats g_vst;
 
     // (Round F1: the switch view119 / SOTC_VIEW119 deleted: no caller makes a view; the timing slots stay.)
-    A9S_HOIST(int, a9s_coll119_v_96, ps2_diag::env("SOTC_VIEW119_CHECK") ? std::atoi(ps2_diag::env("SOTC_VIEW119_CHECK")) : 0); // round A9 sweep (a9sweep.h)
-    inline int checkLevel()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_coll119_v_96, int, ps2_diag::env("SOTC_VIEW119_CHECK") ? std::atoi(ps2_diag::env("SOTC_VIEW119_CHECK")) : 0);
-    }
 
     // The view of the n entries at list for this frame (its entries made as they are tested).
     inline View *viewOf(const G g, uint32_t list, int32_t n)
@@ -186,14 +181,14 @@ namespace coll119
     inline uint64_t g_logFrame = 0;
     inline void log()
     {
-        static const bool want = checkLevel() != 0 || (ps2_diag::env("SOTC_COLL115_LOG") && std::atoi(ps2_diag::env("SOTC_COLL115_LOG")) != 0);
+        static const bool want = ps2_diag::env("SOTC_COLL115_LOG") && std::atoi(ps2_diag::env("SOTC_COLL115_LOG")) != 0;
         const uint64_t frame = sotc_decomp::g_gameFrame;
         if (!want || frame < g_logFrame + 600u)
             return;
         if (g_logFrame != 0u)
-            std::fprintf(stderr, "[view119c] frame %llu: finder clips: views built %llu, used %llu, entries made %llu, tested %llu, thrown out %llu | check %llu differ %llu\n",
+            std::fprintf(stderr, "[view119c] frame %llu: finder clips: views built %llu, used %llu, entries made %llu, tested %llu, thrown out %llu\n",
                          (unsigned long long)frame, (unsigned long long)g_vst.builds, (unsigned long long)g_vst.uses, (unsigned long long)g_vst.made, (unsigned long long)g_vst.tested,
-                         (unsigned long long)g_vst.rejected, (unsigned long long)g_vst.checked, (unsigned long long)g_vst.differ);
+                         (unsigned long long)g_vst.rejected);
         g_vst = Stats{};
         g_logFrame = frame;
     }

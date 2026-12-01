@@ -22,16 +22,12 @@
 // tried and dropped: the heap reuses a freed motion's address for another
 // with the same channel pointers.)
 //
-// SOTC_CHAR122_CHECK=1: every 8th call the old path (the recompiled caller
-// into round 41's native) is run as well on the same input and the two
-// results compared ([gaze122c]: the largest rotation difference in degrees,
-// calls compared). SOTC_CHAR122_LOG=<n>: every n game frames a [char122]
+// SOTC_CHAR122_LOG=<n>: every n game frames a [char122]
 // line (calls, host us a frame by part).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 #include "sotc_pf141.h"
 #include "typed_a9_core.h" // round A9: the shared cores
-#include "p1_chara.h"
 
 namespace t2b // round T2 (t2_bridge.cpp)
 {
@@ -42,8 +38,6 @@ namespace s3chara
     int32_t keysSplitAt(PS2Runtime *runtime, int32_t n);
     void post(void (*fn)(void *), void *arg);
     void join();
-    int checkMode();
-    void keysChecked(uint64_t channels, bool bad);
     bool timing();
     bool on();
     uint64_t nowUs();
@@ -117,11 +111,6 @@ namespace char122
     {
         return A9S_VAL(::a9sweep::on(), a9s_decomp_char122_n_107, int, envInt("SOTC_CHAR122_LOG", 0));
     }
-    A9S_HOIST(int, a9s_decomp_char122_n_112, envInt("SOTC_CHAR122_CHECK", 0) > 0 ? 8 : 0); // round A9 sweep (a9sweep.h)
-    int checkEvery()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_decomp_char122_n_112, int, envInt("SOTC_CHAR122_CHECK", 0) > 0 ? 8 : 0);
-    }
 
     // ---- NEON quaternion helpers (x, y, z, w) -------------------------------
     inline __attribute__((always_inline)) float32x4_t sum4(float32x4_t v)
@@ -154,31 +143,6 @@ namespace char122
         const float w = av[3] * bv[3] - (av[0] * bv[0] + av[1] * bv[1] + av[2] * bv[2]);
         const float r[4] = {x, y, z, w};
         return vld1q_f32(r);
-    }
-    // The rotation between two quaternions in degrees (sign-blind), in double:
-    // 4 atan(|a - b| / |a + b|) on the normalised pair (b flipped to a's side),
-    // exact for small angles (a float dot's acos bottoms out at ~0.04 deg).
-    double rotDeg(float32x4_t fa, float32x4_t fb)
-    {
-        float a4[4], b4[4];
-        vst1q_f32(a4, fa);
-        vst1q_f32(b4, fb);
-        double a[4], b[4], na = 0.0, nb = 0.0, d = 0.0;
-        for (int i = 0; i < 4; ++i)
-            a[i] = a4[i], b[i] = b4[i], na += a[i] * a[i], nb += b[i] * b[i], d += a[i] * b[i];
-        na = std::sqrt(na);
-        nb = std::sqrt(nb);
-        if (na < 1e-20 || nb < 1e-20)
-            return na < 1e-20 && nb < 1e-20 ? 0.0 : 180.0;
-        const double s = d < 0.0 ? -1.0 : 1.0;
-        double dm = 0.0, dp = 0.0;
-        for (int i = 0; i < 4; ++i)
-        {
-            const double x = a[i] / na, y = s * b[i] / nb;
-            dm += (x - y) * (x - y);
-            dp += (x + y) * (x + y);
-        }
-        return 4.0 * std::atan2(std::sqrt(dm), std::sqrt(dp)) * 57.29577951308232;
     }
     inline __attribute__((always_inline)) float32x4_t conj(float32x4_t q)
     {
@@ -532,64 +496,6 @@ namespace char122
             std::memcpy(&ctx->vu0_r, v, 16);
         }
 
-        // SOTC_CHAR122_CHECK: the fused pass on a cloth, its positions and
-        // velocities kept aside, the cloth put back (buffers, row words, the
-        // flip byte, R), the old natives run (their results stay), compared.
-        template <class Old>
-        void check(uint8_t *ram, R5900Context *ctx, uint32_t c, uint32_t owner, bool full, float dt, float invDt, uint32_t grid, int32_t rows, int32_t cols, Old &&old)
-        {
-            const uint32_t recs = rd32(ram, c + 0xCu);
-            const size_t rowBytes = static_cast<size_t>(cols) * 16u;
-            std::vector<uint8_t> recSave(at(ram, recs), at(ram, recs) + static_cast<size_t>(rows) * 0x18u);
-            std::vector<uint8_t> bufSave(static_cast<size_t>(rows) * 3u * rowBytes);
-            for (int32_t i = 0; i < rows; ++i)
-                for (uint32_t b = 0; b < 3u; ++b)
-                    std::memcpy(bufSave.data() + (static_cast<size_t>(i) * 3u + b) * rowBytes, at(ram, rd32(ram, recs + static_cast<uint32_t>(i) * 0x18u + b * 4u)), rowBytes);
-            const uint8_t flip = *at(ram, c + 0x80u);
-            const uint32_t r0 = rOf(ctx);
-            uint32_t r = r0;
-            fused(ram, c, owner, full, dt, invDt, grid, rows, cols, r);
-            std::vector<float> np(static_cast<size_t>(rows) * cols * 4u), nv(np.size());
-            for (int32_t i = 0; i < rows; ++i)
-            {
-                const uint32_t rec = recs + static_cast<uint32_t>(i) * 0x18u;
-                std::memcpy(np.data() + static_cast<size_t>(i) * cols * 4u, at(ram, rd32(ram, rec + 0x10u)), rowBytes);
-                std::memcpy(nv.data() + static_cast<size_t>(i) * cols * 4u, at(ram, rd32(ram, rec + 8u)), rowBytes);
-            }
-            std::memcpy(at(ram, recs), recSave.data(), recSave.size());
-            for (int32_t i = 0; i < rows; ++i)
-                for (uint32_t b = 0; b < 3u; ++b)
-                    std::memcpy(at(ram, rd32(ram, recs + static_cast<uint32_t>(i) * 0x18u + b * 4u)), bufSave.data() + (static_cast<size_t>(i) * 3u + b) * rowBytes, rowBytes);
-            *at(ram, c + 0x80u) = flip;
-            setR(ctx, r0);
-            old();
-            const bool rSame = rOf(ctx) == r;
-            double dp = 0.0, dv = 0.0, span = 0.0;
-            for (int32_t i = 0; i < rows; ++i)
-            {
-                const uint32_t rec = recs + static_cast<uint32_t>(i) * 0x18u;
-                const uint32_t pa = rd32(ram, rec + 0x10u), va = rd32(ram, rec + 8u);
-                for (int32_t k = 0; k < cols; ++k)
-                    for (int l = 0; l < 3; ++l)
-                    {
-                        const size_t j = (static_cast<size_t>(i) * cols + k) * 4u + l;
-                        const double p = rdf(ram, pa + static_cast<uint32_t>(k) * 16u + l * 4u), v = rdf(ram, va + static_cast<uint32_t>(k) * 16u + l * 4u);
-                        dp = std::max(dp, std::fabs(p - np[j]));
-                        dv = std::max(dv, std::fabs(v - nv[j]));
-                        span = std::max(span, std::fabs(p));
-                    }
-            }
-            static double worstP = 0.0, worstV = 0.0;
-            static uint64_t n = 0, rDiff = 0;
-            ++n;
-            rDiff += rSame ? 0u : 1u;
-            worstP = std::max(worstP, dp);
-            worstV = std::max(worstV, dv);
-            if (n % 300u == 1u || dp > 1e-3)
-                std::fprintf(stderr, "[cloth122c] frame %llu cloths %llu worst pos %.3g vel %.3g this pos %.3g vel %.3g (|pos| up to %.1f, %dx%d) R differ %llu\n",
-                             (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)n, worstP, worstV, dp, dv, span, rows, cols, (unsigned long long)rDiff);
-        }
-
         void dynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             maybeLog();
@@ -662,7 +568,6 @@ namespace char122
                         ctx->f[13] = f13;
                         callGuestAt(rdram, ctx, runtime, kVelocity, 0x01137BECu, sp);
                     };
-                    static uint64_t checkCount = 0;
                     for (int32_t i = 0; i < n; ++i, c += 0x90u)
                     {
                         bool full = a1 != 0u;
@@ -681,11 +586,6 @@ namespace char122
                         {
                             ++g_old;
                             old(c, full);
-                            continue;
-                        }
-                        if (checkEvery() > 0 && (++checkCount % static_cast<uint64_t>(checkEvery())) == 0u && rows > 0)
-                        {
-                            check(rdram, ctx, c, owner, full, dt, f13, grid, rows, cols, [&]() { old(c, full); });
                             continue;
                         }
                         uint32_t r = rOf(ctx);
@@ -791,9 +691,7 @@ namespace char122
         // Runtime switching (abSwitches): while off nothing is read or kept
         // current; on again, every mirror is validated before its first use
         // of the frame, so stale rows cannot be served.
-        // SOTC_C1KEYS_CHECK=<n>: every n-th served call the decode runs too
-        // and the two results are compared bit for bit ([c1chk], differ must
-        // be 0). SOTC_C1KEYS_LOG=<frames>: a [c1keys] line (calls, rows hit /
+        // SOTC_C1KEYS_LOG=<frames>: a [c1keys] line (calls, rows hit /
         // decoded, validations, the sampled cache lines a call touches old vs
         // new: the memory-traffic estimate).
         namespace c1
@@ -815,7 +713,6 @@ namespace char122
             {
                 uint64_t calls = 0, intCalls = 0, rowHit = 0, rowMiss = 0, valid = 0, reinit = 0, flush = 0, fallback = 0, channels = 0;
                 uint64_t sampled = 0, oldLines = 0, newLines = 0, oldBytes = 0, newBytes = 0;
-                uint64_t checks = 0, differ = 0, checkChannels = 0;
             };
             struct Cache
             {
@@ -826,18 +723,13 @@ namespace char122
                 uint32_t curve[15] = {};
                 uint64_t curveChecked = ~0ull;
                 bool failed = false, wantFlush = false;
-                Stats st, total;
+                Stats st;
                 uint64_t logFrame = 0, logStart = 0;
             };
             Cache *g_c = nullptr;
             int arenaKb()
             {
                 static const int v = envInt("SOTC_C1KEYS_KB", 1024);
-                return v;
-            }
-            int checkN()
-            {
-                static const int v = envInt("SOTC_C1KEYS_CHECK", p1chara::checkOn()); // round P1: SOTC_P1CHARA_CHECK turns it on too
                 return v;
             }
             int logN()
@@ -1160,14 +1052,10 @@ namespace char122
                 const double bOld = s.sampled ? static_cast<double>(s.oldBytes) / s.sampled : 0.0, bNew = s.sampled ? static_cast<double>(s.newBytes) / s.sampled : 0.0;
                 std::fprintf(stderr,
                              "[c1keys] frame %llu: a frame %.1f float + %.1f int calls (%.0f channels), rows hit %.1f decoded %.1f, valid %.1f, made again %llu, "
-                             "flush %llu, fallback %.2f, arena %u KB of %u, live %d; lines a call old %.1f new %.1f (bytes %.0f / %.0f), a frame old %.0f new %.0f lines; "
-                             "check %llu compared %llu differ\n",
+                             "flush %llu, fallback %.2f, arena %u KB of %u, live %d; lines a call old %.1f new %.1f (bytes %.0f / %.0f), a frame old %.0f new %.0f lines\n",
                              (unsigned long long)fr, s.calls / nf, s.intCalls / nf, s.channels / nf, s.rowHit / nf, s.rowMiss / nf, s.valid / nf,
                              (unsigned long long)s.reinit, (unsigned long long)s.flush, s.fallback / nf, static_cast<unsigned>(c.used / 1024u),
-                             static_cast<unsigned>(c.cap / 1024u), c.live, perOld, perNew, bOld, bNew, perOld * calls / nf, perNew * calls / nf,
-                             (unsigned long long)(c.total.checks + s.checks), (unsigned long long)(c.total.differ + s.differ));
-                c.total.checks += s.checks;
-                c.total.differ += s.differ;
+                             static_cast<unsigned>(c.cap / 1024u), c.live, perOld, perNew, bOld, bNew, perOld * calls / nf, perNew * calls / nf);
                 c.st = Stats{};
                 c.logFrame = fr;
             }
@@ -1209,36 +1097,6 @@ namespace char122
                 c.st.channels += static_cast<uint64_t>(n);
                 if (logN() > 0 && ((c.st.calls + c.st.intCalls) & 31u) == 1u)
                     sample(c, ram, res, formats, chans, n, k, two, validated, static_cast<uint32_t>(n) * 16u * (two ? 2u : 1u), static_cast<uint32_t>(c.st.rowMiss - miss0));
-                const int chk = checkN();
-                if (chk > 0)
-                {
-                    static uint64_t served = 0;
-                    if ((++served % static_cast<uint64_t>(chk)) == 0u)
-                    {
-                        // The decode from the guest's words now, compared bit for bit.
-                        static float ref[kMaxWidth * 4];
-                        const bool ok = decodeRange<false>(ram, formats, chans, k, frac, 0, n, ref);
-                        ++c.st.checks;
-                        c.st.checkChannels += static_cast<uint64_t>(n);
-                        if (!ok || std::memcmp(ref, tmp, static_cast<size_t>(n) * 16u) != 0)
-                        {
-                            ++c.st.differ;
-                            static int shown = 0;
-                            if (shown++ < 20)
-                            {
-                                int first = -1;
-                                for (int32_t i = 0; i < n * 4 && ok; ++i)
-                                    if (std::memcmp(ref + i, tmp + i, 4) != 0)
-                                    {
-                                        first = i;
-                                        break;
-                                    }
-                                std::fprintf(stderr, "[c1chk] frame %llu DIFFER res %08x n %d k %d frac %.4f int %d ok %d first float %d\n",
-                                             (unsigned long long)sotc_decomp::g_gameFrame, res, n, k, frac, isInt ? 1 : 0, ok ? 1 : 0, first);
-                            }
-                        }
-                    }
-                }
                 return true;
             }
         }
@@ -1306,13 +1164,6 @@ namespace char122
                 ok = decodeRange<true>(rdram, formats, chans, k, frac, 0, split, tmp);
                 s3chara::join();
                 ok = ok && job.ok;
-                if (ok && s3chara::checkMode() > 0)
-                {
-                    // S3's check: the whole motion decoded here again, compared bit for bit with the split's.
-                    static float ref[512 * 4];
-                    const bool rok = decodeRange<false>(rdram, formats, chans, k, frac, 0, n, ref);
-                    s3chara::keysChecked(static_cast<uint64_t>(n), !rok || std::memcmp(ref, tmp, static_cast<size_t>(n) * 16u) != 0);
-                }
             }
             else
                 ok = decodeRange<true>(rdram, formats, chans, k, frac, 0, n, tmp);
@@ -1320,29 +1171,6 @@ namespace char122
                 s3chara::keysTime(s3chara::on(), s3chara::nowUs() - kt0);
             if (!ok)
                 return ++why[4], false;
-            static uint64_t kc = 0;
-            if (checkEvery() > 0 && (++kc % 16u) == 0u)
-            {
-                old(rdram, ctx, runtime);
-                static double worst = 0.0;
-                static uint64_t calls = 0, over = 0;
-                double w = 0.0;
-                static double worstDeg = 0.0;
-                double deg = 0.0;
-                for (int32_t i = 0; i < n * 4; ++i)
-                    w = std::max(w, static_cast<double>(std::fabs(rdf(rdram, out + static_cast<uint32_t>(i) * 4u) - tmp[i])));
-                for (int32_t i = 0; i < n; ++i)
-                    deg = std::max(deg, rotDeg(vld1q_f32(tmp + i * 4), ldq(rdram, out + static_cast<uint32_t>(i) * 16u)));
-                worstDeg = std::max(worstDeg, deg);
-                ++calls;
-                if (w > 1e-4)
-                    ++over;
-                worst = std::max(worst, w);
-                if (calls % 2000u == 1u || (w > 1e-4 && over <= 20u))
-                    std::fprintf(stderr, "[keys122c] frame %llu calls %llu worst %.3g (%.4f deg) this %.3g (%.4f deg) over 1e-4 %llu (keys %d frac %.3f)\n",
-                                 (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)calls, worst, worstDeg, w, deg, (unsigned long long)over, n, frac);
-                return true;
-            }
             std::memcpy(at(rdram, out), tmp, static_cast<size_t>(n) * 16u);
             ctx->f[0] = frac == 0.0f ? static_cast<float>(k) : 1.0f - frac;
             SET_GPR_S32(ctx, 2, static_cast<int32_t>(static_cast<uint32_t>(n) << 4));
@@ -1395,25 +1223,6 @@ namespace char122
             }
             return intKeys(rdram, formats, chans, n, frame, tmp, v0);
         }
-        // SOTC_KEY136_CHECK=1: the old loop's keys (in RAM) against tmp.
-        void intKeysCheck(const uint8_t *rdram, uint32_t out, const float *tmp, int32_t n)
-        {
-            static double worst = 0.0, worstDeg = 0.0;
-            static uint64_t calls = 0, over = 0;
-            double w = 0.0, deg = 0.0;
-            for (int32_t i = 0; i < n * 4; ++i)
-                w = std::max(w, static_cast<double>(std::fabs(rdf(rdram, out + static_cast<uint32_t>(i) * 4u) - tmp[i])));
-            for (int32_t i = 0; i < n; ++i)
-                deg = std::max(deg, rotDeg(vld1q_f32(tmp + i * 4), ldq(rdram, out + static_cast<uint32_t>(i) * 16u)));
-            worst = std::max(worst, w);
-            worstDeg = std::max(worstDeg, deg);
-            ++calls;
-            if (w > 1e-4)
-                ++over;
-            if (calls % 2000u == 1u || (w > 1e-4 && over <= 20u))
-                std::fprintf(stderr, "[key136c] frame %llu calls %llu worst %.3g (%.4f deg) this %.3g (%.4f deg) over 1e-4 %llu (keys %d)\n",
-                             (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)calls, worst, worstDeg, w, deg, (unsigned long long)over, n);
-        }
     }
 
     // =========================================================================
@@ -1436,32 +1245,6 @@ namespace char122
         constexpr uint32_t kSinTable = 0x00202EC0u, kZ = 0x001E0FC0u, kY = 0x001E0FB0u;
 
         bool on() { return sotc_decomp::switchOn(sotc_decomp::kQuat122); }
-
-        struct Stat
-        {
-            const char *name;
-            uint64_t n = 0, over = 0;
-            double worst = 0.0;
-            void add(double d, double tol)
-            {
-                ++n;
-                if (d > tol)
-                    ++over;
-                if (d > worst)
-                    worst = d;
-                if (n % 20000u == 1u || (d > tol && over <= 20u))
-                    std::fprintf(stderr, "[quat122c] %s checks %llu worst %.3g this %.3g over %.0e %llu\n", name, (unsigned long long)n, worst, d, tol, (unsigned long long)over);
-            }
-        };
-        bool checkNow(uint64_t &k)
-        {
-            return checkEvery() > 0 && (++k % 4u) == 0u;
-        }
-        // The angle between two quaternions (degrees, sign-blind).
-        double angleDeg(float32x4_t a, float32x4_t b)
-        {
-            return rotDeg(a, b);
-        }
 
         inline float clamp1(float v) { return v > 1.0f ? 1.0f : (v < -1.0f ? -1.0f : v); }
 
@@ -1585,90 +1368,64 @@ namespace char122
         __attribute__((noinline)) float atan2ExactCore(float y, float x) { return std::atan2(clamp1(y), clamp1(x)); }
 
         // ---- the registered functions' new paths (true: done) ----------------
-        Stat sAtan{"atan"}, sAtan2{"atan2"}, sAtan2x{"atan2Exact"}, sAxisRot{"axisRotate"}, sDiff{"diffQuat"}, sDirZY{"axisDirZY"}, sSinCos{"sinCos"}, sAcos{"acos"}, sAsin{"asin"};
 
-        // A float function of f12 (and f13): the old one in the check (f0 compared, its result kept).
+        // A float function of f12 (and f13).
         template <class F>
-        bool floatFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old, Stat &st, uint64_t &k, F f)
+        bool floatFn(R5900Context *ctx, F f)
         {
             const float mine = f(ctx->f[12], ctx->f[13]);
-            if (checkNow(k))
-            {
-                old(rdram, ctx, runtime);
-                st.add(std::fabs(static_cast<double>(ctx->f[0]) - mine), 1e-5);
-                return true;
-            }
             ctx->f[0] = mine;
             returnTo(ctx);
             return true;
         }
         bool atanf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
         {
-            static uint64_t k = 0;
-            return floatFn(rdram, ctx, runtime, old, sAtan, k, [](float y, float) { return std::atan(y); });
+            return floatFn(ctx, [](float y, float) { return std::atan(y); });
         }
         bool atan2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
         {
-            static uint64_t k = 0;
             const float y = ctx->f[12], x = ctx->f[13];
             if (!std::isfinite(y) || !std::isfinite(x))
                 return false;
-            return floatFn(rdram, ctx, runtime, old, sAtan2, k, [](float yy, float xx) { return std::atan2(yy, xx); });
+            return floatFn(ctx, [](float yy, float xx) { return std::atan2(yy, xx); });
         }
         bool atan2Exact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
         {
-            static uint64_t k = 0;
-            return floatFn(rdram, ctx, runtime, old, sAtan2x, k, [](float y, float x) { return atan2ExactCore(y, x); });
+            return floatFn(ctx, [](float y, float x) { return atan2ExactCore(y, x); });
         }
         bool acos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old, bool exact)
         {
-            static uint64_t k = 0;
             const float x = ctx->f[12];
             if (!exact && !(x >= -1.0f && x <= 1.0f))
                 return false;
-            return floatFn(rdram, ctx, runtime, old, sAcos, k, [](float v, float) { return acosCore(v); });
+            return floatFn(ctx, [](float v, float) { return acosCore(v); });
         }
         bool asin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
         {
-            static uint64_t k = 0;
             const float x = ctx->f[12];
             if (!(x >= -1.0f && x <= 1.0f))
                 return false;
-            return floatFn(rdram, ctx, runtime, old, sAsin, k, [](float v, float) { return std::asin(v); });
+            return floatFn(ctx, [](float v, float) { return std::asin(v); });
         }
         // iosGetSinCosf(a0, f12): (cos, sin, 0, 0) at a0: the PS2 code's own polynomial (its coefficients
         // in the boot ELF at 0x1e2bc0) on sin(pi/2 -+ x) after the angle is brought into -pi..pi, the other
         // lane +-sqrt(1 - s^2), in plain floats.
         bool sinCos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
         {
-            static uint64_t k = 0;
             const uint32_t out = GPR_U32(ctx, 4);
             float r[4];
             if (!inRam(out, 16u) || !sinCosCore(rdram, ctx->f[12], r))
                 return false;
-            if (checkNow(k))
-            {
-                old(rdram, ctx, runtime);
-                sSinCos.add(std::max(std::fabs(rdf(rdram, out) - r[0]), std::fabs(rdf(rdram, out + 4u) - r[1])), 1e-5);
-                return true;
-            }
             std::memcpy(at(rdram, out & ~0xFu), r, 16);
             returnTo(ctx);
             return true;
         }
         bool axisRotate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
         {
-            static uint64_t k = 0;
             const uint32_t out = GPR_U32(ctx, 4), axis = GPR_U32(ctx, 6);
             if (!inRam(out, 16u) || !inRam(axis, 16u))
                 return false;
             const float32x4_t q = axisRotateCore(rdram, GPR_U32(ctx, 5), ldq(rdram, axis));
-            if (checkNow(k))
-            {
-                old(rdram, ctx, runtime);
-                sAxisRot.add(angleDeg(q, ldq(rdram, out)), 0.01);
-                return true;
-            }
             stq(rdram, out, q);
             ctx->f[0] = vgetq_lane_f32(q, 3);
             returnTo(ctx);
@@ -1676,35 +1433,21 @@ namespace char122
         }
         bool diffQuat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
         {
-            static uint64_t k = 0;
             const uint32_t out = GPR_U32(ctx, 4), from = GPR_U32(ctx, 5), to = GPR_U32(ctx, 6), axis = GPR_U32(ctx, 7);
             if (!inRam(out, 16u) || !inRam(from, 16u) || !inRam(to, 16u) || !inRam(axis, 16u))
                 return false;
             const float32x4_t q = diffCore(ldq(rdram, from), ldq(rdram, to), ldq(rdram, axis));
-            if (checkNow(k))
-            {
-                old(rdram, ctx, runtime);
-                sDiff.add(angleDeg(q, ldq(rdram, out)), 0.01);
-                return true;
-            }
             stq(rdram, out, q);
             returnTo(ctx);
             return true;
         }
         bool axisDirZY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
         {
-            static uint64_t k = 0;
             const uint32_t q0 = GPR_U32(ctx, 4), dir = GPR_U32(ctx, 5), v = GPR_U32(ctx, 6);
             if (!inRam(q0, 16u) || !inRam(dir, 16u) || !inRam(v, 16u))
                 return false;
             float c;
             const float32x4_t q = axisDirZYCore(rdram, ldq(rdram, dir), ldq(rdram, v), c);
-            if (checkNow(k))
-            {
-                old(rdram, ctx, runtime);
-                sDirZY.add(angleDeg(q, ldq(rdram, q0)), 0.01);
-                return true;
-            }
             stq(rdram, q0, q);
             ctx->f[0] = c;
             returnTo(ctx);

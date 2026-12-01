@@ -32,9 +32,6 @@
 // return v0 / v1 / a0 / a1 are set as the path's last instructions leave
 // them where that is cheap (no caller reads them: decomp_scriptvm4 sets every
 // argument of its next call).
-//
-// SOTC_AI106_CHECK=1: the native leg against the recompiled code for every
-// call the difftest takes (sotc_decomp.cpp).
 #include "sotc_decomp.h"
 #include "decomp_group.h"
 #include "runtime/ps2_diag.h"
@@ -78,138 +75,13 @@ namespace decomp_ai106
                jalTarget(rdram, kSiteChara2) == kScriptChara && jalTarget(rdram, kSite1460) == kSub13E1460;
     }
 
-    // SOTC_AI106_CHECK=1: what the native would leave in the record (read
-    // only: the group walk as isysGroupForFirst / ForNext skip, no counts
-    // written) is worked out first, then the recompiled code runs (the game
-    // goes on with it) and its record fields are compared ([ai106c]):
-    // +0x28, +0x2c, +0x38, +0x3c, +0x584, +0x360 (only +0x28 / +0x2c when
-    // 013E1460 runs: it may write the others). =2: the difftest.
-    struct Predicted
-    {
-        uint32_t leader, work, v38, v3c, v584, v360;
-        bool calls1460;
-    };
-    void predict(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t rec, Predicted &p)
-    {
-        auto scriptChara = [&](uint32_t obj) -> uint32_t { return READ8(obj + 8u) == 9u ? obj + 0x20u : 0u; };
-        // The group's walk (decomp_isys forFirst / decomp_group::next, without their writes).
-        auto skipFrom = [&](uint32_t index) -> uint32_t
-        {
-            for (uint32_t steps = 0; index != 0u && steps < 0x10000u; ++steps)
-            {
-                const uint32_t e = 0x0021B900u + index * 24u;
-                if (READ8(e + 0xCu) == 0u && (READ16(READ32(e) + 0xAu) & 1u) == 0u)
-                    return e;
-                index = READ16(e + 0xEu);
-            }
-            return 0u;
-        };
-        const uint32_t self = READ32(kThreadWord);
-        const uint32_t kind = READ32(rec), was38 = READ32(rec + 0x38u);
-        p = {READ32(rec + 0x28u), READ32(rec + 0x2Cu), was38, READ32(rec + 0x3Cu), READ32(rec + 0x584u), READ32(rec + 0x360u), false};
-        if (kind == 8u || kind == 6u)
-        {
-            p.v3c = 0x22u;
-            p.v38 = 1u;
-            p.leader = self;
-            p.work = rec;
-            return;
-        }
-        uint32_t leader = self;
-        if (READ32(rec + 8u) != 0xFFFFFFFFu)
-            for (uint32_t e = skipFrom(READ16(kGroup)); e != 0u; e = skipFrom(READ16(e + 0xEu)))
-            {
-                const uint32_t obj = READ32(e);
-                const uint32_t work = READ32(scriptChara(obj) + 0x1200u);
-                if (work != 0u && READ32(work) == 1u && READ32(work + 8u) == READ32(rec + 8u) && READ32(work + 4u) == READ32(rec + 4u) &&
-                    READ32(work + 0x3Cu) != 0x24u && static_cast<int32_t>(READ32(work + 0x26Cu)) < 0x12)
-                {
-                    leader = obj;
-                    break;
-                }
-            }
-        p.leader = leader;
-        p.work = READ32(scriptChara(leader) + 0x1200u);
-        if (static_cast<int32_t>(READ32(rec + 0x26Cu)) < 0x12)
-        {
-            if (p.v3c == 0x24u)
-            {
-                p.v38 = 0u;
-                return;
-            }
-            if (leader == self || leader == 0u || p.work == 0u)
-            {
-                p.v3c = 0x22u;
-                p.v584 = 1u;
-                p.v38 = 1u;
-                p.calls1460 = was38 == 0u;
-                return;
-            }
-        }
-        p.v38 = 0u;
-        p.v3c = 0x23u;
-        if (was38 != 0u && static_cast<int32_t>(READ32(rec + 0x374u)) >= 0 && p.v360 != 0u)
-            p.v360 = 0u;
-    }
-
     void leaderNative(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 
     void leaderSearch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (!sotc_decomp::ai106On() || !sitesOk(rdram))
             return fallback(rdram, ctx, runtime);
-        static const bool check = [] {
-            const char *e = ps2_diag::env("SOTC_AI106_CHECK");
-            return e && e[0] == '1';
-        }();
-        if (__builtin_expect(!check, 1))
-            return leaderNative(rdram, ctx, runtime);
-        // The check: the prediction gates it; when no 013E1460 / handle free
-        // is due (guest calls whose effects a second leg would repeat), the
-        // native runs on the live state, its record fields are kept, the
-        // record (0x600 bytes) and the context are put back (the group's
-        // iteration counts are back too: ForFirst / ForNext / ForExit
-        // balance), then the recompiled code runs; native, prediction and
-        // recompiled are compared.
-        static uint64_t checks = 0, legs = 0, differ = 0;
-        const uint32_t rec = GPR_U32(ctx, 4);
-        Predicted p;
-        predict(rdram, ctx, runtime, rec, p);
-        const bool frees = p.v360 != READ32(rec + 0x360u);
-        uint32_t mine[6] = {};
-        bool leg = false;
-        if (!p.calls1460 && !frees && rec + 0x600u <= PS2_RAM_SIZE)
-        {
-            static uint8_t saved[0x600];
-            std::memcpy(saved, rdram + rec, sizeof(saved));
-            static R5900Context in; // static: no over-aligned copy on the stack (round 101 / fix 103)
-            in = *ctx;
-            leaderNative(rdram, ctx, runtime);
-            const uint32_t at[6] = {0x28u, 0x2Cu, 0x38u, 0x3Cu, 0x584u, 0x360u};
-            for (int i = 0; i < 6; ++i)
-                mine[i] = READ32(rec + at[i]);
-            std::memcpy(rdram + rec, saved, sizeof(saved));
-            *ctx = in;
-            leg = true;
-        }
-        sotc_decomp::callRecompiled(rdram, ctx, runtime, kLeader, GPR_U32(ctx, 31), GPR_U32(ctx, 29)); // to its return
-        const uint32_t now[6] = {READ32(rec + 0x28u), READ32(rec + 0x2Cu), READ32(rec + 0x38u), READ32(rec + 0x3Cu), READ32(rec + 0x584u), READ32(rec + 0x360u)};
-        bool same = now[0] == p.leader && now[1] == p.work;
-        if (!p.calls1460)
-            same = same && now[2] == p.v38 && now[3] == p.v3c && now[4] == p.v584 && now[5] == p.v360;
-        if (leg)
-            for (int i = 0; i < 6; ++i)
-                same = same && mine[i] == now[i];
-        ++checks;
-        legs += leg ? 1u : 0u;
-        if (!same)
-            ++differ;
-        if ((!same && differ <= 8u) || checks == 1u || (checks & 0x3FFFu) == 0u)
-            std::fprintf(stderr,
-                         "[ai106c] checks %llu (native legs %llu) differ %llu%s (rec %08x; +28 +2c +38 +3c +584 +360 native %08x %08x %x %x %x %x / "
-                         "predicted %08x %08x %x %x %x %x / recompiled %08x %08x %x %x %x %x)\n",
-                         (unsigned long long)checks, (unsigned long long)legs, (unsigned long long)differ, same ? "" : " MISMATCH", rec, mine[0], mine[1],
-                         mine[2], mine[3], mine[4], mine[5], p.leader, p.work, p.v38, p.v3c, p.v584, p.v360, now[0], now[1], now[2], now[3], now[4], now[5]);
+        return leaderNative(rdram, ctx, runtime);
     }
 
     void leaderNative(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

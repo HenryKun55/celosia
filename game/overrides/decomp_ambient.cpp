@@ -39,8 +39,7 @@
 // nested the isys lock; the host walk is taken only while this thread holds that lock already (the light pass does),
 // so nothing it leaves differs. Anything else (a relocated site naming another function, a link outside the table,
 // the lock free or another thread's, the guest worker lane): the guest calls as before.
-// SOTC_S19AMB_CHECK=1: each call run the old way first, then the host way from the same state, compared (the colour,
-// v0, f0 / f1, fcr31, vf5..vf7, the cell call's outputs); SOTC_S19AMB_LOG=<frames>: "[s19amb]" counts.
+// SOTC_S19AMB_LOG=<frames>: "[s19amb]" counts.
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include "d1_native.h"
@@ -72,20 +71,18 @@ namespace decomp_ambient
     struct S19Stats
     {
         uint64_t calls = 0, host = 0, notNested = 0, sites = 0, walksHost = 0, walksGuest = 0, linksHost = 0, floors = 0;
-        uint64_t checks = 0, differ = 0;
     };
     inline S19Stats g_s19;
-    inline int g_s19Check = -1;
+    inline bool g_s19Ready = false;
     inline uint32_t g_s19Log = 0;
     inline uint64_t g_s19LogFrame = 0;
     inline void s19Init()
     {
-        if (g_s19Check >= 0)
+        if (g_s19Ready)
             return;
-        const char *v = ps2_diag::env("SOTC_S19AMB_CHECK");
-        g_s19Check = v && std::atoi(v) != 0 ? 1 : 0;
-        v = ps2_diag::env("SOTC_S19AMB_LOG");
-        g_s19Log = v ? static_cast<uint32_t>(std::atoi(v)) : (g_s19Check ? 600u : 0u);
+        g_s19Ready = true;
+        const char *v = ps2_diag::env("SOTC_S19AMB_LOG");
+        g_s19Log = v ? static_cast<uint32_t>(std::atoi(v)) : 0u;
     }
     inline void s19Report()
     {
@@ -94,10 +91,10 @@ namespace decomp_ambient
             return;
         g_s19LogFrame = frame;
         const S19Stats &t = g_s19;
-        std::fprintf(stderr, "[s19amb] frame %llu: calls %llu host %llu (lock not nested %llu, sites %llu) walks host %llu guest %llu links %llu floorf %llu; check %llu differ %llu\n",
+        std::fprintf(stderr, "[s19amb] frame %llu: calls %llu host %llu (lock not nested %llu, sites %llu) walks host %llu guest %llu links %llu floorf %llu\n",
                      (unsigned long long)frame, (unsigned long long)t.calls, (unsigned long long)t.host, (unsigned long long)t.notNested,
                      (unsigned long long)t.sites, (unsigned long long)t.walksHost, (unsigned long long)t.walksGuest, (unsigned long long)t.linksHost,
-                     (unsigned long long)t.floors, (unsigned long long)t.checks, (unsigned long long)t.differ);
+                     (unsigned long long)t.floors);
     }
     inline uint32_t fb(float f)
     {

@@ -16,7 +16,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "a9sweep.h"
 #include "d1_native.h"
 
 namespace decomp_pointdata
@@ -41,8 +40,8 @@ namespace decomp_pointsort
 
     // Round 49 (SOTC_FASTNATIVE): the same function, faster on the Vita.
     //  - getPointDataByAreaIdx inline while the table holds its native
-    //    (decomp_pointdata below; a difftest checker, SOTC_DECOMP_SKIP or a
-    //    probe in the slot: the guest call as before): the native's reads
+    //    (decomp_pointdata below; SOTC_DECOMP_SKIP or anything else in the
+    //    slot: the guest call as before): the native's reads
     //    and its v0, the call's a0..a2 left in the context once at the end
     //    (ra / sp / pc are this function's own at its return, v0 written).
     //  - the distance with each operand clamped once (vf0, the point's
@@ -89,7 +88,6 @@ namespace decomp_pointsort
         return 0u;
     }
 
-    A9S_HOIST(bool, a9s_decomp_pointsort_check97_195, ps2_diag::env("SOTC_PATH97_CHECK") && std::atoi(ps2_diag::env("SOTC_PATH97_CHECK")) != 0); // round A9 sweep (a9sweep.h)
     void sortFast(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0xB0u;
@@ -195,16 +193,6 @@ namespace decomp_pointsort
                     {
                         const int64_t si = static_cast<int64_t>(static_cast<int32_t>(i));
                         point = hTable != 0u && si >= 0 && static_cast<uint64_t>(si) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(hCount))) ? hTable + i * 0x30u + 0x10u : 0u;
-                        const bool check97 = A9S_VAL(::a9sweep::on(), a9s_decomp_pointsort_check97_195, bool, ps2_diag::env("SOTC_PATH97_CHECK") && std::atoi(ps2_diag::env("SOTC_PATH97_CHECK")) != 0);
-                        if (check97)
-                        {
-                            static uint64_t checks = 0, bad = 0;
-                            ++checks;
-                            if (point != pointDataInline(rdram, walker, i, id))
-                                ++bad;
-                            if (checks % 50000u == 0u)
-                                std::fprintf(stderr, "[path97c] checks %llu differ %llu\n", (unsigned long long)checks, (unsigned long long)bad);
-                        }
                         called = true;
                         lastI = i;
                         lastId = id;
@@ -460,7 +448,7 @@ SOTC_DECOMP_FUNCTION(0x01433450u, getPointDataByAreaIdx, decomp_pointdata::point
 // The default configuration's body (sortFast with getPointDataByAreaIdx read inline and round 97's hoist): the walk and
 // the selection sort on typed guest memory, the VU0 distance as NEON vec4 ops (d1::), the FPU square and compares as d1::
 // (the sort's order as the FPU compare's integer key); the adapter reads the arguments once and writes v0 / f0 / a0-a2 /
-// sp / ra at the exit. Any other configuration (fastnative or path97 off, a checker / probe in getPointDataByAreaIdx's
+// sp / ra at the exit. Any other configuration (fastnative or path97 off, another function in getPointDataByAreaIdx's
 // slot) goes to the old body before anything is written.
 namespace decomp_pointsort
 {

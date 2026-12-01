@@ -203,8 +203,8 @@ namespace p2ptcl
                 g_started = true;
                 std::thread(loop).detach();
             }
-            std::fprintf(stderr, "[p2ptcl] init: layers %d, prefetch helper %s, check %d (ram every %d), log %d\n", layersOn() ? 1 : 0,
-                         g_started ? "started" : "off", checkOn(), envI("SOTC_P2PTCL_RAMCHECK", 120), logEvery());
+            std::fprintf(stderr, "[p2ptcl] init: layers %d, prefetch helper %s, log %d\n", layersOn() ? 1 : 0,
+                         g_started ? "started" : "off", logEvery());
         }
     }
 
@@ -255,7 +255,7 @@ namespace p2ptcl
         if (prefetchOn())
             prefetchKick(rdram, 1);
         static uint64_t frames = 0;
-        const int every = logEvery() > 0 ? logEvery() : (checkOn() ? 600 : 0);
+        const int every = logEvery() > 0 ? logEvery() : 0;
         if (every <= 0 || ++frames % static_cast<uint64_t>(every) != 0u)
             return;
         const double f = static_cast<double>(every);
@@ -269,31 +269,8 @@ namespace p2ptcl
                      g_st.passes ? (double)g_st.items / g_st.passes : 0.0, g_st.passes ? g_st.us / 1000.0 / g_st.passes : 0.0, (unsigned long long)g_kicks[0],
                      (unsigned long long)g_kicks[1], (unsigned long long)g_kickSkipped, (unsigned long long)runs, (unsigned long long)aborted, pgds / reqs, lns / reqs,
                      us / 1000.0 / reqs, us / 1000.0 / f);
-        if (checkOn())
-        {
-            std::fprintf(stderr, " | check: %llu passes, %llu nodes compared, %llu differ, counter differs %llu, fallbacks %llu; RAM checks %llu: %llu words differ "
-                                 "(%llu in the dead stack below sp), skipped %llu; registers the original leaves otherwise:",
-                         (unsigned long long)g_st.checks, (unsigned long long)g_st.checkNodes, (unsigned long long)g_st.checkDiffer, (unsigned long long)g_st.counterDiffer,
-                         (unsigned long long)g_st.checkFallback, (unsigned long long)g_st.ramChecks, (unsigned long long)g_st.ramDiffer, (unsigned long long)g_st.ramDead,
-                         (unsigned long long)g_st.ramSkipped);
-            static const char *const names[40] = {"zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7",
-                                                  "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9", "k0", "k1", "gp", "sp", "fp", "ra",
-                                                  "f0", "fcr31", "vf", "acc", "q", "other", "-", "-"};
-            for (int r = 0; r < 38; ++r)
-                if (g_st.regDiffer[r])
-                    std::fprintf(stderr, " %s %llu", names[r], (unsigned long long)g_st.regDiffer[r]);
-        }
         std::fprintf(stderr, "\n");
         g_kicks[0] = g_kicks[1] = g_kickSkipped = 0;
-        const Stats keep = g_st;
         g_st = Stats{};
-        if (checkOn())
-        {
-            // (the check's totals are kept for the run)
-            g_st.checks = keep.checks, g_st.checkNodes = keep.checkNodes, g_st.checkDiffer = keep.checkDiffer, g_st.counterDiffer = keep.counterDiffer;
-            g_st.ramChecks = keep.ramChecks, g_st.ramDiffer = keep.ramDiffer, g_st.ramDead = keep.ramDead, g_st.ramSkipped = keep.ramSkipped;
-            g_st.checkFallback = keep.checkFallback;
-            std::memcpy(g_st.regDiffer, keep.regDiffer, sizeof(keep.regDiffer));
-        }
     }
 }

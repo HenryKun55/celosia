@@ -41,6 +41,5 @@ extern bool g_a10Typed; // a10typed and A9's flag (sotc_native.cpp, once a frame
 // the recursion depth (a check build or the offline harness: the deepest level of each typed recursive function)
 #define A10_REC(i) ((void)0)
 
-// The in-run check (a check build, PS2X_A10_CHECK=1): each adapter call is first compared with the lifted text on the same
-// state (a10_typed_check.cpp); the call itself then runs as usual.
+// A10_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A10_CHK(fn, ...) ((void)0)

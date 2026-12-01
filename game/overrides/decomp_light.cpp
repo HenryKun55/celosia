@@ -739,9 +739,7 @@ namespace decomp_light
     // caller's: taken from the live registers, as the original leaves them). A record is used when its light and its
     // 32 input bytes are the ones the slot holds now (exact by construction), else made again by the native routine.
     // The range test reads the light through one host pointer. Everything else (the ambient colour, the volumes'
-    // rates, the blend) as before. SOTC_S21LIGHT_CHECK=1: each call the old way first, then the S21 way from the same
-    // state, compared (the work area, the light records, the frame, every GPR / FPR / VU0 register, fcr31, pc);
-    // SOTC_S21LIGHT_LOG=<frames>: [s21light] counts.
+    // rates, the blend) as before. SOTC_S21LIGHT_LOG=<frames>: [s21light] counts.
     struct S21Inv
     {
         __m128 key[3]; // quaternion, position, vf0
@@ -755,20 +753,19 @@ namespace decomp_light
     static S21Inv g_s21Inv[32];
     struct S21Stats
     {
-        uint64_t calls = 0, host = 0, lights = 0, inRange = 0, invHit = 0, invMade = 0, checks = 0, differ = 0;
+        uint64_t calls = 0, host = 0, lights = 0, inRange = 0, invHit = 0, invMade = 0;
     };
     static S21Stats g_s21;
-    static int g_s21Check = -1;
+    static bool g_s21Ready = false;
     static uint32_t g_s21Log = 0;
     static uint64_t g_s21LogFrame = 0;
     static void s21Init()
     {
-        if (g_s21Check >= 0)
+        if (g_s21Ready)
             return;
-        const char *v = ps2_diag::env("SOTC_S21LIGHT_CHECK");
-        g_s21Check = v && std::atoi(v) != 0 ? 1 : 0;
-        v = ps2_diag::env("SOTC_S21LIGHT_LOG");
-        g_s21Log = v ? static_cast<uint32_t>(std::atoi(v)) : (g_s21Check ? 600u : 0u);
+        g_s21Ready = true;
+        const char *v = ps2_diag::env("SOTC_S21LIGHT_LOG");
+        g_s21Log = v ? static_cast<uint32_t>(std::atoi(v)) : 0u;
     }
     static void s21Report()
     {
@@ -777,10 +774,9 @@ namespace decomp_light
             return;
         g_s21LogFrame = frame;
         const S21Stats &t = g_s21;
-        std::fprintf(stderr, "[s21light] frame %llu: calls %llu host %llu lights %llu in range %llu matrices kept %llu made %llu; check %llu differ %llu\n",
+        std::fprintf(stderr, "[s21light] frame %llu: calls %llu host %llu lights %llu in range %llu matrices kept %llu made %llu\n",
                      (unsigned long long)frame, (unsigned long long)t.calls, (unsigned long long)t.host, (unsigned long long)t.lights,
-                     (unsigned long long)t.inRange, (unsigned long long)t.invHit, (unsigned long long)t.invMade, (unsigned long long)t.checks,
-                     (unsigned long long)t.differ);
+                     (unsigned long long)t.inRange, (unsigned long long)t.invHit, (unsigned long long)t.invMade);
     }
     // GetInverseMatrixFromQuaternionPos(out, light + 0xd0, light + 0xc0) with sp, through slot i's record.
     static void s21InvQuatPos(const Mem &m, R5900Context *ctx, uint32_t out, uint32_t light, const uint8_t *L, uint32_t sp, int32_t i)
@@ -1091,92 +1087,8 @@ namespace decomp_light
         s21Init();
         ++g_s21.calls;
         s21Report();
-        const Mem m(rdram, runtime);
-        const uint32_t work = GPR_U32(ctx, 5), sp0 = GPR_U32(ctx, 29), frame = sp0 - 0xA0u;
-        constexpr uint32_t kWorkBytes = 0x5C4u + 0x80u, kStack = 0x400u, kLightBytes = 0x148u;
-        // The check's snapshots need the work area, the frame and the stack below it, and every light of the list in reach.
-        bool checkable = g_s21Check > 0 && Mem::ok(work, kWorkBytes) && sp0 <= PS2_RAM_SIZE && sp0 >= kStack + 0xA0u;
-        uint32_t lights[32];
-        int32_t n = checkable ? static_cast<int32_t>(m.u32(work + 0x510u)) : 0;
-        if (n < 0 || n > 32)
-            checkable = false;
-        for (int32_t i = 0; checkable && i < n; ++i)
-        {
-            lights[i] = m.u32(work + 0x5C4u + static_cast<uint32_t>(i) * 4u);
-            checkable = Mem::ok(lights[i], kLightBytes);
-        }
         ++g_s21.host;
-        if (!checkable)
-            return execImpl(rdram, ctx, runtime, true);
-        // The check: the old way first, then the S21 way from the same state; compared.
-        static R5900Context before, after;
-        static uint8_t work0[kWorkBytes], workA[kWorkBytes], stack0[kStack + 0xA0u], stackA[kStack + 0xA0u];
-        static uint8_t light0[32][kLightBytes], lightA[32][kLightBytes];
-        const uint32_t lo = frame - kStack, stackBytes = kStack + 0xA0u;
-        auto save = [&](uint8_t *w, uint8_t *s, uint8_t (*l)[kLightBytes])
-        {
-            std::memcpy(w, m.p(work), kWorkBytes);
-            std::memcpy(s, rdram + lo, stackBytes);
-            for (int32_t i = 0; i < n; ++i)
-                std::memcpy(l[i], m.p(lights[i]), kLightBytes);
-        };
-        auto load = [&](const uint8_t *w, const uint8_t *s, const uint8_t (*l)[kLightBytes])
-        {
-            // The lights first, then the work area and the stack (a light inside them gets their bytes).
-            for (int32_t i = 0; i < n; ++i)
-                std::memcpy(m.p(lights[i]), l[i], kLightBytes);
-            std::memcpy(m.p(work), w, kWorkBytes);
-            std::memcpy(rdram + lo, s, stackBytes);
-        };
-        std::memcpy(&before, ctx, sizeof(R5900Context));
-        save(work0, stack0, light0);
-        execImpl(rdram, ctx, runtime, false);
-        std::memcpy(&after, ctx, sizeof(R5900Context));
-        save(workA, stackA, lightA);
-        std::memcpy(ctx, &before, sizeof(R5900Context));
-        load(work0, stack0, light0);
         execImpl(rdram, ctx, runtime, true);
-        ++g_s21.checks;
-        // Memory: the work area, the frame (not the dead stack below it), the lights.
-        int where = 0;
-        if (std::memcmp(workA, m.p(work), kWorkBytes) != 0)
-            where = 1;
-        else if (std::memcmp(stackA + kStack, rdram + frame, 0xA0u) != 0)
-            where = 2;
-        for (int32_t i = 0; where == 0 && i < n; ++i)
-            if (std::memcmp(lightA[i], m.p(lights[i]), kLightBytes) != 0)
-                where = 3;
-        // Registers: every GPR (but $zero), FPR, VU0 vf1..vf31, ACC, Q, fcr31, hi / lo, pc.
-        if (where == 0 && (std::memcmp(&after.r[1], &ctx->r[1], sizeof(ctx->r) - sizeof(ctx->r[0])) != 0 || after.hi != ctx->hi || after.lo != ctx->lo))
-            where = 4;
-        if (where == 0 && (std::memcmp(after.f, ctx->f, sizeof(ctx->f)) != 0 || after.fcr31 != ctx->fcr31))
-            where = 5;
-        if (where == 0 && (std::memcmp(&after.vu0_vf[1], &ctx->vu0_vf[1], sizeof(ctx->vu0_vf) - sizeof(ctx->vu0_vf[0])) != 0 ||
-                           std::memcmp(&after.vu0_acc, &ctx->vu0_acc, 16) != 0 || std::memcmp(&after.vu0_q, &ctx->vu0_q, 4) != 0))
-            where = 6;
-        if (where == 0 && after.pc != ctx->pc)
-            where = 7;
-        if (where != 0)
-        {
-            if (++g_s21.differ <= 8u)
-            {
-                int reg = -1;
-                if (where == 4)
-                    for (int r = 1; r < 32 && reg < 0; ++r)
-                        if (std::memcmp(&after.r[r], &ctx->r[r], 16) != 0)
-                            reg = r;
-                if (where == 6)
-                    for (int r = 1; r < 32 && reg < 0; ++r)
-                        if (std::memcmp(&after.vu0_vf[r], &ctx->vu0_vf[r], 16) != 0)
-                            reg = r;
-                std::fprintf(stderr, "[s21light] differ: frame %llu where %d (1 work 2 frame 3 light 4 gpr 5 fpr 6 vu0 7 pc) reg %d lights %d v0 %llx / %llx\n",
-                             (unsigned long long)sotc_decomp::g_gameFrame, where, reg, static_cast<int>(n), (unsigned long long)GPR_U64(&after, 2),
-                             (unsigned long long)GPR_U64(ctx, 2));
-            }
-            // The old way's results stand.
-            std::memcpy(ctx, &after, sizeof(R5900Context));
-            load(workA, stackA, lightA);
-        }
     }
 
     // ---- manager_sub_010F5F60 (a0 the work area, a1 the object's geodisp class, a2 the work area)
@@ -1436,24 +1348,18 @@ namespace decomp_light
         const Mem &m;
         uint32_t list;
         bool fast = false;
-        // Round T3: the walk's second list read from the host list when it is the only one (the check compares).
+        // Round T3: the walk's second list read from the host list when it is the only one.
         uint32_t first() const
         {
             if (t3view::list2Host(list))
                 return t3view::list2First();
-            const uint32_t r = firstPs2();
-            if (__builtin_expect(t3view::list2Shadow(list), 0))
-                t3view::list2CheckFirst(r);
-            return r;
+            return firstPs2();
         }
         uint32_t next(uint32_t current) const
         {
             if (t3view::list2Host(list))
                 return t3view::list2Next(current);
-            const uint32_t r = nextPs2(current);
-            if (__builtin_expect(t3view::list2Shadow(list), 0))
-                t3view::list2CheckNext(current, r);
-            return r;
+            return nextPs2(current);
         }
         // GetFirstSortObj (0x110ddd8).
         uint32_t firstPs2() const
@@ -2777,7 +2683,7 @@ namespace decomp_light
             lightPass(rdram, ctx, runtime);
     }
 
-    // ---- ExecGlobalLightMan (s21light on, its check off: execImpl's S21 path) ----------------------------------------------
+    // ---- ExecGlobalLightMan (s21light on: execImpl's S21 path) ----------------------------------------------
     // The guest calls (getAmbientColorC, the elliptical volume's rate, the blend) and the S21 inverse-matrix cache keep the
     // old body's register state; the ambient scale, the brightness, each light's distance test, the rates' products and
     // the sort's compares as d1 math on D1Spr; f0 / f1 / f2 / the condition bit locals as before.
@@ -2787,8 +2693,6 @@ namespace decomp_light
         if (!sotc_decomp::switchOn(sotc_decomp::kS21Light))
             return execGlobalLightMan(rdram, ctx, runtime);
         s21Init();
-        if (g_s21Check > 0)
-            return execGlobalLightMan(rdram, ctx, runtime);
         ++g_s21.calls;
         s21Report();
         ++g_s21.host;

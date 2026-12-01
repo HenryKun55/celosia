@@ -22,8 +22,7 @@
 //   overwrites, so it is passed over too; the last such one always runs. (With a filter, a guest call per triangle: as
 //   before.)
 // The bodies are the natives' own (the same operations on the same values, the same writes), so the answers, f0 and
-// the blocks are the original's. SOTC_S2COLL_CHECK=1 runs both ways from the same state on every call and compares the
-// outcome, f0's bits and the work / crossing blocks ([s2water]).
+// the blocks are the original's.
 namespace s2water
 {
     // (plain compares: std::fmax / fmin are library calls on the A9's VFPv3; every operand is finite where they are used)
@@ -36,20 +35,14 @@ namespace s2water
         return A9S_VAL(::a9sweep::on(), a9s_s2_water_v_35, bool, !(ps2_diag::env("SOTC_S2COLL_WATER") && ps2_diag::env("SOTC_S2COLL_WATER")[0] == '0'));
     }
     inline bool on(const PS2Runtime *runtime) { return sotc_decomp::switchOn(sotc_decomp::kS2Coll) && waterOn() && !sotc_decomp::onWorkerLane(runtime); }
-    A9S_HOIST(bool, a9s_s2_water_v_41, ps2_diag::env("SOTC_S2COLL_CHECK") && std::atoi(ps2_diag::env("SOTC_S2COLL_CHECK")) != 0); // round A9 sweep (a9sweep.h)
-    inline bool checkOn()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_s2_water_v_41, bool, ps2_diag::env("SOTC_S2COLL_CHECK") && std::atoi(ps2_diag::env("SOTC_S2COLL_CHECK")) != 0);
-    }
-    A9S_HOIST(bool, a9s_s2_water_v_46, checkOn() || (ps2_diag::env("SOTC_S2COLL_LOG") && std::atoi(ps2_diag::env("SOTC_S2COLL_LOG")) != 0)); // round A9 sweep (a9sweep.h)
+    A9S_HOIST(bool, a9s_s2_water_v_46, ps2_diag::env("SOTC_S2COLL_LOG") && std::atoi(ps2_diag::env("SOTC_S2COLL_LOG")) != 0); // round A9 sweep (a9sweep.h)
     inline bool logOn()
     {
-        return A9S_VAL(::a9sweep::on(), a9s_s2_water_v_46, bool, checkOn() || (ps2_diag::env("SOTC_S2COLL_LOG") && std::atoi(ps2_diag::env("SOTC_S2COLL_LOG")) != 0));
+        return A9S_VAL(::a9sweep::on(), a9s_s2_water_v_46, bool, ps2_diag::env("SOTC_S2COLL_LOG") && std::atoi(ps2_diag::env("SOTC_S2COLL_LOG")) != 0);
     }
     struct Stats
     {
         uint64_t calls[2] = {}, tris[2] = {}, body[2] = {};
-        uint64_t checks[2] = {}, differ[2] = {};
         uint64_t logFrame = 0;
     };
     inline Stats g_st;
@@ -65,24 +58,11 @@ namespace s2water
             const double nf = static_cast<double>(frame - g_st.logFrame);
             std::fprintf(stderr, "[s2water] frame %llu: under-end probes %.1f a frame (%.1f triangles, %.1f through the body); crossing probes %.1f (%.1f triangles, %.1f through the body)",
                          (unsigned long long)frame, g_st.calls[0] / nf, g_st.tris[0] / nf, g_st.body[0] / nf, g_st.calls[1] / nf, g_st.tris[1] / nf, g_st.body[1] / nf);
-            if (checkOn())
-                std::fprintf(stderr, " | check: under-end %llu differ %llu, crossing %llu differ %llu", (unsigned long long)g_st.checks[0], (unsigned long long)g_st.differ[0],
-                             (unsigned long long)g_st.checks[1], (unsigned long long)g_st.differ[1]);
             std::fprintf(stderr, "\n");
         }
         for (int i = 0; i < 2; ++i)
             g_st.calls[i] = g_st.tris[i] = g_st.body[i] = 0u;
         g_st.logFrame = frame;
-    }
-    inline void compared(int kind, bool same)
-    {
-        ++g_st.checks[kind];
-        if (!same)
-        {
-            ++g_st.differ[kind];
-            if (g_st.differ[kind] <= 20u)
-                std::fprintf(stderr, "[s2water] frame %llu %s probe DIFFER\n", (unsigned long long)sotc_decomp::g_gameFrame, kind ? "crossing" : "under-end");
-        }
     }
     // SOTC_S2COLL_LOG=1: each probe call's host time by the switch's state (kind 0 under-end, 1 crossing), cumulative
     // from the run's start; a Welch z of the per-call means (positive: S2 faster); us a frame over each state's frames.

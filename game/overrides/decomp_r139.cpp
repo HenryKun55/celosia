@@ -7,8 +7,7 @@
 // natively the 23-bit register is stepped in a host register and written once. The same results
 // bit for bit: R = 0x3f800000 | the 23 bits (all four lanes, as vrnext / vrinit leave it), vf5.x =
 // R's float - 1 (exact: R's float is in [1, 2)), its y / z / w kept, a3 = vf5's 128 bits, f0 = its
-// x word. SOTC_RND139_CHECK=1: every call also runs the recompiled code on a copy of the context
-// and compares R, vf5, a3, f0 ([rnd139] lines).
+// x word.
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "runtime/ps2_diag.h"
@@ -29,27 +28,12 @@ namespace decomp_r139
         return (((r << 1) ^ ((r >> 4) & 1u) ^ ((r >> 22) & 1u)) & 0x007FFFFFu) | 0x3F800000u;
     }
 
-    int g_check = -1;
-    uint64_t g_checks = 0, g_bad = 0;
-
     void getRandom(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (!sotc_decomp::rnd139On())
         {
             ctx->pc = kGetRandom;
             return sotc_decomp::recompiled(kGetRandom)(rdram, ctx, runtime);
-        }
-        if (__builtin_expect(g_check < 0, 0))
-        {
-            const char *e = ps2_diag::env("SOTC_RND139_CHECK");
-            g_check = e && std::atoi(e) != 0;
-        }
-        R5900Context *copy = nullptr;
-        if (__builtin_expect(g_check != 0, 0))
-        {
-            copy = new R5900Context(*ctx);
-            copy->pc = kGetRandom;
-            sotc_decomp::recompiled(kGetRandom)(rdram, copy, runtime);
         }
         uint32_t r;
         std::memcpy(&r, &ctx->vu0_r, 4);
@@ -69,16 +53,6 @@ namespace decomp_r139
         std::memcpy(&ctx->vu0_vf[5], &xb, 4); // y / z / w kept
         std::memcpy(&ctx->r[7], &ctx->vu0_vf[5], 16); // qmfc2 a3, vf5
         std::memcpy(&ctx->f[0], &xb, 4);
-        if (__builtin_expect(copy != nullptr, 0))
-        {
-            const bool same = std::memcmp(&copy->vu0_r, &ctx->vu0_r, 16) == 0 && std::memcmp(&copy->vu0_vf[5], &ctx->vu0_vf[5], 16) == 0 &&
-                              std::memcmp(&copy->r[7], &ctx->r[7], 16) == 0 && std::memcmp(&copy->f[0], &ctx->f[0], 4) == 0 && copy->pc == GPR_U32(ctx, 31);
-            ++g_checks;
-            g_bad += !same;
-            if ((!same && g_bad <= 20u) || g_checks % 200000u == 0u)
-                std::fprintf(stderr, "[rnd139] checks %llu differ %llu%s\n", (unsigned long long)g_checks, (unsigned long long)g_bad, same ? "" : " (this one)");
-            delete copy;
-        }
         returnTo(ctx);
     }
 }
@@ -93,7 +67,7 @@ D1_ALIAS(0x001BE7E8u, iosGetRandom, decomp_r139::getRandomSw, decomp_r139::getRa
 // ---- Round D2 (d1native, SOTC_D1NATIVE=1): iosGetRandom as a typed core ------------------------------------------------
 // The 23-bit generator stepped on a host word (vrnext x7, vrinit from the last R, vrnext x7) and the float in [1, 2)
 // minus 1 (exact) in the core; the adapter reads R once and writes R (four lanes), vf5.x (y / z / w kept), a3 (vf5's
-// 128 bits) and f0. rnd139 off or SOTC_RND139_CHECK set (or not read yet): the old body.
+// 128 bits) and f0. rnd139 off: the old body.
 namespace decomp_r139
 {
     D1_COUNTER(c_d1GetRandom, "iosGetRandom");
@@ -123,7 +97,7 @@ namespace decomp_r139
 
     void getRandomD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::rnd139On() || g_check != 0)
+        if (!sotc_decomp::rnd139On())
             return getRandom(rdram, ctx, runtime);
         ++c_d1GetRandom.n;
         uint32_t r;

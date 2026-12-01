@@ -25,9 +25,7 @@
 // whose planes are small (finite, below 2^61), and used only when the segment's ends and vf0 are small: then clip()
 // never returns "ask ClipCollisionDB" for them, so no guest call can come between the entries.
 //
-// SOTC_S2COLL_CHECK=1: every clip the view answers is first run the original way (fin125 and S2 off: the guest's
-// ClipCollisionDB per entry), the record kept, put back, then answered by the view; v0, the hit's id, u, v, kind and the
-// point compared bit for bit ([s2check]). SOTC_S2COLL_LOG=1: counts every 600 frames ([s2coll]).
+// SOTC_S2COLL_LOG=1: counts every 600 frames ([s2coll]).
 namespace s2coll
 {
     inline float s2mx(float a, float b) { return a > b ? a : b; } // (std::fmax is a library call on the A9's VFPv3)
@@ -40,11 +38,6 @@ namespace s2coll
     inline bool on(const PS2Runtime *runtime)
     {
         return sotc_decomp::switchOn(sotc_decomp::kS2Coll) && viewsOn() && coll125::on(runtime);
-    }
-    A9S_HOIST(int, a9s_s2_coll_v_46, ps2_diag::env("SOTC_S2COLL_CHECK") ? std::atoi(ps2_diag::env("SOTC_S2COLL_CHECK")) : 0); // round A9 sweep (a9sweep.h)
-    inline int checkLevel()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_s2_coll_v_46, int, ps2_diag::env("SOTC_S2COLL_CHECK") ? std::atoi(ps2_diag::env("SOTC_S2COLL_CHECK")) : 0);
     }
     A9S_HOIST(bool, a9s_s2_coll_v_51, ps2_diag::env("SOTC_S2COLL_LOG") && std::atoi(ps2_diag::env("SOTC_S2COLL_LOG")) != 0); // round A9 sweep (a9sweep.h)
     inline bool logOn()
@@ -74,14 +67,13 @@ namespace s2coll
     {
         uint64_t clips = 0, viewClips = 0, built = 0, buildFail = 0, stale = 0, idsDiffer = 0, notSmall = 0, workerMoved = 0;
         uint64_t entries = 0, skipped = 0, clipped = 0, far = 0, hits = 0, keepView = 0;
-        uint64_t checks = 0, differ = 0, keepChecks = 0, keepDiffer = 0, keepUnknown = 0;
         uint64_t logFrame = 0;
     };
     inline Stats g_st;
 
     inline void log()
     {
-        if (!logOn() && checkLevel() == 0)
+        if (!logOn())
             return;
         const uint64_t frame = sotc_decomp::g_gameFrame;
         if (frame < g_st.logFrame + 600u)
@@ -95,18 +87,8 @@ namespace s2coll
                          (unsigned long long)frame, g_st.clips / nf, g_st.viewClips / nf, g_st.clips ? 100.0 * g_st.viewClips / g_st.clips : 0.0, g_st.built / nf,
                          g_st.buildFail / nf, g_st.stale / nf, g_st.idsDiffer / nf, g_st.notSmall / nf, g_st.workerMoved / nf, g_st.entries / nf, g_st.skipped / nf, g_st.far / nf,
                          g_st.clipped / nf, g_st.hits / nf, g_st.keepView / nf);
-            if (checkLevel() != 0)
-                std::fprintf(stderr, "[s2check] frame %llu: view clips compared with the original %llu, differ %llu; keep tests compared with fin125's %llu, differ %llu (fin125 not known %llu)\n",
-                             (unsigned long long)frame, (unsigned long long)g_st.checks, (unsigned long long)g_st.differ, (unsigned long long)g_st.keepChecks,
-                             (unsigned long long)g_st.keepDiffer, (unsigned long long)g_st.keepUnknown);
         }
-        const Stats keep = g_st;
         g_st = Stats{};
-        g_st.checks = keep.checks;
-        g_st.differ = keep.differ;
-        g_st.keepChecks = keep.keepChecks;
-        g_st.keepDiffer = keep.keepDiffer;
-        g_st.keepUnknown = keep.keepUnknown;
         g_st.logFrame = frame;
     }
 
@@ -473,84 +455,5 @@ namespace s2coll
         (void)rdram, (void)ctx, (void)runtime, (void)k, (void)id, (void)point, (void)keep;
         return -1;
 #endif
-    }
-
-    // The check mode's keep-test compare (decomp_collision's keepEarlyFrom): the view's answer and keepEarly125's.
-    inline void keepChecked(int view, int fin125)
-    {
-        if (fin125 < 0)
-        {
-            ++g_st.keepUnknown;
-            return;
-        }
-        ++g_st.keepChecks;
-        if (view != fin125)
-        {
-            ++g_st.keepDiffer;
-            if (g_st.keepDiffer <= 20u)
-                std::fprintf(stderr, "[s2check] frame %llu keep test DIFFER: view %d fin125 %d\n", (unsigned long long)sotc_decomp::g_gameFrame, view, fin125);
-        }
-    }
-
-    // SOTC_S2COLL_CHECK=1: a clip the view can answer is run the original way first (fin125 off: the guest's
-    // ClipCollisionDB per entry; orig runs it and leaves v0), its record kept; the record put back, the view's answer
-    // made; the two compared bit for bit (v0's hit / no hit, the id, u, v, the kind, the point, an independent surface's
-    // local point); the original's answer and record kept.
-    template <bool Filtered, typename Orig>
-    uint32_t checked(const G g, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, int32_t n, uint32_t filter, uint32_t user, uint32_t sp, uint32_t filterSite,
-                     uint32_t clipSite, Orig orig)
-    {
-        const uint32_t list = g.u32(a3 + 0xCu);
-        ListView &v = viewFor(list);
-        if (!usable(g, v, list, n))
-            return clipList<Filtered>(g, a0, a1, a2, a3, n, filter, user, sp, filterSite, clipSite);
-        uint8_t before[0x50], after[0x50], mine[0x50];
-        std::memcpy(before, g.rdram + a0, 0x50);
-        sotc_decomp::setSwitch(sotc_decomp::kFin125, false);
-        orig();
-        sotc_decomp::setSwitch(sotc_decomp::kFin125, true);
-        const uint32_t bestO = GPR_U32(g.ctx, 2);
-        std::memcpy(after, g.rdram + a0, 0x50);
-        std::memcpy(g.rdram + a0, before, 0x50);
-        uint32_t best = 0u;
-        log();
-        ++g_st.clips;
-        if (usable(g, v, list, n) && clipView<Filtered>(g, v, a0, a1, a2, n, filter, user, sp, filterSite, best))
-        {
-            ++g_st.viewClips;
-            if (best != 0u)
-            {
-                g.put32(a0, g.u32(best));
-                g.put32(a0 + 4u, g.u32(best + 4u));
-            }
-            std::memcpy(mine, g.rdram + a0, 0x50);
-            ++g_st.checks;
-            bool same = (best != 0u) == (bestO != 0u);
-            if (same && best != 0u)
-            {
-                same = A9_MEMEQ(mine, after, 0x10) && A9_MEMEQ(mine + 0x30, after + 0x30, 4) && A9_MEMEQ(mine + 0x40, after + 0x40, 12);
-                uint32_t kind;
-                std::memcpy(&kind, after + 0x30, 4);
-                if (same && kind == 2u)
-                    same = A9_MEMEQ(mine + 0x10, after + 0x10, 12);
-            }
-            if (!same)
-            {
-                ++g_st.differ;
-                if (g_st.differ <= 30u)
-                {
-                    float pa[3], pb[3];
-                    std::memcpy(pa, after + 0x40, 12);
-                    std::memcpy(pb, mine + 0x40, 12);
-                    uint32_t ia[2], ib[2];
-                    std::memcpy(ia, after, 8);
-                    std::memcpy(ib, mine, 8);
-                    std::fprintf(stderr, "[s2check] frame %llu DIFFER n %d: original %08x (%08x %08x) p %.5f %.5f %.5f | view %08x (%08x %08x) p %.5f %.5f %.5f\n",
-                                 (unsigned long long)sotc_decomp::g_gameFrame, n, bestO, ia[0], ia[1], pa[0], pa[1], pa[2], best, ib[0], ib[1], pb[0], pb[1], pb[2]);
-                }
-            }
-        }
-        std::memcpy(g.rdram + a0, after, 0x50);
-        return bestO;
     }
 }

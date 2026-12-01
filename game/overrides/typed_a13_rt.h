@@ -34,6 +34,5 @@ extern bool g_a13Typed; // a13typed and A12's flag (sotc_native.cpp, once a fram
 // the recursion depth (a check build or the offline harness: the deepest level of each typed recursive function)
 #define A13_REC(i) ((void)0)
 
-// The in-run check (a check build, PS2X_A13_CHECK=1): each adapter call is first compared with the lifted text on the same
-// state (a13_typed_check.cpp); the call itself then runs as usual.
+// A13_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A13_CHK(fn, ...) ((void)0)

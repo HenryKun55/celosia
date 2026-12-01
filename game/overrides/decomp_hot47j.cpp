@@ -622,25 +622,18 @@ namespace decomp_hot47j
     // side of its plane, or whose boundary sphere the segment cannot reach,
     // is passed over without the surface filter and clipDB (whose first two
     // tests answer "no hit" for it).
-    //
-    // SOTC_GROUND85_CHECK=1: on a kept answer the game's step runs too (and
-    // is used); the two sets are compared ([ground85] lines); a clip
-    // candidate the view passes over is run anyway and a hit counted.
     namespace g85
     {
         struct Params
         {
             float margin = 1.0f;
             uint32_t age = 60u, cool = 30u;
-            int check = 0;
             Params()
             {
                 if (const char *e = std::getenv("SOTC_GROUND85_MARGIN"))
                     margin = static_cast<float>(std::atof(e));
                 if (const char *e = std::getenv("SOTC_GROUND85_AGE"))
                     age = static_cast<uint32_t>(std::atoi(e));
-                if (const char *e = ps2_diag::env("SOTC_GROUND85_CHECK"))
-                    check = std::atoi(e);
                 if (const char *e = std::getenv("SOTC_GROUND85_COOL"))
                     cool = static_cast<uint32_t>(std::atoi(e));
             }
@@ -676,7 +669,7 @@ namespace decomp_hot47j
         uint64_t g_use = 0;
         struct Stats
         {
-            uint64_t steps = 0, hits = 0, builds = 0, bad = 0, entered = 0, kept = 0, checked = 0, differ = 0, missing = 0, extra = 0, outside = 0, order = 0, cool = 0;
+            uint64_t steps = 0, hits = 0, builds = 0, bad = 0, entered = 0, kept = 0, outside = 0, cool = 0;
         } g_stats;
         uint64_t g_logFrame = 0;
         void log(uint64_t frame)
@@ -684,14 +677,13 @@ namespace decomp_hot47j
             if (!probe85::on() || frame < g_logFrame + 600u)
                 return;
             const double n = double(frame - g_logFrame);
-            std::fprintf(stderr, "[ground85] frame %llu: g85 steps %.2f kept %.2f builds %.2f not eligible %.2f cooling %.2f a frame, entered %.1f of %.1f kept surfaces a hit; check %llu differ %llu (missing %llu extra %llu) order %llu\n",
+            std::fprintf(stderr, "[ground85] frame %llu: g85 steps %.2f kept %.2f builds %.2f not eligible %.2f cooling %.2f a frame, entered %.1f of %.1f kept surfaces a hit\n",
                          (unsigned long long)frame, g_stats.steps / n, g_stats.hits / n, g_stats.builds / n, g_stats.bad / n, g_stats.cool / n, g_stats.hits ? double(g_stats.entered) / g_stats.hits : 0.0,
-                         g_stats.hits ? double(g_stats.kept) / g_stats.hits : 0.0, (unsigned long long)g_stats.checked, (unsigned long long)g_stats.differ, (unsigned long long)g_stats.missing,
-                         (unsigned long long)g_stats.extra, (unsigned long long)g_stats.order);
+                         g_stats.hits ? double(g_stats.kept) / g_stats.hits : 0.0);
             ground85::View &v = ground85::g_view;
-            std::fprintf(stderr, "[ground85] frame %llu: finder clips with the host view %.2f a frame, candidates tested %.1f rejected %.1f a frame; check: rejected but hit %llu\n", (unsigned long long)frame,
-                         v.uses / n, v.tested / n, v.rejected / n, (unsigned long long)v.wrong);
-            v.uses = v.tested = v.rejected = v.wrong = 0;
+            std::fprintf(stderr, "[ground85] frame %llu: finder clips with the host view %.2f a frame, candidates tested %.1f rejected %.1f a frame\n", (unsigned long long)frame,
+                         v.uses / n, v.tested / n, v.rejected / n);
+            v.uses = v.tested = v.rejected = 0;
             g_stats = Stats{};
             g_logFrame = frame;
         }
@@ -1138,40 +1130,6 @@ namespace decomp_hot47j
             const int m = g85::select(sl, c, rq, box, pick);
             g85::g_stats.entered += m;
             g85::g_stats.kept += sl.entries;
-            if (P.check)
-            {
-                realStep(object, ret);
-                const int32_t after = static_cast<int32_t>(READ32(finder));
-                const uint32_t ids = READ32(finder + 0xCu);
-                ++g85::g_stats.checked;
-                int found = 0;
-                bool differ = false;
-                for (int32_t i = before; i < after && i < cap; ++i)
-                {
-                    const uint32_t id = READ32(ids + 8u * i + 4u);
-                    bool in = false;
-                    for (int j = 0; j < m && !in; ++j)
-                        in = pick[j] == id;
-                    if (in)
-                        ++found;
-                    else
-                    {
-                        ++g85::g_stats.missing;
-                        differ = true;
-                    }
-                }
-                if (found != m)
-                {
-                    g85::g_stats.extra += static_cast<uint64_t>(m - found);
-                    differ = true;
-                }
-                g85::g_stats.differ += differ;
-                bool sameOrder = !differ && after - before == m;
-                for (int j = 0; sameOrder && j < m; ++j)
-                    sameOrder = READ32(ids + 8u * (before + j) + 4u) == pick[j];
-                g85::g_stats.order += !differ && !sameOrder;
-                return true;
-            }
             for (int j = 0; j < m; ++j)
             {
                 SET_GPR_U64(ctx, 4, finder64);

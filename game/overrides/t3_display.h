@@ -180,7 +180,7 @@ namespace t3
 
     // Round T3fix: the walk's per-object orientation math as plain float. The VU0 macro blocks they replace made the
     // same operations in the same order (the Vita's VU0 emulation is the NEON op: round to nearest, denormals flushed,
-    // a clamp of Inf / NaN that finite inputs never meet); SOTC_T3_CHECK compares them bit for bit ([t3chk] orient).
+    // a clamp of Inf / NaN that finite inputs never meet).
     // The walk's quaternion product: a (the camera's / the turn) times b (the object's own, +0x80).
     Vec4 quatMul(const Vec4 &a, const Vec4 &b);
     // A quaternion's z and y axes (the billboard's frame: zAxis w 0, yAxis w 0).

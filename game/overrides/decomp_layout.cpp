@@ -28,8 +28,6 @@
 namespace pose82
 {
     bool layout(uint8_t *ram, R5900Context *ctx);
-    bool checkOn();
-    void layoutCheck(uint8_t *ram, R5900Context *ctx);
 }
 
 namespace decomp_layout
@@ -108,8 +106,7 @@ namespace decomp_layout
     // constant lanes, the scale's clamped lanes) hoisted. On the Vita,
     // the two chained products clamp-free when every input of the chain is
     // below 2^40 (finite: products < 2^122, sums < 2^124, no Inf; NEON
-    // flushes denormal inputs and results itself, as the clamps do);
-    // SOTC_FASTNATIVE_CHECK=1 compares them with the clamped products.
+    // flushes denormal inputs and results itself, as the clamps do).
     namespace fast
     {
 #define LAYOUT_FI inline __attribute__((always_inline))
@@ -157,7 +154,6 @@ namespace decomp_layout
         // mul(a, b) with a's rows clamped and b raw.
         LAYOUT_FI Q mulC(const V *ac, const Q &b) { return {{applyC(ac, cl(b.v[0])), applyC(ac, cl(b.v[1])), applyC(ac, cl(b.v[2])), applyC(ac, cl(b.v[3]))}}; }
         LAYOUT_FI Q clampQ(const Q &a) { return {{cl(a.v[0]), cl(a.v[1]), cl(a.v[2]), cl(a.v[3])}}; }
-        LAYOUT_FI bool same(const Q &a, const Q &b) { return std::memcmp(&a, &b, sizeof(Q)) == 0; }
         // inverseRigid's per-call constants (vf0's).
         struct InvK
         {
@@ -232,33 +228,6 @@ namespace decomp_layout
             uint32x2_t m = vpmax_u32(vget_low_u32(acc), vget_high_u32(acc));
             m = vpmax_u32(m, m);
             return vget_lane_u32(m, 0) < (0x53800000u << 1);
-        }
-        // SOTC_FASTNATIVE_CHECK: the clamp-free chain against the clamped
-        // one, the clamped one stored (the inputs read again: nothing was
-        // stored since). 0x40: a = pa's rows; 0x80: a = inverse(pa's).
-        __attribute__((noinline, cold)) void chainChecked(uint8_t *po, const uint8_t *pa, const uint8_t *pb, const InvK *k, const Q &s,
-                                                          sotc_decomp::FastCheck &fc)
-        {
-            const Q b = ldm(pb);
-            Q a, ac;
-            if (k)
-            {
-                Q inv;
-                inverse(ldm(pa), *k, inv, ac.v);
-                ac.v[3] = inv.v[3];
-                a = ac;
-            }
-            else
-            {
-                a = ldm(pa);
-                ac = clampQ(a);
-            }
-            Q r;
-            const Q e = mulCR(ac.v, mulC(s.v, b));
-            for (int j = 0; j < 4; ++j)
-                r.v[j] = applyF(a.v, applyF(s.v, b.v[j]));
-            fc.note(same(r, e));
-            stm(po, e);
         }
 #endif
     }
@@ -398,7 +367,6 @@ namespace decomp_layout
                 const fast::Q sc = fast::clampQ(sq);
 #if PS2X_VU_NEON_A32
                 const uint32x4_t base = fast::amaxQ(vdupq_n_u32(0u), sq);
-                const bool check = sotc_decomp::fastCheckOn();
 #endif
                 for (int32_t i = 0; i < count; ++i, po += 0x40, ps += 0x40, pl += 0x40)
                 {
@@ -408,13 +376,7 @@ namespace decomp_layout
                     {
                         // The rows' clamps change nothing either (inputs
                         // finite, denormals flushed by the unit): sc kept.
-                        if (__builtin_expect(check, 0))
-                        {
-                            static sotc_decomp::FastCheck fc("UpdateLayoutClassGeometry.mul40");
-                            fast::chainChecked(po, ps, pl, nullptr, sc, fc);
-                        }
-                        else
-                            fast::chainF(po, a.v, sc.v, b);
+                        fast::chainF(po, a.v, sc.v, b);
                         continue;
                     }
 #endif
@@ -445,7 +407,6 @@ namespace decomp_layout
             const fast::Q sc = fast::clampQ(sq);
 #if PS2X_VU_NEON_A32
             const uint32x4_t base = fast::amaxQ(vdupq_n_u32(0u), sq);
-            const bool check = sotc_decomp::fastCheckOn();
 #endif
             for (int32_t i = 0; i < count; ++i, po += 0x40, pl += 0x40, pv += 0x40)
             {
@@ -460,13 +421,7 @@ namespace decomp_layout
                 const fast::Q rq{{rc[0], rc[1], rc[2], rc[3]}};
                 if (__builtin_expect(fast::small(fast::amaxQ(fast::amaxQ(base, rq), b)), 1))
                 {
-                    if (__builtin_expect(check, 0))
-                    {
-                        static sotc_decomp::FastCheck fc("UpdateLayoutClassGeometry.mul80");
-                        fast::chainChecked(po, pl, pv, &k, sc, fc);
-                    }
-                    else
-                        fast::chainF(po, rc, sc.v, b);
+                    fast::chainF(po, rc, sc.v, b);
                     continue;
                 }
 #endif
@@ -486,18 +441,8 @@ namespace decomp_layout
     {
         g_count.hit();
         // Round 82: the A9 form (decomp_pose82.cpp, SOTC_POSE82) first.
-        if (sotc_decomp::pose82On() && !pose82::checkOn() && pose82::layout(rdram, ctx))
+        if (sotc_decomp::pose82On() && pose82::layout(rdram, ctx))
             return;
-        if (__builtin_expect(pose82::checkOn(), 0))
-        {
-            R5900Context in = *ctx;
-            if (sotc_decomp::fastNativeOn())
-                updateImpl<true>(rdram, ctx, runtime);
-            else
-                updateImpl<false>(rdram, ctx, runtime);
-            pose82::layoutCheck(rdram, &in);
-            return;
-        }
         if (sotc_decomp::fastNativeOn())
             return updateImpl<true>(rdram, ctx, runtime);
         updateImpl<false>(rdram, ctx, runtime);
@@ -662,7 +607,7 @@ SOTC_DECOMP_FUNCTION(0x010F1A20u, GetLayoutClass, decomp_layoutclass::getLayoutC
 D1_ALIAS(0x010F1A20u, GetLayoutClass, decomp_layoutclass::getLayoutClassSw, decomp_layoutclass::getLayoutClass);
 
 // ---- Round D1 (d1native, SOTC_D1NATIVE=1): UpdateLayoutClassGeometry and GetLayoutClass as typed cores ---------------
-// UpdateLayoutClassGeometry's default path is round 82's A9 form (pose82::layout, pose82 on, its check off): the D1
+// UpdateLayoutClassGeometry's default path is round 82's A9 form (pose82::layout, pose82 on): the D1
 // core is that body on d1::Mem (the same NEON operations in the same order: the same bits), the object's fields read
 // once, every range checked before anything is written (false: the old fn, which takes its own path from the start).
 // GetLayoutClass: the case table as a typed lookup; v0 / v1 (and a0 / a1 for the call-out cases) as the fast path
@@ -797,8 +742,8 @@ namespace decomp_layout
     void updateLayoutClassGeometryD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ++c_d1Update.n;
-        // pose82 off or its check on: the old fn's other paths.
-        if (!sotc_decomp::pose82On() || pose82::checkOn())
+        // pose82 off: the old fn's other paths.
+        if (!sotc_decomp::pose82On())
             return updateLayoutClassGeometry(rdram, ctx, runtime);
         uint64_t v0;
         // Round T2 (SOTC_T2, on; t2_chara.h): the native layout on the character's host arrays first.

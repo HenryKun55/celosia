@@ -16,7 +16,7 @@
 //   - jump tables as switch statements over the recompiler's case list (A5_BADJUMP: a value outside it).
 //
 // The adapter's test is A4's with the switch a5typed (A5_GO / A5_GO_LEAF / A5_HOLDS / A5_SP16) and the relocated sites'
-// words (A5_JAL); the check (PS2X_A5_CHECK, a5_typed_check.cpp) is A4's in its own namespace a5ck (the "[a5]" line).
+// words (A5_JAL).
 #pragma once
 #include "t1_fold.h" // round T1: the frozen table's answers
 
@@ -54,6 +54,5 @@ namespace a5
 #define A5_OUT() ((void)0)
 #endif
 
-// The in-run check (a check build, PS2X_A5_CHECK=1): each adapter call is first compared with the lifted text on the
-// same state (a5_typed_check.cpp); the call itself then runs as usual.
+// A5_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A5_CHK(fn, ...) ((void)0)

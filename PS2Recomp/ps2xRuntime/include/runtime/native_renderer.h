@@ -320,22 +320,14 @@ namespace native_renderer
     // surface: the state made and copied once). Taps, the draw dump and the
     // held / hidden tests see each mesh as its own draw.
     void drawMulti(const uint64_t *meshes, uint32_t count, const float clip[16], const DrawState &state);
-    // Testing (SOTC_DIFFTEST_DRAWS): while a tap is set, every 3D draw (its
-    // mesh, state, matrix and lights) is hashed into it, for two runs of the
-    // same game code to be compared draw by draw (=2: 2D draws, per-frame
-    // meshes by their vertices and skin palettes by their matrices too, some
-    // made once a frame: only a first leg has them). nullptr: off.
+    // Testing: while a tap is set, every 3D draw (its mesh, state, matrix and
+    // lights) is hashed into it, for two runs of the same game code to be
+    // compared draw by draw. nullptr: off.
     void setDrawTap(std::vector<uint64_t> *tap);
     std::vector<uint64_t> *drawTap();
     // With a tap set: draws are hashed into it and not drawn (a dry run of
     // the same draws, e.g. SOTC_PLAN_VERIFY's reference leg).
     void setDrawTapOnly(bool only);
-    // Testing (round 32, SOTC_HOOK_ORDER_CHECK): called at every draw,
-    // drawMulti and screen blur before anything else (the caller's thread);
-    // nullptr: off.
-    void setDrawCheck(void (*check)());
-    // SOTC_RACE_CHECK (round 55): this thread's name in the [race] lines.
-    void setRaceLabel(const char *label);
     // The next whole frame's draws, one line each, to `path` (F8 in the runtime).
     void requestDrawDump(const std::string &path);
     // SotC's zFog: before layer `order`, every pixel blends towards the

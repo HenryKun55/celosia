@@ -335,8 +335,8 @@ namespace x1geo
         c_nodes.n += static_cast<uint64_t>(count);
     }
 
-    // Round T2b: the node quaternions by the native core (t2::normalizeNodes, plain IEEE: the deviation measured with
-    // SOTC_T2_CHECK=1 against nodeQuats). The boundary: the buffer as host floats; VU0's vf14 / vf15 / Q as nodeQuats
+    // Round T2b: the node quaternions by the native core (t2::normalizeNodes, plain IEEE: the deviation measured by
+    // round T2's check against nodeQuats, deleted). The boundary: the buffer as host floats; VU0's vf14 / vf15 / Q as nodeQuats
     // leaves them (the status flags not: no reader). False: declined (nodeQuats runs).
     bool nodesT2b(R5900Context *ctx, const Mem &m, uint32_t q, int32_t count)
     {
@@ -359,9 +359,9 @@ namespace x1geo
     }
 
     // Round T2c (with T2b; SOTC_T2B=0 / SOTC_T2=0 turn it off): step 5's root quaternions (+0x470 / +0x480) and gaze blend (+0x710) by the
-    // native cores (t2::rootQuats / t2::gazeBlend: plain IEEE, game logic: the deviation measured with SOTC_T2_CHECK=1
-    // against the old statements below, run on the same inputs).
-    // The old statements (the decline path and the check's reference): the class's +0x38 bit 3 in slerp; f0 / f1, the
+    // native cores (t2::rootQuats / t2::gazeBlend: plain IEEE, game logic: the deviation measured by round T2's check,
+    // deleted, against the old statements below, run on the same inputs).
+    // The old statements (the decline path): the class's +0x38 bit 3 in slerp; f0 / f1, the
     // FPU condition and the frame's dead stores (sp + 0x94) as the body wrote them.
     __attribute__((noinline)) void rootOld(R5900Context *ctx, const Mem &r, uint32_t c, bool slerp, uint32_t sp)
     {

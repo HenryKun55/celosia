@@ -150,7 +150,6 @@ namespace decomp_gctick
     A9S_HOIST(bool, a9s_decomp_gctick_budgetOn_193, !(std::getenv("SOTC_GC_BUDGET") && std::atoi(std::getenv("SOTC_GC_BUDGET")) == 0)); // round A9 sweep (a9sweep.h)
     A9S_HOIST(uint64_t, a9s_decomp_gctick_maxWork_194, (std::getenv("SOTC_GC_MAX_KB") ? std::strtoull(std::getenv("SOTC_GC_MAX_KB"), nullptr, 10) : 512u) * 1024u); // round A9 sweep (a9sweep.h)
     A9S_HOIST(uint64_t, a9s_decomp_gctick_minWork_195, (std::getenv("SOTC_GC_MIN_KB") ? std::strtoull(std::getenv("SOTC_GC_MIN_KB"), nullptr, 10) : 128u) * 1024u); // round A9 sweep (a9sweep.h)
-    A9S_HOIST(bool, a9s_decomp_gctick_check139_251, ps2_diag::env("SOTC_GC139_CHECK") != nullptr); // round A9 sweep (a9sweep.h)
     template <bool Fast>
     void tickT(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -214,7 +213,7 @@ namespace decomp_gctick
         // the values the per-block code leaves (they are only read by the guest calls, which come after the
         // run, and put back at the end). The first block that would stop the pass or move goes to the code
         // below as before (recomputed there from the same state). Exact.
-        const bool gc139 = Fast && fast3 && callback == kTimeCheck && sotc_decomp::gc139On() && !sotc_decomp::fastCheckOn();
+        const bool gc139 = Fast && fast3 && callback == kTimeCheck && sotc_decomp::gc139On();
         while (s1 != 0u)
         {
             if (gc139 && checked && runtime->eeScheduler().eeCycle() == checkedCycle)
@@ -252,61 +251,6 @@ namespace decomp_gctick
                     if (b == 0u)
                         break;
                 }
-                // SOTC_GC139_CHECK=1 (checking): the run stepped again the way the per-block code below steps it
-                // (its time check kept, its budget test, its skip tests in its order), on a copy of its counters:
-                // the same blocks, end block, forced goes and s3 ([gc139] lines).
-                const bool check139 = A9S_VAL(::a9sweep::on(), a9s_decomp_gctick_check139_251, bool, ps2_diag::env("SOTC_GC139_CHECK") != nullptr);
-                if (__builtin_expect(check139, 0))
-                {
-                    uint32_t cs1 = s1, cblocks = blocks, cgoes = 0u, cr19 = 0u, cn = 0u;
-                    bool cr19Set = false;
-                    for (;;)
-                    {
-                        ++cblocks;
-                        uint32_t go = checkedGo;
-                        if (budget && ram.u32(0x001E131Cu) == 0u)
-                        {
-                            const uint64_t spent = (sotc_decomp::g_gcStats.bytes - bytes0) + 256u * cblocks;
-                            if (go && maxWork && spent >= maxWork)
-                                go = 0u;
-                            else if (!go && minWork && spent < minWork)
-                            {
-                                go = 1u;
-                                ++cgoes;
-                            }
-                        }
-                        if (go == 0u)
-                            break;
-                        const uint32_t next = (ram.u32(cs1 + 8u) & 0xFFFFFFu) << 2;
-                        if ((ram.u8(cs1 + 0xFu) & 1u) || next == 0u || !(ram.u8(next + 0xFu) & 1u))
-                        {
-                            cs1 = next;
-                            ++cn;
-                            if (cs1 == 0u)
-                                break;
-                            continue;
-                        }
-                        const uint32_t handler = ram.u32(next + 0x10u) & 0xFFFFFFu;
-                        if (handler == 0xFFFFFFu)
-                        {
-                            cr19 = handler << 2;
-                            cr19Set = true;
-                            cs1 = next;
-                            ++cn;
-                            if (cs1 == 0u)
-                                break;
-                            continue;
-                        }
-                        break;
-                    }
-                    static uint64_t runs = 0, bad = 0;
-                    const bool same = cn == n && cs1 == b && cgoes == goes && cr19Set == r19Set && cr19 == r19;
-                    ++runs;
-                    bad += !same;
-                    if ((!same && bad <= 20u) || runs % 20000u == 0u)
-                        std::fprintf(stderr, "[gc139] runs %llu differ %llu%s (n %u/%u end %08x/%08x goes %u/%u)\n", (unsigned long long)runs,
-                                     (unsigned long long)bad, same ? "" : " THIS ONE", n, cn, b, cs1, goes, cgoes);
-                }
                 if (n != 0u)
                 {
                     blocks += n;
@@ -342,20 +286,7 @@ namespace decomp_gctick
                 if (Fast && fast3 && checked && cycleNow == checkedCycle)
                 {
                     go = checkedGo;
-                    if (__builtin_expect(sotc_decomp::fastCheckOn(), 0))
-                    {
-                        // SOTC_FASTNATIVE_CHECK=1: the check run anyway, its
-                        // answer and registers compared with what was kept.
-                        static sotc_decomp::FastCheck fc("gc.timeCheckKept");
-                        const uint64_t v0 = GPR_U64(ctx, 2), v1 = GPR_U64(ctx, 3), at = GPR_U64(ctx, 1), r31 = GPR_U64(ctx, 31);
-                        const float f0 = ctx->f[0], f1 = ctx->f[1];
-                        const uint32_t fcr = ctx->fcr31, pc = ctx->pc;
-                        go = timeCheckT<Fast>(ram, ctx, runtime, rdram, arg, cf);
-                        fc.note(go == checkedGo && v0 == GPR_U64(ctx, 2) && v1 == GPR_U64(ctx, 3) && at == GPR_U64(ctx, 1) && r31 == GPR_U64(ctx, 31) &&
-                                A9_MEMEQ(&f0, &ctx->f[0], 4) && A9_MEMEQ(&f1, &ctx->f[1], 4) && fcr == ctx->fcr31 && pc == ctx->pc);
-                    }
-                    else
-                        g_timeCheckCount.hit();
+                    g_timeCheckCount.hit();
                 }
                 else
                 {

@@ -366,7 +366,7 @@ namespace decomp_collision
 }
 namespace decomp_hot44b
 {
-    uint64_t g_keep119Skipped = 0, g_keep119Wrong = 0, g_keep119Tests = 0, g_keep119Checked = 0, g_keep119Differ = 0, g_keep119Frame = 0, g_keep119Early = 0; // (SOTC_VIEW119's counts: keep tests not called, replays that hit)
+    uint64_t g_keep119Skipped = 0, g_keep119Wrong = 0, g_keep119Tests = 0, g_keep119Frame = 0; // (SOTC_VIEW119's counts: keep tests not called, replays that hit)
     // ---- ClipCollisionFinderWithKeep (0x1125f90), round 71 (SOTC_COLL71) -----
     // The walkers' keep test over a finder's surfaces (charrootdyn's slide,
     // ~170 surfaces a frame at the altar): a0 the result (+0 the point, +0x10
@@ -405,8 +405,7 @@ namespace decomp_hot44b
         }
         finderWithKeepBody(rdram, ctx, runtime);
     }
-    A9S_HOIST(int, a9s_decomp_hot44b_check119_491, ps2_diag::env("SOTC_VIEW119_CHECK") ? std::atoi(ps2_diag::env("SOTC_VIEW119_CHECK")) : 0); // round A9 sweep (a9sweep.h)
-    A9S_HOIST(bool, a9s_decomp_hot44b_log119_492, a9s_decomp_hot44b_check119_491 || (ps2_diag::env("SOTC_COLL115_LOG") && std::atoi(ps2_diag::env("SOTC_COLL115_LOG")) != 0)); // round A9 sweep (a9sweep.h)
+    A9S_HOIST(bool, a9s_decomp_hot44b_log119_492, ps2_diag::env("SOTC_COLL115_LOG") && std::atoi(ps2_diag::env("SOTC_COLL115_LOG")) != 0); // round A9 sweep (a9sweep.h)
     void finderWithKeepBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t a3 = GPR_U32(ctx, 7);
@@ -465,7 +464,6 @@ namespace decomp_hot44b
             uint32_t pendS0 = 0u;
             int32_t pendS1 = 0;
             bool pending = false;
-            uint64_t lastVerdict = 0u;
             auto keepCall = [&](uint32_t c0, int32_t c1) -> uint64_t
             {
                 const uint32_t object = READ32(c0);
@@ -481,7 +479,6 @@ namespace decomp_hot44b
                 ctx->f[12] = FPU_MOV_S(ctx->f[20]);
                 sotc_decomp::callNative(rdram, ctx, runtime, kKeepThenSlope, keepThenSlope, 0x01126024u, sp);
                 const uint64_t hit = GPR_U64(ctx, 2);
-                lastVerdict = GPR_U64(ctx, 3); // clipKeep's v0 (keepThenSlope's v1)
                 ctx->r[3] = READ128(sp + 0x50u);
                 return hit;
             };
@@ -493,14 +490,13 @@ namespace decomp_hot44b
                 if (keepCall(pendS0, pendS1) != 0u)
                     ++g_keep119Wrong; // (never: the first return gives no hit)
             };
-            const int check119 = A9S_VAL(::a9sweep::on(), a9s_decomp_hot44b_check119_491, int, ps2_diag::env("SOTC_VIEW119_CHECK") ? std::atoi(ps2_diag::env("SOTC_VIEW119_CHECK")) : 0);
-            const bool log119 = A9S_VAL(::a9sweep::on(), a9s_decomp_hot44b_log119_492, bool, a9s_decomp_hot44b_check119_491 || (ps2_diag::env("SOTC_COLL115_LOG") && std::atoi(ps2_diag::env("SOTC_COLL115_LOG")) != 0));
+            const bool log119 = A9S_VAL(::a9sweep::on(), a9s_decomp_hot44b_log119_492, bool, ps2_diag::env("SOTC_COLL115_LOG") && std::atoi(ps2_diag::env("SOTC_COLL115_LOG")) != 0);
             if (log119 && sotc_decomp::g_gameFrame >= g_keep119Frame + 600u)
             {
                 if (g_keep119Frame != 0u)
-                    std::fprintf(stderr, "[view119] frame %llu: keep tests %llu, not called %llu (replays that hit %llu) | check %llu (first return predicted %llu) differ %llu\n",
+                    std::fprintf(stderr, "[view119] frame %llu: keep tests %llu, not called %llu (replays that hit %llu)\n",
                                  (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)g_keep119Tests, (unsigned long long)g_keep119Skipped,
-                                 (unsigned long long)g_keep119Wrong, (unsigned long long)g_keep119Checked, (unsigned long long)g_keep119Early, (unsigned long long)g_keep119Differ);
+                                 (unsigned long long)g_keep119Wrong);
                 if (g_keep119Frame != 0u)
                     for (int i = 0; i < 2; ++i)
                         if (g_keep119N[i] != 0u)
@@ -508,7 +504,7 @@ namespace decomp_hot44b
                                          i ? "on" : "off", (unsigned long long)g_keep119N[i], (double)g_keep119Us[i] / g_keep119N[i]);
                 g_keep119Us[0] = g_keep119Us[1] = g_keep119N[0] = g_keep119N[1] = 0;
                 g_keep119Frame = sotc_decomp::g_gameFrame;
-                g_keep119Tests = g_keep119Skipped = g_keep119Checked = g_keep119Differ = g_keep119Early = 0;
+                g_keep119Tests = g_keep119Skipped = 0;
             }
             auto takeHit = [&]
             {
@@ -528,23 +524,6 @@ namespace decomp_hot44b
             {
                 const uint32_t object = READ32(s0);
                 g_keep119Tests += object != 0u;
-                if (check119 && skip119 && object != 0u)
-                {
-                    // SOTC_VIEW119_CHECK=1: nothing skipped; the prediction against clipKeep's v0 (v1 after keepThenSlope)
-                    const bool early = early119(s0);
-                    const uint64_t hit = keepCall(s0, s1);
-                    ++g_keep119Checked;
-                    g_keep119Early += early;
-                    if (early && (lastVerdict != 2u || hit != 0u))
-                        ++g_keep119Differ;
-                    if (hit != 0u)
-                        takeHit();
-                    s1 -= 1;
-                    s0 += 8u;
-                    if (s1 == -1)
-                        break;
-                    continue;
-                }
                 if (skip119 && object != 0u && early119(s0))
                 {
                     pending = true;
