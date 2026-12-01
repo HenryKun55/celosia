@@ -4458,6 +4458,7 @@ namespace decomp_walk
         t4::announce();
         const bool t4on = t4::on() && !sotc_decomp::onWorkerLane(runtime);
         const bool t4chk = t4on && t4::checkOn();
+        const bool t4shown = t4on && t4::shownOn();
         if (t4on)
         {
             ++t4::stats().walks;
@@ -4788,7 +4789,7 @@ namespace decomp_walk
                 const uint32_t geo = m.u32(s0 + 0x144u);
                 // Round T4: the walk's last decision for this object from the host table (the guest bit 8 of +0x260
                 // when the object is not in it yet, or SOTC_T4=0).
-                t4::ObjState *t4st = t4on ? t4::table().find(s3, geo) : nullptr;
+                t4::ObjState *t4st = t4shown ? t4::table().find(s3, geo) : nullptr;
                 uint64_t shown;
                 if (t4st)
                 {
@@ -4838,7 +4839,7 @@ namespace decomp_walk
                 m.put64(geo + 0x260u, (m.u64(geo + 0x260u) & ~0x100ull) | (s5 << 8));
                 if (t4st)
                     t4st->shown = static_cast<uint8_t>(s5);
-                else if (t4on)
+                else if (t4shown)
                 {
                     if (t4::table().insert(s3, geo, static_cast<uint8_t>(s5)))
                         ++t4::stats().inserts;

@@ -22,6 +22,14 @@ namespace t4
         static const int v = []() { const char *e = std::getenv("SOTC_T4"); return (e && e[0] == '0') ? 0 : 1; }();
         return v != 0;
     }
+    // SOTC_T4SHOWN=0: only the shown table off (the walk reads the guest bit 8 of +0x260 as on main). The bit has ~49
+    // PS2 writers of the whole 64-bit word (object creation among them): if the check counts a difference, this part
+    // goes off by default (docs/decomp_t4.md).
+    inline bool shownOn()
+    {
+        static const int v = []() { const char *e = std::getenv("SOTC_T4SHOWN"); return (e && e[0] == '0') ? 0 : 1; }();
+        return v != 0;
+    }
     // SOTC_T4_CHECK=1: every host read compared with the guest word it replaces (the guest words still written).
     inline bool checkOn()
     {
@@ -122,7 +130,7 @@ namespace t4
         if (done)
             return;
         done = true;
-        std::fprintf(stderr, "[t4] on %d check %d (host clip result + host shown table)\n", on() ? 1 : 0, checkOn() ? 1 : 0);
+        std::fprintf(stderr, "[t4] on %d shown %d check %d (host clip result, host list-1 keys, host shown table)\n", on() ? 1 : 0, on() && shownOn() ? 1 : 0, checkOn() ? 1 : 0);
     }
     // Every 600 walks with SOTC_T4_CHECK=1 or SOTC_T4_LOG=1.
     inline void report()
