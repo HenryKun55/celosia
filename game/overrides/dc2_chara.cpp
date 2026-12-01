@@ -2220,7 +2220,6 @@ namespace dc2
         SET_GPR_U64(ctx, 29, entrySp);
         ctx->pc = static_cast<uint32_t>(back);
     }
-    void entryDynamicsY2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round Y2 (y2_dynamics.inc)
     void entryDynamicsT2c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round T2c (y2_dynamics.inc)
     void entryDynamicsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -2233,9 +2232,8 @@ namespace dc2
     }
 } // namespace dc2
 
-// Round Z2 (SOTC_Z2=1): the driver's callbacks and type-1 velocities as C++ calls (used by y2_dynamics.inc).
-#include "z2_dynamics.inc"
 // Round T2b (SOTC_T2B, on): the boundary of the native cloth / strand cores (used by y2_dynamics.inc, decomp_cloth.cpp).
+#include "z2_cloth.h" // (the callbacks' addresses)
 #include "t2b_cloth.inc"
-// Round Y2 (SOTC_Y2=1): getClothDynamics as a host driver (here for the D1 cores and the check's Snap).
+// Round T2c: getClothDynamics' entry (the native driver, else D1's driver).
 #include "y2_dynamics.inc"

@@ -16,31 +16,12 @@ namespace y2
 {
     // SOTC_Y2=1 (read once) and the round's preconditions (d1native on).
     bool on();
-    // SOTC_Y2_CHECK=1: old-vs-new compares on the game thread (dc2_chara.cpp's driver, segment by segment); from game
-    // frame SOTC_Y2_CHECK_FROM on.
-    bool checking();
-    // The check's reference run: the strand solver's table entry runs the D1 body (not Y2's).
-    extern bool g_ref;
-    // The last strands() call's frame values (the check's report on a difference): M1 +0xa0, M2 +0xe0, M3 +0x20,
-    // apos1 +0x10, apos2 +0x0, q +0x1b0 as the old body's frame holds them, f24.
-    struct Debug
-    {
-        float m1[16], m2[16], m3[16], apos1[4], apos2[4], q[4], f24;
-        bool third;
-    };
-    extern Debug g_dbg;
-
     constexpr uint32_t kStrands = 0x013B8DC8u;
 
     // The strand solver on host memory: set (a0), owner (a1), params (a2). false: outside Y2's domain (a per-point
     // callback set, a count / address the original would loop on or wrap, a callee the table does not hold): nothing
     // written, the caller runs the old body.
     bool strands(uint8_t *rdram, PS2Runtime *runtime, uint32_t set, uint32_t owner, uint32_t params);
-    // The guest-memory regions strands() writes (for the check): the rows' current position buffers and the global
-    // vector at 0x1469f0. add(addr, bytes).
-    template <class Add>
-    void strandsRegions(const uint8_t *rdram, uint32_t set, Add add);
-
     // Round T2b: the strand solver's callees are the expected ones (its domain's callee tests).
     bool strandsDomain(uint8_t *rdram, PS2Runtime *runtime);
     // The table entry's Y2 path (decomp_gc13b8dc8::strandsSw): true when Y2 ran the call (ctx: pc = ra).
@@ -64,25 +45,3 @@ namespace y2
     int bracketVelocity();
 }
 
-// ---- strandsRegions (template) -------------------------------------------------------------------------------------
-#include <cstring>
-namespace y2
-{
-    template <class Add>
-    void strandsRegions(const uint8_t *rdram, uint32_t set, Add add)
-    {
-        auto u32 = [&](uint32_t a)
-        {
-            uint32_t v;
-            std::memcpy(&v, rdram + (a & 0x01FFFFFFu), 4);
-            return v;
-        };
-        const uint32_t grid = u32(set), recs = u32(set + 0xCu);
-        const int32_t rows = static_cast<int32_t>(u32(grid + 4u)), cols = static_cast<int32_t>(u32(grid + 8u));
-        if (rows < 0 || rows > 256 || cols < 0 || cols > 256)
-            return;
-        for (int32_t i = 0; i < rows; ++i)
-            add(u32(recs + static_cast<uint32_t>(i) * 0x18u + 0x10u) & ~0xFu, static_cast<uint32_t>(cols) * 16u);
-        add(0x014669F0u, 16u);
-    }
-}

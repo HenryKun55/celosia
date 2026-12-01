@@ -179,9 +179,7 @@ D1_ALIAS(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedSw, decomp_skinpal::sk
 namespace t2b // round T2 (t2_bridge.cpp)
 {
     const float *palette(uint8_t *ram, int lane, uint32_t object, uint32_t bonesAt, int bones, const __m128 *camera, __m128 *lastR, __m128 &acc);
-    void paletteChecked(uint8_t *ram, uint32_t object, uint32_t palette, int bones, const float *rows, const __m128 *oldR, __m128 oldAcc, const __m128 *lastR, __m128 acc);
     void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows);
-    bool checkOn();
 }
 namespace decomp_skinpal
 {
@@ -292,15 +290,10 @@ namespace decomp_skinpal
             if (p1)
                 ++p1chara::g_st.palettes, p1chara::g_st.paletteBones += static_cast<uint64_t>(bones);
             // Round T2 (SOTC_T2, on; t2_chara.h): the native palette (t2::palette on the character's host skin rows) first;
-            // its rows published to the guest palette; the check runs the D1 loop and compares.
+            // its rows published to the guest palette.
             __m128 t2last[4], t2acc;
             if (const float *t2rows = t2b::palette(rdram, sotc_decomp::lane(runtime), object, bonesAt, bones, p.rows, t2last, t2acc))
             {
-                if (__builtin_expect(t2b::checkOn(), 0))
-                {
-                    paletteCore(m, p, bonesAt, palette, static_cast<uint32_t>(bones), false);
-                    t2b::paletteChecked(rdram, object, palette, bones, t2rows, p.r, p.acc, t2last, t2acc);
-                }
                 t2b::publishPalette(rdram, palette, bones, t2rows);
                 for (int k = 0; k < 4; ++k)
                     p.r[k] = t2last[k];

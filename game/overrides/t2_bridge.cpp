@@ -12,9 +12,7 @@
 //   skinning matrices +0x160                        dispSkinned (the palette), body shadows
 //   motion keys       the call's out buffer         node interpolation, IK, root fitting
 //
-// The check (SOTC_T2_CHECK=1; same thread, no helper thread, buffers allocated once): every native call's outputs are
-// compared bit for bit with the old path's, run on the same inputs right after; [t2] lines report calls, declines,
-// checks and bad.
+// [t2] lines (SOTC_T2_LOG=<frames>) report calls and declines.
 #include "t2_chara.h"
 
 #include "sotc_decomp.h"
@@ -26,22 +24,10 @@
 #include <cstring>
 #include <new>
 
-// The old paths the check runs (and the pose's selection, as decomp_skeleton's D3 core makes it).
 namespace s3chara
 {
-    int pose(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
-    int poseR1(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
-    int poseW2(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
     bool keepOn();
     bool jobsOn();
-}
-namespace pose82
-{
-    bool boneProducts(uint8_t *ram, uint32_t out, uint32_t a, uint32_t b, int count);
-}
-namespace decomp_layout
-{
-    bool updateLayoutCore(const d1::Mem m, uint32_t o, uint32_t sp1, uint64_t &v0);
 }
 
 namespace t2
@@ -50,7 +36,6 @@ namespace t2
     {
         signed char g_on = -1;
     }
-    bool g_check = false;
     uint64_t g_logEvery = 0;
     uint32_t g_clipBudget = 4u << 20;
 
@@ -58,13 +43,11 @@ namespace t2
     {
         const char *e = std::getenv("SOTC_T2");
         g_on = (e && e[0] == '0') ? 0 : 1; // on with no env; SOTC_T2=0 the kill switch (every build)
-        const char *c = ps2_diag::env("SOTC_T2_CHECK");
-        g_check = c && std::atoi(c) != 0;
         if (const char *l = ps2_diag::env("SOTC_T2_LOG"))
             g_logEvery = std::strtoull(l, nullptr, 10);
         if (const char *k = ps2_diag::env("SOTC_T2_CLIP_KB"))
             g_clipBudget = static_cast<uint32_t>(std::strtoul(k, nullptr, 10)) << 10;
-        std::fprintf(stderr, "[t2] on %d check %d log %llu clip budget %u KB\n", g_on, g_check ? 1 : 0, (unsigned long long)g_logEvery,
+        std::fprintf(stderr, "[t2] on %d log %llu clip budget %u KB\n", g_on, (unsigned long long)g_logEvery,
                      static_cast<unsigned>(g_clipBudget >> 10));
     }
     bool on()
@@ -114,13 +97,12 @@ namespace t2b
     const char *const kPartName[kParts] = {"pose", "layout", "skin", "keys", "palette"};
     struct Stat
     {
-        uint64_t calls = 0, declined = 0, checks = 0, bad = 0, items = 0;
+        uint64_t calls = 0, declined = 0, items = 0;
     };
-    Stat g_st[kParts], g_tot[kParts];
+    Stat g_st[kParts];
     uint64_t g_skelMade = 0, g_skelValidated = 0, g_skelStale = 0, g_clipMade = 0, g_clipValidated = 0, g_clipStale = 0, g_clipEvicted = 0;
     uint64_t g_charMade = 0, g_bindMade = 0, g_bindStale = 0, g_scaledFromHost = 0, g_scaledGathered = 0;
     uint64_t g_lastLog = 0, g_frame = ~0ull;
-    int g_badShown = 0;
 
     __attribute__((cold, noinline)) void logLine(uint64_t fr)
     {
@@ -129,10 +111,6 @@ namespace t2b
         int o = std::snprintf(b, sizeof b, "[t2] frame %llu a frame:", (unsigned long long)fr);
         for (int p = 0; p < kParts; ++p)
         {
-            g_tot[p].calls += g_st[p].calls;
-            g_tot[p].declined += g_st[p].declined;
-            g_tot[p].checks += g_st[p].checks;
-            g_tot[p].bad += g_st[p].bad;
             o += std::snprintf(b + o, sizeof b - o, " %s %.1f (%.0f items, declined %.2f)", kPartName[p], g_st[p].calls / nf, g_st[p].items / nf,
                                g_st[p].declined / nf);
             g_st[p] = Stat{};
@@ -143,14 +121,6 @@ namespace t2b
                      (unsigned long long)g_clipValidated, (unsigned long long)g_clipStale, (unsigned long long)g_clipEvicted, (unsigned long long)g_charMade,
                      (unsigned long long)g_bindMade, (unsigned long long)g_bindStale, (unsigned long long)g_scaledFromHost,
                      (unsigned long long)g_scaledGathered);
-        if (g_check)
-        {
-            o = std::snprintf(b, sizeof b, "[t2chk] frame %llu totals:", (unsigned long long)fr);
-            for (int p = 0; p < kParts; ++p)
-                o += std::snprintf(b + o, sizeof b - o, " %s checked %llu bad %llu", kPartName[p], (unsigned long long)g_tot[p].checks,
-                                   (unsigned long long)g_tot[p].bad);
-            std::fprintf(stderr, "%s\n", b);
-        }
         g_lastLog = fr;
     }
     // Once a call: a new game frame starts the per-frame validations; the log.
@@ -164,24 +134,6 @@ namespace t2b
                 logLine(fr);
         }
         return fr;
-    }
-    __attribute__((cold, noinline)) void reportBad(Part p, uint32_t where, int item, int word)
-    {
-        ++g_st[p].bad;
-        if (g_badShown++ < 40)
-            std::fprintf(stderr, "[t2chk] BAD %s frame %llu at %08x item %d word %d\n", kPartName[p], (unsigned long long)sotc_decomp::g_gameFrame, where, item,
-                         word);
-    }
-    // a vs b, n floats as bits; -1 if equal else the first differing word.
-    inline int differs(const void *a, const void *b, uint32_t bytes)
-    {
-        if (std::memcmp(a, b, bytes) == 0)
-            return -1;
-        const uint32_t *x = static_cast<const uint32_t *>(a), *y = static_cast<const uint32_t *>(b);
-        for (uint32_t i = 0; i < bytes / 4u; ++i)
-            if (x[i] != y[i])
-                return static_cast<int>(i);
-        return 0;
     }
 
     template <class T>
@@ -472,31 +424,6 @@ namespace t2b
         t2::pose(*s, sc.locals, scale, p, rq, om, oq, ol, sc.work);
         ++st.calls;
         st.items += static_cast<uint64_t>(s->n);
-        if (__builtin_expect(g_check, 0))
-        {
-            // the old pose on the same guest inputs (it writes the guest buffers), then compared bone by bone
-            const int n = sotc_decomp::w2On()       ? s3chara::poseW2(ram, lane, mats, quats, skel, locals, pos, scaleAt, rootQ)
-                          : sotc_decomp::r1charOn() ? s3chara::poseR1(ram, lane, mats, quats, skel, locals, pos, scaleAt, rootQ)
-                                                  : s3chara::pose(ram, lane, mats, quats, skel, locals, pos, scaleAt, rootQ);
-            ++st.checks;
-            if (n != s->n)
-                reportBad(kPose, mats, -1, n);
-            else
-                for (int k = 0; k < s->n; ++k)
-                {
-                    const uint32_t b = s->bone[k];
-                    int d = differs(om + 16 * b, at(ram, mats + b * 0x40u), 64u);
-                    if (d < 0 && (d = differs(oq + 4 * b, at(ram, quats + b * 0x10u), 16u)) >= 0)
-                        d += 16;
-                    if (d < 0 && (d = differs(ol + 4 * b, at(ram, locals + b * 0x10u), 16u)) >= 0)
-                        d += 20;
-                    if (d >= 0)
-                    {
-                        reportBad(kPose, mats, static_cast<int>(b), d);
-                        break;
-                    }
-                }
-        }
         // publish: the visited bones' matrix, quaternion and normalised local (the old path writes exactly these)
         for (int k = 0; k < s->n; ++k)
         {
@@ -596,28 +523,6 @@ namespace t2b
         ++st.calls;
         st.items += static_cast<uint64_t>(count);
         v0 = m80 ? static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp1 + 0xE0u))) : 0u;
-        if (__builtin_expect(g_check, 0))
-        {
-            uint64_t v0old = 0;
-            ++st.checks;
-            if (!decomp_layout::updateLayoutCore(d1::Mem{ram}, o, sp1, v0old) || v0old != v0)
-                reportBad(kLayout, o, -1, -1);
-            else
-            {
-                const bool use[4] = {i10, s04, m40, m80};
-                const float *host[4] = {c.inv, c.scaled, c.out40, c.out80};
-                const uint32_t guest[4] = {inv, scaled, out40, out80};
-                for (int k = 0; k < 4; ++k)
-                {
-                    int d;
-                    if (use[k] && (d = differs(host[k], at(ram, guest[k]), bytes)) >= 0)
-                    {
-                        reportBad(kLayout, o, k, d);
-                        break;
-                    }
-                }
-            }
-        }
         // publish
         if (i10)
             std::memcpy(at(ram, inv), c.inv, bytes);
@@ -688,24 +593,9 @@ namespace t2b
             ce->bindCount = count;
             ++g_bindMade;
         }
-        else if (__builtin_expect(g_check, 0) && std::memcmp(c.invBind, gb, bytes) != 0)
-        {
-            ++g_bindStale;
-            reportBad(kSkin, b, -2, differs(c.invBind, gb, bytes));
-            std::memcpy(c.invBind, gb, bytes);
-        }
         t2::skin(c.scaled, c.invBind, c.skin, count);
         ++st.calls;
         st.items += static_cast<uint64_t>(count);
-        if (__builtin_expect(g_check, 0))
-        {
-            ++st.checks;
-            int d;
-            if (!pose82::boneProducts(ram, out, a, b, count))
-                reportBad(kSkin, cls, -1, -1);
-            else if ((d = differs(c.skin, at(ram, out), bytes)) >= 0)
-                reportBad(kSkin, cls, d / 16, d % 16);
-        }
         std::memcpy(at(ram, out), c.skin, bytes);
         return true;
     }
@@ -966,13 +856,6 @@ namespace t2b
         st.items += static_cast<uint64_t>(n);
         return true;
     }
-    bool checkOn() { return on() && g_check; }
-    void keysChecked(bool bad, uint32_t res, int first)
-    {
-        ++g_st[kKeys].checks;
-        if (bad)
-            reportBad(kKeys, res, first / 4, first % 4);
-    }
 
     // ---- dispSkinned's palette (the D1 body) ---------------------------------------------------------------------
     // The rows from the skinning matrices (+0x160, gathered into the character's arena) and the camera's raw rows.
@@ -997,19 +880,6 @@ namespace t2b
         ++st.calls;
         st.items += static_cast<uint64_t>(bones);
         return sc.rows;
-    }
-    void paletteChecked(uint8_t *ram, uint32_t object, uint32_t palette, int bones, const float *rows, const __m128 *oldR, __m128 oldAcc, const __m128 *lastR, __m128 acc)
-    {
-        ++g_st[kPalette].checks;
-        for (int i = 0; i < bones; ++i)
-        {
-            const uint32_t out = palette + ((static_cast<uint32_t>(i) * 4u + ((static_cast<uint32_t>(i) + 1u) >> 6)) << 4);
-            const int d = differs(rows + 16 * i, at(ram, out), 64u);
-            if (d >= 0)
-                return reportBad(kPalette, object, i, d);
-        }
-        if (differs(lastR, oldR, 64u) >= 0 || differs(&acc, &oldAcc, 16u) >= 0)
-            reportBad(kPalette, object, -1, -1);
     }
     void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows)
     {

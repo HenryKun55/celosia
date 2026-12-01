@@ -39,16 +39,10 @@ namespace t2b // round T2 (t2_bridge.cpp): the native layout -> skinning chain's
 {
     void expectLayout(uint32_t cls);
 }
-namespace t2
-{
-    extern bool g_check;
-}
 namespace t2cloth
 {
     void nodesCounted(bool declined);
-    void nodesDev(const float *mine, const float *ref, int n);
     void stepCounted(int item, bool declined);
-    void stepDev(int item, const float *mine, const float *ref, int quats);
 }
 namespace t2b
 {
@@ -357,24 +351,14 @@ namespace x1geo
         __m128 last;
         std::memcpy(&last, p + 4 * (count - 1), 16);
         float k;
-        if (__builtin_expect(t2::g_check, 0))
-        {
-            static float mine[4096 * 4];
-            std::memcpy(mine, p, static_cast<size_t>(count) * 16u);
-            k = t2::normalizeNodes(mine, count);
-            nodeQuats(ctx, m, q, count); // the old path, in place
-            t2cloth::nodesDev(mine, p, count);
-            std::memcpy(p, mine, static_cast<size_t>(count) * 16u);
-        }
-        else
-            k = t2::normalizeNodes(p, count);
+        k = t2::normalizeNodes(p, count);
         ctx->vu0_vf[14] = last;
         std::memcpy(&ctx->vu0_vf[15], p + 4 * (count - 1), 16);
         ctx->vu0_q = k;
         return true;
     }
 
-    // Round T2c (SOTC_T2C=0 the kill switch): step 5's root quaternions (+0x470 / +0x480) and gaze blend (+0x710) by the
+    // Round T2c (with T2b; SOTC_T2B=0 / SOTC_T2=0 turn it off): step 5's root quaternions (+0x470 / +0x480) and gaze blend (+0x710) by the
     // native cores (t2::rootQuats / t2::gazeBlend: plain IEEE, game logic: the deviation measured with SOTC_T2_CHECK=1
     // against the old statements below, run on the same inputs).
     // The old statements (the decline path and the check's reference): the class's +0x38 bit 3 in slerp; f0 / f1, the
@@ -429,30 +413,6 @@ namespace x1geo
         else
             r.putq(a0, r.q(dirAt));
     }
-    // The check (SOTC_T2_CHECK=1): the native core on copies, the old statements in place, compared, the native kept.
-    __attribute__((noinline)) void rootT2cCheck(R5900Context *ctx, const Mem &r, uint32_t c, bool slerp, uint32_t sp)
-    {
-        float *q470 = reinterpret_cast<float *>(r.base + (c & PS2_RAM_MASK) + 0x470u);
-        const float *root = reinterpret_cast<const float *>(r.base + (r.u32(c + 0x13Cu) & PS2_RAM_MASK));
-        float mine[8];
-        std::memcpy(mine + 4, q470 + 4, 16);
-        t2::rootQuats(root, q470 + 8, r.f(c + 0x724u), slerp, mine, mine + 4);
-        rootOld(ctx, r, c, slerp, sp);
-        t2cloth::stepDev(0, mine, q470, slerp ? 2 : 1);
-        std::memcpy(q470, mine, slerp ? 32u : 16u);
-    }
-    __attribute__((noinline)) void gazeT2cCheck(R5900Context *ctx, const Mem &r, uint32_t c, uint32_t dirAt, uint32_t sp)
-    {
-        float *q710 = reinterpret_cast<float *>(r.base + ((c + 0x710u) & PS2_RAM_MASK));
-        float mine[4], root[4], dir[4];
-        std::memcpy(mine, q710, 16);
-        std::memcpy(root, r.base + (r.u32(c + 0x13Cu) & PS2_RAM_MASK), 16);
-        std::memcpy(dir, r.base + (dirAt & PS2_RAM_MASK), 16);
-        t2::gazeBlend(root, dir, r.f(c + 0x744u), mine);
-        gazeOld(ctx, r, c, dirAt, sp);
-        t2cloth::stepDev(1, mine, q710, 1);
-        std::memcpy(q710, mine, 16);
-    }
     // The default path: the quaternions gathered from the character (+0x13C's pointer, +0x490, +0x724 / +0x744) as host
     // floats, the native core, the results published in place (+0x470 / +0x480 / +0x710: read by the root dynamics, the
     // pose, the scripts). Not written: VU0's registers / f0 / f1 / the FPU condition the old statements leave (no
@@ -462,13 +422,10 @@ namespace x1geo
     {
         {
             const uint32_t rootAt = r.u32(c + 0x13Cu);
-            const bool ok = t2::t2cOn() && qAt(rootAt) && qAt(c + 0x470u);
+            const bool ok = t2::t2bOn() && qAt(rootAt) && qAt(c + 0x470u);
             t2cloth::stepCounted(0, !ok);
             if (!ok)
                 return false;
-            if (__builtin_expect(t2::g_check, 0))
-                rootT2cCheck(ctx, r, c, slerp, sp);
-            else
             {
                 float *q470 = reinterpret_cast<float *>(r.base + (c & PS2_RAM_MASK) + 0x470u);
                 t2::rootQuats(reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK)), q470 + 8, r.f(c + 0x724u), slerp, q470, q470 + 4);
@@ -480,14 +437,11 @@ namespace x1geo
     {
         {
             const uint32_t rootAt = r.u32(c + 0x13Cu);
-            const bool ok = t2::t2cOn() && qAt(rootAt) && qAt(c + 0x710u) && qAt(dirAt);
+            const bool ok = t2::t2bOn() && qAt(rootAt) && qAt(c + 0x710u) && qAt(dirAt);
             t2cloth::stepCounted(1, !ok);
             if (!ok)
                 return false;
-            if (__builtin_expect(t2::g_check, 0))
-                gazeT2cCheck(ctx, r, c, dirAt, sp);
-            else
-                t2::gazeBlend(reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK)), reinterpret_cast<const float *>(r.base + (dirAt & PS2_RAM_MASK)),
+            t2::gazeBlend(reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK)), reinterpret_cast<const float *>(r.base + (dirAt & PS2_RAM_MASK)),
                               r.f(c + 0x744u), reinterpret_cast<float *>(r.base + ((c + 0x710u) & PS2_RAM_MASK)));
             return true;
         }

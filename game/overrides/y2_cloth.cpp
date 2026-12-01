@@ -55,21 +55,16 @@ namespace y2
     // ---- switches, counters, log ---------------------------------------------------------------------------------
     namespace
     {
-        int g_on = -1, g_check = -1, g_log = -1;
-        uint64_t g_checkFrom = 0;
+        int g_on = -1, g_log = -1;
         __attribute__((noinline, cold)) void readEnv()
         {
             // Round F1: on with no env; SOTC_Y2=0 the kill switch (read in every build). (Round S8's cloth queue, which
             // Y2 stayed off with, is deleted.)
             const char *e = std::getenv("SOTC_Y2");
-            const char *c = ps2_diag::env("SOTC_Y2_CHECK");
-            const char *f = ps2_diag::env("SOTC_Y2_CHECK_FROM");
             const char *l = ps2_diag::env("SOTC_Y2_LOG");
             g_on = (e && e[0] == '0') ? 0 : 1;
-            g_check = (g_on && c && std::atoi(c) != 0) ? 1 : 0;
-            g_checkFrom = f ? std::strtoull(f, nullptr, 10) : 0u;
             g_log = l ? std::atoi(l) : 0;
-            std::fprintf(stderr, "[y2] SOTC_Y2=%d check %d from frame %llu log %d\n", g_on, g_check, (unsigned long long)g_checkFrom, g_log);
+            std::fprintf(stderr, "[y2] SOTC_Y2=%d log %d\n", g_on, g_log);
         }
         int g_idStrands = -2, g_idStep = -2, g_idVelocity = -2;
         __attribute__((noinline, cold)) void readBrackets()
@@ -85,14 +80,6 @@ namespace y2
             readEnv();
         return g_on > 0 && d1::on();
     }
-    bool checking()
-    {
-        if (__builtin_expect(g_on < 0, 0))
-            readEnv();
-        return g_check > 0 && sotc_decomp::g_gameFrame >= g_checkFrom;
-    }
-    bool g_ref = false;
-    Debug g_dbg;
     Stats g_st;
     int bracketStrands()
     {
@@ -125,14 +112,6 @@ namespace y2
                      (unsigned long long)last, (unsigned long long)s.dyn, (unsigned long long)s.dynOld, (unsigned long long)s.dynZero,
                      (unsigned long long)s.guestCallback, (unsigned long long)s.type1Velocity, (unsigned long long)s.strands,
                      (unsigned long long)s.strandsEntry, (unsigned long long)s.strandsOld);
-        if (g_check > 0)
-            std::fprintf(stderr,
-                         "[y2chk] frame %llu: step %llu / %llu differ, strands %llu / %llu differ, velocity %llu / %llu differ, registers %llu / %llu "
-                         "differ; whole-RAM scans %llu, bytes changed outside the regions: step %llu strands %llu velocity %llu\n",
-                         (unsigned long long)last, (unsigned long long)s.checks[0], (unsigned long long)s.differ[0], (unsigned long long)s.checks[1],
-                         (unsigned long long)s.differ[1], (unsigned long long)s.checks[2], (unsigned long long)s.differ[2],
-                         (unsigned long long)s.checks[3], (unsigned long long)s.differ[3], (unsigned long long)s.ramChecks,
-                         (unsigned long long)s.outside[0], (unsigned long long)s.outside[1], (unsigned long long)s.outside[2]);
     }
 
     // ---- typed views ---------------------------------------------------------------------------------------------
@@ -533,7 +512,6 @@ namespace y2
                 }
                 float cosine;
                 const V q = char122::quat::axisDirZYCore(rdram, W2, W1, cosine);
-                vst1q_f32(g_dbg.q, q);
                 M3 = quatMatrix(q);
                 M3.r[3] = vsetq_lane_f32(1.0f, apos1, 3);
                 *anchorY = -f20;
@@ -546,19 +524,6 @@ namespace y2
         const Mat inv1 = inverse(M1), inv2 = inverse(M2);
         const bool third = !d1::eq(f24, 0.0f);
         const Mat inv3 = third ? inverse(M3) : Mat{};
-        if (__builtin_expect(g_check > 0, 0))
-        {
-            for (int i = 0; i < 4; ++i)
-            {
-                vst1q_f32(g_dbg.m1 + 4 * i, M1.r[i]);
-                vst1q_f32(g_dbg.m2 + 4 * i, M2.r[i]);
-                vst1q_f32(g_dbg.m3 + 4 * i, M3.r[i]);
-            }
-            vst1q_f32(g_dbg.apos1, apos1);
-            vst1q_f32(g_dbg.apos2, apos2);
-            g_dbg.f24 = f24;
-            g_dbg.third = third;
-        }
         const float length = rp[0].length, maxInv = rp[0].maxInv;
         for (int32_t r = 0; r < R; ++r)
         {
@@ -602,8 +567,6 @@ namespace y2
 
     bool strandsEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (g_ref)
-            return false;
         const uint32_t set = GPR_U32(ctx, 4), owner = GPR_U32(ctx, 5), params = GPR_U32(ctx, 6);
         if (!strands(rdram, runtime, set, owner, params))
         {

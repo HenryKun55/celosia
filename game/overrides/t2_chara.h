@@ -151,7 +151,7 @@ namespace t2
 
     // ---- cloth and strands (round T2b; t2_cloth.cpp) ------------------------------------------------------------------
     // Picture only: plain IEEE float (round to nearest, 1 / sqrt), no VU0 emulation; the deviation from the PS2-shaped
-    // path is measured by the check (SOTC_T2_CHECK=1, [t2bdev] lines).
+    // path was measured by round T2b's check (deleted in round X1).
     //
     // A cloth, converted once from its grid: rows x cols points, the grid's constants, each row's two pin lists
     // (bone index, offset) and its limits. The points themselves are float4 rows (position, the step before, velocity,
@@ -361,6 +361,4 @@ namespace t2
     // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
     bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
     bool t2bOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)
-    bool t2cOn(); // SOTC_T2C (default on with T2b; SOTC_T2C=0 the round's kill switch)
-    bool t2dOn(); // SOTC_T2D (default on with T2c; SOTC_T2D=0: the cloths to Y2's driver, the round's other parts off)
 }
