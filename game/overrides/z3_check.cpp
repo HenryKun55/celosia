@@ -102,6 +102,10 @@ namespace z2shadow
     template <typename T>
     T lda(uint32_t a)
     {
+        // outside main RAM and the scratchpad (I/O registers, mirrors): a read can act (a FIFO, a status that clears);
+        // the native leg must not make it: the leg ends, the call is not checked
+        if (!(a < PS2_RAM_SIZE && PS2_RAM_SIZE - a >= sizeof(T)) && !((a - 0x70000000u) < 0x4000u && 0x4000u - (a - 0x70000000u) >= sizeof(T)))
+            bail();
         T real = z2arena::lda<T>(a);
         uint8_t b[sizeof(T)];
         std::memcpy(b, &real, sizeof(T));
@@ -125,6 +129,8 @@ namespace z2shadow
     template <typename T>
     void sta(uint32_t a, T v)
     {
+        if (!(a < PS2_RAM_SIZE && PS2_RAM_SIZE - a >= sizeof(T)) && !((a - 0x70000000u) < 0x4000u && 0x4000u - (a - 0x70000000u) >= sizeof(T)))
+            bail();
         uint8_t b[sizeof(T)];
         std::memcpy(b, &v, sizeof(T));
         for (uint32_t k = 0; k < sizeof(T); ++k)
