@@ -4677,12 +4677,13 @@ namespace decomp_walk
                 else
                     s1 = layoutClass(g, s6, 0x010F5360u, sp);
                 set(17, s1);
-                if (!Ram::ok(s0, 0x1C0u) || !Ram::ok(s1, 0x160u) || !Ram::ok(m.u32(s0 + 0x140u), 0x40u) || !Ram::ok(m.u32(s0 + 0x144u), 0x268u))
+                // (round T4: the record read once; the old code read +0x140 twice back to back)
+                const uint32_t s2 = Ram::ok(s0, 0x1C0u) ? m.u32(s0 + 0x140u) : 0u;
+                if (!Ram::ok(s0, 0x1C0u) || !Ram::ok(s1, 0x160u) || !Ram::ok(s2, 0x40u) || !Ram::ok(m.u32(s0 + 0x144u), 0x268u))
                 {
                     flush91();
                     return resume(0x010F5348u);
                 }
-                const uint32_t s2 = m.u32(s0 + 0x140u);
                 set(18, s2);
                 uint64_t s5 = 1u, s7 = 1u;
                 set(23, 1u);
