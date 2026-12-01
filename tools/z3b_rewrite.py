@@ -98,6 +98,9 @@ def parse_stage(text):
     return parts[0], funcs
 
 
+# the VU0 interface (typed_a4_rt.h): VU0 registers / ACC / Q / status / vi15 and the GPRs' upper halves a function reads or
+# may write, as reference parameters (by value: an input only)
+IO_RE = re.compile(r'^((?:const )?a4::vec4 &|float &|uint16_t &|uint64_t &|uint64_t )(io_(?:vf\d+|vacc|vq|vstat|vi15|h\d+))$')
 SIG_RE = re.compile(r'inline (.+?) (\w+)\(uint8_t \*(?:ram)?, \[\[maybe_unused\]\] PS2Runtime \*rt(.*)\)$')
 
 
@@ -114,6 +117,10 @@ def parse_sig(line):
         if re.match(r'^uint64_t \*xo(?: = nullptr)?$', p):
             xo = True
             params.append(('uint64_t *', 'xo'))
+            continue
+        im = IO_RE.match(p)
+        if im:
+            params.append((im.group(1), im.group(2)))
             continue
         pm = re.match(r'^(uint32_t|uint64_t|float) (\w+)$', p)
         if not pm:
@@ -274,7 +281,7 @@ class Ev:
 ACC_B = re.compile(r'\bA1_([RW])(8|16|32|64)B\(')
 ACC_A = re.compile(r'\bA1_([RW])(8|16|32|64)\(')
 ASSIGN_ST = re.compile(r'^\(?\s*(\w+)\s*=\s*(.*?)\)?;$', re.S)
-ANY_ASSIGN = re.compile(r'(?<![\w.>\]])(\w+)\s*(?:=|\+=|-=|\*=|/=|\|=|&=|\^=|<<=|>>=)(?!=)')
+ANY_ASSIGN = re.compile(r'(?<![\w.>\]])(\w+)\s*(?:=|\+=|-=|\*=|/=|\|=|&=|\^=|<<=|>>=)(?!=)|(?<![&\w)\]])&\s*([A-Za-z_]\w*)')
 
 
 class ConstProp:
@@ -344,7 +351,7 @@ class ConstProp:
                 if t.startswith('(') and ZS.match_close(t, 0, '(', ')') == len(t) - 1:
                     t = t[1:-1]
                 m = re.match(r'^(\w+)\s*=\s*(.*)$', t, re.S)
-                assigned = set(ANY_ASSIGN.findall(st.text))
+                assigned = set(x or y for x, y in ANY_ASSIGN.findall(st.text))
                 decl = re.match(r'^(?:const\s+)?\w+(?:::\w+)?\s+(\w+)\s*=', st.text)
                 if m and not decl and m.group(1) in assigned and len(assigned) == 1:
                     v = Ev(env).eval(m.group(2))
@@ -375,7 +382,7 @@ class ConstProp:
 
 def assigned_in(st):
     if st.kind in ('simple', 'opaque'):
-        return set(ANY_ASSIGN.findall(st.text))
+        return set(x or y for x, y in ANY_ASSIGN.findall(st.text))
     if st.kind == 'block':
         r = set()
         for x in st.body:
@@ -404,7 +411,7 @@ class Conv(Z2.Conv):
             if c is None or c not in self.layout_fields:
                 continue
             based = re.search(r'A1_[RW]\d+B\(\s*(?:\(uint32_t\))?' + p + r'\s*,', body) or re.search(r'A1_[RW]\d+\(\s*(?:\(uint32_t\))?' + p + r'\s*[,)]', body)
-            if based and not Z2.assigned(body, p):
+            if based and not Z2.assigned(body, p) and not re.search(r'(?<![&\w)\]])&\s*' + p + r'\b', body):
                 views[p] = c
         return views
 
@@ -422,7 +429,7 @@ class Conv(Z2.Conv):
         alias = {}
         for m in re.finditer(r'(?<![\w.])\(?(\w+) = (?:\(uint64_t\)\(\(uint64_t\)(\w+) \+ \(uint64_t\)0ULL\)|(\w+))\)?;', body):
             x, src = m.group(1), m.group(2) or m.group(3)
-            if x in pnames or src not in cand or Z2.assigned(body, x) != 1 or m.start() >= Z2.first_assign(body, src):
+            if x in pnames or src not in cand or Z2.assigned(body, x) != 1 or m.start() >= Z2.first_assign(body, src) or re.search(r'(?<![&\w)\]])&\s*' + x + r'\b', body):
                 continue
             alias[x] = src
         alias = {x: src for x, src in alias.items() if src in views or src in cand}
@@ -433,7 +440,7 @@ class Conv(Z2.Conv):
         for m in re.finditer(r'(?<![\w.])(\w+) = (\w+) ([+-]) (0x[0-9A-Fa-f]+|\d+)u;', body):
             k = int(m.group(4), 0)
             defs.setdefault(m.group(1), (m.group(0), m.start(), m.group(2), -k if m.group(3) == '-' else k))
-        defs = {v: d for v, d in defs.items() if v not in pnames and Z2.assigned(body, v) == 1}
+        defs = {v: d for v, d in defs.items() if v not in pnames and Z2.assigned(body, v) == 1 and not re.search(r'(?<![&\w)\]])&\s*' + v + r'\b', body)}
         vals = {}
         for _ in range(8):
             for v, (stmt, pos, src, k) in defs.items():
@@ -933,7 +940,7 @@ def kill_entry(r):
     xparams = ', '.join(['PS2Runtime *rt'] + ['%s %s' % (t, p) if p != 'xo' else 'uint64_t *xo' for t, p in r['params']])
     rk = {'void': 'kRetVoid', 'uint32_t': 'kRetSx', 'uint64_t': 'kRetU64', 'float': 'kRetF', 'a1::RetVF': 'kRetVF'}[ret]
     L = ['%s %s(%s)' % (ret, name, xparams), '{',
-         '    static Fn s_fn{"%s", &%s, 0x%xu, %s, %s};' % (name, f['gen'], f['addr'], rk, 'nullptr' if f['stage'] == 0 else '&g_a%dTyped' % f['stage']),
+         '    static Fn s_fn{"%s", &%s, %s, %s};' % (name, f['gen'], rk, 'nullptr' if f['stage'] == 0 else '&g_a%dTyped' % f['stage']),
          '    Call k(rt, s_fn);']
     nargs = fwd_args(r, 'z2')
     cargs = fwd_args(r, 'z2c')
@@ -945,8 +952,9 @@ def kill_entry(r):
         L += ['    if (k.direct())', '    {', '        const z2::RetVF r = z2::%s(%s);' % (name, nargs), '        return a1::RetVF{r.v0, r.f0};', '    }']
     else:
         L += ['    if (k.direct())', '        return z2::%s(%s);' % (name, nargs)]
+    io = [(t, p) for t, p in r['params'] if p.startswith('io_')]
     for t, p in r['params']:
-        if p in ('xo',):
+        if p in ('xo',) or p.startswith('io_'):
             continue
         if p == 'sp':
             L.append('    k.sp(%s);' % p)
@@ -956,6 +964,12 @@ def kill_entry(r):
             L.append('    k.g(%d, z2f::sx64(%s));' % (REGNUM[p], p))
         else:
             L.append('    k.g(%d, %s);' % (REGNUM[p], p))
+    for t, p in io:
+        L.append('    k.%s;' % io_set(p))
+    # the check's native leg works on copies of the in / out references
+    outs = [(t, p) for t, p in io if t.endswith('&') and not t.startswith('const')]
+    for t, p in outs:
+        L.append('    %s n_%s = %s;' % (t.rstrip(' &'), p, p))
     if xo:
         L.append('    uint64_t xn[%d] = {};' % len(xo))
         L.append('    if (xo)')
@@ -968,6 +982,8 @@ def kill_entry(r):
                 L.append('        k.g(%d, xo[%d]);' % (REGNUM[reg], i))
         L.append('    }')
     # the check's native leg on the shadow arena
+    for t, p in outs:
+        cargs = re.sub(r'(?<![\w.])' + p + r'\b', 'n_' + p, cargs)
     cx = cargs
     if xo:
         cx = cargs[:cargs.rindex('xo')] + 'xo ? xn : nullptr' if cargs.endswith('xo') else cargs
@@ -995,6 +1011,9 @@ def kill_entry(r):
                 L.append('        xo[%d] = k.rg(%d);' % (i, REGNUM[reg]))
             L.append('        k.xo(xn[%d], xo[%d]);' % (i, i))
         L.append('    }')
+    for t, p in outs:
+        L.append('    %s = k.%s;' % (p, io_get(p)))
+        L.append('    k.cmp(n_%s, %s);' % (p, p))
     L.append('    k.verdict(%s, %s);' % (nv, nf))
     if ret == 'void':
         pass
@@ -1081,6 +1100,24 @@ def write_stubs(a, od, ordered, done):
     print('z2 stubs: %d thunks (%d newly left out of the build), %d bodies kept (entries inside the function)' % (len(tab), len(add), len(kept)))
 
 
+def io_set(p):
+    n = p[3:]
+    if n.startswith('vf'):
+        return 'v(%d, %s)' % (int(n[2:]), p)
+    if n.startswith('h'):
+        return 'h(%d, %s)' % (int(n[1:]), p)
+    return {'vacc': 'acc(%s)', 'vq': 'q(%s)', 'vstat': 'stat(%s)', 'vi15': 'vi(15, %s)'}[n] % p
+
+
+def io_get(p):
+    n = p[3:]
+    if n.startswith('vf'):
+        return 'rv(%d)' % int(n[2:])
+    if n.startswith('h'):
+        return 'rh(%d)' % int(n[1:])
+    return {'vacc': 'racc()', 'vq': 'rq()', 'vstat': 'rstat()', 'vi15': 'rvi(15)'}[n]
+
+
 def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
     nat = ['// z2_native.inc: the natives (tools/z3b_rewrite.py from the typed text; docs/decomp_z2_views.md, docs/decomp_z3b.md).',
            '// Generated: do not edit. Inline functions, included in namespace z2 (z2_native.h: the arena) and z2c (z3_check.cpp:',
@@ -1113,6 +1150,9 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
              '// field through the arena (the typed text\'s exact address test and out-of-RAM path). Included in namespace z2',
              '// (z2_native.h: `arena` is z2arena) and z2c (z3_check.cpp: the shadow arena).', '']
     asserts = ['// z2_asserts.inc: every view accessor\'s offset against z2_structs.h (tools/z3b_rewrite.py). Generated: do not edit.']
+    for n in ordered:
+        for c in done[n]['views'].values():
+            conv.used.setdefault(c, set())
     for c in sorted(conv.used):
         views.append('struct S%04d // z2s::S%04d' % (c, c))
         views.append('{')
@@ -1134,15 +1174,28 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
     views.append('')
     views.append('namespace g // the globals view: absolute and gp-relative addresses (named by address), guest-address constants')
     views.append('{')
+    alltext = '\n'.join(done[n]['body'] for n in ordered)
     for (ga, w, k) in sorted(conv.globals):
         T = z2_types.TYPES[(w, k)]
         nm = '%s_%08x' % (z2_types.PFX[(w, k)], ga)
+        rd = re.search(r'\bg::' + nm + r'\(\)', alltext) is not None
+        wr = re.search(r'\bg::' + nm + r'\((?!\))', alltext) is not None
+        if not rd and not wr:
+            continue
+        ax = '0x%xu' % ga
+        if rd and wr:
+            views.append('    inline constexpr uint32_t k_%s = 0x%xu;' % (nm, ga))
+            ax = 'k_' + nm
         if k == 'f':
-            views.append('    inline float %s() { return z2f::flt(arena::lda<uint32_t>(0x%xu)); }' % (nm, ga))
-            views.append('    inline void %s(float v) { arena::sta<uint32_t>(0x%xu, z2f::bits(v)); }' % (nm, ga))
+            if rd:
+                views.append('    inline float %s() { return z2f::flt(arena::lda<uint32_t>(%s)); }' % (nm, ax))
+            if wr:
+                views.append('    inline void %s(float v) { arena::sta<uint32_t>(%s, z2f::bits(v)); }' % (nm, ax))
         else:
-            views.append('    inline %s %s() { return arena::lda<%s>(0x%xu); }' % (T, nm, T, ga))
-            views.append('    inline void %s(%s v) { arena::sta<%s>(0x%xu, v); }' % (nm, T, T, ga))
+            if rd:
+                views.append('    inline %s %s() { return arena::lda<%s>(%s); }' % (T, nm, T, ax))
+            if wr:
+                views.append('    inline void %s(%s v) { arena::sta<%s>(%s, v); }' % (nm, T, T, ax))
     for v in sorted(conv.consts):
         views.append('    inline constexpr uint32_t a_%08x = 0x%xu;' % (v, v))
     views.append('}')

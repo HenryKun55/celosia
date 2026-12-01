@@ -170,13 +170,12 @@ namespace z3x
     struct Fn
     {
         const char *name;
-        GenFn gen; // the generated body (it sets its own pc first)
-        uint32_t addr;
+        GenFn gen; // the generated body (entered with pc 0: its entry; a resume switch matches no case)
         RetKind ret;
         bool *stage; // the typed stage's flag: off during the generated body (a lifted copy behind X1's stub runs its text)
         uint32_t calls = 0;
         uint64_t chk = 0, bad = 0;
-        Fn(const char *n, GenFn g, uint32_t a, RetKind r, bool *st) : name(n), gen(g), addr(a), ret(r), stage(st) {}
+        Fn(const char *n, GenFn g, RetKind r, bool *st) : name(n), gen(g), ret(r), stage(st) {}
     };
 
     constexpr int kDepth = 24;
@@ -301,6 +300,30 @@ namespace z3x
         void g(int r, uint64_t v) { Ps2SetGpr64(c, r, v); }
         void f(int r, float v) { c->f[r] = v; }
         void sp(uint64_t v) { Ps2SetGpr64(c, 29, v); }
+        void v(int r, const a4::vec4 &x) { c->vu0_vf[r] = x; }
+        void acc(const a4::vec4 &x) { c->vu0_acc = x; }
+        void q(float x) { c->vu0_q = x; }
+        void stat(uint16_t x) { c->vu0_status = x; }
+        void vi(int r, uint16_t x) { c->vi[r] = x; }
+        void h(int r, uint64_t x) { c->r[r] = a4::mk128(x, Ps2GprU64(c, r)); }
+        a4::vec4 rv(int r) const { return c->vu0_vf[r]; }
+        a4::vec4 racc() const { return c->vu0_acc; }
+        float rq() const { return c->vu0_q; }
+        uint16_t rstat() const { return c->vu0_status; }
+        uint16_t rvi(int r) const { return c->vi[r]; }
+        uint64_t rh(int r) const { return a4::hi64(c->r[r]); }
+        template <typename T>
+        void cmp(const T &nat, const T &gen)
+        {
+            if (chk && ok && std::memcmp(&nat, &gen, sizeof(T)) != 0)
+            {
+                ok = false;
+                uint32_t a = 0, b = 0;
+                std::memcpy(&a, &nat, sizeof(T) < 4 ? sizeof(T) : 4);
+                std::memcpy(&b, &gen, sizeof(T) < 4 ? sizeof(T) : 4);
+                std::snprintf(why, sizeof why, "VU0 / upper-half output native %08x.. generated %08x.. (%u bytes)", a, b, (unsigned)sizeof(T));
+            }
+        }
         uint64_t rg(int r) const { return Ps2GprU64(c, r); }
         float rf(int r) const { return c->f[r]; }
         uint64_t v0() const { return Ps2GprU64(c, 2); }
@@ -313,7 +336,7 @@ namespace z3x
                 *F.stage = false;
             }
             g_fpGen = fpscr();
-            c->pc = F.addr;
+            c->pc = 0u;
             F.gen(g_ps2gmRdram, c, rt);
             for (int guard = 0; c->pc != 0u && guard < 4096; ++guard)
             {

@@ -7,27 +7,12 @@ inline uint32_t ps2___sccl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t 
     return z2::ps2___sccl(a0, a1, xo);
 }
 
-// iosCopyMatrix (0x1b9148): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h6 h7 h8 h9)
-inline void iosCopyMatrix(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+// iosCopyMatrix (0x1b9148): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h6 h7 h8 h9) // z3: the body is z2::iosCopyMatrix (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void iosCopyMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
 {
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 48))); h9 = a4::hi64(_v); std::memcpy(&t1, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 48), a4::mk128(h9, t1));
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 32))); h8 = a4::hi64(_v); std::memcpy(&t0, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 32), a4::mk128(h8, t0));
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 16))); h7 = a4::hi64(_v); std::memcpy(&a3, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 16), a4::mk128(h7, a3));
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h6 = a4::hi64(_v); std::memcpy(&a2, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 0), a4::mk128(h6, a2));
-    { io_h6 = h6; io_h7 = h7; io_h8 = h8; io_h9 = h9; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::iosCopyMatrix(rt, a0, a1, io_h6, io_h7, io_h8, io_h9);
+    z2::iosCopyMatrix(a0, a1, io_h6, io_h7, io_h8, io_h9);
 }
 
 // iosAddISchedulerTaskList (0x1c7f60): typed by tools/typed_lift2.py (round A6; loop leaf, extra outputs xo[0]=a2; VU0 in -, out -, break)
@@ -94,37 +79,12 @@ inline uint32_t DEBUG_is_locking_debug_camera(uint8_t *, [[maybe_unused]] PS2Run
     return z2::DEBUG_is_locking_debug_camera();
 }
 
-// GAMEUTIL_get_velocity_by_diff_move3D (0x107fba0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat)
-inline float GAMEUTIL_get_velocity_by_diff_move3D(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
+// GAMEUTIL_get_velocity_by_diff_move3D (0x107fba0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat) // z3: the body is z2::GAMEUTIL_get_velocity_by_diff_move3D (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline float GAMEUTIL_get_velocity_by_diff_move3D(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    f1 = a1_flt(0u);
-    fcr31 = (a1f::eq(f13, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; f0 = ((float)(f12)); if (c) goto L_107fbe8; }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::sqrt(vstat, ft); }
-    { uint32_t bits; std::memcpy(&bits, &vq, sizeof(bits)); (v0 = (uint32_t)((int32_t)(bits))); }
-    f0 = a1_flt(v0);
-    f0 = a1f::div(fcr31, f0, f13);
-L_107fbe8:;
-    { io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_vq = vq; io_vstat = vstat; return f0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_get_velocity_by_diff_move3D(rt, a0, a1, f12, f13, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat);
+    return z2::GAMEUTIL_get_velocity_by_diff_move3D(a0, a1, f12, f13, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat);
 }
 
 // GAMEUTIL_get_move_limit_position (0x107fc50): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GAMEUTIL_get_move_limit_position (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -133,81 +93,13 @@ inline float GAMEUTIL_get_move_limit_position(uint8_t *, [[maybe_unused]] PS2Run
     return z2::GAMEUTIL_get_move_limit_position(a0, f12, f13, f14, f15);
 }
 
-// GAMEUTIL_get_move_limit_position3D (0x107fcf0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vacc vstat h6, out vf5 vf6 vf7 vacc vq vstat h2)
-inline a1::RetVF GAMEUTIL_get_move_limit_position3D(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float f12, float f13, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h6)
+// GAMEUTIL_get_move_limit_position3D (0x107fcf0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vacc vstat h6, out vf5 vf6 vf7 vacc vq vstat h2) // z3: the body is z2::GAMEUTIL_get_move_limit_position3D (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_get_move_limit_position3D(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float f12, float f13, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h6)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h6 = io_h6;
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    sp = sp - 0x30u;
-    f2 = a1f::mul(f12, f13);
-    v1 = sp + 0x10u;
-    A4_W128(ADD32(sp, 0), a4::mk128(h2, v0));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a3, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::mul(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = ((float)(f2) * (float)(f2));
-    fcr31 = (a1f::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_107fda0;
-    do { const a4::q128 _v = (A4_R128(ADD32(a3, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { const bool c = (int64_t)a1 == 0; A4_W128(ADD32(a0, 0), a4::mk128(h2, v0)); if (c) goto L_107fd94; }
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::eq(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { { float f = f12; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a1, 0, bits); } goto L_107fd94; }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::sqrt(vstat, ft); }
-    { uint32_t bits; std::memcpy(&bits, &vq, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    f12 = a1f::div(fcr31, f0, f13);
-    { float f = f12; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a1, 0, bits); }
-L_107fd94:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    goto L_107fde4;
-L_107fda0:;
-    f0 = a1f::sqrt(fcr31, f1);
-    f0 = a1f::div(fcr31, f2, f0);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 32))));
-    a2 = a1_bits(f0);
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h6, a1_sx64(a2)));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    { a4::vec4 res = a4v::add(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf5));
-    if ((int64_t)a1 != 0) { { float f = f12; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a1, 0, bits); } goto L_107fde0; }
-L_107fde0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-L_107fde4:;
-    { sp = sp + 0x30u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_get_move_limit_position3D(rt, a0, a1, a2, a3, sp, f12, f13, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, io_h6);
+    const z2::RetVF r = z2::GAMEUTIL_get_move_limit_position3D(a0, a1, a2, a3, sp, f12, f13, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, io_h6);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // GAMEUTIL_get_vel_limit_position (0x107fdf0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GAMEUTIL_get_vel_limit_position (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -216,46 +108,13 @@ inline float GAMEUTIL_get_vel_limit_position(uint8_t *, [[maybe_unused]] PS2Runt
     return z2::GAMEUTIL_get_vel_limit_position(f12, f13, f14, f15);
 }
 
-// GAMEUTIL_is_inverse_move_direction (0x107fe68): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2)
-inline a1::RetVF GAMEUTIL_is_inverse_move_direction(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// GAMEUTIL_is_inverse_move_direction (0x107fe68): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GAMEUTIL_is_inverse_move_direction (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_is_inverse_move_direction(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x20u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    v1 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_107fec8; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_107fec8:;
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_inverse_move_direction(rt, a0, a1, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::GAMEUTIL_is_inverse_move_direction(a0, a1, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // GAMEUTIL_is_max_input (0x10802c0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GAMEUTIL_is_max_input (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -272,323 +131,48 @@ inline a1::RetVF GAMEUTIL_is_between_yaw_and_yaw_extend_abs(uint8_t *, [[maybe_u
     return a1::RetVF{r.v0, r.f0};
 }
 
-// GAMEUTIL_is_yaw_dir_sandwich (0x1081dc8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc)
-inline a1::RetVF GAMEUTIL_is_yaw_dir_sandwich(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc)
+// GAMEUTIL_is_yaw_dir_sandwich (0x1081dc8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc) // z3: the body is z2::GAMEUTIL_is_yaw_dir_sandwich (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_is_yaw_dir_sandwich(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t v0 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    sp = sp - 0x30u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf7));
-    v0 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v0, 0), a4v::castps_si128(vf7));
-    f0 = a1_flt(A1_R32B(sp, 4));
-    f1 = a1_flt(A1_R32B(sp, 20));
-    f2 = a1_flt(0u);
-    f0 = a1f::mul(f0, f1);
-    fcr31 = (a1f::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; v0 = sp + 0x20u; if (c) goto L_1081e4c; }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v0, 0), a4v::castps_si128(vf7));
-    f0 = a1_flt(A1_R32B(sp, 20));
-    f1 = a1_flt(A1_R32B(sp, 36));
-    f0 = a1f::mul(f0, f1);
-    fcr31 = (a1f::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; v0 = 1u; if (c) goto L_1081e50; }
-L_1081e4c:;
-    v0 = 0u;
-L_1081e50:;
-    { sp = sp + 0x30u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; return a1::RetVF{(uint64_t)a1_sx64(v0), f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_yaw_dir_sandwich(rt, a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_vacc);
+    const z2::RetVF r = z2::GAMEUTIL_is_yaw_dir_sandwich(a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_vacc);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// GAMEUTIL_is_pitch_dir_sandwich (0x1081e58): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc)
-inline a1::RetVF GAMEUTIL_is_pitch_dir_sandwich(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc)
+// GAMEUTIL_is_pitch_dir_sandwich (0x1081e58): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc) // z3: the body is z2::GAMEUTIL_is_pitch_dir_sandwich (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_is_pitch_dir_sandwich(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a3 = 0;
-    uint32_t t0 = 0;
-    uint64_t t1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    f0 = a1_flt(A1_R32B(a0, 8));
-    sp = sp - 0x70u;
-    f1 = a1_flt(A1_R32B(a0, 4));
-    a0 = sp + 0x10u;
-    A1_W32B(sp, 24, a1_bits(f0));
-    (t1 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    A1_W32B(sp, 16, a1_bits(f1));
-    t0 = sp + 0x20u;
-    A1_W32B(sp, 20, 0u);
-    a3 = sp + 0x40u;
-    A1_W32B(sp, 28, 0u);
-    (v0 = (uint64_t)(A1_R64B(sp, 16)));
-    f1 = a1_flt(A1_R32B(a1, 8));
-    f0 = a1_flt(A1_R32B(a1, 4));
-    (v1 = (uint64_t)(A1_R64B(sp, 24)));
-    A1_W32B(sp, 32, a1_bits(f0));
-    A1_W32B(sp, 40, a1_bits(f1));
-    A1_W32B(sp, 36, 0u);
-    A1_W32B(sp, 44, 0u);
-    A1_W64B(sp, 0, v0);
-    A1_W64B(sp, 8, v1);
-    (v0 = (uint64_t)(A1_R64B(sp, 32)));
-    f1 = a1_flt(A1_R32B(a2, 8));
-    f0 = a1_flt(A1_R32B(a2, 4));
-    (v1 = (uint64_t)(A1_R64B(sp, 40)));
-    A1_W32B(sp, 48, a1_bits(f0));
-    A1_W32B(sp, 56, a1_bits(f1));
-    A1_W32B(sp, 52, 0u);
-    A1_W32B(sp, 60, 0u);
-    A1_W64B(sp, 16, v0);
-    A1_W64B(sp, 24, v1);
-    (v0 = (uint64_t)(A1_R64B(sp, 48)));
-    (v1 = (uint64_t)(A1_R64B(sp, 56)));
-    A1_W64B(sp, 32, v0);
-    A1_W64B(sp, 40, v1);
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)t1, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a3, 0), a4v::castps_si128(vf7));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 80))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(t0, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf7));
-    f0 = a1_flt(A1_R32B(sp, 68));
-    f1 = a1_flt(A1_R32B(sp, 84));
-    { uint32_t bits = 0u; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f0 = a1f::mul(f0, f1);
-    fcr31 = (a1f::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 96)))); if (c) goto L_1081f64; }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)t1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(t0, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf7));
-    f0 = a1_flt(A1_R32B(sp, 84));
-    f1 = a1_flt(A1_R32B(sp, 100));
-    f0 = a1f::mul(f0, f1);
-    fcr31 = (a1f::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1081f68; }
-L_1081f64:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1081f68:;
-    { sp = sp + 0x70u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_pitch_dir_sandwich(rt, a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_vacc);
+    const z2::RetVF r = z2::GAMEUTIL_is_pitch_dir_sandwich(a0, z2::S2834{a1}, z2::S2835{a2}, sp, io_vf5, io_vf6, io_vf7, io_vacc);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// GAMEUTIL_is_reach_aim_yaw_dir (0x10826c0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc h2)
-inline a1::RetVF GAMEUTIL_is_reach_aim_yaw_dir(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// GAMEUTIL_is_reach_aim_yaw_dir (0x10826c0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GAMEUTIL_is_reach_aim_yaw_dir (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_is_reach_aim_yaw_dir(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x30u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a3, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf7));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf7));
-    f0 = a1_flt(A1_R32B(sp, 4));
-    f1 = a1_flt(A1_R32B(sp, 20));
-    { uint32_t bits = 0u; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f0 = a1f::mul(f0, f1);
-    fcr31 = (a1f::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_108274c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 32))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a3, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf7));
-    f0 = a1_flt(A1_R32B(sp, 20));
-    f1 = a1_flt(A1_R32B(sp, 36));
-    f0 = a1f::mul(f0, f1);
-    fcr31 = (a1f::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_108274c; }
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_108274c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    if ((int64_t)v1 != (int64_t)v0) goto L_1082770;
-    if ((int64_t)a0 == 0) goto L_1082784;
-    do { const a4::q128 _v = (A4_R128(ADD32(a3, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)a0, 0), a4::mk128(h2, v0));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_1082784;
-L_1082770:;
-    { const bool c = (int64_t)a0 == 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1082784; }
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)a0, 0), a4::mk128(h2, v0));
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1082784:;
-    { sp = sp + 0x30u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_reach_aim_yaw_dir(rt, a0, a1, a2, a3, sp, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::GAMEUTIL_is_reach_aim_yaw_dir(a0, a1, a2, a3, sp, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// GAMEUTIL_is_reach_aim_pitch_dir (0x1082790): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc h2)
-inline a1::RetVF GAMEUTIL_is_reach_aim_pitch_dir(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2, uint32_t a3, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// GAMEUTIL_is_reach_aim_pitch_dir (0x1082790): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GAMEUTIL_is_reach_aim_pitch_dir (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_is_reach_aim_pitch_dir(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2, uint32_t a3, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint32_t t2 = 0;
-    uint64_t t3 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    f0 = a1_flt(A1_R32B(a3, 4));
-    sp = sp - 0x70u;
-    f1 = a1_flt(A1_R32B(a3, 8));
-    (t1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    A1_W32B(sp, 16, a1_bits(f0));
-    (t0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    A1_W32B(sp, 24, a1_bits(f1));
-    (t3 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    A1_W32B(sp, 20, 0u);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    A1_W32B(sp, 28, 0u);
-    t2 = sp + 0x20u;
-    (v0 = (uint64_t)(A1_R64B(sp, 16)));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 64))));
-    f1 = a1_flt(A1_R32B(a1, 8));
-    f0 = a1_flt(A1_R32B(a1, 4));
-    (v1 = (uint64_t)(A1_R64B(sp, 24)));
-    A1_W32B(sp, 32, a1_bits(f0));
-    A1_W32B(sp, 40, a1_bits(f1));
-    A1_W32B(sp, 36, 0u);
-    A1_W32B(sp, 44, 0u);
-    A1_W64B(sp, 0, v0);
-    A1_W64B(sp, 8, v1);
-    (v0 = (uint64_t)(A1_R64B(sp, 32)));
-    { uint32_t bits = A1_R32B((uint32_t)t1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)t1, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    (v1 = (uint64_t)(A1_R64B(sp, 40)));
-    A1_W32B(sp, 48, a1_bits(f0));
-    A1_W32B(sp, 56, a1_bits(f1));
-    A1_W32B(sp, 52, 0u);
-    A1_W32B(sp, 60, 0u);
-    A1_W64B(sp, 16, v0);
-    A1_W64B(sp, 24, v1);
-    (v0 = (uint64_t)(A1_R64B(sp, 48)));
-    (v1 = (uint64_t)(A1_R64B(sp, 56)));
-    A1_W64B(sp, 32, v0);
-    A1_W64B(sp, 40, v1);
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)t3, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)a2, 0), a4v::castps_si128(vf7));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 80))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(t2, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf7));
-    f0 = a1_flt(A1_R32B(sp, 68));
-    f1 = a1_flt(A1_R32B(sp, 84));
-    { uint32_t bits = 0u; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f0 = a1f::mul(f0, f1);
-    fcr31 = (a1f::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10828ac; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 96))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)t3, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(t2, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf7));
-    f0 = a1_flt(A1_R32B(sp, 84));
-    f1 = a1_flt(A1_R32B(sp, 100));
-    f0 = a1f::mul(f0, f1);
-    fcr31 = (a1f::lt(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_10828ac; }
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10828ac:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    if ((int64_t)v1 != (int64_t)v0) goto L_10828d0;
-    if ((int64_t)t0 == 0) goto L_10828e4;
-    do { const a4::q128 _v = (A4_R128(ADD32(a3, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)t0, 0), a4::mk128(h2, v0));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_10828e4;
-L_10828d0:;
-    { const bool c = (int64_t)t0 == 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10828e4; }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)t1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)t0, 0), a4::mk128(h2, v0));
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10828e4:;
-    { sp = sp + 0x70u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_reach_aim_pitch_dir(rt, a0, a1, a2, a3, sp, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::GAMEUTIL_is_reach_aim_pitch_dir(a0, z2::S2847{a1}, a2, z2::S2849{a3}, sp, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// GAMEUTIL_set_inside_check_method (0x1082a80): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t GAMEUTIL_set_inside_check_method(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h2)
+// GAMEUTIL_set_inside_check_method (0x1082a80): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GAMEUTIL_set_inside_check_method (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GAMEUTIL_set_inside_check_method(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t h2 = io_h2;
-    A1_W32(a0, a1);
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 16), a4::mk128(h2, v0)); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_set_inside_check_method(rt, a0, a1, a2, io_h2);
+    return z2::GAMEUTIL_set_inside_check_method(z2::S2852{a0}, a1, a2, io_h2);
 }
 
 // GAMEUTIL_get_dist_ratio_by_dist_squ (0x1083700): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GAMEUTIL_get_dist_ratio_by_dist_squ (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -683,41 +267,13 @@ inline a1::RetVF glColor3fv(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t
     return a1::RetVF{r.v0, r.f0};
 }
 
-// glGetColor (0x108ece8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline a1::RetVF glGetColor(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h3)
+// glGetColor (0x108ece8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::glGetColor (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF glGetColor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h3)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h3 = io_h3;
-    v0 = 0x1180000u;
-    at = 0x3B800000u;
-    at = at | 0x8080u;
-    f4 = a1_flt(at);
-    v0 = v0 + 0x6420u;
-    at = 0x3C000000u;
-    f5 = a1_flt(at);
-    do { const a4::q128 _v = (A4_R128(ADD32(v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 0), a4::mk128(h3, v1));
-    f1 = a1_flt(A1_R32(a0));
-    f2 = a1_flt(A1_R32B(a0, 4));
-    { uint32_t bits = A1_R32B(a0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    f1 = a1f::mul(f1, f4);
-    f0 = a1_flt(A1_R32B(a0, 12));
-    f2 = a1f::mul(f2, f4);
-    f3 = a1f::mul(f3, f4);
-    f0 = a1f::mul(f0, f5);
-    A1_W32(a0, a1_bits(f1));
-    A1_W32B(a0, 4, a1_bits(f2));
-    { float f = f3; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B(a0, 8, bits); }
-    { A1_W32B(a0, 12, a1_bits(f0)); io_h3 = h3; return a1::RetVF{(uint64_t)a1_sx64(v0), f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glGetColor(rt, a0, io_h3);
+    const z2::RetVF r = z2::glGetColor(z2::S3081{a0}, io_h3);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // glGetZTest (0x108ed40): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::glGetZTest (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -726,65 +282,21 @@ inline uint32_t glGetZTest(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::glGetZTest();
 }
 
-// glPopMatrix (0x108ee38): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint32_t glPopMatrix(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t &io_h3)
+// glPopMatrix (0x108ee38): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::glPopMatrix (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t glPopMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a0 = 0;
-    uint64_t h3 = io_h3;
-    v0 = 0x1210000u;
-    v0 = v0 + 0x56E0u;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v0, 0))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, 4294967295))));
-    (a0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v1) < (int64_t)(int32_t)0) ? 1 : 0));
-    if (RC_U64X(a0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    { A1_W32B(v0, 0, (uint32_t)v1); io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glPopMatrix(rt, io_h3);
+    return z2::glPopMatrix(io_h3);
 }
 
-// glTranslatef (0x108ee58): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf10 vacc, out vf8 vf10 vf14 vf15 vf16 vf17 vacc, frame 16 bytes, 5 slot accesses)
-inline a1::RetVF glTranslatef(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
+// glTranslatef (0x108ee58): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf10 vacc, out vf8 vf10 vf14 vf15 vf16 vf17 vacc, frame 16 bytes, 5 slot accesses) // z3: the body is z2::glTranslatef (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF glTranslatef(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
 {
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    uint8_t a2fr[16];
-    v1 = 0x1210000u;
-    a0 = 0x1210000u;
-    v0 = A1_R32B(v1, 22240);
-    a0 = a0 + 0x4F10u;
-    at = 0x3F800000u;
-    f0 = a1_flt(at);
-    v0 = v0 << 6;
-    v1 = a0 - 0x30u;
-    v1 = v0 + v1;
-    v0 = v0 + a0;
-    a2::frSt<uint32_t>(a2fr, 0, a1_bits(f12));
-    a2::frSt<uint32_t>(a2fr, 4, a1_bits(f13));
-    a2::frSt<uint32_t>(a2fr, 8, a1_bits(f14));
-    a2::frSt<uint32_t>(a2fr, 12, a1_bits(f0));
-    vf8 = a4v::castsi128_ps(a2::frLd<a4::q128>(a2fr, 0));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32(v1, 16)));
-    vf16 = a4v::castsi128_ps(A4_R128(ADD32(v1, 32)));
-    vf17 = a4v::castsi128_ps(A4_R128(ADD32(v1, 48)));
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v0, 0), a4v::castps_si128(vf10));
-    { io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; return a1::RetVF{(uint64_t)a1_sx64(v0), f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glTranslatef(rt, f12, f13, f14, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
+    const z2::RetVF r = z2::glTranslatef(f12, f13, f14, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // glLightVector (0x108f420): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::glLightVector (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1085,44 +597,20 @@ inline uint32_t getamb_b(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getamb_b();
 }
 
-// CopyAmbFromAmbdef (0x1092790): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint32_t CopyAmbFromAmbdef(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t &io_h3)
+// CopyAmbFromAmbdef (0x1092790): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::CopyAmbFromAmbdef (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t CopyAmbFromAmbdef(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a0 = 0;
-    uint64_t h3 = io_h3;
-    v0 = 0x1210000u;
-    a0 = 0x1190000u;
-    v0 = v0 + 0x5B50u;
-    a0 = a0 - 0x4520u;
-    do { const a4::q128 _v = (A4_R128(ADD32(v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 0), a4::mk128(h3, v1)); io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CopyAmbFromAmbdef(rt, io_h3);
+    return z2::CopyAmbFromAmbdef(io_h3);
 }
 
-// getLightVector (0x10927b0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat)
-inline uint32_t getLightVector(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
+// getLightVector (0x10927b0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat) // z3: the body is z2::getLightVector (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t getLightVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
 {
-    uint32_t v0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    v0 = 0x1210000u;
-    v0 = v0 + 0x5AF0u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(v0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf5));
-    { io_vf5 = vf5; io_vf7 = vf7; io_vacc = vacc; io_vq = vq; io_vstat = vstat; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::getLightVector(rt, a0, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat);
+    return z2::getLightVector(a0, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat);
 }
 
 // manager_sub_010965C8 (0x10965c8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -1522,49 +1010,12 @@ inline a1::RetVF GetMotionFrameWithOutsideLimit(uint8_t *, [[maybe_unused]] PS2R
     return a1::RetVF{r.v0, r.f0};
 }
 
-// GetMotionNodeParentBaseQuaternion (0x10b6fd0): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in vf0 vf13 vf14 vf15 vf16 vacc, out vf11 vf12 vf13 vf14 vf15 vf16 vacc)
-inline uint32_t GetMotionNodeParentBaseQuaternion(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 &io_vf0, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc)
+// GetMotionNodeParentBaseQuaternion (0x10b6fd0): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in vf0 vf13 vf14 vf15 vf16 vacc, out vf11 vf12 vf13 vf14 vf15 vf16 vacc) // z3: the body is z2::GetMotionNodeParentBaseQuaternion (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t GetMotionNodeParentBaseQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 &io_vf0, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vacc = io_vacc;
-    a1 = A1_R32B(a1, 8);
-    a3 = a3 << 6;
-    a3 = a3 + a1;
-    v1 = A1_R32B(a3, 56);
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf0));
-    v0 = 0xFFFFFFFFu;
-    { const bool c = v1 == v0; v0 = v1 << 4; if (c) goto L_10b7044; }
-    a3 = 0xFFFFFFFFu;
-L_10b6ff8:;
-    v0 = v0 + a2;
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf12 = a4v::castsi128_ps(A4_R128(ADD32(v0, 0)));
-    { a4::vec4 res = a4v::mul(vf11, vf12); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<1>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<2>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf13, a4v::bcast<0>(vf13)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf12, a4v::bcast<3>(vf11)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf11, a4v::bcast<3>(vf12)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf12, vf12); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf11, vf11); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf14, vf15); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, vf16); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf13));
-    v1 = v1 << 6;
-    v1 = v1 + a1;
-    v1 = A1_R32B(v1, 56);
-    { const bool c = v1 != a3; v0 = v1 << 4; if (c) { A3_BACK(); goto L_10b6ff8; } }
-L_10b7044:;
-    { io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetMotionNodeParentBaseQuaternion(rt, a0, a1, a2, a3, io_vf0, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
+    return z2::GetMotionNodeParentBaseQuaternion(a0, a1, a2, a3, io_vf0, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
 }
 
 // DebugDumpMotion (0x10b74b8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -1588,147 +1039,12 @@ inline void SetMotionDynamicCallFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     z2::SetMotionDynamicCallFunc(z2::S3597{a0}, a1, a2);
 }
 
-// GetMotionMatrixOfChildsFromTarget (0x10b7cf0): typed by tools/typed_lift2.py (round A6; loop guest frame leaf; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf4 vf5 vf6 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf24 vf25 vf26 vf27 vacc)
-inline uint64_t GetMotionMatrixOfChildsFromTarget(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint32_t t1, uint64_t t2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf24, a4::vec4 &io_vf25, a4::vec4 &io_vf26, a4::vec4 &io_vf27, a4::vec4 &io_vacc)
+// GetMotionMatrixOfChildsFromTarget (0x10b7cf0): typed by tools/typed_lift2.py (round A6; loop guest frame leaf; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf4 vf5 vf6 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf24 vf25 vf26 vf27 vacc) // z3: the body is z2::GetMotionMatrixOfChildsFromTarget (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetMotionMatrixOfChildsFromTarget(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint32_t t1, uint64_t t2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf24, a4::vec4 &io_vf25, a4::vec4 &io_vf26, a4::vec4 &io_vf27, a4::vec4 &io_vacc)
 {
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t t0 = 0;
-    uint32_t t3 = 0;
-    uint32_t t4 = 0;
-    uint64_t t5 = 0;
-    uint64_t t6 = 0;
-    uint32_t t7 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vf24 = io_vf24;
-    a4::vec4 vf25 = io_vf25;
-    a4::vec4 vf26 = io_vf26;
-    a4::vec4 vf27 = io_vf27;
-    a4::vec4 vacc = io_vacc;
-    (t7 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-    (t6 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)t2, 6))));
-    (t5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)t2, 4))));
-    sp = sp - 0x50u;
-    (t4 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)t5, (uint32_t)v0))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(t7, v1))));
-    { const bool c = (int32_t)t2 <= 0; (t3 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)t6, v1)))); if (c) goto L_10b7d28; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)1 << 16))));
-    (v0 = (uint64_t)(t2 & RC_U64X(v0)));
-    if ((int64_t)v0 != 0) goto L_10b7eac;
-L_10b7d28:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 48))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    { const bool c = (int64_t)(int32_t)v1 == (int64_t)v0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(v1, 6)))); if (c) goto L_10b7eac; }
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    (a2 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    t0 = sp + 0x40u;
-    (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_10b7d50:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(v1, 4))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(t7, (uint32_t)a1))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a3, (uint32_t)a0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 16))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(t1, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(t0, 0), a4v::castps_si128(vf5));
-    A1_W32B(sp, 76, a1_bits(f0));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf12 = a4v::blendv_ps(vf12, res, a4v::castsi128_ps(mask)); }
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<0, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf11 = a4v::blendv_ps(vf11, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf11, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf11, vf10); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf10, vf10); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf13, vf13); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf13, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf17 = a4v::blendv_ps(vf17, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf15, vf15); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf12, vf17); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blend(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, -1, 0); vf17 = a4v::blendv_ps(vf17, vf14, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf14 = a4v::blendv_ps(vf14, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf16 = a4v::blendv_ps(vf16, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf15 = a4v::blendv_ps(vf15, vf17, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf14 = a4v::blendv_ps(vf14, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf15 = a4v::blendv_ps(vf15, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf16 = a4v::blendv_ps(vf16, vf17, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)a2, 0), a4v::castps_si128(vf14));
-    A4_W128(ADD32((uint32_t)a2, 16), a4v::castps_si128(vf15));
-    A4_W128(ADD32((uint32_t)a2, 32), a4v::castps_si128(vf16));
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(t0, 0)));
-    { a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf4 = a4v::blendv_ps(vf4, vf0, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)a2, 48), a4v::castps_si128(vf4));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(v1, 6))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)t6))));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32(t3, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32(t3, 16)));
-    vf16 = a4v::castsi128_ps(A4_R128(ADD32(t3, 32)));
-    vf17 = a4v::castsi128_ps(A4_R128(ADD32(t3, 48)));
-    vf24 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a2, 0)));
-    vf25 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a2, 16)));
-    vf26 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a2, 32)));
-    vf27 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a2, 48)));
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf24));
-    A4_W128(ADD32((uint32_t)v0, 16), a4v::castps_si128(vf25));
-    A4_W128(ADD32((uint32_t)v0, 32), a4v::castps_si128(vf26));
-    A4_W128(ADD32((uint32_t)v0, 48), a4v::castps_si128(vf27));
-    v1 = v1 << 4;
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)t5))));
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32(t4, 0)));
-    vf12 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    { a4::vec4 res = a4v::mul(vf11, vf12); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<1>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<2>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf13, a4v::bcast<0>(vf13)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf12, a4v::bcast<3>(vf11)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf11, a4v::bcast<3>(vf12)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf12, vf12); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf11, vf11); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf14, vf15); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, vf16); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf13));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 52))));
-    { const bool c = (int64_t)(int32_t)v1 != (int64_t)t2; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(v1, 6)))); if (c) { A3_BACK(); goto L_10b7d50; } }
-L_10b7eac:;
-    { sp = sp + 0x50u; io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_vf10 = vf10; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vf24 = vf24; io_vf25 = vf25; io_vf26 = vf26; io_vf27 = vf27; io_vacc = vacc; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetMotionMatrixOfChildsFromTarget(rt, a0, a1, a2, a3, t1, t2, sp, io_vf0, io_vf4, io_vf5, io_vf6, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf27, io_vacc);
+    return z2::GetMotionMatrixOfChildsFromTarget(a0, a1, a2, a3, t1, t2, sp, io_vf0, io_vf4, io_vf5, io_vf6, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf27, io_vacc);
 }
 
 // GetBlendedMotion (0x10b83d8): typed by tools/typed_lift2.py (round A6; loop guest frame leaf; VU0 in vf0 vf8 vf9 vacc h8 h12, out vf5 vf6 vf7 vf8 vf9 vf14 vf15 vacc h2 h3)
@@ -1800,59 +1116,20 @@ L_10b847c:;
     __builtin_unreachable();
 }
 
-// GetBlendedMotionRoot (0x10b8488): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf8 vacc h8, out vf5 vf6 vf7 vf8 vacc)
-inline void GetBlendedMotionRoot(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vacc, uint64_t io_h8)
+// GetBlendedMotionRoot (0x10b8488): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf8 vacc h8, out vf5 vf6 vf7 vf8 vacc) // z3: the body is z2::GetBlendedMotionRoot (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void GetBlendedMotionRoot(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vacc, uint64_t io_h8)
 {
-    uint32_t t0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h8 = io_h8;
-    t0 = a1_bits(f12);
-    vf7 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    { a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7)); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf5));
-    { io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vacc = vacc; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetBlendedMotionRoot(rt, a0, a1, a2, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vacc, io_h8);
+    z2::GetBlendedMotionRoot(a0, a1, a2, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vacc, io_h8);
 }
 
-// CopyMultiQuaternionFromMotionRotElem (0x10b8cd0): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in vf0 vf15 vstat, out vf14 vf15 vq vstat)
-inline void CopyMultiQuaternionFromMotionRotElem(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf14, a4::vec4 &io_vf15, float &io_vq, uint16_t &io_vstat)
+// CopyMultiQuaternionFromMotionRotElem (0x10b8cd0): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in vf0 vf15 vstat, out vf14 vf15 vq vstat) // z3: the body is z2::CopyMultiQuaternionFromMotionRotElem (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void CopyMultiQuaternionFromMotionRotElem(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf14, a4::vec4 &io_vf15, float &io_vq, uint16_t &io_vstat)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    { const bool c = (int32_t)a2 <= 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10b8d1c; }
-    (v0 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a3, 4))));
-L_10b8ce0:;
-    v1 = v0 + a1;
-    v0 = v0 + a0;
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::mul(vf14, vf14); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::bcast<0>(vf15)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf14, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v0, 0), a4v::castps_si128(vf15));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint32_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-    { const bool c = v0 != 0; (v0 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a3, 4)))); if (c) { A3_BACK(); goto L_10b8ce0; } }
-L_10b8d1c:;
-    { io_vf14 = vf14; io_vf15 = vf15; io_vq = vq; io_vstat = vstat; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CopyMultiQuaternionFromMotionRotElem(rt, a0, a1, a2, io_vf0, io_vf14, io_vf15, io_vq, io_vstat);
+    z2::CopyMultiQuaternionFromMotionRotElem(a0, a1, a2, io_vf0, io_vf14, io_vf15, io_vq, io_vstat);
 }
 
 // InitAnimationData (0x10b8f50): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -1870,93 +1147,12 @@ inline uint32_t getBlendFirstMotion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::getBlendFirstMotion(a0);
 }
 
-// update_node_by_quater_motion_ik_base (0x10b9328): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf13 vf14 vf15 vf16 vacc, out vf11 vf12 vf13 vf14 vf15 vf16 vacc)
-inline uint32_t update_node_by_quater_motion_ik_base(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc)
+// update_node_by_quater_motion_ik_base (0x10b9328): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf13 vf14 vf15 vf16 vacc, out vf11 vf12 vf13 vf14 vf15 vf16 vacc) // z3: the body is z2::update_node_by_quater_motion_ik_base (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t update_node_by_quater_motion_ik_base(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint32_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vacc = io_vacc;
-    (a3 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    v0 = 0x30000u;
-    v0 = v0 | 0xFFFFu;
-    (t1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    v1 = A1_R32B(a3, 24);
-    a2 = A1_R32(v1);
-    v0 = a2 & v0;
-    { const bool c = v0 == 0; t0 = A1_R32B(a3, 20); if (c) goto L_10b9358; }
-    v0 = v1 - v0;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v0, 0))));
-    goto L_10b935c;
-L_10b9358:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10b935c:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10B9360u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10b9390; }
-    { const uint32_t _dynInsn = A1_R32(0x10B9364u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32(v0, _dynSimm))))); }
-    { const bool c = (int64_t)a0 == (int64_t)(int32_t)v1; v0 = a2 >> 18; if (c) goto L_10b9390; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    v0 = v0 & 0xFFFu;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint32_t)((int32_t)((int32_t)result))); }
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, v0))));
-    goto L_10b9394;
-L_10b9390:;
-    v0 = 0u;
-L_10b9394:;
-    v0 = A1_R32B(v0, 16);
-    if (v0 != 0) { v1 = A1_R32B(a3, 4); goto L_10b9400; }
-    a2 = A1_R32B(a3, 16);
-    v0 = t0 << 6;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a3, 4))));
-    v1 = t0 << 4;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a2, 8))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)a1))));
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, (uint32_t)a0))));
-    v0 = v0 + 0x20u;
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32(v0, 0)));
-    vf12 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)t1, 0)));
-    { a4::vec4 res = a4v::mul(vf11, vf12); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<1>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<2>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf13, a4v::bcast<0>(vf13)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf12, a4v::bcast<3>(vf11)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf11, a4v::bcast<3>(vf12)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf12, vf12); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf11, vf11); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf14, vf15); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, vf16); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf13));
-    { io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; return v0; }
-L_10b9400:;
-    v0 = t0 << 4;
-    v0 = v0 + v1;
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32(v0, 0)));
-    vf12 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)t1, 0)));
-    { a4::vec4 res = a4v::mul(vf11, vf12); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<1>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<2>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf13, a4v::bcast<0>(vf13)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf12, a4v::bcast<3>(vf11)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf11, a4v::bcast<3>(vf12)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf12, vf12); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf11, vf11); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf14, vf15); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, vf16); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v0, 0), a4v::castps_si128(vf13));
-    { io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::update_node_by_quater_motion_ik_base(rt, a0, a1, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
+    return z2::update_node_by_quater_motion_ik_base(a0, a1, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
 }
 
 // is_doing_motion_ik_interest (0x10ba138): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::is_doing_motion_ik_interest (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1965,49 +1161,20 @@ inline uint32_t is_doing_motion_ik_interest(uint8_t *, [[maybe_unused]] PS2Runti
     return z2::is_doing_motion_ik_interest(z2::S3658{a0});
 }
 
-// constructor_neck_turn (0x10ba550): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h5)
-inline uint64_t constructor_neck_turn(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h5)
+// constructor_neck_turn (0x10ba550): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h5) // z3: the body is z2::constructor_neck_turn (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t constructor_neck_turn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h5)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    A1_W32(a0, 0u);
-    { const uint32_t _dynInsn = A1_R32(0x10BA554u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x10BA558u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, _dynSimm)))); }
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 16), a4::mk128(h2, v0));
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
-    A1_W32B(a0, 52, 0u);
-    A4_W128(ADD32(a0, 32), a4::mk128(h5, a1));
-    { A1_W32B(a0, 48, 0u); io_h2 = h2; io_h5 = h5; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::constructor_neck_turn(rt, a0, io_h2, io_h5);
+    return z2::constructor_neck_turn(z2::S3670{a0}, io_h2, io_h5);
 }
 
-// begin_neck_turn (0x10ba578): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h4)
-inline uint64_t begin_neck_turn(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t &io_h4)
+// begin_neck_turn (0x10ba578): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h4) // z3: the body is z2::begin_neck_turn (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t begin_neck_turn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t &io_h4)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 48))));
-    { const bool c = (int64_t)v0 != 0; { const uint32_t _dynInsn = A1_R32(0x10BA584u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10ba5a8; }
-    A1_W32B((uint32_t)a2, 0, 0u);
-    { const uint32_t _dynInsn = A1_R32(0x10BA58Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, _dynSimm)))); }
-    a1 = 1u;
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)a2, 16), a4::mk128(h2, v0));
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-    A1_W32B((uint32_t)a2, 48, a1);
-    A4_W128(ADD32((uint32_t)a2, 32), a4::mk128(h4, a0));
-L_10ba5a8:;
-    { A1_W32B((uint32_t)a2, 52, 0u); io_h2 = h2; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::begin_neck_turn(rt, a0, io_h2, io_h4);
+    return z2::begin_neck_turn(a0, io_h2, io_h4);
 }
 
 // request_end_neck_turn (0x10ba5b0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::request_end_neck_turn (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2040,26 +1207,12 @@ inline uint32_t GetAnimationDefObjWorkSize(uint8_t *, [[maybe_unused]] PS2Runtim
     return z2::GetAnimationDefObjWorkSize(a0);
 }
 
-// GetCharacterClass (0x10c0a70): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h2)
-inline uint64_t GetCharacterClass(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t io_h5)
+// GetCharacterClass (0x10c0a70): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h2) // z3: the body is z2::GetCharacterClass (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetCharacterClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 9))));
-    (a0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 8)));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 144))));
-    { const bool c = (int64_t)a0 == (int64_t)v1; (v0 = (uint64_t)((uint64_t)a1_sx64(a1) + (uint64_t)0ULL)); if (c) goto L_10c0a98; }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 22))));
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v1 = (uint64_t)(RC_U64X(a0) ^ RC_U64X(v1)));
-    if (RC_U64X(v1) == 0) do { const a4::q128 _v = (a4::mk128(h5, a1_sx64(a1))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-L_10c0a98:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetCharacterClass(rt, a0, io_h2, io_h5);
+    return z2::GetCharacterClass(a0, io_h2, io_h5);
 }
 
 // GetCharacterClassInitParamNbNodes (0x10c0c58): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GetCharacterClassInitParamNbNodes (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2068,97 +1221,28 @@ inline uint32_t GetCharacterClassInitParamNbNodes(uint8_t *, [[maybe_unused]] PS
     return z2::GetCharacterClassInitParamNbNodes(z2::S3756{a0});
 }
 
-// GetCharacterClassControlDirection (0x10c0f90): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc)
-inline uint32_t GetCharacterClassControlDirection(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
+// GetCharacterClassControlDirection (0x10c0f90): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::GetCharacterClassControlDirection (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t GetCharacterClassControlDirection(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
 {
-    uint32_t v0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    v0 = A1_R32B(a1, 316);
-    vf8 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf12 = a4v::blendv_ps(vf12, res, a4v::castsi128_ps(mask)); }
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32(v0, 0)));
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<0, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf11 = a4v::blendv_ps(vf11, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf11, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf11, vf10); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf10, vf10); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf13, vf13); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf13, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf17 = a4v::blendv_ps(vf17, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf15, vf15); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf12, vf17); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blend(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, -1, 0); vf17 = a4v::blendv_ps(vf17, vf14, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf14 = a4v::blendv_ps(vf14, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf16 = a4v::blendv_ps(vf16, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf15 = a4v::blendv_ps(vf15, vf17, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf14 = a4v::blendv_ps(vf14, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf15 = a4v::blendv_ps(vf15, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf16 = a4v::blendv_ps(vf16, vf17, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 0>(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf0, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf10));
-    { io_vf8 = vf8; io_vf10 = vf10; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetCharacterClassControlDirection(rt, a0, a1, a2, io_vf0, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
+    return z2::GetCharacterClassControlDirection(a0, z2::S3769{a1}, a2, io_vf0, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
 }
 
-// SetCharacterObjColSphereOverrideFunc (0x10c2970): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a3; VU0 in h7, out h4)
-inline uint32_t SetCharacterObjColSphereOverrideFunc(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h4, uint64_t io_h7, uint64_t *xo = nullptr)
+// SetCharacterObjColSphereOverrideFunc (0x10c2970): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a3; VU0 in h7, out h4) // z3: the body is z2::SetCharacterObjColSphereOverrideFunc (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SetCharacterObjColSphereOverrideFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h4, uint64_t io_h7, uint64_t *xo = nullptr)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a3 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h7 = io_h7;
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 8)));
-    (a3 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-    v0 = 9u;
-    { const bool c = v1 == v0; (a0 = (uint64_t)((uint64_t)a1_sx64(a3) + (uint64_t)0ULL)); if (c) goto L_10c2994; }
-    v0 = 0x16u;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = v1 ^ v0;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4::mk128(h7, a1_sx64(a3))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-L_10c2994:;
-    A1_W32B((uint32_t)a0, 1408, a2);
-    { A1_W32B((uint32_t)a0, 1412, a1); if (xo) { xo[0] = a1_sx64(a3); } io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SetCharacterObjColSphereOverrideFunc(rt, a0, a1, a2, io_h4, io_h7, xo);
+    return z2::SetCharacterObjColSphereOverrideFunc(a0, a1, a2, io_h4, io_h7, xo);
 }
 
-// SetCharacterObjScriptKeyEnableFlagOnDemoOrient (0x10c2bb8): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0 xo[1]=a2; VU0 in h6, out h4)
-inline uint32_t SetCharacterObjScriptKeyEnableFlagOnDemoOrient(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t &io_h4, uint64_t io_h6, uint64_t *xo = nullptr)
+// SetCharacterObjScriptKeyEnableFlagOnDemoOrient (0x10c2bb8): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0 xo[1]=a2; VU0 in h6, out h4) // z3: the body is z2::SetCharacterObjScriptKeyEnableFlagOnDemoOrient (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SetCharacterObjScriptKeyEnableFlagOnDemoOrient(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t &io_h4, uint64_t io_h6, uint64_t *xo = nullptr)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h6 = io_h6;
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 8)));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-    v0 = 9u;
-    { const bool c = v1 == v0; (a0 = (uint64_t)((uint64_t)a1_sx64(a2) + (uint64_t)0ULL)); if (c) goto L_10c2bdc; }
-    v0 = 0x16u;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = v1 ^ v0;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4::mk128(h6, a1_sx64(a2))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-L_10c2bdc:;
-    { A1_W8B((uint32_t)a0, 1335, (uint8_t)a1); if (xo) { xo[0] = a0; xo[1] = a1_sx64(a2); } io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SetCharacterObjScriptKeyEnableFlagOnDemoOrient(rt, a0, a1, io_h4, io_h6, xo);
+    return z2::SetCharacterObjScriptKeyEnableFlagOnDemoOrient(a0, a1, io_h4, io_h6, xo);
 }
 
 // getMotionDebugPrintMode (0x10c2e60): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getMotionDebugPrintMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2211,90 +1295,36 @@ inline uint32_t ResetCharacterClassIKNodeInterpInfo(uint8_t *, [[maybe_unused]] 
     return z2::ResetCharacterClassIKNodeInterpInfo(a0);
 }
 
-// EnableCharacterObjAdditionMotion (0x10c3448): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h4)
-inline uint32_t EnableCharacterObjAdditionMotion(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h4, uint64_t io_h5)
+// EnableCharacterObjAdditionMotion (0x10c3448): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h4) // z3: the body is z2::EnableCharacterObjAdditionMotion (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t EnableCharacterObjAdditionMotion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h4, uint64_t io_h5)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 8)));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-    v0 = 9u;
-    { const bool c = v1 == v0; (a0 = (uint64_t)((uint64_t)a1_sx64(a1) + (uint64_t)0ULL)); if (c) goto L_10c346c; }
-    v0 = 0x16u;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = v1 ^ v0;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4::mk128(h5, a1_sx64(a1))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-L_10c346c:;
-    v0 = 1u;
-    { A1_W8B((uint32_t)a0, 1326, (uint8_t)v0); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::EnableCharacterObjAdditionMotion(rt, a0, io_h4, io_h5);
+    return z2::EnableCharacterObjAdditionMotion(a0, io_h4, io_h5);
 }
 
-// DisableCharacterObjAdditionMotion (0x10c3478): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h4)
-inline uint32_t DisableCharacterObjAdditionMotion(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h4, uint64_t io_h5)
+// DisableCharacterObjAdditionMotion (0x10c3478): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h4) // z3: the body is z2::DisableCharacterObjAdditionMotion (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t DisableCharacterObjAdditionMotion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h4, uint64_t io_h5)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 8)));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-    v0 = 9u;
-    { const bool c = v1 == v0; (a0 = (uint64_t)((uint64_t)a1_sx64(a1) + (uint64_t)0ULL)); if (c) goto L_10c349c; }
-    v0 = 0x16u;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = v1 ^ v0;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4::mk128(h5, a1_sx64(a1))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-L_10c349c:;
-    { A1_W8B((uint32_t)a0, 1326, (uint8_t)0u); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::DisableCharacterObjAdditionMotion(rt, a0, io_h4, io_h5);
+    return z2::DisableCharacterObjAdditionMotion(a0, io_h4, io_h5);
 }
 
-// DisableCharacterObjAddParentVelocity (0x10c34a8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h4)
-inline uint32_t DisableCharacterObjAddParentVelocity(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h4, uint64_t io_h5)
+// DisableCharacterObjAddParentVelocity (0x10c34a8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h4) // z3: the body is z2::DisableCharacterObjAddParentVelocity (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t DisableCharacterObjAddParentVelocity(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h4, uint64_t io_h5)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 8)));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-    v0 = 9u;
-    { const bool c = v1 == v0; (a0 = (uint64_t)((uint64_t)a1_sx64(a1) + (uint64_t)0ULL)); if (c) goto L_10c34cc; }
-    v0 = 0x16u;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = v1 ^ v0;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4::mk128(h5, a1_sx64(a1))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-L_10c34cc:;
-    v0 = 1u;
-    { A1_W8B((uint32_t)a0, 2600, (uint8_t)v0); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::DisableCharacterObjAddParentVelocity(rt, a0, io_h4, io_h5);
+    return z2::DisableCharacterObjAddParentVelocity(a0, io_h4, io_h5);
 }
 
-// EnableCharacterObjAddParentVelocity (0x10c34d8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h4)
-inline uint32_t EnableCharacterObjAddParentVelocity(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h4, uint64_t io_h5)
+// EnableCharacterObjAddParentVelocity (0x10c34d8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h4) // z3: the body is z2::EnableCharacterObjAddParentVelocity (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t EnableCharacterObjAddParentVelocity(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h4, uint64_t io_h5)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 8)));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-    v0 = 9u;
-    { const bool c = v1 == v0; (a0 = (uint64_t)((uint64_t)a1_sx64(a1) + (uint64_t)0ULL)); if (c) goto L_10c34fc; }
-    v0 = 0x16u;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = v1 ^ v0;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4::mk128(h5, a1_sx64(a1))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-L_10c34fc:;
-    { A1_W8B((uint32_t)a0, 2600, (uint8_t)0u); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::EnableCharacterObjAddParentVelocity(rt, a0, io_h4, io_h5);
+    return z2::EnableCharacterObjAddParentVelocity(a0, io_h4, io_h5);
 }
 
 // getMotionPrintTarget (0x10cc6e8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getMotionPrintTarget (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2438,19 +1468,12 @@ inline uint32_t GetFogColMan(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::GetFogColMan();
 }
 
-// GetFogColClass (0x10ed548): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t GetFogColClass(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
+// GetFogColClass (0x10ed548): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetFogColClass (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetFogColClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 24))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 32))));
-    (v1 = (uint64_t)(RC_U64X(v1) ^ RC_U64X(a0)));
-    { if (RC_U64X(v1) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetFogColClass(rt, a0, io_h2);
+    return z2::GetFogColClass(a0, io_h2);
 }
 
 // ForceFogColFlagEnvelope (0x10ed568): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::ForceFogColFlagEnvelope (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2466,185 +1489,28 @@ inline void manager_sub_010ED5D8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
-// GetCenterPositionOfJudgeVolumeInfo (0x10eead0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf4 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc h2)
-inline uint64_t GetCenterPositionOfJudgeVolumeInfo(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2)
+// GetCenterPositionOfJudgeVolumeInfo (0x10eead0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf4 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc h2) // z3: the body is z2::GetCenterPositionOfJudgeVolumeInfo (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetCenterPositionOfJudgeVolumeInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    v1 = A1_R32B(a1, 80);
-    { const bool c = v1 == 0; sp = sp - 0x40u; if (c) goto L_10eeaf0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    if ((int64_t)(int32_t)v1 == (int64_t)v0) { do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); goto L_10eebf0; }
-    goto L_10eebf4;
-L_10eeaf0:;
-    f1 = a1_flt(A1_R32B(a1, 84));
-    at = 0x40BF0000u;
-    at = at | 0x242u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; v1 = sp; if (c) goto L_10eeb20; }
-    f1 = a1_flt(A1_R32B(a1, 88));
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::eq(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); goto L_10eebf0; }
-L_10eeb20:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a1, 16))));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf12 = a4v::blendv_ps(vf12, res, a4v::castsi128_ps(mask)); }
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<0, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf11 = a4v::blendv_ps(vf11, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf11, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf11, vf10); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf10, vf10); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf13, vf13); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf13, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf17 = a4v::blendv_ps(vf17, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf15, vf15); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf12, vf17); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blend(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, -1, 0); vf17 = a4v::blendv_ps(vf17, vf14, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf14 = a4v::blendv_ps(vf14, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf16 = a4v::blendv_ps(vf16, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf15 = a4v::blendv_ps(vf15, vf17, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf14 = a4v::blendv_ps(vf14, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf15 = a4v::blendv_ps(vf15, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf16 = a4v::blendv_ps(vf16, vf17, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf14));
-    A4_W128(ADD32(v1, 16), a4v::castps_si128(vf15));
-    A4_W128(ADD32(v1, 32), a4v::castps_si128(vf16));
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf4 = a4v::blendv_ps(vf4, vf0, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 48), a4v::castps_si128(vf4));
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf0));
-    f1 = a1_flt(A1_R32B(a1, 72));
-    at = 0x3F000000u;
-    { uint32_t bits = at; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f0 = a1_flt(A1_R32B(a1, 88));
-    f1 = a1f::mul(f1, f2);
-    f0 = a1f::mul(f0, f1);
-    f0 = a1f::addFinite(f0, f1);
-    A1_W32B(a0, 8, a1_bits(f0));
-    vf8 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32(sp, 16)));
-    vf16 = a4v::castsi128_ps(A4_R128(ADD32(sp, 32)));
-    vf17 = a4v::castsi128_ps(A4_R128(ADD32(sp, 48)));
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf10));
-    goto L_10eebf4;
-L_10eebf0:;
-    A4_W128(ADD32(a0, 0), a4::mk128(h2, v0));
-L_10eebf4:;
-    { sp = sp + 0x40u; io_vf4 = vf4; io_vf8 = vf8; io_vf10 = vf10; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetCenterPositionOfJudgeVolumeInfo(rt, a0, a1, sp, io_vf0, io_vf4, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2);
+    return z2::GetCenterPositionOfJudgeVolumeInfo(a0, z2::S4387{a1}, sp, io_vf0, io_vf4, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2);
 }
 
-// GetLayoutClassCollisionBoundaryInfo (0x10f3030): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint64_t GetLayoutClassCollisionBoundaryInfo(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t &io_h3)
+// GetLayoutClassCollisionBoundaryInfo (0x10f3030): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::GetLayoutClassCollisionBoundaryInfo (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetLayoutClassCollisionBoundaryInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t &io_h3)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t h3 = io_h3;
-    (a2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 388))));
-    { const bool c = (int64_t)v1 == 0; (a3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); if (c) goto L_10f3068; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 308))));
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 32))));
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)a0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)a3, 0), a4::mk128(h3, v1));
-    { uint32_t bits = A1_R32B((uint32_t)a1, 44); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)a2, 144); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f0 = a1f::mul(f0, f1);
-    { { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 12, bits); } io_h3 = h3; return v0; }
-L_10f3068:;
-    { const uint32_t _dynInsn = A1_R32(0x10F3068u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    { const uint32_t _dynInsn = A1_R32(0x10F3070u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, _dynSimm)))); }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)a0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    { A4_W128(ADD32((uint32_t)a3, 0), a4::mk128(h3, v1)); io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetLayoutClassCollisionBoundaryInfo(rt, a0, a1, io_h3);
+    return z2::GetLayoutClassCollisionBoundaryInfo(a0, a1, io_h3);
 }
 
-// GetLayoutRootMatrix (0x10f3398): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf4 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc)
-inline uint32_t GetLayoutRootMatrix(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
+// GetLayoutRootMatrix (0x10f3398): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf4 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::GetLayoutRootMatrix (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t GetLayoutRootMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    v1 = A1_R32B(a1, 308);
-    v0 = A1_R32B(a1, 316);
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf12 = a4v::blendv_ps(vf12, res, a4v::castsi128_ps(mask)); }
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32(v0, 0)));
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<0, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf11 = a4v::blendv_ps(vf11, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf11, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf11, vf10); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf10, vf10); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf13, vf13); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf13, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf17 = a4v::blendv_ps(vf17, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf15, vf15); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf12, vf17); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blend(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, -1, 0); vf17 = a4v::blendv_ps(vf17, vf14, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf14 = a4v::blendv_ps(vf14, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf16 = a4v::blendv_ps(vf16, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf15 = a4v::blendv_ps(vf15, vf17, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf14 = a4v::blendv_ps(vf14, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf15 = a4v::blendv_ps(vf15, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf16 = a4v::blendv_ps(vf16, vf17, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf14));
-    A4_W128(ADD32(a0, 16), a4v::castps_si128(vf15));
-    A4_W128(ADD32(a0, 32), a4v::castps_si128(vf16));
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf4 = a4v::blendv_ps(vf4, vf0, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 48), a4v::castps_si128(vf4));
-    { io_vf4 = vf4; io_vf10 = vf10; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetLayoutRootMatrix(rt, a0, a1, io_vf0, io_vf4, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
+    return z2::GetLayoutRootMatrix(a0, z2::S4485{a1}, io_vf0, io_vf4, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
 }
 
 // getSeqNo (0x10f3450): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getSeqNo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2723,62 +1589,13 @@ inline void deleteGlobalLightObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
-// GlobalLightCalcOutSideParam (0x10f8be0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in -, out vf5 vf6 vf7 h2)
-inline a1::RetVF GlobalLightCalcOutSideParam(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2)
+// GlobalLightCalcOutSideParam (0x10f8be0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in -, out vf5 vf6 vf7 h2) // z3: the body is z2::GlobalLightCalcOutSideParam (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GlobalLightCalcOutSideParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    uint64_t h2 = io_h2;
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { uint32_t bits = A1_R32B((uint32_t)a1, 240); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)a1, 244); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; sp = sp - 0x20u; if (c) goto L_10f8bfc; }
-    f1 = ((float)(f0));
-L_10f8bfc:;
-    { uint32_t bits = A1_R32B((uint32_t)a1, 248); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { f1 = ((float)(f0)); goto L_10f8c0c; }
-L_10f8c0c:;
-    A1_W32B(sp, 8, a1_bits(f1));
-    A1_W32(sp, a1_bits(f1));
-    A1_W32B(sp, 4, a1_bits(f1));
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::mul(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    v1 = sp + 0x10u;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 240))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 224))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    { a4::vec4 res = a4v::mul(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    f0 = a1f::sqrt(fcr31, f0);
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a1, 308, bits); }
-    f0 = ((float)(f1));
-    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a1, 280, bits); }
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GlobalLightCalcOutSideParam(rt, a0, sp, io_vf5, io_vf6, io_vf7, io_h2);
+    const z2::RetVF r = z2::GlobalLightCalcOutSideParam(a0, sp, io_vf5, io_vf6, io_vf7, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // GetNextWorkLightClass (0x10f9270): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GetNextWorkLightClass (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2787,28 +1604,13 @@ inline uint64_t GetNextWorkLightClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::GetNextWorkLightClass(a0);
 }
 
-// GetDirColorFromWorkLight (0x10f9300): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out vf5 vf6 h2)
-inline a1::RetVF GetDirColorFromWorkLight(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2)
+// GetDirColorFromWorkLight (0x10f9300): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out vf5 vf6 h2) // z3: the body is z2::GetDirColorFromWorkLight (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GetDirColorFromWorkLight(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 16))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    a2 = a2 + 0x20u;
-    at = 0x3B800000u;
-    at = at | 0x8080u;
-    f0 = a1_flt(at);
-    A4_W128(ADD32(a0, 0), a4::mk128(h2, v0));
-    { uint32_t bits; std::memcpy(&bits, &f0, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a1, 0), a4v::castps_si128(vf5));
-    { io_vf5 = vf5; io_vf6 = vf6; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetDirColorFromWorkLight(rt, a0, a1, a2, io_vf5, io_vf6, io_h2);
+    const z2::RetVF r = z2::GetDirColorFromWorkLight(a0, a1, a2, io_vf5, io_vf6, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // GetLightClass (0x10f93f0): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0; VU0 in -, out h2)
@@ -2826,25 +1628,12 @@ inline uint64_t GetLightClass(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uin
     __builtin_unreachable();
 }
 
-// InitAmbientLightObj (0x10f9530): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4)
-inline uint32_t InitAmbientLightObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h4)
+// InitAmbientLightObj (0x10f9530): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4) // z3: the body is z2::InitAmbientLightObj (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t InitAmbientLightObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h4)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h4 = io_h4;
-    v1 = A1_R8B(a0, 8);
-    a0 = a0 + 0x1Cu;
-    a2 = A1_R32(a1);
-    v0 = 1u;
-    v1 = v1 ^ 0x14u;
-    if (a1_sx64(v1) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); a0 = (uint32_t)a4::lo64(_v); } while (0);
-    A1_W32(a0, a2);
-    v1 = A1_R32B(a1, 4);
-    A1_W32B(a0, 4, v1);
-    a2 = A1_R32B(a1, 8);
-    { A1_W32B(a0, 8, a2); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::InitAmbientLightObj(rt, a0, a1, io_h4);
+    return z2::InitAmbientLightObj(a0, z2::S4614{a1}, io_h4);
 }
 
 // manager_sub_010FAC78 (0x10fac78): typed by tools/typed_lift2.py (round A6; guest frame leaf, extra outputs xo[0]=f0 xo[1]=a3 xo[2]=t0 xo[3]=t1; VU0 in vf0 vf8 vf9 vacc vstat h8, out vf5 vf6 vf7 vf8 vf9 vf14 vf15 vacc vq vstat h2 h3, jump tables 1)
@@ -3234,73 +2023,21 @@ inline uint32_t getLWSDebugMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getLWSDebugMode();
 }
 
-// SetScriptAnimationObjGeometryOverrideCallBackFunc (0x110a8a8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4)
-inline uint32_t SetScriptAnimationObjGeometryOverrideCallBackFunc(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h4)
+// SetScriptAnimationObjGeometryOverrideCallBackFunc (0x110a8a8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4) // z3: the body is z2::SetScriptAnimationObjGeometryOverrideCallBackFunc (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SetScriptAnimationObjGeometryOverrideCallBackFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h4)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t h4 = io_h4;
-    v0 = A1_R8B(a0, 8);
-    a0 = a0 + 0x20u;
-    v0 = v0 ^ 0xDu;
-    if (a1_sx64(v0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); a0 = (uint32_t)a4::lo64(_v); } while (0);
-    v1 = A1_R32B(a0, 856);
-    if (v1 != 0) goto L_110a8d8;
-    A1_W32B(a0, 860, a2);
-    v0 = 1u;
-    { A1_W32B(a0, 856, a1); io_h4 = h4; return v0; }
-L_110a8d8:;
-    { v0 = 0u; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SetScriptAnimationObjGeometryOverrideCallBackFunc(rt, a0, a1, a2, io_h4);
+    return z2::SetScriptAnimationObjGeometryOverrideCallBackFunc(a0, a1, a2, io_h4);
 }
 
-// GetScriptAnimationObjResourcePlayTime (0x110be10): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4)
-inline a1::RetVF GetScriptAnimationObjResourcePlayTime(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h4)
+// GetScriptAnimationObjResourcePlayTime (0x110be10): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4) // z3: the body is z2::GetScriptAnimationObjResourcePlayTime (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GetScriptAnimationObjResourcePlayTime(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h4)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    uint64_t h4 = io_h4;
-    v0 = A1_R8B(a0, 8);
-    a0 = a0 + 0x20u;
-    at = 0x3F800000u;
-    f2 = a1_flt(at);
-    v0 = v0 ^ 0xDu;
-    if (a1_sx64(v0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); a0 = (uint32_t)a4::lo64(_v); } while (0);
-    a0 = A1_R32B(a0, 820);
-    v0 = A1_R32B(a0, 4);
-    v0 = v0 >> 20;
-    if (v0 == 0) { v0 = (uint32_t)(int16_t)A1_R16B(a0, 4); goto L_110be7c; }
-    { const bool c = (int32_t)v0 < 0; v1 = v0 >> 1; if (c) goto L_110be58; }
-    f1 = a1_flt(v0);
-    { int32_t tmp; std::memcpy(&tmp, &f1, sizeof(tmp)); f1 = ((float)(int32_t)(tmp)); }
-    goto L_110be6c;
-L_110be58:;
-    v0 = v0 & 1u;
-    v0 = v0 | v1;
-    f1 = a1_flt(v0);
-    { int32_t tmp; std::memcpy(&tmp, &f1, sizeof(tmp)); f1 = ((float)(int32_t)(tmp)); }
-    f1 = a1f::add(f1, f1);
-L_110be6c:;
-    at = 0x39800000u;
-    f0 = a1_flt(at);
-    f2 = a1f::mul(f1, f0);
-    v0 = (uint32_t)(int16_t)A1_R16B(a0, 4);
-L_110be7c:;
-    at = 0x3D080000u;
-    at = at | 0x8888u;
-    f1 = a1_flt(at);
-    v0 = v0 - 1u;
-    f0 = a1_flt(v0);
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); }
-    f0 = a1f::mul(f0, f1);
-    f0 = a1f::div(fcr31, f0, f2);
-    { io_h4 = h4; return a1::RetVF{(uint64_t)a1_sx64(v0), f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetScriptAnimationObjResourcePlayTime(rt, a0, io_h4);
+    const z2::RetVF r = z2::GetScriptAnimationObjResourcePlayTime(a0, io_h4);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // getLWSDebugMode2 (0x110c130): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getLWSDebugMode2 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3322,19 +2059,12 @@ inline a1::RetVF GetMotionResourceTime(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return a1::RetVF{r.v0, r.f0};
 }
 
-// SetScrLwsOriObjReleaseCallBackFunc (0x110d918): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4)
-inline uint32_t SetScrLwsOriObjReleaseCallBackFunc(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h4)
+// SetScrLwsOriObjReleaseCallBackFunc (0x110d918): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4) // z3: the body is z2::SetScrLwsOriObjReleaseCallBackFunc (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SetScrLwsOriObjReleaseCallBackFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h4)
 {
-    uint32_t v0 = 0;
-    uint64_t h4 = io_h4;
-    v0 = A1_R8B(a0, 8);
-    a0 = a0 + 0x20u;
-    v0 = v0 ^ 0x16u;
-    if (a1_sx64(v0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); a0 = (uint32_t)a4::lo64(_v); } while (0);
-    a0 = a0 + 0x120Cu;
-    A1_W32B(a0, 4, a2);
-    { A1_W32(a0, a1); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SetScrLwsOriObjReleaseCallBackFunc(rt, a0, a1, a2, io_h4);
+    return z2::SetScrLwsOriObjReleaseCallBackFunc(a0, a1, a2, io_h4);
 }
 
 // SetScriptLwsOrientObjDefaultScriptFunc (0x110d9f0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::SetScriptLwsOrientObjDefaultScriptFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3343,17 +2073,12 @@ inline uint32_t SetScriptLwsOrientObjDefaultScriptFunc(uint8_t *, [[maybe_unused
     return z2::SetScriptLwsOrientObjDefaultScriptFunc(a0);
 }
 
-// SpriteMenuGetSpriteMenuClassParam (0x1111e08): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4)
-inline uint32_t SpriteMenuGetSpriteMenuClassParam(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h4)
+// SpriteMenuGetSpriteMenuClassParam (0x1111e08): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4) // z3: the body is z2::SpriteMenuGetSpriteMenuClassParam (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SpriteMenuGetSpriteMenuClassParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h4)
 {
-    uint32_t v0 = 0;
-    uint64_t h4 = io_h4;
-    v0 = A1_R8B(a0, 8);
-    a0 = a0 + 0x90u;
-    v0 = v0 ^ 0x21u;
-    if (a1_sx64(v0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); a0 = (uint32_t)a4::lo64(_v); } while (0);
-    { v0 = A1_R32B(a0, 32); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuGetSpriteMenuClassParam(rt, a0, io_h4);
+    return z2::SpriteMenuGetSpriteMenuClassParam(a0, io_h4);
 }
 
 // SpriteMenuGetPartsParamByHash (0x1112088): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out -) // z3: the body is z2::SpriteMenuGetPartsParamByHash (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -3388,101 +2113,28 @@ inline uint64_t SpriteMenuSetPartsDefValueByHash(uint8_t *, [[maybe_unused]] PS2
     return z2::SpriteMenuSetPartsDefValueByHash(a0, a1, a2, a3, xo);
 }
 
-// SpriteMenuGetMenuIdByPartsId (0x1112c10): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4)
-inline uint32_t SpriteMenuGetMenuIdByPartsId(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t &io_h4)
+// SpriteMenuGetMenuIdByPartsId (0x1112c10): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4) // z3: the body is z2::SpriteMenuGetMenuIdByPartsId (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SpriteMenuGetMenuIdByPartsId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t &io_h4)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a3 = 0;
-    uint64_t h4 = io_h4;
-    a3 = A1_R8B(a0, 8);
-    a0 = a0 + 0x90u;
-    v1 = a1 << 4;
-    a3 = a3 ^ 0x21u;
-    v1 = v1 + a1;
-    if (a1_sx64(a3) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); a0 = (uint32_t)a4::lo64(_v); } while (0);
-    v1 = v1 << 2;
-    v0 = A1_R32B(a0, 4);
-    { const bool c = (int32_t)a2 <= 0; v1 = v0 + v1; if (c) goto L_1112c78; }
-    v0 = A1_R32B(v1, 8);
-    v0 = v0 >> 4;
-    v0 = v0 & 0x3FFu;
-    (v0 = (uint32_t)(((int64_t)(int64_t)a2 < (int64_t)(int64_t)a1_sx64(v0)) ? 1 : 0));
-    if (v0 == 0) { v0 = 0xFFFFFFFFu; goto L_1112c7c; }
-    (v0 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a2, 3))));
-    a0 = A1_R32B(v1, 4);
-    (v0 = (uint32_t)((int32_t)((int32_t)SUB32(v0, (uint32_t)a2))));
-    a1 = 0xFFFFFFFFu;
-    v0 = v0 << 2;
-    v0 = v0 + a0;
-    v1 = A1_R32(v0);
-    a0 = A1_R32B(v1, 20);
-    { const bool c = a0 != a1; v0 = a0; if (c) goto L_1112c7c; }
-L_1112c78:;
-    v0 = 0xFFFFFFFFu;
-L_1112c7c:;
-    { io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuGetMenuIdByPartsId(rt, a0, a1, a2, io_h4);
+    return z2::SpriteMenuGetMenuIdByPartsId(a0, a1, a2, io_h4);
 }
 
-// SpriteMenuGetSelectMenuId (0x1112ea0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h4, out h5)
-inline uint32_t SpriteMenuGetSelectMenuId(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t io_h4, uint64_t &io_h5)
+// SpriteMenuGetSelectMenuId (0x1112ea0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h4, out h5) // z3: the body is z2::SpriteMenuGetSelectMenuId (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SpriteMenuGetSelectMenuId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t io_h4, uint64_t &io_h5)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    v0 = A1_R8B(a0, 8);
-    a0 = a0 + 0x90u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v1 = 0xFFFFFFFFu;
-    v0 = v0 ^ 0x21u;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4::mk128(h4, a1_sx64(a0))); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
-    (v0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    { const bool c = v0 == v1; a0 = v0 << 4; if (c) goto L_1112ee8; }
-    v0 = a0 + v0;
-    (a0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 4))));
-    v0 = v0 << 2;
-    a0 = a0 + v0;
-    v1 = A1_R32B(a0, 56);
-    v1 = v1 << 11;
-    { v0 = (uint32_t)((int32_t)v1 >> 22); io_h5 = h5; return v0; }
-L_1112ee8:;
-    { v0 = 0xFFFFFFFFu; io_h5 = h5; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuGetSelectMenuId(rt, a0, io_h4, io_h5);
+    return z2::SpriteMenuGetSelectMenuId(a0, io_h4, io_h5);
 }
 
-// SpriteMenuSetSelectMenuMode (0x11130d8): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h4, out h5)
-inline uint32_t SpriteMenuSetSelectMenuMode(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t io_h4, uint64_t &io_h5, uint64_t *xo = nullptr)
+// SpriteMenuSetSelectMenuMode (0x11130d8): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h4, out h5) // z3: the body is z2::SpriteMenuSetSelectMenuMode (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SpriteMenuSetSelectMenuMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t io_h4, uint64_t &io_h5, uint64_t *xo = nullptr)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    v0 = A1_R8B(a0, 8);
-    a0 = a0 + 0x90u;
-    a1 = a1 & 3u;
-    v1 = 0xFFFFFFFFu;
-    v0 = v0 ^ 0x21u;
-    a2 = a1 << 9;
-    a1 = 0u;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4::mk128(h4, a1_sx64(a0))); h5 = a4::hi64(_v); a1 = (uint32_t)a4::lo64(_v); } while (0);
-    v0 = A1_R32B(a1, 12);
-    { const bool c = v0 == v1; a0 = v0 << 4; if (c) goto L_1113128; }
-    v1 = a0 + v0;
-    a0 = A1_R32B(a1, 4);
-    v1 = v1 << 2;
-    a1 = 0xFFFFF9FFu;
-    a0 = a0 + v1;
-    v0 = A1_R32B(a0, 56);
-    v0 = v0 & a1;
-    v0 = v0 | a2;
-    A1_W32B(a0, 56, v0);
-L_1113128:;
-    { if (xo) { xo[0] = a1_sx64(a1); xo[1] = a1_sx64(a2); } io_h5 = h5; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuSetSelectMenuMode(rt, a0, a1, io_h4, io_h5, xo);
+    return z2::SpriteMenuSetSelectMenuMode(a0, a1, io_h4, io_h5, xo);
 }
 
 // SpriteMenuSetSliderValueByHash (0x1113260): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out -) // z3: the body is z2::SpriteMenuSetSliderValueByHash (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -3493,154 +2145,36 @@ inline uint64_t SpriteMenuSetSliderValueByHash(uint8_t *, [[maybe_unused]] PS2Ru
     return z2::SpriteMenuSetSliderValueByHash(a0, a1, a2, a3);
 }
 
-// SpriteMenuSetCheckBoxByPartsId (0x1113448): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4)
-inline uint32_t SpriteMenuSetCheckBoxByPartsId(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t &io_h4)
+// SpriteMenuSetCheckBoxByPartsId (0x1113448): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4) // z3: the body is z2::SpriteMenuSetCheckBoxByPartsId (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t SpriteMenuSetCheckBoxByPartsId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t &io_h4)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t h4 = io_h4;
-    v0 = A1_R8B(a0, 8);
-    a0 = a0 + 0x90u;
-    v1 = a1 << 4;
-    v0 = v0 ^ 0x21u;
-    v1 = v1 + a1;
-    if (a1_sx64(v0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); a0 = (uint32_t)a4::lo64(_v); } while (0);
-    v1 = v1 << 2;
-    v0 = A1_R32B(a0, 4);
-    { const bool c = (int32_t)a2 <= 0; v1 = v0 + v1; if (c) goto L_11134a8; }
-    v0 = A1_R32B(v1, 8);
-    v0 = v0 >> 4;
-    v0 = v0 & 0x3FFu;
-    (v0 = (uint32_t)(((int64_t)(int64_t)a2 < (int64_t)(int64_t)a1_sx64(v0)) ? 1 : 0));
-    { const bool c = v0 == 0; (v0 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a2, 3)))); if (c) goto L_11134a8; }
-    v1 = A1_R32B(v1, 4);
-    (v0 = (uint32_t)((int32_t)((int32_t)SUB32(v0, (uint32_t)a2))));
-    (a0 = (uint32_t)(((uint64_t)a3 < (uint64_t)(int64_t)(int32_t)2) ? 1 : 0));
-    v0 = v0 << 2;
-    v0 = v0 + v1;
-    { const bool c = a0 == 0; v0 = A1_R32(v0); if (c) goto L_11134a8; }
-    A1_W32B(v0, 12, (uint32_t)a3);
-L_11134a8:;
-    { io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuSetCheckBoxByPartsId(rt, a0, a1, a2, a3, io_h4);
+    return z2::SpriteMenuSetCheckBoxByPartsId(a0, a1, a2, a3, io_h4);
 }
 
-// SpriteMenuSetCheckBoxByHash (0x11134b0): typed by tools/typed_lift2.py (round A6; loop leaf, extra outputs xo[0]=a1 xo[1]=t0 xo[2]=t1 xo[3]=t2 xo[4]=t3; VU0 in -, out h4)
-inline uint64_t SpriteMenuSetCheckBoxByHash(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t &io_h4, uint64_t *xo = nullptr)
+// SpriteMenuSetCheckBoxByHash (0x11134b0): typed by tools/typed_lift2.py (round A6; loop leaf, extra outputs xo[0]=a1 xo[1]=t0 xo[2]=t1 xo[3]=t2 xo[4]=t3; VU0 in -, out h4) // z3: the body is z2::SpriteMenuSetCheckBoxByHash (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SpriteMenuSetCheckBoxByHash(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t &io_h4, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t t3 = 0;
-    uint64_t t4 = 0;
-    uint64_t h4 = io_h4;
-    bool a3xw1 = false;
-    bool a3xw4 = false;
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 8)));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-    (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    (t2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v0 = (uint64_t)(RC_U64X(v0) ^ (uint64_t)(uint16_t)33));
-    if (RC_U64X(v0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 8))));
-    { const bool c = (int32_t)a0 <= 0; (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_111351c; }
-    (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)t2, 0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    if ((int64_t)(int32_t)v1 == (int64_t)a1) { (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)t2, 8)))); goto L_1113520; }
-    (t3 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); a3xw4 = true;
-    (a0 = (uint64_t)((uint64_t)RC_U64X(t2) + (uint64_t)0ULL));
-    (t0 = (uint64_t)((uint64_t)RC_U64X(t2) + (uint64_t)0ULL)); a3xw1 = true;
-L_11134f8:;
-    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t1, 1))));
-    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t0, 68)))); a3xw1 = true;
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(t1) < (int64_t)(int64_t)t3) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 68)))); if (c) goto L_111351c; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)t0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 != (int64_t)a1; (t2 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_11134f8; } }
-L_111351c:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)t2, 8))));
-L_1113520:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)a1, 4))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1023));
-    { const bool c = (int64_t)v0 == 0; (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1113598; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)t2, 4))));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    if ((int64_t)v0 != (int64_t)a2) { (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t1, 1)))); goto L_1113558; }
-    (v0 = (uint64_t)(((uint64_t)a3 < (uint64_t)(int64_t)(int32_t)2) ? 1 : 0));
-    (t4 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    goto L_1113590;
-L_1113558:;
-    (v1 = (uint32_t)((int32_t)((int32_t)SRL32((uint32_t)a1, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)t1, 3))));
-    v1 = v1 & 0x3FFu;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)v0, (uint32_t)t1))));
-    (v1 = (uint32_t)(((int64_t)(int64_t)t1 < (int64_t)(int64_t)a1_sx64(v1)) ? 1 : 0));
-    { const bool c = v1 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2)))); if (c) goto L_1113598; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    if ((int64_t)v0 != (int64_t)a2) { (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t1, 1)))); { A3_BACK(); goto L_1113558; } }
-    (v0 = (uint64_t)(((uint64_t)a3 < (uint64_t)(int64_t)(int32_t)2) ? 1 : 0));
-    (t4 = (uint64_t)((uint64_t)t1 + (uint64_t)0ULL));
-L_1113590:;
-    if ((int64_t)v0 != 0) { A1_W32B(v1, 12, (uint32_t)a3); goto L_1113598; }
-L_1113598:;
-    { (v0 = (uint64_t)((uint64_t)t4 + (uint64_t)0ULL)); if (xo) { xo[0] = a1; if (a3xw1) xo[1] = t0; xo[2] = t1; xo[3] = t2; if (a3xw4) xo[4] = t3; } io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuSetCheckBoxByHash(rt, a0, a1, a2, a3, io_h4, xo);
+    return z2::SpriteMenuSetCheckBoxByHash(a0, a1, a2, a3, io_h4, xo);
 }
 
-// spriteMenuCheckSelectPushPad (0x1113b00): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2; VU0 in -, out h3)
-inline uint32_t spriteMenuCheckSelectPushPad(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t &io_h3, uint64_t *xo = nullptr)
+// spriteMenuCheckSelectPushPad (0x1113b00): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2; VU0 in -, out h3) // z3: the body is z2::spriteMenuCheckSelectPushPad (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t spriteMenuCheckSelectPushPad(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t &io_h3, uint64_t *xo = nullptr)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h3 = io_h3;
-    v0 = 0x1190000u;
-    v1 = 0x1190000u;
-    a0 = A1_R32(v0 - 0x3278u);
-    a2 = 1u;
-    a1 = A1_R32(v1 - 0x2978u);
-    v0 = (uint32_t)(int8_t)A1_R8(a0);
-    v0 = a2 << (v0 & 31);
-    v0 = a1 & v0;
-    if (v0 != 0) { v1 = 1u; goto L_1113b3c; }
-    v0 = (uint32_t)(int8_t)A1_R8B(a0, 1);
-    v1 = 0xFFFFFFFFu;
-    v0 = a2 << (v0 & 31);
-    v0 = a1 & v0;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); v1 = (uint32_t)a4::lo64(_v); } while (0);
-L_1113b3c:;
-    { v0 = v1; if (xo) { xo[0] = a1_sx64(a0); xo[1] = a1_sx64(a1); xo[2] = a1_sx64(a2); } io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::spriteMenuCheckSelectPushPad(rt, io_h3, xo);
+    return z2::spriteMenuCheckSelectPushPad(io_h3, xo);
 }
 
-// FlushSpriteObj (0x1114190): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4)
-inline uint32_t FlushSpriteObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h4)
+// FlushSpriteObj (0x1114190): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h4) // z3: the body is z2::FlushSpriteObj (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t FlushSpriteObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h4)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t h4 = io_h4;
-    v0 = A1_R8B(a0, 8);
-    a0 = a0 + 0x90u;
-    v0 = v0 ^ 0xEu;
-    if (a1_sx64(v0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); a0 = (uint32_t)a4::lo64(_v); } while (0);
-    v1 = A1_R32B(a0, 80);
-    { const bool c = v1 != 0; A1_W32B(a0, 76, 0u); if (c) goto L_11141b4; }
-    v0 = 1u;
-    A1_W32B(a0, 80, v0);
-L_11141b4:;
-    { v0 = 0u; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::FlushSpriteObj(rt, a0, io_h4);
+    return z2::FlushSpriteObj(a0, io_h4);
 }
 
 // GetSpriteObjWorkSize (0x1114258): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GetSpriteObjWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3712,43 +2246,12 @@ inline uint32_t GetColMultiDepVtxInfoVertexNormalWork(uint8_t *, [[maybe_unused]
     return z2::GetColMultiDepVtxInfoVertexNormalWork(a0, z2::S5318{a1}, a2);
 }
 
-// iasmCalcCollisionMultiDepSurfBoundarySub (0x1129108): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf7 h8, out vf4 vf5 vf6 vf7 vf8)
-inline void iasmCalcCollisionMultiDepSurfBoundarySub(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, uint64_t io_h8)
+// iasmCalcCollisionMultiDepSurfBoundarySub (0x1129108): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf7 h8, out vf4 vf5 vf6 vf7 vf8) // z3: the body is z2::iasmCalcCollisionMultiDepSurfBoundarySub (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void iasmCalcCollisionMultiDepSurfBoundarySub(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, uint64_t io_h8)
 {
-    uint32_t t0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    uint64_t h8 = io_h8;
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a3, 0)));
-    t0 = a1_bits(f12);
-    vf8 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    { a4::vec4 res = a4v::add(vf4, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 0>(vf7, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 0>(vf7, a4v::bcast<0>(vf8)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<0, 1>(vf4, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf4 = a4v::blend(vf4, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf4, vf4); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf4 = a4v::blend(vf4, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf4, a4v::bcast<1>(vf4)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf4 = a4v::blendv_ps(vf4, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf4, a4v::bcast<2>(vf4)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf4 = a4v::blendv_ps(vf4, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<0, 1>(vf5, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<1>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<2>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::max_ps(vf4, a4v::bcast<0>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<0, 1>(vf6, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf6, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf6, a4v::bcast<1>(vf6)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf6, a4v::bcast<2>(vf6)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::max_ps(vf8, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 0>(vf0, a4v::bcast<0>(vf8)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf7));
-    { io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::iasmCalcCollisionMultiDepSurfBoundarySub(rt, a0, a1, a2, a3, f12, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_h8);
+    z2::iasmCalcCollisionMultiDepSurfBoundarySub(a0, a1, a2, a3, f12, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_h8);
 }
 
 // SetColDebug (0x1129248): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::SetColDebug (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3769,15 +2272,12 @@ inline void MakeGeometryPointerGlobalInfo(uint8_t *, [[maybe_unused]] PS2Runtime
     z2::MakeGeometryPointerGlobalInfo(z2::S5332{a0});
 }
 
-// MakeCollisionPointGlobalInfo (0x1129898): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t MakeCollisionPointGlobalInfo(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
+// MakeCollisionPointGlobalInfo (0x1129898): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::MakeCollisionPointGlobalInfo (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t MakeCollisionPointGlobalInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A1_W32B(a0, 48, 0u);
-    { A4_W128(ADD32(a0, 64), a4::mk128(h2, v0)); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::MakeCollisionPointGlobalInfo(rt, a0, a1, io_h2);
+    return z2::MakeCollisionPointGlobalInfo(z2::S5336{a0}, a1, io_h2);
 }
 
 // objfilter (0x1129af0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::objfilter (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3813,51 +2313,21 @@ inline uint64_t manager_sub_01131D70(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::manager_sub_01131D70(a0, a1);
 }
 
-// SetGeometryPointerGlobalStatePosPointer (0x1132998): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h3)
-inline uint64_t SetGeometryPointerGlobalStatePosPointer(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t &io_h2, uint64_t &io_h3)
+// SetGeometryPointerGlobalStatePosPointer (0x1132998): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h3) // z3: the body is z2::SetGeometryPointerGlobalStatePosPointer (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SetGeometryPointerGlobalStatePosPointer(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t &io_h2, uint64_t &io_h3)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 7))));
-    A1_W32(a0, a1);
-    A1_W32B(a0, 48, (uint32_t)v0);
-    A1_W32B(a0, 4, a2);
-    do { const a4::q128 _v = (A4_R128(ADD32(a3, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 16), a4::mk128(h2, v0));
-    do { const a4::q128 _v = (A4_R128(ADD32(t0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 32), a4::mk128(h3, v1)); io_h2 = h2; io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SetGeometryPointerGlobalStatePosPointer(rt, a0, a1, a2, a3, t0, io_h2, io_h3);
+    return z2::SetGeometryPointerGlobalStatePosPointer(z2::S5409{a0}, a1, a2, a3, t0, io_h2, io_h3);
 }
 
-// GetPlaneGlobalYFittingPoint (0x11340f8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline a1::RetVF GetPlaneGlobalYFittingPoint(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h2)
+// GetPlaneGlobalYFittingPoint (0x11340f8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetPlaneGlobalYFittingPoint (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GetPlaneGlobalYFittingPoint(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 0), a4::mk128(h2, v0));
-    { uint32_t bits = A1_R32B(a2, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f4 = a1_flt(A1_R32B(a2, 8));
-    f0 = a1_flt(A1_R32(a1));
-    f1 = a1_flt(A1_R32B(a1, 8));
-    f0 = a1f::mul(f0, f2);
-    { uint32_t bits = A1_R32B(a1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f1 = a1f::mul(f1, f4);
-    f3 = a1_flt(A1_R32B(a1, 12));
-    f0 = a1f::addFinite(f0, f1);
-    f0 = a1f::add(f0, f3);
-    f0 = (-(float)(f0));
-    f0 = a1f::div(fcr31, f0, f2);
-    { A1_W32B(a0, 4, a1_bits(f0)); io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetPlaneGlobalYFittingPoint(rt, a0, a1, a2, io_h2);
+    const z2::RetVF r = z2::GetPlaneGlobalYFittingPoint(z2::S5449{a0}, z2::S5450{a1}, z2::S5451{a2}, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // GetYDifferenceOfPlaneXZProjection (0x1134348): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GetYDifferenceOfPlaneXZProjection (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3866,83 +2336,22 @@ inline float GetYDifferenceOfPlaneXZProjection(uint8_t *, [[maybe_unused]] PS2Ru
     return z2::GetYDifferenceOfPlaneXZProjection(z2::S5460{a0}, z2::S5461{a1});
 }
 
-// IsOppositePlaneLine (0x11349e8): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 16 bytes, 2 slot accesses)
-inline a1::RetVF IsOppositePlaneLine(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// IsOppositePlaneLine (0x11349e8): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 16 bytes, 2 slot accesses) // z3: the body is z2::IsOppositePlaneLine (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF IsOppositePlaneLine(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[16];
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    a2::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(a2::frLd<a4::q128>(a2fr, 0));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1134a34; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1134a34:;
-    { io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::IsOppositePlaneLine(rt, a0, a1, a2, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::IsOppositePlaneLine(a0, a1, a2, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// GetPlaneFrom3Position (0x1134a40): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2)
-inline a1::RetVF GetPlaneFrom3Position(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// GetPlaneFrom3Position (0x1134a40): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GetPlaneFrom3Position (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GetPlaneFrom3Position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x20u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    v1 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a3, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::sub(vf7, vf7); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf7));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    f0 = (-(float)(f0));
-    A1_W32B(a0, 12, a1_bits(f0));
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetPlaneFrom3Position(rt, a0, a1, a2, a3, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::GetPlaneFrom3Position(z2::S5488{a0}, a1, a2, a3, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // GetCrossPositionOf3Plane (0x1134ab8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GetCrossPositionOf3Plane (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3951,54 +2360,12 @@ inline float GetCrossPositionOf3Plane(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::GetCrossPositionOf3Plane(z2::S5491{a0}, z2::S5492{a1}, z2::S5493{a2}, z2::S5494{a3});
 }
 
-// CopyMultiQuatPos (0x11351b0): typed by tools/typed_lift2.py (round A6; loop frame leaf; VU0 in -, out h2 h3, frame 64 bytes, 12 slot accesses)
-inline void CopyMultiQuatPos(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t &io_h2, uint64_t &io_h3)
+// CopyMultiQuatPos (0x11351b0): typed by tools/typed_lift2.py (round A6; loop frame leaf; VU0 in -, out h2 h3, frame 64 bytes, 12 slot accesses) // z3: the body is z2::CopyMultiQuatPos (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void CopyMultiQuatPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t &io_h2, uint64_t &io_h3)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint32_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t t3 = 0;
-    uint64_t t4 = 0;
-    uint64_t t5 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint8_t a2fr[64];
-    (t3 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (t5 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (t4 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { const bool c = (int32_t)t3 <= 0; (t2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1135230; }
-L_11351c8:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)t2, 5))));
-    (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t2, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)t4))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)t5))));
-    (a0 = (uint64_t)(A1_R64B((uint32_t)v0, 0)));
-    (t1 = (uint32_t)(((int64_t)(int64_t)RC_U64X(t2) < (int64_t)(int64_t)t3) ? 1 : 0));
-    (a1 = (uint64_t)(A1_R64B((uint32_t)v0, 8)));
-    (a2 = (uint64_t)(A1_R64B((uint32_t)v0, 16)));
-    (a3 = (uint64_t)(A1_R64B((uint32_t)v0, 24)));
-    a2::frSt<uint64_t>(a2fr, 32, a0);
-    a2::frSt<uint64_t>(a2fr, 40, a1);
-    a2::frSt<uint64_t>(a2fr, 48, a2);
-    a2::frSt<uint64_t>(a2fr, 56, a3);
-    do { const a4::q128 _v = (a2::frLd<a4::q128>(a2fr, 32)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    (t0 = (uint64_t)(A1_R64B((uint32_t)v1, 24)));
-    (a0 = (uint64_t)(A1_R64B((uint32_t)v1, 0)));
-    (a1 = (uint64_t)(A1_R64B((uint32_t)v1, 8)));
-    (a2 = (uint64_t)(A1_R64B((uint32_t)v1, 16)));
-    do { const a4::q128 _v = (a2::frLd<a4::q128>(a2fr, 48)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a2::frSt<uint64_t>(a2fr, 0, a0);
-    a2::frSt<uint64_t>(a2fr, 8, a1);
-    a2::frSt<uint64_t>(a2fr, 16, a2);
-    a2::frSt<uint64_t>(a2fr, 24, t0);
-    a2::frSt<a4::q128>(a2fr, 0, a4::mk128(h2, v0));
-    { const bool c = t1 != 0; a2::frSt<a4::q128>(a2fr, 16, a4::mk128(h3, v1)); if (c) { A3_BACK(); goto L_11351c8; } }
-L_1135230:;
-    { io_h2 = h2; io_h3 = h3; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CopyMultiQuatPos(rt, a0, a1, a2, io_h2, io_h3);
+    z2::CopyMultiQuatPos(a0, a1, a2, io_h2, io_h3);
 }
 
 // CopyQuatPos (0x1135b20): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in -, out -, frame 64 bytes, 4 slot accesses) // z3: the body is z2::CopyQuatPos (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -4009,126 +2376,22 @@ inline uint64_t CopyQuatPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t
     return z2::CopyQuatPos(z2::S5515{a0});
 }
 
-// CheckEllipticalSphereVolumeWithInverseMatrix (0x1136380): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf10 vacc, out vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc h2)
-inline a1::RetVF CheckEllipticalSphereVolumeWithInverseMatrix(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2)
+// CheckEllipticalSphereVolumeWithInverseMatrix (0x1136380): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf10 vacc, out vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc h2) // z3: the body is z2::CheckEllipticalSphereVolumeWithInverseMatrix (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF CheckEllipticalSphereVolumeWithInverseMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    f0 = a1_flt(A1_R32B(a2, 8));
-    sp = sp - 0x30u;
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
-    f3 = a1_flt(at);
-    (a3 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    f1 = a1_flt(A1_R32B(a2, 4));
-    { uint32_t bits = A1_R32B(a2, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = a1f::div(fcr31, f3, f0);
-    A1_W32B(sp, 44, 0u);
-    f2 = a1f::div(fcr31, f3, f2);
-    A1_W32B(sp, 40, a1_bits(f0));
-    (v0 = (uint64_t)(A1_R64B(sp, 40)));
-    f1 = a1f::div(fcr31, f3, f1);
-    A1_W64B(sp, 24, v0);
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B(sp, 32, bits); }
-    A1_W32B(sp, 36, a1_bits(f1));
-    (v0 = (uint64_t)(A1_R64B(sp, 32)));
-    A1_W64B(sp, 16, v0);
-    vf8 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32(a0, 16)));
-    vf16 = a4v::castsi128_ps(A4_R128(ADD32(a0, 32)));
-    vf17 = a4v::castsi128_ps(A4_R128(ADD32(a0, 48)));
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)a3, 0), a4v::castps_si128(vf10));
-    v1 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a3, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)a3, 0), a4v::castps_si128(vf5));
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::mul(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (a1f::le(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1136444; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1136444:;
-    { sp = sp + 0x30u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CheckEllipticalSphereVolumeWithInverseMatrix(rt, a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2);
+    const z2::RetVF r = z2::CheckEllipticalSphereVolumeWithInverseMatrix(a0, a1, z2::S5532{a2}, sp, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// CheckCylinderVolumeWithInverseMatrix (0x1136be0): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf10 vacc, out vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc h2, frame 16 bytes, 3 slot accesses)
-inline a1::RetVF CheckCylinderVolumeWithInverseMatrix(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2)
+// CheckCylinderVolumeWithInverseMatrix (0x1136be0): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf10 vacc, out vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc h2, frame 16 bytes, 3 slot accesses) // z3: the body is z2::CheckCylinderVolumeWithInverseMatrix (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF CheckCylinderVolumeWithInverseMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[16];
-    vf8 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 16)));
-    vf16 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 32)));
-    vf17 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 48)));
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    a2::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf10));
-    f1 = a1_flt(a2::frLd<uint32_t>(a2fr, 4));
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    f0 = a1_flt(A1_R32B(a2, 4));
-    fcr31 = (a1f::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1136c34; }
-    f0 = a1_flt(A1_R32B(a2, 8));
-    fcr31 = (a1f::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); goto L_1136c34; }
-L_1136c34:;
-    vf7 = a4v::castsi128_ps(a2::frLd<a4::q128>(a2fr, 0));
-    { a4::vec4 res = a4v::mul(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, 0, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = a1_flt(A1_R32(a2));
-    f0 = a1f::mul(f0, f0);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)(((uint64_t)0ULL < (uint64_t)RC_U64X(v1)) ? 1 : 0)); goto L_1136c5c; }
-L_1136c5c:;
-    (v0 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL));
-    { io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CheckCylinderVolumeWithInverseMatrix(rt, a0, a1, a2, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2);
+    const z2::RetVF r = z2::CheckCylinderVolumeWithInverseMatrix(a0, a1, z2::S5544{a2}, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // manager_sub_0113B408 (0x113b408): typed by tools/typed_lift2.py (round A6; loop guest frame leaf, extra outputs xo[0]=f0 xo[1]=t0 xo[2]=t1 xo[3]=t2 xo[4]=t3; VU0 in vf0 vf7 vf8 vacc vstat h2 h3 h8, out vf5 vf6 vf7 vf8 vacc vq vstat h2 h3)
@@ -4837,373 +3100,12 @@ inline a1::RetVF manager_sub_01152D80(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return a1::RetVF{r.v0, r.f0};
 }
 
-// manager_sub_01154080 (0x1154080): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1 xo[6]=t2 xo[7]=t3; VU0 in h2 h3 h4 h5, out h6 h12)
-inline uint64_t manager_sub_01154080(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t io_h3, uint64_t io_h4, uint64_t io_h5, uint64_t &io_h6, uint64_t &io_h12, uint64_t *xo = nullptr)
+// manager_sub_01154080 (0x1154080): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1 xo[6]=t2 xo[7]=t3; VU0 in h2 h3 h4 h5, out h6 h12) // z3: the body is z2::manager_sub_01154080 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t manager_sub_01154080(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t io_h3, uint64_t io_h4, uint64_t io_h5, uint64_t &io_h6, uint64_t &io_h12, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t t3 = 0;
-    uint64_t t4 = 0;
-    uint64_t t5 = 0;
-    uint32_t fcr31 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    uint64_t h6 = io_h6;
-    uint64_t h12 = io_h12;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    bool a3xw3 = false;
-    bool a3xw5 = false;
-    bool a3xw6 = false;
-    bool a3xw7 = false;
-    (t0 = (uint64_t)(A1_R64B((uint32_t)a0, 440)));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 596))));
-    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v0 = (uint64_t)(t0 << 29));
-    (v0 = (uint64_t)((int64_t)v0 >> (32 + 0)));
-    if (a0 != 0) do { const a4::q128 _v = (a4::mk128(h3, v1)); h6 = a4::hi64(_v); std::memcpy(&a2, &_v, 8); } while (0);
-    (v0 = (uint64_t)(v0 & (uint64_t)(uint16_t)1));
-    { const bool c = (int64_t)a2 == 0; (t4 = (uint64_t)(((uint64_t)0ULL < (uint64_t)RC_U64X(v0)) ? 1 : 0)); if (c) goto L_11545a0; }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16)))); a3xw3 = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 16))));
-    { const bool c = (int64_t)a0 != 0; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920)))); if (c) goto L_1154110; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154174; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 32)))); if (c) goto L_1154178; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920)))); a3xw1 = true; if (c) goto L_115417c; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_115417c; }
-    goto L_115417c;
-L_1154110:;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)a0, 408); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    f2 = a1f::add(f1, f0);
-    fcr31 = (a1f::le(f2, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; if (c) goto L_1154170; }
-    { uint32_t bits = A1_R32B((uint32_t)a0, 412); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    f1 = a1f::add(f0, f1);
-    fcr31 = (a1f::le(f1, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154174; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 32)))); if (c) goto L_1154178; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw1 = true; goto L_1154170; }
-L_1154170:;
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL)); a3xw0 = true;
-L_1154174:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 32))));
-L_1154178:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920)))); a3xw1 = true;
-L_115417c:;
-    { uint32_t bits = A1_R32B((uint32_t)a1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    (v0 = (uint64_t)(t4 | (uint64_t)(uint16_t)4));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    if (RC_U64X(a0) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    fcr31 = (a1f::le(f2, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_11541d4; }
-    { uint32_t bits = A1_R32B((uint32_t)a1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_11541d4;
-    { uint32_t bits = A1_R32B((uint32_t)v1, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_11541d4;
-    { uint32_t bits = A1_R32B((uint32_t)v1, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); goto L_11541d4; }
-L_11541d4:;
-    if ((int64_t)v0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)8)); goto L_11542a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 48))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154234; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154234;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154234;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_1154234; }
-L_1154234:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)8)); goto L_11542a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 64))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154294; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154294;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154294;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_1154294; }
-L_1154294:;
-    { const bool c = (int64_t)a0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 128)))); if (c) goto L_11542a4; }
-    (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)8));
-L_11542a0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 128))));
-L_11542a4:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_11542f8; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_11542f8;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_11542f8;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_11542f8; }
-L_11542f8:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)16)); goto L_11545a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 160))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154358; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154358;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154358;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_1154358; }
-L_1154358:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)16)); goto L_11545a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 208))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_11543b8; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_11543b8;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_11543b8;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_11543b8; }
-L_11543b8:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)16)); goto L_11545a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 240))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154418; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154418;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154418;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_1154418; }
-L_1154418:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)16)); goto L_11545a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 144))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154478; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154478;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154478;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_1154478; }
-L_1154478:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)16)); goto L_11545a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 176))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_11544d8; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_11544d8;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_11544d8;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_11544d8; }
-L_11544d8:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)16)); goto L_11545a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 192))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154538; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154538;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154538;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_1154538; }
-L_1154538:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)16)); goto L_11545a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 224))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 4294965920))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    fcr31 = (a1f::le(f1, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true; if (c) goto L_1154598; }
-    { uint32_t bits = A1_R32B((uint32_t)v1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    fcr31 = (a1f::le(f2, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154598;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f1, f0);
-    fcr31 = (a1f::lt(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_1154598;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f0 = a1f::add(f2, f0);
-    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw0 = true; goto L_1154598; }
-L_1154598:;
-    if ((int64_t)a0 != 0) { (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)16)); goto L_11545a0; }
-L_11545a0:;
-    (v0 = (uint64_t)(t0 << 29));
-    (v0 = (uint64_t)((int64_t)v0 >> (32 + 0)));
-    (v0 = (uint64_t)(v0 & (uint64_t)(uint16_t)1));
-    { const bool c = (int64_t)v0 == 0; (t5 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16)))); if (c) goto L_1154650; }
-    (a1 = (uint64_t)(t4 | (uint64_t)(uint16_t)32)); a3xw1 = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t5, 4294965904))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 32)))); a3xw0 = true;
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 36))));
-    if (RC_U64X(a0) != 0) do { const a4::q128 _v = (a4::mk128(h5, a1)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 44)))); a3xw0 = true;
-    (v0 = (uint64_t)(t4 | (uint64_t)(uint16_t)64));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 40)))); a3xw3 = true;
-    if (RC_U64X(a2) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 52))));
-    (v0 = (uint64_t)(t4 | (uint64_t)(uint16_t)128));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 48)))); a3xw1 = true;
-    if (RC_U64X(a3) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 60)))); a3xw3 = true;
-    (v0 = (uint64_t)(t4 | (uint64_t)(uint16_t)256));
-    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 56))));
-    if (RC_U64X(a0) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 64)))); a3xw5 = true;
-    (v0 = (uint64_t)(t4 | (uint64_t)(uint16_t)512));
-    (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 20)))); a3xw6 = true;
-    if (RC_U64X(a1) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 24)))); a3xw1 = true;
-    (a0 = (uint64_t)(t4 | (uint64_t)(uint16_t)1024)); a3xw0 = true;
-    (t3 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 28)))); a3xw7 = true;
-    if (RC_U64X(a2) != 0) do { const a4::q128 _v = (a4::mk128(h4, a0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (v0 = (uint64_t)(t4 | (uint64_t)(uint16_t)2048));
-    if (RC_U64X(t0) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (v1 = (uint64_t)(t4 | (uint64_t)(uint16_t)4096));
-    if (RC_U64X(a3) != 0) do { const a4::q128 _v = (a4::mk128(h3, v1)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (v0 = (uint64_t)(t4 | (uint64_t)(uint16_t)8192));
-    if (RC_U64X(t1) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (v1 = (uint64_t)(t4 | (uint64_t)(uint16_t)16384));
-    if (RC_U64X(t2) != 0) do { const a4::q128 _v = (a4::mk128(h3, v1)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0);
-    (v0 = (uint64_t)(t4 | (uint64_t)(uint16_t)32768));
-    { const bool c = (int64_t)t3 == 0; if (RC_U64X(a1) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h12 = a4::hi64(_v); std::memcpy(&t4, &_v, 8); } while (0); if (c) goto L_1154650; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)1 << 16))));
-    (t4 = (uint64_t)(t4 | RC_U64X(v0)));
-L_1154650:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t5, 4294965904))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 8))));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)2 << 16)))); if (c) goto L_1154664; }
-    (t4 = (uint64_t)(t4 | RC_U64X(v0)));
-L_1154664:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 12))));
-    if ((int64_t)v0 == 0) goto L_1154678;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)4 << 16))));
-    (t4 = (uint64_t)(t4 | RC_U64X(v0)));
-L_1154678:;
-    { (v0 = (uint64_t)((uint64_t)t4 + (uint64_t)0ULL)); if (xo) { if (a3xw0) xo[0] = a0; if (a3xw1) xo[1] = a1; xo[2] = a2; if (a3xw3) xo[3] = a3; xo[4] = t0; if (a3xw5) xo[5] = t1; if (a3xw6) xo[6] = t2; if (a3xw7) xo[7] = t3; } io_h6 = h6; io_h12 = h12; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::manager_sub_01154080(rt, a0, io_h2, io_h3, io_h4, io_h5, io_h6, io_h12, xo);
+    return z2::manager_sub_01154080(a0, io_h2, io_h3, io_h4, io_h5, io_h6, io_h12, xo);
 }
 
 // windowDisplayMode (0x1155b60): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::windowDisplayMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -5270,43 +3172,21 @@ L_1155f94:;
     __builtin_unreachable();
 }
 
-// windowGetCursorPos (0x1155fa0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint32_t windowGetCursorPos(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h3)
+// windowGetCursorPos (0x1155fa0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::windowGetCursorPos (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t windowGetCursorPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h3 = io_h3;
-    v0 = 0x1190000u;
-    v0 = v0 - 0x560u;
-    do { const a4::q128 _v = (A4_R128(ADD32(v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 0), a4::mk128(h3, v1)); io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::windowGetCursorPos(rt, a0, io_h3);
+    return z2::windowGetCursorPos(a0, io_h3);
 }
 
-// windowGetCursorPosOnWindow (0x1156018): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a2; VU0 in -, out h2)
-inline a1::RetVF windowGetCursorPosOnWindow(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2, uint64_t *xo = nullptr)
+// windowGetCursorPosOnWindow (0x1156018): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a2; VU0 in -, out h2) // z3: the body is z2::windowGetCursorPosOnWindow (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF windowGetCursorPosOnWindow(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h2 = io_h2;
-    v1 = 0x1190000u;
-    a2 = A1_R32B(a0, 4);
-    v1 = v1 - 0x560u;
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a1, 0), a4::mk128(h2, v0));
-    f1 = a1_flt(A1_R32B(a2, 612));
-    f0 = a1_flt(A1_R32(a1));
-    { uint32_t bits = A1_R32B(a1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = a1f::sub(f0, f1);
-    A1_W32(a1, a1_bits(f0));
-    f1 = a1_flt(A1_R32B(a2, 616));
-    f2 = a1f::sub(f2, f1);
-    { { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B(a1, 4, bits); } if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::windowGetCursorPosOnWindow(rt, a0, a1, io_h2, xo);
+    const z2::RetVF r = z2::windowGetCursorPosOnWindow(z2::S5889{a0}, z2::S5952{a1}, io_h2, xo);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // windowGetMouseStatus (0x11560e8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::windowGetMouseStatus (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -5329,19 +3209,12 @@ inline uint32_t windowCloseRequest(uint8_t *, [[maybe_unused]] PS2Runtime *rt, u
     return z2::windowCloseRequest(a0);
 }
 
-// GetWindowClass (0x1156628): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t GetWindowClass(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
+// GetWindowClass (0x1156628): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetWindowClass (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetWindowClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 12))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 32))));
-    (v1 = (uint64_t)(RC_U64X(v1) ^ RC_U64X(a0)));
-    { if (RC_U64X(v1) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetWindowClass(rt, a0, io_h2);
+    return z2::GetWindowClass(a0, io_h2);
 }
 
 // manager_sub_01157CC0 (0x1157cc0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::manager_sub_01157CC0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -5543,28 +3416,12 @@ inline uint32_t is_fixed_point_type_camera_lws_animation(uint8_t *, [[maybe_unus
     return z2::is_fixed_point_type_camera_lws_animation(z2::S6197{a0});
 }
 
-// manager_sub_01162A38 (0x1162a38): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in h2, out h4)
-inline uint64_t manager_sub_01162A38(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t io_h2, uint64_t &io_h4)
+// manager_sub_01162A38 (0x1162a38): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in h2, out h4) // z3: the body is z2::manager_sub_01162A38 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t manager_sub_01162A38(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t io_h2, uint64_t &io_h4)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a0 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)291 << 16))));
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 4294946832))));
-    a1 = 9u;
-L_1162a48:;
-    v1 = A1_R32(a2);
-    a2 = a2 + 0xC0u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 1))));
-    a1 = a1 - 1u;
-    { const bool c = (int32_t)a1 >= 0; if (a1_sx64(v1) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0); if (c) { A3_BACK(); goto L_1162a48; } }
-    { (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::manager_sub_01162A38(rt, io_h2, io_h4);
+    return z2::manager_sub_01162A38(io_h2, io_h4);
 }
 
 // dynamic_cast_to_camera_obj (0x1162e08): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -, break)
@@ -5583,22 +3440,12 @@ L_1162e24:;
     __builtin_unreachable();
 }
 
-// constructor_camera_region (0x1163448): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0, out -)
-inline uint32_t constructor_camera_region(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf0)
+// constructor_camera_region (0x1163448): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0, out -) // z3: the body is z2::constructor_camera_region (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t constructor_camera_region(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf0)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    v0 = 0xFFFFFFFFu;
-    v1 = a0 + 0x20u;
-    A1_W32(a0, v0);
-    A1_W32B(a0, 4, 0u);
-    A1_W64B(a0, 8, 0ULL);
-    A1_W32B(a0, 16, 0u);
-    A1_W32B(a0, 20, 0u);
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf0));
-    { return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::constructor_camera_region(rt, a0, io_vf0);
+    return z2::constructor_camera_region(z2::S6294{a0}, io_vf0);
 }
 
 // get_max_object_animation_camera_region (0x1164180): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -5609,28 +3456,12 @@ inline uint32_t get_max_object_animation_camera_region(uint8_t *ram, [[maybe_unu
     __builtin_unreachable();
 }
 
-// get_cur_total_object_animation_camera_region (0x1164188): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in h2, out h4)
-inline uint64_t get_cur_total_object_animation_camera_region(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t io_h2, uint64_t &io_h4)
+// get_cur_total_object_animation_camera_region (0x1164188): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in h2, out h4) // z3: the body is z2::get_cur_total_object_animation_camera_region (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t get_cur_total_object_animation_camera_region(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t io_h2, uint64_t &io_h4)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a0 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)291 << 16))));
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 4294948752))));
-    a1 = 0x31u;
-L_1164198:;
-    v1 = A1_R32(a2);
-    a2 = a2 + 4u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 1))));
-    a1 = a1 - 1u;
-    { const bool c = (int32_t)a1 >= 0; if (a1_sx64(v1) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0); if (c) { A3_BACK(); goto L_1164198; } }
-    { (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_cur_total_object_animation_camera_region(rt, io_h2, io_h4);
+    return z2::get_cur_total_object_animation_camera_region(io_h2, io_h4);
 }
 
 // get_col_attr_cam_region_select_flag (0x11641c0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::get_col_attr_cam_region_select_flag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -5651,24 +3482,12 @@ inline uint32_t get_screen_size_scale_screen_matrix(uint8_t *, [[maybe_unused]] 
     return z2::get_screen_size_scale_screen_matrix();
 }
 
-// SetDamageOffsetStatus (0x1166e10): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t SetDamageOffsetStatus(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, float f12, uint64_t &io_h2)
+// SetDamageOffsetStatus (0x1166e10): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::SetDamageOffsetStatus (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SetDamageOffsetStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, float f12, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t h2 = io_h2;
-    { const bool c = (int64_t)a2 == 0; A1_W32B(a0, 108, a1); if (c) goto L_1166e30; }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)a2, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    v1 = 1u;
-    A1_W32B(a0, 112, v1);
-    A4_W128(ADD32(a0, 128), a4::mk128(h2, v0));
-    goto L_1166e34;
-L_1166e30:;
-    A1_W32B(a0, 112, 0u);
-L_1166e34:;
-    A1_W32B(a0, 144, a1_bits(f12));
-    { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SetDamageOffsetStatus(rt, a0, a1, a2, f12, io_h2);
+    return z2::SetDamageOffsetStatus(z2::S6363{a0}, a1, a2, f12, io_h2);
 }
 
 // SetDamageClassJudgeExternalFunc (0x1166e40): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::SetDamageClassJudgeExternalFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -5907,98 +3726,22 @@ inline uint32_t GAMEUTIL_get_obj_from_stagelayout_sheet(uint8_t *, [[maybe_unuse
     return z2::GAMEUTIL_get_obj_from_stagelayout_sheet(a0, xo);
 }
 
-// GAMEUTIL_is_overtake_aim_position (0x1343060): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2)
-inline a1::RetVF GAMEUTIL_is_overtake_aim_position(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// GAMEUTIL_is_overtake_aim_position (0x1343060): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GAMEUTIL_is_overtake_aim_position (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_is_overtake_aim_position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x20u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    v1 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    f0 = a1_flt(0u);
-    if ((int64_t)a3 == 0) goto L_134309c;
-    A1_W32B(sp, 4, a1_bits(f0));
-    A1_W32B(sp, 20, a1_bits(f0));
-L_134309c:;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_13430d4; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13430d4:;
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_overtake_aim_position(rt, a0, a1, a2, a3, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::GAMEUTIL_is_overtake_aim_position(a0, a1, a2, a3, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// GAMEUTIL_is_advance_near_dir_to_aim_position (0x13430e0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2)
-inline a1::RetVF GAMEUTIL_is_advance_near_dir_to_aim_position(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// GAMEUTIL_is_advance_near_dir_to_aim_position (0x13430e0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GAMEUTIL_is_advance_near_dir_to_aim_position (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_is_advance_near_dir_to_aim_position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x20u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    v1 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    f0 = a1_flt(0u);
-    if ((int64_t)a3 == 0) goto L_134311c;
-    A1_W32B(sp, 4, a1_bits(f0));
-    A1_W32B(sp, 20, a1_bits(f0));
-L_134311c:;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1343154; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1343154:;
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_advance_near_dir_to_aim_position(rt, a0, a1, a2, a3, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::GAMEUTIL_is_advance_near_dir_to_aim_position(a0, a1, a2, a3, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // GAMEUTIL_is_sign_change (0x1343388): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GAMEUTIL_is_sign_change (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -6195,34 +3938,12 @@ inline void _optionWorkCls(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t 
     z2::_optionWorkCls(a0);
 }
 
-// _gameFlagXor (0x134f060): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h6, out h3)
-inline uint64_t _gameFlagXor(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h3, uint64_t io_h6)
+// _gameFlagXor (0x134f060): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h6, out h3) // z3: the body is z2::_gameFlagXor (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t _gameFlagXor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h3, uint64_t io_h6)
 {
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h3 = io_h3;
-    uint64_t h6 = io_h6;
-    (v0 = (uint64_t)(((int64_t)(int64_t)a0 < (int64_t)(int32_t)0) ? 1 : 0));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 7))));
-    (v1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)(a0 & (uint64_t)(uint16_t)7));
-    if (RC_U64X(v0) != 0) do { const a4::q128 _v = (a4::mk128(h6, a1_sx64(a2))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a1 = 1u;
-    (v1 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v1, 3))));
-    (a1 = (uint32_t)((int32_t)((int32_t)SLL32(a1, (uint32_t)a0 & 0x1F))));
-    at = 0x11E0000u;
-    at = at - 0x830u;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(at, (uint32_t)v1))));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v1, 0)));
-    (v0 = (uint64_t)(RC_U64X(v0) ^ a1_sx64(a1)));
-    A1_W8B((uint32_t)v1, 0, (uint8_t)(uint32_t)v0);
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)255));
-    (v0 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, (uint32_t)a0 & 0x1F))));
-    { (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1)); io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::_gameFlagXor(rt, a0, io_h3, io_h6);
+    return z2::_gameFlagXor(a0, io_h3, io_h6);
 }
 
 // _gameWorkCls (0x134f0f0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::_gameWorkCls (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -6323,125 +4044,28 @@ inline uint32_t gexsFlagClr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t
     return z2::gexsFlagClr(a0, a1, a3);
 }
 
-// _omakeGetFlagSet (0x134f998): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h6, out h3)
-inline uint64_t _omakeGetFlagSet(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h3, uint64_t io_h6, uint64_t *xo = nullptr)
+// _omakeGetFlagSet (0x134f998): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h6, out h3) // z3: the body is z2::_omakeGetFlagSet (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t _omakeGetFlagSet(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h3, uint64_t io_h6, uint64_t *xo = nullptr)
 {
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h3 = io_h3;
-    uint64_t h6 = io_h6;
-    (v0 = (uint64_t)(((int64_t)(int64_t)a0 < (int64_t)(int32_t)0) ? 1 : 0));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 7))));
-    (v1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)(a0 & (uint64_t)(uint16_t)7));
-    if (RC_U64X(v0) != 0) do { const a4::q128 _v = (a4::mk128(h6, a1_sx64(a2))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a1 = 1u;
-    (v1 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v1, 3))));
-    (a1 = (uint32_t)((int32_t)((int32_t)SLL32(a1, (uint32_t)a0 & 0x1F))));
-    at = 0x11E0000u;
-    at = at + 0x5Au;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(at, (uint32_t)v1))));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v1, 0)));
-    (v0 = (uint64_t)(RC_U64X(v0) | a1_sx64(a1)));
-    { A1_W8B((uint32_t)v1, 0, (uint8_t)(uint32_t)v0); if (xo) { xo[0] = a1_sx64(a1); xo[1] = a1_sx64(a2); } io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::_omakeGetFlagSet(rt, a0, io_h3, io_h6, xo);
+    return z2::_omakeGetFlagSet(a0, io_h3, io_h6, xo);
 }
 
-// _omakeGetFlagCls (0x134f9d8): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h6, out h3)
-inline uint64_t _omakeGetFlagCls(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h3, uint64_t io_h6, uint64_t *xo = nullptr)
+// _omakeGetFlagCls (0x134f9d8): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h6, out h3) // z3: the body is z2::_omakeGetFlagCls (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t _omakeGetFlagCls(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h3, uint64_t io_h6, uint64_t *xo = nullptr)
 {
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h3 = io_h3;
-    uint64_t h6 = io_h6;
-    (v0 = (uint64_t)(((int64_t)(int64_t)a0 < (int64_t)(int32_t)0) ? 1 : 0));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a0, 7))));
-    (v1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)(a0 & (uint64_t)(uint16_t)7));
-    if (RC_U64X(v0) != 0) do { const a4::q128 _v = (a4::mk128(h6, a1_sx64(a2))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a1 = 1u;
-    (v1 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v1, 3))));
-    (a1 = (uint32_t)((int32_t)((int32_t)SLL32(a1, (uint32_t)a0 & 0x1F))));
-    at = 0x11E0000u;
-    at = at + 0x5Au;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(at, (uint32_t)v1))));
-    a1 = ~(0u | a1);
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v1, 0)));
-    (v0 = (uint64_t)(RC_U64X(v0) & a1_sx64(a1)));
-    { A1_W8B((uint32_t)v1, 0, (uint8_t)(uint32_t)v0); if (xo) { xo[0] = a1_sx64(a1); xo[1] = a1_sx64(a2); } io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::_omakeGetFlagCls(rt, a0, io_h3, io_h6, xo);
+    return z2::_omakeGetFlagCls(a0, io_h3, io_h6, xo);
 }
 
-// _omakeSelectFlagCls (0x134fa48): typed by tools/typed_lift2.py (round A6; loop guest frame leaf, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0; VU0 in h5, out h3)
-inline uint64_t _omakeSelectFlagCls(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t sp, uint64_t &io_h3, uint64_t io_h5, uint64_t *xo = nullptr)
+// _omakeSelectFlagCls (0x134fa48): typed by tools/typed_lift2.py (round A6; loop guest frame leaf, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0; VU0 in h5, out h3) // z3: the body is z2::_omakeSelectFlagCls (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t _omakeSelectFlagCls(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t sp, uint64_t &io_h3, uint64_t io_h5, uint64_t *xo = nullptr)
 {
-    uint64_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t h3 = io_h3;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967280))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 32560))));
-    { uint32_t addr = ADD32((uint32_t)a3, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (v1 = (uint64_t)((v1 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)a3, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (v1 = (uint64_t)((v1 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)sp, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = v1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)sp, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = v1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); A1_W64(aligned_addr, new_data); }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)sp, 0))));
-    { const bool c = (int64_t)a1 == 0; (a2 = (uint64_t)((uint64_t)RC_U64X(sp) + (uint64_t)0ULL)); if (c) goto L_134fabc; }
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)a1, 0)));
-L_134fa78:;
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_134faac; }
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 0)));
-L_134fa88:;
-    { const bool c = (int64_t)a0 == (int64_t)v0; (t0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_134fac0; }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, (uint32_t)a3))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 0)));
-    if ((int64_t)v1 != 0) { (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 0))); { A3_BACK(); goto L_134fa88; } }
-L_134faac:;
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 4))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 0))));
-    if ((int64_t)a1 != 0) { (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)a1, 0))); { A3_BACK(); goto L_134fa78; } }
-L_134fabc:;
-    (t0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_134fac0:;
-    (v0 = (uint64_t)(((int64_t)(int64_t)a0 < (int64_t)(int32_t)0) ? 1 : 0));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 7))));
-    (v1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a2 = (uint64_t)(a0 & (uint64_t)(uint16_t)7));
-    if (RC_U64X(v0) != 0) do { const a4::q128 _v = (a4::mk128(h5, a1)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v1 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v1, 3))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a0, (uint32_t)a2 & 0x1F))));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)286 << 16))));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)at, 98))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)at, (uint32_t)v1))));
-    (a0 = (uint64_t)(~(0ULL | RC_U64X(a0))));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v1, 0)));
-    (v0 = (uint64_t)(RC_U64X(v0) & a0));
-    { const bool c = (int64_t)t0 == 0; A1_W8B((uint32_t)v1, 0, (uint8_t)(uint32_t)v0); if (c) goto L_134fb20; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)286 << 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 88))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 32))));
-    { const bool c = (int64_t)v1 == 0; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 11)))); if (c) goto L_134fb20; }
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v1, 0)));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)4));
-    A1_W8B((uint32_t)v1, 0, (uint8_t)(uint32_t)v0);
-L_134fb20:;
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 16)))); if (xo) { xo[0] = a1; xo[1] = a2; xo[2] = a3; xo[3] = t0; } io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::_omakeSelectFlagCls(rt, a0, sp, io_h3, io_h5, xo);
+    return z2::_omakeSelectFlagCls(a0, sp, io_h3, io_h5, xo);
 }
 
 // setClearGameHotStartFlag (0x134fba8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::setClearGameHotStartFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -6512,71 +4136,20 @@ inline uint32_t checkBoot(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::checkBoot();
 }
 
-// reloadStage (0x1356688): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0, out h3 h4 h5)
-inline uint32_t reloadStage(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, const a4::vec4 &io_vf0, uint64_t &io_h3, uint64_t &io_h4, uint64_t &io_h5)
+// reloadStage (0x1356688): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0, out h3 h4 h5) // z3: the body is z2::reloadStage (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t reloadStage(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, const a4::vec4 &io_vf0, uint64_t &io_h3, uint64_t &io_h4, uint64_t &io_h5)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint32_t t0 = 0;
-    uint32_t t1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    { const uint32_t _dynInsn = A1_R32(0x1356688u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    sp = sp - 0x20u;
-    { const uint32_t _dynInsn = A1_R32(0x1356690u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, _dynSimm)))); }
-    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    do { const a4::q128 _v = (A4_R128(ADD32(v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    (a3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    A4_W128(ADD32(sp, 0), a4::mk128(h3, v1));
-    A4_W128(ADD32((uint32_t)a0, 0), a4v::castps_si128(vf0));
-    v0 = 0x11E0000u;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)286 << 16))));
-    (t0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, 16048))));
-    { const bool c = (int64_t)a2 == 0; (t1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v1, 16064)))); if (c) goto L_13566e0; }
-    do { const a4::q128 _v = (A4_R128(ADD32(sp, 0))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-    v0 = 0x1460000u;
-    do { const a4::q128 _v = (A4_R128(ADD32(sp, 16))); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    A1_W32B(v0, 24068, (uint32_t)a2);
-    A1_W32B((uint32_t)v1, 24072, (uint32_t)a3);
-    A4_W128(ADD32(t0, 0), a4::mk128(h4, a0));
-    A4_W128(ADD32(t1, 0), a4::mk128(h5, a1));
-L_13566e0:;
-    { sp = sp + 0x20u; io_h3 = h3; io_h4 = h4; io_h5 = h5; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::reloadStage(rt, a0, a1, sp, io_vf0, io_h3, io_h4, io_h5);
+    return z2::reloadStage(a0, a1, sp, io_vf0, io_h3, io_h4, io_h5);
 }
 
-// reloadStageWithPlayerPos (0x13566e8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h3)
-inline void reloadStageWithPlayerPos(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, uint32_t a3, uint64_t &io_h2, uint64_t &io_h3)
+// reloadStageWithPlayerPos (0x13566e8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h3) // z3: the body is z2::reloadStageWithPlayerPos (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void reloadStageWithPlayerPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, uint32_t a3, uint64_t &io_h2, uint64_t &io_h3)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    (t0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { const bool c = (int64_t)t0 == 0; (t1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_1356724; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    A1_W32B((uint32_t)v0, 24068, (uint32_t)t0);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)286 << 16))));
-    A1_W32B((uint32_t)v1, 24072, (uint32_t)t1);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 16048))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)286 << 16))));
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 16064))));
-    A4_W128(ADD32((uint32_t)a0, 0), a4::mk128(h2, v0));
-    do { const a4::q128 _v = (A4_R128(ADD32(a3, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)a1, 0), a4::mk128(h3, v1));
-L_1356724:;
-    { io_h2 = h2; io_h3 = h3; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::reloadStageWithPlayerPos(rt, a0, a1, a2, a3, io_h2, io_h3);
+    z2::reloadStageWithPlayerPos(a0, a1, a2, a3, io_h2, io_h3);
 }
 
 // getPlayerO2 (0x1358700): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getPlayerO2 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -6720,24 +4293,12 @@ inline uint32_t RestartSeamlessStage(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::RestartSeamlessStage();
 }
 
-// gcGetNbStages (0x1365d58): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint32_t gcGetNbStages(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t &io_h3)
+// gcGetNbStages (0x1365d58): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::gcGetNbStages (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t gcGetNbStages(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint64_t h3 = io_h3;
-    { const uint32_t _dynInsn = A1_R32(0x1365D58u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1365D5Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1365D60u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a0 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32(v0, _dynSimm))))); }
-    { const uint32_t _dynInsn = A1_R32(0x1365D64u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, _dynSimm)))); }
-    a0 = a0 ^ v1;
-    if (a1_sx64(a0) == 0) do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); v1 = (uint32_t)a4::lo64(_v); } while (0);
-    { const bool c = v1 == 0; v0 = 0u; if (c) goto L_1365d7c; }
-    v0 = A1_R32B(v1, 12);
-L_1365d7c:;
-    { io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gcGetNbStages(rt, io_h3);
+    return z2::gcGetNbStages(io_h3);
 }
 
 // CheckStageManagerLoadArea (0x1365eb8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z3: the body is z2::CheckStageManagerLoadArea (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -6760,30 +4321,12 @@ inline uint32_t stagemanager_getNbWorldLayoutDatas(uint8_t *, [[maybe_unused]] P
     return z2::stagemanager_getNbWorldLayoutDatas();
 }
 
-// stagemanager_checkstageAlreadyLoadRequested (0x1366890): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint32_t stagemanager_checkstageAlreadyLoadRequested(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h3)
+// stagemanager_checkstageAlreadyLoadRequested (0x1366890): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::stagemanager_checkstageAlreadyLoadRequested (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t stagemanager_checkstageAlreadyLoadRequested(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h3 = io_h3;
-    { const uint32_t _dynInsn = A1_R32(0x1366890u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1366894u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1366898u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32(v0, _dynSimm))))); }
-    v0 = a0 << 2;
-    { const uint32_t _dynInsn = A1_R32(0x13668A0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, _dynSimm)))); }
-    v0 = v0 + a0;
-    a1 = a1 ^ v1;
-    if (a1_sx64(a1) == 0) do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); v1 = (uint32_t)a4::lo64(_v); } while (0);
-    { const bool c = v1 == 0; a0 = v0 << 2; if (c) goto L_13668c8; }
-    v0 = A1_R32B(v1, 16);
-    v0 = v0 + a0;
-    goto L_13668cc;
-L_13668c8:;
-    v0 = 0u;
-L_13668cc:;
-    { v0 = A1_R16B(v0, 16); io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::stagemanager_checkstageAlreadyLoadRequested(rt, a0, io_h3);
+    return z2::stagemanager_checkstageAlreadyLoadRequested(a0, io_h3);
 }
 
 // getWorldLayoutHead (0x1366ce0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getWorldLayoutHead (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -7334,205 +4877,21 @@ inline a1::RetVF gamecore_sub_01394F18(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return a1::RetVF{r.v0, r.f0};
 }
 
-// gamecore_sub_01398678 (0x1398678): typed by tools/typed_lift2.py (round A6; loop guest frame leaf; VU0 in vf0 vf7 vf8 vf10 vacc vstat h8, out vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc vq vstat h2)
-inline uint64_t gamecore_sub_01398678(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h8)
+// gamecore_sub_01398678 (0x1398678): typed by tools/typed_lift2.py (round A6; loop guest frame leaf; VU0 in vf0 vf7 vf8 vf10 vacc vstat h8, out vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc vq vstat h2) // z3: the body is z2::gamecore_sub_01398678 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_01398678(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h8)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint32_t a3 = 0;
-    uint32_t t0 = 0;
-    uint32_t t1 = 0;
-    uint32_t t2 = 0;
-    uint32_t t3 = 0;
-    uint32_t t4 = 0;
-    uint32_t t5 = 0;
-    uint32_t t6 = 0;
-    uint32_t t7 = 0;
-    uint32_t s0 = 0;
-    uint32_t t8 = 0;
-    uint32_t t9 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h8 = io_h8;
-    sp = sp - 0x30u;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a0, 0))));
-    t7 = A1_R32B(a0, 12);
-    (t3 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 40))));
-    t3 = t3 - 1u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 8))));
-    f4 = a1_flt(A1_R32B(v1, 8));
-    { const bool c = (int64_t)(int32_t)t3 == (int64_t)a1; f3 = a1_flt(A1_R32B(v1, 4)); if (c) goto L_1398878; }
-    (s0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 4294967294))));
-    t9 = 0xFFFFFFFFu;
-L_13986b0:;
-    t2 = s0;
-    { const bool c = t2 == t9; t1 = A1_R32B(t7, 16); if (c) goto L_139886c; }
-    t8 = sp + 0x10u;
-    t6 = 0xFFFFFFFFu;
-    t4 = t8;
-L_13986c8:;
-    a0 = t1 + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(t1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf8 = a4v::blend(vf8, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf8, vf8); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::bcast<0>(vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf8));
-    { uint32_t bits; std::memcpy(&bits, &vq, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (a1f::lt(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { (a3 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a2, 288)))); goto L_1398728; }
-    f0 = a1f::mul(f3, f0);
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(t1, 0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    t0 = a1_bits(f0);
-    vf6 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<0, 1>(vf7, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf7));
-    (a3 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a2, 288))));
-L_1398728:;
-    a3 = a3 - 1u;
-    { const bool c = a3 == t6; (a1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL)); if (c) goto L_1398808; }
-    { uint32_t bits = 0u; std::memcpy(&f2, &bits, sizeof(bits)); }
-    v1 = t8;
-    t5 = 0xFFFFFFFFu;
-L_1398740:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 64))));
-    vf8 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 16)));
-    vf16 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 32)));
-    vf17 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 48)));
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf10));
-    { uint32_t bits = A1_R32B((uint32_t)a1, 132); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    f1 = a1_flt(A1_R32B(sp, 24));
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { a3 = a3 - 1u; goto L_1398800; }
-    fcr31 = (a1f::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { a3 = a3 - 1u; goto L_1398800; }
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::mul(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, 0, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    { uint32_t bits = A1_R32B((uint32_t)a1, 128); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { a3 = a3 - 1u; goto L_1398800; }
-    f0 = a1f::div(fcr31, f0, f1);
-    f0 = a1f::sqrt(fcr31, f0);
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    t0 = a1_bits(f0);
-    vf6 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, 0, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    vf8 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a1, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a1, 16)));
-    vf16 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a1, 32)));
-    vf17 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a1, 48)));
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf10));
-    a3 = a3 - 1u;
-L_1398800:;
-    { const bool c = a3 != t5; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 144)))); if (c) { A3_BACK(); goto L_1398740; } }
-L_1398808:;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(t1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf8 = a4v::blend(vf8, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf8, vf8); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::bcast<0>(vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    A4_W128(ADD32(t4, 0), a4v::castps_si128(vf8));
-    { uint32_t bits; std::memcpy(&bits, &vq, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (a1f::lt(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { t2 = t2 - 1u; goto L_1398864; }
-    f0 = a1f::mul(f3, f0);
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(t1, 0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(t4, 0)));
-    t0 = a1_bits(f0);
-    vf6 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<0, 1>(vf7, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf7));
-    t2 = t2 - 1u;
-L_1398864:;
-    { const bool c = t2 != t6; t1 = a0; if (c) { A3_BACK(); goto L_13986c8; } }
-L_139886c:;
-    t3 = t3 - 1u;
-    { const bool c = t3 != t9; t7 = t7 + 0x18u; if (c) { A3_BACK(); goto L_13986b0; } }
-L_1398878:;
-    { sp = sp + 0x30u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01398678(rt, a0, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, io_h8);
+    return z2::gamecore_sub_01398678(a0, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, io_h8);
 }
 
-// initbar (0x139a090): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h3)
-inline a1::RetVF initbar(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, float f13, float f14, uint64_t &io_h2, uint64_t &io_h3)
+// initbar (0x139a090): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h3) // z3: the body is z2::initbar (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF initbar(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, float f13, float f14, uint64_t &io_h2, uint64_t &io_h3)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    f1 = a1_flt(A1_R32(a2));
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f2, &bits, sizeof(bits)); }
-    A1_W32(a0, a1_bits(f1));
-    f0 = a1_flt(A1_R32B(a2, 4));
-    A1_W32B(a0, 4, a1_bits(f0));
-    f1 = a1_flt(A1_R32B(a2, 8));
-    A1_W32B(a0, 8, a1_bits(f1));
-    f0 = a1_flt(A1_R32B(a2, 12));
-    A1_W32B(a0, 60, a1);
-    A1_W32B(a0, 12, a1_bits(f0));
-    do { const a4::q128 _v = (A4_R128(ADD32(a3, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 16), a4::mk128(h2, v0));
-    do { const a4::q128 _v = (A4_R128(ADD32(t0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A1_W32B(a0, 48, a1_bits(f13));
-    A4_W128(ADD32(a0, 32), a4::mk128(h3, v1));
-    A1_W32B(a0, 52, a1_bits(f14));
-    A1_W32B(a0, 72, a1_bits(f12));
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B(a0, 84, bits); }
-    A1_W32B(a0, 76, 0u);
-    A1_W32B(a0, 56, a1_bits(f12));
-    A1_W32B(a0, 64, a1_bits(f12));
-    { A1_W32B(a0, 68, a1_bits(f12)); io_h2 = h2; io_h3 = h3; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::initbar(rt, a0, a1, a2, a3, t0, f12, f13, f14, io_h2, io_h3);
+    const z2::RetVF r = z2::initbar(z2::S7785{a0}, a1, z2::S7786{a2}, a3, t0, f12, f13, f14, io_h2, io_h3);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // setbar (0x139a0f0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::setbar (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -7627,127 +4986,22 @@ inline uint32_t gamecore_sub_013A6FB0(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::gamecore_sub_013A6FB0(a0);
 }
 
-// CalcFootPos (0x13a7298): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf6 h8, out vf4 vf5 vf6 vf7 h2, frame 16 bytes, 2 slot accesses)
-inline a1::RetVF CalcFootPos(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2, uint64_t io_h8)
+// CalcFootPos (0x13a7298): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf6 h8, out vf4 vf5 vf6 vf7 h2, frame 16 bytes, 2 slot accesses) // z3: the body is z2::CalcFootPos (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF CalcFootPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2, uint64_t io_h8)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    uint64_t h2 = io_h2;
-    uint64_t h8 = io_h8;
-    uint8_t a2fr[16];
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::sub(vf4, vf5); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    a2::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf6));
-    vf4 = a4v::castsi128_ps(a2::frLd<a4::q128>(a2fr, 0));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a3, 0)));
-    { a4::vec4 res = a4v::mul(vf4, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<1>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<2>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf5)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(a3, 0)));
-    { a4::vec4 res = a4v::mul(vf4, vf4); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<1>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<2>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf5)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = (-(float)(f0));
-    f0 = a1f::div(fcr31, f0, f1);
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(a3, 0)));
-    t0 = a1_bits(f0);
-    vf5 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    { a4::vec4 res = a4v::mul(vf4, a4v::bcast<0>(vf5)); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 0>(vf6, vf7); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf5));
-    { io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CalcFootPos(rt, a0, a1, a2, a3, io_vf4, io_vf5, io_vf6, io_vf7, io_h2, io_h8);
+    const z2::RetVF r = z2::CalcFootPos(a0, a1, a2, a3, io_vf4, io_vf5, io_vf6, io_vf7, io_h2, io_h8);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// CalcDistancePointAnd2Point (0x13a7318): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf6 vstat h8, out vf4 vf5 vf6 vf7 vq vstat h2)
-inline a1::RetVF CalcDistancePointAnd2Point(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h8)
+// CalcDistancePointAnd2Point (0x13a7318): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf6 vstat h8, out vf4 vf5 vf6 vf7 vq vstat h2) // z3: the body is z2::CalcDistancePointAnd2Point (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF CalcDistancePointAnd2Point(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h8)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t t0 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h8 = io_h8;
-    sp = sp - 0x30u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::sub(vf4, vf5); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf6));
-    v1 = sp + 0x20u;
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::sub(vf4, vf5); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf6));
-    a0 = sp + 0x20u;
-    v1 = sp + 0x10u;
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::mul(vf4, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<1>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<2>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf5)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::mul(vf4, vf4); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<1>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<2>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf5)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f3, &bits, sizeof(bits)); }
-    f1 = (-(float)(f1));
-    at = 0xBF800000u;
-    f0 = a1_flt(at);
-    { uint32_t bits = 0u; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f3 = a1f::div(fcr31, f1, f3);
-    fcr31 = (a1f::lt(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) goto L_13a73fc;
-    at = 0x3F800000u;
-    f1 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) goto L_13a73fc;
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    t0 = a1_bits(f3);
-    vf5 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    { a4::vec4 res = a4v::mul(vf4, a4v::bcast<0>(vf5)); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 0>(vf6, vf7); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    vf4 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::mul(vf4, vf4); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<1>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf5, a4v::bcast<2>(vf5)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    { float ft = a4v::cvtss_f32(a4v::bcast<0>(vf5)); vq = a4v::sqrt(vstat, ft); }
-    { a4::vec4 res = a4v::addK<1, 0>(vf0, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf5)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-L_13a73fc:;
-    { sp = sp + 0x30u; io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vq = vq; io_vstat = vstat; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CalcDistancePointAnd2Point(rt, a0, a1, a2, sp, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vq, io_vstat, io_h2, io_h8);
+    const z2::RetVF r = z2::CalcDistancePointAnd2Point(a0, a1, a2, sp, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vq, io_vstat, io_h2, io_h8);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // SCRFuncNargaPlayerStop (0x13a8970): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -7793,14 +5047,12 @@ inline float get_hope_pitch_nico_sight_on(uint8_t *, [[maybe_unused]] PS2Runtime
     return z2::get_hope_pitch_nico_sight_on(z2::S7893{a0});
 }
 
-// get_snipe_position_nico_sight_on (0x13aa488): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t get_snipe_position_nico_sight_on(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
+// get_snipe_position_nico_sight_on (0x13aa488): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::get_snipe_position_nico_sight_on (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t get_snipe_position_nico_sight_on(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 448))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 0), a4::mk128(h2, v0)); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_snipe_position_nico_sight_on(rt, a0, a1, io_h2);
+    return z2::get_snipe_position_nico_sight_on(a0, a1, io_h2);
 }
 
 // player_AutoHorseCtrlOff (0x13b5360): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::player_AutoHorseCtrlOff (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -7890,199 +5142,13 @@ inline a1::RetVF AI_UpdateVelocityXYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return a1::RetVF{r.v0, r.f0};
 }
 
-// AI_CheckNoAngleVec (0x13d2de8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2)
-inline a1::RetVF AI_CheckNoAngleVec(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2)
+// AI_CheckNoAngleVec (0x13d2de8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2) // z3: the body is z2::AI_CheckNoAngleVec (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF AI_CheckNoAngleVec(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    f0 = a1_flt(0u);
-    f1 = a1_flt(A1_R32(a0));
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; sp = sp - 0x20u; if (c) goto L_13d2e20; }
-    at = 0xB8D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { f1 = a1_flt(A1_R32B(a0, 4)); goto L_13d2e3c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13d2edc;
-L_13d2e20:;
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_13d2edc; }
-    f1 = a1_flt(A1_R32B(a0, 4));
-L_13d2e3c:;
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_13d2e70;
-    at = 0xB8D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { f1 = a1_flt(A1_R32B(a0, 8)); goto L_13d2e8c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13d2edc;
-L_13d2e70:;
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_13d2edc; }
-    f1 = a1_flt(A1_R32B(a0, 8));
-L_13d2e8c:;
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_13d2ec0;
-    at = 0xB8D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_13d2edc; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13d2edc;
-L_13d2ec0:;
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); goto L_13d2edc; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13d2edc:;
-    if ((int64_t)v0 == 0) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_13d30e0; }
-    f1 = a1_flt(A1_R32(a1));
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_13d2f18;
-    at = 0xB8D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { f1 = a1_flt(A1_R32B(a1, 4)); goto L_13d2f34; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13d2fd4;
-L_13d2f18:;
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_13d2fd4; }
-    f1 = a1_flt(A1_R32B(a1, 4));
-L_13d2f34:;
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_13d2f68;
-    at = 0xB8D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { f1 = a1_flt(A1_R32B(a1, 8)); goto L_13d2f84; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13d2fd4;
-L_13d2f68:;
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_13d2fd4; }
-    f1 = a1_flt(A1_R32B(a1, 8));
-L_13d2f84:;
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_13d2fb8;
-    at = 0xB8D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_13d2fd4; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13d2fd4;
-L_13d2fb8:;
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); goto L_13d2fd4; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13d2fd4:;
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_13d30e0; }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    v1 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = a1_flt(0u);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_13d30a0;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    at = 0xBF7F0000u;
-    at = at | 0xBE76u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_13d30e0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13d30e0;
-L_13d30a0:;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    at = 0x3F7F0000u;
-    at = at | 0xBE76u;
-    f0 = a1_flt(at);
-    fcr31 = (a1f::lt(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); goto L_13d30e0; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13d30e0:;
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::AI_CheckNoAngleVec(rt, a0, a1, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
+    const z2::RetVF r = z2::AI_CheckNoAngleVec(z2::S8049{a0}, z2::S1714{a1}, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // AI_UpdateVelocity2 (0x13d3e00): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::AI_UpdateVelocity2 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -8100,57 +5166,13 @@ inline float AI_GetVelocity2(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f
     return z2::AI_GetVelocity2(f12, f13, f14, f15, xo);
 }
 
-// AI_GetLengthSquarePerpendicular (0x13d4c48): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2)
-inline a1::RetVF AI_GetLengthSquarePerpendicular(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// AI_GetLengthSquarePerpendicular (0x13d4c48): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::AI_GetLengthSquarePerpendicular (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF AI_GetLengthSquarePerpendicular(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x20u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a2, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    v1 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v1, 0), a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::mul(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f2, &bits, sizeof(bits)); }
-    vf7 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::mul(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f0 = a1f::mul(f0, f0);
-    f0 = a1f::div(fcr31, f0, f1);
-    f0 = a1f::sub(f2, f0);
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::AI_GetLengthSquarePerpendicular(rt, a0, a1, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::AI_GetLengthSquarePerpendicular(a0, a1, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // AI_DebugDir (0x13d5940): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -8381,50 +5403,12 @@ inline void lizard_berry(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
-// getSObjNodeBySubObj (0x13f0dd8): typed by tools/typed_lift2.py (round A6; loop leaf, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0 xo[3]=t1 xo[4]=t2 xo[5]=t3; VU0 in h2, out h3)
-inline uint32_t getSObjNodeBySubObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t &io_h3, uint64_t *xo = nullptr)
+// getSObjNodeBySubObj (0x13f0dd8): typed by tools/typed_lift2.py (round A6; loop leaf, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0 xo[3]=t1 xo[4]=t2 xo[5]=t3; VU0 in h2, out h3) // z3: the body is z2::getSObjNodeBySubObj (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t getSObjNodeBySubObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t &io_h3, uint64_t *xo = nullptr)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint32_t t0 = 0;
-    uint64_t t1 = 0;
-    uint32_t t2 = 0;
-    uint32_t t3 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    bool a3xw0 = false;
-    bool a3xw2 = false;
-    (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    t3 = 0x11F0000u;
-    t2 = 0x11F0000u;
-    v0 = t2 + 0x7B30u;
-L_13f0de8:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(t3, 29008))));
-    if (t1 != 0) do { const a4::q128 _v = (a4::mk128(h2, a1_sx64(v0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    (v0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v1, 2512))));
-    { const bool c = (int32_t)v0 <= 0; a3 = 0u; if (c) goto L_13f0e34; }
-    t0 = v0; a3xw2 = true;
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v1, 596)))); a3xw0 = true;
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v1, 592))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a2, 0))));
-L_13f0e10:;
-    a2 = a2 + 0x60u; a3xw0 = true;
-    v0 = a1;
-    { const bool c = (int64_t)a0 == (int64_t)v1; a1 = a1 + 0x60u; if (c) goto L_13f0e48; }
-    a3 = a3 + 1u;
-    v0 = (int32_t)a3 < (int32_t)t0 ? 1u : 0u;
-    if (v0 != 0) { (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a2, 0)))); { A3_BACK(); goto L_13f0e10; } }
-L_13f0e34:;
-    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t1, 1))));
-    (v0 = (uint32_t)(((int64_t)(int64_t)RC_U64X(t1) < (int64_t)(int32_t)2) ? 1 : 0));
-    if (v0 != 0) { v0 = t2 + 0x7B30u; { A3_BACK(); goto L_13f0de8; } }
-    v0 = 0u;
-L_13f0e48:;
-    { if (xo) { if (a3xw0) xo[0] = a1_sx64(a2); xo[1] = a1_sx64(a3); if (a3xw2) xo[2] = a1_sx64(t0); xo[3] = t1; xo[4] = a1_sx64(t2); xo[5] = a1_sx64(t3); } io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::getSObjNodeBySubObj(rt, a0, io_h2, io_h3, xo);
+    return z2::getSObjNodeBySubObj(a0, io_h2, io_h3, xo);
 }
 
 // setSObjNodeLock (0x13f0e50): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::setSObjNodeLock (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -8656,26 +5640,12 @@ inline uint64_t CloseTimeAttackMenu(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::CloseTimeAttackMenu(a0);
 }
 
-// getWeaponName (0x1407320): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h5)
-inline uint32_t getWeaponName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h5)
+// getWeaponName (0x1407320): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h5) // z3: the body is z2::getWeaponName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t getWeaponName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h5)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h5 = io_h5;
-    { const uint32_t _dynInsn = A1_R32(0x1407320u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1407324u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1407328u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32(v1, _dynSimm))))); }
-    v1 = a0 << 3;
-    { const uint32_t _dynInsn = A1_R32(0x1407330u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, _dynSimm)))); }
-    v1 = v1 - a0;
-    v0 = v0 ^ a1;
-    v1 = v1 << 2;
-    if (a1_sx64(v0) == 0) do { const a4::q128 _v = (a4v::setzero_si128()); h5 = a4::hi64(_v); a1 = (uint32_t)a4::lo64(_v); } while (0);
-    v0 = A1_R32B(a1, 16);
-    v1 = v1 + v0;
-    { v0 = A1_R32(v1); io_h5 = h5; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::getWeaponName(rt, a0, io_h5);
+    return z2::getWeaponName(a0, io_h5);
 }
 
 // deleteSavePoint (0x140ae20): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -9015,44 +5985,21 @@ inline uint32_t set_debug_camera_move_diff(uint8_t *, [[maybe_unused]] PS2Runtim
     return z2::set_debug_camera_move_diff(f12, f13);
 }
 
-// constructor_mode_common_camera_data (0x1424be8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h3)
-inline a1::RetVF constructor_mode_common_camera_data(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h3)
+// constructor_mode_common_camera_data (0x1424be8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2 h3) // z3: the body is z2::constructor_mode_common_camera_data (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF constructor_mode_common_camera_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h3)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    { const uint32_t _dynInsn = A1_R32(0x1424BE8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1424BECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1424BF0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, _dynSimm)))); }
-    { const uint32_t _dynInsn = A1_R32(0x1424BF4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, _dynSimm)))); }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    f1 = a1_flt(0u);
-    A4_W128(ADD32(a0, 0), a4::mk128(h2, v0));
-    at = 0x40900000u;
-    f0 = a1_flt(at);
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 16), a4::mk128(h2, v0));
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A1_W32B(a0, 56, a1_bits(f0));
-    A4_W128(ADD32(a0, 32), a4::mk128(h3, v1));
-    A1_W32B(a0, 48, a1_bits(f1));
-    { A1_W32B(a0, 52, a1_bits(f1)); io_h2 = h2; io_h3 = h3; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::constructor_mode_common_camera_data(rt, a0, io_h2, io_h3);
+    const z2::RetVF r = z2::constructor_mode_common_camera_data(z2::S8847{a0}, io_h2, io_h3);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// get_look_at_position_game_camera (0x1424f68): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t get_look_at_position_game_camera(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
+// get_look_at_position_game_camera (0x1424f68): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::get_look_at_position_game_camera (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t get_look_at_position_game_camera(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 5088))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 0), a4::mk128(h2, v0)); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_look_at_position_game_camera(rt, a0, a1, io_h2);
+    return z2::get_look_at_position_game_camera(a0, a1, io_h2);
 }
 
 // jack_game_camera (0x1424f78): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::jack_game_camera (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -9080,23 +6027,12 @@ inline void begin_check_and_boot_boss_subjective_camera_lws_animation(uint8_t *r
     __builtin_unreachable();
 }
 
-// get_object_interest_position_game_camera (0x14253b0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint32_t get_object_interest_position_game_camera(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h3)
+// get_object_interest_position_game_camera (0x14253b0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::get_object_interest_position_game_camera (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t get_object_interest_position_game_camera(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h3 = io_h3;
-    v0 = A1_R32B(a1, 4960);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 5))));
-    if ((int64_t)(int32_t)v0 != (int64_t)v1) goto L_14253e0;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a1, 12288))));
-    v0 = 1u;
-    if ((int64_t)v1 != (int64_t)(int32_t)v0) goto L_14253e0;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 12368))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 0), a4::mk128(h3, v1)); io_h3 = h3; return v0; }
-L_14253e0:;
-    { v0 = 0u; io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_object_interest_position_game_camera(rt, a0, a1, io_h3);
+    return z2::get_object_interest_position_game_camera(a0, z2::S8867{a1}, io_h3);
 }
 
 // get_cur_base_mode_condition_game_camera_param_manager (0x142c108): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::get_cur_base_mode_condition_game_camera_param_manager (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -9142,30 +6078,12 @@ inline uint32_t getLastAttainUpdate(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::getLastAttainUpdate(z2::S9063{a0});
 }
 
-// forceAddPassageWork (0x14338a0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint32_t forceAddPassageWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t t1, uint64_t &io_h3)
+// forceAddPassageWork (0x14338a0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::forceAddPassageWork (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t forceAddPassageWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t t1, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t t2 = 0;
-    uint64_t h3 = io_h3;
-    (v0 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)t1, 5))));
-    (t1 = (uint64_t)(((int64_t)(int64_t)t1 < (int64_t)(int32_t)20) ? 1 : 0));
-    a0 = a0 + v0;
-    { const bool c = (int64_t)t1 == 0; t2 = a0 + 0x100u; if (c) goto L_14338e0; }
-    do { const a4::q128 _v = (A4_R128(ADD32(a3, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a0 = 1u;
-    v0 = 1u;
-    A1_W16B(t2, 26, (uint16_t)a0);
-    A4_W128(ADD32(t2, 0), a4::mk128(h3, v1));
-    A1_W16B(t2, 20, (uint16_t)a1);
-    A1_W32B(t2, 28, a2);
-    A1_W16B(t2, 22, (uint16_t)t0);
-    A1_W32B(t2, 16, 0u);
-    { A1_W16B(t2, 24, (uint16_t)0u); io_h3 = h3; return v0; }
-L_14338e0:;
-    { v0 = 0u; io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::forceAddPassageWork(rt, a0, a1, a2, a3, t0, t1, io_h3);
+    return z2::forceAddPassageWork(a0, a1, a2, a3, t0, t1, io_h3);
 }
 
 // getUserPathExMode (0x14359e0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getUserPathExMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -9205,14 +6123,12 @@ inline void deleteBirdCtrlWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
-// getLandMotionOffset (0x143d558): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t getLandMotionOffset(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
+// getLandMotionOffset (0x143d558): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::getLandMotionOffset (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t getLandMotionOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (A4_R128(ADD32(a0, 240))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { A4_W128(ADD32(a1, 0), a4::mk128(h2, v0)); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::getLandMotionOffset(rt, a0, a1, io_h2);
+    return z2::getLandMotionOffset(a0, a1, io_h2);
 }
 
 // setRouteAttackBirdCtrlWork (0x143d5b8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::setRouteAttackBirdCtrlWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -9221,42 +6137,13 @@ inline uint32_t setRouteAttackBirdCtrlWork(uint8_t *, [[maybe_unused]] PS2Runtim
     return z2::setRouteAttackBirdCtrlWork(z2::S9191{a0});
 }
 
-// gamecore_sub_0143D690 (0x143d690): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in h2, out vf5 vf6 h2, frame 16 bytes, 4 slot accesses)
-inline a1::RetVF gamecore_sub_0143D690(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2)
+// gamecore_sub_0143D690 (0x143d690): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in h2, out vf5 vf6 h2, frame 16 bytes, 4 slot accesses) // z3: the body is z2::gamecore_sub_0143D690 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF gamecore_sub_0143D690(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[16];
-    v1 = A1_R32B(a0, 204);
-    f0 = a1_flt(A1_R32B(v1, 404));
-    f0 = (-(float)(f0));
-    { uint32_t bits; std::memcpy(&bits, &f0, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a1, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    a2::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    f1 = a1_flt(a2::frLd<uint32_t>(a2fr, 4));
-    a0 = a0 + 0x130u;
-    f0 = a1_flt(A1_R32B(v1, 408));
-    f1 = a1f::add(f1, f0);
-    a2::frSt<uint32_t>(a2fr, 4, a1_bits(f1));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    vf6 = a4v::castsi128_ps(a2::frLd<a4::q128>(a2fr, 0));
-    { a4::vec4 res = a4v::add(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a2, 0), a4v::castps_si128(vf5));
-    at = 0x3F800000u;
-    f0 = a1_flt(at);
-    A1_W32B(a2, 12, a1_bits(f0));
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(v1, 352), a4::mk128(h2, v0));
-    { io_vf5 = vf5; io_vf6 = vf6; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_0143D690(rt, a0, a1, a2, io_vf5, io_vf6, io_h2);
+    const z2::RetVF r = z2::gamecore_sub_0143D690(a0, a1, a2, io_vf5, io_vf6, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // deleteFastLegCtrlWork (0x1440ee8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -9278,17 +6165,12 @@ inline uint32_t chkGazeTool(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::chkGazeTool();
 }
 
-// getGazeToolPos (0x1441a78): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3)
-inline uint32_t getGazeToolPos(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h3)
+// getGazeToolPos (0x1441a78): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h3) // z3: the body is z2::getGazeToolPos (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t getGazeToolPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h3 = io_h3;
-    v0 = 0x1200000u;
-    v0 = v0 + 0x1330u;
-    do { const a4::q128 _v = (A4_R128(ADD32(v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 0), a4::mk128(h3, v1)); io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::getGazeToolPos(rt, a0, io_h3);
+    return z2::getGazeToolPos(a0, io_h3);
 }
 
 // deleteHorseCtrlWork (0x14444c8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -9325,146 +6207,22 @@ inline a1::RetVF chkMoveAngle2(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float
     return a1::RetVF{r.v0, r.f0};
 }
 
-// chkLeftPointForLineXZ (0x14466d8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2 h3 h7)
-inline a1::RetVF chkLeftPointForLineXZ(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h7)
+// chkLeftPointForLineXZ (0x14466d8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2 h3 h7) // z3: the body is z2::chkLeftPointForLineXZ (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF chkLeftPointForLineXZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h7)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h7 = io_h7;
-    do { const a4::q128 _v = (A4_R128(ADD32(a0, 0))); h7 = a4::hi64(_v); std::memcpy(&a3, &_v, 8); } while (0);
-    sp = sp - 0x40u;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    a0 = sp + 0x20u;
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32(sp, 0), a4::mk128(h7, a3));
-    A4_W128(ADD32(sp, 16), a4::mk128(h2, v0));
-    A4_W128(ADD32(sp, 32), a4::mk128(h3, v1));
-    A1_W32B(sp, 4, 0u);
-    A1_W32B(sp, 20, 0u);
-    A1_W32B(sp, 36, 0u);
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf5));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 48))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf7));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf5));
-    f1 = a1_flt(A1_R32B(sp, 32));
-    { uint32_t bits = A1_R32B(sp, 56); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = a1_flt(A1_R32B(sp, 40));
-    { uint32_t bits = A1_R32B(sp, 48); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    f1 = a1f::mul(f1, f2);
-    f4 = a1_flt(0u);
-    f0 = a1f::mul(f0, f3);
-    f1 = a1f::subFinite(f1, f0);
-    fcr31 = (a1f::le(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1446794; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1446794:;
-    { sp = sp + 0x40u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; io_h3 = h3; io_h7 = h7; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::chkLeftPointForLineXZ(rt, a0, a1, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, io_h3, io_h7);
+    const z2::RetVF r = z2::chkLeftPointForLineXZ(a0, a1, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, io_h3, io_h7);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// chkUpPointForLineYZ (0x14467a0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2 h3 h7)
-inline a1::RetVF chkUpPointForLineYZ(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h7)
+// chkUpPointForLineYZ (0x14467a0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2 h3 h7) // z3: the body is z2::chkUpPointForLineYZ (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF chkUpPointForLineYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h7)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h7 = io_h7;
-    do { const a4::q128 _v = (A4_R128(ADD32(a0, 0))); h7 = a4::hi64(_v); std::memcpy(&a3, &_v, 8); } while (0);
-    sp = sp - 0x40u;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    a0 = sp + 0x20u;
-    do { const a4::q128 _v = (A4_R128(ADD32(a2, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32(sp, 0), a4::mk128(h7, a3));
-    A4_W128(ADD32(sp, 16), a4::mk128(h2, v0));
-    A4_W128(ADD32(sp, 32), a4::mk128(h3, v1));
-    A1_W32(sp, 0u);
-    A1_W32B(sp, 16, 0u);
-    A1_W32B(sp, 32, 0u);
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(a0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(a0, 0), a4v::castps_si128(vf5));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 48))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v1, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf7));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf5));
-    f1 = a1_flt(A1_R32B(sp, 36));
-    { uint32_t bits = A1_R32B(sp, 56); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = a1_flt(A1_R32B(sp, 40));
-    { uint32_t bits = A1_R32B(sp, 52); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
-    f1 = a1f::mul(f1, f2);
-    f4 = a1_flt(0u);
-    f0 = a1f::mul(f0, f3);
-    f1 = a1f::subFinite(f1, f0);
-    fcr31 = (a1f::le(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_144685c; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_144685c:;
-    { sp = sp + 0x40u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; io_h3 = h3; io_h7 = h7; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::chkUpPointForLineYZ(rt, a0, a1, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, io_h3, io_h7);
+    const z2::RetVF r = z2::chkUpPointForLineYZ(a0, a1, a2, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, io_h3, io_h7);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // setAttainMotScaleSlowLegCtrlWork (0x1449830): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::setAttainMotScaleSlowLegCtrlWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -9537,51 +6295,20 @@ inline uint32_t pauseEventDemoManger(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::pauseEventDemoManger(a0, xo);
 }
 
-// forceSetPerceptionWork (0x145ca68): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=f0 xo[1]=v0; VU0 in -, out h2)
-inline void forceSetPerceptionWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint64_t &io_h2, uint64_t *xo = nullptr)
+// forceSetPerceptionWork (0x145ca68): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=f0 xo[1]=v0; VU0 in -, out h2) // z3: the body is z2::forceSetPerceptionWork (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void forceSetPerceptionWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a2 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    a2 = A1_R32B(a1, 64);
-    if (a2 == 0) goto L_145caa4;
-    a0 = A1_R32B(a1, 76);
-    v1 = A1_R32B(a0, 308);
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); a3xw1 = true;
-    A4_W128(ADD32(a1, 0), a4::mk128(h2, v0));
-    v1 = A1_R32B(a0, 308);
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); a3xw1 = true;
-    A4_W128(ADD32(a1, 16), a4::mk128(h2, v0));
-    f0 = a1_flt(A1_R32B(a2, 24)); a3xw0 = true;
-    A1_W32B(a1, 32, 0u);
-    f0 = (-(float)(f0)); a3xw0 = true;
-    A1_W32B(a1, 36, 0u);
-    A1_W32B(a1, 40, a1_bits(f0));
-L_145caa4:;
-    { if (xo) { if (a3xw0) xo[0] = a1_bits(f0); if (a3xw1) xo[1] = v0; } io_h2 = h2; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::forceSetPerceptionWork(rt, a1, io_h2, xo);
+    z2::forceSetPerceptionWork(z2::S9399{a1}, io_h2, xo);
 }
 
-// forceRenewLastPosPerceptionWork (0x145cab0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t forceRenewLastPosPerceptionWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint64_t &io_h2)
+// forceRenewLastPosPerceptionWork (0x145cab0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::forceRenewLastPosPerceptionWork (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t forceRenewLastPosPerceptionWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint64_t h2 = io_h2;
-    a0 = A1_R32B(a1, 76);
-    v1 = A1_R32B(a0, 308);
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a1, 0), a4::mk128(h2, v0));
-    v1 = A1_R32B(a0, 308);
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { A4_W128(ADD32(a1, 16), a4::mk128(h2, v0)); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::forceRenewLastPosPerceptionWork(rt, a1, io_h2);
+    return z2::forceRenewLastPosPerceptionWork(z2::S9400{a1}, io_h2);
 }
 
 // nico_BeardTest (0x145f118): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -9591,33 +6318,20 @@ inline void nico_BeardTest(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
-// setGazeDirGazeIKWork (0x14617d0): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=v0; VU0 in -, out h2)
-inline void setGazeDirGazeIKWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2, uint64_t *xo = nullptr)
+// setGazeDirGazeIKWork (0x14617d0): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=v0; VU0 in -, out h2) // z3: the body is z2::setGazeDirGazeIKWork (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void setGazeDirGazeIKWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw0 = false;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B(a0, 4364))));
-    if (v1 == 0) goto L_14617e4;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); a3xw0 = true;
-    A4_W128(ADD32(v1, 80), a4::mk128(h2, v0));
-L_14617e4:;
-    { if (xo) { if (a3xw0) xo[0] = v0; } io_h2 = h2; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::setGazeDirGazeIKWork(rt, a0, a1, io_h2, xo);
+    z2::setGazeDirGazeIKWork(z2::S9421{a0}, a1, io_h2, xo);
 }
 
-// setWormIKAttainXVector (0x1464828): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2)
-inline uint64_t setWormIKAttainXVector(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
+// setWormIKAttainXVector (0x1464828): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::setWormIKAttainXVector (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t setWormIKAttainXVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t h2 = io_h2;
-    v1 = 1u;
-    A1_W32B(a0, 2560, v1);
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { A4_W128(ADD32(a0, 2576), a4::mk128(h2, v0)); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::setWormIKAttainXVector(rt, a0, a1, io_h2);
+    return z2::setWormIKAttainXVector(z2::S9458{a0}, a1, io_h2);
 }
 
 // SCRFuncSoundSetDepth (0x1464cb0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -10022,140 +6736,36 @@ L_1b9c28:;
     __builtin_unreachable();
 }
 
-// iosFvecToICol (0x1ba3e0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf6, out vf5 vf6)
-inline uint32_t iosFvecToICol(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
+// iosFvecToICol (0x1ba3e0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf6, out vf5 vf6) // z3: the body is z2::iosFvecToICol (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t iosFvecToICol(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    sp = sp - 0x20u;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL)); A3_CHARGE(); iosFTOI0Vector(ram, rt, (uint32_t)a0, a1, vf5, vf6); }
-    v1 = A1_R8(sp);
-    (a0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B(sp, 4)));
-    a1 = A1_R8B(sp, 8);
-    v0 = A1_R8B(sp, 12);
-    A1_W8B((uint32_t)s0, 0, (uint8_t)v1);
-    A1_W8B((uint32_t)s0, 3, (uint8_t)v0);
-    A1_W8B((uint32_t)s0, 1, (uint8_t)(uint32_t)a0);
-    A1_W8B((uint32_t)s0, 2, (uint8_t)a1);
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::iosFvecToICol(rt, a0, a1, sp, io_vf5, io_vf6);
+    return z2::iosFvecToICol(a0, a1, sp, io_vf5, io_vf6);
 }
 
-// PushQuaternion (0x1bbb48): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a0 xo[1]=a1; VU0 in vf0, out h2, frame 16 bytes, 0 slot accesses)
-inline uint64_t PushQuaternion(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, uint64_t &io_h2, uint64_t *xo = nullptr)
+// PushQuaternion (0x1bbb48): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a0 xo[1]=a1; VU0 in vf0, out h2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::PushQuaternion (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t PushQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    uint32_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
-    (s0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 3936))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 0))));
-    if ((int32_t)v0 >= 0) goto L_1bbb70;
-    { A3_CHARGE(); v0 = a1_sx64(InitQuaternionDrive(ram, rt, vf0)); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 0))));
-L_1bbb70:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 1))));
-    (v1 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v0) < (int64_t)(int32_t)64) ? 1 : 0));
-    { const bool c = (int64_t)v1 != 0; A1_W32B(s0, 0, (uint32_t)v0); if (c) goto L_1bbb88; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 63))));
-    A1_W32B(s0, 0, (uint32_t)v0);
-L_1bbb88:;
-    a0 = A1_R32(s0);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32 << 16))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, 10944))));
-    a0 = a0 << 4;
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v1, a0))));
-    (a0 = (uint32_t)((int32_t)((int32_t)ADD32(a0, (uint32_t)v1))));
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 4294967280))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a0, 0), a4::mk128(h2, v0));
-    { if (xo) { xo[0] = a1_sx64(a0); xo[1] = a1_sx64(a1); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::PushQuaternion(rt, io_vf0, io_h2, xo);
+    return z2::PushQuaternion(io_vf0, io_h2, xo);
 }
 
-// PushQuaternionWithNoCopy (0x1bbbb8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0, out -, frame 16 bytes, 0 slot accesses)
-inline uint32_t PushQuaternionWithNoCopy(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0)
+// PushQuaternionWithNoCopy (0x1bbbb8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::PushQuaternionWithNoCopy (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t PushQuaternionWithNoCopy(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    v0 = 0x1E0000u;
-    s0 = v0 + 0xF60u;
-    v0 = A1_R32(s0);
-    if ((int32_t)v0 >= 0) goto L_1bbbe0;
-    { A3_CHARGE(); v0 = InitQuaternionDrive(ram, rt, vf0); }
-    v0 = A1_R32(s0);
-L_1bbbe0:;
-    v0 = v0 + 1u;
-    (v1 = (uint64_t)(((int64_t)(int64_t)a1_sx64(v0) < (int64_t)(int32_t)64) ? 1 : 0));
-    { const bool c = (int64_t)v1 != 0; A1_W32(s0, v0); if (c) goto L_1bbbf8; }
-    v0 = 0x3Fu;
-    A1_W32(s0, v0);
-L_1bbbf8:;
-    { return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::PushQuaternionWithNoCopy(rt, io_vf0);
+    return z2::PushQuaternionWithNoCopy(io_vf0);
 }
 
-// MultiMatrixByQuaternion (0x1bbef8): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf1 vf2 vf3 vf4 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf1 vf2 vf3 vf4 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc)
-inline uint64_t MultiMatrixByQuaternion(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
+// MultiMatrixByQuaternion (0x1bbef8): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf1 vf2 vf3 vf4 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf1 vf2 vf3 vf4 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::MultiMatrixByQuaternion (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t MultiMatrixByQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
 {
-    uint64_t v0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf1 = io_vf1;
-    a4::vec4 vf2 = io_vf2;
-    a4::vec4 vf3 = io_vf3;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    sp = sp - 0x50u;
-    (v0 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf12 = a4v::blendv_ps(vf12, res, a4v::castsi128_ps(mask)); }
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<0, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf11 = a4v::blendv_ps(vf11, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf11, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf11, vf10); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf10, vf10); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf13, vf13); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf13, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf17 = a4v::blendv_ps(vf17, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf15, vf15); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf12, vf17); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blend(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, -1, 0); vf17 = a4v::blendv_ps(vf17, vf14, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf14 = a4v::blendv_ps(vf14, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf16 = a4v::blendv_ps(vf16, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf15 = a4v::blendv_ps(vf15, vf17, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf14 = a4v::blendv_ps(vf14, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf15 = a4v::blendv_ps(vf15, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf16 = a4v::blendv_ps(vf16, vf17, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf14));
-    A4_W128(ADD32((uint32_t)v0, 16), a4v::castps_si128(vf15));
-    A4_W128(ADD32((uint32_t)v0, 32), a4v::castps_si128(vf16));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 48))));
-    A4_W128(ADD32((uint32_t)v0, 0), a4v::castps_si128(vf0));
-    { (a0 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL)); A3_CHARGE(); iosMulCurrentMatrixR(ram, rt, (uint32_t)a0, vf1, vf2, vf3, vf4, vf14, vf15, vf16, vf17, vacc); }
-    { sp = sp + 0x50u; io_vf1 = vf1; io_vf2 = vf2; io_vf3 = vf3; io_vf4 = vf4; io_vf10 = vf10; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::MultiMatrixByQuaternion(rt, a0, sp, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
+    return z2::MultiMatrixByQuaternion(a0, sp, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
 }
 
 // iosConvertStringSJIStoEUC (0x1c8d88): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h5 h6 h7, out h2 h8 h9 h10, frame 48 bytes, 3 slot accesses)
@@ -10386,159 +6996,20 @@ L_1c90a4:;
     __builtin_unreachable();
 }
 
-// iosGetFontDataWithEUC (0x1c9320): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h2 h5, out h6)
-inline uint64_t iosGetFontDataWithEUC(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t io_h2, uint64_t io_h5, uint64_t &io_h6)
+// iosGetFontDataWithEUC (0x1c9320): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h2 h5, out h6) // z3: the body is z2::iosGetFontDataWithEUC (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t iosGetFontDataWithEUC(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t io_h2, uint64_t io_h5, uint64_t &io_h6)
 {
-    uint64_t at = 0;
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    uint64_t h6 = io_h6;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967264))));
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(kernel_sub_001C8B98(ram, rt, (uint32_t)a0)); }
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)s0, 5))));
-    (v1 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, 8))));
-    (a3 = (uint64_t)(v0 & (uint64_t)(uint16_t)255));
-    (a2 = (uint64_t)(RC_U64X(v1) & (uint64_t)(uint16_t)255));
-    (t0 = (uint64_t)((int64_t)(int64_t)RC_U64X(a3) + (int64_t)(int32_t)4294967232));
-    (a1 = (uint64_t)((int64_t)(int64_t)RC_U64X(a2) + (int64_t)(int32_t)4294967167));
-    (v1 = (uint64_t)((int64_t)(int64_t)RC_U64X(a2) + (int64_t)(int32_t)4294967072));
-    (v1 = (uint64_t)(((uint64_t)v1 < (uint64_t)(int64_t)(int32_t)16) ? 1 : 0));
-    (v0 = (uint64_t)((int64_t)(int64_t)RC_U64X(a2) + (int64_t)(int32_t)4294967103));
-    (a0 = (uint64_t)(((uint64_t)a1 < (uint64_t)(int64_t)(int32_t)31) ? 1 : 0));
-    if (RC_U64X(v1) != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h6 = a4::hi64(_v); std::memcpy(&a2, &_v, 8); } while (0);
-    (a0 = (uint64_t)(RC_U64X(a0) ^ (uint64_t)(uint16_t)0));
-    (v0 = (uint64_t)((int64_t)(int64_t)RC_U64X(a3) + (int64_t)(int32_t)4294967168));
-    if (RC_U64X(a0) != 0) do { const a4::q128 _v = (a4::mk128(h5, a1)); h6 = a4::hi64(_v); std::memcpy(&a2, &_v, 8); } while (0);
-    (v1 = (uint64_t)(((uint64_t)t0 < (uint64_t)(int64_t)(int32_t)63) ? 1 : 0));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)39 << 16))));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)at, 2680))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)at, (uint32_t)s0))));
-    (v0 = (uint64_t)(((uint64_t)v0 < (uint64_t)(int64_t)(int32_t)31) ? 1 : 0));
-    { const bool c = (int64_t)v1 == 0; (a2 = (uint64_t)(a2 << 1)); if (c) goto L_1c93a0; }
-    (a3 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    goto L_1c93c4;
-L_1c93a0:;
-    { const bool c = (int64_t)v0 == 0; (v1 = (uint64_t)((int64_t)(int64_t)a3 + (int64_t)(int32_t)4294967137)); if (c) goto L_1c93b0; }
-    (a3 = (uint64_t)((int64_t)(int64_t)a3 + (int64_t)(int32_t)4294967231));
-    goto L_1c93c4;
-L_1c93b0:;
-    (v0 = (uint64_t)(((uint64_t)v1 < (uint64_t)(int64_t)(int32_t)94) ? 1 : 0));
-    if ((int64_t)v0 == 0) { (v1 = (uint64_t)((int64_t)(int64_t)a2 + (int64_t)(int32_t)1)); goto L_1c93c8; }
-    (a3 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-    (a2 = (uint64_t)((int64_t)(int64_t)a2 + (int64_t)(int32_t)1));
-L_1c93c4:;
-    (v1 = (uint64_t)((int64_t)(int64_t)a2 + (int64_t)(int32_t)1));
-L_1c93c8:;
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 8))));
-    (v1 = (uint64_t)(v1 << 8));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 20))));
-    (v1 = (uint64_t)((uint64_t)v1 + (uint64_t)a3));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 16))));
-    (v1 = (uint64_t)((int64_t)(int64_t)v1 + (int64_t)(int32_t)8225));
-    (v1 = (uint64_t)(v1 << (32 + 0)));
-    (v1 = (uint64_t)((int64_t)v1 >> (32 + 0)));
-    { int64_t result = (int64_t)(int32_t)a1 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    (a0 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v1, 8))));
-    (v1 = (uint64_t)(v1 & (uint64_t)(uint16_t)255));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a0, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)a0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)v0, (uint32_t)a0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)v1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294964161))));
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)a1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    { const bool c = (int64_t)s1 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, (uint32_t)v0)))); if (c) goto L_1c945c; }
-    { uint32_t addr = ADD32((uint32_t)s0, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (v1 = (uint64_t)((RC_U64X(v1) & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)s0, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (v1 = (uint64_t)((v1 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)s0, 15); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a0 = (uint64_t)((RC_U64X(a0) & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)s0, 8); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a0 = (uint64_t)((a0 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)s0, 23); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a1 = (uint64_t)((RC_U64X(a1) & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)s0, 16); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)s0, 31); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a2 = (uint64_t)((RC_U64X(a2) & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)s0, 24); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a2 = (uint64_t)((a2 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)s1, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = v1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)s1, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = v1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)s1, 15); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = a0; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)s1, 8); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = a0; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)s1, 23); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)s1, 16); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)s1, 31); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = a2; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)s1, 24); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = a2; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); A1_W64(aligned_addr, new_data); }
-L_1c945c:;
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 32)))); io_h6 = h6; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::iosGetFontDataWithEUC(rt, v0, a0, a1, a2, sp, io_h2, io_h5, io_h6);
+    return z2::iosGetFontDataWithEUC(v0, a0, a1, a2, sp, io_h2, io_h5, io_h6);
 }
 
-// iosGetFontIDWithEUC (0x1c9550): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h4 h6, out h7)
-inline uint64_t iosGetFontIDWithEUC(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t sp, uint64_t io_h4, uint64_t io_h6, uint64_t &io_h7)
+// iosGetFontIDWithEUC (0x1c9550): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h4 h6, out h7) // z3: the body is z2::iosGetFontIDWithEUC (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t iosGetFontIDWithEUC(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t sp, uint64_t io_h4, uint64_t io_h6, uint64_t &io_h7)
 {
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t h4 = io_h4;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967280))));
-    { A3_CHARGE(); v0 = a1_sx64(kernel_sub_001C8B98(ram, rt, (uint32_t)a0)); }
-    (v1 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, 8))));
-    (t0 = (uint64_t)(v0 & (uint64_t)(uint16_t)255));
-    (a3 = (uint64_t)(RC_U64X(v1) & (uint64_t)(uint16_t)255));
-    (t1 = (uint64_t)((int64_t)(int64_t)RC_U64X(t0) + (int64_t)(int32_t)4294967232));
-    (a2 = (uint64_t)((int64_t)(int64_t)RC_U64X(a3) + (int64_t)(int32_t)4294967167));
-    (v0 = (uint64_t)((int64_t)(int64_t)RC_U64X(a3) + (int64_t)(int32_t)4294967072));
-    (v0 = (uint64_t)(((uint64_t)v0 < (uint64_t)(int64_t)(int32_t)16) ? 1 : 0));
-    (v1 = (uint64_t)(((uint64_t)a2 < (uint64_t)(int64_t)(int32_t)31) ? 1 : 0));
-    (a0 = (uint64_t)((int64_t)(int64_t)RC_U64X(a3) + (int64_t)(int32_t)4294967103));
-    (v1 = (uint64_t)(RC_U64X(v1) ^ (uint64_t)(uint16_t)0));
-    if (RC_U64X(v0) != 0) do { const a4::q128 _v = (a4::mk128(h4, a0)); h7 = a4::hi64(_v); std::memcpy(&a3, &_v, 8); } while (0);
-    (v0 = (uint64_t)(((uint64_t)t1 < (uint64_t)(int64_t)(int32_t)63) ? 1 : 0));
-    (a1 = (uint64_t)((int64_t)(int64_t)RC_U64X(t0) + (int64_t)(int32_t)4294967168));
-    if (RC_U64X(v1) != 0) do { const a4::q128 _v = (a4::mk128(h6, a2)); h7 = a4::hi64(_v); std::memcpy(&a3, &_v, 8); } while (0);
-    (a1 = (uint64_t)(((uint64_t)a1 < (uint64_t)(int64_t)(int32_t)31) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)(a3 << 1)); if (c) goto L_1c95b0; }
-    (t0 = (uint64_t)((uint64_t)t1 + (uint64_t)0ULL));
-    goto L_1c95d4;
-L_1c95b0:;
-    { const bool c = (int64_t)a1 == 0; (v1 = (uint64_t)((int64_t)(int64_t)t0 + (int64_t)(int32_t)4294967137)); if (c) goto L_1c95c0; }
-    (t0 = (uint64_t)((int64_t)(int64_t)t0 + (int64_t)(int32_t)4294967231));
-    goto L_1c95d4;
-L_1c95c0:;
-    (v0 = (uint64_t)(((uint64_t)v1 < (uint64_t)(int64_t)(int32_t)94) ? 1 : 0));
-    if ((int64_t)v0 == 0) { (v1 = (uint64_t)((int64_t)(int64_t)a3 + (int64_t)(int32_t)1)); goto L_1c95d8; }
-    (t0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-    (a3 = (uint64_t)((int64_t)(int64_t)a3 + (int64_t)(int32_t)1));
-L_1c95d4:;
-    (v1 = (uint64_t)((int64_t)(int64_t)a3 + (int64_t)(int32_t)1));
-L_1c95d8:;
-    (v1 = (uint64_t)(v1 << 8));
-    (v1 = (uint64_t)((uint64_t)v1 + (uint64_t)t0));
-    (v1 = (uint64_t)((int64_t)(int64_t)v1 + (int64_t)(int32_t)8225));
-    (v1 = (uint64_t)(v1 << (32 + 0)));
-    (v1 = (uint64_t)((int64_t)v1 >> (32 + 0)));
-    (a0 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v1, 8))));
-    (v1 = (uint64_t)(v1 & (uint64_t)(uint16_t)255));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a0, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)a0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)v0, (uint32_t)a0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)v1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294964161))));
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 16)))); io_h7 = h7; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::iosGetFontIDWithEUC(rt, v0, a0, sp, io_h4, io_h6, io_h7);
+    return z2::iosGetFontIDWithEUC(v0, a0, sp, io_h4, io_h6, io_h7);
 }
 
 // _isysRecvSubMsg (0x1c9738): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a3 xo[1]=t0; VU0 in h4, out h2 h3, frame 16 bytes, 0 slot accesses)
@@ -10585,20 +7056,12 @@ inline uint32_t getSlotInfo(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint3
     __builtin_unreachable();
 }
 
-// iosGetIopTotalMemSize (0x1cb630): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h4, out h3, frame 16 bytes, 0 slot accesses)
-inline uint64_t iosGetIopTotalMemSize(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t &io_h3, uint64_t io_h4)
+// iosGetIopTotalMemSize (0x1cb630): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h4, out h3, frame 16 bytes, 0 slot accesses) // z3: the body is z2::iosGetIopTotalMemSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t iosGetIopTotalMemSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t &io_h3, uint64_t io_h4)
 {
-    uint64_t v1 = 0;
-    uint32_t a0 = 0;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    { A3_CHARGE(); v0 = a1_sx64(LoaderSysCheckCDBootMode(ram, rt)); }
-    a0 = 0x200000u;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)128 << 16))));
-    if (v0 != 0) do { const a4::q128 _v = (a4::mk128(h4, a1_sx64(a0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-    { io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::iosGetIopTotalMemSize(rt, v0, io_h3, io_h4);
+    return z2::iosGetIopTotalMemSize(v0, io_h3, io_h4);
 }
 
 // Sg2ExStAdpcmSlotFree (0x1cc998): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in -, out -, frame 32 bytes, 0 slot accesses) // z3: the body is z2::Sg2ExStAdpcmSlotFree (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -10798,569 +7261,103 @@ inline float GAMEUTIL_get_difference_yaw_and_yaw_extend(uint8_t *, [[maybe_unuse
     return z2::GAMEUTIL_get_difference_yaw_and_yaw_extend(v0, a0, a1, f12, f13, f14, f20, f21, f22, f23, f24, f25);
 }
 
-// GAMEUTIL_is_inside (0x1082a90): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2 h3, relocated calls 2)
-inline a1::RetVF GAMEUTIL_is_inside(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h3)
+// GAMEUTIL_is_inside (0x1082a90): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2 h3, relocated calls 2) // z3: the body is z2::GAMEUTIL_is_inside (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GAMEUTIL_is_inside(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h3)
 {
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint32_t s2 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    sp = sp - 0x50u;
-    f12 = a1f::add(f12, f13);
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    A1_W32B(sp, 64, a1_bits(f20));
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 16))));
-    (a0 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)RC_U64X(s1) + (uint64_t)0ULL));
-    f20 = ((float)(f12) * (float)(f12));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    { const bool c = (int64_t)v1 == 0; (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_1082af8; }
-    { A3_CHARGE(); { const a1::RetVF a2_r = iosGetExceptAxisVector(ram, rt, (uint32_t)a0, (uint32_t)a1, (uint32_t)a2, vf0, vf5, vf6, vf7, vacc, h2); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    s2 = sp + 0x10u;
-    (a2 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((uint64_t)a1_sx64(s2) + (uint64_t)0ULL)); A3_CHARGE(); { const a1::RetVF a2_r = iosGetExceptAxisVector(ram, rt, (uint32_t)a0, (uint32_t)a1, (uint32_t)a2, vf0, vf5, vf6, vf7, vacc, h2); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    goto L_1082b0c;
-L_1082af8:;
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    s2 = sp + 0x10u;
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)s0, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(sp, 0), a4::mk128(h3, v1));
-    A4_W128(ADD32(sp, 16), a4::mk128(h2, v0));
-L_1082b0c:;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(s2, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf7, vf7); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<1>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf7)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (a1f::le(f0, f20)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) != 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1082b3c; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1082b3c:;
-    f20 = a1_flt(A1_R32B(sp, 64));
-    { sp = sp + 0x50u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; io_h3 = h3; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_inside(rt, a0, a1, a2, sp, f12, f13, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2, io_h3);
+    const z2::RetVF r = z2::GAMEUTIL_is_inside(a0, a1, a2, sp, f12, f13, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2, io_h3);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// glNormal3f (0x108e560): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1)
-inline uint64_t glNormal3f(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t sp, float f12, float f13, float f14, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t *xo = nullptr)
+// glNormal3f (0x108e560): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1) // z3: the body is z2::glNormal3f (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t glNormal3f(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t sp, float f12, float f13, float f14, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t *xo = nullptr)
 {
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a0 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    uint32_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-    sp = sp - 0x20u;
-    (a1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 22240))));
-    (a2 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    s0 = 0x1180000u;
-    s0 = s0 + 0x6410u;
-    a1 = a1 << 6;
-    (a0 = (uint64_t)((uint64_t)a1_sx64(s0) + (uint64_t)0ULL));
-    at = 0x1210000u;
-    at = at + 0x4EE0u;
-    a1 = at + a1;
-    A1_W32(sp, a1_bits(f12));
-    A1_W32B(sp, 4, a1_bits(f13));
-    A1_W32B(sp, 8, a1_bits(f14));
-    { A1_W32B(sp, 12, 0u); A3_CHARGE(); iosApplyRotMatrix(ram, rt, (uint32_t)a0, a1, (uint32_t)a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(s0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(s0, 0), a4v::castps_si128(vf5));
-    v1 = 1u;
-    s0 = s0 - 0x80u;
-    (v0 = (uint64_t)(A1_R64B(s0, 432)));
-    (v0 = (uint64_t)(v0 | a1_sx64(v1)));
-    A1_W64B(s0, 432, v0);
-    { sp = sp + 0x20u; if (xo) { xo[0] = a0; xo[1] = a1_sx64(a1); xo[2] = a2; } io_vf5 = vf5; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; io_vq = vq; io_vstat = vstat; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glNormal3f(rt, sp, f12, f13, f14, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat, xo);
+    return z2::glNormal3f(sp, f12, f13, f14, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat, xo);
 }
 
-// glNormal3fv (0x108e5f0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1)
-inline a1::RetVF glNormal3fv(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
+// glNormal3fv (0x108e5f0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1) // z3: the body is z2::glNormal3fv (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF glNormal3fv(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    uint32_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    sp = sp - 0x30u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-    s0 = 0x1180000u;
-    s0 = s0 + 0x6410u;
-    (a1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 22240))));
-    (a2 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    { uint32_t bits = A1_R32B((uint32_t)a0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)a0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    a1 = a1 << 6;
-    { uint32_t bits = A1_R32B((uint32_t)a0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    (a0 = (uint64_t)((uint64_t)a1_sx64(s0) + (uint64_t)0ULL));
-    A1_W32B(sp, 16, a1_bits(f0));
-    at = 0x1210000u;
-    at = at + 0x4EE0u;
-    a1 = at + a1;
-    A1_W32B(sp, 20, a1_bits(f1));
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B(sp, 24, bits); }
-    A1_W32B(sp, 28, 0u);
-    (v1 = (uint64_t)(A1_R64B(sp, 16)));
-    (v0 = (uint64_t)(A1_R64B(sp, 24)));
-    A1_W64B(sp, 0, v1);
-    { A1_W64B(sp, 8, v0); A3_CHARGE(); iosApplyRotMatrix(ram, rt, (uint32_t)a0, a1, (uint32_t)a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(s0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(s0, 0), a4v::castps_si128(vf5));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    s0 = s0 - 0x80u;
-    (v0 = (uint64_t)(A1_R64B(s0, 432)));
-    (v0 = (uint64_t)(v0 | RC_U64X(v1)));
-    A1_W64B(s0, 432, v0);
-    { sp = sp + 0x30u; io_vf5 = vf5; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; io_vq = vq; io_vstat = vstat; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glNormal3fv(rt, a0, sp, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat);
+    const z2::RetVF r = z2::glNormal3fv(a0, sp, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// glNormal4f (0x108e6a0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1)
-inline uint64_t glNormal4f(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t sp, float f12, float f13, float f14, float f15, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
+// glNormal4f (0x108e6a0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1) // z3: the body is z2::glNormal4f (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t glNormal4f(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t sp, float f12, float f13, float f14, float f15, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
 {
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a0 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    uint32_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-    sp = sp - 0x20u;
-    (a1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 22240))));
-    (a2 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    s0 = 0x1180000u;
-    s0 = s0 + 0x6410u;
-    a1 = a1 << 6;
-    (a0 = (uint64_t)((uint64_t)a1_sx64(s0) + (uint64_t)0ULL));
-    at = 0x1210000u;
-    at = at + 0x4EE0u;
-    a1 = at + a1;
-    A1_W32(sp, a1_bits(f12));
-    A1_W32B(sp, 4, a1_bits(f13));
-    A1_W32B(sp, 8, a1_bits(f14));
-    { A1_W32B(sp, 12, a1_bits(f15)); A3_CHARGE(); iosApplyRotMatrix(ram, rt, (uint32_t)a0, a1, (uint32_t)a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(s0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(s0, 0), a4v::castps_si128(vf5));
-    v1 = 1u;
-    s0 = s0 - 0x80u;
-    (v0 = (uint64_t)(A1_R64B(s0, 432)));
-    (v0 = (uint64_t)(v0 | a1_sx64(v1)));
-    A1_W64B(s0, 432, v0);
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; io_vq = vq; io_vstat = vstat; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glNormal4f(rt, sp, f12, f13, f14, f15, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat);
+    return z2::glNormal4f(sp, f12, f13, f14, f15, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat);
 }
 
-// glNormal4fv (0x108e730): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t glNormal4fv(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
+// glNormal4fv (0x108e730): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glNormal4fv (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t glNormal4fv(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
 {
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    uint32_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-    (a1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 22240))));
-    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    s0 = 0x1180000u;
-    s0 = s0 + 0x6410u;
-    a1 = a1 << 6;
-    at = 0x1210000u;
-    at = at + 0x4EE0u;
-    a1 = at + a1;
-    { (a0 = (uint64_t)((uint64_t)a1_sx64(s0) + (uint64_t)0ULL)); A3_CHARGE(); iosApplyRotMatrix(ram, rt, (uint32_t)a0, a1, (uint32_t)a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(s0, 0)));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(s0, 0), a4v::castps_si128(vf5));
-    v1 = 1u;
-    s0 = s0 - 0x80u;
-    (v0 = (uint64_t)(A1_R64B(s0, 432)));
-    (v0 = (uint64_t)(v0 | a1_sx64(v1)));
-    A1_W64B(s0, 432, v0);
-    { io_vf5 = vf5; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; io_vq = vq; io_vstat = vstat; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glNormal4fv(rt, a0, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat);
+    return z2::glNormal4fv(a0, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat);
 }
 
-// glLoadIdentity (0x108ed50): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=v0; VU0 in vf0 vf14 vf15 vf16 vf17, out vf14 vf15 vf16 vf17, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline void glLoadIdentity(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, uint64_t *xo = nullptr)
+// glLoadIdentity (0x108ed50): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=v0; VU0 in vf0 vf14 vf15 vf16 vf17, out vf14 vf15 vf16 vf17, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glLoadIdentity (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void glLoadIdentity(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, uint64_t *xo = nullptr)
 {
-    uint32_t v0 = 0;
-    uint32_t a0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a0 = 0x1210000u;
-    v0 = 0x1210000u;
-    a0 = a0 + 0x4EE0u;
-    A1_W32B(v0, 22240, 0u);
-    { if (xo) { xo[0] = a1_sx64(v0); } iosUnitMatrix(ram, rt, a0, vf0, vf14, vf15, vf16, vf17); io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glLoadIdentity(rt, io_vf0, io_vf14, io_vf15, io_vf16, io_vf17, xo);
+    z2::glLoadIdentity(io_vf0, io_vf14, io_vf15, io_vf16, io_vf17, xo);
 }
 
-// glGetMatrixf (0x108eda8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline void glGetMatrixf(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+// glGetMatrixf (0x108eda8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glGetMatrixf (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void glGetMatrixf(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t a1 = 0;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    v0 = 0x1210000u;
-    a1 = A1_R32B(v0, 22240);
-    a1 = a1 << 6;
-    at = 0x1210000u;
-    at = at + 0x4EE0u;
-    a1 = at + a1;
-    { iosCopyMatrix(ram, rt, a0, a1, h6, h7, h8, h9); io_h6 = h6; io_h7 = h7; io_h8 = h8; io_h9 = h9; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glGetMatrixf(rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
+    z2::glGetMatrixf(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
 }
 
-// glPushMatrix (0x108edd8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline void glPushMatrix(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+// glPushMatrix (0x108edd8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glPushMatrix (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void glPushMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    v0 = 0x1210000u;
-    a0 = v0 + 0x56E0u;
-    v1 = A1_R32(a0);
-    v1 = v1 + 1u;
-    v0 = (int32_t)v1 < 32 ? 1u : 0u;
-    a2 = v1 << 6;
-    { const bool c = v0 != 0; A1_W32(a0, v1); if (c) goto L_108ee18; }
-    v0 = 0x20u;
-    A1_W32(a0, v0);
-    { io_h6 = h6; io_h7 = h7; io_h8 = h8; io_h9 = h9; return; }
-L_108ee18:;
-    a0 = 0x1210000u;
-    a0 = a0 + 0x4EE0u;
-    a1 = a0 - 0x40u;
-    a0 = a2 + a0;
-    a1 = a2 + a1;
-    { iosCopyMatrix(ram, rt, a0, a1, h6, h7, h8, h9); io_h6 = h6; io_h7 = h7; io_h8 = h8; io_h9 = h9; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glPushMatrix(rt, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
+    z2::glPushMatrix(f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
 }
 
-// glGetCurrentMatrix (0x108f3f0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline void glGetCurrentMatrix(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+// glGetCurrentMatrix (0x108f3f0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glGetCurrentMatrix (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void glGetCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t a1 = 0;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    v0 = 0x1210000u;
-    a1 = A1_R32B(v0, 22240);
-    a1 = a1 << 6;
-    at = 0x1210000u;
-    at = at + 0x4EE0u;
-    a1 = at + a1;
-    { iosCopyMatrix(ram, rt, a0, a1, h6, h7, h8, h9); io_h6 = h6; io_h7 = h7; io_h8 = h8; io_h9 = h9; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glGetCurrentMatrix(rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
+    z2::glGetCurrentMatrix(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
 }
 
-// glSetLightVector (0x108f458): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline void glSetLightVector(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+// glSetLightVector (0x108f458): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glSetLightVector (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void glSetLightVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
 {
-    uint64_t a1 = 0;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 25792))));
-    { iosCopyMatrix(ram, rt, (uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9); io_h6 = h6; io_h7 = h7; io_h8 = h8; io_h9 = h9; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glSetLightVector(rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
+    z2::glSetLightVector(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
 }
 
-// glSetLightColor (0x108f478): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline void glSetLightColor(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+// glSetLightColor (0x108f478): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glSetLightColor (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void glSetLightColor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
 {
-    uint64_t a1 = 0;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 25856))));
-    { iosCopyMatrix(ram, rt, (uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9); io_h6 = h6; io_h7 = h7; io_h8 = h8; io_h9 = h9; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::glSetLightColor(rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
+    z2::glSetLightColor(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
 }
 
-// debugLineObjectCreateAttributre (0x1095998): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h2, out h5, relocated calls 1)
-inline a1::RetVF debugLineObjectCreateAttributre(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, uint64_t io_h2, uint64_t &io_h5)
+// debugLineObjectCreateAttributre (0x1095998): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h2, out h5, relocated calls 1) // z3: the body is z2::debugLineObjectCreateAttributre (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF debugLineObjectCreateAttributre(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, uint64_t io_h2, uint64_t &io_h5)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t at = 0;
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint32_t fcr31 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967232))));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 96))));
-    (s2 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    { float f = f23; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 56, bits); }
-    f23 = ((float)(f15));
-    { float f = f22; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 48, bits); }
-    f22 = ((float)(f13));
-    { float f = f21; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 40, bits); }
-    f21 = ((float)(f14));
-    { float f = f20; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 32, bits); }
-    f20 = ((float)(f12));
-    { (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(iosAllocPacketPtrPath1(ram, rt, (uint32_t)a0)); }
-    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)24576 << 16))));
-    (t1 = (uint64_t)(RC_U64X(t1) | (uint64_t)(uint16_t)5));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)17279 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    (t2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)20224 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f1, &bits, sizeof(bits)); }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)256 << 16))));
-    f0 = a1f::mul(f20, f0);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)512 << 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)20480 << 16))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)4096 << 16))));
-    (v1 = (uint64_t)(RC_U64X(v1) | (uint64_t)(uint16_t)257));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)768 << 16))));
-    (a0 = (uint64_t)(RC_U64X(a0) | (uint64_t)(uint16_t)448));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)4));
-    fcr31 = (a1f::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)4096 << 16))));
-    (t0 = (uint64_t)(RC_U64X(t0) << (32 + 0)));
-    (t0 = (uint64_t)(t0 | (uint64_t)(uint16_t)32771));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 14))));
-    A1_W64B((uint32_t)t2, 0, RC_U64X(t1));
-    A1_W32B((uint32_t)t2, 8, (uint32_t)a2);
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f2, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f2, sizeof(bits)); (t1 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    A1_W32B((uint32_t)t2, 16, (uint32_t)v1);
-    A1_W32B((uint32_t)t2, 20, (uint32_t)a3);
-    A1_W32B((uint32_t)t2, 24, (uint32_t)a0);
-    A1_W32B((uint32_t)t2, 28, (uint32_t)v0);
-    A1_W64B((uint32_t)t2, 32, t0);
-    A1_W64B((uint32_t)t2, 40, RC_U64X(a1));
-    { const bool c = (fcr31 & 0x800000u) == 0u; A1_W32B((uint32_t)t2, 12, 0u); if (c) goto L_1095a78; }
-    f0 = a1f::subFinite(f0, f1);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (t1 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    (t1 = (uint64_t)(RC_U64X(t1) | RC_U64X(v0)));
-L_1095a78:;
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)17279 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    (v1 = (uint64_t)(RC_U64X(t1) << (32 + 0)));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)20224 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f14, &bits, sizeof(bits)); }
-    (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)65024));
-    (v0 = (uint64_t)(RC_U64X(v0) << (32 + 14)));
-    f0 = a1f::mul(f21, f0);
-    (v1 = (uint64_t)(v1 >> (32 + 0)));
-    (v1 = (uint64_t)(v1 | v0));
-    fcr31 = (a1f::le(f14, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (a0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    if ((fcr31 & 0x800000u) == 0u) goto L_1095ac8;
-    f0 = a1f::subFinite(f0, f14);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (a0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    (a0 = (uint64_t)(RC_U64X(a0) | RC_U64X(v0)));
-L_1095ac8:;
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)17279 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    (v0 = (uint64_t)(RC_U64X(a0) << (32 + 0)));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)20224 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f13, &bits, sizeof(bits)); }
-    f0 = a1f::mul(f22, f0);
-    (a1 = (uint64_t)(v0 >> 16));
-    fcr31 = (a1f::le(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (a0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    if ((fcr31 & 0x800000u) == 0u) goto L_1095b0c;
-    f0 = a1f::subFinite(f0, f13);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (a0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    (a0 = (uint64_t)(RC_U64X(a0) | RC_U64X(v0)));
-L_1095b0c:;
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)17152 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    (v0 = (uint64_t)(RC_U64X(a0) << (32 + 0)));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)20224 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f15, &bits, sizeof(bits)); }
-    (v0 = (uint64_t)(v0 >> 24));
-    f0 = a1f::mul(f23, f0);
-    (v0 = (uint64_t)(a1 | v0));
-    (v1 = (uint64_t)(v1 | v0));
-    fcr31 = (a1f::le(f15, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (a0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v0 = (uint64_t)(RC_U64X(a0) << (32 + 0))); if (c) goto L_1095b5c; }
-    f0 = a1f::subFinite(f0, f15);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (a0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    (a0 = (uint64_t)(RC_U64X(a0) | RC_U64X(v0)));
-    (v0 = (uint64_t)(RC_U64X(a0) << (32 + 0)));
-L_1095b5c:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1))));
-    (v0 = (uint64_t)(v0 >> 8));
-    (v0 = (uint64_t)(v1 | v0));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    A1_W64B((uint32_t)t2, 48, v0);
-    (a0 = (uint64_t)(RC_U64X(a0) << 17));
-    { const bool c = (int64_t)s2 != 0; A1_W64B((uint32_t)t2, 56, RC_U64X(v1)); if (c) goto L_1095b90; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)1 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)4097));
-    (a0 = (uint64_t)(a0 | RC_U64X(v0)));
-    goto L_1095b9c;
-L_1095b90:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)1 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)4096));
-    (a0 = (uint64_t)(a0 | RC_U64X(v0)));
-L_1095b9c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 71))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
-    A1_W64B((uint32_t)t2, 64, a0);
-    { const bool c = (int64_t)s0 == (int64_t)v1; A1_W64B((uint32_t)t2, 72, RC_U64X(v0)); if (c) goto L_1095bd8; }
-    (v1 = (uint64_t)(s0 ^ (uint64_t)(uint16_t)3));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 128))));
-    (v0 = (uint64_t)(RC_U64X(v0) << (32 + 0)));
-    (v0 = (uint64_t)(v0 | (uint64_t)(uint16_t)68));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 128))));
-    (a1 = (uint64_t)(RC_U64X(a1) << (32 + 0)));
-    (a1 = (uint64_t)(a1 | (uint64_t)(uint16_t)66));
-    if (v1 != 0) do { const a4::q128 _v = (a4::mk128(h2, v0)); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
-    goto L_1095be4;
-L_1095bd8:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 128))));
-    (a1 = (uint64_t)(RC_U64X(a1) << (32 + 0)));
-    (a1 = (uint64_t)(a1 | (uint64_t)(uint16_t)72));
-L_1095be4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 66))));
-    { uint32_t bits = A1_R32B((uint32_t)sp, 56); float f; std::memcpy(&f, &bits, sizeof(f)); f23 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)sp, 48); float f; std::memcpy(&f, &bits, sizeof(f)); f22 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)sp, 40); float f; std::memcpy(&f, &bits, sizeof(f)); f21 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)sp, 32); float f; std::memcpy(&f, &bits, sizeof(f)); f20 = f; }
-    A1_W64B((uint32_t)t2, 88, RC_U64X(v0));
-    (v0 = (uint64_t)((uint64_t)t2 + (uint64_t)0ULL));
-    A1_W64B((uint32_t)t2, 80, a1);
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 64)))); io_h5 = h5; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::debugLineObjectCreateAttributre(rt, v0, a0, a1, a2, sp, f12, f13, f14, f15, f20, f21, f22, f23, io_h2, io_h5);
+    const z2::RetVF r = z2::debugLineObjectCreateAttributre(v0, a0, a1, a2, sp, f12, f13, f14, f15, f20, f21, f22, f23, io_h2, io_h5);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // modelResetLayer (0x10993e0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses)
@@ -11553,73 +7550,12 @@ L_10ab5f8:;
     __builtin_unreachable();
 }
 
-// get_animation_designer_node_quater_motion_ik_base (0x10b9590): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf5 vf13 vf14 vf15 vf16 vacc, out vf5 vf11 vf12 vf13 vf14 vf15 vf16 vacc h3, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline void get_animation_designer_node_quater_motion_ik_base(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, uint64_t &io_h3)
+// get_animation_designer_node_quater_motion_ik_base (0x10b9590): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf5 vf13 vf14 vf15 vf16 vacc, out vf5 vf11 vf12 vf13 vf14 vf15 vf16 vacc h3, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::get_animation_designer_node_quater_motion_ik_base (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void get_animation_designer_node_quater_motion_ik_base(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint32_t t0 = 0;
-    uint64_t t1 = 0;
-    uint32_t t2 = 0;
-    uint32_t t3 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h3 = io_h3;
-    v0 = 0x30000u;
-    v0 = v0 | 0xFFFFu;
-    (t1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    a3 = A1_R32(a1);
-    a1 = A1_R32B(a3, 24);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a3, 20))));
-    t0 = A1_R32(a1);
-    (t3 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)v1, 6))));
-    (t2 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)v1, 4))));
-    v0 = t0 & v0;
-    { const bool c = v0 == 0; a1 = a1 - v0; if (c) goto L_10b95d0; }
-    a1 = A1_R32(a1);
-    goto L_10b95d4;
-L_10b95d0:;
-    a1 = 0u;
-L_10b95d4:;
-    { const bool c = a1 == 0; { const uint32_t _dynInsn = A1_R32(0x10B95D8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10b9608; }
-    { const uint32_t _dynInsn = A1_R32(0x10B95DCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(v0, _dynSimm))))); }
-    { const bool c = (int64_t)(int32_t)a1 == (int64_t)v1; v0 = t0 >> 18; if (c) goto L_10b9608; }
-    a2 = A1_R32B(a1, 8);
-    v0 = v0 & 0xFFFu;
-    a1 = A1_R32B(a1, 16);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a2, 12))));
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint32_t)((int32_t)((int32_t)result))); }
-    v0 = a1 + v0;
-    goto L_10b960c;
-L_10b9608:;
-    v0 = 0u;
-L_10b960c:;
-    v0 = A1_R32B(v0, 16);
-    { const bool c = v0 != 0; { const uint32_t _dynInsn = A1_R32(0x10B9614u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10b9640; }
-    v0 = A1_R32B(a3, 16);
-    a1 = A1_R32B(a3, 4);
-    a2 = A1_R32B(v0, 8);
-    a1 = a1 + t2;
-    a2 = a2 + t3;
-    a2 = a2 + 0x20u;
-    { DivQuaternion(ram, rt, (uint32_t)a0, a1, a2, vf0, vf5, vf11, vf12, vf13, vf14, vf15, vf16, vacc); io_vf5 = vf5; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; io_h3 = h3; return; }
-L_10b9640:;
-    { const uint32_t _dynInsn = A1_R32(0x10B9644u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint32_t)((int32_t)((int32_t)ADD32(v0, _dynSimm)))); }
-    do { const a4::q128 _v = (A4_R128(ADD32(v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)t1, 0), a4::mk128(h3, v1));
-    { io_vf5 = vf5; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; io_h3 = h3; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_animation_designer_node_quater_motion_ik_base(rt, a0, a1, io_vf0, io_vf5, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc, io_h3);
+    z2::get_animation_designer_node_quater_motion_ik_base(a0, a1, io_vf0, io_vf5, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc, io_h3);
 }
 
 // manager_sub_010BA1F0 (0x10ba1f0): typed by tools/typed_lift2.py (round A6; loop guest frame calls, extra outputs xo[0]=f20; VU0 in h4, out h2 h3 h4, relocated calls 2)
@@ -11981,116 +7917,12 @@ L_10bc2c4:;
     __builtin_unreachable();
 }
 
-// GetCharacterClassMotionInterpNodePosition (0x10c23d8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf18 vacc h2 h4, frame 32 bytes, 0 slot accesses)
-inline uint64_t GetCharacterClassMotionInterpNodePosition(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf18, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h4)
+// GetCharacterClassMotionInterpNodePosition (0x10c23d8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf18 vacc h2 h4, frame 32 bytes, 0 slot accesses) // z3: the body is z2::GetCharacterClassMotionInterpNodePosition (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetCharacterClassMotionInterpNodePosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf18, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h4)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vf18 = io_vf18;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    if ((int32_t)a2 <= 0) goto L_10c24f0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)1 << 16))));
-    (v0 = (uint64_t)(a2 & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967294)))); if (c) goto L_10c24f4; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65534 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 856))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (s1 = (uint64_t)(a2 & RC_U64X(v0)));
-    { (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(GetMotionOptionNodeParentId(ram, rt, (uint32_t)a0, (uint32_t)a1)); }
-    if ((int32_t)v0 >= 0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 844)))); goto L_10c24c8; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 844))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)s1, 4))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 128))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)s0, 64))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)a1))));
-    vf8 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    vf18 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf18 = a4v::blendv_ps(vf18, vf0, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf12 = a4v::blendv_ps(vf12, res, a4v::castsi128_ps(mask)); }
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<0, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf11 = a4v::blendv_ps(vf11, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf11, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf11, vf10); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf10, vf10); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11)); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf13, vf13); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf13, vf12); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf17 = a4v::blendv_ps(vf17, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf15, vf15); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf12, vf17); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blend(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, -1, 0); vf17 = a4v::blendv_ps(vf17, vf14, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf14 = a4v::blendv_ps(vf14, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf16 = a4v::blendv_ps(vf16, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, 0, -1, 0); vf15 = a4v::blendv_ps(vf15, vf17, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf14 = a4v::blendv_ps(vf14, vf15, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf15 = a4v::blendv_ps(vf15, vf16, a4v::castsi128_ps(mask)); }
-    { a4::q128 mask = a4v::set_epi32(0, -1, 0, 0); vf16 = a4v::blendv_ps(vf16, vf17, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 0>(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 0>(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf18, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)s2, 0), a4v::castps_si128(vf10));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 764))));
-    goto L_10c24dc;
-L_10c24c8:;
-    (v1 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)s1, 4))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)v0))));
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)s2, 0), a4::mk128(h4, a0));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 764))));
-L_10c24dc:;
-    (v1 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)s1, 1))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)s1))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)v0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)A1_R8B(v1, 1))));
-    goto L_10c253c;
-L_10c24f0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967294))));
-L_10c24f4:;
-    { const bool c = (int64_t)a2 == (int64_t)v0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295)))); if (c) goto L_10c2510; }
-    if ((int64_t)a2 == (int64_t)v0) { do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)s0, 1120))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); goto L_10c2520; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 344))));
-    goto L_10c2528;
-L_10c2510:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s0, 308))));
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)s2, 0), a4::mk128(h2, v0));
-    goto L_10c2538;
-L_10c2520:;
-    A4_W128(ADD32((uint32_t)s2, 0), a4::mk128(h2, v0));
-    goto L_10c2538;
-L_10c2528:;
-    (v1 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a2, 6))));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)v0))));
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 48))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)s2, 0), a4::mk128(h4, a0));
-L_10c2538:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-L_10c253c:;
-    { io_vf8 = vf8; io_vf10 = vf10; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vf18 = vf18; io_vacc = vacc; io_h2 = h2; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetCharacterClassMotionInterpNodePosition(rt, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf18, io_vacc, io_h2, io_h4);
+    return z2::GetCharacterClassMotionInterpNodePosition(a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf18, io_vacc, io_h2, io_h4);
 }
 
 // GetCharacterObjMotionShiftCallBackMaxEntry (0x10c27f8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, 64-bit inputs a0, frame 16 bytes, 0 slot accesses)
@@ -12182,85 +8014,21 @@ inline void InitSecureParentInfo(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, 
     __builtin_unreachable();
 }
 
-// ChangeCharacterObjControlledTarget (0x10cbbe0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1; VU0 in h5, out h2, frame 48 bytes, 0 slot accesses)
-inline uint64_t ChangeCharacterObjControlledTarget(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
+// ChangeCharacterObjControlledTarget (0x10cbbe0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1; VU0 in h5, out h2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::ChangeCharacterObjControlledTarget (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t ChangeCharacterObjControlledTarget(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
 {
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { (s4 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (s3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s3, 2416))));
-    { const bool c = (int64_t)s2 == (int64_t)s0; A1_W32B((uint32_t)s3, 2400, (uint32_t)s0); if (c) goto L_10cbc34; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    { A1_W8B((uint32_t)s3, 2501, (uint8_t)(uint32_t)v0); A3_CHARGE(); v0 = CopyGeometryPointer(ram, rt, (uint32_t)a0, (uint32_t)a1); }
-    A1_W32B((uint32_t)s3, 2480, (uint32_t)s4);
-L_10cbc34:;
-    { if (xo) { xo[0] = a1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::ChangeCharacterObjControlledTarget(rt, v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5, xo);
+    return z2::ChangeCharacterObjControlledTarget(v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5, xo);
 }
 
-// GetPleneFittingPointWithNormal (0x10e3f60): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 64 bytes, 4 slot accesses)
-inline a1::RetVF GetPleneFittingPointWithNormal(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// GetPleneFittingPointWithNormal (0x10e3f60): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 64 bytes, 4 slot accesses) // z3: the body is z2::GetPleneFittingPointWithNormal (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF GetPleneFittingPointWithNormal(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[64];
-    (s0 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    a2::frSt<uint32_t>(a2fr, 48, a1_bits(f20));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s0, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f20, &bits, sizeof(bits)); }
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (a1f::eq(f20, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); if (c) goto L_10e3fc8; }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)s1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)s2, 0), a4::mk128(h2, v0));
-    goto L_10e4004;
-L_10e3fc8:;
-    { A3_CHARGE(); { const a1::RetVF a2_r = GetPointDistanceFromPlane(ram, rt, (uint32_t)a0, (uint32_t)a1, vf0, vf5, vf6, vf7, vacc, h2); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    f0 = (-(float)(f0));
-    f0 = a1f::div(fcr31, f0, f20);
-    { uint32_t bits; std::memcpy(&bits, &f0, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s0, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    a2::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s1, 0)));
-    vf6 = a4v::castsi128_ps(a2::frLd<a4::q128>(a2fr, 0));
-    { a4::vec4 res = a4v::add(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)s2, 0), a4v::castps_si128(vf5));
-L_10e4004:;
-    f20 = a1_flt(a2::frLd<uint32_t>(a2fr, 48));
-    { io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetPleneFittingPointWithNormal(rt, a0, a1, a2, a3, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::GetPleneFittingPointWithNormal(a0, a1, a2, a3, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // SearchJudgeVolumeByName (0x10eec40): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
@@ -12358,38 +8126,13 @@ inline uint32_t SetVIF1MarkCallbackFunc(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::SetVIF1MarkCallbackFunc();
 }
 
-// SetColorParamAmbientLight (0x10f8cc8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out vf5 vf6 h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline a1::RetVF SetColorParamAmbientLight(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2)
+// SetColorParamAmbientLight (0x10f8cc8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out vf5 vf6 h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SetColorParamAmbientLight (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF SetColorParamAmbientLight(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 256))));
-    A4_W128(ADD32((uint32_t)s0, 256), a4::mk128(h2, v0));
-    f0 = a1_flt(A1_R32B(a1, 36));
-    { { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 300, bits); } A3_CHARGE(); { const a1::RetVF a2_r = iosCalcFColorToBrightness(ram, rt, (uint32_t)a0, vf5, vf6); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    { uint32_t bits = A1_R32B((uint32_t)s0, 300); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f2 = ((float)(f0));
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 320, bits); } if (c) goto L_10f8d18; }
-    f0 = (-(float)(f1));
-    f0 = a1f::mul(f0, f2);
-    goto L_10f8d1c;
-L_10f8d18:;
-    f0 = a1f::mul(f1, f2);
-L_10f8d1c:;
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 304, bits); }
-    { io_vf5 = vf5; io_vf6 = vf6; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SetColorParamAmbientLight(rt, a0, a1, io_vf5, io_vf6, io_h2);
+    const z2::RetVF r = z2::SetColorParamAmbientLight(a0, z2::S1843{a1}, io_vf5, io_vf6, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // SearchLayoutObjDefByName (0x1100c60): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
@@ -12587,61 +8330,12 @@ L_1100f40:;
     __builtin_unreachable();
 }
 
-// UpdateOutRangeLightGeo (0x110c878): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf10 vf13 vf14 vf15 vf16 vacc, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc h2 h3, guest sp, frame 16 bytes, 0 slot accesses)
-inline void UpdateOutRangeLightGeo(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h3)
+// UpdateOutRangeLightGeo (0x110c878): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf10 vf13 vf14 vf15 vf16 vacc, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc h2 h3, guest sp, frame 16 bytes, 0 slot accesses) // z3: the body is z2::UpdateOutRangeLightGeo (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void UpdateOutRangeLightGeo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h3)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    (a3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { const bool c = (int64_t)a2 == 0; (v1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_110c908; }
-    (v0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v1, 32))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a3, 316))));
-    vf11 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf12 = a4v::castsi128_ps(A4_R128(ADD32(v0, 0)));
-    { a4::vec4 res = a4v::mul(vf11, vf12); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<1>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, a4v::bcast<2>(vf13)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::subK<1, 1>(vf13, a4v::bcast<0>(vf13)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf13 = a4v::blendv_ps(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf12, a4v::bcast<3>(vf11)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf11, a4v::bcast<3>(vf12)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf12, vf12); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf11, vf11); a4::vec4 res = a4v::mul(fs_yzx, ft_zxy); vacc = a4v::dest<1, 1, 1, 0>(vacc, res); }
-    { a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11); a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12); a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy); a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf14, vf15); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf13, vf16); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(v0, 0), a4v::castps_si128(vf13));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, 16))));
-    (v0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a3, 344))));
-    vf8 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v1, 0)));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32(v0, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32(v0, 16)));
-    vf16 = a4v::castsi128_ps(A4_R128(ADD32(v0, 32)));
-    vf17 = a4v::castsi128_ps(A4_R128(ADD32(v0, 48)));
-    { a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf8)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)v1, 0), a4v::castps_si128(vf10));
-    (a0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    { UpdateGlobalLightOutRange(ram, rt, (uint32_t)a0, (uint32_t)a1, (uint32_t)(sp + 0x0u), vf5, vf6, vf7, h2, h3); io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; io_h2 = h2; io_h3 = h3; return; }
-L_110c908:;
-    { io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; io_h2 = h2; io_h3 = h3; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::UpdateOutRangeLightGeo(rt, a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2, io_h3);
+    z2::UpdateOutRangeLightGeo(a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2, io_h3);
 }
 
 // GetScriptLayoutClass (0x110d058): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetScriptLayoutClass (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -12963,33 +8657,13 @@ inline uint64_t manager_sub_01153610(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::manager_sub_01153610(a0, sp, xo);
 }
 
-// windowSetCursorPos (0x1155fb8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h2, frame 32 bytes, 0 slot accesses)
-inline a1::RetVF windowSetCursorPos(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
+// windowSetCursorPos (0x1155fb8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h2, frame 32 bytes, 0 slot accesses) // z3: the body is z2::windowSetCursorPos (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF windowSetCursorPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    s0 = 0x1190000u;
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)s1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    s0 = s0 - 0x560u;
-    A4_W128(ADD32(s0, 0), a4::mk128(h2, v0));
-    s0 = s0 - 0x10u;
-    { uint32_t bits = A1_R32B((uint32_t)s1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f12 = f; }
-    { { uint32_t bits = A1_R32B((uint32_t)s1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f13 = f; } A3_CHARGE(); v0 = a1_sx64(mouseSetCursorPosition(ram, rt, f12, f13)); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 4))));
-    { uint32_t bits = A1_R32B((uint32_t)s1, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)v0, 0, bits); }
-    v1 = A1_R32B(s0, 4);
-    { uint32_t bits = A1_R32B((uint32_t)s1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    A1_W32B(v1, 4, a1_bits(f0));
-    { io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::windowSetCursorPos(rt, a0, io_h2);
+    const z2::RetVF r = z2::windowSetCursorPos(a0, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // windowSetCursorPosOnWindow (0x1156050): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f12 xo[1]=f13 xo[2]=a2; VU0 in h4, out h2, relocated calls 1)
@@ -13550,42 +9224,20 @@ inline float convert_from_slide_bar_value_to_ratio(uint8_t *, [[maybe_unused]] P
     return z2::convert_from_slide_bar_value_to_ratio(a0, f12, f13, f20, f21);
 }
 
-// GAMEUTIL_get_character_type (0x1343160): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t GAMEUTIL_get_character_type(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// GAMEUTIL_get_character_type (0x1343160): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GAMEUTIL_get_character_type (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GAMEUTIL_get_character_type(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    if ((int64_t)a0 == 0) goto L_1343188;
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    if ((int64_t)v0 == 0) goto L_1343188;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int16_t)A1_R16B((uint32_t)v0, 880))));
-    goto L_1343190;
-L_1343188:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65520 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)48576));
-L_1343190:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_get_character_type(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::GAMEUTIL_get_character_type(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
-// GAMEUTIL_is_horse_obj (0x1343770): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t GAMEUTIL_is_horse_obj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// GAMEUTIL_is_horse_obj (0x1343770): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GAMEUTIL_is_horse_obj (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GAMEUTIL_is_horse_obj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    if ((int64_t)a0 == 0) goto L_1343798;
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    if ((int64_t)v0 == 0) goto L_1343798;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int16_t)A1_R16B((uint32_t)v0, 880))));
-    goto L_13437a0;
-L_1343798:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65520 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)48576));
-L_13437a0:;
-    (v0 = (uint64_t)(RC_U64X(v0) ^ (uint64_t)(uint16_t)3));
-    (v0 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GAMEUTIL_is_horse_obj(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::GAMEUTIL_is_horse_obj(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
 // GAMEUTIL_add_data_record_info (0x13444b0): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h4, out h2, relocated calls 2, frame 64 bytes, 0 slot accesses)
@@ -13710,83 +9362,36 @@ inline uint64_t bossStatChkDeadBoss(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::bossStatChkDeadBoss(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 
-// nico_ResetCharacterObjFallDownInfo (0x134c0d8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 2, frame 16 bytes, 0 slot accesses)
-inline uint64_t nico_ResetCharacterObjFallDownInfo(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// nico_ResetCharacterObjFallDownInfo (0x134c0d8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::nico_ResetCharacterObjFallDownInfo (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t nico_ResetCharacterObjFallDownInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    { const uint64_t a4_t = ResetCharacterClassFallDownInfo(ram, rt, (uint32_t)a0, h2); io_h2 = h2; return a4_t; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::nico_ResetCharacterObjFallDownInfo(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::nico_ResetCharacterObjFallDownInfo(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
-// nico_GetCharacterParentGPAttr (0x134c2c8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t nico_GetCharacterParentGPAttr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// nico_GetCharacterParentGPAttr (0x134c2c8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::nico_GetCharacterParentGPAttr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t nico_GetCharacterParentGPAttr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    { (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 292))));
-    { const bool c = v1 == 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_134c2f4; }
-    (v0 = (uint64_t)(A1_R64B((uint32_t)a0, 1680)));
-    (v0 = (uint64_t)(v0 & s0));
-L_134c2f4:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::nico_GetCharacterParentGPAttr(rt, v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::nico_GetCharacterParentGPAttr(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
-// nico_CheckCharacterVColPlaneAttribute (0x134c350): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2 h4, relocated calls 1, frame 32 bytes, 0 slot accesses)
-inline uint64_t nico_CheckCharacterVColPlaneAttribute(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h4, uint64_t io_h5)
+// nico_CheckCharacterVColPlaneAttribute (0x134c350): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2 h4, relocated calls 1, frame 32 bytes, 0 slot accesses) // z3: the body is z2::nico_CheckCharacterVColPlaneAttribute (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t nico_CheckCharacterVColPlaneAttribute(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h4, uint64_t io_h5)
 {
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 3900))));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_134c390; }
-    (v0 = (uint64_t)(A1_R64B((uint32_t)v1, 3904)));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v0 = (uint64_t)(v0 & s0));
-    (v0 = (uint64_t)(v0 ^ s1));
-    if (v0 != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-L_134c390:;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { io_h2 = h2; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::nico_CheckCharacterVColPlaneAttribute(rt, v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h4, io_h5);
+    return z2::nico_CheckCharacterVColPlaneAttribute(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h4, io_h5);
 }
 
-// nico_CheckCharacterGPColPlaneAttribute (0x134c3a8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2 h4, relocated calls 1, frame 32 bytes, 0 slot accesses)
-inline uint64_t nico_CheckCharacterGPColPlaneAttribute(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h4, uint64_t io_h5)
+// nico_CheckCharacterGPColPlaneAttribute (0x134c3a8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2 h4, relocated calls 1, frame 32 bytes, 0 slot accesses) // z3: the body is z2::nico_CheckCharacterGPColPlaneAttribute (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t nico_CheckCharacterGPColPlaneAttribute(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h4, uint64_t io_h5)
 {
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 292))));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_134c3e8; }
-    (v0 = (uint64_t)(A1_R64B((uint32_t)v1, 1680)));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v0 = (uint64_t)(v0 & s0));
-    (v0 = (uint64_t)(v0 ^ s1));
-    if (v0 != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-L_134c3e8:;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { io_h2 = h2; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::nico_CheckCharacterGPColPlaneAttribute(rt, v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h4, io_h5);
+    return z2::nico_CheckCharacterGPColPlaneAttribute(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h4, io_h5);
 }
 
 // scrSetFadeColorBlack (0x134df50): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::scrSetFadeColorBlack (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -13821,35 +9426,12 @@ inline uint64_t tailsFlagsAllClr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, 
     __builtin_unreachable();
 }
 
-// gameflowSetCaptionPause (0x1352440): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h5, frame 16 bytes, 0 slot accesses)
-inline uint32_t gameflowSetCaptionPause(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t &io_h5)
+// gameflowSetCaptionPause (0x1352440): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h5, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gameflowSetCaptionPause (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t gameflowSetCaptionPause(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t &io_h5)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    a3 = 0x1460000u;
-    (a0 = (uint64_t)(a0 ^ (uint64_t)(uint16_t)1));
-    v1 = a3 + 0x5BC8u;
-    a2 = A1_R32(v1);
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a2, 1))));
-    v0 = a2 - 1u;
-    if (a0 != 0) do { const a4::q128 _v = (a4::mk128(h2, a1_sx64(v0))); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
-    { const bool c = (int32_t)a2 <= 0; A1_W32B(v1, 0, (uint32_t)a1); if (c) goto L_1352480; }
-    if ((int64_t)a1 != 0) goto L_1352480;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const uint32_t a4_t = SetCaptionPauseFlag(ram, rt, (uint32_t)a0); io_h5 = h5; return a4_t; }
-L_1352480:;
-    if (a2 != 0) goto L_13524a0;
-    v0 = A1_R32B(a3, 23496);
-    { const bool c = (int32_t)v0 <= 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_13524a0; }
-    { const uint32_t a4_t = SetCaptionPauseFlag(ram, rt, (uint32_t)a0); io_h5 = h5; return a4_t; }
-L_13524a0:;
-    { io_h5 = h5; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gameflowSetCaptionPause(rt, a0, io_h2, io_h5);
+    return z2::gameflowSetCaptionPause(a0, io_h2, io_h5);
 }
 
 // gamecore_sub_01352500 (0x1352500): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01352500 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -14491,19 +10073,12 @@ inline uint32_t SCRGuardArrowShoot(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt
     __builtin_unreachable();
 }
 
-// SCRConditionHorseRiddenOn (0x1396118): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t SCRConditionHorseRiddenOn(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// SCRConditionHorseRiddenOn (0x1396118): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRConditionHorseRiddenOn (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SCRConditionHorseRiddenOn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    { (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 2400))));
-    (s0 = (uint64_t)(s0 ^ a1_sx64(v1)));
-    (v0 = (uint64_t)(((uint64_t)0ULL < (uint64_t)s0) ? 1 : 0));
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SCRConditionHorseRiddenOn(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::SCRConditionHorseRiddenOn(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
 // SCRHorseUnLoad (0x1396e00): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses)
@@ -14546,27 +10121,12 @@ L_13970ec:;
     __builtin_unreachable();
 }
 
-// MotSpdCtrl_SetSpeed (0x139ac18): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 2 slot accesses)
-inline uint64_t MotSpdCtrl_SetSpeed(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t &io_h2, uint64_t io_h5)
+// MotSpdCtrl_SetSpeed (0x139ac18): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 2 slot accesses) // z3: the body is z2::MotSpdCtrl_SetSpeed (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t MotSpdCtrl_SetSpeed(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    uint8_t a2fr[16];
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    a2::frSt<uint32_t>(a2fr, 8, a1_bits(f20));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 20))));
-    { const bool c = v1 == 0; f20 = ((float)(f12)); if (c) goto L_139ac50; }
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 16)));
-    if ((int64_t)v0 != 0) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_139ac50; }
-    { (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    { float f = f20; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)v0, 1316, bits); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-L_139ac50:;
-    f20 = a1_flt(a2::frLd<uint32_t>(a2fr, 8));
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::MotSpdCtrl_SetSpeed(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_h2, io_h5);
+    return z2::MotSpdCtrl_SetSpeed(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_h2, io_h5);
 }
 
 // SCRKirinFallRockEnd (0x139cbf0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses)
@@ -14786,103 +10346,20 @@ inline uint64_t gamecore_sub_013A5CC8(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::gamecore_sub_013A5CC8(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 
-// nico_playerCheckNippingWithHorseAndWall (0x13b5760): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 2, frame 16 bytes, 0 slot accesses)
-inline uint64_t nico_playerCheckNippingWithHorseAndWall(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// nico_playerCheckNippingWithHorseAndWall (0x13b5760): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::nico_playerCheckNippingWithHorseAndWall (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t nico_playerCheckNippingWithHorseAndWall(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)A1_R8B((uint32_t)v1, 1333))));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_13b57bc; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 4080))));
-    if ((int64_t)v0 == 0) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_13b57bc; }
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 4088))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 3))));
-    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    { const bool c = (int64_t)v1 == 0; (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_13b57b8; }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int16_t)A1_R16B((uint32_t)v1, 880))));
-    if ((int64_t)v1 == (int64_t)a0) goto L_13b57c0;
-L_13b57b8:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13b57bc:;
-L_13b57c0:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::nico_playerCheckNippingWithHorseAndWall(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::nico_playerCheckNippingWithHorseAndWall(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
-// player_setWeaponScriptSwitch (0x13b57d0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 2, frame 32 bytes, 0 slot accesses)
-inline uint64_t player_setWeaponScriptSwitch(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// player_setWeaponScriptSwitch (0x13b57d0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 2, frame 32 bytes, 0 slot accesses) // z3: the body is z2::player_setWeaponScriptSwitch (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t player_setWeaponScriptSwitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)s0, 20))));
-    (a3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    a2 = A1_R32(v1);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32(v1, (uint32_t)v0)))); if (c) goto L_13b5818; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_13b581c;
-L_13b5818:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13b581c:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x13B5820u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_13b5850; }
-    { const uint32_t _dynInsn = A1_R32(0x13B5824u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    { const bool c = (int64_t)a0 == (int64_t)(int32_t)v1; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(a2, 18)))); if (c) goto L_13b5850; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-    goto L_13b5854;
-L_13b5850:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13b5854:;
-    A1_W32B((uint32_t)a3, 4380, (uint32_t)v0);
-    { (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 24))));
-    (a3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a1, (uint32_t)v0)))); if (c) goto L_13b5888; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_13b588c;
-L_13b5888:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13b588c:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x13B5890u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_13b58c0; }
-    { const uint32_t _dynInsn = A1_R32(0x13B5894u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    { const bool c = (int64_t)a0 == (int64_t)(int32_t)v1; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(a2, 18)))); if (c) goto L_13b58c0; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-    goto L_13b58c4;
-L_13b58c0:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13b58c4:;
-    A1_W32B((uint32_t)a3, 4384, (uint32_t)v0);
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::player_setWeaponScriptSwitch(rt, v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::player_setWeaponScriptSwitch(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
 // SCRFoodTakeBegin (0x13b61c0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses)
@@ -15216,298 +10693,31 @@ L_13cd7c8:;
     __builtin_unreachable();
 }
 
-// AI_GetYRotQuaternionFromVector (0x13d59c8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2, relocated calls 2, frame 32 bytes, 6 slot accesses)
-inline a1::RetVF AI_GetYRotQuaternionFromVector(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2)
+// AI_GetYRotQuaternionFromVector (0x13d59c8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2, relocated calls 2, frame 32 bytes, 6 slot accesses) // z3: the body is z2::AI_GetYRotQuaternionFromVector (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF AI_GetYRotQuaternionFromVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f12 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[32];
-    do { const a4::q128 _v = (A4_R128(ADD32(a1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    a2::frSt<a4::q128>(a2fr, 0, a4::mk128(h2, v0));
-    a2::frSt<uint32_t>(a2fr, 4, 0u);
-    vf5 = a4v::castsi128_ps(a2::frLd<a4::q128>(a2fr, 0));
-    { a4::vec4 res = a4v::mul(vf5, vf5); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7)); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<0, 0, 0, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0)); float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7)); vq = a4v::rsqrt(vstat, fs, ft); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    a2::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    { const uint32_t _dynInsn = A1_R32(0x13D5A00u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x13D5A04u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, _dynSimm)))); }
-    vf5 = a4v::castsi128_ps(a2::frLd<a4::q128>(a2fr, 0));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6)); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); vacc = a4v::dest<1, 0, 0, 0>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f1 = a1_flt(a2::frLd<uint32_t>(a2fr, 0));
-    { const uint32_t _dynInsn = A1_R32(0x13D5A30u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    f0 = a1_flt(0u);
-    f12 = ((float)(f2));
-    fcr31 = (a1f::le(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; { const uint32_t _dynInsn = A1_R32(0x13D5A44u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, _dynSimm)))); } if (c) goto L_13d5a58; }
-    { A3_CHARGE(); { const a1::RetVF a2_r = SetQuaternionByCosineAxisRotateVWithNoRegularize(ram, rt, a0, a1, f12, vf5, vf6, h2); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    goto L_13d5a6c;
-L_13d5a58:;
-    { const uint32_t _dynInsn = A1_R32(0x13D5A58u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    f12 = ((float)(f2));
-    { { const uint32_t _dynInsn = A1_R32(0x13D5A64u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, _dynSimm)))); } A3_CHARGE(); { const a1::RetVF a2_r = SetQuaternionByCosineAxisRotateVWithNoRegularize(ram, rt, a0, a1, f12, vf5, vf6, h2); v0 = a2_r.v0; f0 = a2_r.f0; } }
-L_13d5a6c:;
-    { io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::AI_GetYRotQuaternionFromVector(rt, a0, a1, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
+    const z2::RetVF r = z2::AI_GetYRotQuaternionFromVector(a0, a1, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// gamecore_sub_013E5880 (0x13e5880): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f20; VU0 in h2 h5, out vf5 vf6 h2, relocated calls 2)
-inline a1::RetVF gamecore_sub_013E5880(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
+// gamecore_sub_013E5880 (0x13e5880): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f20; VU0 in h2 h5, out vf5 vf6 h2, relocated calls 2) // z3: the body is z2::gamecore_sub_013E5880 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF gamecore_sub_013E5880(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t s5 = 0;
-    uint64_t s6 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967200))));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 736))));
-    (s4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 760))));
-    (s5 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 732))));
-    (s6 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 708))));
-    { { float f = f20; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 80, bits); } A3_CHARGE(); v0 = a1_sx64(isysGetThisSubThread(ram, rt)); }
-    { (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f12, &bits, sizeof(bits)); }
-    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s2, 52))));
-    { float f = f12; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 712, bits); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { { uint32_t bits = A1_R32B((uint32_t)v0, 76); float f; std::memcpy(&f, &bits, sizeof(f)); f13 = f; } A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 2528))));
-    { uint32_t bits = A1_R32B((uint32_t)s0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f12 = f; }
-    { (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL)); A3_CHARGE(); { const a1::RetVF a2_r = AI_GetMotionBasicVelocity(ram, rt, (uint32_t)a0, (uint32_t)a1, f12, vf5, vf6, h2); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s2, 44))));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); if (c) goto L_13e5948; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 52))));
-    f3 = a1_flt(A1_R32B(v1, 32));
-    { uint32_t bits = A1_R32B(v1, 40); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    f0 = a1_flt(A1_R32B(v1, 28));
-    { uint32_t bits = A1_R32B(v1, 44); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = a1f::sub(f0, f3);
-    f1 = a1_flt(A1_R32B(v1, 36));
-    f2 = a1f::sub(f2, f4);
-    f1 = a1f::sub(f1, f3);
-    f0 = ((float)(f0) * (float)(f2));
-    f0 = a1f::div(fcr31, f0, f1);
-    f0 = a1f::add(f0, f4);
-    goto L_13e5950;
-L_13e5948:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 52))));
-    f0 = a1_flt(A1_R32B(v1, 48));
-L_13e5950:;
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 720, bits); }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)sp, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A1_W32B((uint32_t)s2, 636, 0u);
-    A1_W32B((uint32_t)s2, 652, 0u);
-    A4_W128(ADD32((uint32_t)s2, 816), a4::mk128(h2, v0));
-    { uint32_t bits = A1_R32B((uint32_t)s2, 720); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f0 = a1_flt(A1_R32B(v1, 12));
-    at = 0x3F000000u;
-    { uint32_t bits = at; std::memcpy(&f20, &bits, sizeof(bits)); }
-    f0 = a1f::mul(f0, f1);
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 832, bits); }
-    f13 = a1_flt(A1_R32B(v1, 88));
-    { f12 = a1_flt(A1_R32B(v1, 92)); A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    { uint32_t bits = A1_R32B((uint32_t)s3, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f13 = f; }
-    { { uint32_t bits = A1_R32B((uint32_t)s2, 832); float f; std::memcpy(&f, &bits, sizeof(f)); f12 = f; } A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 52))));
-    { uint32_t bits = A1_R32B((uint32_t)s4, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    (a0 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-    f1 = a1_flt(A1_R32B(v1, 12));
-    f12 = ((float)(f20));
-    A1_W32B((uint32_t)s2, 796, 0u);
-    f13 = ((float)(f20));
-    f0 = a1f::div(fcr31, f0, f1);
-    A1_W32B((uint32_t)s2, 628, 0u);
-    { { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 716, bits); } A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 756))));
-    at = 0xBDCC0000u;
-    at = at | 0xCCCCu;
-    { uint32_t bits = at; std::memcpy(&f12, &bits, sizeof(bits)); }
-    { { uint32_t bits = A1_R32B((uint32_t)s5, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f13 = f; } A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 792))));
-    A1_W32B((uint32_t)s2, 752, 0u);
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f3, &bits, sizeof(bits)); }
-    { uint32_t bits = A1_R32B((uint32_t)s6, 80); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)s2, 752); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f0 = a1f::add(f0, f3);
-    { uint32_t bits = A1_R32B((uint32_t)s6, 16); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f12 = ((float)(f1));
-    at = 0x3DCC0000u;
-    at = at | 0xCCCCu;
-    { uint32_t bits = at; std::memcpy(&f13, &bits, sizeof(bits)); }
-    fcr31 = (a1f::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    f0 = a1f::mul(f0, f20);
-    { const bool c = (fcr31 & 0x800000u) == 0u; f1 = a1f::sub(f3, f0); if (c) goto L_13e5a28; }
-    f1 = (-(float)(f1));
-L_13e5a28:;
-    at = 0x3F4C0000u;
-    at = at | 0xCCCCu;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    f1 = a1f::mul(f1, f0);
-    { { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 788, bits); } A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    { uint32_t bits = A1_R32B((uint32_t)sp, 80); float f; std::memcpy(&f, &bits, sizeof(f)); f20 = f; }
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 96)))); if (xo) { xo[0] = a1_bits(f20); } io_vf5 = vf5; io_vf6 = vf6; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_013E5880(rt, v0, a0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf5, io_vf6, io_h2, io_h5, xo);
+    const z2::RetVF r = z2::gamecore_sub_013E5880(v0, a0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf5, io_vf6, io_h2, io_h5, xo);
+    return a1::RetVF{r.v0, r.f0};
 }
 
-// gamecore_sub_013E5A70 (0x13e5a70): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f20 xo[1]=f21; VU0 in h2 h5, out vf5 vf6 h2, relocated calls 2)
-inline a1::RetVF gamecore_sub_013E5A70(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
+// gamecore_sub_013E5A70 (0x13e5a70): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f20 xo[1]=f21; VU0 in h2 h5, out vf5 vf6 h2, relocated calls 2) // z3: the body is z2::gamecore_sub_013E5A70 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF gamecore_sub_013E5A70(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t s5 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967200))));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 760))));
-    (s4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 732))));
-    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 708))));
-    { float f = f21; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 80, bits); }
-    { { float f = f20; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 72, bits); } A3_CHARGE(); v0 = a1_sx64(isysGetThisSubThread(ram, rt)); }
-    { (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f12, &bits, sizeof(bits)); }
-    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s2, 52))));
-    { float f = f12; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 712, bits); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { { uint32_t bits = A1_R32B((uint32_t)v0, 76); float f; std::memcpy(&f, &bits, sizeof(f)); f13 = f; } A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 2528))));
-    { uint32_t bits = A1_R32B((uint32_t)s0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f12 = f; }
-    { (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL)); A3_CHARGE(); { const a1::RetVF a2_r = AI_GetMotionBasicVelocity(ram, rt, (uint32_t)a0, (uint32_t)a1, f12, vf5, vf6, h2); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s2, 44))));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 736)))); if (c) goto L_13e5b30; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 52))));
-    f3 = a1_flt(A1_R32B(v1, 32));
-    { uint32_t bits = A1_R32B(v1, 40); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
-    f0 = a1_flt(A1_R32B(v1, 28));
-    { uint32_t bits = A1_R32B(v1, 44); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = a1f::sub(f0, f3);
-    f1 = a1_flt(A1_R32B(v1, 36));
-    f2 = a1f::sub(f2, f4);
-    f1 = a1f::sub(f1, f3);
-    f0 = ((float)(f0) * (float)(f2));
-    f0 = a1f::div(fcr31, f0, f1);
-    f0 = a1f::add(f0, f4);
-    goto L_13e5b38;
-L_13e5b30:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 52))));
-    f0 = a1_flt(A1_R32B(v1, 52));
-L_13e5b38:;
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 720, bits); }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)sp, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A1_W32B((uint32_t)s2, 636, 0u);
-    A1_W32B((uint32_t)s2, 652, 0u);
-    A4_W128(ADD32((uint32_t)s2, 816), a4::mk128(h2, v0));
-    { uint32_t bits = A1_R32B((uint32_t)s2, 720); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f0 = a1_flt(A1_R32B(v1, 12));
-    at = 0x3F000000u;
-    { uint32_t bits = at; std::memcpy(&f20, &bits, sizeof(bits)); }
-    f0 = a1f::mul(f0, f1);
-    { uint32_t bits = 0u; std::memcpy(&f21, &bits, sizeof(bits)); }
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 832, bits); }
-    f13 = a1_flt(A1_R32B(v1, 96));
-    { f12 = a1_flt(A1_R32B(v1, 100)); A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    { uint32_t bits = A1_R32B((uint32_t)s2, 832); float f; std::memcpy(&f, &bits, sizeof(f)); f12 = f; }
-    { f13 = ((float)(f20)); A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 52))));
-    { uint32_t bits = A1_R32B((uint32_t)s3, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    f1 = a1_flt(A1_R32B(v1, 12));
-    f12 = ((float)(f20));
-    { float f = f21; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 796, bits); }
-    f13 = ((float)(f20));
-    f0 = a1f::div(fcr31, f0, f1);
-    { float f = f21; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 628, bits); }
-    { { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 716, bits); } A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 756))));
-    { uint32_t bits = A1_R32B((uint32_t)s4, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f13 = f; }
-    { f12 = ((float)(f21)); A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 792))));
-    { float f = f21; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 752, bits); }
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f2, &bits, sizeof(bits)); }
-    { uint32_t bits = A1_R32B((uint32_t)s5, 80); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)s5, 16); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f0 = a1f::add(f0, f2);
-    at = 0xBE990000u;
-    (at = (uint32_t)(a1_sx64(at) | (uint64_t)(uint16_t)39321));
-    { uint32_t bits = at; std::memcpy(&f12, &bits, sizeof(bits)); }
-    fcr31 = (a1f::lt(f21, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    at = 0x3DCC0000u;
-    at = at | 0xCCCCu;
-    { uint32_t bits = at; std::memcpy(&f13, &bits, sizeof(bits)); }
-    f0 = a1f::mul(f0, f20);
-    { const bool c = (fcr31 & 0x800000u) == 0u; f1 = a1f::sub(f2, f0); if (c) goto L_13e5c10; }
-    f1 = (-(float)(f1));
-L_13e5c10:;
-    at = 0x3F4C0000u;
-    at = at | 0xCCCCu;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    f1 = a1f::mul(f1, f0);
-    { { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s2, 788, bits); } A3_CHARGE(); { const a1::RetVF a2_r = AI_UpdateVelocity(ram, rt, (uint32_t)a0, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    { uint32_t bits = A1_R32B((uint32_t)sp, 80); float f; std::memcpy(&f, &bits, sizeof(f)); f21 = f; }
-    { uint32_t bits = A1_R32B((uint32_t)sp, 72); float f; std::memcpy(&f, &bits, sizeof(f)); f20 = f; }
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 96)))); if (xo) { xo[0] = a1_bits(f20); xo[1] = a1_bits(f21); } io_vf5 = vf5; io_vf6 = vf6; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_013E5A70(rt, v0, a0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, io_vf5, io_vf6, io_h2, io_h5, xo);
+    const z2::RetVF r = z2::gamecore_sub_013E5A70(v0, a0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, io_vf5, io_vf6, io_h2, io_h5, xo);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // gamecore_sub_013F3EC8 (0x13f3ec8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f12 xo[1]=f13 xo[2]=f21; VU0 in -, out -, frame 32 bytes, 4 slot accesses) // z3: the body is z2::gamecore_sub_013F3EC8 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -15626,105 +10836,13 @@ L_1419b30:;
     __builtin_unreachable();
 }
 
-// CAM_get_mul_ratio_offset_per_axis (0x1419f98): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vacc h2, out vf5 vf6 vf7 vacc h2, relocated calls 1)
-inline a1::RetVF CAM_get_mul_ratio_offset_per_axis(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f20, float f21, float f22, float f23, float f24, float f25, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
+// CAM_get_mul_ratio_offset_per_axis (0x1419f98): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vacc h2, out vf5 vf6 vf7 vacc h2, relocated calls 1) // z3: the body is z2::CAM_get_mul_ratio_offset_per_axis (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF CAM_get_mul_ratio_offset_per_axis(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f20, float f21, float f22, float f23, float f24, float f25, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint32_t fcr31 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x80u;
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 20))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 24))));
-    (a3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (t0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    (t1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (t2 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    A1_W32B(sp, 112, a1_bits(f25));
-    A1_W32B(sp, 104, a1_bits(f24));
-    f24 = ((float)(f17));
-    A1_W32B(sp, 96, a1_bits(f23));
-    f23 = ((float)(f14));
-    A1_W32B(sp, 88, a1_bits(f22));
-    f22 = ((float)(f15));
-    A1_W32B(sp, 80, a1_bits(f21));
-    f21 = ((float)(f12));
-    A1_W32B(sp, 72, a1_bits(f20));
-    f20 = ((float)(f13));
-    { f25 = ((float)(f16)); A3_CHARGE(); GAMEUTIL_get_divide_vector_value(ram, rt, a0, a1, a2, (uint32_t)a3, (uint32_t)t0, (uint32_t)t1, (uint32_t)t2, vf0, vf5, vf6, vf7, vacc, h2); }
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    f1 = a1_flt(A1_R32B(sp, 16));
-    fcr31 = (a1f::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { f0 = a1f::mul(f1, f20); goto L_141a02c; }
-    f0 = a1f::mul(f1, f21);
-L_141a02c:;
-    A1_W32B(sp, 16, a1_bits(f0));
-    f1 = a1_flt(A1_R32B(sp, 20));
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (a1f::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { f0 = a1f::mul(f1, f22); goto L_141a048; }
-    f0 = a1f::mul(f1, f23);
-L_141a048:;
-    A1_W32B(sp, 20, a1_bits(f0));
-    f1 = a1_flt(A1_R32B(sp, 24));
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (a1f::le(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) { f0 = a1f::mul(f1, f24); goto L_141a064; }
-    f0 = a1f::mul(f1, f25);
-L_141a064:;
-    A1_W32B(sp, 24, a1_bits(f0));
-    f0 = a1_flt(A1_R32B(sp, 16));
-    { uint32_t bits; std::memcpy(&bits, &f0, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s1, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)s0, 0), a4v::castps_si128(vf5));
-    f1 = a1_flt(A1_R32B(sp, 20));
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s2, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::add(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)s0, 0), a4v::castps_si128(vf5));
-    f0 = a1_flt(A1_R32B(sp, 24));
-    { uint32_t bits; std::memcpy(&bits, &f0, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s3, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(sp, 0), a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::add(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)s0, 0), a4v::castps_si128(vf5));
-    f25 = a1_flt(A1_R32B(sp, 112));
-    f24 = a1_flt(A1_R32B(sp, 104));
-    f23 = a1_flt(A1_R32B(sp, 96));
-    f22 = a1_flt(A1_R32B(sp, 88));
-    f21 = a1_flt(A1_R32B(sp, 80));
-    f20 = a1_flt(A1_R32B(sp, 72));
-    { sp = sp + 0x80u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vacc = vacc; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CAM_get_mul_ratio_offset_per_axis(rt, a0, a1, a2, a3, t0, sp, f12, f13, f14, f15, f16, f17, f20, f21, f22, f23, f24, f25, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    const z2::RetVF r = z2::CAM_get_mul_ratio_offset_per_axis(a0, a1, a2, a3, t0, sp, f12, f13, f14, f15, f16, f17, f20, f21, f22, f23, f24, f25, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // CAM_get_motion_kind_interp_timer_target (0x141a628): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::CAM_get_motion_kind_interp_timer_target (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -15735,78 +10853,21 @@ inline float CAM_get_motion_kind_interp_timer_target(uint8_t *, [[maybe_unused]]
     return z2::CAM_get_motion_kind_interp_timer_target(a0);
 }
 
-// gamecore_sub_0141B998 (0x141b998): typed by tools/typed_lift2.py (round A6; loop guest frame calls; VU0 in h5, out h2, relocated calls 1)
-inline uint64_t gamecore_sub_0141B998(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// gamecore_sub_0141B998 (0x141b998): typed by tools/typed_lift2.py (round A6; loop guest frame calls; VU0 in h5, out h2, relocated calls 1) // z3: the body is z2::gamecore_sub_0141B998 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_0141B998(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967232))));
-    (s0 = (uint64_t)((uint64_t)RC_U64X(sp) + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    A1_W32B((uint32_t)sp, 16, (uint32_t)a0);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 1284))));
-    A1_W32B((uint32_t)sp, 20, (uint32_t)v0);
-    { uint32_t addr = ADD32((uint32_t)sp, 23); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (v0 = (uint64_t)((RC_U64X(v0) & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)sp, 16); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = A1_R64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (v0 = (uint64_t)((v0 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)sp, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = v0; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); A1_W64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)sp, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = A1_R64(aligned_addr); uint64_t val = v0; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); A1_W64(aligned_addr, new_data); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-L_141b9d0:;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4))));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); if (c) goto L_141ba14; }
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    if ((int64_t)v0 == 0) { (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1)))); goto L_141ba18; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 1400))));
-    if ((int64_t)v0 == 0) { (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1)))); goto L_141ba18; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 144))));
-    (v1 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v0) < (int64_t)(int32_t)35) ? 1 : 0));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v0) < (int64_t)(int32_t)38) ? 1 : 0));
-    if ((int64_t)v0 == 0) { (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1)))); goto L_141ba18; }
-    { const bool c = (int64_t)v1 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_141ba28; }
-L_141ba14:;
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1))));
-L_141ba18:;
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s1) < (int64_t)(int32_t)2) ? 1 : 0));
-    if ((int64_t)v0 != 0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); { A3_BACK(); goto L_141b9d0; } }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_141ba28:;
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 64)))); io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_0141B998(rt, a0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::gamecore_sub_0141B998(a0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
-// get_camera_parameter_cameraman (0x141cff8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h3, relocated calls 5, frame 48 bytes, 0 slot accesses)
-inline a1::RetVF get_camera_parameter_cameraman(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h3)
+// get_camera_parameter_cameraman (0x141cff8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h3, relocated calls 5, frame 48 bytes, 0 slot accesses) // z3: the body is z2::get_camera_parameter_cameraman (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF get_camera_parameter_cameraman(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h3)
 {
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h3 = io_h3;
-    (s0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    { (s4 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(get_camera_position(ram, rt, (uint32_t)a0)); }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)s1, 0), a4::mk128(h3, v1));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); A3_CHARGE(); v0 = a1_sx64(get_camera_direction(ram, rt, (uint32_t)a0)); }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)s2, 0), a4::mk128(h3, v1));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); A3_CHARGE(); v0 = a1_sx64(get_camera_up_direction(ram, rt, (uint32_t)a0)); }
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)s3, 0), a4::mk128(h3, v1));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); A3_CHARGE(); v0 = a1_sx64(get_clip_screen(ram, rt, (uint32_t)a0)); }
-    { (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); f0 = get_view_angle(ram, rt, (uint32_t)a0); }
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s4, 0, bits); }
-    { io_h3 = h3; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_camera_parameter_cameraman(rt, v0, a0, a1, a2, a3, t0, f0, f12, f13, f14, f15, f16, f17, f18, f19, io_h3);
+    const z2::RetVF r = z2::get_camera_parameter_cameraman(v0, a0, a1, a2, a3, t0, f0, f12, f13, f14, f15, f16, f17, f18, f19, io_h3);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // get_cameraman (0x141d3c0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::get_cameraman (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -15833,20 +10894,12 @@ inline uint32_t end_jack_game_camera(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::end_jack_game_camera(z2::S8855{a0});
 }
 
-// is_proper_camera_target_game_camera (0x1425058): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t is_proper_camera_target_game_camera(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// is_proper_camera_target_game_camera (0x1425058): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::is_proper_camera_target_game_camera (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t is_proper_camera_target_game_camera(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    { A3_CHARGE(); v0 = a1_sx64(get_cur_camera_target(ram, rt, (uint32_t)a0)); }
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); if (c) goto L_1425080; }
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    { const bool c = (int64_t)v0 != 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1425084; }
-L_1425080:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1425084:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::is_proper_camera_target_game_camera(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::is_proper_camera_target_game_camera(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
 // get_cur_using_camera_mode_condition_param_game_camera (0x1425100): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::get_cur_using_camera_mode_condition_param_game_camera (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -15873,22 +10926,12 @@ inline uint32_t is_mode_change_game_camera(uint8_t *, [[maybe_unused]] PS2Runtim
     return z2::is_mode_change_game_camera(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 
-// gamecore_sub_01425B38 (0x1425b38): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_01425B38(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// gamecore_sub_01425B38 (0x1425b38): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01425B38 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_01425B38(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint32_t v1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    { A3_CHARGE(); v0 = a1_sx64(get_cur_camera_target(ram, rt, (uint32_t)a0)); }
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); if (c) goto L_1425b60; }
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    { const bool c = (int64_t)v0 != 0; v1 = 1u; if (c) goto L_1425b64; }
-L_1425b60:;
-    v1 = 0u;
-L_1425b64:;
-    (v0 = (uint64_t)((uint64_t)a1_sx64(v1) + (uint64_t)0ULL));
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01425B38(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::gamecore_sub_01425B38(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
 // setRayCutPassageWork (0x1431f60): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::setRayCutPassageWork (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -16200,56 +11243,12 @@ L_1432568:;
     __builtin_unreachable();
 }
 
-// addPassageInsertPos (0x1433798): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h3, out h3 h4, frame 16 bytes, 0 slot accesses)
-inline uint64_t addPassageInsertPos(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t &io_h3, uint64_t &io_h4)
+// addPassageInsertPos (0x1433798): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h3, out h3 h4, frame 16 bytes, 0 slot accesses) // z3: the body is z2::addPassageInsertPos (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t addPassageInsertPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t &io_h3, uint64_t &io_h4)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    (t1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)t1, 928))));
-    { const bool c = (int64_t)v1 != 0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)t1, 896)))); if (c) goto L_1433838; }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295))));
-    (v0 = (uint64_t)(RC_U64X(a1) ^ (uint64_t)(uint16_t)20));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-    if (RC_U64X(v0) == 0) do { const a4::q128 _v = (a4::mk128(h3, v1)); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-    { const bool c = (int32_t)a0 <= 0; (v0 = (uint64_t)(((uint64_t)RC_U64X(a1) < (uint64_t)(int64_t)(int32_t)20) ? 1 : 0)); if (c) goto L_143380c; }
-    (t0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)t1, 256))));
-L_14337d8:;
-    (a1 = (uint64_t)(A1_R64B(a2, 0)));
-    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t0, 4294967295))));
-    (v0 = (uint64_t)(A1_R64B(a2, 8)));
-    (v1 = (uint64_t)(A1_R64B(a2, 16)));
-    (a0 = (uint64_t)(A1_R64B(a2, 24)));
-    A1_W64B(a2, 32, a1);
-    A1_W64B(a2, 40, v0);
-    A1_W64B(a2, 48, v1);
-    A1_W64B(a2, 56, a0);
-    { const bool c = (int64_t)t0 != 0; a2 = a2 + 0x20u; if (c) { A3_BACK(); goto L_14337d8; } }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)t1, 896))));
-    (v0 = (uint64_t)(((uint64_t)RC_U64X(a1) < (uint64_t)(int64_t)(int32_t)20) ? 1 : 0));
-L_143380c:;
-    if ((int64_t)v0 == 0) goto L_143381c;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 1))));
-    A1_W32B((uint32_t)t1, 896, (uint32_t)v0);
-L_143381c:;
-    (a0 = (uint64_t)((uint64_t)t1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    a2 = 0xFFFFFFFFu;
-    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const uint32_t a4_t = forceAddPassageWork(ram, rt, (uint32_t)a0, (uint32_t)a1, a2, (uint32_t)a3, (uint32_t)t0, t1, h3); io_h3 = h3; io_h4 = h4; return a1_sx64(a4_t); }
-L_1433838:;
-    { io_h3 = h3; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::addPassageInsertPos(rt, a0, a1, io_h3, io_h4);
+    return z2::addPassageInsertPos(a0, a1, io_h3, io_h4);
 }
 
 // forceSetWayFinish (0x1433848): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 32 bytes, 0 slot accesses) // z3: the body is z2::forceSetWayFinish (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -16281,53 +11280,13 @@ L_1437b70:;
     __builtin_unreachable();
 }
 
-// estimateAttainPos2 (0x1437d60): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20; VU0 in vf7 h4 h5, out vf5 vf6 vf7 h2, relocated calls 1, frame 32 bytes, 2 slot accesses)
-inline a1::RetVF estimateAttainPos2(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2, uint64_t io_h4, uint64_t io_h5, uint64_t *xo = nullptr)
+// estimateAttainPos2 (0x1437d60): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20; VU0 in vf7 h4 h5, out vf5 vf6 vf7 h2, relocated calls 1, frame 32 bytes, 2 slot accesses) // z3: the body is z2::estimateAttainPos2 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF estimateAttainPos2(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2, uint64_t io_h4, uint64_t io_h5, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a2 = 0;
-    uint64_t s0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    uint8_t a2fr[32];
-    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    a2::frSt<uint32_t>(a2fr, 16, a1_bits(f20));
-    f20 = ((float)(f12));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a2, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 148))));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL)); if (c) goto L_1437dc8; }
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    { uint32_t bits; std::memcpy(&bits, &f20, sizeof(bits)); (a0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 48))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32(v1, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h4, a0));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)s0, 0), a4v::castps_si128(vf5));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 308))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)s0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    { a4::vec4 res = a4v::add(vf5, vf6); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)s0, 0), a4v::castps_si128(vf7));
-    goto L_1437dd4;
-L_1437dc8:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a2, 12))));
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)s0, 0), a4::mk128(h2, v0));
-L_1437dd4:;
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 12, bits); }
-    f20 = a1_flt(a2::frLd<uint32_t>(a2fr, 16));
-    { if (xo) { xo[0] = a1_bits(f20); } io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::estimateAttainPos2(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf5, io_vf6, io_vf7, io_h2, io_h4, io_h5, xo);
+    const z2::RetVF r = z2::estimateAttainPos2(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf5, io_vf6, io_vf7, io_h2, io_h4, io_h5, xo);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // SCRFuncClsGameFlag (0x14517a8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRFuncClsGameFlag (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -16362,219 +11321,36 @@ inline void SCRFuncSetGameWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint6
     z2::SCRFuncSetGameWork(a1, a2);
 }
 
-// SCRConditionMyselfMotionCheck (0x1457170): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h5, out h2, relocated calls 1)
-inline uint64_t SCRConditionMyselfMotionCheck(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// SCRConditionMyselfMotionCheck (0x1457170): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h5, out h2, relocated calls 1) // z3: the body is z2::SCRConditionMyselfMotionCheck (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SCRConditionMyselfMotionCheck(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    uint32_t a3 = 0;
-    uint32_t t0 = 0;
-    uint32_t s0 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    sp = sp - 0x10u;
-    s0 = A1_R32B(sp, 16);
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    a3 = A1_R32(s0);
-    v1 = 0x30000u;
-    v1 = v1 | 0xFFFFu;
-    (t0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 448))));
-    v1 = a3 & v1;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = v1 == 0; s0 = s0 - v1; if (c) goto L_14571b0; }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 0))));
-L_14571b0:;
-    { const bool c = (int64_t)a2 == 0; { const uint32_t _dynInsn = A1_R32(0x14571B4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_14571dc; }
-    { const uint32_t _dynInsn = A1_R32(0x14571B8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    { const bool c = (int64_t)a2 == (int64_t)(int32_t)v1; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(a3, 18)))); if (c) goto L_14571dc; }
-    (a1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 16))));
-    v1 = A1_R32B(a1, 12);
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-L_14571dc:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(t0, 0))));
-    (v0 = (uint64_t)(RC_U64X(a0) ^ RC_U64X(v0)));
-    (v0 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
-    { sp = sp + 0x10u; io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SCRConditionMyselfMotionCheck(rt, v0, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::SCRConditionMyselfMotionCheck(v0, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
-// SCRConditionMyselfMotionShiftCheck (0x14571f8): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h5, out h2, relocated calls 2)
-inline uint64_t SCRConditionMyselfMotionShiftCheck(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// SCRConditionMyselfMotionShiftCheck (0x14571f8): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h5, out h2, relocated calls 2) // z3: the body is z2::SCRConditionMyselfMotionShiftCheck (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SCRConditionMyselfMotionShiftCheck(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    sp = sp - 0x20u;
-    s1 = A1_R32B(sp, 32);
-    { (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    a1 = A1_R32(s1);
-    v1 = 0x30000u;
-    v1 = v1 | 0xFFFFu;
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    v1 = a1 & v1;
-    (a3 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 448))));
-    s1 = s1 - v1;
-    { const bool c = v1 == 0; (t0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1457240; }
-    s1 = A1_R32(s1);
-    goto L_1457244;
-L_1457240:;
-    s1 = 0u;
-L_1457244:;
-    { const bool c = s1 == 0; { const uint32_t _dynInsn = A1_R32(0x1457248u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1457278; }
-    { const uint32_t _dynInsn = A1_R32(0x145724Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    { const bool c = s1 == v1; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(a1, 18)))); if (c) goto L_1457278; }
-    a2 = A1_R32B(s1, 8);
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-    a1 = A1_R32B(s1, 16);
-    v1 = A1_R32B(a2, 12);
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, (uint32_t)v0))));
-    goto L_145727c;
-L_1457278:;
-    v1 = 0u;
-L_145727c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a3, 0))));
-    if ((int64_t)(int32_t)v1 != (int64_t)v0) goto L_145729c;
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint32_t)((int32_t)((int8_t)A1_R8B((uint32_t)v0, 864))));
-    (t0 = (uint64_t)(((uint64_t)0ULL < (uint64_t)a1_sx64(v1)) ? 1 : 0));
-L_145729c:;
-    (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    { sp = sp + 0x20u; io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SCRConditionMyselfMotionShiftCheck(rt, v0, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::SCRConditionMyselfMotionShiftCheck(v0, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
-// SCRConditionMyselfLastMotionShiftCheck (0x14572b0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h5, out h2, relocated calls 2)
-inline uint64_t SCRConditionMyselfLastMotionShiftCheck(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// SCRConditionMyselfLastMotionShiftCheck (0x14572b0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h5, out h2, relocated calls 2) // z3: the body is z2::SCRConditionMyselfLastMotionShiftCheck (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SCRConditionMyselfLastMotionShiftCheck(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    sp = sp - 0x20u;
-    s1 = A1_R32B(sp, 32);
-    { (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    a1 = A1_R32(s1);
-    v1 = 0x30000u;
-    v1 = v1 | 0xFFFFu;
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    v1 = a1 & v1;
-    (a3 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 448))));
-    s1 = s1 - v1;
-    { const bool c = v1 == 0; (t0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_14572f8; }
-    s1 = A1_R32(s1);
-    goto L_14572fc;
-L_14572f8:;
-    s1 = 0u;
-L_14572fc:;
-    { const bool c = s1 == 0; { const uint32_t _dynInsn = A1_R32(0x1457300u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1457330; }
-    { const uint32_t _dynInsn = A1_R32(0x1457304u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    { const bool c = s1 == v1; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(a1, 18)))); if (c) goto L_1457330; }
-    a2 = A1_R32B(s1, 8);
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-    a1 = A1_R32B(s1, 16);
-    v1 = A1_R32B(a2, 12);
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, (uint32_t)v0))));
-    goto L_1457334;
-L_1457330:;
-    v1 = 0u;
-L_1457334:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a3, 4))));
-    if ((int64_t)(int32_t)v1 != (int64_t)v0) goto L_1457354;
-    { A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint32_t)((int32_t)((int8_t)A1_R8B((uint32_t)v0, 864))));
-    (t0 = (uint64_t)(((uint64_t)0ULL < (uint64_t)a1_sx64(v1)) ? 1 : 0));
-L_1457354:;
-    (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    { sp = sp + 0x20u; io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SCRConditionMyselfLastMotionShiftCheck(rt, v0, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::SCRConditionMyselfLastMotionShiftCheck(v0, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
-// SCRConditionMyselfAddMotionCheck (0x1457368): typed by tools/typed_lift2.py (round A6; loop guest frame calls; VU0 in h5, out h2, relocated calls 2)
-inline uint64_t SCRConditionMyselfAddMotionCheck(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+// SCRConditionMyselfAddMotionCheck (0x1457368): typed by tools/typed_lift2.py (round A6; loop guest frame calls; VU0 in h5, out h2, relocated calls 2) // z3: the body is z2::SCRConditionMyselfAddMotionCheck (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SCRConditionMyselfAddMotionCheck(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint32_t s3 = 0;
-    uint64_t s4 = 0;
-    uint32_t s5 = 0;
-    uint64_t s6 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    sp = sp - 0x40u;
-    (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (s2 = (uint64_t)(RC_U64X(s2) | (uint64_t)(uint16_t)65535));
-    (s4 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { const uint32_t _dynInsn = A1_R32(0x1457394u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (s5 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    (s6 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967294))));
-    { s3 = A1_R32B(sp, 64); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (s0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 780))));
-    goto L_1457420;
-L_14573b8:;
-    if ((int64_t)v0 == (int64_t)s6) { (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1)))); goto L_145741c; }
-    v1 = A1_R32(s3);
-    (v0 = (uint64_t)(a1_sx64(v1) & s2));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32(s3, (uint32_t)v0)))); if (c) goto L_14573d8; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_14573dc;
-L_14573d8:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_14573dc:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x14573E0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s5, _dynSimm))))); } if (c) goto L_1457408; }
-    { const bool c = (int64_t)a0 == (int64_t)v0; v1 = v1 >> 18; if (c) goto L_1457408; }
-    (a1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    v1 = v1 & 0xFFFu;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a1, 12))));
-    { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v1 = (uint32_t)((int32_t)((int32_t)result))); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, v1))));
-    goto L_145740c;
-L_1457408:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_145740c:;
-    v1 = A1_R32B(s0, 4);
-    { const bool c = (int64_t)a0 == (int64_t)(int32_t)v1; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_145743c; }
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1))));
-L_145741c:;
-    s0 = s0 + 0x80u;
-L_1457420:;
-    { (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 1020))));
-    (v1 = (uint32_t)(((int64_t)(int64_t)s1 < (int64_t)(int64_t)a1_sx64(v1)) ? 1 : 0));
-    if (v1 != 0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 68)))); { A3_BACK(); goto L_14573b8; } }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_145743c:;
-    { sp = sp + 0x40u; io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SCRConditionMyselfAddMotionCheck(rt, v0, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
+    return z2::SCRConditionMyselfAddMotionCheck(v0, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
 // SCRConditionMyselfControlModeCheck (0x1457468): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h5, out h2, relocated calls 1, 64-bit inputs a0)
@@ -16680,78 +11456,12 @@ inline uint64_t updateAttackWaistIKWork(uint8_t *ram, [[maybe_unused]] PS2Runtim
     __builtin_unreachable();
 }
 
-// nico_BeardTop (0x145e030): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 h2 h5, out vf5 vf6 h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t nico_BeardTop(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2, uint64_t io_h5)
+// nico_BeardTop (0x145e030): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 h2 h5, out vf5 vf6 h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::nico_BeardTop (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t nico_BeardTop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2, uint64_t io_h5)
 {
-    float f0 = 0.0f;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    uint32_t a3 = 0;
-    uint64_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    a1 = 0x1460000u;
-    (a3 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4364))));
-    A1_W32B(a1, 29692, 0u);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a3, 64))));
-    (a2 = (uint64_t)((uint64_t)a1_sx64(a3) + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a3, 80))));
-    { const bool c = (int64_t)v0 == 0; (v1 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) goto L_145e0b0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 20))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 8))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 6))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)v1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 48))));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)v0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a2, 0)));
-    { a4::vec4 res = a4v::sub(vf5, vf6); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)a0, 0), a4v::castps_si128(vf5));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    { uint32_t bits = A1_R32B((uint32_t)v1, 22500); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { uint32_t bits; std::memcpy(&bits, &f0, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(0, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)a0, 0), a4v::castps_si128(vf5));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 20))));
-    goto L_145e0c0;
-L_145e0b0:;
-    A4_W128(ADD32((uint32_t)v1, 0), a4v::castps_si128(vf0));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    A1_W32B(a3, 80, (uint32_t)v0);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 20))));
-L_145e0c0:;
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 8))));
-    a1 = a1 + 0x73FCu;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v1, 6))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)a0))));
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v1, 48))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a3, 0), a4::mk128(h2, v0));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 20))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 12))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v1, 4))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)a0))));
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a3, 16), a4::mk128(h2, v0));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 20))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 4))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v1, 4))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)a0))));
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32(a3, 32), a4::mk128(h2, v0));
-    A1_W32B((uint32_t)a2, 29696, 0u);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 1))));
-    A1_W32B(a1, 0, (uint32_t)v0);
-    { io_vf5 = vf5; io_vf6 = vf6; io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::nico_BeardTop(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf5, io_vf6, io_h2, io_h5);
+    return z2::nico_BeardTop(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf5, io_vf6, io_h2, io_h5);
 }
 
 // SCRFuncActiveDemoCancel (0x1464d28): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRFuncActiveDemoCancel (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -17432,41 +12142,28 @@ inline uint64_t gamecore_sub_01357780(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::gamecore_sub_01357780(v0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 
-// SCRSetCharaMotionPlaySpeedRatio (0x1378758): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, frame 16 bytes, 0 slot accesses)
-inline uint64_t SCRSetCharaMotionPlaySpeedRatio(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t &io_h2, uint64_t io_h5)
+// SCRSetCharaMotionPlaySpeedRatio (0x1378758): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRSetCharaMotionPlaySpeedRatio (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SCRSetCharaMotionPlaySpeedRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t &io_h2, uint64_t io_h5)
 {
-    uint64_t a1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)286 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 24384))));
-    { const uint64_t a4_t = MotSpdCtrl_SetSpeed(ram, rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, h2, h5); io_h2 = h2; return a4_t; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SCRSetCharaMotionPlaySpeedRatio(rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_h2, io_h5);
+    return z2::SCRSetCharaMotionPlaySpeedRatio(a0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_h2, io_h5);
 }
 
-// gamecore_sub_013B7990 (0x13b7990): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h5, frame 16 bytes, 0 slot accesses)
-inline uint32_t gamecore_sub_013B7990(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t &io_h5)
+// gamecore_sub_013B7990 (0x13b7990): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h5, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013B7990 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t gamecore_sub_013B7990(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t &io_h5)
 {
-    uint32_t v0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    { (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); A3_CHARGE(); v0 = gameflowSetPauseEnable(ram, rt, a0); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    { const uint32_t a4_t = gameflowSetCaptionPause(ram, rt, a0, h2, h5); io_h5 = h5; return a4_t; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_013B7990(rt, a0, io_h2, io_h5);
+    return z2::gamecore_sub_013B7990(a0, io_h2, io_h5);
 }
 
-// gamecore_sub_013B79B0 (0x13b79b0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h5, frame 16 bytes, 0 slot accesses)
-inline uint32_t gamecore_sub_013B79B0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t &io_h5)
+// gamecore_sub_013B79B0 (0x13b79b0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h5, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013B79B0 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint32_t gamecore_sub_013B79B0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t io_h2, uint64_t &io_h5)
 {
-    uint32_t v0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); A3_CHARGE(); v0 = gameflowSetPauseEnable(ram, rt, a0); }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const uint32_t a4_t = gameflowSetCaptionPause(ram, rt, a0, h2, h5); io_h5 = h5; return a4_t; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_013B79B0(rt, a0, io_h2, io_h5);
+    return z2::gamecore_sub_013B79B0(a0, io_h2, io_h5);
 }
 
 // reset_camera_collision_data_except_slide_move_ratio (0x140fa28): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h4, out h2, relocated calls 1, guest sp, frame 16 bytes, 0 slot accesses)
@@ -17574,34 +12271,13 @@ inline float calcMoveTurnAngle2(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint
     return z2::calcMoveTurnAngle2(a0, f0, f12, f20, f21, f22, f23, f24);
 }
 
-// gamecore_sub_0143D5F0 (0x143d5f0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1; VU0 in vf0 h5, out h2, relocated calls 1, frame 32 bytes, 0 slot accesses)
-inline a1::RetVF gamecore_sub_0143D5F0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
+// gamecore_sub_0143D5F0 (0x143d5f0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1; VU0 in vf0 h5, out h2, relocated calls 1, frame 32 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_0143D5F0 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline a1::RetVF gamecore_sub_0143D5F0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
 {
-    float f0 = 0.0f;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = GetCharacterClass(ram, rt, a0, h2, h5); }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 316))));
-    a2 = 1u;
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    do { const a4::q128 _v = (A4_R128(ADD32(v1, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A1_W32B((uint32_t)s0, 56, a2);
-    A4_W128(ADD32((uint32_t)s0, 592), a4::mk128(h2, v0));
-    A1_W32B((uint32_t)s0, 52, a2);
-    A1_W32B((uint32_t)s0, 60, 0u);
-    A1_W32B((uint32_t)s0, 48, 0u);
-    { A1_W32B((uint32_t)s0, 340, 0u); A3_CHARGE(); { const a1::RetVF a2_r = _resetBaseMoveWork(ram, rt, a1); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    { (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(gamecore_sub_0143D718(ram, rt, (uint32_t)a0, vf0)); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { if (xo) { xo[0] = a1; } const a1::RetVF a4_t = gamecore_sub_0143D660(ram, rt, (uint32_t)a0); io_h2 = h2; return a4_t; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_0143D5F0(rt, v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_h2, io_h5, xo);
+    const z2::RetVF r = z2::gamecore_sub_0143D5F0(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_h2, io_h5, xo);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // gamecore_sub_014454B0 (0x14454b0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses)

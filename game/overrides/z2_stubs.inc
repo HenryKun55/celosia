@@ -14,7 +14,7 @@ void t_padSysGet(const R &r) { sx(r, z2::padSysGet(u32(r, 4))); ret(r); } // 0x1
 void t_LoaderSysSetPowerOffCallBackFunc(const R &r) { z2::LoaderSysSetPowerOffCallBackFunc(u32(r, 4)); ret(r); } // 0x104f58
 void t_SetLocate(const R &r) { z2::SetLocate(u32(r, 4), u32(r, 5)); ret(r); } // 0x106380
 void t_PutChar(const R &r) { sx(r, z2::PutChar(u32(r, 4), u32(r, 5))); ret(r); } // 0x106b58
-void t_sub_00107D90(const R &r) { u64(r, z2::sub_00107D90(u64(r, 4))); ret(r); } // 0x107d90
+void t_sub_00107D90(const R &r) { ru64(r, z2::sub_00107D90(u64(r, 4))); ret(r); } // 0x107d90
 void t_sub_00109268(const R &r) { sx(r, z2::sub_00109268(z2::S0368{u32(r, 4)})); ret(r); } // 0x109268
 void t_ps2___sceKernlGetEhSemaId(const R &r) { sx(r, z2::ps2___sceKernlGetEhSemaId()); ret(r); } // 0x10fbe8
 void t_GetTimerPreScaleFactor(const R &r) { sx(r, z2::GetTimerPreScaleFactor()); ret(r); } // 0x110640
@@ -28,26 +28,26 @@ void t_sub_00112380(const R &r) { sx(r, z2::sub_00112380(u64(r, 4))); ret(r); } 
 void t_sub_001123C0(const R &r) { sx(r, z2::sub_001123C0(u64(r, 4))); ret(r); } // 0x1123c0
 void t_sub_001128A0(const R &r) { sx(r, z2::sub_001128A0(z2::S0612{u32(r, 4)}, z2::S0613{u32(r, 5)})); ret(r); } // 0x1128a0
 void t_sub_001128C0(const R &r) { sx(r, z2::sub_001128C0(z2::S0614{u32(r, 4)}, z2::S0615{u32(r, 5)})); ret(r); } // 0x1128c0
-void t_sub_001148B8(const R &r) { u64(r, z2::sub_001148B8(u64(r, 4))); ret(r); } // 0x1148b8
-void t__sceCdSC(const R &r) { u64(r, z2::_sceCdSC(z2::S0711{u32(r, 5)}, u64(r, 4))); ret(r); } // 0x117a00
+void t_sub_001148B8(const R &r) { ru64(r, z2::sub_001148B8(u64(r, 4))); ret(r); } // 0x1148b8
+void t__sceCdSC(const R &r) { ru64(r, z2::_sceCdSC(z2::S0711{u32(r, 5)}, u64(r, 4))); ret(r); } // 0x117a00
 void t_sub_00119AA0(const R &r) { sx(r, z2::sub_00119AA0(z2::S0757{u32(r, 4)})); ret(r); } // 0x119aa0
 void t_ps2__SceMcComGetSysInfo(const R &r) { sx(r, z2::ps2__SceMcComGetSysInfo(u32(r, 4))); ret(r); } // 0x120f18
-void t_sceNetcnfifSetFNoDecode(const R &r) { u64(r, z2::sceNetcnfifSetFNoDecode(u32(r, 4))); ret(r); } // 0x122448
+void t_sceNetcnfifSetFNoDecode(const R &r) { ru64(r, z2::sceNetcnfifSetFNoDecode(u32(r, 4))); ret(r); } // 0x122448
 void t_ps2___errno(const R &r) { sx(r, z2::ps2___errno()); ret(r); } // 0x127528
-void t_sub_00128B00(const R &r) { u64(r, z2::sub_00128B00()); ret(r); } // 0x128b00
+void t_sub_00128B00(const R &r) { ru64(r, z2::sub_00128B00()); ret(r); } // 0x128b00
 void t_sub_0012D7F0(const R &r) { sx(r, z2::sub_0012D7F0(z2::S0994{u32(r, 4)}, u32(r, 5), u32(r, 6), u32(r, 7))); ret(r); } // 0x12d7f0
 void t__localeconv_r(const R &r) { sx(r, z2::_localeconv_r()); ret(r); } // 0x12e520
-void t__hi0bits(const R &r) { u64(r, z2::_hi0bits(u64(r, 4))); ret(r); } // 0x12eaf8
+void t__hi0bits(const R &r) { ru64(r, z2::_hi0bits(u64(r, 4))); ret(r); } // 0x12eaf8
 void t__lo0bits(const R &r) { sx(r, z2::_lo0bits(z2::S1024{u32(r, 4)})); ret(r); } // 0x12eb78
-void t_isnan(const R &r) { u64(r, z2::isnan(u64(r, 4))); ret(r); } // 0x12fa00
+void t_isnan(const R &r) { ru64(r, z2::isnan(u64(r, 4))); ret(r); } // 0x12fa00
 void t_iosCdStStop(const R &r) { z2::iosCdStStop(); ret(r); } // 0x1ace28
-void t_iosCdStSkip(const R &r) { u64(r, z2::iosCdStSkip(u64(r, 4))); ret(r); } // 0x1acf40
+void t_iosCdStSkip(const R &r) { ru64(r, z2::iosCdStSkip(u64(r, 4))); ret(r); } // 0x1acf40
 void t_iosCdSetErrorCallback(const R &r) { sx(r, z2::iosCdSetErrorCallback(u32(r, 4), u32(r, 5))); ret(r); } // 0x1acfb8
 void t_iosInitDebPc(const R &r) { z2::iosInitDebPc(); ret(r); } // 0x1ad140
 void t_iosStopPc(const R &r) { z2::iosStopPc(); ret(r); } // 0x1ad148
 void t_iosDebPcVsyncCounterCheck(const R &r) { z2::iosDebPcVsyncCounterCheck(); ret(r); } // 0x1ad150
-void t_iosGetCnt0Pc(const R &r) { u64(r, z2::iosGetCnt0Pc()); ret(r); } // 0x1ad158
-void t_iosGetCnt1Pc(const R &r) { u64(r, z2::iosGetCnt1Pc()); ret(r); } // 0x1ad160
+void t_iosGetCnt0Pc(const R &r) { ru64(r, z2::iosGetCnt0Pc()); ret(r); } // 0x1ad158
+void t_iosGetCnt1Pc(const R &r) { ru64(r, z2::iosGetCnt1Pc()); ret(r); } // 0x1ad160
 void t_InitDebPc(const R &r) { z2::InitDebPc(); ret(r); } // 0x1ad168
 void t_iosGetClock(const R &r) { sx(r, z2::iosGetClock(z2::S1076{u32(r, 4)})); ret(r); } // 0x1ad1f0
 void t_iosEE2IopEndChk(const R &r) { sx(r, z2::iosEE2IopEndChk()); ret(r); } // 0x1ad948
@@ -62,10 +62,10 @@ void t_iosCreatePrintMgr(const R &r) { z2::iosCreatePrintMgr(); ret(r); } // 0x1
 void t_iosGetPrintfMode(const R &r) { sx(r, z2::iosGetPrintfMode()); ret(r); } // 0x1b29f0
 void t_endSCEDemo(const R &r) { z2::endSCEDemo(); ret(r); } // 0x1b34f0
 void t_Init_ShockVoiceSet(const R &r) { sx(r, z2::Init_ShockVoiceSet(z2::S1308{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1b3c18
-void t_Shock_SetShockVoiceSet(const R &r) { u64(r, z2::Shock_SetShockVoiceSet(u32(r, 5), u64(r, 4))); ret(r); } // 0x1b3d10
+void t_Shock_SetShockVoiceSet(const R &r) { ru64(r, z2::Shock_SetShockVoiceSet(u32(r, 5), u64(r, 4))); ret(r); } // 0x1b3d10
 void t_Init_Player(const R &r) { sx(r, z2::Init_Player(z2::S1311{u32(r, 4)})); ret(r); } // 0x1b3d48
 void t_Init_Controler(const R &r) { z2::Init_Controler(z2::S1312{u32(r, 4)}); ret(r); } // 0x1b3d88
-void t_kernel_sub_001B40C8(const R &r) { u64(r, z2::kernel_sub_001B40C8()); ret(r); } // 0x1b40c8
+void t_kernel_sub_001B40C8(const R &r) { ru64(r, z2::kernel_sub_001B40C8()); ret(r); } // 0x1b40c8
 void t_kernel_sub_001B4118(const R &r) { z2::kernel_sub_001B4118(z2::S1317{u32(r, 4)}); ret(r); } // 0x1b4118
 void t_IosGetMergeDataFileName(const R &r) { sx(r, z2::IosGetMergeDataFileName()); ret(r); } // 0x1b5f18
 void t_GetSymbolByIndex(const R &r) { sx(r, z2::GetSymbolByIndex(u32(r, 4), u32(r, 5))); ret(r); } // 0x1b6798
@@ -87,7 +87,7 @@ void t_iosGetTableSin(const R &r) { vf(r, z2::iosGetTableSin(u32(r, 4))); ret(r)
 void t_iosDumpFVector(const R &r) { z2::iosDumpFVector(); ret(r); } // 0x1be8e0
 void t_iosDumpIVector(const R &r) { z2::iosDumpIVector(); ret(r); } // 0x1be8e8
 void t_iosGetScaleInverseVector(const R &r) { fo(r, z2::iosGetScaleInverseVector(z2::S1828{u32(r, 4)}, z2::S1829{u32(r, 5)})); ret(r); } // 0x1be980
-void t_iosSetDCViewPort(const R &r) { u64(r, z2::iosSetDCViewPort(u64(r, 4), u64(r, 5), u64(r, 6), u64(r, 7), u64(r, 8))); ret(r); } // 0x1bf0b0
+void t_iosSetDCViewPort(const R &r) { ru64(r, z2::iosSetDCViewPort(u64(r, 4), u64(r, 5), u64(r, 6), u64(r, 7), u64(r, 8))); ret(r); } // 0x1bf0b0
 void t_iosGetRootDC(const R &r) { sx(r, z2::iosGetRootDC()); ret(r); } // 0x1bf2d8
 void t_iosGetCurrentDC(const R &r) { sx(r, z2::iosGetCurrentDC()); ret(r); } // 0x1bf308
 void t_iosGetDCGroup(const R &r) { sx(r, z2::iosGetDCGroup()); ret(r); } // 0x1bf420
@@ -96,8 +96,8 @@ void t_kernel_sub_001BF438(const R &r) { z2::kernel_sub_001BF438(); ret(r); } //
 void t_iosDlGetTransAdrs(const R &r) { sx(r, z2::iosDlGetTransAdrs()); ret(r); } // 0x1bfb80
 void t_iosGetPacketPtrPath1(const R &r) { sx(r, z2::iosGetPacketPtrPath1()); ret(r); } // 0x1bfba8
 void t_iosSetPacketPtrPath1(const R &r) { sx(r, z2::iosSetPacketPtrPath1(u32(r, 4))); ret(r); } // 0x1bfbf0
-void t_iosDlChainHead(const R &r) { u64(r, z2::iosDlChainHead(u64(r, 4), u64(r, 5))); ret(r); } // 0x1bfc30
-void t_iosDlChainHeadCurrent(const R &r) { u64(r, z2::iosDlChainHeadCurrent(u64(r, 4))); ret(r); } // 0x1bfdc0
+void t_iosDlChainHead(const R &r) { ru64(r, z2::iosDlChainHead(u64(r, 4), u64(r, 5))); ret(r); } // 0x1bfc30
+void t_iosDlChainHeadCurrent(const R &r) { ru64(r, z2::iosDlChainHeadCurrent(u64(r, 4))); ret(r); } // 0x1bfdc0
 void t_iosDlGetWorkBufId(const R &r) { sx(r, z2::iosDlGetWorkBufId()); ret(r); } // 0x1c0138
 void t_iosDlGetTransBufId(const R &r) { sx(r, z2::iosDlGetTransBufId()); ret(r); } // 0x1c0150
 void t_iosDlGetEndAdrs(const R &r) { sx(r, z2::iosDlGetEndAdrs()); ret(r); } // 0x1c0168
@@ -109,23 +109,23 @@ void t_getDispScreenWidth(const R &r) { sx(r, z2::getDispScreenWidth()); ret(r);
 void t_getDispScreenHeight(const R &r) { sx(r, z2::getDispScreenHeight()); ret(r); } // 0x1c2028
 void t_getDrawScreenWidth(const R &r) { sx(r, z2::getDrawScreenWidth()); ret(r); } // 0x1c2038
 void t_getDrawScreenHeight(const R &r) { sx(r, z2::getDrawScreenHeight()); ret(r); } // 0x1c2048
-void t_getDispBufferAddressTBP(const R &r) { u64(r, z2::getDispBufferAddressTBP()); ret(r); } // 0x1c20e8
-void t_getDispBufferAddressFBP(const R &r) { u64(r, z2::getDispBufferAddressFBP()); ret(r); } // 0x1c20f0
+void t_getDispBufferAddressTBP(const R &r) { ru64(r, z2::getDispBufferAddressTBP()); ret(r); } // 0x1c20e8
+void t_getDispBufferAddressFBP(const R &r) { ru64(r, z2::getDispBufferAddressFBP()); ret(r); } // 0x1c20f0
 void t_getZBufferAddressTBP(const R &r) { sx(r, z2::getZBufferAddressTBP()); ret(r); } // 0x1c2158
 void t_getZBufferAddressFBP(const R &r) { sx(r, z2::getZBufferAddressFBP()); ret(r); } // 0x1c2178
 void t_getScreenOffsetX(const R &r) { sx(r, z2::getScreenOffsetX()); ret(r); } // 0x1c2208
 void t_getScreenOffsetY(const R &r) { sx(r, z2::getScreenOffsetY()); ret(r); } // 0x1c2218
 void t_getAntiAlias(const R &r) { sx(r, z2::getAntiAlias()); ret(r); } // 0x1c2228
 void t_getProgressiveMode(const R &r) { sx(r, z2::getProgressiveMode()); ret(r); } // 0x1c2238
-void t_iosGetField(const R &r) { u64(r, z2::iosGetField()); ret(r); } // 0x1c28b0
+void t_iosGetField(const R &r) { ru64(r, z2::iosGetField()); ret(r); } // 0x1c28b0
 void t_iosSetSyncNoReturnFunc(const R &r) { sx(r, z2::iosSetSyncNoReturnFunc(u32(r, 4))); ret(r); } // 0x1c2a68
-void t_iosWaitDMA(const R &r) { u64(r, z2::iosWaitDMA()); ret(r); } // 0x1c2b98
+void t_iosWaitDMA(const R &r) { ru64(r, z2::iosWaitDMA()); ret(r); } // 0x1c2b98
 void t_getCRTCoffsetU(const R &r) { sx(r, z2::getCRTCoffsetU()); ret(r); } // 0x1c2be8
 void t_getCRTCoffsetV(const R &r) { sx(r, z2::getCRTCoffsetV()); ret(r); } // 0x1c2bf8
 void t_iosSetIStartFunc(const R &r) { sx(r, z2::iosSetIStartFunc(u32(r, 4))); ret(r); } // 0x1c3720
 void t_iosSetGpFinishFunc(const R &r) { sx(r, z2::iosSetGpFinishFunc(u32(r, 4))); ret(r); } // 0x1c3730
 void t_iosSetIFinishFunc(const R &r) { sx(r, z2::iosSetIFinishFunc(u32(r, 4))); ret(r); } // 0x1c3740
-void t_getIntrGpCount(const R &r) { u64(r, z2::getIntrGpCount()); ret(r); } // 0x1c3750
+void t_getIntrGpCount(const R &r) { ru64(r, z2::getIntrGpCount()); ret(r); } // 0x1c3750
 void t_iosSetDlTransFunc(const R &r) { sx(r, z2::iosSetDlTransFunc(u32(r, 4))); ret(r); } // 0x1c3768
 void t_iosSetVSchedulerFunc(const R &r) { sx(r, z2::iosSetVSchedulerFunc(u32(r, 4))); ret(r); } // 0x1c3778
 void t_getSpriteDrawFirst(const R &r) { sx(r, z2::getSpriteDrawFirst()); ret(r); } // 0x1c5b48
@@ -141,9 +141,9 @@ void t_iosSetISchedulerSubthreadTask(const R &r) { sx(r, z2::iosSetISchedulerSub
 void t_iosSetIVSyncMode(const R &r) { sx(r, z2::iosSetIVSyncMode(u32(r, 4))); ret(r); } // 0x1c8038
 void t_iosGetIVSyncMode(const R &r) { sx(r, z2::iosGetIVSyncMode()); ret(r); } // 0x1c8048
 void t_vschedSetNextFrameForceGarbage(const R &r) { sx(r, z2::vschedSetNextFrameForceGarbage()); ret(r); } // 0x1c8058
-void t_GetGarbageTime(const R &r) { u64(r, z2::GetGarbageTime()); ret(r); } // 0x1c8068
+void t_GetGarbageTime(const R &r) { ru64(r, z2::GetGarbageTime()); ret(r); } // 0x1c8068
 void t_init_letter(const R &r) { sx(r, z2::init_letter(z2::S2076{u32(r, 4)}, z2::S2077{u32(r, 5)}, z2::S2078{u32(r, 6)})); ret(r); } // 0x1c84c0
-void t_is_hope_letter_type(const R &r) { u64(r, z2::is_hope_letter_type(z2::S2079{u32(r, 4)}, u64(r, 5))); ret(r); } // 0x1c84d8
+void t_is_hope_letter_type(const R &r) { ru64(r, z2::is_hope_letter_type(z2::S2079{u32(r, 4)}, u64(r, 5))); ret(r); } // 0x1c84d8
 void t_get_letter_contents_data(const R &r) { sx(r, z2::get_letter_contents_data(z2::S2080{u32(r, 4)})); ret(r); } // 0x1c84e8
 void t_increment_letter_refcount(const R &r) { sx(r, z2::increment_letter_refcount(z2::S2083{u32(r, 4)})); ret(r); } // 0x1c8500
 void t_is_letter_reach_time(const R &r) { vf(r, z2::is_letter_reach_time(z2::S2092{u32(r, 4)}, f(r, 12))); ret(r); } // 0x1c8570
@@ -155,23 +155,23 @@ void t_get_total_letter_in_post(const R &r) { sx(r, z2::get_total_letter_in_post
 void t_kernel_sub_001C8948(const R &r) { z2::kernel_sub_001C8948(z2::S2122{u32(r, 4)}); ret(r); } // 0x1c8948
 void t_constructor_letter_type(const R &r) { sx(r, z2::constructor_letter_type(z2::S2125{u32(r, 4)})); ret(r); } // 0x1c8ad0
 void t_iosGetDataSizeOfFont(const R &r) { sx(r, z2::iosGetDataSizeOfFont(u32(r, 4))); ret(r); } // 0x1c90d0
-void t_iosGetFontDataWithJIS(const R &r) { u64(r, z2::iosGetFontDataWithJIS(u64(r, 4), u64(r, 5), u64(r, 6))); ret(r); } // 0x1c9160
+void t_iosGetFontDataWithJIS(const R &r) { ru64(r, z2::iosGetFontDataWithJIS(u64(r, 4), u64(r, 5), u64(r, 6))); ret(r); } // 0x1c9160
 void t_iosGetFontIDWithJIS(const R &r) { sx(r, z2::iosGetFontIDWithJIS(u32(r, 4))); ret(r); } // 0x1c9470
-void t_iosEntryLocaleFontNoLoad(const R &r) { u64(r, z2::iosEntryLocaleFontNoLoad(u64(r, 4), u64(r, 5))); ret(r); } // 0x1c9620
+void t_iosEntryLocaleFontNoLoad(const R &r) { ru64(r, z2::iosEntryLocaleFontNoLoad(u64(r, 4), u64(r, 5))); ret(r); } // 0x1c9620
 void t_iosGet2ByteCharCode(const R &r) { sx(r, z2::iosGet2ByteCharCode(z2::S2159{u32(r, 4)})); ret(r); } // 0x1c9708
 void t__isysCreateSubMsgQueue(const R &r) { z2::_isysCreateSubMsgQueue(z2::S2160{u32(r, 4)}, u32(r, 5), u32(r, 6), u32(r, 7)); ret(r); } // 0x1c9720
 void t_isysGetSubThreadWorkSize(const R &r) { sx(r, z2::isysGetSubThreadWorkSize(u32(r, 4))); ret(r); } // 0x1ca4a0
 void t_isysDumpSubThreadPC(const R &r) { z2::isysDumpSubThreadPC(); ret(r); } // 0x1ca5a0
 void t_isysDebugSetSubThreadSleepProtection(const R &r) { sx(r, z2::isysDebugSetSubThreadSleepProtection(u32(r, 4))); ret(r); } // 0x1ca5a8
 void t_sndSepSetDefaultParam(const R &r) { vf(r, z2::sndSepSetDefaultParam(z2::S2189{u32(r, 4)})); ret(r); } // 0x1cad30
-void t_sndSepPause(const R &r) { u64(r, z2::sndSepPause(u64(r, 4))); ret(r); } // 0x1cadb8
-void t_sndSepCont(const R &r) { u64(r, z2::sndSepCont(u64(r, 4))); ret(r); } // 0x1cadd0
+void t_sndSepPause(const R &r) { ru64(r, z2::sndSepPause(u64(r, 4))); ret(r); } // 0x1cadb8
+void t_sndSepCont(const R &r) { ru64(r, z2::sndSepCont(u64(r, 4))); ret(r); } // 0x1cadd0
 void t_sndVabDelete(const R &r) { sx(r, z2::sndVabDelete(z2::S2196{u32(r, 4)})); ret(r); } // 0x1caf88
 void t_sndBDClose(const R &r) { z2::sndBDClose(); ret(r); } // 0x1cb168
 void t_addAdpcmTickProcFunc(const R &r) { sx(r, z2::addAdpcmTickProcFunc(u32(r, 4))); ret(r); } // 0x1cb3a0
 void t_setPcmTickProcFunc(const R &r) { sx(r, z2::setPcmTickProcFunc(u32(r, 4))); ret(r); } // 0x1cb3b0
 void t_soundGetTickProcCnt(const R &r) { sx(r, z2::soundGetTickProcCnt()); ret(r); } // 0x1cb3c0
-void t_soundSetRevMode(const R &r) { u64(r, z2::soundSetRevMode(u64(r, 4), u64(r, 5))); ret(r); } // 0x1cb3d0
+void t_soundSetRevMode(const R &r) { ru64(r, z2::soundSetRevMode(u64(r, 4), u64(r, 5))); ret(r); } // 0x1cb3d0
 void t_soundGetRevMode(const R &r) { sx(r, z2::soundGetRevMode()); ret(r); } // 0x1cb408
 void t_getSoundMode(const R &r) { sx(r, z2::getSoundMode()); ret(r); } // 0x1cb460
 void t_iosKeybdSetCallBackFunc(const R &r) { sx(r, z2::iosKeybdSetCallBackFunc(u32(r, 4))); ret(r); } // 0x1cb920
@@ -182,18 +182,18 @@ void t_Sg2CtrlSetTickMode(const R &r) { sx(r, z2::Sg2CtrlSetTickMode(u32(r, 4)))
 void t_Sg2CtrlGetTickMode(const R &r) { sx(r, z2::Sg2CtrlGetTickMode()); ret(r); } // 0x1cc240
 void t_Sg2CtrlSetTickTime(const R &r) { sx(r, z2::Sg2CtrlSetTickTime(u32(r, 4))); ret(r); } // 0x1cc250
 void t_Sg2CtrlGetTickTime(const R &r) { sx(r, z2::Sg2CtrlGetTickTime()); ret(r); } // 0x1cc268
-void t_Sg2DmaInit(const R &r) { u64(r, z2::Sg2DmaInit()); ret(r); } // 0x1cc318
+void t_Sg2DmaInit(const R &r) { ru64(r, z2::Sg2DmaInit()); ret(r); } // 0x1cc318
 void t_Sg2DspGetMasterVolume(const R &r) { sx(r, z2::Sg2DspGetMasterVolume(u32(r, 4))); ret(r); } // 0x1cc7d8
 void t_Sg2ExStAdpcmStopMode(const R &r) { sx(r, z2::Sg2ExStAdpcmStopMode(u32(r, 4))); ret(r); } // 0x1cc898
-void t_Sg2ExStAdpcmSetFd(const R &r) { u64(r, z2::Sg2ExStAdpcmSetFd(z2::S2284{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1cced0
+void t_Sg2ExStAdpcmSetFd(const R &r) { ru64(r, z2::Sg2ExStAdpcmSetFd(z2::S2284{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1cced0
 void t_Sg2ExStAdpcmGetFd(const R &r) { sx(r, z2::Sg2ExStAdpcmGetFd(z2::S2285{u32(r, 4)})); ret(r); } // 0x1ccee0
-void t_Sg2ExStAdpcmSetLsn(const R &r) { u64(r, z2::Sg2ExStAdpcmSetLsn(z2::S2286{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1ccee8
+void t_Sg2ExStAdpcmSetLsn(const R &r) { ru64(r, z2::Sg2ExStAdpcmSetLsn(z2::S2286{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1ccee8
 void t_Sg2ExStAdpcmGetLsn(const R &r) { sx(r, z2::Sg2ExStAdpcmGetLsn(z2::S2287{u32(r, 4)})); ret(r); } // 0x1ccef8
 void t_Sg2ExStAdpcmGetTargetLsn(const R &r) { sx(r, z2::Sg2ExStAdpcmGetTargetLsn(z2::S2288{u32(r, 4)})); ret(r); } // 0x1ccf00
-void t_Sg2ExStAdpcmSetUserParam(const R &r) { u64(r, z2::Sg2ExStAdpcmSetUserParam(z2::S2289{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1ccf18
+void t_Sg2ExStAdpcmSetUserParam(const R &r) { ru64(r, z2::Sg2ExStAdpcmSetUserParam(z2::S2289{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1ccf18
 void t_Sg2ExStAdpcmGetUserParam(const R &r) { sx(r, z2::Sg2ExStAdpcmGetUserParam(z2::S2290{u32(r, 4)})); ret(r); } // 0x1ccf28
-void t_Sg2ExStAdpcmLoopSecNum(const R &r) { u64(r, z2::Sg2ExStAdpcmLoopSecNum(z2::S2329{u32(r, 4)}, u32(r, 5), z2::S2331{u32(r, 6)})); ret(r); } // 0x1cd6f8
-void t_Sg2ExStAdpcmGetBuffer(const R &r) { u64(r, z2::Sg2ExStAdpcmGetBuffer(z2::S2332{u32(r, 4)}, u32(r, 5), z2::S2334{u32(r, 6)}, z2::S2335{u32(r, 7)}, z2::S2336{u32(r, 8)})); ret(r); } // 0x1cd710
+void t_Sg2ExStAdpcmLoopSecNum(const R &r) { ru64(r, z2::Sg2ExStAdpcmLoopSecNum(z2::S2329{u32(r, 4)}, u32(r, 5), z2::S2331{u32(r, 6)})); ret(r); } // 0x1cd6f8
+void t_Sg2ExStAdpcmGetBuffer(const R &r) { ru64(r, z2::Sg2ExStAdpcmGetBuffer(z2::S2332{u32(r, 4)}, u32(r, 5), z2::S2334{u32(r, 6)}, z2::S2335{u32(r, 7)}, z2::S2336{u32(r, 8)})); ret(r); } // 0x1cd710
 void t_Sg2ExStAdpcmSetSignal(const R &r) { sx(r, z2::Sg2ExStAdpcmSetSignal(u32(r, 4))); ret(r); } // 0x1cd738
 void t_Sg2ModCheckSndOn(const R &r) { sx(r, z2::Sg2ModCheckSndOn(u64(r, 4))); ret(r); } // 0x1cec38
 void t_Sg2ModClose(const R &r) { sx(r, z2::Sg2ModClose(u64(r, 4))); ret(r); } // 0x1cec70
@@ -205,7 +205,7 @@ void t_kernel_sub_001D1350(const R &r) { z2::kernel_sub_001D1350(); ret(r); } //
 void t_kernel_sub_001D1358(const R &r) { z2::kernel_sub_001D1358(); ret(r); } // 0x1d1358
 void t_kernel_sub_001D13E8(const R &r) { sx(r, z2::kernel_sub_001D13E8()); ret(r); } // 0x1d13e8
 void t_kernel_sub_001D1470(const R &r) { sx(r, z2::kernel_sub_001D1470()); ret(r); } // 0x1d1470
-void t_kernel_sub_001D14C8(const R &r) { u64(r, z2::kernel_sub_001D14C8()); ret(r); } // 0x1d14c8
+void t_kernel_sub_001D14C8(const R &r) { ru64(r, z2::kernel_sub_001D14C8()); ret(r); } // 0x1d14c8
 void t_kernel_sub_001D1520(const R &r) { sx(r, z2::kernel_sub_001D1520()); ret(r); } // 0x1d1520
 void t_kernel_sub_001D1578(const R &r) { z2::kernel_sub_001D1578(); ret(r); } // 0x1d1578
 void t_kernel_sub_001D1580(const R &r) { sx(r, z2::kernel_sub_001D1580()); ret(r); } // 0x1d1580
@@ -228,10 +228,10 @@ void t_Sg2SepStatus(const R &r) { sx(r, z2::Sg2SepStatus(u64(r, 4))); ret(r); } 
 void t_kernel_sub_001D3428(const R &r) { z2::kernel_sub_001D3428(); ret(r); } // 0x1d3428
 void t_Sg2SlotFree(const R &r) { sx(r, z2::Sg2SlotFree(u32(r, 4))); ret(r); } // 0x1d5d28
 void t_Sg2SlotSetGroup(const R &r) { sx(r, z2::Sg2SlotSetGroup(u32(r, 4), u32(r, 5))); ret(r); } // 0x1d6250
-void t_Sg2SlotSetMute(const R &r) { u64(r, z2::Sg2SlotSetMute(u64(r, 4), u64(r, 5))); ret(r); } // 0x1d6270
+void t_Sg2SlotSetMute(const R &r) { ru64(r, z2::Sg2SlotSetMute(u64(r, 4), u64(r, 5))); ret(r); } // 0x1d6270
 void t_Sg2SlotSetBendRange(const R &r) { sx(r, z2::Sg2SlotSetBendRange(u32(r, 4), u32(r, 5))); ret(r); } // 0x1d6528
 void t_Sg2SlotSetBendValue(const R &r) { sx(r, z2::Sg2SlotSetBendValue(u32(r, 4), u32(r, 5))); ret(r); } // 0x1d6548
-void t_Sg2SlotSetPause(const R &r) { u64(r, z2::Sg2SlotSetPause(u64(r, 4), u64(r, 5))); ret(r); } // 0x1d65f0
+void t_Sg2SlotSetPause(const R &r) { ru64(r, z2::Sg2SlotSetPause(u64(r, 4), u64(r, 5))); ret(r); } // 0x1d65f0
 void t_Sg2SlotSetDirectPitch(const R &r) { sx(r, z2::Sg2SlotSetDirectPitch(u32(r, 4), u32(r, 5))); ret(r); } // 0x1d6670
 void t_Sg2SlotSetLoop(const R &r) { sx(r, z2::Sg2SlotSetLoop(u32(r, 4))); ret(r); } // 0x1d6758
 void t_Sg2SlotSetDumperOn(const R &r) { sx(r, z2::Sg2SlotSetDumperOn(u32(r, 4))); ret(r); } // 0x1d6780
@@ -244,20 +244,20 @@ void t_Sg2SlotGetPan(const R &r) { sx(r, z2::Sg2SlotGetPan(u32(r, 4))); ret(r); 
 void t_Sg2SlotSetOutputMode(const R &r) { sx(r, z2::Sg2SlotSetOutputMode(u32(r, 4))); ret(r); } // 0x1d7458
 void t_Sg2SlotSetVolShiftDownParam(const R &r) { sx(r, z2::Sg2SlotSetVolShiftDownParam(u32(r, 4))); ret(r); } // 0x1d7470
 void t_Sg2SlotGetVolShiftDownParam(const R &r) { sx(r, z2::Sg2SlotGetVolShiftDownParam()); ret(r); } // 0x1d7488
-void t_kernel_sub_001D8250(const R &r) { u64(r, z2::kernel_sub_001D8250(z2::S2416{u32(r, 4)})); ret(r); } // 0x1d8250
+void t_kernel_sub_001D8250(const R &r) { ru64(r, z2::kernel_sub_001D8250(z2::S2416{u32(r, 4)})); ret(r); } // 0x1d8250
 void t_Sg2SmfpSetSignal(const R &r) { sx(r, z2::Sg2SmfpSetSignal(u32(r, 4))); ret(r); } // 0x1d8e78
 void t_kernel_sub_001D95C8(const R &r) { z2::kernel_sub_001D95C8(); ret(r); } // 0x1d95c8
 void t_kernel_sub_001D95D0(const R &r) { sx(r, z2::kernel_sub_001D95D0(u32(r, 4))); ret(r); } // 0x1d95d0
 void t_kernel_sub_001D97F0(const R &r) { sx(r, z2::kernel_sub_001D97F0(u32(r, 4))); ret(r); } // 0x1d97f0
-void t_vab_check_alive(const R &r) { u64(r, z2::vab_check_alive(u64(r, 4))); ret(r); } // 0x1da0a0
-void t_vab_get_info(const R &r) { u64(r, z2::vab_get_info(u32(r, 4), u32(r, 5), z2::S2434{u32(r, 6)})); ret(r); } // 0x1da0e0
+void t_vab_check_alive(const R &r) { ru64(r, z2::vab_check_alive(u64(r, 4))); ret(r); } // 0x1da0a0
+void t_vab_get_info(const R &r) { ru64(r, z2::vab_get_info(u32(r, 4), u32(r, 5), z2::S2434{u32(r, 6)})); ret(r); } // 0x1da0e0
 void t_vab_get_veltbl(const R &r) { sx(r, z2::vab_get_veltbl(u32(r, 4), z2::S2435{u32(r, 5)})); ret(r); } // 0x1da348
 void t_vab_get_lfotbl_param(const R &r) { sx(r, z2::vab_get_lfotbl_param(u32(r, 4), z2::S2436{u32(r, 5)}, z2::S2437{u32(r, 6)})); ret(r); } // 0x1da380
 void t_vab_set_semastervol(const R &r) { sx(r, z2::vab_set_semastervol(u32(r, 4), u32(r, 5))); ret(r); } // 0x1da3c8
 void t_vab_get_semastervol(const R &r) { sx(r, z2::vab_get_semastervol(u32(r, 4))); ret(r); } // 0x1da3f8
 void t_kernel_sub_001DB3C8(const R &r) { sx(r, z2::kernel_sub_001DB3C8(z2::S2472{u32(r, 4)})); ret(r); } // 0x1db3c8
 void t_Sg2ExPcmInputGetLipFrame(const R &r) { sx(r, z2::Sg2ExPcmInputGetLipFrame(u64(r, 4))); ret(r); } // 0x1db9e8
-void t_Sg2ExPcmInputSetOutputMode(const R &r) { u64(r, z2::Sg2ExPcmInputSetOutputMode(u32(r, 5), u64(r, 4))); ret(r); } // 0x1dbba0
+void t_Sg2ExPcmInputSetOutputMode(const R &r) { ru64(r, z2::Sg2ExPcmInputSetOutputMode(u32(r, 5), u64(r, 4))); ret(r); } // 0x1dbba0
 void t_Sg2ExPcmInputAutoFilterCtrl(const R &r) { sx(r, z2::Sg2ExPcmInputAutoFilterCtrl(u32(r, 5), u32(r, 6), u64(r, 4))); ret(r); } // 0x1dbd90
 void t_Sg2ExPcmOutputSetOutputMode(const R &r) { sx(r, z2::Sg2ExPcmOutputSetOutputMode(u32(r, 4))); ret(r); } // 0x1dbfb8
 void t_Sg2ExPcmOutputGetLipFrame(const R &r) { sx(r, z2::Sg2ExPcmOutputGetLipFrame()); ret(r); } // 0x1dc068
@@ -337,12 +337,12 @@ void t_getMBlur(const R &r) { sx(r, z2::getMBlur()); ret(r); } // 0x108fba8
 void t_getBrightness(const R &r) { sx(r, z2::getBrightness()); ret(r); } // 0x108fbc8
 void t_kSetTex(const R &r) { sx(r, z2::kSetTex(u32(r, 4))); ret(r); } // 0x10916f8
 void t_getSpecularity(const R &r) { sx(r, z2::getSpecularity()); ret(r); } // 0x1092470
-void t_modelDeleteDispModelClass(const R &r) { u64(r, z2::modelDeleteDispModelClass(u64(r, 4))); ret(r); } // 0x1099590
+void t_modelDeleteDispModelClass(const R &r) { ru64(r, z2::modelDeleteDispModelClass(u64(r, 4))); ret(r); } // 0x1099590
 void t_modelGetWorkSize(const R &r) { sx(r, z2::modelGetWorkSize(z2::S3195{u32(r, 4)})); ret(r); } // 0x1099658
 void t_SetDisplayModelNearClippingSwitch(const R &r) { sx(r, z2::SetDisplayModelNearClippingSwitch(u32(r, 4))); ret(r); } // 0x1099758
 void t_ptclmanGet(const R &r) { sx(r, z2::ptclmanGet()); ret(r); } // 0x109a3d8
 void t_ptclmanPut(const R &r) { sx(r, z2::ptclmanPut(u32(r, 4))); ret(r); } // 0x109a3f8
-void t_ptclCounterGet(const R &r) { u64(r, z2::ptclCounterGet()); ret(r); } // 0x109a4d0
+void t_ptclCounterGet(const R &r) { ru64(r, z2::ptclCounterGet()); ret(r); } // 0x109a4d0
 void t_getRefBlurLevel(const R &r) { sx(r, z2::getRefBlurLevel()); ret(r); } // 0x109be88
 void t_getIsInWater(const R &r) { sx(r, z2::getIsInWater()); ret(r); } // 0x109d0d8
 void t_getRefractBlurSpeed(const R &r) { sx(r, z2::getRefractBlurSpeed()); ret(r); } // 0x109d0e8
@@ -354,7 +354,7 @@ void t_getRefractBlendRatio(const R &r) { sx(r, z2::getRefractBlendRatio()); ret
 void t_getRefractBrightness(const R &r) { sx(r, z2::getRefractBrightness()); ret(r); } // 0x109d148
 void t_getShadowIntensity(const R &r) { sx(r, z2::getShadowIntensity()); ret(r); } // 0x109de78
 void t_GetShadowLength(const R &r) { fo(r, z2::GetShadowLength(z2::S3242{u32(r, 4)})); ret(r); } // 0x109dea8
-void t_shadowModelReInit(const R &r) { u64(r, z2::shadowModelReInit(u64(r, 4))); ret(r); } // 0x109df30
+void t_shadowModelReInit(const R &r) { ru64(r, z2::shadowModelReInit(u64(r, 4))); ret(r); } // 0x109df30
 void t_getSolarFlareSw(const R &r) { sx(r, z2::getSolarFlareSw()); ret(r); } // 0x10a1728
 void t_getSolarFlareBlur(const R &r) { sx(r, z2::getSolarFlareBlur()); ret(r); } // 0x10a1738
 void t_getSolarFlareColorR(const R &r) { sx(r, z2::getSolarFlareColorR()); ret(r); } // 0x10a1748
@@ -372,14 +372,14 @@ void t_spriteSetScale(const R &r) { z2::spriteSetScale(z2::S3257{u32(r, 4)}, f(r
 void t_spriteSetRotation(const R &r) { z2::spriteSetRotation(z2::S3257{u32(r, 4)}, f(r, 12)); ret(r); } // 0x10a5438
 void t_spriteSetFade(const R &r) { z2::spriteSetFade(z2::S3257{u32(r, 4)}, f(r, 12)); ret(r); } // 0x10a54d0
 void t_spriteSetPriority(const R &r) { z2::spriteSetPriority(z2::S3257{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x10a54d8
-void t_manager_sub_010ABC48(const R &r) { u64(r, z2::manager_sub_010ABC48(u64(r, 4))); ret(r); } // 0x10abc48
+void t_manager_sub_010ABC48(const R &r) { ru64(r, z2::manager_sub_010ABC48(u64(r, 4))); ret(r); } // 0x10abc48
 void t_getZFogDivide(const R &r) { sx(r, z2::getZFogDivide()); ret(r); } // 0x10ac400
 void t_getZFogScissorMargin(const R &r) { sx(r, z2::getZFogScissorMargin()); ret(r); } // 0x10ac440
 void t_setZFogFar(const R &r) { sx(r, z2::setZFogFar(f(r, 12))); ret(r); } // 0x10ac460
 void t_getZFogNear(const R &r) { vf(r, z2::getZFogNear()); ret(r); } // 0x10ac478
 void t_GetObjectAnimationParentNodeId(const R &r) { sx(r, z2::GetObjectAnimationParentNodeId(z2::S3556{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x10b6788
-void t_IsFullFixFormat(const R &r) { u64(r, z2::IsFullFixFormat(u64(r, 4))); ret(r); } // 0x10b74c0
-void t_GetMotionResourceRotAngle(const R &r) { u64(r, z2::GetMotionResourceRotAngle(u64(r, 4))); ret(r); } // 0x10b7650
+void t_IsFullFixFormat(const R &r) { ru64(r, z2::IsFullFixFormat(u64(r, 4))); ret(r); } // 0x10b74c0
+void t_GetMotionResourceRotAngle(const R &r) { ru64(r, z2::GetMotionResourceRotAngle(u64(r, 4))); ret(r); } // 0x10b7650
 void t_constructor_motion_ik_base(const R &r) { z2::constructor_motion_ik_base(z2::S3624{u32(r, 4)}); ret(r); } // 0x10b92a8
 void t_init_motion_ik_base(const R &r) { z2::init_motion_ik_base(z2::S3624{u32(r, 4)}); ret(r); } // 0x10b92b0
 void t_doit_motion_ik_base(const R &r) { z2::doit_motion_ik_base(z2::S3621{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x10b92b8
@@ -388,7 +388,7 @@ void t_UpdateAnimationClassPastSimpleInfo(const R &r) { fo(r, z2::UpdateAnimatio
 void t_GetCharacterClassInitParamNbOptionNodes(const R &r) { sx(r, z2::GetCharacterClassInitParamNbOptionNodes(z2::S3757{u32(r, 4)})); ret(r); } // 0x10c0c78
 void t_ResetCharacterClassWaterStatus(const R &r) { z2::ResetCharacterClassWaterStatus(z2::S3776{u32(r, 4)}); ret(r); } // 0x10c11b8
 void t_ResetCharacterClassMotInterpInfo(const R &r) { vf(r, z2::ResetCharacterClassMotInterpInfo(z2::S3807{u32(r, 4)})); ret(r); } // 0x10c17b0
-void t_GetCharacterClassCurAnimationFrameRate(const R &r) { u64(r, z2::GetCharacterClassCurAnimationFrameRate(z2::S3811{u32(r, 4)})); ret(r); } // 0x10c1a08
+void t_GetCharacterClassCurAnimationFrameRate(const R &r) { ru64(r, z2::GetCharacterClassCurAnimationFrameRate(z2::S3811{u32(r, 4)})); ret(r); } // 0x10c1a08
 void t_SetCharacterClassGazeAdditionChannelInfo(const R &r) { sx(r, z2::SetCharacterClassGazeAdditionChannelInfo(z2::S3930{u32(r, 4)}, z2::S3931{u32(r, 5)}, f(r, 12), f(r, 13))); ret(r); } // 0x10c66f0
 void t_ForceAcceptMotionControlChange(const R &r) { sx(r, z2::ForceAcceptMotionControlChange(z2::S3990{u32(r, 4)}, u64(r, 5))); ret(r); } // 0x10cc6c8
 void t_YattsukeSetPlayerR1ON(const R &r) { sx(r, z2::YattsukeSetPlayerR1ON(u32(r, 4))); ret(r); } // 0x10cc778
@@ -408,12 +408,12 @@ void t_SetCharacterObjMotionJumpSpeedLimit(const R &r) { sx(r, z2::SetCharacterO
 void t_charrootdyn_getUpperEdgeEffectiveHeight(const R &r) { z2::charrootdyn_getUpperEdgeEffectiveHeight(z2::S4126{u32(r, 4)}); ret(r); } // 0x10dc3f0
 void t_charrootdyn_getNoLimitMode(const R &r) { sx(r, z2::charrootdyn_getNoLimitMode(z2::S4191{u32(r, 4)}, z2::S1623{u32(r, 5)})); ret(r); } // 0x10de368
 void t_charrootdyn_getForceNoLimitMode(const R &r) { sx(r, z2::charrootdyn_getForceNoLimitMode(z2::S4192{u32(r, 4)})); ret(r); } // 0x10de380
-void t_charrootdyn_isParentToEdge(const R &r) { u64(r, z2::charrootdyn_isParentToEdge(z2::S1623{u32(r, 4)})); ret(r); } // 0x10df130
+void t_charrootdyn_isParentToEdge(const R &r) { ru64(r, z2::charrootdyn_isParentToEdge(z2::S1623{u32(r, 4)})); ret(r); } // 0x10df130
 void t_SetInitFogColClassFromStageData(const R &r) { vf(r, z2::SetInitFogColClassFromStageData(z2::S4323{u32(r, 4)})); ret(r); } // 0x10ed358
 void t_SetFogColAvailableFlag(const R &r) { z2::SetFogColAvailableFlag(z2::S4328{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x10ed520
 void t_IsEnvelopeFogType(const R &r) { sx(r, z2::IsEnvelopeFogType(z2::S4330{u32(r, 4)})); ret(r); } // 0x10ed528
 void t_GetJudgeVolumeClassObjectGroup(const R &r) { sx(r, z2::GetJudgeVolumeClassObjectGroup(z2::S4382{u32(r, 4)}, z2::S4363{u32(r, 5)})); ret(r); } // 0x10ee808
-void t_GetJudgeVolumeClassObjectGroupById(const R &r) { u64(r, z2::GetJudgeVolumeClassObjectGroupById(z2::S4383{u32(r, 4)}, u64(r, 5))); ret(r); } // 0x10ee830
+void t_GetJudgeVolumeClassObjectGroupById(const R &r) { ru64(r, z2::GetJudgeVolumeClassObjectGroupById(z2::S4383{u32(r, 4)}, u64(r, 5))); ret(r); } // 0x10ee830
 void t_SetLayoutClassCollisionWorkAdr(const R &r) { z2::SetLayoutClassCollisionWorkAdr(z2::S4474{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x10f31b8
 void t_manager_sub_010F3470(const R &r) { sx(r, z2::manager_sub_010F3470(z2::S1114{u32(r, 4)})); ret(r); } // 0x10f3470
 void t_manager_sub_010F3668(const R &r) { z2::manager_sub_010F3668(z2::S4488{u32(r, 4)}); ret(r); } // 0x10f3668
@@ -436,9 +436,9 @@ void t_GetSkeletonFocusNodeDirect(const R &r) { sx(r, z2::GetSkeletonFocusNodeDi
 void t_AddObjectManagerSheetWorkSize(const R &r) { sx(r, z2::AddObjectManagerSheetWorkSize(u32(r, 4))); ret(r); } // 0x11016c0
 void t_GetAmbientLightObjGroup(const R &r) { sx(r, z2::GetAmbientLightObjGroup()); ret(r); } // 0x1101718
 void t_GetScriptPriorityGroup(const R &r) { sx(r, z2::GetScriptPriorityGroup(u32(r, 4))); ret(r); } // 0x1102b00
-void t_manager_sub_01103080(const R &r) { u64(r, z2::manager_sub_01103080(u64(r, 4))); ret(r); } // 0x1103080
+void t_manager_sub_01103080(const R &r) { ru64(r, z2::manager_sub_01103080(u64(r, 4))); ret(r); } // 0x1103080
 void t_GetScriptAnimationGlobalBaseInfo(const R &r) { sx(r, z2::GetScriptAnimationGlobalBaseInfo()); ret(r); } // 0x110a6d8
-void t_CopyScriptAnimationWindParam(const R &r) { u64(r, z2::CopyScriptAnimationWindParam(z2::S4813{u32(r, 4)}, z2::S4814{u32(r, 5)})); ret(r); } // 0x110a790
+void t_CopyScriptAnimationWindParam(const R &r) { ru64(r, z2::CopyScriptAnimationWindParam(z2::S4813{u32(r, 4)}, z2::S4814{u32(r, 5)})); ret(r); } // 0x110a790
 void t_SetScriptCharDefaultScriptFunc(const R &r) { sx(r, z2::SetScriptCharDefaultScriptFunc(u32(r, 4))); ret(r); } // 0x110cc68
 void t_InitSortObj(const R &r) { z2::InitSortObj(z2::S4862{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x110de28
 void t_InitViewIntervalClip(const R &r) { fo(r, z2::InitViewIntervalClip(z2::S5018{u32(r, 4)})); ret(r); } // 0x1114af0
@@ -447,13 +447,13 @@ void t_MakeCollisionEdgePointer(const R &r) { sx(r, z2::MakeCollisionEdgePointer
 void t_IsClusterCollision(const R &r) { sx(r, z2::IsClusterCollision(z2::S1139{u32(r, 4)})); ret(r); } // 0x11282f0
 void t_MakeGeometryPointerCollisionEdgeInfo(const R &r) { sx(r, z2::MakeGeometryPointerCollisionEdgeInfo(z2::S5285{u32(r, 4)}, z2::S5286{u32(r, 5)}, u32(r, 6), f(r, 12))); ret(r); } // 0x11283d0
 void t_GetCollisionResource(const R &r) { sx(r, z2::GetCollisionResource(z2::S5290{u32(r, 4)})); ret(r); } // 0x11287d0
-void t_CollisionObjectJudgeCallbackExceptOneObj(const R &r) { u64(r, z2::CollisionObjectJudgeCallbackExceptOneObj(u64(r, 4), u64(r, 5))); ret(r); } // 0x1128818
+void t_CollisionObjectJudgeCallbackExceptOneObj(const R &r) { ru64(r, z2::CollisionObjectJudgeCallbackExceptOneObj(u64(r, 4), u64(r, 5))); ret(r); } // 0x1128818
 void t_manager_sub_011293E0(const R &r) { vf(r, z2::manager_sub_011293E0(z2::S5326{u32(r, 7)}, f(r, 12))); ret(r); } // 0x11293e0
 void t_manager_sub_01129AE8(const R &r) { z2::manager_sub_01129AE8(z2::S5346{u32(r, 4)}); ret(r); } // 0x1129ae8
 void t_FlushCollisionEdgeLinkDBVWallFinder(const R &r) { z2::FlushCollisionEdgeLinkDBVWallFinder(z2::S5347{u32(r, 4)}); ret(r); } // 0x1129b00
 void t_GetCollisionEdgeLinkDBWorkSize(const R &r) { sx(r, z2::GetCollisionEdgeLinkDBWorkSize(u64(r, 4))); ret(r); } // 0x1129b08
 void t_GetCollisionFinderWorkSize(const R &r) { sx(r, z2::GetCollisionFinderWorkSize(u32(r, 4))); ret(r); } // 0x112a330
-void t_InitGeometryPointer(const R &r) { u64(r, z2::InitGeometryPointer(z2::S5404{u32(r, 4)})); ret(r); } // 0x11328a8
+void t_InitGeometryPointer(const R &r) { ru64(r, z2::InitGeometryPointer(z2::S5404{u32(r, 4)})); ret(r); } // 0x11328a8
 void t_SetGeometryPointerChainPos(const R &r) { sx(r, z2::SetGeometryPointerChainPos(z2::S5420{u32(r, 4)}, u32(r, 5), u32(r, 6), f(r, 12))); ret(r); } // 0x1132cb0
 void t_CheckLegalCollisionGP(const R &r) { sx(r, z2::CheckLegalCollisionGP(z2::S1105{u32(r, 4)})); ret(r); } // 0x1132d58
 void t_GetYHeightOfPlaneXZProjection(const R &r) { fo(r, z2::GetYHeightOfPlaneXZProjection(z2::S4063{u32(r, 4)}, z2::S1105{u32(r, 5)})); ret(r); } // 0x1134308
@@ -473,18 +473,18 @@ void t_usbdevMouseGetStatus(const R &r) { sx(r, z2::usbdevMouseGetStatus()); ret
 void t_windowSemiTransRate(const R &r) { sx(r, z2::windowSemiTransRate()); ret(r); } // 0x1155b50
 void t_windowGetCurrentWindowHandle(const R &r) { sx(r, z2::windowGetCurrentWindowHandle()); ret(r); } // 0x11560f8
 void t_windowSetTex(const R &r) { sx(r, z2::windowSetTex(u32(r, 4))); ret(r); } // 0x1156338
-void t_adpcmOpenChkComplete(const R &r) { u64(r, z2::adpcmOpenChkComplete(u64(r, 4))); ret(r); } // 0x1157870
-void t_adpcmCloseReq(const R &r) { u64(r, z2::adpcmCloseReq(u64(r, 4), u64(r, 5))); ret(r); } // 0x1157940
-void t_adpcmCloseFadeReq(const R &r) { u64(r, z2::adpcmCloseFadeReq(u64(r, 4), u64(r, 5), f(r, 12))); ret(r); } // 0x1157978
+void t_adpcmOpenChkComplete(const R &r) { ru64(r, z2::adpcmOpenChkComplete(u64(r, 4))); ret(r); } // 0x1157870
+void t_adpcmCloseReq(const R &r) { ru64(r, z2::adpcmCloseReq(u64(r, 4), u64(r, 5))); ret(r); } // 0x1157940
+void t_adpcmCloseFadeReq(const R &r) { ru64(r, z2::adpcmCloseFadeReq(u64(r, 4), u64(r, 5), f(r, 12))); ret(r); } // 0x1157978
 void t_adpcmCloseFadeSetVol(const R &r) { vf(r, z2::adpcmCloseFadeSetVol(u32(r, 4), f(r, 12))); ret(r); } // 0x11579d0
-void t_adpcmCloseChkComplete(const R &r) { u64(r, z2::adpcmCloseChkComplete(u64(r, 4))); ret(r); } // 0x1157a00
-void t_adpcmDeleteAdpcmSeq(const R &r) { u64(r, z2::adpcmDeleteAdpcmSeq(u64(r, 4))); ret(r); } // 0x1157a10
-void t_adpcmSetVol(const R &r) { u64(r, z2::adpcmSetVol(u64(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1157a40
+void t_adpcmCloseChkComplete(const R &r) { ru64(r, z2::adpcmCloseChkComplete(u64(r, 4))); ret(r); } // 0x1157a00
+void t_adpcmDeleteAdpcmSeq(const R &r) { ru64(r, z2::adpcmDeleteAdpcmSeq(u64(r, 4))); ret(r); } // 0x1157a10
+void t_adpcmSetVol(const R &r) { ru64(r, z2::adpcmSetVol(u64(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1157a40
 void t_adpcmSetPitch(const R &r) { sx(r, z2::adpcmSetPitch(u32(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1157a78
 void t_adpcmGamePause(const R &r) { sx(r, z2::adpcmGamePause(u32(r, 4))); ret(r); } // 0x1157b78
 void t_seSetVol(const R &r) { z2::seSetVol(z2::S6007{u32(r, 4)}, f(r, 12)); ret(r); } // 0x11587a8
-void t_manager_sub_01159008(const R &r) { u64(r, z2::manager_sub_01159008(u32(r, 4))); ret(r); } // 0x1159008
-void t_seDelayPlay3DTest(const R &r) { u64(r, z2::seDelayPlay3DTest()); ret(r); } // 0x11590b0
+void t_manager_sub_01159008(const R &r) { ru64(r, z2::manager_sub_01159008(u32(r, 4))); ret(r); } // 0x1159008
+void t_seDelayPlay3DTest(const R &r) { ru64(r, z2::seDelayPlay3DTest()); ret(r); } // 0x11590b0
 void t_sheetFsAddStageTexSegIndex(const R &r) { sx(r, z2::sheetFsAddStageTexSegIndex(u32(r, 4))); ret(r); } // 0x115bab8
 void t_sheetFsDecStageTexSegIndex(const R &r) { sx(r, z2::sheetFsDecStageTexSegIndex(u32(r, 4))); ret(r); } // 0x115bad8
 void t_sheetFsSetStageTexSegTexSegDef(const R &r) { sx(r, z2::sheetFsSetStageTexSegTexSegDef(u32(r, 4), u32(r, 5))); ret(r); } // 0x115bb98
@@ -502,13 +502,13 @@ void t_get_boot_obj_camera_lws_animation(const R &r) { sx(r, z2::get_boot_obj_ca
 void t_is_loop_camera_lws_animation(const R &r) { sx(r, z2::is_loop_camera_lws_animation(z2::S6195{u32(r, 4)})); ret(r); } // 0x1161f78
 void t_is_sub_type_camera_lws_animation(const R &r) { sx(r, z2::is_sub_type_camera_lws_animation(z2::S1105{u32(r, 4)})); ret(r); } // 0x1161fa0
 void t_reset_main_type_camera_lws_animation_update_flag(const R &r) { sx(r, z2::reset_main_type_camera_lws_animation_update_flag()); ret(r); } // 0x1162018
-void t_is_same_camera_lws_animation(const R &r) { u64(r, z2::is_same_camera_lws_animation(u64(r, 4), u64(r, 5))); ret(r); } // 0x1162150
+void t_is_same_camera_lws_animation(const R &r) { ru64(r, z2::is_same_camera_lws_animation(u64(r, 4), u64(r, 5))); ret(r); } // 0x1162150
 void t_stop_camera_lws_animation_geometry_pointer_reference(const R &r) { sx(r, z2::stop_camera_lws_animation_geometry_pointer_reference(u64(r, 4))); ret(r); } // 0x1162208
 void t_stop_camera_lws_animation_callback(const R &r) { sx(r, z2::stop_camera_lws_animation_callback(u64(r, 4))); ret(r); } // 0x1162238
 void t_manager_sub_011629B8(const R &r) { sx(r, z2::manager_sub_011629B8(z2::S1105{u32(r, 4)})); ret(r); } // 0x11629b8
 void t_get_clip_screen(const R &r) { sx(r, z2::get_clip_screen(z2::S1105{u32(r, 4)})); ret(r); } // 0x1162f10
 void t_get_transform_matrix_set(const R &r) { sx(r, z2::get_transform_matrix_set(z2::S6282{u32(r, 4)})); ret(r); } // 0x1162f18
-void t_manager_sub_01164260(const R &r) { u64(r, z2::manager_sub_01164260(u64(r, 4))); ret(r); } // 0x1164260
+void t_manager_sub_01164260(const R &r) { ru64(r, z2::manager_sub_01164260(u64(r, 4))); ret(r); } // 0x1164260
 void t_set_view_angle(const R &r) { z2::set_view_angle(z2::S6332{u32(r, 4)}, f(r, 12)); ret(r); } // 0x11644c8
 void t_get_screen_width(const R &r) { sx(r, z2::get_screen_width(z2::S6333{u32(r, 4)})); ret(r); } // 0x11644f0
 void t_get_screen_height(const R &r) { sx(r, z2::get_screen_height(z2::S6334{u32(r, 4)})); ret(r); } // 0x11644f8
@@ -519,17 +519,17 @@ void t_get_far_clip_z_clip_screen(const R &r) { fo(r, z2::get_far_clip_z_clip_sc
 void t_get_z_buf_min_clip_screen(const R &r) { fo(r, z2::get_z_buf_min_clip_screen()); ret(r); } // 0x1164588
 void t_get_z_buf_max_clip_screen(const R &r) { fo(r, z2::get_z_buf_max_clip_screen()); ret(r); } // 0x1164598
 void t_get_scissor_clip_matrix(const R &r) { sx(r, z2::get_scissor_clip_matrix(u32(r, 4), u32(r, 5))); ret(r); } // 0x1164ca8
-void t_get_WV_matrix(const R &r) { u64(r, z2::get_WV_matrix(u64(r, 4))); ret(r); } // 0x1164cb8
+void t_get_WV_matrix(const R &r) { ru64(r, z2::get_WV_matrix(u64(r, 4))); ret(r); } // 0x1164cb8
 void t_ResetDamageClass(const R &r) { sx(r, z2::ResetDamageClass(z2::S6362{u32(r, 4)})); ret(r); } // 0x1166de8
-void t_SetDamageClassDamageTableType(const R &r) { u64(r, z2::SetDamageClassDamageTableType(u64(r, 4))); ret(r); } // 0x1166eb8
-void t_getPointData(const R &r) { u64(r, z2::getPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169d48
-void t_getLineData(const R &r) { u64(r, z2::getLineData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169de0
-void t_getRootPointData(const R &r) { u64(r, z2::getRootPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169e68
-void t_getGoalPointData(const R &r) { u64(r, z2::getGoalPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169ea8
-void t_getSubPointData(const R &r) { u64(r, z2::getSubPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169ee8
-void t_getInterestPointData(const R &r) { u64(r, z2::getInterestPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169ff0
-void t_getDeadPointData(const R &r) { u64(r, z2::getDeadPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x116a040
-void t_getLayoutPointData(const R &r) { u64(r, z2::getLayoutPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x116a098
+void t_SetDamageClassDamageTableType(const R &r) { ru64(r, z2::SetDamageClassDamageTableType(u64(r, 4))); ret(r); } // 0x1166eb8
+void t_getPointData(const R &r) { ru64(r, z2::getPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169d48
+void t_getLineData(const R &r) { ru64(r, z2::getLineData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169de0
+void t_getRootPointData(const R &r) { ru64(r, z2::getRootPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169e68
+void t_getGoalPointData(const R &r) { ru64(r, z2::getGoalPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169ea8
+void t_getSubPointData(const R &r) { ru64(r, z2::getSubPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169ee8
+void t_getInterestPointData(const R &r) { ru64(r, z2::getInterestPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x1169ff0
+void t_getDeadPointData(const R &r) { ru64(r, z2::getDeadPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x116a040
+void t_getLayoutPointData(const R &r) { ru64(r, z2::getLayoutPointData(u64(r, 4), u64(r, 5))); ret(r); } // 0x116a098
 void t_getSnapShotFormat(const R &r) { sx(r, z2::getSnapShotFormat()); ret(r); } // 0x1341920
 void t_GAMEUTIL_get_sight_on_reverse_cntrlLR_bool(const R &r) { sx(r, z2::GAMEUTIL_get_sight_on_reverse_cntrlLR_bool()); ret(r); } // 0x1342b40
 void t_GAMEUTIL_get_sight_on_reverse_cntrlUD_bool(const R &r) { sx(r, z2::GAMEUTIL_get_sight_on_reverse_cntrlUD_bool()); ret(r); } // 0x1342b70
@@ -562,7 +562,7 @@ void t_GetPlayerControlButtonContext(const R &r) { sx(r, z2::GetPlayerControlBut
 void t_RestoreDefaultGameAnimeTimeScaleRatio(const R &r) { vf(r, z2::RestoreDefaultGameAnimeTimeScaleRatio()); ret(r); } // 0x1345e78
 void t_SetDefaultGameAnimeTimeScaleRatio(const R &r) { sx(r, z2::SetDefaultGameAnimeTimeScaleRatio(f(r, 12))); ret(r); } // 0x1345e90
 void t_getFrameRateMode(const R &r) { sx(r, z2::getFrameRateMode()); ret(r); } // 0x1345ed0
-void t_setDefaultPlayerControlButton(const R &r) { u64(r, z2::setDefaultPlayerControlButton(u64(r, 4))); ret(r); } // 0x1346028
+void t_setDefaultPlayerControlButton(const R &r) { ru64(r, z2::setDefaultPlayerControlButton(u64(r, 4))); ret(r); } // 0x1346028
 void t_getFadeValue(const R &r) { vf(r, z2::getFadeValue()); ret(r); } // 0x1346210
 void t_set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(const R &r) { z2::set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(z2::S6671{u32(r, 4)}, f(r, 12), f(r, 13), f(r, 14), f(r, 15)); ret(r); } // 0x1346df0
 void t_set_base_yaw_parameter_nico_yaw_pitch_cntrl(const R &r) { fo(r, z2::set_base_yaw_parameter_nico_yaw_pitch_cntrl(z2::S6681{u32(r, 4)}, u32(r, 5), f(r, 12), f(r, 13), f(r, 14), f(r, 15), f(r, 16), f(r, 17))); ret(r); } // 0x1346fe8
@@ -584,13 +584,13 @@ void t_SetCamFinalizerReady(const R &r) { sx(r, z2::SetCamFinalizerReady(u32(r, 
 void t_PauseCamFinalizer(const R &r) { sx(r, z2::PauseCamFinalizer(u32(r, 4))); ret(r); } // 0x134a7c0
 void t_CheckDemoCameraOrientFinished(const R &r) { sx(r, z2::CheckDemoCameraOrientFinished(z2::S6833{u32(r, 4)})); ret(r); } // 0x134b260
 void t_getDemoEnableFlag(const R &r) { sx(r, z2::getDemoEnableFlag()); ret(r); } // 0x134b268
-void t_demoscrCheckDemoCutSkip(const R &r) { u64(r, z2::demoscrCheckDemoCutSkip()); ret(r); } // 0x134c850
+void t_demoscrCheckDemoCutSkip(const R &r) { ru64(r, z2::demoscrCheckDemoCutSkip()); ret(r); } // 0x134c850
 void t_endingflowTickAdpcmSeq(const R &r) { sx(r, z2::endingflowTickAdpcmSeq(u32(r, 4))); ret(r); } // 0x134d728
 void t_gamecore_sub_0134D920(const R &r) { sx(r, z2::gamecore_sub_0134D920(z2::S6907{u32(r, 8)})); ret(r); } // 0x134d920
 void t_initFadeParam(const R &r) { vf(r, z2::initFadeParam(z2::S6915{u32(r, 4)}, f(r, 12))); ret(r); } // 0x134db40
 void t_setFadeParam(const R &r) { vf(r, z2::setFadeParam(z2::S6916{u32(r, 4)}, u32(r, 5), f(r, 12), f(r, 13))); ret(r); } // 0x134db68
 void t_checkFadeParam(const R &r) { vf(r, z2::checkFadeParam(z2::S6918{u32(r, 4)})); ret(r); } // 0x134dbe8
-void t_fadeChkStat(const R &r) { u64(r, z2::fadeChkStat(u64(r, 4))); ret(r); } // 0x134dc20
+void t_fadeChkStat(const R &r) { ru64(r, z2::fadeChkStat(u64(r, 4))); ret(r); } // 0x134dc20
 void t_setTreeId(const R &r) { sx(r, z2::setTreeId(u32(r, 4))); ret(r); } // 0x134e390
 void t__optionWorkChk(const R &r) { sx(r, z2::_optionWorkChk(u32(r, 4))); ret(r); } // 0x134ef80
 void t__optionWorkPtr(const R &r) { sx(r, z2::_optionWorkPtr(u32(r, 4))); ret(r); } // 0x134ef98
@@ -654,14 +654,14 @@ void t_bossNormalHook(const R &r) { sx(r, z2::bossNormalHook(z2::S7374{u32(r, 8)
 void t_gamecore_sub_0136A388(const R &r) { sx(r, z2::gamecore_sub_0136A388(u64(r, 4))); ret(r); } // 0x136a388
 void t_bgmPlay(const R &r) { sx(r, z2::bgmPlay(z2::S7380{u32(r, 4)}, f(r, 12))); ret(r); } // 0x136aa38
 void t_bgmStop(const R &r) { sx(r, z2::bgmStop(z2::S1105{u32(r, 4)}, u64(r, 5), f(r, 12))); ret(r); } // 0x136aa50
-void t_bgmStopChk(const R &r) { u64(r, z2::bgmStopChk(u64(r, 4))); ret(r); } // 0x136aa70
+void t_bgmStopChk(const R &r) { ru64(r, z2::bgmStopChk(u64(r, 4))); ret(r); } // 0x136aa70
 void t_bgmChangeVol(const R &r) { sx(r, z2::bgmChangeVol(z2::S1105{u32(r, 4)}, f(r, 12), f(r, 13))); ret(r); } // 0x136aad0
 void t_gamecore_sub_0136E4F8(const R &r) { sx(r, z2::gamecore_sub_0136E4F8(z2::S7409{u32(r, 4)})); ret(r); } // 0x136e4f8
 void t_gamecore_sub_0136E7A0(const R &r) { z2::gamecore_sub_0136E7A0(z2::S7411{u32(r, 5)}); ret(r); } // 0x136e7a0
 void t_nico_IK_idDetect(const R &r) { sx(r, z2::nico_IK_idDetect(u32(r, 4))); ret(r); } // 0x13757f8
-void t_gamecore_sub_0137B738(const R &r) { u64(r, z2::gamecore_sub_0137B738(u64(r, 4), u64(r, 5))); ret(r); } // 0x137b738
+void t_gamecore_sub_0137B738(const R &r) { ru64(r, z2::gamecore_sub_0137B738(u64(r, 4), u64(r, 5))); ret(r); } // 0x137b738
 void t_menuSelected(const R &r) { sx(r, z2::menuSelected()); ret(r); } // 0x137b800
-void t_GetDebugDispType(const R &r) { u64(r, z2::GetDebugDispType()); ret(r); } // 0x137c310
+void t_GetDebugDispType(const R &r) { ru64(r, z2::GetDebugDispType()); ret(r); } // 0x137c310
 void t_is_LwsOrientObj(const R &r) { sx(r, z2::is_LwsOrientObj(z2::S7577{u32(r, 4)})); ret(r); } // 0x137e9f0
 void t_CheckDeathTentacle(const R &r) { sx(r, z2::CheckDeathTentacle()); ret(r); } // 0x1384de0
 void t_getEffectBloodWorkSize(const R &r) { sx(r, z2::getEffectBloodWorkSize(u32(r, 4))); ret(r); } // 0x1388048
@@ -679,7 +679,7 @@ void t_MotSpdCtrl_SetParam(const R &r) { z2::MotSpdCtrl_SetParam(z2::S7824{u32(r
 void t_inInNowLoadingEffect(const R &r) { sx(r, z2::inInNowLoadingEffect()); ret(r); } // 0x139e988
 void t_DirectTurn_Reset(const R &r) { z2::DirectTurn_Reset(z2::S7862{u32(r, 4)}); ret(r); } // 0x13a75f8
 void t_is_doing_nico_sight_on(const R &r) { sx(r, z2::is_doing_nico_sight_on(z2::S7867{u32(r, 4)})); ret(r); } // 0x13aa380
-void t_getPlayerLastAttrStatus(const R &r) { u64(r, z2::getPlayerLastAttrStatus()); ret(r); } // 0x13b53b0
+void t_getPlayerLastAttrStatus(const R &r) { ru64(r, z2::getPlayerLastAttrStatus()); ret(r); } // 0x13b53b0
 void t_getPlayerLastParentObj(const R &r) { sx(r, z2::getPlayerLastParentObj()); ret(r); } // 0x13b53c0
 void t_nico_setPlayerDemoAdditionClothCollisionFloorTable1(const R &r) { sx(r, z2::nico_setPlayerDemoAdditionClothCollisionFloorTable1()); ret(r); } // 0x13ba418
 void t_nico_setPlayerDemoAdditionClothCollisionRightArm(const R &r) { vf(r, z2::nico_setPlayerDemoAdditionClothCollisionRightArm(u32(r, 4))); ret(r); } // 0x13ba458
@@ -714,7 +714,7 @@ void t_Kite_InitEventCheck(const R &r) { sx(r, z2::Kite_InitEventCheck(z2::S8261
 void t_Kite_ResetEventFrameCheck(const R &r) { z2::Kite_ResetEventFrameCheck(z2::S8262{u32(r, 4)}); ret(r); } // 0x13e7c40
 void t_Kite_StartEventCheck(const R &r) { sx(r, z2::Kite_StartEventCheck(z2::S8263{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x13e7c50
 void t_Kite_EndEventCheck(const R &r) { sx(r, z2::Kite_EndEventCheck(z2::S8264{u32(r, 4)})); ret(r); } // 0x13e7c68
-void t_Kite_SucceedKitePathWork(const R &r) { u64(r, z2::Kite_SucceedKitePathWork(z2::S8271{u32(r, 4)}, z2::S8272{u32(r, 5)})); ret(r); } // 0x13e7cf8
+void t_Kite_SucceedKitePathWork(const R &r) { ru64(r, z2::Kite_SucceedKitePathWork(z2::S8271{u32(r, 4)}, z2::S8272{u32(r, 5)})); ret(r); } // 0x13e7cf8
 void t_setSmallManagerSystemLock(const R &r) { sx(r, z2::setSmallManagerSystemLock(u32(r, 4))); ret(r); } // 0x13f0f90
 void t_gamecore_sub_013F1190(const R &r) { sx(r, z2::gamecore_sub_013F1190(z2::S7132{u32(r, 4)})); ret(r); } // 0x13f1190
 void t_getNowExecEventScriptObj(const R &r) { sx(r, z2::getNowExecEventScriptObj()); ret(r); } // 0x13f62c8
@@ -724,7 +724,7 @@ void t_startAttackEffect(const R &r) { vf(r, z2::startAttackEffect(f(r, 12))); r
 void t_bosslifebar_display(const R &r) { vf(r, z2::bosslifebar_display()); ret(r); } // 0x13fa930
 void t_PlayerSprStatusEnd(const R &r) { sx(r, z2::PlayerSprStatusEnd()); ret(r); } // 0x13fab00
 void t_BossSprStatusEnd(const R &r) { sx(r, z2::BossSprStatusEnd()); ret(r); } // 0x13fab68
-void t_GetSwordFlareHitPlaneAttribute(const R &r) { u64(r, z2::GetSwordFlareHitPlaneAttribute()); ret(r); } // 0x13ff148
+void t_GetSwordFlareHitPlaneAttribute(const R &r) { ru64(r, z2::GetSwordFlareHitPlaneAttribute()); ret(r); } // 0x13ff148
 void t_getSelectWeapon(const R &r) { sx(r, z2::getSelectWeapon()); ret(r); } // 0x1407310
 void t_getSprLogWorkAddress(const R &r) { sx(r, z2::getSprLogWorkAddress()); ret(r); } // 0x140ae40
 void t_getSprLogStatusAddress(const R &r) { sx(r, z2::getSprLogStatusAddress()); ret(r); } // 0x140ae58
@@ -732,7 +732,7 @@ void t_initPauseMenuMap(const R &r) { sx(r, z2::initPauseMenuMap()); ret(r); } /
 void t_setLoadMapOffset(const R &r) { sx(r, z2::setLoadMapOffset(u32(r, 4), u32(r, 5), f(r, 12), f(r, 13))); ret(r); } // 0x140afb0
 void t_isInLoadWait(const R &r) { sx(r, z2::isInLoadWait()); ret(r); } // 0x140b0c0
 void t_LoadWaitCancel(const R &r) { sx(r, z2::LoadWaitCancel(u32(r, 4))); ret(r); } // 0x140b0d0
-void t_acted_camera_warp(const R &r) { u64(r, z2::acted_camera_warp(u64(r, 4))); ret(r); } // 0x140ee50
+void t_acted_camera_warp(const R &r) { ru64(r, z2::acted_camera_warp(u64(r, 4))); ret(r); } // 0x140ee50
 void t_gamecore_sub_0140FE00(const R &r) { fo(r, z2::gamecore_sub_0140FE00(u32(r, 4), u32(r, 5), u32(r, 6))); ret(r); } // 0x140fe00
 void t_gamecore_sub_0140FE20(const R &r) { fo(r, z2::gamecore_sub_0140FE20(u32(r, 4), u32(r, 5), u32(r, 6), u32(r, 7))); ret(r); } // 0x140fe20
 void t_gamecore_sub_0140FE50(const R &r) { fo(r, z2::gamecore_sub_0140FE50(u32(r, 4), u32(r, 5), u32(r, 6))); ret(r); } // 0x140fe50
@@ -748,7 +748,7 @@ void t_get_begin_interp_finish_time_camera_pause_rise(const R &r) { vf(r, z2::ge
 void t_get_place_status_camera_place_status(const R &r) { sx(r, z2::get_place_status_camera_place_status(z2::S8536{u32(r, 4)})); ret(r); } // 0x1413340
 void t_get_manage_obj_camera_place_status(const R &r) { sx(r, z2::get_manage_obj_camera_place_status(z2::S8537{u32(r, 4)})); ret(r); } // 0x1413348
 void t_get_hit_camera_region_camera_place_status(const R &r) { sx(r, z2::get_hit_camera_region_camera_place_status(z2::S8545{u32(r, 4)})); ret(r); } // 0x1413408
-void t_get_on_boss_camera_col_attr_camera_place_status(const R &r) { u64(r, z2::get_on_boss_camera_col_attr_camera_place_status(z2::S8552{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x14134b8
+void t_get_on_boss_camera_col_attr_camera_place_status(const R &r) { ru64(r, z2::get_on_boss_camera_col_attr_camera_place_status(z2::S8552{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x14134b8
 void t_gamecore_sub_01413708(const R &r) { sx(r, z2::gamecore_sub_01413708(z2::S8528{u32(r, 4)})); ret(r); } // 0x1413708
 void t_CAM_get_interp_slope_pitch_ofst(const R &r) { fo(r, z2::CAM_get_interp_slope_pitch_ofst(z2::S8575{u32(r, 4)})); ret(r); } // 0x1414200
 void t_gamecore_sub_014144D0(const R &r) { fo(r, z2::gamecore_sub_014144D0(f(r, 12), f(r, 13), f(r, 14))); ret(r); } // 0x14144d0
@@ -756,13 +756,13 @@ void t_get_attr_camera_target_lost_angle(const R &r) { sx(r, z2::get_attr_camera
 void t_set_parameter_camera_target_visible_angle_manager(const R &r) { vf(r, z2::set_parameter_camera_target_visible_angle_manager(z2::S8626{u32(r, 4)}, u32(r, 5), f(r, 12), f(r, 13))); ret(r); } // 0x1415900
 void t_end_get_yaw_pitch_camera_target_visible_angle_manager(const R &r) { z2::end_get_yaw_pitch_camera_target_visible_angle_manager(z2::S8628{u32(r, 4)}); ret(r); } // 0x1415a40
 void t_gamecore_sub_01415CA0(const R &r) { vf(r, z2::gamecore_sub_01415CA0(z2::S8631{u32(r, 4)}, z2::S8632{u32(r, 5)})); ret(r); } // 0x1415ca0
-void t_CAM_copy_camera_base_data(const R &r) { u64(r, z2::CAM_copy_camera_base_data(z2::S8658{u32(r, 4)}, z2::S1105{u32(r, 5)})); ret(r); } // 0x141a108
+void t_CAM_copy_camera_base_data(const R &r) { ru64(r, z2::CAM_copy_camera_base_data(z2::S8658{u32(r, 4)}, z2::S1105{u32(r, 5)})); ret(r); } // 0x141a108
 void t_CAM_interp_reset_aim_rot_common(const R &r) { sx(r, z2::CAM_interp_reset_aim_rot_common(z2::S8665{u32(r, 4)})); ret(r); } // 0x141a160
 void t_CAM_motion_kind_is_look_around_motion_target(const R &r) { sx(r, z2::CAM_motion_kind_is_look_around_motion_target(z2::S8704{u32(r, 4)})); ret(r); } // 0x141a658
 void t_CAM_motion_kind_is_accept_auto_rot_motion_target(const R &r) { sx(r, z2::CAM_motion_kind_is_accept_auto_rot_motion_target(z2::S8706{u32(r, 4)})); ret(r); } // 0x141a678
 void t_CAM_get_target_obj(const R &r) { sx(r, z2::CAM_get_target_obj(z2::S8590{u32(r, 4)})); ret(r); } // 0x141a7b8
 void t_CAM_get_target_riding_obj(const R &r) { sx(r, z2::CAM_get_target_riding_obj(z2::S6492{u32(r, 4)})); ret(r); } // 0x141a7c0
-void t_CAM_get_ground_contact_obj(const R &r) { u64(r, z2::CAM_get_ground_contact_obj(z2::S1105{u32(r, 4)})); ret(r); } // 0x141a7c8
+void t_CAM_get_ground_contact_obj(const R &r) { ru64(r, z2::CAM_get_ground_contact_obj(z2::S1105{u32(r, 4)})); ret(r); } // 0x141a7c8
 void t_CAM_is_visible_now_target_visibility(const R &r) { sx(r, z2::CAM_is_visible_now_target_visibility(z2::S8713{u32(r, 4)})); ret(r); } // 0x141aa80
 void t_CAM_is_return_cam_posi_target_visibility(const R &r) { sx(r, z2::CAM_is_return_cam_posi_target_visibility(z2::S8714{u32(r, 4)})); ret(r); } // 0x141aa90
 void t_CAM_reset_camera_warp_cntrl(const R &r) { vf(r, z2::CAM_reset_camera_warp_cntrl(z2::S8716{u32(r, 4)})); ret(r); } // 0x141aad0
@@ -780,11 +780,11 @@ void t_get_view_angle_camera_view_angle_cntrl(const R &r) { fo(r, z2::get_view_a
 void t_get_camera_obj(const R &r) { sx(r, z2::get_camera_obj(z2::S1105{u32(r, 4)})); ret(r); } // 0x141cd68
 void t_get_player_collision_group_cameraman(const R &r) { sx(r, z2::get_player_collision_group_cameraman(z2::S1105{u32(r, 4)})); ret(r); } // 0x141ce48
 void t_is_camera_target_change(const R &r) { sx(r, z2::is_camera_target_change(z2::S1105{u32(r, 4)})); ret(r); } // 0x141ce80
-void t_is_camera_target_debug_move(const R &r) { u64(r, z2::is_camera_target_debug_move()); ret(r); } // 0x141ce98
+void t_is_camera_target_debug_move(const R &r) { ru64(r, z2::is_camera_target_debug_move()); ret(r); } // 0x141ce98
 void t_get_main_cameraman(const R &r) { sx(r, z2::get_main_cameraman()); ret(r); } // 0x141d370
 void t_reset_game_camera(const R &r) { sx(r, z2::reset_game_camera(z2::S8850{u32(r, 4)})); ret(r); } // 0x1424e18
 void t_get_game_camera_cur_mode(const R &r) { sx(r, z2::get_game_camera_cur_mode(z2::S1105{u32(r, 4)})); ret(r); } // 0x1424e28
-void t_is_reset_or_lws_movie_game_camera(const R &r) { u64(r, z2::is_reset_or_lws_movie_game_camera(u32(r, 4))); ret(r); } // 0x1424e30
+void t_is_reset_or_lws_movie_game_camera(const R &r) { ru64(r, z2::is_reset_or_lws_movie_game_camera(u32(r, 4))); ret(r); } // 0x1424e30
 void t_reset_game_camera_standby_flag(const R &r) { z2::reset_game_camera_standby_flag(z2::S8858{u32(r, 4)}); ret(r); } // 0x1425028
 void t_set_object_interest_mode_target_game_camera(const R &r) { z2::set_object_interest_mode_target_game_camera(z2::S8859{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x1425030
 void t_get_object_interest_mode_target_game_camera(const R &r) { sx(r, z2::get_object_interest_mode_target_game_camera(z2::S8860{u32(r, 4)})); ret(r); } // 0x1425038
@@ -799,7 +799,7 @@ void t_getZoomKey(const R &r) { sx(r, z2::getZoomKey()); ret(r); } // 0x14256c0
 void t_setBossInterestKey(const R &r) { sx(r, z2::setBossInterestKey(u32(r, 4))); ret(r); } // 0x14256d0
 void t_setInterestKey(const R &r) { sx(r, z2::setInterestKey(u32(r, 4))); ret(r); } // 0x14256e0
 void t_setZoomKey(const R &r) { sx(r, z2::setZoomKey(u32(r, 4))); ret(r); } // 0x14256f0
-void t_gamecore_sub_01425700(const R &r) { u64(r, z2::gamecore_sub_01425700(u32(r, 4), u64(r, 5))); ret(r); } // 0x1425700
+void t_gamecore_sub_01425700(const R &r) { ru64(r, z2::gamecore_sub_01425700(u32(r, 4), u64(r, 5))); ret(r); } // 0x1425700
 void t_gamecore_sub_01425788(const R &r) { vf(r, z2::gamecore_sub_01425788(z2::S8880{u32(r, 4)})); ret(r); } // 0x1425788
 void t_gamecore_sub_014257A8(const R &r) { z2::gamecore_sub_014257A8(z2::S8881{u32(r, 4)}); ret(r); } // 0x14257a8
 void t_gamecore_sub_01425AC0(const R &r) { sx(r, z2::gamecore_sub_01425AC0(z2::S8888{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1425ac0
@@ -834,12 +834,12 @@ void t_setPlayerWayColCheckPathWork(const R &r) { z2::setPlayerWayColCheckPathWo
 void t_setFollowModePathWork(const R &r) { z2::setFollowModePathWork(z2::S1105{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x1431fc8
 void t_setUserPathMode(const R &r) { z2::setUserPathMode(z2::S1105{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x1432018
 void t_setPassageRangeData(const R &r) { z2::setPassageRangeData(z2::S1105{u32(r, 4)}, f(r, 12), f(r, 13)); ret(r); } // 0x1432020
-void t_setAttainRangeStruct(const R &r) { u64(r, z2::setAttainRangeStruct(z2::S9031{u32(r, 4)}, z2::S9032{u32(r, 5)})); ret(r); } // 0x1432050
+void t_setAttainRangeStruct(const R &r) { ru64(r, z2::setAttainRangeStruct(z2::S9031{u32(r, 4)}, z2::S9032{u32(r, 5)})); ret(r); } // 0x1432050
 void t_setCreateTempAttain(const R &r) { z2::setCreateTempAttain(z2::S9037{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x14320b0
 void t_setAttainModePathWork(const R &r) { z2::setAttainModePathWork(z2::S1105{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x1432700
 void t_setAttainRadPathWork(const R &r) { z2::setAttainRadPathWork(z2::S9048{u32(r, 4)}, f(r, 12)); ret(r); } // 0x1432708
 void t_getPathInfo(const R &r) { sx(r, z2::getPathInfo(z2::S9053{u32(r, 4)})); ret(r); } // 0x1432710
-void t_getWayFinish(const R &r) { u64(r, z2::getWayFinish(z2::S1105{u32(r, 4)})); ret(r); } // 0x1432740
+void t_getWayFinish(const R &r) { ru64(r, z2::getWayFinish(z2::S1105{u32(r, 4)})); ret(r); } // 0x1432740
 void t_getLastPassagePointIdx(const R &r) { sx(r, z2::getLastPassagePointIdx(z2::S9064{u32(r, 4)})); ret(r); } // 0x1432808
 void t_getLastPassageAreaIdx(const R &r) { sx(r, z2::getLastPassageAreaIdx(z2::S9065{u32(r, 4)})); ret(r); } // 0x1432810
 void t_getNowPassagePointIdx(const R &r) { sx(r, z2::getNowPassagePointIdx(z2::S9066{u32(r, 4)})); ret(r); } // 0x1432818
@@ -847,7 +847,7 @@ void t_getNowPassageAreaIdx(const R &r) { sx(r, z2::getNowPassageAreaIdx(z2::S90
 void t_setSearchPointMax(const R &r) { sx(r, z2::setSearchPointMax(z2::S1105{u32(r, 4)}, u64(r, 5))); ret(r); } // 0x14328d0
 void t_setPathRayWideParam(const R &r) { z2::setPathRayWideParam(z2::S1105{u32(r, 4)}, u32(r, 5), f(r, 12)); ret(r); } // 0x14328e8
 void t_resetPassageWork(const R &r) { z2::resetPassageWork(z2::S1105{u32(r, 4)}); ret(r); } // 0x1433120
-void t_gamecore_sub_01434CF8(const R &r) { u64(r, z2::gamecore_sub_01434CF8(u64(r, 4))); ret(r); } // 0x1434cf8
+void t_gamecore_sub_01434CF8(const R &r) { ru64(r, z2::gamecore_sub_01434CF8(u64(r, 4))); ret(r); } // 0x1434cf8
 void t_gamecore_sub_01434F90(const R &r) { vf(r, z2::gamecore_sub_01434F90(z2::S9108{u32(r, 4)})); ret(r); } // 0x1434f90
 void t_setUserPathExMode(const R &r) { z2::setUserPathExMode(z2::S9114{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x14359c8
 void t_setUserPathGroupID(const R &r) { z2::setUserPathGroupID(z2::S9115{u32(r, 4)}, u32(r, 5), u32(r, 6)); ret(r); } // 0x14359d0
@@ -987,9 +987,9 @@ void t_modelNameByObj(const R &r) { sx(r, z2::modelNameByObj(z2::S3186{u32(r, 4)
 void t_modelNameByHeader(const R &r) { sx(r, z2::modelNameByHeader(z2::S3187{u32(r, 4)})); ret(r); } // 0x1099430
 void t_modelGetTextureObjByIndex(const R &r) { sx(r, z2::modelGetTextureObjByIndex(z2::S3189{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1099560
 void t_modelGetTextureResourceByIndex(const R &r) { sx(r, z2::modelGetTextureResourceByIndex(z2::S3190{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1099578
-void t_modelGetLinkCount(const R &r) { u64(r, z2::modelGetLinkCount(u64(r, 4))); ret(r); } // 0x10995d0
-void t_modelIncLinkCount(const R &r) { u64(r, z2::modelIncLinkCount(u64(r, 4))); ret(r); } // 0x10995e8
-void t_modelDecLinkCount(const R &r) { u64(r, z2::modelDecLinkCount(u64(r, 4))); ret(r); } // 0x1099620
+void t_modelGetLinkCount(const R &r) { ru64(r, z2::modelGetLinkCount(u64(r, 4))); ret(r); } // 0x10995d0
+void t_modelIncLinkCount(const R &r) { ru64(r, z2::modelIncLinkCount(u64(r, 4))); ret(r); } // 0x10995e8
+void t_modelDecLinkCount(const R &r) { ru64(r, z2::modelDecLinkCount(u64(r, 4))); ret(r); } // 0x1099620
 void t_modelGetName(const R &r) { sx(r, z2::modelGetName(z2::S3196{u32(r, 4)})); ret(r); } // 0x1099750
 void t_meshGetWorkSize(const R &r) { sx(r, z2::meshGetWorkSize(u32(r, 4), u32(r, 5))); ret(r); } // 0x109acc8
 void t_getShadowDebug(const R &r) { sx(r, z2::getShadowDebug()); ret(r); } // 0x109de88
@@ -1014,7 +1014,7 @@ void t_SetMotionDynamicCallFunc(const R &r) { z2::SetMotionDynamicCallFunc(z2::S
 void t_is_doing_motion_ik_interest(const R &r) { sx(r, z2::is_doing_motion_ik_interest(z2::S3658{u32(r, 4)})); ret(r); } // 0x10ba138
 void t_is_doit_neck_turn_need(const R &r) { sx(r, z2::is_doit_neck_turn_need(z2::S3673{u32(r, 4)})); ret(r); } // 0x10ba5d0
 void t_manager_sub_010BA688(const R &r) { fo(r, z2::manager_sub_010BA688(z2::S3665{u32(r, 4)}, f(r, 12), f(r, 13), f(r, 14))); ret(r); } // 0x10ba688
-void t_GetAnimationDefObjLeaveType(const R &r) { u64(r, z2::GetAnimationDefObjLeaveType(u64(r, 4))); ret(r); } // 0x10bb050
+void t_GetAnimationDefObjLeaveType(const R &r) { ru64(r, z2::GetAnimationDefObjLeaveType(u64(r, 4))); ret(r); } // 0x10bb050
 void t_GetAnimationDefObjWorkSize(const R &r) { sx(r, z2::GetAnimationDefObjWorkSize(u32(r, 4))); ret(r); } // 0x10bb238
 void t_GetCharacterClassInitParamNbNodes(const R &r) { sx(r, z2::GetCharacterClassInitParamNbNodes(z2::S3756{u32(r, 4)})); ret(r); } // 0x10c0c58
 void t_getMotionDebugPrintMode(const R &r) { sx(r, z2::getMotionDebugPrintMode()); ret(r); } // 0x10c2e60
@@ -1055,7 +1055,7 @@ void t_getColLightDebugSts(const R &r) { sx(r, z2::getColLightDebugSts()); ret(r
 void t_GetColLightDebugSts(const R &r) { sx(r, z2::GetColLightDebugSts()); ret(r); } // 0x10f6580
 void t_GameLightCalcOutSideParam(const R &r) { fo(r, z2::GameLightCalcOutSideParam(z2::S4568{u32(r, 4)})); ret(r); } // 0x10f7830
 void t_GameLightCalcImpact(const R &r) { fo(r, z2::GameLightCalcImpact(z2::S4572{u32(r, 4)}, f(r, 12))); ret(r); } // 0x10f78c0
-void t_GetNextWorkLightClass(const R &r) { u64(r, z2::GetNextWorkLightClass(u64(r, 4))); ret(r); } // 0x10f9270
+void t_GetNextWorkLightClass(const R &r) { ru64(r, z2::GetNextWorkLightClass(u64(r, 4))); ret(r); } // 0x10f9270
 void t_AddObjectManagerCollisionWorkSizeBoss(const R &r) { sx(r, z2::AddObjectManagerCollisionWorkSizeBoss(u32(r, 4))); ret(r); } // 0x1101690
 void t_AddObjectManagerCollisionWorkSizeStage(const R &r) { sx(r, z2::AddObjectManagerCollisionWorkSizeStage(u32(r, 4))); ret(r); } // 0x11016a8
 void t_AddObjectManagerGameObjectSize(const R &r) { sx(r, z2::AddObjectManagerGameObjectSize(u32(r, 4))); ret(r); } // 0x11016d8
@@ -1065,7 +1065,7 @@ void t_GetModelObjGroup(const R &r) { sx(r, z2::GetModelObjGroup()); ret(r); } /
 void t_getMemoryInfoMode(const R &r) { sx(r, z2::getMemoryInfoMode()); ret(r); } // 0x11023d0
 void t_getMemoryInfoLightSw(const R &r) { sx(r, z2::getMemoryInfoLightSw()); ret(r); } // 0x11023e0
 void t_getStackViewFlag(const R &r) { sx(r, z2::getStackViewFlag()); ret(r); } // 0x1102c78
-void t_manager_sub_011030A8(const R &r) { u64(r, z2::manager_sub_011030A8(u64(r, 4))); ret(r); } // 0x11030a8
+void t_manager_sub_011030A8(const R &r) { ru64(r, z2::manager_sub_011030A8(u64(r, 4))); ret(r); } // 0x11030a8
 void t_getLWSDebugMode(const R &r) { sx(r, z2::getLWSDebugMode()); ret(r); } // 0x110a828
 void t_getLWSDebugMode2(const R &r) { sx(r, z2::getLWSDebugMode2()); ret(r); } // 0x110c130
 void t_getExternalLWSFlag(const R &r) { sx(r, z2::getExternalLWSFlag()); ret(r); } // 0x110c140
@@ -1080,27 +1080,27 @@ void t_getCollisionDebugGraphMode(const R &r) { sx(r, z2::getCollisionDebugGraph
 void t_getCollisionVirtualWallDispFlag(const R &r) { sx(r, z2::getCollisionVirtualWallDispFlag()); ret(r); } // 0x1128cd0
 void t_GetColMultiDepVtxInfoVertexNormal(const R &r) { sx(r, z2::GetColMultiDepVtxInfoVertexNormal(u32(r, 4), u32(r, 5))); ret(r); } // 0x1129068
 void t_SetColDebug(const R &r) { sx(r, z2::SetColDebug(u32(r, 4))); ret(r); } // 0x1129248
-void t_manager_sub_01129400(const R &r) { u64(r, z2::manager_sub_01129400(u64(r, 4), u64(r, 5))); ret(r); } // 0x1129400
+void t_manager_sub_01129400(const R &r) { ru64(r, z2::manager_sub_01129400(u64(r, 4), u64(r, 5))); ret(r); } // 0x1129400
 void t_MakeGeometryPointerGlobalInfo(const R &r) { z2::MakeGeometryPointerGlobalInfo(z2::S5332{u32(r, 4)}); ret(r); } // 0x1129628
-void t_objfilter(const R &r) { u64(r, z2::objfilter(u64(r, 4), u64(r, 5))); ret(r); } // 0x1129af0
+void t_objfilter(const R &r) { ru64(r, z2::objfilter(u64(r, 4), u64(r, 5))); ret(r); } // 0x1129af0
 void t_DebugSetCollisionWideAreaSearchGroup(const R &r) { sx(r, z2::DebugSetCollisionWideAreaSearchGroup(u32(r, 4))); ret(r); } // 0x112a4e0
-void t_manager_sub_01131D70(const R &r) { u64(r, z2::manager_sub_01131D70(u64(r, 4), u64(r, 5))); ret(r); } // 0x1131d70
+void t_manager_sub_01131D70(const R &r) { ru64(r, z2::manager_sub_01131D70(u64(r, 4), u64(r, 5))); ret(r); } // 0x1131d70
 void t_GetYDifferenceOfPlaneXZProjection(const R &r) { fo(r, z2::GetYDifferenceOfPlaneXZProjection(z2::S5460{u32(r, 4)}, z2::S5461{u32(r, 5)})); ret(r); } // 0x1134348
 void t_GetCrossPositionOf3Plane(const R &r) { fo(r, z2::GetCrossPositionOf3Plane(z2::S5491{u32(r, 4)}, z2::S5492{u32(r, 5)}, z2::S5493{u32(r, 6)}, z2::S5494{u32(r, 7)})); ret(r); } // 0x1134ab8
 void t_mcSetGameClearFlag(const R &r) { sx(r, z2::mcSetGameClearFlag()); ret(r); } // 0x114a310
 void t_mcReqSync(const R &r) { sx(r, z2::mcReqSync(z2::S5837{u32(r, 4)})); ret(r); } // 0x114a5d8
 void t_mouseClearStatus(const R &r) { fo(r, z2::mouseClearStatus(z2::S5855{u32(r, 4)})); ret(r); } // 0x114ad50
-void t_usbdevKeybdGetStatus(const R &r) { u64(r, z2::usbdevKeybdGetStatus(u64(r, 4), u64(r, 5), u64(r, 6))); ret(r); } // 0x114b6f0
+void t_usbdevKeybdGetStatus(const R &r) { ru64(r, z2::usbdevKeybdGetStatus(u64(r, 4), u64(r, 5), u64(r, 6))); ret(r); } // 0x114b6f0
 void t_manager_sub_0114FB10(const R &r) { sx(r, z2::manager_sub_0114FB10(z2::S5916{u32(r, 5)})); ret(r); } // 0x114fb10
 void t_windowDisplayMode(const R &r) { sx(r, z2::windowDisplayMode()); ret(r); } // 0x1155b60
-void t_windowFontColor(const R &r) { u64(r, z2::windowFontColor(z2::S4694{u32(r, 4)}, z2::S5942{u32(r, 5)})); ret(r); } // 0x1155b70
+void t_windowFontColor(const R &r) { ru64(r, z2::windowFontColor(z2::S4694{u32(r, 4)}, z2::S5942{u32(r, 5)})); ret(r); } // 0x1155b70
 void t_windowGetMouseStatus(const R &r) { sx(r, z2::windowGetMouseStatus()); ret(r); } // 0x11560e8
 void t_windowCloseRequest(const R &r) { sx(r, z2::windowCloseRequest(u64(r, 4))); ret(r); } // 0x11561b0
 void t_manager_sub_01157CC0(const R &r) { sx(r, z2::manager_sub_01157CC0()); ret(r); } // 0x1157cc0
 void t_manager_sub_01157CD0(const R &r) { sx(r, z2::manager_sub_01157CD0()); ret(r); } // 0x1157cd0
 void t_manager_sub_01157CE0(const R &r) { sx(r, z2::manager_sub_01157CE0()); ret(r); } // 0x1157ce0
 void t_manager_sub_01157CF0(const R &r) { sx(r, z2::manager_sub_01157CF0()); ret(r); } // 0x1157cf0
-void t_manager_sub_01157E90(const R &r) { u64(r, z2::manager_sub_01157E90()); ret(r); } // 0x1157e90
+void t_manager_sub_01157E90(const R &r) { ru64(r, z2::manager_sub_01157E90()); ret(r); } // 0x1157e90
 void t_seSetDebugTrigFunc(const R &r) { sx(r, z2::seSetDebugTrigFunc(u32(r, 4))); ret(r); } // 0x1158848
 void t_sheetIdToName(const R &r) { sx(r, z2::sheetIdToName(u32(r, 4))); ret(r); } // 0x115ec28
 void t_getSheetDebugNoLoadMode(const R &r) { sx(r, z2::getSheetDebugNoLoadMode()); ret(r); } // 0x115fe30
@@ -1113,7 +1113,7 @@ void t_GetDebPcWinCategory(const R &r) { sx(r, z2::GetDebPcWinCategory()); ret(r
 void t_SetDefaultViewContext(const R &r) { fo(r, z2::SetDefaultViewContext(z2::S6158{u32(r, 4)}, u32(r, 5), u32(r, 6))); ret(r); } // 0x1160c58
 void t_SetViewContext(const R &r) { fo(r, z2::SetViewContext(z2::S6159{u32(r, 4)}, u32(r, 5), u32(r, 6), f(r, 12), f(r, 13), f(r, 14), f(r, 15), f(r, 16))); ret(r); } // 0x1160cc8
 void t_is_camera_lws_animation_using(const R &r) { sx(r, z2::is_camera_lws_animation_using(z2::S6187{u32(r, 4)})); ret(r); } // 0x1161c88
-void t_get_motion_data_camera_lws_animation(const R &r) { u64(r, z2::get_motion_data_camera_lws_animation(u64(r, 4))); ret(r); } // 0x1161f50
+void t_get_motion_data_camera_lws_animation(const R &r) { ru64(r, z2::get_motion_data_camera_lws_animation(u64(r, 4))); ret(r); } // 0x1161f50
 void t_is_main_type_camera_lws_animation(const R &r) { sx(r, z2::is_main_type_camera_lws_animation(z2::S6196{u32(r, 4)})); ret(r); } // 0x1161f88
 void t_is_interest_type_camera_lws_animation(const R &r) { sx(r, z2::is_interest_type_camera_lws_animation(z2::S1105{u32(r, 4)})); ret(r); } // 0x1161fb8
 void t_is_fixed_point_type_camera_lws_animation(const R &r) { sx(r, z2::is_fixed_point_type_camera_lws_animation(z2::S6197{u32(r, 4)})); ret(r); } // 0x1161fd0
@@ -1121,10 +1121,10 @@ void t_get_col_attr_cam_region_select_flag(const R &r) { sx(r, z2::get_col_attr_
 void t_get_col_attr_cam_region_select_index(const R &r) { sx(r, z2::get_col_attr_cam_region_select_index()); ret(r); } // 0x11641d0
 void t_get_screen_size_scale_screen_matrix(const R &r) { sx(r, z2::get_screen_size_scale_screen_matrix()); ret(r); } // 0x1164848
 void t_SetDamageClassJudgeExternalFunc(const R &r) { sx(r, z2::SetDamageClassJudgeExternalFunc(z2::S6365{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1166e40
-void t_GetLetterKindVariableData(const R &r) { u64(r, z2::GetLetterKindVariableData(u64(r, 4))); ret(r); } // 0x1167098
+void t_GetLetterKindVariableData(const R &r) { ru64(r, z2::GetLetterKindVariableData(u64(r, 4))); ret(r); } // 0x1167098
 void t_getSETriggerTestMode(const R &r) { sx(r, z2::getSETriggerTestMode()); ret(r); } // 0x11694d8
 void t_AnimeTableInfoDebugMode(const R &r) { sx(r, z2::AnimeTableInfoDebugMode(u32(r, 4))); ret(r); } // 0x11694e8
-void t_getEditWorkDebugHeader(const R &r) { u64(r, z2::getEditWorkDebugHeader(u64(r, 4))); ret(r); } // 0x1169c50
+void t_getEditWorkDebugHeader(const R &r) { ru64(r, z2::getEditWorkDebugHeader(u64(r, 4))); ret(r); } // 0x1169c50
 void t_DebugGetMutekiMode(const R &r) { sx(r, z2::DebugGetMutekiMode()); ret(r); } // 0x1341310
 void t_getForceMemoryAllocSize(const R &r) { sx(r, z2::getForceMemoryAllocSize()); ret(r); } // 0x1341650
 void t_getStatusMode(const R &r) { sx(r, z2::getStatusMode()); ret(r); } // 0x13416f8
@@ -1144,7 +1144,7 @@ void t_getDebugSnapShotSizeX(const R &r) { sx(r, z2::getDebugSnapShotSizeX()); r
 void t_getFreezeBossFlag(const R &r) { sx(r, z2::getFreezeBossFlag()); ret(r); } // 0x1341a48
 void t_getDispGpsMarker(const R &r) { sx(r, z2::getDispGpsMarker()); ret(r); } // 0x1341c08
 void t_getGpsGridWidth(const R &r) { sx(r, z2::getGpsGridWidth()); ret(r); } // 0x1341c18
-void t_convert_from_button_value_to_bool(const R &r) { u64(r, z2::convert_from_button_value_to_bool(u64(r, 4))); ret(r); } // 0x1342a40
+void t_convert_from_button_value_to_bool(const R &r) { ru64(r, z2::convert_from_button_value_to_bool(u64(r, 4))); ret(r); } // 0x1342a40
 void t_GAMEUTIL_set_sight_on_reverse_cntrlLR(const R &r) { sx(r, z2::GAMEUTIL_set_sight_on_reverse_cntrlLR(u32(r, 4))); ret(r); } // 0x1342b20
 void t_GAMEUTIL_get_sight_on_reverse_cntrlLR_int(const R &r) { sx(r, z2::GAMEUTIL_get_sight_on_reverse_cntrlLR_int()); ret(r); } // 0x1342b30
 void t_GAMEUTIL_set_sight_on_reverse_cntrlUD(const R &r) { sx(r, z2::GAMEUTIL_set_sight_on_reverse_cntrlUD(u32(r, 4))); ret(r); } // 0x1342b50
@@ -1157,7 +1157,7 @@ void t_GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD(const R &r) { sx(r, z2
 void t_GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int(const R &r) { sx(r, z2::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int()); ret(r); } // 0x1342c90
 void t_GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio(const R &r) { sx(r, z2::GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio(u32(r, 4))); ret(r); } // 0x1342cb0
 void t_GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int(const R &r) { sx(r, z2::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int()); ret(r); } // 0x1342cc0
-void t_GAMEUTIL_is_sign_change(const R &r) { u64(r, z2::GAMEUTIL_is_sign_change(f(r, 12), f(r, 13))); ret(r); } // 0x1343388
+void t_GAMEUTIL_is_sign_change(const R &r) { ru64(r, z2::GAMEUTIL_is_sign_change(f(r, 12), f(r, 13))); ret(r); } // 0x1343388
 void t_GAMEUTIL_constructor_record_info(const R &r) { z2::GAMEUTIL_constructor_record_info(z2::S6574{u32(r, 4)}); ret(r); } // 0x13443b0
 void t_GAMEUTIL_reset_record_info(const R &r) { z2::GAMEUTIL_reset_record_info(z2::S6577{u32(r, 4)}); ret(r); } // 0x13444a8
 void t_GAMEUTIL_reset_status_continue_time_status_manager(const R &r) { z2::GAMEUTIL_reset_status_continue_time_status_manager(z2::S6590{u32(r, 4)}); ret(r); } // 0x1344620
@@ -1168,7 +1168,7 @@ void t_getPlayerAliveInPauseFlag(const R &r) { sx(r, z2::getPlayerAliveInPauseFl
 void t_PauseAI(const R &r) { sx(r, z2::PauseAI()); ret(r); } // 0x1345d50
 void t_ReleaseAI(const R &r) { sx(r, z2::ReleaseAI()); ret(r); } // 0x1345d60
 void t_getGameAnimeTimeScaleRatio(const R &r) { sx(r, z2::getGameAnimeTimeScaleRatio()); ret(r); } // 0x1345e68
-void t_getDummyCount(const R &r) { u64(r, z2::getDummyCount()); ret(r); } // 0x1345ec0
+void t_getDummyCount(const R &r) { ru64(r, z2::getDummyCount()); ret(r); } // 0x1345ec0
 void t_setLayerFade(const R &r) { sx(r, z2::setLayerFade(u32(r, 4))); ret(r); } // 0x13461c0
 void t_setFadeValue(const R &r) { sx(r, z2::setFadeValue(f(r, 12))); ret(r); } // 0x1346220
 void t_getDemoBarSw(const R &r) { sx(r, z2::getDemoBarSw()); ret(r); } // 0x1346230
@@ -1199,8 +1199,8 @@ void t_getSavedGameTime(const R &r) { sx(r, z2::getSavedGameTime()); ret(r); } /
 void t_setSavedGameTime(const R &r) { sx(r, z2::setSavedGameTime(u32(r, 4))); ret(r); } // 0x134f300
 void t_getSavedClock(const R &r) { sx(r, z2::getSavedClock(z2::S7003{u32(r, 4)})); ret(r); } // 0x134f310
 void t_setSavedPlaceId(const R &r) { sx(r, z2::setSavedPlaceId(u32(r, 4))); ret(r); } // 0x134f340
-void t_setClearGameHotStartFlag(const R &r) { u64(r, z2::setClearGameHotStartFlag(u64(r, 4))); ret(r); } // 0x134fba8
-void t_getClearGameHotStartFlag(const R &r) { u64(r, z2::getClearGameHotStartFlag()); ret(r); } // 0x134fbd0
+void t_setClearGameHotStartFlag(const R &r) { ru64(r, z2::setClearGameHotStartFlag(u64(r, 4))); ret(r); } // 0x134fba8
+void t_getClearGameHotStartFlag(const R &r) { ru64(r, z2::getClearGameHotStartFlag()); ret(r); } // 0x134fbd0
 void t_gamecore_sub_01352760(const R &r) { sx(r, z2::gamecore_sub_01352760()); ret(r); } // 0x1352760
 void t_gamecore_sub_01352780(const R &r) { sx(r, z2::gamecore_sub_01352780()); ret(r); } // 0x1352780
 void t_gamecore_sub_01352790(const R &r) { sx(r, z2::gamecore_sub_01352790()); ret(r); } // 0x1352790
@@ -1220,12 +1220,12 @@ void t_getStageChipIDWithOffset(const R &r) { vf(r, z2::getStageChipIDWithOffset
 void t_getStageNormalizePosition(const R &r) { vf(r, z2::getStageNormalizePosition(z2::S7226{u32(r, 4)}, z2::S7227{u32(r, 5)}, z2::S7228{u32(r, 6)})); ret(r); } // 0x135dbe8
 void t_getCameraPosOnMap(const R &r) { vf(r, z2::getCameraPosOnMap(z2::S7229{u32(r, 4)}, z2::S7230{u32(r, 5)})); ret(r); } // 0x135dc40
 void t_getSeamlessStageCenter(const R &r) { vf(r, z2::getSeamlessStageCenter(z2::S7231{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x135dca8
-void t_getStageLayout(const R &r) { u64(r, z2::getStageLayout(u64(r, 4), u64(r, 5), u64(r, 6))); ret(r); } // 0x135dd68
+void t_getStageLayout(const R &r) { ru64(r, z2::getStageLayout(u64(r, 4), u64(r, 5), u64(r, 6))); ret(r); } // 0x135dd68
 void t_getStageStat(const R &r) { sx(r, z2::getStageStat(u64(r, 4), u64(r, 5), u32(r, 6))); ret(r); } // 0x135de38
 void t_GetLoadAreaGroupData(const R &r) { sx(r, z2::GetLoadAreaGroupData()); ret(r); } // 0x135deb0
 void t_UpdateSeamlessStageLoad(const R &r) { sx(r, z2::UpdateSeamlessStageLoad()); ret(r); } // 0x135dfa8
-void t_GetStageChipNum(const R &r) { u64(r, z2::GetStageChipNum()); ret(r); } // 0x135e068
-void t_DeleteSeamlessStageObject(const R &r) { u64(r, z2::DeleteSeamlessStageObject(u32(r, 4), u64(r, 5), z2::S7241{u32(r, 6)})); ret(r); } // 0x135e088
+void t_GetStageChipNum(const R &r) { ru64(r, z2::GetStageChipNum()); ret(r); } // 0x135e068
+void t_DeleteSeamlessStageObject(const R &r) { ru64(r, z2::DeleteSeamlessStageObject(u32(r, 4), u64(r, 5), z2::S7241{u32(r, 6)})); ret(r); } // 0x135e088
 void t_GetSeamlessStageObjectGroup(const R &r) { sx(r, z2::GetSeamlessStageObjectGroup()); ret(r); } // 0x135e128
 void t_getChipNo(const R &r) { sx(r, z2::getChipNo(u64(r, 4), u64(r, 5))); ret(r); } // 0x135e238
 void t_getStageChipIDFloat(const R &r) { vf(r, z2::getStageChipIDFloat(z2::S7247{u32(r, 4)}, z2::S7248{u32(r, 5)}, z2::S7249{u32(r, 6)})); ret(r); } // 0x135e410
@@ -1245,19 +1245,19 @@ void t_scriptNormalHook(const R &r) { sx(r, z2::scriptNormalHook(z2::S7375{u32(r
 void t_demoNormalHook(const R &r) { sx(r, z2::demoNormalHook(z2::S7376{u32(r, 8)})); ret(r); } // 0x136a410
 void t_bootmccheckscriptNoBoot(const R &r) { sx(r, z2::bootmccheckscriptNoBoot()); ret(r); } // 0x136fd68
 void t_GetBossPartsDamage(const R &r) { vf(r, z2::GetBossPartsDamage(z2::S7508{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1379220
-void t_getDebugDispType(const R &r) { u64(r, z2::getDebugDispType()); ret(r); } // 0x137c2c0
-void t_getDebugMotionStop(const R &r) { u64(r, z2::getDebugMotionStop()); ret(r); } // 0x137c2c8
-void t_getDebugScrDataPrintf(const R &r) { u64(r, z2::getDebugScrDataPrintf()); ret(r); } // 0x137c2d0
-void t_getDebugHorseRoute(const R &r) { u64(r, z2::getDebugHorseRoute()); ret(r); } // 0x137c2d8
-void t_getDebugHorseBikko(const R &r) { u64(r, z2::getDebugHorseBikko()); ret(r); } // 0x137c2e0
-void t_getDebugParentAttrReset(const R &r) { u64(r, z2::getDebugParentAttrReset()); ret(r); } // 0x137c2e8
-void t_getDebugTrigerPrintf(const R &r) { u64(r, z2::getDebugTrigerPrintf()); ret(r); } // 0x137c2f0
-void t_getDebugHorseInsurance(const R &r) { u64(r, z2::getDebugHorseInsurance()); ret(r); } // 0x137c2f8
-void t_getDebugHorsePathVirtual(const R &r) { u64(r, z2::getDebugHorsePathVirtual()); ret(r); } // 0x137c300
-void t_getDebugViewDisp(const R &r) { u64(r, z2::getDebugViewDisp()); ret(r); } // 0x137c308
-void t_GetDebugMotionStop(const R &r) { u64(r, z2::GetDebugMotionStop()); ret(r); } // 0x137c318
-void t_GetDebugScrDataPrintf(const R &r) { u64(r, z2::GetDebugScrDataPrintf()); ret(r); } // 0x137c320
-void t_GetDebugViewDisp(const R &r) { u64(r, z2::GetDebugViewDisp()); ret(r); } // 0x137c328
+void t_getDebugDispType(const R &r) { ru64(r, z2::getDebugDispType()); ret(r); } // 0x137c2c0
+void t_getDebugMotionStop(const R &r) { ru64(r, z2::getDebugMotionStop()); ret(r); } // 0x137c2c8
+void t_getDebugScrDataPrintf(const R &r) { ru64(r, z2::getDebugScrDataPrintf()); ret(r); } // 0x137c2d0
+void t_getDebugHorseRoute(const R &r) { ru64(r, z2::getDebugHorseRoute()); ret(r); } // 0x137c2d8
+void t_getDebugHorseBikko(const R &r) { ru64(r, z2::getDebugHorseBikko()); ret(r); } // 0x137c2e0
+void t_getDebugParentAttrReset(const R &r) { ru64(r, z2::getDebugParentAttrReset()); ret(r); } // 0x137c2e8
+void t_getDebugTrigerPrintf(const R &r) { ru64(r, z2::getDebugTrigerPrintf()); ret(r); } // 0x137c2f0
+void t_getDebugHorseInsurance(const R &r) { ru64(r, z2::getDebugHorseInsurance()); ret(r); } // 0x137c2f8
+void t_getDebugHorsePathVirtual(const R &r) { ru64(r, z2::getDebugHorsePathVirtual()); ret(r); } // 0x137c300
+void t_getDebugViewDisp(const R &r) { ru64(r, z2::getDebugViewDisp()); ret(r); } // 0x137c308
+void t_GetDebugMotionStop(const R &r) { ru64(r, z2::GetDebugMotionStop()); ret(r); } // 0x137c318
+void t_GetDebugScrDataPrintf(const R &r) { ru64(r, z2::GetDebugScrDataPrintf()); ret(r); } // 0x137c320
+void t_GetDebugViewDisp(const R &r) { ru64(r, z2::GetDebugViewDisp()); ret(r); } // 0x137c328
 void t_getBosstatusDispMode(const R &r) { sx(r, z2::getBosstatusDispMode()); ret(r); } // 0x137e238
 void t_getBoneCollisionDebugMode(const R &r) { sx(r, z2::getBoneCollisionDebugMode()); ret(r); } // 0x137e2a8
 void t_AI_GetDeathTentWorkSize(const R &r) { sx(r, z2::AI_GetDeathTentWorkSize(z2::S7636{u32(r, 4)}, u64(r, 5))); ret(r); } // 0x1384e98
@@ -1305,18 +1305,18 @@ void t_nico_setPlayerDemoAdditionClothCollisionLeftHandY(const R &r) { sx(r, z2:
 void t_gamecore_sub_013BB470(const R &r) { vf(r, z2::gamecore_sub_013BB470(z2::S7955{u32(r, 4)})); ret(r); } // 0x13bb470
 void t_getBossCloudObj(const R &r) { sx(r, z2::getBossCloudObj()); ret(r); } // 0x13d0aa8
 void t_AI_UpdateVelocity2(const R &r) { vf(r, z2::AI_UpdateVelocity2(f(r, 12), f(r, 13), f(r, 14), f(r, 15))); ret(r); } // 0x13d3e00
-void t_AIDebug_GetFirstObjOfMyGroup(const R &r) { u64(r, z2::AIDebug_GetFirstObjOfMyGroup()); ret(r); } // 0x13d5958
-void t_AIDebug_GetAnimalMode(const R &r) { u64(r, z2::AIDebug_GetAnimalMode()); ret(r); } // 0x13d5960
-void t_AIDebug_CheckPlayerParent(const R &r) { u64(r, z2::AIDebug_CheckPlayerParent()); ret(r); } // 0x13d5968
-void t_AIDebug_SetID(const R &r) { u64(r, z2::AIDebug_SetID()); ret(r); } // 0x13d5970
-void t_AIDebug_GetAnimalDispType(const R &r) { u64(r, z2::AIDebug_GetAnimalDispType()); ret(r); } // 0x13d5978
-void t_AIDebug_GetAnimalDispID(const R &r) { u64(r, z2::AIDebug_GetAnimalDispID()); ret(r); } // 0x13d5980
-void t_AIDebug_GetAdvertiseLoopFlag(const R &r) { u64(r, z2::AIDebug_GetAdvertiseLoopFlag()); ret(r); } // 0x13d5988
-void t_AIDebug_GetAdvertisePauseFlag(const R &r) { u64(r, z2::AIDebug_GetAdvertisePauseFlag()); ret(r); } // 0x13d5990
-void t_getDebugAdvertiseLoopFlag(const R &r) { u64(r, z2::getDebugAdvertiseLoopFlag()); ret(r); } // 0x13d59a0
-void t_getDebugAnimalMode(const R &r) { u64(r, z2::getDebugAnimalMode()); ret(r); } // 0x13d59a8
-void t_getDebugAnimalDispType(const R &r) { u64(r, z2::getDebugAnimalDispType()); ret(r); } // 0x13d59b0
-void t_getDebugAnimalDispID(const R &r) { u64(r, z2::getDebugAnimalDispID()); ret(r); } // 0x13d59b8
+void t_AIDebug_GetFirstObjOfMyGroup(const R &r) { ru64(r, z2::AIDebug_GetFirstObjOfMyGroup()); ret(r); } // 0x13d5958
+void t_AIDebug_GetAnimalMode(const R &r) { ru64(r, z2::AIDebug_GetAnimalMode()); ret(r); } // 0x13d5960
+void t_AIDebug_CheckPlayerParent(const R &r) { ru64(r, z2::AIDebug_CheckPlayerParent()); ret(r); } // 0x13d5968
+void t_AIDebug_SetID(const R &r) { ru64(r, z2::AIDebug_SetID()); ret(r); } // 0x13d5970
+void t_AIDebug_GetAnimalDispType(const R &r) { ru64(r, z2::AIDebug_GetAnimalDispType()); ret(r); } // 0x13d5978
+void t_AIDebug_GetAnimalDispID(const R &r) { ru64(r, z2::AIDebug_GetAnimalDispID()); ret(r); } // 0x13d5980
+void t_AIDebug_GetAdvertiseLoopFlag(const R &r) { ru64(r, z2::AIDebug_GetAdvertiseLoopFlag()); ret(r); } // 0x13d5988
+void t_AIDebug_GetAdvertisePauseFlag(const R &r) { ru64(r, z2::AIDebug_GetAdvertisePauseFlag()); ret(r); } // 0x13d5990
+void t_getDebugAdvertiseLoopFlag(const R &r) { ru64(r, z2::getDebugAdvertiseLoopFlag()); ret(r); } // 0x13d59a0
+void t_getDebugAnimalMode(const R &r) { ru64(r, z2::getDebugAnimalMode()); ret(r); } // 0x13d59a8
+void t_getDebugAnimalDispType(const R &r) { ru64(r, z2::getDebugAnimalDispType()); ret(r); } // 0x13d59b0
+void t_getDebugAnimalDispID(const R &r) { ru64(r, z2::getDebugAnimalDispID()); ret(r); } // 0x13d59b8
 void t_Kite_SetKiteObj(const R &r) { z2::Kite_SetKiteObj(z2::S8268{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x13e7cb8
 void t_setSObjNodeLock(const R &r) { z2::setSObjNodeLock(z2::S8302{u32(r, 4)}, u32(r, 5)); ret(r); } // 0x13f0e50
 void t_setLoadingCheckFunc(const R &r) { sx(r, z2::setLoadingCheckFunc(u32(r, 4), u32(r, 5))); ret(r); } // 0x13f62d8
@@ -1347,12 +1347,12 @@ void t_getCollisionGlowSpeed(const R &r) { sx(r, z2::getCollisionGlowSpeed()); r
 void t_getCollisionGlowTime(const R &r) { sx(r, z2::getCollisionGlowTime()); ret(r); } // 0x13ff378
 void t_getCollisionPosOffset(const R &r) { sx(r, z2::getCollisionPosOffset()); ret(r); } // 0x13ff388
 void t_gamecore_sub_013FF398(const R &r) { z2::gamecore_sub_013FF398(z2::S8375{u32(r, 4)}); ret(r); } // 0x13ff398
-void t_gamecore_sub_013FF3A0(const R &r) { u64(r, z2::gamecore_sub_013FF3A0(u64(r, 4), u64(r, 5))); ret(r); } // 0x13ff3a0
+void t_gamecore_sub_013FF3A0(const R &r) { ru64(r, z2::gamecore_sub_013FF3A0(u64(r, 4), u64(r, 5))); ret(r); } // 0x13ff3a0
 void t_timeAttackTimeScriptEnd(const R &r) { vf(r, z2::timeAttackTimeScriptEnd()); ret(r); } // 0x13ff560
 void t_GetTimeAttackTimer(const R &r) { vf(r, z2::GetTimeAttackTimer()); ret(r); } // 0x14020c8
 void t_SetTimeAttackTimeFlag(const R &r) { sx(r, z2::SetTimeAttackTimeFlag(u32(r, 4))); ret(r); } // 0x14020d8
 void t_GetTimeAttackTimeLimit(const R &r) { vf(r, z2::GetTimeAttackTimeLimit()); ret(r); } // 0x14020e8
-void t_CloseTimeAttackMenu(const R &r) { u64(r, z2::CloseTimeAttackMenu(u64(r, 4))); ret(r); } // 0x1402420
+void t_CloseTimeAttackMenu(const R &r) { ru64(r, z2::CloseTimeAttackMenu(u64(r, 4))); ret(r); } // 0x1402420
 void t_SetMapLogDispMode(const R &r) { sx(r, z2::SetMapLogDispMode(u32(r, 4))); ret(r); } // 0x140ae28
 void t_getLogLineColorR(const R &r) { sx(r, z2::getLogLineColorR()); ret(r); } // 0x140ae68
 void t_getLogLineColorG(const R &r) { sx(r, z2::getLogLineColorG()); ret(r); } // 0x140ae78
@@ -1362,7 +1362,7 @@ void t_begin_time_interp_camera_dist_to_look_at(const R &r) { z2::begin_time_int
 void t_set_stretch_phase_ratio_camera_dist_to_look_at(const R &r) { z2::set_stretch_phase_ratio_camera_dist_to_look_at(z2::S8481{u32(r, 4)}, f(r, 12)); ret(r); } // 0x1411470
 void t_get_stretch_phase_ratio_camera_dist_to_look_at(const R &r) { fo(r, z2::get_stretch_phase_ratio_camera_dist_to_look_at(z2::S8482{u32(r, 4)})); ret(r); } // 0x1411478
 void t_get_end_interp_finish_time_camera_pause_rise(const R &r) { vf(r, z2::get_end_interp_finish_time_camera_pause_rise()); ret(r); } // 0x1412a90
-void t_get_cam_region_col_attr_camera_place_status(const R &r) { u64(r, z2::get_cam_region_col_attr_camera_place_status(z2::S8550{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x14134a0
+void t_get_cam_region_col_attr_camera_place_status(const R &r) { ru64(r, z2::get_cam_region_col_attr_camera_place_status(z2::S8550{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x14134a0
 void t_is_exist_camera_target_lost_angle(const R &r) { sx(r, z2::is_exist_camera_target_lost_angle(z2::S8599{u32(r, 4)})); ret(r); } // 0x1414e68
 void t_is_exist_camera_target_visible_angle(const R &r) { sx(r, z2::is_exist_camera_target_visible_angle(z2::S8617{u32(r, 4)})); ret(r); } // 0x14158b8
 void t_CAM_set_clip_max_rot_vel_aim_rot_common(const R &r) { fo(r, z2::CAM_set_clip_max_rot_vel_aim_rot_common(z2::S8666{u32(r, 4)}, f(r, 12))); ret(r); } // 0x141a170
@@ -1397,8 +1397,8 @@ void t_useTempAttain(const R &r) { sx(r, z2::useTempAttain(z2::S9061{u32(r, 4)})
 void t_getWayForRoute(const R &r) { sx(r, z2::getWayForRoute(z2::S9062{u32(r, 4)})); ret(r); } // 0x14327f8
 void t_getLastAttainUpdate(const R &r) { sx(r, z2::getLastAttainUpdate(z2::S9063{u32(r, 4)})); ret(r); } // 0x1432800
 void t_getUserPathExMode(const R &r) { sx(r, z2::getUserPathExMode(z2::S9116{u32(r, 4)})); ret(r); } // 0x14359e0
-void t_getPPointPasasgeNum(const R &r) { u64(r, z2::getPPointPasasgeNum(u64(r, 4))); ret(r); } // 0x1435a30
-void t_changedDPGroupID(const R &r) { u64(r, z2::changedDPGroupID(z2::S9123{u32(r, 5)}, u64(r, 6), u64(r, 7))); ret(r); } // 0x1435b28
+void t_getPPointPasasgeNum(const R &r) { ru64(r, z2::getPPointPasasgeNum(u64(r, 4))); ret(r); } // 0x1435a30
+void t_changedDPGroupID(const R &r) { ru64(r, z2::changedDPGroupID(z2::S9123{u32(r, 5)}, u64(r, 6), u64(r, 7))); ret(r); } // 0x1435b28
 void t_setGpCalcDist(const R &r) { z2::setGpCalcDist(z2::S9124{u32(r, 4)}, f(r, 12)); ret(r); } // 0x1435b50
 void t__getExecBaseMoveWork(const R &r) { sx(r, z2::_getExecBaseMoveWork(z2::S9153{u32(r, 4)})); ret(r); } // 0x1437b80
 void t_setRouteAttackBirdCtrlWork(const R &r) { sx(r, z2::setRouteAttackBirdCtrlWork(z2::S9191{u32(r, 4)})); ret(r); } // 0x143d5b8

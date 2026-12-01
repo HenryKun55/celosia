@@ -120,6 +120,15 @@ def parse_one(s, i):
     if word_at(s, i, 'goto'):
         m = GOTO_RE.match(s, i)
         return St('goto', label=m.group(1)), m.end()
+    if word_at(s, i, 'do'):
+        # do { ... } while (0); (the typed text's statement groups): one statement
+        b = skip_ws(s, i + 2)
+        if s[b] == '{':
+            e = match_close(s, b, '{', '}')
+            k = skip_ws(s, e + 1)
+            if word_at(s, k, 'while'):
+                e2 = simple_end(s, k)
+                return St('simple', text=s[i:e2 + 1]), e2 + 1
     if word_at(s, i, 'switch') or word_at(s, i, 'for') or word_at(s, i, 'while') or word_at(s, i, 'do'):
         # opaque: the rest of the construct (a parenthesised head and a braced body)
         p = skip_ws(s, i + len(s[i:].split('(')[0]))
