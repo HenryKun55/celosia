@@ -1010,7 +1010,7 @@
  },
  "SOTC_B10SWITCH": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/b10_switch.cpp",
@@ -1023,7 +1023,8 @@
    "docs/decomp_b10.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B10_CHECK": {
   "class": "D",
@@ -1046,7 +1047,7 @@
  },
  "SOTC_B10_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b10_switch.cpp"
@@ -1059,11 +1060,12 @@
    "docs/decomp_b10.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B1SOUND": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/b1_sound.cpp",
@@ -1078,7 +1080,8 @@
    "docs/decomp_b3.md",
    "docs/decomp_b4.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B1SOUND_CHECK": {
   "class": "D",
@@ -1103,7 +1106,7 @@
  },
  "SOTC_B1_BATON": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b1_sound.cpp"
@@ -1117,11 +1120,12 @@
    "docs/decomp.md",
    "docs/decomp_b2.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B1_BATON_US": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b1_sound.cpp"
@@ -1134,11 +1138,12 @@
    "docs/decomp_b1.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B1_HOSTFN": {
   "class": "F",
-  "default_now": "on",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b1_sound.cpp"
@@ -1147,11 +1152,12 @@
   "evidence": "tuning knob of SOTC_B1SOUND (class follows the parent)",
   "parent": "SOTC_B1SOUND",
   "role": "sub-knob",
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B1_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b1_sound.cpp"
@@ -1167,11 +1173,12 @@
    "docs/decomp_b4.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B1_WATCHDOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b1_sound.cpp"
@@ -1186,11 +1193,12 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B2LOAD": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/b2_load.cpp",
@@ -1205,7 +1213,8 @@
    "docs/decomp_b4.md",
    "docs/decomp_b6.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B2LOAD_CHECK": {
   "class": "D",
@@ -1230,7 +1239,7 @@
  },
  "SOTC_B2_COUNT": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b2_load.cpp"
@@ -1243,11 +1252,12 @@
    "docs/decomp_b2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B2_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b2_load.cpp"
@@ -1263,11 +1273,12 @@
    "docs/decomp_b5.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B2_WATCHDOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b2_load.cpp"
@@ -1277,11 +1288,12 @@
   "parent": "SOTC_B2LOAD",
   "role": "sub-knob",
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B3THREADS": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/b3_threads.cpp",
@@ -1296,7 +1308,8 @@
    "docs/decomp_b5.md",
    "docs/decomp_b6.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B3_CHECK": {
   "class": "D",
@@ -1321,7 +1334,7 @@
  },
  "SOTC_B3_COUNT": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1334,11 +1347,12 @@
    "docs/decomp_b3.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B3_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1354,11 +1368,12 @@
    "docs/decomp_b6.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B3_MASK": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1370,11 +1385,12 @@
   "docs": [
    "docs/decomp_b3.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B3_SYNC": {
   "class": "F",
-  "default_now": "on (from comment)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1387,11 +1403,12 @@
    "docs/decomp_b3.md",
    "docs/decomp_b6.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B3_WATCHDOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1401,11 +1418,12 @@
   "parent": "SOTC_B3THREADS",
   "role": "sub-knob",
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B4FAST": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -1419,11 +1437,12 @@
    "docs/decomp_b7.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B4_MODE": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1436,11 +1455,12 @@
    "docs/decomp_b4.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B5_DEFER": {
   "class": "F",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1454,11 +1474,12 @@
    "docs/decomp.md",
    "docs/decomp_100_plan.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B5_DOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1474,11 +1495,12 @@
    "docs/decomp_b7.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B5_DUMP_AT": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1491,11 +1513,12 @@
    "docs/decomp_b5.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B5_DUMP_EVERY": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1508,11 +1531,12 @@
    "docs/decomp_b5.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B5_TRACE": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b3_threads.cpp"
@@ -1526,11 +1550,12 @@
    "docs/decomp_b5.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B6SYNC": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/b6_sync.cpp",
@@ -1545,7 +1570,8 @@
    "docs/decomp.md",
    "docs/decomp_b8.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B6_CHECK": {
   "class": "D",
@@ -1569,7 +1595,7 @@
  },
  "SOTC_B6_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b6_sync.cpp"
@@ -1583,11 +1609,12 @@
    "docs/decomp_b7.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B6_T12": {
   "class": "F",
-  "default_now": "on (from comment)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b6_sync.cpp"
@@ -1600,11 +1627,12 @@
    "docs/decomp.md",
    "docs/decomp_b6.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B7IRQ": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/b7_irq.cpp",
@@ -1618,7 +1646,8 @@
    "docs/decomp.md",
    "docs/decomp_b8.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B7_CHECK": {
   "class": "D",
@@ -1641,7 +1670,7 @@
  },
  "SOTC_B7_CP": {
   "class": "F",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b7_irq.cpp"
@@ -1654,11 +1683,12 @@
    "docs/decomp.md",
    "docs/decomp_b7.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B7_HANDLERS": {
   "class": "F",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b7_irq.cpp"
@@ -1670,11 +1700,12 @@
   "docs": [
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B7_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b7_irq.cpp"
@@ -1687,11 +1718,12 @@
    "docs/decomp_b7.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B8SCHED": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/b8_sched.cpp",
@@ -1704,7 +1736,8 @@
    "docs/decomp_b8.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B8_CHECK": {
   "class": "D",
@@ -1727,7 +1760,7 @@
  },
  "SOTC_B8_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b8_sched.cpp"
@@ -1737,11 +1770,12 @@
   "parent": "SOTC_B8SCHED",
   "role": "sub-knob",
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B8_REGATE": {
   "class": "F",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "follows parent",
   "files": [
    "game/overrides/b8_sched.cpp"
@@ -1754,11 +1788,12 @@
    "docs/decomp.md",
    "docs/decomp_b8.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B9LOOP": {
   "class": "F",
-  "default_now": "off (switch table)",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off until decided",
   "files": [
    "game/overrides/b9_loop.cpp",
@@ -1771,7 +1806,8 @@
    "docs/decomp_b9.md",
    "docs/decomp.md"
   ],
-  "f1": "untouched: off with no env"
+  "f1": "untouched: off with no env",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_B9_CHECK": {
   "class": "D",
@@ -1794,7 +1830,7 @@
  },
  "SOTC_B9_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3a)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/b9_loop.cpp"
@@ -1807,7 +1843,8 @@
    "docs/decomp_b9.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3a": "deleted (round Z3a: B1-B10 thread carriers and T1LOOP, off by default; docs/decomp_z3a.md)"
  },
  "SOTC_BG_CLEAR_FOG": {
   "class": "A",

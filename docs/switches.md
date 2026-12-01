@@ -262,15 +262,6 @@ The table below is F0's record.
 
 | switch | default now | round | evidence so far / missing | sub-knobs |
 |---|---|---|---|---|
-| B10SWITCH | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B10_CHECK, B10_LOG |
-| B1SOUND | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B1_BATON, B1_BATON_US, B1_HOSTFN; debug: B1_LOG, B1_WATCHDOG |
-| B2LOAD | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B2_COUNT, B2_LOG, B2_WATCHDOG |
-| B3THREADS | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B3_MASK, B3_SYNC, B5_DEFER; debug: B3_CHECK, B3_COUNT, B3_LOG, B3_WATCHDOG, B5_DOG, B5_DUMP_AT, B5_DUMP_EVERY, B5_TRACE |
-| B4FAST | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B4_MODE |
-| B6SYNC | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B6_T12; debug: B6_CHECK, B6_LOG |
-| B7IRQ | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B7_CP, B7_HANDLERS; debug: B7_CHECK, B7_LOG |
-| B8SCHED | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | knobs: B8_REGATE; debug: B8_CHECK, B8_LOG |
-| B9LOOP | off (switch table) | B1-B10 | Game threads on host carriers, interrupt handlers and scheduler in host form; each round reports its own *_CHECK, all off by default; chain dependencies (B10 needs B9, B8, B7 and the carriers); never on the console; not in env-all-on. Missing: a decision whether the carrier design ships, then a console run. | debug: B9_CHECK, B9_LOG |
 | C1CORE3 | off | C1 | Core 3 for the game alone through K2 (isIllegalAffinity hook). Vita3K fallback only; console runs pending (decomp_c1.md). K3 reuses its hook. Missing: console run. | debug: EXPECT |
 | C1MAP | off (unset: today's map) | C1 | Helper threads re-mapped over cores 1-3; Vita3K fallback only; console pending. | debug: FORCE3 |
 | EE_TRUST | off (Tuning trustFinite false) | r26 | Plain host floats for the lean code: not exact (1 ulp), off by default; no speed verdict recorded. Debug menu item. | debug: AB |
@@ -288,6 +279,8 @@ The table below is F0's record.
 ## D: debug, profiling, checks
 
 **Round Z1b (2026-12-01)** deleted the round-level check code: 171 names (every `*_CHECK` / `*_RAMCHECK` / `*_CHECK_*` knob but `T4_CHECK` / `T4B_CHECK`, the difftest and its knobs, `COLL63_VERIFY`, `DMA_ASYNC_DELAY_US`, `DC2_RAMAA`); their JSON entries say `deleted (round Z1b)` (docs/decomp_z1b.md).
+
+**Round Z3a (2026-12-01)** deleted the opt-in rounds that never ran by default, with their code: 108 names (the switches A12TYPED / A13TYPED / A14TYPED, B1SOUND .. B10SWITCH, C1KEYS, C1RIG, CHARLOD78, DC2CHARA, OBJ96, P1CHARA, P2PTCL, P3PAR, P4MOVE, PTCL79, R1CHAR, A15_LOADCENTER and every knob / log of theirs, SOTC_PTCL83_FAR, SOTC_CK_EVERY; SOTC_T1LOOP and SOTC_T1_HANGDIAG, not in the JSON); their rows left the tables above, their JSON entries say `deleted (round Z3a)` (docs/decomp_z3a.md). With them gone the switch table has no opt-in entry left: every remaining switch is on unless `SOTC_<NAME>=0`.
 
 All off in release. They belong behind one debug build flag (`PS2X_VITA_RELEASE` / `SOTC_RELEASE`: route every one through
 `ps2_diag::env`, or delete it). `*` = read only through `ps2_diag::env` today (already compiled out of a release build).
@@ -317,12 +310,6 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | A7TYPED | A | A7AD |
 | A8TYPED | A | A8AD |
 | A9TYPED | A | A9AD |
-| B1SOUND | F | B1_BATON, B1_BATON_US, B1_HOSTFN |
-| B3THREADS | F | B3_MASK, B3_SYNC, B5_DEFER |
-| B4FAST | F | B4_MODE |
-| B6SYNC | F | B6_T12 |
-| B7IRQ | F | B7_CP, B7_HANDLERS |
-| B8SCHED | F | B8_REGATE |
 | BG_DEPTH | A | BG_DEPTH_RESET |
 | C2SCENE | E | C2SCENE_PF |
 | CAP20 | B | CAP20_QUEUE |

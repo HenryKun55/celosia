@@ -17,10 +17,11 @@ classification is `docs/switches.md`.
   are off by default since F1. In a release build (`PS2X_VITA_RELEASE=ON`) every class-D read goes through `ps2_diag::env`,
   which is a constant `nullptr` there, so none of them can be turned on and their code is compiled out. The boot-time
   profilers (`SOTC_K2`, `SOTC_K2REMAP_DRY`, `SOTC_K2_PATH`, `SOTC_C1CORE3_EXPECT`) are behind `!ps2_diag::kRelease`.
-- **Test-only, unproven and dead paths are off.** Class C (`CHARLOD78`, `OBJ96`) and class F (A12-A14 typed stages, the B1-B10
-  carrier rounds, C1 / K2REMAP / K3 / M1 / P1-P4 / R1 / DC2 / PTCL79 / G1 and the rest, now including K1, SEG80's
-  every-caller reuse and CHAR104 on the Vita) stay off with no env. Round F1 deleted the class-E paths (see
-  `switches.md`): they are no longer in the code or behind any variable.
+- **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / K3 / M1 / G1 and the rest, now
+  including K1, SEG80's every-caller reuse and CHAR104 on the Vita) stays off with no env. Round F1 deleted the class-E
+  paths (see `switches.md`); round Z3a (docs/decomp_z3a.md) deleted class C (`CHARLOD78`, `OBJ96`) and these class-F
+  rounds with their code: the A12-A14 typed stages, the B1-B10 carrier rounds and T1LOOP, C1KEYS / C1RIG, P1-P4, R1, DC2's
+  bodies, PTCL79. None of them is in the code or behind any variable any more.
 - **Player options** come from `ux0:data/celosia/settings.cfg`, else from the menu defaults below.
 
 ## Menu options (class B)
@@ -77,7 +78,6 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_T2B=0` | the cloths / strands (step, velocities, constraint, string keep, mantle solver, mesh) and ExecCharaGeometry's node quaternions through the old PS2-shaped cores (round T2b, docs/decomp_t2.md section 6); since round X1 it also turns off T2c / T2d (getClothDynamics to D1's driver, ExecCharaGeometry's root / gaze through the old statements, CalcNodeInterp to the recompiled function) | no |
 | `SOTC_T1=0` | round T1 / T1b (docs/decomp_t1.md): the typed adapters' slot / code tests read the table again (no frozen table) | no |
 | `SOTC_T1GC=1` | round T1b: opt in to T1's heap policy (the garbage pass only around disc reads, after a failed allocation, or forced) instead of every frame; off by default (it let one allocation return 0 in a T1 ride) | no |
-| `SOTC_T1LOOP=1` | round T1b: the carriers as coroutines on the game thread (with the B1-B10 carrier switches on); off by default: 1 of 4 Vita3K boots with it hung at frame 138 | no |
 | `SOTC_T4=0` | round T4 / T4c (docs/decomp_t4.md, docs/decomp_t4c.md): the display walk runs in the recompiled code for the whole call (round T4c: no per-read branch in the native walk; its light pass then runs in the recompiled code too) | no |
 | `SOTC_T4B=0` | round T4b / T4c (docs/decomp_t4b.md, docs/decomp_t4c.md): the writers keep no host object records and the display walk and the light pass run in the recompiled code for the whole call (round T4c: the PS2 views deleted) | no |
 | `SOTC_Z2=0` | round Z2 (2026-12-01, docs/decomp_z2_views.md; the name of the deleted 11-26 round reused): the 1 484 NOBLOCK leaves converted to struct-typed host C++ (z2_native.inc) run their generated bodies, whole call, on a context built from the arguments (`[z2] off` lines); getenv, release too | no |
