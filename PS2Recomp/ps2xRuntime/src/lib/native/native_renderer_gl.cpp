@@ -7096,13 +7096,32 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     makeTarget(mirrorQuarter, 64, 64, false);
                 if (!mirrorBlurred.texture || mirrorBlurred.width != mirrorTarget->width || mirrorBlurred.height != mirrorTarget->height)
                     makeTarget(mirrorBlurred, mirrorTarget->width, mirrorTarget->height, false);
-                copy(*mirrorTarget, mirrorHalf);
-                if (levels >= 2)
+#if defined(PS2X_NATIVE_VITA)
+                if (regionReady)
                 {
-                    copy(mirrorHalf, mirrorQuarter);
-                    copy(mirrorQuarter, mirrorHalf);
+                    // Two scenes, not four: the shrink steps' boxes (256 -> 128
+                    // -> 64: an exact 4 x 4 box; one step: 2 x 2) as the mean of
+                    // four bilinear reads (the region program of fx94's water
+                    // copy, mode 25), then one bilinear stretch back (the GS
+                    // stretches 64 -> 128 -> 256: a hair smoother).
+                    Target &small = levels >= 2 ? mirrorQuarter : mirrorHalf;
+                    const float k = (levels >= 2 ? 1.0f : 0.5f) / 256.0f;
+                    const float size[4] = {k, k, 0, 0};
+                    bindTexture(0, mirrorTarget->texture);
+                    quadRegion(small, whole(small), 25, QuadBlend::None, nullptr, nullptr, nullptr, nullptr, size);
+                    copy(small, mirrorBlurred);
                 }
-                copy(mirrorHalf, mirrorBlurred);
+                else
+#endif
+                {
+                    copy(*mirrorTarget, mirrorHalf);
+                    if (levels >= 2)
+                    {
+                        copy(mirrorHalf, mirrorQuarter);
+                        copy(mirrorQuarter, mirrorHalf);
+                    }
+                    copy(mirrorHalf, mirrorBlurred);
+                }
                 mirrorRead15 = &mirrorBlurred;
                 ++w1Stats.blurred;
             }
