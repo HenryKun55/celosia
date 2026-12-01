@@ -52,36 +52,13 @@ namespace lift_d1
 // gamecore_sub_0141B428 (0x141b428-0x141b450)
 void gamecore_sub_0141B428(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::gamecore_sub_0141B428(rdram, runtime, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    fcr31 = (FPU_C_OLE_S(f13, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    at = 0x3F800000u;
-    f0 = lift_d1::flt(at);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = ps2FpuDivide(fcr31, f12, f13);
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 1, sx64(at)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::gamecore_sub_0141B428(rdram, runtime, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_0141B480 (0x141b480-0x141b488)
 void gamecore_sub_0141B480(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); typed::gamecore_sub_0141B480(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 4, 0u);
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); typed::gamecore_sub_0141B480(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_0141B6C0 (0x141b6c0-0x141b7a0)
@@ -135,8 +112,7 @@ void gamecore_sub_0141BA40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 void gamecore_sub_0141BB20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x141BB20u, 0)) { gamecore_sub_0141BB20_0x141bb20(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const float a1_f12 = ctx->f[12]; const a1::RetVF a1_r = typed::gamecore_sub_0141BB20(rdram, runtime, a1_4, a1_5, a1_f12); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); gamecore_sub_0141BB20_0x141bb20(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const float a1_f12 = ctx->f[12]; const a1::RetVF a1_r = typed::gamecore_sub_0141BB20(rdram, runtime, a1_4, a1_5, a1_f12); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_0141BC78 (0x141bc78-0x141bcf8)
@@ -201,51 +177,25 @@ void gamecore_sub_0141BC78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 void gamecore_sub_0141C0A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x141C0A8u, 0)) { gamecore_sub_0141C0A8_0x141c0a8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_r = typed::gamecore_sub_0141C0A8(rdram, runtime, a1_f12, a1_f13, a1_f14); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); gamecore_sub_0141C0A8_0x141c0a8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_r = typed::gamecore_sub_0141C0A8(rdram, runtime, a1_f12, a1_f13, a1_f14); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // get_view_angle_camera_view_angle_cntrl (0x141c9b0-0x141c9b8)
 void get_view_angle_camera_view_angle_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_r = typed::get_view_angle_camera_view_angle_cntrl(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0];
-    {
-        const uint32_t target = ra;
-        f0 = lift_d1::flt(READ32_B(a0, 28));
-        ctx->f[0] = f0;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_r = typed::get_view_angle_camera_view_angle_cntrl(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // get_camera_obj (0x141cd68-0x141cd70)
 void get_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::get_camera_obj(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = READ32(a0);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::get_camera_obj(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // get_player_collision_group_cameraman (0x141ce48-0x141ce50)
 void get_player_collision_group_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::get_player_collision_group_cameraman(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(a0, 20);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::get_player_collision_group_cameraman(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // get_game_camera (0x141ce58-0x141ce60)
@@ -279,20 +229,7 @@ void get_cur_camera_target(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 // get_main_cameraman (0x141d370-0x141d390)
 void get_main_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_r = typed::get_main_cameraman(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    v1 = 0x1200000u;
-    v1 = v1 - 0x4A00u;
-    v0 = READ32(v1);
-    v0 = v0 << 2;
-    v1 = v1 + v0;
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(v1, 8);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::get_main_cameraman(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // copy_mode_common_camera_data (0x1424c30-0x1424c68)
@@ -325,45 +262,13 @@ void copy_mode_common_camera_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime 
 // get_game_camera_cur_mode (0x1424e28-0x1424e30)
 void get_game_camera_cur_mode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::get_game_camera_cur_mode(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(a0, 4960);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::get_game_camera_cur_mode(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // is_reset_or_lws_movie_game_camera (0x1424e30-0x1424e50)
 void is_reset_or_lws_movie_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_r = typed::is_reset_or_lws_movie_game_camera(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2);
-    (a0 = (uint32_t)((int32_t)((int32_t)READ32_B(a0, 4960))));
-    {
-        const bool c = a0 == 0;
-        v1 = 8u;
-        if (!c) {
-            {
-                const bool c = a0 != v1;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c) {
-                    goto L_1424e48;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-L_1424e48:
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_r = typed::is_reset_or_lws_movie_game_camera(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // get_cur_using_lws_anime_mode_base_class (0x1424f38-0x1424f68)
@@ -397,58 +302,13 @@ void get_cur_using_lws_anime_mode_base_class(uint8_t *rdram, R5900Context *ctx, 
 // gamecore_sub_01425700 (0x1425700-0x1425728)
 void gamecore_sub_01425700(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::gamecore_sub_01425700(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a1 = Ps2GprU64(ctx, 5);
-    bool df_v1 = false, df_a0 = false;
-    {
-        const bool c = (int64_t)a1 != 0;
-        WRITE32_B(a0, 144, (uint32_t)a1);
-        if (!c) {
-            a0 = READ32_B(a0, 140); df_a0 = true;
-            v1 = 4u; df_v1 = true;
-            {
-                const bool c = a0 == v1;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c) {
-                    goto L_142571c;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-L_142571c:
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::gamecore_sub_01425700(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_01425788 (0x1425788-0x14257a8)
 void gamecore_sub_01425788(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const a1::RetVF a1_r = typed::gamecore_sub_01425788(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1];
-    uint32_t fcr31 = ctx->fcr31;
-    f1 = lift_d1::flt(READ32_B(a0, 6184));
-    f0 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) != 0u;
-        v0 = 1u;
-        if (!c) {
-            v0 = 0u;
-        }
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 2, sx64(v0)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const a1::RetVF a1_r = typed::gamecore_sub_01425788(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_01425D20 (0x1425d20-0x1425d88)
@@ -462,1396 +322,32 @@ void gamecore_sub_01425D20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 // gamecore_sub_01428CD0 (0x1428cd0-0x14296f8)
 void gamecore_sub_01428CD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::gamecore_sub_01428CD0(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    f2 = lift_d1::flt(0u);
-    f0 = lift_d1::flt(READ32_B(a1, 28));
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 32));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 28));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 32));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 28, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 32));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 36));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 32));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 36));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 32, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 36));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 40));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 36));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 40));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 36, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 40));
-        }
-    }
-    f1 = lift_d1::flt(READ32_B(a2, 40));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 40, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a1, 52));
-    f0 = lift_d1::flt(READ32_B(a2, 52));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 52, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 56));
-    f0 = lift_d1::flt(READ32_B(a2, 56));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 56, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 60));
-    f0 = lift_d1::flt(READ32_B(a2, 60));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 60, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 64));
-    f0 = lift_d1::flt(READ32_B(a2, 64));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 64, lift_d1::bits(f2));
-    f0 = lift_d1::flt(READ32_B(a1, 68));
-    fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 72));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 68));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 72));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 68, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 72));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 76));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 72));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 76));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 72, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 76));
-        }
-    }
-    f1 = lift_d1::flt(READ32_B(a2, 76));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 76, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a1, 80));
-    f0 = lift_d1::flt(READ32_B(a2, 80));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 80, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 84));
-    f0 = lift_d1::flt(READ32_B(a2, 84));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 84, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 88));
-    f0 = lift_d1::flt(READ32_B(a2, 88));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 88, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 92));
-    f0 = lift_d1::flt(READ32_B(a2, 92));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 92, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 96));
-    f0 = lift_d1::flt(READ32_B(a2, 96));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 96, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 100));
-    f0 = lift_d1::flt(READ32_B(a2, 100));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 100, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 104));
-    f0 = lift_d1::flt(READ32_B(a2, 104));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 104, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 108));
-    f0 = lift_d1::flt(READ32_B(a2, 108));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 108, lift_d1::bits(f2));
-    f0 = lift_d1::flt(READ32_B(a1, 112));
-    fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 116));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 112));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 116));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 112, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 116));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 120));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 116));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 120));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 116, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 120));
-        }
-    }
-    f1 = lift_d1::flt(READ32_B(a2, 120));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f2 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 120, lift_d1::bits(f0));
-    f0 = lift_d1::flt(READ32_B(a1, 124));
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 128));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 124));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 128));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 124, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 128));
-        }
-    }
-    f1 = lift_d1::flt(READ32_B(a2, 128));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 128, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a1, 132));
-    f0 = lift_d1::flt(READ32_B(a2, 132));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 132, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 136));
-    f0 = lift_d1::flt(READ32_B(a2, 136));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 136, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 172));
-    f0 = lift_d1::flt(READ32_B(a2, 172));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 172, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 176));
-    f0 = lift_d1::flt(READ32_B(a2, 176));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 176, lift_d1::bits(f2));
-    f0 = lift_d1::flt(READ32_B(a1, 184));
-    fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 188));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 184));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 188));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 184, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 188));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 192));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 188));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 192));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 188, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 192));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 196));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 192));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 196));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 192, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 196));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 212));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 196));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 212));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 196, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 212));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 216));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 212));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 216));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 212, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 216));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 220));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 216));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 220));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 216, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 220));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 224));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 220));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 224));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 220, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 224));
-        }
-    }
-    f1 = lift_d1::flt(READ32_B(a2, 224));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 224, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a1, 228));
-    f0 = lift_d1::flt(READ32_B(a2, 228));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 228, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 236));
-    f0 = lift_d1::flt(READ32_B(a2, 236));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 236, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 240));
-    f0 = lift_d1::flt(READ32_B(a2, 240));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 240, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 244));
-    f0 = lift_d1::flt(READ32_B(a2, 244));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 244, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 248));
-    f0 = lift_d1::flt(READ32_B(a2, 248));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 248, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 256));
-    f0 = lift_d1::flt(READ32_B(a2, 256));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 256, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 260));
-    f0 = lift_d1::flt(READ32_B(a2, 260));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 260, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 264));
-    f0 = lift_d1::flt(READ32_B(a2, 264));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 264, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 268));
-    f0 = lift_d1::flt(READ32_B(a2, 268));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 268, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 272));
-    f0 = lift_d1::flt(READ32_B(a2, 272));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 272, lift_d1::bits(f2));
-    f0 = lift_d1::flt(READ32_B(a1, 284));
-    fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 288));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 284));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 288));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 284, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 288));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 292));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 288));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 292));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 288, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 292));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 296));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 292));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 296));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 292, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 296));
-        }
-    }
-    f1 = lift_d1::flt(READ32_B(a2, 296));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 296, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a1, 300));
-    f0 = lift_d1::flt(READ32_B(a2, 300));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 300, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 304));
-    f0 = lift_d1::flt(READ32_B(a2, 304));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 304, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 308));
-    f0 = lift_d1::flt(READ32_B(a2, 308));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 308, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 312));
-    f0 = lift_d1::flt(READ32_B(a2, 312));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 312, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 316));
-    f0 = lift_d1::flt(READ32_B(a2, 316));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 316, lift_d1::bits(f1));
-    f0 = lift_d1::flt(READ32_B(a1, 324));
-    fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 328));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 324));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 328));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 324, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 328));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 332));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 328));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 332));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 328, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 332));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        v1 = READ32_B(a2, 320);
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 332));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            v1 = READ32_B(a2, 320);
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 332, lift_d1::bits(f0));
-            v1 = READ32_B(a2, 320);
-        }
-    }
-    v0 = 1u;
-    if (v1 != v0) {
-        f1 = lift_d1::flt(READ32_B(a1, 336));
-    } else {
-        f0 = lift_d1::flt(READ32_B(a1, 336));
-        WRITE32_B(a0, 336, lift_d1::bits(f0));
-        goto L_14294bc;
-    }
-    f0 = lift_d1::flt(READ32_B(a2, 336));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 336, lift_d1::bits(f1));
-L_14294bc:
-    f0 = lift_d1::flt(READ32_B(a1, 340));
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 344));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 340));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 344));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 340, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 344));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 348));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 344));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 348));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 344, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 348));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 352));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 348));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 352));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 348, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 352));
-        }
-    }
-    f1 = lift_d1::flt(READ32_B(a2, 352));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 352, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a1, 356));
-    f0 = lift_d1::flt(READ32_B(a2, 356));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 356, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 368));
-    f0 = lift_d1::flt(READ32_B(a2, 368));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 368, lift_d1::bits(f2));
-    f0 = lift_d1::flt(READ32_B(a1, 372));
-    fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 376));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 372));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 376));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 372, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 376));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 380));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 376));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 380));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 376, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 380));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 384));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 380));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 384));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 380, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 384));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 388));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 384));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 388));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 384, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 388));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 392));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 388));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 392));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 388, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 392));
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f1 = lift_d1::flt(READ32_B(a1, 396));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 392));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f1 = lift_d1::flt(READ32_B(a1, 396));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 392, lift_d1::bits(f0));
-            f1 = lift_d1::flt(READ32_B(a1, 396));
-        }
-    }
-    f0 = lift_d1::flt(READ32_B(a2, 396));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 396, lift_d1::bits(f1));
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::gamecore_sub_01428CD0(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_014296F8 (0x14296f8-0x1429bc0)
 void gamecore_sub_014296F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::gamecore_sub_014296F8(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    bool df_at = false;
-    f0 = lift_d1::flt(READ32_B(a1, 12));
-    f1 = lift_d1::flt(READ32_B(a2, 12));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 12, lift_d1::bits(f0));
-    f2 = lift_d1::flt(READ32_B(a1, 20));
-    fcr31 = (FPU_C_OLT_S(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f2 = lift_d1::flt(READ32_B(a1, 24));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 20));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f2 = lift_d1::flt(READ32_B(a1, 24));
-        } else {
-            at = 0x3A830000u; df_at = true;
-            at = at | 0x126Eu; df_at = true;
-            f0 = lift_d1::flt(at);
-            fcr31 = (FPU_C_EQ_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u) {
-                f2 = lift_d1::flt(READ32_B(a1, 24));
-            } else {
-                f0 = FPU_MUL_S(f12, f2);
-                f1 = FPU_MUL_S(f13, f1);
-                f0 = FPU_ADD_SF(f0, f1);
-                WRITE32_B(a0, 20, lift_d1::bits(f0));
-                f2 = lift_d1::flt(READ32_B(a1, 24));
-            }
-        }
-    }
-    f0 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 28));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 24));
-        fcr31 = (FPU_C_OLT_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 28));
-        } else {
-            at = 0x3A830000u; df_at = true;
-            at = at | 0x126Eu; df_at = true;
-            f0 = lift_d1::flt(at);
-            fcr31 = (FPU_C_EQ_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u) {
-                f0 = lift_d1::flt(READ32_B(a1, 28));
-            } else {
-                f0 = FPU_MUL_S(f12, f2);
-                f1 = FPU_MUL_S(f13, f1);
-                f0 = FPU_ADD_SF(f0, f1);
-                WRITE32_B(a0, 24, lift_d1::bits(f0));
-                f0 = lift_d1::flt(READ32_B(a1, 28));
-            }
-        }
-    }
-    f2 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 40));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 28));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 40));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 28, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 40));
-            f2 = lift_d1::flt(0u);
-        }
-    }
-    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f0 = lift_d1::flt(READ32_B(a1, 44));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 40));
-        fcr31 = (FPU_C_OLT_S(f2, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f0 = lift_d1::flt(READ32_B(a1, 44));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 40, lift_d1::bits(f0));
-            f0 = lift_d1::flt(READ32_B(a1, 44));
-        }
-    }
-    f1 = lift_d1::flt(READ32_B(a2, 44));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 44, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a1, 48));
-    f0 = lift_d1::flt(READ32_B(a2, 48));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 48, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 52));
-    f0 = lift_d1::flt(READ32_B(a2, 52));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 52, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 56));
-    f0 = lift_d1::flt(READ32_B(a2, 56));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 56, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 60));
-    f0 = lift_d1::flt(READ32_B(a2, 60));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 60, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 64));
-    f0 = lift_d1::flt(READ32_B(a2, 64));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 64, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 68));
-    f0 = lift_d1::flt(READ32_B(a2, 68));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 68, lift_d1::bits(f2));
-    f0 = lift_d1::flt(READ32_B(a1, 76));
-    fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) {
-        f2 = lift_d1::flt(READ32_B(a1, 80));
-    } else {
-        f1 = lift_d1::flt(READ32_B(a2, 76));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f2 = lift_d1::flt(READ32_B(a1, 80));
-        } else {
-            f0 = FPU_MUL_S(f12, f0);
-            f1 = FPU_MUL_S(f13, f1);
-            f0 = FPU_ADD_SF(f0, f1);
-            WRITE32_B(a0, 76, lift_d1::bits(f0));
-            f2 = lift_d1::flt(READ32_B(a1, 80));
-        }
-    }
-    v1 = 1u;
-    f0 = lift_d1::flt(READ32_B(a2, 80));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 80, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 84));
-    f0 = lift_d1::flt(READ32_B(a2, 84));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 84, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 88));
-    f0 = lift_d1::flt(READ32_B(a2, 88));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 88, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 92));
-    f0 = lift_d1::flt(READ32_B(a2, 92));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 92, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 96));
-    f0 = lift_d1::flt(READ32_B(a2, 96));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 96, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 100));
-    f0 = lift_d1::flt(READ32_B(a2, 100));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 100, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 104));
-    f0 = lift_d1::flt(READ32_B(a2, 104));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 104, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 112));
-    f0 = lift_d1::flt(READ32_B(a2, 112));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 112, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 116));
-    f0 = lift_d1::flt(READ32_B(a2, 116));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 116, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 120));
-    f0 = lift_d1::flt(READ32_B(a2, 120));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 120, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 124));
-    f0 = lift_d1::flt(READ32_B(a2, 124));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 124, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 128));
-    f0 = lift_d1::flt(READ32_B(a2, 128));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 128, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 132));
-    f0 = lift_d1::flt(READ32_B(a2, 132));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 132, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 136));
-    f0 = lift_d1::flt(READ32_B(a2, 136));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 136, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 140));
-    f0 = lift_d1::flt(READ32_B(a2, 140));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 140, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 144));
-    f0 = lift_d1::flt(READ32_B(a2, 144));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 144, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 148));
-    f0 = lift_d1::flt(READ32_B(a2, 148));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 148, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 152));
-    f0 = lift_d1::flt(READ32_B(a2, 152));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 152, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 156));
-    f0 = lift_d1::flt(READ32_B(a2, 156));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 156, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 160));
-    f0 = lift_d1::flt(READ32_B(a2, 160));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 160, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 164));
-    f0 = lift_d1::flt(READ32_B(a2, 164));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 164, lift_d1::bits(f2));
-    v0 = READ32_B(a1, 168);
-    if (v0 == v1) {
-        f1 = lift_d1::flt(READ32_B(a1, 172));
-        f0 = lift_d1::flt(READ32_B(a2, 172));
-        f1 = FPU_MUL_S(f12, f1);
-        f0 = FPU_MUL_S(f13, f0);
-        f1 = FPU_ADD_SF(f1, f0);
-        WRITE32_B(a0, 172, lift_d1::bits(f1));
-        f2 = lift_d1::flt(READ32_B(a1, 176));
-        f0 = lift_d1::flt(READ32_B(a2, 176));
-        f2 = FPU_MUL_S(f12, f2);
-        f0 = FPU_MUL_S(f13, f0);
-        f2 = FPU_ADD_SF(f2, f0);
-        WRITE32_B(a0, 176, lift_d1::bits(f2));
-        f1 = lift_d1::flt(READ32_B(a1, 180));
-        f0 = lift_d1::flt(READ32_B(a2, 180));
-        f1 = FPU_MUL_S(f12, f1);
-        f0 = FPU_MUL_S(f13, f0);
-        f1 = FPU_ADD_SF(f1, f0);
-        WRITE32_B(a0, 180, lift_d1::bits(f1));
-        f2 = lift_d1::flt(READ32_B(a1, 184));
-        f0 = lift_d1::flt(READ32_B(a2, 184));
-        f2 = FPU_MUL_S(f12, f2);
-        f0 = FPU_MUL_S(f13, f0);
-        f2 = FPU_ADD_SF(f2, f0);
-        WRITE32_B(a0, 184, lift_d1::bits(f2));
-        f1 = lift_d1::flt(READ32_B(a1, 188));
-        f0 = lift_d1::flt(READ32_B(a2, 188));
-        f1 = FPU_MUL_S(f12, f1);
-        f0 = FPU_MUL_S(f13, f0);
-        f1 = FPU_ADD_SF(f1, f0);
-        WRITE32_B(a0, 188, lift_d1::bits(f1));
-        f2 = lift_d1::flt(READ32_B(a1, 192));
-        f0 = lift_d1::flt(READ32_B(a2, 192));
-        f2 = FPU_MUL_S(f12, f2);
-        f0 = FPU_MUL_S(f13, f0);
-        f2 = FPU_ADD_SF(f2, f0);
-        WRITE32_B(a0, 192, lift_d1::bits(f2));
-        f1 = lift_d1::flt(READ32_B(a1, 196));
-        f0 = lift_d1::flt(READ32_B(a2, 196));
-        f1 = FPU_MUL_S(f12, f1);
-        f0 = FPU_MUL_S(f13, f0);
-        f1 = FPU_ADD_SF(f1, f0);
-        WRITE32_B(a0, 196, lift_d1::bits(f1));
-        f2 = lift_d1::flt(READ32_B(a1, 200));
-        f0 = lift_d1::flt(READ32_B(a2, 200));
-        f2 = FPU_MUL_S(f12, f2);
-        f0 = FPU_MUL_S(f13, f0);
-        f2 = FPU_ADD_SF(f2, f0);
-        WRITE32_B(a0, 200, lift_d1::bits(f2));
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::gamecore_sub_014296F8(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_01429BC0 (0x1429bc0-0x1429fe8)
 void gamecore_sub_01429BC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1429BC0u, 0)) { gamecore_sub_01429BC0_0x1429bc0(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::gamecore_sub_01429BC0(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); gamecore_sub_01429BC0_0x1429bc0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::gamecore_sub_01429BC0(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_0142B968 (0x142b968-0x142bcd8)
 void gamecore_sub_0142B968(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::gamecore_sub_0142B968(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    bool df_at = false;
-    f0 = lift_d1::flt(READ32_B(a1, 4));
-    f1 = lift_d1::flt(READ32_B(a2, 4));
-    f0 = FPU_MUL_S(f12, f0);
-    f1 = FPU_MUL_S(f13, f1);
-    f3 = lift_d1::flt(0u);
-    f0 = FPU_ADD_SF(f0, f1);
-    WRITE32_B(a0, 4, lift_d1::bits(f0));
-    f1 = lift_d1::flt(READ32_B(a1, 8));
-    f0 = lift_d1::flt(READ32_B(a2, 8));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 8, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 12));
-    f0 = lift_d1::flt(READ32_B(a2, 12));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 12, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 16));
-    f0 = lift_d1::flt(READ32_B(a2, 16));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 16, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 20));
-    f0 = lift_d1::flt(READ32_B(a2, 20));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 20, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 24));
-    f0 = lift_d1::flt(READ32_B(a2, 24));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 24, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 28));
-    f0 = lift_d1::flt(READ32_B(a2, 28));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 28, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 32));
-    f0 = lift_d1::flt(READ32_B(a2, 32));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 32, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 36));
-    f0 = lift_d1::flt(READ32_B(a2, 36));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 36, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 40));
-    f0 = lift_d1::flt(READ32_B(a2, 40));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 40, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 44));
-    f0 = lift_d1::flt(READ32_B(a2, 44));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 44, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 48));
-    f0 = lift_d1::flt(READ32_B(a2, 48));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 48, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 52));
-    f0 = lift_d1::flt(READ32_B(a2, 52));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 52, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 56));
-    f0 = lift_d1::flt(READ32_B(a2, 56));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 56, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 60));
-    f0 = lift_d1::flt(READ32_B(a2, 60));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 60, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 64));
-    f0 = lift_d1::flt(READ32_B(a2, 64));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 64, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 68));
-    f0 = lift_d1::flt(READ32_B(a2, 68));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 68, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 72));
-    f0 = lift_d1::flt(READ32_B(a2, 72));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 72, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 76));
-    f0 = lift_d1::flt(READ32_B(a2, 76));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 76, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 80));
-    f0 = lift_d1::flt(READ32_B(a2, 80));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 80, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 84));
-    f0 = lift_d1::flt(READ32_B(a2, 84));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 84, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 88));
-    f0 = lift_d1::flt(READ32_B(a2, 88));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 88, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 92));
-    f0 = lift_d1::flt(READ32_B(a2, 92));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 92, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 96));
-    f0 = lift_d1::flt(READ32_B(a2, 96));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 96, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 100));
-    f0 = lift_d1::flt(READ32_B(a2, 100));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 100, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 104));
-    f0 = lift_d1::flt(READ32_B(a2, 104));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 104, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 108));
-    f0 = lift_d1::flt(READ32_B(a2, 108));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 108, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 112));
-    f0 = lift_d1::flt(READ32_B(a2, 112));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 112, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 116));
-    f0 = lift_d1::flt(READ32_B(a2, 116));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 116, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 120));
-    f0 = lift_d1::flt(READ32_B(a2, 120));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 120, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 124));
-    f0 = lift_d1::flt(READ32_B(a2, 124));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 124, lift_d1::bits(f2));
-    f1 = lift_d1::flt(READ32_B(a1, 128));
-    f0 = lift_d1::flt(READ32_B(a2, 128));
-    f1 = FPU_MUL_S(f12, f1);
-    f0 = FPU_MUL_S(f13, f0);
-    f1 = FPU_ADD_SF(f1, f0);
-    WRITE32_B(a0, 128, lift_d1::bits(f1));
-    f2 = lift_d1::flt(READ32_B(a1, 132));
-    f0 = lift_d1::flt(READ32_B(a2, 132));
-    f2 = FPU_MUL_S(f12, f2);
-    f0 = FPU_MUL_S(f13, f0);
-    f2 = FPU_ADD_SF(f2, f0);
-    WRITE32_B(a0, 132, lift_d1::bits(f2));
-    f2 = lift_d1::flt(READ32_B(a1, 136));
-    fcr31 = (FPU_C_OLT_S(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        f1 = lift_d1::flt(READ32_B(a2, 136));
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u) {
-            at = 0x3A830000u; df_at = true;
-            at = at | 0x126Eu; df_at = true;
-            f0 = lift_d1::flt(at);
-            fcr31 = (FPU_C_EQ_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u) {
-                f0 = FPU_MUL_S(f12, f2);
-                f1 = FPU_MUL_S(f13, f1);
-                f0 = FPU_ADD_SF(f0, f1);
-                WRITE32_B(a0, 136, lift_d1::bits(f0));
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::gamecore_sub_0142B968(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // act_camera_cutout_game_camera_param_manager (0x142c248-0x142c270)
 void act_camera_cutout_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::act_camera_cutout_game_camera_param_manager(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    bool df_v1 = false;
-    a0 = READ32_B(a0, 8);
-    v0 = 1u;
-    if (a0 != v0) {
-        v0 = 0u;
-    } else {
-        v1 = READ32_B(a1, 4960); df_v1 = true;
-        if (v1 != a0) {
-            v0 = 0u;
-        } else {
-        }
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::act_camera_cutout_game_camera_param_manager(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // get_mode_common_data_filter_base_dist_to_look_at (0x142c428-0x142c440)
@@ -1876,16 +372,14 @@ void get_mode_common_data_filter_base_dist_to_look_at(uint8_t *rdram, R5900Conte
 void gamecore_sub_0142C440(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x142C440u, 0)) { gamecore_sub_0142C440_0x142c440(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::gamecore_sub_0142C440(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); gamecore_sub_0142C440_0x142c440(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::gamecore_sub_0142C440(rdram, runtime, a1_4, a1_5, a1_6, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_0142C530 (0x142c530-0x142c5d0)
 void gamecore_sub_0142C530(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x142C530u, 0)) { gamecore_sub_0142C530_0x142c530(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::gamecore_sub_0142C530(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); gamecore_sub_0142C530_0x142c530(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::gamecore_sub_0142C530(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_0142C7A0 (0x142c7a0-0x142c7f0)
@@ -2124,30 +618,20 @@ L_1430240:
 void getPathColiGroupByType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1431C70u, 0)) { getPathColiGroupByType_0x1431c70(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint32_t a1_r = typed::getPathColiGroupByType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); getPathColiGroupByType_0x1431c70(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint32_t a1_r = typed::getPathColiGroupByType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getPassageWork (0x1431ce0-0x1431d18)
 void getPassageWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1431CE0u, 0)) { getPassageWork_0x1431ce0(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::getPassageWork(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); getPassageWork_0x1431ce0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::getPassageWork(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getRealColJudgeFunc (0x1431ed8-0x1431ee0)
 void getRealColJudgeFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::getRealColJudgeFunc(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(a0, 15444);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::getRealColJudgeFunc(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getPathDataAddr (0x1433340-0x14333b0)
@@ -2162,8 +646,7 @@ void getPathDataAddr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void getColiGroupByUserPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1433F60u, 0)) { getColiGroupByUserPathWork_0x1433f60(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::getColiGroupByUserPathWork(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); getColiGroupByUserPathWork_0x1433f60(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::getColiGroupByUserPathWork(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_01434610 (0x1434610-0x14346a0)
@@ -2177,48 +660,7 @@ void gamecore_sub_01434610(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 // gamecore_sub_01434CF8 (0x1434cf8-0x1434d48)
 void gamecore_sub_01434CF8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::gamecore_sub_01434CF8(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a1, 15440))));
-    {
-        const bool c = (int64_t)(int32_t)v1 != (int64_t)a0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 920))));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)323 << 16))));
-                if (!c) {
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)288 << 16))));
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 4908))));
-                    if ((int64_t)v0 == 0) {
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)323 << 16))));
-                    } else {
-                        (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 1456))));
-                        {
-                            const bool c = v1 != 0;
-                            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                            if (c) {
-                                goto L_1434d3c;
-                            }
-                        }
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)323 << 16))));
-                    }
-                }
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 20416))));
-        }
-    }
-L_1434d3c:
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::gamecore_sub_01434CF8(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_01444568 (0x1444568-0x14445a8)
@@ -2254,29 +696,7 @@ void gamecore_sub_01444568(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 // adjustAngleForLimit (0x1446868-0x1446890)
 void adjustAngleForLimit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::adjustAngleForLimit(rdram, runtime, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    fcr31 = (FPU_C_OLT_S(f13, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) != 0u;
-        f0 = FPU_MOV_S(f13);
-        if (!c) {
-            f0 = FPU_NEG_S(f13);
-            fcr31 = (FPU_C_OLT_S(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u) {
-                f0 = FPU_MOV_S(f12);
-            } else {
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::adjustAngleForLimit(rdram, runtime, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // adjustAnglePI (0x1446f80-0x1447018)
@@ -2290,19 +710,7 @@ void adjustAnglePI(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // setExecGazeIKWork (0x1461838-0x1461850)
 void setExecGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::setExecGazeIKWork(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    v0 = READ32_B(a0, 4364);
-    if (v0 != 0) {
-        WRITE32_B(v0, 48, a1);
-    } else {
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::setExecGazeIKWork(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_01461878 (0x1461878-0x14618f8)
@@ -2391,16 +799,7 @@ void getEventScriptClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // getSScriptWork (0x1465308-0x1465318)
 void getSScriptWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_r = typed::getSScriptWork(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1200000u;
-    {
-        const uint32_t target = ra;
-        v0 = v0 + 0x1440u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::getSScriptWork(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 }
 

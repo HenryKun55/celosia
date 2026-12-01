@@ -8,8 +8,6 @@
 #include "typed_a3.h" // a3
 #include "typed_a4.h" // a4
 #include "typed_a5.h" // a5
-#include "typed_a12.h" // a12
-#include "typed_a14.h" // a14
 
 #include "ps2_runtime_macros.h"
 #include "ps2_runtime.h"
@@ -56,7 +54,6 @@ namespace lift_d1
 void ps2___udivdi3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1240A8u, 0)) { ps2___udivdi3_0x1240a8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A14_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_14 = Ps2GprU64(ctx, 14); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a4_h6 = a4::hi64(ctx->r[6]); uint64_t a3_xo[6] = {Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11), Ps2GprU64(ctx, 14)}; A14_IN(7); const uint64_t a2_r = typed::ps2___udivdi3(rdram, runtime, a2_4, a2_5, a2_14, a4_h3, a4_h4, a4_h6, a3_xo); A14_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 7, a3_xo[0]); Ps2SetGpr64(ctx, 8, a3_xo[1]); Ps2SetGpr64(ctx, 9, a3_xo[2]); Ps2SetGpr64(ctx, 10, a3_xo[3]); Ps2SetGpr64(ctx, 11, a3_xo[4]); Ps2SetGpr64(ctx, 14, a3_xo[5]); ctx->r[4] = a4::mk128(a4_h4, Ps2GprU64(ctx, 4)); ctx->r[6] = a4::mk128(a4_h6, Ps2GprU64(ctx, 6)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a14
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), t2 = Ps2GprU64(ctx, 10), t3 = Ps2GprU64(ctx, 11), t4 = Ps2GprU64(ctx, 12), t5 = Ps2GprU64(ctx, 13), t6 = Ps2GprU64(ctx, 14), ra = Ps2GprU64(ctx, 31);
     uint64_t hi = ctx->hi;
     uint64_t lo = ctx->lo;
@@ -577,8 +574,7 @@ L_1245f4:
 void GAMEUTIL_is_inside_of_region_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x107D5C8u, 0)) { GAMEUTIL_is_inside_of_region_pitch_0x107d5c8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const a1::RetVF a1_r = typed::GAMEUTIL_is_inside_of_region_pitch(rdram, runtime, a1_4, a1_5, a1_f12, a1_f13, a1_f14); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); GAMEUTIL_is_inside_of_region_pitch_0x107d5c8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const a1::RetVF a1_r = typed::GAMEUTIL_is_inside_of_region_pitch(rdram, runtime, a1_4, a1_5, a1_f12, a1_f13, a1_f14); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_inc_or_dec_for_near_to_aim_pitch (0x107da28-0x107dd80)
@@ -593,16 +589,14 @@ void GAMEUTIL_inc_or_dec_for_near_to_aim_pitch(uint8_t *rdram, R5900Context *ctx
 void GAMEUTIL_is_nearly_equal_zero(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x107EC28u, 0)) { GAMEUTIL_is_nearly_equal_zero_0x107ec28(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::GAMEUTIL_is_nearly_equal_zero(rdram, runtime, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); GAMEUTIL_is_nearly_equal_zero_0x107ec28(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::GAMEUTIL_is_nearly_equal_zero(rdram, runtime, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_is_nearly_equal_zero3D (0x107ec70-0x107ed30)
 void GAMEUTIL_is_nearly_equal_zero3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x107EC70u, 0)) { GAMEUTIL_is_nearly_equal_zero3D_0x107ec70(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const a1::RetVF a1_r = typed::GAMEUTIL_is_nearly_equal_zero3D(rdram, runtime, a1_4, a1_f12); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); GAMEUTIL_is_nearly_equal_zero3D_0x107ec70(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const a1::RetVF a1_r = typed::GAMEUTIL_is_nearly_equal_zero3D(rdram, runtime, a1_4, a1_f12); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_is_diff_nearly_equal_zero (0x107ed30-0x107ed80)
@@ -640,36 +634,7 @@ void GAMEUTIL_get_segment_num_and_data(uint8_t *rdram, R5900Context *ctx, PS2Run
 // GAMEUTIL_mul_ratio (0x107fed0-0x107ff08)
 void GAMEUTIL_mul_ratio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::GAMEUTIL_mul_ratio(rdram, runtime, a1_4, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    bool df_at = false;
-    if ((int64_t)a0 == 0) {
-        f0 = FPU_MUL_S(f13, f12);
-    } else {
-        { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-        fcr31 = (FPU_C_OLE_S(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            at = 0x3F800000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f1, &bits, sizeof(bits)); }
-            fcr31 = (FPU_C_OLE_S(f1, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            {
-                const bool c = (fcr31 & 0x800000u) != 0u;
-                f0 = FPU_MOV_S(f12);
-                if (!c) {
-                    f0 = FPU_MUL_S(f13, f12);
-                }
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->f[1] = f1; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::GAMEUTIL_mul_ratio(rdram, runtime, a1_4, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_increase_pitch (0x10806a8-0x10807e0)
@@ -724,103 +689,33 @@ void GAMEUTIL_get_difference_yaw_and_yaw(uint8_t *rdram, R5900Context *ctx, PS2R
 // GAMEUTIL_get_difference_pitch_and_pitch (0x1080b08-0x1080b28)
 void GAMEUTIL_get_difference_pitch_and_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::GAMEUTIL_get_difference_pitch_and_pitch(rdram, runtime, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    f13 = FPU_SUB_S(f13, f12);
-    f0 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        f13 = FPU_NEG_S(f13);
-    } else {
-    }
-    {
-        const uint32_t target = ra;
-        f0 = FPU_MOV_S(f13);
-        ctx->f[0] = f0; ctx->f[13] = f13; ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::GAMEUTIL_get_difference_pitch_and_pitch(rdram, runtime, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_get_move_radi_from_yaw1_to_yaw2 (0x1080b28-0x1080b90)
 void GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(rdram, runtime, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    f1 = FPU_SUB_S(f13, f12);
-    f0 = lift_d1::flt(0u);
-    fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        f1 = FPU_NEG_S(f1);
-    } else {
-    }
-    fcr31 = (FPU_C_OLT_S(f13, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) == 0u;
-        v0 = 1u;
-        if (!c) {
-            v0 = 0u;
-        }
-    }
-    at = 0x40490000u;
-    at = at | 0xFDAu;
-    f0 = lift_d1::flt(at);
-    fcr31 = (FPU_C_OLT_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        at = 0x40C90000u;
-        at = at | 0xFDAu;
-        f0 = lift_d1::flt(at);
-        v0 = v0 < 1u ? 1u : 0u;
-        f1 = FPU_SUB_S(f0, f1);
-    }
-    {
-        const bool c = v0 != 0;
-        f0 = FPU_MOV_S(f1);
-        if (!c) {
-            f0 = FPU_NEG_S(f1);
-        }
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(rdram, runtime, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_get_move_radi_from_pitch1_to_pitch2 (0x1080b90-0x1080b98)
 void GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(rdram, runtime, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13];
-    {
-        const uint32_t target = ra;
-        f0 = FPU_SUB_S(f13, f12);
-        ctx->f[0] = f0;
-        ctx->pc = target;
-        return;
-    }
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_r = typed::GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(rdram, runtime, a1_f12, a1_f13); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_is_between_yaw_and_yaw (0x1080b98-0x1080c28)
 void GAMEUTIL_is_between_yaw_and_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1080B98u, 0)) { GAMEUTIL_is_between_yaw_and_yaw_0x1080b98(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const a1::RetVF a1_r = typed::GAMEUTIL_is_between_yaw_and_yaw(rdram, runtime, a1_f12, a1_f13, a1_f14); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); GAMEUTIL_is_between_yaw_and_yaw_0x1080b98(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const a1::RetVF a1_r = typed::GAMEUTIL_is_between_yaw_and_yaw(rdram, runtime, a1_f12, a1_f13, a1_f14); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_is_reach_aim_yaw_angle (0x1080f50-0x1081090)
 void GAMEUTIL_is_reach_aim_yaw_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1080F50u, 0)) { GAMEUTIL_is_reach_aim_yaw_angle_0x1080f50(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const a1::RetVF a1_r = typed::GAMEUTIL_is_reach_aim_yaw_angle(rdram, runtime, a1_4, a1_f12, a1_f13, a1_f14); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); GAMEUTIL_is_reach_aim_yaw_angle_0x1080f50(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const a1::RetVF a1_r = typed::GAMEUTIL_is_reach_aim_yaw_angle(rdram, runtime, a1_4, a1_f12, a1_f13, a1_f14); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_is_reach_aim_pitch_angle (0x1081090-0x1081158)
@@ -859,84 +754,39 @@ void manager_sub_01082BD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 void manager_sub_01082C78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1082C78u, 0)) { manager_sub_01082C78_0x1082c78(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const a1::RetVF a1_r = typed::manager_sub_01082C78(rdram, runtime, a1_f12); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); manager_sub_01082C78_0x1082c78(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const float a1_f12 = ctx->f[12]; const a1::RetVF a1_r = typed::manager_sub_01082C78(rdram, runtime, a1_f12); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // manager_sub_01082CD8 (0x1082cd8-0x1082d30)
 void manager_sub_01082CD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1082CD8u, 0)) { manager_sub_01082CD8_0x1082cd8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const a1::RetVF a1_r = typed::manager_sub_01082CD8(rdram, runtime, a1_f12, a1_f13, a1_f14); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); manager_sub_01082CD8_0x1082cd8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const a1::RetVF a1_r = typed::manager_sub_01082CD8(rdram, runtime, a1_f12, a1_f13, a1_f14); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_get_dist_ratio (0x10836c0-0x1083700)
 void GAMEUTIL_get_dist_ratio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_r = typed::GAMEUTIL_get_dist_ratio(rdram, runtime, a1_f12, a1_f13, a1_f14); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14];
-    uint32_t fcr31 = ctx->fcr31;
-    bool df_at = false;
-    fcr31 = (FPU_C_OLE_S(f12, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    f0 = lift_d1::flt(0u);
-    if ((fcr31 & 0x800000u) == 0u) {
-        fcr31 = (FPU_C_OLE_S(f14, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        at = 0x3F800000u; df_at = true;
-        f0 = lift_d1::flt(at);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f1 = FPU_SUB_S(f14, f13);
-            f0 = FPU_SUB_S(f12, f13);
-            f0 = ps2FpuDivide(fcr31, f0, f1);
-        }
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->f[1] = f1; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_r = typed::GAMEUTIL_get_dist_ratio(rdram, runtime, a1_f12, a1_f13, a1_f14); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // reset_aim_angle_interp_cntrl (0x10848a8-0x10848b8)
 void reset_aim_angle_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_r = typed::reset_aim_angle_interp_cntrl(rdram, runtime, a1_4, a1_f12); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f12 = ctx->f[12];
-    f0 = FPU_MOV_S(f12);
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 12, lift_d1::bits(f0));
-        ctx->f[0] = f0;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_r = typed::reset_aim_angle_interp_cntrl(rdram, runtime, a1_4, a1_f12); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // set_interp_param_aim_angle_interp_cntrl (0x1084968-0x1084978)
 void set_interp_param_aim_angle_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; typed::set_interp_param_aim_angle_interp_cntrl(rdram, runtime, a1_4, a1_f12, a1_f13); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12], f13 = ctx->f[13];
-    WRITE32_B(a0, 8, lift_d1::bits(f13));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 4, lift_d1::bits(f12));
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; typed::set_interp_param_aim_angle_interp_cntrl(rdram, runtime, a1_4, a1_f12, a1_f13); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // manager_sub_01084978 (0x1084978-0x1084a70)
 void manager_sub_01084978(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x1084978u, 0)) { manager_sub_01084978_0x1084978(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::manager_sub_01084978(rdram, runtime, a1_4, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); manager_sub_01084978_0x1084978(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::manager_sub_01084978(rdram, runtime, a1_4, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getZ (0x1087498-0x10874e8)
@@ -1053,31 +903,7 @@ void getFogFactor0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // getFogFactor1 (0x1089bb0-0x1089bf8)
 void getFogFactor1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const a1::RetVF a1_r = typed::getFogFactor1(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f5 = ctx->f[5];
-    uint32_t fcr31 = ctx->fcr31;
-    v0 = 0x1210000u;
-    v0 = v0 + 0x47D8u;
-    f2 = lift_d1::flt(READ32_B(v0, 12));
-    f3 = lift_d1::flt(READ32_B(v0, 16));
-    f1 = lift_d1::flt(READ32_B(v0, 8));
-    f4 = lift_d1::flt(READ32_B(v0, 4));
-    f0 = FPU_SUB_S(f3, f2);
-    f3 = FPU_ADD_S(f3, f2);
-    f5 = lift_d1::flt(READ32_B(v0, 20));
-    f2 = FPU_ADD_S(f1, f4);
-    f1 = FPU_SUB_S(f1, f4);
-    f0 = FPU_MUL_SF(f0, f2);
-    f0 = ps2FpuDivide(fcr31, f0, f1);
-    f0 = FPU_ADD_SF(f0, f3);
-    {
-        const uint32_t target = ra;
-        f0 = FPU_MUL_S(f0, f5);
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; ctx->f[5] = f5; Ps2SetGpr64(ctx, 2, sx64(v0)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const a1::RetVF a1_r = typed::getFogFactor1(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GetBlurRadius (0x108b108-0x108b188)
@@ -1193,32 +1019,7 @@ void iosgluGetViewCoordPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
 // gluGetBrightness (0x108f7e0-0x108f828)
 void gluGetBrightness(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_r = typed::gluGetBrightness(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4];
-    at = 0x3E990000u;
-    at = at | 0x1687u;
-    f0 = lift_d1::flt(at);
-    f2 = lift_d1::flt(READ32(a0));
-    f3 = lift_d1::flt(READ32_B(a0, 4));
-    at = 0x3F160000u;
-    at = at | 0x45A1u;
-    f4 = lift_d1::flt(at);
-    f2 = FPU_MUL_S(f2, f0);
-    at = 0x3DE90000u;
-    at = at | 0x78D4u;
-    f1 = lift_d1::flt(at);
-    f3 = FPU_MUL_S(f3, f4);
-    f0 = lift_d1::flt(READ32_B(a0, 8));
-    f0 = FPU_MUL_S(f0, f1);
-    f2 = FPU_ADD_SF(f2, f3);
-    {
-        const uint32_t target = ra;
-        f0 = FPU_ADD_S(f2, f0);
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; Ps2SetGpr64(ctx, 1, sx64(at));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_r = typed::gluGetBrightness(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // manager_sub_010965D0 (0x10965d0-0x1096840)
@@ -1422,7 +1223,6 @@ void spriteInitObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // manager_sub_010A1F10 (0x10a1f10-0x10a2040)
 void manager_sub_010A1F10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A14_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); uint64_t a4_h6 = a4::hi64(ctx->r[6]); uint64_t a4_h7 = a4::hi64(ctx->r[7]); uint64_t a3_xo[3] = {Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8)}; A14_IN(32); const a1::RetVF a2_r = typed::manager_sub_010A1F10(rdram, runtime, a2_4, a2_5, a2_6, a4_h6, a4_h7, a3_xo); A14_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; Ps2SetGpr64(ctx, 6, a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); Ps2SetGpr64(ctx, 8, a3_xo[2]); ctx->r[6] = a4::mk128(a4_h6, Ps2GprU64(ctx, 6)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a14
     uint64_t at = Ps2GprU64(ctx, 1), v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), ra = Ps2GprU64(ctx, 31);
     float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3];
     uint64_t hi = ctx->hi;
@@ -1514,283 +1314,43 @@ void manager_sub_010A1F10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // manager_sub_010A2040 (0x10a2040-0x10a21f8)
 void manager_sub_010A2040(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const a1::RetVF a1_r = typed::manager_sub_010A2040(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f5 = ctx->f[5], f6 = ctx->f[6], f7 = ctx->f[7], f8 = ctx->f[8], f9 = ctx->f[9], f10 = ctx->f[10], f11 = ctx->f[11], f12 = ctx->f[12], f13 = ctx->f[13];
-    uint32_t fcr31 = ctx->fcr31;
-    bool df_at = false;
-    f0 = lift_d1::flt(0u);
-    f13 = lift_d1::flt(READ32(a0));
-    fcr31 = (FPU_C_OLT_S(f13, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) != 0u;
-        v0 = 1u;
-        if (!c) {
-            f12 = lift_d1::flt(READ32_B(a0, 4));
-            fcr31 = (FPU_C_OLT_S(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) == 0u) {
-                f11 = lift_d1::flt(READ32_B(a0, 8));
-                fcr31 = (FPU_C_OLT_S(f11, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) == 0u) {
-                    f3 = lift_d1::flt(READ32_B(a0, 12));
-                    fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                    if ((fcr31 & 0x800000u) == 0u) {
-                        if ((fcr31 & 0x800000u) == 0u) {
-                            f10 = lift_d1::flt(READ32_B(a0, 16));
-                            fcr31 = (FPU_C_OLT_S(f10, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                            if ((fcr31 & 0x800000u) == 0u) {
-                                f9 = lift_d1::flt(READ32_B(a0, 20));
-                                fcr31 = (FPU_C_OLT_S(f9, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                if ((fcr31 & 0x800000u) == 0u) {
-                                    f2 = lift_d1::flt(READ32_B(a0, 24));
-                                    fcr31 = (FPU_C_OLT_S(f2, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                    if ((fcr31 & 0x800000u) == 0u) {
-                                        if ((fcr31 & 0x800000u) == 0u) {
-                                            f8 = lift_d1::flt(READ32_B(a0, 28));
-                                            fcr31 = (FPU_C_OLT_S(f8, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                            if ((fcr31 & 0x800000u) == 0u) {
-                                                f7 = lift_d1::flt(READ32_B(a0, 32));
-                                                fcr31 = (FPU_C_OLT_S(f7, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                if ((fcr31 & 0x800000u) == 0u) {
-                                                    f1 = lift_d1::flt(READ32_B(a0, 36));
-                                                    fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                    if ((fcr31 & 0x800000u) == 0u) {
-                                                        if ((fcr31 & 0x800000u) == 0u) {
-                                                            f6 = lift_d1::flt(READ32_B(a0, 40));
-                                                            fcr31 = (FPU_C_OLT_S(f6, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                            if ((fcr31 & 0x800000u) == 0u) {
-                                                                f5 = lift_d1::flt(READ32_B(a0, 44));
-                                                                fcr31 = (FPU_C_OLT_S(f5, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                if ((fcr31 & 0x800000u) == 0u) {
-                                                                    f4 = lift_d1::flt(READ32_B(a0, 48));
-                                                                    fcr31 = (FPU_C_OLT_S(f4, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                    if ((fcr31 & 0x800000u) == 0u) {
-                                                                        at = 0x45800000u; df_at = true;
-                                                                        f0 = lift_d1::flt(at);
-                                                                        fcr31 = (FPU_C_OLE_S(f0, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                        if ((fcr31 & 0x800000u) == 0u) {
-                                                                            fcr31 = (FPU_C_OLE_S(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                            if ((fcr31 & 0x800000u) == 0u) {
-                                                                                fcr31 = (FPU_C_OLE_S(f0, f11)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                if ((fcr31 & 0x800000u) == 0u) {
-                                                                                    fcr31 = (FPU_C_OLE_S(f0, f3)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                    if ((fcr31 & 0x800000u) == 0u) {
-                                                                                        if ((fcr31 & 0x800000u) == 0u) {
-                                                                                            fcr31 = (FPU_C_OLE_S(f0, f10)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                            if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                fcr31 = (FPU_C_OLE_S(f0, f9)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                                if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                    fcr31 = (FPU_C_OLE_S(f0, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                                    if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                        if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                            fcr31 = (FPU_C_OLE_S(f0, f8)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                                            if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                                fcr31 = (FPU_C_OLE_S(f0, f7)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                                                if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                                    fcr31 = (FPU_C_OLE_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                                                    if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                                        if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                                            fcr31 = (FPU_C_OLE_S(f0, f6)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                                                            if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                                                fcr31 = (FPU_C_OLE_S(f0, f5)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                                                                if ((fcr31 & 0x800000u) == 0u) {
-                                                                                                                                    fcr31 = (FPU_C_OLE_S(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                                                                                                                                    {
-                                                                                                                                        const bool c = (fcr31 & 0x800000u) == 0u;
-                                                                                                                                        v0 = 0u;
-                                                                                                                                        if (!c) {
-                                                                                                                                            v0 = 1u;
-                                                                                                                                        }
-                                                                                                                                    }
-                                                                                                                                }
-                                                                                                                            }
-                                                                                                                        }
-                                                                                                                    }
-                                                                                                                }
-                                                                                                            }
-                                                                                                        }
-                                                                                                    }
-                                                                                                }
-                                                                                            }
-                                                                                        }
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[10] = f10; ctx->f[11] = f11; ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; ctx->f[5] = f5; ctx->f[6] = f6; ctx->f[7] = f7; ctx->f[8] = f8; ctx->f[9] = f9; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const a1::RetVF a1_r = typed::manager_sub_010A2040(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // spriteSetPosition (0x10a52d0-0x10a52e0)
 void spriteSetPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; typed::spriteSetPosition(rdram, runtime, a1_4, a1_f12, a1_f13); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12], f13 = ctx->f[13];
-    WRITE32_B(a0, 52, lift_d1::bits(f13));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 48, lift_d1::bits(f12));
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; typed::spriteSetPosition(rdram, runtime, a1_4, a1_f12, a1_f13); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // spriteSetTextureCoordinateSTFromUV (0x10a5310-0x10a53b8)
 void spriteSetTextureCoordinateSTFromUV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_f15 = ctx->f[15]; const a1::RetVF a1_r = typed::spriteSetTextureCoordinateSTFromUV(rdram, runtime, a1_4, a1_f12, a1_f13, a1_f14, a1_f15); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint64_t at = Ps2GprU64(ctx, 1), v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), ra = Ps2GprU64(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f15 = ctx->f[15];
-    uint32_t fcr31 = ctx->fcr31;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 0))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16256 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f1, &bits, sizeof(bits)); }
-    (a3 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-    (a3 = (uint64_t)(RC_U64X(a3) << (32 + 1)));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 32))));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16128 << 16))));
-    { uint32_t bits = (uint32_t)at; std::memcpy(&f3, &bits, sizeof(bits)); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 28))));
-    f13 = FPU_ADD_S(f13, f3);
-    (a1 = (uint64_t)(READ64_B((uint32_t)a0, 72)));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 20))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)15));
-    (v1 = (uint64_t)(RC_U64X(v1) & (uint64_t)(uint16_t)15));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a2, (uint32_t)v1 & 0x1F))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a2, (uint32_t)v0 & 0x1F))));
-    { uint32_t bits = (uint32_t)a2; std::memcpy(&f0, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = FPU_CVT_S_W(tmp); }
-    (a1 = (uint64_t)(a1 | a3));
-    { uint32_t bits = (uint32_t)v1; std::memcpy(&f2, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f2, sizeof(tmp)); f2 = FPU_CVT_S_W(tmp); }
-    WRITE64_B((uint32_t)a0, 72, a1);
-    f12 = FPU_ADD_S(f12, f3);
-    f15 = FPU_ADD_S(f13, f15);
-    f0 = ps2FpuDivide(fcr31, f1, f0);
-    f14 = FPU_ADD_S(f12, f14);
-    f1 = ps2FpuDivide(fcr31, f1, f2);
-    f14 = FPU_MUL_SF(f14, f0);
-    f12 = FPU_MUL_SF(f12, f0);
-    { float f = f14; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 40, bits); }
-    { float f = f12; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 32, bits); }
-    f15 = FPU_MUL_SF(f15, f1);
-    f13 = FPU_MUL_SF(f13, f1);
-    { float f = f15; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 44, bits); }
-    {
-        const uint32_t target = (uint32_t)ra;
-        { float f = f13; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 36, bits); }
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[14] = f14; ctx->f[15] = f15; ctx->f[2] = f2; ctx->f[3] = f3; Ps2SetGpr64(ctx, 1, at); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_f15 = ctx->f[15]; const a1::RetVF a1_r = typed::spriteSetTextureCoordinateSTFromUV(rdram, runtime, a1_4, a1_f12, a1_f13, a1_f14, a1_f15); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // spriteSetTextureCoordinateUV (0x10a53b8-0x10a5410)
 void spriteSetTextureCoordinateUV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_f15 = ctx->f[15]; const a1::RetVF a1_r = typed::spriteSetTextureCoordinateUV(rdram, runtime, a1_4, a1_f12, a1_f13, a1_f14, a1_f15); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), ra = Ps2GprU64(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f15 = ctx->f[15];
-    f0 = FPU_ADD_S(f12, f14);
-    (v0 = (uint64_t)(READ64_B((uint32_t)a0, 72)));
-    f1 = FPU_ADD_S(f13, f15);
-    { float f = f15; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 60, bits); }
-    { int32_t tmp = FPU_CVT_W_S(f12); std::memcpy(&f2, &tmp, sizeof(tmp)); }
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 16, bits); }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65534 << 16))));
-    (v1 = (uint64_t)(RC_U64X(v1) | (uint64_t)(uint16_t)65535));
-    (v1 = (uint64_t)(RC_U64X(v1) << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (v1 = (uint64_t)(v1 << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(v0 & v1));
-    { int32_t tmp = FPU_CVT_W_S(f13); std::memcpy(&f2, &tmp, sizeof(tmp)); }
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 20, bits); }
-    { int32_t tmp = FPU_CVT_W_S(f0); std::memcpy(&f2, &tmp, sizeof(tmp)); }
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 24, bits); }
-    WRITE64_B((uint32_t)a0, 72, v0);
-    { int32_t tmp = FPU_CVT_W_S(f1); std::memcpy(&f0, &tmp, sizeof(tmp)); }
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 28, bits); }
-    {
-        const uint32_t target = (uint32_t)ra;
-        { float f = f14; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)a0, 56, bits); }
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_f15 = ctx->f[15]; const a1::RetVF a1_r = typed::spriteSetTextureCoordinateUV(rdram, runtime, a1_4, a1_f12, a1_f13, a1_f14, a1_f15); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // spriteSetColor (0x10a5410-0x10a5428)
 void spriteSetColor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const uint32_t a1_7 = Ps2GprU32(ctx, 7); const uint32_t a1_8 = Ps2GprU32(ctx, 8); typed::spriteSetColor(rdram, runtime, a1_4, a1_5, a1_6, a1_7, a1_8); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), ra = Ps2GprU32(ctx, 31);
-    WRITE8_B(a0, 7, (uint8_t)t0);
-    WRITE8_B(a0, 4, (uint8_t)a1);
-    WRITE8_B(a0, 5, (uint8_t)a2);
-    {
-        const uint32_t target = ra;
-        WRITE8_B(a0, 6, (uint8_t)a3);
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const uint32_t a1_7 = Ps2GprU32(ctx, 7); const uint32_t a1_8 = Ps2GprU32(ctx, 8); typed::spriteSetColor(rdram, runtime, a1_4, a1_5, a1_6, a1_7, a1_8); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // spriteSetScale (0x10a5428-0x10a5438)
 void spriteSetScale(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; typed::spriteSetScale(rdram, runtime, a1_4, a1_f12, a1_f13); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12], f13 = ctx->f[13];
-    WRITE32_B(a0, 68, lift_d1::bits(f13));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 64, lift_d1::bits(f12));
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; typed::spriteSetScale(rdram, runtime, a1_4, a1_f12, a1_f13); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // spriteSetRotation (0x10a5438-0x10a5440)
 void spriteSetRotation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; typed::spriteSetRotation(rdram, runtime, a1_4, a1_f12); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12];
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 72, lift_d1::bits(f12));
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; typed::spriteSetRotation(rdram, runtime, a1_4, a1_f12); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // spriteSetBlendMode (0x10a5440-0x10a54d0)
@@ -1844,30 +1404,13 @@ void spriteSetBlendMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // spriteSetFade (0x10a54d0-0x10a54d8)
 void spriteSetFade(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; typed::spriteSetFade(rdram, runtime, a1_4, a1_f12); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12];
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 8, lift_d1::bits(f12));
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; typed::spriteSetFade(rdram, runtime, a1_4, a1_f12); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // spriteSetPriority (0x10a54d8-0x10a54e0)
 void spriteSetPriority(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); typed::spriteSetPriority(rdram, runtime, a1_4, a1_5); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        WRITE8_B(a0, 76, (uint8_t)a1);
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); typed::spriteSetPriority(rdram, runtime, a1_4, a1_5); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // texGetTexTBPSize (0x10aacb8-0x10aacf0)
@@ -1901,23 +1444,7 @@ void texGetTexTBPSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // getZFogNear (0x10ac478-0x10ac4a0)
 void getZFogNear(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const a1::RetVF a1_r = typed::getZFogNear(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2];
-    v0 = 0x1190000u;
-    a0 = 0x1190000u;
-    f0 = lift_d1::flt(READ32(v0 - 0x3B80u));
-    v1 = 0x1190000u;
-    f1 = lift_d1::flt(READ32(a0 - 0x3B8Cu));
-    f2 = lift_d1::flt(READ32(v1 - 0x3B90u));
-    f0 = FPU_SUB_S(f0, f1);
-    {
-        const uint32_t target = ra;
-        f0 = FPU_SUB_S(f0, f2);
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
+    { const a1::RetVF a1_r = typed::getZFogNear(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getBlendBaseMotion (0x10b2790-0x10b28e0)
@@ -1955,61 +1482,13 @@ void GetMotionFrameDirectResource(uint8_t *rdram, R5900Context *ctx, PS2Runtime 
 // GetObjectAnimationParentNodeId (0x10b6788-0x10b67a8)
 void GetObjectAnimationParentNodeId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::GetObjectAnimationParentNodeId(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    v1 = READ32_B(a0, 8);
-    a1 = a1 << 2;
-    v0 = 0xFFFFFFFFu;
-    {
-        const bool c = v1 == 0;
-        a1 = a1 + v1;
-        if (!c) {
-            v0 = READ32(a1);
-        }
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::GetObjectAnimationParentNodeId(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GetMotionResourceRotAngle (0x10b7650-0x10b7690)
 void GetMotionResourceRotAngle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::GetMotionResourceRotAngle(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v1 = (uint64_t)(((int64_t)(int64_t)a0 < (int64_t)(int32_t)2) ? 1 : 0));
-    {
-        const bool c = (int64_t)a0 == (int64_t)v0;
-        (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            if ((int64_t)v1 != 0) {
-                goto L_10b7684;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
-            if ((int64_t)a0 == (int64_t)v0) {
-                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294950912))));
-                goto L_10b7684;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 3))));
-            if ((int64_t)a0 != (int64_t)v0) {
-                goto L_10b7684;
-            }
-        }
-    }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 16384))));
-L_10b7684:
-    {
-        const uint32_t target = ra;
-        (v0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, a1);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::GetMotionResourceRotAngle(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // request_end_motion_ik_interest (0x10ba120-0x10ba138)
@@ -2063,19 +1542,7 @@ void GetCharacterClassControlFrontDirection(uint8_t *rdram, R5900Context *ctx, P
 // ResetCharacterClassWaterStatus (0x10c11b8-0x10c11d0)
 void ResetCharacterClassWaterStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); typed::ResetCharacterClassWaterStatus(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    WRITE32_B(a0, 4300, 0u);
-    WRITE8_B(a0, 865, (uint8_t)0u);
-    WRITE8_B(a0, 866, (uint8_t)0u);
-    WRITE32_B(a0, 4296, 0u);
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 4292, 0u);
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); typed::ResetCharacterClassWaterStatus(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GetCharSuspension1D (0x10c1c30-0x10c1d08)
@@ -2089,22 +1556,7 @@ void GetCharSuspension1D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // SetCharacterClassGazeAdditionChannelInfo (0x10c66f0-0x10c6710)
 void SetCharacterClassGazeAdditionChannelInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const uint32_t a1_r = typed::SetCharacterClassGazeAdditionChannelInfo(rdram, runtime, a1_4, a1_5, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12], f13 = ctx->f[13];
-    v0 = READ32(a1);
-    v1 = READ32_B(a0, 820);
-    v0 = v0 >> 14;
-    v0 = v0 & 0xFFF0u;
-    v0 = v0 + v1;
-    WRITE32(v0, lift_d1::bits(f12));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v0, 4, lift_d1::bits(f13));
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const uint32_t a1_r = typed::SetCharacterClassGazeAdditionChannelInfo(rdram, runtime, a1_4, a1_5, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // manager_sub_010C6D30 (0x10c6d30-0x10c6ee8)
@@ -2335,26 +1787,7 @@ L_10d29cc:
 // RequestCharacterClassAdditionMotionChange (0x10d2ae0-0x10d2b18)
 void RequestCharacterClassAdditionMotionChange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::RequestCharacterClassAdditionMotionChange(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), ra = Ps2GprU32(ctx, 31);
-    v0 = (uint32_t)(int8_t)READ8_B(a0, 3220);
-    v1 = READ32_B(a0, 1020);
-    a2 = v0 << 2;
-    v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
-    if (v0 != 0) {
-        v0 = READ32_B(a0, 776);
-        v0 = a2 + v0;
-        WRITE32(v0, a1);
-        v1 = READ8_B(a0, 3220);
-        v1 = v1 + 1u;
-        WRITE8_B(a0, 3220, (uint8_t)v1);
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::RequestCharacterClassAdditionMotionChange(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // RequestCharacterClassMotionChangeWithParam (0x10d2b18-0x10d2b48)
@@ -2484,17 +1917,7 @@ void charrootdyn_getRegularColFinderPosition(uint8_t *rdram, R5900Context *ctx, 
 // IsEnvelopeFogType (0x10ed528-0x10ed538)
 void IsEnvelopeFogType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::IsEnvelopeFogType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    v0 = READ32_B(a0, 64);
-    v0 = v0 & 0x800u;
-    {
-        const uint32_t target = ra;
-        v0 = 0u < v0 ? 1u : 0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::IsEnvelopeFogType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // SetJudgeVolumeInfo (0x10eec00-0x10eec40)
@@ -2529,18 +1952,7 @@ void SetJudgeVolumeInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // IsEnvelopeGlobalLightType (0x10f8cb0-0x10f8cc8)
 void IsEnvelopeGlobalLightType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::IsEnvelopeGlobalLightType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    v0 = READ32_B(a0, 272);
-    v1 = 0x20000u;
-    v0 = v0 & v1;
-    {
-        const uint32_t target = ra;
-        v0 = 0u < v0 ? 1u : 0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::IsEnvelopeGlobalLightType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // IsEnvelopeDistantLightType (0x10f8f90-0x10f8ff0)
@@ -2582,17 +1994,7 @@ void setLayoutClassInitParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
 // GetAmbientLightObjGroup (0x1101718-0x1101728)
 void GetAmbientLightObjGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_r = typed::GetAmbientLightObjGroup(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    v1 = 0x1190000u;
-    v0 = READ32(v1 - 0x34E0u);
-    {
-        const uint32_t target = ra;
-        v0 = v0 + 0x14u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::GetAmbientLightObjGroup(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GetScriptAnimationClass (0x110a838-0x110a858)
@@ -2619,8 +2021,7 @@ void GetScriptAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
 void IsNonISysObjTypeRes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x110B818u, 0)) { IsNonISysObjTypeRes_0x110b818(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::IsNonISysObjTypeRes(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    z1fb::note(runtime); IsNonISysObjTypeRes_0x110b818(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::IsNonISysObjTypeRes(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GetScrLwsOriClass (0x110d868-0x110d888)
@@ -2647,7 +2048,6 @@ void GetScrLwsOriClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void manager_sub_0110E938(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x110E938u, 0)) { manager_sub_0110E938_0x110e938(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A12_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); uint64_t a3_xo[8] = {Ps2GprU64(ctx, 2), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11)}; A12_IN(6); typed::manager_sub_0110E938(rdram, runtime, a2_4, a3_xo); A12_OUT(); Ps2SetGpr64(ctx, 2, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); Ps2SetGpr64(ctx, 7, a3_xo[3]); Ps2SetGpr64(ctx, 8, a3_xo[4]); Ps2SetGpr64(ctx, 9, a3_xo[5]); Ps2SetGpr64(ctx, 10, a3_xo[6]); Ps2SetGpr64(ctx, 11, a3_xo[7]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a12
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), t2 = Ps2GprU32(ctx, 10), t3 = Ps2GprU32(ctx, 11), t4 = Ps2GprU32(ctx, 12), t6 = Ps2GprU32(ctx, 14), t7 = Ps2GprU32(ctx, 15), s0 = Ps2GprU32(ctx, 16), s2 = Ps2GprU32(ctx, 18), s3 = Ps2GprU32(ctx, 19), t8 = Ps2GprU32(ctx, 24), t9 = Ps2GprU32(ctx, 25), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t t5 = Ps2GprU64(ctx, 13), s1 = Ps2GprU64(ctx, 17);
     bool df_v0 = false, df_a1 = false, df_a2 = false, df_a3 = false, df_t0 = false, df_t1 = false, df_t2 = false, df_t3 = false, df_t4 = false, df_t6 = false, df_t7 = false, df_s0 = false, df_s2 = false, df_s3 = false, df_t8 = false, df_t9 = false;
@@ -3153,31 +2553,7 @@ void SetGeometryPointerNodePosState(uint8_t *rdram, R5900Context *ctx, PS2Runtim
 // CheckLegalCollisionGP (0x1132d58-0x1132d80)
 void CheckLegalCollisionGP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::CheckLegalCollisionGP(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    uint64_t v1 = Ps2GprU64(ctx, 3);
-    v0 = READ32_B(a0, 48);
-    (v1 = (uint64_t)(((int64_t)(int64_t)sx64(v0) < (int64_t)(int32_t)2) ? 1 : 0));
-    v0 = (int32_t)v0 < 6 ? 1u : 0u;
-    {
-        const bool c = v0 == 0;
-        v0 = 0u;
-        if (!c) {
-            {
-                const bool c = (int64_t)v1 == 0;
-                v0 = 1u;
-                if (!c) {
-                    v0 = 0u;
-                }
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::CheckLegalCollisionGP(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // CompletePlaneD (0x1134228-0x1134250)

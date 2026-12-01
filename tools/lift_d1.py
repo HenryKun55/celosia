@@ -143,6 +143,9 @@ tools/lift_decls.py (run last, over all batches) writes from every batch's defin
 Behind a typed adapter of a stage on by default (A1-A11) a lifted function keeps no lifted body: tools/z1_fallback.py
 (run before the last pass; with --undo before the first, from its archive) makes the declined call a whole call of the
 generated body.
+Z3a (docs/decomp_z3a.md): tools/z3a_copies.py (after tools/z1b_n4.py; with --undo before every other undo) cuts the lifted
+functions of round Z2's converted A1 leaves to their adapter (the native is the whole function) and drops any stage
+A12-A14 line; typed_lift2.py runs with --no-a12 (stages A12-A14, off by default, deleted).
 
 Usage: lift_d1.py -o out_{n}.cpp [--chunk 160] [--leaf] [--d2 | --d3 | --d4] [--alt] [--summary [--summary-cache f.pkl]
        [--summary-log f.txt]] [--resume-delegate] [--extern @file] [--refused refused.txt] addr|@file ...
@@ -2313,6 +2316,8 @@ def main():
         outdir = os.path.dirname(os.path.abspath(args.out))
         batches = [f for f in glob.glob(os.path.join(outdir, 'decomp_liftd*_*.cpp')) if re.search(r'decomp_liftd\d+_\d+\.cpp$', f)]
         if batches:
+            # Z3a: the lifted copies of Z2's natives and stages A12-A14's lines back first (tools/z3a_copies.py's archive)
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z3a_copies.py'), '--undo'] + sorted(batches), check=True)
             # Z1b: N4b's native-entry branches at A1's sites and N4b's check macros back first (tools/z1b_n4.py's archive)
             subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z1b_n4.py'), '--undo'] + sorted(batches), check=True)
             # Z1: the lifted bodies behind the on-by-default typed adapters back first (tools/z1_fallback.py's archive),
@@ -2333,7 +2338,8 @@ def main():
                         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift.py')]
                                        + sorted(batches), check=True)
                         # A2: the second stage (frames, calls) from lift_d1's IR, adapters in the lifted functions
-                        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift2.py')]
+                        # (Z3a: stages A12-A14, off by default, deleted: --no-a12 leaves out 12, 13 and 14)
+                        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typed_lift2.py'), '--no-a12']
                                        + sorted(batches), check=True)
         if batches:
             # Z1: one copy per function: behind an on-by-default typed adapter (A1-A11) the whole generated body, not
@@ -2343,6 +2349,10 @@ def main():
                                + sorted(batches), check=True)
                 # Z1b: the native entries A1's sites never reach by default and N4b's check-build macros out (tools/z1b_n4.py)
                 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z1b_n4.py')]
+                               + sorted(batches), check=True)
+                # Z3a: the lifted copies behind Z2's natives (the A1 adapter is the whole function) and any stage A12-A14 line
+                # out (tools/z3a_copies.py)
+                subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z3a_copies.py')]
                                + sorted(batches), check=True)
             # Z1: the lifted functions' declarations once (lift_decls.h), over all batches
             subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lift_decls.py')]
