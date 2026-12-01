@@ -1043,6 +1043,13 @@ def kill_entry(r):
     return '\n'.join(L) + '\n'
 
 
+def wfile(path, text):
+    """write only when the text differs (an unchanged header keeps its time stamp: no rebuild)"""
+    if os.path.exists(path) and open(path).read() == text:
+        return
+    open(path, 'w').write(text)
+
+
 def gen_slots(runner):
     reg = open(os.path.join(runner, 'register_functions.cpp')).read()
     slots = collections.defaultdict(list)
@@ -1102,7 +1109,7 @@ def write_stubs(a, od, ordered, done):
         th.append('    {0x%xu, &t_%s},' % (addr, n))
     th.append('};')
     th.append('constexpr uint32_t kStubCount = %d;' % len(tab))
-    open(os.path.join(od, 'z2_stubs.inc'), 'w').write('\n'.join(th) + '\n')
+    wfile(os.path.join(od, 'z2_stubs.inc'), '\n'.join(th) + '\n')
     if add:
         tag = '# Round Z3b (docs/decomp_z3b.md): round Z2\'s generated bodies retired, their stubs run the natives (z2_stubs.cpp).'
         while dl and dl[-1] == '':
@@ -1110,7 +1117,7 @@ def write_stubs(a, od, ordered, done):
         if tag not in dl:
             dl.append(tag)
         dl += add
-        open(deadp, 'w').write('\n'.join(dl) + '\n')
+        wfile(deadp, '\n'.join(dl) + '\n')
     print('z2 stubs: %d thunks (%d newly left out of the build), %d bodies kept (entries inside the function)' % (len(tab), len(add), len(kept)))
 
 
@@ -1158,7 +1165,7 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
             f['addr'], n, f['stage'], 'z2' if r['setz2'] else 'z3', 'leaf' if not f['callees'] else 'call', markers(f['text']),
             markers(r['body']), len(ARENA_RE.findall(r['body'])), len(PF_RE.findall(r['body'])), r['sst']['gotos'],
             'bool' if r['fcr'] else '-', f.get('constprop', 0), ' '.join('%s:S%04d' % (p, c) for p, c in sorted(r['views'].items()))))
-    open(os.path.join(od, 'z2_native.inc'), 'w').write('\n'.join(nat))
+    wfile(os.path.join(od, 'z2_native.inc'), '\n'.join(nat))
     views = ['// z2_views.inc: the struct views and the globals view (tools/z3b_rewrite.py; docs/decomp_z2_views.md). Generated: do not edit.',
              '// A view is a guest address of a z2_structs.h layout (data model (a): the arena); its accessors read / write one',
              '// field through the arena (the typed text\'s exact address test and out-of-RAM path). Included in namespace z2',
@@ -1213,8 +1220,8 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
     for v in sorted(conv.consts):
         views.append('    inline constexpr uint32_t a_%08x = 0x%xu;' % (v, v))
     views.append('}')
-    open(os.path.join(od, 'z2_views.inc'), 'w').write('\n'.join(views) + '\n')
-    open(os.path.join(od, 'z2_asserts.inc'), 'w').write('\n'.join(asserts) + '\n')
+    wfile(os.path.join(od, 'z2_views.inc'), '\n'.join(views) + '\n')
+    wfile(os.path.join(od, 'z2_asserts.inc'), '\n'.join(asserts) + '\n')
     hdr = ['// z2_native.h: the natives (tools/z3b_rewrite.py; docs/decomp_z2_views.md, docs/decomp_z3b.md). Generated: do not edit.',
            '// The NOBLOCK typed functions as host C++: struct views, no ram / rt / context. The typed text\'s forwarders call',
            '// z2::<name>; round Z3b\'s set calls z3x::<name> while g_z3Mode != 0 (SOTC_Z3=0: the generated body; SOTC_Z3_CHECK=1).',
@@ -1246,13 +1253,13 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
            '#include "z2_decls.inc" // every native declared first (they call each other)',
            '#include "z2_native.inc" // inline, as the typed bodies they replace were (the forwarders inline them)',
            '}', '', 'namespace z3x', '{'] + xdecls + ['}', '']
-    open(os.path.join(od, 'z2_native.h'), 'w').write('\n'.join(hdr))
-    open(os.path.join(od, 'z2_decls.inc'), 'w').write('\n'.join(['// z2_decls.inc: every native\'s declaration (tools/z3b_rewrite.py). Generated: do not edit.'] + decls) + '\n')
+    wfile(os.path.join(od, 'z2_native.h'), '\n'.join(hdr))
+    wfile(os.path.join(od, 'z2_decls.inc'), '\n'.join(['// z2_decls.inc: every native\'s declaration (tools/z3b_rewrite.py). Generated: do not edit.'] + decls) + '\n')
     write_stubs(a, od, ordered, done)
     kill.insert(3, '\n'.join('Z3_GEN(%s);' % g for g in gens) + '\n\nnamespace z3x\n{\n')
     kill.append('}\n')
-    open(os.path.join(od, 'z3_kill.inc'), 'w').write('\n'.join(kill))
-    open(os.path.join(REPO, 'docs/z3b_converted.txt'), 'w').write('\n'.join(rows) + '\n')
+    wfile(os.path.join(od, 'z3_kill.inc'), '\n'.join(kill))
+    wfile(os.path.join(REPO, 'docs/z3b_converted.txt'), '\n'.join(rows) + '\n')
 
 
 if __name__ == '__main__':
