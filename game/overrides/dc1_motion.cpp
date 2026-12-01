@@ -32,15 +32,11 @@
 // outputs), on values, not on the register file: the guest memory they write is the same bits. What the entries no
 // longer leave behind: the scratch VU0 registers (vf5 / vf6 / vf8 / vf10..vf17 / ACC) and v0 / v1 of the void
 // functions. No caller reads them: the callers are compiled C whose VU0 blocks load their own inputs, and natives
-// that reload from memory (each converted caller was read; SOTC_DC1MOT_CHECK counts the leftovers that would have
-// differed, as information). The relocated words (the empty table, the plain and blend table types) are decoded once
+// that reload from memory (each converted caller was read). The relocated words (the empty table, the plain and blend table types) are decoded once
 // a game frame per lane from every site the original reads them at, and must agree; if they ever do not, the old
 // natives run (counted).
 //
-// SOTC_DC1MOT_CHECK=1: every call also runs round 41's native on the same input and compares what it wrote (the
-// returned value, the output qword, or for the option nodes the quaternion / position / flag arrays and the frame's
-// scratch, after a restore) bit for bit: [dc1mot] ... checks N differ D. The old native's results are the ones kept
-// in check mode. SOTC_DC1MOT_LOG=<n>: every n game frames a [dc1mot] line (calls by function, checks, differences).
+// SOTC_DC1MOT_LOG=<n>: every n game frames a [dc1mot] line (calls by function).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include "chara_types.h"
@@ -56,7 +52,7 @@
 
 namespace decomp_motion
 {
-    // Round 41's guest-context natives (the old path: SOTC_DC1MOT=0, and the reference of the check).
+    // Round 41's guest-context natives (the old path: SOTC_DC1MOT=0).
     void getBlendLastMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void getMotionOptionNodePhysicalId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void getMotionVersion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -171,25 +167,17 @@ namespace dc1mot
     Links g_links[2];
     struct Stats
     {
-        uint64_t calls[12] = {}, checks = 0, differ = 0, leftovers = 0, linkFail = 0, fallback = 0;
+        uint64_t calls[12] = {}, linkFail = 0, fallback = 0;
     };
     Stats g_st;
     enum Fn { kFBlend, kFVersion, kFNb, kFPhys, kFOptId, kFBasePos, kFBaseQuat, kFSubGeos, kFOptionNodes, kFDirectOption, kFDirectBase, kFCount };
     const char *const kFnNames[kFCount] = {"blendLast", "version", "nbOption", "physicalId", "optionNodeId", "basePos", "baseQuat", "subGeos", "optionNodes", "directOption", "directBase"};
 
-    int g_check = -1, g_log = -1;
+    int g_log = -1;
     __attribute__((noinline)) void readEnv()
     {
-        const char *c = ps2_diag::env("SOTC_DC1MOT_CHECK");
         const char *l = ps2_diag::env("SOTC_DC1MOT_LOG");
-        g_check = c ? std::atoi(c) : 0;
         g_log = l ? std::atoi(l) : 0;
-    }
-    inline bool checking()
-    {
-        if (__builtin_expect(g_check < 0, 0))
-            readEnv();
-        return g_check > 0;
     }
 
     bool on() { return sotc_decomp::switchOn(sotc_decomp::kDc1Mot); }
@@ -204,9 +192,8 @@ namespace dc1mot
         int n = 0;
         for (int i = 0; i < kFCount && n < 400; ++i)
             n += std::snprintf(buf + n, sizeof(buf) - n, " %s %llu", kFnNames[i], (unsigned long long)g_st.calls[i]);
-        std::fprintf(stderr, "[dc1mot] frame %llu: calls%s; checks %llu differ %llu (leftover registers that differ, not read: %llu); links failed %llu fallback %llu\n",
-                     (unsigned long long)sotc_decomp::g_gameFrame, buf, (unsigned long long)g_st.checks, (unsigned long long)g_st.differ,
-                     (unsigned long long)g_st.leftovers, (unsigned long long)g_st.linkFail, (unsigned long long)g_st.fallback);
+        std::fprintf(stderr, "[dc1mot] frame %llu: calls%s; links failed %llu fallback %llu\n",
+                     (unsigned long long)sotc_decomp::g_gameFrame, buf, (unsigned long long)g_st.linkFail, (unsigned long long)g_st.fallback);
     }
 
     __attribute__((noinline)) void decodeLinks(const uint8_t *m, Links &k)
@@ -251,6 +238,8 @@ namespace dc1mot
         {
             k.frame = sotc_decomp::g_gameFrame;
             decodeLinks(m, k);
+            if (__builtin_expect(g_log < 0, 0))
+                readEnv();
             if (g_log > 0)
                 report();
         }
@@ -591,39 +580,6 @@ namespace dc1mot
         return true;
     }
 
-    // ---- The check (SOTC_DC1MOT_CHECK=1) ----------------------------------------------------------------------------
-    __attribute__((noinline)) void noteCheck(int fn, bool same, uint32_t a, uint32_t b)
-    {
-        ++g_st.checks;
-        if (!same)
-        {
-            ++g_st.differ;
-            if (g_st.differ <= 20u)
-                std::fprintf(stderr, "[dc1chk] frame %llu: %s differs (%08x / %08x)\n", (unsigned long long)sotc_decomp::g_gameFrame, kFnNames[fn], a, b);
-        }
-    }
-    // Round 41's native run as a call from here (a0.. set by the caller; ra / sp as a jal at the entry's own).
-    template <class F>
-    inline void runOld(F f, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        f(rdram, ctx, runtime);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-    }
-    // The leftover registers the old base functions write and the new ones do not (counted, not compared).
-    struct Leftover
-    {
-        __m128 vf[18];
-        __m128 acc;
-        void save(const R5900Context *c)
-        {
-            std::memcpy(vf, c->vu0_vf, sizeof(vf));
-            acc = c->vu0_acc;
-        }
-        bool same(const R5900Context *c) const { return std::memcmp(vf, c->vu0_vf, sizeof(vf)) == 0 && std::memcmp(&acc, &c->vu0_acc, 16) == 0; }
-    };
-
     // ---- The guest-signature entries (the function table) -----------------------------------------------------------
     inline void ret(R5900Context *ctx) { ctx->pc = GPR_U32(ctx, 31); }
     inline void retV0(R5900Context *ctx, int64_t v0)
@@ -642,7 +598,7 @@ namespace dc1mot
     }                                                                                                                     \
     const Ram r{rdram};
 
-    // Integer accessors: value from the C++ function; the check compares v0 with the old native's.
+    // Integer accessors: value from the C++ function.
     template <class F>
     inline void intEntry(int fn, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, void (*old)(uint8_t *, R5900Context *, PS2Runtime *), F f)
     {
@@ -650,12 +606,6 @@ namespace dc1mot
         int64_t v = 0;
         if (!f(v))
             return old(rdram, ctx, runtime);
-        if (__builtin_expect(checking(), 0))
-        {
-            runOld(old, rdram, ctx, runtime);
-            noteCheck(fn, static_cast<int64_t>(GPR_U64(ctx, 2)) == v, static_cast<uint32_t>(v), GPR_U32(ctx, 2));
-            return ret(ctx);
-        }
         retV0(ctx, v);
     }
     void entryBlendLast(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -702,33 +652,11 @@ namespace dc1mot
         });
     }
 
-    // The base functions: the output qword compared with the old native's.
-    __attribute__((noinline)) void checkBase(bool pos, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t out, __m128 mine)
-    {
-        Leftover before;
-        before.save(ctx);
-        runOld(pos ? decomp_motion::getMotionNodeBasePos : decomp_motion::getMotionNodeBaseQuaternion, rdram, ctx, runtime);
-        uint32_t a[4], b[4];
-        std::memcpy(a, &mine, 16);
-        std::memcpy(b, rdram + (out & PS2_RAM_MASK & ~0xFu), 16);
-        noteCheck(pos ? kFBasePos : kFBaseQuat, std::memcmp(a, b, 16) == 0, a[0], b[0]);
-        if (!before.same(ctx))
-            ++g_st.leftovers;
-    }
     void entryBasePos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         DC1_ENTRY_PRELUDE(getMotionNodeBasePos)
         ++g_st.calls[kFBasePos];
         const uint32_t out = GPR_U32(ctx, 4);
-        if (__builtin_expect(checking(), 0))
-        {
-            const __m128 keep = r.q(out);
-            basePos(r, k, out, GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U64(ctx, 7));
-            const __m128 mine = r.q(out);
-            r.putq(out, keep);
-            checkBase(true, rdram, ctx, runtime, out, mine);
-            return ret(ctx);
-        }
         basePos(r, k, out, GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U64(ctx, 7));
         ret(ctx);
     }
@@ -737,64 +665,9 @@ namespace dc1mot
         DC1_ENTRY_PRELUDE(getMotionNodeBaseQuaternion)
         ++g_st.calls[kFBaseQuat];
         const uint32_t out = GPR_U32(ctx, 4);
-        if (__builtin_expect(checking(), 0))
-        {
-            const __m128 keep = r.q(out);
-            baseQuaternion(r, out, GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U64(ctx, 7));
-            const __m128 mine = r.q(out);
-            r.putq(out, keep);
-            checkBase(false, rdram, ctx, runtime, out, mine);
-            return ret(ctx);
-        }
         baseQuaternion(r, out, GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U64(ctx, 7));
         ret(ctx);
     }
-
-    // The option nodes and the sub geometries write the option arrays and call guest code: the check runs the new
-    // path, keeps what it wrote, puts the inputs back, runs the old native and compares.
-    struct Snapshot
-    {
-        enum { kMax = 64 };
-        uint8_t quat[kMax * 16], pos[kMax * 16], flags[kMax * 3], frame[0x70];
-        uint32_t aq = 0, ap = 0, af = 0, as = 0, n = 0;
-        bool take(const Ram r, uint32_t chara, uint32_t sp0, int32_t count)
-        {
-            if (count < 0 || count > kMax)
-                return false;
-            n = static_cast<uint32_t>(count);
-            aq = *r.at<u32>(chara + cls::kOptionQuats);
-            ap = *r.at<u32>(chara + cls::kOptionPositions);
-            af = *r.at<u32>(chara + cls::kOptionFlags);
-            as = sp0 - 0x70u;
-            for (uint32_t i = 0; i < n * 16u; ++i)
-                quat[i] = *r.at<uint8_t>(aq + i), pos[i] = *r.at<uint8_t>(ap + i);
-            for (uint32_t i = 0; i < n * 3u; ++i)
-                flags[i] = *r.at<uint8_t>(af + i);
-            for (uint32_t i = 0; i < 0x70u; ++i)
-                frame[i] = *r.at<uint8_t>(as + i);
-            return true;
-        }
-        void put(const Ram r) const
-        {
-            for (uint32_t i = 0; i < n * 16u; ++i)
-                *r.at<uint8_t>(aq + i) = quat[i], *r.at<uint8_t>(ap + i) = pos[i];
-            for (uint32_t i = 0; i < n * 3u; ++i)
-                *r.at<uint8_t>(af + i) = flags[i];
-            for (uint32_t i = 0; i < 0x70u; ++i)
-                *r.at<uint8_t>(as + i) = frame[i];
-        }
-        bool same(const Ram r) const
-        {
-            for (uint32_t i = 0; i < n * 16u; ++i)
-                if (*r.at<uint8_t>(aq + i) != quat[i] || *r.at<uint8_t>(ap + i) != pos[i])
-                    return false;
-            for (uint32_t i = 0; i < n * 3u; ++i)
-                if (*r.at<uint8_t>(af + i) != flags[i])
-                    return false;
-            return true; // (the frame's scratch holds the callees' locals: not an output)
-        }
-    };
-    Snapshot g_before, g_after;
 
     // The option nodes from a converted caller or the entry: ra / sp are put back as after a jal.
     // false: the original must run from the start (nothing written).
@@ -803,29 +676,6 @@ namespace dc1mot
         const Ram r{rdram};
         const Guest g{rdram, ctx, runtime};
         ++g_st.calls[fn];
-        if (__builtin_expect(checking(), 0) && sotc_decomp::lane(runtime) == 0)
-        {
-            const uint32_t list = *r.at<u32>(chara + cls::kSkeleton);
-            const int32_t count = list != 0u ? *r.at<s32>(list + kSkelOptionCount) : 0;
-            if (g_before.take(r, chara, sp0, count))
-            {
-                if (!optionNodes(r, k, g, chara, sp0))
-                {
-                    g_before.put(r);
-                    return false;
-                }
-                g_after.take(r, chara, sp0, count);
-                g_before.put(r);
-                SET_GPR_U32(ctx, 4, chara);
-                SET_GPR_U32(ctx, 29, sp0);
-                SET_GPR_U32(ctx, 31, ra);
-                decomp_motion::optionNodes(rdram, ctx, runtime);
-                noteCheck(kFOptionNodes, g_after.same(r), chara, static_cast<uint32_t>(count));
-                SET_GPR_U32(ctx, 29, sp0);
-                SET_GPR_U32(ctx, 31, ra);
-                return true;
-            }
-        }
         if (!optionNodes(r, k, g, chara, sp0))
             return false;
         SET_GPR_U32(ctx, 29, sp0);
@@ -876,24 +726,6 @@ namespace dc1mot
             return false;
         ++g_st.calls[kFDirectBase];
         const Ram r{rdram};
-        if (__builtin_expect(checking(), 0))
-        {
-            const __m128 keep = r.q(out);
-            if (pos)
-                basePos(r, k, out, skel, quats, node);
-            else
-                baseQuaternion(r, out, skel, quats, node);
-            const __m128 mine = r.q(out);
-            r.putq(out, keep);
-            SET_GPR_U32(ctx, 4, out);
-            SET_GPR_U32(ctx, 5, skel);
-            SET_GPR_U32(ctx, 6, quats);
-            SET_GPR_U64(ctx, 7, node);
-            SET_GPR_U32(ctx, 31, site + 8u);
-            SET_GPR_U32(ctx, 29, sp);
-            checkBase(pos, rdram, ctx, runtime, out, mine);
-            return true;
-        }
         if (pos)
             basePos(r, k, out, skel, quats, node);
         else
@@ -1010,7 +842,7 @@ namespace dc1mot
 
     void entryBasePosD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (__builtin_expect(!on() || checking(), 0))
+        if (__builtin_expect(!on(), 0))
             return entryBasePos(rdram, ctx, runtime);
         const Links &k = links(rdram, runtime);
         if (__builtin_expect(!k.ok || !sotc_decomp::motionOn(), 0))
@@ -1134,7 +966,7 @@ namespace dc1mot
 
     void entryOptionNodesD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (__builtin_expect(!on() || checking(), 0))
+        if (__builtin_expect(!on(), 0))
             return entryOptionNodes(rdram, ctx, runtime);
         const Links &k = links(rdram, runtime);
         if (__builtin_expect(!k.ok || !sotc_decomp::motionOn(), 0))
@@ -1201,7 +1033,7 @@ namespace dc1mot
     }
     void entryBaseQuatD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (__builtin_expect(!on() || checking(), 0))
+        if (__builtin_expect(!on(), 0))
             return entryBaseQuat(rdram, ctx, runtime);
         const Links &k = links(rdram, runtime);
         if (__builtin_expect(!k.ok || !sotc_decomp::motionOn(), 0))

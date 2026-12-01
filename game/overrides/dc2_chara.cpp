@@ -40,11 +40,7 @@
 // callers are compiled C (the lifted / recompiled callers' VU0 blocks load their own inputs) or natives that reload
 // from memory (getClothDynamics, GetClothDynamics' old path).
 //
-// SOTC_DC2_CHECK=1: every call (game thread) runs the C++ function first, keeps what it wrote, puts the inputs back
-// (the row buffers / records / flip byte / R, the key array, ...) and runs the old native on the same input; the old
-// native's results stay; the two are compared bit for bit (memory, R, v0 / v1). getClothDynamics' check runs its old
-// native with the old step / constraint / velocity (not the DC2 entries). SOTC_DC2_LOG=<n>: every n game frames a
-// [dc2chara] line: calls per function, checks, differences, fallbacks (to the old native).
+// SOTC_DC2_LOG=<n>: every n game frames a [dc2chara] line: calls per function, fallbacks (to the old native).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include "chara_types.h"
@@ -64,7 +60,7 @@
 #include <cstring>
 #include <vector>
 
-// The old paths (the switch off, the domain's edges, and the check's reference). Round T2d: the older C++ copies of the
+// The old paths (the switch off, the domain's edges). Round T2d: the older C++ copies of the
 // step, the constraint, the velocities, doubleTensionMove (decomp_clothstep.cpp / decomp_clothdyn.cpp /
 // decomp_clothtension.cpp) and getClothDynamics (decomp_hot47j.cpp's), below DC2's / D1's / T2's, deleted: where DC2
 // declines, the recompiled function runs.
@@ -284,32 +280,22 @@ namespace dc2
         }
     };
 
-    // ---- Stats, log, check switches ---------------------------------------------------------------------------------
+    // ---- Stats, log switches -----------------------------------------------------------------------------------------
     enum Fn { kFStep, kFConstrain, kFVelocity, kFTension, kFDynamics, kFCharClass, kFAnimClass, kFFindRecord, kFIntFrame, kFCount };
     const char *const kFnNames[kFCount] = {"clothStep", "clothConstrain", "clothVelocity", "tensionMove", "clothDynamics",
                                            "characterClass", "animationClass", "findRecord", "intFrame"};
     struct Stats
     {
-        uint64_t calls[kFCount] = {}, direct[kFCount] = {}, old[kFCount] = {}, checks[kFCount] = {}, differ[kFCount] = {};
+        uint64_t calls[kFCount] = {}, direct[kFCount] = {}, old[kFCount] = {};
     };
     Stats g_st;
     uint64_t g_callback = 0; // getClothDynamics calls with a guest callback
-    uint64_t g_ramChecks = 0, g_ramWords = 0; // its whole-RAM checks, words that differ
     extern uint64_t g_why[];
-    int g_check = -1, g_log = -1;
-    bool g_ref[2] = {false, false}; // the check's reference run: the entries call the old natives
+    int g_log = -1;
     __attribute__((noinline)) void readEnv()
     {
-        const char *c = ps2_diag::env("SOTC_DC2_CHECK");
         const char *l = ps2_diag::env("SOTC_DC2_LOG");
-        g_check = c ? std::atoi(c) : 0;
         g_log = l ? std::atoi(l) : 0;
-    }
-    inline bool checking(int lane)
-    {
-        if (__builtin_expect(g_check < 0, 0))
-            readEnv();
-        return g_check > 0 && lane == 0;
     }
     inline bool on() { return sotc_decomp::dc2charaOn(); }
 
@@ -321,20 +307,13 @@ namespace dc2
         last = sotc_decomp::g_gameFrame;
         char buf[1400];
         int n = 0;
-        uint64_t checks = 0, differ = 0;
         for (int i = 0; i < kFCount && n < 1300; ++i)
-        {
-            n += std::snprintf(buf + n, sizeof(buf) - n, " %s %llu/%llu/%llu c%llu d%llu", kFnNames[i], (unsigned long long)g_st.calls[i],
-                               (unsigned long long)g_st.direct[i], (unsigned long long)g_st.old[i], (unsigned long long)g_st.checks[i],
-                               (unsigned long long)g_st.differ[i]);
-            checks += g_st.checks[i];
-            differ += g_st.differ[i];
-        }
-        std::fprintf(stderr, "[dc2chara] frame %llu: checks %llu differ %llu; per function (entry/direct/old, checks, differ):%s; cloth domain ok %llu range %llu type1 %llu counts %llu rows %llu buffers %llu owner %llu pins %llu callback %llu; whole-RAM checks %llu words differ %llu\n",
-                     (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)checks, (unsigned long long)differ, buf, (unsigned long long)g_why[0],
+            n += std::snprintf(buf + n, sizeof(buf) - n, " %s %llu/%llu/%llu", kFnNames[i], (unsigned long long)g_st.calls[i],
+                               (unsigned long long)g_st.direct[i], (unsigned long long)g_st.old[i]);
+        std::fprintf(stderr, "[dc2chara] frame %llu: per function (entry/direct/old):%s; cloth domain ok %llu range %llu type1 %llu counts %llu rows %llu buffers %llu owner %llu pins %llu callback %llu\n",
+                     (unsigned long long)sotc_decomp::g_gameFrame, buf, (unsigned long long)g_why[0],
                      (unsigned long long)g_why[1], (unsigned long long)g_why[2], (unsigned long long)g_why[3], (unsigned long long)g_why[4], (unsigned long long)g_why[5],
-                     (unsigned long long)g_why[6], (unsigned long long)g_why[7], (unsigned long long)g_callback,
-                     (unsigned long long)g_ramChecks, (unsigned long long)g_ramWords);
+                     (unsigned long long)g_why[6], (unsigned long long)g_why[7], (unsigned long long)g_callback);
     }
     inline void tick()
     {
@@ -762,82 +741,6 @@ namespace dc2
         return IntFrame::V0V1;
     }
 
-    // =================================================================================================================
-    // The check (SOTC_DC2_CHECK=1)
-    // =================================================================================================================
-    // Guest memory regions saved before the C++ function, its results kept, the regions put back for the old native,
-    // then compared with what the old native left.
-    struct Snap
-    {
-        std::vector<std::pair<uint32_t, uint32_t>> regions;
-        std::vector<uint8_t> before, mine;
-        void clear()
-        {
-            regions.clear();
-            before.clear();
-            mine.clear();
-        }
-        void add(uint32_t a, uint32_t n)
-        {
-            for (const auto &x : regions)
-                if (x.first == a && x.second == n)
-                    return;
-            if (inRam(a, n))
-                regions.push_back({a, n});
-        }
-        static void copyOut(const uint8_t *ram, const std::vector<std::pair<uint32_t, uint32_t>> &rg, std::vector<uint8_t> &to)
-        {
-            to.clear();
-            for (const auto &x : rg)
-                to.insert(to.end(), ram + x.first, ram + x.first + x.second);
-        }
-        void save(const uint8_t *ram) { copyOut(ram, regions, before); }
-        void keepMine(const uint8_t *ram) { copyOut(ram, regions, mine); }
-        void restore(uint8_t *ram) const
-        {
-            size_t o = 0;
-            for (const auto &x : regions)
-            {
-                std::memcpy(ram + x.first, before.data() + o, x.second);
-                o += x.second;
-            }
-        }
-        bool sameAsMine(const uint8_t *ram) const
-        {
-            size_t o = 0;
-            for (const auto &x : regions)
-            {
-                if (std::memcmp(ram + x.first, mine.data() + o, x.second) != 0)
-                    return false;
-                o += x.second;
-            }
-            return true;
-        }
-    };
-    Snap g_snap;
-    // The cloth's regions: the row records, the flip byte, every row buffer.
-    void snapCloth(const Ram r, uint32_t c)
-    {
-        const Cloth *cl = r.at<Cloth>(c);
-        const ClothGrid *g = r.at<ClothGrid>(cl->grid);
-        const ClothRow *rw = r.at<ClothRow>(cl->rows);
-        const uint32_t bytes = static_cast<uint32_t>(g->cols) * 16u;
-        g_snap.add(c + offsetof(Cloth, parity), 1u);
-        g_snap.add(cl->rows, static_cast<uint32_t>(g->rows) * sizeof(ClothRow));
-        for (int32_t i = 0; i < g->rows; ++i)
-            for (uint32_t b : {rw[i].bufA, rw[i].bufB, rw[i].velocity, rw[i].position, rw[i].before})
-                g_snap.add(b, bytes);
-    }
-    __attribute__((noinline)) void note(int fn, bool same, const char *what, uint32_t a)
-    {
-        ++g_st.checks[fn];
-        if (!same)
-        {
-            ++g_st.differ[fn];
-            if (g_st.differ[fn] <= 20u)
-                std::fprintf(stderr, "[dc2chk] frame %llu %s differs (%s) at %08x\n", (unsigned long long)sotc_decomp::g_gameFrame, kFnNames[fn], what, a);
-        }
-    }
     inline uint32_t rOf(const R5900Context *ctx)
     {
         uint32_t v;
@@ -845,14 +748,6 @@ namespace dc2
         return v;
     }
     inline void setR(R5900Context *ctx, uint32_t v) { ctx->vu0_r = _mm_castsi128_ps(_mm_set1_epi32(static_cast<int32_t>(v))); }
-    // Run the old native as a call from the context as it is now (its pc / sp / ra put back after).
-    template <class F>
-    inline void runOld(F f, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, int lane)
-    {
-        g_ref[lane] = true;
-        f(rdram, ctx, runtime);
-        g_ref[lane] = false;
-    }
 
     // =================================================================================================================
     // The guest entries
@@ -861,31 +756,14 @@ namespace dc2
     inline bool useOld(const PS2Runtime *runtime, int &lane)
     {
         lane = sotc_decomp::lane(runtime);
-        return !on() || g_ref[lane];
+        return !on();
     }
 
-    // A cloth function's C++ call with the check around it. run(): the C++ function (memory only; R through rng).
-    template <class Run, class Old>
-    inline void clothCall(int fn, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, int lane, uint32_t c, bool usesR, Run run, Old old)
+    // A cloth function's C++ call. run(): the C++ function (memory only; R through rng).
+    template <class Run>
+    inline void clothCall(R5900Context *ctx, bool usesR, Run run)
     {
-        const Ram r{rdram};
         Vu0Random rng{rOf(ctx)};
-        if (__builtin_expect(checking(lane), 0))
-        {
-            g_snap.clear();
-            snapCloth(r, c);
-            g_snap.save(rdram);
-            run(rng);
-            g_snap.keepMine(rdram);
-            g_snap.restore(rdram);
-            const uint32_t r0 = rOf(ctx);
-            runOld(old, rdram, ctx, runtime, lane);
-            bool same = g_snap.sameAsMine(rdram);
-            const uint32_t rOld = rOf(ctx);
-            const bool rSame = !usesR || (rng.touched ? rOld == rng.r : rOld == r0);
-            note(fn, same && rSame, same ? "R" : "memory", c);
-            return; // the old native's results and registers stay
-        }
         run(rng);
         if (usesR && rng.touched)
             setR(ctx, rng.r);
@@ -906,7 +784,7 @@ namespace dc2
         ++g_st.calls[kFStep];
         const bool full = GPR_U64(ctx, 6) != 0u;
         const float dt = ctx->f[12];
-        clothCall(kFStep, rdram, ctx, runtime, lane, c, true, [&](Vu0Random &rng) { clothStep(r, c, own, full, dt, rng); }, dc2old::step);
+        clothCall(ctx, true, [&](Vu0Random &rng) { clothStep(r, c, own, full, dt, rng); });
         returnTo(ctx);
     }
 
@@ -923,7 +801,7 @@ namespace dc2
             return dc2old::constrain(rdram, ctx, runtime);
         }
         ++g_st.calls[kFConstrain];
-        clothCall(kFConstrain, rdram, ctx, runtime, lane, c, false, [&](Vu0Random &) { clothConstrain(r, c); }, dc2old::constrain);
+        clothCall(ctx, false, [&](Vu0Random &) { clothConstrain(r, c); });
         returnTo(ctx);
     }
 
@@ -941,7 +819,7 @@ namespace dc2
         }
         ++g_st.calls[kFVelocity];
         const float invDt = ctx->f[13];
-        clothCall(kFVelocity, rdram, ctx, runtime, lane, c, false, [&](Vu0Random &) { clothVelocity(r, c, invDt); }, dc2old::velocity);
+        clothCall(ctx, false, [&](Vu0Random &) { clothVelocity(r, c, invDt); });
         SET_GPR_U32(ctx, 2, 1u); // the function's int result
         returnTo(ctx);
     }
@@ -955,18 +833,6 @@ namespace dc2
         const Ram r{rdram};
         const uint32_t p = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6);
         const float f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14];
-        if (__builtin_expect(checking(lane), 0))
-        {
-            g_snap.clear();
-            g_snap.add(p & ~0xFu & PS2_RAM_MASK, 16u);
-            g_snap.save(rdram);
-            tensionMove(r, p, a1, a2, f12, f13, f14);
-            g_snap.keepMine(rdram);
-            g_snap.restore(rdram);
-            runOld(dc2old::tension, rdram, ctx, runtime, lane);
-            note(kFTension, g_snap.sameAsMine(rdram), "point", p);
-            return;
-        }
         tensionMove(r, p, a1, a2, f12, f13, f14);
         returnTo(ctx);
     }
@@ -1002,12 +868,6 @@ namespace dc2
         if (FPU_C_EQ_S(dt, 0.0f)) // no time: nothing moves (the original returns 1 at once)
         {
             ++g_st.calls[kFDynamics];
-            if (__builtin_expect(checking(lane), 0))
-            {
-                runOld(dc2old::dynamics, rdram, ctx, runtime, lane);
-                note(kFDynamics, GPR_U64(ctx, 2) == 1u, "v0", c);
-                return;
-            }
             SET_GPR_U64(ctx, 2, 1u);
             return returnTo(ctx);
         }
@@ -1022,8 +882,7 @@ namespace dc2
         const bool full = GPR_U64(ctx, 6) != 0u;
         if (callback == 0u && !type1)
         {
-            clothCall(kFDynamics, rdram, ctx, runtime, lane, c, true, [&](Vu0Random &rng) { clothDynamics(r, c, own, full, dt, invDt, rng); },
-                      dc2old::dynamics);
+            clothCall(ctx, true, [&](Vu0Random &rng) { clothDynamics(r, c, own, full, dt, invDt, rng); });
             SET_GPR_U64(ctx, 2, 1u);
             return returnTo(ctx);
         }
@@ -1032,13 +891,7 @@ namespace dc2
         // are the C++ functions; around the guest calls the registers and the frame are what the original leaves there
         // (its frame at sp - 0x40 with s0-s3, ra, f20 / f21 saved; s0-s3 the cloth, owner, callback, word; f20 / f21 dt /
         // 1/dt; f12 as the step leaves it, dt x 27; VU0's R as the step left it), and are put back after.
-        const bool chk = checking(lane);
-        static uint8_t ctxSave[sizeof(R5900Context)];
-        if (__builtin_expect(chk, 0))
-            std::memcpy(ctxSave, ctx, sizeof(R5900Context));
         Vu0Random rng0{rOf(ctx)};
-        uint32_t rMine = 0;
-        bool rTouched = false;
         auto run = [&](Vu0Random &rng)
         {
             const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x40u;
@@ -1108,67 +961,8 @@ namespace dc2
             ctx->f[13] = invDt;
             SET_GPR_U32(ctx, 29, sp0);
             SET_GPR_U32(ctx, 31, ra0);
-            rMine = rOf(ctx);
-            rTouched = true;
         };
-        // The check of this path compares all of main RAM (every SOTC_DC2_RAMCHECK-th call, default 32): the guest
-        // callback writes outside the cloth (the reins' partner cloth, the horse's records), so running it twice on a
-        // cloth-only snapshot would compare different inputs. RAM saved, the C++ path run, RAM and the copy swapped (RAM
-        // back to before, the copy holds the C++ path's), the context put back, the old native run, the two RAMs
-        // compared word for word outside the dead stack below the entry's sp.
-        static uint64_t ramN = 0;
-        static const int ramEvery = [] { const char *e = ps2_diag::env("SOTC_DC2_RAMCHECK"); return e ? std::atoi(e) : 32; }();
-        static uint8_t *ramCopy = nullptr;
-        if (__builtin_expect(chk, 0) && ramEvery > 0 && (++ramN % static_cast<uint64_t>(ramEvery)) == 0u)
-        {
-            if (!ramCopy)
-                ramCopy = static_cast<uint8_t *>(std::malloc(PS2_RAM_SIZE));
-            if (ramCopy)
-            {
-                std::memcpy(ramCopy, rdram, PS2_RAM_SIZE);
-                // SOTC_DC2_RAMAA=1: the old native both times (an A/A of the compare: what the rest of the machine writes
-                // into guest RAM between the two runs).
-                static const bool aa = [] { const char *e = std::getenv("SOTC_DC2_RAMAA"); return e && std::atoi(e) != 0; }();
-                if (aa)
-                {
-                    runOld(dc2old::dynamics, rdram, ctx, runtime, lane);
-                    rMine = rOf(ctx);
-                }
-                else
-                    run(rng0);
-                for (uint32_t o = 0; o < PS2_RAM_SIZE; o += 4096u)
-                {
-                    uint8_t t[4096];
-                    std::memcpy(t, rdram + o, 4096);
-                    std::memcpy(rdram + o, ramCopy + o, 4096);
-                    std::memcpy(ramCopy + o, t, 4096);
-                }
-                std::memcpy(static_cast<void *>(ctx), ctxSave, sizeof(R5900Context));
-                runOld(dc2old::dynamics, rdram, ctx, runtime, lane);
-                const uint32_t sp = GPR_U32(ctx, 29), deadLo = sp > 0x4000u ? sp - 0x4000u : 0u;
-                uint64_t words = 0;
-                uint32_t first = 0;
-                for (uint32_t o = 0; o < PS2_RAM_SIZE; o += 4u)
-                {
-                    if (o >= deadLo && o < sp)
-                        continue;
-                    uint32_t x, y;
-                    std::memcpy(&x, rdram + o, 4);
-                    std::memcpy(&y, ramCopy + o, 4);
-                    if (x != y && words++ == 0u)
-                        first = o;
-                    if (x != y && words <= 8u && g_ramWords < 64u)
-                        std::fprintf(stderr, "[dc2ram] frame %llu cloth %08x word %08x: mine %08x old %08x\n", (unsigned long long)sotc_decomp::g_gameFrame, c, o, y, x);
-                }
-                ++g_ramChecks;
-                const bool rSame = rOf(ctx) == rMine;
-                note(kFDynamics, words == 0u && rSame, words ? "RAM" : "R", words ? first : c);
-                g_ramWords += words;
-                return;
-            }
-        }
         run(rng0);
-        (void)rTouched;
         SET_GPR_U64(ctx, 2, 1u);
         returnTo(ctx);
     }
@@ -1186,12 +980,6 @@ namespace dc2
             return decomp_characlass::getCharacterClass(rdram, ctx, runtime);
         }
         ++g_st.calls[kFCharClass];
-        if (__builtin_expect(checking(lane), 0))
-        {
-            runOld(decomp_characlass::getCharacterClass, rdram, ctx, runtime, lane);
-            note(kFCharClass, GPR_U64(ctx, 2) == static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))), "v0", GPR_U32(ctx, 4));
-            return;
-        }
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(v));
         returnTo(ctx);
     }
@@ -1209,12 +997,6 @@ namespace dc2
             return decomp_classes::animationClass(rdram, ctx, runtime);
         }
         ++g_st.calls[kFAnimClass];
-        if (__builtin_expect(checking(lane), 0))
-        {
-            runOld(decomp_classes::animationClass, rdram, ctx, runtime, lane);
-            note(kFAnimClass, GPR_U64(ctx, 2) == static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))), "v0", GPR_U32(ctx, 4));
-            return;
-        }
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(v));
         returnTo(ctx);
     }
@@ -1227,12 +1009,6 @@ namespace dc2
         ++g_st.calls[kFFindRecord];
         const Links &k = links(rdram, lane);
         const uint32_t v = findRecord(Ram{rdram}, k, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6));
-        if (__builtin_expect(checking(lane), 0))
-        {
-            runOld(decomp_chara::findRecord, rdram, ctx, runtime, lane);
-            note(kFFindRecord, GPR_U64(ctx, 2) == static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))), "v0", GPR_U32(ctx, 4));
-            return;
-        }
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(v));
         returnTo(ctx);
     }
@@ -1252,13 +1028,6 @@ namespace dc2
         const Ram r{rdram};
         const uint32_t out = GPR_U32(ctx, 4), h = GPR_U32(ctx, 5);
         const uint32_t frame = static_cast<uint32_t>(GPR_U64(ctx, 6));
-        const bool chk = checking(lane);
-        if (__builtin_expect(chk, 0))
-        {
-            g_snap.clear();
-            g_snap.add(out, 256u * 16u);
-            g_snap.save(rdram);
-        }
         uint64_t v0 = 0;
         const IntFrame res = motionIntFrame(r, runtime, k, out, h, frame, count, v0);
         if (res == IntFrame::Fallback)
@@ -1267,18 +1036,6 @@ namespace dc2
             return decomp_motionframe::intFrame(rdram, ctx, runtime);
         }
         ++g_st.calls[kFIntFrame];
-        if (__builtin_expect(chk, 0))
-        {
-            g_snap.keepMine(rdram);
-            g_snap.restore(rdram);
-            const uint64_t v1in = GPR_U64(ctx, 3);
-            runOld(decomp_motionframe::intFrame, rdram, ctx, runtime, lane);
-            const uint64_t v1 = res == IntFrame::V0V1 ? 0u : v1in;
-            const bool regs = GPR_U64(ctx, 2) == v0 && GPR_U64(ctx, 3) == v1;
-            const bool mem = g_snap.sameAsMine(rdram);
-            note(kFIntFrame, regs && mem, mem ? "v0/v1" : "keys", h);
-            return;
-        }
         SET_GPR_U64(ctx, 2, v0);
         if (res == IntFrame::V0V1)
             SET_GPR_U64(ctx, 3, 0u);

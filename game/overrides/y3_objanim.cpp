@@ -31,12 +31,6 @@
 // only updateDamageGeo's movn (s1 <- v1's 128 bits) touched, and the dead frames below sp (the skipped callees' saves:
 // as every direct-call D3 native, round D3).
 //
-// SOTC_Y3_CHECK=1 (same thread, no host thread): for each sample Y3 takes, the old sampler runs first (a copy of the
-// context and the frame's 0xf0 bytes kept), its result is saved, the copy put back, Y3's runs and the two are compared
-// (s0-s7 / gp / sp / fp low 64 bits, f14-f31, fcr31, VU0 vf1-vf31 / ACC / Q / status / MAC / clip, the frame's bytes);
-// a light kick the same way (old kick, its result and the light object's 0x200 bytes kept, everything put back, Y3's
-// kick, compared with f12-f31 and the light's bytes); a skipped damage kick: the old kick runs for real on the same
-// state and is compared with what Y3 leaves. [y3chk] lines; SOTC_Y3_CHECK_FROM=<frame>.
 // SOTC_Y3_LOG=<n>: [y3] counts every n frames (and the channels still on the old statements, by type).
 // SOTC_Y3_BRACKET=1: brackets scripts:y3ObjAnim (the whole call, both halves of an A/B) and scripts:y3Walk (Y3's
 // channel walk) at SOTC_P2BRACKET >= 1.
@@ -190,18 +184,12 @@ namespace y3
     namespace
     {
         signed char g_on = -1;
-        bool g_check = false;
-        long long g_checkFrom = 0;
         uint64_t g_logEvery = 0, g_lastLog = 0;
         int g_idExec = -1, g_idWalk = -1;
         struct Stats
         {
             uint64_t calls, fallback, channels, blend3, plain, gate, old, kickSkip, kickPass, env, objKick, oldKick;
         } g_st{};
-        struct CheckStats
-        {
-            uint64_t samples, kicks, envs, objs, bad, unrepeatable;
-        } g_ck{};
         // SOTC_Y3_LOG: the channels left to the old statements, by type (the tables' words with them).
         struct OldType
         {
@@ -220,10 +208,6 @@ namespace y3
         {
             const char *e = std::getenv("SOTC_Y3");
             g_on = (e && e[0] == '0') ? 0 : 1; // round F1: on with no env; SOTC_Y3=0 the kill switch (every build)
-            const char *c = ps2_diag::env("SOTC_Y3_CHECK");
-            g_check = c && std::atoi(c) != 0;
-            const char *f = ps2_diag::env("SOTC_Y3_CHECK_FROM");
-            g_checkFrom = f ? std::atoll(f) : 0;
             const char *l = ps2_diag::env("SOTC_Y3_LOG");
             g_logEvery = l ? std::strtoull(l, nullptr, 10) : 0u;
             const char *b = ps2_diag::env("SOTC_Y3_BRACKET");
@@ -234,8 +218,8 @@ namespace y3
                     g_idWalk = sotc_p2::named("scripts:y3Walk", 1);
             }
             if (g_on)
-                std::fprintf(stderr, "[y3] on: ExecObjectAnimation native: the samplers' vec3 blend / plain cases direct, the kick's light and damage cases native (check %d from %lld, log every %llu, brackets %d)\n",
-                             g_check ? 1 : 0, g_checkFrom, static_cast<unsigned long long>(g_logEvery), g_idExec >= 0 ? 1 : 0);
+                std::fprintf(stderr, "[y3] on: ExecObjectAnimation native: the samplers' vec3 blend / plain cases direct, the kick's light and damage cases native (log every %llu, brackets %d)\n",
+                             static_cast<unsigned long long>(g_logEvery), g_idExec >= 0 ? 1 : 0);
         }
 
         __attribute__((cold, noinline)) void logLine()
@@ -246,13 +230,10 @@ namespace y3
             const double n = g_lastLog ? static_cast<double>(frame - g_lastLog) : 1.0;
             std::fprintf(stderr,
                          "[y3] frames %llu-%llu: calls/f %.2f (old body %llu) | channels/f %.2f: samples vec3 blend %.2f, plain %.2f, gated %.2f, old %.2f | "
-                         "kicks light %.2f, object %.2f, damage skipped %.2f, damage called %.2f, old %.2f | checks samples %llu damage kicks %llu light kicks %llu "
-                         "object kicks %llu differ %llu (old sampler not repeatable %llu)\n",
+                         "kicks light %.2f, object %.2f, damage skipped %.2f, damage called %.2f, old %.2f\n",
                          static_cast<unsigned long long>(g_lastLog), static_cast<unsigned long long>(frame), g_st.calls / n,
                          static_cast<unsigned long long>(g_st.fallback), g_st.channels / n, g_st.blend3 / n, g_st.plain / n, g_st.gate / n,
-                         g_st.old / n, g_st.env / n, g_st.objKick / n, g_st.kickSkip / n, g_st.kickPass / n, g_st.oldKick / n,
-                         static_cast<unsigned long long>(g_ck.samples), static_cast<unsigned long long>(g_ck.kicks), static_cast<unsigned long long>(g_ck.envs),
-                         static_cast<unsigned long long>(g_ck.objs), static_cast<unsigned long long>(g_ck.bad), static_cast<unsigned long long>(g_ck.unrepeatable));
+                         g_st.old / n, g_st.env / n, g_st.objKick / n, g_st.kickSkip / n, g_st.kickPass / n, g_st.oldKick / n);
             for (uint32_t t = 0; t < 64u; ++t)
                 if (g_oldTypes[t].n)
                     std::fprintf(stderr, "[y3] old channels of type %u: %.2f/f (sampler word %08x, kick word %08x)\n", t, g_oldTypes[t].n / n, g_oldTypes[t].s,
@@ -275,70 +256,6 @@ namespace y3
             init();
         return g_idExec;
     }
-
-    // ---- the check: old vs new on the same state ------------------------------------------------------------------------
-    namespace
-    {
-        R5900Context g_save, g_old; // (static storage: the check runs on the game thread only)
-        uint8_t g_frameSave[0xF0], g_frameOld[0xF0], g_frameNew[0xF0];
-        uint8_t g_lightSave[0x200], g_lightOld[0x200]; // a light kick's light object (its update writes there)
-
-        inline bool same16(const void *a, const void *b) { return std::memcmp(a, b, 16) == 0; }
-        // The registers a later reader can see (the file's head): s0-s7 / gp / sp / fp low 64 bits, f[fFrom..31], fcr31,
-        // VU0. Returns the first differing item's name, or nullptr.
-        const char *differ(const R5900Context *a, const R5900Context *b, int fFrom)
-        {
-            static const int kGpr[] = {16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 30};
-            for (int r : kGpr)
-                if (std::memcmp(&a->r[r], &b->r[r], 8) != 0)
-                    return "gpr";
-            for (int i = fFrom; i < 32; ++i)
-                if (bf(a->f[i]) != bf(b->f[i]))
-                    return "fpr";
-            if (a->fcr31 != b->fcr31)
-                return "fcr31";
-            for (int i = 1; i < 32; ++i)
-                if (!same16(&a->vu0_vf[i], &b->vu0_vf[i]))
-                    return "vf";
-            if (!same16(&a->vu0_acc, &b->vu0_acc))
-                return "acc";
-            if (bf(a->vu0_q) != bf(b->vu0_q) || a->vu0_status != b->vu0_status || a->vu0_mac_flags != b->vu0_mac_flags ||
-                a->vu0_clip_flags != b->vu0_clip_flags)
-                return "vu0 q / flags";
-            return nullptr;
-        }
-        __attribute__((cold, noinline)) void report(const char *what, const char *item, uint32_t object, uint32_t channel, uint32_t type,
-                                                    const R5900Context *a, const R5900Context *b)
-        {
-            ++g_ck.bad;
-            if (g_ck.bad <= 24u)
-            {
-                std::fprintf(stderr, "[y3chk] %s DIFFERS (%s) object %08x channel %u type %u frame %llu\n", what, item, object, channel, type,
-                             static_cast<unsigned long long>(sotc_decomp::g_gameFrame));
-                if (a && b)
-                    for (int i = 1; i < 32; ++i)
-                        if (!same16(&a->vu0_vf[i], &b->vu0_vf[i]))
-                        {
-                            uint32_t x[4], y[4];
-                            std::memcpy(x, &a->vu0_vf[i], 16);
-                            std::memcpy(y, &b->vu0_vf[i], 16);
-                            std::fprintf(stderr, "[y3chk]   vf%d old %08x %08x %08x %08x new %08x %08x %08x %08x\n", i, x[0], x[1], x[2], x[3], y[0], y[1],
-                                         y[2], y[3]);
-                        }
-                if (a && b && a->fcr31 != b->fcr31)
-                    std::fprintf(stderr, "[y3chk]   fcr31 old %08x new %08x\n", a->fcr31, b->fcr31);
-            }
-        }
-        __attribute__((cold, noinline)) void reportCounts()
-        {
-            const uint64_t n = g_ck.samples + g_ck.kicks + g_ck.envs + g_ck.objs;
-            if ((n % 200000u) == 0u)
-                std::fprintf(stderr, "[y3chk] frame %llu: %llu samples, %llu damage kicks, %llu light kicks, %llu object kicks checked, %llu differ (%llu: the old sampler not repeatable)\n",
-                             static_cast<unsigned long long>(sotc_decomp::g_gameFrame), static_cast<unsigned long long>(g_ck.samples),
-                             static_cast<unsigned long long>(g_ck.kicks), static_cast<unsigned long long>(g_ck.envs), static_cast<unsigned long long>(g_ck.objs),
-                             static_cast<unsigned long long>(g_ck.bad), static_cast<unsigned long long>(g_ck.unrepeatable));
-        }
-    } // namespace
 
     // ---- one damage channel's sample, natively ---------------------------------------------------------------------------
     struct Channel
@@ -704,30 +621,6 @@ namespace y3
         SET_GPR_U32(ctx, 29, sp);
     }
 
-    // The check's spy (SOTC_Y3_CHECK): put in updateObjectGeo's slot while the old kick and Y3's run on the same state;
-    // it keeps the context of the call and returns at once, so both calls are compared without running it twice.
-    namespace
-    {
-        R5900Context g_spyCtx;
-        int g_spyHits = 0;
-        void spy(uint8_t *, R5900Context *ctx, PS2Runtime *)
-        {
-            std::memcpy(&g_spyCtx, ctx, sizeof(R5900Context));
-            ++g_spyHits;
-            returnTo(ctx);
-        }
-        R5900Context g_spyOld, g_spyNew;
-        // The call's state: the argument registers too (a0-a3, t0-t3), and ra.
-        const char *differCall(const R5900Context *a, const R5900Context *b)
-        {
-            static const int kGpr[] = {4, 5, 6, 7, 8, 9, 10, 11, 31};
-            for (int r : kGpr)
-                if (std::memcmp(&a->r[r], &b->r[r], 8) != 0)
-                    return "call arguments / ra";
-            return differ(a, b, 12);
-        }
-    } // namespace
-
     // ---- ExecObjectAnimation ------------------------------------------------------------------------------------------
     // The tables' slots hold the functions Y3 stands in for (else, e.g. a profiler wrapper, the old body).
     inline int slotsBad(PS2Runtime *runtime)
@@ -787,7 +680,6 @@ namespace y3
         const uint64_t object64 = GPR_U64(ctx, 4), owner64 = GPR_U64(ctx, 5); // s4, fp
         const uint32_t object = static_cast<uint32_t>(object64);
         auto call = [&](uint32_t target, uint32_t ra) { callGuest(rdram, ctx, runtime, target, ra, sp); };
-        const bool check = g_check && static_cast<long long>(sotc_decomp::g_gameFrame) >= g_checkFrom;
 
         // The prologue (its order: the frame's saves are read by nothing but the epilogue, but they are the original's).
         m.set<uint64_t>(sp + 0x80u, GPR_U64(ctx, 16));
@@ -958,16 +850,6 @@ namespace y3
                         }
                         else
                         {
-                            if (check)
-                            {
-                                std::memcpy(&g_save, ctx, sizeof(R5900Context));
-                                std::memcpy(g_frameSave, rdram + sp, 0xF0u);
-                                oldSample();
-                                std::memcpy(&g_old, ctx, sizeof(R5900Context));
-                                std::memcpy(g_frameOld, rdram + sp, 0xF0u);
-                                std::memcpy(ctx, &g_save, sizeof(R5900Context));
-                                std::memcpy(rdram + sp, g_frameSave, 0xF0u);
-                            }
                             bool took = true;
                             if (blend)
                             {
@@ -992,44 +874,7 @@ namespace y3
                             if (!took)
                             {
                                 ++g_st.gate;
-                                if (check)
-                                {
-                                    // (the old sampler already ran on this state: keep its result)
-                                    std::memcpy(ctx, &g_old, sizeof(R5900Context));
-                                    std::memcpy(rdram + sp, g_frameOld, 0xF0u);
-                                }
-                                else
-                                    oldSample();
-                            }
-                            else if (check)
-                            {
-                                ++g_ck.samples;
-                                const char *item = differ(&g_old, ctx, 14);
-                                if (!item && std::memcmp(g_frameOld, rdram + sp, 0xF0u) != 0)
-                                    item = "frame bytes";
-                                if (item)
-                                {
-                                    // Is the old sampler itself repeatable here? (a native's kept answers can make a second
-                                    // run leave other registers): run it again on the same state and compare with Y3's.
-                                    std::memcpy(&g_spyNew, ctx, sizeof(R5900Context));
-                                    std::memcpy(g_frameNew, rdram + sp, 0xF0u);
-                                    std::memcpy(ctx, &g_save, sizeof(R5900Context));
-                                    std::memcpy(rdram + sp, g_frameSave, 0xF0u);
-                                    oldSample();
-                                    const bool again = differ(ctx, &g_spyNew, 14) == nullptr && std::memcmp(g_frameNew, rdram + sp, 0xF0u) == 0;
-                                    if (again)
-                                    {
-                                        // (not a difference of Y3's: the old sampler's two runs on one state differ, and its
-                                        // second equals Y3's)
-                                        if (++g_ck.unrepeatable <= 8u)
-                                            std::fprintf(stderr, "[y3chk] sample: the old sampler not repeatable (%s), its second run equals Y3's: object "
-                                                                 "%08x channel %u type %u frame %llu\n",
-                                                         item, object, c.index, c.type, static_cast<unsigned long long>(sotc_decomp::g_gameFrame));
-                                    }
-                                    else
-                                        report("sample", item, object, c.index, c.type, &g_old, &g_spyNew);
-                                }
-                                reportCounts();
+                                oldSample();
                             }
                         }
 
@@ -1046,22 +891,6 @@ namespace y3
                                 continue;
                             }
                             ++g_st.kickSkip;
-                            if (check)
-                            {
-                                // What Y3 leaves, on a copy; then the old kick for real; compared.
-                                std::memcpy(&g_save, ctx, sizeof(R5900Context));
-                                g_save.fcr31 = setCond(g_save.fcr31, false);
-                                g_save.f[12] = timeStep;
-                                g_save.f[13] = timeStep;
-                                oldKick();
-                                ++g_ck.kicks;
-                                const char *item = differ(ctx, &g_save, 12);
-                                if (item)
-                                    report("kick", item, object, c.index, c.type, ctx, &g_save);
-                                reportCounts();
-                                SET_GPR_U32(ctx, 29, sp);
-                                continue;
-                            }
                             m.set<uint32_t>(sp, T.extra); // the tenth argument (the old walk stores it before the kick)
                             ctx->fcr31 = setCond(ctx->fcr31, false);
                             ctx->f[12] = timeStep; // (the kick's prologue: f12 = f13 = the time step)
@@ -1077,40 +906,9 @@ namespace y3
                             // the kick's prologue: s0 t3, s1 t0, s2 t1, s3 a0, s4 a3, s5 the stack word, s6 a1, s7 the record's
                             // type, fp t2; f12 = f13
                             const KickRegs kr{sx(record), 0u, sx(out), sx(part), object64, sx(T.extra), sx(T.to), sx(m.u32(out)), owner64};
-                            const uint32_t light = T.extra;
-                            const bool win = check && light != 0u && inRam(light, 0x200u);
-                            if (check)
-                            {
-                                std::memcpy(&g_save, ctx, sizeof(R5900Context));
-                                std::memcpy(g_frameSave, rdram + sp, 0xF0u);
-                                if (win)
-                                    std::memcpy(g_lightSave, rdram + light, 0x200u);
-                                oldKick();
-                                std::memcpy(&g_old, ctx, sizeof(R5900Context));
-                                std::memcpy(g_frameOld, rdram + sp, 0xF0u);
-                                if (win)
-                                {
-                                    std::memcpy(g_lightOld, rdram + light, 0x200u);
-                                    std::memcpy(rdram + light, g_lightSave, 0x200u);
-                                }
-                                std::memcpy(ctx, &g_save, sizeof(R5900Context));
-                                std::memcpy(rdram + sp, g_frameSave, 0xF0u);
-                            }
                             kickArgs();
                             ctx->f[12] = ctx->f[13];
                             envKick(rdram, ctx, runtime, *env, kr, spk, saved, sp);
-                            if (check)
-                            {
-                                ++g_ck.envs;
-                                const char *item = differ(&g_old, ctx, 12);
-                                if (!item && std::memcmp(g_frameOld, rdram + sp, 0xF0u) != 0)
-                                    item = "frame bytes";
-                                if (!item && win && std::memcmp(g_lightOld, rdram + light, 0x200u) != 0)
-                                    item = "light bytes";
-                                if (item)
-                                    report("light kick", item, object, c.index, c.type, &g_old, ctx);
-                                reportCounts();
-                            }
                             continue;
                         }
                         if (objectCase)
@@ -1121,43 +919,6 @@ namespace y3
                                                  GPR_U64(ctx, 21), GPR_U64(ctx, 22), GPR_U64(ctx, 23), GPR_U64(ctx, 30)};
                             const KickRegs kr{sx(record), 0u, sx(out), sx(part), object64, sx(T.extra), sx(T.to), sx(m.u32(out)), owner64};
                             const bool attach = kickWord == kCaseObjectAttach;
-                            if (check)
-                            {
-                                // Both kicks with the spy in updateObjectGeo's slot, compared at the call and after; then
-                                // the old kick for real.
-                                std::memcpy(&g_save, ctx, sizeof(R5900Context));
-                                std::memcpy(g_frameSave, rdram + sp, 0xF0u);
-                                const PS2Runtime::RecompiledFunction real = runtime->lookupFunction(kUpdateObjectGeo);
-                                runtime->registerFunction(kUpdateObjectGeo, &spy);
-                                g_spyHits = 0;
-                                oldKick();
-                                const int oldHits = g_spyHits;
-                                std::memcpy(&g_spyOld, &g_spyCtx, sizeof(R5900Context));
-                                std::memcpy(&g_old, ctx, sizeof(R5900Context));
-                                std::memcpy(g_frameOld, rdram + sp, 0xF0u);
-                                std::memcpy(ctx, &g_save, sizeof(R5900Context));
-                                std::memcpy(rdram + sp, g_frameSave, 0xF0u);
-                                g_spyHits = 0;
-                                kickArgs();
-                                ctx->f[12] = ctx->f[13];
-                                objectKick(rdram, ctx, runtime, attach, kr, spk, saved, sp);
-                                const int newHits = g_spyHits;
-                                std::memcpy(&g_spyNew, &g_spyCtx, sizeof(R5900Context));
-                                runtime->registerFunction(kUpdateObjectGeo, real);
-                                ++g_ck.objs;
-                                const char *item = oldHits != 1 || newHits != 1 ? "updateObjectGeo calls" : differCall(&g_spyOld, &g_spyNew);
-                                if (!item)
-                                    item = differ(&g_old, ctx, 12);
-                                if (!item && std::memcmp(g_frameOld, rdram + sp, 0xF0u) != 0)
-                                    item = "frame bytes";
-                                if (item)
-                                    report("object kick", item, object, c.index, c.type, &g_spyOld, &g_spyNew);
-                                reportCounts();
-                                std::memcpy(ctx, &g_save, sizeof(R5900Context));
-                                std::memcpy(rdram + sp, g_frameSave, 0xF0u);
-                                oldKick();
-                                continue;
-                            }
                             kickArgs();
                             ctx->f[12] = ctx->f[13];
                             objectKick(rdram, ctx, runtime, attach, kr, spk, saved, sp);

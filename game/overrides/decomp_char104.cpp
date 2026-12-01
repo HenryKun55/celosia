@@ -456,7 +456,7 @@ namespace char104
         constexpr uint32_t kPoint = 0x014659C0u;
         constexpr int kQueue = 24;
 
-        int g_mode = -1, g_joinAt = 0, g_check = 0, g_calls = 0, g_recomp = 0;
+        int g_mode = -1, g_joinAt = 0, g_calls = 0, g_recomp = 0;
         // Round 108: the worker's natives (SOTC_NAT108, sotc_worker's audited list) and the
         // isys group walks from a snapshot (SOTC_SNAP108); both 1 unless set (only with SOTC_CHAR104).
         int g_nat108 = 1, g_snap108 = 1, g_ref108 = 2, g_anime108 = 0;
@@ -669,7 +669,6 @@ namespace char104
             g_mode = envInt("SOTC_CHAR104", kChar104Default);
             const char *j = std::getenv("SOTC_CHAR104_JOIN");
             g_joinAt = (j && std::strcmp(j, "wake") == 0) ? 1 : 0;
-            g_check = envInt("SOTC_CHAR104_CHECK", 0);
             g_calls = envInt("SOTC_CHAR104_CALLS", 0);
             g_recomp = envInt("SOTC_CHAR104_RECOMP", 0);
             g_nat108 = envInt("SOTC_NAT108", 1);
@@ -1016,23 +1015,6 @@ namespace char104
             sotc_decomp::callGuest(rdram, ctx, shell, sotc_decomp::jalTarget(rdram, 0x013CF3C4u), 0x013CF3CCu, g_postTop); // ExecCharaGeometryPostprocess
         }
 
-        bool g_refRun = false; // the check's reference run on the worker
-        // The check's reference: item 0 from its hand-over's view, alone.
-        void refWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, void *)
-        {
-            Item &it = g_items[0];
-            bring(rdram + g_workTop - kStackCopy, nullptr, it.stack, sizeof(it.stack));
-            bring(sotc_worker::ownScratchpad(), nullptr, it.spr, PS2_SCRATCHPAD_SIZE);
-            bring(sotc_worker::ownVu0Data(), nullptr, it.vu0, PS2_VU0_DATA_SIZE);
-            std::memcpy(rdram + g_postTop - kPostCopy, it.post, kPostCopy);
-            runItem(rdram, ctx, shell, it, -1);
-            // its areas as the parallel run's join leaves them (merged into the state put back from S0)
-            relocate(rdram, g_workTop - kStackCopy, kStackCopy + 0x40u, g_workTop - kStackCopy, kStackCopy + 0x40u, kWorkStack - g_workTop);
-            merge(rdram + kWorkStack - kStackCopy, it.stack, rdram + g_workTop - kStackCopy, kStackCopy + 0x40u);
-            merge(g_rt->memory().getScratchpad(), it.spr, sotc_worker::ownScratchpad(), PS2_SCRATCHPAD_SIZE);
-            merge(g_rt->memory().getVU0Data(), it.vu0, sotc_worker::ownVu0Data(), PS2_VU0_DATA_SIZE);
-        }
-
         void putCur(uint32_t v) { std::memcpy(g_rdram + 0x001E1550u, &v, 4); }
         // Round 109 (cur109): on the worker, when its job becomes exclusive.
         void resume109()
@@ -1335,7 +1317,6 @@ namespace char104
             return changed;
         }
 
-        bool g_checkThis = false; // (SOTC_CHAR104_CHECK: this batch is checked)
         void batchSetup(void *)
         {
             // Round 108: guest memory is the game thread's again for the worker's lane (its kept values: a new epoch).
@@ -1344,7 +1325,7 @@ namespace char104
             g_workTop = sotc_worker::stackTop() - 0x40u;  // the work stack's top's stand-in: [top - 0x3040, top)
             g_postTop = sotc_worker::stackTop() - 0x5800u; // the frame end's sp's: [top - 0x6000, top - 0x5800), above the answers
             sotc_worker::spWindow(g_postTop, g_workTop); // round 111: the jobs' depth on the work stack
-            if (g_deltaNow && !g_refRun)
+            if (g_deltaNow)
             {
                 g_sprTouch0 = ps2_worker::g_sprTouch; // round 111 (spr111: the worker is idle)
                 deltaSync(); // round 111
@@ -1362,8 +1343,8 @@ namespace char104
                             {
                                 // Round 114: where the hand-over's full copy and the synced areas part (area, offset, values).
                                 ++shown;
-                                std::fprintf(stderr, "[char114v] frame %llu: setup: area %d +0x%x: full copy %02x, synced copy %02x, worker %02x, live %02x; check %d, serial %llu\n",
-                                             (unsigned long long)sotc_decomp::g_gameFrame, k, b, nw[k][b], g_roll[k][b], workerArea(k)[b], liveArea(k)[b], g_checkThis ? 1 : 0,
+                                std::fprintf(stderr, "[char114v] frame %llu: setup: area %d +0x%x: full copy %02x, synced copy %02x, worker %02x, live %02x; serial %llu\n",
+                                             (unsigned long long)sotc_decomp::g_gameFrame, k, b, nw[k][b], g_roll[k][b], workerArea(k)[b], liveArea(k)[b],
                                              (unsigned long long)sotc_worker::kickSerial());
                             }
                         }
@@ -1373,8 +1354,6 @@ namespace char104
         }
 
         bool sameQ(__m128 a, __m128 b) { return std::memcmp(&a, &b, 16) == 0; }
-
-        void checkEnd(const R5900Context &wc); // below (SOTC_CHAR104_CHECK)
 
         void batchJoined(void *)
         {
@@ -1550,8 +1529,6 @@ namespace char104
             g_batchUs += nowUs() - g_kickUs;
             g_workerUs += g_itemUs;
             g_parkedBatches += sotc_worker::lastJobParked();
-            if (g_checkThis)
-                checkEnd(*wc);
             g_batch = false;
         }
     }
@@ -1647,8 +1624,7 @@ namespace char104
                 return false;
             if (gate == kAnimeTable)
             {
-                // (not in a checked batch: the reference writes the job's globals, the game thread's come after them)
-                if (!g_animeNow || g_checkThis || !animeQuiet(g_rdram, ctx))
+                if (!g_animeNow || !animeQuiet(g_rdram, ctx))
                     return false;
                 ++g_animeGameQuiet;
                 return true;
@@ -1783,202 +1759,6 @@ namespace char104
         }
     }
 
-    namespace
-    {
-        // ---- SOTC_CHAR104_CHECK=<n>: every n-th batch (one character) against the serial run ----
-        // At the hand-over main RAM is copied (S0; the scratchpad and VU0 data
-        // are in the item, the context is kept). Such a batch takes no second
-        // character. At the join (after the merge: the parallel outcome P),
-        // main RAM's words that differ from S0 are kept aside, S0 is put back,
-        // and the same calls run on the game thread from the hand-over's
-        // context as the original runs them (on the work stack, Postprocess on
-        // the frame end's sp): S1. Then:
-        //  - a word S1 changed whose value in P is not S1's: a difference
-        //    ("differ": the job's result is not the original's, or the game
-        //    thread wrote the same word later in the window);
-        //  - a word S1 did not change that P has changed, inside the worker's
-        //    stack: the job's own frames (expected); elsewhere: the game
-        //    thread's writes in the window (or a job's write the original does
-        //    not make; listed for the character's object range);
-        //  - the scratchpad and VU0 data: P's against S1's;
-        //  - the registers: the worker's final against the serial run's
-        //    (VU0 vf1-vf31, R, the FPU registers, the GPRs but sp / ra / k0 / k1).
-        // Then P is put back. Batches whose job parked (their rest ran at the
-        // join: side effects outside main RAM would be made twice) are not checked.
-        uint8_t *g_s0 = nullptr;
-        R5900Context g_kickCtx;
-        uint64_t g_cDifferStack = 0, g_cDifferPost = 0, g_checkN = 0, g_checks = 0, g_cWrote = 0, g_cDiffer = 0, g_cOwnStack = 0, g_cWindow = 0, g_cWindowObj = 0, g_cSpr = 0, g_cVu0 = 0, g_cRegs = 0, g_cSkipped = 0;
-        struct Seen
-        {
-            uint32_t a, s0, s1, p, obj;
-        };
-        std::vector<Seen> g_cFirst, g_cOther;
-
-        bool checkBegin()
-        {
-            if (g_check <= 0 || ++g_checkN % static_cast<uint64_t>(g_check) != 0u)
-                return false;
-            if (!g_s0)
-            {
-                g_s0 = new (std::nothrow) uint8_t[PS2_RAM_SIZE];
-                if (!g_s0)
-                {
-                    std::fprintf(stderr, "[check104] no room for the copy of main RAM: checks off\n");
-                    g_check = 0;
-                    return false;
-                }
-            }
-            std::memcpy(g_s0, g_rdram, PS2_RAM_SIZE);
-            g_kickCtx = *g_gameCtx;
-            return true;
-        }
-
-        void checkEnd(const R5900Context &wc)
-        {
-            g_checkThis = false;
-            if (sotc_worker::lastJobParked())
-            {
-                ++g_cSkipped;
-                return;
-            }
-            const Item &j = g_items[0];
-            uint8_t *ram = g_rdram;
-            std::vector<std::pair<uint32_t, uint32_t>> pd;
-            pd.reserve(1u << 16);
-            for (uint32_t a = 0; a < PS2_RAM_SIZE; a += 16u)
-                if (std::memcmp(ram + a, g_s0 + a, 16) != 0)
-                    for (uint32_t k = a; k < a + 16u; k += 4u)
-                        if (std::memcmp(ram + k, g_s0 + k, 4) != 0)
-                        {
-                            uint32_t w;
-                            std::memcpy(&w, ram + k, 4);
-                            pd.push_back({k, w});
-                        }
-            std::vector<uint8_t> pSpr(g_rt->memory().getScratchpad(), g_rt->memory().getScratchpad() + PS2_SCRATCHPAD_SIZE);
-            std::vector<uint8_t> pVu0(g_rt->memory().getVU0Data(), g_rt->memory().getVU0Data() + PS2_VU0_DATA_SIZE);
-            std::memcpy(ram, g_s0, PS2_RAM_SIZE);
-            std::memcpy(g_rt->memory().getScratchpad(), j.spr, PS2_SCRATCHPAD_SIZE);
-            std::memcpy(g_rt->memory().getVU0Data(), j.vu0, PS2_VU0_DATA_SIZE);
-            R5900Context *c = new R5900Context(g_kickCtx);
-            const R5900Context wcCopy = wc; // (the reference run below reuses the worker's context)
-            if (g_mode == 1 || g_recomp)
-            {
-                // The reference: the same recompiled code on the worker with
-                // the game thread waiting (no concurrency), from the same state.
-                g_refRun = true;
-                sotc_worker::recompiledNext();
-                // Round 108 (SOTC_CHAR108_REF, bits): 2 (default) the reference runs the same natives
-                // as the job (0: the recompiled code), 1 its group walks from the snapshot too
-                // (default not: the isys functions themselves, alone).
-                sotc_worker::nativesNext((g_ref108 & 2) && g_nat108 && g_abNat && g_mode == 1);
-                if ((g_ref108 & 1) && g_snap108 && g_abSnap && g_mode == 1)
-                    sotc_worker::snapGroups(ram, g_snapWanted, g_kickSnapN);
-                if (sotc_worker::kickAs(ram, g_rt, g_kickCtx, refWork, nullptr, admitAll, batchSetup, nullptr))
-                    sotc_worker::join(sotc_worker::kSiteChar);
-                g_refRun = false;
-                *c = *sotc_worker::ownContext();
-            }
-            else
-            {
-                SET_GPR_U32(c, 4, j.obj);
-                SET_GPR_U32(c, 5, kPoint);
-                sotc_decomp::callGuest(ram, c, g_rt, sotc_decomp::jalTarget(ram, 0x013CFC50u), 0x013CFC58u, kWorkStack);
-                SET_GPR_U32(c, 4, j.obj);
-                sotc_decomp::callGuest(ram, c, g_rt, sotc_decomp::jalTarget(ram, 0x013CFC58u), 0x013CFC60u, kWorkStack);
-                SET_GPR_S32(c, 4, static_cast<int32_t>(u32(GPR_U32(c, 2) + 0x134u)));
-                sotc_decomp::callGuest(ram, c, g_rt, kAreaExist, 0x013CFC68u, kWorkStack);
-                ram[j.cls + 0x539u] = static_cast<uint8_t>(GPR_U32(c, 2));
-                SET_GPR_U32(c, 4, j.obj);
-                sotc_decomp::callGuest(ram, c, g_rt, sotc_decomp::jalTarget(ram, 0x013CF3C4u), 0x013CF3CCu, j.frameSp);
-            }
-            ++g_checks;
-            const uint32_t wsLo = sotc_worker::stackTop() - 0x8000u, wsHi = sotc_worker::stackTop();
-            size_t pi = 0;
-            for (uint32_t a = 0; a < PS2_RAM_SIZE; a += 4u)
-            {
-                const bool inP = pi < pd.size() && pd[pi].first == a;
-                uint32_t s0w, s1w;
-                std::memcpy(&s0w, g_s0 + a, 4);
-                std::memcpy(&s1w, ram + a, 4);
-                const uint32_t pw = inP ? pd[pi].second : s0w;
-                if (inP)
-                    ++pi;
-                if (a >= wsLo && a < wsHi)
-                {
-                    // the worker's own stack (the reference run's and the job's frames): not compared
-                    g_cOwnStack += pw != s0w;
-                    continue;
-                }
-                if (a >= j.frameSp - kPostCopy && a < j.frameSp)
-                {
-                    // the sub-thread stack's dead slots below the frame end's sp (not merged back: see batchJoined)
-                    g_cDifferPost += pw != s1w;
-                    continue;
-                }
-                if (s1w != s0w)
-                {
-                    ++g_cWrote;
-                    if (pw != s1w && a >= kWorkStack - kStackCopy && a < kWorkStack + 0x40u)
-                        ++g_cDifferStack; // the work stack's dead slots (counted apart)
-                    else if (pw != s1w)
-                    {
-                        ++g_cDiffer;
-                        if (g_cFirst.size() < 16u)
-                            g_cFirst.push_back({a, s0w, s1w, pw, j.obj});
-                    }
-                }
-                else if (pw != s0w)
-                {
-                    if (a >= wsLo && a < wsHi)
-                        ++g_cOwnStack;
-                    else
-                    {
-                        ++g_cWindow;
-                        if (a >= j.obj && a < j.obj + 0x2000u)
-                            ++g_cWindowObj;
-                        if (g_cOther.size() < 16u)
-                            g_cOther.push_back({a, s0w, s1w, pw, j.obj});
-                    }
-                }
-            }
-            g_cSpr += std::memcmp(pSpr.data(), g_rt->memory().getScratchpad(), PS2_SCRATCHPAD_SIZE) != 0;
-            g_cVu0 += std::memcmp(pVu0.data(), g_rt->memory().getVU0Data(), PS2_VU0_DATA_SIZE) != 0;
-            bool regs = std::memcmp(&c->vu0_r, &wcCopy.vu0_r, 16) != 0 || std::memcmp(c->f, wcCopy.f, sizeof(c->f)) != 0;
-            for (int k = 1; k < 32; ++k)
-                regs |= std::memcmp(&c->vu0_vf[k], &wcCopy.vu0_vf[k], 16) != 0;
-            for (int k = 1; k < 32; ++k)
-                if (k != 29 && k != 31 && k != 26 && k != 27)
-                    regs |= GPR_U64(c, k) != GPR_U64(&wcCopy, k);
-            g_cRegs += regs;
-            delete c;
-            std::memcpy(ram, g_s0, PS2_RAM_SIZE);
-            for (const auto &[a, w] : pd)
-                std::memcpy(ram + a, &w, 4);
-            std::memcpy(g_rt->memory().getScratchpad(), pSpr.data(), PS2_SCRATCHPAD_SIZE);
-            std::memcpy(g_rt->memory().getVU0Data(), pVu0.data(), PS2_VU0_DATA_SIZE);
-            ++decomp_collision::g_guestRuns; // the collision natives' kept values: guest memory changed under them
-            ++decomp_collision::g_guestRunsW;
-        }
-        void checkReport(uint64_t frame)
-        {
-            if (g_check <= 0)
-                return;
-            std::fprintf(stderr, "[check104] frame %llu: %llu checks (%llu skipped), words the serial run wrote %llu, differ %llu (+ %llu in the work stack's dead slots, %llu in the sub-thread stacks' dead slots); P's other words: the worker's stack %llu, "
-                                 "elsewhere %llu (in the object %llu); scratchpad differs %llu, VU0 data %llu, registers %llu; first",
-                         (unsigned long long)frame, (unsigned long long)g_checks, (unsigned long long)g_cSkipped, (unsigned long long)g_cWrote, (unsigned long long)g_cDiffer,
-                         (unsigned long long)g_cDifferStack, (unsigned long long)g_cDifferPost, (unsigned long long)g_cOwnStack, (unsigned long long)g_cWindow, (unsigned long long)g_cWindowObj, (unsigned long long)g_cSpr, (unsigned long long)g_cVu0,
-                         (unsigned long long)g_cRegs);
-            for (const Seen &x : g_cFirst)
-                std::fprintf(stderr, " %08x(s0 %08x s1 %08x p %08x obj %08x)", x.a, x.s0, x.s1, x.p, x.obj);
-            std::fprintf(stderr, " | other");
-            for (const Seen &x : g_cOther)
-                std::fprintf(stderr, " %08x(s0 %08x p %08x obj %08x)", x.a, x.s0, x.p, x.obj);
-            std::fprintf(stderr, "\n");
-            g_cFirst.clear();
-            g_cOther.clear();
-        }
-    }
-
     // decomp_scriptvm3's charaGeometry, in place of ExecCharaGeometry and the
     // area test: true when the worker took them (and the Postprocess).
     bool tryKick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj, uint32_t cls)
@@ -2096,8 +1876,8 @@ namespace char104
         }
     newBatch:
         joinNow(2, sotc_worker::kSiteKick); // the previous batch first (its merge reads its items)
-        if (g_check > 0 || g_verify111)
-            sotc_worker::join(sotc_worker::kSiteKick); // round 114: any other job too (kickAs joins it), before the check's / verify's copies
+        if (g_verify111)
+            sotc_worker::join(sotc_worker::kSiteKick); // round 114: any other job too (kickAs joins it), before the verify's copies
         g_rdram = rdram;
         g_rt = runtime;
         g_gameCtx = ctx;
@@ -2107,8 +1887,7 @@ namespace char104
         it.obj = obj;
         it.cls = cls;
         it.frameSp = frameSp;
-        g_checkThis = checkBegin();
-        g_noAppend = g_checkThis || m == 2;
+        g_noAppend = m == 2;
         {
             std::lock_guard<std::mutex> lock(g_qMutex);
             g_qN = 1;
@@ -2119,9 +1898,9 @@ namespace char104
         // Round 109: this batch's switches.
         g_animeNow = g_anime109 && g_abAnime109 && m == 1;
         g_openNow = g_open109 && g_abOpen109 && m == 1 && !g_noAppend;
-        g_objNow = g_obj109 && g_abObj109 && m == 1; // (checked batches too: a job that read an object let go differs from the reference)
+        g_objNow = g_obj109 && g_abObj109 && m == 1;
         g_curNow = g_cur109 && m == 1;
-        g_deltaNow = g_delta111 && g_abDelta111 && m == 1; // round 111 (checked batches too: their copies are kept for the reference)
+        g_deltaNow = g_delta111 && g_abDelta111 && m == 1; // round 111
         g_sprLazyNow = g_deltaNow && g_spr111;
         g_kickUs = nowUs();
         g_joinStartUs = 0;
@@ -2143,7 +1922,7 @@ namespace char104
         // running sub-thread's object at 0x1e1550, which the game thread has moved on by the batch's end), so
         // their sound / effect records come out different.
         sotc_worker::deferNext(g_anime108 && g_abAnime && m == 1 ? 0x01169020u : 0u);
-        snapshot(it, !g_deltaNow || g_checkThis || g_verify111);
+        snapshot(it, !g_deltaNow || g_verify111);
         bool kicked;
         {
             AddTimer timer(g_tKick);
@@ -2218,7 +1997,6 @@ namespace char104
             sotc_worker::callCensusReport("calls104");
         if (++g_frames104 % 600u != 0u || (g_jobs == 0u && g_netPausedFrames == 0u)) // (round 114: net114's pauses reported too)
             return;
-        checkReport(frame);
         const double f = 600.0, nb = g_batches ? static_cast<double>(g_batches) : 1.0;
         // [char104]: what ran on the worker (characters, batches, the worker's time on them) and how long the game
         // thread waited at the joins, a frame; the joins by site; the random stream handed back / in conflict.

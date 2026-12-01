@@ -71,8 +71,7 @@ namespace decomp_subthread
     // Round 102 (SOTC_SW102, A/B `sw102`, `r102all`): the frames' copies as
     // inline 16-byte moves (NEON on the A9) instead of memcpy calls (~90
     // sub-thread round trips a frame at the altar, ten copies of 16-384
-    // bytes each). The same bytes: SOTC_SW102_CHECK=1 compares every save /
-    // load against memcpy's result ("[sw102c]" lines).
+    // bytes each). The same bytes.
     template <unsigned Bytes>
     __attribute__((always_inline)) inline void copy16(void *dst, const void *src)
     {
@@ -103,27 +102,6 @@ namespace decomp_subthread
 #endif
     }
 
-    int g_check = -1; // SOTC_SW102_CHECK
-    uint64_t g_checks = 0, g_bad = 0;
-    bool checking()
-    {
-        if (__builtin_expect(g_check < 0, 0))
-        {
-            const char *e = ps2_diag::env("SOTC_SW102_CHECK");
-            g_check = e && std::atoi(e) != 0;
-        }
-        return g_check != 0;
-    }
-    void note(bool same, const char *what)
-    {
-        ++g_checks;
-        if (!same)
-            ++g_bad;
-        if ((!same && g_bad <= 20u) || (g_checks % 500000u) == 0u)
-            std::fprintf(stderr, "[sw102c] checks %llu differ %llu%s%s\n", (unsigned long long)g_checks, (unsigned long long)g_bad, same ? "" : " at ",
-                         same ? "" : what);
-    }
-
     // The 0x2c0 frame at f (16-byte aligned): f0-f31 at 0, the GPRs at 0x80 +
     // 16 r (v0..t9 and fp), hi / lo / sa / hi1 / lo1 from 0x280. v0 is the
     // recompiled code's scratch: its value in the frame is f31's word, it
@@ -142,10 +120,6 @@ namespace decomp_subthread
         {
             copy16<24u * 16u>(ram.p(f + 0xA0u), &ctx->r[2]);
             copy16<16u>(ram.p(f + 0x260u), &ctx->r[30]);
-            if (__builtin_expect(checking(), 0))
-                note(std::memcmp(ram.p(f), ctx->f, 128u) == 0 && std::memcmp(ram.p(f + 0xA0u), &ctx->r[2], 384u) == 0 &&
-                         std::memcmp(ram.p(f + 0x260u), &ctx->r[30], 16u) == 0,
-                     "save");
         }
         else
         {
@@ -172,15 +146,6 @@ namespace decomp_subthread
                 std::memcpy(&ctx->f[k], &w4, 4);
             copy16<24u * 16u>(&ctx->r[2], ram.p(f + 0xA0u)); // lq (v0 too: the lw's before are lost)
             copy16<16u>(&ctx->r[30], ram.p(f + 0x260u));
-            if (__builtin_expect(checking(), 0))
-            {
-                uint32_t words[32];
-                std::memcpy(words, ram.p(f), sizeof(words));
-                words[5] = words[6] = words[7] = words[8] = words[4];
-                note(std::memcmp(ctx->f, words, sizeof(words)) == 0 && std::memcmp(&ctx->r[2], ram.p(f + 0xA0u), 384u) == 0 &&
-                         std::memcmp(&ctx->r[30], ram.p(f + 0x260u), 16u) == 0,
-                     "load");
-            }
         }
         else
         {

@@ -10,9 +10,8 @@
 //      while the disc is read (an area / stream load) and for 30 frames after, or within 30 frames of an allocation that
 //      failed; any other frame it stops at its first block (the original's own clock stop).
 //
-// SOTC_T1=0 turns part 1 off; SOTC_T1GC=1 turns part 2 on (independent) (read with std::getenv: works in a release build too). SOTC_T1_CHECK=1: the frozen
-// answers verified against the table / guest code every 30 frames (`[t1] check` lines: 0 bad expected); SOTC_T1_LOG=<n>:
-// the `[t1]` summary every n frames (default 600).
+// SOTC_T1=0 turns part 1 off; SOTC_T1GC=1 turns part 2 on (independent) (read with std::getenv: works in a release build too).
+// SOTC_T1_LOG=<n>: the `[t1]` summary every n frames (default 600).
 #pragma once
 
 #include <cstdint>

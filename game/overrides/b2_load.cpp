@@ -37,9 +37,8 @@
 // leaves ctx->pc on one of the generated function's resume labels with the registers it expects, and the thread goes
 // on as generated code until its next wake.
 //
-// SOTC_B2LOAD_CHECK=1: the executor audit (shared with B1), the loop's kept registers checked every job, the per-thread
-// work counters (SOTC_B2_COUNT=1 alone: the counters without the carrier, for the off runs). SOTC_B2_LOG=<frames>
-// (default 600 when on or checking): `[b2load]` lines. SOTC_B2_WATCHDOG=<s> (default 10 with the check): B1b's [b1dog].
+// SOTC_B2_COUNT=1: the per-thread work counters (also without the carrier, for the off runs). SOTC_B2_LOG=<frames>
+// (default 600 when on or counting): `[b2load]` lines. SOTC_B2_WATCHDOG=<s> (default 0: off): B1b's [b1dog].
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -67,11 +66,11 @@ namespace b2load
                            kLoadAdpcm = 0x0115C1A8u, kLoadDirect = 0x0115B978u, kSetSpecialFs = 0x0115C298u;
         constexpr uint32_t kIosSendMsg = 0x001B0FC0u, kIosRecvMsg = 0x001B1138u, kCdRead = 0x001E05F8u, kCdSync = 0x00117798u, kSignalSema = 0x00107000u;
 
-        bool g_check = false, g_count = false;
+        bool g_count = false;
         uint32_t g_log = 0u;
         struct Stats
         {
-            uint64_t bodies = 0, jobs = 0, cancelled = 0, byType[16] = {}, regsBad = 0, unwound = 0, sleeps = 0, badType = 0;
+            uint64_t bodies = 0, jobs = 0, cancelled = 0, byType[16] = {}, unwound = 0, sleeps = 0, badType = 0;
         } g_stats;
         // The per-thread work counters (guest thread id & 31): iosSendMsg, iosRecvMsg, sceCdRead, sceCdSync, SignalSema calls
         // (the loader thread signals its queue's lock once a job: its job count with the switch off too).
@@ -279,15 +278,6 @@ namespace b2load
             {
             wake:
                 // 0x115e5a8: v0 = 0x1190000; s2 = *0x118fe34
-                if (g_check)
-                {
-                    const uint32_t r3 = R(s3), r4 = R(s4), r5 = R(s5), r6 = R(s6), r7 = R(s7), r30 = R(fp);
-                    if (r3 != 0x01160000u || r4 != 0x01220000u || r5 != 0x001E0000u || r6 != 0x001E0000u || r7 != 0x01220000u || r30 != 0x01220000u)
-                    {
-                        if (++g_stats.regsBad <= 4u)
-                            std::fprintf(stderr, "[b2load] the loop's registers changed: s3 %08x s4 %08x s5 %08x s6 %08x s7 %08x fp %08x\n", r3, r4, r5, r6, r7, r30);
-                    }
-                }
                 LUI(v0, 0x0119u);
                 LW(s2, v0, -0x1CC);
             job:
@@ -821,12 +811,8 @@ namespace b2load
         if (!runtime.hasFunction(kThreadEntry) || !runtime.hasFunction(kLoadSegmentIndex))
             return;
         g_rt = &runtime;
-        const char *c = ps2_diag::env("SOTC_B2LOAD_CHECK");
-        g_check = c && std::atoi(c) != 0;
-        if (g_check)
-            g_ps2xB1Check = 1u; // the executor audit and the carrier time (shared with B1's check)
         const char *k = ps2_diag::env("SOTC_B2_COUNT");
-        g_count = g_check || (k && std::atoi(k) != 0);
+        g_count = k && std::atoi(k) != 0;
         const char *l = ps2_diag::env("SOTC_B2_LOG");
         const char *on = std::getenv("SOTC_B2LOAD");
         g_log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((g_count || (on && on[0] >= '1' && on[0] <= '3')) ? 600u : 0u);
@@ -852,12 +838,12 @@ namespace b2load
         runtime.eeScheduler().addHostCarry(kThreadEntry, kWakePc, body, &g_ps2xB2Carry, &g_eeB2);
         {
             const char *w = ps2_diag::env("SOTC_B2_WATCHDOG");
-            const int seconds = w ? std::atoi(w) : (g_check ? 10 : 0);
+            const int seconds = w ? std::atoi(w) : 0;
             if (seconds > 0)
                 runtime.eeScheduler().startB1Watchdog(static_cast<unsigned>(seconds));
         }
-        if (g_check || g_log)
-            std::fprintf(stderr, "[b2load] installed: check %d count %d log %u\n", g_check ? 1 : 0, g_count ? 1 : 0, g_log);
+        if (g_log)
+            std::fprintf(stderr, "[b2load] installed: count %d log %u\n", g_count ? 1 : 0, g_log);
     }
 
     // Once a frame (sotc_native's endFrame, after the switches are set for the next frame).
@@ -878,15 +864,14 @@ namespace b2load
         std::fprintf(stderr,
                      "[b2load] frame %llu: on %u | bodies %llu jobs %llu (+%llu) cancelled %llu sleeps %llu bad type %llu | by type%s | claims %llu "
                      "resumes %.2f yields cp %.2f park %.2f a frame | in-place waits %llu (+%llu) handed back %llu | hand-backs switch %llu unwind %llu "
-                     "throw %llu stop %llu | check %d: audit %llu bad of %llu, regs bad %llu, carrier %.1f us a frame\n",
+                     "throw %llu stop %llu\n",
                      (unsigned long long)frame, g_ps2xB2Carry, (unsigned long long)s.bodies, (unsigned long long)s.jobs,
                      (unsigned long long)(s.jobs - q.jobs), (unsigned long long)s.cancelled, (unsigned long long)s.sleeps,
                      (unsigned long long)s.badType, types, (unsigned long long)b.claims, (b.resumes - p.resumes) / f,
                      (b.yieldCheckpoint - p.yieldCheckpoint) / f, (b.yieldLeave - p.yieldLeave) / f, (unsigned long long)g_eeB2Waits.inPlace,
                      (unsigned long long)(g_eeB2Waits.inPlace - g_lastWaits.inPlace), (unsigned long long)g_eeB2Waits.handedBack,
                      (unsigned long long)b.handBackSwitch, (unsigned long long)b.handBackUnwind, (unsigned long long)b.handBackThrow,
-                     (unsigned long long)b.handBackStop, g_check ? 1 : 0, (unsigned long long)g_eeB1.auditBad, (unsigned long long)g_eeB1.auditChecks,
-                     (unsigned long long)s.regsBad, (b.carrierUs - p.carrierUs) / f);
+                     (unsigned long long)b.handBackStop);
         if (g_count)
         {
             char line[900];

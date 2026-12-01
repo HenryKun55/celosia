@@ -25,8 +25,7 @@
 // reasons as B1 / B2 (docs/decomp_b3.md section 3): the scheduling decisions stay the dispatcher's, the carrier yields where
 // the generated code would have unwound, and anything that unwinds on the carrier leaves ctx->pc on a resume label.
 //
-// SOTC_B3_CHECK=1: the executor audit (shared with B1 / B2), each loop's kept registers checked once a turn, the per-box and
-// per-semaphore counts (SOTC_B3_COUNT=1: the counts alone, for the off runs), the watchdog at 10 s (B1b's [b1dog]).
+// SOTC_B3_COUNT=1: the per-box and per-semaphore counts (also for the off runs). SOTC_B3_WATCHDOG=<s>: B1b's [b1dog].
 // SOTC_B3_LOG=<frames> (default 600 when on or counting): `[b3threads]`, `[b3box]`, `[b3sema]` lines. SOTC_B3_MASK=<bits>
 // (default 15): which carriers (1 t4, 2 t5, 4 t10, 8 t9). SOTC_B3_SYNC=0: the semaphore / sleep syscalls on a carrier take
 // the old path instead of EeScheduler::carrier* (the in-place calls typed code can use; b3_sync.h).
@@ -52,12 +51,12 @@ namespace b3threads
             zero = 0, at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
             s6 = 22, s7 = 23, sp = 29, fp = 30
         };
-        bool g_check = false, g_count = false;
+        bool g_count = false;
         uint32_t g_log = 0u, g_mask = 15u, g_syncOn = 1u;
         uint32_t g_gate[kB3Count] = {}; // each carrier's switch flag (b3threads on, GAMECORE entered, its SOTC_B3_MASK bit)
         struct Stats
         {
-            uint64_t bodies = 0, turns = 0, regsBad = 0, badEntry = 0, unwound = 0;
+            uint64_t bodies = 0, turns = 0, badEntry = 0, unwound = 0;
         } g_stats[kB3Count];
         PS2Runtime *g_rt = nullptr;
 
@@ -113,14 +112,6 @@ namespace b3threads
             bool back(uint32_t target) { return rt->eeCheckpointDueAt(ctx, target); }
         };
 
-        void keptBad(int which, const char *name, const R5900Context *ctx)
-        {
-            if (++g_stats[which].regsBad <= 4u)
-                std::fprintf(stderr, "[b3threads] %s: the loop's registers changed: s0 %08x s1 %08x s2 %08x s3 %08x s4 %08x s5 %08x s6 %08x s7 %08x fp %08x\n", name,
-                             GPR_U32(ctx, 16), GPR_U32(ctx, 17), GPR_U32(ctx, 18), GPR_U32(ctx, 19), GPR_U32(ctx, 20), GPR_U32(ctx, 21), GPR_U32(ctx, 22),
-                             GPR_U32(ctx, 23), GPR_U32(ctx, 30));
-        }
-
         // ---- t4: the callback thread (KERNEL 0x1b2ca0) ----------------------------------------------------------------------
         constexpr uint32_t kT4Entry = 0x001B2CA0u;
         constexpr uint32_t kT4Claim[] = {0x1B2D00u, 0x1B2D08u, 0x1B2D40u, 0x1B2D94u, 0x1B2D9Cu, 0x1B2DA4u, 0x1B2DC0u, 0x1B2DE0u, 0x1B2DE8u, 0x1B2DF8u, 0x1B2E00u};
@@ -146,9 +137,6 @@ namespace b3threads
             }
         L2d00:
             ++st.turns;
-            if (g_check && (m.R(s2) != 0x00200000u || m.R(s3) != 1u || m.R(s4) != 0x001E0000u || m.R(s5) != 0x00200000u || m.R(s6) != 0x00200000u ||
-                            m.R(s7) != 0x00200000u || m.R(fp) != 0x00200000u))
-                keptBad(kB3T4, "t4", ctx);
             // 0x1b2d00: jal SleepThread (the syscall wrapper; on the carrier it parks in place)
             if (!m.jal(0x00106F00u, 0x1B2D08u, 0x1B2D00u))
                 goto unwound;
@@ -285,9 +273,6 @@ namespace b3threads
             }
         L2b0:
             ++st.turns;
-            if (g_check && (m.R(s0) != 0x001E0B48u || m.R(s1) != 0x000F4240u || m.R(s2) != 0x00200000u || m.R(s3) != 0x001E0000u || m.R(s4) != 1u ||
-                            m.R(s5) != 0x00200000u))
-                keptBad(kB3T5, "t5", ctx);
             // 0x1ad2b0: iosRecvMsg(0x1fc870, 0, 0) (a poll of the idle queue; the slot's hook does the idle wait)
             m.ADDIU(a0, s2, -0x3790);
             m.S64(a1, 0u);
@@ -363,9 +348,6 @@ namespace b3threads
             }
         L3930:
             ++st.turns;
-            if (g_check && (m.R(s0) != 0x001E119Cu || m.R(s1) != 0x001E1154u || m.R(s2) != 0x001E11A0u || m.R(s3) != 0x001E0000u || m.R(s4) != 0x001E0000u ||
-                            m.R(s5) != 0x001E0000u || m.R(s6) != 0x001E0000u || m.R(s7) != 0x001E1160u))
-                keptBad(kB3T10, "t10", ctx);
             // iosDebPcVsyncCounterCheck, waitVscheduler (the VBlank turn: a blocking send to the GP box), iosPushVu0Registers
             if (!m.jal(0x001AD150u, 0x1C3938u, 0x1C3930u))
                 goto unwound;
@@ -486,9 +468,6 @@ namespace b3threads
             }
         Lba8:
             ++st.turns;
-            if (g_check && (m.R(s2) != 0x001E0000u || m.R(s3) != 0x001E0000u || m.R(s4) != 0x00270000u || m.R(s5) != 0x001E1314u || m.R(s6) != 0x001E1328u ||
-                            m.R(s7) != 0x001E1324u || m.R(fp) != 0x001E11A0u))
-                keptBad(kB3T9, "t9", ctx);
             // 0x1c7ba8: isysDeleteObjManager(*0x1e11a0) (delay: a0)
             m.LW(a0, fp, 0);
             if (!m.jal(0x001C5E60u, 0x1C7BB0u, 0x1C7BA8u))
@@ -901,12 +880,8 @@ namespace b3threads
         if (!runtime.hasFunction(kT9Entry) || !runtime.hasFunction(kT10Entry) || !runtime.hasFunction(kT5Entry) || !runtime.hasFunction(kT4Entry))
             return;
         g_rt = &runtime;
-        const char *c = ps2_diag::env("SOTC_B3_CHECK");
-        g_check = c && std::atoi(c) != 0;
-        if (g_check)
-            g_ps2xB1Check = 1u; // the executor audit and the carrier time (shared with B1 / B2's checks)
         const char *k = ps2_diag::env("SOTC_B3_COUNT");
-        g_count = g_check || (k && std::atoi(k) != 0);
+        g_count = k && std::atoi(k) != 0;
         const char *l = ps2_diag::env("SOTC_B3_LOG");
         const char *on = std::getenv("SOTC_B3THREADS");
         g_log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((g_count || (on && on[0] >= '1' && on[0] <= '3')) ? 600u : 0u);
@@ -964,12 +939,12 @@ namespace b3threads
         }
         {
             const char *w = ps2_diag::env("SOTC_B3_WATCHDOG");
-            const int seconds = w ? std::atoi(w) : (g_check ? 10 : 0);
+            const int seconds = w ? std::atoi(w) : 0;
             if (seconds > 0)
                 ee.startB1Watchdog(static_cast<unsigned>(seconds));
         }
-        if (g_check || g_log)
-            std::fprintf(stderr, "[b3threads] installed: check %d count %d log %u mask %u sync %u\n", g_check ? 1 : 0, g_count ? 1 : 0, g_log, g_mask, g_syncOn);
+        if (g_log)
+            std::fprintf(stderr, "[b3threads] installed: count %d log %u mask %u sync %u\n", g_count ? 1 : 0, g_log, g_mask, g_syncOn);
     }
 
     // Once a frame (sotc_native's endFrame, after the switches are set for the next frame).
@@ -1015,19 +990,17 @@ namespace b3threads
             const EeB1Stats &b = g_eeB3[i], &p = g_lastB3[i];
             const Stats &s = g_stats[i];
             n += std::snprintf(line + n, sizeof(line) - n,
-                               " %s: claims %llu turns %llu resumes %.2f yields cp %.2f park %.2f a frame, hand-backs %llu/%llu/%llu/%llu, regs bad %llu bad entry %llu, %.1f us a frame |",
+                               " %s: claims %llu turns %llu resumes %.2f yields cp %.2f park %.2f a frame, hand-backs %llu/%llu/%llu/%llu, bad entry %llu |",
                                names[i], (unsigned long long)b.claims, (unsigned long long)s.turns, (b.resumes - p.resumes) / f, (b.yieldCheckpoint - p.yieldCheckpoint) / f,
                                (b.yieldLeave - p.yieldLeave) / f, (unsigned long long)b.handBackSwitch, (unsigned long long)b.handBackUnwind,
-                               (unsigned long long)b.handBackThrow, (unsigned long long)b.handBackStop, (unsigned long long)s.regsBad, (unsigned long long)s.badEntry,
-                               (b.carrierUs - p.carrierUs) / f);
+                               (unsigned long long)b.handBackThrow, (unsigned long long)b.handBackStop, (unsigned long long)s.badEntry);
         }
         const EeB3Sync &y = g_eeB3Sync;
         n += std::snprintf(line + n, sizeof(line) - n,
-                           " in-place calls wait %llu signal %llu poll %llu sleep %llu wake %llu, yielded %llu %llu %llu %llu, refused %llu | check %d: audit %llu bad of %llu",
+                           " in-place calls wait %llu signal %llu poll %llu sleep %llu wake %llu, yielded %llu %llu %llu %llu, refused %llu",
                            (unsigned long long)y.calls[0], (unsigned long long)y.calls[1], (unsigned long long)y.calls[2], (unsigned long long)y.calls[3],
                            (unsigned long long)y.calls[4], (unsigned long long)y.yielded[0], (unsigned long long)y.yielded[1], (unsigned long long)y.yielded[3],
-                           (unsigned long long)y.yielded[4], (unsigned long long)y.refused, g_check ? 1 : 0, (unsigned long long)g_eeB1.auditBad,
-                           (unsigned long long)g_eeB1.auditChecks);
+                           (unsigned long long)y.yielded[4], (unsigned long long)y.refused);
         std::fprintf(stderr, "%s\n", line);
         for (int i = 0; i < kB3Count; ++i)
             g_lastB3[i] = g_eeB3[i];

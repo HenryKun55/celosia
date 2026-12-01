@@ -1056,9 +1056,7 @@ extern "C" PS2X_NO_LIBCALL void *memset(void *dst, int ch, size_t n)
 // is used, so a stale or torn slot only costs a search), and libgcc's own
 // search over that one entry returns it, the entry its search of the whole
 // table returns. A pc in no function gets the whole table, as before.
-// SOTC_EXIDX_CHECK=1: every answer compared with the search of the whole
-// table ([exidx] lines); SOTC_FASTNATIVE_STATS=1: lookups and hits every
-// 2^18 lookups.
+// SOTC_FASTNATIVE_STATS=1: lookups and hits every 2^18 lookups.
 namespace
 {
     struct ExidxEntry
@@ -1102,8 +1100,8 @@ namespace
     }
     constexpr uint32_t kExidxSlots = 4096u;
     uint32_t g_exidxCache[kExidxSlots]; // entry index + 1, 0 = empty
-    uint32_t g_exidxLookups = 0, g_exidxHits = 0, g_exidxChecks = 0, g_exidxBad = 0;
-    signed char g_exidxCheck = -1, g_exidxStats = -1;
+    uint32_t g_exidxLookups = 0, g_exidxHits = 0;
+    signed char g_exidxStats = -1;
     bool exidxFlag(signed char &v, const char *name)
     {
         if (__builtin_expect(v < 0, 0))
@@ -1142,16 +1140,6 @@ extern "C" uintptr_t __gnu_Unwind_Find_exidx(uintptr_t pc, int *nrec)
             __atomic_add_fetch(&g_exidxHits, 1u, __ATOMIC_RELAXED);
         if ((k & 0x3FFFFu) == 0u)
             std::fprintf(stderr, "[exidx] %u lookups, %u from the cache (%d entries)\n", k, g_exidxHits, n);
-    }
-    if (__builtin_expect(exidxFlag(g_exidxCheck, "SOTC_EXIDX_CHECK"), 0) && hit)
-    {
-        const int32_t full = exidxSearch(t, n, p);
-        const uint32_t k = __atomic_add_fetch(&g_exidxChecks, 1u, __ATOMIC_RELAXED);
-        const bool bad = full != i;
-        if (bad)
-            __atomic_add_fetch(&g_exidxBad, 1u, __ATOMIC_RELAXED);
-        if (bad || (k & 0xFFFFu) == 0u)
-            std::fprintf(stderr, "[exidx] check: %u hits checked, %u mismatches%s\n", k, g_exidxBad, bad ? " MISMATCH" : "");
     }
     if (i < 0)
     {

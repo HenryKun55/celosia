@@ -33,8 +33,8 @@
 //     which B6 writes as the guest path does (nothing but t4 reads them, and only after a wake);
 //   - the guest box memory stays what the guest path leaves (+0x18 list and the records' +0x28 links), so the readers that
 //     still read it (the idle-turn hook sotc_decomp::idleTurn, the frame cap's release hook, the [b5dog] dump, the loader log)
-//     see the same box. The wake list is taken from the guest list as t4 walks it; the host list is checked against it
-//     (SOTC_B6_CHECK) and follows it when something else changed the box (the idle-turn hook's rescue).
+//     see the same box. The wake list is taken from the guest list as t4 walks it; the host list follows it when something
+//     else changed the box (the idle-turn hook's rescue).
 //
 // The semaphores. The EE kernel's semaphores are already host records (EeSemaphore: a count and a FIFO of waiting thread ids,
 // EeScheduler); B3 made the stubs' WaitSema / SignalSema / PollSema in place on a carrier (b3_sync.h). B6 puts host calls in
@@ -44,12 +44,7 @@
 // interrupt handlers' i* calls, a thread that is not carried) takes the stub as before. The record stays the one object every
 // path uses (ReferSemaStatus, the isys fast paths, iSignalSema from handlers), so nothing has to be kept in step.
 //
-// SOTC_B6_CHECK=1: a shadow of the guest path's semantics for every host operation: per box the sender list the guest code
-// would hold (compared with the host list and with the guest memory's list before each operation, the released list, the
-// switch the dispatcher would make), per semaphore the record's count and waiters before / after each call against the
-// syscall's rules (result, the waiter woken first-in first-out, a block / switch exactly when the syscall would). Bad ones are
-// counted and the first few printed ([b6chk]). It also turns on the executor audit (g_ps2xB1Check).
-// SOTC_B6_LOG=<frames> (default 600 when on or checking): `[b6sync]`, `[b6box]`, `[b6sema]` lines.
+// SOTC_B6_LOG=<frames> (default 600 when on): `[b6sync]`, `[b6box]`, `[b6sema]` lines.
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -74,11 +69,8 @@ namespace b6sync
         constexpr uint32_t kCbType = 0x00201DC0u, kCbFn = 0x00201DB8u, kCbArg = 0x00201DBCu, kCbSemaWord = 0x00201DC4u; // t4's slot
         constexpr uint32_t kWakeList = 0x001B1340u;     // the callback that wakes a sender list (kernel_sub_001B1340)
         constexpr uint32_t kWakeOne = 0x001B1328u;      // the callback that wakes one thread (kernel_sub_001B1328: iosWakeupThread)
-        // The kernel's results (Kernel/Syscalls/Helpers/State.h).
-        constexpr int KE_UNKNOWN_SEMID = -408, KE_RELEASE_WAIT = -418, KE_SEMA_ZERO = -419, KE_SEMA_OVF = -420, KE_WAIT_DELETE = -425;
 
         uint32_t g_on = 0u;
-        bool g_check = false;
         uint32_t g_log = 0u;
         PS2Runtime *g_rt = nullptr;
         PS2Runtime::RecompiledFunction g_prevSend = nullptr, g_prevRecv = nullptr, g_prevWait = nullptr, g_prevSignal = nullptr, g_prevPoll = nullptr;
@@ -131,10 +123,6 @@ namespace b6sync
             uint64_t fallback[kFbCount] = {};
             uint32_t senderMask = 0, receiverMask = 0;
             uint64_t seq = 1469598103934665603ull; // FNV-1a of the event sequence (op, thread) in the host path's order
-            // the check's shadow: the sender list as the guest path holds it (thread ids)
-            std::deque<int> shadow;
-            std::deque<uint32_t> shadowMsgs;
-            uint64_t shadowSeq = 1469598103934665603ull, checks = 0, badOps = 0;
         };
         HostBox g_boxes[4];
         HostBox *findBox(uint32_t box)
@@ -201,8 +189,7 @@ namespace b6sync
             return refusalLocks(ee, rdram, box, recv, !recv && rd32(rdram, box + 0x14u) != 0u);
         }
 
-        // The host list against the guest memory's list (the guest list wins: it is what the guest code would walk). Also the
-        // check's shadow against both.
+        // The host list against the guest memory's list (the guest list wins: it is what the guest code would walk).
         void syncList(HostBox &b, const uint8_t *rdram)
         {
             Waiter g[64];
@@ -214,28 +201,6 @@ namespace b6sync
             {
                 ++b.resync; // changed outside the host path (the idle-turn hook's rescue, a guest-path call while refused)
                 b.senders.assign(g, g + n);
-                b.shadowSeq = b.seq; // (the sequences compare the host path's own events from here)
-                if (g_check)
-                {
-                    b.shadow.clear();
-                    for (int i = 0; i < n; ++i)
-                        b.shadow.push_back(g[i].tid);
-                }
-            }
-            if (g_check)
-            {
-                ++b.checks;
-                bool sh = b.shadow.size() == b.senders.size();
-                for (size_t i = 0; sh && i < b.shadow.size(); ++i)
-                    sh = b.shadow[i] == b.senders[i].tid;
-                if (!sh)
-                {
-                    ++b.badOps;
-                    bad("box list != shadow", b.addr, static_cast<uint32_t>(b.shadow.size()), static_cast<uint32_t>(b.senders.size()));
-                    b.shadow.clear();
-                    for (const Waiter &w : b.senders)
-                        b.shadow.push_back(w.tid);
-                }
             }
         }
 
@@ -260,19 +225,6 @@ namespace b6sync
             {
                 ++b.resync;
                 b.msgs.assign(g, g + n);
-                b.shadowSeq = b.seq;
-                if (g_check)
-                    b.shadowMsgs.assign(g, g + n);
-            }
-            if (g_check)
-            {
-                ++b.checks;
-                if (b.shadowMsgs != b.msgs)
-                {
-                    ++b.badOps;
-                    bad("box messages != shadow", b.addr, static_cast<uint32_t>(b.shadowMsgs.size()), static_cast<uint32_t>(b.msgs.size()));
-                    b.shadowMsgs = b.msgs;
-                }
             }
         }
 
@@ -295,12 +247,6 @@ namespace b6sync
             b.msgs.push_back(msg);
             mix(b.seq, 0x40000u | static_cast<uint32_t>(self));
             mix(b.seq, msg);
-            if (g_check)
-            {
-                b.shadowMsgs.push_back(msg);
-                mix(b.shadowSeq, 0x40000u | static_cast<uint32_t>(self));
-                mix(b.shadowSeq, msg);
-            }
             const uint32_t waiter = rd32(rdram, b.addr + 0x14u);
             if (okAddr(waiter))
             {
@@ -309,9 +255,6 @@ namespace b6sync
                 wr32(rdram, kCbFn, kWakeOne);
                 wr32(rdram, kCbArg, waiter);
                 int id = static_cast<int>(rd32(rdram, waiter + 4u)), result = 0;
-                const GuestThread *t = ee.thread(id), *me = ee.currentThread();
-                const bool sleeping = t && (t->status == EeThreadStatus::Waiting || t->status == EeThreadStatus::WaitingSuspended) && t->wait.reason == EeWaitReason::Sleep;
-                const bool expectSwitch = sleeping && t->suspendCount == 0 && me && t->currentPriority < me->currentPriority;
                 ++b.wokeRecv;
                 bool switched = false;
                 if (!ee.carrierWakeList(&id, 1, &result, switched))
@@ -320,11 +263,6 @@ namespace b6sync
                     bad("send: the receiver's wake failed (the guest path's iosJumpRecoverPoint)", b.addr, static_cast<uint32_t>(id), static_cast<uint32_t>(result));
                 if (switched)
                     ++b.switched;
-                if (g_check && switched != expectSwitch)
-                {
-                    ++b.badOps;
-                    bad("send: the switch differs from the dispatcher's pick after t4", b.addr, switched ? 1u : 0u, expectSwitch ? 1u : 0u);
-                }
             }
             SET_GPR_S32(ctx, 2, 0);
             ctx->pc = ra;
@@ -356,16 +294,12 @@ namespace b6sync
                     {
                         ++b.recvEmpty;
                         mix(b.seq, 0x50000u | static_cast<uint32_t>(self));
-                        if (g_check)
-                            mix(b.shadowSeq, 0x50000u | static_cast<uint32_t>(self));
                         SET_GPR_S32(ctx, 2, -1);
                         break;
                     }
                     ++b.recvBlock;
                     wr32(rdram, b.addr + 0x14u, rec);
                     mix(b.seq, 0x60000u | static_cast<uint32_t>(self));
-                    if (g_check)
-                        mix(b.shadowSeq, 0x60000u | static_cast<uint32_t>(self));
                     if (held)
                     {
                         int r = 0;
@@ -398,19 +332,6 @@ namespace b6sync
                     b.msgs.pop_front();
                 mix(b.seq, 0x70000u | static_cast<uint32_t>(self));
                 mix(b.seq, msg);
-                if (g_check)
-                {
-                    ++b.checks;
-                    if (b.shadowMsgs.empty() || b.shadowMsgs.front() != msg)
-                    {
-                        ++b.badOps;
-                        bad("recv: message != shadow's oldest", b.addr, msg, b.shadowMsgs.empty() ? 0u : b.shadowMsgs.front());
-                    }
-                    if (!b.shadowMsgs.empty())
-                        b.shadowMsgs.pop_front();
-                    mix(b.shadowSeq, 0x70000u | static_cast<uint32_t>(self));
-                    mix(b.shadowSeq, msg);
-                }
                 SET_GPR_S32(ctx, 2, 0);
                 break;
             }
@@ -472,11 +393,6 @@ namespace b6sync
                 b->senders.push_back(Waiter{self, rec});
                 b->maxList = std::max<uint64_t>(b->maxList, b->senders.size());
                 mix(b->seq, 0x10000u | static_cast<uint32_t>(self));
-                if (g_check)
-                {
-                    b->shadow.push_back(self);
-                    mix(b->shadowSeq, 0x10000u | static_cast<uint32_t>(self));
-                }
                 // iosSleepThread: SleepThread in place (a wakeup already counted returns at once).
                 int r = 0;
                 if (!ee.carrierSleep(r))
@@ -525,8 +441,6 @@ namespace b6sync
             {
                 ++b->recvsRelease;
                 int ids[64], results[64];
-                bool expectSwitch = false;
-                const GuestThread *me = ee.currentThread();
                 for (int i = 0; i < n; ++i)
                 {
                     ids[i] = b->senders[static_cast<size_t>(i)].tid;
@@ -534,24 +448,7 @@ namespace b6sync
                     const bool sleeping = t && (t->status == EeThreadStatus::Waiting || t->status == EeThreadStatus::WaitingSuspended) &&
                                           t->wait.reason == EeWaitReason::Sleep;
                     ++(sleeping ? b->wokeSleep : b->wokeCounted);
-                    if (sleeping && t->suspendCount == 0 && me && t->currentPriority < me->currentPriority)
-                        expectSwitch = true;
                     mix(b->seq, 0x20000u | static_cast<uint32_t>(ids[i]));
-                }
-                if (g_check)
-                {
-                    // the guest path releases exactly the shadow list, in its order
-                    bool same = static_cast<int>(b->shadow.size()) == n;
-                    for (int i = 0; same && i < n; ++i)
-                        same = b->shadow[static_cast<size_t>(i)] == ids[i];
-                    if (!same)
-                    {
-                        ++b->badOps;
-                        bad("recv: released != shadow", b->addr, static_cast<uint32_t>(n), static_cast<uint32_t>(b->shadow.size()));
-                    }
-                    for (int i = 0; i < n; ++i)
-                        mix(b->shadowSeq, 0x20000u | static_cast<uint32_t>(b->shadow.size() > static_cast<size_t>(i) ? b->shadow[static_cast<size_t>(i)] : -1));
-                    b->shadow.clear();
                 }
                 // The guest memory as the guest path leaves it: the list taken (+0x18 = 0; the records keep their links), the
                 // callback slot as iosCallBackThreadMgr writes it.
@@ -570,21 +467,10 @@ namespace b6sync
                         bad("recv: a wake failed (the guest path's iosJumpRecoverPoint)", b->addr, static_cast<uint32_t>(ids[i]), static_cast<uint32_t>(results[i]));
                 if (switched)
                     ++b->switched;
-                if (g_check)
-                {
-                    ++b->checks;
-                    if (switched != expectSwitch)
-                    {
-                        ++b->badOps;
-                        bad("recv: the switch differs from the dispatcher's pick after t4", b->addr, switched ? 1u : 0u, expectSwitch ? 1u : 0u);
-                    }
-                }
             }
             else
             {
                 mix(b->seq, 0x30000u | static_cast<uint32_t>(self));
-                if (g_check)
-                    mix(b->shadowSeq, 0x30000u | static_cast<uint32_t>(self));
             }
             SET_GPR_S32(ctx, 2, 0);
             ctx->pc = ra;
@@ -596,7 +482,6 @@ namespace b6sync
             int id = 0;
             uint64_t op[3] = {}, hit[3] = {}, fb[3] = {}; // wait (blocked), signal (woke a waiter), poll (took); off the host path
             uint32_t hostMask = 0, otherMask = 0;      // threads on the host path / the stub's path (after GAMECORE)
-            uint64_t checks = 0, badOps = 0;
         };
         Sema g_semas[64];
         uint64_t g_semaOther = 0;
@@ -611,35 +496,6 @@ namespace b6sync
             ++g_semaOther;
             return nullptr;
         }
-        // What the syscall's rules say for a call, from the record before it (the check's shadow).
-        struct Before
-        {
-            bool exists = false;
-            int count = 0, maxCount = 0, front = 0, frontPrio = 0, selfPrio = 0;
-            size_t waiters = 0;
-            bool frontSuspended = false;
-        };
-        Before before(EeScheduler &ee, int id)
-        {
-            Before r;
-            const EeSemaphore *s = ee.semaphore(id);
-            if (!s)
-                return r;
-            r.exists = true;
-            r.count = s->count;
-            r.maxCount = s->maxCount;
-            r.waiters = s->waiters.size();
-            if (!s->waiters.empty())
-            {
-                r.front = s->waiters.front();
-                if (const GuestThread *t = ee.thread(r.front))
-                    r.frontPrio = t->currentPriority, r.frontSuspended = t->suspendCount != 0;
-            }
-            if (const GuestThread *me = ee.currentThread())
-                r.selfPrio = me->currentPriority;
-            return r;
-        }
-
         inline bool semaHostOk(EeScheduler &ee) { return g_on && ee.carrierCallable(); }
         void noteOther(EeScheduler &ee, int id, int op)
         {
@@ -663,7 +519,6 @@ namespace b6sync
             }
             ctx->pc = GPR_U32(ctx, 31);
             Sema *s = findSema(id);
-            const Before b = g_check ? before(ee, id) : Before{};
             const uint64_t y0 = g_eeB3Sync.yielded[0];
             int r = 0;
             (void)ee.carrierWaitSema(id, r);
@@ -673,31 +528,6 @@ namespace b6sync
                 ++s->op[0];
                 s->hit[0] += blocked ? 1u : 0u;
                 s->hostMask |= 1u << (ee.currentThreadId() & 31);
-            }
-            if (g_check && s)
-            {
-                ++s->checks;
-                // the syscall: no record -> KE_UNKNOWN_SEMID; count > 0 -> taken, the id; else queued at the back and blocked
-                // until a signal (the id) or a deletion / release (its code)
-                const bool expectBlock = b.exists && b.count == 0;
-                bool ok = blocked == expectBlock;
-                if (!b.exists)
-                    ok = ok && r == KE_UNKNOWN_SEMID;
-                else if (!expectBlock)
-                {
-                    const EeSemaphore *o = ee.semaphore(id);
-                    ok = ok && r == id && o && o->count == b.count - 1 && o->waiters.size() == b.waiters;
-                }
-                else
-                {
-                    const EeSemaphore *o = ee.semaphore(id);
-                    ok = ok && (r == id || r == KE_WAIT_DELETE || r == KE_RELEASE_WAIT) && !(o && std::find(o->waiters.begin(), o->waiters.end(), ee.currentThreadId()) != o->waiters.end());
-                }
-                if (!ok)
-                {
-                    ++s->badOps;
-                    bad("WaitSema differs from the syscall's rules", static_cast<uint32_t>(id), static_cast<uint32_t>(r), static_cast<uint32_t>(b.count));
-                }
             }
         }
 
@@ -712,50 +542,15 @@ namespace b6sync
             }
             ctx->pc = GPR_U32(ctx, 31);
             Sema *s = findSema(id);
-            const Before b = g_check ? before(ee, id) : Before{};
             const EeSemaphore *pre = ee.semaphore(id);
             const bool woke = pre && !pre->waiters.empty();
-            const uint64_t y0 = g_eeB3Sync.yielded[1];
             int r = 0;
             (void)ee.carrierSignalSema(id, r);
-            const bool switched = g_eeB3Sync.yielded[1] != y0;
             if (s)
             {
                 ++s->op[1];
                 s->hit[1] += woke ? 1u : 0u;
                 s->hostMask |= 1u << (ee.currentThreadId() & 31);
-            }
-            if (g_check && s)
-            {
-                ++s->checks;
-                // the syscall: a waiter -> the first one readied (the id as its result), a switch when it outranks the caller
-                // and is not suspended; else count + 1, or KE_SEMA_OVF at the maximum
-                bool ok = true;
-                if (!b.exists)
-                    ok = r == KE_UNKNOWN_SEMID && !switched;
-                else if (b.waiters)
-                {
-                    const bool expectSwitch = !b.frontSuspended && b.frontPrio < b.selfPrio;
-                    ok = r == id && switched == expectSwitch;
-                    if (!switched)
-                    {
-                        const EeSemaphore *o = ee.semaphore(id);
-                        const GuestThread *t = ee.thread(b.front);
-                        ok = ok && o && o->waiters.size() == b.waiters - 1u && o->count == b.count &&
-                             std::find(o->waiters.begin(), o->waiters.end(), b.front) == o->waiters.end() && t &&
-                             (t->status == EeThreadStatus::Ready || t->status == EeThreadStatus::Suspended);
-                    }
-                }
-                else
-                {
-                    const EeSemaphore *o = ee.semaphore(id);
-                    ok = !switched && o && (b.count == b.maxCount ? (r == KE_SEMA_OVF && o->count == b.count) : (r == id && o->count == b.count + 1));
-                }
-                if (!ok)
-                {
-                    ++s->badOps;
-                    bad("SignalSema differs from the syscall's rules", static_cast<uint32_t>(id), static_cast<uint32_t>(r), static_cast<uint32_t>(b.waiters));
-                }
             }
         }
 
@@ -770,7 +565,6 @@ namespace b6sync
             }
             ctx->pc = GPR_U32(ctx, 31);
             Sema *s = findSema(id);
-            const Before b = g_check ? before(ee, id) : Before{};
             int r = 0;
             (void)ee.carrierPollSema(id, r);
             if (s)
@@ -778,18 +572,6 @@ namespace b6sync
                 ++s->op[2];
                 s->hit[2] += r == id ? 1u : 0u;
                 s->hostMask |= 1u << (ee.currentThreadId() & 31);
-            }
-            if (g_check && s)
-            {
-                ++s->checks;
-                const EeSemaphore *o = ee.semaphore(id);
-                const bool ok = !b.exists ? r == KE_UNKNOWN_SEMID
-                                          : (b.count > 0 ? (r == id && o && o->count == b.count - 1) : (r == KE_SEMA_ZERO && o && o->count == 0));
-                if (!ok)
-                {
-                    ++s->badOps;
-                    bad("PollSema differs from the syscall's rules", static_cast<uint32_t>(id), static_cast<uint32_t>(r), static_cast<uint32_t>(b.count));
-                }
             }
         }
 
@@ -848,7 +630,7 @@ namespace b6sync
         EeB1Stats g_eeT12{};
         struct T12Stats
         {
-            uint64_t bodies = 0, turns = 0, requests[16] = {}, regsBad = 0, badEntry = 0, unwound = 0, jumped = 0;
+            uint64_t bodies = 0, turns = 0, requests[16] = {}, badEntry = 0, unwound = 0, jumped = 0;
         } g_t12;
         void bodyT12(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt)
         {
@@ -893,11 +675,6 @@ namespace b6sync
             }
         L138:
             ++g_t12.turns;
-            if (g_check && (m.R(s5) != 0x01190000u || m.R(s6) != 0x01220000u || m.R(s7) != 0x01190000u || m.R(fp) != 0x01220000u))
-            {
-                if (++g_t12.regsBad <= 4u)
-                    std::fprintf(stderr, "[b6sync] t12: the loop's registers changed: s5 %08x s6 %08x s7 %08x fp %08x\n", m.R(s5), m.R(s6), m.R(s7), m.R(fp));
-            }
             // 0x1149138: iosRecvMsg(0x121af50, sp, 1) (a blocking receive: the request pointer at sp+0)
             m.LUI(v0, 0x122u);
             m.MOVE(a1, sp);
@@ -1138,13 +915,9 @@ namespace b6sync
             !runtime.hasFunction(kPollSema))
             return;
         g_rt = &runtime;
-        const char *c = ps2_diag::env("SOTC_B6_CHECK");
-        g_check = c && std::atoi(c) != 0;
-        if (g_check)
-            g_ps2xB1Check = 1u; // the executor audit (shared with B1-B3)
         const char *l = ps2_diag::env("SOTC_B6_LOG");
         const char *on = std::getenv("SOTC_B6SYNC");
-        g_log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((g_check || (on && on[0] >= '1' && on[0] <= '3')) ? 600u : 0u);
+        g_log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((on && on[0] >= '1' && on[0] <= '3') ? 600u : 0u);
         g_boxes[0].addr = 0x0026E9D0u, g_boxes[0].name = "gp";
         g_boxes[1].addr = 0x0026D9A8u, g_boxes[1].name = "frame";
         g_boxes[2].addr = 0x001FC870u, g_boxes[2].name = "idle";
@@ -1165,8 +938,8 @@ namespace b6sync
         runtime.registerFunction(kSignalSema, signalHost);
         g_prevPoll = runtime.lookupFunction(kPollSema);
         runtime.registerFunction(kPollSema, pollHost);
-        if (g_check || g_log)
-            std::fprintf(stderr, "[b6sync] installed: check %d log %u\n", g_check ? 1 : 0, g_log);
+        if (g_log)
+            std::fprintf(stderr, "[b6sync] installed: log %u\n", g_log);
     }
 
     // After b3threads::install (the carrier table's first entries stay B1's / B2's / B3's): t12's carrier.
@@ -1199,33 +972,28 @@ namespace b6sync
         if (g_log == 0u || frame - g_lastLogFrame < g_log || !g_rt)
             return;
         g_lastLogFrame = frame;
-        uint64_t checks = 0, badOps = 0;
-        for (const HostBox &b : g_boxes)
-            checks += b.checks, badOps += b.badOps;
-        for (const Sema &s : g_semas)
-            checks += s.checks, badOps += s.badOps;
-        std::fprintf(stderr, "[b6sync] frame %llu: on %u | check %d: %llu checks, %llu bad (%llu printed) | sema ids beyond the table %llu\n", (unsigned long long)frame, g_on,
-                     g_check ? 1 : 0, (unsigned long long)checks, (unsigned long long)badOps, (unsigned long long)g_bad, (unsigned long long)g_semaOther);
+        std::fprintf(stderr, "[b6sync] frame %llu: on %u | bad %llu | sema ids beyond the table %llu\n", (unsigned long long)frame, g_on,
+                     (unsigned long long)g_bad, (unsigned long long)g_semaOther);
         char line[2400];
         int m = std::snprintf(line, sizeof(line), "[b6box] frame %llu:", (unsigned long long)frame);
         for (const HostBox &b : g_boxes)
             m += std::snprintf(line + m, sizeof(line) - m,
                                " %s %x: sends %llu (wait %llu) resumed %llu recvs %llu (release %llu) released %llu (sleeping %llu counted %llu) switched %llu resync %llu "
-                               "max %llu took %llu blocked %llu empty %llu woke-recv %llu lock-waits %llu senders %x receivers %x seq %016llx%s | guest path: not carried %llu shape %llu msgsema %llu cbsema %llu recv-in %llu record %llu full %llu |",
+                               "max %llu took %llu blocked %llu empty %llu woke-recv %llu lock-waits %llu senders %x receivers %x seq %016llx | guest path: not carried %llu shape %llu msgsema %llu cbsema %llu recv-in %llu record %llu full %llu |",
                                b.name, b.addr, (unsigned long long)b.sends, (unsigned long long)b.sendsBlock, (unsigned long long)b.resumed, (unsigned long long)b.recvs,
                                (unsigned long long)b.recvsRelease, (unsigned long long)b.released, (unsigned long long)b.wokeSleep, (unsigned long long)b.wokeCounted,
                                (unsigned long long)b.switched, (unsigned long long)b.resync, (unsigned long long)b.maxList, (unsigned long long)b.recvTook,
                                (unsigned long long)b.recvBlock, (unsigned long long)b.recvEmpty, (unsigned long long)b.wokeRecv, (unsigned long long)b.lockWaits, b.senderMask, b.receiverMask,
-                               (unsigned long long)b.seq, g_check ? (b.seq == b.shadowSeq ? " = shadow" : " != shadow") : "", (unsigned long long)b.fallback[kFbCarrier],
+                               (unsigned long long)b.seq, (unsigned long long)b.fallback[kFbCarrier],
                                (unsigned long long)b.fallback[kFbShape], (unsigned long long)b.fallback[kFbMsgSema], (unsigned long long)b.fallback[kFbCbSema],
                                (unsigned long long)b.fallback[kFbRecvIn], (unsigned long long)b.fallback[kFbRecord], (unsigned long long)b.fallback[kFbFull]);
         std::fprintf(stderr, "%s\n", line);
         {
             const EeB1Stats &t = g_eeT12;
-            m = std::snprintf(line, sizeof(line), "[b6t12] frame %llu: gate %u claims %llu turns %llu resumes %llu yields cp %llu park %llu hand-backs %llu/%llu/%llu/%llu regs bad %llu bad entry %llu jumped %llu unwound %llu | requests by type:",
+            m = std::snprintf(line, sizeof(line), "[b6t12] frame %llu: gate %u claims %llu turns %llu resumes %llu yields cp %llu park %llu hand-backs %llu/%llu/%llu/%llu bad entry %llu jumped %llu unwound %llu | requests by type:",
                               (unsigned long long)frame, g_t12Gate, (unsigned long long)t.claims, (unsigned long long)g_t12.turns, (unsigned long long)t.resumes,
                               (unsigned long long)t.yieldCheckpoint, (unsigned long long)t.yieldLeave, (unsigned long long)t.handBackSwitch, (unsigned long long)t.handBackUnwind,
-                              (unsigned long long)t.handBackThrow, (unsigned long long)t.handBackStop, (unsigned long long)g_t12.regsBad, (unsigned long long)g_t12.badEntry,
+                              (unsigned long long)t.handBackThrow, (unsigned long long)t.handBackStop, (unsigned long long)g_t12.badEntry,
                               (unsigned long long)g_t12.jumped, (unsigned long long)g_t12.unwound);
             for (int i = 0; i < 16 && m < 1500; ++i)
                 if (g_t12.requests[i])

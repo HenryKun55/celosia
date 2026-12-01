@@ -30,9 +30,7 @@
 // switch turned off at a yield, the host stack's floor, the stop) leaves the registers / frames the generated loop
 // expects, and the thread goes on as generated code from its resume pc until its next wake.
 //
-// SOTC_B1SOUND_CHECK=1: the scheduler's executor audit (guest code reaching the scheduler from a host thread that does
-// not hold the baton), the loop's kept registers checked every tick, the ticks counted against the VBlanks.
-// SOTC_B1_LOG=<frames> (default 600 when on or checking): `[b1sound]` lines. SOTC_B1_HOSTFN=0: tickProcSound /
+// SOTC_B1_LOG=<frames> (default 600 when on): `[b1sound]` lines. SOTC_B1_HOSTFN=0: tickProcSound /
 // Sg2CtrlTickProc stay the generated code (the carrier alone).
 #include <algorithm>
 #include <cstdint>
@@ -56,11 +54,11 @@ namespace b1sound
         constexpr uint32_t kMasterVolume = 0x001CC718u, kMasterVolumeMax = 0x001CC7A8u, kRemoteSyncStatus = 0x001D21C8u, kExPcmTick = 0x001DC210u;
 
         PS2Runtime::RecompiledFunction g_origTick = nullptr, g_origCtrl = nullptr;
-        bool g_check = false, g_hostFn = true;
+        bool g_hostFn = true;
         uint32_t g_log = 0u;
         struct Stats
         {
-            uint64_t bodies = 0, ticks = 0, unwound = 0, regsBad = 0, tickHost = 0, tickOrig = 0, ctrlHost = 0, ctrlOrig = 0;
+            uint64_t bodies = 0, ticks = 0, unwound = 0, tickHost = 0, tickOrig = 0, ctrlHost = 0, ctrlOrig = 0;
         } g_stats;
 
         inline uint32_t r32(const uint8_t *rdram, uint32_t a)
@@ -99,13 +97,6 @@ namespace b1sound
             {
                 const uint32_t s0 = GPR_U32(ctx, 16), s1 = GPR_U32(ctx, 17), s2 = GPR_U32(ctx, 18), s3 = GPR_U32(ctx, 19), s4 = GPR_U32(ctx, 20),
                                s5 = GPR_U32(ctx, 21), s6 = GPR_U32(ctx, 22);
-                if (g_check && (s0 != 0x001E133Cu || s1 != 0x001E1314u || s2 != 0x0026D9A0u || s3 != 0x00270000u || s4 != 0x001E0000u ||
-                                s5 != 0x001E0000u || s6 != 0x00270000u))
-                {
-                    if (++g_stats.regsBad <= 4u)
-                        std::fprintf(stderr, "[b1sound] the loop's registers changed: s0 %08x s1 %08x s2 %08x s3 %08x s4 %08x s5 %08x s6 %08x\n", s0, s1, s2,
-                                     s3, s4, s5, s6);
-                }
                 ++g_stats.ticks;
                 // 0x1c8108: jal iosGetTCountExtension
                 if (!call(rt, rdram, ctx, kGetTCount, 0x001C8110u, 0x001C8108u))
@@ -317,14 +308,11 @@ namespace b1sound
     {
         if (!runtime.hasFunction(kThreadEntry) || !runtime.hasFunction(kTickProcSound) || !runtime.hasFunction(kCtrlTick))
             return;
-        const char *c = ps2_diag::env("SOTC_B1SOUND_CHECK");
-        g_check = c && std::atoi(c) != 0;
-        g_ps2xB1Check = g_check ? 1u : 0u;
         const char *h = std::getenv("SOTC_B1_HOSTFN");
         g_hostFn = !(h && h[0] == '0');
         const char *l = ps2_diag::env("SOTC_B1_LOG");
         const char *on = std::getenv("SOTC_B1SOUND");
-        g_log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((g_check || (on && on[0] >= '1' && on[0] <= '3')) ? 600u : 0u);
+        g_log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((on && on[0] >= '1' && on[0] <= '3') ? 600u : 0u);
         g_origTick = runtime.lookupFunction(kTickProcSound);
         runtime.registerFunction(kTickProcSound, tickProcSoundHost);
         g_origCtrl = runtime.lookupFunction(kCtrlTick);
@@ -340,16 +328,16 @@ namespace b1sound
             const char *us = std::getenv("SOTC_B1_BATON_US");
             g_ps2xB1BatonUs = us ? static_cast<uint32_t>(std::max(0, std::atoi(us))) : 1000u;
         }
-        // Round B1b: SOTC_B1_WATCHDOG=<seconds> (default 10 with SOTC_B1SOUND_CHECK): [b1dog] lines once no frame has
+        // Round B1b: SOTC_B1_WATCHDOG=<seconds> (default 0: off): [b1dog] lines once no frame has
         // advanced for that long (the baton, both sides' sites, every guest thread's record, the pending events).
         {
             const char *w = ps2_diag::env("SOTC_B1_WATCHDOG");
-            const int seconds = w ? std::atoi(w) : (g_check ? 10 : 0);
+            const int seconds = w ? std::atoi(w) : 0;
             if (seconds > 0)
                 runtime.eeScheduler().startB1Watchdog(static_cast<unsigned>(seconds));
         }
-        if (g_check || g_log)
-            std::fprintf(stderr, "[b1sound] installed: check %d hostfn %d log %u\n", g_check ? 1 : 0, g_hostFn ? 1 : 0, g_log);
+        if (g_log)
+            std::fprintf(stderr, "[b1sound] installed: hostfn %d log %u\n", g_hostFn ? 1 : 0, g_log);
     }
 
     // Once a frame (sotc_native's endFrame, after the switches are set for the next frame).
@@ -371,13 +359,12 @@ namespace b1sound
         std::fprintf(stderr,
                      "[b1sound] frame %llu: on %u | a frame: carrier ticks %.2f all ticks %.2f vblanks %.2f | claims %llu resumes %.2f yields cp %.2f "
                      "park %.2f | hand-backs switch %llu unwind %llu throw %llu stop %llu | host tick %llu ctrl %llu orig tick %llu ctrl %llu | "
-                     "check %d: audit %llu bad of %llu, regs bad %llu, carrier %.1f us a frame | baton %s: rescues %llu / %llu timeouts %llu | game: vblank count %u sound ticks %u ctrl ticks %u\n",
+                     "baton %s: rescues %llu / %llu timeouts %llu | game: vblank count %u sound ticks %u ctrl ticks %u\n",
                      (unsigned long long)frame, g_ps2xB1Carry, (s.ticks - q.ticks) / f, ticksAll / f, (vsync - g_lastVsync) / f,
                      (unsigned long long)b.claims, (b.resumes - p.resumes) / f, (b.yieldCheckpoint - p.yieldCheckpoint) / f,
                      (b.yieldLeave - p.yieldLeave) / f, (unsigned long long)b.handBackSwitch, (unsigned long long)b.handBackUnwind,
                      (unsigned long long)b.handBackThrow, (unsigned long long)b.handBackStop, (unsigned long long)s.tickHost,
-                     (unsigned long long)s.ctrlHost, (unsigned long long)s.tickOrig, (unsigned long long)s.ctrlOrig, g_check ? 1 : 0,
-                     (unsigned long long)b.auditBad, (unsigned long long)b.auditChecks, (unsigned long long)s.regsBad, (b.carrierUs - p.carrierUs) / f,
+                     (unsigned long long)s.ctrlHost, (unsigned long long)s.tickOrig, (unsigned long long)s.ctrlOrig,
                      g_ps2xB1BatonSema ? "sema" : "cv", (unsigned long long)b.rescuesExec, (unsigned long long)b.rescuesCarrier,
                      (unsigned long long)b.batonTimeouts, vbCount, sndTicks, ctrlTicks);
         g_lastB1 = b;

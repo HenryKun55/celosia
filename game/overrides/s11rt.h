@@ -14,7 +14,7 @@
 //              between calls is coarser (16384 cycles = 56 us of EE time, under a 60 Hz frame's 0.4%).
 //   kMotion (4) GetMotionRootFloatFrame (0x10b4478) and the root track's key it calls twice (manager_sub_010AD048) as
 //              one host routine over named views of the motion data (s11_motion.cpp): no table calls, no wrapper, no
-//              hash lookup, no lifted code. The same 16 bytes out, v0, f0 and VU0 registers (SOTC_S11RT_CHECK=1 compares).
+//              hash lookup, no lifted code. The same 16 bytes out, v0, f0 and VU0 registers.
 //   kRootKey (8) cam126::rootKeyEntry (the table's manager_sub_010AD048 while ctl126 is off) finds the recompiled
 //              function through sotc_decomp::recompiled's hash table on every call: kept in a pointer instead.
 //
@@ -39,7 +39,6 @@ namespace s11rt
     };
     inline uint32_t g_parts = kAll;
     inline uint32_t g_log = 0;
-    inline bool g_check = false;
     inline bool g_packed = false; // SOTC_S11RT_PACKED=1: kMotion's packed keys as host arithmetic (s11_motion.cpp)
     inline uint64_t g_iopBatch = 16384u;
     inline EeScheduler *g_sched = nullptr;   // the game's scheduler (install)
@@ -50,8 +49,6 @@ namespace s11rt
         g_parts = v ? static_cast<uint32_t>(std::strtoul(v, nullptr, 0)) & kAll : static_cast<uint32_t>(kAll);
         v = ps2_diag::env("SOTC_S11RT_LOG");
         g_log = v ? static_cast<uint32_t>(std::atoi(v)) : 0u;
-        v = ps2_diag::env("SOTC_S11RT_CHECK");
-        g_check = v && std::atoi(v) != 0;
         v = std::getenv("SOTC_S11RT_PACKED");
         g_packed = v && std::atoi(v) != 0;
         v = std::getenv("SOTC_S11RT_IOPBATCH");

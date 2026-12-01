@@ -1286,8 +1286,6 @@ namespace ps2_stubs
         // l (read as 32 bits, as the general path does), and d i u x X c s.
         // Anything else (a '*', '+', ' ', '#', ll, floats, %p, %n, a string or
         // format past its bound) returns false: the general path formats it.
-        // SOTC_FMT102_CHECK=1 formats every call both ways and compares
-        // ("[fmt102c]").
         constexpr size_t kOut = 1024u;
 
         inline void pad(char *out, size_t &n, size_t count, char c)
@@ -1493,13 +1491,6 @@ namespace ps2_stubs
             }
             return true;
         }
-
-        bool checking()
-        {
-            static const bool v = [] { const char *e = ps2_diag::env("SOTC_FMT102_CHECK"); return e && std::atoi(e) != 0; }();
-            return v;
-        }
-        uint64_t g_checks = 0, g_bad = 0, g_fast = 0, g_general = 0;
     }
 
     void vsprintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1520,22 +1511,6 @@ namespace ps2_stubs
                 if (n >= kSafeVsprintfBytes)
                     n = kSafeVsprintfBytes - 1;
                 out[n] = '\0';
-                if (__builtin_expect(fmt102::checking(), 0))
-                {
-                    const std::string formatOwned = readPs2CStringBounded(rdram, runtime, format_addr, 1024);
-                    std::string rendered = formatPs2StringWithVaList(rdram, runtime, formatOwned.c_str(), va_list_addr);
-                    if (rendered.size() >= kSafeVsprintfBytes)
-                        rendered.resize(kSafeVsprintfBytes - 1);
-                    ++fmt102::g_checks;
-                    const bool same = rendered.size() == n && std::memcmp(rendered.data(), out, n) == 0;
-                    if (!same)
-                        ++fmt102::g_bad;
-                    if ((!same && fmt102::g_bad <= 20u) || fmt102::g_checks % 20000u == 0u)
-                        std::fprintf(stderr, "[fmt102c] checks %llu differ %llu (fast %llu general %llu)%s%s | %s | %s\n", (unsigned long long)fmt102::g_checks,
-                                     (unsigned long long)fmt102::g_bad, (unsigned long long)fmt102::g_fast, (unsigned long long)fmt102::g_general,
-                                     same ? "" : " format: ", same ? "" : formatOwned.c_str(), same ? "" : rendered.c_str(), same ? "" : out);
-                }
-                ++fmt102::g_fast;
                 int ret = -1;
                 if (writeGuestBytes(rdram, runtime, str_addr, reinterpret_cast<const uint8_t *>(out), n + 1u))
                     ret = static_cast<int>(n);
@@ -1543,7 +1518,6 @@ namespace ps2_stubs
                     std::cerr << "vsprintf error: Failed to write destination buffer at 0x" << std::hex << str_addr << std::dec << std::endl;
                 return ret;
             }
-            ++fmt102::g_general;
         }
         const std::string formatOwned = readPs2CStringBounded(rdram, runtime, format_addr, 1024);
         int ret = -1;

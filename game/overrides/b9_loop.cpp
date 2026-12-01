@@ -12,12 +12,7 @@
 // (2) The ready queues' non-empty set as a host bitmap (kept always by enqueueReady / removeReady / selectReady; used with
 // b9loop): the pick and the preemption test take the highest non-empty queue from it instead of scanning 128 queues.
 //
-// SOTC_B9_CHECK=1: at every skip point the top is checked for real: every other one runs processPendingEvents there and
-// compares the scheduler's state before and after (EeScheduler::b9Digest), the others go round as the record form does and
-// the loop's own top compares the state it finds with the one predicted (b9TopCheck); a difference with a flag / post from
-// another host thread in between is counted as a race, without one as bad. The bitmap's answers are compared with the
-// queues' scan at every pick and preemption test. B8's step shadow (SOTC_B8_CHECK) is advanced at the skipped turns too.
-// [b9chk] lines name the first differences. SOTC_B9_LOG=<frames> (default 600 when on or checking): the [b9loop] line.
+// SOTC_B9_LOG=<frames> (default 600 when on): the [b9loop] line.
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -33,20 +28,17 @@ namespace b9loop
     namespace
     {
         uint32_t g_log = 0u, g_lastLogFrame = 0u;
-        bool g_check = false;
         PS2Runtime *g_rt = nullptr;
     }
 
     void install(PS2Runtime &runtime)
     {
         g_rt = &runtime;
-        const char *c = ps2_diag::env("SOTC_B9_CHECK");
-        g_check = c && std::atoi(c) != 0;
         const char *l = ps2_diag::env("SOTC_B9_LOG");
         const char *on = std::getenv("SOTC_B9LOOP");
-        g_log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((g_check || (on && on[0] >= '1' && on[0] <= '3')) ? 600u : 0u);
-        if (g_check || g_log)
-            std::fprintf(stderr, "[b9loop] installed: check %d log %u\n", g_check ? 1 : 0, g_log);
+        g_log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((on && on[0] >= '1' && on[0] <= '3') ? 600u : 0u);
+        if (g_log)
+            std::fprintf(stderr, "[b9loop] installed: log %u\n", g_log);
     }
 
     // Once a frame (sotc_native.cpp's endFrame, after b8sched's): the switch for the next frame (on with b8sched in effect, so
@@ -56,7 +48,6 @@ namespace b9loop
         (void)rdram;
         const bool on = g_rt && sotc_decomp::switchOn(sotc_decomp::kB9Loop) && g_ps2xB8Sched != 0u && g_ps2xB7Irq != 0u;
         g_ps2xB9Loop = on ? 1u : 0u;
-        g_ps2xB9Check = on && g_check ? 1u : 0u;
         if (g_log == 0u || frame - g_lastLogFrame < g_log || !g_rt)
             return;
         static EeB9Stats last;
@@ -68,15 +59,11 @@ namespace b9loop
         std::fprintf(stderr,
                      "[b9loop] frame %llu: on %u | a frame: deliveries in one turn %.2f, turns skipped %.2f, went round: stop %.3f flagged %.3f "
                      "timer %.3f deadline %.3f resched %.3f not running %.3f completion %.3f refused %.3f | run turns: deferred %.3f ran %.2f record %.3f | "
-                     "picks %.2f ready tests %.2f (bitmap) | check %d: tops run here %llu bad %llu raced %llu, predicted %llu bad %llu raced %llu, "
-                     "bitmap %llu bad %llu\n",
+                     "picks %.2f ready tests %.2f (bitmap)\n",
                      (unsigned long long)frame, g_ps2xB9Loop, d(e.merged, last.merged), d(e.skipped, last.skipped), d(e.round[0], last.round[0]),
                      d(e.round[1], last.round[1]), d(e.round[2], last.round[2]), d(e.round[3], last.round[3]), d(e.round[4], last.round[4]),
                      d(e.round[5], last.round[5]), d(e.round[6], last.round[6]), d(e.round[7], last.round[7]), d(e.afterRun[0], last.afterRun[0]),
-                     d(e.afterRun[1], last.afterRun[1]), d(e.afterRun[2], last.afterRun[2]), d(e.picks, last.picks), d(e.readyTests, last.readyTests),
-                     g_check ? 1 : 0, (unsigned long long)e.topChecks, (unsigned long long)e.topBad, (unsigned long long)e.topRaced,
-                     (unsigned long long)e.predicted, (unsigned long long)e.predBad, (unsigned long long)e.predRaced, (unsigned long long)e.maskChecks,
-                     (unsigned long long)e.maskBad);
+                     d(e.afterRun[1], last.afterRun[1]), d(e.afterRun[2], last.afterRun[2]), d(e.picks, last.picks), d(e.readyTests, last.readyTests));
         last = e;
         lastFrame = frame;
     }

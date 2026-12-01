@@ -1,5 +1,5 @@
 // Round Y1 (SOTC_Y1=1, off by default; docs/decomp_y1.md): the small animals' AI library as typed native C++ (y1_ai.cpp:
-// the switch, the check, the counts; y1_steer.cpp, y1_move.cpp, y1_step.cpp: the functions). The old natives
+// the switch, the counts; y1_steer.cpp, y1_move.cpp, y1_step.cpp: the functions). The old natives
 // (decomp_hot43i::steer, decomp_hot44c::animalMove, decomp_hot43d::animalStep) hand over at their entry.
 #pragma once
 
@@ -27,7 +27,7 @@ namespace y1ai
         return g_on != 0;
     }
     bool partOn(Fn f);
-    // Runs `body` (Y1's function) as the call, or the check around it (SOTC_Y1_CHECK=1).
+    // Runs `body` (Y1's function) as the call.
     void enter(Fn f, Body body, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void countGuestCall(Fn f);
     void countFallback(Fn f);

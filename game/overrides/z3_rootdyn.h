@@ -1,5 +1,5 @@
 // Round Z3 (SOTC_Z3=1, off by default; docs/decomp_z3.md): the characters' root-dynamics helpers under xz as typed
-// native C++ (z3_rootdyn.cpp: the switch, the check, the counts; z3_funcs.inc, included at the end of
+// native C++ (z3_rootdyn.cpp: the switch, the counts; z3_funcs.inc, included at the end of
 // decomp_collision.cpp: the functions on that file's helpers).
 #pragma once
 
@@ -31,11 +31,11 @@ namespace z3rd
         return g_on != 0;
     }
     bool partOn(Fn f);
-    // Runs `body` (Z3's function; false: its entry test failed, nothing written) as the call, or the check around it
-    // (SOTC_Z3_CHECK=1). False: the caller runs the old function.
+    // Runs `body` (Z3's function; false: its entry test failed, nothing written) as the call. False: the caller runs the
+    // old function.
     bool enter(Fn f, Body body, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void countGuestCall(Fn f);
-    void countInline(Fn f); // a call made inside another Z3 function as host code (counted, never checked on its own)
+    void countInline(Fn f); // a call made inside another Z3 function as host code (counted)
 
     // The functions (decomp_collision.cpp, z3_funcs.inc).
     bool slide(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);

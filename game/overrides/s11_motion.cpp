@@ -19,9 +19,6 @@
 //
 // Anything else (an address outside main RAM, a motion of another kind, the error print, the blend base's recursion)
 // runs the recompiled function from its start: nothing is written before those tests.
-//
-// SOTC_S11RT_CHECK=1: each call computes the host answer without writing, then runs the recompiled function and
-// compares the 16 bytes out, v0, f0 and VU0 vf5..vf8 / ACC with it ([s11] log: motion checks / differ).
 #include "s11_motion.h"
 
 namespace s11motion
@@ -150,44 +147,6 @@ namespace s11motion
         {
             ++s11rt::g_st.motionFallback;
             return rec()(rdram, ctx, runtime);
-        }
-        // (the check runs on the game thread only: on round 91's guest worker a guest call can park the job and return
-        // early, so the recompiled leg is not a whole run there)
-        if (__builtin_expect(s11rt::g_check, 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            // the recompiled function on the live state, then its results against the host answer
-            const uint32_t out = GPR_U32(ctx, 4), ra = GPR_U32(ctx, 31);
-            rec()(rdram, ctx, runtime);
-            if (ctx->pc != ra)
-            {
-                // a checkpoint inside the recompiled leg unwound it to the scheduler (it resumes there later): not a
-                // whole run, nothing to compare
-                ++s11rt::g_st.motionUnwound;
-                return;
-            }
-            float got[4];
-            std::memcpy(got, rdram + out, 16);
-            const __m128 g = _mm_loadu_ps(got);
-            bool ok = same(g, r.out) && GPR_U64(ctx, 2) == r.v0 && bitsf(ctx->f[0]) == bitsf(1.0f);
-            if (r.lerp)
-                ok = ok && same(ctx->vu0_vf[5], r.vf5) && same(ctx->vu0_vf[6], r.vf6) && same(ctx->vu0_vf[7], r.vf7) && same(ctx->vu0_vf[8], r.vf8) &&
-                     same(ctx->vu0_acc, r.acc) && GPR_U64(ctx, 8) == r.t0;
-            ++s11rt::g_st.motionChecks;
-            if (!ok)
-            {
-                if (s11rt::g_st.motionDiffer++ < 16u)
-                {
-                    float h[4];
-                    _mm_storeu_ps(h, r.out);
-                    std::fprintf(stderr, "[s11] motion differ: out %08x %08x %08x %08x host %08x %08x %08x %08x v0 %llx host %llx lerp %d f0 %08x pc %08x ra %08x data %08x: %08x %08x %08x %08x %08x %08x\n",
-                                 bitsf(got[0]), bitsf(got[1]), bitsf(got[2]), bitsf(got[3]), bitsf(h[0]), bitsf(h[1]), bitsf(h[2]), bitsf(h[3]),
-                                 (unsigned long long)GPR_U64(ctx, 2), (unsigned long long)r.v0, r.lerp ? 1 : 0, bitsf(ctx->f[0]), ctx->pc, GPR_U32(ctx, 31),
-                                 r.key.data, r.key.data ? rd32(rdram, r.key.data) : 0u, r.key.data ? rd32(rdram, r.key.data + 4u) : 0u,
-                                 r.key.data ? rd32(rdram, r.key.data + 8u) : 0u, r.key.data ? rd32(rdram, r.key.data + 0xCu) : 0u,
-                                 r.key.data ? rd32(rdram, r.key.data + 0x10u) : 0u, r.key.data ? rd32(rdram, r.key.data + 0x14u) : 0u);
-                }
-            }
-            return;
         }
         apply(rdram, ctx, r);
         ++s11rt::g_st.motionHost;
@@ -396,7 +355,7 @@ namespace s11motion
 
     void rootFloatFrameD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!s11rt::on(s11rt::kMotion) || s11rt::g_check)
+        if (!s11rt::on(s11rt::kMotion))
             return rootFloatFrame(rdram, ctx, runtime);
         RootFrameD2In in;
         in.out = GPR_U32(ctx, 4);

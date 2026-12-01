@@ -292,9 +292,9 @@ extern uint32_t g_ps2xSliceStretch;
 // replies waking a higher-priority thread, the interrupt handlers, the deadlines) runs the scheduler's dispatch loop
 // right there, nested on top of the running thread's frames: the events, the handlers, the woken threads until they
 // park again; when the dispatch would pick the interrupted thread again, its frames simply go on (no unwind, no rebuild
-// of its guest call chain through the dispatcher). g_ps2xS17Parts bit 1: on. g_ps2xS17Check: every other episode the
-// old way. g_ps2xS17Log: record episodes (threads run, resume pcs, the kernel calls) for the log. Executor only.
-extern uint32_t g_ps2xS17Parts, g_ps2xS17Check, g_ps2xS17Log;
+// of its guest call chain through the dispatcher). g_ps2xS17Parts bit 1: on. g_ps2xS17Log: record episodes (threads run,
+// resume pcs, the kernel calls) for the log. Executor only.
+extern uint32_t g_ps2xS17Parts, g_ps2xS17Log;
 // Round B1 (docs/decomp_b1.md): host-carried guest threads. The game names one guest thread (its entry) and the pc
 // where its host body takes it over (setHostCarry); while g_ps2xB1Carry is set, the dispatcher that would run that
 // thread's own context at that pc starts the body on a host thread of its own instead, and from then on resumes that
@@ -306,7 +306,6 @@ extern uint32_t g_ps2xS17Parts, g_ps2xS17Check, g_ps2xS17Log;
 // before and the thread goes on as generated code from its resume pc (the body keeps the guest registers and frames
 // the generated code would have, so that is exact).
 extern uint32_t g_ps2xB1Carry;  // 0: no new take-overs; a carried thread is handed back at its next yield
-extern uint32_t g_ps2xB1Check;  // check mode: the executor audit (guest code on the wrong host thread) and the counts
 extern uint32_t g_ps2xB1BatonUs; // round B1b: the baton wait's re-check period (us; 0: untimed, B1's form; SOTC_B1_BATON_US)
 extern uint32_t g_ps2xB1BatonSema; // round B1b: the Vita's baton is a kernel semaphore per side (default; SOTC_B1_BATON=cv: the cv)
 // Round T1b (docs/decomp_t1.md section 6; the game's switch SOTC_T1LOOP): the carriers as coroutines on the executor's own
@@ -337,7 +336,7 @@ extern uint32_t g_ps2xB2Carry; // 0: no new take-overs of B2's threads; a carrie
 struct EeB1Stats
 {
     uint64_t claims = 0, resumes = 0, yieldCheckpoint = 0, yieldLeave = 0, handBackSwitch = 0, handBackUnwind = 0,
-             handBackThrow = 0, handBackStop = 0, auditBad = 0, auditChecks = 0, handoffUs = 0, carrierUs = 0;
+             handBackThrow = 0, handBackStop = 0, handoffUs = 0;
     // Round B1b: baton waits that ended by the re-check with the baton already back (a lost wake), by side; re-checks that
     // found the other side still running.
     uint64_t rescuesExec = 0, rescuesCarrier = 0, batonTimeouts = 0;
@@ -375,7 +374,7 @@ struct EeB3Sync
     uint64_t calls[5] = {}, yielded[5] = {}, refused = 0;
 };
 extern EeB3Sync g_eeB3Sync;
-// Round B3 (the check's per-semaphore counts; null: off): every semaphore syscall (op 0 wait, 1 signal, 2 poll, 3 iSignal,
+// Round B3 (SOTC_B3_COUNT's per-semaphore counts; null: off): every semaphore syscall (op 0 wait, 1 signal, 2 poll, 3 iSignal,
 // 4 iPoll) with the semaphore id, the calling thread, whether it was made on a carrier, and the result.
 extern void (*g_ps2xSemaNote)(int op, int id, int thread, bool carrier, int result);
 // Round B3: true on a host thread that runs guest code for the EE scheduler (the executor and every carrier): the "game
@@ -425,15 +424,12 @@ extern uint32_t g_ps2xB5Trace; // round B5 (debug, SOTC_B5_TRACE): the schedulin
 // syncs the IOP first), so the generated code's checkpoint stays the inline compare until something must be delivered (an
 // event, a deadline, a timer interrupt, a preemption: the pending flag closes the gate).
 extern uint32_t g_ps2xB7Irq;   // nonzero: the host handlers run (the switch)
-extern uint32_t g_ps2xB7Check; // check mode (SOTC_B7_CHECK): every host handler run is shadowed by the generated one, compared
 extern uint32_t g_ps2xB7Cp;    // the checkpoint parts in effect (0 off; set once a frame with g_ps2xB7Irq)
 struct EeB7Stats
 {
     uint64_t host[4] = {}, guest[4] = {}; // handler invocations run as host functions / as generated code, by table entry
     uint64_t other = 0;                    // interrupt invocations with no host form (no entry)
     uint64_t crossed = 0;                  // host runs whose charges crossed the gate (the generated code would have unwound there)
-    uint64_t checks = 0, bad = 0, interrupted = 0, cycBad = 0; // check mode: compared runs, differences, generated runs unwound
-    uint64_t stampLater = 0;               // check mode: timer stamps the shadow read later (within its charges' ticks)
     uint64_t byKind[8] = {};               // invocations queued, by GuestInvocationKind (dispatchIrq's included)
     uint64_t cpCarrier[5] = {}, cpExec[5] = {}; // slow checkpoints by outcome (0 pending 1 deadline 2 below the slice 3 preempt
                                                 // 4 renew), on a carrier / elsewhere
@@ -448,21 +444,17 @@ extern EeB7Stats g_eeB7;
 // plain call (the dispatch checkpoint, the gate, the run, the events and the reschedule exactly as the record's dispatch),
 // and the dispatch after that is the record's pop (b8State 2: the VU0 owner's flush test, then the loop goes on as after a
 // pop). No GuestInvocation on the thread, no generated-dispatch lookups, no B7 record search. Anything the host path does not
-// cover (B7 off, the GS callback refused, a completion to run on the record, a check-mode generated run that unwound) turns
+// cover (B7 off, the GS callback refused, a completion to run on the record, a run that unwound) turns
 // the slot back into the record it stands for (b8Materialize) and the record path goes on from the same point. (2) A timer
 // register read on a carrier (PS2Memory's timer sync, which closes the EE clock's gate) re-sets the gate in place
 // (updateGate) instead of leaving it to the next checkpoint's slow path: the same absolute gate (EeScheduler::b8Regate).
 extern uint32_t g_ps2xB8Sched;  // nonzero: (1) on (the switch)
-extern uint32_t g_ps2xB8Check;  // check mode (SOTC_B8_CHECK): the record form's shadow, compared at every dispatcher step
 extern uint32_t g_ps2xB8Regate; // nonzero: (2) on (with b8sched and B7's checkpoint part)
 struct EeB8Stats
 {
     uint64_t pushed = 0, ran = 0, popped = 0, deferred = 0; // slots filled, host runs, pops, dispatches deferred by the checkpoint
     uint64_t materialized[4] = {};                          // slots turned into records: 0 B7 off / refused, 1 unwound, 2 completion, 3 other
-    uint64_t steps = 0, stepBad = 0;                        // check: dispatcher steps compared with the record form's shadow
-    uint64_t runs = 0, cycBad = 0;                          // check: host runs whose charges were compared (dispatch + handler)
     uint64_t regate = 0, regateOff = 0;                     // gates re-set in place at a timer read / reads not on a carrier
-    uint64_t predict = 0, predictCmp = 0, predictBad = 0, predictSlow = 0, predictNest = 0; // check: predictions, compared, bad, the slow path past them
 };
 extern EeB8Stats g_eeB8;
 // Round B9 (docs/decomp_b9.md; switch b9loop, game/overrides/b9_loop.cpp sets it once a frame with b8sched in effect). (1) A
@@ -475,7 +467,6 @@ extern EeB8Stats g_eeB8;
 // as a host bitmap (one bit a priority, kept by enqueueReady / removeReady / selectReady): the pick and the preemption test
 // find the highest non-empty queue with a count-leading-zeros instead of scanning the 128 queues.
 extern uint32_t g_ps2xB9Loop;  // nonzero: (1) and (2)'s use on (the switch; the bitmap is kept always)
-extern uint32_t g_ps2xB9Check; // check mode (SOTC_B9_CHECK): each skipped turn's top run for real and compared; the bitmap against the scan
 struct EeB9Stats
 {
     uint64_t merged = 0;       // deliveries done push to own path in one turn
@@ -484,9 +475,6 @@ struct EeB9Stats
                                // 6 completion 7 refused (the run turn would make the record)
     uint64_t afterRun[3] = {}; // the run turn's ends: 0 deferred (checkpoint due), 1 ran (pop next), 2 made a record
     uint64_t picks = 0, readyTests = 0; // (2): picks / preemption tests from the bitmap
-    uint64_t topChecks = 0, topBad = 0, topRaced = 0; // check: skipped tops run here for real; changed state (bad); changed after a post (raced)
-    uint64_t predicted = 0, predBad = 0, predRaced = 0; // check: skip points left to the record form's own turn, its top compared
-    uint64_t maskChecks = 0, maskBad = 0;             // check: bitmap answers compared with the scan
 };
 extern EeB9Stats g_eeB9;
 // Round B10 (docs/decomp_b10.md; switch b10switch, game/overrides/b10_switch.cpp sets it once a frame with b9loop in effect).
@@ -497,18 +485,14 @@ extern EeB9Stats g_eeB9;
 // cycles, no reschedule pending). The top before a pick is the only thing left out: the pick (B9's bitmap), the dispatch, the
 // hand-over to a carrier, the EE cycles stay the record form's.
 extern uint32_t g_ps2xB10Switch; // nonzero: the switch on
-extern uint32_t g_ps2xB10Check;  // check mode (SOTC_B10_CHECK): each skipped top run for real or predicted and compared, and the pick
 struct EeB10Stats
 {
     uint64_t skipped[3][4] = {}; // tops skipped before a pick, by loop (0 run() 1 carrierNest 2 S17's nest) and where (0 after a
                                  // run, 1 a nest's entry (a carrier's switch yield / an unwind), 2 after a delivery, 3 a completion /
                                  // a thread's end)
-    uint64_t round[6] = {};      // not skipped: 0 stop 1 posted / flagged 2 timer irq 3 deadline due 4 reschedule 5 a check armed
+    uint64_t round[5] = {};      // not skipped: 0 stop 1 posted / flagged 2 timer irq 3 deadline due 4 reschedule
     uint64_t picked[4] = {};     // after a skipped top the pick took: 0 nothing (the loop waits / bails), 1 the nest's own thread,
                                  // 2 another carried thread, 3 a thread as generated code
-    uint64_t topChecks = 0, topBad = 0, topRaced = 0;   // check: skipped tops run here for real; changed state (bad); after a post (raced)
-    uint64_t predicted = 0, predBad = 0, predRaced = 0; // check: skip points left to the loop's own top, the state it finds compared
-    uint64_t pickChecks = 0, pickBad = 0;               // check: the loop's own pick after a predicted top against the predicted one
 };
 extern EeB10Stats g_eeB10;
 class EeScheduler;
@@ -520,11 +504,7 @@ struct EeHostIrq
     void (*fn)(EeScheduler &ee, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) = nullptr;
     // Null, or false: this run takes the generated code (a path the host form does not cover).
     bool (*accept)(const uint8_t *rdram) = nullptr;
-    uint32_t watch[4] = {}; // check mode: guest doublewords compared after both forms (0: none)
-    int stampWord = 0;      // check mode: watch[stampWord - 1] is a timer stamp (the shadow reads the timer later; 0: none)
     const char *name = "";
-    // Round B8's check: the EE cycles the handler charges on the path the state before its run takes (null: not compared).
-    uint64_t (*charges)(const uint8_t *rdram) = nullptr;
 };
 extern int g_ps2xS17Home; // the game thread (the game sets it each frame): only its checkpoints nest (0: any thread)
 struct EeS17Stats
@@ -532,7 +512,7 @@ struct EeS17Stats
     uint64_t hooks = 0;                 // checkpoints that came to the hook (would have unwound)
     uint64_t nested = 0, goOn = 0;      // nested dispatches; of them, nothing switched (events / handlers only)
     uint64_t notNested[10] = {};        // 0 stop, 1 interrupt / invocation / completion, 2 not the executor, 3 host stack,
-                                        // 4 a posted wake whose waiter has not parked, 5 the check's old turn, 6 off, 7 inside a nested run,
+                                        // 4 a posted wake whose waiter has not parked, 5 (unused), 6 off, 7 inside a nested run,
                                         // 8 not the game thread
     uint64_t bailed[4] = {};            // nested dispatches that ended unwinding: 0 home not ready, 1 stop, 2 nothing ready, 3 a part left out
     uint64_t episodes[2] = {};          // recorded episodes by path (0 the unwind, 1 nested): from the hook to the home thread's resume
@@ -894,81 +874,44 @@ private:
     // caller's hand-over), else the thread goes on (1: unwind there, the thread handed back).
     int carrierNest(EeHostCarrier &c, int why);
     bool checkpointSlowInner() noexcept;
-    void b1Audit(int site) const noexcept;
     void b1WatchdogDump(int n, const char *tag = "b1dog");
     // Round B7: the host interrupt handlers (addHostIrq), the one for the running thread's invocation about to be dispatched
-    // (null: the generated code), its run (and the check mode's shadow).
+    // (null: the generated code), its run.
     EeHostIrq m_hostIrq[4];
     int m_hostIrqCount = 0;
     int m_slowOutcome = 0; // round B7: checkpointSlowInner's last outcome (EeB7Stats::cpCarrier's index)
     const EeHostIrq *b7Find(const GuestThread &running, const R5900Context &context) noexcept;
     void b7RunIrq(const EeHostIrq &spec, GuestThread &running, R5900Context &context);
-    void b7CheckIrq(const EeHostIrq &spec, GuestThread &running, R5900Context &context);
     // Round B8 (g_ps2xB8Sched): the slot-held deliveries (one per thread id 1..63), the push, the dispatch / pop of a slot, a
-    // slot turned back into its record, the check's shadow of the record form, the gate re-set at a timer read.
+    // slot turned back into its record, the gate re-set at a timer read.
     static constexpr int kB8Slots = 64;
     GuestInvocation *m_b8Slot[kB8Slots] = {};
     bool b8Push(GuestThread &owner);
     bool b8Dispatch(GuestThread &running, int site);
     void b8Materialize(GuestThread &thread, int why);
-    void b8Step(const GuestThread &running, int site);
-    struct B8Shadow
-    {
-        uint8_t depth = 0; // the record form's invocations on the thread (records the host path never covers included)
-        bool done = false; // its top one has run (pc 0: the next dispatch pops it)
-    };
-    B8Shadow m_b8Shadow[kB8Slots];
-    uint64_t m_b8Predict = 0;
-    bool m_b8Armed = false;
     uint64_t gateNow(int &by) noexcept;
-    void b8Compare() noexcept;
     // Round B9 (g_ps2xB9Loop): the delivery in one turn (b9AfterPush / b9Dispatch), the skipped turn's top (b9SkipTop: its
-    // quiet test b9Quiet, the check's real run b9Digest), the ready bitmap (m_b9Ready: bit p of word p >> 5 set while
+    // quiet test b9Quiet), the ready bitmap (m_b9Ready: bit p of word p >> 5 set while
     // m_readyQueues[p] is not empty).
     int b9AfterPush(GuestThread &t, int site);
     int b9Dispatch(GuestThread &t, int site, bool topFirst);
     bool b9SkipTop(GuestThread &t, int site);
     int b9Quiet(const GuestThread &t) const noexcept;
-    uint64_t b9Digest() const noexcept;
     uint32_t m_b9Ready[4] = {};
-    std::atomic<uint32_t> m_b9Posts{0}; // flags / posts from any thread (the check tells a race from a difference)
     void b9MaskSet(int p) noexcept { m_b9Ready[p >> 5] |= 1u << (p & 31); }
     void b9MaskClear(int p) noexcept { m_b9Ready[p >> 5] &= ~(1u << (p & 31)); }
     void b9MaskRebuild() noexcept;
     int b9FirstReady() const noexcept; // the highest non-empty priority (lowest number), -1: none
-    // B9's check: every other skip point goes round instead (the record form's own turn) with its prediction armed; the
-    // loop's top, after its processPendingEvents, compares (b9TopCheck).
-    bool m_b9Armed = false;
-    int m_b9ArmId = 0;
-    uint32_t m_b9ArmPosts = 0, m_b9Alt = 0;
-    uint64_t m_b9ArmDigest = 0;
-    void b9TopCheck() noexcept;
-    // Round B10 (g_ps2xB10Switch): the top before a pick skipped (b10Skip: its quiet test b10Quiet; the check: a real run here
-    // or a prediction the loop's own top compares, b10Top, with the pick after it, b10Pick).
+    // Round B10 (g_ps2xB10Switch): the top before a pick skipped (b10Skip: its quiet test b10Quiet; the counts: the loop's own
+    // top, b10Top, and the pick after it, b10Pick).
     bool b10Skip(int loop, int where);
     int b10Quiet() const noexcept;
     void b10Top() noexcept;
     void b10Pick(const GuestThread *next, int homeId) noexcept;
-    int b10Front() const noexcept; // the pick's answer now (the front of the highest non-empty queue), -1: none
-    bool m_b10Hook = false;        // b10Top / b10Pick have work (one of the three below set)
-    bool m_b10Armed = false, m_b10PickArmed = false;
+    bool m_b10Hook = false;        // b10Top / b10Pick have work (a skipped top's pick to count)
     int m_b10From = 0;             // a skipped top's pick to count (1 + the loop)
-    int m_b10ArmPick = -1;
-    uint32_t m_b10ArmPosts = 0, m_b10Alt = 0;
-    uint64_t m_b10ArmDigest = 0;
 public:
     void b8Regate() noexcept;
-    // Round B8's check (the shadow): the record form's invocation count of a thread after a push / a run / a pop.
-    void b8ShadowPush(int id) noexcept { if (id > 0 && id < kB8Slots) { ++m_b8Shadow[id].depth; m_b8Shadow[id].done = false; } }
-    // ... after a record's run / pop (the record form's own records: the shadow follows them).
-    void b8ShadowRecord(const GuestThread &t) noexcept
-    {
-        if (t.id > 0 && t.id < kB8Slots)
-        {
-            m_b8Shadow[t.id].depth = static_cast<uint8_t>(t.invocations.size() + (t.b8State != 0u ? 1u : 0u));
-            m_b8Shadow[t.id].done = t.b8State == 2u || (t.b8State == 0u && !t.invocations.empty() && t.invocations.back().context.pc == 0u);
-        }
-    }
 private:
     EeHostCarrier *m_activeCarrier = nullptr;
     // The host threads of carriers that ended, kept for the next take-overs (round B2: one per table entry at most).

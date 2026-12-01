@@ -21,10 +21,7 @@
 //   the original would have sent them; turning the switch off puts the host queue into the guest ring before the
 //   original tick runs.
 // - The native driver not loaded (PS2X_NATIVE_SG2=0): the original functions.
-// - SOTC_N2SND_CHECK=1: Sg2RemoteSend also runs the original (the guest ring filled as before); each tick compares
-//   the ring's pending commands with the host queue (counts on the [n2snd] line, the first differences printed),
-//   then sends the queue.
-// - SOTC_N2SND_LOG=<ticks>: an [n2snd] line every that many ticks (commands, ticks, transfers, check counts).
+// - SOTC_N2SND_LOG=<ticks>: an [n2snd] line every that many ticks (commands, ticks, transfers).
 #include <array>
 #include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include <atomic>
@@ -51,11 +48,10 @@ namespace sound_n2
         std::vector<uint32_t> g_queue, g_out;
         std::atomic_flag g_queueLock = ATOMIC_FLAG_INIT;
         int g_driver = -1; // the native driver: -1 not asked yet, 0 not loaded (the originals), 1 loaded
-        bool g_check = false;
         uint32_t g_logEvery = 0u;
         struct Stats
         {
-            uint64_t ticks = 0, commands = 0, transfers = 0, checked = 0, differ = 0, leftover = 0;
+            uint64_t ticks = 0, commands = 0, transfers = 0, leftover = 0;
         } g_stats;
 
         inline uint32_t r32(const uint8_t *rdram, uint32_t a)
@@ -81,8 +77,7 @@ namespace sound_n2
                 if (!ps2xSg2Serve(runtime, rdram, ctx, nullptr, 0u, nullptr))
                     return false; // not loaded yet: ask again at the next call
                 g_driver = 1;
-                std::fprintf(stderr, "[n2snd] the SG2 remote layer on the host (Sg2RemoteSend / Sg2RemoteTickProc -> the native driver)%s\n",
-                             g_check ? ", checked against the guest ring" : "");
+                std::fprintf(stderr, "[n2snd] the SG2 remote layer on the host (Sg2RemoteSend / Sg2RemoteTickProc -> the native driver)\n");
             }
             return g_driver > 0;
         }
@@ -106,9 +101,9 @@ namespace sound_n2
         {
             if (!g_logEvery || g_stats.ticks % g_logEvery != 0u)
                 return;
-            std::fprintf(stderr, "[n2snd] ticks %llu commands %llu transfers %llu leftover %llu check %llu differ %llu\n",
+            std::fprintf(stderr, "[n2snd] ticks %llu commands %llu transfers %llu leftover %llu\n",
                          (unsigned long long)g_stats.ticks, (unsigned long long)g_stats.commands, (unsigned long long)g_stats.transfers,
-                         (unsigned long long)g_stats.leftover, (unsigned long long)g_stats.checked, (unsigned long long)g_stats.differ);
+                         (unsigned long long)g_stats.leftover);
         }
     }
 
@@ -117,12 +112,6 @@ namespace sound_n2
         if (!sotc_decomp::switchOn(sotc_decomp::kN2Snd) || g_driver == 0 || (g_driver < 0 && !driverLoaded(rdram, ctx, runtime)))
             return g_send(rdram, ctx, runtime);
         const uint32_t command[4] = {GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7)};
-        if (g_check)
-        {
-            const uint32_t ra = GPR_U32(ctx, 31);
-            g_send(rdram, ctx, runtime); // the guest ring as before (compared at the tick)
-            ctx->pc = ra;
-        }
         lock();
         g_queue.insert(g_queue.end(), command, command + 4);
         unlock();
@@ -154,13 +143,6 @@ namespace sound_n2
                 w32(rdram, entry + 0x10u, 0xFFFFFFFEu);
                 w32(rdram, kReplyBusy, 1u);
                 const uint32_t command[4] = {r32(rdram, entry), r32(rdram, entry + 4u), r32(rdram, entry + 8u), r32(rdram, entry + 12u)};
-                if (g_check)
-                {
-                    // the guest ring gets it too, as the original's Sg2RemoteSend call puts it there
-                    uint32_t head = r32(rdram, kHead);
-                    std::memcpy(rdram + kRing + head * 16u, command, 16u);
-                    w32(rdram, kHead, (head + 1u) & (kRingSize - 1u));
-                }
                 lock();
                 g_queue.insert(g_queue.end(), command, command + 4);
                 unlock();
@@ -177,40 +159,12 @@ namespace sound_n2
         if (head != tail)
         {
             const uint32_t n = (head - tail) & (kRingSize - 1u);
-            if (g_check)
-            {
-                bool same = n * 4u == g_out.size();
-                for (uint32_t i = 0; same && i < n; ++i)
-                    same = std::memcmp(rdram + kRing + ((tail + i) & (kRingSize - 1u)) * 16u, &g_out[i * 4u], 16u) == 0;
-                ++g_stats.checked;
-                if (!same)
-                {
-                    if (++g_stats.differ <= 8u)
-                    {
-                        std::fprintf(stderr, "[n2snd] check: tick %llu ring %u commands, queue %u:", (unsigned long long)g_stats.ticks, n,
-                                     static_cast<unsigned>(g_out.size() / 4u));
-                        for (uint32_t i = 0; i < n && i < 4u; ++i)
-                            std::fprintf(stderr, " ring %x", r32(rdram, kRing + ((tail + i) & (kRingSize - 1u)) * 16u));
-                        for (size_t i = 0; i < g_out.size() && i < 16u; i += 4u)
-                            std::fprintf(stderr, " queue %x", g_out[i]);
-                        std::fprintf(stderr, "\n");
-                    }
-                }
-            }
-            else
-            {
-                std::vector<uint32_t> ring(n * 4u);
-                for (uint32_t i = 0; i < n; ++i)
-                    std::memcpy(&ring[i * 4u], rdram + kRing + ((tail + i) & (kRingSize - 1u)) * 16u, 16u);
-                g_out.insert(g_out.begin(), ring.begin(), ring.end());
-                g_stats.leftover += n;
-            }
+            std::vector<uint32_t> ring(n * 4u);
+            for (uint32_t i = 0; i < n; ++i)
+                std::memcpy(&ring[i * 4u], rdram + kRing + ((tail + i) & (kRingSize - 1u)) * 16u, 16u);
+            g_out.insert(g_out.begin(), ring.begin(), ring.end());
+            g_stats.leftover += n;
             w32(rdram, kTail, head);
-        }
-        else if (g_check && !g_out.empty())
-        {
-            ++g_stats.checked;
-            ++g_stats.differ;
         }
         g_stats.commands += g_out.size() / 4u;
         // 3. The driver: the commands applied, the reply into the status block.
@@ -250,19 +204,14 @@ namespace sound_n2
     //
     // The host routine below is the original's operations in its order (the EE's float operations through the same
     // FPU_* helpers the recompiled code uses, the integer ones 32-bit as the EE's), its commands into the host queue;
-    // DIntr / EIntr left out (nothing preempts host code). SOTC_N2SLOT=0: the original. SOTC_N2SLOT_CHECK=1: each tick
-    // the original runs too from the same slot table, globals and queue, the table, the globals and the commands compared.
+    // DIntr / EIntr left out (nothing preempts host code). SOTC_N2SLOT=0: the original.
     namespace
     {
         constexpr uint32_t kSlotTick = 0x001D7498u;
         constexpr uint32_t kSlots = 0x28C630u, kSlotSize = 0xE0u, kSlotGlobals = 0x28C5F0u; // globals 0x28c5f0..0x28c630
         constexpr uint32_t kVolumeTable = 0x1E1580u, kDefaultTable = 0x1E1A50u;
         PS2Runtime::RecompiledFunction g_slotTick = nullptr;
-        int g_slotOn = -1, g_slotCheck = -1;
-        struct SlotStats
-        {
-            uint64_t ticks = 0, checked = 0, differ = 0;
-        } g_slot;
+        int g_slotOn = -1;
 
         inline float rf(const uint8_t *rdram, uint32_t a)
         {
@@ -631,58 +580,10 @@ namespace sound_n2
         {
             const char *e = std::getenv("SOTC_N2SLOT");
             g_slotOn = !(e && e[0] == '0');
-            const char *c = ps2_diag::env("SOTC_N2SLOT_CHECK");
-            g_slotCheck = c && c[0] == '1';
         }
         // (the host routine's commands go to the host queue: only while the remote layer is on the host)
         if (!g_slotOn || !sotc_decomp::switchOn(sotc_decomp::kN2Snd) || g_driver <= 0)
             return g_slotTick(rdram, ctx, runtime);
-        ++g_slot.ticks;
-        if (g_slotCheck)
-        {
-            constexpr uint32_t kFrom = kSlotGlobals, kBytes = kSlots + 48u * kSlotSize - kSlotGlobals;
-            static std::vector<uint8_t> before, host;
-            before.assign(rdram + kFrom, rdram + kFrom + kBytes);
-            lock();
-            const size_t queued = g_queue.size();
-            unlock();
-            slotTickHost(rdram);
-            host.assign(rdram + kFrom, rdram + kFrom + kBytes);
-            lock();
-            std::vector<uint32_t> hostCommands(g_queue.begin() + static_cast<std::ptrdiff_t>(queued), g_queue.end());
-            g_queue.resize(queued);
-            unlock();
-            std::memcpy(rdram + kFrom, before.data(), kBytes);
-            const uint32_t ra = GPR_U32(ctx, 31);
-            g_slotTick(rdram, ctx, runtime); // its Sg2RemoteSend calls queue on the host too
-            ctx->pc = ra;
-            lock();
-            const bool sameCommands = g_queue.size() - queued == hostCommands.size() &&
-                                      std::equal(hostCommands.begin(), hostCommands.end(), g_queue.begin() + static_cast<std::ptrdiff_t>(queued));
-            unlock();
-            const bool sameMemory = std::memcmp(host.data(), rdram + kFrom, kBytes) == 0;
-            ++g_slot.checked;
-            if (!sameCommands || !sameMemory)
-            {
-                if (++g_slot.differ <= 12u)
-                {
-                    uint32_t first = 0;
-                    while (first < kBytes && host[first] == rdram[kFrom + first])
-                        ++first;
-                    std::fprintf(stderr, "[n2slot] check: tick %llu differs: commands %s (host %u, original %u), memory %s",
-                                 (unsigned long long)g_slot.ticks, sameCommands ? "same" : "differ", static_cast<unsigned>(hostCommands.size() / 4u),
-                                 static_cast<unsigned>((g_queue.size() - queued) / 4u), sameMemory ? "same" : "differs");
-                    if (!sameMemory)
-                        std::fprintf(stderr, " first at %08x (slot %d +%02x)", kFrom + first,
-                                     kFrom + first >= kSlots ? static_cast<int>((kFrom + first - kSlots) / kSlotSize) : -1,
-                                     kFrom + first >= kSlots ? (kFrom + first - kSlots) % kSlotSize : 0u);
-                    std::fprintf(stderr, "\n");
-                }
-            }
-            if ((g_slot.checked & (g_slot.checked - 1u)) == 0u || g_slot.checked % 4096u == 0u)
-                std::fprintf(stderr, "[n2slot] %llu ticks checked, %llu differ\n", (unsigned long long)g_slot.checked, (unsigned long long)g_slot.differ);
-            return; // (the original's results stay)
-        }
         slotTickHost(rdram);
         sotc_decomp::returnTo(ctx);
     }
@@ -691,8 +592,6 @@ namespace sound_n2
     {
         if (!runtime.hasFunction(kSend) || !runtime.hasFunction(kTick))
             return;
-        if (const char *e = ps2_diag::env("SOTC_N2SND_CHECK"))
-            g_check = std::atoi(e) != 0;
         if (const char *e = ps2_diag::env("SOTC_N2SND_LOG"))
             g_logEvery = static_cast<uint32_t>(std::strtoul(e, nullptr, 10));
         g_queue.reserve(4096);
