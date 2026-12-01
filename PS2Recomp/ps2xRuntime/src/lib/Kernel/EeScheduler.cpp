@@ -57,6 +57,7 @@ uint32_t g_ps2xB1BatonUs = 1000u;
 uint32_t g_ps2xB1BatonSema = 1u;
 uint32_t g_ps2xT1Co = 0u; // round T1b (ee_scheduler.h)
 EeT1CoStats g_eeT1Co;
+uint32_t g_ps2xT1Diag = 0u; // round T1c (ee_scheduler.h)
 EeB1Stats g_eeB1;
 uint32_t g_ps2xB2Carry = 0u; // round B2 (b2_load.cpp)
 EeB1Stats g_eeB2;
@@ -126,6 +127,39 @@ namespace b5trace
         e.who = t_who;
         e.tid = static_cast<int16_t>(tid);
         e.a = a;
+    }
+}
+
+// Round T1c (debug, g_ps2xT1Diag): the last baton hand-overs with their host time (written by whoever holds the baton, the one
+// writer at a time; read racily by t1cHangDump from the host loop's thread). Kinds: 1 to a carrier (resumeCarrier / the
+// unwind answer), 2 back to the executor (a yield), 3 a direct hand-over (carrierNest), 4 an idle resume handed straight back,
+// 5 a body ended, 6 a carrier claimed.
+namespace t1cdiag
+{
+    struct Entry
+    {
+        uint64_t us;
+        uint32_t frame;
+        uint8_t kind, who, site, co;
+        int16_t from, to;
+    };
+    constexpr uint32_t kSize = 64u;
+    Entry g_ring[kSize];
+    volatile uint32_t g_pos = 0u;
+    inline void note(uint8_t kind, int from, int to, int site, bool co)
+    {
+        if (__builtin_expect(g_ps2xT1Diag == 0u, 1))
+            return;
+        Entry &e = g_ring[g_pos & (kSize - 1u)];
+        e.us = ps2_stats::nowUs();
+        e.frame = static_cast<uint32_t>(ps2_stats::vif1Chains.load(std::memory_order_relaxed));
+        e.kind = kind;
+        e.who = b5trace::t_who;
+        e.site = static_cast<uint8_t>(site);
+        e.co = co ? 1u : 0u;
+        e.from = static_cast<int16_t>(from);
+        e.to = static_cast<int16_t>(to);
+        g_pos = g_pos + 1u;
     }
 }
 
@@ -260,6 +294,8 @@ namespace
     void passBaton(EeHostCarrier &c, bool toCarrier)
     {
         std::atomic<int> &waiting = toCarrier ? c.execWaiting : c.carrierWaiting;
+        t1cdiag::note(toCarrier ? 1 : 2, toCarrier ? 0 : c.threadId, toCarrier ? c.threadId : (g_b4ExecWait ? g_b4ExecWait->threadId : c.threadId),
+                      c.site.load(std::memory_order_relaxed), c.co);
         if (toCarrier)
             g_b4ExecWait = &c;
         else
@@ -380,6 +416,7 @@ namespace
 #if defined(__vita__)
             if (c->sema)
             {
+                t1cdiag::note(5, c->threadId, g_b4ExecWait ? g_b4ExecWait->threadId : c->threadId, threw ? 1 : 0, false);
                 c->ended = true;
                 c->threw = threw;
                 c->carrierTurn = false;
@@ -412,6 +449,7 @@ namespace
             {
                 // (resumed with no body to start: nothing in the protocol does that; hand the baton straight back)
                 ++g_eeT1Co.idleResumes;
+                t1cdiag::note(4, c->threadId, g_b4ExecWait ? g_b4ExecWait->threadId : c->threadId, 4, true);
                 c->site.store(4, std::memory_order_relaxed);
                 EeHostCarrier *e = g_b4ExecWait ? g_b4ExecWait : c;
                 c->carrierTurn = false;
@@ -439,6 +477,7 @@ namespace
             }
             c->site.store(5, std::memory_order_relaxed);
             ++g_eeT1Co.ends;
+            t1cdiag::note(5, c->threadId, g_b4ExecWait ? g_b4ExecWait->threadId : c->threadId, threw ? 1 : 0, true);
             c->ended = true;
             c->threw = threw;
             c->carrierTurn = false;
@@ -557,6 +596,7 @@ bool EeScheduler::claimCarrier(GuestThread &thread, const R5900Context &context)
     c->jumpSerial = m_runtime.m_guestJumpSerial;
     thread.carrier = c;
     ++c->stats->claims;
+    t1cdiag::note(6, 0, thread.id, 0, c->co);
     return true;
 }
 
@@ -836,6 +876,35 @@ void EeScheduler::b5Dump(int n, const int *semaIds, int semaCount)
         if (k > 0)
             std::fprintf(stderr, "%s\n", buf);
     }
+}
+
+// Round T1c (debug): see ee_scheduler.h. Called from the host loop's thread while the game thread is stuck.
+void EeScheduler::t1cHangDump(int n, double stalledSec, bool full)
+{
+    static const char *const kinds[] = {"?", "to-carrier", "to-exec", "direct", "idle-back", "ended", "claim"};
+    const uint64_t now = ps2_stats::nowUs();
+    const uint32_t pos = t1cdiag::g_pos;
+    const t1cdiag::Entry *last = pos ? &t1cdiag::g_ring[(pos - 1u) & (t1cdiag::kSize - 1u)] : nullptr;
+    const EeT1CoStats co = g_eeT1Co;
+    std::fprintf(stderr, "[t1hang] %d: frame %llu, no new frame for %.1f s | hand-overs %u, the last %.0f ms ago | executor site %d passes %llu, "
+                 "guest executing %d, current t%d, s17 depth %d, inside interrupt %d | active carrier t%d, executor waits on t%d, returner t%d | "
+                 "coroutines %llu: to carrier %llu back %llu direct %llu ends %llu idle %llu\n",
+                 n, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), stalledSec, pos, last ? (now - last->us) / 1000.0 : -1.0,
+                 g_b1ExecSite.load(std::memory_order_relaxed), (unsigned long long)g_b1ExecPasses.load(std::memory_order_relaxed),
+                 m_guestExecuting.load(std::memory_order_relaxed) ? 1 : 0, m_currentThreadId, m_s17Depth, m_insideInterrupt ? 1 : 0,
+                 m_activeCarrier ? m_activeCarrier->threadId : -1, g_b4ExecWait ? g_b4ExecWait->threadId : -1, g_b4Returner ? g_b4Returner->threadId : -1,
+                 (unsigned long long)co.creates, (unsigned long long)co.toCarrier, (unsigned long long)co.toExec, (unsigned long long)co.direct,
+                 (unsigned long long)co.ends, (unsigned long long)co.idleResumes);
+    const uint32_t k = std::min<uint32_t>(pos, 40u);
+    for (uint32_t i = pos - k; i != pos; ++i)
+    {
+        const t1cdiag::Entry &e = t1cdiag::g_ring[i & (t1cdiag::kSize - 1u)];
+        std::fprintf(stderr, "[t1hang] %d:   -%.1f ms f%u %s%s t%d -> t%d (who %u, site %u)\n", n, (now - e.us) / 1000.0, (unsigned)e.frame,
+                     e.kind < 7u ? kinds[e.kind] : "?", e.co ? " co" : "", (int)e.from, (int)e.to, static_cast<unsigned>(e.who), static_cast<unsigned>(e.site));
+    }
+    if (full && (!last || now - last->us > 1000000u)) // (the game thread blocked: its records stand still)
+        b5Dump(n, nullptr, 0);
+    std::fflush(stderr);
 }
 
 namespace n5stat
@@ -5174,6 +5243,7 @@ int EeScheduler::carrierNest(EeHostCarrier &c, int why)
         ++g_eeB4.handoffs;
         EeHostCarrier &n = *to;
         b5trace::note(b5trace::kHandover, n.threadId, static_cast<uint32_t>(homeId));
+        t1cdiag::note(3, homeId, n.threadId, n.site.load(std::memory_order_relaxed), c.co);
         c.throwDepth = saveThrow;
         c.jumpSerial = saveSerial;
         m_xferThrowDepth = n.throwDepth;

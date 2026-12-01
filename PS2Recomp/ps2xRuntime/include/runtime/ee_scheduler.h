@@ -321,6 +321,10 @@ struct EeT1CoStats
     uint32_t stackBytes = 0;
 };
 extern EeT1CoStats g_eeT1Co;
+// Round T1c (debug; SOTC_T1_HANGDIAG=1, read by the host loop in PS2Runtime::run): every baton hand-over (coroutine switch or
+// semaphore) noted in a small ring with its host time; the host loop (the main thread, which keeps running while the game
+// thread is stuck) prints the ring and the scheduler's records when the game's frame counter has not moved for 2 s.
+extern uint32_t g_ps2xT1Diag;
 // Round B2 (docs/decomp_b2.md): the carried threads are a table (EeScheduler::addHostCarry: entry, take-over pc, body, its own
 // switch flag and counts); B1's t8 is entry 0 (g_ps2xB1Carry, g_eeB1), B2's loader thread another (g_ps2xB2Carry, g_eeB2).
 // A wait that used to leave only by the exception (waitExternal / waitVSync / delayCurrent: the CD reads, the stream's
@@ -845,6 +849,9 @@ public:
     // owners, each carrier's pin / Vita semaphore counts, every semaphore with a waiter and the ids asked for. Called by the host
     // thread that holds the baton.
     void b5Dump(int n, const int *semaIds, int semaCount);
+    // Round T1c (debug, g_ps2xT1Diag): the hang dump, from the host loop's thread while the game thread is stuck (racy reads by
+    // design). full: also b5Dump's walk of the thread / semaphore records (only when no hand-over happened for a second).
+    void t1cHangDump(int n, double stalledSec, bool full);
 
     // Direct syscall tests use the same main-thread record without starting a
     // second executor. Production execution calls reset() before run().
