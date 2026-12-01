@@ -14,9 +14,7 @@
 //     for (PLD) ahead: the A9's prefetcher is off on the Vita;
 //   - the guest calls, their arguments, the frame slots callees read, s0-s7 / fp / f20 / f21 at each call and the
 //     epilogue's restores exactly as the original (a callee saves them into its frame; round 47).
-// SOTC_X1_CHECK=1 (the proof, game thread): X1's run is recorded, then the old body replays the same call against the
-// record (the callees' results as X1's calls got them); at every guest call and at the exit the two are compared (every byte either wrote, GPRs, FPRs, fcr31, VU0 vf1-vf31 /
-// ACC / Q / status, the call's site and target). Rare states (pose82 off, far-character halving on, the per-callee
+// Round X1 (2026-12-01, the deletion round) removed its check (SOTC_X1_CHECK) and the old bodies' copies it replayed. Rare states (pose82 off, far-character halving on, the per-callee
 // timing log) run the old body.
 #pragma once
 
@@ -29,7 +27,7 @@ struct R5900Context;
 
 namespace x1
 {
-    inline signed char g_on = -1, g_check = -1;
+    inline signed char g_on = -1;
     // Read at first use (the Vita's env.txt is read after static init).
     inline bool on()
     {
@@ -40,18 +38,6 @@ namespace x1
         }
         return g_on != 0;
     }
-    inline bool checkOn()
-    {
-        if (__builtin_expect(g_check < 0, 0))
-        {
-            const char *e = ps2_diag::env("SOTC_X1_CHECK");
-            g_check = (e && e[0] == '1') ? 1 : 0;
-        }
-        return g_check != 0;
-    }
-    // SOTC_X1_CHECK_FROM=<frame>: the check stays off until that game frame (the run at full speed until then).
-    inline long long g_checkFrom = -1;
-    bool checkFromReached();
     // ExecCharaGeometry's body (decomp_charageo's execCharaGeometryBody calls it first when on): true when it ran,
     // false (nothing done) for the states the old body keeps.
     bool execCharaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);

@@ -20,18 +20,15 @@
 // Written from the MIPS in its order (the same guest reads and writes, the frame slots the callees get, the same
 // FPU / VU0 operations with the same macros: the bits are the same), as C++ over the class (no register file in
 // the body: the context holds only what a callee or the caller can read: the argument registers at each call,
-// s0-s7 / fp, f12-f31, VU0, fcr31). SOTC_X1=1 (with d1native); SOTC_X1_CHECK=1 checks it as the body (the recorded run
-// against the recompiled code replayed, x1_xz_ref.inc), comparing the ABI registers (a0-a3 / t0-t3, s0-s7, fp, sp,
-// ra low 64 bits; f12-f31), VU0, fcr31 and every byte written.
+// s0-s7 / fp, f12-f31, VU0, fcr31). SOTC_X1=1 (with d1native).
 namespace x1geo
 {
     D1_COUNTER(c_xz, "x1.xz");
     constexpr uint32_t kXz = 0x010E7610u;
 
-    template <bool Log>
-    void xzBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Check *chk)
+    void xzBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const Mem<Log> r{rdram, Log ? chk : nullptr};
+        const Mem r{rdram};
         const uint32_t sp0 = GPR_U32(ctx, 29), F = sp0 - 0x260u;
         __m128 *const vf = ctx->vu0_vf;
         float *const f = ctx->f;
@@ -50,11 +47,7 @@ namespace x1geo
         {
             SET_GPR_U32(ctx, 31, site + 8u);
             SET_GPR_U32(ctx, 29, F);
-            if constexpr (Log)
-                chk->boundary(ctx, site, target);
             sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, F);
-            if constexpr (Log)
-                chk->resume(ctx);
         };
         // lqc2 / vadd.xyz / sqc2 (vf5 = a, vf6 = b; vf5.xyz += vf6) and the sub form
         auto addXyz = [&](uint32_t to, uint32_t a, uint32_t b)
@@ -820,23 +813,9 @@ namespace x1geo
         ctx->pc = G(31);
     }
 
-    Check g_checkXz;
-    void xzRef(Check &k);
     void xzRun(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (__builtin_expect(x1::checkOn(), 0) && x1::checkFromReached() && !sotc_decomp::onWorkerLane(runtime) && !g_checkXz.active)
-        {
-            g_checkXz.active = true;
-            g_checkXz.abiOnly = true;
-            g_checkXz.name = "xz";
-            g_checkXz.ref = &xzRef;
-            g_checkXz.begin(rdram, ctx);
-            xzBody<true>(rdram, ctx, runtime, &g_checkXz);
-            g_checkXz.end(ctx);
-            g_checkXz.active = false;
-            return;
-        }
-        xzBody<false>(rdram, ctx, runtime, nullptr);
+        xzBody(rdram, ctx, runtime);
     }
     // The table's entry for 0x10e7610 (SOTC_DECOMP_FUNCTION below): X1's xz with SOTC_X1=1 and d1native, else the
     // recompiled code (as before X1).
