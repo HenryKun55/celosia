@@ -63,10 +63,6 @@ namespace dc1mot
 {
     void optionNodesCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t chara, uint32_t sp);
 }
-namespace s8cloth
-{
-    bool lastCloth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t lc, uint32_t ra, uint32_t sp);
-}
 
 namespace x1geo
 {
@@ -1505,10 +1501,8 @@ namespace x1geo
                 ctx->f[13] = f20;
                 SET_GPR_U32(ctx, 6, s0c);
                 SET_GPR_U32(ctx, 4, obj);
-                // Round S8: on the guest worker beside the game thread (s8_cloth.cpp), else here.
                 boundary(0x010C06F4u, 0x01137A68u);
-                if (!s8cloth::lastCloth(rdram, ctx, runtime, lc, 0x010C06FCu, sp))
-                    sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137A68u, 0x010C06FCu, sp);
+                sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137A68u, 0x010C06FCu, sp);
                 resume();
             }
         }

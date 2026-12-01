@@ -239,7 +239,7 @@ namespace dc2
         y2::tick();
         z2::tick();
         if (on() || !sotc_decomp::hotList47On() || !sotc_decomp::fastNativeOn() || sp >= PS2_RAM_SIZE - 0x40u || cloth >= PS2_RAM_SIZE - 0x100u ||
-            s8cloth::g_open || ps2_worker::isShell(runtime))
+            ps2_worker::isShell(runtime))
         {
             ++y2::g_st.dynOld;
             return entryDynamicsD1(rdram, ctx, runtime);
@@ -641,7 +641,7 @@ namespace dc2
         const uint32_t sp = GPR_U32(ctx, 29) - 0x40u;
         const uint64_t cb = GPR_U64(ctx, 7);
         if (t2::t2dOn() && ctx->f[12] != 0.0f && (cb >> 32) == 0u && !on() && sotc_decomp::hotList47On() && sotc_decomp::fastNativeOn() &&
-            sp < PS2_RAM_SIZE - 0x40u && !s8cloth::g_open && !ps2_worker::isShell(runtime) && !y2::checking() && !(z2::on() && z2::checking()))
+            sp < PS2_RAM_SIZE - 0x40u && !ps2_worker::isShell(runtime) && !y2::checking() && !(z2::on() && z2::checking()))
         {
             const t2c::DynCall k{GPR_U32(ctx, 4), GPR_U32(ctx, 5), static_cast<uint32_t>(cb), GPR_U32(ctx, 8), sp, GPR_U64(ctx, 6) != 0u,
                                  ctx->f[12], ctx->f[13]};

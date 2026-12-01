@@ -111,8 +111,6 @@ extern "C" void ps2x_m1_pmu_tick(unsigned long long frame); // ps2_vita_runtime.
 #include "a9sweep.h"
 #include "s9rt.h"
 #include "s11rt.h"
-#include "s13mot.h"
-#include "s14hook.h"
 #include "s17iop.h"
 namespace b1sound
 {
@@ -296,10 +294,6 @@ namespace native_renderer
     extern uint64_t g_s9Stats[5]; // its counts: full passes, textures-only passes, checked, differ, evicted
     extern bool g_z4Mem, g_z4Check; // round Z4 (native_renderer_gl.cpp): the [gl:mem] walks on the render thread, the empty heap pass
     extern uint64_t g_z4Stats[5];   // passes without the walk, heap textures the check found there, lines handed over, walks compared, differ
-}
-namespace s8cloth
-{
-    extern bool g_abOff; // round S8 (s8_cloth.cpp): the A/B windows' `s8cloth`
 }
 
 namespace s4disp
@@ -2511,27 +2505,6 @@ namespace sotc_native
         return true;
     }
 
-    // Round S14's check (SOTC_S14HOOK_CHECK=1): the chain read the old way; the record's results compared, the old way's used.
-    void s14Check(uint32_t own, uint32_t &lo, uint32_t &hi, uint32_t &ret, uint32_t &bytes, std::vector<float> &palette)
-    {
-        static std::vector<float> old;
-        uint32_t olo = lo, ohi = hi, oret = 0, obytes = 0;
-        const bool had = readChainPaletteLean(own, olo, ohi, old, oret, obytes);
-        ++s14hook::g_st.checks;
-        const bool same = had && olo == lo && ohi == hi && oret == ret && obytes == bytes && old.size() == palette.size() &&
-                          (old.empty() || std::memcmp(old.data(), palette.data(), old.size() * sizeof(float)) == 0);
-        if (!same)
-        {
-            ++s14hook::g_st.differ;
-            static uint32_t shown = 0;
-            if (shown++ < 8u)
-                std::fprintf(stderr, "[s14hook] differ: own %08x had %d lo %u/%u hi %u/%u ret %08x/%08x bytes %u/%u floats %zu/%zu\n", own, had ? 1 : 0, olo, lo,
-                             ohi, hi, oret, ret, obytes, bytes, old.size(), palette.size());
-        }
-        lo = olo, hi = ohi, ret = oret, bytes = obytes;
-        palette = old;
-    }
-
     // A skinned packet's strip vertices as the posing reads them: bind pose,
     // each bone as its matrix's offset in the palette (floats), the weights,
     // and what is copied as is (ST, colour).
@@ -4094,10 +4067,6 @@ namespace sotc_native
                 decomp_wind::g_s7AbOff = isOffAt(s7windAt);
                 decomp_wind::g_s7AbOn = s7On && !decomp_wind::g_s7AbOff;
             }
-            // Round S8: `s8cloth` (s8_cloth.cpp's cloth jobs on the guest worker).
-            static const int s8clothAt = indexOf("s8cloth");
-            if (s8clothAt >= 0)
-                s8cloth::g_abOff = isOffAt(s8clothAt);
         }
         if (sblur100At >= 0 || r100AllAt >= 0) // round 100
             g_sblur100 = !((sblur100At >= 0 && isOffAt(sblur100At)) || (r100AllAt >= 0 && isOffAt(r100AllAt)));
@@ -4416,9 +4385,6 @@ namespace sotc_native
         abSwitches();
         // Round S11 (s11rt kIop): the IOP's batch for the next frame, in the state abSwitches() just chose for it.
         g_ps2xIopBatchEeCycles = s11rt::on(s11rt::kIop) ? s11rt::g_iopBatch : 2048u;
-        // Round S13 (s13mot kSlice): the time slice's stretch for the next frame, likewise.
-        g_ps2xSliceStretch = s13mot::on(s13mot::kSlice) ? s13mot::g_stretch : 1u;
-        g_ps2xFpuZeroFast = s13mot::on(s13mot::kZeroDiv);
         // Round S17 (s17iop): the dispatch nested at the checkpoint for the next frame, likewise.
         s17iop::apply(g_runtimeForLog ? g_runtimeForLog->eeScheduler().currentThreadId() : 0);
         // Round N5 (n5sched): the EE kernel's equal-priority rule for the next frame, likewise. Round N5b: only once
@@ -4609,33 +4575,6 @@ namespace sotc_native
         }
         if (s17iop::g_log && g_frame % s17iop::g_log == 0u)
             s17iop::logLine(g_frame);
-        if (s13mot::g_log && g_frame % s13mot::g_log == 0u)
-        {
-            static EeS11Stats last{};
-            static s13mot::Stats lastSt{};
-            static uint64_t lastFrame = 0;
-            const EeS11Stats &e = g_eeS11;
-            const s13mot::Stats &st = s13mot::g_st;
-            const s11rt::Stats &m = s11rt::g_st;
-            const double n = g_frame > lastFrame ? static_cast<double>(g_frame - lastFrame) : 1.0;
-            std::fprintf(stderr,
-                         "[s13] frame %llu (a frame over %llu): slow checkpoints %.1f (renew %.2f, preempt %.2f; gate by slice %.1f); stretched %.2f, cut %llu (by an equal priority %llu); "
-                         "motion host %.1f (packed %.1f) fallback %.1f; int frame host %.1f fallback %.1f; root info host %.1f fallback %.1f; "
-                         "checks %llu, unwound %llu, differ %llu (float frame %llu, int frame %llu, root info %llu, root key %llu; packed by match %llu %llu %llu %llu %llu %llu %llu %llu), float mode moved %llu\n",
-                         (unsigned long long)g_frame, (unsigned long long)(g_frame - lastFrame), (e.slow - last.slow) / n, (e.renew - last.renew) / n,
-                         (e.preempt - last.preempt) / n, (e.gateSlice - last.gateSlice) / n, (e.stretch - last.stretch) / n, (unsigned long long)e.sliceCuts, (unsigned long long)e.sliceCutsEqual,
-                         static_cast<double>(m.motionHost) / static_cast<double>(g_frame ? g_frame : 1), (st.packedHost - lastSt.packedHost) / n,
-                         static_cast<double>(m.motionFallback) / static_cast<double>(g_frame ? g_frame : 1), (st.intHost - lastSt.intHost) / n,
-                         (st.intFallback - lastSt.intFallback) / n, (st.infoHost - lastSt.infoHost) / n, (st.infoFallback - lastSt.infoFallback) / n,
-                         (unsigned long long)st.checks, (unsigned long long)st.unwound, (unsigned long long)st.differ,
-                         (unsigned long long)st.differBy[0], (unsigned long long)st.differBy[1], (unsigned long long)st.differBy[2], (unsigned long long)st.differBy[3],
-                         (unsigned long long)st.packedDiffer[0], (unsigned long long)st.packedDiffer[1], (unsigned long long)st.packedDiffer[2], (unsigned long long)st.packedDiffer[3],
-                         (unsigned long long)st.packedDiffer[4], (unsigned long long)st.packedDiffer[5], (unsigned long long)st.packedDiffer[6], (unsigned long long)st.packedDiffer[7],
-                         (unsigned long long)st.fpscrMoved);
-            last = e;
-            lastSt = st;
-            lastFrame = g_frame;
-        }
         if (s11rt::g_log && g_frame % s11rt::g_log == 0u)
         {
             static EeS11Stats last{};
@@ -9184,16 +9123,7 @@ namespace sotc_native
                 // values as the picture's rows lo..hi below), no 16 KB picture and no second copy (sceClibMemmove).
                 ++s9rt::g_st.shadows;
                 uint32_t lo = 0, hi = 0, retAt = 0, bytes = 0;
-                // Round S14 (s14hook.h kPalette): dispSkinned's host record when it wrote it this frame.
-                if (const s14hook::Chain *host = s14hook::on(s14hook::kPalette) ? s14hook::take(chain) : nullptr)
-                {
-                    ++s14hook::g_st.shadowTaken;
-                    lo = host->lo, hi = host->hi, retAt = host->ret, bytes = host->bytes;
-                    job.palette.assign(host->rows.begin(), host->rows.end());
-                    if (__builtin_expect(s14hook::g_check, 0))
-                        s14Check(chain, lo, hi, retAt, bytes, job.palette);
-                }
-                else if (!readChainPaletteLean(chain, lo, hi, job.palette, retAt, bytes))
+                if (!readChainPaletteLean(chain, lo, hi, job.palette, retAt, bytes))
                     return;
                 job.paletteLo = lo;
                 job.paletteHi = hi;
@@ -14199,35 +14129,14 @@ namespace sotc_native
                 // in the jobs' order: a job the lane finds out of view keeps it.)
                 uint32_t &lastLo = g_palLastLo, &lastHi = g_palLastHi;
                 uint32_t lo = lastLo, hi = lastHi, ret = 0, bytes = 0;
-                // Round S14 (s14hook.h kPalette): dispSkinned's host record of this chain's palette when it wrote it this frame.
-                const bool s14 = s14hook::on(s14hook::kPalette);
-                if (const s14hook::Chain *host = s14 ? s14hook::take(own) : nullptr)
+                if (sotc_p2::g_direct[sotc_p2::kW1Palette] >= 0 && ((word(own) >> 28) & 7u) == 2u && (word(word(own + 4u)) & 0xFFFFu) > 5u)
                 {
-                    ++s14hook::g_st.taken;
-                    job.hasPalette = true;
-                    lo = host->lo, hi = host->hi, ret = host->ret, bytes = host->bytes;
-                    job.palette.assign(host->rows.begin(), host->rows.end());
-                    if (__builtin_expect(s14hook::g_check, 0))
-                        s14Check(own, lo, hi, ret, bytes, job.palette);
+                    // Round W1: the palette copy's counters (both halves; only the models that have one).
+                    const sotc_p2::DirectScope bracketPalette(sotc_p2::kW1Palette);
+                    job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
                 }
                 else
-                {
-                    if (sotc_p2::g_direct[sotc_p2::kW1Palette] >= 0 && ((word(own) >> 28) & 7u) == 2u && (word(word(own + 4u)) & 0xFFFFu) > 5u)
-                    {
-                        // Round W1: the palette copy's counters (both halves; only the models that have one).
-                        const sotc_p2::DirectScope bracketPalette(sotc_p2::kW1Palette);
-                        job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
-                    }
-                    else
-                        job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
-                    if (s14 && job.hasPalette)
-                    {
-                        ++s14hook::g_st.missed; // a palette read the old way (not skinned by dispSkinned's loop, or no layout yet)
-                        s14hook::learn(g_ram, own);
-                    }
-                }
-                if (s14hook::g_log)
-                    s14hook::noteFrame();
+                    job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
                 if (job.hasPalette)
                     s4disp::paletteRead(own); // round S4: the serial this read saw
                 x3::g_st.hookPalette += job.hasPalette;
@@ -15675,7 +15584,9 @@ namespace a1record
 }
 namespace s8cloth
 {
-    void install(PS2Runtime &runtime);
+    // Round S8's cloth jobs were deleted (round F1 turned them off, round X1 deleted s8_cloth.cpp); decomp_walk.cpp
+    // still calls the display walk's join, which has nothing to join: empty until that file drops the call.
+    void displayJoin() {}
 }
 namespace b1sound
 {
@@ -15723,7 +15634,6 @@ void installSotcNativeLate(PS2Runtime &runtime)
         mdsjoin::installAll(runtime, std::make_integer_sequence<int, mdsjoin::kFnCount>{});
     mdstrace::install(runtime);
     s4disp::install(runtime);            // round S4: the screen passes' host-only variants (SOTC_S4DISP)
-    s8cloth::install(runtime);           // round S8: the cloth jobs' joins (SOTC_S8CLOTH)
     s9rt::init();                        // round S9: the runtime costs' parts, check and log (SOTC_S9RT_*)
     s11rt::init(runtime);                // round S11: the PS2 machinery's parts and log (SOTC_S11RT_*)
     s17iop::init();                      // round S17: the dispatch nested at the checkpoint (SOTC_S17IOP_*)
@@ -15774,8 +15684,6 @@ void installSotcNativeLate(PS2Runtime &runtime)
     b9loop::install(runtime);            // round B9: a delivery in one loop turn, the ready bitmap (SOTC_B9LOOP)
     b10switch::install(runtime);         // round B10: the thread switch without the loop top (SOTC_B10SWITCH)
     g_ps2xIopBatchEeCycles = s11rt::on(s11rt::kIop) ? s11rt::g_iopBatch : 2048u;
-    g_ps2xSliceStretch = s13mot::on(s13mot::kSlice) ? s13mot::g_stretch : 1u;
-    g_ps2xFpuZeroFast = s13mot::on(s13mot::kZeroDiv);
     native_renderer::g_s9Check = s9rt::g_check;
 }
 namespace sotc_native

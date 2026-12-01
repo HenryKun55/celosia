@@ -1011,14 +1011,12 @@ namespace t2b
         if (differs(lastR, oldR, 64u) >= 0 || differs(&acc, &oldAcc, 16u) >= 0)
             reportBad(kPalette, object, -1, -1);
     }
-    void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows, float *hostRows, const int32_t *boneRow)
+    void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows)
     {
         for (int i = 0; i < bones; ++i)
         {
             const uint32_t out = palette + ((static_cast<uint32_t>(i) * 4u + ((static_cast<uint32_t>(i) + 1u) >> 6)) << 4);
             std::memcpy(at(ram, out), rows + 16 * i, 64);
-            if (hostRows && boneRow[i] >= 0)
-                std::memcpy(hostRows + boneRow[i] * 4, rows + 16 * i, 64);
         }
     }
 } // namespace t2b

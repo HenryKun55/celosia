@@ -70,12 +70,6 @@ namespace s3chara
 #endif
 #include "a9sweep.h" // (round A1: on every platform, the Mac build uses A9S_HOIST too)
 
-namespace s8cloth
-{
-    // Round S8 (s8_cloth.cpp): a cloth function entered by the game thread joins the queued cloth calls first.
-    extern bool g_open;
-    void clothEntry(PS2Runtime *runtime, uint32_t fn);
-}
 
 namespace char122
 {
@@ -600,8 +594,6 @@ namespace char122
 
         void dynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            if (__builtin_expect(s8cloth::g_open, 0)) // round S8: the queued cloth calls first
-                s8cloth::clothEntry(runtime, 0x01137A68u);
             maybeLog();
             if (!sotc_decomp::switchOn(sotc_decomp::kCloth122) || !sotc_decomp::motionOn() || sotc_decomp::jalTarget(rdram, 0x01137AA4u) != kGetLayoutClass ||
                 sotc_decomp::jalTarget(rdram, 0x01137BC0u) != kStep || sotc_decomp::jalTarget(rdram, 0x01137BD0u) != kConstrain ||
