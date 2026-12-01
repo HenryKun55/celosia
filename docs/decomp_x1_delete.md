@@ -154,3 +154,9 @@ Shots looked at: nS_1 t0180 / t0360, nR_1 t0540, nL_1 t0360, kR_1 t0300.
 
 After the rebase, `tools/x1_dead_generated.py` finds 1 661 (iosCheckDrawFinish 0x1c2a78 joined: main's change moved its
 holder); the committed list keeps the 1 660 that were built and run (a subset: still dead).
+
+**Coordinator's validation of the rebased tree (p2 = 1e5f46f on main 351dfc1, 2026-12-01 05:22-05:59):** gates 0 errors,
+spalign 0 sp-based (of 2 939), `sotc_vita_elf_room` 0001e000, no overlap; ELF 105 143 640 bytes. Vita3K shrine / ride7 /
+lake6 default env and ride7 with SOTC_T4B_CHECK=1 SOTC_T4_CHECK=1: 4 of 4 booted first try, 0 Unhandled, 0 `[x1dead]`,
+T4 checks class / rec / geo / flags 5 773 629 bad 0, node 6 448 938 bad 0, clip 2 300 481 bad 0, key 2 141 738 bad 0,
+fallbacks 0. Screenshots looked at: normal.
