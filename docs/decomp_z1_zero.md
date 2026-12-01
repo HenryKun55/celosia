@@ -120,3 +120,11 @@ ride7 with SOTC_A7TYPED=0) started at 06:32 after the build and was left running
   same bookkeeping as p2, left for a regeneration of the typed lifters.
 - The `_n4` native entries (N4b's copies of leaf bodies in their callers' files) are copies too, not touched.
 - Next (plan Z2): struct views and the rewrite of the NOBLOCK typed leaves.
+
+**Coordinator's validation (p1, 2026-12-01 06:32-07:26):** shrine / ride7 / lake6 default env, ride7 with SOTC_T4B_CHECK=1
+SOTC_T4_CHECK=1, ride7 with SOTC_A7TYPED=0: 5 of 5 booted first try, 0 Unhandled, 0 `[x1dead]`; T4 checks class / rec /
+geo / flags 5 539 926 bad 0, node 5 790 739 bad 0, clip 2 237 737 bad 0, key 1 931 003 bad 0; `[z1fb]` whole-call
+fallbacks on the game threads: ~131k (ride) to ~524k (lake) in default runs, 4.19 M with SOTC_A7TYPED=0. The first default
+ride7 mounted early (frame 2389, before the route's teleports) and Agro stood still (input timing variance); the rerun
+nR_2 mounted at 4401 and rode normally across the plains. Screenshots looked at: normal. No timing comparison (no
+same-route baseline kept); no console measurement.
