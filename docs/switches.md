@@ -107,14 +107,13 @@ default). K3 (in `k3/env-k3-on.txt`) stays off: it is F until a console run prov
 | W1 | W1 | W1_CHECK ride7 0 differences in 1.99 M locks, 1.39 M getters, 128 600 palettes; lake6 0 (decomp_w1.md). Console wxon run 2026-11-26 ([w1] lines, differ 0). | yes (run-20261126-wxon) | knobs: PARTS; debug: CHECK, LOG |
 | W2 | W2 | W2_CHECK ride7 3.72 M nodes / 1.59 M bones 0 mismatches; GetMotionMatrix difftest 0 of 100 (decomp_w2.md). Console wxon run. Needs D1NATIVE. | yes (run-20261126-wxon) | debug: CHECK |
 | W3 | W3 | W3_CHECK 0 of 815 805 differ (decomp_w3.md). Console wxon run ([w3] on). | yes (run-20261126-wxon) | debug: CHECK, LOG |
-| X1 | X1 | X1_CHECK ride7 body 38 613 calls / xz 4 956 calls 0 mismatches (decomp_x1.md). In all/env-all-on.txt. Needs D1NATIVE. | no | debug: CHECK |
+| X1 | X1 | X1_CHECK ride7 body 38 613 calls / xz 4 956 calls 0 mismatches (decomp_x1.md; the check was deleted in round X1, 2026-12-01). In all/env-all-on.txt. Needs D1NATIVE. | no | debug: CHECK |
 | X2 | X2 | X2_CHECK ride7 662 856 / lake6 4 073 checks, 0 differ (decomp_x2.md). In env-all-on. | no | debug: CHECK, LOG, RANK, ZONE |
 | X3 | X3 | HOOK_ASYNC_VERIFY 2.87 M jobs 0 differ; jobs, contents and order unchanged (decomp_x3.md). In env-all-on. | no | knobs: PARTS; debug: BRACKET, CHECK, LOG |
 | Y1 | Y1 | Y1_CHECK ride7 192/256/257, lake6 144/149/151 checks, 0 bad (decomp_y1.md). In env-all-on. | no | knobs: PARTS; debug: CHECK, LOG |
-| Y2 | Y2 | Y2_CHECK step 650 104 / strands 59 708 / velocity 174 988 compared, 0 differ; 1 729 RAM scans 0 pages outside (decomp_y2.md). In env-all-on. | no | debug: CHECK, LOG |
+| Y2 | Y2 | Y2_CHECK step 650 104 / strands 59 708 / velocity 174 988 compared, 0 differ; 1 729 RAM scans 0 pages outside (decomp_y2.md; Y2's driver and check deleted in round X1, the strand solver stays). In env-all-on. | no | debug: CHECK, LOG |
 | Y3 | Y3 | Y3_CHECK ride7 564 659 samples / 301 159 light kicks / 225 084 object kicks, lake6 0 differ (decomp_y3.md). In env-all-on. | no | debug: BRACKET, CHECK, LOG |
 | Z1 | Z1 | Z1_CHECK ride7 OneObj 508 / MultiDep 26, lake6 255/145/58: 0 bad (decomp_z1.md). In env-all-on. | no | knobs: PARTS; debug: CHECK, LOG |
-| Z2 | Z2 | Z2_CHECK three 80 / head 80 / pass 80 / keep 556 / type-1 635, registers 81 928, 0 differ (decomp_z2.md; found and fixed a real draft bug). In env-all-on. | no | knobs: PARTS; debug: CHECK, LOG |
 | Z3 | Z3 | Z3_CHECK ride7 and lake6 0 bad, 0 void (decomp_z3.md). NOT in env-all-on (round after it). | no | knobs: PARTS; debug: CHECK, LOG |
 | Z4 | Z4 | Z4_CHECK ride7 95 lines / 504 passes, lake6 58 lines: 0 differ (decomp_z4.md). NOT in env-all-on. | no | debug: BRACKET, CHECK, LOG |
 
@@ -197,8 +196,9 @@ CLIP140, EARLY95, FIND84, FLUSH119, GAZE122, GL_ARENA_CLIB, GL_FLUSH_WAIT, GL_IN
 GL_PRESSURE_POOLFREE, GL_RUN_EVICT_OLD, GL_SHADOWMASK_VITA, GL_SHMASK87, GL_SORT87, IDLE_SPIN, MOVE_WALK, NATIVE_BGFOG,
 OAN106, PART119, POSE136, PS2_LISTS, PTCL91, PTCL_DEPTH, S12DRAW (s12_draw.h), S16PLAN (s16plan.h), S19AMB, S22PTCL,
 S23LIGHT, SEG123 (coll123.h), SHADOW_HARD, SYSTEM_EMULATED, TEXR128, VIEW119, WALK119, ZFOG_JOIN and their knobs.
-**Switch deleted, code compiled out** (its `on()` a constant false; the bodies are left for a cleanup round because they
-are woven through live functions): S13MOT, S14HOOK, CTL126 (its two wrappers deleted), S8CLOTH and their knobs.
+**Switch deleted, code compiled out** (its `on()` a constant false; the bodies were left for a cleanup round because they
+are woven through live functions): S13MOT, S14HOOK, CTL126 (its two wrappers deleted), S8CLOTH and their knobs. Round X1
+(2026-12-01, docs/decomp_x1_delete.md) deleted those bodies too.
 **Moved to F** (live, not dead):
 
 - **K1 family** (K1, K1PROBE, K1_EVENTS, K1_FORCE, K1_PATH, K1RAM, K1RAM_PICK, K1RAM_TYPES): the `k1` namespace is K2's
@@ -408,8 +408,6 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | S10DRAW | A | S10DRAW_PARTS |
 | S11RT | A | S11RT_IOPBATCH, S11RT_PACKED, S11RT_PARTS |
 | S12DRAW | E | S12DRAW_PARTS |
-| S13MOT | E | S13MOT_PARTS, S13MOT_STRETCH |
-| S14HOOK | E | S14HOOK_PARTS |
 | S16PLAN | E | S16PLAN_MOVES |
 | S17IOP | A | S17IOP_PARTS |
 | S2COLL | A | S2COLL_VIEWS, S2COLL_WATER |
@@ -417,7 +415,6 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | S4DISP | A | S4DISP_HOOKS, S4DISP_PALETTE, S4DISP_PASSES |
 | S5PTCL | A | S5PTCL_DRAW, S5PTCL_THREAD |
 | S6COLL | A | S6COLL_THREAD |
-| S8CLOTH | E | S8CLOTH_GATEMASK, S8CLOTH_GEOFILTER, S8CLOTH_INSTALL, S8CLOTH_LEARN, S8CLOTH_SPIN_US |
 | S9RT | A | S9RT_HOOKTIME, S9RT_PARTS |
 | SAC_FARCHARA | B | SAC_FARCHARA_DIST |
 | SEG123 | E | SEG123_AGE |
@@ -429,7 +426,6 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | X3 | A | X3_PARTS |
 | Y1 | A | Y1_PARTS |
 | Z1 | A | Z1_PARTS |
-| Z2 | A | Z2_PARTS |
 | Z3 | A | Z3_PARTS |
 
 ## What the follow-up round should do (round F1 did 1-4 and 6; see the top of this file)
@@ -441,7 +437,7 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 5. Leave C and F off. Move each F to A, C or E when its missing evidence (console run, user decision) arrives.
 6. Fix the switch table so its defaults match the real ones (A12TYPED, SEG80, S13MOT).
 
-Left after F1: the compiled-out bodies of S13MOT / S14HOOK / CTL126 / S8CLOTH; decisions for the 34 E names now in F; the
+Left after F1: the compiled-out bodies of S13MOT / S14HOOK / CTL126 / S8CLOTH (deleted in round X1); decisions for the 34 E names now in F; the
 278 already-default A switches still read their `SOTC_<NAME>=0` (escape hatches); the 15 kill switches can go once the
 console has run the F1 package.
 

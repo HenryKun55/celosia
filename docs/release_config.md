@@ -7,7 +7,8 @@ classification is `docs/switches.md`.
 ## With no env file
 
 - **Every proven round is on by its code default.** That is the 278 class-A switches that were on already plus the 15 that
-  round F1 turned on: `D1NATIVE`, `DT1`, `W1`, `W2`, `W3`, `X1`, `X2`, `X3`, `Y1`, `Y2`, `Y3`, `Z1`, `Z2`, `Z3`, `Z4`.
+  round F1 turned on: `D1NATIVE`, `DT1`, `W1`, `W2`, `W3`, `X1`, `X2`, `X3`, `Y1`, `Y2`, `Y3`, `Z1`, `Z2`, `Z3`, `Z4` (round X1,
+  2026-12-01, deleted Z2 with Y2's cloth driver it lived in, and T2C / T2D, folded into T2B).
   Their sub-knobs are now constants with their built-in values: W1 all four parts, X3 part 2 (the batched wake-ups), Y1 / Z1
   parts 7, Z2 0x1F, Z3 0x7F, DT1's worker pinned to core 1 at priority 140 with the palette copied at the hook and no
   wake-ups from the hook, C2's scene prefetch level 2 (C2's scene is part of W1). `SOTC_NATIVE` is set to 1 by
@@ -66,16 +67,14 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_X2=0` | the animal scripts / AI_OptFloatFrameSample as guest code | no |
 | `SOTC_X3=0` | the display walk's draw side as before X3 | no |
 | `SOTC_Y1=0` | the small animals' AI library as guest code | no |
-| `SOTC_Y2=0` | Wander's mantle solver as guest code | no |
+| `SOTC_Y2=0` | Wander's mantle solver as guest code, getClothDynamics through D1's driver (round X1 deleted Y2's driver) | no |
 | `SOTC_Y3=0` | the object animation library as guest code | no |
 | `SOTC_Z1=0` | the characters' collision library as guest code | no |
-| `SOTC_Z2=0` | the cloth driver / fringe as guest code | no |
 | `SOTC_Z3=0` | the root-dynamics helpers as guest code | no |
 | `SOTC_Z4=0` | the frame change's renderer bookkeeping as before | no |
 | `SOTC_DT1=0` | modelDisp's host part on the game thread (no core-1 worker) | no |
 | `SOTC_T2=0` | the characters' pose / layout / skinning / motion keys / palette through the old PS2-shaped paths (round T2, docs/decomp_t2.md) | no |
-| `SOTC_T2B=0` | the cloths / strands (step, velocities, constraint, string keep, mantle solver, mesh) and ExecCharaGeometry's node quaternions through the old PS2-shaped cores (round T2b, docs/decomp_t2.md section 6) | no |
-| `SOTC_T2C=0` | getClothDynamics through Y2's driver (the T2b cores) instead of the native driver t2::clothDynamics (with the reins' collisions, Agro's band, the type-1 strings' points), and ExecCharaGeometry's root slerp / gaze blend through the old statements (round T2c, docs/decomp_t2.md section 7) | no |
+| `SOTC_T2B=0` | the cloths / strands (step, velocities, constraint, string keep, mantle solver, mesh) and ExecCharaGeometry's node quaternions through the old PS2-shaped cores (round T2b, docs/decomp_t2.md section 6); since round X1 it also turns off T2c / T2d (getClothDynamics to D1's driver, ExecCharaGeometry's root / gaze through the old statements, CalcNodeInterp to the recompiled function) | no |
 | `SOTC_T1=0` | round T1 / T1b (docs/decomp_t1.md): the typed adapters' slot / code tests read the table again (no frozen table) | no |
 | `SOTC_T1GC=1` | round T1b: opt in to T1's heap policy (the garbage pass only around disc reads, after a failed allocation, or forced) instead of every frame; off by default (it let one allocation return 0 in a T1 ride) | no |
 | `SOTC_T1LOOP=1` | round T1b: the carriers as coroutines on the game thread (with the B1-B10 carrier switches on); off by default: 1 of 4 Vita3K boots with it hung at frame 138 | no |
