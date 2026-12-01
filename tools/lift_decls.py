@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """lift_decls.py [--check] <lifted batches ...>: round Z1, the lifted functions' declarations written once
-(docs/decomp_z1.md section 2).
+(docs/decomp_z1_zero.md section 2).
 
 Every lifted batch (decomp_liftd<N>_<NN>.cpp) used to open with the declarations of every lifted function it might call
 (lift_d1.py's `known`: its own functions and the earlier batches' ones, about 3 000-4 200 lines a file), and tools/

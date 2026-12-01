@@ -1334,7 +1334,7 @@ namespace sotc_decomp
 #define SOTC_DECOMP_SWITCH_ONCE_FUNCTION(address, name, fn) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, false, true, true}
 
-// Round Z1 (docs/decomp_z1.md section 3, tools/z1_fallback.py): a lifted function whose typed fast path is on by default
+// Round Z1 of 12-01 (docs/decomp_z1_zero.md section 3, tools/z1_fallback.py): a lifted function whose typed fast path is on by default
 // (stages A1-A11) keeps no lifted copy of its body behind the adapter: when the adapter declines (its stage switch off,
 // the NOCHK floor: a worker shell or the scheduler's slow form, a callee slot that changed) the whole call runs the
 // recompiler's generated body of the same function. z1fb::note counts those calls per lane (0 the game threads, 1 a

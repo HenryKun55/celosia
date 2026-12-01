@@ -138,7 +138,7 @@ test knob SOTC_LIFTD18_RANGE; `--d18 --fallback`: SOTC_DECOMP_LIFT_FALLBACK_D18)
 Decomp D20 (docs/decomp.md "Decomp D20"): `--d20` writes D20's batch (SOTC_DECOMP_LIFT_FUNCTION_D20, switch SOTC_LIFTD20,
 test knob SOTC_LIFTD20_RANGE; `--d20 --fallback`: SOTC_DECOMP_LIFT_FALLBACK_D20), as --d7 otherwise.
 
-Z1 (docs/decomp_z1.md): a batch no longer declares the lifted functions it calls; it includes lift_decls.h, which
+Z1 of 2026-12-01 (docs/decomp_z1_zero.md; not the collision round Z1 of 11-26): a batch no longer declares the lifted functions it calls; it includes lift_decls.h, which
 tools/lift_decls.py (run last, over all batches) writes from every batch's definitions (bookkeeping, not decompilation).
 Behind a typed adapter of a stage on by default (A1-A11) a lifted function keeps no lifted body: tools/z1_fallback.py
 (run before the last pass; with --undo before the first, from its archive) makes the declined call a whole call of the

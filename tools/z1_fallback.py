@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """z1_fallback.py [--undo] [--stages 1-11] [--dead game/runner_dead.txt] <lifted batches ...>: round Z1, one copy per
-function behind the typed fast paths (docs/decomp_z1.md section 3; docs/zero_ps2_plan.md section 6).
+function behind the typed fast paths (docs/decomp_z1_zero.md section 3; docs/zero_ps2_plan.md section 6).
 
 A lifted function typed by a stage that is on by default (A1-A11: tools/typed_lift.py / typed_lift2.py put its adapter
 line at the top of the body) kept the whole lifted body behind the adapter, for the calls the adapter declines (the
