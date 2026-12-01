@@ -65,20 +65,28 @@ test slot identity). Round Z2's set: `{ return z2::f(...); }` (no switch). The n
 |---|---|---|
 | (none) | 0 | the natives |
 | `SOTC_Z3=0` | 1 | every typed stage off (sotc_decomp's kA1Typed .. kA11Typed switches and the g_a<n>Typed flags): the slots' lifted functions and stage 6's adapters take their whole-call fallbacks on the real context (round Z1's: the generated body, `[z1fb]` lines; round Z2's retired bodies through their stubs into the natives, `[z2stub]`), so no native of this round runs on the game's paths. **The name is shared with round Z3 (11-26, z3_rootdyn.cpp): `SOTC_Z3=0` turns both off.** |
-| `SOTC_Z3_CHECK=1` | 2 | for the 754 natives whose generated body never reaches the scheduler (no call, jump or loop checkpoint): the first 64 calls of each and one in 256 after run the native on a shadow arena (z2c::, its writes in a byte map), then the generated body for real on a context of its own (a copy of the running guest thread's, the arguments in their registers, sp 2 KB below, ra 0, pc 0); return bits, xo, VU0 / upper-half outputs, every byte the native wrote and every byte it only read compared (`[z3b] chk N bad M`). The native leg ends (not checked) at an I/O access, a byte-map overflow or past an access budget; a read-only byte another thread changed before the generated leg is left out (`racy`). The other 1 188 (calls / loops) run their natives: their check is the host unit test. |
+| `SOTC_Z3_CHECK=1` | 2 | for the 227 natives whose generated body is a stack-free leaf (no call, jump, loop checkpoint or sp use) and not X1's stub: the first 64 calls of each and one in 256 after run the native on a shadow arena (z2c::, its writes in a byte map), then the generated body for real on a context of its own (a copy of the running guest thread's, the arguments in their registers, sp 2 KB below, ra 0, pc 0); return bits, xo, VU0 / upper-half outputs, every byte the native wrote and every byte it only read compared (`[z3b] chk N bad M`). The native leg ends (not checked) at an I/O access, a byte-map overflow or past an access budget; a read-only byte another thread changed before the generated leg is left out (`racy`). The other 1 715 run their natives: their check is the host unit test. |
 
 Why not a context of its own for every function (the first design, p1): a generated body with calls or loop checkpoints
 can reach the scheduler, and a thread switch returns through it (`unwinding`) with the work done on a context the
 scheduler does not know; ride7 / lake6 with SOTC_Z3=0 or SOTC_Z3_CHECK=1 livelocked at boot (frame 4, the game thread at
-100 %: cRa_p1, kRa_p1). The stage switches give the same whole-call fallback on the real context.
+100 %: cRa_p1, kRa_p1). The stage switches give the same whole-call fallback on the real context. A leaf that uses the
+stack is left out too: its frame lands in the 2 KB below the thread's sp, where a lifted caller (sp in a local) can still
+keep its own frames (the p3 / p4 check runs stalled with the game thread waiting: cLb at frame 1 546, cRc at 4 081); and
+X1's stubs (their lifted copy would call back into the typed path). The p4 check also found a bug of the entry itself
+(fixed in p5): it set the extra outputs' input registers after the arguments, so a register that is both (xo[0]=a0 in
+GetCharacterClass_x7, xo[0]=f14 in Kite_SetAnimalLayout_x7) ran the generated body with the caller's xo slot instead of
+the argument.
 
 No host threads; no lock is waited on (a call from another guest thread while one runs, or with no guest context, runs
 the native and is counted: `busy`, `noctx`). Lines are tagged `[z3b]` (z3_rootdyn.cpp prints `[z3]`).
 
 ## 5. Checks and gates
 
-Builds (Vita, own kit build/agent-scratch/z3b): p1 (the natives, 3 426), p3 (z3x on the real context / safe subset), p4
-(the check's I/O and race guards; the natives are the same text in p1 / p3 / p4). Every build: **0 errors**, spalign
+Builds (Vita, own kit build/agent-scratch/z3b): p1 (the natives, 3 426), p3 (SOTC_Z3=0 as the stage switches; z3x on a
+context of its own only without calls / checkpoints), p4 (the check's I/O and race guards), p5 (the check on stack-free
+leaves only; extra-output registers set before the arguments). The natives are the same text in p1 .. p5 (only
+z3_check.cpp / z3_kill.inc changed after p1). Every build: **0 errors**, spalign
 **0 sp-based** (of 2 859 hinted NEON accesses), `sotc_vita_elf_room` size **0001e000**, no "segment 1 overlaps".
 
 Host unit test (tools/z3b_unittest.py, 40 random inputs a function, both sides on their own 32 MB RAM + scratchpad,
@@ -102,9 +110,18 @@ this and other agents ran beside most runs, so frame counts are not a speed meas
 | tRa ride7 600 s | p1 | SOTC_T4B_CHECK=1 SOTC_T4_CHECK=1 | mounted at 8 449, frame 16 059, 0 Unhandled; [t4b] class / rec / geo / flags 5 277 362 bad 0, node 6 178 972 bad 0; [t4] clip 2 157 524 bad 0, key 2 099 421 bad 0 |
 | kRb ride7 600 s | p3 | SOTC_Z3=0 | mounted at 6 979, frame 17 578, 0 Unhandled; [z1fb] 16 777 216+ whole-call fallbacks to generated bodies, [z2stub] 131 072+ calls of retired generated bodies ran their natives; riding over the bridge (looked at) |
 | cRa / kRa ride7 | p1 | SOTC_Z3_CHECK=1 / SOTC_Z3=0 | **livelock at boot (frame 4)**: the first design (every generated body on a context of its own), section 4; fixed in p3 |
+| **cRd ride7 600 s** | **p5** | **SOTC_Z3_CHECK=1** | mounted at 2 894 and rode the plain (looked at), frame 17 439, 0 Unhandled; **chk >= 8 192 bad 0** over 72 functions (counts are printed at powers of two), 32 851 racy bytes left out, 8.7 M calls of the other natives run natively (`unsafe`) |
+| cRc ride7 | p4 | SOTC_Z3_CHECK=1 | stalled at frame 4 081 (the game thread waiting); before it chk 18 383, bad 326, all extra outputs / v0 of 5 functions: the entry's own xo-order bug (fixed in p5) |
 | cRb ride7 600 s | p3 | SOTC_Z3_CHECK=1 | frame 14 627, 0 Unhandled, but mounted early (frame 2 606, input timing: Agro stood at the bridge); chk 63 313, "bad" 32 258 in 328 functions, every printed one a byte the native only read that changed (section 5.1) |
 | cLb lake6 | p3 | SOTC_Z3_CHECK=1 | stalled at frame 1 546 (the game thread waiting on the GPU, 6 %): the native leg read I/O for real (section 5.1); fixed in p4 |
-RESULT_P4
+| **cLd lake6 480 s** | **p5** | **SOTC_Z3_CHECK=1** | frame 12 703, 0 Unhandled, swimming at boss4 (looked at); **chk >= 8 192 bad 0** over 73 functions, 34 482 racy bytes left out |
+
+Check counts, the honest reading: N > 0 and bad 0 on ride7 and lake6 for the 227 stack-free leaves the check can run
+(72 / 73 of them reached), the families being every stage's leaves (A2 frames aside, A3, A4 VU0, A5-A11). The 1 715
+natives with calls, loops or a stack are checked by the host unit test only (3 426 functions, section 5 above); in the
+game they run by default in every run listed (shrine / ride7 / lake6 / T4 / check runs: 0 Unhandled, pictures fine).
+Float tolerance: none applied (no plain-float replacement this round): every compared float is bit-exact, max abs 0,
+max rel 0, 0 above 1e-5 rel on the >= 16 384 checked calls of cRd + cLd.
 
 ### 5.1 What the check's mismatches are
 
