@@ -61,7 +61,7 @@ TAG_Z3 = '// z3: '
 STAGES = list(range(1, 12))
 MAIN = '/Users/flaviohenrique/Documents/workspace/games/sotc'
 
-BAD_BODY = re.compile(r'\ba\d+x::|\bA6_BREAK|\bA1[01]_REC|\bA10_CAMNOTE|\ba9::outside|\brt->|\bA\d+_(?:GO|HOLDS|IN|OUT|SP16|JAL|SLOT|CHK)\b')
+BAD_BODY = re.compile(r'\ba(?:7|10|11)x::|\ba6x::getThreadId|\bA6_BREAK|\bA1[01]_REC|\bA10_CAMNOTE|\ba9::outside|\brt->|\bA\d+_(?:GO|HOLDS|IN|OUT|SP16|JAL|SLOT|CHK)\b')
 KNOWN_MACRO = re.compile(r'\bA\d+_(?!R(?:8|16|32|64|128)B?\(|W(?:8|16|32|64|128)B?\(|CHARGE\(|BACK\(|SET_FACC\(|BADJUMP\()\w+')
 
 
@@ -150,6 +150,8 @@ def normalise(body):
     body = re.sub(r'\bA\d+_(?:CHARGE|BACK)\(\);\s*', '', body)
     body = re.sub(r'\bA2_SET_FACC\(', '(facc = ', body)
     body = re.sub(r'\bA5_BADJUMP\(', 'z2f::badJump(', body)
+    # the LibC cores and the quat122 / geo126 cores: the natives' library (z2_lib.inc)
+    body = re.sub(r'\ba[69]x::(\w+)\(ram, rt(?:, )?', lambda m: 'lib::%s(' % m.group(1), body)
     body = FLT_ZERO.sub(lambda m: '%s = 0.0f;' % m.group(1), body)
     for _ in range(3):
         body = FLT_LD.sub(lambda m: '%s = a1_flt(%s);' % (m.group(2), m.group(1)), body)
@@ -647,7 +649,8 @@ def helpers_pass(body):
     return out
 
 
-CALL_RE = re.compile(r'\b(\w+)\(ram, rt\b')
+LIBCALL_RE = re.compile(r'\ba[69]x::\w+\(ram, rt\b')
+CALL_RE = re.compile(r'(?<![:\w])(\w+)\(ram, rt\b')
 
 
 def calls_pass(body, decls):
@@ -763,7 +766,7 @@ def main():
             why = 'body'
         elif KNOWN_MACRO.search(f['body0']):
             why = 'macro:' + KNOWN_MACRO.search(f['body0']).group(0)
-        elif re.search(r'\bram\b', CALL_RE.sub('', f['body0']).replace('A1_', '').replace('A4_', '')) or re.search(r'\brt\b', CALL_RE.sub('', f['body0'])):
+        elif re.search(r'\bram\b', LIBCALL_RE.sub('', CALL_RE.sub('', f['body0'])).replace('A1_', '').replace('A4_', '')) or re.search(r'\brt\b', LIBCALL_RE.sub('', CALL_RE.sub('', f['body0']))):
             why = 'ram/rt'
         elif any(p == 'xo' for t, p in sig[2]) and not f['xo']:
             why = 'xo-map'
@@ -1208,6 +1211,8 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
            '#pragma once',
            '#include "z2_arena.h"',
            '#include "typed_a7_rt.h" // the VU0 lane helpers the natives use (a4::vec4 / q128, a4v::, a4m::: host vec4)',
+           '#include "typed_a6_ext.h" // the LibC stubs\' cores (z2_lib.inc)',
+           '#include "typed_a9_core.h" // the quat122 / geo126 cores (z2_lib.inc)',
            '',
            'class PS2Runtime;',
            'namespace a1',
@@ -1226,6 +1231,8 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
            '        float f0;',
            '    };',
            '#include "z2_views.inc"',
+           '    constexpr bool kShadow = false; // z2_lib.inc: the cores themselves (z3_check.cpp\'s z2c: through the shadow arena)',
+           '#include "z2_lib.inc" // the library calls (LibC cores, quat122 / geo126 cores)',
            '#include "z2_decls.inc" // every native declared first (they call each other)',
            '#include "z2_native.inc" // inline, as the typed bodies they replace were (the forwarders inline them)',
            '}', '', 'namespace z3x', '{'] + xdecls + ['}', '']

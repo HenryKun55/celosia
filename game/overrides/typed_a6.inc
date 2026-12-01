@@ -5860,30 +5860,12 @@ inline void SCRFuncSoundSetDepth(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
-// _checkExistString (0x101b20): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, frame 32 bytes, 0 slot accesses)
-inline uint64_t _checkExistString(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// _checkExistString (0x101b20): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, frame 32 bytes, 0 slot accesses) // z3: the body is z2::_checkExistString (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t _checkExistString(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    { const bool c = (int64_t)v0 == 0; (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); if (c) goto L_101b70; }
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-L_101b48:;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4))));
-    { (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    if ((int64_t)v0 != 0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); goto L_101b68; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_101b74;
-L_101b68:;
-    if ((int64_t)v0 != 0) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); { A3_BACK(); goto L_101b48; } }
-L_101b70:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_101b74:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::_checkExistString(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::_checkExistString(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // sub_0010AAC8 (0x10aac8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2; VU0 in -, out h2, frame 80 bytes, 0 slot accesses)
@@ -6069,37 +6051,12 @@ inline a1::RetVF ps2___make_fp(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, ui
     __builtin_unreachable();
 }
 
-// _setlocale_r (0x12e490): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, frame 48 bytes, 0 slot accesses)
-inline uint64_t _setlocale_r(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// _setlocale_r (0x12e490): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::_setlocale_r (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t _setlocale_r(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint32_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    if ((int64_t)s0 == 0) goto L_12e4f8;
-    s3 = 0x140000u;
-    { (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s3, 4294941512)))); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)20 << 16))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 4294941496))));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_12e4e8; }
-    { A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 != 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_12e500; }
-L_12e4e8:;
-    A1_W32B((uint32_t)s1, 52, (uint32_t)s0);
-    A1_W32B((uint32_t)s1, 48, (uint32_t)s2);
-    goto L_12e4fc;
-L_12e4f8:;
-    s3 = 0x140000u;
-L_12e4fc:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s3, 4294941512))));
-L_12e500:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::_setlocale_r(rt, v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::_setlocale_r(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // localeconv (0x12e558): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::localeconv (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -6907,166 +6864,20 @@ inline uint32_t setVertexPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
     return z2::setVertexPos(a0, z2::S3275{a1}, a2, f12, f13, xo);
 }
 
-// texScaleClutAlphaByName (0x10aa8a0): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2 h3, jump tables 2, relocated calls 1, frame 48 bytes, 2 slot accesses)
-inline uint64_t texScaleClutAlphaByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t &io_h2, uint64_t &io_h3)
+// texScaleClutAlphaByName (0x10aa8a0): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2 h3, jump tables 2, relocated calls 1, frame 48 bytes, 2 slot accesses) // z3: the body is z2::texScaleClutAlphaByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t texScaleClutAlphaByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t &io_h2, uint64_t &io_h3)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t a3 = 0;
-    uint32_t t0 = 0;
-    uint32_t t1 = 0;
-    uint32_t t2 = 0;
-    uint32_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint8_t a2fr[48];
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-    (s0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, -15996))));
-    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    a2::frSt<uint32_t>(a2fr, 40, a1_bits(f20));
-    f20 = ((float)(f12));
-    if (s0 == 0) goto L_10aa944;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 4))));
-L_10aa8d8:;
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 40))));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s1, 32))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a2, 28))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)63));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967277))));
-    (v1 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
-    { const bool c = (int64_t)v1 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10aa91c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 11616))));
-    { const uint32_t a5_jt = (uint32_t)v1; switch (a5_jt) { case 0x10AA910u: goto L_10aa910; case 0x10AA918u: goto L_10aa918; case 0x10AA91Cu: goto L_10aa91c; default: A5_BADJUMP(0x10AA908u, a5_jt); } }
-L_10aa910:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1024))));
-    goto L_10aa91c;
-L_10aa918:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 64))));
-L_10aa91c:;
-    a1 = A1_R32B(a2, 24);
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    a1 = a2 + a1;
-    { (a1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, (uint32_t)a3)))); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, a1, h2)); }
-    if ((int64_t)v0 == 0) { (s2 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); goto L_10aa944; }
-    s0 = A1_R32B(s0, 12);
-    if (s0 != 0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 4)))); { A3_BACK(); goto L_10aa8d8; } }
-L_10aa944:;
-    if ((int64_t)s2 == 0) { goto L_10aaa04; }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s2, 32))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 28))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 12))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)63));
-    (a1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v1, 24))));
-    (a2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 4294967277))));
-    (t1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 64))));
-    (v0 = (uint64_t)(((uint64_t)a1_sx64(a2) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (t0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v1, a1)))); if (c) goto L_10aa99c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(a2, 2))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 11728))));
-    { const uint32_t a5_jt = (uint32_t)v1; switch (a5_jt) { case 0x10AA990u: goto L_10aa990; case 0x10AA998u: goto L_10aa998; case 0x10AA99Cu: goto L_10aa99c; default: A5_BADJUMP(0x10AA988u, a5_jt); } }
-L_10aa990:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 256))));
-    goto L_10aa99c;
-L_10aa998:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 16))));
-L_10aa99c:;
-    if ((int64_t)a3 == 0) goto L_10aaa04;
-    { const bool c = (int64_t)a3 == 0; a2 = 0u; if (c) goto L_10aaa04; }
-    t2 = 0xFFFFFFFFu;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(a2, 2))));
-L_10aa9b8:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, t0))));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v1, t1))));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)a0, 3)));
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); }
-    f0 = a1f::mul(f0, f20);
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f1, sizeof(bits)); (v1 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v1) < (int64_t)(int32_t)256) ? 1 : 0));
-    if ((int64_t)v0 == 0) { A1_W8B(a1, 3, (uint8_t)t2); goto L_10aa9f0; }
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v1) < (int64_t)(int32_t)0) ? 1 : 0));
-    if (RC_U64X(v0) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    A1_W8B(a1, 3, (uint8_t)(uint32_t)v1);
-L_10aa9f0:;
-    a2 = a2 + 1u;
-    (v0 = (uint64_t)(((int64_t)(int64_t)a1_sx64(a2) < (int64_t)(int64_t)a3) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(a2, 2)))); if (c) { A3_BACK(); goto L_10aa9b8; } }
-L_10aaa04:;
-    f20 = a1_flt(a2::frLd<uint32_t>(a2fr, 40));
-    { io_h2 = h2; io_h3 = h3; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::texScaleClutAlphaByName(rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_h2, io_h3);
+    return z2::texScaleClutAlphaByName(a0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_h2, io_h3);
 }
 
-// texScaleClutByName (0x10ab528): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2 h3 h4, jump tables 1, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t texScaleClutByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4)
+// texScaleClutByName (0x10ab528): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2 h3 h4, jump tables 1, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::texScaleClutByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t texScaleClutByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t a3 = 0;
-    uint32_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-    (s0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, -15996))));
-    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if (s0 == 0) goto L_10ab5cc;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 4))));
-L_10ab560:;
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 40))));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s1, 32))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a2, 28))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)63));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967277))));
-    (v1 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)26) ? 1 : 0));
-    { const bool c = (int64_t)v1 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10ab5a4; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 12512))));
-    { const uint32_t a5_jt = (uint32_t)v1; switch (a5_jt) { case 0x10AB598u: goto L_10ab598; case 0x10AB5A0u: goto L_10ab5a0; case 0x10AB5A4u: goto L_10ab5a4; default: A5_BADJUMP(0x10AB590u, a5_jt); } }
-L_10ab598:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1024))));
-    goto L_10ab5a4;
-L_10ab5a0:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 64))));
-L_10ab5a4:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a2, 24))));
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a2, (uint32_t)a1))));
-    { (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, (uint32_t)a3)))); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    if ((int64_t)v0 == 0) { (s2 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); goto L_10ab5cc; }
-    s0 = A1_R32B(s0, 12);
-    if (s0 != 0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 4)))); { A3_BACK(); goto L_10ab560; } }
-L_10ab5cc:;
-    { const bool c = (int64_t)s2 == 0; (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL)); if (c) goto L_10ab5f8; }
-    (a1 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    { const uint64_t a4_t = texScaleClut(ram, rt, a0, a1, h3, h4); io_h2 = h2; io_h3 = h3; io_h4 = h4; return a4_t; }
-L_10ab5f8:;
-    { io_h2 = h2; io_h3 = h3; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::texScaleClutByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4);
+    return z2::texScaleClutByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4);
 }
 
 // get_animation_designer_node_quater_motion_ik_base (0x10b9590): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf5 vf13 vf14 vf15 vf16 vacc, out vf5 vf11 vf12 vf13 vf14 vf15 vf16 vacc h3, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::get_animation_designer_node_quater_motion_ik_base (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -7298,69 +7109,12 @@ L_10ba524:;
     __builtin_unreachable();
 }
 
-// getAnimationDefByName (0x10bb080): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t getAnimationDefByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// getAnimationDefByName (0x10bb080): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::getAnimationDefByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t getAnimationDefByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_10bb0c0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_10bb0c4;
-L_10bb0c0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10bb0c4:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x10BB0C8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10bb0e0; }
-    { const uint32_t _dynInsn = A1_R32(0x10BB0CCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_10bb0e4; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_10bb0e4;
-L_10bb0e0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10bb0e4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_10bb100; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_10bb104;
-L_10bb100:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10bb104:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10BB108u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10bb128; }
-    { const uint32_t _dynInsn = A1_R32(0x10BB10Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_10bb12c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_10bb12c;
-L_10bb120:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_10bb160;
-L_10bb128:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10bb12c:;
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    { const bool c = (int64_t)a1 == 0; (s1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295)))); if (c) goto L_10bb15c; }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_10bb140:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    { (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; s1 = s1 - 1u; if (c) { A3_BACK(); goto L_10bb120; } }
-    { const bool c = (int64_t)(int32_t)s1 != (int64_t)s2; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 116)))); if (c) { A3_BACK(); goto L_10bb140; } }
-L_10bb15c:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10bb160:;
-    { if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::getAnimationDefByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::getAnimationDefByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
 // SetCharacterClassMotionAddSyncMode (0x10bc1d0): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h3, out h2 h3 h4, frame 32 bytes, 0 slot accesses)
@@ -7550,75 +7304,12 @@ inline a1::RetVF GetPleneFittingPointWithNormal(uint8_t *, [[maybe_unused]] PS2R
     return a1::RetVF{r.v0, r.f0};
 }
 
-// SearchJudgeVolumeByName (0x10eec40): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t SearchJudgeVolumeByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SearchJudgeVolumeByName (0x10eec40): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::SearchJudgeVolumeByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SearchJudgeVolumeByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_10eec80; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_10eec84;
-L_10eec80:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10eec84:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x10EEC88u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10eeca0; }
-    { const uint32_t _dynInsn = A1_R32(0x10EEC8Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_10eeca4; }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_10eeca4;
-L_10eeca0:;
-    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10eeca4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_10eecc0; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_10eecc4;
-L_10eecc0:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10eecc4:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10EECC8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10eecf8; }
-    { const uint32_t _dynInsn = A1_R32(0x10EECCCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    { const bool c = (int64_t)a0 == (int64_t)(int32_t)v1; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32(a2, 18)))); if (c) goto L_10eecf8; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-    goto L_10eecfc;
-L_10eecf8:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10eecfc:;
-    { const bool c = (int32_t)s2 <= 0; (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10eed34; }
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-L_10eed10:;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4))));
-    { (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); if (c) goto L_10eed38; }
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s1) < (int64_t)(int64_t)s2) ? 1 : 0));
-    if ((int64_t)v0 != 0) { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); { A3_BACK(); goto L_10eed10; } }
-L_10eed34:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_10eed38:;
-    { if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SearchJudgeVolumeByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SearchJudgeVolumeByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
 // GetLayoutClassObjectName (0x10f2490): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetLayoutClassObjectName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -7654,199 +7345,28 @@ inline a1::RetVF SetColorParamAmbientLight(uint8_t *, [[maybe_unused]] PS2Runtim
     return a1::RetVF{r.v0, r.f0};
 }
 
-// SearchLayoutObjDefByName (0x1100c60): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t SearchLayoutObjDefByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SearchLayoutObjDefByName (0x1100c60): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::SearchLayoutObjDefByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SearchLayoutObjDefByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_1100ca0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_1100ca4;
-L_1100ca0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100ca4:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x1100CA8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1100cc0; }
-    { const uint32_t _dynInsn = A1_R32(0x1100CACu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1100cc4; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_1100cc4;
-L_1100cc0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100cc4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_1100ce0; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_1100ce4;
-L_1100ce0:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100ce4:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1100CE8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1100d08; }
-    { const uint32_t _dynInsn = A1_R32(0x1100CECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1100d0c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_1100d0c;
-L_1100d00:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1100d40;
-L_1100d08:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100d0c:;
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    { const bool c = (int64_t)a1 == 0; (s1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295)))); if (c) goto L_1100d3c; }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_1100d20:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    { (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; s1 = s1 - 1u; if (c) { A3_BACK(); goto L_1100d00; } }
-    { const bool c = (int64_t)(int32_t)s1 != (int64_t)s2; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 24)))); if (c) { A3_BACK(); goto L_1100d20; } }
-L_1100d3c:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100d40:;
-    { if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SearchLayoutObjDefByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SearchLayoutObjDefByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// SearchScriptLayoutObjDefByName (0x1100d60): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t SearchScriptLayoutObjDefByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SearchScriptLayoutObjDefByName (0x1100d60): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::SearchScriptLayoutObjDefByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SearchScriptLayoutObjDefByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_1100da0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_1100da4;
-L_1100da0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100da4:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x1100DA8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1100dc0; }
-    { const uint32_t _dynInsn = A1_R32(0x1100DACu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1100dc4; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_1100dc4;
-L_1100dc0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100dc4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_1100de0; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_1100de4;
-L_1100de0:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100de4:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1100DE8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1100e08; }
-    { const uint32_t _dynInsn = A1_R32(0x1100DECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1100e0c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_1100e0c;
-L_1100e00:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1100e40;
-L_1100e08:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100e0c:;
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    { const bool c = (int64_t)a1 == 0; (s1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295)))); if (c) goto L_1100e3c; }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_1100e20:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    { (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; s1 = s1 - 1u; if (c) { A3_BACK(); goto L_1100e00; } }
-    { const bool c = (int64_t)(int32_t)s1 != (int64_t)s2; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 52)))); if (c) { A3_BACK(); goto L_1100e20; } }
-L_1100e3c:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100e40:;
-    { if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SearchScriptLayoutObjDefByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SearchScriptLayoutObjDefByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// SearchLwsOrientObjDefByName (0x1100e60): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t SearchLwsOrientObjDefByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SearchLwsOrientObjDefByName (0x1100e60): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::SearchLwsOrientObjDefByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SearchLwsOrientObjDefByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_1100ea0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_1100ea4;
-L_1100ea0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100ea4:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x1100EA8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1100ec0; }
-    { const uint32_t _dynInsn = A1_R32(0x1100EACu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1100ec4; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_1100ec4;
-L_1100ec0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100ec4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_1100ee0; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_1100ee4;
-L_1100ee0:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100ee4:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1100EE8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1100f08; }
-    { const uint32_t _dynInsn = A1_R32(0x1100EECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1100f0c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_1100f0c;
-L_1100f00:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1100f40;
-L_1100f08:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100f0c:;
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    { const bool c = (int64_t)a1 == 0; (s1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295)))); if (c) goto L_1100f3c; }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_1100f20:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    { (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; s1 = s1 - 1u; if (c) { A3_BACK(); goto L_1100f00; } }
-    { const bool c = (int64_t)(int32_t)s1 != (int64_t)s2; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 24)))); if (c) { A3_BACK(); goto L_1100f20; } }
-L_1100f3c:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1100f40:;
-    { if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SearchLwsOrientObjDefByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SearchLwsOrientObjDefByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
 // UpdateOutRangeLightGeo (0x110c878): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf10 vf13 vf14 vf15 vf16 vacc, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc h2 h3, guest sp, frame 16 bytes, 0 slot accesses) // z3: the body is z2::UpdateOutRangeLightGeo (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -7999,77 +7519,12 @@ inline uint64_t RequestCollisionWideAreaSearch(uint8_t *, [[maybe_unused]] PS2Ru
     return z2::RequestCollisionWideAreaSearch(a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 
-// get_particle_effect_id_by_name (0x113f8f8): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1; VU0 in h2, out h2, relocated calls 1, frame 64 bytes, 0 slot accesses)
-inline uint64_t get_particle_effect_id_by_name(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// get_particle_effect_id_by_name (0x113f8f8): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1; VU0 in h2, out h2, relocated calls 1, frame 64 bytes, 0 slot accesses) // z3: the body is z2::get_particle_effect_id_by_name (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t get_particle_effect_id_by_name(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint32_t s4 = 0;
-    uint64_t s5 = 0;
-    uint32_t s6 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw0 = false;
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)s1 == 0) goto L_113f9f0;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 0)))); a3xw0 = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(RC_U64X(a1) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0)))); if (c) goto L_113f948; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_113f94c;
-L_113f948:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_113f94c:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x113F950u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_113f968; }
-    { const uint32_t _dynInsn = A1_R32(0x113F954u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_113f96c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_113f96c;
-L_113f968:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_113f96c:;
-    s4 = 0x30000u;
-    (s2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    s4 = s4 | 0xFFFFu;
-    { const uint32_t _dynInsn = A1_R32(0x113F97Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (s6 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    (s0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 36))));
-    goto L_113f9a8;
-L_113f988:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 0))));
-    s0 = s0 + 0x54u;
-    { (a1 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL)); a3xw0 = true; A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL)); if (c) goto L_113f9f4; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 0)))); a3xw0 = true;
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 84))));
-L_113f9a8:;
-    (v0 = (uint64_t)(a1 & a1_sx64(s4)));
-    { const bool c = (int64_t)v0 == 0; (v1 = (uint32_t)((int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0)))); if (c) goto L_113f9c0; }
-    v1 = A1_R32(v1);
-    goto L_113f9c4;
-L_113f9c0:;
-    v1 = 0u;
-L_113f9c4:;
-    { const bool c = v1 == 0; { const uint32_t _dynInsn = A1_R32(0x113F9C8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s6, _dynSimm))))); } if (c) goto L_113f9e0; }
-    if ((int64_t)(int32_t)v1 == (int64_t)v0) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_113f9e4; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 12))));
-    goto L_113f9e4;
-L_113f9e0:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_113f9e4:;
-    (v0 = (uint64_t)(((int64_t)(int64_t)s3 < (int64_t)(int64_t)RC_U64X(v0)) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s3, 1)))); if (c) { A3_BACK(); goto L_113f988; } }
-L_113f9f0:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_113f9f4:;
-    { if (xo) { if (a3xw0) xo[0] = a1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_particle_effect_id_by_name(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::get_particle_effect_id_by_name(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
 // manager_sub_01141090 (0x1141090): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses)
@@ -8089,75 +7544,12 @@ L_11410c4:;
     __builtin_unreachable();
 }
 
-// get_wind_effect_data (0x11463b0): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t get_wind_effect_data(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// get_wind_effect_data (0x11463b0): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::get_wind_effect_data (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t get_wind_effect_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint32_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    (s4 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)a0 == 0) goto L_114649c;
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0)))); a3xw1 = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_11463f8; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0)))); a3xw0 = true;
-    goto L_11463fc;
-L_11463f8:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw0 = true;
-L_11463fc:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x1146400u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1146418; }
-    { const uint32_t _dynInsn = A1_R32(0x1146404u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_114641c; }
-    (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_114641c;
-L_1146418:;
-    (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_114641c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_1146438; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_114643c;
-L_1146438:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_114643c:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1146440u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1146460; }
-    { const uint32_t _dynInsn = A1_R32(0x1146444u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1146464; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_1146464;
-L_1146458:;
-    (v0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    goto L_11464a0;
-L_1146460:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1146464:;
-    { const bool c = (int32_t)s3 <= 0; (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_114649c; }
-    (s1 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (s0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 20))));
-L_1146478:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s0, 0))));
-    s0 = s0 + 0x18u;
-    { (a1 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); a3xw0 = true; A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 1)))); if (c) { A3_BACK(); goto L_1146458; } }
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s2) < (int64_t)(int64_t)s3) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 24)))); if (c) { A3_BACK(); goto L_1146478; } }
-L_114649c:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11464a0:;
-    { if (xo) { if (a3xw0) xo[0] = a1; if (a3xw1) xo[1] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_wind_effect_data(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::get_wind_effect_data(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
 // manager_sub_0114F998 (0x114f998): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::manager_sub_0114F998 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -8265,76 +7657,12 @@ L_1158800:;
     __builtin_unreachable();
 }
 
-// get_camera_lws_animation_parameter_by_name (0x1162028): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 1, frame 64 bytes, 0 slot accesses)
-inline uint64_t get_camera_lws_animation_parameter_by_name(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// get_camera_lws_animation_parameter_by_name (0x1162028): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 1, frame 64 bytes, 0 slot accesses) // z3: the body is z2::get_camera_lws_animation_parameter_by_name (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t get_camera_lws_animation_parameter_by_name(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint32_t s4 = 0;
-    uint64_t s5 = 0;
-    uint32_t s6 = 0;
-    uint64_t h2 = io_h2;
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)s1 == 0) goto L_1162120;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(RC_U64X(a1) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0)))); if (c) goto L_1162078; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_116207c;
-L_1162078:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116207c:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1162080u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1162098; }
-    { const uint32_t _dynInsn = A1_R32(0x1162084u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_116209c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_116209c;
-L_1162098:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116209c:;
-    (s2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    s4 = 0x30000u;
-    (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    s4 = s4 | 0xFFFFu;
-    { const uint32_t _dynInsn = A1_R32(0x11620ACu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (s6 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    (s0 = (uint64_t)((uint64_t)RC_U64X(s2) + (uint64_t)0ULL));
-    goto L_11620d8;
-L_11620b8:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 200))));
-    { (a1 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL)); if (c) goto L_1162124; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 0))));
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 200))));
-L_11620d8:;
-    (v0 = (uint64_t)(a1 & a1_sx64(s4)));
-    { const bool c = (int64_t)v0 == 0; (v1 = (uint32_t)((int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0)))); if (c) goto L_11620f0; }
-    v1 = A1_R32(v1);
-    goto L_11620f4;
-L_11620f0:;
-    v1 = 0u;
-L_11620f4:;
-    { const bool c = v1 == 0; { const uint32_t _dynInsn = A1_R32(0x11620F8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s6, _dynSimm))))); } if (c) goto L_1162110; }
-    if ((int64_t)(int32_t)v1 == (int64_t)v0) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1162114; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 12))));
-    goto L_1162114;
-L_1162110:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1162114:;
-    (v0 = (uint64_t)(((int64_t)(int64_t)s3 < (int64_t)(int64_t)RC_U64X(v0)) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s3, 1)))); if (c) { A3_BACK(); goto L_11620b8; } }
-L_1162120:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1162124:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_camera_lws_animation_parameter_by_name(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::get_camera_lws_animation_parameter_by_name(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // init_camera_region_manager (0x1163c48): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h4, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
@@ -8353,76 +7681,12 @@ inline uint64_t init_camera_region_manager(uint8_t *ram, [[maybe_unused]] PS2Run
     __builtin_unreachable();
 }
 
-// get_camera_region_resource_id_by_name (0x1163ce0): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 1, frame 64 bytes, 0 slot accesses)
-inline uint64_t get_camera_region_resource_id_by_name(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// get_camera_region_resource_id_by_name (0x1163ce0): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 1, frame 64 bytes, 0 slot accesses) // z3: the body is z2::get_camera_region_resource_id_by_name (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t get_camera_region_resource_id_by_name(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint32_t s4 = 0;
-    uint64_t s5 = 0;
-    uint32_t s6 = 0;
-    uint64_t h2 = io_h2;
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)s1 == 0) goto L_1163dd8;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(RC_U64X(a1) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0)))); if (c) goto L_1163d30; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_1163d34;
-L_1163d30:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1163d34:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1163D38u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1163d50; }
-    { const uint32_t _dynInsn = A1_R32(0x1163D3Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1163d54; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_1163d54;
-L_1163d50:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1163d54:;
-    (s2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    s4 = 0x30000u;
-    (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    s4 = s4 | 0xFFFFu;
-    { const uint32_t _dynInsn = A1_R32(0x1163D64u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (s6 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    (s0 = (uint64_t)((uint64_t)RC_U64X(s2) + (uint64_t)0ULL));
-    goto L_1163d90;
-L_1163d70:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 40))));
-    { (a1 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL)); if (c) goto L_1163ddc; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 0))));
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 40))));
-L_1163d90:;
-    (v0 = (uint64_t)(a1 & a1_sx64(s4)));
-    { const bool c = (int64_t)v0 == 0; (v1 = (uint32_t)((int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0)))); if (c) goto L_1163da8; }
-    v1 = A1_R32(v1);
-    goto L_1163dac;
-L_1163da8:;
-    v1 = 0u;
-L_1163dac:;
-    { const bool c = v1 == 0; { const uint32_t _dynInsn = A1_R32(0x1163DB0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s6, _dynSimm))))); } if (c) goto L_1163dc8; }
-    if ((int64_t)(int32_t)v1 == (int64_t)v0) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1163dcc; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 12))));
-    goto L_1163dcc;
-L_1163dc8:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1163dcc:;
-    (v0 = (uint64_t)(((int64_t)(int64_t)s3 < (int64_t)(int64_t)RC_U64X(v0)) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s3, 1)))); if (c) { A3_BACK(); goto L_1163d70; } }
-L_1163dd8:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1163ddc:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::get_camera_region_resource_id_by_name(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::get_camera_region_resource_id_by_name(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // manager_sub_01167010 (0x1167010): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h4, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
@@ -8477,262 +7741,36 @@ inline uint64_t ps2__SetLetterKindVariable(uint8_t *ram, [[maybe_unused]] PS2Run
     __builtin_unreachable();
 }
 
-// GetDamageDefByName (0x1167138): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t GetDamageDefByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// GetDamageDefByName (0x1167138): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::GetDamageDefByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetDamageDefByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_1167178; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_116717c;
-L_1167178:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116717c:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x1167180u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1167198; }
-    { const uint32_t _dynInsn = A1_R32(0x1167184u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_116719c; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_116719c;
-L_1167198:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116719c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_11671b8; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_11671bc;
-L_11671b8:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11671bc:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x11671C0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_11671e0; }
-    { const uint32_t _dynInsn = A1_R32(0x11671C4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_11671e4; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_11671e4;
-L_11671d8:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1167218;
-L_11671e0:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11671e4:;
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    { const bool c = (int64_t)a1 == 0; (s1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295)))); if (c) goto L_1167214; }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_11671f8:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    { (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; s1 = s1 - 1u; if (c) { A3_BACK(); goto L_11671d8; } }
-    { const bool c = (int64_t)(int32_t)s1 != (int64_t)s2; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 44)))); if (c) { A3_BACK(); goto L_11671f8; } }
-L_1167214:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167218:;
-    { if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetDamageDefByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::GetDamageDefByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// GetAnimationEffectDefByName (0x11673b0): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 32 bytes, 0 slot accesses)
-inline uint64_t GetAnimationEffectDefByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// GetAnimationEffectDefByName (0x11673b0): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 32 bytes, 0 slot accesses) // z3: the body is z2::GetAnimationEffectDefByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetAnimationEffectDefByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_11673e8; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_11673ec;
-L_11673e8:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11673ec:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x11673F0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1167408; }
-    { const uint32_t _dynInsn = A1_R32(0x11673F4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_116740c; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_116740c;
-L_1167408:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116740c:;
-    (s1 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-    { const bool c = (int64_t)s1 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16)))); if (c) goto L_1167484; }
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_1167430; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_1167434;
-L_1167430:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167434:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1167438u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1167458; }
-    { const uint32_t _dynInsn = A1_R32(0x116743Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_116745c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_116745c;
-L_1167450:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1167488;
-L_1167458:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116745c:;
-    { const bool c = (int64_t)a1 == 0; (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL)); if (c) goto L_1167484; }
-L_1167468:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 4))));
-    { (a1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 4294967295)))); if (c) { A3_BACK(); goto L_1167450; } }
-    { const bool c = (int64_t)s1 != 0; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 8)))); if (c) { A3_BACK(); goto L_1167468; } }
-L_1167484:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167488:;
-    { if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetAnimationEffectDefByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::GetAnimationEffectDefByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// GetCollisionDetectEffectWaterOnlyDefByName (0x11674a0): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t GetCollisionDetectEffectWaterOnlyDefByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// GetCollisionDetectEffectWaterOnlyDefByName (0x11674a0): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::GetCollisionDetectEffectWaterOnlyDefByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetCollisionDetectEffectWaterOnlyDefByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_11674e0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_11674e4;
-L_11674e0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11674e4:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x11674E8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1167500; }
-    { const uint32_t _dynInsn = A1_R32(0x11674ECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1167504; }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_1167504;
-L_1167500:;
-    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167504:;
-    { const bool c = (int64_t)s2 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16)))); if (c) goto L_1167580; }
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_1167528; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_116752c;
-L_1167528:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116752c:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1167530u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1167550; }
-    { const uint32_t _dynInsn = A1_R32(0x1167534u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1167554; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_1167554;
-L_1167548:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1167584;
-L_1167550:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167554:;
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    { const bool c = (int32_t)s2 <= 0; (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1167580; }
-L_1167560:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 4))));
-    { (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1)))); if (c) { A3_BACK(); goto L_1167548; } }
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s1) < (int64_t)(int64_t)s2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 8)))); if (c) { A3_BACK(); goto L_1167560; } }
-L_1167580:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167584:;
-    { if (xo) { xo[0] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetCollisionDetectEffectWaterOnlyDefByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::GetCollisionDetectEffectWaterOnlyDefByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// GetAnimationFogDefByName (0x11675a0): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses)
-inline uint64_t GetAnimationFogDefByName(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// GetAnimationFogDefByName (0x11675a0): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::GetAnimationFogDefByName (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t GetAnimationFogDefByName(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); if (c) goto L_11675e0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_11675e4;
-L_11675e0:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11675e4:;
-    { const bool c = (int64_t)a1 == 0; { const uint32_t _dynInsn = A1_R32(0x11675E8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1167600; }
-    { const uint32_t _dynInsn = A1_R32(0x11675ECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a1 == (int64_t)(int32_t)v1) { (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1167604; }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
-    goto L_1167604;
-L_1167600:;
-    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167604:;
-    { const bool c = (int64_t)s2 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16)))); if (c) goto L_1167680; }
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(a1_sx64(a2) & RC_U64X(v0)));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0)))); if (c) goto L_1167628; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    goto L_116762c;
-L_1167628:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116762c:;
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x1167630u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_1167650; }
-    { const uint32_t _dynInsn = A1_R32(0x1167634u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_1167654; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_1167654;
-L_1167648:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1167684;
-L_1167650:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167654:;
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    { const bool c = (int32_t)s2 <= 0; (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1167680; }
-L_1167660:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    { (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 == 0; (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1)))); if (c) { A3_BACK(); goto L_1167648; } }
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s1) < (int64_t)(int64_t)s2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 8)))); if (c) { A3_BACK(); goto L_1167660; } }
-L_1167680:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167684:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::GetAnimationFogDefByName(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::GetAnimationFogDefByName(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // convert_from_slide_bar_value_to_ratio (0x1342a48): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 4, frame 32 bytes, 8 slot accesses) // z3: the body is z2::convert_from_slide_bar_value_to_ratio (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
@@ -11007,18 +10045,12 @@ inline uint32_t SCRConditionSoundSignal(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::SCRConditionSoundSignal(a1);
 }
 
-// setlocale (0x12e530): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, frame 16 bytes, 0 slot accesses)
-inline uint64_t setlocale(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// setlocale (0x12e530): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::setlocale (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t setlocale(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint32_t v0 = 0;
-    uint64_t a2 = 0;
-    uint64_t h2 = io_h2;
-    v0 = 0x130000u;
-    (a2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v0, 23648))));
-    { const uint64_t a4_t = _setlocale_r(ram, rt, a1_sx64(v0), a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, h2); io_h2 = h2; return a4_t; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::setlocale(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::setlocale(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // Sg2ExStAdpcmIopReadAdr (0x1cd660): typed by tools/typed_lift2.py (round A6; loop guest frame calls; VU0 in -, out -) // z3: the body is z2::Sg2ExStAdpcmIopReadAdr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)

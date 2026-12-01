@@ -103,6 +103,7 @@ namespace z2arena
     }
 }
 
+extern uint64_t g_a9Outside[8]; // typed_a9_rt.h: a quat122 / geo126 core call outside its address tests (counted)
 namespace a5
 {
     [[noreturn]] void badJump(uint32_t site, uint32_t target); // typed_a1_rt.cpp
@@ -112,6 +113,7 @@ namespace z2f
 {
     // a jump table's value outside its case list (never in this game): the run stops, loudly
     [[noreturn]] inline void badJump(uint32_t site, uint32_t target) { a5::badJump(site, target); }
+    inline void outside(int k) { ++g_a9Outside[k]; }
     inline uint64_t sx64(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
     inline uint32_t bits(float f)
     {

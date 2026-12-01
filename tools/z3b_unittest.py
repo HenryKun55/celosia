@@ -28,6 +28,32 @@ import z3b_rewrite as ZR  # noqa: E402
 MAIN = '/Users/flaviohenrique/Documents/workspace/games/sotc'
 
 EXTRA = r'''
+// the library cores the natives (z2_lib.inc) and the typed text (a6x:: / a9x::) both call: test stand-ins, the same on
+// both sides (the test checks the calls' wiring; the cores are the runtime's / decomp_char122's)
+uint64_t g_a9Outside[8];
+namespace ps2_stubs
+{
+    static uint32_t capn(uint32_t n) { return n > 0x10000u ? 0x10000u : n; }
+    void memcpyCore(uint8_t *rdram, R5900Context *, uint32_t d, uint32_t s, uint32_t n) { n = capn(n); for (uint32_t i = 0; i < n; ++i) *where(rdram, d + i, 1) = *where(rdram, s + i, 1); }
+    void memsetCore(uint8_t *rdram, R5900Context *, uint32_t d, int v, uint32_t n) { n = capn(n); for (uint32_t i = 0; i < n; ++i) *where(rdram, d + i, 1) = (uint8_t)v; }
+    int32_t memcmpCore(uint8_t *rdram, uint32_t a, uint32_t b, uint32_t n) { n = capn(n); for (uint32_t i = 0; i < n; ++i) { int x = *where(rdram, a + i, 1), y = *where(rdram, b + i, 1); if (x != y) return x - y; } return 0; }
+    void strcpyCore(uint8_t *rdram, R5900Context *, uint32_t d, uint32_t s) { for (uint32_t i = 0; i < 4096; ++i) { uint8_t c = *where(rdram, s + i, 1); *where(rdram, d + i, 1) = c; if (!c) break; } }
+    uint32_t strlenCore(uint8_t *rdram, uint32_t a) { uint32_t n = 0; while (n < 4096 && *where(rdram, a + n, 1)) ++n; return n; }
+    int32_t strcmpCore(uint8_t *rdram, uint32_t a, uint32_t b) { for (uint32_t i = 0; i < 4096; ++i) { int x = *where(rdram, a + i, 1), y = *where(rdram, b + i, 1); if (x != y || !x) return x - y; } return 0; }
+}
+namespace char122::quat
+{
+    float32x4_t axisRotateCore(const uint8_t *, uint32_t angle, float32x4_t axis) { return vmulq_n_f32(axis, (float)(angle & 0xFFu)); }
+    float32x4_t diffCore(float32x4_t a, float32x4_t b, float32x4_t axis) { return vsubq_f32(vaddq_f32(a, b), axis); }
+    float32x4_t axisDirZYCore(const uint8_t *, float32x4_t dir, float32x4_t v, float &c) { c = vgetq_lane_f32(dir, 0); return vaddq_f32(dir, v); }
+    bool sinCosCore(const uint8_t *, float x, float out[4]) { out[0] = x; out[1] = 2 * x; out[2] = 3 * x; out[3] = 4 * x; return x < 500.0f; }
+    float acosCore(float x) { return x * 0.5f; }
+    float atan2ExactCore(float y, float x) { return y - x; }
+}
+namespace cam126
+{
+    void frameCore(float32x4_t q, float32x4_t pos, float out[16]) { for (int i = 0; i < 16; ++i) out[i] = (float)i * vgetq_lane_f32(q, 0) + vgetq_lane_f32(pos, 1); }
+}
 namespace ps2_guest_mem
 {
     __m128i read128(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a) { __m128i v; std::memcpy(&v, where(rdram, a & ~15u, 16), 16); return v; }

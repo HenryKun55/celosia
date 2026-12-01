@@ -154,6 +154,8 @@ namespace z2c
     constexpr uint32_t kGp = z2::kGp;
     using RetVF = z2::RetVF;
 #include "z2_views.inc"
+    constexpr bool kShadow = true;
+#include "z2_lib.inc"
 #include "z2_decls.inc"
 #include "z2_native.inc"
 }

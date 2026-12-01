@@ -1987,50 +1987,12 @@ L_1cae88:;
     __builtin_unreachable();
 }
 
-// MakeStrHashValue (0x1cbdb8): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, frame 48 bytes, 0 slot accesses)
-inline uint64_t MakeStrHashValue(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// MakeStrHashValue (0x1cbdb8): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::MakeStrHashValue (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t MakeStrHashValue(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint32_t s4 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    if ((int64_t)s1 == 0) goto L_1cbdfc;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 17928))));
-    { (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strcmp(ram, rt, (uint32_t)a0, (uint32_t)a1, h2)); }
-    { const bool c = (int64_t)v0 != 0; s4 = 0x4Du; if (c) goto L_1cbe08; }
-L_1cbdfc:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    goto L_1cbe4c;
-L_1cbe08:;
-    (s0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    goto L_1cbe1c;
-L_1cbe10:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)A1_R8B(v1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967251))));
-    (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-L_1cbe1c:;
-    { (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(a6x::strlen(ram, rt, (uint32_t)a0, h2)); }
-    { int64_t result = (int64_t)(int32_t)s3 * (int64_t)(int32_t)s4; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
-    (v0 = (uint64_t)(((uint64_t)s0 < (uint64_t)v0) ? 1 : 0));
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)s1, (uint32_t)s0))));
-    { const bool c = (int64_t)v0 != 0; (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 2)))); if (c) { A3_BACK(); goto L_1cbe10; } }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s2) < (int64_t)(int32_t)2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (s0 = (uint64_t)((uint64_t)RC_U64X(s2) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_1cbe1c; } }
-    (v0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-L_1cbe4c:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::MakeStrHashValue(rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::MakeStrHashValue(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // DeleteStrHashKey (0x1cbef8): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0; VU0 in -, out h2, guest sp, frame 16 bytes, 0 slot accesses)
@@ -4898,502 +4860,60 @@ inline uint64_t manager_sub_0110C7D0(uint8_t *ram, [[maybe_unused]] PS2Runtime *
     __builtin_unreachable();
 }
 
-// SpriteMenuGetPartsParamByHashStr (0x1112150): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1; VU0 in h2, out h2, relocated calls 2, frame 32 bytes, 0 slot accesses)
-inline uint64_t SpriteMenuGetPartsParamByHashStr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SpriteMenuGetPartsParamByHashStr (0x1112150): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1; VU0 in h2, out h2, relocated calls 2, frame 32 bytes, 0 slot accesses) // z3: the body is z2::SpriteMenuGetPartsParamByHashStr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SpriteMenuGetPartsParamByHashStr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw4 = false;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)s2, 8)));
-    (t1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 33))));
-    { const bool c = (int64_t)(int32_t)v1 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_11121a8; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 144))));
-    goto L_11121a8;
-L_11121a0:;
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    goto L_1112248;
-L_11121a8:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = (int32_t)a1 <= 0; (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_11121fc; }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    if ((int64_t)(int32_t)v1 == (int64_t)s1) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8)))); goto L_1112200; }
-    (t0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL)); a3xw4 = true;
-    (a1 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-L_11121d8:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 68))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)t0) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 68)))); if (c) goto L_11121fc; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 != (int64_t)s1; (a2 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_11121d8; } }
-L_11121fc:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-L_1112200:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1023));
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112244; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 4))));
-    (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-L_1112220:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 == (int64_t)t1; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 28)))); if (c) { A3_BACK(); goto L_11121a0; } }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 28)))); if (c) { A3_BACK(); goto L_1112220; } }
-L_1112244:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1112248:;
-    { if (xo) { xo[0] = a0; xo[1] = a1; xo[2] = a2; xo[3] = a3; if (a3xw4) xo[4] = t0; xo[5] = t1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuGetPartsParamByHashStr(rt, v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SpriteMenuGetPartsParamByHashStr(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// SpriteMenuGetPartsDefByHashStr (0x1112338): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=t0 xo[1]=t1; VU0 in h2, out h2, relocated calls 2, frame 32 bytes, 0 slot accesses)
-inline uint64_t SpriteMenuGetPartsDefByHashStr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SpriteMenuGetPartsDefByHashStr (0x1112338): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=t0 xo[1]=t1; VU0 in h2, out h2, relocated calls 2, frame 32 bytes, 0 slot accesses) // z3: the body is z2::SpriteMenuGetPartsDefByHashStr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SpriteMenuGetPartsDefByHashStr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw0 = false;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (v1 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)s2, 8)));
-    (t1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 33))));
-    { const bool c = (int64_t)v1 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112390; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 144))));
-    goto L_1112390;
-L_1112388:;
-    (v1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    goto L_1112430;
-L_1112390:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = (int32_t)a1 <= 0; (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_11123e4; }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 0))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    if ((int64_t)v1 == (int64_t)s1) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8)))); goto L_11123e8; }
-    (t0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL)); a3xw0 = true;
-    (a1 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-L_11123c0:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 68))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)t0) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 68)))); if (c) goto L_11123e4; }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 4))));
-    { const bool c = (int64_t)v0 != (int64_t)s1; (a2 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_11123c0; } }
-L_11123e4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-L_11123e8:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1023));
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_111242c; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 4))));
-    (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-L_1112408:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 4))));
-    { const bool c = (int64_t)v0 == (int64_t)t1; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 28)))); if (c) { A3_BACK(); goto L_1112388; } }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 28)))); if (c) { A3_BACK(); goto L_1112408; } }
-L_111242c:;
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1112430:;
-    { const bool c = (int64_t)v1 == 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_111243c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 0))));
-L_111243c:;
-    { if (xo) { if (a3xw0) xo[0] = t0; xo[1] = t1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuGetPartsDefByHashStr(rt, v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SpriteMenuGetPartsDefByHashStr(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// SpriteMenuGetPartsDefValueByHashStr (0x1112530): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a3 xo[1]=t0 xo[2]=t1; VU0 in h2, out h2, relocated calls 2, frame 32 bytes, 0 slot accesses)
-inline uint64_t SpriteMenuGetPartsDefValueByHashStr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SpriteMenuGetPartsDefValueByHashStr (0x1112530): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a3 xo[1]=t0 xo[2]=t1; VU0 in h2, out h2, relocated calls 2, frame 32 bytes, 0 slot accesses) // z3: the body is z2::SpriteMenuGetPartsDefValueByHashStr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SpriteMenuGetPartsDefValueByHashStr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw1 = false;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)s2, 8)));
-    (t1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 33))));
-    { const bool c = (int64_t)(int32_t)v1 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112588; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 144))));
-    goto L_1112588;
-L_1112580:;
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    goto L_1112628;
-L_1112588:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = (int32_t)a1 <= 0; (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_11125dc; }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    if ((int64_t)(int32_t)v1 == (int64_t)s1) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8)))); goto L_11125e0; }
-    (t0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL)); a3xw1 = true;
-    (a1 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-L_11125b8:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 68))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)t0) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 68)))); if (c) goto L_11125dc; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 != (int64_t)s1; (a2 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_11125b8; } }
-L_11125dc:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-L_11125e0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1023));
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112624; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 4))));
-    (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-L_1112600:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 == (int64_t)t1; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 28)))); if (c) { A3_BACK(); goto L_1112580; } }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 28)))); if (c) { A3_BACK(); goto L_1112600; } }
-L_1112624:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1112628:;
-    { const bool c = (int64_t)v0 == 0; v1 = 0u; if (c) goto L_1112634; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-L_1112634:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 12))));
-    { if (xo) { xo[0] = a3; if (a3xw1) xo[1] = t0; xo[2] = t1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuGetPartsDefValueByHashStr(rt, v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SpriteMenuGetPartsDefValueByHashStr(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// SpriteMenuSetPartsDefValueByHashStr (0x1112728): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1; VU0 in h2, out h2, relocated calls 2, frame 48 bytes, 0 slot accesses)
-inline uint64_t SpriteMenuSetPartsDefValueByHashStr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SpriteMenuSetPartsDefValueByHashStr (0x1112728): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1; VU0 in h2, out h2, relocated calls 2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::SpriteMenuSetPartsDefValueByHashStr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SpriteMenuSetPartsDefValueByHashStr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint32_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw3 = false;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)s2, 8)));
-    (t1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 33))));
-    { const bool c = (int64_t)(int32_t)v1 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112788; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 144))));
-    goto L_1112788;
-L_1112780:;
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    goto L_1112828;
-L_1112788:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = (int32_t)a1 <= 0; (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_11127dc; }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    if ((int64_t)(int32_t)v1 == (int64_t)s1) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8)))); goto L_11127e0; }
-    (t0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL)); a3xw3 = true;
-    (a1 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-L_11127b8:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 68))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)t0) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 68)))); if (c) goto L_11127dc; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 != (int64_t)s1; (a2 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_11127b8; } }
-L_11127dc:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-L_11127e0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1023));
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112824; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 4))));
-    (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-L_1112800:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 == (int64_t)t1; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 28)))); if (c) { A3_BACK(); goto L_1112780; } }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 28)))); if (c) { A3_BACK(); goto L_1112800; } }
-L_1112824:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1112828:;
-    { const bool c = (int64_t)v0 == 0; v1 = 0u; if (c) goto L_1112834; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-L_1112834:;
-    A1_W32B(v1, 12, (uint32_t)s3);
-    { if (xo) { xo[0] = a1; xo[1] = a2; xo[2] = a3; if (a3xw3) xo[3] = t0; xo[4] = t1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuSetPartsDefValueByHashStr(rt, v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SpriteMenuSetPartsDefValueByHashStr(v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// SpriteMenuSetSpriteMenuSoundSwitchByHashStr (0x1112a78): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 2, frame 48 bytes, 0 slot accesses)
-inline uint64_t SpriteMenuSetSpriteMenuSoundSwitchByHashStr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// SpriteMenuSetSpriteMenuSoundSwitchByHashStr (0x1112a78): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::SpriteMenuSetSpriteMenuSoundSwitchByHashStr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SpriteMenuSetSpriteMenuSoundSwitchByHashStr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint32_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)s2, 8)));
-    (t1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 33))));
-    { const bool c = (int64_t)(int32_t)v1 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112ac8; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 144))));
-L_1112ac8:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = (int32_t)a1 <= 0; (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112b1c; }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    if ((int64_t)(int32_t)v1 == (int64_t)s1) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8)))); goto L_1112b20; }
-    (t0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-L_1112af8:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 68))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)t0) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 68)))); if (c) goto L_1112b1c; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 != (int64_t)s1; (a2 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_1112af8; } }
-L_1112b1c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-L_1112b20:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1023));
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1112b64; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 4))));
-    (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-L_1112b40:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 == (int64_t)t1; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 28)))); if (c) goto L_1112b68; }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 28)))); if (c) { A3_BACK(); goto L_1112b40; } }
-L_1112b64:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1112b68:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 24))));
-    (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)16383 << 16))));
-    v1 = v1 | 0xFFFFu;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)s3, 30))));
-    (v0 = (uint64_t)(RC_U64X(v0) & a1_sx64(v1)));
-    (v0 = (uint64_t)(RC_U64X(v0) | RC_U64X(a0)));
-    A1_W32B((uint32_t)a1, 24, (uint32_t)v0);
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuSetSpriteMenuSoundSwitchByHashStr(rt, v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::SpriteMenuSetSpriteMenuSoundSwitchByHashStr(v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// SpriteMenuSetSliderValueByHashStr (0x1113328): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1; VU0 in h2, out h2, relocated calls 2, frame 48 bytes, 0 slot accesses)
-inline uint64_t SpriteMenuSetSliderValueByHashStr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SpriteMenuSetSliderValueByHashStr (0x1113328): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1; VU0 in h2, out h2, relocated calls 2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::SpriteMenuSetSliderValueByHashStr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SpriteMenuSetSliderValueByHashStr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint32_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw3 = false;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)s2, 8)));
-    (t1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 33))));
-    { const bool c = (int64_t)(int32_t)v1 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1113388; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 144))));
-    goto L_1113388;
-L_1113380:;
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    goto L_1113428;
-L_1113388:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = (int32_t)a1 <= 0; (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_11133dc; }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    if ((int64_t)(int32_t)v1 == (int64_t)s1) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8)))); goto L_11133e0; }
-    (t0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL)); a3xw3 = true;
-    (a1 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-L_11133b8:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 68))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)t0) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 68)))); if (c) goto L_11133dc; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 != (int64_t)s1; (a2 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_11133b8; } }
-L_11133dc:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-L_11133e0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1023));
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1113424; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 4))));
-    (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-L_1113400:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 == (int64_t)t1; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 28)))); if (c) { A3_BACK(); goto L_1113380; } }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 28)))); if (c) { A3_BACK(); goto L_1113400; } }
-L_1113424:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1113428:;
-    A1_W32B((uint32_t)v0, 12, (uint32_t)s3);
-    { if (xo) { xo[0] = a1; xo[1] = a2; xo[2] = a3; if (a3xw3) xo[3] = t0; xo[4] = t1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuSetSliderValueByHashStr(rt, v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SpriteMenuSetSliderValueByHashStr(v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
-// SpriteMenuSetNumPartsFormatByHashStr (0x1113688): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=t0 xo[1]=t1; VU0 in h2, out h2, relocated calls 2, frame 48 bytes, 0 slot accesses)
-inline uint64_t SpriteMenuSetNumPartsFormatByHashStr(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
+// SpriteMenuSetNumPartsFormatByHashStr (0x1113688): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=t0 xo[1]=t1; VU0 in h2, out h2, relocated calls 2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::SpriteMenuSetNumPartsFormatByHashStr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t SpriteMenuSetNumPartsFormatByHashStr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint32_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw0 = false;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)s2, 8)));
-    (t1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 33))));
-    { const bool c = (int64_t)(int32_t)v1 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_11136d8; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 144))));
-L_11136d8:;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = (int32_t)a1 <= 0; (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_111372c; }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 4))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 4))));
-    if ((int64_t)(int32_t)v1 == (int64_t)s1) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8)))); goto L_1113730; }
-    (t0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL)); a3xw0 = true;
-    (a1 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a2) + (uint64_t)0ULL));
-L_1113708:;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 68))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)t0) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 68)))); if (c) goto L_111372c; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 != (int64_t)s1; (a2 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) { A3_BACK(); goto L_1113708; } }
-L_111372c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 8))));
-L_1113730:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1023));
-    { const bool c = (int64_t)v0 == 0; (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_1113774; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 4))));
-    (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-L_1113750:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(v1, 4))));
-    { const bool c = (int64_t)v0 == (int64_t)t1; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 28)))); if (c) goto L_1113778; }
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a3, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 28)))); if (c) { A3_BACK(); goto L_1113750; } }
-L_1113774:;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1113778:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 24))));
-    v1 = 0xF00F0000u;
-    (a0 = (uint64_t)(s3 & (uint64_t)(uint16_t)255));
-    v1 = v1 | 0xFFFFu;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a0, 20))));
-    (v0 = (uint64_t)(RC_U64X(v0) & a1_sx64(v1)));
-    (v0 = (uint64_t)(RC_U64X(v0) | RC_U64X(a0)));
-    A1_W32B((uint32_t)a1, 24, (uint32_t)v0);
-    { if (xo) { if (a3xw0) xo[0] = t0; xo[1] = t1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::SpriteMenuSetNumPartsFormatByHashStr(rt, v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
+    return z2::SpriteMenuSetNumPartsFormatByHashStr(v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
 // manager_sub_0114DDC0 (0x114ddc0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h4, out h2)
@@ -7331,269 +6851,20 @@ inline uint64_t SCRConditionLeoCheckArmorBroken(uint8_t *ram, [[maybe_unused]] P
     __builtin_unreachable();
 }
 
-// gamecore_sub_0139FC98 (0x139fc98): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2 xo[6]=t3; VU0 in h2, out h2 h3 h4 h7, relocated calls 34, frame 32 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_0139FC98(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t t0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4, uint64_t &io_h7, uint64_t *xo = nullptr)
+// gamecore_sub_0139FC98 (0x139fc98): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2 xo[6]=t3; VU0 in h2, out h2 h3 h4 h7, relocated calls 34, frame 32 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_0139FC98 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_0139FC98(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t t0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4, uint64_t &io_h7, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t t3 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    uint64_t h7 = io_h7;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    bool a3xw3 = false;
-    bool a3xw4 = false;
-    bool a3xw5 = false;
-    bool a3xw6 = false;
-    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s2, 16))));
-    { const bool c = (int64_t)v0 == 0; (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); if (c) goto L_139fee8; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s2, 20))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 36))));
-    (v0 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, v1 & 0x1F))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1));
-    { const bool c = (int64_t)v0 != 0; A1_W32B((uint32_t)s2, 16, 0u); if (c) goto L_139fee8; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938528)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938544)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938568)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938592)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938616)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938640)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938656)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938680)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938696)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938728)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938752)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938768)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938792)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938816)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938840)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); a1 = a7c[0]; a3 = a7c[1]; t0 = a7c[2]; t1 = a7c[3]; t2 = a7c[4]; t3 = a7c[5]; a3xw0 = true; a3xw2 = true; a3xw3 = true; a3xw4 = true; a3xw5 = true; a3xw6 = true; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294938856))));
-    if ((int64_t)a0 == 0) { (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295)))); goto L_139fea0; }
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true; A3_CHARGE(); uint64_t a7c[3] = {0u, 0u, 0u}; v0 = SpriteMenuGetLayerNoByHash_x7(ram, rt, a0, a1, h3, h4, a7c); a2 = a7c[0]; a3 = a7c[1]; t0 = a7c[2]; a3xw1 = true; a3xw2 = true; a3xw3 = true; }
-    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-L_139fea0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    v1 = 0x12u;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    { const bool c = (int64_t)s0 == (int64_t)a0; A1_W32B((uint32_t)v0, 26704, v1); if (c) goto L_139fed0; }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); a3xw0 = true; A3_CHARGE(); uint64_t a7c[2] = {0u, 0u}; v0 = a1_sx64(SpriteMenuSetLayer_x7(ram, rt, (uint32_t)a0, a1, h4, h7, a7c)); t0 = a7c[1]; a3xw3 = true; }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw1 = true; A3_CHARGE(); uint64_t a7c[2] = {0u, 0u}; v0 = a1_sx64(SpriteMenuSetDispFlag_x7(ram, rt, (uint32_t)a0, (uint32_t)a1, a2, h4, a7c)); a1 = a7c[0]; a3 = a7c[1]; a3xw0 = true; a3xw2 = true; }
-L_139fed0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    A1_W32B((uint32_t)s2, 16, 0u);
-    A1_W32B((uint32_t)s2, 4, (uint32_t)v0);
-    A1_W32B((uint32_t)s2, 28, 0u);
-    goto L_139feec;
-L_139fee8:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_139feec:;
-    { if (xo) { if (a3xw0) xo[0] = a1; if (a3xw1) xo[1] = a2; if (a3xw2) xo[2] = a3; if (a3xw3) xo[3] = t0; if (a3xw4) xo[4] = t1; if (a3xw5) xo[5] = t2; if (a3xw6) xo[6] = t3; } io_h2 = h2; io_h3 = h3; io_h4 = h4; io_h7 = h7; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_0139FC98(rt, a0, a1, a2, t0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4, io_h7, xo);
+    return z2::gamecore_sub_0139FC98(a0, a1, a2, t0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4, io_h7, xo);
 }
 
-// gamecore_sub_013A20E8 (0x13a20e8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2 xo[6]=t3; VU0 in h2, out h2 h3 h4 h7, relocated calls 28, frame 32 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_013A20E8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t t0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4, uint64_t &io_h7, uint64_t *xo = nullptr)
+// gamecore_sub_013A20E8 (0x13a20e8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2 xo[6]=t3; VU0 in h2, out h2 h3 h4 h7, relocated calls 28, frame 32 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013A20E8 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_013A20E8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t t0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4, uint64_t &io_h7, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t t3 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    uint64_t h7 = io_h7;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    bool a3xw3 = false;
-    bool a3xw4 = false;
-    bool a3xw5 = false;
-    bool a3xw6 = false;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 16))));
-    { const bool c = (int64_t)v0 == 0; (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); if (c) goto L_13a2300; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s0, 36))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    { const bool c = (int64_t)(int32_t)v1 == (int64_t)v0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_13a2120; }
-    (v1 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)v0, v1 & 0x1F))));
-    goto L_13a2124;
-L_13a2120:;
-    v1 = 3u;
-L_13a2124:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 20))));
-    (v0 = (uint64_t)(RC_U64X(v0) & a1_sx64(v1)));
-    { const bool c = (int64_t)v0 != 0; A1_W32B((uint32_t)s0, 16, 0u); if (c) goto L_13a2300; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938528)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938568)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294939072)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294939056)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294939096)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294939112)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294939136)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938592)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938616)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938640)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938656)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); t0 = a7c[2]; a3xw3 = true; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294938840)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[6] = {0u, 0u, t0, 0u, 0u, 0u}; v0 = SpriteMenuSetDispFlagByHash_x7(ram, rt, a0, a1, a2, h3, h4, a7c); a1 = a7c[0]; a3 = a7c[1]; t0 = a7c[2]; t1 = a7c[3]; t2 = a7c[4]; t3 = a7c[5]; a3xw0 = true; a3xw2 = true; a3xw3 = true; a3xw4 = true; a3xw5 = true; a3xw6 = true; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
-    v1 = 0x1470000u;
-    A1_W32B((uint32_t)s0, 4, (uint32_t)v0);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(v1, 4294938856))));
-    A1_W32B((uint32_t)s0, 16, 0u);
-    { const bool c = (int64_t)a0 == 0; A1_W32B((uint32_t)s0, 28, 0u); if (c) goto L_13a22c0; }
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw0 = true; A3_CHARGE(); uint64_t a7c[3] = {0u, 0u, 0u}; v0 = SpriteMenuGetLayerNoByHash_x7(ram, rt, a0, a1, h3, h4, a7c); a2 = a7c[0]; a3 = a7c[1]; t0 = a7c[2]; a3xw1 = true; a3xw2 = true; a3xw3 = true; }
-    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    goto L_13a22c4;
-L_13a22c0:;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_13a22c4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    v1 = 0xFu;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-    { const bool c = (int64_t)s0 == (int64_t)a0; A1_W32B((uint32_t)v0, 26712, v1); if (c) goto L_13a22f4; }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); a3xw0 = true; A3_CHARGE(); uint64_t a7c[2] = {0u, 0u}; v0 = a1_sx64(SpriteMenuSetLayer_x7(ram, rt, (uint32_t)a0, a1, h4, h7, a7c)); t0 = a7c[1]; a3xw3 = true; }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); a3xw0 = true;
-    { (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); a3xw1 = true; A3_CHARGE(); uint64_t a7c[2] = {0u, 0u}; v0 = a1_sx64(SpriteMenuSetDispFlag_x7(ram, rt, (uint32_t)a0, (uint32_t)a1, a2, h4, a7c)); a1 = a7c[0]; a3 = a7c[1]; a3xw0 = true; a3xw2 = true; }
-L_13a22f4:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13a2304;
-L_13a2300:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13a2304:;
-    { if (xo) { if (a3xw0) xo[0] = a1; if (a3xw1) xo[1] = a2; if (a3xw2) xo[2] = a3; if (a3xw3) xo[3] = t0; if (a3xw4) xo[4] = t1; if (a3xw5) xo[5] = t2; if (a3xw6) xo[6] = t3; } io_h2 = h2; io_h3 = h3; io_h4 = h4; io_h7 = h7; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_013A20E8(rt, a0, a1, a2, t0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4, io_h7, xo);
+    return z2::gamecore_sub_013A20E8(a0, a1, a2, t0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4, io_h7, xo);
 }
 
 // SCRConditionMinoCTargetWallChangeChack (0x13a5ac8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h2, 64-bit inputs a0, frame 16 bytes, 0 slot accesses)
@@ -8625,619 +7896,92 @@ L_13ff338:;
     __builtin_unreachable();
 }
 
-// gamecore_sub_013FF580 (0x13ff580): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 12, frame 48 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_013FF580(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_013FF580 (0x13ff580): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 12, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013FF580 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_013FF580(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)v0 == 0) goto L_13ff680;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294949744))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s4) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949768))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s2 == (int64_t)v0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 9)))); goto L_13ff68c; }
-    { (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949792))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s2 == (int64_t)v0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 3)))); if (c) goto L_13ff68c; }
-    { (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949816))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s2 == (int64_t)v0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4)))); if (c) goto L_13ff68c; }
-    { (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949848))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s2 != (int64_t)v0) goto L_13ff694;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 16))));
-    goto L_13ff68c;
-L_13ff680:;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)2));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 9)))); if (c) goto L_13ff690; }
-L_13ff68c:;
-    A1_W32B((uint32_t)s3, 4, (uint32_t)v0);
-L_13ff690:;
-L_13ff694:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_013FF580(rt, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::gamecore_sub_013FF580(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// gamecore_sub_013FF9A8 (0x13ff9a8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1 xo[6]=t2; VU0 in h2 h4, out h2 h3 h4, relocated calls 9, frame 64 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_013FF9A8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t t2, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4, uint64_t *xo = nullptr)
+// gamecore_sub_013FF9A8 (0x13ff9a8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1 xo[6]=t2; VU0 in h2 h4, out h2 h3 h4, relocated calls 9, frame 64 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013FF9A8 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_013FF9A8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t t2, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4, uint64_t *xo = nullptr)
 {
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint32_t s2 = 0;
-    uint32_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t s5 = 0;
-    uint32_t fcr31 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    bool a3xw3 = false;
-    bool a3xw4 = false;
-    bool a3xw5 = false;
-    bool a3xw6 = false;
-    (s4 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s4, 16))));
-    { const bool c = (int64_t)v0 == 0; (s5 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); if (c) goto L_13ffaa8; }
-    { A3_CHARGE(); { const a1::RetVF a2_r = getDemoBarFade(ram, rt); v0 = a2_r.v0; f0 = a2_r.f0; } a3xw0 = true; }
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
-    { uint32_t bits = a7_opq(at); std::memcpy(&f1, &bits, sizeof(bits)); }
-    fcr31 = (a1f::eq(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) == 0u) goto L_13ffa1c;
-    { A3_CHARGE(); { const a1::RetVF a2_r = getFadeValue(ram, rt); v0 = a2_r.v0; f0 = a2_r.f0; } a3xw0 = true; }
-    { uint32_t bits = 0u; std::memcpy(&f1, &bits, sizeof(bits)); }
-    fcr31 = (a1f::eq(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    { const bool c = (fcr31 & 0x800000u) == 0u; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16)))); if (c) goto L_13ffa1c; }
-    { uint32_t bits = A1_R32B((uint32_t)s4, 24); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
-    { uint32_t bits = A1_R32B((uint32_t)v0, 22480); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    f0 = a1f::add(f0, f1); a3xw0 = true;
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s4, 24, bits); }
-L_13ffa1c:;
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)17096 << 16))));
-    { uint32_t bits = a7_opq(at); std::memcpy(&f2, &bits, sizeof(bits)); }
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { uint32_t bits = A1_R32B((uint32_t)s4, 20); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4294950000))));
-    { uint32_t bits = A1_R32B((uint32_t)s4, 24); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
-    f1 = a1f::mul(f1, f2);
-    f0 = a1f::mul(f0, f2); a3xw0 = true;
-    { int32_t tmp = a1f::cvtw(f1); std::memcpy(&f2, &tmp, sizeof(tmp)); }
-    { uint32_t bits; std::memcpy(&bits, &f2, sizeof(bits)); (s2 = (uint32_t)((int32_t)(bits))); }
-    { int32_t tmp = a1f::cvtw(f0); std::memcpy(&f1, &tmp, sizeof(tmp)); }
-    s3 = a1_bits(f1);
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950024)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); a3xw1 = true;
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw2 = true; A3_CHARGE(); uint64_t a7c[5] = {0u, 0u, 0u, 0u, t2}; v0 = a1_sx64(SpriteMenuGetPartsDefByHash_x7(ram, rt, a0, a1, a2, a7c)); t2 = a7c[4]; a3xw6 = true; }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    A1_W32B((uint32_t)v0, 12, s3);
-    { s2 = s2 - s3; A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950056))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); a3xw1 = true;
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw2 = true; A3_CHARGE(); uint64_t a7c[5] = {a1, 0u, 0u, 0u, t2}; v0 = a1_sx64(SpriteMenuGetPartsDefByHash_x7(ram, rt, a0, a1, a2, a7c)); a1 = a7c[0]; a3 = a7c[1]; t0 = a7c[2]; t1 = a7c[3]; t2 = a7c[4]; a3xw1 = true; a3xw3 = true; a3xw4 = true; a3xw5 = true; a3xw6 = true; }
-    A1_W32B((uint32_t)v0, 12, s2);
-L_13ffaa8:;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s4, 12))));
-    (v0 = (uint64_t)(a1_sx64(v1) & (uint64_t)(uint16_t)32));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967263)))); if (c) goto L_13ffaf0; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (v0 = (uint64_t)(a1_sx64(v1) & RC_U64X(v0)));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950000))));
-    { A1_W32B((uint32_t)s4, 12, (uint32_t)v0); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-    { (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw1 = true; A3_CHARGE(); uint64_t a7c[3] = {0u, 0u, 0u}; v0 = SpriteMenuGetLayerNoByHash_x7(ram, rt, a0, a1, h3, h4, a7c); t0 = a7c[2]; a3xw4 = true; }
-    (a0 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); a3xw1 = true;
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw2 = true; A3_CHARGE(); uint64_t a7c[2] = {0u, 0u}; v0 = a1_sx64(SpriteMenuSetDispFlag_x7(ram, rt, (uint32_t)a0, (uint32_t)a1, a2, h4, a7c)); a1 = a7c[0]; a3 = a7c[1]; a3xw1 = true; a3xw3 = true; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    goto L_13ffaf4;
-L_13ffaf0:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_13ffaf4:;
-    { if (xo) { if (a3xw0) xo[0] = a1_bits(f0); if (a3xw1) xo[1] = a1; if (a3xw2) xo[2] = a2; if (a3xw3) xo[3] = a3; if (a3xw4) xo[4] = t0; if (a3xw5) xo[5] = t1; if (a3xw6) xo[6] = t2; } io_h2 = h2; io_h3 = h3; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_013FF9A8(rt, a0, a1, a2, t2, f0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4, xo);
+    return z2::gamecore_sub_013FF9A8(a0, a1, a2, t2, f0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4, xo);
 }
 
-// gamecore_sub_01402458 (0x1402458): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 9, frame 48 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_01402458(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_01402458 (0x1402458): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 9, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01402458 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_01402458(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)2));
-    (a2 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    if ((int64_t)a2 == 0) goto L_1402508;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4294949696))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949712))));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s4 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_14024d0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 8))));
-    goto L_1402538;
-L_14024d0:;
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949728))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s4 != (int64_t)v0) goto L_1402540;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 13))));
-    goto L_1402538;
-L_1402508:;
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16)))); if (c) goto L_140253c; }
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949696)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    { (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetLayerNoByHash(ram, rt, a0, a1); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(SpriteMenuSetDispFlag(ram, rt, (uint32_t)a0, (uint32_t)a1, a2)); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 13))));
-L_1402538:;
-    A1_W32B((uint32_t)s3, 4, (uint32_t)v0);
-L_140253c:;
-L_1402540:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01402458(rt, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::gamecore_sub_01402458(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// gamecore_sub_01402560 (0x1402560): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_01402560(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_01402560 (0x1402560): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01402560 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_01402560(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)2));
-    (a2 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)a2 == 0) goto L_1402610;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4294949864))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949712))));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s4 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_14025d8; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 8))));
-    goto L_1402618;
-L_14025d8:;
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949728))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s4 != (int64_t)v0) goto L_1402620;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
-    goto L_1402618;
-L_1402610:;
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2)))); if (c) goto L_140261c; }
-L_1402618:;
-    A1_W32B((uint32_t)s2, 4, (uint32_t)v0);
-L_140261c:;
-L_1402620:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01402560(rt, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::gamecore_sub_01402560(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// gamecore_sub_01402640 (0x1402640): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_01402640(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_01402640 (0x1402640): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01402640 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_01402640(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    if ((int64_t)v0 == 0) goto L_14026f0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294949888))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s4) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949712))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s3 == (int64_t)v0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 11)))); if (c) goto L_140270c; }
-    { (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949728))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s3 != (int64_t)v0) goto L_1402714;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s1, 8))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    if ((int64_t)(int32_t)v1 != (int64_t)v0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2)))); goto L_140270c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 10))));
-    goto L_140270c;
-L_14026f0:;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)2));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1402710; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s1, 8))));
-    if ((int64_t)(int32_t)v1 != (int64_t)v0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2)))); goto L_140270c; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 10))));
-L_140270c:;
-    A1_W32B((uint32_t)s1, 4, (uint32_t)v0);
-L_1402710:;
-L_1402714:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01402640(rt, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::gamecore_sub_01402640(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// gamecore_sub_01402730 (0x1402730): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses)
-inline void gamecore_sub_01402730(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_01402730 (0x1402730): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01402730 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void gamecore_sub_01402730(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (a2 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)a2 == 0) goto L_14027d8;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4294949904))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949792))));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s3 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_14027a0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 8))));
-    goto L_14027d4;
-L_14027a0:;
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294949816))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s3 != (int64_t)v0) goto L_14027dc;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4))));
-L_14027d4:;
-    A1_W32B((uint32_t)s4, 4, (uint32_t)v0);
-L_14027d8:;
-L_14027dc:;
-    { io_h2 = h2; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01402730(rt, v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    z2::gamecore_sub_01402730(v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// CheckSelectDisp (0x14028b8): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in -, out h2 h4, relocated calls 3, frame 64 bytes, 0 slot accesses)
-inline uint64_t CheckSelectDisp(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h4)
+// CheckSelectDisp (0x14028b8): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in -, out h2 h4, relocated calls 3, frame 64 bytes, 0 slot accesses) // z3: the body is z2::CheckSelectDisp (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t CheckSelectDisp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h4)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint32_t s5 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    { const uint32_t _dynInsn = A1_R32(0x14028B8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x14028BCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const uint32_t _dynInsn = A1_R32(0x14028C0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32((uint32_t)a1, _dynSimm))))); }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    { const uint32_t _dynInsn = A1_R32(0x14028CCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, _dynSimm)))); }
-    (v1 = (uint64_t)(RC_U64X(v1) ^ RC_U64X(v0)));
-    (s4 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    if (RC_U64X(v1) == 0) do { const a4::q128 _v = (a4v::setzero_si128()); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 4294950200))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 12))));
-    { (s1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 16)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    { const bool c = (int32_t)s0 <= 0; (s3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); if (c) goto L_1402974; }
-    s1 = s1 + 0x18u;
-    (s2 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    s5 = 0x1470000u;
-L_1402920:;
-    { A3_CHARGE(); v0 = a1_sx64(getGameHardMode(ram, rt)); }
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s5, 4294950192)))); if (c) goto L_1402938; }
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s1, -16))));
-    goto L_140293c;
-L_1402938:;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s1, -20))));
-L_140293c:;
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    if ((int64_t)s0 == (int64_t)v0) { (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 4294967295)))); goto L_140296c; }
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s1, 0)))); A3_CHARGE(); v0 = _omakeSelectFlagChk(ram, rt, a0); }
-    (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuSetCheckBoxByHash(ram, rt, a0, a1, a2, a3, h4); }
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 4294967295))));
-L_140296c:;
-    { const bool c = (int64_t)s2 != 0; s1 = s1 + 0x20u; if (c) { A3_BACK(); goto L_1402920; } }
-L_1402974:;
-    { io_h2 = h2; io_h4 = h4; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::CheckSelectDisp(rt, a0, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h4);
+    return z2::CheckSelectDisp(a0, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h4);
 }
 
-// gamecore_sub_01402B08 (0x1402b08): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 9, frame 48 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_01402B08(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_01402B08 (0x1402b08): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 9, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01402B08 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_01402B08(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)2));
-    (a2 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    if ((int64_t)a2 == 0) goto L_1402bb8;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4294950256))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950272))));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s4 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_1402b80; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 8))));
-    goto L_1402be8;
-L_1402b80:;
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950288))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s4 != (int64_t)v0) goto L_1402bf0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 13))));
-    goto L_1402be8;
-L_1402bb8:;
-    { const bool c = (int64_t)v0 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16)))); if (c) goto L_1402bec; }
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950256)))); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    { (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetLayerNoByHash(ram, rt, a0, a1); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); A3_CHARGE(); v0 = a1_sx64(SpriteMenuSetDispFlag(ram, rt, (uint32_t)a0, (uint32_t)a1, a2)); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 13))));
-L_1402be8:;
-    A1_W32B((uint32_t)s3, 4, (uint32_t)v0);
-L_1402bec:;
-L_1402bf0:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01402B08(rt, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::gamecore_sub_01402B08(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// gamecore_sub_01402C10 (0x1402c10): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_01402C10(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_01402C10 (0x1402c10): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01402C10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_01402C10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)2));
-    (a2 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)a2 == 0) goto L_1402cc0;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4294950408))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950272))));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s4 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_1402c88; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 8))));
-    goto L_1402cc8;
-L_1402c88:;
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950288))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s4 != (int64_t)v0) goto L_1402cd0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
-    goto L_1402cc8;
-L_1402cc0:;
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2)))); if (c) goto L_1402ccc; }
-L_1402cc8:;
-    A1_W32B((uint32_t)s2, 4, (uint32_t)v0);
-L_1402ccc:;
-L_1402cd0:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01402C10(rt, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::gamecore_sub_01402C10(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// gamecore_sub_01402CF0 (0x1402cf0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_01402CF0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_01402CF0 (0x1402cf0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01402CF0 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_01402CF0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    if ((int64_t)v0 == 0) goto L_1402da0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294950424))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s4) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950272))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s3 == (int64_t)v0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 11)))); if (c) goto L_1402dbc; }
-    { (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950288))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s3 != (int64_t)v0) goto L_1402dc4;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s1, 8))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    if ((int64_t)(int32_t)v1 != (int64_t)v0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2)))); goto L_1402dbc; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 10))));
-    goto L_1402dbc;
-L_1402da0:;
-    (v0 = (uint64_t)(a2 & (uint64_t)(uint16_t)2));
-    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); if (c) goto L_1402dc0; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s1, 8))));
-    if ((int64_t)(int32_t)v1 != (int64_t)v0) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2)))); goto L_1402dbc; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 10))));
-L_1402dbc:;
-    A1_W32B((uint32_t)s1, 4, (uint32_t)v0);
-L_1402dc0:;
-L_1402dc4:;
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01402CF0(rt, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::gamecore_sub_01402CF0(a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
-// gamecore_sub_01402DE0 (0x1402de0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses)
-inline void gamecore_sub_01402DE0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_01402DE0 (0x1402de0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h2, out h2, relocated calls 6, frame 48 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01402DE0 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline void gamecore_sub_01402DE0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h2 = io_h2;
-    (a2 = (uint64_t)(a2 & (uint64_t)(uint16_t)1));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if ((int64_t)a2 == 0) goto L_1402e88;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 4294950440))));
-    { (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950360))));
-    { (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    { const bool c = (int64_t)s3 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_1402e50; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 8))));
-    goto L_1402e84;
-L_1402e50:;
-    { A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)327 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 4294950384))));
-    { (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    { (a2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetMenuIdByHash(ram, rt, a0, a1, a2); }
-    if ((int64_t)s3 != (int64_t)v0) goto L_1402e8c;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4))));
-L_1402e84:;
-    A1_W32B((uint32_t)s4, 4, (uint32_t)v0);
-L_1402e88:;
-L_1402e8c:;
-    { io_h2 = h2; return; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_01402DE0(rt, v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    z2::gamecore_sub_01402DE0(v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // SCRConditionTortoiseGeyserDamaged (0x14049f0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h2, 64-bit inputs a0, frame 16 bytes, 0 slot accesses)
@@ -17455,67 +16199,12 @@ inline uint64_t end_nico_sight_on(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt,
     __builtin_unreachable();
 }
 
-// gamecore_sub_013AD738 (0x13ad738): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 6, frame 80 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_013AD738(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint32_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
+// gamecore_sub_013AD738 (0x13ad738): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 6, frame 80 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013AD738 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+inline uint64_t gamecore_sub_013AD738(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint32_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t s5 = 0;
-    uint32_t s6 = 0;
-    uint32_t s7 = 0;
-    uint32_t fp = 0;
-    uint64_t h2 = io_h2;
-    s6 = 0x1470000u;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s6, 4294939880))));
-    (s4 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    { fp = 0x1460000u; A3_CHARGE(); v0 = MakeStrHashValue(ram, rt, v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetLayerByHash(ram, rt, a0, a1); }
-    (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    (s7 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 52))));
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(fp, 27032))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s7, 4))));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)RC_U64X(s1) + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 11))));
-    (v0 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, 22))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)s1))));
-    { (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 0)))); A3_CHARGE(); v0 = SpriteMenuGetPartsDefValueByHashStr(ram, rt, v0, a0, a1, a1_sx64(a2), f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-L_13ad7c8:;
-    (v0 = (uint64_t)(((uint64_t)s3 < (uint64_t)(int64_t)(int32_t)10) ? 1 : 0));
-    { const bool c = (int64_t)v0 == 0; (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s3, 1)))); if (c) goto L_13ad804; }
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s6, 4294939880))));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 0))));
-    (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    { (a1 = (uint64_t)((uint64_t)RC_U64X(s0) + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuGetPartsDefValueByHashStr(ram, rt, v0, a0, a1, a1_sx64(a2), f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    if ((int64_t)v0 != (int64_t)s5) { (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 4)))); { A3_BACK(); goto L_13ad7c8; } }
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s2, 0))));
-    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    (a3 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    { (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL)); A3_CHARGE(); v0 = SpriteMenuSetPartsDefValueByHashStr(ram, rt, v0, a0, a1, a1_sx64(a2), a3, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-L_13ad804:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s7, 4))));
-    v1 = fp + 0x6998u;
-    (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 11))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s6, 4294939880))));
-    (v0 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, 22))));
-    (a3 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    (a2 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
-    { const uint64_t a4_t = SpriteMenuSetPartsDefValueByHashStr(ram, rt, v0, a0, a1, a1_sx64(a2), a3, f12, f13, f14, f15, f16, f17, f18, f19, h2); io_h2 = h2; return a4_t; }
-    __builtin_unreachable();
+    if (PS2_EXPECT(g_z3Mode != 0, 0))
+        return z3x::gamecore_sub_013AD738(rt, v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
+    return z2::gamecore_sub_013AD738(v0, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
 }
 
 // player_IsSwiming (0x13b5208): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, 64-bit inputs v0 a0 a1, frame 16 bytes, 0 slot accesses)
