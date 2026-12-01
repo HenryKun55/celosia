@@ -512,7 +512,7 @@ namespace z3x
             {
                 ++F.bad;
                 ++g_bad;
-                if (g_bad <= 64u)
+                if (F.bad <= 2u && g_bad <= 1500u) // the first two of each function
                     std::fprintf(stderr, "[z3b] bad %s call %u: %s (fpscr native %08x generated %08x; a0-a3 %08x %08x %08x %08x)\n", F.name, F.calls, why,
                                  g_fpNative, g_fpGen, in4, in5, in6, in7);
             }
