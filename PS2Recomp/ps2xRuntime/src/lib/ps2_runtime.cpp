@@ -3773,6 +3773,41 @@ void PS2Runtime::run()
                           << " pc=0x" << t.pc << " ra=0x" << t.ra << std::dec
                           << (t.id == ee.runningThreadId ? " RUNNING" : "") << std::endl;
             }
+            std::cerr << "[threads] runs";
+            for (int i = 1; i < 16; ++i)
+                std::cerr << " t" << i << "=" << g_eeS11.runs[i];
+            std::cerr << std::endl;
+            for (const auto &s : ee.semaphores)
+                if (s.waiters)
+                    std::cerr << "[threads]   sema " << s.id << " count=" << s.count << " max=" << s.maxCount << " waiters=" << s.waiters << std::endl;
+            // PS2X_THREAD_DUMP_WORDS=<hex addr>,<hex addr>,...: guest words printed with the dump (debug).
+            static const std::vector<uint32_t> dumpWords = []
+            {
+                std::vector<uint32_t> v;
+                if (const char *e = std::getenv("PS2X_THREAD_DUMP_WORDS"))
+                    for (const char *p = e; *p;)
+                    {
+                        char *end = nullptr;
+                        const unsigned long a = std::strtoul(p, &end, 16);
+                        if (end == p)
+                            break;
+                        v.push_back(static_cast<uint32_t>(a) & 0x1FFFFFCu);
+                        p = *end ? end + 1 : end;
+                    }
+                return v;
+            }();
+            if (!dumpWords.empty())
+            {
+                const uint8_t *ram = m_memory.getRDRAM();
+                std::cerr << "[threads] words" << std::hex;
+                for (uint32_t a : dumpWords)
+                {
+                    uint32_t w;
+                    std::memcpy(&w, ram + a, 4);
+                    std::cerr << " " << a << "=" << w;
+                }
+                std::cerr << std::dec << std::endl;
+            }
         }
 
         // Optional periodic capture of the guest frame (without the debug UI):
