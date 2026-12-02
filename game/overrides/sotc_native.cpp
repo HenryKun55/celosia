@@ -8795,17 +8795,76 @@ namespace sotc_native
         const uint32_t g_ptclBlend = job.blend; // (the one at the hook)
         // The particles' words (12 each) as captured: rd(i * 48 + offset).
         const auto rdq = [&job](uint32_t byte) { return job.data[byte >> 2]; };
-        // Written straight into the frame's vertex buffer (at most 12 a particle).
-        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 12u) : nullptr;
+        // Written straight into the frame's vertex buffer (at most 12 a particle,
+        // 24 with round W1's cut below).
+        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 24u) : nullptr;
         uint32_t written = 0;
         static std::vector<native_renderer::Vertex> tris;
         tris.clear();
-        const auto put = [&](const auto &...corners)
+        const auto emit = [&](const native_renderer::Vertex &c)
         {
             if (room)
-                ((room[written++] = corners), ...);
+                room[written++] = c;
             else
-                (tris.push_back(corners), ...);
+                tris.push_back(c);
+        };
+        // Round W1: each triangle cut here at the renderer's near plane (clip
+        // w >= 0.1: the vertex shaders' z = w - 0.2), not by the GPU. The
+        // vertex fog is F = base + scale / w per vertex, carried as F x w so
+        // that it runs straight across the screen as the GS's: a corner behind
+        // the camera (w < 0, F taken at w = 1e-3) made the GPU's cut point
+        // F x w / w far outside 0..1, and the fog mix ran past the fog colour.
+        // At the lake (boss4) the 14 dark planes under the water (type 2,
+        // layer 11, centred under the camera at w ~ 0..0.15, the GS drawing
+        // them at F 211..239) came out as a pale veil over the whole water:
+        // its mean luma +60% over the GS's. Cut here, the new corner has its
+        // own w (0.1005) and F. SOTC_W1=0: as before.
+        const bool nearCut = w1On();
+        const float *cam = job.camera;
+        const auto clipW = [cam](const native_renderer::Vertex &c) { return cam[3] * c.x + cam[7] * c.y + cam[11] * c.z + cam[15]; };
+        const auto tri = [&](const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c)
+        {
+            constexpr float kNear = 0.1005f;
+            const float w[3] = {clipW(a), clipW(b), clipW(c)};
+            if (!nearCut || (w[0] >= kNear && w[1] >= kNear && w[2] >= kNear))
+            {
+                emit(a), emit(b), emit(c);
+                return;
+            }
+            if (w[0] < kNear && w[1] < kNear && w[2] < kNear)
+                return; // wholly behind: the GPU drew none of it either
+            const native_renderer::Vertex *in[3] = {&a, &b, &c};
+            native_renderer::Vertex poly[4];
+            int n = 0;
+            for (int i = 0; i < 3; ++i)
+            {
+                const int j = i == 2 ? 0 : i + 1;
+                if (w[i] >= kNear)
+                    poly[n++] = *in[i];
+                if ((w[i] >= kNear) != (w[j] >= kNear))
+                {
+                    const native_renderer::Vertex &p = *in[i], &q = *in[j];
+                    const float t = (kNear - w[i]) / (w[j] - w[i]);
+                    native_renderer::Vertex o = p;
+                    o.x = p.x + (q.x - p.x) * t, o.y = p.y + (q.y - p.y) * t, o.z = p.z + (q.z - p.z) * t;
+                    o.nx = p.nx + (q.nx - p.nx) * t, o.ny = p.ny + (q.ny - p.ny) * t, o.nz = p.nz + (q.nz - p.nz) * t;
+                    o.u = p.u + (q.u - p.u) * t, o.v = p.v + (q.v - p.v) * t;
+                    o.r = static_cast<uint8_t>(p.r + (static_cast<float>(q.r) - p.r) * t + 0.5f);
+                    o.g = static_cast<uint8_t>(p.g + (static_cast<float>(q.g) - p.g) * t + 0.5f);
+                    o.b = static_cast<uint8_t>(p.b + (static_cast<float>(q.b) - p.b) * t + 0.5f);
+                    o.a = static_cast<uint8_t>(p.a + (static_cast<float>(q.a) - p.a) * t + 0.5f);
+                    poly[n++] = o;
+                }
+            }
+            emit(poly[0]), emit(poly[1]), emit(poly[2]);
+            if (n == 4)
+                emit(poly[0]), emit(poly[2]), emit(poly[3]);
+        };
+        const auto put = [&](const auto &...corners)
+        {
+            const native_renderer::Vertex vs[] = {corners...};
+            for (size_t k = 0; k + 2 < sizeof...(corners); k += 3)
+                tri(vs[k], vs[k + 1], vs[k + 2]);
         };
         auto mul3 = [&](const float *dir, float x, float y, float out[3])
         {
