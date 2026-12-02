@@ -18287,6 +18287,52 @@
    "docs/decomp.md"
   ]
  },
+ "SOTC_WATER": {
+  "class": "R",
+  "default_now": "on (round W1 / W1b: ps2_diag::env, not in release builds)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "W1",
+  "evidence": "=0: no mirror blur, FGE of the surfaces' GIF tags ignored, particle planes cut by the GPU's near plane (the picture before round W1; round W2's parts off too). SOTC_WATER_AB=<n>: that in every other window of n frames.",
+  "role": "kill",
+  "docs": [
+   "docs/w1_water.md"
+  ]
+ },
+ "SOTC_WATER2": {
+  "class": "R",
+  "default_now": "on (round W2: getenv, release too)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "W2",
+  "evidence": "=0: round W1's lake: the mirror blur multiplying by alpha (sky black, walls pale), the reflection 1.7 times too strong, no fog on layers 9 / 15, the foam's depth hiding the rings round Wander, the vertex fog wrong on triangles crossing the near plane, the under-water waves over the last frame's copy, the sword / torch trail with a character's texture. Mac, same game frame against the GS raster (514 swimming frames): correlation of the large shapes on the water 0.21 -> 0.94.",
+  "role": "kill",
+  "docs": [
+   "docs/w1_water.md",
+   "docs/rounds.json"
+  ]
+ },
+ "SOTC_WATER2_AB": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "W2",
+  "evidence": "measuring: <n> = SOTC_WATER2 off in every other window of n frames (SOTC_WATER_AB_MARK=1 marks those frames with a magenta square)",
+  "role": "sub-knob",
+  "parent": "SOTC_WATER2",
+  "docs": [
+   "docs/w1_water.md"
+  ]
+ },
  "SOTC_WATER_SOURCE": {
   "class": "D",
   "default_now": "unset (off)",
@@ -19569,5 +19615,20 @@
    "docs/decomp.md"
   ],
   "f1": "deleted: the code path and its switch"
+ },
+ "SOTC_PAIR_DUMP": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp"
+  ],
+  "round": "W2",
+  "evidence": "the Mac only: <dir>:<from>:<to>[:<every>], the GS's memory and the native picture of the same game frame (tools/w2_pairs.py); SOTC_PAIR_TRACE=1 adds the GS's draws pass by pass",
+  "role": "switch",
+  "docs": [
+   "docs/w1_water.md"
+  ]
  }
 }

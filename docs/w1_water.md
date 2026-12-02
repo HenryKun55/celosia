@@ -1,5 +1,12 @@
 # Round W1 (2026-12-01): the lake's water in the native renderer
 
+> **Corrected by round W2 (2026-12-02, section 9).** Read section 9 first. Wrong in what follows: the mirror's blur does not
+> multiply by alpha (section 8's "rgb x a passes"; that is what drew the pale shapes); layers 9 and 15 do take the vertex fog
+> (section 8: "no gain: reverted"); no GS / native pair here is of the same frame, and every native number of the Mac runs was
+> taken with the water reading the **last frame shown** at 4 x resolution (the checkout's own `celosia_settings.cfg`), so the
+> "+100 % ... +16 %" table says nothing about the Vita; the GS raster used as the reference reads no mipmaps, which the lake's
+> surface needs.
+
 User report (2026-12-01 14:30, Vita3K, swimming at the boss4 lake, route lake6): the water surface flickers, and shows
 "big dark polygon patches with straight edges where the surface (its reflections / ripple highlights) is missing", next to
 areas where it draws; the Vita3K log prints `Unhandled write protected region was valid. Address=0x606A5010` /
@@ -250,3 +257,130 @@ medido: < 0.05 ms a frame**).
 ## Merge note (coordinator, 2026-12-01)
 
 The switches were renamed at the merge with Z3a/Z3b: `SOTC_W1` was already the kill switch of round W1 (display, w1_disp.h), so this round reads `SOTC_WATER=0` (old picture), `SOTC_WATER_AB=<n>` and `SOTC_WATER_AB_MARK=1`.
+
+## 9. Round W2 (2026-12-02): the water compared with the GS pass by pass
+
+The user looked at lake6 in Vita3K on a build with W1 / W1b: still not solved (large pale shapes with edges on the dark
+water). Written on branch w2 (from round S1, c820e59). Numbers are measured unless marked **estimativa, não medido**.
+
+### 9.1 Answers
+
+1. **Are the pale shapes in the GS picture?** No. The GS shows the reflections the other way round: dark soft bars (the pillars,
+   the walls) on a slightly lighter sky. Ours showed the walls pale on black, and 1.7 times too strong. On 514 swimming
+   frames, each against the GS raster of the **same** game frame: the correlation of the large shapes on the water was
+   **0.21 before (negative, i.e. inverted, in 29 % of the frames) and is 0.94 now** (no frame negative); section 9.4.
+2. **What flickers while swimming?** The wake rings round Wander: they come and go from frame to frame (depth fighting with
+   the foam). Their frame-to-frame change was 12 % median / 40 % p90 of their energy against the GS's 3 % / 11 %; now 3 % / 8 %.
+   Besides: for some frames after the camera goes under water the picture from above stayed on screen, reddish streaks beside
+   Wander at sword strokes, and triangles that cross the near plane went past the fog's colour.
+3. **Fixed:** eight causes, section 9.3, each found by comparing one pass of the GS with the same pass of ours.
+
+### 9.2 How it was compared (and why W1 went wrong)
+
+`PS2X_SNAPSHOT_FRAMES` saves what is shown at the moment; with the GS's CPU raster that is many frames behind the native
+picture, so W1's "same-frame" pairs were not (seen at once with the camera turning). New, Mac only:
+
+- `SOTC_PAIR_DUMP=<dir>:<from>:<to>[:<every>]`: at the frame's end the game thread waits for the native renderer, VU1, GIF and
+  the raster, then writes the GS's 4 MB and the native picture of that frame (`tools/w2_pairs.py` decodes both). With
+  `SOTC_BLOOM_DUMP=1` also the native picture before each layer, the mirror, the copies.
+- `SOTC_PAIR_TRACE=1`: the GS's draws of those frames, registers and first vertices, one line per run of equal state, and the
+  target after every pass.
+- `PS2X_GS_MIPS=1`: mipmaps in the CPU raster (it had none). The lake's surface texture (layer 17, TEX1 MXL 2, K -1.5) has
+  levels of mean alpha **6, 75 and 123 of 128**: clear near the camera, covering what is under it from ~11 units on. Without
+  mipmaps the GS picture shows the bottom of the lake up to the horizon, which is not the PS2's picture; the native renderer
+  had this right.
+- `PS2X_GS_ROUND=1`: the GS's blends and fog rounded instead of cut (section 9.5). `PS2X_GS_FROM_FRAME=<n>`: no 3D before that
+  frame (runs reach the lake sooner). Input script: `RS_UP` / `RS_DOWN`.
+- The run's directory needs its own `celosia_settings.cfg`, the Vita's: the checkout's has `dbg_water_source=2` (the water reads
+  the last frame shown), `render_scale=4`, `msaa=2`.
+
+"The GS" here is always this project's CPU raster with the two things above switched on, not a capture of a PS2 or PCSX2 (there is
+none on this machine).
+
+Run: the boss4 lake, swimming and treading water with the camera turned left / right / up / down by script
+(build/agent-scratch/w2/in_swim.txt), `SOTC_WATER2_AB=1`: round W1's picture in odd frames, W2's in even ones, both against the GS of
+their own frame. No alignment by eye.
+
+### 9.3 Causes and fixes (all under `SOTC_WATER2`, default on; `=0`: round W1's picture)
+
+| # | what was wrong | evidence | fix |
+|---|---|---|---|
+| 1 | **The pale shapes.** W1b's mirror blur multiplied each copy by its alpha. The GS's copies have ABE 0: the colour as it is. The sky's alpha in the mirror is ~44 of 128, the cleared and the solid parts' 128: four passes made the sky black and left the walls | trace: TEX0 TCC 1, ABE **0** on the four copies; mean of the mirror 94.6 -> 95.0 on the GS, 95.9 -> **12.9** ours | modes 27 / 28 copy the colour; mean difference of the blurred mirror against the GS's buffer 0.7-1.4 levels. The stretch back now has the GS's two bilinear steps, in one pass |
+| 2 | **The reflection 1.7 times too strong.** Its alpha factor is VU 0x3f3 w, an integer; ours read 0x3f2 w (the packet's +0x3c, the material's 128.0, instead of +0x4c) | the packet's words: 75 of 128 at the lake; the GS's vertex alphas (20-51) = 89 x 75 / 128 x (0.2 + 0.8 (1 - \|n . v\|)) | `reflectionTint[3]` from +0x4c; measured alpha of layer 15 over the screen then within 0.02 of the GS's |
+| 3 | **No distance fog on the water.** Layers 9 and 15 are drawn with FGE 1; ours left it out: a hard dark line at the far shore | trace: FGE 1, F 67..255 on every triangle of both | the full program's modes 2 / 3 mix the fog colour by the vertex F |
+| 4 | **The rings round Wander missing or winking (the flicker).** Layer 17's two-texture surfaces (foam, highlights) have TEST 0x51401: ATST NEVER, AFAIL FB_ONLY, so no Z. Ours wrote it, and the rings lie at y 4.99998 under the surface at 5 | trace; stage pictures: GS 124 ring triangles, ours specks of them, others each frame | `noDepthWrite` for layer 17 |
+| 5 | **The dark planes under the water too pale near the camera.** The microcode cuts each triangle at the screen's edges and works out F, clamped, at each new corner; W1 cut at the near plane only, so the far corner's fog ran on to the bottom of the screen | stage means of the same frame after layer 11: GS 42.0, ours 49.7 | `frustumTri`: triangles with F under 255 at one corner and over it at another are cut at all edges (at most 24 a draw). Then (another run) GS 42.6, ours 44.4 |
+| 6 | **Fog past the fog's colour on triangles that cross the near plane** (all layers): F of a corner behind the camera was taken at w = 1e-3 | same mechanism as W1b's particles; old frames with native luma 74 against the GS's 56 for one frame | the vertex programs carry F x w = base x w + scale, unclamped, at corners nearer than w 0.1: a straight line through w = 0, so the GPU's cut finds F right; the fragment programs clamp the quotient |
+| 7 | **The picture from above staying on screen under water.** Two layers read a copy of the picture so far: refractionEnd's waves (19) and the haze strips (23); one copy was made, at the layer recorded first (23), so the waves laid the **last** frame's over the picture at 96 / 128. The copy was also blurred through 128 x 128, which on the GS only the water's (layer 9) is | trace: one plain 512 x 448 -> 256 x 256 copy per use | a copy for each of the two layers, not blurred (one pass less where there is one) |
+| 8 | **Reddish streaks beside Wander at sword strokes.** DispWithSwordBlur / DispWithTorchBlur draw the screen copy too; ours gave them the last texture asked for, a character's | `glEnd` from 0x13fe690 in layer 23, 54 vertices, texture of a character; on the GS tbp 336 | their return addresses take the screen copy |
+
+Not the GS's: a water triangle's F between a clamped and an unclamped corner when the GS would have cut it at its guard band
+(±400 pixels round the screen's centre) first.
+
+### 9.4 Before and after against the GS (Mac GL renderer, the Vita's shaders in GLSL; same frames)
+
+Run s3, frames 3700-4299, the camera under water left out (3965-4050): 257 even frames (W2) and 257 odd ones (W1).
+Region: the water left of the HUD (x 0-376, y 250-432). Large shapes: luma, 5 x 5 mean, a smooth trend taken off.
+
+| | GS | before (W1) | after (W2) |
+|---|---:|---:|---:|
+| correlation of the large shapes with the GS's, median (p10) | 1 | **+0.21** (-0.23) | **+0.94** (+0.89) |
+| frames with the shapes inverted (correlation < 0) | | 29 % | 0 % |
+| contrast (standard deviation of the shapes), median | 4.1-4.2 | 2.3 | 4.3 |
+| strongest edges: swing / width, median | 18.6-19.2 / 9 px | 12.0 / 10 px | 19.2 / 11 px |
+| mean luma | 38.0 | 34.8 (-9 %) | 43.6 (+15 %, section 9.5) |
+| ripple energy round Wander (frames 3700-3959) | 1.40 | 0.69 | 1.59 |
+| its change from frame to frame, median / p90 (relative) | 3 % / 11 % | **12 % / 40 %** | **3 % / 8 %** |
+| its correlation with the GS's over the frames | | 0.37 | 0.99 |
+| come-and-go of the region above the GS's own, p99 / max (levels) | | 1.59 / 2.08 | 0.55 / 0.68 |
+
+Answer to "edges": the GS's reflections have edges as soft as ours had (9 against 10 pixels): the shapes' **place and sign** were wrong,
+not their softness.
+
+### 9.5 What still differs from the GS
+
+- The water (and, less, the rest of the picture) is lighter by ~5 levels of 255, evenly. The GS cuts every blend (>> 7) and fog (>> 8)
+  downwards; some fifteen passes lie over one water pixel (seven dark planes, the foam's). With `PS2X_GS_ROUND=1` the GS picture
+  itself goes from 5.6 levels darker than ours to ~8 lighter (run r1), so the offset is within what the rounding does. Not imitated.
+- With the camera under water looking up, the GS's bloom of the sky is stronger (frames 4355-4366: 119 against 90). Not looked into.
+- Wander's legs under the surface are paler on the GS. Not looked into.
+- Metal (the Mac's default renderer) has fixes 2, 4, 5 and 8 (made in the hooks), not 1, 3, 6 and 7.
+
+### 9.6 Vita3K (p3 = commit db03a45, 222 MHz, 3 cores, muted, this kit's own tree; other agents' jobs on the machine)
+
+| run | route | what for | result |
+|---|---|---|---|
+| xA | swim (camera turned by script) 420 s, `SOTC_WATER2_AB=300 SOTC_WATER_AB_MARK=1`, 1 366 window shots | before / after in one run | 0 Unhandled; the after windows as the Mac's, above and under water |
+| xL | lake6 420 s, the same switches, ~930 window shots | the user's route | 0 Unhandled; `out/vita3k_before_after.jpg`, `out/vita3k_flicker_strip.jpg` |
+| nL | lake6 480 s, defaults | the final picture | 0 Unhandled; pictures looked at (`out/vita3k_lake6.jpg`). 125-270 s at ~2 fps: every thread of the process slow (render 100-580 ms a frame, a frame's hook jobs 130 ms), load average 25-40 on the host; before and after it 27-30 fps. Not seen in xL (the same route and build, 23-30 fps) |
+| nS | shrine 420 s, defaults | nothing else broken | 0 Unhandled; the altar, 20-24 fps (`out/vita3k_shrine.jpg`) |
+| nR | ride7 600 s, defaults | nothing else broken | 0 Unhandled, Agro mounted at frame 3767, the plain and the cliffs looked at (`out/vita3k_ride7.jpg`). 217-335 s: frames of 1-11 s each with the host at a load average of 35-54 (load.txt); two shots there are black with the fps line on them, which is what the host thread draws when no frame came for 3 s (ps2_runtime.cpp, `gsPresent > 3.0`: the GS's own, empty, picture) (**inference from the code, not reproduced**). Before and after it 20-40 fps and normal pictures |
+
+The magenta mark of the old windows is not drawn while the camera is under water (no water surface in view): those shots are
+sorted by the frame number. Ripple energy round Wander from shot to shot (~4-10 shots a second, so with his own motion in it; xL,
+373 / 384 shots): change 5.2 % median / 17.7 % p90 before, **1.9 % / 9.3 % after**; energy 1.06 -> 1.43. The plain change from shot
+to shot of the region (0.9 -> 1.2 levels median) is the camera's and the reflections' motion and compares two different stretches
+of the run: no statement from it.
+
+Frame time, the same runs (gameFps of the `[stats]` lines lying in one window of 300 frames):
+
+| run | W2 on | W2 off |
+|---|---:|---:|
+| xL | 40.88 ms (17 samples) | 41.44 ms (19) |
+| xA | 33.97 ms (12) | 33.78 ms (13) |
+
+No cost visible in Vita3K. On the console: the same number of GPU passes above water (the stretch back reads four texels a pixel
+over 256 x 256 instead of one; the haze copy at layer 23 is one pass shorter), one or two operations more a vertex and a fragment,
+one pass more with the camera under water; **estimativa, não medido: < 0.3 ms of GPU a frame with the lake in view.** The changed
+shader sources are compiled by the console at the first boot (the VPK carries no seed for them). A first version of the stretch-back
+program with two `if`s hung libshacccg (p2 never booted in Vita3K): the program in the tree has none.
+
+### 9.7 Gates, grand total, files
+
+p3: 0 errors; spalign 0 sp-based (of 2 099); `sotc_vita_elf_room` 0001e000; "segment 1 overlaps" 0. Grand total
+(`tools/grand_total.py`) 2 727 458 -> 2 727 460. The shrine's altar (Mac, frames 2301-2964, both states): no difference seen against
+the GS; its pool was not in view. Other lakes: not looked at.
+
+Pictures: `build/agent-scratch/w2/out/` (pairs_1 / pairs_2: PS2 | before | after at eight moments, two from above, one under water;
+flicker strips from the Mac with the GS over each, and from Vita3K). Kit: `build/agent-scratch/w2` (macbuild.sh, macrun.sh, pair.sh,
+seq.py, shapes.py, rings.py, cmpst.py; vrun.sh, cont.sh, vflick.py, ftime.py).
