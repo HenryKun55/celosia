@@ -21,6 +21,7 @@
 #include <cstdint>
 
 class PS2Runtime;
+struct R5900Context;
 
 namespace cw1
 {
@@ -80,8 +81,10 @@ namespace cw1
     // A filter on a triangle's attributes: true lets it through. `address` 0: none.
     struct Filter
     {
-        uint32_t address = 0u, user = 0u;
-        bool (*call)(void *host, uint32_t address, uint32_t object, uint32_t word, uint32_t user) = nullptr; // one this file does not know
+        uint32_t address = 0u;
+        const uint32_t *user = nullptr; // the judge's switches
+        uint32_t userAt = 0u;           // and where the game keeps them, for a judge asked by call
+        bool (*call)(void *host, const Filter &f, uint32_t object, uint32_t word) = nullptr; // one this file does not know
         void *host = nullptr;
     };
 
@@ -98,6 +101,8 @@ namespace cw1
     };
 
     // ---- the queries ----
+    void emptyFinder(uint32_t finder);
+    void removeFrom(uint32_t finder, int32_t index);
     // The finder's list emptied and filled from a group of objects.
     void fill(const Query &q);
     // One object's triangles near the sphere, added to the finder; how many.
@@ -135,7 +140,14 @@ namespace cw1
     void flushed(uint32_t work);
     void flushedAll();
 
-    void install(PS2Runtime &runtime); // cw1_entries.cpp
+    // cw1_entries.cpp: the game's entries
+    void install(PS2Runtime &runtime);
+    void eachEntry(void (*give)(void *to, uint32_t address, void (*code)(uint8_t *, R5900Context *, PS2Runtime *)), void *to);
+    void slidePlain(uint8_t *, R5900Context *c, PS2Runtime *runtime);   // ClipCollisionFinderWithKeep4DSlopeLimit (0x111ecf0)
+    void groundFill(uint8_t *, R5900Context *c, PS2Runtime *runtime);   // charrootdyn_getCollisionDB (0x10d43e8)
+    void landing(uint8_t *, R5900Context *c, PS2Runtime *runtime);      // charrootdyn_getLandingSurface (0x10dc7c0)
+    void waterStatus(uint8_t *, R5900Context *c, PS2Runtime *runtime);  // charrootdyn_getWaterStatus (0x10dc990)
+    void removeEntry(uint8_t *, R5900Context *c, PS2Runtime *runtime);  // DeleteCollisionFinder (0x112a2f0)
 
     struct Stats
     {

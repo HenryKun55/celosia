@@ -239,7 +239,7 @@ namespace cw1
             return one(bone, vertex);
         const uint32_t *list = in<const uint32_t>(word(db.blend + vertex * 4u));
         V3 sum{0.0f, 0.0f, 0.0f};
-        for (int32_t k = 0, n = static_cast<int32_t>(list[0]); k < n; ++k)
+        for (uint32_t k = 0, n = list[0] < 64u ? list[0] : 0u; k < n; ++k)
             sum = sum + one(list[1 + 2 * k], list[2 + 2 * k]);
         return sum;
     }
@@ -630,8 +630,8 @@ for (int k = 0; k < 3; ++k)
         uint64_t bits;
         std::memcpy(&bits, in<const uint8_t>(t.attribute), 8);
         const uint32_t kind = static_cast<uint32_t>(bits >> 31) & 0x1Fu, surface = static_cast<uint32_t>(bits >> 26) & 0x1Fu;
-        const uint32_t *const u = in<const uint32_t>(f.user);
-        const float *const uf = in<const float>(f.user);
+        const uint32_t *const u = f.user;
+        const float *const uf = reinterpret_cast<const coll::f32 *>(u);
         switch (f.address)
         {
         case kCharacterSurface: // which surfaces a walker's root collides with (u: its switches)
@@ -651,7 +651,7 @@ for (int k = 0; k < 3; ++k)
         {
             const uint32_t sk = static_cast<uint32_t>(bits >> 31) & 0x1Fu;
             const bool noSlide = sk == 9, flagged = surface == 5;
-            if (f.user == 0u)
+            if (u == nullptr)
                 return !noSlide && !flagged;
             if (u[1] == 0u && noSlide)
                 return false;
@@ -668,7 +668,7 @@ for (int k = 0; k < 3; ++k)
                 return false;
             return notClass8(bits);
         default:
-            return f.call == nullptr || f.call(f.host, f.address, t.object, t.word, f.user);
+            return f.call == nullptr || f.call(f.host, f, t.object, t.word);
         }
     }
 
@@ -849,6 +849,14 @@ for (int k = 0; k < 3; ++k)
             if (id[i].object != 0u)
                 unlink(f.links + static_cast<uint32_t>(i) * 12u);
         f.count = 0;
+    }
+
+    void emptyFinder(uint32_t finder) { emptyFinder(*in<coll::Finder>(finder)); }
+    void removeFrom(uint32_t finder, int32_t index)
+    {
+        const coll::Finder &f = *in<const coll::Finder>(finder);
+        in<coll::SurfaceId>(f.ids)[index].object = 0u;
+        unlink(f.links + static_cast<uint32_t>(index) * 12u);
     }
 
     // ---- the sphere query of one object ----------------------------------------------------------------------------------------
@@ -1085,7 +1093,7 @@ for (int k = 0; k < 3; ++k)
             const uint32_t object = links[i].object;
             if (keep < 0 && f.count >= f.capacity)
                 break;
-            if (q.object.address != 0u && !q.object.call(q.object.host, q.object.address, object, 0u, q.object.user))
+            if (q.object.address != 0u && !q.object.call(q.object.host, q.object, object, 0u))
                 continue;
             const int32_t before = f.count;
             const int32_t added = objectNear(q, object);
