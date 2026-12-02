@@ -1,6 +1,6 @@
 // z2_native.h: the natives (tools/z3b_rewrite.py; docs/decomp_z2_views.md, docs/decomp_z3b.md). Generated: do not edit.
 // The NOBLOCK typed functions as host C++: struct views, no ram / rt / context. The typed text's forwarders call
-// z2::<name>; round Z3b's set calls z3x::<name> while g_z3Mode != 0 (SOTC_Z3=0: the generated body; SOTC_Z3_CHECK=1).
+// z2::<name>; round Z3b's set calls z3x::<name> while g_z3Mode != 0 (SOTC_Z3B=0: the generated body; SOTC_Z3B_CHECK=1).
 #pragma once
 #include "z2_arena.h"
 #include "typed_a7_rt.h" // the VU0 lane helpers the natives use (a4::vec4 / q128, a4v::, a4m::: host vec4)
@@ -12,7 +12,7 @@ namespace a1
 {
     struct RetVF; // typed_a1_rt.h (the forwarders' return type)
 }
-extern uint8_t g_z3Mode; // 0 native, 1 SOTC_Z3=0, 2 SOTC_Z3_CHECK=1, 3 not read yet (z3_check.cpp)
+extern uint8_t g_z3Mode; // 0 native, 1 SOTC_Z3B=0, 2 SOTC_Z3B_CHECK=1, 3 not read yet (z3_check.cpp)
 
 namespace z2
 {

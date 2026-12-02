@@ -71,7 +71,7 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_Y2=0` | Wander's mantle solver as guest code, getClothDynamics through D1's driver (round X1 deleted Y2's driver) | no |
 | `SOTC_Y3=0` | the object animation library as guest code | no |
 | `SOTC_Z1=0` | the characters' collision library as guest code | no |
-| `SOTC_Z3=0` | the root-dynamics helpers as guest code; since round Z3b (2026-12-01, docs/decomp_z3b.md) also round Z3b's 1 761 natives run their generated bodies, whole call (`[z3b] off` lines; getenv, release too) | no |
+| `SOTC_Z3=0` | the root-dynamics helpers as guest code | no |
 | `SOTC_Z4=0` | the frame change's renderer bookkeeping as before | no |
 | `SOTC_DT1=0` | modelDisp's host part on the game thread (no core-1 worker) | no |
 | `SOTC_T2=0` | the characters' pose / layout / skinning / motion keys / palette through the old PS2-shaped paths (round T2, docs/decomp_t2.md) | no |
@@ -80,7 +80,8 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_T1GC=1` | round T1b: opt in to T1's heap policy (the garbage pass only around disc reads, after a failed allocation, or forced) instead of every frame; off by default (it let one allocation return 0 in a T1 ride) | no |
 | `SOTC_T4=0` | round T4 / T4c (docs/decomp_t4.md, docs/decomp_t4c.md): the display walk runs in the recompiled code for the whole call (round T4c: no per-read branch in the native walk; its light pass then runs in the recompiled code too) | no |
 | `SOTC_T4B=0` | round T4b / T4c (docs/decomp_t4b.md, docs/decomp_t4c.md): the writers keep no host object records and the display walk and the light pass run in the recompiled code for the whole call (round T4c: the PS2 views deleted) | no |
-| `SOTC_Z3_CHECK=1` | round Z3b's check (getenv, release too; z3_check.cpp): each new native's first 64 calls and one in 256 after run the native against a shadow arena and then the generated body on the same input; return bits, extra outputs, VU0 / upper-half outputs, written and read bytes compared (`[z3b] chk N bad M`); the unchecked calls run the generated body. Round Z2's `SOTC_Z2=0` / `SOTC_Z2_CHECK=1` were retired in round Z3b with the generated bodies they ran | no |
+| `SOTC_Z3B=0` | round Z3b's 1 761 natives run their generated bodies, whole call (`[z3b]` lines; getenv, release too; docs/decomp_z3b.md) | no |
+| `SOTC_Z3B_CHECK=1` | round Z3b's check (getenv, release too; z3_check.cpp): each new native's first 64 calls and one in 256 after run the native against a shadow arena and then the generated body on the same input; return bits, extra outputs, VU0 / upper-half outputs, written and read bytes compared (`[z3b] chk N bad M`); the unchecked calls run the generated body. Round Z2's `SOTC_Z2=0` / `SOTC_Z2_CHECK=1` were retired in round Z3b with the generated bodies they ran | no |
 | `SOTC_T4B_CHECK=1` / `SOTC_T4_CHECK=1` | rounds T4 / T4b / T4c's checks (getenv, release too; all check code in game/overrides/t4c_check.h): every field taken from a host object record / every list node / the clip result / list 1's key compared with the guest word it replaces (`[t4bchk]` / `[t4chk]`, counters in `[t4b]` / `[t4]` every 600 walks with the `[t4c]` fallback line; `SOTC_T4B_LOG=1` the counters alone); costs a guest read per field | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):

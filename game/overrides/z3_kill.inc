@@ -1,5 +1,5 @@
 // z3_kill.inc: round Z3b's whole-call entries (tools/z3b_rewrite.py; docs/decomp_z3b.md). Generated: do not edit.
-// z3x::<name>: SOTC_Z3=0: the generated body, whole call; SOTC_Z3_CHECK=1: the shadow native (z2c::) against the
+// z3x::<name>: SOTC_Z3B=0: the generated body, whole call; SOTC_Z3B_CHECK=1: the shadow native (z2c::) against the
 // generated body on the same input (z3_check.cpp). Included in z3_check.cpp.
 Z3_GEN(fsEffectSetParamSheetSeg_0x1088a78);
 Z3_GEN(GetJudgeVolumeClassWorkSize_0x10ee768);

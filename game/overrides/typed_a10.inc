@@ -1,6 +1,6 @@
 // typed_a10.inc: round A10's typed functions (tools/typed_lift2.py, stage 10: recursion, the upper-half class). Generated: do not edit. Included inside a namespace (typed_a10.h: namespace typed), after typed_a7.inc. First the variants of earlier functions (<name>_x10: the same MIPS typed with extra outputs, called by stage-10 functions only), then stage 10's functions.
 // the recursive functions (A10_REC index): 0 manager_sub_010C68F8
-// iosCopyMatrix_x10 (0x1b9148): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a3 xo[1]=t0 xo[2]=t1; VU0 in -, out h6 h7 h8 h9) // z3: the body is z2::iosCopyMatrix_x10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// iosCopyMatrix_x10 (0x1b9148): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a3 xo[1]=t0 xo[2]=t1; VU0 in -, out h6 h7 h8 h9) // z3: the body is z2::iosCopyMatrix_x10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline void iosCopyMatrix_x10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -8,7 +8,7 @@ inline void iosCopyMatrix_x10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32
     z2::iosCopyMatrix_x10(a0, a1, io_h6, io_h7, io_h8, io_h9, xo);
 }
 
-// GetMeshClass_u10 (0x109aa48): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetMeshClass_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// GetMeshClass_u10 (0x109aa48): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetMeshClass_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t GetMeshClass_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -31,7 +31,7 @@ inline uint64_t GetLightClass_x10(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt,
     __builtin_unreachable();
 }
 
-// GetScriptAnimationClass_x10 (0x110a838): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=v1 xo[1]=a0; VU0 in -, out h2) // z3: the body is z2::GetScriptAnimationClass_x10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// GetScriptAnimationClass_x10 (0x110a838): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=v1 xo[1]=a0; VU0 in -, out h2) // z3: the body is z2::GetScriptAnimationClass_x10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t GetScriptAnimationClass_x10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -39,7 +39,7 @@ inline uint64_t GetScriptAnimationClass_x10(uint8_t *, [[maybe_unused]] PS2Runti
     return z2::GetScriptAnimationClass_x10(a0, io_h2, xo);
 }
 
-// GetScrLwsOriClass_u10 (0x110d868): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetScrLwsOriClass_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// GetScrLwsOriClass_u10 (0x110d868): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetScrLwsOriClass_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t GetScrLwsOriClass_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -47,7 +47,7 @@ inline uint64_t GetScrLwsOriClass_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::GetScrLwsOriClass_u10(a0, io_h2);
 }
 
-// SpriteMenuGetMenuIdByHash_u10 (0x1112c88): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out h4) // z3: the body is z2::SpriteMenuGetMenuIdByHash_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// SpriteMenuGetMenuIdByHash_u10 (0x1112c88): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out h4) // z3: the body is z2::SpriteMenuGetMenuIdByHash_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t SpriteMenuGetMenuIdByHash_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t &io_h4)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -55,7 +55,7 @@ inline uint64_t SpriteMenuGetMenuIdByHash_u10(uint8_t *, [[maybe_unused]] PS2Run
     return z2::SpriteMenuGetMenuIdByHash_u10(a0, a1, a2, io_h4);
 }
 
-// GetSubLinkClass_u10 (0x1114490): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetSubLinkClass_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// GetSubLinkClass_u10 (0x1114490): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetSubLinkClass_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t GetSubLinkClass_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -79,7 +79,7 @@ L_1162e24:;
     __builtin_unreachable();
 }
 
-// _omakeSelectFlagChk_u10 (0x134fb28): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h3) // z3: the body is z2::_omakeSelectFlagChk_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// _omakeSelectFlagChk_u10 (0x134fb28): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h3) // z3: the body is z2::_omakeSelectFlagChk_u10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t _omakeSelectFlagChk_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h3, uint64_t io_h5)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -87,7 +87,7 @@ inline uint64_t _omakeSelectFlagChk_u10(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::_omakeSelectFlagChk_u10(a0, io_h3, io_h5);
 }
 
-// GetScriptLayoutClass_x10 (0x110d058): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=v1 xo[1]=a0 xo[2]=a1; VU0 in -, out h2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetScriptLayoutClass_x10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// GetScriptLayoutClass_x10 (0x110d058): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=v1 xo[1]=a0 xo[2]=a1; VU0 in -, out h2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetScriptLayoutClass_x10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t GetScriptLayoutClass_x10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -677,7 +677,7 @@ L_1382f50:;
     __builtin_unreachable();
 }
 
-// SelectOmakeItem (0x1400a20): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h5, out h2 h3 h4, relocated calls 6, guest sp, frame 80 bytes, 0 slot accesses) // z3: the body is z2::SelectOmakeItem (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// SelectOmakeItem (0x1400a20): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h5, out h2 h3 h4, relocated calls 6, guest sp, frame 80 bytes, 0 slot accesses) // z3: the body is z2::SelectOmakeItem (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t SelectOmakeItem(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4, uint64_t io_h5)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))

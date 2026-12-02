@@ -1956,7 +1956,7 @@ inline uint32_t getDepthOfFieldNearZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getDepthOfFieldNearZ();
 }
 
-// fsEffectSetParamSheetSeg (0x1088a78): typed by tools/typed_lift.py (round A1) // z3: the body is z2::fsEffectSetParamSheetSeg (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// fsEffectSetParamSheetSeg (0x1088a78): typed by tools/typed_lift.py (round A1) // z3: the body is z2::fsEffectSetParamSheetSeg (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint32_t fsEffectSetParamSheetSeg(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -2640,7 +2640,7 @@ inline uint32_t IsEnvelopeFogType(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     return z2::IsEnvelopeFogType(z2::S4330{a0});
 }
 
-// GetJudgeVolumeClassWorkSize (0x10ee768): typed by tools/typed_lift.py (round A1) // z3: the body is z2::GetJudgeVolumeClassWorkSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// GetJudgeVolumeClassWorkSize (0x10ee768): typed by tools/typed_lift.py (round A1) // z3: the body is z2::GetJudgeVolumeClassWorkSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint32_t GetJudgeVolumeClassWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -2828,7 +2828,7 @@ inline void InitSortObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0,
     z2::InitSortObj(z2::S4862{a0}, a1);
 }
 
-// setDefaultMenuControlButton (0x1113ae8): typed by tools/typed_lift.py (round A1) // z3: the body is z2::setDefaultMenuControlButton (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// setDefaultMenuControlButton (0x1113ae8): typed by tools/typed_lift.py (round A1) // z3: the body is z2::setDefaultMenuControlButton (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint32_t setDefaultMenuControlButton(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -3724,7 +3724,7 @@ inline uint32_t getDemoEnableFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getDemoEnableFlag();
 }
 
-// demoscrCheckDemoFinish (0x134c838): typed by tools/typed_lift.py (round A1) // z3: the body is z2::demoscrCheckDemoFinish (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// demoscrCheckDemoFinish (0x134c838): typed by tools/typed_lift.py (round A1) // z3: the body is z2::demoscrCheckDemoFinish (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint32_t demoscrCheckDemoFinish(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -4270,7 +4270,7 @@ inline a1::RetVF gamecore_sub_013886B8(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return a1::RetVF{r.v0, r.f0};
 }
 
-// getFallenLeafSize (0x138ea10): typed by tools/typed_lift.py (round A1) // z3: the body is z2::getFallenLeafSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// getFallenLeafSize (0x138ea10): typed by tools/typed_lift.py (round A1) // z3: the body is z2::getFallenLeafSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint32_t getFallenLeafSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
@@ -4278,7 +4278,7 @@ inline uint32_t getFallenLeafSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     return z2::getFallenLeafSize(a0);
 }
 
-// getArrowWaterSize (0x138eb48): typed by tools/typed_lift.py (round A1) // z3: the body is z2::getArrowWaterSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)
+// getArrowWaterSize (0x138eb48): typed by tools/typed_lift.py (round A1) // z3: the body is z2::getArrowWaterSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint32_t getArrowWaterSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))

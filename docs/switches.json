@@ -19305,9 +19305,9 @@
   ],
   "kill_switch": true,
   "f1": "on with no env; one kill switch (SOTC_Z3=0) kept as an escape hatch (never ran on the console)",
-  "z3b": "round Z3b (2026-12-01) reads the same name: SOTC_Z3=0 also sends its 1 761 natives (z3_kill.inc) to their generated bodies, whole call (getenv, release too); one kill switch for both rounds"
+  "z3b": "round Z3b (2026-12-01) has its own switch since the merge: SOTC_Z3B=0 (z3_check.cpp)"
  },
- "SOTC_Z3_CHECK": {
+ "SOTC_Z3B_CHECK": {
   "class": "D",
   "default_now": "off (round Z3b: getenv, release too)",
   "proposed_default": "off",
@@ -19333,7 +19333,7 @@
   ],
   "round": "",
   "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_Z3_CHECK",
+  "parent": "SOTC_Z3B_CHECK",
   "role": "sub-knob",
   "docs": [
    "docs/decomp_z3.md"
@@ -19351,7 +19351,7 @@
   ],
   "round": "",
   "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_Z3_CHECK",
+  "parent": "SOTC_Z3B_CHECK",
   "role": "sub-knob",
   "docs": [
    "docs/decomp_z3.md"
@@ -19387,7 +19387,7 @@
   ],
   "round": "",
   "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_Z3_CHECK",
+  "parent": "SOTC_Z3B_CHECK",
   "role": "sub-knob",
   "docs": [
    "docs/decomp_z3.md"
@@ -19405,7 +19405,7 @@
   ],
   "round": "",
   "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_Z3_CHECK",
+  "parent": "SOTC_Z3B_CHECK",
   "role": "sub-knob",
   "docs": [
    "docs/decomp_z3.md"
@@ -19423,7 +19423,7 @@
   ],
   "round": "",
   "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_Z3_CHECK",
+  "parent": "SOTC_Z3B_CHECK",
   "role": "sub-knob",
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",

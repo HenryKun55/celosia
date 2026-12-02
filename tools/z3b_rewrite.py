@@ -19,14 +19,14 @@ What a converted body is (round Z2's addressing, docs/decomp_z2_views.md section
   - calls to converted functions are direct native calls; the float memcpy blocks are z2f::flt / z2f::bits.
 Every access is still the arena's exact accessor (z2_arena.h), every float operation the typed text's (pf::, a4v::),
 the statements the same in the same order: exact by construction; tools/z3b_unittest.py checks it on the host and
-SOTC_Z3_CHECK=1 in the game.
+SOTC_Z3B_CHECK=1 in the game.
 
 Outputs (all regenerated on every run):
   game/overrides/z2_native.inc   every native (Z2's set and Z3b's), inline, namespace z2 (z2_native.h) and z2c (the check)
   game/overrides/z2_native.h     the views, the natives' declarations, z3x:: (Z3b's whole-call / check entries)
   game/overrides/z2_views.inc    the views of the classes used and the globals view
   game/overrides/z2_asserts.inc  every view accessor's offset static_assert'ed against z2_structs.h
-  game/overrides/z3_kill.inc     z3x::<name> for Z3b's set: SOTC_Z3=0 (the generated body, whole call) and SOTC_Z3_CHECK=1
+  game/overrides/z3_kill.inc     z3x::<name> for Z3b's set: SOTC_Z3B=0 (the generated body, whole call) and SOTC_Z3B_CHECK=1
   docs/z3b_converted.txt         one line a native: set, stage, markers deleted, arena / pf / goto counts
 and the post-pass over the typed text: each converted body replaced by a forwarder (`// z2: ` Z2's set: the native only,
 Z2's switch retired; `// z3: ` Z3b's set: z3x:: while g_z3Mode != 0). The tool reads each stage's text from the newest
@@ -924,7 +924,7 @@ def forwarder(r, f):
         hdr = lines[0] + ' ' + TAG_Z2 + 'the body is z2::%s (tools/z3b_rewrite.py; round Z2\'s whole-call switch retired in round Z3b)' % name
         guard = []
     else:
-        hdr = lines[0] + ' ' + TAG_Z3 + 'the body is z2::%s (tools/z3b_rewrite.py; z3x:: with SOTC_Z3=0 / SOTC_Z3_CHECK=1)' % name
+        hdr = lines[0] + ' ' + TAG_Z3 + 'the body is z2::%s (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)' % name
         xargs = ', '.join(['rt'] + [p for t, p in r['params']])
         guard = ['    if (PS2_EXPECT(g_z3Mode != 0, 0))', '        return z3x::%s(%s);' % (name, xargs)]
     sig = sigline.replace('(uint8_t *ram, ', '(uint8_t *, ')
@@ -947,7 +947,7 @@ def native_text(r):
 
 
 def kill_entry(r):
-    """z3x::<name>: the whole call through the generated body (SOTC_Z3=0) and the check (SOTC_Z3_CHECK=1)"""
+    """z3x::<name>: the whole call through the generated body (SOTC_Z3B=0) and the check (SOTC_Z3B_CHECK=1)"""
     f = r['f']
     name = r['name']
     ret = r['ret']
@@ -1152,7 +1152,7 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
            '// the shadow arena of the check). Round Z2\'s 1 484 and round Z3b\'s set, with the v2 passes.', '']
     decls = []
     kill = ['// z3_kill.inc: round Z3b\'s whole-call entries (tools/z3b_rewrite.py; docs/decomp_z3b.md). Generated: do not edit.',
-            '// z3x::<name>: SOTC_Z3=0: the generated body, whole call; SOTC_Z3_CHECK=1: the shadow native (z2c::) against the',
+            '// z3x::<name>: SOTC_Z3B=0: the generated body, whole call; SOTC_Z3B_CHECK=1: the shadow native (z2c::) against the',
             '// generated body on the same input (z3_check.cpp). Included in z3_check.cpp.', '']
     gens = []
     xdecls = []
@@ -1231,7 +1231,7 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
     wfile(os.path.join(od, 'z2_asserts.inc'), '\n'.join(asserts) + '\n')
     hdr = ['// z2_native.h: the natives (tools/z3b_rewrite.py; docs/decomp_z2_views.md, docs/decomp_z3b.md). Generated: do not edit.',
            '// The NOBLOCK typed functions as host C++: struct views, no ram / rt / context. The typed text\'s forwarders call',
-           '// z2::<name>; round Z3b\'s set calls z3x::<name> while g_z3Mode != 0 (SOTC_Z3=0: the generated body; SOTC_Z3_CHECK=1).',
+           '// z2::<name>; round Z3b\'s set calls z3x::<name> while g_z3Mode != 0 (SOTC_Z3B=0: the generated body; SOTC_Z3B_CHECK=1).',
            '#pragma once',
            '#include "z2_arena.h"',
            '#include "typed_a7_rt.h" // the VU0 lane helpers the natives use (a4::vec4 / q128, a4v::, a4m::: host vec4)',
@@ -1243,7 +1243,7 @@ def write_outputs(a, od, ordered, done, funcs, conv, layout_fields, ptrs):
            '{',
            '    struct RetVF; // typed_a1_rt.h (the forwarders\' return type)',
            '}',
-           'extern uint8_t g_z3Mode; // 0 native, 1 SOTC_Z3=0, 2 SOTC_Z3_CHECK=1, 3 not read yet (z3_check.cpp)',
+           'extern uint8_t g_z3Mode; // 0 native, 1 SOTC_Z3B=0, 2 SOTC_Z3B_CHECK=1, 3 not read yet (z3_check.cpp)',
            '',
            'namespace z2',
            '{',
