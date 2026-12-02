@@ -506,55 +506,6 @@ void isysDebugSetSubThreadSleepProtection(uint8_t *rdram, R5900Context *ctx, PS2
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::isysDebugSetSubThreadSleepProtection(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
-// sndSepPlayerSrh (0x1cab80-0x1cac08)
-void sndSepPlayerSrh(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1CAB80u, 0)) { sndSepPlayerSrh_0x1cab80(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); uint64_t a3_xo[4] = {Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10)}; A3_IN(79); const uint64_t a2_r = typed::sndSepPlayerSrh(rdram, runtime, a2_4, a2_5, a2_6, a3_xo); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 7, a3_xo[0]); Ps2SetGpr64(ctx, 8, a3_xo[1]); Ps2SetGpr64(ctx, 9, a3_xo[2]); Ps2SetGpr64(ctx, 10, a3_xo[3]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); sndSepPlayerSrh_0x1cab80(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// sndSepPlayerSrh2 (0x1cac08-0x1cac80)
-void sndSepPlayerSrh2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1CAC08u, 0)) { sndSepPlayerSrh2_0x1cac08(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 9)}; A3_IN(80); const uint64_t a2_r = typed::sndSepPlayerSrh2(rdram, runtime, a2_4, a2_5, a3_xo); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 9, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); sndSepPlayerSrh2_0x1cac08(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// sndSepSetDefaultParam (0x1cad30-0x1cad90)
-void sndSepSetDefaultParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const a1::RetVF a1_r = typed::sndSepSetDefaultParam(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// sndSepPauseAll (0x1cad90-0x1cadb8)
-void sndSepPauseAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1CAD90u, 0)) { sndSepPauseAll_0x1cad90(rdram, ctx, runtime); return; }
-    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint32_t a1_r = typed::sndSepPauseAll(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// sndSepPause (0x1cadb8-0x1cadd0)
-void sndSepPause(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::sndSepPause(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// sndSepCont (0x1cadd0-0x1cadf8)
-void sndSepCont(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::sndSepCont(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// sndSepStopTypeAll (0x1cadf8-0x1cae48)
-void sndSepStopTypeAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1CADF8u, 0)) { sndSepStopTypeAll_0x1cadf8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A3_IN(83); const uint64_t a2_r = typed::sndSepStopTypeAll(rdram, runtime, a2_4); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); sndSepStopTypeAll_0x1cadf8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
 // sndVabCreate (0x1caf10-0x1caf88)
 void sndVabCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -1625,13 +1576,6 @@ SOTC_DECOMP_LIFT_FUNCTION(0x001CA4A8u, isysGetSubThreadStackUse, lift_d1::isysGe
 SOTC_DECOMP_LIFT_FUNCTION(0x001CA558u, isysGetSubThreadStackSize, lift_d1::isysGetSubThreadStackSize, isysGetSubThreadStackSize_0x1ca558);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CA5A0u, isysDumpSubThreadPC, lift_d1::isysDumpSubThreadPC, isysDumpSubThreadPC_0x1ca5a0);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CA5A8u, isysDebugSetSubThreadSleepProtection, lift_d1::isysDebugSetSubThreadSleepProtection, isysDebugSetSubThreadSleepProtection_0x1ca5a8);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CAB80u, sndSepPlayerSrh, lift_d1::sndSepPlayerSrh, sndSepPlayerSrh_0x1cab80);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CAC08u, sndSepPlayerSrh2, lift_d1::sndSepPlayerSrh2, sndSepPlayerSrh2_0x1cac08);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CAD30u, sndSepSetDefaultParam, lift_d1::sndSepSetDefaultParam, sndSepSetDefaultParam_0x1cad30);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CAD90u, sndSepPauseAll, lift_d1::sndSepPauseAll, sndSepPauseAll_0x1cad90);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CADB8u, sndSepPause, lift_d1::sndSepPause, sndSepPause_0x1cadb8);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CADD0u, sndSepCont, lift_d1::sndSepCont, sndSepCont_0x1cadd0);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CADF8u, sndSepStopTypeAll, lift_d1::sndSepStopTypeAll, sndSepStopTypeAll_0x1cadf8);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CAF10u, sndVabCreate, lift_d1::sndVabCreate, sndVabCreate_0x1caf10);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CAF88u, sndVabDelete, lift_d1::sndVabDelete, sndVabDelete_0x1caf88);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CB168u, sndBDClose, lift_d1::sndBDClose, sndBDClose_0x1cb168);

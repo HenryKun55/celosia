@@ -11635,58 +11635,6 @@ void CheckCubeVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     z1fb::note(runtime); CheckCubeVolume_0x11362d0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
-// sound3DCalc (0x1157f98-0x1158180)
-void sound3DCalc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1157F98u, 0)) { sound3DCalc_0x1157f98(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A11_GO() && A11_HOLDS(0x1B9170u, lift_d1::iosApplyRotMatrix) && A11_HOLDS(0x1B9238u, lift_d1::iosInverseMatrix) && A11_HOLDS(0x1BE790u, lift_d1::iosGetStabXZVector) && A11_HOLDSX(0x1CAC98u, lift_d1::sndSepSetVol) && A11_HOLDS(0x1CACD8u, lift_d1::sndSepSetPan) && A11_HOLDS(0x1169C30u, lift_d1::getEditWorkInitData) && A5_JAL(0x115802Cu, 0x1B9238u) && A5_JAL(0x1158040u, 0x1B9170u) && A5_JAL(0x115804Cu, 0x1BE790u) && A5_JAL(0x1158144u, 0x1CAC98u) && A5_JAL(0x1158150u, 0x1CACD8u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf1 = ctx->vu0_vf[1]; a4::vec4 a4_vf2 = ctx->vu0_vf[2]; a4::vec4 a4_vf3 = ctx->vu0_vf[3]; a4::vec4 a4_vf4 = ctx->vu0_vf[4]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vf8 = ctx->vu0_vf[8]; a4::vec4 a4_vf9 = ctx->vu0_vf[9]; a4::vec4 a4_vf10 = ctx->vu0_vf[10]; a4::vec4 a4_vf14 = ctx->vu0_vf[14]; a4::vec4 a4_vf15 = ctx->vu0_vf[15]; a4::vec4 a4_vf16 = ctx->vu0_vf[16]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h6 = a4::hi64(ctx->r[6]); uint64_t a4_h8 = a4::hi64(ctx->r[8]); uint64_t a4_h9 = a4::hi64(ctx->r[9]); uint64_t a4_h10 = a4::hi64(ctx->r[10]); uint64_t a4_h11 = a4::hi64(ctx->r[11]); uint64_t a4_h12 = a4::hi64(ctx->r[12]); uint64_t a4_h13 = a4::hi64(ctx->r[13]); uint64_t a4_h14 = a4::hi64(ctx->r[14]); uint64_t a4_h15 = a4::hi64(ctx->r[15]); uint64_t a3_xo[1] = {(uint64_t)a1_bits(ctx->f[0])}; A11_IN(28); const uint64_t a2_r = typed::sound3DCalc(rdram, runtime, a2_4, a2_5, a2_6, a2_7, a2_29, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a4_vf0, a4_vf1, a4_vf2, a4_vf3, a4_vf4, a4_vf5, a4_vf6, a4_vf7, a4_vf8, a4_vf9, a4_vf10, a4_vf14, a4_vf15, a4_vf16, a4_vacc, a4_vq, a4_vstat, a4_h2, a4_h6, a4_h8, a4_h9, a4_h10, a4_h11, a4_h12, a4_h13, a4_h14, a4_h15, a3_xo); A11_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); ctx->vu0_vf[1] = a4_vf1; ctx->vu0_vf[2] = a4_vf2; ctx->vu0_vf[3] = a4_vf3; ctx->vu0_vf[4] = a4_vf4; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_vf[8] = a4_vf8; ctx->vu0_vf[9] = a4_vf9; ctx->vu0_vf[10] = a4_vf10; ctx->vu0_vf[14] = a4_vf14; ctx->vu0_vf[15] = a4_vf15; ctx->vu0_vf[16] = a4_vf16; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[8] = a4::mk128(a4_h8, Ps2GprU64(ctx, 8)); ctx->r[9] = a4::mk128(a4_h9, Ps2GprU64(ctx, 9)); ctx->r[10] = a4::mk128(a4_h10, Ps2GprU64(ctx, 10)); ctx->r[11] = a4::mk128(a4_h11, Ps2GprU64(ctx, 11)); ctx->r[12] = a4::mk128(a4_h12, Ps2GprU64(ctx, 12)); ctx->r[13] = a4::mk128(a4_h13, Ps2GprU64(ctx, 13)); ctx->r[14] = a4::mk128(a4_h14, Ps2GprU64(ctx, 14)); ctx->r[15] = a4::mk128(a4_h15, Ps2GprU64(ctx, 15)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a11
-    z1fb::note(runtime); sound3DCalc_0x1157f98(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// seStopLoopType (0x11587c8-0x1158830)
-void seStopLoopType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x1CAC80u, ::a6ad::sndSepStopReq) && A5_JAL(0x11587F8u, 0x1CAC80u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_IN(858); const uint64_t a2_r = typed::seStopLoopType(rdram, runtime, a2_4, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967280))));
-    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64_B((uint32_t)sp, 0, ra);
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a2, 68))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 8))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 12))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1));
-    if ((int64_t)v0 != (int64_t)a1) {
-        (v0 = (uint64_t)(READ64_B((uint32_t)a2, 8)));
-    } else {
-        { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint64_t)v; } // restore ra
-        WRITE32_B((uint32_t)a2, 64, 0u);
-        {
-            const uint32_t jumpTarget = 0x0u | ((READ32(0x11587F8u) & 0x3FFFFFFu) << 2);
-            (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 16))));
-            Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2);
-            ctx->pc = jumpTarget;
-            PS2_JUMP_GUEST(jumpTarget); return;
-        }
-    }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967263))));
-    (v1 = (uint64_t)(RC_U64X(v1) << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (v1 = (uint64_t)(v1 << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint64_t)v; } // restore ra
-    (v0 = (uint64_t)(v0 & v1));
-    WRITE32_B((uint32_t)a2, 64, 0u);
-    WRITE64_B((uint32_t)a2, 8, v0);
-    {
-        const uint32_t target = (uint32_t)ra;
-        (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 16))));
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2);
-        ctx->pc = target;
-        return;
-    }
-}
-
 // sheetMgrSearchSheetDataObj (0x115ec88-0x115ed10)
 void sheetMgrSearchSheetDataObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -12675,8 +12623,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D3(0x01132AF0u, GetGeometryPointerSurfaceAttribute, li
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01132BB8u, GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion, lift_d1::GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion, GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion_0x1132bb8);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x011344C0u, GetPlaneSlopeDegree, lift_d1::GetPlaneSlopeDegree, GetPlaneSlopeDegree_0x11344c0);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x011362D0u, CheckCubeVolume, lift_d1::CheckCubeVolume, CheckCubeVolume_0x11362d0);
-SOTC_DECOMP_LIFT_FUNCTION_D3(0x01157F98u, sound3DCalc, lift_d1::sound3DCalc, sound3DCalc_0x1157f98);
-SOTC_DECOMP_LIFT_FUNCTION_D3(0x011587C8u, seStopLoopType, lift_d1::seStopLoopType, seStopLoopType_0x11587c8);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x0115EC88u, sheetMgrSearchSheetDataObj, lift_d1::sheetMgrSearchSheetDataObj, sheetMgrSearchSheetDataObj_0x115ec88);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01160570u, update_camera_context, lift_d1::update_camera_context, update_camera_context_0x1160570);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01161558u, get_blend_sub_camera_lws_animation, lift_d1::get_blend_sub_camera_lws_animation, get_blend_sub_camera_lws_animation_0x1161558);

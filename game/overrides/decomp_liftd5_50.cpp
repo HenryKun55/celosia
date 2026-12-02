@@ -360,20 +360,6 @@ void iosGetRandomVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
 }
 
-// sndSepSetVol (0x1cac98-0x1cacd8)
-void sndSepSetVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const float a2_f12 = ctx->f[12]; uint64_t a3_xo[2] = {Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6)}; const a1::RetVF a2_r = typed::sndSepSetVol(rdram, runtime, a2_4, a2_f12, a3_xo); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; Ps2SetGpr64(ctx, 5, a3_xo[0]); Ps2SetGpr64(ctx, 6, a3_xo[1]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); sndSepSetVol_0x1cac98(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// sndSepSetPan (0x1cacd8-0x1cad30)
-void sndSepSetPan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const float a2_f12 = ctx->f[12]; const a1::RetVF a2_r = typed::sndSepSetPan(rdram, runtime, a2_4, a2_f12); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); sndSepSetPan_0x1cacd8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
 // bossDeathEffectEnd (0x1085e40-0x1087108)
 void bossDeathEffectEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -2896,8 +2882,6 @@ void MVHIST_Update(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 SOTC_DECOMP_LIFT_FALLBACK(0x00100278u, DecodeSection, lift_d1::DecodeSection, DecodeSection_0x100278);
 SOTC_DECOMP_LIFT_FALLBACK(0x001004B8u, RelocateElfInfoHeader, lift_d1::RelocateElfInfoHeader, RelocateElfInfoHeader_0x1004b8);
 SOTC_DECOMP_LIFT_FALLBACK(0x001BE838u, iosGetRandomVector, lift_d1::iosGetRandomVector, iosGetRandomVector_0x1be838);
-SOTC_DECOMP_LIFT_FALLBACK(0x001CAC98u, sndSepSetVol, lift_d1::sndSepSetVol, sndSepSetVol_0x1cac98);
-SOTC_DECOMP_LIFT_FALLBACK(0x001CACD8u, sndSepSetPan, lift_d1::sndSepSetPan, sndSepSetPan_0x1cacd8);
 SOTC_DECOMP_LIFT_FALLBACK(0x01085E40u, bossDeathEffectEnd, lift_d1::bossDeathEffectEnd, bossDeathEffectEnd_0x1085e40);
 SOTC_DECOMP_LIFT_FALLBACK(0x010AAFA8u, texResetVRAMRequest, lift_d1::texResetVRAMRequest, texResetVRAMRequest_0x10aafa8);
 SOTC_DECOMP_LIFT_FALLBACK(0x010AD048u, manager_sub_010AD048, lift_d1::manager_sub_010AD048, manager_sub_010AD048_0x10ad048);

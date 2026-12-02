@@ -163,13 +163,8 @@ void t__isysCreateSubMsgQueue(const R &r) { z2::_isysCreateSubMsgQueue(z2::S2160
 void t_isysGetSubThreadWorkSize(const R &r) { sx(r, z2::isysGetSubThreadWorkSize(u32(r, 4))); ret(r); } // 0x1ca4a0
 void t_isysDumpSubThreadPC(const R &r) { z2::isysDumpSubThreadPC(); ret(r); } // 0x1ca5a0
 void t_isysDebugSetSubThreadSleepProtection(const R &r) { sx(r, z2::isysDebugSetSubThreadSleepProtection(u32(r, 4))); ret(r); } // 0x1ca5a8
-void t_sndSepSetDefaultParam(const R &r) { vf(r, z2::sndSepSetDefaultParam(z2::S2189{u32(r, 4)})); ret(r); } // 0x1cad30
-void t_sndSepPause(const R &r) { ru64(r, z2::sndSepPause(u64(r, 4))); ret(r); } // 0x1cadb8
-void t_sndSepCont(const R &r) { ru64(r, z2::sndSepCont(u64(r, 4))); ret(r); } // 0x1cadd0
 void t_sndVabDelete(const R &r) { sx(r, z2::sndVabDelete(z2::S2196{u32(r, 4)})); ret(r); } // 0x1caf88
 void t_sndBDClose(const R &r) { z2::sndBDClose(); ret(r); } // 0x1cb168
-void t_addAdpcmTickProcFunc(const R &r) { sx(r, z2::addAdpcmTickProcFunc(u32(r, 4))); ret(r); } // 0x1cb3a0
-void t_setPcmTickProcFunc(const R &r) { sx(r, z2::setPcmTickProcFunc(u32(r, 4))); ret(r); } // 0x1cb3b0
 void t_soundGetTickProcCnt(const R &r) { sx(r, z2::soundGetTickProcCnt()); ret(r); } // 0x1cb3c0
 void t_soundSetRevMode(const R &r) { ru64(r, z2::soundSetRevMode(u64(r, 4), u64(r, 5))); ret(r); } // 0x1cb3d0
 void t_soundGetRevMode(const R &r) { sx(r, z2::soundGetRevMode()); ret(r); } // 0x1cb408
@@ -181,19 +176,10 @@ void t_kernel_sub_001CC028(const R &r) { z2::kernel_sub_001CC028(); ret(r); } //
 void t_Sg2CtrlSetTickMode(const R &r) { sx(r, z2::Sg2CtrlSetTickMode(u32(r, 4))); ret(r); } // 0x1cc228
 void t_Sg2CtrlGetTickMode(const R &r) { sx(r, z2::Sg2CtrlGetTickMode()); ret(r); } // 0x1cc240
 void t_Sg2CtrlSetTickTime(const R &r) { sx(r, z2::Sg2CtrlSetTickTime(u32(r, 4))); ret(r); } // 0x1cc250
-void t_Sg2CtrlGetTickTime(const R &r) { sx(r, z2::Sg2CtrlGetTickTime()); ret(r); } // 0x1cc268
 void t_Sg2DmaInit(const R &r) { ru64(r, z2::Sg2DmaInit()); ret(r); } // 0x1cc318
-void t_Sg2DspGetMasterVolume(const R &r) { sx(r, z2::Sg2DspGetMasterVolume(u32(r, 4))); ret(r); } // 0x1cc7d8
-void t_Sg2ExStAdpcmStopMode(const R &r) { sx(r, z2::Sg2ExStAdpcmStopMode(u32(r, 4))); ret(r); } // 0x1cc898
-void t_Sg2ExStAdpcmSetFd(const R &r) { ru64(r, z2::Sg2ExStAdpcmSetFd(z2::S2284{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1cced0
-void t_Sg2ExStAdpcmGetFd(const R &r) { sx(r, z2::Sg2ExStAdpcmGetFd(z2::S2285{u32(r, 4)})); ret(r); } // 0x1ccee0
 void t_Sg2ExStAdpcmSetLsn(const R &r) { ru64(r, z2::Sg2ExStAdpcmSetLsn(z2::S2286{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1ccee8
-void t_Sg2ExStAdpcmGetLsn(const R &r) { sx(r, z2::Sg2ExStAdpcmGetLsn(z2::S2287{u32(r, 4)})); ret(r); } // 0x1ccef8
-void t_Sg2ExStAdpcmGetTargetLsn(const R &r) { sx(r, z2::Sg2ExStAdpcmGetTargetLsn(z2::S2288{u32(r, 4)})); ret(r); } // 0x1ccf00
 void t_Sg2ExStAdpcmSetUserParam(const R &r) { ru64(r, z2::Sg2ExStAdpcmSetUserParam(z2::S2289{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1ccf18
 void t_Sg2ExStAdpcmGetUserParam(const R &r) { sx(r, z2::Sg2ExStAdpcmGetUserParam(z2::S2290{u32(r, 4)})); ret(r); } // 0x1ccf28
-void t_Sg2ExStAdpcmLoopSecNum(const R &r) { ru64(r, z2::Sg2ExStAdpcmLoopSecNum(z2::S2329{u32(r, 4)}, u32(r, 5), z2::S2331{u32(r, 6)})); ret(r); } // 0x1cd6f8
-void t_Sg2ExStAdpcmGetBuffer(const R &r) { ru64(r, z2::Sg2ExStAdpcmGetBuffer(z2::S2332{u32(r, 4)}, u32(r, 5), z2::S2334{u32(r, 6)}, z2::S2335{u32(r, 7)}, z2::S2336{u32(r, 8)})); ret(r); } // 0x1cd710
 void t_Sg2ExStAdpcmSetSignal(const R &r) { sx(r, z2::Sg2ExStAdpcmSetSignal(u32(r, 4))); ret(r); } // 0x1cd738
 void t_Sg2ModCheckSndOn(const R &r) { sx(r, z2::Sg2ModCheckSndOn(u64(r, 4))); ret(r); } // 0x1cec38
 void t_Sg2ModClose(const R &r) { sx(r, z2::Sg2ModClose(u64(r, 4))); ret(r); } // 0x1cec70
@@ -213,39 +199,25 @@ void t_kernel_sub_001D1658(const R &r) { z2::kernel_sub_001D1658(); ret(r); } //
 void t_kernel_sub_001D1660(const R &r) { sx(r, z2::kernel_sub_001D1660()); ret(r); } // 0x1d1660
 void t_kernel_sub_001D1698(const R &r) { sx(r, z2::kernel_sub_001D1698()); ret(r); } // 0x1d1698
 void t_kernel_sub_001D1810(const R &r) { z2::kernel_sub_001D1810(); ret(r); } // 0x1d1810
-void t_kernel_sub_001D18D8(const R &r) { z2::kernel_sub_001D18D8(); ret(r); } // 0x1d18d8
-void t_kernel_sub_001D1F08(const R &r) { z2::kernel_sub_001D1F08(); ret(r); } // 0x1d1f08
-void t_kernel_sub_001D1F10(const R &r) { z2::kernel_sub_001D1F10(); ret(r); } // 0x1d1f10
-void t_kernel_sub_001D1F18(const R &r) { z2::kernel_sub_001D1F18(); ret(r); } // 0x1d1f18
-void t_kernel_sub_001D1F20(const R &r) { z2::kernel_sub_001D1F20(); ret(r); } // 0x1d1f20
-void t_kernel_sub_001D2008(const R &r) { z2::kernel_sub_001D2008(); ret(r); } // 0x1d2008
 void t_Sg2RemoteDmaTransStatus(const R &r) { sx(r, z2::Sg2RemoteDmaTransStatus(u32(r, 4))); ret(r); } // 0x1d2150
 void t_Sg2RemoteGetAdpStmAdr(const R &r) { sx(r, z2::Sg2RemoteGetAdpStmAdr(u32(r, 4))); ret(r); } // 0x1d2170
 void t_Sg2RemoteGetPcmStmTransOffset(const R &r) { sx(r, z2::Sg2RemoteGetPcmStmTransOffset()); ret(r); } // 0x1d2188
 void t_Sg2RemoteGetSlotReleaseLv(const R &r) { sx(r, z2::Sg2RemoteGetSlotReleaseLv(u32(r, 4))); ret(r); } // 0x1d2198
-void t_Sg2RemoteGetDspChangeStatus(const R &r) { sx(r, z2::Sg2RemoteGetDspChangeStatus(u32(r, 4))); ret(r); } // 0x1d21b0
 void t_Sg2SepStatus(const R &r) { sx(r, z2::Sg2SepStatus(u64(r, 4))); ret(r); } // 0x1d2b98
 void t_kernel_sub_001D3428(const R &r) { z2::kernel_sub_001D3428(); ret(r); } // 0x1d3428
-void t_Sg2SlotFree(const R &r) { sx(r, z2::Sg2SlotFree(u32(r, 4))); ret(r); } // 0x1d5d28
 void t_Sg2SlotSetGroup(const R &r) { sx(r, z2::Sg2SlotSetGroup(u32(r, 4), u32(r, 5))); ret(r); } // 0x1d6250
 void t_Sg2SlotSetMute(const R &r) { ru64(r, z2::Sg2SlotSetMute(u64(r, 4), u64(r, 5))); ret(r); } // 0x1d6270
 void t_Sg2SlotSetBendRange(const R &r) { sx(r, z2::Sg2SlotSetBendRange(u32(r, 4), u32(r, 5))); ret(r); } // 0x1d6528
 void t_Sg2SlotSetBendValue(const R &r) { sx(r, z2::Sg2SlotSetBendValue(u32(r, 4), u32(r, 5))); ret(r); } // 0x1d6548
 void t_Sg2SlotSetPause(const R &r) { ru64(r, z2::Sg2SlotSetPause(u64(r, 4), u64(r, 5))); ret(r); } // 0x1d65f0
-void t_Sg2SlotSetDirectPitch(const R &r) { sx(r, z2::Sg2SlotSetDirectPitch(u32(r, 4), u32(r, 5))); ret(r); } // 0x1d6670
 void t_Sg2SlotSetLoop(const R &r) { sx(r, z2::Sg2SlotSetLoop(u32(r, 4))); ret(r); } // 0x1d6758
 void t_Sg2SlotSetDumperOn(const R &r) { sx(r, z2::Sg2SlotSetDumperOn(u32(r, 4))); ret(r); } // 0x1d6780
-void t_Sg2SlotSetLfoVolTbl(const R &r) { sx(r, z2::Sg2SlotSetLfoVolTbl(u32(r, 4), u64(r, 5))); ret(r); } // 0x1d6950
 void t_Sg2SlotSetTimeVolParam(const R &r) { sx(r, z2::Sg2SlotSetTimeVolParam(u32(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1d6c30
 void t_Sg2SlotSetTimePitchParam(const R &r) { sx(r, z2::Sg2SlotSetTimePitchParam(u32(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1d6c70
 void t_Sg2SlotSetTimePanParam(const R &r) { sx(r, z2::Sg2SlotSetTimePanParam(u32(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1d6cb0
 void t_Sg2SlotGetVol(const R &r) { sx(r, z2::Sg2SlotGetVol(u32(r, 4))); ret(r); } // 0x1d6d50
 void t_Sg2SlotGetPan(const R &r) { sx(r, z2::Sg2SlotGetPan(u32(r, 4))); ret(r); } // 0x1d6d70
 void t_Sg2SlotSetOutputMode(const R &r) { sx(r, z2::Sg2SlotSetOutputMode(u32(r, 4))); ret(r); } // 0x1d7458
-void t_Sg2SlotSetVolShiftDownParam(const R &r) { sx(r, z2::Sg2SlotSetVolShiftDownParam(u32(r, 4))); ret(r); } // 0x1d7470
-void t_Sg2SlotGetVolShiftDownParam(const R &r) { sx(r, z2::Sg2SlotGetVolShiftDownParam()); ret(r); } // 0x1d7488
-void t_kernel_sub_001D8250(const R &r) { ru64(r, z2::kernel_sub_001D8250(z2::S2416{u32(r, 4)})); ret(r); } // 0x1d8250
-void t_Sg2SmfpSetSignal(const R &r) { sx(r, z2::Sg2SmfpSetSignal(u32(r, 4))); ret(r); } // 0x1d8e78
 void t_kernel_sub_001D95C8(const R &r) { z2::kernel_sub_001D95C8(); ret(r); } // 0x1d95c8
 void t_kernel_sub_001D95D0(const R &r) { sx(r, z2::kernel_sub_001D95D0(u32(r, 4))); ret(r); } // 0x1d95d0
 void t_kernel_sub_001D97F0(const R &r) { sx(r, z2::kernel_sub_001D97F0(u32(r, 4))); ret(r); } // 0x1d97f0
@@ -253,17 +225,7 @@ void t_vab_check_alive(const R &r) { ru64(r, z2::vab_check_alive(u64(r, 4))); re
 void t_vab_get_info(const R &r) { ru64(r, z2::vab_get_info(u32(r, 4), u32(r, 5), z2::S2434{u32(r, 6)})); ret(r); } // 0x1da0e0
 void t_vab_get_veltbl(const R &r) { sx(r, z2::vab_get_veltbl(u32(r, 4), z2::S2435{u32(r, 5)})); ret(r); } // 0x1da348
 void t_vab_get_lfotbl_param(const R &r) { sx(r, z2::vab_get_lfotbl_param(u32(r, 4), z2::S2436{u32(r, 5)}, z2::S2437{u32(r, 6)})); ret(r); } // 0x1da380
-void t_vab_set_semastervol(const R &r) { sx(r, z2::vab_set_semastervol(u32(r, 4), u32(r, 5))); ret(r); } // 0x1da3c8
 void t_vab_get_semastervol(const R &r) { sx(r, z2::vab_get_semastervol(u32(r, 4))); ret(r); } // 0x1da3f8
-void t_kernel_sub_001DB3C8(const R &r) { sx(r, z2::kernel_sub_001DB3C8(z2::S2472{u32(r, 4)})); ret(r); } // 0x1db3c8
-void t_Sg2ExPcmInputGetLipFrame(const R &r) { sx(r, z2::Sg2ExPcmInputGetLipFrame(u64(r, 4))); ret(r); } // 0x1db9e8
-void t_Sg2ExPcmInputSetOutputMode(const R &r) { ru64(r, z2::Sg2ExPcmInputSetOutputMode(u32(r, 5), u64(r, 4))); ret(r); } // 0x1dbba0
-void t_Sg2ExPcmInputAutoFilterCtrl(const R &r) { sx(r, z2::Sg2ExPcmInputAutoFilterCtrl(u32(r, 5), u32(r, 6), u64(r, 4))); ret(r); } // 0x1dbd90
-void t_Sg2ExPcmOutputSetOutputMode(const R &r) { sx(r, z2::Sg2ExPcmOutputSetOutputMode(u32(r, 4))); ret(r); } // 0x1dbfb8
-void t_Sg2ExPcmOutputGetLipFrame(const R &r) { sx(r, z2::Sg2ExPcmOutputGetLipFrame()); ret(r); } // 0x1dc068
-void t_Sg2ExPcmOutputAutoFilterCtrl(const R &r) { sx(r, z2::Sg2ExPcmOutputAutoFilterCtrl(u32(r, 4), u32(r, 5))); ret(r); } // 0x1dc1d0
-void t_Sg2ExPcmSetSignal(const R &r) { sx(r, z2::Sg2ExPcmSetSignal(u32(r, 4))); ret(r); } // 0x1dc2d0
-void t_IirInit(const R &r) { z2::IirInit(z2::S2511{u32(r, 4)}); ret(r); } // 0x1dca28
 void t_GAMEUTIL_get_answer_of_2jihouteishiki(const R &r) { vf(r, z2::GAMEUTIL_get_answer_of_2jihouteishiki(z2::S2635{u32(r, 4)}, z2::S2636{u32(r, 5)}, f(r, 12), f(r, 13), f(r, 14))); ret(r); } // 0x107ee48
 void t_GAMEUTIL_get_new_velocity_by_brake_abs(const R &r) { fo(r, z2::GAMEUTIL_get_new_velocity_by_brake_abs(f(r, 12), f(r, 13), f(r, 14), f(r, 15))); ret(r); } // 0x107fb30
 void t_GAMEUTIL_get_velocity_by_diff_move(const R &r) { fo(r, z2::GAMEUTIL_get_velocity_by_diff_move(u64(r, 4), f(r, 12), f(r, 13), f(r, 14), f(r, 15))); ret(r); } // 0x107fb60
@@ -482,8 +444,6 @@ void t_adpcmDeleteAdpcmSeq(const R &r) { ru64(r, z2::adpcmDeleteAdpcmSeq(u64(r, 
 void t_adpcmSetVol(const R &r) { ru64(r, z2::adpcmSetVol(u64(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1157a40
 void t_adpcmSetPitch(const R &r) { sx(r, z2::adpcmSetPitch(u32(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1157a78
 void t_adpcmGamePause(const R &r) { sx(r, z2::adpcmGamePause(u32(r, 4))); ret(r); } // 0x1157b78
-void t_seSetVol(const R &r) { z2::seSetVol(z2::S6007{u32(r, 4)}, f(r, 12)); ret(r); } // 0x11587a8
-void t_manager_sub_01159008(const R &r) { ru64(r, z2::manager_sub_01159008(u32(r, 4))); ret(r); } // 0x1159008
 void t_seDelayPlay3DTest(const R &r) { ru64(r, z2::seDelayPlay3DTest()); ret(r); } // 0x11590b0
 void t_sheetFsAddStageTexSegIndex(const R &r) { sx(r, z2::sheetFsAddStageTexSegIndex(u32(r, 4))); ret(r); } // 0x115bab8
 void t_sheetFsDecStageTexSegIndex(const R &r) { sx(r, z2::sheetFsDecStageTexSegIndex(u32(r, 4))); ret(r); } // 0x115bad8
@@ -1577,13 +1537,8 @@ const Stub kStubs[] = {
     {0x1ca4a0u, &t_isysGetSubThreadWorkSize},
     {0x1ca5a0u, &t_isysDumpSubThreadPC},
     {0x1ca5a8u, &t_isysDebugSetSubThreadSleepProtection},
-    {0x1cad30u, &t_sndSepSetDefaultParam},
-    {0x1cadb8u, &t_sndSepPause},
-    {0x1cadd0u, &t_sndSepCont},
     {0x1caf88u, &t_sndVabDelete},
     {0x1cb168u, &t_sndBDClose},
-    {0x1cb3a0u, &t_addAdpcmTickProcFunc},
-    {0x1cb3b0u, &t_setPcmTickProcFunc},
     {0x1cb3c0u, &t_soundGetTickProcCnt},
     {0x1cb3d0u, &t_soundSetRevMode},
     {0x1cb408u, &t_soundGetRevMode},
@@ -1595,19 +1550,10 @@ const Stub kStubs[] = {
     {0x1cc228u, &t_Sg2CtrlSetTickMode},
     {0x1cc240u, &t_Sg2CtrlGetTickMode},
     {0x1cc250u, &t_Sg2CtrlSetTickTime},
-    {0x1cc268u, &t_Sg2CtrlGetTickTime},
     {0x1cc318u, &t_Sg2DmaInit},
-    {0x1cc7d8u, &t_Sg2DspGetMasterVolume},
-    {0x1cc898u, &t_Sg2ExStAdpcmStopMode},
-    {0x1cced0u, &t_Sg2ExStAdpcmSetFd},
-    {0x1ccee0u, &t_Sg2ExStAdpcmGetFd},
     {0x1ccee8u, &t_Sg2ExStAdpcmSetLsn},
-    {0x1ccef8u, &t_Sg2ExStAdpcmGetLsn},
-    {0x1ccf00u, &t_Sg2ExStAdpcmGetTargetLsn},
     {0x1ccf18u, &t_Sg2ExStAdpcmSetUserParam},
     {0x1ccf28u, &t_Sg2ExStAdpcmGetUserParam},
-    {0x1cd6f8u, &t_Sg2ExStAdpcmLoopSecNum},
-    {0x1cd710u, &t_Sg2ExStAdpcmGetBuffer},
     {0x1cd738u, &t_Sg2ExStAdpcmSetSignal},
     {0x1cec38u, &t_Sg2ModCheckSndOn},
     {0x1cec70u, &t_Sg2ModClose},
@@ -1627,39 +1573,25 @@ const Stub kStubs[] = {
     {0x1d1660u, &t_kernel_sub_001D1660},
     {0x1d1698u, &t_kernel_sub_001D1698},
     {0x1d1810u, &t_kernel_sub_001D1810},
-    {0x1d18d8u, &t_kernel_sub_001D18D8},
-    {0x1d1f08u, &t_kernel_sub_001D1F08},
-    {0x1d1f10u, &t_kernel_sub_001D1F10},
-    {0x1d1f18u, &t_kernel_sub_001D1F18},
-    {0x1d1f20u, &t_kernel_sub_001D1F20},
-    {0x1d2008u, &t_kernel_sub_001D2008},
     {0x1d2150u, &t_Sg2RemoteDmaTransStatus},
     {0x1d2170u, &t_Sg2RemoteGetAdpStmAdr},
     {0x1d2188u, &t_Sg2RemoteGetPcmStmTransOffset},
     {0x1d2198u, &t_Sg2RemoteGetSlotReleaseLv},
-    {0x1d21b0u, &t_Sg2RemoteGetDspChangeStatus},
     {0x1d2b98u, &t_Sg2SepStatus},
     {0x1d3428u, &t_kernel_sub_001D3428},
-    {0x1d5d28u, &t_Sg2SlotFree},
     {0x1d6250u, &t_Sg2SlotSetGroup},
     {0x1d6270u, &t_Sg2SlotSetMute},
     {0x1d6528u, &t_Sg2SlotSetBendRange},
     {0x1d6548u, &t_Sg2SlotSetBendValue},
     {0x1d65f0u, &t_Sg2SlotSetPause},
-    {0x1d6670u, &t_Sg2SlotSetDirectPitch},
     {0x1d6758u, &t_Sg2SlotSetLoop},
     {0x1d6780u, &t_Sg2SlotSetDumperOn},
-    {0x1d6950u, &t_Sg2SlotSetLfoVolTbl},
     {0x1d6c30u, &t_Sg2SlotSetTimeVolParam},
     {0x1d6c70u, &t_Sg2SlotSetTimePitchParam},
     {0x1d6cb0u, &t_Sg2SlotSetTimePanParam},
     {0x1d6d50u, &t_Sg2SlotGetVol},
     {0x1d6d70u, &t_Sg2SlotGetPan},
     {0x1d7458u, &t_Sg2SlotSetOutputMode},
-    {0x1d7470u, &t_Sg2SlotSetVolShiftDownParam},
-    {0x1d7488u, &t_Sg2SlotGetVolShiftDownParam},
-    {0x1d8250u, &t_kernel_sub_001D8250},
-    {0x1d8e78u, &t_Sg2SmfpSetSignal},
     {0x1d95c8u, &t_kernel_sub_001D95C8},
     {0x1d95d0u, &t_kernel_sub_001D95D0},
     {0x1d97f0u, &t_kernel_sub_001D97F0},
@@ -1667,17 +1599,7 @@ const Stub kStubs[] = {
     {0x1da0e0u, &t_vab_get_info},
     {0x1da348u, &t_vab_get_veltbl},
     {0x1da380u, &t_vab_get_lfotbl_param},
-    {0x1da3c8u, &t_vab_set_semastervol},
     {0x1da3f8u, &t_vab_get_semastervol},
-    {0x1db3c8u, &t_kernel_sub_001DB3C8},
-    {0x1db9e8u, &t_Sg2ExPcmInputGetLipFrame},
-    {0x1dbba0u, &t_Sg2ExPcmInputSetOutputMode},
-    {0x1dbd90u, &t_Sg2ExPcmInputAutoFilterCtrl},
-    {0x1dbfb8u, &t_Sg2ExPcmOutputSetOutputMode},
-    {0x1dc068u, &t_Sg2ExPcmOutputGetLipFrame},
-    {0x1dc1d0u, &t_Sg2ExPcmOutputAutoFilterCtrl},
-    {0x1dc2d0u, &t_Sg2ExPcmSetSignal},
-    {0x1dca28u, &t_IirInit},
     {0x107c750u, &t_DEBUG_set_update_position_method_pointer},
     {0x107c760u, &t_DEBUG_is_locking_debug_camera},
     {0x107ee48u, &t_GAMEUTIL_get_answer_of_2jihouteishiki},
@@ -2074,9 +1996,7 @@ const Stub kStubs[] = {
     {0x1157ce0u, &t_manager_sub_01157CE0},
     {0x1157cf0u, &t_manager_sub_01157CF0},
     {0x1157e90u, &t_manager_sub_01157E90},
-    {0x11587a8u, &t_seSetVol},
     {0x1158848u, &t_seSetDebugTrigFunc},
-    {0x1159008u, &t_manager_sub_01159008},
     {0x11590b0u, &t_seDelayPlay3DTest},
     {0x115bab8u, &t_sheetFsAddStageTexSegIndex},
     {0x115bad8u, &t_sheetFsDecStageTexSegIndex},
@@ -2829,4 +2749,4 @@ const Stub kStubs[] = {
     {0x1464820u, &t_setWormIKBankInterpSec},
     {0x1465308u, &t_getSScriptWork},
 };
-constexpr uint32_t kStubCount = 1412;
+constexpr uint32_t kStubCount = 1372;

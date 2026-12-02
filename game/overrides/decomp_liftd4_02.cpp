@@ -1470,57 +1470,6 @@ L_1156eec:
     }
 }
 
-// manager_sub_01158BC8 (0x1158bc8-0x1158c90)
-void manager_sub_01158BC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1158BC8u, 0)) { manager_sub_01158BC8_0x1158bc8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1CAD30u, lift_d1::sndSepSetDefaultParam) && A5_JAL(0x1158C78u, 0x1CAD30u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A5_IN(101); const uint64_t a2_r = typed::manager_sub_01158BC8(rdram, runtime, a2_4); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    z1fb::note(runtime); manager_sub_01158BC8_0x1158bc8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// manager_sub_01159070 (0x1159070-0x11590b0)
-void manager_sub_01159070(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1159070u, 0)) { manager_sub_01159070_0x1159070(rdram, ctx, runtime); return; }
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    bool df_v0 = false, df_v1 = false, df_a0 = false, df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    v1 = READ32_B(a0, 68); df_v1 = true;
-    v0 = READ32_B(v1, 8); df_v0 = true;
-    v0 = v0 >> 12; df_v0 = true;
-    v0 = v0 & 1u; df_v0 = true;
-    {
-        const bool c = v0 != 0;
-        a0 = READ32_B(a0, 72); df_a0 = true;
-        if (!c) {
-            v0 = READ32_B(a0, 64); df_v0 = true;
-            if (v0 == 0) {
-                { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-                goto L_11590a8;
-            }
-            {
-                const uint32_t jumpTarget = v0;
-                ra = 0x11590A4u;
-                a0 = READ32_B(a0, 68); df_a0 = true;
-                if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0));
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST(jumpTarget, 0x11590A4u, 0x115909Cu, IndirectCall, "JALR")) { return; }
-            }
-            v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_v0 = false; df_v1 = false; df_a0 = false; df_sp = false;
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-L_11590a8:
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
-}
-
 // sheetFsGetStageTexSegIndex (0x115ba60-0x115bab8)
 void sheetFsGetStageTexSegIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -4952,8 +4901,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D4(0x0114AD38u, mouseSetCursorPosition, lift_d1::mouse
 SOTC_DECOMP_LIFT_FUNCTION_D4(0x0114B6E0u, usbdevMouseGetStatus, lift_d1::usbdevMouseGetStatus, usbdevMouseGetStatus_0x114b6e0);
 SOTC_DECOMP_LIFT_FUNCTION_D4(0x011560F8u, windowGetCurrentWindowHandle, lift_d1::windowGetCurrentWindowHandle, windowGetCurrentWindowHandle_0x11560f8);
 SOTC_DECOMP_LIFT_FUNCTION_D4(0x01156C00u, _adpcmOpenReq, lift_d1::_adpcmOpenReq, _adpcmOpenReq_0x1156c00);
-SOTC_DECOMP_LIFT_FUNCTION_D4(0x01158BC8u, manager_sub_01158BC8, lift_d1::manager_sub_01158BC8, manager_sub_01158BC8_0x1158bc8);
-SOTC_DECOMP_LIFT_FUNCTION_D4(0x01159070u, manager_sub_01159070, lift_d1::manager_sub_01159070, manager_sub_01159070_0x1159070);
 SOTC_DECOMP_LIFT_FUNCTION_D4(0x0115BA60u, sheetFsGetStageTexSegIndex, lift_d1::sheetFsGetStageTexSegIndex, sheetFsGetStageTexSegIndex_0x115ba60);
 SOTC_DECOMP_LIFT_FUNCTION_D4(0x0115BAD8u, sheetFsDecStageTexSegIndex, lift_d1::sheetFsDecStageTexSegIndex, sheetFsDecStageTexSegIndex_0x115bad8);
 SOTC_DECOMP_LIFT_FUNCTION_D4(0x0115BBE8u, sheetFsSkipRead, lift_d1::sheetFsSkipRead, sheetFsSkipRead_0x115bbe8);

@@ -4833,22 +4833,6 @@ void manager_sub_0110C0E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
     }
 }
 
-// manager_sub_0110C7D0 (0x110c7d0-0x110c7e8)
-void manager_sub_0110C7D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1CADB8u, lift_d1::sndSepPause) && A7_HOLDS(0x1CADD0u, lift_d1::sndSepCont) && A7_HOLDS(0x1114490u, lift_d1::GetSubLinkClass) && A7_HOLDS(0x1169898u, lift_d1::seSetKeyOnOff) && A5_JAL(0x11698C0u, 0x1CADD0u) && A5_JAL(0x11698D0u, 0x1CADB8u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); A7_IN(187); const uint64_t a2_r = typed::manager_sub_0110C7D0(rdram, runtime, a2_2, a2_4, a2_5); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp));
-        ctx->pc = 0x1169898u;
-        PS2_TAIL_GUEST_DIRECT(0x1169898u, lift_d1::seSetKeyOnOff); return;
-    }
-}
-
 // manager_sub_0110C918 (0x110c918-0x110c978)
 void manager_sub_0110C918(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -6099,14 +6083,6 @@ void manager_sub_01166F08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
     if (__builtin_expect(ctx->pc != 0x1166F08u, 0)) { manager_sub_01166F08_0x1166f08(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x1125B30u, lift_d1::GetCollisionDBAttributeAdr) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); A7_IN(715); const uint64_t a2_r = typed::manager_sub_01166F08(rdram, runtime, a2_2, a2_4, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
     z1fb::note(runtime); manager_sub_01166F08_0x1166f08(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// seSetKeyOnOff (0x1169898-0x11698d8)
-void seSetKeyOnOff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1169898u, 0)) { seSetKeyOnOff_0x1169898(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1CADB8u, lift_d1::sndSepPause) && A7_HOLDS(0x1CADD0u, lift_d1::sndSepCont) && A7_HOLDS(0x1114490u, lift_d1::GetSubLinkClass) && A5_JAL(0x11698C0u, 0x1CADD0u) && A5_JAL(0x11698D0u, 0x1CADB8u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); A7_IN(94); const uint64_t a2_r = typed::seSetKeyOnOff(rdram, runtime, a2_2, a2_4, a2_5); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    z1fb::note(runtime); seSetKeyOnOff_0x1169898(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // SequenceKickWindVolumeShape (0x1169a68-0x1169b20)
@@ -20188,7 +20164,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D12(0x0110AB28u, updateCamVibGeo, lift_d1::updateCamVi
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x0110BA70u, GetScriptAnimationSubObjectWithTypeFiltering, lift_d1::GetScriptAnimationSubObjectWithTypeFiltering, GetScriptAnimationSubObjectWithTypeFiltering_0x110ba70);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x0110BEB0u, manager_sub_0110BEB0, lift_d1::manager_sub_0110BEB0, manager_sub_0110BEB0_0x110beb0);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x0110C0E8u, manager_sub_0110C0E8, lift_d1::manager_sub_0110C0E8, manager_sub_0110C0E8_0x110c0e8);
-SOTC_DECOMP_LIFT_FUNCTION_D12(0x0110C7D0u, manager_sub_0110C7D0, lift_d1::manager_sub_0110C7D0, manager_sub_0110C7D0_0x110c7d0);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x0110C918u, manager_sub_0110C918, lift_d1::manager_sub_0110C918, manager_sub_0110C918_0x110c918);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01111B78u, SpriteMenuSetDispFlagByHash, lift_d1::SpriteMenuSetDispFlagByHash, SpriteMenuSetDispFlagByHash_0x1111b78);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x011209D8u, GetCollisionCameraAttributeShareArrayNumber, lift_d1::GetCollisionCameraAttributeShareArrayNumber, GetCollisionCameraAttributeShareArrayNumber_0x11209d8);
@@ -20202,7 +20177,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D12(0x01165980u, manager_sub_01165980, lift_d1::manage
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01165C88u, manager_sub_01165C88, lift_d1::manager_sub_01165C88, manager_sub_01165C88_0x1165c88);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x011669B0u, SendVolumeShapeDamageLetter, lift_d1::SendVolumeShapeDamageLetter, SendVolumeShapeDamageLetter_0x11669b0);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01166F08u, manager_sub_01166F08, lift_d1::manager_sub_01166F08, manager_sub_01166F08_0x1166f08);
-SOTC_DECOMP_LIFT_FUNCTION_D12(0x01169898u, seSetKeyOnOff, lift_d1::seSetKeyOnOff, seSetKeyOnOff_0x1169898);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01169A68u, SequenceKickWindVolumeShape, lift_d1::SequenceKickWindVolumeShape, SequenceKickWindVolumeShape_0x1169a68);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01169B58u, manager_sub_01169B58, lift_d1::manager_sub_01169B58, manager_sub_01169B58_0x1169b58);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01169E68u, getRootPointData, lift_d1::getRootPointData, getRootPointData_0x1169e68);
@@ -20312,7 +20286,7 @@ namespace
                 {0x0108F498u, &lift_d1::gluSetWrapMode},
                 {0x010C68F8u, &lift_d1::manager_sub_010C68F8},
                 {0x011669B0u, &lift_d1::SendVolumeShapeDamageLetter},
-                {0x01169898u, &lift_d1::seSetKeyOnOff},
+                {0x01169898u, &seSetKeyOnOff_0x1169898},
                 {0x01378990u, &lift_d1::chkBossTrigTexExist},
                 {0x0137C310u, &lift_d1::GetDebugDispType},
                 {0x0137CE10u, &lift_d1::ps2__SCRStartLWS},

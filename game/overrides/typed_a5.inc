@@ -876,14 +876,6 @@ inline uint32_t windowInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t 
     return z2::windowInit(xo);
 }
 
-// manager_sub_01158BC8 (0x1158bc8): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::manager_sub_01158BC8 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t manager_sub_01158BC8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::manager_sub_01158BC8(rt, a0);
-    return z2::manager_sub_01158BC8(a0);
-}
-
 // sheetFsSkipRead (0x115bbe8): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::sheetFsSkipRead (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t sheetFsSkipRead(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a1)
 {

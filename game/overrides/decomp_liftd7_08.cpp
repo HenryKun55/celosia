@@ -25970,7 +25970,7 @@ void gamecore_sub_013FAB78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
                 (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
                 ctx->f[12] = f12; Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
                 ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seSetVol, 0x13FAC08u, 0x13FAC00u, IndirectCall, "JALR")) { return; }
+                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seSetVol_0x11587a8, 0x13FAC08u, 0x13FAC00u, IndirectCall, "JALR")) { return; }
             }
             f12 = ctx->f[12]; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); df_v1 = false; df_s0 = false; df_s2 = false; df_sp = false;
             goto L_13fac28;
@@ -25990,7 +25990,7 @@ L_13fac18:
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 8))));
         if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 17, s1); if (df_s2) Ps2SetGpr64(ctx, 18, sx64(s2)); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, s4); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seStop, 0x13FAC20u, 0x13FAC18u, IndirectCall, "JALR")) { return; }
+        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seStop_0x11587b0, 0x13FAC20u, 0x13FAC18u, IndirectCall, "JALR")) { return; }
     }
     f12 = ctx->f[12]; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); df_v1 = false; df_s0 = false; df_s2 = false; df_sp = false;
 L_13fac20:
@@ -26032,7 +26032,7 @@ L_13fac28:
                 (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
                 ctx->f[12] = f12; Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
                 ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seSetVol, 0x13FAC64u, 0x13FAC5Cu, IndirectCall, "JALR")) { return; }
+                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seSetVol_0x11587a8, 0x13FAC64u, 0x13FAC5Cu, IndirectCall, "JALR")) { return; }
             }
             f12 = ctx->f[12]; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); df_v1 = false; df_s0 = false; df_s2 = false; df_sp = false;
             (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s2, 27720))));
@@ -26052,7 +26052,7 @@ L_13fac80:
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 12))));
         if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 17, s1); if (df_s2) Ps2SetGpr64(ctx, 18, sx64(s2)); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, s4); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seStop, 0x13FAC88u, 0x13FAC80u, IndirectCall, "JALR")) { return; }
+        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seStop_0x11587b0, 0x13FAC88u, 0x13FAC80u, IndirectCall, "JALR")) { return; }
     }
     f12 = ctx->f[12]; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); df_v1 = false; df_s0 = false; df_s2 = false; df_sp = false;
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s2, 27720))));
@@ -26255,7 +26255,7 @@ L_13fae70:
                     f12 = lift_d1::flt(READ32_B(s1, 27748));
                     ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; ctx->f[2] = f2; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); if (df_s2) Ps2SetGpr64(ctx, 18, sx64(s2)); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); ctx->fcr31 = fcr31;
                     ctx->pc = jumpTarget;
-                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seSetVol, 0x13FAE90u, 0x13FAE88u, IndirectCall, "JALR")) { return; }
+                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seSetVol_0x11587a8, 0x13FAE90u, 0x13FAE88u, IndirectCall, "JALR")) { return; }
                 }
                 f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f3 = ctx->f[3]; f4 = ctx->f[4]; f5 = ctx->f[5]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU32(ctx, 18); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); fcr31 = ctx->fcr31; df_at = false; df_v0 = false; df_v1 = false; df_a0 = false; df_s0 = false; df_s2 = false; df_sp = false;
                 a0 = READ32_B(s0, 12); df_a0 = true;
@@ -26267,7 +26267,7 @@ L_13fae70:
                     f12 = lift_d1::flt(READ32_B(s1, 27748));
                     ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; ctx->f[2] = f2; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); if (df_s2) Ps2SetGpr64(ctx, 18, sx64(s2)); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); ctx->fcr31 = fcr31;
                     ctx->pc = jumpTarget;
-                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seSetVol, 0x13FAEA4u, 0x13FAE9Cu, IndirectCall, "JALR")) { return; }
+                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seSetVol_0x11587a8, 0x13FAEA4u, 0x13FAE9Cu, IndirectCall, "JALR")) { return; }
                 }
                 f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f3 = ctx->f[3]; f4 = ctx->f[4]; f5 = ctx->f[5]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU32(ctx, 18); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); fcr31 = ctx->fcr31; df_at = false; df_v0 = false; df_v1 = false; df_a0 = false; df_s0 = false; df_s2 = false; df_sp = false;
             }
@@ -26399,7 +26399,7 @@ L_13fafd8:
                 f12 = lift_d1::flt(READ32_B(v1, 27744));
                 ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; ctx->f[2] = f2; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); ctx->fcr31 = fcr31;
                 ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seSetVol, 0x13FAFF4u, 0x13FAFECu, IndirectCall, "JALR")) { return; }
+                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seSetVol_0x11587a8, 0x13FAFF4u, 0x13FAFECu, IndirectCall, "JALR")) { return; }
             }
             f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f3 = ctx->f[3]; f4 = ctx->f[4]; f5 = ctx->f[5]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU32(ctx, 18); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); fcr31 = ctx->fcr31; df_at = false; df_v0 = false; df_v1 = false; df_a0 = false; df_s0 = false; df_s2 = false; df_sp = false;
         }
@@ -27156,7 +27156,7 @@ void CancelSwordEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
                     ra = 0x13FD970u;
                     if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
                     ctx->pc = jumpTarget;
-                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seStop, 0x13FD970u, 0x13FD968u, IndirectCall, "JALR")) { return; }
+                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seStop_0x11587b0, 0x13FD970u, 0x13FD968u, IndirectCall, "JALR")) { return; }
                 }
                 s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v1 = false; df_s0 = false;
                 WRITE32_B(s0, 4, 0u);
@@ -27170,7 +27170,7 @@ void CancelSwordEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
                     ra = 0x13FD988u;
                     if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
                     ctx->pc = jumpTarget;
-                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seStop, 0x13FD988u, 0x13FD980u, IndirectCall, "JALR")) { return; }
+                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seStop_0x11587b0, 0x13FD988u, 0x13FD980u, IndirectCall, "JALR")) { return; }
                 }
                 s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v1 = false; df_s0 = false;
                 WRITE32_B(s0, 8, 0u);
@@ -27182,7 +27182,7 @@ void CancelSwordEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
                     ra = 0x13FD9A0u;
                     if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
                     ctx->pc = jumpTarget;
-                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::seStop, 0x13FD9A0u, 0x13FD998u, IndirectCall, "JALR")) { return; }
+                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, seStop_0x11587b0, 0x13FD9A0u, 0x13FD998u, IndirectCall, "JALR")) { return; }
                 }
                 s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v1 = false; df_s0 = false;
                 WRITE32_B(s0, 12, 0u);
@@ -27408,14 +27408,6 @@ void CheckSwordIndicateAimPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
     if (__builtin_expect(ctx->pc != 0x13FF118u, 0)) { CheckSwordIndicateAimPoint_0x13ff118(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x10C0A70u, ::decomp_characlass::getCharacterClass) && A7_HOLDS(0x1343468u, lift_d1::GAMEUTIL_is_player_obj) && A5_JAL(0x1343474u, 0x10C0A70u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; A7_IN(348); const uint64_t a2_r = typed::CheckSwordIndicateAimPoint(rdram, runtime, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h5, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
     z1fb::note(runtime); CheckSwordIndicateAimPoint_0x13ff118(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// gamecore_sub_013FF298 (0x13ff298-0x13ff348)
-void gamecore_sub_013FF298(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x13FF298u, 0)) { gamecore_sub_013FF298_0x13ff298(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1CAC80u, ::a6ad::sndSepStopReq) && A7_HOLDS(0x11587B0u, lift_d1::seStop) && A5_JAL(0x11587C0u, 0x1CAC80u) && A5_JAL(0x13FF2D4u, 0x11587B0u) && A5_JAL(0x13FF2ECu, 0x11587B0u) && A5_JAL(0x13FF304u, 0x11587B0u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_IN(349); const uint64_t a2_r = typed::gamecore_sub_013FF298(rdram, runtime, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    z1fb::note(runtime); gamecore_sub_013FF298_0x13ff298(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // checkChangeWeaponTypeSwordToOther (0x13ff4a8-0x13ff508)
@@ -29248,7 +29240,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FCFC8u, gamecore_sub_013FCFC8, lift_d1::gameco
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FD908u, CancelSwordEffect, lift_d1::CancelSwordEffect, CancelSwordEffect_0x13fd908);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FD9D0u, gamecore_sub_013FD9D0, lift_d1::gamecore_sub_013FD9D0, gamecore_sub_013FD9D0_0x13fd9d0);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FF118u, CheckSwordIndicateAimPoint, lift_d1::CheckSwordIndicateAimPoint, CheckSwordIndicateAimPoint_0x13ff118);
-SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FF298u, gamecore_sub_013FF298, lift_d1::gamecore_sub_013FF298, gamecore_sub_013FF298_0x13ff298);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FF4A8u, checkChangeWeaponTypeSwordToOther, lift_d1::checkChangeWeaponTypeSwordToOther, checkChangeWeaponTypeSwordToOther_0x13ff4a8);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FF508u, SCRDirectionalArrowBegin, lift_d1::SCRDirectionalArrowBegin, SCRDirectionalArrowBegin_0x13ff508);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FF528u, SCRDirectionalArrowEnd, lift_d1::SCRDirectionalArrowEnd, SCRDirectionalArrowEnd_0x13ff528);

@@ -232,23 +232,6 @@ void manager_sub_01167060(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
     }
 }
 
-// manager_sub_011698D8 (0x11698d8-0x11698f0)
-void manager_sub_011698D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x1CAC80u, ::a6ad::sndSepStopReq) && A6_HOLDS(0x11587C8u, lift_d1::seStopLoopType) && A5_JAL(0x11587F8u, 0x1CAC80u), 1)) { const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_IN(1038); const uint64_t a2_r = typed::manager_sub_011698D8(rdram, runtime, a2_5, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    a0 = READ32(a1);
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = 0x11587C8u;
-        PS2_TAIL_GUEST_DIRECT(0x11587C8u, lift_d1::seStopLoopType); return;
-    }
-}
-
 // GAMEUTIL_set_col_plane_info (0x1342528-0x1342688)
 void GAMEUTIL_set_col_plane_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -11792,7 +11775,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D3(0x01164A10u, manager_sub_01164A10, lift_d1::manager
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01164BC0u, manager_sub_01164BC0, lift_d1::manager_sub_01164BC0, manager_sub_01164BC0_0x1164bc0);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01167010u, manager_sub_01167010, lift_d1::manager_sub_01167010, manager_sub_01167010_0x1167010);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01167060u, manager_sub_01167060, lift_d1::manager_sub_01167060, manager_sub_01167060_0x1167060);
-SOTC_DECOMP_LIFT_FUNCTION_D3(0x011698D8u, manager_sub_011698D8, lift_d1::manager_sub_011698D8, manager_sub_011698D8_0x11698d8);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01342528u, GAMEUTIL_set_col_plane_info, lift_d1::GAMEUTIL_set_col_plane_info, GAMEUTIL_set_col_plane_info_0x1342528);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01342DD0u, GAMEUTIL_get_camera_target_look_at_position, lift_d1::GAMEUTIL_get_camera_target_look_at_position, GAMEUTIL_get_camera_target_look_at_position_0x1342dd0);
 SOTC_DECOMP_LIFT_FUNCTION_D3(0x01342F80u, GAMEUTIL_get_1p_left_analog_input, lift_d1::GAMEUTIL_get_1p_left_analog_input, GAMEUTIL_get_1p_left_analog_input_0x1342f80);
@@ -11896,7 +11878,6 @@ namespace
                 uint32_t address;
                 PS2Runtime::RecompiledFunction fn;
             } kTargets[] = {
-                {0x011587C8u, &lift_d1::seStopLoopType},
                 {0x01164A10u, &lift_d1::manager_sub_01164A10},
                 {0x01164AC0u, &lift_d1::manager_sub_01164AC0},
                 {0x01164BC0u, &lift_d1::manager_sub_01164BC0},

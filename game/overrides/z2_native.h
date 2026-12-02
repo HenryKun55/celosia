@@ -317,9 +317,6 @@ namespace z3x
     uint32_t init_letter_type_store(PS2Runtime *rt);
     uint32_t kernel_sub_001C8B98(PS2Runtime *rt, uint32_t a0);
     uint64_t iosGetFontInfo(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo);
-    uint64_t sndSepPlayerSrh(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t *xo);
-    uint64_t sndSepPlayerSrh2(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo);
-    uint64_t sndSepStopTypeAll(PS2Runtime *rt, uint64_t a0);
     uint64_t sndVabCreate(PS2Runtime *rt, uint64_t *xo);
     uint32_t sndVabInit(PS2Runtime *rt);
     uint32_t AddStrHashKey(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo);
@@ -817,7 +814,6 @@ namespace z3x
     uint64_t CopyCollisionPoint(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2);
     a1::RetVF mouseGetStatus(PS2Runtime *rt, uint64_t a0, uint64_t sp, float f20, float f21, uint64_t *xo);
     uint32_t windowInit(PS2Runtime *rt, uint64_t *xo);
-    uint64_t manager_sub_01158BC8(PS2Runtime *rt, uint64_t a0);
     uint64_t sheetFsSkipRead(PS2Runtime *rt, uint64_t a1);
     uint64_t sheetFsSectorAlignSkip(PS2Runtime *rt);
     a1::RetVF manager_sub_011601C8(PS2Runtime *rt, uint32_t v0, uint64_t a0, uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t *xo);
@@ -1173,7 +1169,6 @@ namespace z3x
     uint32_t gameflowSetCaptionPause(PS2Runtime *rt, uint64_t a0, uint64_t  io_h2, uint64_t & io_h5);
     uint64_t gamecore_sub_01352500(PS2Runtime *rt, uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gamecore_sub_01352550(PS2Runtime *rt, uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
-    uint64_t gamecore_sub_013525E0(PS2Runtime *rt, uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gamecore_sub_013527A0(PS2Runtime *rt, uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gStatGobjDispGflagSet(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gStatGobjDispGflagCls(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
@@ -1323,7 +1318,6 @@ namespace z3x
     float iosGetScaleInverseVector_x7(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo);
     uint32_t iosGetPacketPtrPath1_x7(PS2Runtime *rt, uint64_t *xo);
     uint64_t kernel_sub_001C1538_x7(PS2Runtime *rt, uint64_t *xo);
-    uint64_t sndSepStopTypeAll_x7(PS2Runtime *rt, uint64_t a0, uint64_t *xo);
     uint64_t Sg2CtrlEntryTickProcById_x7(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t *xo);
     uint64_t kernel_sub_001CDDE8_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo);
     uint64_t Sg2SlotFindSlotClass_x7(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *xo);
@@ -1481,7 +1475,6 @@ namespace z3x
     a1::RetVF GetCollisionDBRegion(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo);
     a1::RetVF GetCollisionDynamicsProjectionFloatPosition(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, uint32_t sp, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h3);
     uint64_t SetClothSingleFixedChainLeafFixGeometryPointer(PS2Runtime *rt, uint64_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
-    uint64_t seSopStageTypeAll(PS2Runtime *rt, uint64_t *xo);
     uint64_t sheetFsSetSpecialFs(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t & io_h4, uint64_t *xo);
     uint32_t get_main_type_camera_lws_animation(PS2Runtime *rt, uint64_t *xo);
     uint32_t get_interest_type_camera_lws_animation(PS2Runtime *rt, uint64_t *xo);
@@ -1489,7 +1482,6 @@ namespace z3x
     uint64_t update_transform_matrix_set(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo);
     uint64_t InitDamageLetter(PS2Runtime *rt, uint64_t v0);
     uint64_t KickParticleGetResourceId(PS2Runtime *rt, uint64_t v0, uint64_t w64_a0);
-    uint64_t seSetKeyOnOff(PS2Runtime *rt, uint64_t v0, uint64_t w64_a0, uint64_t a1);
     uint64_t DebugDispTargetStatusForce(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5);
     uint64_t GAMEUTIL_is_player_obj(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo);
     uint64_t GAMEUTIL_is_player_obj_standing_on_horse(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo);
@@ -1564,7 +1556,6 @@ namespace z3x
     void constructor_motion_ik_interest(PS2Runtime *rt, uint64_t a0, float f20, float f21, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo);
     uint64_t begin_motion_ik_interest(PS2Runtime *rt, uint64_t a0, float f20, float f21, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo);
     uint64_t GetScriptClass(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo);
-    uint64_t manager_sub_0110C7D0(PS2Runtime *rt, uint64_t w64_v0, uint64_t w64_a0, uint64_t w64_a1);
     uint64_t SpriteMenuGetPartsParamByHashStr(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo);
     uint64_t SpriteMenuGetPartsDefByHashStr(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo);
     uint64_t SpriteMenuGetPartsDefValueByHashStr(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo);

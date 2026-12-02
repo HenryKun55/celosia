@@ -2487,7 +2487,6 @@ namespace lift_d1
     LiftFn gamecore_sub_013FCFC8;
     LiftFn gamecore_sub_013FD9D0;
     LiftFn gamecore_sub_013FDB28;
-    LiftFn gamecore_sub_013FF298;
     LiftFn gamecore_sub_013FF548;
     LiftFn gamecore_sub_01402EA8;
     LiftFn gamecore_sub_014033F0;
@@ -3291,7 +3290,6 @@ namespace lift_d1
     LiftFn initSmallManager;
     LiftFn initSortDisplayObj;
     LiftFn initSound;
-    LiftFn initSoundManager;
     LiftFn initStageAlignParam;
     LiftFn initStageLayout;
     LiftFn initTailIKWork;
@@ -3729,7 +3727,6 @@ namespace lift_d1
     LiftFn kernel_sub_001C8790;
     LiftFn kernel_sub_001C8948;
     LiftFn kernel_sub_001C8B98;
-    LiftFn kernel_sub_001CA5B8;
     LiftFn kernel_sub_001CC028;
     LiftFn kernel_sub_001CCA50;
     LiftFn kernel_sub_001CCF30;
@@ -3972,7 +3969,6 @@ namespace lift_d1
     LiftFn manager_sub_0110C328;
     LiftFn manager_sub_0110C400;
     LiftFn manager_sub_0110C420;
-    LiftFn manager_sub_0110C7D0;
     LiftFn manager_sub_0110C918;
     LiftFn manager_sub_0110CC98;
     LiftFn manager_sub_0110CCF0;
@@ -4039,11 +4035,6 @@ namespace lift_d1
     LiftFn manager_sub_01157B88;
     LiftFn manager_sub_01158180;
     LiftFn manager_sub_01158950;
-    LiftFn manager_sub_01158BC8;
-    LiftFn manager_sub_01158D98;
-    LiftFn manager_sub_01158E98;
-    LiftFn manager_sub_01159008;
-    LiftFn manager_sub_01159070;
     LiftFn manager_sub_0115B140;
     LiftFn manager_sub_0115C2C0;
     LiftFn manager_sub_0115C500;
@@ -4112,7 +4103,6 @@ namespace lift_d1
     LiftFn manager_sub_011695F8;
     LiftFn manager_sub_01169630;
     LiftFn manager_sub_011697E8;
-    LiftFn manager_sub_011698D8;
     LiftFn manager_sub_011698F0;
     LiftFn manager_sub_01169B58;
     LiftFn mapLogReset;
@@ -4501,11 +4491,6 @@ namespace lift_d1
     LiftFn seDelayPlay3DTest;
     LiftFn seLoadBDFile;
     LiftFn seLoadHDFile;
-    LiftFn seSetKeyOnOff;
-    LiftFn seSetVol;
-    LiftFn seSopStageTypeAll;
-    LiftFn seStop;
-    LiftFn seStopLoopType;
     LiftFn seUnloadBDFile;
     LiftFn selectWeaponBefore;
     LiftFn selectWeaponNext;
@@ -4766,17 +4751,6 @@ namespace lift_d1
     LiftFn skelSegInit;
     LiftFn sndBDClose;
     LiftFn sndBDOpen;
-    LiftFn sndSepCont;
-    LiftFn sndSepInit;
-    LiftFn sndSepInitTickParam;
-    LiftFn sndSepPause;
-    LiftFn sndSepPauseAll;
-    LiftFn sndSepPlayerSrh;
-    LiftFn sndSepPlayerSrh2;
-    LiftFn sndSepSetDefaultParam;
-    LiftFn sndSepSetPan;
-    LiftFn sndSepSetVol;
-    LiftFn sndSepStopTypeAll;
     LiftFn sndVabCreate;
     LiftFn sndVabDelete;
     LiftFn sndVabHDClose;
@@ -4784,7 +4758,6 @@ namespace lift_d1
     LiftFn sndVabInit;
     LiftFn solarFlare;
     LiftFn solarFlareReset;
-    LiftFn sound3DCalc;
     LiftFn soundGetRevMode;
     LiftFn soundGetTickProcCnt;
     LiftFn soundScriptTickProc;

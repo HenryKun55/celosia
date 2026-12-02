@@ -45,19 +45,6 @@ inline uint32_t isysGetThisSubThread(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::isysGetThisSubThread();
 }
 
-// sndSepStopReq (0x1cac80): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline uint64_t sndSepStopReq(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint64_t)(A1_R64B((uint32_t)a0, 8)));
-    (v1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-    (v1 = (uint64_t)(RC_U64X(v1) << 17));
-    (v0 = (uint64_t)(v0 | v1));
-    { A1_W64B((uint32_t)a0, 8, v0); return v0; }
-    __builtin_unreachable();
-}
-
 // doit_debug_utility (0x107c6c0): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0; VU0 in -, out -) // z3: the body is z2::doit_debug_utility (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF doit_debug_utility(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, uint64_t *xo = nullptr)
 {
@@ -6809,45 +6796,6 @@ inline a1::RetVF windowSetCursorPosOnWindow(uint8_t *ram, [[maybe_unused]] PS2Ru
     __builtin_unreachable();
 }
 
-// seStop (0x11587b0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses)
-inline uint64_t seStop(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint32_t a0 = (uint32_t)w64_a0;
-    A1_W32B(a0, 64, 0u);
-    { return sndSepStopReq(ram, rt, w64_a0); }
-    __builtin_unreachable();
-}
-
-// seStopLoopType (0x11587c8): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in -, out -, relocated calls 1)
-inline uint64_t seStopLoopType(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967280))));
-    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 68))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 8))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 12))));
-    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)1));
-    if ((int64_t)v0 != (int64_t)a1) { (v0 = (uint64_t)(A1_R64B((uint32_t)a2, 8))); goto L_1158800; }
-    A1_W32B((uint32_t)a2, 64, 0u);
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 16)))); return sndSepStopReq(ram, rt, a0); }
-L_1158800:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967263))));
-    (v1 = (uint64_t)(RC_U64X(v1) << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (v1 = (uint64_t)(v1 << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(v0 & v1));
-    A1_W32B((uint32_t)a2, 64, 0u);
-    A1_W64B((uint32_t)a2, 8, v0);
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 16)))); return v0; }
-    __builtin_unreachable();
-}
-
 // get_camera_lws_animation_parameter_by_name (0x1162028): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h2, out h2, relocated calls 1, frame 64 bytes, 0 slot accesses) // z3: the body is z2::get_camera_lws_animation_parameter_by_name (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t get_camera_lws_animation_parameter_by_name(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
@@ -7193,14 +7141,6 @@ inline uint64_t gamecore_sub_01352550(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::gamecore_sub_01352550(rt, v0, f12, f13, f14, f15, f16, f17, f18, f19);
     return z2::gamecore_sub_01352550(v0, f12, f13, f14, f15, f16, f17, f18, f19);
-}
-
-// gamecore_sub_013525E0 (0x13525e0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 3, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013525E0 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t gamecore_sub_013525E0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::gamecore_sub_013525E0(rt, v0, f12, f13, f14, f15, f16, f17, f18, f19);
-    return z2::gamecore_sub_013525E0(v0, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 
 // gamecore_sub_013527A0 (0x13527a0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013527A0 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
@@ -9396,15 +9336,6 @@ inline uint64_t manager_sub_01167108(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::manager_sub_01167108(rt, v0, w64_a0, f12, f13, f14, f15, f16, f17, f18, f19);
     return z2::manager_sub_01167108(v0, w64_a0, f12, f13, f14, f15, f16, f17, f18, f19);
-}
-
-// manager_sub_011698D8 (0x11698d8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, guest sp, frame 16 bytes, 0 slot accesses)
-inline uint64_t manager_sub_011698D8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint32_t a0 = 0;
-    a0 = A1_R32(a1);
-    { return seStopLoopType(ram, rt, a1_sx64(a0), a1_sx64((uint32_t)(sp + 0x0u)), f12, f13, f14, f15, f16, f17, f18, f19); }
-    __builtin_unreachable();
 }
 
 // gamecore_sub_01357780 (0x1357780): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 2, guest sp, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_01357780 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

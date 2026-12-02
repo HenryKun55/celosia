@@ -384,12 +384,6 @@ void adpcmSetPan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
 }
 
-// manager_sub_01159008 (0x1159008-0x1159070)
-void manager_sub_01159008(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_r = typed::manager_sub_01159008(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // GetScreenRadius (0x1160b00-0x1160c20)
 void GetScreenRadius(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -2254,7 +2248,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D2(0x01147950u, RelocateModifiedManager, lift_d1::Relo
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x011479B0u, InitModifiedManager, lift_d1::InitModifiedManager, InitModifiedManager_0x11479b0);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x01147A28u, GetSizeOfModifiedManagerWork, lift_d1::GetSizeOfModifiedManagerWork, GetSizeOfModifiedManagerWork_0x1147a28);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x01157A98u, adpcmSetPan, lift_d1::adpcmSetPan, adpcmSetPan_0x1157a98);
-SOTC_DECOMP_LIFT_FUNCTION_D2(0x01159008u, manager_sub_01159008, lift_d1::manager_sub_01159008, manager_sub_01159008_0x1159008);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x01160B00u, GetScreenRadius, lift_d1::GetScreenRadius, GetScreenRadius_0x1160b00);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x011629E8u, manager_sub_011629E8, lift_d1::manager_sub_011629E8, manager_sub_011629E8_0x11629e8);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x01162E80u, set_camera_position, lift_d1::set_camera_position, set_camera_position_0x1162e80);

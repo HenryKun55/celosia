@@ -26,15 +26,6 @@ void ps2___sccl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
     ::ps2___sccl_0x12bf48(rdram, ctx, runtime);
 }
-// sndSepStopReq (0x1cac80): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void sndSepStopReq(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1CAC80u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(4); const uint64_t a2_r = typed::sndSepStopReq(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::sndSepStopReq_0x1cac80(rdram, ctx, runtime);
-}
 // doit_debug_utility (0x107c6c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void doit_debug_utility(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -7343,15 +7334,6 @@ void gamecore_sub_01352550(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
     }
     ::gamecore_sub_01352550_0x1352550(rdram, ctx, runtime);
 }
-// gamecore_sub_013525E0 (0x13525e0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_013525E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x13525E0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x1CA1B0u, ::decomp_scriptvm3::getThisSubThread) && A6_HOLDS(0x1CAD90u, lift_d1::sndSepPauseAll) && A6_HOLDS(0x1157B78u, lift_d1::adpcmGamePause) && A6_HOLDS(0x13CFB60u, lift_d1::scrInit) && A5_JAL(0x13525E8u, 0x1CA1B0u) && A5_JAL(0x13525F8u, 0x1157B78u) && A5_JAL(0x1352600u, 0x1CAD90u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_IN(891); const uint64_t a2_r = typed::gamecore_sub_013525E0(rdram, runtime, a2_2, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::gamecore_sub_013525E0_0x13525e0(rdram, ctx, runtime);
-}
 // gamecore_sub_013527A0 (0x13527a0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void gamecore_sub_013527A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -8452,7 +8434,6 @@ namespace
     };
     const A6Ad kA6Ad[970] = {
         {0x12BF48u, &::ps2___sccl_0x12bf48, &a6ad::ps2___sccl},
-        {0x1CAC80u, &::sndSepStopReq_0x1cac80, &a6ad::sndSepStopReq},
         {0x107C6C0u, &::doit_debug_utility_0x107c6c0, &a6ad::doit_debug_utility},
         {0x107C750u, &::DEBUG_set_update_position_method_pointer_0x107c750, &a6ad::DEBUG_set_update_position_method_pointer},
         {0x107C760u, &::DEBUG_is_locking_debug_camera_0x107c760, &a6ad::DEBUG_is_locking_debug_camera},
@@ -9265,7 +9246,6 @@ namespace
         {0x1352440u, &::gameflowSetCaptionPause_0x1352440, &a6ad::gameflowSetCaptionPause},
         {0x1352500u, &::gamecore_sub_01352500_0x1352500, &a6ad::gamecore_sub_01352500},
         {0x1352550u, &::gamecore_sub_01352550_0x1352550, &a6ad::gamecore_sub_01352550},
-        {0x13525E0u, &::gamecore_sub_013525E0_0x13525e0, &a6ad::gamecore_sub_013525E0},
         {0x13527A0u, &::gamecore_sub_013527A0_0x13527a0, &a6ad::gamecore_sub_013527A0},
         {0x1353638u, &::gStatGobjDispGflagSet_0x1353638, &a6ad::gStatGobjDispGflagSet},
         {0x1353680u, &::gStatGobjDispGflagCls_0x1353680, &a6ad::gStatGobjDispGflagCls},

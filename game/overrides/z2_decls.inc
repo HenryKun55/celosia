@@ -168,10 +168,6 @@
     uint32_t isysGetSubThreadWorkSize(uint32_t a0);
     void isysDumpSubThreadPC();
     uint32_t isysDebugSetSubThreadSleepProtection(uint32_t a0);
-    RetVF sndSepSetDefaultParam(S2189 a0);
-    uint32_t sndSepPauseAll(uint64_t a0);
-    uint64_t sndSepPause(uint64_t a0);
-    uint64_t sndSepCont(uint64_t a0);
     uint32_t sndVabDelete(S2196 a0);
     void sndBDClose();
     uint32_t soundGetTickProcCnt();
@@ -470,8 +466,6 @@
     uint64_t adpcmSetVol(uint64_t a0, float f12, float f13);
     uint32_t adpcmSetPitch(uint32_t a0, float f12, float f13);
     uint32_t adpcmGamePause(uint32_t a0);
-    void seSetVol(S6007 a0, float f12);
-    uint64_t manager_sub_01159008(uint32_t a0);
     uint64_t seDelayPlay3DTest();
     uint32_t sheetFsAddStageTexSegIndex(uint32_t a0);
     uint32_t sheetFsDecStageTexSegIndex(uint32_t a0);
@@ -1220,9 +1214,6 @@
     uint32_t init_letter_type_store();
     uint32_t kernel_sub_001C8B98(uint32_t a0);
     uint64_t iosGetFontInfo(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
-    uint64_t sndSepPlayerSrh(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t *xo = nullptr);
-    uint64_t sndSepPlayerSrh2(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
-    uint64_t sndSepStopTypeAll(uint64_t a0);
     uint64_t sndVabCreate(uint64_t *xo = nullptr);
     uint32_t sndVabInit();
     uint32_t AddStrHashKey(S2246 a0, S2247 a1, uint64_t *xo = nullptr);
@@ -1720,7 +1711,6 @@
     uint64_t CopyCollisionPoint(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2);
     RetVF mouseGetStatus(uint64_t a0, uint64_t sp, float f20, float f21, uint64_t *xo = nullptr);
     uint32_t windowInit(uint64_t *xo = nullptr);
-    uint64_t manager_sub_01158BC8(uint64_t a0);
     uint64_t sheetFsSkipRead(uint64_t a1);
     uint64_t sheetFsSectorAlignSkip();
     RetVF manager_sub_011601C8(uint32_t v0, uint64_t a0, uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t *xo = nullptr);
@@ -2587,7 +2577,6 @@
     uint32_t gameflowSetCaptionPause(uint64_t a0, uint64_t  io_h2, uint64_t & io_h5);
     uint64_t gamecore_sub_01352500(uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gamecore_sub_01352550(uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
-    uint64_t gamecore_sub_013525E0(uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gamecore_sub_013527A0(uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gStatGobjDispGflagSet(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gStatGobjDispGflagCls(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
@@ -2737,7 +2726,6 @@
     float iosGetScaleInverseVector_x7(S1828 a0, S1829 a1, uint64_t *xo = nullptr);
     uint32_t iosGetPacketPtrPath1_x7(uint64_t *xo = nullptr);
     uint64_t kernel_sub_001C1538_x7(uint64_t *xo = nullptr);
-    uint64_t sndSepStopTypeAll_x7(uint64_t a0, uint64_t *xo = nullptr);
     uint64_t Sg2CtrlEntryTickProcById_x7(uint64_t a0, uint32_t a1, uint64_t *xo = nullptr);
     uint64_t kernel_sub_001CDDE8_x7(uint64_t a0, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo = nullptr);
     uint64_t Sg2SlotFindSlotClass_x7(uint32_t a0, uint64_t a1, uint64_t *xo = nullptr);
@@ -2895,7 +2883,6 @@
     RetVF GetCollisionDBRegion(uint32_t a0, uint64_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo = nullptr);
     RetVF GetCollisionDynamicsProjectionFloatPosition(uint64_t a0, uint64_t a1, uint32_t a2, uint32_t sp, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h3);
     uint64_t SetClothSingleFixedChainLeafFixGeometryPointer(uint64_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
-    uint64_t seSopStageTypeAll(uint64_t *xo = nullptr);
     uint64_t sheetFsSetSpecialFs(uint64_t a0, uint64_t a1, uint64_t & io_h4, uint64_t *xo = nullptr);
     uint32_t get_main_type_camera_lws_animation(uint64_t *xo = nullptr);
     uint32_t get_interest_type_camera_lws_animation(uint64_t *xo = nullptr);
@@ -2903,7 +2890,6 @@
     uint64_t update_transform_matrix_set(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo = nullptr);
     uint64_t InitDamageLetter(uint64_t v0);
     uint64_t KickParticleGetResourceId(uint64_t v0, uint64_t w64_a0);
-    uint64_t seSetKeyOnOff(uint64_t v0, uint64_t w64_a0, uint64_t a1);
     uint64_t DebugDispTargetStatusForce(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5);
     uint64_t GAMEUTIL_is_player_obj(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     uint64_t GAMEUTIL_is_player_obj_standing_on_horse(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
@@ -2978,7 +2964,6 @@
     void constructor_motion_ik_interest(uint64_t a0, float f20, float f21, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo = nullptr);
     uint64_t begin_motion_ik_interest(uint64_t a0, float f20, float f21, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo = nullptr);
     uint64_t GetScriptClass(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo = nullptr);
-    uint64_t manager_sub_0110C7D0(uint64_t w64_v0, uint64_t w64_a0, uint64_t w64_a1);
     uint64_t SpriteMenuGetPartsParamByHashStr(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo = nullptr);
     uint64_t SpriteMenuGetPartsDefByHashStr(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo = nullptr);
     uint64_t SpriteMenuGetPartsDefValueByHashStr(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo = nullptr);

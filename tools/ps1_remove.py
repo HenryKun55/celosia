@@ -126,6 +126,31 @@ for p in texts:
         t = re.sub(r'(?:::)?lift_d1::(%s)\b(?!_0x)' % alt, sym, t)
     texts[p] = t
 
+# The retired bodies' thunks whose native is gone (a thunk and its table line carry the same name)
+stubs_p = OVR + '/z2_stubs.inc'
+orig[stubs_p] = open(stubs_p).read()
+natives = set(re.findall(r'^inline [^\n]*?\b(\w+)\(', texts[OVR + '/z2_native.inc'], flags=re.M))
+t, lost = orig[stubs_p], set()
+for m in re.finditer(r'^void t_(\w+)\(const R &r\) \{([^\n]*)\} // 0x[0-9a-f]+\n', t, flags=re.M):
+    called = [x for x in re.findall(r'\bz2::(\w+)\(', m.group(2)) if not re.match(r'S\d+$', x)]
+    if any(x not in natives for x in called):
+        lost.add(m.group(1))
+        t = t.replace(m.group(0), '')
+t = re.sub(r'^    \{0x[0-9a-f]+u, &t_(\w+)\},\n', lambda m: '' if m.group(1) in lost else m.group(0), t, flags=re.M)
+t = re.sub(r'(kStubCount = )(\d+)', lambda m: m.group(1) + str(int(m.group(2)) - len(lost)), t)
+texts[stubs_p] = t
+# ... and round Z3b's switch entries of natives that are gone
+kill_p = OVR + '/z3_kill.inc'
+def entry(m):
+    called = set(re.findall(r'= z2::(\w+)\(', m.group(0))) | set(re.findall(r'^\s+z2::(\w+)\(', m.group(0), flags=re.M))
+    if not called or called <= natives:
+        return m.group(0)
+    count['z3_kill.inc'] = count.get('z3_kill.inc', 0) + 1
+    return ''
+texts[kill_p] = re.sub(r'^[\w:]+ \w+\(PS2Runtime \*rt[^\n]*\)\n\{\n.*?\n\}\n\n?', entry, texts[kill_p], flags=re.M | re.S)
+if lost:
+    count['z2_stubs.inc'] = len(lost)
+
 dead_p = WT + '/game/runner_dead.txt'
 dead = open(dead_p).read()
 names = set(x.strip() for x in dead.split('\n'))

@@ -1017,31 +1017,6 @@ inline uint32_t isysDebugSetSubThreadSleepProtection(uint8_t *, [[maybe_unused]]
     return z2::isysDebugSetSubThreadSleepProtection(a0);
 }
 
-// sndSepSetDefaultParam (0x1cad30): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sndSepSetDefaultParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF sndSepSetDefaultParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::sndSepSetDefaultParam(z2::S2189{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// sndSepPauseAll (0x1cad90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sndSepPauseAll (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sndSepPauseAll(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::sndSepPauseAll(a0);
-}
-
-// sndSepPause (0x1cadb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sndSepPause (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t sndSepPause(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::sndSepPause(a0);
-}
-
-// sndSepCont (0x1cadd0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sndSepCont (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t sndSepCont(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::sndSepCont(a0);
-}
-
 // sndVabDelete (0x1caf88): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sndVabDelete (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t sndVabDelete(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -2862,18 +2837,6 @@ inline uint32_t adpcmSetPitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32
 inline uint32_t adpcmGamePause(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::adpcmGamePause(a0);
-}
-
-// seSetVol (0x11587a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::seSetVol (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void seSetVol(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    z2::seSetVol(z2::S6007{a0}, f12);
-}
-
-// manager_sub_01159008 (0x1159008): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_01159008 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t manager_sub_01159008(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::manager_sub_01159008(a0);
 }
 
 // seDelayPlay3DTest (0x11590b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::seDelayPlay3DTest (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
