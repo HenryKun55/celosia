@@ -444,15 +444,17 @@ public:
     void postEeEvent(EeEvent event);
 
     // Generated code's view of the EE scheduler (inline below the class).
-    // eeCheckpointDue: charge cycles; true when the code must return to the
-    // scheduler. callGuest: a JAL / JALR, run as a host call; false when the
-    // code must return. jumpGuest: a jump out of the function (J / JR to
+    // eeCheckpointDue: charge cycles; past the gate the scheduler does its work
+    // right there (events, interrupt handlers, a higher-priority thread on its
+    // own host stack: round CO1) and the code goes on: always false. callGuest:
+    // a JAL / JALR, run as a host call; false when the callee left for another
+    // place (a jump out of the call, a thread's end). jumpGuest: a jump out of the function (J / JR to
     // another function, a branch or fall-through past its end), run as a
     // nested host call when it can; the code returns after it either way.
     static constexpr uint32_t kEeDispatchCycles = 8u;
     EeClock m_eeClock;
-    // Below this host stack address, calls and jumps no longer nest: they
-    // return to the scheduler, which runs them from the bottom of the stack.
+    // Below this host stack address (of the running coroutine's stack: round CO1),
+    // calls and jumps no longer nest (counted: noteStackFloor).
     // With PS2X_DIRECT_DISPATCH=0 it is the top of the address space (every
     // call takes the slow path, which looks at m_directDispatch): one test
     // for both on the fast path (round 16).
@@ -466,8 +468,7 @@ public:
     // and guest memory accesses never get a pc store (CodeGenerator::
     // codeReadsPc), anything that reads it stores its own first.
     inline bool eeCheckpointDueAt(R5900Context *ctx, uint32_t pc, uint32_t cycles = 32u) noexcept;
-    bool eeCheckpointSlow() noexcept;
-    bool eeCheckpointSlowBody() noexcept; // decomp D6: eeCheckpointSlow's body
+    void eeCheckpointSlow() noexcept;
     inline RecompiledFunction guestFunctionAt(uint32_t target) const noexcept;
     inline bool hostStackDeep() const noexcept;
     inline bool callGuest(uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t returnPc,
@@ -502,6 +503,14 @@ public:
     // On: m_noCheckFloor = the host stack floor (NOCHK calls take their fast form above it); off: the top of the
     // address space (every NOCHK call takes the plain form: one compare, no flag load on either path).
     void setNoCheck(bool on) noexcept { m_noCheckFloor = on ? m_hostStackFloor : UINTPTR_MAX; }
+    // Another host stack runs the guest code from here on (a guest thread's, the script sub-threads').
+    void setHostStackFloor(uintptr_t floor) noexcept
+    {
+        m_hostStackFloor = floor;
+        if (m_noCheckFloor != UINTPTR_MAX)
+            m_noCheckFloor = floor;
+    }
+    void noteStackFloor(uint32_t target) noexcept; // a call / jump below the floor: "[co1]" line (EeScheduler.cpp)
     bool noCheckOn() const noexcept { return m_noCheckFloor != UINTPTR_MAX; }
     uintptr_t m_noCheckFloor = UINTPTR_MAX;
     inline bool callGuestKnown(RecompiledFunction fn, RecompiledFunction known, uint8_t *rdram, R5900Context *ctx, uint32_t target,
@@ -510,21 +519,7 @@ public:
     bool callGuestSlow(uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t returnPc,
                        uint32_t sourcePc, GuestBranchKind kind, const char *debugName);
     bool finishGuestCall(R5900Context *ctx, uint32_t entryPc, uint32_t returnPc, uint32_t jumpSerial);
-    // Round 52: host code that ran guest code and goes on after it calls this
-    // when the guest code came back: a thread switch made by returning
-    // (EeClock::transferred) goes on from here as the EeDispatcherTransfer
-    // exception, which takes this frame and the ones above it off the stack
-    // as before.
-    __attribute__((always_inline)) void checkTransfer() const
-    {
-        if (__builtin_expect(m_eeClock.transferred, 0))
-            rethrowTransfer();
-    }
-    [[noreturn]] static void rethrowTransfer();
-    // The same test for a hook with nothing guest-visible left to do: it
-    // returns instead (its callers test it in turn).
-    __attribute__((always_inline)) bool transferPending() const noexcept { return __builtin_expect(m_eeClock.transferred, 0); }
-    [[noreturn]] void eeWaitVSyncTicks(uint32_t ticks, uint32_t resumePc);
+    void eeWaitVSyncTicks(uint32_t ticks); // the calling guest thread waits that many VBlanks
 
     struct EeExitHandlerRegistration
     {
@@ -750,17 +745,19 @@ __attribute__((always_inline)) inline bool PS2Runtime::eeCheckpointDue(uint32_t 
     // A flagged checkpoint has the gate closed (EeScheduler::flagCheckpoint):
     // one compare (round 16; the pending flag was read here too). Round 17:
     // a 32-bit add and compare (EeClock::charge).
-    if (__builtin_expect(m_eeClock.charge(cycles), 1))
-        return false;
-    return eeCheckpointSlow();
+    if (__builtin_expect(!m_eeClock.charge(cycles), 0))
+        eeCheckpointSlow();
+    return false;
 }
 
 __attribute__((always_inline)) inline bool PS2Runtime::eeCheckpointDueAt(R5900Context *ctx, uint32_t pc, uint32_t cycles) noexcept
 {
-    if (__builtin_expect(m_eeClock.charge(cycles), 1))
-        return false;
-    ctx->pc = pc;
-    return eeCheckpointSlow();
+    if (__builtin_expect(!m_eeClock.charge(cycles), 0))
+    {
+        ctx->pc = pc; // (read by the profilers' thread dumps)
+        eeCheckpointSlow();
+    }
+    return false;
 }
 
 __attribute__((always_inline)) inline PS2Runtime::RecompiledFunction PS2Runtime::guestFunctionAt(uint32_t target) const noexcept
@@ -804,11 +801,10 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuestFnBody(Recompile
     // m_hostStackFloor holds !m_directDispatch too (callGuestSlow tells them apart).
     if (__builtin_expect(!fn || hostStackDeep(), 0))
         return callGuestSlow(rdram, ctx, target, returnPc, sourcePc, kind, debugName);
-    if (eeCheckpointDue(kEeDispatchCycles))
-        return false;
+    eeCheckpointDue(kEeDispatchCycles);
     const uint32_t jumpSerial = m_guestJumpSerial;
     fn(rdram, ctx, this);
-    if (__builtin_expect(ctx->pc == returnPc && !m_eeClock.unwinding, 1))
+    if (__builtin_expect(ctx->pc == returnPc, 1))
         return true;
     return finishGuestCall(ctx, target, returnPc, jumpSerial);
 }
@@ -829,14 +825,13 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuestKnownBody(Recomp
     ctx->pc = target;
     if (__builtin_expect(!fn || hostStackDeep(), 0))
         return callGuestSlow(rdram, ctx, target, returnPc, sourcePc, kind, debugName);
-    if (eeCheckpointDue(kEeDispatchCycles))
-        return false;
+    eeCheckpointDue(kEeDispatchCycles);
     const uint32_t jumpSerial = m_guestJumpSerial;
     if (__builtin_expect(fn == known, 1))
         known(rdram, ctx, this);
     else
         fn(rdram, ctx, this);
-    if (__builtin_expect(ctx->pc == returnPc && !m_eeClock.unwinding, 1))
+    if (__builtin_expect(ctx->pc == returnPc, 1))
         return true;
     return finishGuestCall(ctx, target, returnPc, jumpSerial);
 }
@@ -864,7 +859,7 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuestKnownNoCheck(Rec
     (void)m_eeClock.charge(kEeDispatchCycles);
     const uint32_t jumpSerial = m_guestJumpSerial;
     known(rdram, ctx, this);
-    if (__builtin_expect(ctx->pc == returnPc && !m_eeClock.unwinding, 1))
+    if (__builtin_expect(ctx->pc == returnPc, 1))
         return true;
     return noCheckFinish(ctx, target, returnPc, jumpSerial);
 }
@@ -894,8 +889,7 @@ __attribute__((always_inline)) inline void PS2Runtime::jumpGuestFnBody(Recompile
         jumpGuestSlow(fn, rdram, ctx); // no function, PS2X_DIRECT_DISPATCH=0, the stack's floor, or the worker's shell
         return;
     }
-    if (eeCheckpointDue(kEeDispatchCycles))
-        return;
+    eeCheckpointDue(kEeDispatchCycles);
     fn(rdram, ctx, this);
 }
 

@@ -190,7 +190,6 @@ namespace w3
                     const sotc_p2::Scope s(id);
                     next(rdram, ctx, runtime);
                 }
-                runtime->checkTransfer();
             }
         }
 
@@ -322,7 +321,6 @@ namespace w3
                 const ZoneIf z(0x6100u); // round X2: the wake's own samples (SOTC_X2_ZONE)
                 fn(rdram, ctx, runtime);
             }
-            runtime->checkTransfer(); // a thread switch below: off the stack (round 52)
             if (__builtin_expect(ctx->pc != ra || GPR_U32(ctx, 29) != sp, 1))
             {
                 ++g_st.runs;

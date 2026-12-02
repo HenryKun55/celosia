@@ -9,20 +9,27 @@
 // stack (f0-f31 words, the GPRs' 128 bits but at / k0 / k1 / gp / sp / ra,
 // hi / lo / sa / hi1 / lo1), its sp to 0x270bb8; the record's stack (+0x10)
 // and resume address (+4) to 0x270bbc / 0x270bc8; the sub-thread's
-// registers come back from its frame and it is called at its resume
-// address. When the sub-thread sleeps, the sleep saves its registers the
-// same way, loads the caller's, records the resume address and the stack in
-// the record and returns to the wake's caller (the recompiled code unwinds
-// through the nested call: callGuest returns false). A sub-thread that
-// returns instead goes on at 0x1c9e28 (the recompiled code: it marks the end
-// and switches back).
+// registers come back from its frame and it goes on at its resume address.
+// When the sub-thread sleeps, the sleep saves its registers the same way,
+// loads the caller's, records the resume address and the stack in the record
+// and the wake returns to its caller. A sub-thread that returns instead has
+// ended (0x1c9e28): marked, then the same switch back.
+//
+// Round CO1 (docs/decomp_co1.md): the sub-threads are host coroutines too. One
+// host stack for all of them (only one runs at a time: the game keeps one
+// waker, 0x270bb8): a sleep switches back to the waker's stack and the
+// sleeping frames (the script body, the frame end: 1-2 KB) are copied out; the
+// next wake puts them back at the same addresses and the sleep returns. So a
+// script function that ends its frame is a plain call that returns a frame
+// later; nothing is entered at a label. The guest frames above are still
+// written: the game reads them (a new sub-thread's first frame, its ra).
 //
 // Natively: the same bytes in the same frames, the same registers as the
 // recompiled code leaves them (the save uses v0 as its scratch; both loads
-// give f5..f8 the word saved for f4, as the game's code does). Frames
-// outside plain RAM go to the recompiled code.
+// give f5..f8 the word saved for f4, as the game's code does).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
+#include "runtime/host_co.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -31,6 +38,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <unordered_map>
+#include <vector>
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
 #include <arm_neon.h>
 #endif
@@ -42,6 +51,8 @@ namespace decomp_subthread
     constexpr uint32_t kWake = 0x001C9A40u, kSleep = 0x001C9E4Cu;
     constexpr uint32_t kMainSp = 0x00270BB8u, kSubSp = 0x00270BBCu, kEnded = 0x00270BC0u, kResume = 0x00270BC8u;
     constexpr uint32_t kFrame = 0x2C0u;
+    constexpr uint32_t kEnd = 0x001C9E28u;  // the return address of a sub-thread's first function
+    constexpr uint32_t kJump = 0x001C9E0Cu; // isysJumpSubThread's target: start again at *0x270bc8 on the stack it set
 
     __attribute__((always_inline)) inline bool plain(uint32_t a, uint32_t size)
     {
@@ -280,6 +291,151 @@ namespace decomp_subthread
         return n;
     }
 
+    // ---- the host side ---------------------------------------------------------------------------------------------
+    namespace host
+    {
+        constexpr size_t kStack = 256u * 1024u, kReserve = 64u * 1024u; // the stack; below the floor, the host code under the deepest guest call
+        struct Jump final // isysJumpSubThread: the sub-thread's frames come off its stack, then it starts again
+        {
+        };
+        // A sleeping sub-thread: its host frames, and the resume address and stack its record has.
+        struct Frames
+        {
+            uint32_t pc = 0, sp = 0;
+            uintptr_t hostSp = 0;
+            std::vector<uint8_t> bytes;
+        };
+        host_co::Stack g_stack;
+        std::unordered_map<uint32_t, Frames> g_sleeping; // by record
+        uintptr_t g_waker = 0, g_sub = 0;                // the two stack pointers of the switch
+        bool g_running = false, g_ended = false;
+        uint32_t g_record = 0;
+        uint8_t *g_rdram = nullptr;
+        R5900Context *g_ctx = nullptr;
+        PS2Runtime *g_runtime = nullptr;
+        uint64_t g_starts = 0, g_wakes = 0, g_jumps = 0, g_labels = 0;
+        size_t g_bytesMax = 0;
+
+        [[noreturn]] void stop(const char *what, uint32_t a, uint32_t b)
+        {
+            std::fprintf(stderr, "[co1] sub-thread: %s (%08x %08x): stop\n", what, a, b);
+            std::fflush(stderr);
+            std::abort();
+        }
+
+        void toWaker(uint8_t *rdram, R5900Context *ctx);
+
+        // The sub-thread's first frame: its body from pc until it returns to 0x1c9e28.
+        void entry(void *)
+        {
+            for (;;)
+            {
+                try
+                {
+                    while (g_ctx->pc != kEnd)
+                    {
+                        const uint32_t pc = g_ctx->pc;
+                        const PS2Runtime::RecompiledFunction fn = g_runtime->guestFunctionAt(pc);
+                        (fn ? fn : g_runtime->lookupFunction(pc))(g_rdram, g_ctx, g_runtime);
+                        if (g_ctx->pc != kEnd && ((++g_labels & (g_labels - 1u)) == 0u))
+                            std::fprintf(stderr, "[co1] %llu guest jumps out of a call in a sub-thread (%08x went on at %08x)\n", (unsigned long long)g_labels, pc,
+                                         g_ctx->pc);
+                    }
+                    break;
+                }
+                catch (const Jump &)
+                {
+                    ++g_jumps;
+                }
+                catch (const std::exception &e)
+                {
+                    std::fprintf(stderr, "[co1] sub-thread: %s\n", e.what());
+                    stop("an exception", g_ctx->pc, g_record);
+                }
+            }
+            Ram{g_rdram}.put32(kEnded, 1u);
+            toWaker(g_rdram, g_ctx);
+            g_ended = true;
+            host_co::ps2HostCoSwitch(&g_sub, g_waker);
+            std::abort();
+        }
+
+        // Sub-threads whose objects are gone leave their frames behind: the ones whose record no longer names them go.
+        void sweep(const Ram &ram)
+        {
+            for (auto it = g_sleeping.begin(); it != g_sleeping.end();)
+            {
+                const uint32_t r = it->first;
+                const bool same = ram.u32(r + 4u) == it->second.pc && ram.u32(r + 0x10u) == it->second.sp && ram.u32(r + 0x1Cu) == 0u;
+                it = same ? std::next(it) : g_sleeping.erase(it);
+            }
+        }
+
+        // On the waker's stack, the sub-thread's registers in ctx: run it (from where it slept, or from pc) until it sleeps or ends.
+        void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t record, uint32_t sp)
+        {
+            if (g_running)
+                stop("woken by another sub-thread", record, g_record);
+            if (!g_stack.base && !g_stack.allocate(kStack))
+                stop("no memory for the host stack", 0u, 0u);
+            g_rdram = rdram;
+            g_ctx = ctx;
+            g_runtime = runtime;
+            g_record = record;
+            g_running = true;
+            g_ended = false;
+            ++g_wakes;
+            uint8_t *const top = g_stack.top();
+            Frames *f = nullptr;
+            if (const auto it = g_sleeping.find(record); it != g_sleeping.end())
+                f = &it->second;
+            if (f && f->pc == ctx->pc && f->sp == sp)
+            {
+                std::memcpy(reinterpret_cast<void *>(f->hostSp), f->bytes.data(), f->bytes.size());
+                g_sub = f->hostSp;
+            }
+            else
+            {
+                ++g_starts;
+                g_sub = host_co::make(top, &entry, nullptr);
+            }
+            const uintptr_t floor = runtime->m_hostStackFloor;
+            runtime->setHostStackFloor(floor != UINTPTR_MAX ? reinterpret_cast<uintptr_t>(g_stack.base) + kReserve : UINTPTR_MAX);
+            host_co::ps2HostCoSwitch(&g_waker, g_sub);
+            runtime->setHostStackFloor(floor);
+            g_running = false;
+            if (!g_stack.intact())
+                stop("the host stack overflowed", record, ctx->pc);
+            if (g_ended)
+            {
+                g_sleeping.erase(record);
+                return;
+            }
+            if (!f)
+            {
+                if (g_sleeping.size() >= 512u && (g_sleeping.size() & 63u) == 0u)
+                    sweep(Ram{rdram});
+                f = &g_sleeping[record];
+            }
+            const Ram ram{rdram};
+            f->pc = ram.u32(record + 4u);
+            f->sp = ram.u32(record + 0x10u);
+            f->hostSp = g_sub;
+            const size_t bytes = reinterpret_cast<uintptr_t>(top) - g_sub;
+            if (bytes > g_bytesMax)
+                g_bytesMax = bytes;
+            f->bytes.assign(reinterpret_cast<const uint8_t *>(g_sub), reinterpret_cast<const uint8_t *>(top));
+        }
+    }
+
+    int report(char *out, size_t size)
+    {
+        return std::snprintf(out, size, " | sub-threads: asleep %u (largest %u bytes) starts %llu wakes %llu jumps %llu labels %llu, stack %u/%u KB", (unsigned)host::g_sleeping.size(),
+                             (unsigned)host::g_bytesMax, (unsigned long long)host::g_starts, (unsigned long long)host::g_wakes, (unsigned long long)host::g_jumps,
+                             (unsigned long long)host::g_labels, host::g_stack.base ? (unsigned)((host::g_stack.deepest() + 1023u) / 1024u) : 0u,
+                             (unsigned)(host::g_stack.size / 1024u));
+    }
+
     void wake(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (__builtin_expect(stat139::on(), 0))
@@ -305,10 +461,7 @@ namespace decomp_subthread
         const uint32_t sub = known && plain(record, 0x20u) ? ram.u32(record + 0x10u) : 0u;
         if (!known || !plain(record, 0x20u) || (sp1 & 0xFu) != 0u || !plain(sp1 - kFrame, kFrame + 0x10u) || (sub & 0xFu) != 0u ||
             !plain(sub, kFrame))
-        {
-            ctx->pc = kWake;
-            return sotc_decomp::recompiled(kWake)(rdram, ctx, runtime);
-        }
+            host::stop("a record or stack outside RAM", a0, record);
 
         // Round 134 (pf134): the sub-thread's frame (22 lines of 32 bytes, its ra at +0x270 among them) asked
         // for before the caller's registers are saved: on the console each sub-thread's frame is cold (one
@@ -369,43 +522,21 @@ namespace decomp_subthread
 
         // jalr *0x270bc8, ra = 0x1c9e28
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(ram.u32(kResume)));
-        const uint32_t target = GPR_U32(ctx, 2);
-        SET_GPR_U32(ctx, 31, 0x001C9E28u);
-        ctx->pc = target;
-        if (!runtime->callGuest(rdram, ctx, target, 0x001C9E28u, 0x001C9E20u, PS2Runtime::GuestBranchKind::IndirectCall, "JALR"))
-            return;
-        // The sub-thread returned: the recompiled code marks it ended and switches back.
-        ctx->pc = 0x001C9E28u;
-        sotc_decomp::recompiled(kWake)(rdram, ctx, runtime);
+        ctx->pc = GPR_U32(ctx, 2);
+        SET_GPR_U32(ctx, 31, kEnd);
+        host::run(rdram, ctx, runtime, record, subSp); // back with the caller's registers, pc on its return address
     }
 
-    void sleep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    // The switch back: the waker's registers from its frame (0x270bb8), the record's resume address (ra), stack and end flag.
+    void host::toWaker(uint8_t *rdram, R5900Context *ctx)
     {
-        if (__builtin_expect(stat139::on(), 0))
-            ++g_sleeps;
         const Ram ram{rdram};
-        const uint32_t sp0 = GPR_U32(ctx, 29), frame = sp0 - kFrame, main = ram.u32(kMainSp);
-        if ((frame & 0xFu) != 0u || !plain(frame, kFrame) || (main & 0xFu) != 0u || !plain(main, kFrame + 0x10u))
-        {
-            ctx->pc = kSleep;
-            return sotc_decomp::recompiled(kSleep)(rdram, ctx, runtime);
-        }
-        // Round 134 (pf134): the waker's frame (loaded below) asked for before the save.
-        const bool lean = sotc_decomp::sub139On();
-        if (lean && sotc_decomp::pf134On())
-            prefetchLean(ram.p(main), true);
-        else if (sotc_decomp::pf134On())
-            prefetchFrame(ram.p(main));
-        SET_GPR_U32(ctx, 29, frame);
-        if (lean)
-            saveLean(ram, ctx, frame, false);
-        else
-            save(ram, ctx, frame);
-        ram.put32(kSubSp, frame);
+        const uint32_t m = ram.u32(kMainSp);
+        if ((m & 0xFu) != 0u || !plain(m, kFrame + 0x10u))
+            stop("the waker's stack is outside RAM", m, g_record);
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(kMainSp));
-        SET_GPR_S32(ctx, 29, static_cast<int32_t>(ram.u32(kMainSp)));
-        const uint32_t m = GPR_U32(ctx, 29);
-        if (lean)
+        SET_GPR_S32(ctx, 29, static_cast<int32_t>(m));
+        if (sotc_decomp::sub139On())
             loadLean(ram, ctx, m, true);
         else
             load(ram, ctx, m);
@@ -423,7 +554,49 @@ namespace decomp_subthread
         SET_GPR_U32(ctx, 29, sp1 + 0x10u);
         returnTo(ctx);
     }
+
+    void sleep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
+    {
+        if (__builtin_expect(stat139::on(), 0))
+            ++g_sleeps;
+        if (!host::g_running)
+            host::stop("a sleep outside a sub-thread", GPR_U32(ctx, 31), GPR_U32(ctx, 29));
+        const Ram ram{rdram};
+        const uint32_t frame = GPR_U32(ctx, 29) - kFrame;
+        if ((frame & 0xFu) != 0u || !plain(frame, kFrame))
+            host::stop("its stack is outside RAM", frame, host::g_record);
+        // Round 134 (pf134): the waker's frame (loaded below) asked for before the save.
+        const bool lean = sotc_decomp::sub139On();
+        if (const uint32_t main = ram.u32(kMainSp); plain(main, kFrame))
+        {
+            if (lean && sotc_decomp::pf134On())
+                prefetchLean(ram.p(main), true);
+            else if (sotc_decomp::pf134On())
+                prefetchFrame(ram.p(main));
+        }
+        SET_GPR_U32(ctx, 29, frame);
+        if (lean)
+            saveLean(ram, ctx, frame, false);
+        else
+            save(ram, ctx, frame);
+        ram.put32(kSubSp, frame);
+        host::toWaker(rdram, ctx);
+        host_co::ps2HostCoSwitch(&host::g_sub, host::g_waker);
+        // Awake again: the wake loaded the registers; pc is on this call's return address.
+    }
+
+    // isysJumpSubThread (0x1ca3c8) jumps here with the sub-thread's stack and a0 set: its body starts again at *0x270bc8.
+    void jump(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
+    {
+        if (!host::g_running)
+            host::stop("a jump outside a sub-thread", GPR_U32(ctx, 31), GPR_U32(ctx, 29));
+        SET_GPR_S32(ctx, 2, static_cast<int32_t>(Ram{rdram}.u32(kResume)));
+        ctx->pc = GPR_U32(ctx, 2);
+        SET_GPR_U32(ctx, 31, kEnd);
+        throw host::Jump{};
+    }
 }
 
 SOTC_DECOMP_SWITCH_FUNCTION(0x001C9A40u, isysWakeupSubThread, decomp_subthread::wake);
 SOTC_DECOMP_SWITCH_ONCE_FUNCTION(0x001C9E4Cu, isysSleepSubThread, decomp_subthread::sleep);
+SOTC_DECOMP_RESUME(0x001C9E0Cu, isysWakeupSubThread, re0c, decomp_subthread::jump);

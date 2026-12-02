@@ -86,7 +86,7 @@ L_10c6cb0:
                 const bool c = (int64_t)s0 != 0;
                 (a2 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 6, a2); ctx->pc = 0x10C6CB0u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU64(ctx, 19); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); df_s2 = false; df_sp = false; }
+                    runtime->eeCheckpointDue();
                     goto L_10c6cb0;
                 }
             }

@@ -586,8 +586,8 @@ namespace sotc_replay
                 return g_cdReadOriginal(rdram, ctx, runtime);
             const int thread = currentThread();
             ThreadReads &r = g_reads[thread];
-            if (g_mode == kReplay && !g_gateOff && r.issued < r.issueTick.size() && r.issueTick[r.issued] > frameKey() && g_tick > 1u)
-                runtime->eeWaitVSyncTicks(1u, kCdRead);
+            while (g_mode == kReplay && !g_gateOff && r.issued < r.issueTick.size() && r.issueTick[r.issued] > frameKey() && g_tick > 1u)
+                runtime->eeWaitVSyncTicks(1u);
             ++r.issued;
             if (g_mode == kRecord)
                 std::fprintf(g_out, "C %llu %d %llu %llu\n", (unsigned long long)running(), thread, (unsigned long long)r.issued, (unsigned long long)g_releasesInTick);
@@ -603,7 +603,7 @@ namespace sotc_replay
             if (g_mode == kReplay && !g_gateOff)
             {
                 const ThreadReads &r = g_reads[thread];
-                if (r.issued > r.observed && r.issued - 1u < r.observeTick.size() && r.observeTick[r.issued - 1u] > frameKey() && g_tick > 1u)
+                while (r.issued > r.observed && r.issued - 1u < r.observeTick.size() && r.observeTick[r.issued - 1u] > frameKey() && g_tick > 1u)
                 {
                     if (GPR_U32(ctx, 4) & 1u)
                     {
@@ -611,7 +611,7 @@ namespace sotc_replay
                         ctx->pc = GPR_U32(ctx, 31);
                         return;
                     }
-                    runtime->eeWaitVSyncTicks(1u, kCdSync);
+                    runtime->eeWaitVSyncTicks(1u);
                 }
             }
             g_cdSyncOriginal(rdram, ctx, runtime);
@@ -657,12 +657,6 @@ namespace sotc_replay
                 return g_flushOriginal(rdram, ctx, runtime); // a continuation (see tickHook)
             g_ram = rdram;
             g_flushOriginal(rdram, ctx, runtime);
-            if (runtime->transferPending())
-            {
-                std::fprintf(stderr, "[replay] flush %llu switched threads: the pad state of that frame is the run's own\n", (unsigned long long)g_flush);
-                ++g_flush;
-                return;
-            }
             if (g_mode == kRecord)
             {
                 std::fprintf(g_out, "P %llu %llu", (unsigned long long)g_flush, (unsigned long long)running());

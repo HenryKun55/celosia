@@ -4413,7 +4413,6 @@ namespace decomp_collision
                     const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
                     ctx->pc = kDirectDoubleSide;
                     sotc_decomp::recompiled(kDirectDoubleSide)(rdram, ctx, runtime);
-                    runtime->checkTransfer();
                     if (ctx->pc != ra || GPR_U32(ctx, 29) != sp)
                         sotc_decomp::finishGuestCall(rdram, ctx, runtime, ra, sp);
                 });
@@ -6058,7 +6057,7 @@ namespace decomp_finderwalk
                 SET_GPR_U32(ctx, 31, site + 8u);
                 SET_GPR_U32(ctx, 29, sp);
                 ctx->pc = callback;
-                { fn(rdram, ctx, runtime); runtime->checkTransfer(); }
+                fn(rdram, ctx, runtime);
             }
             else
                 decomp_collision::guestCall(rdram, ctx, runtime, callback, site + 8u, sp);
@@ -7361,7 +7360,6 @@ namespace decomp_finderwalk
                 SET_GPR_U32(ctx, 29, sp);
                 ctx->pc = callback;
                 fn(rdram, ctx, runtime);
-                runtime->checkTransfer();
             }
             else
                 decomp_collision::guestCall(rdram, ctx, runtime, callback, site + 8u, sp);
@@ -9323,7 +9321,6 @@ namespace decomp_collision
             SET_GPR_U32(ctx, 29, sp);
             ctx->pc = kFlushWork;
             flushWorkD1(rdram, ctx, runtime);
-            runtime->checkTransfer();
             if (__builtin_expect(ctx->pc != ra || GPR_U32(ctx, 29) != sp, 0))
                 sotc_decomp::finishGuestCall(rdram, ctx, runtime, ra, sp);
             return;

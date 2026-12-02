@@ -94,8 +94,6 @@ namespace
         const uint64_t n = g_tracedCount[Slot].fetch_add(1, std::memory_order_relaxed) + 1;
         const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), ra = GPR_U32(ctx, 31);
         g_tracedOriginal[Slot](rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return;
         static const uint64_t every = ps2_diag::env("SOTC_TRACE_EVERY") ? std::strtoull(ps2_diag::env("SOTC_TRACE_EVERY"), nullptr, 0) : 1000;
         if (n <= 3 || n % every == 0)
         {
@@ -249,8 +247,6 @@ namespace
     void getCameraContextHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         g_getCameraOriginal(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         g_lastCameraContext = GPR_U32(ctx, 2);
     }
 
@@ -291,7 +287,7 @@ namespace
             g_modelDumpState = 2;
         }
         const uint32_t instance = GPR_U32(ctx, 4), matrix = GPR_U32(ctx, 5);
-        { g_modelDispOriginal(rdram, ctx, runtime); runtime->checkTransfer(); }
+        g_modelDispOriginal(rdram, ctx, runtime);
         if (g_modelDumpState == 1 && frame == at + 1u)
         {
             const uint32_t header = word(word(instance) + 0x20u);
@@ -311,8 +307,6 @@ namespace
     {
         const uint32_t arg = GPR_U32(ctx, 4);
         (*Original)(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return;
         static const uint64_t at = std::strtoull(ps2_diag::env("SOTC_MODEL_DUMP"), nullptr, 10);
         if (g_modelDumpState == 1 && ps2_stats::vif1Chains.load(std::memory_order_relaxed) == at + 1u)
         {
@@ -341,8 +335,6 @@ namespace
             std::fprintf(stderr, "[spritepkt] begin obj=0x%08x\n", obj);
         }
         g_spriteDrawSprite(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         if (logWrites)
         {
             g_ps2LogAllWrites = false;
@@ -381,8 +373,6 @@ namespace
         const bool idlePoll = GPR_U32(ctx, 4) == kIdleQueue && GPR_U32(ctx, 6) == 0u;
         g_idlePolls += idlePoll ? 1u : 0u;
         g_iosRecvMsg(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         if (idlePoll)
         {
             // Round N5b (n5sched): a ready thread of the idle thread's priority gets its turn first.
@@ -584,8 +574,8 @@ namespace
             if (!on)
                 return false;
             EeScheduler &scheduler = runtime->eeScheduler();
-            // The sender: the game thread (endFrame records it each frame, s17iop::apply).
-            const GuestThread *game = g_ps2xS17Home > 0 ? scheduler.thread(g_ps2xS17Home) : nullptr;
+            // The sender: the game thread (endFrame records it each frame).
+            const GuestThread *game = scheduler.gameThread() > 0 ? scheduler.thread(scheduler.gameThread()) : nullptr;
             const bool lower = game && scheduler.hasReadyBetween(game->currentPriority + 1, kIdlePriority - 1);
             const double now = cap20::wallNow();
             if (!lower || (g_holding && now - g_holdStart >= cap20::kVBlank))
@@ -763,11 +753,9 @@ namespace
     void heapHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6), ra = GPR_U32(ctx, 31);
-        if (Kind == 0 && !g_gamecoreEntered && ra == 0x001C8828u && !g_gamecoreImageAllocated)
-            runtime->eeWaitVSyncTicks(1u, 0x001AFFD8u); // the letter post: after GAMECORE's image
+        while (Kind == 0 && !g_gamecoreEntered && ra == 0x001C8828u && !g_gamecoreImageAllocated)
+            runtime->eeWaitVSyncTicks(1u); // the letter post: after GAMECORE's image
         (Kind == 0 ? g_mallocAlign : Kind == 1 ? g_mallocNoCheck : g_free)(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         if (Kind == 0 && ra == 0x001B5558u && a1 == 0x0020AEA8u)
             g_gamecoreImageAllocated = true;
         static const bool log = ps2_diag::env("SOTC_LOG_MALLOC") != nullptr;
@@ -811,8 +799,6 @@ namespace
         void initIntrSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             g_initIntr(rdram, ctx, runtime);
-            if (runtime->transferPending())
-                return; // a thread switch below (round 52): nothing more here
             runtime->memory().hostStopEeTimer(0);
             runtime->memory().hostStopEeTimer(1);
         }

@@ -460,7 +460,7 @@ namespace ps2_syscalls
             stat139Call.kind = 0;
         if (stat139::rpc139() && sg2Fast(rdram, ctx, runtime))
             return;
-        std::lock_guard<std::recursive_mutex> rpcCallLock(g_sif_call_rpc_mutex);
+        std::unique_lock<std::recursive_mutex> rpcCallLock(g_sif_call_rpc_mutex);
 
         const uint32_t clientPtr = getRegU32(ctx, 4);
         const uint32_t rpcNum = getRegU32(ctx, 5);
@@ -810,6 +810,7 @@ namespace ps2_syscalls
             runtime->eeScheduler().invokeCurrent(std::move(callback));
         };
 
+        rpcCallLock.unlock(); // (the guest's server function and end function run, and may wait, without it)
         if (serverDispatched)
         {
             GuestInvocation invocation{};
@@ -827,6 +828,7 @@ namespace ps2_syscalls
                 finishCall(&completed, parent);
             };
             runtime->eeScheduler().invokeCurrent(std::move(invocation));
+            return;
         }
         finishCall(nullptr, *ctx);
     }

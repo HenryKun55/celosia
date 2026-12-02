@@ -934,8 +934,7 @@ namespace ps2_stubs
                     setReturnS32(ctx, 1);
                     return;
                 }
-                // Blocks this guest thread (does not return); the worker's
-                // ExternalWake readies it, and the data is copied then.
+                // Blocks this guest thread; the worker's ExternalWake readies it, and the data is copied then.
                 if (runtime)
                     runtime->eeScheduler().waitExternal(EeWaitReason::External, cd_async::kCdReadWaitType, cd_async::token(),
                                                         [](R5900Context &resumed)

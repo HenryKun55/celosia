@@ -39,6 +39,11 @@ RT = [WT + '/PS2Recomp/ps2xRuntime/src', WT + '/PS2Recomp/ps2xRuntime/include']
 OUT = os.path.abspath(ARGS.out)
 sys.path.insert(0, WT + '/tools')
 from t2_markers import COLS, strip_comments  # noqa: E402
+from co1_twins import cross_labels  # noqa: E402
+
+# Round CO1: with the guest threads and the script sub-threads as coroutines nothing is resumed at a label; the labels that
+# still matter are the ones another function's own jump enters.
+CROSS = cross_labels(RUN)
 
 # Files another round is editing right now (flag holders there). Round Z3a emptied the list (X1's busy files are done).
 BUSY = re.compile(r'(?!)')
@@ -314,7 +319,7 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
         kind = 'none'
     hookfiles = sorted(named.get(A, set()) - {os.path.basename(x[3].split(':')[0]) for x in N})
     # mid slots overwritten by a holder (RESUME registrars at labels, a native / lift registered at a label)
-    mids_kept = [x for x in mids if not natives.get(x) and not [y for y in lifts.get(x, []) if y[0] == 'lift'] and x not in prehook]
+    mids_kept = [x for x in mids if x in CROSS.get(s, ()) and not natives.get(x) and not [y for y in lifts.get(x, []) if y[0] == 'lift'] and x not in prehook]
     callable_refs = [r for r in refs.get(s, []) if r[0] in ('call', 'pointer', 'other')]
     compare_refs = [r for r in refs.get(s, []) if r[0] not in ('call', 'pointer', 'other')]
     reasons = []
@@ -349,7 +354,7 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
         else:
             verdict = 'LIVE' if kind in ('typed-adapter', 'hook') else 'UNSURE'
             reasons.append('%d mid-function slots keep it (resume by pc / jumps to labels)' % len(mids_kept))
-    if verdict is None and kind == 'typed-adapter':
+    if verdict is None and kind == 'typed-adapter' and callable_refs:
         verdict = 'LIVE'
         reasons.append('adapter %s falls back to ::%s when A*_GO()/HOLDS fail (NOCHK floor, deep stack, switch off)' % (AD_[3], s))
     if verdict is None and kind == 'native':
