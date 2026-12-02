@@ -382,9 +382,14 @@ namespace k1
 // (SOTC_K3_WIDE=1: cores 1-3). Without core 3 (Vita3K, no module answer, an older resident K2, a failed test) every
 // thread keeps today's cores. The resume watcher (raylib_vita.cpp) calls ps2x_k3_watch every 250 ms: it places itself,
 // registers the exit release and prints the "[k3]" line (each thread's mask from sceKernelGetThreadCpuAffinityMask).
+// Round K4 (docs/decomp_k4.md): K3's placement on by default (SOTC_K3=0: off), without our kernel module: the player's
+// CapUnlocker plugin makes 0x80000 legal for every app, so boot only runs the test thread on core 3. It ran: core 3 is
+// used. Refused (no CapUnlocker, Vita3K): K3 is off and every thread keeps today's cores. C1's hook is tried only with
+// SOTC_C1CORE3 set.
 namespace k3
 {
     bool g_want = false;
+    bool g_tried = false; // round K4: the direct test was run at boot
     volatile unsigned long long g_frame = 0; // the game's frame (ps2x_m1_pmu_tick, written only while g_want)
 }
 namespace c1
@@ -394,20 +399,18 @@ namespace c1
     int g_bridge = 1, g_bridgeStatus = -1, g_rc = 1, g_offRc = 1; // g_bridge 1: not tried (K2 off)
     int g_testCreate = 1, g_testStart = 1, g_testEnd = 1, g_testRan = 0, g_testMask = 0;
     bool g_core3 = false;
+    bool g_direct = false; // round K4: core 3 without C1's hook (CapUnlocker)
     K2C1Bridge g_br;
     K2Core3 g_res, g_off;
     volatile int g_ran = 0;
     void read()
     {
-        k3::g_want = bootenv::on("SOTC_K3="); // round K3: core 3 for the misc threads needs C1's hook
         char v[16];
+        k3::g_want = !(bootenv::get("SOTC_K3=", v, sizeof(v)) && v[0] == '0'); // round K4: on unless SOTC_K3=0
         if (!bootenv::get("SOTC_C1CORE3=", v, sizeof(v)) || !v[0] || v[0] == '0')
-        {
-            g_want = k3::g_want;
             return;
-        }
         g_want = true;
-        g_probe = v[0] == 'p' && !k3::g_want;
+        g_probe = v[0] == 'p';
         char e[24];
         if (!ps2_diag::kRelease && bootenv::get("SOTC_C1CORE3_EXPECT=", e, sizeof(e)))
         {
@@ -422,21 +425,12 @@ namespace c1
         g_ran = 1;
         return 0;
     }
-    void boot()
+    // A thread on core 3 alone, created, started and waited for (0.5 s at most): core 3 is ours when it ran.
+    bool testThread()
     {
-        if (!g_want)
-            return;
-        std::memset(&g_br, 0, sizeof(g_br));
-        std::memset(&g_res, 0, sizeof(g_res));
-        std::memset(&g_off, 0, sizeof(g_off));
-        K2C1Bridge *bp = &g_br;
-        g_bridge = sceKernelLoadStartModule("app0:module/celosia_c1u.suprx", sizeof(bp), &bp, 0, nullptr, &g_bridgeStatus);
-        if (g_bridge < 0 || g_br.magic != K2C1_MAGIC || g_br.version != K2C1_VERSION || !g_br.core3)
-            return;
-        g_rc = g_br.core3(g_probe ? K2_C3_PROBE : K2_C3_ON, g_expect, &g_res);
-        if (g_probe || g_rc < 0 || g_res.hook_uid < 0)
-            return;
-        // The test: a thread on core 3 alone, created, started and waited for.
+        g_ran = 0;
+        g_testStart = g_testEnd = 1;
+        g_testRan = g_testMask = 0;
         const SceUID t = sceKernelCreateThread("celosia_c1_core3", testEntry, 0x10000100, 0x1000, 0, 0x80000, nullptr);
         g_testCreate = t;
         if (t >= 0)
@@ -454,9 +448,43 @@ namespace c1
             if (g_testEnd >= 0 || g_testStart < 0)
                 sceKernelDeleteThread(t); // (one that never ended is left alone)
         }
-        g_core3 = t >= 0 && g_testStart >= 0 && g_testEnd >= 0 && g_testRan;
+        return t >= 0 && g_testStart >= 0 && g_testEnd >= 0 && g_testRan;
+    }
+    // Round K4: before and without the K2 module.
+    int g_direct4[5] = {1, 1, 1, 0, 0}; // the direct test's create, start, end, ran, mask (the log)
+    void direct()
+    {
+        if (!k3::g_want || g_probe)
+            return;
+        g_direct = g_core3 = testThread();
+        g_direct4[0] = g_testCreate, g_direct4[1] = g_testStart, g_direct4[2] = g_testEnd, g_direct4[3] = g_testRan, g_direct4[4] = g_testMask;
+        if (g_direct)
+            g_want = false; // no hook needed
+    }
+    void boot()
+    {
+        if (!g_want)
+            return;
+        std::memset(&g_br, 0, sizeof(g_br));
+        std::memset(&g_res, 0, sizeof(g_res));
+        std::memset(&g_off, 0, sizeof(g_off));
+        K2C1Bridge *bp = &g_br;
+        g_bridge = sceKernelLoadStartModule("app0:module/celosia_c1u.suprx", sizeof(bp), &bp, 0, nullptr, &g_bridgeStatus);
+        if (g_bridge < 0 || g_br.magic != K2C1_MAGIC || g_br.version != K2C1_VERSION || !g_br.core3)
+            return;
+        g_rc = g_br.core3(g_probe ? K2_C3_PROBE : K2_C3_ON, g_expect, &g_res);
+        if (g_probe || g_rc < 0 || g_res.hook_uid < 0)
+            return;
+        g_core3 = testThread();
         if (!g_core3)
             g_offRc = g_br.core3(K2_C3_OFF, 0, &g_off);
+    }
+    void log4() // round K4: one line at boot, whatever the test said
+    {
+        if (k3::g_tried)
+            std::fprintf(stderr, "[k4] core 3: test thread 0x%08x mask 0x%x start 0x%08x end 0x%08x ran %d: %s\n", static_cast<unsigned>(g_direct4[0]),
+                         static_cast<unsigned>(g_direct4[4]), static_cast<unsigned>(g_direct4[1]), static_cast<unsigned>(g_direct4[2]), g_direct4[3],
+                         g_direct ? "CORE 3 ON (CapUnlocker)" : "core 3 off (no CapUnlocker, or Vita3K), every thread on cores 0-2");
     }
     void log()
     {
@@ -502,7 +530,7 @@ namespace k3
     const char *why()
     {
         if (c1::g_core3)
-            return "CORE 3 ON for this process (C1's hook + test passed)";
+            return c1::g_direct ? "CORE 3 ON (CapUnlocker, the test thread ran)" : "CORE 3 ON for this process (C1's hook + test passed)";
         if (c1::g_bridge == 1)
             return "core 3 OFF: K2 did not answer (Vita3K / unsafe homebrew off / module not found): fallback, every thread on today's cores";
         if (c1::g_bridge < 0)
@@ -639,6 +667,10 @@ namespace k2
             }
         g_dry = !ps2_diag::kRelease && bootenv::on("SOTC_K2REMAP_DRY=");
         c1::read();
+        k3::g_tried = k3::g_want && !c1::g_probe;
+        c1::direct(); // round K4: core 3 by CapUnlocker, no module
+        if (!c1::g_core3 && !c1::g_want)
+            k3::g_want = false; // not ours and no hook asked for: exactly today's threads
         g_on = g_on || g_remapOps || c1::g_want;
         if (!g_on)
             return;
@@ -2012,6 +2044,10 @@ extern "C" void ps2x_k2_boot_log()
 {
     using namespace k2;
     static bool logged = false;
+    static bool logged4 = false;
+    if (!logged4)
+        c1::log4();
+    logged4 = true;
     if (!g_on || logged)
         return;
     logged = true;
