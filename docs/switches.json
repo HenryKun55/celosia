@@ -1923,7 +1923,7 @@
  },
  "SOTC_BLEND123": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -1934,7 +1934,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_BLEND123_CHECK": {
   "class": "D",
@@ -4633,7 +4634,7 @@
  },
  "SOTC_DRAW117": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -4645,7 +4646,8 @@
   "docs": [
    "docs/decomp.md",
    "docs/particles_map.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_DRAW117_CHECK": {
   "class": "D",
@@ -9095,7 +9097,7 @@
  },
  "SOTC_LEAF117": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -9106,7 +9108,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_LEAF117_CHECK": {
   "class": "D",
@@ -12359,7 +12362,7 @@
  },
  "SOTC_PKT117": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -12370,7 +12373,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_PLAN": {
   "class": "A",
@@ -12908,7 +12912,7 @@
  },
  "SOTC_PTCL103": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -12919,7 +12923,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_PTCL103_CHECK": {
   "class": "D",
@@ -12941,7 +12946,7 @@
  },
  "SOTC_PTCL123": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -12952,7 +12957,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_PTCL123_CHECK": {
   "class": "D",
@@ -12974,7 +12980,7 @@
  },
  "SOTC_PTCL62": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -12987,7 +12993,8 @@
    "docs/decomp.md",
    "docs/display_map.md",
    "docs/particles_map.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_PTCL79": {
   "class": "F",
@@ -13094,7 +13101,7 @@
  },
  "SOTC_PTCL83": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -13106,7 +13113,8 @@
   "docs": [
    "docs/decomp.md",
    "docs/rounds.json"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_PTCL83_FAR": {
   "class": "A",
@@ -13126,7 +13134,7 @@
  },
  "SOTC_PTCL89": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -13137,7 +13145,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_PTCL91": {
   "class": "E",
@@ -13191,7 +13200,7 @@
  },
  "SOTC_PTCL_STATS": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_hot47e.cpp",
@@ -13205,7 +13214,8 @@
    "docs/perf_p2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_QUAD140": {
   "class": "A",
@@ -14726,7 +14736,7 @@
  },
  "SOTC_S1PTCL": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -14738,7 +14748,8 @@
   "docs": [
    "docs/particles_s1.md",
    "docs/rounds.json"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_S1PTCL_CHECK": {
   "class": "D",
@@ -14761,7 +14772,7 @@
  },
  "SOTC_S1PTCL_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/s1_particles.cpp"
@@ -14771,7 +14782,8 @@
   "parent": "SOTC_S1PTCL",
   "role": "sub-knob",
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_S1PTCL_RAMCHECK": {
   "class": "D",
@@ -15267,7 +15279,7 @@
  },
  "SOTC_S5PTCL": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -15280,7 +15292,8 @@
    "docs/decomp.md",
    "docs/particles_s5.md",
    "docs/rounds.json"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_S5PTCL_CHECK": {
   "class": "D",
@@ -15303,7 +15316,7 @@
  },
  "SOTC_S5PTCL_DRAW": {
   "class": "A",
-  "default_now": "value 1",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "constant (keep current built-in default)",
   "files": [
    "game/overrides/s5_particles.cpp"
@@ -15314,11 +15327,12 @@
   "role": "sub-knob",
   "docs": [
    "docs/particles_s5.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_S5PTCL_LOG": {
   "class": "D",
-  "default_now": "value 0",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/s5_particles.cpp"
@@ -15332,11 +15346,12 @@
    "docs/perf_p2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_S5PTCL_THREAD": {
   "class": "A",
-  "default_now": "value 1",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "constant (keep current built-in default)",
   "files": [
    "game/overrides/s5_particles.cpp"
@@ -15348,7 +15363,8 @@
   "docs": [
    "docs/decomp.md",
    "docs/particles_s5.md"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_S6COLL": {
   "class": "A",
@@ -15420,7 +15436,7 @@
  },
  "SOTC_S7WIND": {
   "class": "A",
-  "default_now": "on",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/decomp_wind.cpp",
@@ -15435,7 +15451,8 @@
    "docs/decomp.md",
    "docs/ab_s20.md",
    "docs/rounds.json"
-  ]
+  ],
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_S7WIND_CHECK": {
   "class": "D",
@@ -15458,7 +15475,7 @@
  },
  "SOTC_S7WIND_LOG": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_wind.cpp"
@@ -15471,7 +15488,8 @@
    "docs/wind_s7.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ps1": "deleted (round PS1: the particles and the wind are host code; docs/decomp_ps1.md)"
  },
  "SOTC_S8CLOTH": {
   "class": "E",
