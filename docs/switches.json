@@ -19159,7 +19159,7 @@
  },
  "SOTC_Z2": {
   "class": "A",
-  "default_now": "on (round F1: code default; kill switch SOTC_Z2=0, read in every build)",
+  "default_now": "deleted (round Z3b; the 11-26 cloth round's code went in X1)",
   "proposed_default": "on",
   "files": [
    "game/overrides/z2_cloth.cpp"
@@ -19176,11 +19176,12 @@
   ],
   "in_env_all_on": true,
   "kill_switch": true,
-  "f1": "on with no env; one kill switch (SOTC_Z2=0) kept as an escape hatch (never ran on the console)"
+  "f1": "on with no env; one kill switch (SOTC_Z2=0) kept as an escape hatch (never ran on the console)",
+  "z3b": "retired (round Z3b, 2026-12-01, docs/decomp_z3b.md): the 12-01 struct-views round's whole-call switch (SOTC_Z2=0) and check (SOTC_Z2_CHECK=1, z2_check.cpp / z2_kill.inc) deleted with the generated bodies they ran; the natives run with no switch"
  },
  "SOTC_Z2_CHECK": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round Z3b)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/z2_cloth.cpp"
@@ -19195,7 +19196,8 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "z3b": "deleted (round Z3b: the 12-01 struct-views check, z2_check.cpp)"
  },
  "SOTC_Z2_CHECK_EVERY": {
   "class": "D",
@@ -19288,7 +19290,8 @@
   "default_now": "on (round F1: code default; kill switch SOTC_Z3=0, read in every build)",
   "proposed_default": "on",
   "files": [
-   "game/overrides/z3_rootdyn.cpp"
+   "game/overrides/z3_rootdyn.cpp",
+   "game/overrides/z3_check.cpp"
   ],
   "round": "Z3",
   "evidence": "Z3_CHECK ride7 and lake6 0 bad, 0 void (decomp_z3.md). NOT in env-all-on (round after it).",
@@ -19297,30 +19300,29 @@
   "docs": [
    "docs/decomp_z3.md",
    "docs/decomp.md",
-   "docs/rounds.json"
+   "docs/rounds.json",
+   "docs/decomp_z3b.md"
   ],
   "kill_switch": true,
-  "f1": "on with no env; one kill switch (SOTC_Z3=0) kept as an escape hatch (never ran on the console)"
+  "f1": "on with no env; one kill switch (SOTC_Z3=0) kept as an escape hatch (never ran on the console)",
+  "z3b": "round Z3b (2026-12-01) reads the same name: SOTC_Z3=0 also sends its 1 761 natives (z3_kill.inc) to their generated bodies, whole call (getenv, release too); one kill switch for both rounds"
  },
  "SOTC_Z3_CHECK": {
   "class": "D",
-  "default_now": "deleted (round Z1b)",
-  "proposed_default": "off / debug build only",
+  "default_now": "off (round Z3b: getenv, release too)",
+  "proposed_default": "off",
   "files": [
-   "game/overrides/z3_rootdyn.cpp"
+   "game/overrides/z3_check.cpp"
   ],
-  "round": "",
-  "evidence": "name marks a log / check / profiler / test knob",
+  "round": "Z3b",
+  "evidence": "round Z3b's check: the first 64 calls of each new native and one in 256 after run the native on a shadow arena, then the generated body; return / extra outputs / VU0 outputs / written and read bytes compared ([z3b] chk N bad M). The 11-26 Z3 check of this name was deleted in Z1b.",
   "parent": "SOTC_Z3",
-  "role": "sub-knob",
+  "role": "check",
   "docs": [
-   "docs/decomp.md",
-   "docs/decomp_z3.md",
+   "docs/decomp_z3b.md",
    "docs/rounds.json"
   ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
-  "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
+  "z1b": "the 11-26 Z3 check of this name deleted (round Z1b)"
  },
  "SOTC_Z3_CHECK_CONTROL": {
   "class": "D",

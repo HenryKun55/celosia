@@ -87,11 +87,33 @@ namespace z2arena
         else
             slowWrite<T>(a, v);
     }
+    // a quadword at a 16-aligned guest address (lq / sq: the caller clears the low 4 bits, as the typed text's A4_R128)
+    PS2_FORCE_INLINE __m128i ldq(uint32_t a)
+    {
+        if (PS2_EXPECT(a < PS2_RAM_SIZE, 1))
+            return ps2_guest_mem::load<__m128i>(g_ps2gmRdram, a);
+        return ps2_guest_mem::read128_slow(g_ps2gmRdram, &g_slowCtx, g_ps2gmRuntime, a);
+    }
+    PS2_FORCE_INLINE void stq(uint32_t a, __m128i v)
+    {
+        if (PS2_EXPECT(a < PS2_RAM_SIZE, 1))
+            ps2_guest_mem::store<__m128i>(g_ps2gmRdram, a, v);
+        else
+            ps2_guest_mem::write128_slow(g_ps2gmRdram, &g_slowCtx, g_ps2gmRuntime, a, v);
+    }
 }
 
+extern uint64_t g_a9Outside[8]; // typed_a9_rt.h: a quat122 / geo126 core call outside its address tests (counted)
+namespace a5
+{
+    [[noreturn]] void badJump(uint32_t site, uint32_t target); // typed_a1_rt.cpp
+}
 // host bit helpers (plain C)
 namespace z2f
 {
+    // a jump table's value outside its case list (never in this game): the run stops, loudly
+    [[noreturn]] inline void badJump(uint32_t site, uint32_t target) { a5::badJump(site, target); }
+    inline void outside(int k) { ++g_a9Outside[k]; }
     inline uint64_t sx64(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
     inline uint32_t bits(float f)
     {
@@ -104,6 +126,27 @@ namespace z2f
         float f;
         std::memcpy(&f, &b, 4);
         return f;
+    }
+    // a word the compiler cannot see through (a constant moved into a float register: no compile-time float folding in
+    // the default rounding while the game runs round toward zero; typed_a7_rt.h a7_opq)
+    PS2_FORCE_INLINE uint32_t opq(uint32_t v)
+    {
+        __asm__ volatile("" : "+r"(v));
+        return v;
+    }
+    // a function's own stack frame as a host byte array (typed_a2_rt.h a2::frLd / frSt)
+    template <typename T>
+    PS2_FORCE_INLINE T frLd(const uint8_t *fr, int off)
+    {
+        T v;
+        std::memcpy(&v, fr + off, sizeof(T));
+        return v;
+    }
+    template <typename T, typename V>
+    PS2_FORCE_INLINE void frSt(uint8_t *fr, int off, V v)
+    {
+        const T t = static_cast<T>(v);
+        std::memcpy(fr + off, &t, sizeof(T));
     }
 }
 // the same expansions as the runtime's ADD32 / SUB32 / SLL32 / SRL32 / SRA32 / RC_U64X
@@ -127,6 +170,23 @@ namespace pf
     PS2_FORCE_INLINE float sqrtClamp(float a) { return ps2FpuClamp(std::sqrt(std::fabs(a))); }
     PS2_FORCE_INLINE float div(uint32_t &fcr31, float a, float b) { return ps2FpuDivide(fcr31, a, b); }
     PS2_FORCE_INLINE float sqrt(uint32_t &fcr31, float a) { return ps2FpuSqrt(fcr31, a); }
+    // round Z3b: the same without the fcr31 flag bits (the natives keep the FP condition as a bool; no native reads the
+    // divide's flags)
+    PS2_FORCE_INLINE float divq(float a, float b)
+    {
+        uint32_t flags = 0u;
+        return ps2FpuDivide(flags, a, b);
+    }
+    PS2_FORCE_INLINE float sqrtq(float a)
+    {
+        uint32_t flags = 0u;
+        return ps2FpuSqrt(flags, a);
+    }
+    PS2_FORCE_INLINE float rsqrtq(float a, float b)
+    {
+        uint32_t flags = 0u;
+        return ps2FpuRsqrt(flags, a, b);
+    }
     PS2_FORCE_INLINE int32_t cvtw(float a) { return ps2FpuConvertToWord(a); }
     PS2_FORCE_INLINE bool lt(float a, float b) { return ps2FpuCompareKey(a) < ps2FpuCompareKey(b); }
     PS2_FORCE_INLINE bool le(float a, float b) { return ps2FpuCompareKey(a) <= ps2FpuCompareKey(b); }
