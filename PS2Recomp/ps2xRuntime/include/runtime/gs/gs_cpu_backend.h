@@ -184,6 +184,7 @@ private:
     std::pair<uint64_t, uint64_t> m_lastTexRange{0u, 0u};
     std::pair<uint64_t, uint64_t> m_lastFrameRange{0u, 0u};
     std::pair<uint64_t, uint64_t> m_lastZRange{0u, 0u};
+    void pairTraceDraw(const GSPrimitiveBatch &batch); // SOTC_PAIR_TRACE (round W2, the Mac)
     void flushPendingUnlocked(const char *reason = "other");
     void rasterizePendingCpu();
     void rasterizePendingGpu();
