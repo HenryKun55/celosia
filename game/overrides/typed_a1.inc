@@ -1101,30 +1101,6 @@ inline uint64_t Sg2DmaInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::Sg2DmaInit();
 }
 
-// Sg2ExStAdpcmSetLsn (0x1ccee8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmSetLsn (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t Sg2ExStAdpcmSetLsn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::Sg2ExStAdpcmSetLsn(z2::S2286{a0}, a1);
-}
-
-// Sg2ExStAdpcmSetUserParam (0x1ccf18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmSetUserParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t Sg2ExStAdpcmSetUserParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::Sg2ExStAdpcmSetUserParam(z2::S2289{a0}, a1);
-}
-
-// Sg2ExStAdpcmGetUserParam (0x1ccf28): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmGetUserParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExStAdpcmGetUserParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2ExStAdpcmGetUserParam(z2::S2290{a0});
-}
-
-// Sg2ExStAdpcmSetSignal (0x1cd738): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmSetSignal (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExStAdpcmSetSignal(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2ExStAdpcmSetSignal(a0);
-}
-
 // Sg2ModCheckSndOn (0x1cec38): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ModCheckSndOn (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t Sg2ModCheckSndOn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
@@ -2782,61 +2758,6 @@ inline uint32_t windowGetCurrentWindowHandle(uint8_t *, [[maybe_unused]] PS2Runt
 inline uint32_t windowSetTex(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::windowSetTex(a0);
-}
-
-// adpcmOpenChkComplete (0x1157870): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmOpenChkComplete (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t adpcmOpenChkComplete(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::adpcmOpenChkComplete(a0);
-}
-
-// adpcmCloseReq (0x1157940): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmCloseReq (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t adpcmCloseReq(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::adpcmCloseReq(a0, a1);
-}
-
-// adpcmCloseFadeReq (0x1157978): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmCloseFadeReq (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t adpcmCloseFadeReq(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12)
-{
-    return z2::adpcmCloseFadeReq(a0, a1, f12);
-}
-
-// adpcmCloseFadeSetVol (0x11579d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmCloseFadeSetVol (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF adpcmCloseFadeSetVol(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    const z2::RetVF r = z2::adpcmCloseFadeSetVol(a0, f12);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// adpcmCloseChkComplete (0x1157a00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmCloseChkComplete (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t adpcmCloseChkComplete(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::adpcmCloseChkComplete(a0);
-}
-
-// adpcmDeleteAdpcmSeq (0x1157a10): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmDeleteAdpcmSeq (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t adpcmDeleteAdpcmSeq(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::adpcmDeleteAdpcmSeq(a0);
-}
-
-// adpcmSetVol (0x1157a40): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmSetVol (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t adpcmSetVol(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13)
-{
-    return z2::adpcmSetVol(a0, f12, f13);
-}
-
-// adpcmSetPitch (0x1157a78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmSetPitch (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t adpcmSetPitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
-{
-    return z2::adpcmSetPitch(a0, f12, f13);
-}
-
-// adpcmGamePause (0x1157b78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::adpcmGamePause (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t adpcmGamePause(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::adpcmGamePause(a0);
 }
 
 // seDelayPlay3DTest (0x11590b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::seDelayPlay3DTest (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

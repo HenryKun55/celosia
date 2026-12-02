@@ -291,7 +291,6 @@ Z3_GEN(sndVabInit_0x1cb170);
 Z3_GEN(AddStrHashKey_0x1cbd70);
 Z3_GEN(Sg2CtrlEntryTickProcById_0x1cc0c8);
 Z3_GEN(Sg2DspInit_0x1cc7f8);
-Z3_GEN(ps2_____VolPerBackup_0x1cd448);
 Z3_GEN(kernel_sub_001CDDE8_0x1cdde8);
 Z3_GEN(kernel_sub_001CDF38_0x1cdf38);
 Z3_GEN(Sg2SlotGetSlotClassIdx_0x1d3b08);
@@ -398,7 +397,6 @@ Z3_GEN(ChangeCollisionResourceAttribute_0x1128778);
 Z3_GEN(ConstructorCollisionObjectJudgeCallbackData_0x1128898);
 Z3_GEN(GetGeometryPointerObjectParentNodeId_0x1132a00);
 Z3_GEN(GetClothWorkSize_0x1139128);
-Z3_GEN(adpcmSetPan_0x1157a98);
 Z3_GEN(dsysFileInit_0x115a060);
 Z3_GEN(sheetFileGetDataAdrs_0x115cf90);
 Z3_GEN(sheetMgrSheetHeaderSearchSheetDataObj_0x115ec60);
@@ -805,7 +803,6 @@ Z3_GEN(gStatGobjDispGflagChk_0x13535e8);
 Z3_GEN(SCRPowerReset_0x1358858);
 Z3_GEN(gamecore_sub_0135BDF0_0x135bdf0);
 Z3_GEN(initSlowManager_0x135eda8);
-Z3_GEN(bgmChkStandbyComplete_0x136a9f8);
 Z3_GEN(getPinAttackIKWorkSize_0x1375000);
 Z3_GEN(setDischargeParam_0x1385578);
 Z3_GEN(GAMEUTIL_get_cur_interp_ratio_expression_0x138beb0);
@@ -1256,7 +1253,6 @@ Z3_GEN(SCRFuncActiveDemoCancel_0x1464d28);
 Z3_GEN(gamecore_sub_01464E90_0x1464e90);
 Z3_GEN(SCRConditionSoundSignal_0x1464eb8);
 Z3_GEN(setlocale_0x12e530);
-Z3_GEN(Sg2ExStAdpcmIopReadAdr_0x1cd660);
 Z3_GEN(SetAndLockBgColor_0x10899c0);
 Z3_GEN(GetLwsDemoOrientManagerObjWorkSize_0x10f9c30);
 Z3_GEN(GetScriptSpriteObjWorkSize_0x1114278);
@@ -8530,26 +8526,6 @@ uint32_t Sg2DspInit(PS2Runtime *rt)
     return (uint32_t)k.v0();
 }
 
-uint32_t ps2_____VolPerBackup(PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    static Fn s_fn{"ps2_____VolPerBackup", &ps2_____VolPerBackup_0x1cd448, kRetSx, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::ps2_____VolPerBackup(a0, a1);
-    k.g(4, z2f::sx64(a0));
-    k.g(5, a1);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::ps2_____VolPerBackup(a0, a1);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
 uint64_t kernel_sub_001CDDE8(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
 {
     static Fn s_fn{"kernel_sub_001CDDE8", &kernel_sub_001CDDE8_0x1cdde8, kRetU64, &g_a3Typed, false};
@@ -12243,37 +12219,6 @@ uint32_t GetClothWorkSize(PS2Runtime *rt, uint64_t a0)
         k.disarm();
     }
     k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-uint32_t adpcmSetPan(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo)
-{
-    static Fn s_fn{"adpcmSetPan", &adpcmSetPan_0x1157a98, kRetSx, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::adpcmSetPan(a0, f12, xo);
-    uint64_t xn[1] = {};
-    if (xo)
-    {
-        xn[0] = xo[0];
-        k.g(4, xo[0]);
-    }
-    k.g(4, z2f::sx64(a0));
-    k.f(12, f12);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::adpcmSetPan(a0, f12, xo ? xn : nullptr);
-        k.disarm();
-    }
-    k.run();
-    if (xo)
-    {
-        xo[0] = k.rg(4);
-        k.xo(xn[0], xo[0], 0);
-    }
     k.verdict(z2f::sx64(n), 0.0f);
     return (uint32_t)k.v0();
 }
@@ -28485,36 +28430,6 @@ uint32_t initSlowManager(PS2Runtime *rt, uint64_t *xo)
     return (uint32_t)k.v0();
 }
 
-uint64_t bgmChkStandbyComplete(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
-{
-    static Fn s_fn{"bgmChkStandbyComplete", &bgmChkStandbyComplete_0x136a9f8, kRetU64, &g_a5Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::bgmChkStandbyComplete(a0, xo);
-    uint64_t xn[1] = {};
-    if (xo)
-    {
-        xn[0] = xo[0];
-        k.g(5, xo[0]);
-    }
-    k.g(4, a0);
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::bgmChkStandbyComplete(a0, xo ? xn : nullptr);
-        k.disarm();
-    }
-    k.run();
-    if (xo)
-    {
-        xo[0] = k.rg(5);
-        k.xo(xn[0], xo[0], 0);
-    }
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
 uint32_t getPinAttackIKWorkSize(PS2Runtime *rt, uint32_t v0, uint32_t a0)
 {
     static Fn s_fn{"getPinAttackIKWorkSize", &getPinAttackIKWorkSize_0x1375000, kRetSx, &g_a5Typed, false};
@@ -43233,27 +43148,6 @@ uint64_t setlocale(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f1
     k.run();
     io_h2 = k.rh(2);
     k.cmp(n_io_h2, io_h2);
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
-uint64_t Sg2ExStAdpcmIopReadAdr(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp)
-{
-    static Fn s_fn{"Sg2ExStAdpcmIopReadAdr", &Sg2ExStAdpcmIopReadAdr_0x1cd660, kRetU64, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2ExStAdpcmIopReadAdr(a0, a1, sp);
-    k.g(4, a0);
-    k.g(5, a1);
-    k.sp(sp);
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2ExStAdpcmIopReadAdr(a0, a1, sp);
-        k.disarm();
-    }
-    k.run();
     k.verdict(n, 0.0f);
     return k.v0();
 }

@@ -322,7 +322,6 @@ namespace z3x
     uint32_t AddStrHashKey(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo);
     uint64_t Sg2CtrlEntryTickProcById(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t *xo);
     uint32_t Sg2DspInit(PS2Runtime *rt);
-    uint32_t ps2_____VolPerBackup(PS2Runtime *rt, uint32_t a0, uint64_t a1);
     uint64_t kernel_sub_001CDDE8(PS2Runtime *rt, uint64_t a0, uint64_t *xo);
     uint32_t kernel_sub_001CDF38(PS2Runtime *rt, uint64_t a0);
     uint64_t Sg2SlotGetSlotClassIdx(PS2Runtime *rt, uint64_t *xo);
@@ -429,7 +428,6 @@ namespace z3x
     uint32_t ConstructorCollisionObjectJudgeCallbackData(PS2Runtime *rt, uint32_t a0);
     uint32_t GetGeometryPointerObjectParentNodeId(PS2Runtime *rt, uint64_t a0, uint64_t *xo);
     uint32_t GetClothWorkSize(PS2Runtime *rt, uint64_t a0);
-    uint32_t adpcmSetPan(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo);
     uint32_t dsysFileInit(PS2Runtime *rt, uint64_t *xo);
     uint32_t sheetFileGetDataAdrs(PS2Runtime *rt, uint32_t a0, uint64_t *xo);
     uint32_t sheetMgrSheetHeaderSearchSheetDataObj(PS2Runtime *rt, uint32_t a0, uint64_t a1);
@@ -836,7 +834,6 @@ namespace z3x
     uint32_t SCRPowerReset(PS2Runtime *rt, uint64_t w64_a0);
     uint32_t gamecore_sub_0135BDF0(PS2Runtime *rt, uint64_t *xo);
     uint32_t initSlowManager(PS2Runtime *rt, uint64_t *xo);
-    uint64_t bgmChkStandbyComplete(PS2Runtime *rt, uint64_t a0, uint64_t *xo);
     uint32_t getPinAttackIKWorkSize(PS2Runtime *rt, uint32_t v0, uint32_t a0);
     uint64_t setDischargeParam(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f20, float f21, uint64_t & io_h2, uint64_t *xo);
     float GAMEUTIL_get_cur_interp_ratio_expression(PS2Runtime *rt, uint32_t a0);
@@ -1287,7 +1284,6 @@ namespace z3x
     uint32_t gamecore_sub_01464E90(PS2Runtime *rt, uint64_t t0);
     uint32_t SCRConditionSoundSignal(PS2Runtime *rt, uint64_t a1);
     uint64_t setlocale(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2);
-    uint64_t Sg2ExStAdpcmIopReadAdr(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp);
     uint64_t SetAndLockBgColor(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp);
     uint32_t GetLwsDemoOrientManagerObjWorkSize(PS2Runtime *rt, uint32_t a0);
     uint32_t GetScriptSpriteObjWorkSize(PS2Runtime *rt, uint32_t a0);

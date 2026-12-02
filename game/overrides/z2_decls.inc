@@ -182,10 +182,6 @@
     uint32_t Sg2CtrlGetTickMode();
     uint32_t Sg2CtrlSetTickTime(uint32_t a0);
     uint64_t Sg2DmaInit();
-    uint64_t Sg2ExStAdpcmSetLsn(S2286 a0, uint32_t a1);
-    uint64_t Sg2ExStAdpcmSetUserParam(S2289 a0, uint32_t a1);
-    uint32_t Sg2ExStAdpcmGetUserParam(S2290 a0);
-    uint32_t Sg2ExStAdpcmSetSignal(uint32_t a0);
     uint32_t Sg2ModCheckSndOn(uint64_t a0);
     uint32_t Sg2ModClose(uint64_t a0);
     uint32_t kernel_sub_001D0D78();
@@ -457,15 +453,6 @@
     uint32_t windowSemiTransRate();
     uint32_t windowGetCurrentWindowHandle();
     uint32_t windowSetTex(uint32_t a0);
-    uint64_t adpcmOpenChkComplete(uint64_t a0);
-    uint64_t adpcmCloseReq(uint64_t a0, uint64_t a1);
-    uint64_t adpcmCloseFadeReq(uint64_t a0, uint64_t a1, float f12);
-    RetVF adpcmCloseFadeSetVol(uint32_t a0, float f12);
-    uint64_t adpcmCloseChkComplete(uint64_t a0);
-    uint64_t adpcmDeleteAdpcmSeq(uint64_t a0);
-    uint64_t adpcmSetVol(uint64_t a0, float f12, float f13);
-    uint32_t adpcmSetPitch(uint32_t a0, float f12, float f13);
-    uint32_t adpcmGamePause(uint32_t a0);
     uint64_t seDelayPlay3DTest();
     uint32_t sheetFsAddStageTexSegIndex(uint32_t a0);
     uint32_t sheetFsDecStageTexSegIndex(uint32_t a0);
@@ -1219,7 +1206,6 @@
     uint32_t AddStrHashKey(S2246 a0, S2247 a1, uint64_t *xo = nullptr);
     uint64_t Sg2CtrlEntryTickProcById(uint64_t a0, uint32_t a1, uint64_t *xo = nullptr);
     uint32_t Sg2DspInit();
-    uint32_t ps2_____VolPerBackup(uint32_t a0, uint64_t a1);
     uint64_t kernel_sub_001CDDE8(uint64_t a0, uint64_t *xo = nullptr);
     uint32_t kernel_sub_001CDF38(uint64_t a0);
     uint64_t Sg2SlotGetSlotClassIdx(uint64_t *xo = nullptr);
@@ -1326,7 +1312,6 @@
     uint32_t ConstructorCollisionObjectJudgeCallbackData(uint32_t a0);
     uint32_t GetGeometryPointerObjectParentNodeId(uint64_t a0, uint64_t *xo = nullptr);
     uint32_t GetClothWorkSize(uint64_t a0);
-    uint32_t adpcmSetPan(uint32_t a0, float f12, uint64_t *xo = nullptr);
     uint32_t dsysFileInit(uint64_t *xo = nullptr);
     uint32_t sheetFileGetDataAdrs(uint32_t a0, uint64_t *xo = nullptr);
     uint32_t sheetMgrSheetHeaderSearchSheetDataObj(uint32_t a0, uint64_t a1);
@@ -1733,7 +1718,6 @@
     uint32_t SCRPowerReset(uint64_t w64_a0);
     uint32_t gamecore_sub_0135BDF0(uint64_t *xo = nullptr);
     uint32_t initSlowManager(uint64_t *xo = nullptr);
-    uint64_t bgmChkStandbyComplete(uint64_t a0, uint64_t *xo = nullptr);
     uint32_t getPinAttackIKWorkSize(uint32_t v0, uint32_t a0);
     uint64_t setDischargeParam(uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f20, float f21, uint64_t & io_h2, uint64_t *xo = nullptr);
     float GAMEUTIL_get_cur_interp_ratio_expression(uint32_t a0);
@@ -2103,12 +2087,6 @@
     uint64_t windowGetTargetWindowHandle();
     uint32_t windowCloseRequest(uint64_t a0);
     uint64_t GetWindowClass(uint64_t a0, uint64_t & io_h2);
-    uint32_t manager_sub_01157CC0();
-    uint32_t manager_sub_01157CD0();
-    uint32_t manager_sub_01157CE0();
-    uint32_t manager_sub_01157CF0();
-    uint64_t manager_sub_01157E90();
-    uint32_t manager_sub_01157F38(S5995 a3);
     uint32_t seSetDebugTrigFunc(uint32_t a0);
     uint32_t sheetIdToName(uint32_t a0);
     uint32_t getSheetDebugNoLoadMode();
@@ -2695,7 +2673,6 @@
     uint32_t gamecore_sub_01464E90(uint64_t t0);
     uint32_t SCRConditionSoundSignal(uint64_t a1);
     uint64_t setlocale(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2);
-    uint64_t Sg2ExStAdpcmIopReadAdr(uint64_t a0, uint64_t a1, uint64_t sp);
     uint64_t SetAndLockBgColor(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp);
     uint32_t GetLwsDemoOrientManagerObjWorkSize(uint32_t a0);
     uint32_t GetScriptSpriteObjWorkSize(uint32_t a0);

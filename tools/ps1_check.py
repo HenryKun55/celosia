@@ -57,7 +57,10 @@ for i, v in enumerate(word):
         n, info = word[i + 1:i + 3]
         if n and abs(n - size) <= 16 and (info & 15) == 2 and (info & 255) < 0x30:
             continue
-        if 0x270BD0 <= i * 4 < 0x2719D0: # the old players' table
+        # What a dump of a build with the old code holds: the old players' table, the stream library's callback word, the menus of
+        # the debug test createAdpcmTest (nothing reaches it); and three that are no pointers (a stack's leftover, a screen
+        # position, a texture position).
+        if any(a <= i * 4 < b for a, b in ((0x270BD0, 0x2719D0), (0x273EC0, 0x273EC4), (0x118FB0C, 0x118FD60), (0x11F6000, 0x11F8000))) or word[i + 1] >> 24 in (0x0A,) or i * 4 & ~0xFFFF == 0x16F0000:
             continue
         print('data 0x%x holds %s (%s)' % (i * 4, kind[v][0], ' '.join('%x' % w for w in word[i - 2:i + 3])))
         found += 1

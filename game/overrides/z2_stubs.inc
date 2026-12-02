@@ -177,10 +177,6 @@ void t_Sg2CtrlSetTickMode(const R &r) { sx(r, z2::Sg2CtrlSetTickMode(u32(r, 4)))
 void t_Sg2CtrlGetTickMode(const R &r) { sx(r, z2::Sg2CtrlGetTickMode()); ret(r); } // 0x1cc240
 void t_Sg2CtrlSetTickTime(const R &r) { sx(r, z2::Sg2CtrlSetTickTime(u32(r, 4))); ret(r); } // 0x1cc250
 void t_Sg2DmaInit(const R &r) { ru64(r, z2::Sg2DmaInit()); ret(r); } // 0x1cc318
-void t_Sg2ExStAdpcmSetLsn(const R &r) { ru64(r, z2::Sg2ExStAdpcmSetLsn(z2::S2286{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1ccee8
-void t_Sg2ExStAdpcmSetUserParam(const R &r) { ru64(r, z2::Sg2ExStAdpcmSetUserParam(z2::S2289{u32(r, 4)}, u32(r, 5))); ret(r); } // 0x1ccf18
-void t_Sg2ExStAdpcmGetUserParam(const R &r) { sx(r, z2::Sg2ExStAdpcmGetUserParam(z2::S2290{u32(r, 4)})); ret(r); } // 0x1ccf28
-void t_Sg2ExStAdpcmSetSignal(const R &r) { sx(r, z2::Sg2ExStAdpcmSetSignal(u32(r, 4))); ret(r); } // 0x1cd738
 void t_Sg2ModCheckSndOn(const R &r) { sx(r, z2::Sg2ModCheckSndOn(u64(r, 4))); ret(r); } // 0x1cec38
 void t_Sg2ModClose(const R &r) { sx(r, z2::Sg2ModClose(u64(r, 4))); ret(r); } // 0x1cec70
 void t_kernel_sub_001D0D78(const R &r) { sx(r, z2::kernel_sub_001D0D78()); ret(r); } // 0x1d0d78
@@ -435,15 +431,6 @@ void t_usbdevMouseGetStatus(const R &r) { sx(r, z2::usbdevMouseGetStatus()); ret
 void t_windowSemiTransRate(const R &r) { sx(r, z2::windowSemiTransRate()); ret(r); } // 0x1155b50
 void t_windowGetCurrentWindowHandle(const R &r) { sx(r, z2::windowGetCurrentWindowHandle()); ret(r); } // 0x11560f8
 void t_windowSetTex(const R &r) { sx(r, z2::windowSetTex(u32(r, 4))); ret(r); } // 0x1156338
-void t_adpcmOpenChkComplete(const R &r) { ru64(r, z2::adpcmOpenChkComplete(u64(r, 4))); ret(r); } // 0x1157870
-void t_adpcmCloseReq(const R &r) { ru64(r, z2::adpcmCloseReq(u64(r, 4), u64(r, 5))); ret(r); } // 0x1157940
-void t_adpcmCloseFadeReq(const R &r) { ru64(r, z2::adpcmCloseFadeReq(u64(r, 4), u64(r, 5), f(r, 12))); ret(r); } // 0x1157978
-void t_adpcmCloseFadeSetVol(const R &r) { vf(r, z2::adpcmCloseFadeSetVol(u32(r, 4), f(r, 12))); ret(r); } // 0x11579d0
-void t_adpcmCloseChkComplete(const R &r) { ru64(r, z2::adpcmCloseChkComplete(u64(r, 4))); ret(r); } // 0x1157a00
-void t_adpcmDeleteAdpcmSeq(const R &r) { ru64(r, z2::adpcmDeleteAdpcmSeq(u64(r, 4))); ret(r); } // 0x1157a10
-void t_adpcmSetVol(const R &r) { ru64(r, z2::adpcmSetVol(u64(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1157a40
-void t_adpcmSetPitch(const R &r) { sx(r, z2::adpcmSetPitch(u32(r, 4), f(r, 12), f(r, 13))); ret(r); } // 0x1157a78
-void t_adpcmGamePause(const R &r) { sx(r, z2::adpcmGamePause(u32(r, 4))); ret(r); } // 0x1157b78
 void t_seDelayPlay3DTest(const R &r) { ru64(r, z2::seDelayPlay3DTest()); ret(r); } // 0x11590b0
 void t_sheetFsAddStageTexSegIndex(const R &r) { sx(r, z2::sheetFsAddStageTexSegIndex(u32(r, 4))); ret(r); } // 0x115bab8
 void t_sheetFsDecStageTexSegIndex(const R &r) { sx(r, z2::sheetFsDecStageTexSegIndex(u32(r, 4))); ret(r); } // 0x115bad8
@@ -1056,11 +1043,6 @@ void t_windowDisplayMode(const R &r) { sx(r, z2::windowDisplayMode()); ret(r); }
 void t_windowFontColor(const R &r) { ru64(r, z2::windowFontColor(z2::S4694{u32(r, 4)}, z2::S5942{u32(r, 5)})); ret(r); } // 0x1155b70
 void t_windowGetMouseStatus(const R &r) { sx(r, z2::windowGetMouseStatus()); ret(r); } // 0x11560e8
 void t_windowCloseRequest(const R &r) { sx(r, z2::windowCloseRequest(u64(r, 4))); ret(r); } // 0x11561b0
-void t_manager_sub_01157CC0(const R &r) { sx(r, z2::manager_sub_01157CC0()); ret(r); } // 0x1157cc0
-void t_manager_sub_01157CD0(const R &r) { sx(r, z2::manager_sub_01157CD0()); ret(r); } // 0x1157cd0
-void t_manager_sub_01157CE0(const R &r) { sx(r, z2::manager_sub_01157CE0()); ret(r); } // 0x1157ce0
-void t_manager_sub_01157CF0(const R &r) { sx(r, z2::manager_sub_01157CF0()); ret(r); } // 0x1157cf0
-void t_manager_sub_01157E90(const R &r) { ru64(r, z2::manager_sub_01157E90()); ret(r); } // 0x1157e90
 void t_seSetDebugTrigFunc(const R &r) { sx(r, z2::seSetDebugTrigFunc(u32(r, 4))); ret(r); } // 0x1158848
 void t_sheetIdToName(const R &r) { sx(r, z2::sheetIdToName(u32(r, 4))); ret(r); } // 0x115ec28
 void t_getSheetDebugNoLoadMode(const R &r) { sx(r, z2::getSheetDebugNoLoadMode()); ret(r); } // 0x115fe30
@@ -1551,10 +1533,6 @@ const Stub kStubs[] = {
     {0x1cc240u, &t_Sg2CtrlGetTickMode},
     {0x1cc250u, &t_Sg2CtrlSetTickTime},
     {0x1cc318u, &t_Sg2DmaInit},
-    {0x1ccee8u, &t_Sg2ExStAdpcmSetLsn},
-    {0x1ccf18u, &t_Sg2ExStAdpcmSetUserParam},
-    {0x1ccf28u, &t_Sg2ExStAdpcmGetUserParam},
-    {0x1cd738u, &t_Sg2ExStAdpcmSetSignal},
     {0x1cec38u, &t_Sg2ModCheckSndOn},
     {0x1cec70u, &t_Sg2ModClose},
     {0x1d0d78u, &t_kernel_sub_001D0D78},
@@ -1982,20 +1960,6 @@ const Stub kStubs[] = {
     {0x11560f8u, &t_windowGetCurrentWindowHandle},
     {0x11561b0u, &t_windowCloseRequest},
     {0x1156338u, &t_windowSetTex},
-    {0x1157870u, &t_adpcmOpenChkComplete},
-    {0x1157940u, &t_adpcmCloseReq},
-    {0x1157978u, &t_adpcmCloseFadeReq},
-    {0x11579d0u, &t_adpcmCloseFadeSetVol},
-    {0x1157a00u, &t_adpcmCloseChkComplete},
-    {0x1157a10u, &t_adpcmDeleteAdpcmSeq},
-    {0x1157a40u, &t_adpcmSetVol},
-    {0x1157a78u, &t_adpcmSetPitch},
-    {0x1157b78u, &t_adpcmGamePause},
-    {0x1157cc0u, &t_manager_sub_01157CC0},
-    {0x1157cd0u, &t_manager_sub_01157CD0},
-    {0x1157ce0u, &t_manager_sub_01157CE0},
-    {0x1157cf0u, &t_manager_sub_01157CF0},
-    {0x1157e90u, &t_manager_sub_01157E90},
     {0x1158848u, &t_seSetDebugTrigFunc},
     {0x11590b0u, &t_seDelayPlay3DTest},
     {0x115bab8u, &t_sheetFsAddStageTexSegIndex},
@@ -2749,4 +2713,4 @@ const Stub kStubs[] = {
     {0x1464820u, &t_setWormIKBankInterpSec},
     {0x1465308u, &t_getSScriptWork},
 };
-constexpr uint32_t kStubCount = 1372;
+constexpr uint32_t kStubCount = 1354;

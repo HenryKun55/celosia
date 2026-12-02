@@ -732,14 +732,6 @@ inline uint32_t Sg2DspInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::Sg2DspInit();
 }
 
-// ps2_____VolPerBackup (0x1cd448): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::ps2_____VolPerBackup (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t ps2_____VolPerBackup(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::ps2_____VolPerBackup(rt, a0, a1);
-    return z2::ps2_____VolPerBackup(a0, a1);
-}
-
 // kernel_sub_001CDDE8 (0x1cdde8): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a3 xo[1]=t0 xo[2]=t1 xo[3]=t2 xo[4]=t3) // z3: the body is z2::kernel_sub_001CDDE8 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t kernel_sub_001CDDE8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
 {
@@ -1660,14 +1652,6 @@ L_1147adc:;
     v0 = 1u;
     { A1_W32(a0, 0u); return v0; }
     __builtin_unreachable();
-}
-
-// adpcmSetPan (0x1157a98): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::adpcmSetPan (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t adpcmSetPan(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::adpcmSetPan(rt, a0, f12, xo);
-    return z2::adpcmSetPan(a0, f12, xo);
 }
 
 // dsysFileInit (0x115a060): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=t0 xo[1]=t1) // z3: the body is z2::dsysFileInit (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

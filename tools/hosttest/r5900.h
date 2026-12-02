@@ -30,7 +30,7 @@ struct R5900
     std::vector<uint8_t> ram;
     uint8_t spr[0x4000] = {};
     Q r[32] = {};
-    uint64_t hi = 0, lo = 0;
+    uint64_t hi = 0, lo = 0, hi1 = 0, lo1 = 0;
     float f[32] = {}, facc = 0;
     bool c = false;
     Q vf[32] = {}, vacc = {};
@@ -423,6 +423,15 @@ struct R5900
             else die("mmi3", w);
             break;
         case 24: case 25: die("mult1", w);
+        case 16: r[rdn].d[0] = hi1; r[0].d[0] = 0; return; // mfhi1
+        case 18: r[rdn].d[0] = lo1; r[0].d[0] = 0; return; // mflo1
+        case 26: // div1
+            if (r[rt].w[0])
+            {
+                const int32_t a = static_cast<int32_t>(s.w[0]), b = static_cast<int32_t>(t.w[0]);
+                lo1 = static_cast<uint64_t>(static_cast<int64_t>(a / b)), hi1 = static_cast<uint64_t>(static_cast<int64_t>(a % b));
+            }
+            return;
         default: die("mmi", w);
         }
         if (rdn) r[rdn] = o;

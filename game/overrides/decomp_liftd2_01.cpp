@@ -363,27 +363,6 @@ void GetSizeOfModifiedManagerWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime 
     }
 }
 
-// adpcmSetPan (0x1157a98-0x1157ab8)
-void adpcmSetPan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const float a2_f12 = ctx->f[12]; uint64_t a3_xo[1] = {Ps2GprU64(ctx, 4)}; const uint32_t a2_r = typed::adpcmSetPan(rdram, runtime, a2_4, a2_f12, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 4, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12];
-    uint64_t hi = ctx->hi;
-    uint64_t lo = ctx->lo;
-    v0 = 0x560u;
-    { int64_t result = (int64_t)(int32_t)a0 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (a0 = (uint32_t)((int32_t)((int32_t)result))); }
-    at = 0x1220000u;
-    at = at + a0;
-    WRITE32(at - 0x42C0u, lift_d1::bits(f12));
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 4, sx64(a0)); ctx->hi = hi; ctx->lo = lo;
-        ctx->pc = target;
-        return;
-    }
-}
-
 // GetScreenRadius (0x1160b00-0x1160c20)
 void GetScreenRadius(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -2247,7 +2226,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D2(0x01136D88u, GetRateInOutEllipticalSphereVolumeWith
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x01147950u, RelocateModifiedManager, lift_d1::RelocateModifiedManager, RelocateModifiedManager_0x1147950);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x011479B0u, InitModifiedManager, lift_d1::InitModifiedManager, InitModifiedManager_0x11479b0);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x01147A28u, GetSizeOfModifiedManagerWork, lift_d1::GetSizeOfModifiedManagerWork, GetSizeOfModifiedManagerWork_0x1147a28);
-SOTC_DECOMP_LIFT_FUNCTION_D2(0x01157A98u, adpcmSetPan, lift_d1::adpcmSetPan, adpcmSetPan_0x1157a98);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x01160B00u, GetScreenRadius, lift_d1::GetScreenRadius, GetScreenRadius_0x1160b00);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x011629E8u, manager_sub_011629E8, lift_d1::manager_sub_011629E8, manager_sub_011629E8_0x11629e8);
 SOTC_DECOMP_LIFT_FUNCTION_D2(0x01162E80u, set_camera_position, lift_d1::set_camera_position, set_camera_position_0x1162e80);

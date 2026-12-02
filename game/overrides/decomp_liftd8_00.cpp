@@ -11177,12 +11177,6 @@ void manager_sub_01142648(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
     }
 }
 
-// adpcmDeleteAdpcmSeq (0x1157a10-0x1157a40)
-void adpcmDeleteAdpcmSeq(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::adpcmDeleteAdpcmSeq(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // seUnloadBDFile (0x1158b58-0x1158bc8)
 void seUnloadBDFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -11437,7 +11431,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D8(0x01136A00u, CheckEllipticalCylinderVolumeShape, li
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01140690u, load_npe_file_main, lift_d1::load_npe_file_main, load_npe_file_main_0x1140690);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x011406E0u, load_npe_file_sub, lift_d1::load_npe_file_sub, load_npe_file_sub_0x11406e0);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01142648u, manager_sub_01142648, lift_d1::manager_sub_01142648, manager_sub_01142648_0x1142648);
-SOTC_DECOMP_LIFT_FUNCTION_D8(0x01157A10u, adpcmDeleteAdpcmSeq, lift_d1::adpcmDeleteAdpcmSeq, adpcmDeleteAdpcmSeq_0x1157a10);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01158B58u, seUnloadBDFile, lift_d1::seUnloadBDFile, seUnloadBDFile_0x1158b58);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x0115A060u, dsysFileInit, lift_d1::dsysFileInit, dsysFileInit_0x115a060);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x0115AC68u, nicosysdInit, lift_d1::nicosysdInit, nicosysdInit_0x115ac68);

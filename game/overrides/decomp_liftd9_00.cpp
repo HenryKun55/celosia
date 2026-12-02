@@ -2951,12 +2951,6 @@ L_1129d1c:
     }
 }
 
-// adpcmCloseFadeSetVol (0x11579d0-0x1157a00)
-void adpcmCloseFadeSetVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const a1::RetVF a1_r = typed::adpcmCloseFadeSetVol(rdram, runtime, a1_4, a1_f12); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // get_interest_type_camera_lws_animation (0x11621a8-0x11621c0)
 void get_interest_type_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -12684,7 +12678,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D9(0x010E8738u, motrootdyn_startxzfit, lift_d1::motroo
 SOTC_DECOMP_LIFT_FUNCTION_D9(0x010E8BA8u, motrootdyn_parent_from_falldown, lift_d1::motrootdyn_parent_from_falldown, motrootdyn_parent_from_falldown_0x10e8ba8);
 SOTC_DECOMP_LIFT_FUNCTION_D9(0x010EB6B0u, motrootdyn_startxzfit_from_falldown, lift_d1::motrootdyn_startxzfit_from_falldown, motrootdyn_startxzfit_from_falldown_0x10eb6b0);
 SOTC_DECOMP_LIFT_FUNCTION_D9(0x01129C10u, GetCollisionEdgeLinkDBVWallFinder, lift_d1::GetCollisionEdgeLinkDBVWallFinder, GetCollisionEdgeLinkDBVWallFinder_0x1129c10);
-SOTC_DECOMP_LIFT_FUNCTION_D9(0x011579D0u, adpcmCloseFadeSetVol, lift_d1::adpcmCloseFadeSetVol, adpcmCloseFadeSetVol_0x11579d0);
 SOTC_DECOMP_LIFT_FUNCTION_D9(0x011621A8u, get_interest_type_camera_lws_animation, lift_d1::get_interest_type_camera_lws_animation, get_interest_type_camera_lws_animation_0x11621a8);
 SOTC_DECOMP_LIFT_FUNCTION_D9(0x011621D8u, boot_camera_lws_animation_by_script, lift_d1::boot_camera_lws_animation_by_script, boot_camera_lws_animation_by_script_0x11621d8);
 SOTC_DECOMP_LIFT_FUNCTION_D9(0x01169630u, manager_sub_01169630, lift_d1::manager_sub_01169630, manager_sub_01169630_0x1169630);

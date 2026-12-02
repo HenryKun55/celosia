@@ -2180,42 +2180,6 @@ inline uint64_t GetWindowClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint6
     return z2::GetWindowClass(a0, io_h2);
 }
 
-// manager_sub_01157CC0 (0x1157cc0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::manager_sub_01157CC0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t manager_sub_01157CC0(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::manager_sub_01157CC0();
-}
-
-// manager_sub_01157CD0 (0x1157cd0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::manager_sub_01157CD0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t manager_sub_01157CD0(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::manager_sub_01157CD0();
-}
-
-// manager_sub_01157CE0 (0x1157ce0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::manager_sub_01157CE0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t manager_sub_01157CE0(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::manager_sub_01157CE0();
-}
-
-// manager_sub_01157CF0 (0x1157cf0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::manager_sub_01157CF0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t manager_sub_01157CF0(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::manager_sub_01157CF0();
-}
-
-// manager_sub_01157E90 (0x1157e90): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::manager_sub_01157E90 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t manager_sub_01157E90(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::manager_sub_01157E90();
-}
-
-// manager_sub_01157F38 (0x1157f38): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::manager_sub_01157F38 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t manager_sub_01157F38(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a3)
-{
-    return z2::manager_sub_01157F38(z2::S5995{a3});
-}
-
 // seSetDebugTrigFunc (0x1158848): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::seSetDebugTrigFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t seSetDebugTrigFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -8720,14 +8684,6 @@ inline uint64_t setlocale(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::setlocale(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
     return z2::setlocale(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2);
-}
-
-// Sg2ExStAdpcmIopReadAdr (0x1cd660): typed by tools/typed_lift2.py (round A6; loop guest frame calls; VU0 in -, out -) // z3: the body is z2::Sg2ExStAdpcmIopReadAdr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2ExStAdpcmIopReadAdr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2ExStAdpcmIopReadAdr(rt, a0, a1, sp);
-    return z2::Sg2ExStAdpcmIopReadAdr(a0, a1, sp);
 }
 
 // SetAndLockBgColor (0x10899c0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, guest sp, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SetAndLockBgColor (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

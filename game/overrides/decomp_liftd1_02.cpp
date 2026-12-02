@@ -675,106 +675,6 @@ void Sg2DspInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     z1fb::note(runtime); Sg2DspInit_0x1cc7f8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
-// Sg2ExStAdpcmSetLsn (0x1ccee8-0x1ccef8)
-void Sg2ExStAdpcmSetLsn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint64_t a1_r = typed::Sg2ExStAdpcmSetLsn(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// Sg2ExStAdpcmSetUserParam (0x1ccf18-0x1ccf28)
-void Sg2ExStAdpcmSetUserParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint64_t a1_r = typed::Sg2ExStAdpcmSetUserParam(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// Sg2ExStAdpcmGetUserParam (0x1ccf28-0x1ccf30)
-void Sg2ExStAdpcmGetUserParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::Sg2ExStAdpcmGetUserParam(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// ps2_____VolPerBackup (0x1cd448-0x1cd498)
-void ps2_____VolPerBackup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1CD448u, 0)) { ps2_____VolPerBackup_0x1cd448(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); A3_IN(89); const uint32_t a2_r = typed::ps2_____VolPerBackup(rdram, runtime, a2_4, a2_5); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); ps2_____VolPerBackup_0x1cd448(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// Sg2ExStAdpcmSetSignal (0x1cd738-0x1cd748)
-void Sg2ExStAdpcmSetSignal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::Sg2ExStAdpcmSetSignal(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// kernel_sub_001CD748 (0x1cd748-0x1cd7f8)
-void kernel_sub_001CD748(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1CD748u, 0)) { kernel_sub_001CD748_0x1cd748(rdram, ctx, runtime); return; }
-    uint32_t v1 = Ps2GprU32(ctx, 3), t2 = Ps2GprU32(ctx, 10), t3 = Ps2GprU32(ctx, 11), t5 = Ps2GprU32(ctx, 13), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), t4 = Ps2GprU64(ctx, 12), t6 = Ps2GprU64(ctx, 14);
-    bool df_v1 = false;
-    (t0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (t1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (t6 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (t4 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (t5 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)t0, 8))));
-    (t3 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)t0, 12))));
-    (t2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)t0, 556))));
-L_1cd764:
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)t0, 556)))); df_v1 = true;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(v1, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, t5))));
-    WRITE32_B((uint32_t)v0, 160, (uint32_t)t1);
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)t0, 556)))); df_v1 = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(v1, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, t3))));
-    WRITE32_B((uint32_t)v0, 160, (uint32_t)t6);
-    (t6 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(t2, 0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a0, 1)))); df_v1 = true;
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)a0)))); df_v1 = true;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 1))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 31))));
-    (a1 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a0) < (int64_t)(int32_t)0) ? 1 : 0));
-    (v0 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL));
-    v1 = v1 << 2; df_v1 = true;
-    if (RC_U64X(a1) != 0) do { const __m128i _v = (Ps2GprVecWithLow(ctx->r[6], a2)); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    v1 = v1 + t3; df_v1 = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, 5))));
-    WRITE32_B(v1, 164, (uint32_t)t4);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 5))));
-    (t4 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-    {
-        const bool c = (int64_t)t1 != (int64_t)a3;
-        WRITE32_B(t2, 0, (uint32_t)a0);
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(t5, 0))));
-            (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)8));
-            {
-                const bool c = (int64_t)v0 != 0;
-                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 8))));
-                if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 10, sx64(t2)); Ps2SetGpr64(ctx, 11, sx64(t3)); Ps2SetGpr64(ctx, 12, t4); Ps2SetGpr64(ctx, 13, sx64(t5)); Ps2SetGpr64(ctx, 14, t6); Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0); Ps2SetGpr64(ctx, 9, t1); ctx->pc = 0x1CD764u; if (runtime->eeCheckpointSlow()) return; t2 = Ps2GprU32(ctx, 10); t3 = Ps2GprU32(ctx, 11); t4 = Ps2GprU64(ctx, 12); t5 = Ps2GprU32(ctx, 13); t6 = Ps2GprU64(ctx, 14); v0 = Ps2GprU64(ctx, 2); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); df_v1 = false; }
-                    goto L_1cd764;
-                }
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 10, sx64(t2)); Ps2SetGpr64(ctx, 11, sx64(t3)); Ps2SetGpr64(ctx, 12, t4); Ps2SetGpr64(ctx, 13, sx64(t5)); Ps2SetGpr64(ctx, 14, t6); Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0); Ps2SetGpr64(ctx, 9, t1);
-        ctx->pc = target;
-        return;
-    }
-}
-
 // kernel_sub_001CDDE8 (0x1cdde8-0x1cdf38)
 void kernel_sub_001CDDE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -1595,12 +1495,6 @@ SOTC_DECOMP_LIFT_FUNCTION(0x001CC240u, Sg2CtrlGetTickMode, lift_d1::Sg2CtrlGetTi
 SOTC_DECOMP_LIFT_FUNCTION(0x001CC250u, Sg2CtrlSetTickTime, lift_d1::Sg2CtrlSetTickTime, Sg2CtrlSetTickTime_0x1cc250);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CC318u, Sg2DmaInit, lift_d1::Sg2DmaInit, Sg2DmaInit_0x1cc318);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CC7F8u, Sg2DspInit, lift_d1::Sg2DspInit, Sg2DspInit_0x1cc7f8);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CCEE8u, Sg2ExStAdpcmSetLsn, lift_d1::Sg2ExStAdpcmSetLsn, Sg2ExStAdpcmSetLsn_0x1ccee8);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CCF18u, Sg2ExStAdpcmSetUserParam, lift_d1::Sg2ExStAdpcmSetUserParam, Sg2ExStAdpcmSetUserParam_0x1ccf18);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CCF28u, Sg2ExStAdpcmGetUserParam, lift_d1::Sg2ExStAdpcmGetUserParam, Sg2ExStAdpcmGetUserParam_0x1ccf28);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CD448u, ps2_____VolPerBackup, lift_d1::ps2_____VolPerBackup, ps2_____VolPerBackup_0x1cd448);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CD738u, Sg2ExStAdpcmSetSignal, lift_d1::Sg2ExStAdpcmSetSignal, Sg2ExStAdpcmSetSignal_0x1cd738);
-SOTC_DECOMP_LIFT_FUNCTION(0x001CD748u, kernel_sub_001CD748, lift_d1::kernel_sub_001CD748, kernel_sub_001CD748_0x1cd748);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CDDE8u, kernel_sub_001CDDE8, lift_d1::kernel_sub_001CDDE8, kernel_sub_001CDDE8_0x1cdde8);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CDF38u, kernel_sub_001CDF38, lift_d1::kernel_sub_001CDF38, kernel_sub_001CDF38_0x1cdf38);
 SOTC_DECOMP_LIFT_FUNCTION(0x001CEC38u, Sg2ModCheckSndOn, lift_d1::Sg2ModCheckSndOn, Sg2ModCheckSndOn_0x1cec38);

@@ -2654,60 +2654,6 @@ void GetWindowClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
     ::GetWindowClass_0x1156628(rdram, ctx, runtime);
 }
-// manager_sub_01157CC0 (0x1157cc0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01157CC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1157CC0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(324); const uint32_t a2_r = typed::manager_sub_01157CC0(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01157CC0_0x1157cc0(rdram, ctx, runtime);
-}
-// manager_sub_01157CD0 (0x1157cd0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01157CD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1157CD0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(325); const uint32_t a2_r = typed::manager_sub_01157CD0(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01157CD0_0x1157cd0(rdram, ctx, runtime);
-}
-// manager_sub_01157CE0 (0x1157ce0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01157CE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1157CE0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(326); const uint32_t a2_r = typed::manager_sub_01157CE0(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01157CE0_0x1157ce0(rdram, ctx, runtime);
-}
-// manager_sub_01157CF0 (0x1157cf0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01157CF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1157CF0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(327); const uint32_t a2_r = typed::manager_sub_01157CF0(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01157CF0_0x1157cf0(rdram, ctx, runtime);
-}
-// manager_sub_01157E90 (0x1157e90): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01157E90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1157E90u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(328); const uint64_t a2_r = typed::manager_sub_01157E90(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01157E90_0x1157e90(rdram, ctx, runtime);
-}
-// manager_sub_01157F38 (0x1157f38): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01157F38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1157F38u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_7 = Ps2GprU32(ctx, 7); A6_IN(329); const uint32_t a2_r = typed::manager_sub_01157F38(rdram, runtime, a2_7); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01157F38_0x1157f38(rdram, ctx, runtime);
-}
 // seSetDebugTrigFunc (0x1158848): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void seSetDebugTrigFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -8234,15 +8180,6 @@ void setlocale(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
     ::setlocale_0x12e530(rdram, ctx, runtime);
 }
-// Sg2ExStAdpcmIopReadAdr (0x1cd660): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void Sg2ExStAdpcmIopReadAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1CD660u, 1))
-    {
-        if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x1D2170u, lift_d1::Sg2RemoteGetAdpStmAdr) && A6_HOLDS(0x1D9E50u, ::a6ad::Sg2StAdpcmIopReadAdr), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_29 = Ps2GprU64(ctx, 29); A6_IN(1026); const uint64_t a2_r = typed::Sg2ExStAdpcmIopReadAdr(rdram, runtime, a2_4, a2_5, a2_29); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::Sg2ExStAdpcmIopReadAdr_0x1cd660(rdram, ctx, runtime);
-}
 // SetAndLockBgColor (0x10899c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void SetAndLockBgColor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -8726,12 +8663,6 @@ namespace
         {0x1156108u, &::windowGetTargetWindowHandle_0x1156108, &a6ad::windowGetTargetWindowHandle},
         {0x11561B0u, &::windowCloseRequest_0x11561b0, &a6ad::windowCloseRequest},
         {0x1156628u, &::GetWindowClass_0x1156628, &a6ad::GetWindowClass},
-        {0x1157CC0u, &::manager_sub_01157CC0_0x1157cc0, &a6ad::manager_sub_01157CC0},
-        {0x1157CD0u, &::manager_sub_01157CD0_0x1157cd0, &a6ad::manager_sub_01157CD0},
-        {0x1157CE0u, &::manager_sub_01157CE0_0x1157ce0, &a6ad::manager_sub_01157CE0},
-        {0x1157CF0u, &::manager_sub_01157CF0_0x1157cf0, &a6ad::manager_sub_01157CF0},
-        {0x1157E90u, &::manager_sub_01157E90_0x1157e90, &a6ad::manager_sub_01157E90},
-        {0x1157F38u, &::manager_sub_01157F38_0x1157f38, &a6ad::manager_sub_01157F38},
         {0x1158848u, &::seSetDebugTrigFunc_0x1158848, &a6ad::seSetDebugTrigFunc},
         {0x115A0B8u, &::CreateEndAutoModFile_0x115a0b8, &a6ad::CreateEndAutoModFile},
         {0x115EC28u, &::sheetIdToName_0x115ec28, &a6ad::sheetIdToName},
@@ -9346,7 +9277,6 @@ namespace
         {0x1464E90u, &::gamecore_sub_01464E90_0x1464e90, &a6ad::gamecore_sub_01464E90},
         {0x1464EB8u, &::SCRConditionSoundSignal_0x1464eb8, &a6ad::SCRConditionSoundSignal},
         {0x12E530u, &::setlocale_0x12e530, &a6ad::setlocale},
-        {0x1CD660u, &::Sg2ExStAdpcmIopReadAdr_0x1cd660, &a6ad::Sg2ExStAdpcmIopReadAdr},
         {0x10899C0u, &::SetAndLockBgColor_0x10899c0, &a6ad::SetAndLockBgColor},
         {0x10EB568u, &::motrootdyn_startxzfit_common_0x10eb568, &a6ad::motrootdyn_startxzfit_common},
         {0x10F1110u, &::GetLayoutObjChildWithName_0x10f1110, &a6ad::GetLayoutObjChildWithName},

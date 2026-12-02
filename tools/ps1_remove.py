@@ -120,6 +120,8 @@ for p in texts:
         t = re.sub(r'^[\w:]+ (?:%s)(?:_x\d+)?\(PS2Runtime \*rt[^\n]*\)\n\{\n.*?\n\}\n\n?' % alt, '', t, flags=re.M | re.S)
     if b.startswith('typed_a') and b.endswith('_adapters.cpp'):  # the slots' table lines
         t = re.sub(r'^ +\{0x([0-9A-Fa-f]+)u, &::\w+, &a\dad::[^\n]*\n', lambda m: '' if int(m.group(1), 16) in addr_names else m.group(0), t, flags=re.M)
+    if b.startswith('decomp_lift'):  # the direct calls' targets
+        t = re.sub(r'^ +\{0x([0-9A-Fa-f]+)u, &(?:lift_d1::)?\w+\},\n', lambda m: '' if int(m.group(1), 16) in addr_names else m.group(0), t, flags=re.M)
     if b.startswith('decomp_') or b.startswith('typed_') or b.startswith('z'):
         def sym(m):
             return gen.get(drop[m.group(1)], m.group(0))

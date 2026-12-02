@@ -1861,26 +1861,6 @@ L_1cbf84:;
     __builtin_unreachable();
 }
 
-// Sg2ExStAdpcmWorkClear (0x1cca08): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h4, out h2, frame 32 bytes, 0 slot accesses)
-inline uint64_t Sg2ExStAdpcmWorkClear(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h4)
-{
-    uint64_t v0 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    a2 = 0x2E0u;
-    (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); A3_CHARGE(); v0 = a6x::memset(ram, rt, a0, (uint32_t)a1, a2, h2, h4); }
-    A1_W32B((uint32_t)s0, 0, 0u);
-    A1_W32B((uint32_t)s0, 12, (uint32_t)s1);
-    A1_W32B((uint32_t)s0, 8, (uint32_t)s1);
-    { io_h2 = h2; return v0; }
-    __builtin_unreachable();
-}
-
 // all_soundpause (0x1ce1b8): typed by tools/typed_lift2.py (round A6; loop guest frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3; VU0 in -, out -) // z3: the body is z2::all_soundpause (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t all_soundpause(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, uint64_t *xo = nullptr)
 {
