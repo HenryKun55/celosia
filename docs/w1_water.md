@@ -19,6 +19,7 @@ areas where it draws; the Vita3K log prints `Unhandled write protected region wa
 | Fix | default on, no env file; `SOTC_W1=0` the old picture; `SOTC_W1_AB=<n>` old / new in alternate windows of n frames (one run, same moments) |
 | Cost | 2 extra GXM scenes a frame (128 x 128 or 64 x 64 and 256 x 256) when water is in view; frame time in section 6 |
 | Grand total | 2 800 664 -> 2 800 663 |
+| W1b (section 8) | the water's darkness: the dark particle planes under the water were a pale, frame-to-frame changing veil (near-plane fog); native water luma +100% (p6) -> +16% against the GS at the same frames; the 1-frame "crisp Wander + lighter polygon" events are that veil (proven by a per-frame A/B run) |
 
 ## 2. The access-violation lines
 
@@ -169,5 +170,79 @@ agents' jobs, not the fix (the A/B is the fair number). On the console: 2 more G
 ## 7. Kit
 
 `build/agent-scratch/w1` (setup.sh, build.sh, b.sh, chain.sh, run.sh, v3k.sh with BURST / CONT window shots, watchdog.sh,
-macrun.sh for the r0 Mac runner, flick.py, the inputs). VPKs: pbase (main), p6 (the round). Vita3K tree
+macrun.sh for the r0 Mac runner, flick.py, the inputs). VPKs: pbase (main), p6 (the round), p9 (W1b, b5a8290). Vita3K tree
 `../vita3k-celosia-w1` (a copy of vita3k-celosia-rec, muted).
+
+## 8. Follow-up W1b: the water's darkness and the 1-frame events (commit b5a8290)
+
+The coordinator's review of p6: the silhouettes were gone, but the water stayed much lighter than the GS's (milky grey
+against dark), and the flicker score was back at the baseline. Same-spot measurements only this time.
+
+**Metric.** Mean luma (Rec. 601) of the water region (crop 380 x 200 + 0 + 235 of the 512 x 448 picture) in the Mac's
+frame-locked both-mode runs (`SOTC_NATIVE=2 SOTC_NATIVE_GL=1 PS2X_GS_GPU=0`: the GS's CPU raster `frame_N` and the native
+GL picture `native_N` of the same frame; `build/agent-scratch/w1/waterluma.sh`). The GS's own level moves 29-38 between
+runs (the runs do not replay the same moment), so each line compares within one run.
+
+| run | change (native only) | GS | native | native vs GS |
+|---|---|---:|---:|---:|
+| mD | p6 (blur, rgb x a left out) | 37.2 | 74.2 | +100% |
+| mD3 | + the blur's passes rgb x a (as the GS's TCC 1 / ALPHA 0x44 copies) | 30.6 | 49.3 | +61% |
+| mD5 | + vertex fog on layers 9 / 15 (microcodes 1, 2 have FGE) | 35.3 | 56.7 | +61% (no gain: reverted) |
+| mHL10_11_12 | layers 10, 11, 12 hidden | 30.4 | 30.0 | -1% |
+| mHL10 / mHL12 / mHL14 / mHL16 / mH18 | one layer hidden | 29-32 | 45-48 | +53..+60% |
+| mHL11 | layer 11 hidden | 34.9 | 37.9 | +9% |
+| mPs4 | particle type 4 (layer 11's splash / mist) skipped | 32.6 | 54.1 | +66% |
+| mPs2 | particle type 2 skipped | 38.2 | 33.8 | -12% |
+| mNf2 | type 2 without vertex fog | 38.2 | 26.8 | -30% |
+| **mC** | **type 2 drawn, particle triangles cut at the near plane on the CPU (the fix)** | 31.5 | 36.5 | **+16% (+5.0 of 255)** |
+
+**Root cause (proven by the runs above, the GS pixel probe and a native log).** The GS probe (`PS2X_PROBE`, with FGE and
+the fog value added for the run, not committed) at two water pixels shows, between the refraction copy and the mirror
+read, 14 near-black trifans (texel x colour (3, 7, 5), alpha 23 / 15 / 7 / 0 in pairs, ALPHA 0x44, TEST ATST NEVER
+FB_ONLY, FGE 1, fog 211-239 of 255): they take the water from ~(43, 50, 46) down to ~(9, 13, 11), which is why the GS's
+lake is dark (`PS2X_GS_SKIP_TBP` of their texture on the GS: GS water 31 -> 45). Natively they are particle type 2,
+layer 11, 14 particles of size 2, colour (0.011, 0.017, 0.015), alpha 0 .. 0.2, centred at the camera's x / z at
+heights 3.8 .. 5.0 (the water at 5): their centres' clip w is 0.003 .. 0.15 (log `[w1ptw]`, debug build, removed), so
+two corners of every plane lie behind the camera. The vertex shader carries the fog as F x w and w (screen-linear fog,
+as the GS); behind the camera F is taken at w = 1e-3, and the GPU's near-plane cut interpolates F x w across a w of
+the other sign: at the cut F came out far outside 0..1 and the fog mix ran past the fog colour. The dark planes became a
+pale veil over the whole lake, and since the centres' w swings around 0 as the camera bobs at the surface, the veil
+changed from frame to frame.
+
+**Fix.** `ptclVtxDraw` cuts each particle triangle at w = 0.1005 (the renderers' near plane is w = 0.1: z = w - 0.2)
+before it is written; the new corners get their own position, UV, colour and so their own fog in the vertex shader.
+Wholly-behind triangles are dropped (the GPU drew nothing of them either). The room reserved per particle goes from 12
+to 24 vertices (the unused part goes back). With the mirror blur's rgb x a passes it is under `SOTC_W1` (default on);
+`SOTC_W1_AB=<n>` alternates both. Not done: the GS's fog at the planes' near edge is 237 / 211 where the cut gives 255
+(the GS's own handling of vertices behind the camera is not reproduced); this is the +16% left.
+
+**The flicker.** Vita3K run cLn (p9 = b5a8290, lake6, `SOTC_W1_AB=1 SOTC_W1_AB_MARK=1`: the old picture in every other
+frame, a magenta square on the old frames; 1 366 continuous window shots, 150-330 s, sorted by the mark,
+`build/agent-scratch/w1/abpairs.py`):
+
+| frames | shots | lower-half luma | come-and-go median / p90 / p99 / max |
+|---|---:|---:|---|
+| old (p6's picture: no cut, no rgb x a) | 642 | 48.7 | 0.63 / 1.80 / 3.76 / 8.19 |
+| new (b5a8290) | 724 | 38.1 | 0.52 / 1.76 / 4.01 / 6.84 |
+
+579 adjacent old / new pairs, one frame apart: the old frame is 11.2 luma lighter on average, up to 29.0 (c100428 /
+c100429 at 212 s). Same-spot pictures: `runs/cLn_pairs.png` (left old with the mark, right new, one frame later). The
+old frames are exactly the user's events: a light straight-edged veil with Wander crisp on top of it (the veil hides the
+water's own picture of him), and the new frame dark with Wander seen through the water as on the GS. On the Mac, run
+mAB (`SOTC_W1_AB=1`, frame-locked, GS | native pairs at the same frame: `runs/mAB_sheet.png`) shows the same: old native
+frames 67.8 / 64.5 against the GS's 35.2 / 35.1, new 41-46. The top remaining come-and-go events in the new frames
+(cLn 198 / 202 s, `runs/cLn_new_events.png`) are the camera passing under the bridge's arch, not the water. The
+per-state scores in the A/B run are over every other frame, so they do not compare with cLb / cLf above.
+
+**Same-spot GS / native pictures (Mac, frame-locked):** `runs/mC_pairs.png` (GS left, native right, three moments, the
+fix), `runs/mHL11_vs_mD5.png` (layer 11 hidden / p6), `runs/mPs2_vs_4.png` (type 2 / type 4 skipped), `runs/mSk_pair.png`
+(the GS without the dark planes).
+
+**Left as it is.** The Mac's native picture has no wake rings around Wander where the GS has them (Mac GL; the Vita
+draws them, cLn); not looked into. Metal gets the particle cut (it runs in the hook) but not the blur.
+
+**Sanity (p9):** shrine nSn 420 s and ride7 nRn 600 s: 0 Unhandled, vita3k.log `signal_handler. Unhandled` 0, pictures normal (the altar and its glow, `runs/nSn_sheet.png`; Agro mounted at frame 7501 and ridden over the plain into the gorge, `runs/nRn_sheet.png`).
+
+**Gates (p9 = b5a8290):** 0 errors; spalign 0 sp-based; `sotc_vita_elf_room` 0001e000; overlaps 0. Grand total
+2 800 663 (unchanged). Frame time: the cut is a few multiply-adds per particle vertex on the CPU (**estimativa, não
+medido: < 0.05 ms a frame**).
