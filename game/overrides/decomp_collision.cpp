@@ -62,6 +62,7 @@
 // plane as the leaf tested them, the leaf's query centre and radius).
 #include "ground85_capture.h"
 #include "a9sweep.h"
+#include "cw1_coll.h" // round CW1: told of every flush
 #include "s6_coll.h" // round S6: the water probes over a host index
 namespace ground85
 {
@@ -5615,6 +5616,8 @@ namespace decomp_collision
     {
         const G g{rdram, ctx, runtime};
         const uint32_t m = GPR_U32(ctx, 4);
+        if (coll125::g_curWork == 0u)
+            cw1::flushedAll(); // (not from an object's flush: InitCollisionWork's, another model in this work)
         const int32_t count = static_cast<int32_t>(g.u32(m));
         if (count == 0)
         {
@@ -5683,6 +5686,7 @@ namespace decomp_collision
             SET_GPR_U32(ctx, 4, list);
             sotc_decomp::callNative(rdram, ctx, runtime, kFlushModified, &flushModified, site + 8u, sp);
         };
+        cw1::flushed(work);
         uint32_t part = g.u32(work + 0x24u);
         coll125::g_curWork = sotc_decomp::onWorkerLane(runtime) ? 0u : work; // round 125: its flushes move this work's epoch only
         // Round 67 (SOTC_WALK67): the 0x60-byte parts' four list heads asked
@@ -7553,6 +7557,8 @@ namespace decomp_collision
         ++runsOf(runtime); // (the old body's G)
         // the old body's epoch bump for a non-empty list (before its flags change; the worker lane's end bump after)
         const bool empty = m.u32(list) == 0u;
+        if (coll125::g_curWork == 0u)
+            cw1::flushedAll();
         if (!empty)
             coll125::flushed(runtime);
         uint64_t v0 = 0u;
@@ -7675,6 +7681,7 @@ namespace decomp_collision
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x30u;
         const D2WorkLists w{work, part0, nParts, withA != 0u, withB != 0u};
         const uint32_t total = w.d2Total();
+        cw1::flushed(work);
         coll125::g_curWork = work; // round 125: this work's epoch (the game thread: the worker lane went to the old body)
         const D2WorkOut out = flushWorkD2Core(m, w, sotc_decomp::walk67On());
         for (uint32_t i = 0; i < out.flushed; ++i)

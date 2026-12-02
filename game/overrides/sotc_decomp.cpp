@@ -1,5 +1,6 @@
 // The decompiled functions' registry (see sotc_decomp.h).
 #include "sotc_decomp.h"
+#include "cw1_coll.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -811,6 +812,7 @@ namespace sotc_decomp
             g_switchChanged = liftSwitchChanged;
             std::cerr << "[liftd5] " << g_liftFallback.size() << " lifted copies serve recompiled() (natives' fallbacks)" << std::endl;
         }
+        cw1::install(runtime); // round CW1: the collision world's entries over the collision natives'
         buildRecompiledTable();
         // Round N3: the direct calls (PS2_CALL_GUEST_DIRECT) on while every target's slot holds its lifted function.
         g_switchChanged = liftSwitchChanged;
