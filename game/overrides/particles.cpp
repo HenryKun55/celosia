@@ -98,9 +98,10 @@ namespace particles
         Mat4 m;
         const float x2 = q.x * 2, y2 = q.y * 2, z2 = q.z * 2;
         const float xx = q.x * x2, yy = q.y * y2, zz = q.z * z2, xy = q.x * y2, xz = q.x * z2, yz = q.y * z2, wx = q.w * x2, wy = q.w * y2, wz = q.w * z2;
-        m.c[0] = {1 - yy - zz, xy + wz, xz - wy, 0};
-        m.c[1] = {xy - wz, 1 - xx - zz, yz + wx, 0};
-        m.c[2] = {xz + wy, yz - wx, 1 - xx - yy, 0};
+        // (the game's quaternions turn the other way round: q here is what most books call its conjugate)
+        m.c[0] = {1 - yy - zz, xy - wz, xz + wy, 0};
+        m.c[1] = {xy + wz, 1 - xx - zz, yz - wx, 0};
+        m.c[2] = {xz - wy, yz + wx, 1 - xx - yy, 0};
         m.c[3] = {at.x, at.y, at.z, 1};
         return m;
     }
@@ -499,9 +500,7 @@ namespace particles
         }
         if (e.sheet->damage && env::damageActive())
             env::damage(*e.sheet, q);
-        if (fx.waterMode == 1)
-            q.pos.y = e.waterY;
-        else if (fx.waterMode == 2)
+        if (fx.waterMode == 2)
             q.pos.y += g.waterRise;
         return true;
     }
@@ -680,7 +679,7 @@ namespace particles
         if (e.sheet->damage && env::damageActive())
             env::damage(*e.sheet, q);
         if (fx.waterMode == 1)
-            q.pos.y = e.waterY;
+            q.pos.y = e.waterY; // it starts on the water
         else if (fx.waterMode == 2)
             q.pos.y = g.water.y;
     }

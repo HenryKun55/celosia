@@ -383,6 +383,10 @@ struct R5900
             case 1: for (int i = 0; i < 4; ++i) o.w[i] = s.w[i] - t.w[i]; break;
             case 22: for (int i = 0; i < 4; ++i) o.h[i * 2] = t.h[i], o.h[i * 2 + 1] = s.h[i]; break; // pextlh
             case 26: for (int i = 0; i < 8; ++i) o.b[i * 2] = t.b[i], o.b[i * 2 + 1] = s.b[i]; break; // pextlb
+            case 4: for (int i = 0; i < 8; ++i) o.h[i] = static_cast<uint16_t>(s.h[i] + t.h[i]); break;
+            case 5: for (int i = 0; i < 8; ++i) o.h[i] = static_cast<uint16_t>(s.h[i] - t.h[i]); break;
+            case 8: for (int i = 0; i < 16; ++i) o.b[i] = static_cast<uint8_t>(s.b[i] + t.b[i]); break;
+            case 9: for (int i = 0; i < 16; ++i) o.b[i] = static_cast<uint8_t>(s.b[i] - t.b[i]); break;
             case 19: o.w[0] = t.w[0], o.w[1] = t.w[2], o.w[2] = s.w[0], o.w[3] = s.w[2]; break; // ppacw
             default: die("mmi0", w);
             }
@@ -401,7 +405,8 @@ struct R5900
         case 41: // MMI3
             if (sa == 14) o.d[0] = s.d[1], o.d[1] = t.d[1]; // pcpyud
             else if (sa == 18) o.d[0] = s.d[0] | t.d[0], o.d[1] = s.d[1] | t.d[1];
-            else if (sa == 30) for (int i = 0; i < 4; ++i) o.w[i] = t.w[0]; // pexcw (unused)
+            else if (sa == 19) o.d[0] = ~(s.d[0] | t.d[0]), o.d[1] = ~(s.d[1] | t.d[1]); // pnor
+            else if (sa == 27) for (int i = 0; i < 8; ++i) o.h[i] = t.h[i & 4]; // pcpyh
             else die("mmi3", w);
             break;
         case 24: case 25: die("mult1", w);

@@ -146,8 +146,8 @@ namespace particles
                 }
                 else
                 {
-                    r.p[0] = std::sin(q.angle + kQuarterTurn);
-                    r.p[1] = std::cos(q.angle + kQuarterTurn);
+                    r.p[0] = std::cos(q.angle + kQuarterTurn);
+                    r.p[1] = std::sin(q.angle + kQuarterTurn);
                     if (cells)
                     {
                         const float row = std::trunc(q.frame / fx.frameColumns);
@@ -187,7 +187,7 @@ namespace particles
             env::stripsEnd(false);
         }
 
-        // A puff of hot air: an octagon-like ring around a square. Each corner shows the picture's own point under it,
+        // A puff of hot air: a ring around a square. Each corner shows the picture's own point under it,
         // moved by the particle's random offset; the rim is transparent.
         void refraction(Emitter &e, const Effect &fx, const Lod &l, const Effect *sub)
         {
