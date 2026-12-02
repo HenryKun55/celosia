@@ -19307,6 +19307,21 @@
   "f1": "on with no env; one kill switch (SOTC_Z3=0) kept as an escape hatch (never ran on the console)",
   "z3b": "round Z3b (2026-12-01) has its own switch since the merge: SOTC_Z3B=0 (z3_check.cpp)"
  },
+ "SOTC_H1TURN": {
+  "class": "R",
+  "default_now": "on (round H1: ps2_diag::env, release too)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_overrides.cpp"
+  ],
+  "round": "H1",
+  "evidence": "=0 turns off the Load Game hang fix: gpReleaseFrameHook holds the frame's release up to one VBlank while a thread between the game thread's priority and the idle thread's is Ready ([h1turn] lines). Off: the memory-card manager starves and Load Game can hang (3 of 6 Vita3K boots).",
+  "role": "kill",
+  "docs": [
+   "docs/decomp_h1.md",
+   "docs/rounds.json"
+  ]
+ },
  "SOTC_Z3B_CHECK": {
   "class": "D",
   "default_now": "off (round Z3b: getenv, release too)",
