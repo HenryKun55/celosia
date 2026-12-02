@@ -425,6 +425,37 @@ EeS11Stats g_eeS11;
 
 EeCoStats g_eeCo;
 
+// PS2X_POLL_LOG=1: the guest threads that run through a whole time slice (65 536 EE cycles) without waiting, by thread and
+// return address, once each ("[poll]"): what they call in a loop is a poll of another thread's (or the hardware's) work, or
+// plain long work. shared: a thread of the same or a higher priority was ready and took the turn.
+void EeScheduler::notePoller(bool shared) const
+{
+    static const bool on = std::getenv("PS2X_POLL_LOG") != nullptr;
+    const GuestThread *self = on ? currentThread() : nullptr;
+    if (!self)
+        return;
+    struct Seen
+    {
+        uint32_t key, ra;
+        uint64_t n;
+    };
+    static Seen seen[256];
+    const R5900Context &c = self->activeContext();
+    const uint32_t key = static_cast<uint32_t>(self->id) << 1 | (shared ? 1u : 0u), ra = getRegU32(&c, 31);
+    for (Seen &e : seen)
+    {
+        if (e.n != 0u && (e.key != key || e.ra != ra))
+            continue;
+        e.key = key;
+        e.ra = ra;
+        ++e.n;
+        if ((e.n & (e.n - 1u)) == 0u && (e.n == 1u || e.n >= 64u))
+            std::fprintf(stderr, "[poll] t%d p%d (entry %08x) pc %08x ra %08x n %llu%s vblank %llu\n", self->id, self->currentPriority, self->entry, c.pc, ra,
+                         static_cast<unsigned long long>(e.n), shared ? " shared" : "", static_cast<unsigned long long>(m_vsyncTick));
+        return;
+    }
+}
+
 void EeScheduler::checkpointSlow() noexcept
 {
     ++g_eeS11.slow;
@@ -471,6 +502,7 @@ void EeScheduler::checkpointSlow() noexcept
     if (running != nullptr && hasReadyAtOrAbovePriority(running->currentPriority - (g_ps2xN5Sched != 0u && g_ps2xN5Spin == 0u ? 1 : 0)))
     {
         ++g_eeS11.preempt;
+        notePoller(true);
         if (g_ps2xN5Sched != 0u)
             ++n5stat::spinPreempts;
         m_rescheduleRequested = true;
@@ -479,6 +511,7 @@ void EeScheduler::checkpointSlow() noexcept
     }
 
     ++g_eeS11.renew;
+    notePoller(false);
     if (g_ps2xN5Sched != 0u)
         ++n5stat::spinRenews;
     renewTimeSlice();

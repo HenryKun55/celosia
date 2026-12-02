@@ -357,7 +357,16 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
     if verdict is None and kind == 'typed-adapter' and callable_refs:
         verdict = 'LIVE'
         reasons.append('adapter %s falls back to ::%s when A*_GO()/HOLDS fail (NOCHK floor, deep stack, switch off)' % (AD_[3], s))
-    if verdict is None and kind == 'native':
+    # Round CO1: a label of the function that the hand-written code names (a native that goes on in the recompiled code there:
+    # pc set to the label, then recompiled() or the table): the generated body stays.
+    named_mids = sorted(x for x in mids if named.get(x) and not natives.get(x))
+    if verdict is None and named_mids and kind == 'native':
+        verdict = 'LIVE'
+        reasons.append('labels named in the natives: ' + ' '.join('%x %s' % (x, ','.join(sorted(named[x]))) for x in named_mids[:4]))
+    served = [x for x in lifts.get(A, []) if x[1]]  # recompiled() gives the lifted copy (sotc_decomp.cpp, applyLiftFallbacks)
+    if verdict is None and kind == 'native' and served:
+        pass
+    elif verdict is None and kind == 'native':
         if rec_const.get(A):
             verdict = 'LIVE'
             reasons.append('recompiled()/callRecompiled() with its address: ' + ','.join(rec_const[A][:3]))
@@ -379,7 +388,7 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
         reasons.append('address also named in %s (call target / compare / post-install wrapper; not a default holder)' % ','.join(hookfiles[:5]))
         if envhook:
             sw.extend('env hooks in ' + f for f in envhook)
-    if verdict is None and kind == 'native' and hookfiles:
+    if verdict is None and kind == 'native' and hookfiles and not served:
         verdict = 'UNSURE'
         reasons.append('address also named in %s' % ','.join(hookfiles[:4]))
     if verdict is None and callable_refs:
@@ -474,12 +483,12 @@ if __name__ == '__main__':
         kept = set()
         if os.path.exists(ARGS.write):
             kept = {x.strip() for x in open(ARGS.write) if re.match(r'^\w+_0x[0-9a-f]+$', x.strip()) and excluded(x.strip())}
-        dead = sorted(set(r[0] for r in rows if r[9] == 'DEAD-default' and r[2] == 'lifted' and 'BUSY' not in r[10] and not excluded(r[0])) | kept)
-        print('left out by --exclude:', sum(1 for r in rows if r[9] == 'DEAD-default' and r[2] == 'lifted' and excluded(r[0])))
+        dead = sorted(set(r[0] for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter', 'native') and 'BUSY' not in r[10] and not excluded(r[0])) | kept)
+        print('left out by --exclude:', sum(1 for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter', 'native') and excluded(r[0])))
         with open(ARGS.write, 'w') as f:
             f.write('# Generated bodies left out of the build (tools/x1_dead_generated.py; docs/decomp_x1_delete.md section 5).\n')
-            f.write('# Each is held by a lifted function that never gives its slot back by default; CMake defines the symbol as a\n')
-            f.write('# stub that runs that lifted copy (sotc_decomp.cpp, ps2xDeadGenerated). One <name>_0x<addr> a line.\n')
+            f.write('# Each is held by a lifted or typed function that never gives its slot back by default; CMake defines every one\n')
+            f.write('# of these symbols as the same stub (sotc_decomp.cpp, ps2xDeadGenerated). One <name>_0x<addr> a line.\n')
             for n in dead:
                 f.write(n + '\n')
         print('wrote', len(dead), 'names to', ARGS.write)

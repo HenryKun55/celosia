@@ -53,7 +53,6 @@ namespace lift_d1
 // torchObjRelease (0x13b55f8-0x13b5638)
 void torchObjRelease(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x13B55F8u, 0)) { torchObjRelease_0x13b55f8(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
     sp = sp - 0x10u;
@@ -97,7 +96,6 @@ void torchObjRelease(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // gamecore_sub_013B7730 (0x13b7730-0x13b77c8)
 void gamecore_sub_013B7730(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x13B7730u, 0)) { gamecore_sub_013B7730_0x13b7730(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
     float f12 = ctx->f[12];
@@ -200,9 +198,7 @@ void end_rewind_camera_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Run
 // SCRFuncChangedColDamageOn (0x1452f90-0x1453040)
 void SCRFuncChangedColDamageOn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1452F90u, 0)) { SCRFuncChangedColDamageOn_0x1452f90(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1128778u, lift_d1::ChangeCollisionResourceAttribute) && A5_HOLDS(0x11287D0u, lift_d1::GetCollisionResource) && A5_JAL(0x1453004u, 0x11287D0u) && A5_JAL(0x1453034u, 0x1128778u), 1)) { const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_8 = Ps2GprU64(ctx, 8); const uint32_t a2_10 = Ps2GprU32(ctx, 10); A5_IN(209); const uint64_t a2_r = typed::SCRFuncChangedColDamageOn(rdram, runtime, a2_7, a2_8, a2_10); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    z1fb::note(runtime); SCRFuncChangedColDamageOn_0x1452f90(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
+    { const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_8 = Ps2GprU64(ctx, 8); const uint32_t a2_10 = Ps2GprU32(ctx, 10); A5_IN(209); const uint64_t a2_r = typed::SCRFuncChangedColDamageOn(rdram, runtime, a2_7, a2_8, a2_10); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 }
 

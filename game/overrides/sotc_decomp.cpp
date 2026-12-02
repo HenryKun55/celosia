@@ -844,15 +844,16 @@ namespace z1fb
     }
 }
 
-// Round X1 (docs/decomp_x1_delete.md section 5): the generated bodies game/runner_dead.txt lists are not in the build;
-// CMake defines each of their symbols as a call here. Each is held by a lifted function that never gives the slot back
-// by default, so nothing reaches this in a default run; what can (a lift switch turned off, SOTC_DECOMP_SKIP, an A/B
-// window, recompiled() of the address) runs the lifted copy of the same function: the same MIPS,
-// lifted exactly. No lifted copy (a lift deleted since the list was written): the run stops here, loudly.
+// Rounds X1 and CO1 (docs/decomp_x1_delete.md section 5, docs/decomp_co1.md): the generated bodies game/runner_dead.txt lists
+// are not in the build; CMake makes each of their symbols this function. Each slot is held by the lifted or typed function
+// that replaced it, so nothing reaches this in a default run; what can (a lift switch turned off, SOTC_DECOMP_SKIP, an A/B
+// window, recompiled() of the address) runs the lifted copy of the function at pc. No such function, or pc on a label inside
+// one (a guest jump nobody made in any run): the run stops here, loudly.
 // Round Z3b: round Z2's retired generated bodies run their natives (z2_stubs.cpp) first.
 bool z2RunStub(uint32_t address, R5900Context *c);
-void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+void ps2xDeadGenerated(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    const uint32_t address = ctx->pc;
     if (z2RunStub(address, ctx))
         return;
     static const std::unordered_map<uint32_t, PS2Runtime::RecompiledFunction> lifted = []
@@ -874,8 +875,8 @@ void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2R
                          (unsigned)address);
         return it->second(rdram, ctx, runtime);
     }
-    std::fprintf(stderr, "[x1dead] the generated body of 0x%08x is not built (game/runner_dead.txt) and has no lifted copy (pc %08x): stop\n",
-                 (unsigned)address, (unsigned)ctx->pc);
+    std::fprintf(stderr, "[x1dead] no function at %08x (ra %08x sp %08x): its generated body is not built (game/runner_dead.txt) and no lifted copy starts there: stop\n",
+                 (unsigned)address, (unsigned)GPR_U32(ctx, 31), (unsigned)GPR_U32(ctx, 29));
     std::fflush(stderr);
     std::abort();
 }

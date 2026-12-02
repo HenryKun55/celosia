@@ -555,6 +555,7 @@ private:
     void afterTurn();      // a thread's turn begins (again): its VU0 registers, its completion, the handlers queued
     void serviceCurrent();
     void n5Threads() const;
+    void notePoller(bool shared) const;
     void reschedule();     // the checkpoint's work in place
     void runInvocation(GuestThread &self); // the topmost one, to its end
     void pushPending(GuestThread &self);
