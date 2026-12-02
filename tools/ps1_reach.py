@@ -2,7 +2,7 @@
 
 Roots: a function that code outside the ranges calls or takes the address of (jal / j, lui + addiu / ori pairs, read from a
 guest RAM dump taken in the game, so every relocation is resolved), and every pointer to one in the dump outside code and
-outside the modules symbol tables (their records carry the function size after the address). Reachable: what the roots call,
+outside the modules symbol tables (their records carry the function size and an ELF type after the address). Reachable: what the roots call,
 to a fixed point. The rest is printed, one "0xaddr name" a line. Not seen: an address made across a branch or from a symbol
 name at run time (the scripts and sheets look functions up by name: do not trust it for script functions)."""
 import sys,csv,bisect,os,struct,collections,glob
@@ -44,10 +44,11 @@ for k,d in enumerate(D):
     for a in range(0x100000,0x2000000,4):
         v=struct.unpack_from('<I',d,a)[0]
         if v in S and inr(v) and not incode(a):
-            # a symbol-table record: {name, value, size, ...}: the word after is the function's size
-            nx=struct.unpack_from('<I',d,a+4)[0]; i=bisect.bisect_right(st,v)-1
+            # a symbol-table record: {name, value, size, info, ...}: the word after is the function's size, then an ELF
+            # function type (a table of small functions has small numbers there too: the type tells)
+            nx,info=struct.unpack_from('<II',d,a+4); i=bisect.bisect_right(st,v)-1
             sz=F[i][1]-F[i][0]
-            if nx and abs(nx-sz)<=16: continue
+            if nx and abs(nx-sz)<=16 and (info&0xf)==2 and (info&0xff)<0x30: continue
             data[v].add(a)
 live=set(); todo=[]
 for f in st:

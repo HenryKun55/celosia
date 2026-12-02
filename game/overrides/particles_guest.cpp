@@ -632,3 +632,5 @@ SOTC_REMADE(0x0113FA88u, get_main_particle_effect_lod_from_sheet, particles::ent
 SOTC_REMADE(0x0113FA90u, get_sub_particle_effect_lod_from_sheet, particles::entry<particles::effectSubSet>);
 SOTC_REMADE(0x0113FA98u, get_top_particle_effect_from_lod, particles::entry<particles::effectId>);
 SOTC_REMADE(0x0113F700u, is_loop_particle, particles::entry<particles::effectLoops>);
+SOTC_REMADE(0x01140730u, unload_npe_file_main, oldEmpty); // the sheet loader's table of "unload" functions
+SOTC_REMADE(0x01140738u, unload_npe_file_sub, oldEmpty);

@@ -177,3 +177,11 @@ SOTC_REMADE(0x011587A8u, seSetVol, oldEntry<sound_effects::setVolumeOf>);
 SOTC_REMADE(0x011587B0u, seStop, oldEntry<sound_effects::stopOne>);
 SOTC_REMADE(0x011587C8u, seStopLoopType, oldEntry<sound_effects::stopPlace>);
 SOTC_REMADE(0x01158830u, seSopStageTypeAll, oldEntry<sound_effects::stopStage>);
+
+// The sequencer's table of controller messages (0x1E18E8, Sg2ModTickProc): the messages it ignores.
+SOTC_REMADE(0x001D18D8u, kernel_sub_001D18D8, oldEmpty);
+SOTC_REMADE(0x001D1F08u, kernel_sub_001D1F08, oldEmpty);
+SOTC_REMADE(0x001D1F10u, kernel_sub_001D1F10, oldEmpty);
+SOTC_REMADE(0x001D1F18u, kernel_sub_001D1F18, oldEmpty);
+SOTC_REMADE(0x001D1F20u, kernel_sub_001D1F20, oldEmpty);
+SOTC_REMADE(0x001D2008u, kernel_sub_001D2008, oldEmpty);

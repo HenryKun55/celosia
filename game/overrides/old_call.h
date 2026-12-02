@@ -93,3 +93,5 @@ template <void (*F)(OldCall &)> void oldEntry(uint8_t *rdram, R5900Context *ctx,
     OldCall c(rdram, ctx, runtime);
     F(c);
 }
+// ... and of a function that did nothing (old tables still hold its address).
+inline void oldEmpty(uint8_t *, R5900Context *ctx, PS2Runtime *) { ctx->pc = GPR_U32(ctx, 31); }

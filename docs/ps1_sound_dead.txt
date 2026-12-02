@@ -1,4 +1,5 @@
 # Round PS1: the SG2 sound library's functions nothing in the game can reach (tools/ps1_reach.py on a ride7 RAM dump): no code left.
+# entry: an empty handler the sequencer's table of controller messages still names (sound_effects_guest.cpp).
 0x001cb3a0 addAdpcmTickProcFunc gone
 0x001cb3b0 setPcmTickProcFunc gone
 0x001cb418 getSlotInfo gone
@@ -26,12 +27,12 @@
 0x001cf6e8 Sg2ModGetParam gone
 0x001cf7b0 Sg2ModSetOutputMode gone
 0x001cf848 debug_mod_config gone
-0x001d18d8 kernel_sub_001D18D8 gone
-0x001d1f08 kernel_sub_001D1F08 gone
-0x001d1f10 kernel_sub_001D1F10 gone
-0x001d1f18 kernel_sub_001D1F18 gone
-0x001d1f20 kernel_sub_001D1F20 gone
-0x001d2008 kernel_sub_001D2008 gone
+0x001d18d8 kernel_sub_001D18D8 entry
+0x001d1f08 kernel_sub_001D1F08 entry
+0x001d1f10 kernel_sub_001D1F10 entry
+0x001d1f18 kernel_sub_001D1F18 entry
+0x001d1f20 kernel_sub_001D1F20 entry
+0x001d2008 kernel_sub_001D2008 entry
 0x001d21b0 Sg2RemoteGetDspChangeStatus gone
 0x001d2958 Sg2SepPause gone
 0x001d2a30 Sg2SepCont gone
