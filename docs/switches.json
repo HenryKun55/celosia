@@ -3431,6 +3431,16 @@
    "docs/decomp.md"
   ]
  },
+ "SOTC_CO1_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "CO1",
+  "evidence": "The [co1] line every n frames: each guest thread's host stack (deepest use), the scheduler's counts, the script sub-threads' stack (docs/decomp_co1.md)."
+ },
  "SOTC_COLL115": {
   "class": "A",
   "default_now": "on (switch table)",
@@ -7905,6 +7915,21 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_H1TURN": {
+  "class": "R",
+  "default_now": "on (round H1: ps2_diag::env, release too)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_overrides.cpp"
+  ],
+  "round": "H1",
+  "evidence": "=0 turns off the Load Game hang fix: gpReleaseFrameHook holds the frame's release up to one VBlank while a thread between the game thread's priority and the idle thread's is Ready ([h1turn] lines). Off: the memory-card manager starves and Load Game can hang (3 of 6 Vita3K boots).",
+  "role": "kill",
+  "docs": [
+   "docs/decomp_h1.md",
+   "docs/rounds.json"
+  ]
  },
  "SOTC_HASH_STATS": {
   "class": "D",
@@ -14598,78 +14623,6 @@
   ],
   "f1": "deleted: the code path and its switch"
  },
- "SOTC_S17IOP": {
-  "class": "A",
-  "default_now": "on (switch table)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "game/overrides/s17iop.h",
-   "game/overrides/sotc_decomp.h"
-  ],
-  "round": "S17",
-  "evidence": "On by default in the sotc_decomp.h switch table (off only with =0); exact per its round doc; shipped in every console package since its round.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md",
-   "docs/runtime_s18.md",
-   "docs/rounds.json",
-   "docs/runtime_s17.md"
-  ]
- },
- "SOTC_S17IOP_CHECK": {
-  "class": "D",
-  "default_now": "deleted (round Z1b)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/s17iop.h"
-  ],
-  "round": "S17",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_S17IOP",
-  "role": "sub-knob",
-  "docs": [
-   "docs/runtime_s17.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
-  "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
- },
- "SOTC_S17IOP_LOG": {
-  "class": "D",
-  "default_now": "off",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/s17iop.h"
-  ],
-  "round": "S17",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_S17IOP",
-  "role": "sub-knob",
-  "docs": [
-   "docs/runtime_s17.md",
-   "docs/decomp.md",
-   "docs/native_n5.md",
-   "docs/runtime_s18.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_S17IOP_PARTS": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/s17iop.h"
-  ],
-  "round": "S17",
-  "evidence": "tuning knob of SOTC_S17IOP (class follows the parent)",
-  "parent": "SOTC_S17IOP",
-  "role": "sub-knob",
-  "docs": [
-   "docs/runtime_s17.md"
-  ]
- },
  "SOTC_S19AMB": {
   "class": "E",
   "default_now": "deleted (round F1)",
@@ -19306,38 +19259,6 @@
   "kill_switch": true,
   "f1": "on with no env; one kill switch (SOTC_Z3=0) kept as an escape hatch (never ran on the console)",
   "z3b": "round Z3b (2026-12-01) has its own switch since the merge: SOTC_Z3B=0 (z3_check.cpp)"
- },
- "SOTC_H1TURN": {
-  "class": "R",
-  "default_now": "on (round H1: ps2_diag::env, release too)",
-  "proposed_default": "on",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "H1",
-  "evidence": "=0 turns off the Load Game hang fix: gpReleaseFrameHook holds the frame's release up to one VBlank while a thread between the game thread's priority and the idle thread's is Ready ([h1turn] lines). Off: the memory-card manager starves and Load Game can hang (3 of 6 Vita3K boots).",
-  "role": "kill",
-  "docs": [
-   "docs/decomp_h1.md",
-   "docs/rounds.json"
-  ]
- },
- "SOTC_Z3B_CHECK": {
-  "class": "D",
-  "default_now": "off (round Z3b: getenv, release too)",
-  "proposed_default": "off",
-  "files": [
-   "game/overrides/z3_check.cpp"
-  ],
-  "round": "Z3b",
-  "evidence": "round Z3b's check: the first 64 calls of each new native and one in 256 after run the native on a shadow arena, then the generated body; return / extra outputs / VU0 outputs / written and read bytes compared ([z3b] chk N bad M). The 11-26 Z3 check of this name was deleted in Z1b.",
-  "parent": "SOTC_Z3",
-  "role": "check",
-  "docs": [
-   "docs/decomp_z3b.md",
-   "docs/rounds.json"
-  ],
-  "z1b": "the 11-26 Z3 check of this name deleted (round Z1b)"
  },
  "SOTC_Z3_CHECK_CONTROL": {
   "class": "D",
