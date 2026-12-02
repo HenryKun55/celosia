@@ -2,6 +2,7 @@
 
 #include "ps2_runtime.h"
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -397,6 +398,15 @@ public:
     // Round N5b (n5sched): the game's idle thread after one of its polls: when a thread of its priority is ready, its
     // turn goes to it (RotateThreadReadyQueue's effect; returns true, a transfer is pending). Nothing under the time slice.
     bool n5IdleYield();
+    // Round H1: a thread ready with a priority in [first, last] (lower numbers are higher priorities): the game's
+    // frame release asks it for the threads below the game thread (game/overrides/sotc_overrides.cpp, h1turn).
+    [[nodiscard]] bool hasReadyBetween(int first, int last) const noexcept
+    {
+        for (int p = std::max(first, 0); p <= last && p < kPriorityCount; ++p)
+            if (!m_readyQueues[static_cast<size_t>(p)].empty())
+                return true;
+        return false;
+    }
 
     int createSemaphore(int initCount, int maxCount, uint32_t attr, uint32_t option);
     int deleteSemaphore(int id, bool interruptSafe);

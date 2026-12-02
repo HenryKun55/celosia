@@ -556,6 +556,56 @@ namespace
         }
     }
 
+    // Round H1: the lower-priority threads' turn at the frame's end (the Load Game hang). The game thread t9 (priority
+    // 45) parks at its frame's end in the frame box's sender list and the GP thread t10 lets it go at its next VBlank
+    // poll (here). On the PS2 the frame ends inside a VBlank period and the rest of it, until that poll, is the time
+    // the threads below t9 run in: the memory-card manager t12 (0x11490f8, priority 47; mcLoadGameData's requests come
+    // through the one-slot box 0x121af50) and the idle thread t5 (125). Here a frame longer than a VBlank (the Load
+    // Game screen takes ~22 ms a frame in Vita3K at 222 MHz, more on the console) ends with its VBlank already due:
+    // the EE clock catches up with the host's when t9 parks, the VBlank comes at once, t10 polls and t9 (above t12)
+    // runs again. t12 stayed ready at every thread dump (PS2X_THREAD_DUMP), dispatched about once a frame for an
+    // instant (the idle thread not once: no idle time at all), so the card's data came slowly or never and Load Game
+    // sat on "Loading data" (the card load took 150 to 17 000 frames in Vita3K runs since round X1, and hung for good in
+    // CF1's p1 and zm3's p2, depending on the layout and the host's timing).
+    // Now, when a thread between t9's priority and the idle thread's is ready at the poll, the release waits for the
+    // next VBlank poll (t9 stays parked, that thread runs until it parks or the VBlank comes), at most one VBlank
+    // (wall clock: the polls of a burst of due VBlanks do not cut it short) a frame: the time the PS2's VBlank wait
+    // gives it. The idle thread's own turn is idleTurn's (sotc_overrides.cpp, round 25). Frames without such a thread
+    // ready (every frame outside the card's requests) are not touched. SOTC_H1TURN=0: off.
+    namespace h1turn
+    {
+        constexpr int kIdlePriority = 125;  // the idle thread t5 (KERNEL 0x1ad270): not waited for here
+        bool g_holding = false;             // this frame's release held once already
+        double g_holdStart = 0.0;
+        uint64_t g_holds = 0, g_polls = 0;  // frames held, polls held (the [h1turn] line)
+        bool hold(PS2Runtime *runtime)
+        {
+            static const bool on = [] { const char *e = ps2_diag::env("SOTC_H1TURN"); return !(e && std::atoi(e) == 0); }();
+            if (!on)
+                return false;
+            EeScheduler &scheduler = runtime->eeScheduler();
+            // The sender: the game thread (endFrame records it each frame, s17iop::apply).
+            const GuestThread *game = g_ps2xS17Home > 0 ? scheduler.thread(g_ps2xS17Home) : nullptr;
+            const bool lower = game && scheduler.hasReadyBetween(game->currentPriority + 1, kIdlePriority - 1);
+            const double now = cap20::wallNow();
+            if (!lower || (g_holding && now - g_holdStart >= cap20::kVBlank))
+            {
+                g_holding = false;
+                return false;
+            }
+            if (!g_holding)
+            {
+                g_holding = true;
+                g_holdStart = now;
+                if (++g_holds <= 4u || g_holds % 500u == 0u)
+                    std::fprintf(stderr, "[h1turn] %llu: the frame's release held for a lower-priority thread (%llu polls held)\n",
+                                 (unsigned long long)g_holds, (unsigned long long)g_polls + 1u);
+            }
+            ++g_polls;
+            return true;
+        }
+    }
+
     void gpReleaseFrameHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint64_t tick = runtime->eeScheduler().currentVSyncTick();
@@ -585,6 +635,8 @@ namespace
         std::memcpy(&senders, rdram + kFrameBoxSenders, 4);
         if (senders == 0u)
             return g_gpReleaseFrame(rdram, ctx, runtime); // the frame still runs: the poll finds nobody (as without the hook)
+        if (h1turn::hold(runtime))
+            return; // a lower-priority thread's turn first (round H1): the GP thread polls again at the next VBlank
         const double now = wallNow();
         const double since = g_haveRelease ? now - g_releaseTime : 0.0;
         // Round 110: Auto's floor with hysteresis (SOTC_PACE110_HYST, scenes only).
