@@ -67,14 +67,6 @@ inline a1::RetVF GAMEUTIL_increase_yaw_x9(uint8_t *, [[maybe_unused]] PS2Runtime
     return a1::RetVF{r.v0, r.f0};
 }
 
-// set_npe_blend_ratio_particle_emitter_x9 (0x113f878): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20; VU0 in -, out -, frame 16 bytes, 2 slot accesses) // z3: the body is z2::set_npe_blend_ratio_particle_emitter_x9 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t set_npe_blend_ratio_particle_emitter_x9(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::set_npe_blend_ratio_particle_emitter_x9(rt, v0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, xo);
-    return z2::set_npe_blend_ratio_particle_emitter_x9(v0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, xo);
-}
-
 // manager_sub_01164AC0_x9 (0x1164ac0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f1 xo[1]=f2 xo[2]=f3 xo[3]=f12 xo[4]=f20 xo[5]=f21 xo[6]=f22 xo[7]=f23; VU0 in vf0 vf14 vf15 vf16 vf17, out vf14 vf15 vf16 vf17, relocated calls 1, frame 48 bytes, 8 slot accesses) // z3: the body is z2::manager_sub_01164AC0_x9 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF manager_sub_01164AC0_x9(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f20, float f21, float f22, float f23, const a4::vec4 &io_vf0, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, uint64_t *xo = nullptr)
 {
@@ -2333,15 +2325,6 @@ inline a1::RetVF AI_GetQuaternionNodeDirTarget(uint8_t *, [[maybe_unused]] PS2Ru
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::AI_GetQuaternionNodeDirTarget(rt, v0, a0, a1, a2, a3, t0, sp, f0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, io_h3);
     const z2::RetVF r = z2::AI_GetQuaternionNodeDirTarget(v0, a0, a1, a2, a3, t0, sp, f0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, io_h3);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// gamecore_sub_013FB270 (0x13fb270): typed by tools/typed_lift2.py (round A6; loop guest frame calls, extra outputs xo[0]=f3 xo[1]=f20 xo[2]=f21 xo[3]=f22 xo[4]=f23 xo[5]=f24 xo[6]=f25 xo[7]=a2 xo[8]=a3 xo[9]=t0 xo[10]=t1; VU0 in vf13 vf14 vf15 vf16 vacc, out vf11 vf12 vf13 vf14 vf15 vf16 vacc h2 h3, relocated calls 15) // z3: the body is z2::gamecore_sub_013FB270 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline a1::RetVF gamecore_sub_013FB270(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h3, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::gamecore_sub_013FB270(rt, a0, a1, a2, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc, io_h2, io_h3, xo);
-    const z2::RetVF r = z2::gamecore_sub_013FB270(a0, a1, a2, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc, io_h2, io_h3, xo);
     return a1::RetVF{r.v0, r.f0};
 }
 

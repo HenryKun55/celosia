@@ -44,7 +44,6 @@
 #include "sotc_prof.h"
 #include "sotc_decomp.h"
 #include "sotc_worker.h"
-#include "s5_particles.h"
 #include "s6_coll.h"
 namespace char104 // round 104 (decomp_char104.cpp)
 {
@@ -5863,9 +5862,6 @@ namespace sotc_native
                 z4sync::Part z4w(z4sync::id(z4sync::bTkWorker));
                 sotc_worker::frameTick(frame); // round 91: the guest worker joined at the frame's end, its statistics
                 z4w.close();
-                z4sync::Part z4s5(z4sync::id(z4sync::bTkS5));
-                s5ptcl::frameEnd(); // round S5: the particle batch joined at the frame's end, its statistics
-                z4s5.close();
                 const z4sync::Part z4s6(z4sync::id(z4sync::bTkS6));
                 s6coll::frameEnd(rdram); // round S6: the water indexes handed to the worker to be vouched for / made
             }
@@ -7927,48 +7923,10 @@ namespace sotc_native
         hookjobs::push();
     }
 
-    // Round 103 (ptcl103, decomp_ptcldraw.cpp): particleDraw's packets
-    // (ptclmanBuildMatPacket / BuildEnvPacket / BuildVtxPacket) made for the
-    // PS2's VU1 only; the job the three hooks would make from their inputs,
-    // made here from the same inputs, without the guest's packets. False
-    // (nothing done) when the hooks are not the drawing path.
-    bool ptclDirect103(uint32_t data, uint32_t count, uint32_t blend, uint32_t vec, uint32_t type, const float mat[16], uint32_t lightAt, uint32_t shadeAt,
-                       float fade)
-    {
-        if (!g_ptclVtx || !g_ptclEnv || !g_ptclMat || !g_ram || !GS::skipRaster())
-            return false;
-        syncFrame(const_cast<uint8_t *>(g_ram));
-        g_ptclBlend = blend; // ptclMatHook
-        ptclEnvTake(vec, type, 0u, mat, lightAt, shadeAt, fade); // ptclEnvHook
-        ptclVtxTake(data, count, g_requested, g_layers.empty() ? 18u : g_layers.back()); // ptclVtxHook
-        return true;
-    }
-
-    // Round 117 (pkt117, decomp_hot46j.cpp): the other particle drawers
-    // (0113DBF8, 0113E6C8, 0113DEA0) end with the same packets as
-    // particleDraw: ptclDisplayListPut, transMicroCode(7), ptclmanBegin,
-    // BuildMatPacket(blend), BuildEnvPacket(vec, type, the matrix at the guest
-    // address `mat`, light, shade, fade), BuildVtxPacket (not always:
-    // `vertices`), ptclmanEnd. As round 103: the hooks' state changes and job
-    // made from the same inputs in the same order, no packets. False (nothing
-    // done) when the hooks are not the drawing path.
-    bool ptclDirect117(uint32_t data, uint32_t count, uint32_t blend, uint32_t vec, uint32_t type, uint32_t mat, uint32_t lightAt, uint32_t shadeAt, float fade,
-                       bool vertices)
-    {
-        if (!g_ptclVtx || !g_ptclEnv || !g_ptclMat || !g_ram || !GS::skipRaster())
-            return false;
-        syncFrame(const_cast<uint8_t *>(g_ram));
-        g_ptclBlend = blend;                                     // ptclMatHook
-        ptclEnvTake(vec, type, mat, nullptr, lightAt, shadeAt, fade); // ptclEnvHook
-        if (vertices)
-            ptclVtxTake(data, count, g_requested, g_layers.empty() ? 18u : g_layers.back()); // ptclVtxHook
-        return true;
-    }
-
-    // Round S1 (s1_particles.cpp, SOTC_S1PTCL): a particle draw whose 48-byte
+    // Round S1 / PS1 (particles_guest.cpp): a particle draw whose 48-byte
     // records the caller writes straight into the renderer's job (host
     // floats, no guest display list, no copy). ptclS1Begin: false when the
-    // hooks are not the drawing path (the caller takes the original path);
+    // hooks are not the drawing path (nothing is drawn then);
     // else *room holds `most` records' room (the job's own data).
     // ptclS1Commit(written, ...): what the original's packets would have done
     // for `written` records (none: nothing at all, as the original draws and

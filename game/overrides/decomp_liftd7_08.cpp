@@ -26651,22 +26651,6 @@ L_13fb1f8:
     }
 }
 
-// gamecore_sub_013FB270 (0x13fb270-0x13fb7c8)
-void gamecore_sub_013FB270(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x13FB270u, 0)) { gamecore_sub_013FB270_0x13fb270(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A9_GO() && A9_HOLDS(0x1BBDA8u, ::decomp_quat::axisRotate) && A9_HOLDS(0x1089B60u, lift_d1::fogSetFogColorMulRatio) && A9_HOLDS(0x11328F8u, lift_d1::SetGeometryPointerGlobalState) && A9_HOLDS(0x113F878u, lift_d1::set_npe_blend_ratio_particle_emitter) && A9_HOLDS(0x113FA70u, lift_d1::get_particle_emitter_from_emitter_id) && A9_HOLDS(0x113FA88u, lift_d1::get_main_particle_effect_lod_from_sheet) && A9_HOLDS(0x113FA90u, lift_d1::get_sub_particle_effect_lod_from_sheet) && A9_HOLDS(0x113FA98u, lift_d1::get_top_particle_effect_from_lod) && A5_JAL(0x13FB460u, 0x113FA88u) && A5_JAL(0x13FB488u, 0x113FA90u) && A5_JAL(0x13FB494u, 0x113FA98u) && A5_JAL(0x13FB4A0u, 0x113FA98u) && A5_JAL(0x13FB524u, 0x11328F8u) && A5_JAL(0x13FB53Cu, 0x113F878u) && A5_JAL(0x13FB558u, 0x11328F8u) && A5_JAL(0x13FB570u, 0x113F878u) && A5_JAL(0x13FB58Cu, 0x11328F8u) && A5_JAL(0x13FB5A4u, 0x113F878u) && A5_JAL(0x13FB668u, 0x1BBDA8u) && A5_JAL(0x13FB6B0u, 0x1BBDA8u) && A5_JAL(0x13FB6F8u, 0x11328F8u) && A5_JAL(0x13FB708u, 0x113F878u) && A5_JAL(0x13FB774u, 0x1089B60u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; const float a2_f22 = ctx->f[22]; const float a2_f23 = ctx->f[23]; const float a2_f24 = ctx->f[24]; const float a2_f25 = ctx->f[25]; a4::vec4 a4_vf11 = ctx->vu0_vf[11]; a4::vec4 a4_vf12 = ctx->vu0_vf[12]; a4::vec4 a4_vf13 = ctx->vu0_vf[13]; a4::vec4 a4_vf14 = ctx->vu0_vf[14]; a4::vec4 a4_vf15 = ctx->vu0_vf[15]; a4::vec4 a4_vf16 = ctx->vu0_vf[16]; a4::vec4 a4_vacc = ctx->vu0_acc; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a3_xo[11] = {(uint64_t)a1_bits(ctx->f[3]), (uint64_t)a1_bits(ctx->f[20]), (uint64_t)a1_bits(ctx->f[21]), (uint64_t)a1_bits(ctx->f[22]), (uint64_t)a1_bits(ctx->f[23]), (uint64_t)a1_bits(ctx->f[24]), (uint64_t)a1_bits(ctx->f[25]), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9)}; A9_IN(85); const a1::RetVF a2_r = typed::gamecore_sub_013FB270(rdram, runtime, a2_4, a2_5, a2_6, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a2_f21, a2_f22, a2_f23, a2_f24, a2_f25, a4_vf11, a4_vf12, a4_vf13, a4_vf14, a4_vf15, a4_vf16, a4_vacc, a4_h2, a4_h3, a3_xo); A9_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[3] = a1_flt((uint32_t)a3_xo[0]); ctx->f[20] = a1_flt((uint32_t)a3_xo[1]); ctx->f[21] = a1_flt((uint32_t)a3_xo[2]); ctx->f[22] = a1_flt((uint32_t)a3_xo[3]); ctx->f[23] = a1_flt((uint32_t)a3_xo[4]); ctx->f[24] = a1_flt((uint32_t)a3_xo[5]); ctx->f[25] = a1_flt((uint32_t)a3_xo[6]); Ps2SetGpr64(ctx, 6, a3_xo[7]); Ps2SetGpr64(ctx, 7, a3_xo[8]); Ps2SetGpr64(ctx, 8, a3_xo[9]); Ps2SetGpr64(ctx, 9, a3_xo[10]); ctx->vu0_vf[11] = a4_vf11; ctx->vu0_vf[12] = a4_vf12; ctx->vu0_vf[13] = a4_vf13; ctx->vu0_vf[14] = a4_vf14; ctx->vu0_vf[15] = a4_vf15; ctx->vu0_vf[16] = a4_vf16; ctx->vu0_acc = a4_vacc; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a9
-    z1fb::note(runtime); gamecore_sub_013FB270_0x13fb270(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// gamecore_sub_013FB7C8 (0x13fb7c8-0x13fb9d8)
-void gamecore_sub_013FB7C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x13FB7C8u, 0)) { gamecore_sub_013FB7C8_0x13fb7c8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x113F700u, lift_d1::is_loop_particle) && A5_HOLDS(0x113F8B0u, lift_d1::end_particle_emitter) && A5_HOLDS(0x113FA20u, lift_d1::get_particle_effect_id_from_sheet) && A5_HOLDS(0x113FA70u, lift_d1::get_particle_emitter_from_emitter_id) && A5_HOLDS(0x113FA88u, lift_d1::get_main_particle_effect_lod_from_sheet) && A5_HOLDS(0x113FA98u, lift_d1::get_top_particle_effect_from_lod) && A5_HOLDS(0x1140740u, lift_d1::manager_sub_01140740) && A5_JAL(0x13FB974u, 0x113FA20u) && A5_JAL(0x13FB97Cu, 0x113F700u) && A5_JAL(0x13FB98Cu, 0x113FA20u) && A5_JAL(0x13FB99Cu, 0x113F8B0u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a3_xo[3] = {Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7)}; A5_IN(231); const uint64_t a2_r = typed::gamecore_sub_013FB7C8(rdram, runtime, a2_4, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); Ps2SetGpr64(ctx, 6, a3_xo[1]); Ps2SetGpr64(ctx, 7, a3_xo[2]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    z1fb::note(runtime); gamecore_sub_013FB7C8_0x13fb7c8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
 // gamecore_sub_013FCFC8 (0x13fcfc8-0x13fd488)
 void gamecore_sub_013FCFC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -27021,7 +27005,7 @@ void gamecore_sub_013FCFC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
             (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
             ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[14] = f14; Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 31, ra); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2);
             ctx->pc = 0x13FB270u;
-            if (!PS2_CALL_GUEST_KNOWN(0x13FB270u, lift_d1::gamecore_sub_013FB270, 0x13FD390u, 0x13FD388u, DirectCall, "JAL")) { return; }
+            if (!PS2_CALL_GUEST_KNOWN(0x13FB270u, gamecore_sub_013FB270_0x13fb270, 0x13FD390u, 0x13FD388u, DirectCall, "JAL")) { return; }
         }
         f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; f23 = ctx->f[23]; f24 = ctx->f[24]; f3 = ctx->f[3]; f4 = ctx->f[4]; f5 = ctx->f[5]; f6 = ctx->f[6]; at = Ps2GprU64(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); vf0 = ctx->vu0_vf[0]; vf5 = ctx->vu0_vf[5]; vf6 = ctx->vu0_vf[6]; vf7 = ctx->vu0_vf[7]; fcr31 = ctx->fcr31; vacc = ctx->vu0_acc; vq = ctx->vu0_q; vstat = ctx->vu0_status;
         fcr31 = (FPU_C_OLT_S(f22, f21)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
@@ -27158,7 +27142,7 @@ void CancelSwordEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
                 ra = 0x13FD954u;
                 Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
                 ctx->pc = 0x13FB7C8u;
-                if (!PS2_CALL_GUEST_KNOWN(0x13FB7C8u, lift_d1::gamecore_sub_013FB7C8, 0x13FD954u, 0x13FD94Cu, DirectCall, "JAL")) { return; }
+                if (!PS2_CALL_GUEST_KNOWN(0x13FB7C8u, gamecore_sub_013FB7C8_0x13fb7c8, 0x13FD954u, 0x13FD94Cu, DirectCall, "JAL")) { return; }
             }
             s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v1 = false; df_s0 = false;
             (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
@@ -29260,8 +29244,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FAB00u, PlayerSprStatusEnd, lift_d1::PlayerSpr
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FAB78u, gamecore_sub_013FAB78, lift_d1::gamecore_sub_013FAB78, gamecore_sub_013FAB78_0x13fab78);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FACE0u, gamecore_sub_013FACE0, lift_d1::gamecore_sub_013FACE0, gamecore_sub_013FACE0_0x13face0);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FB018u, gamecore_sub_013FB018, lift_d1::gamecore_sub_013FB018, gamecore_sub_013FB018_0x13fb018);
-SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FB270u, gamecore_sub_013FB270, lift_d1::gamecore_sub_013FB270, gamecore_sub_013FB270_0x13fb270);
-SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FB7C8u, gamecore_sub_013FB7C8, lift_d1::gamecore_sub_013FB7C8, gamecore_sub_013FB7C8_0x13fb7c8);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FCFC8u, gamecore_sub_013FCFC8, lift_d1::gamecore_sub_013FCFC8, gamecore_sub_013FCFC8_0x13fcfc8);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FD908u, CancelSwordEffect, lift_d1::CancelSwordEffect, CancelSwordEffect_0x13fd908);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x013FD9D0u, gamecore_sub_013FD9D0, lift_d1::gamecore_sub_013FD9D0, gamecore_sub_013FD9D0_0x13fd9d0);

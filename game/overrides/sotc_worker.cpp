@@ -45,7 +45,6 @@
 // Not as the PS2: the job's guest calls charge no EE cycles to the game's
 // clock; its random numbers are its own stream.
 #include "sotc_worker.h"
-#include "s5_particles.h"
 #include "runtime/ps2_diag.h"
 #include "sotc_decomp.h"
 
@@ -76,44 +75,17 @@ namespace sotc_worker
 {
     namespace
     {
-        // The particle / wind module (create_particle_texture .. the wind's
-        // segments): the job's own code; the game thread joins at its entries.
-        constexpr uint32_t kModuleBegin = 0x01139CA0u, kModuleEnd = 0x01147530u;
+        // The wind module: a job may run its code; the game thread joins at its
+        // entries. (Round PS1: the particles, the rest of the module, are host code.)
+        constexpr uint32_t kModuleBegin = 0x01145D28u, kModuleEnd = 0x01147530u;
         constexpr uint32_t kModuleEntries[] = {
-        0x01139CA0u, 0x01139DC8u, 0x01139F10u, 0x0113A1E8u, 0x0113A340u, 0x0113A5A8u, 0x0113A7B8u, 0x0113A918u,
-        0x0113AAE0u, 0x0113ACB8u, 0x0113AEF8u, 0x0113B1D8u, 0x0113B408u, 0x0113B610u, 0x0113B928u, 0x0113C1A8u,
-        0x0113C8C8u, 0x0113CA58u, 0x0113D280u, 0x0113D5F0u, 0x0113D7B0u, 0x0113D988u, 0x0113DBF8u, 0x0113DEA0u,
-        0x0113E218u, 0x0113E6C8u, 0x0113E940u, 0x0113EC40u, 0x0113F220u, 0x0113F370u, 0x0113F378u, 0x0113F3A8u,
-        0x0113F458u, 0x0113F4A0u, 0x0113F500u, 0x0113F530u, 0x0113F600u, 0x0113F6A8u, 0x0113F700u, 0x0113F748u,
-        0x0113F760u, 0x0113F7D8u, 0x0113F808u, 0x0113F838u, 0x0113F878u, 0x0113F8B0u, 0x0113F8F8u, 0x0113FA20u,
-        0x0113FA28u, 0x0113FA40u, 0x0113FA70u, 0x0113FA88u, 0x0113FA90u, 0x0113FA98u, 0x0113FAA0u, 0x0113FAC0u,
-        0x0113FAD8u, 0x0113FB50u, 0x0113FB88u, 0x0113FB98u, 0x0113FBA8u, 0x0113FBB8u, 0x0113FBF0u, 0x0113FC40u,
-        0x0113FC98u, 0x0113FDC8u, 0x0113FE20u, 0x0113FF20u, 0x0113FF90u, 0x01140050u, 0x011401D8u, 0x011401F8u,
-        0x01140228u, 0x01140238u, 0x011403C0u, 0x011403F8u, 0x01140408u, 0x01140418u, 0x01140440u, 0x011404C0u,
-        0x01140548u, 0x01140558u, 0x01140568u, 0x011405B8u, 0x01140630u, 0x01140678u, 0x01140690u, 0x011406E0u,
-        0x01140730u, 0x01140738u, 0x01140740u, 0x01140748u, 0x01140898u, 0x011408E0u, 0x011409A8u, 0x01140B70u,
-        0x01140C10u, 0x01140C80u, 0x01140CE0u, 0x01140E60u, 0x01140ED0u, 0x01140F50u, 0x01140FD8u, 0x01141080u,
-        0x01141090u, 0x011410D0u, 0x01141150u, 0x01141230u, 0x01141400u, 0x011414E8u, 0x01141518u, 0x01141690u,
-        0x011416E0u, 0x01141840u, 0x011418D8u, 0x01141918u, 0x01141968u, 0x01141B70u, 0x01141CE0u, 0x01141D20u,
-        0x01141E80u, 0x01141EA8u, 0x01142030u, 0x01142080u, 0x01142148u, 0x01142198u, 0x01142230u, 0x011422D8u,
-        0x01142350u, 0x011425F0u, 0x01142648u, 0x011426A8u, 0x01144E00u, 0x01144E38u, 0x01144E50u, 0x01144E58u,
-        0x01144E70u, 0x01144E88u, 0x01144E90u, 0x01144F68u, 0x01145BA8u, 0x01145C70u, 0x01145CD0u, 0x01145D28u,
-        0x01145F78u, 0x011461C0u, 0x011461E0u, 0x01146208u, 0x01146230u, 0x011462A0u, 0x011463B0u, 0x011464C0u,
-        0x011464E0u, 0x01146668u, 0x01146818u, 0x01146980u, 0x011469D0u, 0x01146A10u, 0x01146A50u, 0x01146C08u,
-        0x01146C30u, 0x01146C40u, 0x01146C58u, 0x01146C70u, 0x01146CC0u, 0x01146D10u, 0x01146D60u, 0x01146D78u,
-        0x01146D90u, 0x01146DA8u, 0x01146EB8u, 0x01146FB8u, 0x01147070u, 0x01147150u, 0x011472A8u, 0x01147430u,
-        0x01147438u,
+        0x01145D28u, 0x01145F78u, 0x011461C0u, 0x011461E0u, 0x01146208u, 0x01146230u, 0x011462A0u, 0x011463B0u,
+        0x011464C0u, 0x011464E0u, 0x01146668u, 0x01146818u, 0x01146980u, 0x011469D0u, 0x01146A10u, 0x01146A50u,
+        0x01146C08u, 0x01146C30u, 0x01146C40u, 0x01146C58u, 0x01146C70u, 0x01146CC0u, 0x01146D10u, 0x01146D60u,
+        0x01146D78u, 0x01146D90u, 0x01146DA8u, 0x01146EB8u, 0x01146FB8u, 0x01147070u, 0x01147150u, 0x011472A8u,
+        0x01147430u, 0x01147438u,
         };
         constexpr int kModuleCount = sizeof(kModuleEntries) / sizeof(kModuleEntries[0]);
-        constexpr uint32_t kDispParticleManager = 0x0113F220u; // called after the job (callAfterJob), not joined
-        // Round 95: set_npe_blend_ratio_particle_emitter (a1 the emitter's handle,
-        // f12 the ratio into its +0x16c; v0 1 when found): the console's run
-        // joined here in 293 of 480 jobs (a dissolve geodisp's update in the
-        // walk's group pass tail-jumps to it), waiting 4.6 ms. Called after the
-        // job instead, on the worker: the step it would follow in the original
-        // order has run by then; v0 = 1 (its callers do not read it).
-        constexpr uint32_t kSetBlendRatio = 0x0113F878u;
-        bool afterJobF(uint32_t target, uint32_t ra, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12);
 
         // Pure functions outside the module, [entry, next function): they read
         // and write only their arguments, the context's registers, the
@@ -481,7 +453,6 @@ namespace sotc_worker
             0x01137640u, // manager_sub_01137640 (cloth velocity)
             0x01137858u, // manager_sub_01137858 (cloth constrain)
             0x011399E0u, // getClothDynamics
-            0x0113F378u, // get_top_emitter_list_from_particle_geodisp
             0x01145F78u, // manager_sub_01145F78 (windZones, round 111)
             0x01146A50u, // GetWindVector
             0x01147798u, // FlushModifiedManager
@@ -949,36 +920,11 @@ namespace sotc_worker
         bool g_walked = false;    // round 95: the display walk ran this frame (noteWalk; cleared at the frame's end)
         int g_lastJoinSite = -1;  // round 95: unused bookkeeping
         uint64_t g_frameJoins = 0;
-        uint32_t g_skipEntry = 0; // round 95 (early95): the game thread's next call of this entry returns at once
         template <int I>
         void gate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            // Round S5: the particle batch's worker done before an entry that may read a particle record.
-            if constexpr (!s5ptcl::allowed(kModuleEntries[I]))
-                s5ptcl::joinIfPending(kModuleEntries[I]);
-            if (g_skipEntry == kModuleEntries[I] && !t_onWorker)
-            {
-                g_skipEntry = 0;
-                ctx->pc = GPR_U32(ctx, 31);
-                return;
-            }
             if (g_busy.load(std::memory_order_relaxed) && !t_onWorker && !g_moduleFree)
             {
-                if (kModuleEntries[I] == kSetBlendRatio &&
-                    afterJobF(kSetBlendRatio, GPR_U32(ctx, 31), GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), ctx->f[12]))
-                {
-                    SET_GPR_S32(ctx, 2, 1);
-                    ctx->pc = GPR_U32(ctx, 31);
-                    return;
-                }
-                if (kModuleEntries[I] == kDispParticleManager &&
-                    afterJobF(kDispParticleManager, GPR_U32(ctx, 31), GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), ctx->f[12]))
-                {
-                    // disp_particle_manager (the particles' screen matrix,
-                    // from the camera context) after the job, on the worker.
-                    ctx->pc = GPR_U32(ctx, 31);
-                    return;
-                }
                 ++g_moduleJoins[kModuleEntries[I]];
                 join(kSiteModule);
             }
@@ -1021,25 +967,7 @@ namespace sotc_worker
     }
 
     bool onWorker() { return t_onWorker; }
-    void skipEntryOnce(uint32_t entry) { g_skipEntry = entry; }
     bool gated() { return g_gated; }
-    bool skipPending() { return g_skipEntry != 0u; }
-    namespace
-    {
-        template <int... I>
-        PS2Runtime::RecompiledFunction gateOf(int i, std::integer_sequence<int, I...>)
-        {
-            static const PS2Runtime::RecompiledFunction gates[] = {gate<I>...};
-            return gates[i];
-        }
-    }
-    EntryFn behindGate(uint32_t entry, EntryFn fn)
-    {
-        for (int i = 0; i < kModuleCount; ++i)
-            if (kModuleEntries[i] == entry)
-                return (g_orig[i] && fn == gateOf(i, std::make_integer_sequence<int, kModuleCount>{})) ? g_orig[i] : fn;
-        return fn;
-    }
     void noteWalk() { g_walked = true; }
     bool walked() { return g_walked; }
     bool busy() { return g_busy.load(std::memory_order_relaxed); }
@@ -1350,41 +1278,11 @@ namespace sotc_worker
         }
     }
 
-    uint32_t prepareOut(uint32_t n)
-    {
-        if (!g_started || g_failed || g_stackTop == 0u || (n + 1u) * 16u > kAnswerBytes || g_busy.load(std::memory_order_relaxed))
-            return 0u;
-        return g_stackTop - kGuestStack + n * 16u;
-    }
-    void prepare(uint32_t target, uint32_t key, uint32_t out) { g_pending.push_back({target, key, out}); }
-
     bool deferCall(uint32_t target, uint32_t then, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t ra)
     {
         if (!t_onWorker || t_exclusive)
             return false;
         g_kept.push_back({target, then, {a0, a1, a2, a3}, ra});
-        return true;
-    }
-
-    namespace
-    {
-        bool afterJobF(uint32_t target, uint32_t ra, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12)
-        {
-            std::lock_guard<std::mutex> lock(g_mutex);
-            if (g_phase != kRunning)
-                return false;
-            g_after.push_back({target, ra, {a0, a1, a2, a3}, f12});
-            ++g_afterCalls;
-            return true;
-        }
-    }
-    bool callAfterJob(uint32_t target, uint32_t ra, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
-    {
-        std::lock_guard<std::mutex> lock(g_mutex);
-        if (g_phase != kRunning)
-            return false;
-        g_after.push_back({target, ra, {a0, a1, a2, a3}, 0.0f});
-        ++g_afterCalls;
         return true;
     }
 

@@ -122,7 +122,6 @@ namespace decomp_hot43b
         uint64_t g_env = 0, g_pass = 0;
         uint64_t g_dXyz = 0, g_dW = 0, g_dFlags = 0, g_dCol = 0, g_tGuest = 0, g_nGuest = 0;
         uint64_t g_calls = 0, g_hits = 0, g_missKey = 0, g_missEnv = 0, g_refresh = 0, g_new = 0;
-        uint64_t g_part = 0;
         struct Params
         {
             int log = 0, refresh = 16;
@@ -223,10 +222,8 @@ namespace decomp_hot43b
             std::fprintf(stderr, "[walk83l] key changes: xyz %.1f w %.1f flags %.1f colman %.1f | game code %.3f ms x%.1f\n", g_dXyz * k, g_dW * k, g_dFlags * k, g_dCol * k,
                          g_tGuest * k / 1000.0, g_nGuest * k);
             g_dXyz = g_dW = g_dFlags = g_dCol = g_tGuest = g_nGuest = 0;
-            std::fprintf(stderr, "[walk83l] passes %llu: calls %.1f hits %.1f miss key %.1f env %.1f refresh %.1f new %.1f | entries %u | particle systems %.1f\n",
-                         (unsigned long long)g_pass, g_calls * k, g_hits * k, g_missKey * k, g_missEnv * k, g_refresh * k, g_new * k, static_cast<unsigned>(g_cache.size()),
-                         g_part * k);
-            g_part = 0;
+            std::fprintf(stderr, "[walk83l] passes %llu: calls %.1f hits %.1f miss key %.1f env %.1f refresh %.1f new %.1f | entries %u\n",
+                         (unsigned long long)g_pass, g_calls * k, g_hits * k, g_missKey * k, g_missEnv * k, g_refresh * k, g_new * k, static_cast<unsigned>(g_cache.size()));
             g_calls = g_hits = g_missKey = g_missEnv = g_refresh = g_new = 0;
         }
     }
@@ -785,40 +782,6 @@ namespace sotc_decomp
         if (g_pass % 64u == 0u)
             for (auto it = g_cache.begin(); it != g_cache.end();)
                 it = it->second.used + 8u < g_pass ? g_cache.erase(it) : std::next(it);
-    }
-    // calc_light_particle_geodisp (0x113f600, a particle system's light
-    // callback in the light pass): its block (the geodisp class) at its first
-    // emitter's position, then the colours through the cache. False: not
-    // handled (the caller calls the game's code).
-    bool walk83ParticleLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t id, uint32_t sp, uint32_t ra)
-    {
-        using namespace decomp_hot43b::walk83light;
-        if (!g_active || !walk83On() || id >= PS2_RAM_SIZE - 0x200u || rdram[id + 8u] != 0x24u || jalTarget(rdram, 0x0113F640u) != 0x01140C80u)
-            return false;
-        const uint32_t cls = id + 0x20u;
-        uint32_t first;
-        std::memcpy(&first, rdram + cls + 0xE8u, 4);
-        SET_GPR_U32(ctx, 4, first);
-        callGuest(rdram, ctx, runtime, 0x01140C80u, ra, sp);
-        if (GPR_U64(ctx, 2) != 1u)
-            return true;
-        if (first >= PS2_RAM_SIZE - 0x40u)
-        {
-            SET_GPR_U32(ctx, 4, id);
-            callGuest(rdram, ctx, runtime, 0x0113F600u, ra, sp);
-            return true;
-        }
-        ++g_part;
-        std::memcpy(rdram + cls + 0x10u, rdram + first + 0x20u, 16);
-        uint64_t f;
-        std::memcpy(&f, rdram + cls + 0xC0u, 8);
-        f &= ~1ull;
-        std::memcpy(rdram + cls + 0xC0u, &f, 8);
-        const float one = 1.0f;
-        std::memcpy(rdram + cls + 0x1Cu, &one, 4);
-        SET_GPR_U32(ctx, 4, cls);
-        decomp_hot43b::colMan83(rdram, ctx, runtime, cls, sp, ra);
-        return true;
     }
     void walk83LightEnd()
     {

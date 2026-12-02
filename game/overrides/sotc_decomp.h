@@ -298,6 +298,13 @@ namespace sotc_decomp
     };
 
     // Puts the registered functions in place.
+    // Round PS1: the adapters of remade subsystems (SOTC_REMADE), by address.
+    std::vector<std::pair<uint32_t, PS2Runtime::RecompiledFunction>> &remade();
+    struct RemadeRegistrar
+    {
+        RemadeRegistrar(uint32_t address, PS2Runtime::RecompiledFunction fn) { remade().push_back({address, fn}); }
+    };
+
     void install(PS2Runtime &runtime);
     // For a hook installed before install() (sotc_native's layer stack and
     // camera context, round 42): what the hook should call for the function
@@ -991,18 +998,13 @@ namespace sotc_decomp
     // light callbacks after the light pass (its result copied to RAM by
     // LoopExecAfterLightColMan, read through the same pointer).
     inline bool draw95On() { return switchOn(kDraw95); }
-    // Round 95: the geodisp's clip was run by the last job (decomp_hot47e; read after the join).
-    bool ptcl95Clipped(uint32_t object);
     // Round 95: the light pass's hook after its light callbacks (decomp_light calls it when set, then the
     // light callbacks of the sort nodes it returns; the display walk sets it around its light pass call).
     using LightMid95 = void (*)(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes);
     inline LightMid95 g_lightMid95 = nullptr;
-    // Round 91: the geodisp was freed by the auto-end check of the last job (decomp_hot47e; read after the join).
-    bool ptcl91Freed(uint32_t object);
     // Round 83 (decomp_hot43b.cpp): the light pass's start and end, the light colours' cache around them.
     void walk83LightBegin(uint8_t *rdram, PS2Runtime *runtime);
     void walk83LightEnd();
-    bool walk83ParticleLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t id, uint32_t sp, uint32_t ra);
 
     // Round 49's measurements. NativeCount: calls of a native (counted
     // whatever SOTC_FASTNATIVE says, at its entry); with
@@ -1055,6 +1057,11 @@ namespace sotc_decomp
 
 #define SOTC_DECOMP_FUNCTION(address, name, fn) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn}
+// Round PS1: a function of a subsystem that is host code now (particles_guest.cpp ...): its adapter holds the slot, always,
+// and answers the generated body's stub too (its body, lifted and typed copies are gone: game/runner_dead.txt).
+#define SOTC_REMADE(address, name, fn) \
+    static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, false, false, false, false, true, false}; \
+    static const ::sotc_decomp::RemadeRegistrar sotc_decomp_remade_##name{address, fn}
 // One of SOTC_AB's new set (this round's functions).
 #define SOTC_DECOMP_AB_FUNCTION(address, name, fn) \
     static const ::sotc_decomp::Registrar sotc_decomp_registrar_##name{address, #name, fn, false, false, false, true}

@@ -2474,177 +2474,6 @@ void CheckCylinderVolumeWithInverseMatrix(uint8_t *rdram, R5900Context *ctx, PS2
     }
     ::CheckCylinderVolumeWithInverseMatrix_0x1136be0(rdram, ctx, runtime);
 }
-// manager_sub_0113B408 (0x113b408): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_0113B408(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113B408u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const uint32_t a2_7 = Ps2GprU32(ctx, 7); const uint64_t a2_8 = Ps2GprU64(ctx, 8); const uint32_t a2_29 = Ps2GprU32(ctx, 29); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vf8 = ctx->vu0_vf[8]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a4_h8 = a4::hi64(ctx->r[8]); uint64_t a3_xo[5] = {(uint64_t)a1_bits(ctx->f[0]), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11)}; A6_IN(277); const uint64_t a2_r = typed::manager_sub_0113B408(rdram, runtime, a2_4, a2_5, a2_6, a2_7, a2_8, a2_29, a4_vf0, a4_vf5, a4_vf6, a4_vf7, a4_vf8, a4_vacc, a4_vq, a4_vstat, a4_h2, a4_h3, a4_h8, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 8, a3_xo[1]); Ps2SetGpr64(ctx, 9, a3_xo[2]); Ps2SetGpr64(ctx, 10, a3_xo[3]); Ps2SetGpr64(ctx, 11, a3_xo[4]); ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_vf[8] = a4_vf8; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_0113B408_0x113b408(rdram, ctx, runtime);
-}
-// get_particle_name_from_effect_id (0x113fa28): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_particle_name_from_effect_id(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113FA28u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(278); const uint64_t a2_r = typed::get_particle_name_from_effect_id(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::get_particle_name_from_effect_id_0x113fa28(rdram, ctx, runtime);
-}
-// get_particle_effect_from_lod (0x113faa0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_particle_effect_from_lod(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113FAA0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); A6_IN(279); const uint32_t a2_r = typed::get_particle_effect_from_lod(rdram, runtime, a2_4, a2_5); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::get_particle_effect_from_lod_0x113faa0(rdram, ctx, runtime);
-}
-// quit_particle_texture_user_by_id (0x113fad8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void quit_particle_texture_user_by_id(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113FAD8u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(280); const uint32_t a2_r = typed::quit_particle_texture_user_by_id(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::quit_particle_texture_user_by_id_0x113fad8(rdram, ctx, runtime);
-}
-// getPtclDisp (0x113fb88): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void getPtclDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113FB88u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(281); const uint32_t a2_r = typed::getPtclDisp(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::getPtclDisp_0x113fb88(rdram, ctx, runtime);
-}
-// get_particle_printf_disp_level (0x113fb98): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_particle_printf_disp_level(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113FB98u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(282); const uint32_t a2_r = typed::get_particle_printf_disp_level(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::get_particle_printf_disp_level_0x113fb98(rdram, ctx, runtime);
-}
-// get_particle_camera_data (0x113fba8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_particle_camera_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113FBA8u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(283); const uint32_t a2_r = typed::get_particle_camera_data(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::get_particle_camera_data_0x113fba8(rdram, ctx, runtime);
-}
-// is_proper_particle_texture_id (0x113fbb8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void is_proper_particle_texture_id(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113FBB8u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(284); const uint32_t a2_r = typed::is_proper_particle_texture_id(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::is_proper_particle_texture_id_0x113fbb8(rdram, ctx, runtime);
-}
-// particleGWorkPut (0x113ff90): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void particleGWorkPut(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x113FF90u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); A6_IN(285); const uint64_t a2_r = typed::particleGWorkPut(rdram, runtime, a2_4, a2_5); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::particleGWorkPut_0x113ff90(rdram, ctx, runtime);
-}
-// add_particle_texture_user (0x1140228): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void add_particle_texture_user(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1140228u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(286); const uint32_t a2_r = typed::add_particle_texture_user(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::add_particle_texture_user_0x1140228(rdram, ctx, runtime);
-}
-// set_act_particle_lod_select_flag (0x11403f8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void set_act_particle_lod_select_flag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x11403F8u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(287); const uint32_t a2_r = typed::set_act_particle_lod_select_flag(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::set_act_particle_lod_select_flag_0x11403f8(rdram, ctx, runtime);
-}
-// set_disp_particle_collisin_debug_flag (0x1140408): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void set_disp_particle_collisin_debug_flag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1140408u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(288); const uint32_t a2_r = typed::set_disp_particle_collisin_debug_flag(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::set_disp_particle_collisin_debug_flag_0x1140408(rdram, ctx, runtime);
-}
-// init_texture_animation_parameter (0x11404c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void init_texture_animation_parameter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x11404C0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(289); const a1::RetVF a2_r = typed::init_texture_animation_parameter(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::init_texture_animation_parameter_0x11404c0(rdram, ctx, runtime);
-}
-// get_particle_geodispobj_group (0x1140548): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_particle_geodispobj_group(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1140548u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(290); const uint32_t a2_r = typed::get_particle_geodispobj_group(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::get_particle_geodispobj_group_0x1140548(rdram, ctx, runtime);
-}
-// get_set_limit_gl_draw_particle_flag (0x1140558): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_set_limit_gl_draw_particle_flag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1140558u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { A6_IN(291); const uint32_t a2_r = typed::get_set_limit_gl_draw_particle_flag(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::get_set_limit_gl_draw_particle_flag_0x1140558(rdram, ctx, runtime);
-}
-// create_particle_texture (0x1140568): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void create_particle_texture(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1140568u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(292); const uint32_t a2_r = typed::create_particle_texture(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::create_particle_texture_0x1140568(rdram, ctx, runtime);
-}
-// manager_sub_011410D0 (0x11410d0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_011410D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x11410D0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); A6_IN(293); const float a2_r = typed::manager_sub_011410D0(rdram, runtime, a2_4, a2_5); A6_OUT(); ctx->f[0] = a2_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_011410D0_0x11410d0(rdram, ctx, runtime);
-}
-// manager_sub_01145C70 (0x1145c70): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01145C70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1145C70u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_7 = Ps2GprU64(ctx, 7); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(294); const uint32_t a2_r = typed::manager_sub_01145C70(rdram, runtime, a2_5, a2_7, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01145C70_0x1145c70(rdram, ctx, runtime);
-}
-// manager_sub_01145CD0 (0x1145cd0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01145CD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1145CD0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const float a2_f12 = ctx->f[12]; A6_IN(295); const float a2_r = typed::manager_sub_01145CD0(rdram, runtime, a2_4, a2_5, a2_f12); A6_OUT(); ctx->f[0] = a2_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01145CD0_0x1145cd0(rdram, ctx, runtime);
-}
 // dynamic_cast_to_wind_emitter_sphere (0x11461c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void dynamic_cast_to_wind_emitter_sphere(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -7442,15 +7271,6 @@ void RequestCollisionWideAreaSearch(uint8_t *rdram, R5900Context *ctx, PS2Runtim
     }
     ::RequestCollisionWideAreaSearch_0x112a5d8(rdram, ctx, runtime);
 }
-// manager_sub_01141090 (0x1141090): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01141090(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1141090u, 1))
-    {
-        if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x1141080u, lift_d1::manager_sub_01141080), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_IN(851); const uint64_t a2_r = typed::manager_sub_01141090(rdram, runtime, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::manager_sub_01141090_0x1141090(rdram, ctx, runtime);
-}
 // manager_sub_0114F998 (0x114f998): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void manager_sub_0114F998(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -9030,25 +8850,6 @@ namespace
         {0x1135B20u, &::CopyQuatPos_0x1135b20, &a6ad::CopyQuatPos},
         {0x1136380u, &::CheckEllipticalSphereVolumeWithInverseMatrix_0x1136380, &a6ad::CheckEllipticalSphereVolumeWithInverseMatrix},
         {0x1136BE0u, &::CheckCylinderVolumeWithInverseMatrix_0x1136be0, &a6ad::CheckCylinderVolumeWithInverseMatrix},
-        {0x113B408u, &::manager_sub_0113B408_0x113b408, &a6ad::manager_sub_0113B408},
-        {0x113FA28u, &::get_particle_name_from_effect_id_0x113fa28, &a6ad::get_particle_name_from_effect_id},
-        {0x113FAA0u, &::get_particle_effect_from_lod_0x113faa0, &a6ad::get_particle_effect_from_lod},
-        {0x113FAD8u, &::quit_particle_texture_user_by_id_0x113fad8, &a6ad::quit_particle_texture_user_by_id},
-        {0x113FB88u, &::getPtclDisp_0x113fb88, &a6ad::getPtclDisp},
-        {0x113FB98u, &::get_particle_printf_disp_level_0x113fb98, &a6ad::get_particle_printf_disp_level},
-        {0x113FBA8u, &::get_particle_camera_data_0x113fba8, &a6ad::get_particle_camera_data},
-        {0x113FBB8u, &::is_proper_particle_texture_id_0x113fbb8, &a6ad::is_proper_particle_texture_id},
-        {0x113FF90u, &::particleGWorkPut_0x113ff90, &a6ad::particleGWorkPut},
-        {0x1140228u, &::add_particle_texture_user_0x1140228, &a6ad::add_particle_texture_user},
-        {0x11403F8u, &::set_act_particle_lod_select_flag_0x11403f8, &a6ad::set_act_particle_lod_select_flag},
-        {0x1140408u, &::set_disp_particle_collisin_debug_flag_0x1140408, &a6ad::set_disp_particle_collisin_debug_flag},
-        {0x11404C0u, &::init_texture_animation_parameter_0x11404c0, &a6ad::init_texture_animation_parameter},
-        {0x1140548u, &::get_particle_geodispobj_group_0x1140548, &a6ad::get_particle_geodispobj_group},
-        {0x1140558u, &::get_set_limit_gl_draw_particle_flag_0x1140558, &a6ad::get_set_limit_gl_draw_particle_flag},
-        {0x1140568u, &::create_particle_texture_0x1140568, &a6ad::create_particle_texture},
-        {0x11410D0u, &::manager_sub_011410D0_0x11410d0, &a6ad::manager_sub_011410D0},
-        {0x1145C70u, &::manager_sub_01145C70_0x1145c70, &a6ad::manager_sub_01145C70},
-        {0x1145CD0u, &::manager_sub_01145CD0_0x1145cd0, &a6ad::manager_sub_01145CD0},
         {0x11461C0u, &::dynamic_cast_to_wind_emitter_sphere_0x11461c0, &a6ad::dynamic_cast_to_wind_emitter_sphere},
         {0x11461E0u, &::dynamic_cast_to_wind_emitter_box_0x11461e0, &a6ad::dynamic_cast_to_wind_emitter_box},
         {0x1146208u, &::dynamic_cast_to_wind_emitter_judge_volume_0x1146208, &a6ad::dynamic_cast_to_wind_emitter_judge_volume},
@@ -9582,7 +9383,6 @@ namespace
         {0x11145F0u, &::DeleteSubLinkObjLink_0x11145f0, &a6ad::DeleteSubLinkObjLink},
         {0x1128400u, &::GetGeometryPointerCollisionSurfSTPosition_0x1128400, &a6ad::GetGeometryPointerCollisionSurfSTPosition},
         {0x112A5D8u, &::RequestCollisionWideAreaSearch_0x112a5d8, &a6ad::RequestCollisionWideAreaSearch},
-        {0x1141090u, &::manager_sub_01141090_0x1141090, &a6ad::manager_sub_01141090},
         {0x114F998u, &::manager_sub_0114F998_0x114f998, &a6ad::manager_sub_0114F998},
         {0x1153610u, &::manager_sub_01153610_0x1153610, &a6ad::manager_sub_01153610},
         {0x1155FB8u, &::windowSetCursorPos_0x1155fb8, &a6ad::windowSetCursorPos},

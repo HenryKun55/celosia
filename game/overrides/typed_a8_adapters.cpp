@@ -116,15 +116,6 @@ void CalcCollisionMultiDepSurfBoundary(uint8_t *rdram, R5900Context *ctx, PS2Run
     }
     ::CalcCollisionMultiDepSurfBoundary_0x1129170(rdram, ctx, runtime);
 }
-// get_particle_lod_base_size (0x11403c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_particle_lod_base_size(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x11403C0u, 1))
-    {
-        if (PS2_EXPECT(A8_GO() && A8_HOLDS(0x108F518u, ::decomp_leaves::gluCameraContext) && A8_HOLDS(0x1160E08u, ::a6ad::GetScreenRadiusParticle) && A8_HOLDS(0x1160F68u, ::decomp_leaves::curCameraContext), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; a4::vec4 a4_vf8 = ctx->vu0_vf[8]; a4::vec4 a4_vf10 = ctx->vu0_vf[10]; a4::vec4 a4_vf14 = ctx->vu0_vf[14]; a4::vec4 a4_vf15 = ctx->vu0_vf[15]; a4::vec4 a4_vf16 = ctx->vu0_vf[16]; a4::vec4 a4_vf17 = ctx->vu0_vf[17]; a4::vec4 a4_vacc = ctx->vu0_acc; uint64_t a3_xo[2] = {(uint64_t)a1_bits(ctx->f[12]), (uint64_t)a1_bits(ctx->f[13])}; A8_IN(36); const a1::RetVF a2_r = typed::get_particle_lod_base_size(rdram, runtime, a2_2, a2_4, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_vf8, a4_vf10, a4_vf14, a4_vf15, a4_vf16, a4_vf17, a4_vacc, a3_xo); A8_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); ctx->f[13] = a1_flt((uint32_t)a3_xo[1]); ctx->vu0_vf[8] = a4_vf8; ctx->vu0_vf[10] = a4_vf10; ctx->vu0_vf[14] = a4_vf14; ctx->vu0_vf[15] = a4_vf15; ctx->vu0_vf[16] = a4_vf16; ctx->vu0_vf[17] = a4_vf17; ctx->vu0_acc = a4_vacc; ctx->pc = Ps2GprU32(ctx, 31); return; } // a8
-    }
-    ::get_particle_lod_base_size_0x11403c0(rdram, ctx, runtime);
-}
 // gamecore_sub_01382388 (0x1382388): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void gamecore_sub_01382388(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -206,15 +197,6 @@ void GetSTPositionOfCollisionDB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
     }
     ::GetSTPositionOfCollisionDB_0x1129630(rdram, ctx, runtime);
 }
-// manager_sub_01141150 (0x1141150): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01141150(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1141150u, 1))
-    {
-        if (PS2_EXPECT(A8_GO() && A8_HOLDS(0x108F518u, ::decomp_leaves::gluCameraContext) && A8_HOLDS(0x11403C0u, ::a8ad::get_particle_lod_base_size) && A8_HOLDS(0x1160E08u, ::a6ad::GetScreenRadiusParticle) && A8_HOLDS(0x1160F68u, ::decomp_leaves::curCameraContext), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f0 = ctx->f[0]; const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; a4::vec4 a4_vf8 = ctx->vu0_vf[8]; a4::vec4 a4_vf10 = ctx->vu0_vf[10]; a4::vec4 a4_vf14 = ctx->vu0_vf[14]; a4::vec4 a4_vf15 = ctx->vu0_vf[15]; a4::vec4 a4_vf16 = ctx->vu0_vf[16]; a4::vec4 a4_vf17 = ctx->vu0_vf[17]; a4::vec4 a4_vacc = ctx->vu0_acc; uint64_t a3_xo[3] = {(uint64_t)a1_bits(ctx->f[0]), (uint64_t)a1_bits(ctx->f[12]), (uint64_t)a1_bits(ctx->f[13])}; A8_IN(63); const uint64_t a2_r = typed::manager_sub_01141150(rdram, runtime, a2_4, a2_5, a2_29, a2_f0, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_vf8, a4_vf10, a4_vf14, a4_vf15, a4_vf16, a4_vf17, a4_vacc, a3_xo); A8_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); ctx->f[12] = a1_flt((uint32_t)a3_xo[1]); ctx->f[13] = a1_flt((uint32_t)a3_xo[2]); ctx->vu0_vf[8] = a4_vf8; ctx->vu0_vf[10] = a4_vf10; ctx->vu0_vf[14] = a4_vf14; ctx->vu0_vf[15] = a4_vf15; ctx->vu0_vf[16] = a4_vf16; ctx->vu0_vf[17] = a4_vf17; ctx->vu0_acc = a4_vacc; ctx->pc = Ps2GprU32(ctx, 31); return; } // a8
-    }
-    ::manager_sub_01141150_0x1141150(rdram, ctx, runtime);
-}
 // LinkSecureParentInfoByDBPos (0x10c2c88): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void LinkSecureParentInfoByDBPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -242,15 +224,6 @@ void manager_sub_0111F190(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
     }
     ::manager_sub_0111F190_0x111f190(rdram, ctx, runtime);
 }
-// manager_sub_01141CE0 (0x1141ce0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_01141CE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1141CE0u, 1))
-    {
-        if (PS2_EXPECT(A8_GO() && A8_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A8_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A8_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A8_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A8_HOLDS(0x1114C70u, ::decomp_collision::verticesIndepEntry) && A8_HOLDS(0x1116108u, ::decomp_skinfinder::corners) && A8_HOLDS(0x11257A0u, lift_d1::GetCollisionDBPlane) && A8_HOLDS(0x1132850u, lift_d1::GetGeometryPointerSurfacePlane) && A8_HOLDS(0x11478B8u, ::decomp_collision::entryModifiedEntry) && A8_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A8_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_8 = Ps2GprU64(ctx, 8); const uint64_t a2_9 = Ps2GprU64(ctx, 9); const uint64_t a2_10 = Ps2GprU64(ctx, 10); const uint64_t a2_11 = Ps2GprU64(ctx, 11); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f0 = ctx->f[0]; const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf4 = ctx->vu0_vf[4]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vf8 = ctx->vu0_vf[8]; a4::vec4 a4_vf10 = ctx->vu0_vf[10]; a4::vec4 a4_vf14 = ctx->vu0_vf[14]; a4::vec4 a4_vf15 = ctx->vu0_vf[15]; a4::vec4 a4_vf16 = ctx->vu0_vf[16]; a4::vec4 a4_vf17 = ctx->vu0_vf[17]; a4::vec4 a4_vf18 = ctx->vu0_vf[18]; a4::vec4 a4_vf29 = ctx->vu0_vf[29]; a4::vec4 a4_vf30 = ctx->vu0_vf[30]; a4::vec4 a4_vf31 = ctx->vu0_vf[31]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); uint64_t a4_h9 = a4::hi64(ctx->r[9]); uint64_t a4_h11 = a4::hi64(ctx->r[11]); uint64_t a4_h29 = a4::hi64(ctx->r[29]); uint64_t a3_xo[6] = {(uint64_t)a1_bits(ctx->f[0]), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11)}; A8_IN(76); const uint64_t a2_r = typed::manager_sub_01141CE0(rdram, runtime, a2_4, a2_5, a2_6, a2_7, a2_8, a2_9, a2_10, a2_11, a2_29, a2_f0, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a4_vf0, a4_vf4, a4_vf5, a4_vf6, a4_vf7, a4_vf8, a4_vf10, a4_vf14, a4_vf15, a4_vf16, a4_vf17, a4_vf18, a4_vf29, a4_vf30, a4_vf31, a4_vacc, a4_vq, a4_vstat, a4_h2, a4_h3, a4_h5, a4_h9, a4_h11, a4_h29, a3_xo); A8_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); Ps2SetGpr64(ctx, 8, a3_xo[2]); Ps2SetGpr64(ctx, 9, a3_xo[3]); Ps2SetGpr64(ctx, 10, a3_xo[4]); Ps2SetGpr64(ctx, 11, a3_xo[5]); ctx->vu0_vf[4] = a4_vf4; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_vf[8] = a4_vf8; ctx->vu0_vf[10] = a4_vf10; ctx->vu0_vf[14] = a4_vf14; ctx->vu0_vf[15] = a4_vf15; ctx->vu0_vf[16] = a4_vf16; ctx->vu0_vf[17] = a4_vf17; ctx->vu0_vf[18] = a4_vf18; ctx->vu0_vf[29] = a4_vf29; ctx->vu0_vf[30] = a4_vf30; ctx->vu0_vf[31] = a4_vf31; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->r[5] = a4::mk128(a4_h5, Ps2GprU64(ctx, 5)); ctx->r[9] = a4::mk128(a4_h9, Ps2GprU64(ctx, 9)); ctx->r[11] = a4::mk128(a4_h11, Ps2GprU64(ctx, 11)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a8
-    }
-    ::manager_sub_01141CE0_0x1141ce0(rdram, ctx, runtime);
-}
 }
 
 namespace
@@ -272,7 +245,6 @@ namespace
         {0x1C0BE8u, &::iosDumpGIFStatus_0x1c0be8, &a8ad::iosDumpGIFStatus},
         {0x10B2318u, &::manager_sub_010B2318_0x10b2318, &a8ad::manager_sub_010B2318},
         {0x1129170u, &::CalcCollisionMultiDepSurfBoundary_0x1129170, &a8ad::CalcCollisionMultiDepSurfBoundary},
-        {0x11403C0u, &::get_particle_lod_base_size_0x11403c0, &a8ad::get_particle_lod_base_size},
         {0x1382388u, &::gamecore_sub_01382388_0x1382388, &a8ad::gamecore_sub_01382388},
         {0x1441AD0u, &::gamecore_sub_01441AD0_0x1441ad0, &a8ad::gamecore_sub_01441AD0},
         {0x10B8D28u, &::manager_sub_010B8D28_0x10b8d28, &a8ad::manager_sub_010B8D28},
@@ -282,11 +254,9 @@ namespace
         {0x1125680u, &::GetCollisionDBVectorPlane_0x1125680, &a8ad::GetCollisionDBVectorPlane},
         {0x1127F88u, &::GetCollisionDBEdgeVertexPoint3_0x1127f88, &a8ad::GetCollisionDBEdgeVertexPoint3},
         {0x1129630u, &::GetSTPositionOfCollisionDB_0x1129630, &a8ad::GetSTPositionOfCollisionDB},
-        {0x1141150u, &::manager_sub_01141150_0x1141150, &a8ad::manager_sub_01141150},
         {0x10C2C88u, &::LinkSecureParentInfoByDBPos_0x10c2c88, &a8ad::LinkSecureParentInfoByDBPos},
         {0x10DF928u, &::charrootdyn_memoryposition_0x10df928, &a8ad::charrootdyn_memoryposition},
         {0x111F190u, &::manager_sub_0111F190_0x111f190, &a8ad::manager_sub_0111F190},
-        {0x1141CE0u, &::manager_sub_01141CE0_0x1141ce0, &a8ad::manager_sub_01141CE0},
     };
 }
 

@@ -1160,15 +1160,6 @@ void SCRFuncSnakeCUpGroundInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *ru
     }
     ::SCRFuncSnakeCUpGroundInit_0x13f5d98(rdram, ctx, runtime);
 }
-// gamecore_sub_013FCA10 (0x13fca10): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_013FCA10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x13FCA10u, 1))
-    {
-        if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x11327B0u, lift_d1::CopyGeometryPointer) && A7_HOLDS(0x113F878u, lift_d1::set_npe_blend_ratio_particle_emitter) && A7_HOLDS(0x113FA70u, lift_d1::get_particle_emitter_from_emitter_id) && A5_JAL(0x13FCAFCu, 0x11327B0u) && A5_JAL(0x13FCB10u, 0x113F878u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; uint64_t a3_xo[4] = {(uint64_t)a1_bits(ctx->f[12]), (uint64_t)a1_bits(ctx->f[20]), Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5)}; A7_IN(347); const a1::RetVF a2_r = typed::gamecore_sub_013FCA10(rdram, runtime, a2_4, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); ctx->f[20] = a1_flt((uint32_t)a3_xo[1]); Ps2SetGpr64(ctx, 4, a3_xo[2]); Ps2SetGpr64(ctx, 5, a3_xo[3]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    }
-    ::gamecore_sub_013FCA10_0x13fca10(rdram, ctx, runtime);
-}
 // gamecore_sub_013FF580 (0x13ff580): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void gamecore_sub_013FF580(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -2818,7 +2809,6 @@ namespace
         {0x13CEA30u, &::SCRFuncPoseidonAngryMain_0x13cea30, &a7ad::SCRFuncPoseidonAngryMain},
         {0x13D15B0u, &::gamecore_sub_013D15B0_0x13d15b0, &a7ad::gamecore_sub_013D15B0},
         {0x13F5D98u, &::SCRFuncSnakeCUpGroundInit_0x13f5d98, &a7ad::SCRFuncSnakeCUpGroundInit},
-        {0x13FCA10u, &::gamecore_sub_013FCA10_0x13fca10, &a7ad::gamecore_sub_013FCA10},
         {0x13FF580u, &::gamecore_sub_013FF580_0x13ff580, &a7ad::gamecore_sub_013FF580},
         {0x13FF9A8u, &::gamecore_sub_013FF9A8_0x13ff9a8, &a7ad::gamecore_sub_013FF9A8},
         {0x1402458u, &::gamecore_sub_01402458_0x1402458, &a7ad::gamecore_sub_01402458},

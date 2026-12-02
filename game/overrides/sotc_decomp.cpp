@@ -36,6 +36,11 @@ namespace sotc_decomp
         return functions;
     }
 
+    std::vector<std::pair<uint32_t, PS2Runtime::RecompiledFunction>> &remade()
+    {
+        static std::vector<std::pair<uint32_t, PS2Runtime::RecompiledFunction>> list;
+        return list;
+    }
     std::vector<std::pair<uint32_t, PS2Runtime::RecompiledFunction>> &liftAlts()
     {
         static std::vector<std::pair<uint32_t, PS2Runtime::RecompiledFunction>> alts;
@@ -847,6 +852,8 @@ void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2R
         for (const sotc_decomp::Function &f : sotc_decomp::registry())
             if (f.lift && f.native && !m.count(f.address))
                 m.emplace(f.address, f.native);
+        for (const auto &r : sotc_decomp::remade())
+            m.insert_or_assign(r.first, r.second);
         return m;
     }();
     const auto it = lifted.find(address);

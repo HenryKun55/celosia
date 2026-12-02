@@ -117,24 +117,6 @@ namespace z3x
     uint64_t GetSubLinkClass(PS2Runtime *rt, uint64_t a0);
     uint32_t CheckCollisionFinderAlive(PS2Runtime *rt, uint32_t a0);
     uint64_t CopyGeometryPointer(PS2Runtime *rt, uint32_t a0, uint32_t a1);
-    void free_all_emitter_and_particle_particle_manager(PS2Runtime *rt);
-    uint64_t get_particle_effect_id_from_sheet(PS2Runtime *rt, uint64_t a0);
-    uint64_t get_particle_emitter_from_emitter_id(PS2Runtime *rt, uint64_t a0);
-    uint32_t get_main_particle_effect_lod_from_sheet(PS2Runtime *rt, uint32_t a0);
-    uint32_t get_sub_particle_effect_lod_from_sheet(PS2Runtime *rt, uint32_t a0);
-    uint32_t get_top_particle_effect_from_lod(PS2Runtime *rt, uint32_t a0);
-    float get_radiate_range_coefficient(PS2Runtime *rt, float f12);
-    void unload_npe_file_main(PS2Runtime *rt);
-    void unload_npe_file_sub(PS2Runtime *rt);
-    uint64_t manager_sub_01140740(PS2Runtime *rt, uint64_t a0);
-    uint32_t manager_sub_01141080(PS2Runtime *rt, uint32_t a0);
-    float manager_sub_01142030(PS2Runtime *rt, uint32_t a0);
-    float manager_sub_01144E00(PS2Runtime *rt, uint32_t a0);
-    float manager_sub_01144E38(PS2Runtime *rt, uint32_t a0);
-    void manager_sub_01144E50(PS2Runtime *rt, uint32_t a0);
-    float manager_sub_01144E58(PS2Runtime *rt, uint32_t a0);
-    uint32_t manager_sub_01144E70(PS2Runtime *rt, uint32_t a0);
-    void manager_sub_01144E88(PS2Runtime *rt, uint32_t a0);
     a1::RetVF is_eternal_wind(PS2Runtime *rt, uint32_t a0);
     uint32_t stop_wind_emitter_geometry_pointer_reference(PS2Runtime *rt, uint64_t a0);
     uint32_t stop_wind_emitter_callback(PS2Runtime *rt, uint64_t a0);
@@ -464,8 +446,6 @@ namespace z3x
     uint32_t ConstructorCollisionObjectJudgeCallbackData(PS2Runtime *rt, uint32_t a0);
     uint32_t GetGeometryPointerObjectParentNodeId(PS2Runtime *rt, uint64_t a0, uint64_t *xo);
     uint32_t GetClothWorkSize(PS2Runtime *rt, uint64_t a0);
-    uint32_t manager_sub_01140630(PS2Runtime *rt, uint64_t *xo);
-    a1::RetVF get_particle_parameter_blend_disp(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, float f12, uint64_t *xo);
     uint32_t adpcmSetPan(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo);
     uint32_t dsysFileInit(PS2Runtime *rt, uint64_t *xo);
     uint32_t sheetFileGetDataAdrs(PS2Runtime *rt, uint32_t a0, uint64_t *xo);
@@ -697,7 +677,6 @@ namespace z3x
     a1::RetVF GetDistanceSquare(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2);
     a1::RetVF GetDistanceSquareXZ(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2);
     a1::RetVF ExchangeLWVector(PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2);
-    uint32_t manager_sub_011422D8(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t *xo);
     a1::RetVF constructor_camera_lws_anime_data(PS2Runtime *rt, uint32_t a0, uint64_t & io_h2, uint64_t & io_h3);
     uint64_t set_camera_position(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t & io_h2);
     void set_camera_direction(PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat);
@@ -810,7 +789,6 @@ namespace z3x
     a1::RetVF GetOffsetPositionAxis(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2, uint64_t  io_h3);
     a1::RetVF GetOffsetPositionQuaternion(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, uint64_t  io_h5, uint64_t  io_h6, uint64_t & io_h7, uint64_t *xo);
     a1::RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h2);
-    a1::RetVF manager_sub_01141968(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t1, uint32_t t2, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t  io_h2, uint64_t  io_h3, uint64_t  io_h4, uint64_t *xo);
     a1::RetVF GetScreenRadius(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t *xo);
     uint64_t _omakeSelectFlagSet(PS2Runtime *rt, uint64_t a0, uint64_t sp, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo);
     uint64_t omakeGetAndSelectCls(PS2Runtime *rt, uint64_t a0, uint64_t sp, uint64_t & io_h2, uint64_t & io_h6, uint64_t  io_h11, uint64_t *xo);
@@ -851,11 +829,6 @@ namespace z3x
     uint64_t SpriteMenuGetProgressiveOffset(PS2Runtime *rt, uint64_t v0, uint64_t a0);
     uint32_t spriteMenuObjPadChangeHorse(PS2Runtime *rt, uint32_t a1, uint32_t sp, uint64_t *xo);
     uint64_t CopyCollisionPoint(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2);
-    uint64_t is_loop_particle(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
-    uint64_t set_npe_blend_ratio_particle_emitter(PS2Runtime *rt, uint64_t v0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo);
-    void constructor_particle_effect_lod_except_npe(PS2Runtime *rt, uint64_t a0, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo);
-    void manager_sub_01140898(PS2Runtime *rt, uint64_t a0, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17);
-    a1::RetVF manager_sub_01141B70(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t  io_h2);
     a1::RetVF mouseGetStatus(PS2Runtime *rt, uint64_t a0, uint64_t sp, float f20, float f21, uint64_t *xo);
     uint32_t windowInit(PS2Runtime *rt, uint64_t *xo);
     uint64_t manager_sub_01158BC8(PS2Runtime *rt, uint64_t a0);
@@ -972,7 +945,6 @@ namespace z3x
     a1::RetVF setFogImmediate(PS2Runtime *rt, uint64_t sp);
     uint64_t manager_sub_010F6B60(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo);
     uint32_t manager_sub_01113BD8(PS2Runtime *rt, uint64_t a0, uint64_t *xo);
-    a1::RetVF manager_sub_011425F0(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf23, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h8);
     a1::RetVF gamecore_sub_01348008(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f20, float f21, float f22, float f23, float f24, float f25, float f26, float f27, float f28, uint64_t *xo);
     uint64_t backStageGobjLoad(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h4, uint64_t *xo);
     uint32_t add_node_expression(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo);
@@ -1196,7 +1168,6 @@ namespace z3x
     uint64_t GetScriptLayoutClass(PS2Runtime *rt, uint64_t a0);
     uint64_t GetGeometryPointerCollisionSurfSTPosition(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2);
     uint64_t RequestCollisionWideAreaSearch(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
-    uint64_t get_particle_effect_id_by_name(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo);
     uint64_t get_wind_effect_data(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo);
     uint32_t manager_sub_0114F998(PS2Runtime *rt, uint64_t a1);
     uint64_t manager_sub_01153610(PS2Runtime *rt, uint64_t a0, uint64_t sp, uint64_t *xo);
@@ -1452,7 +1423,6 @@ namespace z3x
     void constructor_double_spring_interp_cntrl_x7(PS2Runtime *rt, uint64_t a0, float f12, float f20, uint64_t *xo);
     uint32_t constructor_double_spring_interp_cntrl3D_x7(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f20, float f21, uint64_t *xo);
     uint64_t GetScriptLayoutClass_x7(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2, uint64_t *xo);
-    uint64_t set_npe_blend_ratio_particle_emitter_x7(PS2Runtime *rt, uint64_t v0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo);
     a1::RetVF manager_sub_011601C8_x7(PS2Runtime *rt, uint32_t v0, uint64_t a0, uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t *xo);
     a1::RetVF constructor_camera_context_x7(PS2Runtime *rt, uint32_t v0, uint64_t a0, uint64_t *xo);
     a1::RetVF set_screen_size_x7(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t a1, uint32_t a2, float f20, uint64_t *xo);
@@ -1658,7 +1628,6 @@ namespace z3x
     uint64_t nico_playerIsSwimmingNow(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5);
     uint64_t gamecore_sub_013B7AB0(PS2Runtime *rt, uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo);
     uint64_t Kite_InitKitePathWork(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t t0, float f12, float f13, float f20, float f21, const a4::vec4 & io_vf0, uint64_t  io_h2, uint64_t & io_h3, uint64_t *xo);
-    a1::RetVF gamecore_sub_013FCA10(PS2Runtime *rt, uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo);
     uint64_t CheckSwordIndicateAimPoint(PS2Runtime *rt, uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo);
     uint64_t gamecore_sub_013FF580(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2);
     uint64_t gamecore_sub_013FF9A8(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t t2, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h4, uint64_t *xo);
@@ -1756,7 +1725,6 @@ namespace z3x
     a1::RetVF GetScreenRadius_x8(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, float f12, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t *xo);
     uint32_t gamecore_sub_01386B98_x8(PS2Runtime *rt, uint64_t *xo);
     uint64_t getLayoutClassCollisionIndepSurfBoundary_x8(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h3, uint64_t *xo);
-    uint64_t set_npe_blend_ratio_particle_emitter_x8(PS2Runtime *rt, uint64_t v0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo);
     void MultiGlobalQuaternionToRootSkeleton(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc, uint64_t *xo);
     uint64_t GetGeoDispClass(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2);
     uint32_t DebugDumpClothResources(PS2Runtime *rt, uint32_t a0);
@@ -1770,14 +1738,12 @@ namespace z3x
     uint64_t manager_sub_01114C70(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h5, uint64_t & io_h9, uint64_t  io_h29, uint64_t *xo);
     uint64_t manager_sub_01116108(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h11, uint64_t *xo);
     void CopyMultiMatrix(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo);
-    uint64_t get_top_emitter_list_from_particle_geodisp(PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2);
     a1::RetVF gamecore_sub_014627E8(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h4, uint64_t & io_h5, uint64_t  io_h6, uint64_t  io_h9, uint64_t  io_h10);
     uint32_t cameraBlurClearIntensityArray(PS2Runtime *rt, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h3, uint64_t  io_h4, uint64_t *xo);
     void UpdateLayoutClassPastSimpleGeometry(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9);
     void UpdateLayoutClassPastGeometry(PS2Runtime *rt, uint64_t a0, uint64_t a3, uint64_t t0, uint64_t t1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo);
     a1::RetVF ps2__CalcCollisionMultiDepSurfBoundary(PS2Runtime *rt, uint64_t a0, uint64_t a2, uint64_t a3, uint64_t w64_t0, uint64_t t1, uint64_t t2, uint64_t t3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t  io_h8, uint64_t & io_h11, uint64_t *xo);
     a1::RetVF CalcCollisionMultiDepSurfBoundary(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t  io_h8, uint64_t & io_h11);
-    a1::RetVF gamecore_sub_01387090(PS2Runtime *rt, uint64_t a0, uint64_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo);
     uint64_t gamecore_sub_0139F470(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h4, uint64_t & io_h6, uint64_t  io_h9, uint64_t *xo);
     uint64_t UpdateCharacterClassPastGeometry(PS2Runtime *rt, uint64_t a0, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo);
     a1::RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint64_t *xo);
@@ -1788,7 +1754,6 @@ namespace z3x
     float AI_GetInterRatio_x9(PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, uint64_t *xo);
     uint32_t CAM_get_camera_position_by_look_at_x9(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2, uint64_t *xo);
     a1::RetVF GAMEUTIL_increase_yaw_x9(PS2Runtime *rt, uint64_t a0, float f12, float f13, uint64_t *xo);
-    uint64_t set_npe_blend_ratio_particle_emitter_x9(PS2Runtime *rt, uint64_t v0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo);
     a1::RetVF manager_sub_01164AC0_x9(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo);
     a1::RetVF manager_sub_01164BC0_x9(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, float f20, float f21, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo);
     a1::RetVF AI_GetYRotQuaternion_x9(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo);
@@ -1873,7 +1838,6 @@ namespace z3x
     uint64_t gamecore_sub_013A9A88(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t sp, float f3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo);
     a1::RetVF gamecore_sub_013CBB10(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a3, uint32_t t0, uint64_t t1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, float f26, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo);
     a1::RetVF AI_GetQuaternionNodeDirTarget(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint32_t t0, uint64_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3);
-    a1::RetVF gamecore_sub_013FB270(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo);
     a1::RetVF nico_kameBodyExpression(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h5);
     float gamecore_sub_014143D8(PS2Runtime *rt, uint32_t a0, float f0, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t gamecore_sub_01415388(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo);

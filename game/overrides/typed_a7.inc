@@ -874,14 +874,6 @@ inline a1::RetVF ConstructorCollisionDynamics_x7(uint8_t *ram, [[maybe_unused]] 
     __builtin_unreachable();
 }
 
-// set_npe_blend_ratio_particle_emitter_x7 (0x113f878): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20 xo[1]=a0; VU0 in -, out -, frame 16 bytes, 2 slot accesses) // z3: the body is z2::set_npe_blend_ratio_particle_emitter_x7 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t set_npe_blend_ratio_particle_emitter_x7(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::set_npe_blend_ratio_particle_emitter_x7(rt, v0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, xo);
-    return z2::set_npe_blend_ratio_particle_emitter_x7(v0, a1, f12, f13, f14, f15, f16, f17, f18, f19, f20, xo);
-}
-
 // windowSetCursorPosOnWindow_x7 (0x1156050): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f12 xo[1]=f13; VU0 in h4, out h2, relocated calls 1)
 inline a1::RetVF windowSetCursorPosOnWindow_x7(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h4, uint64_t *xo = nullptr)
 {
@@ -4677,23 +4669,6 @@ inline uint64_t GetDamageClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint6
     return z2::GetDamageClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5, xo);
 }
 
-// manager_sub_011697A0 (0x11697a0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses)
-inline uint64_t manager_sub_011697A0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a1, uint32_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint32_t a0 = 0;
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (a0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s0, 4))));
-    { (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0)))); A3_CHARGE(); v0 = stop_particle_emitter_callback(ram, rt, v0, a1_sx64(a0), a1, f12, f13, f14, f15, f16, f17, f18, f19); }
-    (a0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s0, 4))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    { a2 = 1u; A3_CHARGE(); v0 = end_particle_emitter(ram, rt, v0, a1, a1_sx64(a2), f12, f13, f14, f15, f16, f17, f18, f19); }
-    (a0 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s0, 4))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s0, 0))));
-    { return stop_particle_emitter_geometry_pointer_reference(ram, rt, v0, a1_sx64(a0), a1, f12, f13, f14, f15, f16, f17, f18, f19); }
-    __builtin_unreachable();
-}
-
 // GAMEUTIL_get_object_move_noise (0x13431a0): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f20 xo[1]=a1; VU0 in h5, out h2) // z3: the body is z2::GAMEUTIL_get_object_move_noise (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF GAMEUTIL_get_object_move_noise(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
 {
@@ -7299,15 +7274,6 @@ inline uint64_t SCRFuncSnakeCUpGroundInit(uint8_t *ram, [[maybe_unused]] PS2Runt
     A1_W32B((uint32_t)v0, 23184, v1);
     { io_h2 = h2; return v0; }
     __builtin_unreachable();
-}
-
-// gamecore_sub_013FCA10 (0x13fca10): typed by tools/typed_lift2.py (round A6; loop guest frame calls, extra outputs xo[0]=f12 xo[1]=f20 xo[2]=a0 xo[3]=a1; VU0 in -, out -, relocated calls 2) // z3: the body is z2::gamecore_sub_013FCA10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline a1::RetVF gamecore_sub_013FCA10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::gamecore_sub_013FCA10(rt, a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, xo);
-    const z2::RetVF r = z2::gamecore_sub_013FCA10(a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, xo);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // CheckSwordIndicateAimPoint (0x13ff118): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1; VU0 in h5, out h2, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::CheckSwordIndicateAimPoint (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

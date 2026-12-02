@@ -1586,35 +1586,6 @@ void CheckCylinderVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     z1fb::note(runtime); CheckCylinderVolume_0x1136c68(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
-// get_particle_effect_id_from_sheet (0x113fa20-0x113fa28)
-void get_particle_effect_id_from_sheet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::get_particle_effect_id_from_sheet(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    {
-        const uint32_t target = ra;
-        (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 2, v0);
-        ctx->pc = target;
-        return;
-    }
-}
-
-// get_sub_particle_effect_lod_from_sheet (0x113fa90-0x113fa98)
-void get_sub_particle_effect_lod_from_sheet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_sub_particle_effect_lod_from_sheet(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(a0, 76);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
-}
-
 // ScanAllTwoWayLink (0x1147b50-0x1147ba8)
 void ScanAllTwoWayLink(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -12560,8 +12531,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D10(0x0110BA08u, ScriptAnimationObjOfJudgeVolumeObject
 SOTC_DECOMP_LIFT_FUNCTION_D10(0x011119D8u, SpriteMenuSetPadEventCallback, lift_d1::SpriteMenuSetPadEventCallback, SpriteMenuSetPadEventCallback_0x11119d8);
 SOTC_DECOMP_LIFT_FUNCTION_D10(0x01129EA8u, SetCollisionEdgeLinkDBFinderVWallDirectionStatus, lift_d1::SetCollisionEdgeLinkDBFinderVWallDirectionStatus, SetCollisionEdgeLinkDBFinderVWallDirectionStatus_0x1129ea8);
 SOTC_DECOMP_LIFT_FUNCTION_D10(0x01136C68u, CheckCylinderVolume, lift_d1::CheckCylinderVolume, CheckCylinderVolume_0x1136c68);
-SOTC_DECOMP_LIFT_FUNCTION_D10(0x0113FA20u, get_particle_effect_id_from_sheet, lift_d1::get_particle_effect_id_from_sheet, get_particle_effect_id_from_sheet_0x113fa20);
-SOTC_DECOMP_LIFT_FUNCTION_D10(0x0113FA90u, get_sub_particle_effect_lod_from_sheet, lift_d1::get_sub_particle_effect_lod_from_sheet, get_sub_particle_effect_lod_from_sheet_0x113fa90);
 SOTC_DECOMP_LIFT_FUNCTION_D10(0x01147B50u, ScanAllTwoWayLink, lift_d1::ScanAllTwoWayLink, ScanAllTwoWayLink_0x1147b50);
 SOTC_DECOMP_LIFT_FUNCTION_D10(0x011650E0u, manager_sub_011650E0, lift_d1::manager_sub_011650E0, manager_sub_011650E0_0x11650e0);
 SOTC_DECOMP_LIFT_FUNCTION_D10(0x01165348u, manager_sub_01165348, lift_d1::manager_sub_01165348, manager_sub_01165348_0x1165348);
