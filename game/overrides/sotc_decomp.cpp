@@ -192,21 +192,6 @@ namespace sotc_decomp
     }
 #endif
 
-    bool callMaySleepRest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ra, uint32_t sp)
-    {
-        // finishGuestCall's loop, stopping when the sub-thread slept.
-        while (!(ctx->pc == ra && GPR_U32(ctx, 29) == sp))
-        {
-            if (onWakerContext(rdram, ctx))
-                return false;
-            PS2Runtime::RecompiledFunction next = runtime->guestFunctionAt(ctx->pc);
-            if (!next)
-                return false;
-            next(rdram, ctx, runtime);
-        }
-        return true;
-    }
-
     void finishGuestCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ra, uint32_t sp)
     {
         // runToReturn's loop, after the callee's first return.

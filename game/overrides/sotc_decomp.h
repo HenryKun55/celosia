@@ -471,70 +471,11 @@ namespace sotc_decomp
     // Returning from a decompiled function: the jr ra the recompiled code ends with.
     inline void returnTo(R5900Context *ctx) { ctx->pc = GPR_U32(ctx, 31); }
 
-    // ---- coroutines (round 48: the script system's sub-threads) -------------
-    // The game's sub-threads (decomp_subthread.cpp) are coroutines: a sleep
-    // (isysSleepSubThread) saves the sub-thread's registers on its stack, loads
-    // the waker's and returns into isysWakeupSubThread's caller; the next wake
-    // calls the sub-thread at the return address after its sleep. The
-    // recompiled code unwinds through every call between (each returns with pc
-    // on the other context) and is entered again by pc at that label.
-    // sotc_decomp::callGuest cannot be used for a call that can sleep: its
-    // run-to-return loop would go on running the waker's code nested inside
-    // the sleeping sub-thread. A native that calls such code uses callMaySleep
-    // and returns at once when it says the sub-thread slept; the sub-thread is
-    // resumed at the return label, in the native's resume entry
-    // (SOTC_DECOMP_RESUME) or in the recompiled function (the frames and
-    // registers are the original's, so either can go on from there).
-    //
-    // The waker's frame (0x2c0 bytes: decomp_subthread's kMainSp at 0x270bb8)
-    // ends at the wake's sp - 0x10: a call that comes back with sp there and
-    // pc not on its return has switched to the waker.
-    inline bool onWakerContext(const uint8_t *rdram, const R5900Context *ctx)
-    {
-        uint32_t main;
-        std::memcpy(&main, rdram + 0x00270BB8u, 4);
-        return main != 0u && GPR_U32(ctx, 29) == main + 0x2D0u;
-    }
-    // A guest call that can sleep: true when it came back to ra at sp (the
-    // continuations run on, as callGuest's loop), false when the sub-thread
-    // slept (the context is the waker's: the caller must return at once and
-    // leave ctx as it is) or the dispatcher must take over (no function).
-    bool callMaySleepRest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ra, uint32_t sp);
-    inline bool callMaySleep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target, uint32_t ra, uint32_t sp)
-    {
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        ctx->pc = target;
-        if (ps2_worker::isShell(runtime)) // round 91: the worker thread has no sub-threads
-            return ps2_worker::g_hooks.call(runtime, rdram, ctx, target, ra);
-        const PS2Runtime::RecompiledFunction fn = guestFunction(runtime, target);
-        if (__builtin_expect(!fn, 0))
-            return false; // the dispatcher looks it up (pc is on it)
-        fn(rdram, ctx, runtime);
-        if (__builtin_expect(ctx->pc == ra && GPR_U32(ctx, 29) == sp, 1))
-            return true;
-        return callMaySleepRest(rdram, ctx, runtime, ra, sp);
-    }
-    // The same with the callee's native known: a direct call while the table holds it.
-    inline bool callNativeMaySleep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target, PS2Runtime::RecompiledFunction known,
-                                   uint32_t ra, uint32_t sp)
-    {
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        ctx->pc = target;
-        if (ps2_worker::isShell(runtime)) // round 91
-            return ps2_worker::g_hooks.call(runtime, rdram, ctx, target, ra);
-        const PS2Runtime::RecompiledFunction fn = guestFunction(runtime, target);
-        if (__builtin_expect(fn != known, 0))
-            return callMaySleep(rdram, ctx, runtime, target, ra, sp);
-        known(rdram, ctx, runtime);
-        if (__builtin_expect(ctx->pc == ra && GPR_U32(ctx, 29) == sp, 1))
-            return true;
-        return callMaySleepRest(rdram, ctx, runtime, ra, sp);
-    }
-    // A tail jump (j) that can sleep: the callee returns to the jumper's
+    // ---- the script system's sub-threads (round 48; round CO1: host coroutines, decomp_subthread.cpp) -------------
+    // A sub-thread's sleep (isysSleepSubThread) returns at its next wake, so a call that can sleep is a call like any other.
+    // A tail jump (j): the callee returns to the jumper's
     // caller (ra and sp as the jump leaves them); nothing runs after it here.
-    inline void tailMaySleep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target, uint32_t ra, uint32_t sp)
+    inline void tailGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target, uint32_t ra, uint32_t sp)
     {
         SET_GPR_U32(ctx, 31, ra);
         SET_GPR_U32(ctx, 29, sp);
@@ -764,7 +705,7 @@ namespace sotc_decomp
         kSwitchCount
     };
     inline const char *const kSwitchEnv[kSwitchCount] = {"SOTC_CAMCOLL", "SOTC_COLLPROBE", "SOTC_MOTION", "SOTC_LEAVES", "SOTC_HOTLIST", "SOTC_HOTLIST44", "SOTC_HOTLIST46", "SOTC_HOTLIST47", "SOTC_SCRIPTVM", "SOTC_ISYS", "SOTC_HOTLIST48", "SOTC_FASTNATIVE", "SOTC_FASTNATIVE2", "SOTC_FASTNATIVE3", "SOTC_PTCL62", "SOTC_COLL63", "SOTC_TEX64", "SOTC_WALK67", "SOTC_PREF69", "SOTC_COLL71", "SOTC_SEG80", "SOTC_POSE82", "SOTC_WALK83", "SOTC_PTCL83", "SOTC_PROBE84", "SOTC_GROUND85", "SOTC_PTCL89", "SOTC_JOIN95", "SOTC_DRAW95", "SOTC_SEL96", "SOTC_SEL97", "SOTC_LINKS97", "SOTC_PATH97", "SOTC_PLAN97", "SOTC_WALK101", "SOTC_SKIN101", "SOTC_LEAF101", "SOTC_OBJ101", "SOTC_SW102", "SOTC_PTCL103", "SOTC_SOLID103", "SOTC_GRP106", "SOTC_AI106", "SOTC_COLL115", "SOTC_PKT117", "SOTC_GLV117", "SOTC_DRAW117", "SOTC_LEAF117", "SOTC_SYM120", "SOTC_HEAP120", "SOTC_PTCL123", "SOTC_BLEND123", "SOTC_CLOTH122", "SOTC_QUAT122", "SOTC_KEYS122", "SOTC_FIN125", "SOTC_OBJ125", "SOTC_SCROLL127", "SOTC_GEO126", "SOTC_IMM128", "SOTC_PF134", "SOTC_CLIP134", "SOTC_KEY136", "SOTC_EULER136", "SOTC_PF135", "SOTC_FIN138", "SOTC_SUB139", "SOTC_RND139", "SOTC_GC139", "SOTC_SORT140", "SOTC_QUAD140", "SOTC_PF141", "SOTC_PFC141", "SOTC_LIFTD1", "SOTC_LIFTD2", "SOTC_LIFTD3", "SOTC_LIFTD4", "SOTC_LIFTD5", "SOTC_LIFTD6", "SOTC_LIFTD7", "SOTC_LIFTD8", "SOTC_LIFTD9", "SOTC_LIFTD10", "SOTC_LIFTD11", "SOTC_LIFTD12", "SOTC_LIFTD13", "SOTC_LIFTD14", "SOTC_LIFTD15", "SOTC_LIFTD16", "SOTC_LIFTD17", "SOTC_LIFTD18", "SOTC_LIFTD20", "SOTC_LIFTALT", "SOTC_S1PTCL", "SOTC_S2COLL", "SOTC_S3CHARA", "SOTC_A9CMP", "SOTC_S4DISP", "SOTC_A9SWEEP", "SOTC_S5PTCL", "SOTC_S6COLL", "SOTC_S9RT", "SOTC_S10DRAW", "SOTC_S11RT", "SOTC_S21LIGHT", "SOTC_N2SND", "SOTC_N5SCHED", "SOTC_N3DIRECT", "SOTC_R1SORT", "SOTC_N6NOCHK", "SOTC_N4NATIVE", "SOTC_DC1MOT", "SOTC_A1TYPED", "SOTC_A2TYPED", "SOTC_A3TYPED", "SOTC_A4TYPED", "SOTC_A5TYPED", "SOTC_A6TYPED", "SOTC_A7TYPED", "SOTC_A8TYPED", "SOTC_A9TYPED", "SOTC_A10TYPED", "SOTC_A11TYPED", "SOTC_D1NATIVE", "SOTC_W2"};
-    inline signed char g_switch[kSwitchCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}; // -1: not read yet (kA9Sweep: 0, off, until a9sweep::init reads it; kN5Sched: 0 until sotc_native's init reads SOTC_N5SCHED)
+    inline signed char g_switch[kSwitchCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}; // -1: not read yet (kA9Sweep: 0, off, until a9sweep::init reads it; kN5Sched: 0 until sotc_native's init reads SOTC_N5SCHED)
     inline bool switchOn(int which)
     {
         signed char v = g_switch[which];

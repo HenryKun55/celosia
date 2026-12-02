@@ -10966,7 +10966,7 @@ namespace sotc_native
         // The lists are built while the GS draws (the emulated picture shown).
         const bool ps2Lists = !GS::skipRaster();
         if (ps2Lists)
-            SOTC_PROF_SCOPE(kHookPs2List); g_modelDisp(rdram, ctx, runtime); // the emulated drawing goes on as before
+            { SOTC_PROF_SCOPE(kHookPs2List); g_modelDisp(rdram, ctx, runtime); } // the emulated drawing goes on as before
         else
         {
             // iosgluGetCameraContext -> get_cur_camera_context, as modelDisp asks.

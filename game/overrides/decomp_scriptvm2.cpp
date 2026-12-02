@@ -17,9 +17,6 @@
 //   object, a1 / a2 = +4 / +8, f12-f15 = +0xc..+0x18, a3 / t0 = the 64-bit
 //   +0x20 / +0x28, t1 / t2 / t3 = record + 0x30 / 0x34 / 0x38, and the frame's
 //   word sp + 0 = record + 0x3c (the callees read it at their entry sp + 0).
-//   A coroutine: the record calls go through callMaySleep (none of the
-//   SCR* functions can sleep statically, but the call is indirect), resumed
-//   at 0x1456078 (s0 = the next record, s1 = the object, the frame).
 // - SCRFuncSubFunc (0x1450bb8): execSCRBaseFunc(a0, t3) as a tail jump.
 // - SCRFuncConditionExecFunc (0x1450b60): execCondition(a0, t2) (the
 //   condition walker, decomp_hot44b), when true execSCRBaseFunc(a0, t3) as a
@@ -158,13 +155,6 @@ namespace decomp_scriptvm2
         if (!sotc_decomp::scriptVmOn())
             return coFallback(kExecBase, rdram, ctx, runtime);
         uint32_t sp = 0;
-        if (ctx->pc == kExecResume)
-        {
-            sp = V2_U(rSP);
-            goto resume;
-        }
-        if (ctx->pc != kExecBase)
-            return coFallback(kExecBase, rdram, ctx, runtime);
 
         // The frame (0x30: sp + 0 the record's sp word, s0 0x10, s1 0x18, ra 0x20).
         V2_ADDIU(rSP, rSP, -0x30);
@@ -237,11 +227,7 @@ namespace decomp_scriptvm2
             V2_LD(rT0, V2_U(rS0) + 40u);
             V2_ADDIU(rS0, rS0, 0x40);
             WRITE32(sp, V2_U(rV0)); // the jalr's slot: sw $v0, 0($sp)
-            if (!sotc_decomp::callMaySleep(rdram, ctx, runtime, V2_U(rV1), kExecResume, sp))
-                return;
-        resume:
-            if (!sotc_decomp::scriptVmOn())
-                return coFallback(kExecBase, rdram, ctx, runtime);
+            sotc_decomp::callGuest(rdram, ctx, runtime, V2_U(rV1), kExecResume, sp);
             V2_LW(rV0, V2_U(rS0));
             V2_MOVE(rV1, rV0);
             if (V2_Q(rV0) == 0u)
@@ -1311,7 +1297,6 @@ namespace decomp_scriptvm2
 }
 
 SOTC_DECOMP_COROUTINE(0x01455FA8u, execSCRBaseFunc, decomp_scriptvm2::execSCRBaseFunc);
-SOTC_DECOMP_RESUME(0x01456078u, execSCRBaseFunc, r078, decomp_scriptvm2::execSCRBaseFunc);
 SOTC_DECOMP_COROUTINE(0x01450BB8u, SCRFuncSubFunc, decomp_scriptvm2::scrFuncSubFunc);
 SOTC_DECOMP_COROUTINE(0x01450B60u, SCRFuncConditionExecFunc, decomp_scriptvm2::scrFuncConditionExecFunc);
 namespace decomp_scriptvm2 // round D3: the dispatchers (end of file)

@@ -17,21 +17,14 @@
 // and conditions in 0x40-byte records walked by execSCRBaseFunc) runs inside
 // those script bodies; see decomp_scriptvm2.cpp.
 //
-// What a resume cost in the recompiled code: the wake's call of the label,
-// the frame end's label switch, its return to the script's label through the
-// run-to-return loop (another table lookup and label switch), scrRunM's
-// label, then the script body's label switch. Natively the frame end and
-// scrRun / scrRunM are entered at their labels directly (SOTC_DECOMP_RESUME:
-// the table holds the native at each label after a sleep), the type's work
-// is native code, and the calls are direct.
+// Round CO1: the sleep is a call that returns a frame later (decomp_subthread.cpp): no entry at a label.
 //
 // Exact: the frame (0x20 bytes: s0, s1, ra), s0 = the object, s1 = 0x1465650
 // (the script system's globals: +0x1ac the view clip mode, +0x188 its
 // interval), v0 / v1 / a0 / a1 / f12 as the code sets them, the callees'
 // scratch registers left as they leave them: the sleep saves every register
 // into the sub-thread's frame, so at each sleep the registers are the
-// original's. Every call that can sleep goes through callMaySleep (a native
-// returns at once when the sub-thread slept: the context is the waker's);
+// original's. A call that sleeps returns at the next wake;
 // relocated jal sites (the boot ELF's functions) are read from the live
 // words. Not as the original: the back edges' EE checkpoints (as every
 // native loop).
@@ -49,7 +42,6 @@ namespace char104 // round 104 (decomp_char104.cpp)
 
 namespace decomp_scriptvm
 {
-    using sotc_decomp::callMaySleep;
     using sotc_decomp::jalTarget;
 
     constexpr uint32_t kFrameEnd = 0x013CF258u, kScrRun = 0x013CF9A8u, kScrRunM = 0x013CF9C8u;
@@ -89,14 +81,14 @@ namespace decomp_scriptvm
             return fallback(kFrameEnd, rdram, ctx, runtime);
         uint32_t sp = GPR_U32(ctx, 29);
         // A call that can sleep from this function's frame (ra = the jal's + 8).
-        auto call = [&](uint32_t target, uint32_t ra) { return callMaySleep(rdram, ctx, runtime, target, ra, sp); };
+        auto call = [&](uint32_t target, uint32_t ra) { sotc_decomp::callGuest(rdram, ctx, runtime, target, ra, sp); };
         // The sleep at a relocated jal.
-        auto sleepAt = [&](uint32_t site) { return call(jalTarget(rdram, site), site + 8u); };
+        auto sleepAt = [&](uint32_t site) { call(jalTarget(rdram, site), site + 8u); };
         // isysLetterObjDiscardLetterAll(s0) at a relocated jal.
         auto discardAt = [&](uint32_t site)
         {
             moveS0ToA0(ctx);
-            return call(jalTarget(rdram, site), site + 8u);
+            call(jalTarget(rdram, site), site + 8u);
         };
         // lui $v0, 0x146; addiu $v0, $v0, 0x5650; lw $v1, 0x1ac($v0); (beqz) daddu $s1, $v0, $zero
         auto clipModeTest = [&]()
@@ -117,15 +109,13 @@ namespace decomp_scriptvm
         auto viewClip = [&](uint32_t at)
         {
             moveS0ToA0(ctx);
-            if (!call(jalTarget(rdram, at), at + 8u)) // FlushRequestViewIntervalClip
-                return false;
-            if (!call(0x0141D390u, at + 0x10u)) // get_main_cameraman_camera_obj
-                return false;
+            call(jalTarget(rdram, at), at + 8u); // FlushRequestViewIntervalClip
+            call(0x0141D390u, at + 0x10u);       // get_main_cameraman_camera_obj
             const uint32_t bits = ru32(rdram, GPR_U32(ctx, 17) + 0x188u);
             std::memcpy(&ctx->f[12], &bits, 4);
             SET_GPR_U64(ctx, 5, GPR_U64(ctx, 2) + GPR_U64(ctx, 0));
             moveS0ToA0(ctx);
-            return call(jalTarget(rdram, at + 0x18u), at + 0x20u); // ViewIntervalClip
+            call(jalTarget(rdram, at + 0x18u), at + 0x20u); // ViewIntervalClip
         };
         // ld $s0 / $s1 / $ra, jr $ra, the frame popped.
         auto leave = [&]()
@@ -143,27 +133,8 @@ namespace decomp_scriptvm
             SET_GPR_U64(ctx, 17, ru64(rdram, sp + 8u));
             const uint32_t ra = static_cast<uint32_t>(ru64(rdram, sp + 0x10u));
             SET_GPR_U64(ctx, 31, ru64(rdram, sp + 0x10u));
-            sotc_decomp::tailMaySleep(rdram, ctx, runtime, target, ra, sp + 0x20u);
+            sotc_decomp::tailGuest(rdram, ctx, runtime, target, ra, sp + 0x20u);
         };
-
-        switch (ctx->pc)
-        {
-        case kFrameEnd:
-            break;
-        case 0x013CF2B0u: goto r2b0;
-        case 0x013CF2F0u: goto r2f0;
-        case 0x013CF338u: goto r338;
-        case 0x013CF368u: goto r368;
-        case 0x013CF390u: goto r390;
-        case 0x013CF3DCu: goto r3dc;
-        case 0x013CF418u: goto r418;
-        case 0x013CF460u: goto r450;
-        case 0x013CF478u: goto r478;
-        case 0x013CF4A0u: goto r4a0;
-        case 0x013CF4C8u: return leave();
-        default:
-            return fallback(kFrameEnd, rdram, ctx, runtime);
-        }
 
         // Entry: the frame, s0 = the object, the type's case.
         sp -= 0x20u;
@@ -203,112 +174,99 @@ namespace decomp_scriptvm
         }
 
     c298: // 013CFCA0, the letters, sleep; then while the clip mode is on: the view clip, sleep
-        if (!call(0x013CFCA0u, 0x013CF2A0u) || !discardAt(0x013CF2A0u) || !sleepAt(0x013CF2A8u))
-            return;
-    r2b0:
+        call(0x013CFCA0u, 0x013CF2A0u);
+        discardAt(0x013CF2A0u);
+        sleepAt(0x013CF2A8u);
         if (!clipModeTest())
             return leave();
         for (;;)
         {
-            if (!viewClip(0x013CF2C8u) || !sleepAt(0x013CF2E8u))
-                return;
-        r2f0:
+            viewClip(0x013CF2C8u);
+            sleepAt(0x013CF2E8u);
             if (!clipModeAgain())
                 break;
         }
         return leave(); // b 0x13cf4cc with ld $s0 in its slot: the same epilogue
 
     c308: // the letters, then the sleep as a tail jump (it returns into our caller)
-        if (!discardAt(0x013CF308u))
-            return;
+        discardAt(0x013CF308u);
         return tail(jalTarget(rdram, 0x013CF31Cu));
 
     c328: // the letters, sleep, 013CFE40; then while the clip mode is on: the letters, sleep
-        if (!discardAt(0x013CF328u) || !sleepAt(0x013CF330u))
-            return;
-    r338:
-        if (!call(0x013CFE40u, 0x013CF340u))
-            return;
+        discardAt(0x013CF328u);
+        sleepAt(0x013CF330u);
+        call(0x013CFE40u, 0x013CF340u);
         if (!clipModeTest())
             return leave();
         for (;;)
         {
-            if (!discardAt(0x013CF358u) || !sleepAt(0x013CF360u))
-                return;
-        r368:
+            discardAt(0x013CF358u);
+            sleepAt(0x013CF360u);
             if (!clipModeAgain())
                 break;
         }
         return leave();
 
     c380: // the letters, sleep, then ExecScriptLayoutObj(s0) as a tail jump
-        if (!discardAt(0x013CF380u) || !sleepAt(0x013CF388u))
-            return;
-    r390:
+        discardAt(0x013CF380u);
+        sleepAt(0x013CF388u);
         SET_GPR_U64(ctx, 17, ru64(rdram, sp + 8u));
         moveS0ToA0(ctx);
         SET_GPR_U64(ctx, 31, ru64(rdram, sp + 0x10u));
         SET_GPR_U64(ctx, 16, ru64(rdram, sp));
         {
             const uint32_t ra = GPR_U32(ctx, 31);
-            sotc_decomp::tailMaySleep(rdram, ctx, runtime, jalTarget(rdram, 0x013CF3A0u), ra, sp + 0x20u);
+            sotc_decomp::tailGuest(rdram, ctx, runtime, jalTarget(rdram, 0x013CF3A0u), ra, sp + 0x20u);
         }
         return;
 
     c3a8: // a character: 013CFBE0 when its +0xcec byte is set, the geometry's post-process, the letters, sleep, the view clip loop, then 013CF4E0 as a tail jump
         moveS0ToA0(ctx);
-        if (!call(jalTarget(rdram, 0x013CF3A8u), 0x013CF3B0u)) // GetCharacterClass
-            return;
+        call(jalTarget(rdram, 0x013CF3A8u), 0x013CF3B0u); // GetCharacterClass
         SET_GPR_S32(ctx, 3, static_cast<int8_t>(rdram[(GPR_U32(ctx, 2) + 0xCECu) & PS2_RAM_MASK]));
-        if (GPR_U64(ctx, 3) != 0u && !call(0x013CFBE0u, 0x013CF3C4u))
-            return;
+        if (GPR_U64(ctx, 3) != 0u)
+            call(0x013CFBE0u, 0x013CF3C4u);
         moveS0ToA0(ctx);
-        if (!char104::postDone(GPR_U32(ctx, 16)) && !call(jalTarget(rdram, 0x013CF3C4u), 0x013CF3CCu)) // ExecCharaGeometryPostprocess (round 104: or in the geometry's job)
-            return;
-        if (!discardAt(0x013CF3CCu) || !sleepAt(0x013CF3D4u))
-            return;
-    r3dc:
+        if (!char104::postDone(GPR_U32(ctx, 16))) // ExecCharaGeometryPostprocess (round 104: or in the geometry's job)
+            call(jalTarget(rdram, 0x013CF3C4u), 0x013CF3CCu);
+        discardAt(0x013CF3CCu);
+        sleepAt(0x013CF3D4u);
         if (clipModeTest())
             for (;;)
             {
-                if (!viewClip(0x013CF3F0u) || !sleepAt(0x013CF410u))
-                    return;
-            r418:
+                viewClip(0x013CF3F0u);
+                sleepAt(0x013CF410u);
                 if (!clipModeAgain())
                     break;
             }
         return tail(0x013CF4E0u);
 
     c438: // 013CFD80; while *0x11e7130: the letters, sleep (for good); else the letters, sleep, the clip-mode loop of letters and sleeps
-        if (!call(0x013CFD80u, 0x013CF440u))
-            return;
+        call(0x013CFD80u, 0x013CF440u);
         SET_GPR_S32(ctx, 2, 0x011E0000);
         SET_GPR_S32(ctx, 3, static_cast<int32_t>(ru32(rdram, kCharaWait)));
         if (GPR_U64(ctx, 3) != 0u)
             for (;;)
             {
-            r450:
-                if (!discardAt(0x013CF450u) || !sleepAt(0x013CF458u))
-                    return;
+                discardAt(0x013CF450u);
+                sleepAt(0x013CF458u);
             }
-        if (!discardAt(0x013CF468u) || !sleepAt(0x013CF470u))
-            return;
-    r478:
+        discardAt(0x013CF468u);
+        sleepAt(0x013CF470u);
         if (!clipModeTest())
             return leave();
         for (;;)
         {
-            if (!discardAt(0x013CF490u) || !sleepAt(0x013CF498u))
-                return;
-        r4a0:
+            discardAt(0x013CF490u);
+            sleepAt(0x013CF498u);
             if (!clipModeAgain())
                 break;
         }
         return leave();
 
     c4b8: // any other type: the letters, sleep, return
-        if (!discardAt(0x013CF4B8u) || !sleepAt(0x013CF4C0u))
-            return;
+        discardAt(0x013CF4B8u);
+        sleepAt(0x013CF4C0u);
         return leave();
     }
 
@@ -358,17 +316,12 @@ namespace decomp_scriptvm
             SET_GPR_U32(ctx, 29, sp + 0x20u);
             ctx->pc = GPR_U32(ctx, 31);
         };
-        // jal 0x13cf258 with a0 = s1 (the call can sleep).
+        // jal 0x13cf258 with a0 = s1 (the call sleeps).
         auto frame = [&]()
         {
             SET_GPR_U64(ctx, 4, GPR_U64(ctx, 17) + GPR_U64(ctx, 0));
-            return sotc_decomp::callNativeMaySleep(rdram, ctx, runtime, kFrameEnd, frameEnd, 0x013CF9F8u, sp);
+            sotc_decomp::callNative(rdram, ctx, runtime, kFrameEnd, frameEnd, 0x013CF9F8u, sp);
         };
-        if (ctx->pc == 0x013CF9F8u)
-            goto r9f8;
-        if (ctx->pc != kScrRunM)
-            return fallback(kScrRunM, rdram, ctx, runtime);
-
         sp -= 0x20u;
         SET_GPR_U32(ctx, 29, sp);
         wu64(rdram, sp, GPR_U64(ctx, 16));
@@ -391,9 +344,7 @@ namespace decomp_scriptvm
         SET_GPR_S32(ctx, 16, static_cast<int32_t>(GPR_U32(ctx, 16) - 1u));
         for (;;)
         {
-            if (!frame())
-                return;
-        r9f8:
+            frame();
             const bool more = GPR_U64(ctx, 16) != 0u;
             SET_GPR_S32(ctx, 16, static_cast<int32_t>(GPR_U32(ctx, 16) - 1u));
             if (!more)
@@ -404,17 +355,5 @@ namespace decomp_scriptvm
 }
 
 SOTC_DECOMP_COROUTINE(0x013CF258u, gamecore_sub_013CF258, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF2B0u, gamecore_sub_013CF258, r2b0, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF2F0u, gamecore_sub_013CF258, r2f0, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF338u, gamecore_sub_013CF258, r338, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF368u, gamecore_sub_013CF258, r368, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF390u, gamecore_sub_013CF258, r390, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF3DCu, gamecore_sub_013CF258, r3dc, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF418u, gamecore_sub_013CF258, r418, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF460u, gamecore_sub_013CF258, r460, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF478u, gamecore_sub_013CF258, r478, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF4A0u, gamecore_sub_013CF258, r4a0, decomp_scriptvm::frameEnd);
-SOTC_DECOMP_RESUME(0x013CF4C8u, gamecore_sub_013CF258, r4c8, decomp_scriptvm::frameEnd);
 SOTC_DECOMP_COROUTINE(0x013CF9A8u, scrRun, decomp_scriptvm::scrRun);
 SOTC_DECOMP_COROUTINE(0x013CF9C8u, scrRunM, decomp_scriptvm::scrRunM);
-SOTC_DECOMP_RESUME(0x013CF9F8u, scrRunM, r9f8, decomp_scriptvm::scrRunM);
