@@ -65,7 +65,13 @@ struct R5900
         std::memcpy(&v, at(a), sizeof(T));
         return v;
     }
-    template <class T> void wr(uint32_t a, T v) { std::memcpy(at(a), &v, sizeof(T)); }
+    uint32_t guardLo = 0, guardHi = 0; // a write in between stops the test (the game's code, say)
+    template <class T> void wr(uint32_t a, T v)
+    {
+        if ((a & 0x1FFFFFFu) - guardLo < guardHi - guardLo && (a >> 28) != 7u)
+            die("write into the guarded range", a);
+        std::memcpy(at(a), &v, sizeof(T));
+    }
     uint32_t u32(uint32_t a) { return rd<uint32_t>(a); }
     float f32(uint32_t a) { return rd<float>(a); }
     uint32_t a(int i) const { return r[4 + i].w[0]; }
@@ -108,6 +114,7 @@ struct R5900
         return v0.w[0];
     }
     int inCall = 0;
+    bool pass = false;
 
     void run()
     {
@@ -118,6 +125,12 @@ struct R5900
             {
                 const uint32_t ra = r[31].w[0];
                 h->second(*this);
+                if (pass) // the hook left this call to the original code
+                {
+                    pass = false;
+                    step();
+                    continue;
+                }
                 pc = ra;
                 continue;
             }

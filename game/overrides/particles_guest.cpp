@@ -49,7 +49,7 @@ namespace particles
             kCloudAdd = 0x011186A8u, kCloudHit = 0x01125DC8u, kCloudPartition = 0x001E0C88u,
             kRotationTo = 0x011358C0u, kAxisZ = 0x001E0FC0u, kIdentityMatrix = 0x001E0F00u,
             kLayoutClass = 0x010F1A20u, kDamageFrom = 0x0118CCC8u, kSendDamage = 0x01166418u,
-            kPartition = 0x01082DA0u, kObjectCreate = 0x01101500u, kObjectDelete = 0x001C7548u,
+            kScreenWidth = 0x001C2038u, kScreenHeight = 0x001C2048u, kPartition = 0x01082DA0u, kObjectCreate = 0x01101500u, kObjectDelete = 0x001C7548u,
             kCameraContext = 0x0108F518u, kTexture = 0x010AAD48u, kLayerPush = 0x001C0210u, kLayerPop = 0x001BF8C0u, kResetSurface = 0x010993C8u,
             kGroupLight = 0x010F64C0u,
             kGlBegin = 0x0108E530u, kGlEnd = 0x0108D060u, kGlEnable = 0x0108E358u, kGlDisable = 0x0108E448u, kGlReg = 0x0108F3C0u, kGlBlend = 0x0108D290u,
@@ -170,10 +170,18 @@ namespace particles
                 s_camera.clip = read<Mat4>(at + 0x5A0u);
                 s_camera.projection = read<Mat4>(at + 0x1E0u);
                 s_camera.screen = read<Mat4>(at + 0xC0u);
-                s_camera.picture = read<Mat4>(at + 0x660u);
                 s_cameraRead = true;
             }
             return s_camera;
+        }
+        Mat4 pictureMatrix()
+        {
+            // (the GS's own coordinates have their middle at 2048)
+            Mat4 unit;
+            const float w = static_cast<float>(static_cast<int32_t>(call(kScreenWidth))), h = static_cast<float>(static_cast<int32_t>(call(kScreenHeight)));
+            unit.c[0].x = 1.0f / w, unit.c[1].y = 1.0f / h;
+            unit.c[3].x = -2048.0f / w + 0.5f, unit.c[3].y = -2048.0f / h + 0.5f;
+            return mul(unit, read<Mat4>(call(kCameraContext) + 0x660u));
         }
         void placeCopy(int slot, uint32_t from)
         {

@@ -54,8 +54,14 @@ namespace
     std::vector<env::Corner> cornersA, cornersB;
     env::Corner corner;
 
+    uint32_t s_water = 1; // frames: the made-up water rises and falls
+    float waterAt() { return 0.5f * std::sin(0.1f * static_cast<float>(s_water)); }
     void hookCommon(R5900 &m, uint32_t *seed)
     {
+        // The water: the collision code wants its scratchpad tables, which a RAM dump does not have. A made-up one, the same for both.
+        m.hooks[0x01127690u] = [](R5900 &r) { r.wr<float>(r.a(0), waterAt()); r.ret(1); };
+        m.hooks[0x011278F0u] = [](R5900 &r) { r.wr<float>(r.a(0), waterAt()); r.ret(1); };
+        m.hooks[0x01127280u] = [](R5900 &r) { r.wr<float>(r.a(0) + 0x44u, waterAt()); r.ret(1); };
         m.hooks[0x00107000u] = m.hooks[0x00107020u] = m.hooks[0x00107030u] = [](R5900 &r) { r.ret(1); };
         m.hooks[0x00106ED0u] = [](R5900 &r) { r.ret(1); };
         m.hooks[0x001BE7E8u] = [seed](R5900 &r) { r.f[0] = next(*seed); };
@@ -65,9 +71,9 @@ namespace
     void hookOriginal(R5900 &m)
     {
         hookCommon(m, &seedA);
-        m.hooks[0x001C7110u] = [](R5900 &r) { cursor = 0; if (objects.empty()) return r.ret(0); r.wr<uint32_t>(kEntry, objects[0]); r.ret(kEntry); };
-        m.hooks[0x001C76D0u] = [](R5900 &r) { if (++cursor >= objects.size()) return r.ret(0); r.wr<uint32_t>(kEntry, objects[cursor]); r.ret(kEntry); };
-        m.hooks[0x001C77B8u] = [](R5900 &) {};
+        m.hooks[0x001C7110u] = [](R5900 &r) { if (r.a(0) != 0x01216E00u) { r.pass = true; return; } cursor = 0; if (objects.empty()) return r.ret(0); r.wr<uint32_t>(kEntry, objects[0]); r.ret(kEntry); };
+        m.hooks[0x001C76D0u] = [](R5900 &r) { if (r.a(0) != kEntry) { r.pass = true; return; } if (++cursor >= objects.size()) return r.ret(0); r.wr<uint32_t>(kEntry, objects[cursor]); r.ret(kEntry); };
+        m.hooks[0x001C77B8u] = [](R5900 &r) { r.pass = r.a(0) < 0x01F80000u; }; // (the particle objects are made up here)
         m.hooks[0x001C6550u] = [](R5900 &r) { objects.push_back(r.a(0)); r.ret(1); };
         m.hooks[0x001C7548u] = [](R5900 &r) { r.wr<uint8_t>(r.a(0) + 9u, 0xDDu); r.ret(1); };
         m.hooks[0x01101500u] = [](R5900 &r) {
@@ -225,8 +231,13 @@ namespace particles::env
         const uint32_t c = context();
         std::memcpy(&cam.pos, N->at(c + 0x140u), 16), std::memcpy(&cam.dir, N->at(c + 0x150u), 16), std::memcpy(&cam.view, N->at(c + 0x1A0u), 64);
         std::memcpy(&cam.clip, N->at(c + 0x5A0u), 64), std::memcpy(&cam.projection, N->at(c + 0x1E0u), 64), std::memcpy(&cam.screen, N->at(c + 0xC0u), 64);
-        std::memcpy(&cam.picture, M->at(0x0118D000u), 64);
         return cam;
+    }
+    Mat4 pictureMatrix()
+    {
+        Mat4 m;
+        std::memcpy(&m, M->at(0x0118D000u), 64);
+        return m;
     }
     void placeCopy(int slot, uint32_t from) { placeOf[slot] = from; }
     Vec4 placePosition(int slot)
@@ -312,6 +323,7 @@ int main(int argc, char **argv)
             m.wr<uint32_t>(pool + i * 0xB0u + 0xA8u, i + 1 < 800 ? pool + (i + 1) * 0xB0u : 0u);
         m.wr<uint32_t>(0x01216DF0u, 800u), m.wr<uint32_t>(0x01216DF4u, pool), m.wr<uint32_t>(0x01216DF8u, pool + 799u * 0xB0u);
         m.wr<uint32_t>(0x0118CFECu, 0u);
+        m.guardLo = n.guardLo = 0x01000000u, m.guardHi = n.guardHi = 0x01180000u;
         const uint32_t ctx = m.call(0x0108F518u);
         printf("%s: camera %.1f %.1f %.1f\n", argv[d], m.f32(ctx + 0x140u), m.f32(ctx + 0x144u), m.f32(ctx + 0x148u));
         for (int s = 0; s < 50; ++s)
@@ -417,7 +429,7 @@ int main(int argc, char **argv)
                     m.call(0x0113A340u, {m.u32(0x0118CFE0u), m.u32(0x0118CFE4u), 0u, 0u}, {dt, 1.0f / 30.0f});
                     m.call(0x0113F220u);
                     update(dt, 1.0f / 30.0f);
-                    ++frames;
+                    ++frames, ++s_water;
                     const bool goneA = m.u32(objects[0] + 0x20u + 0xE8u) == 0u, goneB = g.groups == nullptr;
                     cmp("gone", goneA, goneB);
                     if (goneA || goneB)

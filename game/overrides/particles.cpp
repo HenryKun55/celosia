@@ -184,7 +184,7 @@ namespace particles
         if (e.attached)
         {
             e.pos = env::placePosition(e.slot);
-            e.rot = fx.waterMode == 2 ? Vec4{0, 0, 0, 1} : env::placeRotation(e.slot);
+            e.rot = fx.waterMode == 2 ? Vec4{0, -0.70710678f, -0.70710678f, 0} : env::placeRotation(e.slot); // (flat on the water, whatever it follows)
             e.dir = axisOf(e.rot, e.axis);
         }
         if (first)

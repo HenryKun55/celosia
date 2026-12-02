@@ -58,8 +58,9 @@ namespace particles
                 t = q.age - q.turnBase;
             if (!(0.0f < t))
                 return false;
-            const float since = q.age - t;
-            const Vec4 v = q.axis + q.acc * since;
+            // (the game adds the acceleration's x to all three: its splashes lean by it, so ours do)
+            const float gain = q.acc.x * (q.age - t);
+            const Vec4 v{q.axis.x + gain, q.axis.y + gain, q.axis.z + gain, 0.0f};
             out = q.pos - v * t;
             out = out - q.acc * (0.5f * t * t);
             return true;
@@ -199,7 +200,7 @@ namespace particles
                 scale = wa * scale + wb * other;
             }
             const Mat4 plane = spriteMatrix(e, fx, true);
-            const Mat4 &picture = env::camera().picture;
+            const Mat4 picture = env::pictureMatrix();
             env::stripsBegin(l.blend, true);
             static const float sx[8] = {-1, -1, 1, 1, 1, 1, -1, -1}, sy[8] = {1, 1, 1, 1, -1, -1, -1, -1};
             for (int i = 0; i < e.count; ++i)

@@ -220,7 +220,6 @@ namespace particles
         Mat4 clip;       // world -> clip
         Mat4 projection; // view -> clip
         Mat4 screen;     // view -> GS screen
-        Mat4 picture;    // world -> GS screen
     };
 
     // What the display walk says about a group before it is drawn.
@@ -277,6 +276,7 @@ namespace particles
     namespace env
     {
         const Camera &camera();
+        Mat4 pictureMatrix(); // world -> the picture, 0..1
         // An emitter's place: a copy of the engine's geometry pointer kept per slot.
         void placeCopy(int slot, uint32_t from);
         Vec4 placePosition(int slot);

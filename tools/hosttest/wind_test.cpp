@@ -17,6 +17,7 @@
 namespace particles::env
 {
     const Camera &camera() { static Camera c; return c; }
+    Mat4 pictureMatrix() { return {}; }
     void placeCopy(int, uint32_t) {}
     Vec4 placePosition(int) { return {}; }
     Vec4 placeRotation(int) { return {}; }
