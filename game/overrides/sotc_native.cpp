@@ -1761,8 +1761,8 @@ namespace sotc_native
     // mirrored world (layer 13), 4 of layer 3, 2 of layer 18 (the water
     // itself, layer 17, has FGE). Natively every world draw took the vertex
     // fog: the mirror image came out lighter than the GS's.
-    // SOTC_W1=0: fogged and unblurred as before (with the mirror's blur
-    // below); SOTC_W1_AB=<n>: as before in every other window of n frames
+    // SOTC_WATER=0: fogged and unblurred as before (with the mirror's blur
+    // below); SOTC_WATER_AB=<n>: as before in every other window of n frames
     // (before / after pictures of one run).
     // reflectionBegin's ripple clock (*0x118c030; its blur levels 0x30 before it, *0x118c000).
     constexpr uint32_t kRippleTime = 0x0118C030u;
@@ -1773,8 +1773,8 @@ namespace sotc_native
     }
     bool w1On()
     {
-        static const bool on = !(ps2_diag::env("SOTC_W1") && std::atoi(ps2_diag::env("SOTC_W1")) == 0);
-        static const uint64_t ab = ps2_diag::env("SOTC_W1_AB") ? std::strtoull(ps2_diag::env("SOTC_W1_AB"), nullptr, 10) : 0u;
+        static const bool on = !(ps2_diag::env("SOTC_WATER") && std::atoi(ps2_diag::env("SOTC_WATER")) == 0);
+        static const uint64_t ab = ps2_diag::env("SOTC_WATER_AB") ? std::strtoull(ps2_diag::env("SOTC_WATER_AB"), nullptr, 10) : 0u;
         return on && !(ab && ((g_frame / ab) & 1u));
     }
     // The rest, at the first draw of the surface this frame.
@@ -8080,7 +8080,7 @@ namespace sotc_native
         // layer 11, centred under the camera at w ~ 0..0.15, the GS drawing
         // them at F 211..239) came out as a pale veil over the whole water:
         // its mean luma +60% over the GS's. Cut here, the new corner has its
-        // own w (0.1005) and F. SOTC_W1=0: as before.
+        // own w (0.1005) and F. SOTC_WATER=0: as before.
         const bool nearCut = w1On();
         const float *cam = job.camera;
         const auto clipW = [cam](const native_renderer::Vertex &c) { return cam[3] * c.x + cam[7] * c.y + cam[11] * c.z + cam[15]; };

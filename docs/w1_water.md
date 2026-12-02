@@ -16,7 +16,7 @@ areas where it draws; the Vita3K log prints `Unhandled write protected region wa
 | Why they look like holes | **root cause (proven by the game's code and its values at the lake):** `reflectionBegin` blurs the mirror before the water reads it (`*0x118c000` = 2 at the lake: 256 -> 128 -> 64 -> 128 -> 256); the native renderer read the mirror unblurred, so the reflected pillars, walls and fence were sharp dark silhouettes with straight edges on a light lake, where the PS2 shows soft, faint reflections (section 4) |
 | Also fixed | the mirrored world (layer 13) took the vertex fog; 74 of its 110 surfaces have no FGE in their GIF tag, so the GS does not fog them (section 4) |
 | Flicker | the water's draws, the mirror pass and the effect path are the same every frame (per-frame log over 7 597 frames, section 3); the steady shimmer was the sharp silhouettes' edges moving under the ripple bands, gone with the blur. **Not fixed**: rare single-frame events (about one a minute of swimming, before and after the fix) where a large lighter polygon shows on the water for one frame, cause not found (section 6) |
-| Fix | default on, no env file; `SOTC_W1=0` the old picture; `SOTC_W1_AB=<n>` old / new in alternate windows of n frames (one run, same moments) |
+| Fix | default on, no env file; `SOTC_WATER=0` the old picture; `SOTC_WATER_AB=<n>` old / new in alternate windows of n frames (one run, same moments) |
 | Cost | 2 extra GXM scenes a frame (128 x 128 or 64 x 64 and 256 x 256) when water is in view; frame time in section 6 |
 | Grand total | 2 800 664 -> 2 800 663 |
 | W1b (section 8) | the water's darkness: the dark particle planes under the water were a pale, frame-to-frame changing veil (near-plane fog); native water luma +100% (p6) -> +16% against the GS at the same frames; the 1-frame "crisp Wander + lighter polygon" events are that veil (proven by a per-frame A/B run) |
@@ -122,12 +122,12 @@ machine-wide Vita3K slot held, other agents' builds and runs on the machine at t
 | nLbase | pbase (main) | lake6 300 s, bursts | before | 0 Unhandled |
 | xLa, xLb, xLc, xLab (p2) | p1 / p2 (debug) | lake6 | per-frame water log, FGE census | section 3 / 4 |
 | xLm2 | p4 (debug) | lake6 | reflectionBegin's values | levels 2, colours 0x80 |
-| xLab | p5 | lake6, SOTC_W1_AB=30 | old / new in one run | `[w1]` blurred 0.50 a frame |
+| xLab | p5 | lake6, SOTC_WATER_AB=30 | old / new in one run | `[w1]` blurred 0.50 a frame |
 | nLv / cLv | p5 (4-copy blur) | lake6 | after, continuous | see below |
 | nLf / cLf | **p6** | lake6, bursts / continuous | after | 0 Unhandled |
-| xLt | **p6** | lake6, SOTC_W1_AB=300 | frame time with / without in one run | see below |
+| xLt | **p6** | lake6, SOTC_WATER_AB=300 | frame time with / without in one run | see below |
 | nSf / nRf | **p6** | shrine 420 s / ride7 600 s | nothing else broken | 0 Unhandled (vita3k.log `signal_handler. Unhandled`: 0), pictures normal (the altar with its glow; Agro mounted at frame 3088, ridden over the plain and the bridge); the shrine's mirror (its floor) is blurred too (`[w1]` 1.00 in 27 of 34 windows) |
-| aSt | **p6** | shrine 420 s, SOTC_W1_AB=300 | the shrine's frame time with / without | below |
+| aSt | **p6** | shrine 420 s, SOTC_WATER_AB=300 | the shrine's frame time with / without | below |
 
 Pictures: `build/agent-scratch/w1/runs/before_after_p6.png` (left main, right p6, the same burst times 170 / 200 / 230 s
 of lake6; the camera is not at exactly the same spot: the runs' timing differs). Before: a light lake with the reflected
@@ -156,11 +156,11 @@ Frame time (game frame, from `[stats]` gameFps):
 
 | run | window | mean |
 |---|---|---:|
-| xLt (p6), fix on (`SOTC_W1_AB=300` even windows) | t >= 130 s, 17 samples | 33.18 ms |
+| xLt (p6), fix on (`SOTC_WATER_AB=300` even windows) | t >= 130 s, 17 samples | 33.18 ms |
 | xLt (p6), fix off (odd windows) | t >= 130 s, 18 samples | 33.53 ms |
 | nLbase (main) | t 160-300 s | 32.57 ms |
 | nLf (p6) | t 160-300 s | 39.26 ms |
-| aSt (p6, shrine), fix on / off (`SOTC_W1_AB=300`) | t >= 150 s, 25 / 32 samples | 45.33 / 45.70 ms |
+| aSt (p6, shrine), fix on / off (`SOTC_WATER_AB=300`) | t >= 150 s, 25 / 32 samples | 45.33 / 45.70 ms |
 
 The within-run A/B (same moments, same machine load) shows no measurable cost in Vita3K. nLf against nLbase is 6.7 ms
 slower, but the same build in xLt ran at main's rate (30-32 fps over the same span): cross-run noise from the other
@@ -212,11 +212,11 @@ changed from frame to frame.
 **Fix.** `ptclVtxDraw` cuts each particle triangle at w = 0.1005 (the renderers' near plane is w = 0.1: z = w - 0.2)
 before it is written; the new corners get their own position, UV, colour and so their own fog in the vertex shader.
 Wholly-behind triangles are dropped (the GPU drew nothing of them either). The room reserved per particle goes from 12
-to 24 vertices (the unused part goes back). With the mirror blur's rgb x a passes it is under `SOTC_W1` (default on);
-`SOTC_W1_AB=<n>` alternates both. Not done: the GS's fog at the planes' near edge is 237 / 211 where the cut gives 255
+to 24 vertices (the unused part goes back). With the mirror blur's rgb x a passes it is under `SOTC_WATER` (default on);
+`SOTC_WATER_AB=<n>` alternates both. Not done: the GS's fog at the planes' near edge is 237 / 211 where the cut gives 255
 (the GS's own handling of vertices behind the camera is not reproduced); this is the +16% left.
 
-**The flicker.** Vita3K run cLn (p9 = b5a8290, lake6, `SOTC_W1_AB=1 SOTC_W1_AB_MARK=1`: the old picture in every other
+**The flicker.** Vita3K run cLn (p9 = b5a8290, lake6, `SOTC_WATER_AB=1 SOTC_WATER_AB_MARK=1`: the old picture in every other
 frame, a magenta square on the old frames; 1 366 continuous window shots, 150-330 s, sorted by the mark,
 `build/agent-scratch/w1/abpairs.py`):
 
@@ -229,7 +229,7 @@ frame, a magenta square on the old frames; 1 366 continuous window shots, 150-33
 c100429 at 212 s). Same-spot pictures: `runs/cLn_pairs.png` (left old with the mark, right new, one frame later). The
 old frames are exactly the user's events: a light straight-edged veil with Wander crisp on top of it (the veil hides the
 water's own picture of him), and the new frame dark with Wander seen through the water as on the GS. On the Mac, run
-mAB (`SOTC_W1_AB=1`, frame-locked, GS | native pairs at the same frame: `runs/mAB_sheet.png`) shows the same: old native
+mAB (`SOTC_WATER_AB=1`, frame-locked, GS | native pairs at the same frame: `runs/mAB_sheet.png`) shows the same: old native
 frames 67.8 / 64.5 against the GS's 35.2 / 35.1, new 41-46. The top remaining come-and-go events in the new frames
 (cLn 198 / 202 s, `runs/cLn_new_events.png`) are the camera passing under the bridge's arch, not the water. The
 per-state scores in the A/B run are over every other frame, so they do not compare with cLb / cLf above.
@@ -246,3 +246,7 @@ draws them, cLn); not looked into. Metal gets the particle cut (it runs in the h
 **Gates (p9 = b5a8290):** 0 errors; spalign 0 sp-based; `sotc_vita_elf_room` 0001e000; overlaps 0. Grand total
 2 800 663 (unchanged). Frame time: the cut is a few multiply-adds per particle vertex on the CPU (**estimativa, não
 medido: < 0.05 ms a frame**).
+
+## Merge note (coordinator, 2026-12-01)
+
+The switches were renamed at the merge with Z3a/Z3b: `SOTC_W1` was already the kill switch of round W1 (display, w1_disp.h), so this round reads `SOTC_WATER=0` (old picture), `SOTC_WATER_AB=<n>` and `SOTC_WATER_AB_MARK=1`.

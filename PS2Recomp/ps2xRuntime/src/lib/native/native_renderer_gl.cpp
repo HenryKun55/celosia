@@ -3719,10 +3719,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             gpu86::bind(t.fbo, t.width, t.height);
         }
 
-        // Round W1: reflectionBegin's mirror blur (SOTC_W1=0: off, the mirror unblurred as before).
+        // Round W1: reflectionBegin's mirror blur (SOTC_WATER=0: off, the mirror unblurred as before).
         static bool mirrorBlurOn()
         {
-            static const bool on = !(ps2_diag::env("SOTC_W1") && std::atoi(ps2_diag::env("SOTC_W1")) == 0);
+            static const bool on = !(ps2_diag::env("SOTC_WATER") && std::atoi(ps2_diag::env("SOTC_WATER")) == 0);
             return on;
         }
         static void bindTexture(int unit, GLuint texture)
@@ -5224,7 +5224,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              native_renderer::tuning().glBlur93 ? 1 : 0, r93Stats.blur / fr,
                              native_renderer::tuning().glGlow93 ? 1 : 0, r93Stats.glow / fr);
                 r93Stats = {};
-                std::fprintf(stderr, "[w1] per frame: mirror blurred %.2f (SOTC_W1 %d)\n", w1Stats.blurred / fr, mirrorBlurOn() ? 1 : 0);
+                std::fprintf(stderr, "[w1] per frame: mirror blurred %.2f (SOTC_WATER %d)\n", w1Stats.blurred / fr, mirrorBlurOn() ? 1 : 0);
                 w1Stats = {};
                 std::fprintf(stderr, "[r94] per frame: bgcopy94 %d: %.2f | glow94 %d: %.2f | fx94 %d: shadows %.2f, glow in the atlas %.2f, water copy %.2f (fused into the copy %.2f), 2-pass copies %.2f, empty picture scenes skipped %.2f | bloom94 %d: %.2f (composite from the atlas %.2f), history moves %llu\n",
                              native_renderer::tuning().glBgCopy94 ? 1 : 0, r94Stats.bgCopy / fr, native_renderer::tuning().glGlow94 ? 1 : 0, r94Stats.glow / fr,
@@ -7104,7 +7104,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // rippled. Unblurred, the pillars' and the walls' reflections were
         // sharp dark shapes with straight edges over the lake (the GS shows
         // them soft). Into a target of its own: layer 14 reads the mirror as
-        // drawn. SOTC_W1=0: unblurred, as before.
+        // drawn. SOTC_WATER=0: unblurred, as before.
         mirrorRead15 = nullptr;
         if (haveMirror && mirrorBlurOn())
         {
@@ -8700,12 +8700,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 quad(color, 0, QuadBlend::None);
             }
         }
-        // SOTC_W1_AB_MARK=1 (debugging, round W1, with SOTC_W1_AB): a frame
+        // SOTC_WATER_AB_MARK=1 (debugging, round W1, with SOTC_WATER_AB): a frame
         // whose water read the mirror unblurred (the fix off) gets a magenta
         // 16 x 16 square at its top-left corner, for window shots of one run
         // sorted into old / new frames.
         {
-            static const bool abMark = ps2_diag::env("SOTC_W1_AB_MARK") != nullptr;
+            static const bool abMark = ps2_diag::env("SOTC_WATER_AB_MARK") != nullptr;
             if (abMark && haveMirror && mirrorRead && !mirrorRead15)
             {
                 static GLuint markTexture = 0;
