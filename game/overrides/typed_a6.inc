@@ -5888,14 +5888,6 @@ L_1c9794:;
     __builtin_unreachable();
 }
 
-// getSlotInfo (0x1cb418): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, 64-bit inputs a1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::getSlotInfo (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t getSlotInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t w64_a1)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::getSlotInfo(rt, a0, w64_a1);
-    return z2::getSlotInfo(a0, w64_a1);
-}
-
 // iosGetIopTotalMemSize (0x1cb630): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h4, out h3, frame 16 bytes, 0 slot accesses) // z3: the body is z2::iosGetIopTotalMemSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t iosGetIopTotalMemSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t &io_h3, uint64_t io_h4)
 {
@@ -5904,52 +5896,12 @@ inline uint64_t iosGetIopTotalMemSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::iosGetIopTotalMemSize(v0, io_h3, io_h4);
 }
 
-// Sg2ExStAdpcmSlotFree (0x1cc998): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in -, out -, frame 32 bytes, 0 slot accesses) // z3: the body is z2::Sg2ExStAdpcmSlotFree (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2ExStAdpcmSlotFree(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2ExStAdpcmSlotFree(rt);
-    return z2::Sg2ExStAdpcmSlotFree();
-}
-
-// Sg2ModSetOutputMode (0x1cf7b0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2ModSetOutputMode (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2ModSetOutputMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2ModSetOutputMode(rt, a0);
-    return z2::Sg2ModSetOutputMode(a0);
-}
-
-// Sg2SepCheckSndOn (0x1d2bc8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2SepCheckSndOn (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2SepCheckSndOn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SepCheckSndOn(rt, a0);
-    return z2::Sg2SepCheckSndOn(a0);
-}
-
-// Sg2SmfpCheckSndOn (0x1d8920): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2SmfpCheckSndOn (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2SmfpCheckSndOn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SmfpCheckSndOn(rt, a0);
-    return z2::Sg2SmfpCheckSndOn(a0);
-}
-
 // Sg2StAdpcmIopReadAdr (0x1d9e50): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2StAdpcmIopReadAdr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint32_t Sg2StAdpcmIopReadAdr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::Sg2StAdpcmIopReadAdr(rt, a0);
     return z2::Sg2StAdpcmIopReadAdr(a0);
-}
-
-// Sg2VabGetBdSize (0x1da4a8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 32 bytes, 0 slot accesses) // z3: the body is z2::Sg2VabGetBdSize (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2VabGetBdSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2VabGetBdSize(rt, a0);
-    return z2::Sg2VabGetBdSize(a0);
 }
 
 // kernel_sub_001DA6F0 (0x1da6f0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a2; VU0 in h4, out h2, frame 16 bytes, 0 slot accesses)
@@ -5971,14 +5923,6 @@ inline uint64_t kernel_sub_001DA6F0(uint8_t *ram, [[maybe_unused]] PS2Runtime *r
     a0 = A1_R32B(a0, 4);
     { if (xo) { xo[0] = a1_sx64(a2); } const uint64_t a4_t = a6x::memset(ram, rt, a1_sx64(a0), (uint32_t)a1, a2, h2, h4); io_h2 = h2; return a4_t; }
     __builtin_unreachable();
-}
-
-// Sg2ExPcmCheckAutoFilterSeq (0x1dc1f8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2ExPcmCheckAutoFilterSeq (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2ExPcmCheckAutoFilterSeq(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2ExPcmCheckAutoFilterSeq(rt, a0);
-    return z2::Sg2ExPcmCheckAutoFilterSeq(a0);
 }
 
 // Sg2StPcmIopTransOffset (0x1dcd48): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2StPcmIopTransOffset (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

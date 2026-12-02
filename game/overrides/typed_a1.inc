@@ -1054,18 +1054,6 @@ inline void sndBDClose(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     z2::sndBDClose();
 }
 
-// addAdpcmTickProcFunc (0x1cb3a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::addAdpcmTickProcFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t addAdpcmTickProcFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::addAdpcmTickProcFunc(a0);
-}
-
-// setPcmTickProcFunc (0x1cb3b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setPcmTickProcFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t setPcmTickProcFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::setPcmTickProcFunc(a0);
-}
-
 // soundGetTickProcCnt (0x1cb3c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::soundGetTickProcCnt (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t soundGetTickProcCnt(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -1132,58 +1120,16 @@ inline uint32_t Sg2CtrlSetTickTime(uint8_t *, [[maybe_unused]] PS2Runtime *rt, u
     return z2::Sg2CtrlSetTickTime(a0);
 }
 
-// Sg2CtrlGetTickTime (0x1cc268): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2CtrlGetTickTime (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2CtrlGetTickTime(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::Sg2CtrlGetTickTime();
-}
-
 // Sg2DmaInit (0x1cc318): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2DmaInit (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t Sg2DmaInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::Sg2DmaInit();
 }
 
-// Sg2DspGetMasterVolume (0x1cc7d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2DspGetMasterVolume (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2DspGetMasterVolume(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2DspGetMasterVolume(a0);
-}
-
-// Sg2ExStAdpcmStopMode (0x1cc898): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmStopMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExStAdpcmStopMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2ExStAdpcmStopMode(a0);
-}
-
-// Sg2ExStAdpcmSetFd (0x1cced0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmSetFd (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t Sg2ExStAdpcmSetFd(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::Sg2ExStAdpcmSetFd(z2::S2284{a0}, a1);
-}
-
-// Sg2ExStAdpcmGetFd (0x1ccee0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmGetFd (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExStAdpcmGetFd(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2ExStAdpcmGetFd(z2::S2285{a0});
-}
-
 // Sg2ExStAdpcmSetLsn (0x1ccee8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmSetLsn (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t Sg2ExStAdpcmSetLsn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     return z2::Sg2ExStAdpcmSetLsn(z2::S2286{a0}, a1);
-}
-
-// Sg2ExStAdpcmGetLsn (0x1ccef8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmGetLsn (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExStAdpcmGetLsn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2ExStAdpcmGetLsn(z2::S2287{a0});
-}
-
-// Sg2ExStAdpcmGetTargetLsn (0x1ccf00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmGetTargetLsn (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExStAdpcmGetTargetLsn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2ExStAdpcmGetTargetLsn(z2::S2288{a0});
 }
 
 // Sg2ExStAdpcmSetUserParam (0x1ccf18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmSetUserParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1196,18 +1142,6 @@ inline uint64_t Sg2ExStAdpcmSetUserParam(uint8_t *, [[maybe_unused]] PS2Runtime 
 inline uint32_t Sg2ExStAdpcmGetUserParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::Sg2ExStAdpcmGetUserParam(z2::S2290{a0});
-}
-
-// Sg2ExStAdpcmLoopSecNum (0x1cd6f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmLoopSecNum (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t Sg2ExStAdpcmLoopSecNum(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2)
-{
-    return z2::Sg2ExStAdpcmLoopSecNum(z2::S2329{a0}, a1, z2::S2331{a2});
-}
-
-// Sg2ExStAdpcmGetBuffer (0x1cd710): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmGetBuffer (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t Sg2ExStAdpcmGetBuffer(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0)
-{
-    return z2::Sg2ExStAdpcmGetBuffer(z2::S2332{a0}, a1, z2::S2334{a2}, z2::S2335{a3}, z2::S2336{t0});
 }
 
 // Sg2ExStAdpcmSetSignal (0x1cd738): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExStAdpcmSetSignal (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1226,12 +1160,6 @@ inline uint32_t Sg2ModCheckSndOn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uin
 inline uint32_t Sg2ModClose(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::Sg2ModClose(a0);
-}
-
-// Sg2ModGetParam (0x1cf6e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ModGetParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ModGetParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a2, uint32_t a3, uint64_t a0, uint64_t a1)
-{
-    return z2::Sg2ModGetParam(z2::S2373{a2}, z2::S2374{a3}, a0, a1);
 }
 
 // kernel_sub_001D0D78 (0x1d0d78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D0D78 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1330,42 +1258,6 @@ inline void kernel_sub_001D1810(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     z2::kernel_sub_001D1810();
 }
 
-// kernel_sub_001D18D8 (0x1d18d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D18D8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001D18D8(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001D18D8();
-}
-
-// kernel_sub_001D1F08 (0x1d1f08): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D1F08 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001D1F08(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001D1F08();
-}
-
-// kernel_sub_001D1F10 (0x1d1f10): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D1F10 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001D1F10(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001D1F10();
-}
-
-// kernel_sub_001D1F18 (0x1d1f18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D1F18 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001D1F18(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001D1F18();
-}
-
-// kernel_sub_001D1F20 (0x1d1f20): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D1F20 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001D1F20(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001D1F20();
-}
-
-// kernel_sub_001D2008 (0x1d2008): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D2008 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001D2008(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001D2008();
-}
-
 // Sg2RemoteDmaTransStatus (0x1d2150): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2RemoteDmaTransStatus (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t Sg2RemoteDmaTransStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -1390,12 +1282,6 @@ inline uint32_t Sg2RemoteGetSlotReleaseLv(uint8_t *, [[maybe_unused]] PS2Runtime
     return z2::Sg2RemoteGetSlotReleaseLv(a0);
 }
 
-// Sg2RemoteGetDspChangeStatus (0x1d21b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2RemoteGetDspChangeStatus (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2RemoteGetDspChangeStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2RemoteGetDspChangeStatus(a0);
-}
-
 // Sg2SepStatus (0x1d2b98): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SepStatus (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t Sg2SepStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
@@ -1418,12 +1304,6 @@ inline uint32_t kernel_sub_001D3430(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
 inline uint32_t kernel_sub_001D3A48(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::kernel_sub_001D3A48(a0);
-}
-
-// Sg2SlotFree (0x1d5d28): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SlotFree (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2SlotFree(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2SlotFree(a0);
 }
 
 // Sg2SlotSetGroup (0x1d6250): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SlotSetGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1456,12 +1336,6 @@ inline uint64_t Sg2SlotSetPause(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint
     return z2::Sg2SlotSetPause(a0, a1);
 }
 
-// Sg2SlotSetDirectPitch (0x1d6670): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SlotSetDirectPitch (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2SlotSetDirectPitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::Sg2SlotSetDirectPitch(a0, a1);
-}
-
 // Sg2SlotSetLoop (0x1d6758): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SlotSetLoop (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t Sg2SlotSetLoop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -1472,12 +1346,6 @@ inline uint32_t Sg2SlotSetLoop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint3
 inline uint32_t Sg2SlotSetDumperOn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::Sg2SlotSetDumperOn(a0);
-}
-
-// Sg2SlotSetLfoVolTbl (0x1d6950): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SlotSetLfoVolTbl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2SlotSetLfoVolTbl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    return z2::Sg2SlotSetLfoVolTbl(a0, a1);
 }
 
 // Sg2SlotSetTimeVolParam (0x1d6c30): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SlotSetTimeVolParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1514,36 +1382,6 @@ inline uint32_t Sg2SlotGetPan(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32
 inline uint32_t Sg2SlotSetOutputMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::Sg2SlotSetOutputMode(a0);
-}
-
-// Sg2SlotSetVolShiftDownParam (0x1d7470): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SlotSetVolShiftDownParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2SlotSetVolShiftDownParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2SlotSetVolShiftDownParam(a0);
-}
-
-// Sg2SlotGetVolShiftDownParam (0x1d7488): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SlotGetVolShiftDownParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2SlotGetVolShiftDownParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::Sg2SlotGetVolShiftDownParam();
-}
-
-// kernel_sub_001D8250 (0x1d8250): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D8250 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t kernel_sub_001D8250(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::kernel_sub_001D8250(z2::S2416{a0});
-}
-
-// Sg2SmfpStatus (0x1d88f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SmfpStatus (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2SmfpStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::Sg2SmfpStatus(a0);
-}
-
-// Sg2SmfpSetSignal (0x1d8e78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2SmfpSetSignal (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2SmfpSetSignal(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2SmfpSetSignal(a0);
 }
 
 // kernel_sub_001D95C8 (0x1d95c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D95C8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1588,70 +1426,10 @@ inline uint32_t vab_get_lfotbl_param(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::vab_get_lfotbl_param(a0, z2::S2436{a1}, z2::S2437{a2});
 }
 
-// vab_set_semastervol (0x1da3c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::vab_set_semastervol (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t vab_set_semastervol(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::vab_set_semastervol(a0, a1);
-}
-
 // vab_get_semastervol (0x1da3f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::vab_get_semastervol (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t vab_get_semastervol(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::vab_get_semastervol(a0);
-}
-
-// kernel_sub_001DB3C8 (0x1db3c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001DB3C8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t kernel_sub_001DB3C8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::kernel_sub_001DB3C8(z2::S2472{a0});
-}
-
-// Sg2ExPcmInputGetLipFrame (0x1db9e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExPcmInputGetLipFrame (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExPcmInputGetLipFrame(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::Sg2ExPcmInputGetLipFrame(a0);
-}
-
-// Sg2ExPcmInputSetOutputMode (0x1dbba0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExPcmInputSetOutputMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t Sg2ExPcmInputSetOutputMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint64_t a0)
-{
-    return z2::Sg2ExPcmInputSetOutputMode(a1, a0);
-}
-
-// Sg2ExPcmInputAutoFilterCtrl (0x1dbd90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExPcmInputAutoFilterCtrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExPcmInputAutoFilterCtrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint32_t a2, uint64_t a0)
-{
-    return z2::Sg2ExPcmInputAutoFilterCtrl(a1, a2, a0);
-}
-
-// Sg2ExPcmOutputSetOutputMode (0x1dbfb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExPcmOutputSetOutputMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExPcmOutputSetOutputMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2ExPcmOutputSetOutputMode(a0);
-}
-
-// Sg2ExPcmOutputGetLipFrame (0x1dc068): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExPcmOutputGetLipFrame (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExPcmOutputGetLipFrame(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::Sg2ExPcmOutputGetLipFrame();
-}
-
-// Sg2ExPcmOutputAutoFilterCtrl (0x1dc1d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExPcmOutputAutoFilterCtrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExPcmOutputAutoFilterCtrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::Sg2ExPcmOutputAutoFilterCtrl(a0, a1);
-}
-
-// Sg2ExPcmSetSignal (0x1dc2d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2ExPcmSetSignal (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2ExPcmSetSignal(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Sg2ExPcmSetSignal(a0);
-}
-
-// IirInit (0x1dca28): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IirInit (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void IirInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::IirInit(z2::S2511{a0});
 }
 
 // GAMEUTIL_is_inside_of_region_pitch (0x107d5c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_inside_of_region_pitch (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

@@ -3440,24 +3440,6 @@ inline void sndBDClose()
     return;
 }
 
-// addAdpcmTickProcFunc (0x1cb3a0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t addAdpcmTickProcFunc(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = 0x270000u;
-    g::u32_00271c08(a0);
-    return v0;
-}
-
-// setPcmTickProcFunc (0x1cb3b0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t setPcmTickProcFunc(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = 0x270000u;
-    g::u32_00271c0c(a0);
-    return v0;
-}
-
 // soundGetTickProcCnt (0x1cb3c0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t soundGetTickProcCnt()
 {
@@ -3600,59 +3582,11 @@ inline uint32_t Sg2CtrlSetTickTime(uint32_t a0)
     return v0;
 }
 
-// Sg2CtrlGetTickTime (0x1cc268): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2CtrlGetTickTime()
-{
-    uint32_t v0 = 0;
-    v0 = g::u32_00273dc0();
-    return v0;
-}
-
 // Sg2DmaInit (0x1cc318): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint64_t Sg2DmaInit()
 {
     uint64_t v0 = 0;
     (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
-}
-
-// Sg2DspGetMasterVolume (0x1cc7d8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2DspGetMasterVolume(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = a0 << 1;
-    v1 = v1 + a0;
-    v1 = v1 << 3;
-    v0 = 0x270000u;
-    v0 = v0 + v1;
-    v0 = arena::ldb<uint32_t>(v0, 15816);
-    return v0;
-}
-
-// Sg2ExStAdpcmStopMode (0x1cc898): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2ExStAdpcmStopMode(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = 0x270000u;
-    g::u32_00273dfc(a0);
-    return v0;
-}
-
-// Sg2ExStAdpcmSetFd (0x1cced0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2284
-inline uint64_t Sg2ExStAdpcmSetFd(S2284 a0, uint32_t a1)
-{
-    uint64_t v0 = 0;
-    a0.u32_02d8(a1);
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
-}
-
-// Sg2ExStAdpcmGetFd (0x1ccee0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2285
-inline uint32_t Sg2ExStAdpcmGetFd(S2285 a0)
-{
-    uint32_t v0 = 0;
-    v0 = a0.u32_02d8();
     return v0;
 }
 
@@ -3662,26 +3596,6 @@ inline uint64_t Sg2ExStAdpcmSetLsn(S2286 a0, uint32_t a1)
     uint64_t v0 = 0;
     a0.u32_02d8(a1);
     (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
-}
-
-// Sg2ExStAdpcmGetLsn (0x1ccef8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2287
-inline uint32_t Sg2ExStAdpcmGetLsn(S2287 a0)
-{
-    uint32_t v0 = 0;
-    v0 = a0.u32_02d8();
-    return v0;
-}
-
-// Sg2ExStAdpcmGetTargetLsn (0x1ccf00): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2288
-inline uint32_t Sg2ExStAdpcmGetTargetLsn(S2288 a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v0 = a0.u32_0248();
-    v1 = a0.u32_02d8();
-    v0 = v0 >> 11;
-    v0 = v1 + v0;
     return v0;
 }
 
@@ -3699,36 +3613,6 @@ inline uint32_t Sg2ExStAdpcmGetUserParam(S2290 a0)
 {
     uint32_t v0 = 0;
     v0 = a0.u32_02dc();
-    return v0;
-}
-
-// Sg2ExStAdpcmLoopSecNum (0x1cd6f8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2329, a2: S2331
-inline uint64_t Sg2ExStAdpcmLoopSecNum(S2329 a0, uint32_t a1, S2331 a2)
-{
-    uint32_t v1 = 0;
-    uint64_t v0 = 0;
-    v1 = a0.u32_0038();
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    S2330{(uint32_t)a1}.u32_0000(v1);
-    a1 = a0.u32_003c();
-    a2.u32_0000(a1);
-    return v0;
-}
-
-// Sg2ExStAdpcmGetBuffer (0x1cd710): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2332, a2: S2334, a3: S2335, t0: S2336
-inline uint64_t Sg2ExStAdpcmGetBuffer(S2332 a0, uint32_t a1, S2334 a2, S2335 a3, S2336 t0)
-{
-    uint32_t v1 = 0;
-    uint64_t v0 = 0;
-    v1 = a0.u32_0230();
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    S2333{(uint32_t)a1}.u32_0000(v1);
-    a1 = a0.u32_0234();
-    a2.u32_0000(a1);
-    v1 = a0.u32_0238();
-    a3.u32_0000(v1);
-    a1 = a0.u32_023c();
-    t0.u32_0000(a1);
     return v0;
 }
 
@@ -3794,88 +3678,6 @@ inline uint32_t Sg2ModClose(uint64_t a0)
             arena::stb<uint32_t>(at, 16104, (uint32_t)a0);
         }
     }
-    v0 = 0u;
-    return v0;
-}
-
-// Sg2ModGetParam (0x1cf6e8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a2: S2373, a3: S2374
-inline uint32_t Sg2ModGetParam(S2373 a2, S2374 a3, uint64_t a0, uint64_t a1)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    (t0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v1 = 4u;
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)t0, 2))));
-    (t1 = (uint64_t)(((int64_t)(int64_t)a1 < (int64_t)(int32_t)5) ? 1 : 0));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t0))));
-    {
-        const bool c = (int64_t)a1 == (int64_t)(int32_t)v1;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 5))));
-        if (!c)
-        {
-            {
-                const bool c = (int64_t)t1 == 0;
-                v0 = 8u;
-                if (!c)
-                {
-                    v0 = 1u;
-                    {
-                        const bool c = (int64_t)a1 == (int64_t)(int32_t)v0;
-                        (v1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)t0, 2))));
-                        if (c)
-                        {
-                            goto L_1cf730;
-                        }
-                    }
-                    v0 = 0u;
-                    return v0;
-                }
-            }
-            if ((int64_t)a1 == (int64_t)(int32_t)v0)
-            {
-                (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)t0, 2))));
-                goto L_1cf788;
-            }
-            v0 = 0u;
-            return v0;
-L_1cf730:;
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)39 << 16))));
-            (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)t0))));
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 16088))));
-            v0 = v1 << 5;
-            v0 = v0 - v1;
-            v0 = v0 << 4;
-            v0 = v0 + 0x30u;
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, v0))));
-            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 4))));
-            (a0 = (uint64_t)((uint64_t)Z2_SX64(a1) + (uint64_t)0ULL));
-            a2.u32_0000(v1);
-            (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-            a3.u32_0000(v0);
-            v0 = 0u;
-            return v0;
-        }
-    }
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32(v0, (uint32_t)a0))));
-    v0 = v0 << 4;
-    v1 = 0x270000u;
-    v1 = v1 + v0;
-    v1 = arena::ldb<uint32_t>(v1, 16148);
-    a2.u32_0000(v1);
-    v0 = 0u;
-    return v0;
-L_1cf788:;
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t0))));
-    v1 = v0 << 5;
-    v1 = v1 - v0;
-    v1 = v1 << 4;
-    v0 = 0x270000u;
-    v0 = v0 + v1;
-    v0 = arena::ldb<uint32_t>(v0, 16152);
-    a2.u32_0000(v0);
-L_1cf7a8:;
     v0 = 0u;
     return v0;
 }
@@ -4205,42 +4007,6 @@ inline void kernel_sub_001D1810()
     return;
 }
 
-// kernel_sub_001D18D8 (0x1d18d8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline void kernel_sub_001D18D8()
-{
-    return;
-}
-
-// kernel_sub_001D1F08 (0x1d1f08): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline void kernel_sub_001D1F08()
-{
-    return;
-}
-
-// kernel_sub_001D1F10 (0x1d1f10): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline void kernel_sub_001D1F10()
-{
-    return;
-}
-
-// kernel_sub_001D1F18 (0x1d1f18): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline void kernel_sub_001D1F18()
-{
-    return;
-}
-
-// kernel_sub_001D1F20 (0x1d1f20): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline void kernel_sub_001D1F20()
-{
-    return;
-}
-
-// kernel_sub_001D2008 (0x1d2008): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline void kernel_sub_001D2008()
-{
-    return;
-}
-
 // Sg2RemoteDmaTransStatus (0x1d2150): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t Sg2RemoteDmaTransStatus(uint32_t a0)
 {
@@ -4282,17 +4048,6 @@ inline uint32_t Sg2RemoteGetSlotReleaseLv(uint32_t a0)
     v0 = 0x290000u;
     v0 = v0 + a0;
     v0 = arena::lda<uint32_t>(v0 - 0x4AC0u);
-    return v0;
-}
-
-// Sg2RemoteGetDspChangeStatus (0x1d21b0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2RemoteGetDspChangeStatus(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    a0 = a0 << 2;
-    v0 = 0x290000u;
-    v0 = v0 + a0;
-    v0 = arena::lda<uint32_t>(v0 - 0x4938u);
     return v0;
 }
 
@@ -4478,26 +4233,6 @@ L_1d3ad8:;
     return v0;
 }
 
-// Sg2SlotFree (0x1d5d28): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2SlotFree(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = a0 << 3;
-    v0 = 0x290000u;
-    v1 = v1 - a0;
-    v0 = v0 - 0x39D0u;
-    v1 = v1 << 5;
-    v0 = v0 + 4u;
-    v1 = v1 + v0;
-    a0 = arena::lda<uint32_t>(v1);
-    if ((int32_t)a0 > 0)
-    {
-        arena::sta<uint32_t>(v1, 0u);
-    }
-    return v0;
-}
-
 // Sg2SlotSetGroup (0x1d6250): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t Sg2SlotSetGroup(uint32_t a0, uint32_t a1)
 {
@@ -4642,25 +4377,6 @@ inline uint64_t Sg2SlotSetPause(uint64_t a0, uint64_t a1)
     return v0;
 }
 
-// Sg2SlotSetDirectPitch (0x1d6670): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2SlotSetDirectPitch(uint32_t a0, uint32_t a1)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = a0 << 3;
-    v0 = 0x290000u;
-    v1 = v1 - a0;
-    v0 = v0 - 0x39D0u;
-    v1 = v1 << 5;
-    a0 = v1 + v0;
-    arena::stb<uint32_t>(a0, 112, a1);
-    v1 = a0;
-    v0 = arena::lda<uint32_t>(v1);
-    v0 = v0 | 0x80u;
-    arena::sta<uint32_t>(v1, v0);
-    return v0;
-}
-
 // Sg2SlotSetLoop (0x1d6758): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t Sg2SlotSetLoop(uint32_t a0)
 {
@@ -4694,41 +4410,6 @@ inline uint32_t Sg2SlotSetDumperOn(uint32_t a0)
     v1 = arena::lda<uint32_t>(v0);
     v1 = v1 | 8u;
     arena::sta<uint32_t>(v0, v1);
-    return v0;
-}
-
-// Sg2SlotSetLfoVolTbl (0x1d6950): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2SlotSetLfoVolTbl(uint32_t a0, uint64_t a1)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a3 = 0;
-    uint64_t a2 = 0;
-    bool df_v1 = false, df_a0 = false;
-    (a2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    v0 = a0 << 3;
-    (a3 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 60))));
-    {
-        const bool c = (int64_t)a2 == 0;
-        v0 = v0 - a0;
-        if (!c)
-        {
-            a0 = v0 << 5;
-            df_a0 = true;
-            v0 = 0x290000u;
-            v0 = v0 - 0x39D0u;
-            v1 = a0 + 0xA0u;
-            df_v1 = true;
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v0, v1))));
-            v1 = v1 + v0;
-            df_v1 = true;
-            a0 = a0 + v0;
-            df_a0 = true;
-            arena::stb<uint32_t>(a0, 156, (uint32_t)a2);
-            arena::stb<uint32_t>(v1, 0, (uint32_t)a2);
-            arena::stb<uint32_t>((uint32_t)a1, 4, a3);
-        }
-    }
     return v0;
 }
 
@@ -4841,67 +4522,6 @@ inline uint32_t Sg2SlotSetOutputMode(uint32_t a0)
     v1 = v1 - 0x39D8u;
     v0 = g::u32_0028c628();
     g::u32_0028c628(a0);
-    return v0;
-}
-
-// Sg2SlotSetVolShiftDownParam (0x1d7470): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2SlotSetVolShiftDownParam(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = 0x290000u;
-    v1 = v1 - 0x39D4u;
-    v0 = g::u32_0028c62c();
-    g::u32_0028c62c(a0);
-    return v0;
-}
-
-// Sg2SlotGetVolShiftDownParam (0x1d7488): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2SlotGetVolShiftDownParam()
-{
-    uint32_t v0 = 0;
-    v0 = g::u32_0028c62c();
-    return v0;
-}
-
-// kernel_sub_001D8250 (0x1d8250): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2416
-inline uint64_t kernel_sub_001D8250(S2416 a0)
-{
-    uint32_t v1 = 0;
-    uint64_t v0 = 0;
-    v1 = a0.u32_0060();
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v1 = v1 + 8u;
-    a0.u32_0060(v1);
-    return v0;
-}
-
-// Sg2SmfpStatus (0x1d88f8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2SmfpStatus(uint64_t a0)
-{
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    {
-        const bool c = (int32_t)a0 < 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 7))));
-        if (!c)
-        {
-            at = 0x290000u;
-            at = at + v0;
-            v0 = arena::lda<uint32_t>(at - 0xF80u);
-            return v0;
-        }
-    }
-    v0 = 1u;
-    return v0;
-}
-
-// Sg2SmfpSetSignal (0x1d8e78): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2SmfpSetSignal(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = 0x290000u;
-    g::u32_0028f488(a0);
     return v0;
 }
 
@@ -5122,25 +4742,6 @@ inline uint32_t vab_get_lfotbl_param(uint32_t a0, S2436 a1, S2437 a2)
     return v0;
 }
 
-// vab_set_semastervol (0x1da3c8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t vab_set_semastervol(uint32_t a0, uint32_t a1)
-{
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = a0 << 1;
-    v1 = v1 + a0;
-    v1 = v1 << 2;
-    v1 = v1 - a0;
-    v1 = v1 << 2;
-    at = 0x290000u;
-    at = at + 0x4D0u;
-    v1 = at + v1;
-    v0 = arena::lda<uint32_t>(v1);
-    arena::sta<uint32_t>(v1, a1);
-    return v0;
-}
-
 // vab_get_semastervol (0x1da3f8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t vab_get_semastervol(uint32_t a0)
 {
@@ -5155,186 +4756,6 @@ inline uint32_t vab_get_semastervol(uint32_t a0)
     v0 = v0 + v1;
     v0 = arena::ldb<uint32_t>(v0, 1232);
     return v0;
-}
-
-// kernel_sub_001DB3C8 (0x1db3c8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2472
-inline uint32_t kernel_sub_001DB3C8(S2472 a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v0 = a0.u8_0000();
-    v1 = 0x45u;
-    if (v0 == v1)
-    {
-        v1 = a0.u8_0001();
-        v0 = 0x51u;
-        if (v1 == v0)
-        {
-            v1 = a0.u8_0002();
-            v0 = 0x41u;
-            if (v1 == v0)
-            {
-                v1 = a0.u8_0003();
-                v0 = 0x54u;
-                if (v1 == v0)
-                {
-                    v0 = a0.u32_0004();
-                    return v0;
-                }
-            }
-        }
-    }
-    v0 = 0xFFFFFFFFu;
-    return v0;
-}
-
-// Sg2ExPcmInputGetLipFrame (0x1db9e8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2ExPcmInputGetLipFrame(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    (v1 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)4) ? 1 : 0));
-    {
-        const bool c = (int64_t)v1 == 0;
-        v0 = 0xFFFFFFFFu;
-        if (!c)
-        {
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 468))));
-            {
-                int64_t result = (int64_t)(int32_t)a0 * (int64_t)(int32_t)v1;
-                lo = (uint64_t)(int64_t)(int32_t)result;
-                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
-            }
-            v0 = 0x290000u;
-            (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)v1))));
-            v0 = arena::ldb<uint32_t>(v0, 2028);
-        }
-    }
-    return v0;
-}
-
-// Sg2ExPcmInputSetOutputMode (0x1dbba0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint64_t Sg2ExPcmInputSetOutputMode(uint32_t a1, uint64_t a0)
-{
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    bool df_at = false;
-    (v0 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)4) ? 1 : 0));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 468))));
-        if (!c)
-        {
-            {
-                int64_t result = (int64_t)(int32_t)a0 * (int64_t)(int32_t)v0;
-                lo = (uint64_t)(int64_t)(int32_t)result;
-                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
-            }
-            at = 0x290000u;
-            df_at = true;
-            (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
-            df_at = true;
-            arena::stb<uint32_t>(at, 2432, a1);
-        }
-    }
-    return v0;
-}
-
-// Sg2ExPcmInputAutoFilterCtrl (0x1dbd90): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2ExPcmInputAutoFilterCtrl(uint32_t a1, uint32_t a2, uint64_t a0)
-{
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    bool df_at = false;
-    v0 = a1 << 1;
-    (v1 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)4) ? 1 : 0));
-    v0 = v0 + a1;
-    {
-        const bool c = (int64_t)v1 == 0;
-        v0 = v0 << 4;
-        if (!c)
-        {
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 468))));
-            v0 = v0 + a1;
-            {
-                int64_t result = (int64_t)(int32_t)a0 * (int64_t)(int32_t)v1;
-                lo = (uint64_t)(int64_t)(int32_t)result;
-                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
-            }
-            v0 = v0 << 2;
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, v0))));
-            at = 0x290000u;
-            df_at = true;
-            (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v1))));
-            df_at = true;
-            arena::stb<uint32_t>(at, 2032, a2);
-        }
-    }
-    return v0;
-}
-
-// Sg2ExPcmOutputSetOutputMode (0x1dbfb8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2ExPcmOutputSetOutputMode(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = 0x290000u;
-    g::u32_00290620(a0);
-    return v0;
-}
-
-// Sg2ExPcmOutputGetLipFrame (0x1dc068): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2ExPcmOutputGetLipFrame()
-{
-    uint32_t v0 = 0;
-    v0 = g::u32_00290638();
-    return v0;
-}
-
-// Sg2ExPcmOutputAutoFilterCtrl (0x1dc1d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2ExPcmOutputAutoFilterCtrl(uint32_t a0, uint32_t a1)
-{
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    v0 = a0 << 1;
-    v0 = v0 + a0;
-    v0 = v0 << 4;
-    v0 = v0 + a0;
-    v0 = v0 << 2;
-    at = 0x290000u;
-    at = at + v0;
-    arena::stb<uint32_t>(at, 1596, a1);
-    return v0;
-}
-
-// Sg2ExPcmSetSignal (0x1dc2d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t Sg2ExPcmSetSignal(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = 0x290000u;
-    g::u32_00290f28(a0);
-    return v0;
-}
-
-// IirInit (0x1dca28): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2511
-inline void IirInit(S2511 a0)
-{
-    a0.u32_002c(0u);
-    a0.u32_001c(0u);
-    a0.u32_0020(0u);
-    a0.u32_0024(0u);
-    a0.u32_0028(0u);
-    a0.u32_0030(0u);
-    return;
 }
 
 // GAMEUTIL_is_inside_of_region_pitch (0x107d5c8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
@@ -19886,27 +19307,6 @@ inline uint64_t vab_get_splitchunk(uint64_t a0)
     __builtin_unreachable();
 }
 
-// kernel_sub_001DB418 (0x1db418): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t kernel_sub_001DB418(uint32_t a0, uint32_t a1)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    a1 = a1 << 2;
-    a1 = a1 + a0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 8))));
-    (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 3))));
-    (v1 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v0) < (int64_t)(int32_t)0) ? 1 : 0));
-    if (Z2_SX64(v1) != 0)
-    {
-        v0 = (uint64_t)(z2f::sx64(a1));
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)(Z2_SRA32((int32_t)v0, 2))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a0, (uint32_t)v0))));
-    return v0;
-    __builtin_unreachable();
-}
-
 // GAMEUTIL_is_yaw_pitch_get_direction (0x10817c8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1105
 inline RetVF GAMEUTIL_is_yaw_pitch_get_direction(S1105 a0)
 {
@@ -29779,91 +29179,6 @@ inline uint32_t kernel_sub_001CDF38(uint64_t a0)
     __builtin_unreachable();
 }
 
-// Sg2SepMidiOut (0x1d2da0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t Sg2SepMidiOut(uint64_t a0, uint64_t a1, uint64_t a2)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint32_t t1 = 0;
-    uint32_t t2 = 0;
-    uint64_t t3 = 0;
-    (v0 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)32) ? 1 : 0));
-    (t3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (a3 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-        if (c)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 2))));
-    v1 = 0x290000u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, (uint32_t)a0))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, 4294949312))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 4))));
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)a1))));
-    v1 = arena::lda<uint32_t>(v1);
-    if (v1 == 0)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-        return v0;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
-    {
-        const bool c = (int64_t)(int32_t)v1 == (int64_t)v0;
-        t2 = 0x290000u;
-        if (c)
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-            return v0;
-        }
-    }
-    t1 = 0x290000u;
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t2, 4294952416))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)a1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_0028c5e0())));
-    v1 = t1 - 0x3B20u;
-    (a1 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)a0, 16)));
-    (t0 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 1))));
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, v1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 1))));
-    arena::stb<uint8_t>((uint32_t)a0, 0, (uint8_t)(uint32_t)a1);
-    (a3 = (uint64_t)((uint64_t)t3 + (uint64_t)0ULL));
-    g::u32_0028c5e0((uint32_t)v0);
-    arena::stb<uint8_t>(v1, 0, (uint8_t)(uint32_t)t3);
-    goto L_1d2e4c;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-    return v0;
-L_1d2e28:;
-    (a1 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)t0, 0)));
-    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t1, 4294952160))));
-    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t0, 1))));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 4294967295))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
-    v1 = v1 + 1u;
-    arena::stb<uint8_t>((uint32_t)v0, 0, (uint8_t)(uint32_t)a1);
-    arena::stb<uint32_t>((uint32_t)a0, 0, v1);
-L_1d2e4c:;
-    {
-        const bool c = (int64_t)a3 != 0;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t2, 4294952416))));
-        if (c)
-        {
-            goto L_1d2e28;
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
 // Sg2SlotGetSlotClassIdx (0x1d3b08): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t Sg2SlotGetSlotClassIdx(uint64_t *xo)
 {
@@ -29988,151 +29303,6 @@ L_1d5d7c:;
     __builtin_unreachable();
 }
 
-// Sg2SlotFindLoop (0x1d5db0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t Sg2SlotFindLoop(uint32_t a0)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294952496))));
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_0028c630())));
-    for (;;)
-    {
-        (v0 = (uint64_t)(v0 & (uint64_t)(uint16_t)4));
-        {
-            const bool c = (int64_t)v0 == 0;
-            a1 = a1 + 0xE0u;
-            if (!c)
-            {
-                S2401{(uint32_t)a0}.u32_0000((uint32_t)v1);
-                a0 = a0 + 4u;
-                (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 1))));
-            }
-        }
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 1))));
-        (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)48) ? 1 : 0));
-        if ((int64_t)v0 != 0)
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 0))));
-            continue;
-        }
-        break;
-    }
-    (v0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
-// Sg2SlotFindVab (0x1d5df8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t Sg2SlotFindVab(uint32_t a0, uint64_t a1)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t a3 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294952496))));
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    for (;;)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a2, 0))));
-        (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)1));
-        if ((int64_t)v0 == 0)
-        {
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 1))));
-        }
-        else
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a2, 16))));
-            if ((int64_t)v0 != (int64_t)a1)
-            {
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 1))));
-            }
-            else
-            {
-                S2402{(uint32_t)a0}.u32_0000((uint32_t)v1);
-                a0 = a0 + 4u;
-                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 1))));
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 1))));
-            }
-        }
-        (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)48) ? 1 : 0));
-        {
-            const bool c = (int64_t)v0 != 0;
-            a2 = a2 + 0xE0u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
-// Sg2SlotFindVabCh (0x1d5e48): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t Sg2SlotFindVabCh(uint32_t a0, uint64_t a1, uint64_t a2)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (t0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294952496))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    for (;;)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 0))));
-        (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)1));
-        if ((int64_t)v0 == 0)
-        {
-            (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 1))));
-        }
-        else
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 16))));
-            if ((int64_t)v0 != (int64_t)a1)
-            {
-                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 1))));
-            }
-            else
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 20))));
-                if ((int64_t)v0 != (int64_t)a2)
-                {
-                    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 1))));
-                }
-                else
-                {
-                    S2403{(uint32_t)a0}.u32_0000((uint32_t)a3);
-                    a0 = a0 + 4u;
-                    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t0, 1))));
-                    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 1))));
-                }
-            }
-        }
-        (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(a3) < (int64_t)(int32_t)48) ? 1 : 0));
-        {
-            const bool c = (int64_t)v0 != 0;
-            v1 = v1 + 0xE0u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
 // Sg2SlotFindVabChNote (0x1d5ea8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t Sg2SlotFindVabChNote(uint32_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
 {
@@ -30194,79 +29364,6 @@ inline uint64_t Sg2SlotFindVabChNote(uint32_t a0, uint64_t a1, uint64_t a2, uint
         }
     }
     (v0 = (uint64_t)((uint64_t)t1 + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
-// Sg2SlotFindVabChSsaBaseNote (0x1d5f10): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t Sg2SlotFindVabChSsaBaseNote(uint32_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (t2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294952496))));
-    (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    for (;;)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 0))));
-        (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)1));
-        if ((int64_t)v0 == 0)
-        {
-            (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
-        }
-        else
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 16))));
-            if ((int64_t)v0 != (int64_t)a1)
-            {
-                (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
-            }
-            else
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 20))));
-                if ((int64_t)v0 != (int64_t)a2)
-                {
-                    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
-                }
-                else
-                {
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 96))));
-                    if ((int64_t)v0 != (int64_t)a3)
-                    {
-                        (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
-                    }
-                    else
-                    {
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 40))));
-                        if ((int64_t)v0 != (int64_t)t0)
-                        {
-                            (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
-                        }
-                        else
-                        {
-                            S2405{(uint32_t)a0}.u32_0000((uint32_t)t1);
-                            a0 = a0 + 4u;
-                            (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t2, 1))));
-                            (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
-                        }
-                    }
-                }
-            }
-        }
-        (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int32_t)48) ? 1 : 0));
-        {
-            const bool c = (int64_t)v0 != 0;
-            v1 = v1 + 0xE0u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)t2 + (uint64_t)0ULL));
     return v0;
     __builtin_unreachable();
 }
@@ -31121,183 +30218,6 @@ inline uint32_t Sg2SlotSetPoltamentParam(uint64_t a0, uint64_t a1, float f12, ui
     __builtin_unreachable();
 }
 
-// Sg2SlotTbl (0x1d8000): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t Sg2SlotTbl(uint32_t a0, uint64_t a1)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint32_t t2 = 0;
-    uint32_t t3 = 0;
-    uint32_t t4 = 0;
-    v0 = a0 << 1;
-    (t0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    a0 = v0 + a0;
-    a2 = a0 << 3;
-    v1 = a2 + 0x18u;
-    v0 = (int32_t)a2 < (int32_t)v1 ? 1u : 0u;
-    {
-        const bool c = v0 == 0;
-        (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (c)
-        {
-            (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t0, (uint32_t)a1))));
-            arena::sta<uint8_t>(v0, (uint8_t)0u);
-            return v0;
-        }
-    }
-    v0 = a0 << 6;
-    (t1 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
-    v0 = v0 - a2;
-    t4 = 0x18u;
-    v0 = v0 << 5;
-    t3 = 3u;
-    a3 = 0x290000u;
-    a3 = a3 - 0x39CCu;
-    a3 = a3 + v0;
-    t2 = 0x20u;
-    for (;;)
-    {
-        v0 = arena::lda<uint32_t>(a3);
-        {
-            const bool c = v0 == 0;
-            v1 = 0x2Du;
-            if (!c)
-            {
-                v0 = arena::lda<uint8_t>(a3);
-                v0 = v0 + 0x30u;
-                v0 = v0 << 24;
-                v1 = (uint32_t)((int32_t)v0 >> 24);
-            }
-        }
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t0, (uint32_t)a1))));
-        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 1))));
-        {
-            const bool c = a2 == 0;
-            arena::sta<uint8_t>(v0, (uint8_t)v1);
-            if (!c)
-            {
-                {
-                    const bool c = a2 == t4;
-                    a0 = a2 + 3u;
-                    if (!c)
-                    {
-                        v1 = (int32_t)a2 < 0 ? 1u : 0u;
-                        v0 = a2;
-                        if (z2f::sx64(v1) != 0)
-                        {
-                            v0 = (uint32_t)((uint64_t)(z2f::sx64(a0)));
-                        }
-                        v0 = (uint32_t)((int32_t)v0 >> 2);
-                        v0 = v0 << 2;
-                        v0 = a2 - v0;
-                        if (v0 != t3)
-                        {
-                            a2 = a2 + 1u;
-                            goto L_1d80ac;
-                        }
-                        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t0, (uint32_t)a1))));
-                        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 1))));
-                        arena::sta<uint8_t>(v0, (uint8_t)t2);
-                    }
-                }
-            }
-        }
-        a2 = a2 + 1u;
-L_1d80ac:;
-        (v0 = (uint32_t)(((int64_t)(int64_t)z2f::sx64(a2) < (int64_t)(int64_t)t1) ? 1 : 0));
-        {
-            const bool c = v0 != 0;
-            a3 = a3 + 0xE0u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t0, (uint32_t)a1))));
-    arena::sta<uint8_t>(v0, (uint8_t)0u);
-    return v0;
-    __builtin_unreachable();
-}
-
-// Sg2SmfpMidiOut (0x1d8de0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t Sg2SmfpMidiOut(uint64_t a0, uint64_t a1, uint32_t a2)
-{
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a3 = 0;
-    uint32_t t0 = 0;
-    uint32_t t1 = 0;
-    uint64_t t2 = 0;
-    {
-        const bool c = (int32_t)a0 < 0;
-        (t2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c)
-        {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 7))));
-            at = 0x290000u;
-            at = at - 0xF80u;
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)a0))));
-            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
-            {
-                const bool c = v1 == 0;
-                v0 = 0xFFFFFFFFu;
-                if (c)
-                {
-                    return v0;
-                }
-            }
-            v0 = 0x290000u;
-            v1 = 0x290000u;
-            t1 = v0 + 0x4A0u;
-            t0 = v1 - 0x360u;
-            v0 = g::u32_002904a0();
-            (a3 = (uint64_t)((uint64_t)t2 + (uint64_t)0ULL));
-            (a1 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)a0, 8)));
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v0, t0))));
-            v0 = v0 + 1u;
-            v1 = v0 + 1u;
-            v0 = v0 + t0;
-            arena::stb<uint8_t>((uint32_t)a0, 0, (uint8_t)(uint32_t)a1);
-            g::u32_002904a0(v1);
-            {
-                const bool c = (int64_t)a3 == 0;
-                arena::stb<uint8_t>(v0, 0, (uint8_t)(uint32_t)t2);
-                if (!c)
-                {
-                    (a1 = (uint64_t)((uint64_t)z2f::sx64(t1) + (uint64_t)0ULL));
-                    for (;;)
-                    {
-                        (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 0))));
-                        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 4294967295))));
-                        (a0 = (uint64_t)(uint32_t)((uint8_t)S2425{(uint32_t)a2}.u8_0000()));
-                        a2 = a2 + 1u;
-                        v1 = v0 + t0;
-                        v0 = v0 + 1u;
-                        arena::stb<uint8_t>(v1, 0, (uint8_t)(uint32_t)a0);
-                        {
-                            const bool c = (int64_t)a3 != 0;
-                            arena::stb<uint32_t>((uint32_t)a1, 0, v0);
-                            if (!c)
-                            {
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    v0 = 0u;
-    return v0;
-    __builtin_unreachable();
-}
-
 // get_vabid (0x1d9ec8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t get_vabid(uint64_t *xo)
 {
@@ -31675,52 +30595,6 @@ inline uint32_t kernel_sub_001DAC18(S2463 a0, S2464 a1, uint64_t a2, uint64_t *x
         {
             xo[2] = a2;
         }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// kernel_sub_001DB678 (0x1db678): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t kernel_sub_001DB678(uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint64_t a1 = 0;
-    uint32_t a2 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 2008))));
-    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4))));
-    v1 = g::u32_002907dc();
-    for (;;)
-    {
-        a2 = a2 + 0x1D4u;
-        (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 1))));
-        {
-            const bool c = v1 == 0;
-            (a0 = (uint32_t)(((int64_t)(int64_t)Z2_SX64(a1) < (int64_t)(int32_t)4) ? 1 : 0));
-            if (c)
-            {
-                if (xo)
-                {
-                    xo[0] = z2f::sx64(a2);
-                }
-                return v0;
-            }
-        }
-        if (a0 != 0)
-        {
-            v1 = arena::lda<uint32_t>(a2);
-            continue;
-        }
-        break;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-    if (xo)
-    {
-        xo[0] = z2f::sx64(a2);
     }
     return v0;
     __builtin_unreachable();
@@ -112858,14 +111732,6 @@ L_1c95d8:;
     __builtin_unreachable();
 }
 
-// getSlotInfo (0x1cb418): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t getSlotInfo(uint32_t a0, uint64_t w64_a1)
-{
-    uint32_t a1 = (uint32_t)w64_a1;
-    return Sg2SlotTbl(a0, w64_a1);
-    __builtin_unreachable();
-}
-
 // iosGetIopTotalMemSize (0x1cb630): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t iosGetIopTotalMemSize(uint64_t v0, uint64_t & io_h3, uint64_t  io_h4)
 {
@@ -112886,151 +111752,10 @@ inline uint64_t iosGetIopTotalMemSize(uint64_t v0, uint64_t & io_h3, uint64_t  i
     __builtin_unreachable();
 }
 
-// Sg2ExStAdpcmSlotFree (0x1cc998): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t Sg2ExStAdpcmSlotFree()
-{
-    uint64_t v0 = 0;
-    uint64_t a0 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t s2 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)39 << 16))));
-    (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (s1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 15872))));
-    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    for (;;)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(s1, 0))));
-        if ((int32_t)v0 <= 0)
-        {
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1))));
-        }
-        else
-        {
-            (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s2, 1))));
-            v0 = z2f::sx64(Sg2SlotFree((uint32_t)a0));
-            arena::sta<uint32_t>(s1, 0u);
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1))));
-        }
-        (v0 = (uint64_t)(((int64_t)(int64_t)s0 < (int64_t)(int32_t)48) ? 1 : 0));
-        {
-            const bool c = (int64_t)v0 != 0;
-            s1 = s1 + 4u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
-// Sg2ModSetOutputMode (0x1cf7b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t Sg2ModSetOutputMode(uint32_t a0)
-{
-    return Sg2SlotSetOutputMode(a0);
-    __builtin_unreachable();
-}
-
-// Sg2SepCheckSndOn (0x1d2bc8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t Sg2SepCheckSndOn(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 2))));
-    (v1 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)32) ? 1 : 0));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a0))));
-        if (c)
-        {
-            v0 = 0u;
-            return v0;
-        }
-    }
-    v0 = v0 << 4;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, v0))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, -17968))));
-    v0 = Sg2ModCheckSndOn(a0);
-    v0 = 0u;
-    return v0;
-    __builtin_unreachable();
-}
-
-// Sg2SmfpCheckSndOn (0x1d8920): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t Sg2SmfpCheckSndOn(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 7))));
-    if ((int32_t)a0 < 0)
-    {
-        v0 = 0u;
-        return v0;
-    }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, v0))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, -3960))));
-    return Sg2ModCheckSndOn(a0);
-    __builtin_unreachable();
-}
-
 // Sg2StAdpcmIopReadAdr (0x1d9e50): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t Sg2StAdpcmIopReadAdr(uint32_t a0)
 {
     return Sg2RemoteGetAdpStmAdr(a0);
-    __builtin_unreachable();
-}
-
-// Sg2VabGetBdSize (0x1da4a8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t Sg2VabGetBdSize(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t s0 = 0;
-    uint32_t s1 = 0;
-    uint32_t s2 = 0;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 1))));
-    a1 = 0x290000u;
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
-    v1 = v1 << 2;
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32(v1, (uint32_t)v0))));
-    s2 = a1 + 0x4C0u;
-    s1 = v1 << 2;
-    s0 = s1 + s2;
-    v0 = vab_check_alive(a0);
-    if ((int64_t)v0 != 0)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(s0, 0))));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(s1, s2))));
-            if (c)
-            {
-                goto L_1da510;
-            }
-        }
-        (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 20))));
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 4))));
-        return v0;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-    return v0;
-L_1da510:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-    return v0;
-    __builtin_unreachable();
-}
-
-// Sg2ExPcmCheckAutoFilterSeq (0x1dc1f8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t Sg2ExPcmCheckAutoFilterSeq(uint32_t a0)
-{
-    return kernel_sub_001DB3C8(S2472{(uint32_t)(a0)});
     __builtin_unreachable();
 }
 

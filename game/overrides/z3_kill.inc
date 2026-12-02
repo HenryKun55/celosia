@@ -29,7 +29,6 @@ Z3_GEN(iosGetFontIDWithSJIS_0x1c9498);
 Z3_GEN(kernel_sub_001D1420_0x1d1420);
 Z3_GEN(kernel_sub_001D15B8_0x1d15b8);
 Z3_GEN(vab_get_splitchunk_0x1da330);
-Z3_GEN(kernel_sub_001DB418_0x1db418);
 Z3_GEN(GAMEUTIL_is_yaw_pitch_get_direction_0x10817c8);
 Z3_GEN(entrymanager_0x1082ed0);
 Z3_GEN(reset_double_spring_interp_cntrl_0x1084590);
@@ -298,15 +297,10 @@ Z3_GEN(Sg2DspInit_0x1cc7f8);
 Z3_GEN(ps2_____VolPerBackup_0x1cd448);
 Z3_GEN(kernel_sub_001CDDE8_0x1cdde8);
 Z3_GEN(kernel_sub_001CDF38_0x1cdf38);
-Z3_GEN(Sg2SepMidiOut_0x1d2da0);
 Z3_GEN(Sg2SlotGetSlotClassIdx_0x1d3b08);
 Z3_GEN(Sg2SlotBlock_0x1d5cb8);
 Z3_GEN(Sg2SlotCheckSlotClass_0x1d5d58);
-Z3_GEN(Sg2SlotFindLoop_0x1d5db0);
-Z3_GEN(Sg2SlotFindVab_0x1d5df8);
-Z3_GEN(Sg2SlotFindVabCh_0x1d5e48);
 Z3_GEN(Sg2SlotFindVabChNote_0x1d5ea8);
-Z3_GEN(Sg2SlotFindVabChSsaBaseNote_0x1d5f10);
 Z3_GEN(Sg2SlotFindSlotClass_0x1d5f88);
 Z3_GEN(Sg2SlotFindSlotClassCh_0x1d5fd8);
 Z3_GEN(Sg2SlotFindSlotClassChNote_0x1d6038);
@@ -323,13 +317,10 @@ Z3_GEN(Sg2SlotSetVolPhase_0x1d6720);
 Z3_GEN(Sg2SlotSetLfoPitchTbl_0x1d67a8);
 Z3_GEN(Sg2SlotSetLfoPitchDepth_0x1d68a8);
 Z3_GEN(Sg2SlotSetPoltamentParam_0x1d6cf0);
-Z3_GEN(Sg2SlotTbl_0x1d8000);
-Z3_GEN(Sg2SmfpMidiOut_0x1d8de0);
 Z3_GEN(get_vabid_0x1d9ec8);
 Z3_GEN(kernel_sub_001D9F08_0x1d9f08);
 Z3_GEN(kernel_sub_001DAAB0_0x1daab0);
 Z3_GEN(kernel_sub_001DAC18_0x1dac18);
-Z3_GEN(kernel_sub_001DB678_0x1db678);
 Z3_GEN(IirFilter_0x1dcb48);
 Z3_GEN(ps2___ieee754_fmodf_0x1de720);
 Z3_GEN(GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_0x107da28);
@@ -1077,15 +1068,8 @@ Z3_GEN(PushQuaternionWithNoCopy_0x1bbbb8);
 Z3_GEN(MultiMatrixByQuaternion_0x1bbef8);
 Z3_GEN(iosGetFontDataWithEUC_0x1c9320);
 Z3_GEN(iosGetFontIDWithEUC_0x1c9550);
-Z3_GEN(getSlotInfo_0x1cb418);
 Z3_GEN(iosGetIopTotalMemSize_0x1cb630);
-Z3_GEN(Sg2ExStAdpcmSlotFree_0x1cc998);
-Z3_GEN(Sg2ModSetOutputMode_0x1cf7b0);
-Z3_GEN(Sg2SepCheckSndOn_0x1d2bc8);
-Z3_GEN(Sg2SmfpCheckSndOn_0x1d8920);
 Z3_GEN(Sg2StAdpcmIopReadAdr_0x1d9e50);
-Z3_GEN(Sg2VabGetBdSize_0x1da4a8);
-Z3_GEN(Sg2ExPcmCheckAutoFilterSeq_0x1dc1f8);
 Z3_GEN(Sg2StPcmIopTransOffset_0x1dcd48);
 Z3_GEN(DEBUG_get_2d_font_disp_position_0x107c7c8);
 Z3_GEN(DEBUG_get_2d_font_default_height_offset_0x107c888);
@@ -2472,26 +2456,6 @@ uint64_t vab_get_splitchunk(PS2Runtime *rt, uint64_t a0)
     {
         k.arm();
         n = z2c::vab_get_splitchunk(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
-uint64_t kernel_sub_001DB418(PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    static Fn s_fn{"kernel_sub_001DB418", &kernel_sub_001DB418_0x1db418, kRetU64, &g_a2Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::kernel_sub_001DB418(a0, a1);
-    k.g(4, z2f::sx64(a0));
-    k.g(5, z2f::sx64(a1));
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::kernel_sub_001DB418(a0, a1);
         k.disarm();
     }
     k.run();
@@ -8754,27 +8718,6 @@ uint32_t kernel_sub_001CDF38(PS2Runtime *rt, uint64_t a0)
     return (uint32_t)k.v0();
 }
 
-uint64_t Sg2SepMidiOut(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2)
-{
-    static Fn s_fn{"Sg2SepMidiOut", &Sg2SepMidiOut_0x1d2da0, kRetU64, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SepMidiOut(a0, a1, a2);
-    k.g(4, a0);
-    k.g(5, a1);
-    k.g(6, a2);
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SepMidiOut(a0, a1, a2);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
 uint64_t Sg2SlotGetSlotClassIdx(PS2Runtime *rt, uint64_t *xo)
 {
     static Fn s_fn{"Sg2SlotGetSlotClassIdx", &Sg2SlotGetSlotClassIdx_0x1d3b08, kRetU64, &g_a3Typed, false};
@@ -8889,66 +8832,6 @@ uint64_t Sg2SlotCheckSlotClass(PS2Runtime *rt, uint64_t a0, uint64_t *xo)
     return k.v0();
 }
 
-uint64_t Sg2SlotFindLoop(PS2Runtime *rt, uint32_t a0)
-{
-    static Fn s_fn{"Sg2SlotFindLoop", &Sg2SlotFindLoop_0x1d5db0, kRetU64, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SlotFindLoop(a0);
-    k.g(4, z2f::sx64(a0));
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SlotFindLoop(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
-uint64_t Sg2SlotFindVab(PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    static Fn s_fn{"Sg2SlotFindVab", &Sg2SlotFindVab_0x1d5df8, kRetU64, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SlotFindVab(a0, a1);
-    k.g(4, z2f::sx64(a0));
-    k.g(5, a1);
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SlotFindVab(a0, a1);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
-uint64_t Sg2SlotFindVabCh(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2)
-{
-    static Fn s_fn{"Sg2SlotFindVabCh", &Sg2SlotFindVabCh_0x1d5e48, kRetU64, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SlotFindVabCh(a0, a1, a2);
-    k.g(4, z2f::sx64(a0));
-    k.g(5, a1);
-    k.g(6, a2);
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SlotFindVabCh(a0, a1, a2);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
 uint64_t Sg2SlotFindVabChNote(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
 {
     static Fn s_fn{"Sg2SlotFindVabChNote", &Sg2SlotFindVabChNote_0x1d5ea8, kRetU64, &g_a3Typed, false};
@@ -8964,29 +8847,6 @@ uint64_t Sg2SlotFindVabChNote(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t
     {
         k.arm();
         n = z2c::Sg2SlotFindVabChNote(a0, a1, a2, a3);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
-uint64_t Sg2SlotFindVabChSsaBaseNote(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0)
-{
-    static Fn s_fn{"Sg2SlotFindVabChSsaBaseNote", &Sg2SlotFindVabChSsaBaseNote_0x1d5f10, kRetU64, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SlotFindVabChSsaBaseNote(a0, a1, a2, a3, t0);
-    k.g(4, z2f::sx64(a0));
-    k.g(5, a1);
-    k.g(6, a2);
-    k.g(7, a3);
-    k.g(8, t0);
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SlotFindVabChSsaBaseNote(a0, a1, a2, a3, t0);
         k.disarm();
     }
     k.run();
@@ -9584,47 +9444,6 @@ uint32_t Sg2SlotSetPoltamentParam(PS2Runtime *rt, uint64_t a0, uint64_t a1, floa
     return (uint32_t)k.v0();
 }
 
-uint32_t Sg2SlotTbl(PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    static Fn s_fn{"Sg2SlotTbl", &Sg2SlotTbl_0x1d8000, kRetSx, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SlotTbl(a0, a1);
-    k.g(4, z2f::sx64(a0));
-    k.g(5, a1);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SlotTbl(a0, a1);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-uint32_t Sg2SmfpMidiOut(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2)
-{
-    static Fn s_fn{"Sg2SmfpMidiOut", &Sg2SmfpMidiOut_0x1d8de0, kRetSx, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SmfpMidiOut(a0, a1, a2);
-    k.g(4, a0);
-    k.g(5, a1);
-    k.g(6, z2f::sx64(a2));
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SmfpMidiOut(a0, a1, a2);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
 uint64_t get_vabid(PS2Runtime *rt, uint64_t *xo)
 {
     static Fn s_fn{"get_vabid", &get_vabid_0x1d9ec8, kRetU64, &g_a3Typed, false};
@@ -9775,35 +9594,6 @@ uint32_t kernel_sub_001DAC18(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t 
     }
     k.verdict(z2f::sx64(n), 0.0f);
     return (uint32_t)k.v0();
-}
-
-uint64_t kernel_sub_001DB678(PS2Runtime *rt, uint64_t *xo)
-{
-    static Fn s_fn{"kernel_sub_001DB678", &kernel_sub_001DB678_0x1db678, kRetU64, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::kernel_sub_001DB678(xo);
-    uint64_t xn[1] = {};
-    if (xo)
-    {
-        xn[0] = xo[0];
-        k.g(6, xo[0]);
-    }
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::kernel_sub_001DB678(xo ? xn : nullptr);
-        k.disarm();
-    }
-    k.run();
-    if (xo)
-    {
-        xo[0] = k.rg(6);
-        k.xo(xn[0], xo[0], 0);
-    }
-    k.verdict(n, 0.0f);
-    return k.v0();
 }
 
 a1::RetVF IirFilter(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2)
@@ -37851,26 +37641,6 @@ uint64_t iosGetFontIDWithEUC(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t 
     return k.v0();
 }
 
-uint32_t getSlotInfo(PS2Runtime *rt, uint32_t a0, uint64_t w64_a1)
-{
-    static Fn s_fn{"getSlotInfo", &getSlotInfo_0x1cb418, kRetSx, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::getSlotInfo(a0, w64_a1);
-    k.g(4, z2f::sx64(a0));
-    k.g(5, w64_a1); // the full 64-bit register
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::getSlotInfo(a0, w64_a1);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
 uint64_t iosGetIopTotalMemSize(PS2Runtime *rt, uint64_t v0, uint64_t & io_h3, uint64_t  io_h4)
 {
     static Fn s_fn{"iosGetIopTotalMemSize", &iosGetIopTotalMemSize_0x1cb630, kRetU64, &g_a6Typed, false};
@@ -37895,81 +37665,6 @@ uint64_t iosGetIopTotalMemSize(PS2Runtime *rt, uint64_t v0, uint64_t & io_h3, ui
     return k.v0();
 }
 
-uint64_t Sg2ExStAdpcmSlotFree(PS2Runtime *rt)
-{
-    static Fn s_fn{"Sg2ExStAdpcmSlotFree", &Sg2ExStAdpcmSlotFree_0x1cc998, kRetU64, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2ExStAdpcmSlotFree();
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2ExStAdpcmSlotFree();
-        k.disarm();
-    }
-    k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
-uint32_t Sg2ModSetOutputMode(PS2Runtime *rt, uint32_t a0)
-{
-    static Fn s_fn{"Sg2ModSetOutputMode", &Sg2ModSetOutputMode_0x1cf7b0, kRetSx, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2ModSetOutputMode(a0);
-    k.g(4, z2f::sx64(a0));
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2ModSetOutputMode(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-uint32_t Sg2SepCheckSndOn(PS2Runtime *rt, uint64_t a0)
-{
-    static Fn s_fn{"Sg2SepCheckSndOn", &Sg2SepCheckSndOn_0x1d2bc8, kRetSx, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SepCheckSndOn(a0);
-    k.g(4, a0);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SepCheckSndOn(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-uint32_t Sg2SmfpCheckSndOn(PS2Runtime *rt, uint64_t a0)
-{
-    static Fn s_fn{"Sg2SmfpCheckSndOn", &Sg2SmfpCheckSndOn_0x1d8920, kRetSx, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2SmfpCheckSndOn(a0);
-    k.g(4, a0);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2SmfpCheckSndOn(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
 uint32_t Sg2StAdpcmIopReadAdr(PS2Runtime *rt, uint32_t a0)
 {
     static Fn s_fn{"Sg2StAdpcmIopReadAdr", &Sg2StAdpcmIopReadAdr_0x1d9e50, kRetSx, &g_a6Typed, false};
@@ -37982,44 +37677,6 @@ uint32_t Sg2StAdpcmIopReadAdr(PS2Runtime *rt, uint32_t a0)
     {
         k.arm();
         n = z2c::Sg2StAdpcmIopReadAdr(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-uint64_t Sg2VabGetBdSize(PS2Runtime *rt, uint64_t a0)
-{
-    static Fn s_fn{"Sg2VabGetBdSize", &Sg2VabGetBdSize_0x1da4a8, kRetU64, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2VabGetBdSize(a0);
-    k.g(4, a0);
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2VabGetBdSize(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
-uint32_t Sg2ExPcmCheckAutoFilterSeq(PS2Runtime *rt, uint32_t a0)
-{
-    static Fn s_fn{"Sg2ExPcmCheckAutoFilterSeq", &Sg2ExPcmCheckAutoFilterSeq_0x1dc1f8, kRetSx, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2ExPcmCheckAutoFilterSeq(a0);
-    k.g(4, z2f::sx64(a0));
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2ExPcmCheckAutoFilterSeq(a0);
         k.disarm();
     }
     k.run();

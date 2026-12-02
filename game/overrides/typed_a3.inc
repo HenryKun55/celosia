@@ -838,14 +838,6 @@ inline uint32_t kernel_sub_001CDF38(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::kernel_sub_001CDF38(a0);
 }
 
-// Sg2SepMidiOut (0x1d2da0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::Sg2SepMidiOut (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2SepMidiOut(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SepMidiOut(rt, a0, a1, a2);
-    return z2::Sg2SepMidiOut(a0, a1, a2);
-}
-
 // Sg2SlotGetSlotClassIdx (0x1d3b08): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::Sg2SlotGetSlotClassIdx (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t Sg2SlotGetSlotClassIdx(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
 {
@@ -870,44 +862,12 @@ inline uint64_t Sg2SlotCheckSlotClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::Sg2SlotCheckSlotClass(a0, xo);
 }
 
-// Sg2SlotFindLoop (0x1d5db0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::Sg2SlotFindLoop (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2SlotFindLoop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SlotFindLoop(rt, a0);
-    return z2::Sg2SlotFindLoop(a0);
-}
-
-// Sg2SlotFindVab (0x1d5df8): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::Sg2SlotFindVab (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2SlotFindVab(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SlotFindVab(rt, a0, a1);
-    return z2::Sg2SlotFindVab(a0, a1);
-}
-
-// Sg2SlotFindVabCh (0x1d5e48): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::Sg2SlotFindVabCh (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2SlotFindVabCh(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SlotFindVabCh(rt, a0, a1, a2);
-    return z2::Sg2SlotFindVabCh(a0, a1, a2);
-}
-
 // Sg2SlotFindVabChNote (0x1d5ea8): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::Sg2SlotFindVabChNote (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t Sg2SlotFindVabChNote(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
 {
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::Sg2SlotFindVabChNote(rt, a0, a1, a2, a3);
     return z2::Sg2SlotFindVabChNote(a0, a1, a2, a3);
-}
-
-// Sg2SlotFindVabChSsaBaseNote (0x1d5f10): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::Sg2SlotFindVabChSsaBaseNote (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2SlotFindVabChSsaBaseNote(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SlotFindVabChSsaBaseNote(rt, a0, a1, a2, a3, t0);
-    return z2::Sg2SlotFindVabChSsaBaseNote(a0, a1, a2, a3, t0);
 }
 
 // Sg2SlotFindSlotClass (0x1d5f88): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a0 xo[1]=a2 xo[2]=a3) // z3: the body is z2::Sg2SlotFindSlotClass (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
@@ -1038,22 +998,6 @@ inline uint32_t Sg2SlotSetPoltamentParam(uint8_t *, [[maybe_unused]] PS2Runtime 
     return z2::Sg2SlotSetPoltamentParam(a0, a1, f12, xo);
 }
 
-// Sg2SlotTbl (0x1d8000): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::Sg2SlotTbl (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2SlotTbl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SlotTbl(rt, a0, a1);
-    return z2::Sg2SlotTbl(a0, a1);
-}
-
-// Sg2SmfpMidiOut (0x1d8de0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::Sg2SmfpMidiOut (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2SmfpMidiOut(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2SmfpMidiOut(rt, a0, a1, a2);
-    return z2::Sg2SmfpMidiOut(a0, a1, a2);
-}
-
 // get_vabid (0x1d9ec8): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a2) // z3: the body is z2::get_vabid (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t get_vabid(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
 {
@@ -1084,14 +1028,6 @@ inline uint32_t kernel_sub_001DAC18(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::kernel_sub_001DAC18(rt, a0, a1, a2, xo);
     return z2::kernel_sub_001DAC18(z2::S2463{a0}, z2::S2464{a1}, a2, xo);
-}
-
-// kernel_sub_001DB678 (0x1db678): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a2) // z3: the body is z2::kernel_sub_001DB678 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t kernel_sub_001DB678(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::kernel_sub_001DB678(rt, xo);
-    return z2::kernel_sub_001DB678(xo);
 }
 
 // IirFilter (0x1dcb48): typed by tools/typed_lift2.py (round A3; loop frame leaf, frame 16 bytes, 8 slot accesses) // z3: the body is z2::IirFilter (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

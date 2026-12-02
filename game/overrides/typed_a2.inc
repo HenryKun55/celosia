@@ -176,14 +176,6 @@ inline uint64_t vab_get_splitchunk(uint8_t *, [[maybe_unused]] PS2Runtime *rt, u
     return z2::vab_get_splitchunk(a0);
 }
 
-// kernel_sub_001DB418 (0x1db418): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::kernel_sub_001DB418 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t kernel_sub_001DB418(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::kernel_sub_001DB418(rt, a0, a1);
-    return z2::kernel_sub_001DB418(a0, a1);
-}
-
 // GAMEUTIL_is_yaw_pitch_get_direction (0x10817c8): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::GAMEUTIL_is_yaw_pitch_get_direction (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF GAMEUTIL_is_yaw_pitch_get_direction(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
