@@ -1169,6 +1169,8 @@ SOTC_DECOMP_FUNCTION(0x010C4CA8u, AddCharacterClassSubGeometries, decomp_hot48c:
 SOTC_DECOMP_FUNCTION(0x001BC2D0u, CopyMultiQuaternion, decomp_hot48c::copyQuatsSw);
 D1_ALIAS(0x001BC2D0u, CopyMultiQuaternion, decomp_hot48c::copyQuatsSw, decomp_hot48c::copyQuats);
 
+#include "typed_a4.h"
+
 // ---- Round D3 (d1native): AI_GetRotVelocity and CopyMultiQuaternion (full) ------------------------------------------------
 // AI_GetRotVelocity: the old body's FPU statements in its order as d1:: (sub / add / mul, the compares as d1::lt, the divides
 // through the same ps2FpuDivide on a local fcr31), its frame stores (f22, f20, f21, ra) as typed stores, and the guest call

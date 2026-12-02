@@ -186,9 +186,6 @@ namespace
                 cmp("draw.n", static_cast<float>(a.n), static_cast<float>(b.n)), cmp("draw.type", static_cast<float>(a.type), static_cast<float>(b.type));
                 cmp("draw.blend", static_cast<float>(a.blend), static_cast<float>(b.blend)), cmp("draw.uv", a.u, b.u), cmp("draw.uv", a.v, b.v);
                 cmp("draw.opacity", a.opacity, b.opacity);
-                if (std::getenv("DBGM") && a.type == 2)
-                    printf("%s\n A %.4f %.4f %.4f | %.4f %.4f %.4f | %.4f %.4f %.4f\n B %.4f %.4f %.4f | %.4f %.4f %.4f | %.4f %.4f %.4f\n", what.c_str(), a.m.c[0].x, a.m.c[0].y, a.m.c[0].z, a.m.c[1].x, a.m.c[1].y, a.m.c[1].z, a.m.c[2].x, a.m.c[2].y, a.m.c[2].z,
-                           b.m.c[0].x, b.m.c[0].y, b.m.c[0].z, b.m.c[1].x, b.m.c[1].y, b.m.c[1].z, b.m.c[2].x, b.m.c[2].y, b.m.c[2].z);
                 if (a.type != 1 && a.type != 3) // (those two do not read the matrix)
                     for (int c = 0; c < 4; ++c)
                         cmpv("draw.matrix", a.m.c[c], b.m.c[c]);
@@ -421,14 +418,6 @@ int main(int argc, char **argv)
                     m.call(0x0113F220u);
                     update(dt, 1.0f / 30.0f);
                     ++frames;
-                    if (const char *dbg = std::getenv("DBG"); dbg && name == dbg && f >= 70)
-                    {
-                        printf("%s f%d ratio %.3f | A count %u done %u made %u carry %.4f lod %u | B count %d done %d made %d carry %.4f total %.2f rate %.3f max %d\n", dbg, f, e->blendRatio,
-                               m.u32(E + 0x124u), m.u32(E + 0x114u), m.u32(E + 0x120u), m.f32(E + 0x11Cu), m.u32(E + 0x118u), e->count, e->done, e->made, e->carry, e->now.total, e->now.rate, sheet->main->maxParticles);
-                        for (uint32_t q = m.u32(E + 0x128u), i = 0; q && i < 2; q = m.u32(q + 0xA8u), ++i)
-                            printf("    A life %.3f age %.3f y %.3f len %.4f base %.3f | B life %.3f age %.3f y %.3f len %.4f base %.3f\n", m.f32(q + 0x40u), m.f32(q + 0x44u), m.f32(q + 4u), m.f32(q + 0x98u), m.f32(q + 0xA0u),
-                                   e->count > int(i) ? e->list[i].life : 0, e->count > int(i) ? e->list[i].age : 0, e->count > int(i) ? e->list[i].pos.y : 0, e->count > int(i) ? e->list[i].angle : 0, e->count > int(i) ? e->list[i].turnBase : 0);
-                    }
                     const bool goneA = m.u32(objects[0] + 0x20u + 0xE8u) == 0u, goneB = g.groups == nullptr;
                     cmp("gone", goneA, goneB);
                     if (goneA || goneB)

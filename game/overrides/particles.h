@@ -196,7 +196,6 @@ namespace particles
         float roll = 0;
         Particle *list = nullptr; // `count` live, in order of birth
         int count = 0, capacity = 0;
-        StepParams now; // this frame's numbers (the level of detail, blended)
     };
 
     // The emitters drawn as one object of the display walk.

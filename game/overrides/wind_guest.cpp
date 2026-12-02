@@ -56,14 +56,14 @@ namespace wind
             void ended(uint32_t function, uint32_t arg) override { c.call(function, {arg}); }
         };
 
-        void init(OldCall &c)
+        void managerInit(OldCall &c)
         {
-            init();
+            wind::init();
             s_pointers = c.call(kAllocate, {kZones * kPointerSize + 0x10u, kAllocateName});
             s_answer = s_pointers + kZones * kPointerSize;
             c.write(s_answer, Vec4{});
         }
-        void frame(OldCall &c)
+        void managerFrame(OldCall &c)
         {
             OldEngine e(c);
             update(e, c.farg(0));
@@ -149,8 +149,8 @@ namespace wind
     }
 }
 
-SOTC_REMADE(0x01146230u, init_wind_manager, oldEntry<wind::init>);
-SOTC_REMADE(0x011462A0u, doit_wind_manager, oldEntry<wind::frame>);
+SOTC_REMADE(0x01146230u, init_wind_manager, oldEntry<wind::managerInit>);
+SOTC_REMADE(0x011462A0u, doit_wind_manager, oldEntry<wind::managerFrame>);
 SOTC_REMADE(0x01146A50u, GetWindVector, oldEntry<wind::vectorAt>);
 SOTC_REMADE(0x011464E0u, boot_wind_emitter, oldEntry<wind::bootBall>);
 SOTC_REMADE(0x01146668u, boot_wind_emitter_by_box, oldEntry<wind::bootBox>);

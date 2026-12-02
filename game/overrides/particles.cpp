@@ -743,8 +743,8 @@ namespace particles
         if (l.rollMode == 2)
             rollToLight(e, fx);
         const StepParams *sub = sheet.sub ? &sheet.sub->lod[std::min(e.lod, sheet.sub->lodCount - 1)].step : nullptr;
-        blendParams(e.now, l.step, sub, e.blendRatio);
-        const StepParams &p = e.now;
+        StepParams p; // this frame's numbers
+        blendParams(p, l.step, sub, e.blendRatio);
 
         StepContext c;
         c.e = &e, c.fx = &fx, c.l = &l, c.p = &p, c.clock = &clock;
