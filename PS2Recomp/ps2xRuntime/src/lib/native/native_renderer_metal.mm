@@ -1328,7 +1328,7 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                             float nearCull;
                         } fp = {fog.start, fog.width, (showFog && !d.state.screen) ? -1.0f : static_cast<float>(fog.steps), (!backgroundOnly && fogOn && d.state.fogged) ? 1 : 0,
                                 {static_cast<float>(w), static_cast<float>(h)},
-                                (fog.vertexFog && !d.state.screen && (!d.state.background || (d.state.backgroundFge && bgFge)) && !(d.state.overlay && noOverlayFog)) ? 1 : 0, fog.base, fog.scale,
+                                (fog.vertexFog && !d.state.screen && !d.state.noVertexFog && (!d.state.background || (d.state.backgroundFge && bgFge)) && !(d.state.overlay && noOverlayFog)) ? 1 : 0, fog.base, fog.scale,
                                 d.state.lodK, d.state.lodScale, d.state.maxLod,
                                 {fog.colour[0], fog.colour[1], fog.colour[2], 0},
                                 {static_cast<float>(d.state.debugColour & 0xFFu) / 255.0f, static_cast<float>((d.state.debugColour >> 8) & 0xFFu) / 255.0f,

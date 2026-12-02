@@ -1667,6 +1667,7 @@ namespace sotc_native
         uint64_t flags = 0;   // +0x18 (64 bits)
         uint32_t texMode = 0; // +0x1c
         bool full = false;    // the rest below made (at the first draw that gets that far)
+        bool noFog = false;   // round W1: its GIF tag (+0xd0) has PRIM (PRE) without FGE: the GS does not fog it
         uint8_t layer[2] = {}; // surfaceLayer, not fading / fading
         uint8_t clamp = 0, clamp2 = 0;
         native_renderer::Blend blend = native_renderer::Blend::Normal, blend2 = native_renderer::Blend::Normal;
@@ -1754,6 +1755,28 @@ namespace sotc_native
             return false;
         return !(((flags >> 26) & 1u) && word(0x1186328u) != 0u);
     }
+    // Round W1: a surface the GS draws without fog: its GIF tag (+0xd0; the
+    // high word's bit 14 PRE, PRIM from bit 15, FGE PRIM bit 5) sets PRIM
+    // without FGE. At the lake (boss4): 74 of the 110 surfaces of the
+    // mirrored world (layer 13), 4 of layer 3, 2 of layer 18 (the water
+    // itself, layer 17, has FGE). Natively every world draw took the vertex
+    // fog: the mirror image came out lighter than the GS's.
+    // SOTC_W1=0: fogged and unblurred as before (with the mirror's blur
+    // below); SOTC_W1_AB=<n>: as before in every other window of n frames
+    // (before / after pictures of one run).
+    // reflectionBegin's ripple clock (*0x118c030; its blur levels 0x30 before it, *0x118c000).
+    constexpr uint32_t kRippleTime = 0x0118C030u;
+    bool surfaceNoFog(uint32_t s)
+    {
+        const uint32_t tagHi = word(s + 0xD4u);
+        return ((tagHi >> 14) & 1u) != 0u && ((tagHi >> 20) & 1u) == 0u;
+    }
+    bool w1On()
+    {
+        static const bool on = !(ps2_diag::env("SOTC_W1") && std::atoi(ps2_diag::env("SOTC_W1")) == 0);
+        static const uint64_t ab = ps2_diag::env("SOTC_W1_AB") ? std::strtoull(ps2_diag::env("SOTC_W1_AB"), nullptr, 10) : 0u;
+        return on && !(ab && ((g_frame / ab) & 1u));
+    }
     // The rest, at the first draw of the surface this frame.
     const SurfaceInfo &surfaceInfoFull(SurfaceInfo &i, uint32_t surface)
     {
@@ -1761,6 +1784,7 @@ namespace sotc_native
         if (i.full)
             return i;
         i.full = true;
+        i.noFog = surfaceNoFog(i.s);
         i.texture = surfaceTexture(i.header, surface, 0x2Cu);
         i.blend = surfaceBlend(i.s, 0x42u);
         i.clamp = surfaceClamp(i.s, 0x08u);
@@ -5190,6 +5214,7 @@ namespace sotc_native
         float opacity = 1.0f;
         float clip[16] = {}, projection[16] = {};
         float ripple[2] = {};
+        int32_t mirrorLevels = 0; // round W1: reflectionBegin's blur levels (*0x118c000)
         ModelPlan *plan = nullptr;
         std::vector<uint8_t> partVisible;
         // The instance's palette and lights as they are at the hook (as the
@@ -8032,17 +8057,76 @@ namespace sotc_native
         const uint32_t g_ptclBlend = job.blend; // (the one at the hook)
         // The particles' words (12 each) as captured: rd(i * 48 + offset).
         const auto rdq = [&job](uint32_t byte) { return job.data[byte >> 2]; };
-        // Written straight into the frame's vertex buffer (at most 12 a particle).
-        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 12u) : nullptr;
+        // Written straight into the frame's vertex buffer (at most 12 a particle,
+        // 24 with round W1's cut below).
+        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 24u) : nullptr;
         uint32_t written = 0;
         static std::vector<native_renderer::Vertex> tris;
         tris.clear();
-        const auto put = [&](const auto &...corners)
+        const auto emit = [&](const native_renderer::Vertex &c)
         {
             if (room)
-                ((room[written++] = corners), ...);
+                room[written++] = c;
             else
-                (tris.push_back(corners), ...);
+                tris.push_back(c);
+        };
+        // Round W1: each triangle cut here at the renderer's near plane (clip
+        // w >= 0.1: the vertex shaders' z = w - 0.2), not by the GPU. The
+        // vertex fog is F = base + scale / w per vertex, carried as F x w so
+        // that it runs straight across the screen as the GS's: a corner behind
+        // the camera (w < 0, F taken at w = 1e-3) made the GPU's cut point
+        // F x w / w far outside 0..1, and the fog mix ran past the fog colour.
+        // At the lake (boss4) the 14 dark planes under the water (type 2,
+        // layer 11, centred under the camera at w ~ 0..0.15, the GS drawing
+        // them at F 211..239) came out as a pale veil over the whole water:
+        // its mean luma +60% over the GS's. Cut here, the new corner has its
+        // own w (0.1005) and F. SOTC_W1=0: as before.
+        const bool nearCut = w1On();
+        const float *cam = job.camera;
+        const auto clipW = [cam](const native_renderer::Vertex &c) { return cam[3] * c.x + cam[7] * c.y + cam[11] * c.z + cam[15]; };
+        const auto tri = [&](const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c)
+        {
+            constexpr float kNear = 0.1005f;
+            const float w[3] = {clipW(a), clipW(b), clipW(c)};
+            if (!nearCut || (w[0] >= kNear && w[1] >= kNear && w[2] >= kNear))
+            {
+                emit(a), emit(b), emit(c);
+                return;
+            }
+            if (w[0] < kNear && w[1] < kNear && w[2] < kNear)
+                return; // wholly behind: the GPU drew none of it either
+            const native_renderer::Vertex *in[3] = {&a, &b, &c};
+            native_renderer::Vertex poly[4];
+            int n = 0;
+            for (int i = 0; i < 3; ++i)
+            {
+                const int j = i == 2 ? 0 : i + 1;
+                if (w[i] >= kNear)
+                    poly[n++] = *in[i];
+                if ((w[i] >= kNear) != (w[j] >= kNear))
+                {
+                    const native_renderer::Vertex &p = *in[i], &q = *in[j];
+                    const float t = (kNear - w[i]) / (w[j] - w[i]);
+                    native_renderer::Vertex o = p;
+                    o.x = p.x + (q.x - p.x) * t, o.y = p.y + (q.y - p.y) * t, o.z = p.z + (q.z - p.z) * t;
+                    o.nx = p.nx + (q.nx - p.nx) * t, o.ny = p.ny + (q.ny - p.ny) * t, o.nz = p.nz + (q.nz - p.nz) * t;
+                    o.u = p.u + (q.u - p.u) * t, o.v = p.v + (q.v - p.v) * t;
+                    o.r = static_cast<uint8_t>(p.r + (static_cast<float>(q.r) - p.r) * t + 0.5f);
+                    o.g = static_cast<uint8_t>(p.g + (static_cast<float>(q.g) - p.g) * t + 0.5f);
+                    o.b = static_cast<uint8_t>(p.b + (static_cast<float>(q.b) - p.b) * t + 0.5f);
+                    o.a = static_cast<uint8_t>(p.a + (static_cast<float>(q.a) - p.a) * t + 0.5f);
+                    poly[n++] = o;
+                }
+            }
+            emit(poly[0]), emit(poly[1]), emit(poly[2]);
+            if (n == 4)
+                emit(poly[0]), emit(poly[2]), emit(poly[3]);
+        };
+        const auto put = [&](const auto &...corners)
+        {
+            const native_renderer::Vertex vs[] = {corners...};
+            for (size_t k = 0; k + 2 < sizeof...(corners); k += 3)
+                tri(vs[k], vs[k + 1], vs[k + 2]);
         };
         auto mul3 = [&](const float *dir, float x, float y, float out[3])
         {
@@ -10261,6 +10345,7 @@ namespace sotc_native
             float model[16] = {}, camera[16] = {}, projection[16] = {};
             uint32_t boss = 0, cache = 0, fog = 0;
             float ripple0 = 0.0f, ripple1 = 0.0f, lodScale = 0.0f;
+            int32_t mirrorLevels = 0; // round W1
             uint32_t slot = 0;          // the hook ring's index of its job (the verify's copy hash)
             HookJob *hook = nullptr;    // its job (none: the hook hands no job over; the state still runs)
             uint64_t inputs = 0;        // SOTC_DT1_VERIFY
@@ -10390,6 +10475,7 @@ namespace sotc_native
             std::memcpy(job.projection, r.projection, sizeof(job.projection));
             job.ripple[0] = r.ripple0;
             job.ripple[1] = r.ripple1;
+            job.mirrorLevels = r.mirrorLevels;
             job.lodScale = r.lodScale;
             if (hookjobs::g_on && g_kickDefer)
                 hookScrolls(job);
@@ -10728,7 +10814,8 @@ namespace sotc_native
             {
                 r.own = word(instance + 0xCu);
                 guestBlock(g_cameraContext + 0x40u, 64u, r.projection);
-                r.ripple0 = real(0x0118C030u);
+                r.ripple0 = real(kRippleTime);
+                r.mirrorLevels = static_cast<int32_t>(word(kRippleTime - 0x30u)); // round W1: the blur levels (0x118c000)
                 r.ripple1 = static_cast<float>(static_cast<int32_t>(word(0x01192090u)));
                 r.lodScale = real(0x0118C180u);
                 if (g_verify)
@@ -11224,7 +11311,8 @@ namespace sotc_native
         else
             for (int i = 0; i < 16; ++i)
                 job.projection[i] = real(g_cameraContext + 0x40u + i * 4u);
-        job.ripple[0] = real(0x0118C030u);
+        job.ripple[0] = real(kRippleTime);
+        job.mirrorLevels = static_cast<int32_t>(word(kRippleTime - 0x30u)); // round W1: the blur levels (0x118c000)
         job.ripple[1] = static_cast<float>(static_cast<int32_t>(word(0x01192090u)));
         job.lodScale = real(0x0118C180u);
         if (hookjobs::g_on && g_kickDefer)
@@ -11873,6 +11961,7 @@ namespace sotc_native
                                  static_cast<int>(surfaceBlend(s)), static_cast<unsigned long long>(state.texture), surface, word(s + 0x18u));
             }
             state.background = state.order == 1u;            // the sky
+            state.noVertexFog = !state.background && (full ? full->noFog : surfaceNoFog(s)) && w1On(); // round W1
             // Its GIF tag (+0xd0, PRE: PRIM in bits 47-57): FGE, bit 5 of
             // PRIM, set on the far scenery, not on the sky (round 65e).
             if (state.background)
@@ -12068,9 +12157,14 @@ namespace sotc_native
                 // frame step), H = *0x1192090.
                 refl.mirrorRipple[0] = job.ripple[0];
                 refl.mirrorRipple[1] = job.ripple[1];
+                // Round W1: reflectionBegin blurs the mirror at the start of
+                // layer 15 (*0x118c000 levels: 1 down to 128 x 128 and back,
+                // 2 or more down to 64 x 64 and back), before the ripple.
+                refl.mirrorBlur = static_cast<uint8_t>(w1On() ? std::clamp(job.mirrorLevels, 0, 2) : 0);
                 if (layer14)
                 {
                     refl.mirrorRipple[1] = 0.0f;
+                    refl.mirrorBlur = 0; // (layer 14 reads the mirror before layer 15's blur)
                     refl.blend = native_renderer::Blend::Opaque;
                 }
                 native_renderer::draw(mesh, transform, refl);

@@ -256,6 +256,10 @@ namespace native_renderer
         // A layer-1 draw whose GIF tag has FGE (the far scenery; the sky has
         // none): it takes the GS vertex fog like the world (round 65e).
         bool backgroundFge = false;
+        // A world draw whose GIF tag carries PRIM (PRE) without FGE: the GS
+        // leaves it unfogged, so it takes no vertex fog (round W1: most of
+        // the lake's mirrored world, layer 13).
+        bool noVertexFog = false;
         bool fogged = false;     // fades to the background image with distance (setFog)
         bool writeDepth = false; // write depth even when additive (a second pass follows)
         // No depth write at all: the GS's TEST AFAIL FB_ONLY with every pixel
@@ -301,6 +305,11 @@ namespace native_renderer
         bool fresnel = false;
         // reflectionBegin's ripple of the mirror image (t, H; H = 0: none).
         float mirrorRipple[2] = {0.0f, 0.0f};
+        // Round W1: reflectionBegin's blur of the mirror image before the
+        // ripple (the game's *0x118c000 levels: 0 none, 1 down to 128 x 128
+        // and back, 2 or more down to 64 x 64 and back): what layer 15 reads.
+        // Layer 14 reads the mirror unblurred (0).
+        uint8_t mirrorBlur = 0;
         // A screen-copy draw (SotC's 0x10f37c8 at layer 23): its texture is
         // the picture before its layer reduced to 256 x 256, at its own UV.
         bool screenCopy = false;

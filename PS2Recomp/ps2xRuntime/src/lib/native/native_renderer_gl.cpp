@@ -634,6 +634,11 @@ void main()
         oColor = vec4(texture(uSrc, vUV).rgb, uA.x);
     else if (uMode == 4) // tint: rgb x uA.rgb, alpha uA.a
         oColor = vec4(clamp(texture(uSrc, vUV).rgb * uA.rgb, 0.0, 1.0), uA.a);
+    else if (uMode == 27) // round W1: a pass of reflectionBegin's mirror blur (TCC 1, ALPHA 0x44 over black): rgb x a, a
+    {
+        vec4 t = texture(uSrc, vUV);
+        oColor = vec4(t.rgb * t.a, t.a);
+    }
     else if (uMode == 13) // plain copy, alpha kept, shifted by uA.xy
         oColor = texture(uSrc, vUV + uA.xy);
     else if (uMode == 14) // glow: rgb x uA.rgb, alpha x uA.a
@@ -1278,6 +1283,22 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     float4 g1 = saturate(float4(tex2D(uSrc, uv).rgb * uA.rgb, tex2D(uSrc, uv).a * uA.a));
     float4 g2 = saturate(float4(tex2D(uSrc2, uv).rgb * uB.rgb, tex2D(uSrc2, uv).a * uB.a));
     return float4(g2.rgb * g2.a + g1.rgb * (g1.a * (1.0 - g2.a)), 1.0 - (1.0 - g1.a) * (1.0 - g2.a));
+#elif MODE == 27
+    // Round W1: reflectionBegin's shrink passes of the mirror (spriteTexFast
+    // copies, TEX0 TCC 1, ALPHA 0x44 over the black clear: each pass rgb x a,
+    // alpha a), the four bilinear reads at the source texels' corners being
+    // the first pass's 2 x 2 boxes. uA.x 2: two passes (256 -> 64: the mean of
+    // the four rgb x a, times the mean a), 1: one (256 -> 128).
+    float4 t0 = tex2D(uSrc, uv - uSize.xy), t1 = tex2D(uSrc, uv + float2(uSize.x, -uSize.y)), t2 = tex2D(uSrc, uv + float2(-uSize.x, uSize.y)), t3 = tex2D(uSrc, uv + uSize.xy);
+    float m = (t0.a + t1.a + t2.a + t3.a) * 0.25;
+    if (uA.x > 1.5)
+        return float4((t0.rgb * t0.a + t1.rgb * t1.a + t2.rgb * t2.a + t3.rgb * t3.a) * 0.25 * m, m);
+    return float4((t0.rgb + t1.rgb + t2.rgb + t3.rgb) * 0.25 * m, m);
+#elif MODE == 28
+    // Round W1: the mirror blur's stretch back (the GS's 64 -> 128 -> 256: two
+    // passes, rgb x a each; uA.x 2) or 128 -> 256 (one; uA.x 1), as one bilinear read.
+    float4 t = tex2D(uSrc, uv);
+    return float4(t.rgb * (uA.x > 1.5 ? t.a * t.a : t.a), t.a);
 #else
     return float4(tex2D(uSrc, uv).rgb * uB.rgb * uB.a, 1.0);
 #endif
@@ -1523,9 +1544,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         GLuint mainProgram = 0, quadProgram = 0;
         GLuint skinProgram = 0; // the main program posing a skinned mesh's bind pose first (0: not built)
 #if defined(PS2X_NATIVE_VITA)
-        GLuint quadPrograms[27] = {}; // (19-21: round 93's, the Vita; 26: round 98's glow98)
-        GLuint regionPrograms[26] = {}; // round 94 (the Vita): kQuadVertexRegion + CLAMPED by mode (0, 1, 9, 16, 19-25)
-        static constexpr int kRegionModes[] = {0, 1, 9, 13, 16, 19, 20, 21, 22, 23, 24, 25};
+        GLuint quadPrograms[29] = {}; // (19-21: round 93's, the Vita; 26: round 98's glow98; 28: round W1's)
+        GLuint regionPrograms[28] = {}; // round 94 (the Vita): kQuadVertexRegion + CLAMPED by mode (0, 1, 9, 16, 19-25; 27: round W1's)
+        static constexpr int kRegionModes[] = {0, 1, 9, 13, 16, 19, 20, 21, 22, 23, 24, 25, 27};
         bool regionReady = false; // every one of them built // by mode (8 and 11: the bloom mask's, see kQuadFragment; 12 unused; 15-18 the GS bloom chain, round 65b)
 #endif
         GLuint quadBuffer = 0, blurBuffer = 0, vao = 0;
@@ -1546,6 +1567,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         Target backgroundLow; // round 87 (Tuning glBgSmall87): the background layer drawn at 256 x 256, made at its first use
         Target reflectionLow; // round 88 (Tuning glMirror88): the mirror drawn at 256 x 256, made at its first use
         Target *mirrorTarget = &reflection; // round 88: the mirror target this frame's passes read
+        // Round W1: reflectionBegin's blur of the mirror (layer 15 reads it
+        // blurred, layer 14 as drawn): the 128 / 64 square steps and the
+        // blurred image (the mirror's size), made at their first use.
+        Target mirrorHalf, mirrorQuarter, mirrorBlurred;
+        const Target *mirrorRead15 = nullptr; // what layer 15 reads this frame (nullptr: the mirror as drawn)
+        GLuint boundMirror = 0;               // unit 2's texture in the pass being drawn
         // Round 88 ([r88] line with [shadow]): draws / vertices drawn with
         // blending off (glOpaque88); Normal-blend draws without discard that
         // keep their blend (alpha under 1 or not known) and why; mirror frames at 256.
@@ -1570,6 +1597,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint64_t mirrorSkip = 0, mirrorDrawn = 0, atop = 0, atopVerts = 0, atopTest = 0, atopLeast = 0, aref[4] = {}, atBlended = 0, atBlendedVerts = 0, post = 0, blur = 0, glow = 0;
         } r93Stats;
+        struct
+        {
+            uint64_t blurred = 0; // round W1: frames whose layer 15 read the blurred mirror
+        } w1Stats;
         bool bloomDirect94 = false; // round 94: this frame's composite reads bloomAtlas's B region (bloom94 with blur93 and post93)
         // Round 93's blur93 weights (see gsBloomChain): the 12 chained lerps' and the centre's, the truncations' mean loss in wts[13].
         static void blur93Weights(float taps, float wts[16])
@@ -2763,7 +2794,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         void useQuad(int mode)
         {
 #if defined(PS2X_NATIVE_VITA)
-            if (mode >= 0 && mode < 27 && quadPrograms[mode])
+            if (mode >= 0 && mode < 29 && quadPrograms[mode])
                 quadProgram = quadPrograms[mode];
             else if (quadPrograms[0]) // (round 94: never a region program left in place)
                 quadProgram = quadPrograms[0];
@@ -2853,7 +2884,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const GLuint mainVertex = compile(GL_VERTEX_SHADER, kMainVertex);
             mainProgram = program(mainVertex, kMainFragment, {"aPos", "aNormal", "aColor", "aUV"});
 #if defined(PS2X_NATIVE_VITA)
-            for (int mode : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 26})
+            for (int mode : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 26, 28})
             {
                 const std::string source = "#define MODE " + std::to_string(mode) + "\n" + kQuadFragment;
                 quadPrograms[mode] = program(mode == 3 ? kQuadVertexTurned : (mode == 8 ? kQuadVertexDepth : kQuadVertex), source.c_str(), {"aPos"});
@@ -3508,6 +3539,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (glowPrefix.texture)
                 makeTarget(glowPrefix, w, h, true), wantStencil(glowPrefix);
             makeTarget(refractionHalf, 128, 128, false);
+            // Round W1: the mirror blur's steps and result (the result at the
+            // size the mirror is drawn: 256 x 256 under glMirror88), made here
+            // so that their first scene is not in the middle of a frame.
+            makeTarget(mirrorHalf, 128, 128, false);
+            makeTarget(mirrorQuarter, 64, 64, false);
+            if (native_renderer::tuning().glMirror88)
+                makeTarget(mirrorBlurred, 256, 256, false);
+            else
+                makeTarget(mirrorBlurred, w, h, false);
             for (Target &t : bloomTex)
                 makeTarget(t, std::max(w / 4u, 1u), std::max(h / 4u, 1u), false);
             // The GS bloom chain's targets (the Vita too since round 65b).
@@ -3571,7 +3611,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 uint32_t made = 0;
                 for (Target *t : {&color, &background, &snapshot, &shadowMask, &previous, &shownFrame[0], &shownFrame[1], &glowLayer, &glowSmall[0], &glowSmall[1],
                                   &glowSmall[2], &glowSmall[3], &backgroundSmall, &reflection, &refraction, &hazeSmall, &refractionHalf, &bloomTex[0], &bloomTex[1],
-                                  &bloomTex[2], &colorPlain, &colorAlt, &colorAltPlain, &glowLayerAlt, &fxAtlas[0], &fxAtlas[1], &bloomAtlas})
+                                  &bloomTex[2], &colorPlain, &colorAlt, &colorAltPlain, &glowLayerAlt, &fxAtlas[0], &fxAtlas[1], &bloomAtlas, &mirrorHalf,
+                                  &mirrorQuarter, &mirrorBlurred})
                     if (t->fbo)
                     {
                         glBindFramebuffer(GL_FRAMEBUFFER, t->fbo);
@@ -3678,6 +3719,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             gpu86::bind(t.fbo, t.width, t.height);
         }
 
+        // Round W1: reflectionBegin's mirror blur (SOTC_W1=0: off, the mirror unblurred as before).
+        static bool mirrorBlurOn()
+        {
+            static const bool on = !(ps2_diag::env("SOTC_W1") && std::atoi(ps2_diag::env("SOTC_W1")) == 0);
+            return on;
+        }
         static void bindTexture(int unit, GLuint texture)
         {
             glActiveTexture(GL_TEXTURE0 + unit);
@@ -4979,10 +5026,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     {
         const native_renderer::DrawState &x = a.state, &y = b.state;
         if (x.texture != y.texture || x.clamp != y.clamp || x.blend != y.blend || x.order != y.order || !sameFloats(x, y) ||
-            x.background != y.background || x.backgroundFge != y.backgroundFge || x.fogged != y.fogged || x.writeDepth != y.writeDepth || x.noDepthWrite != y.noDepthWrite ||
+            x.background != y.background || x.backgroundFge != y.backgroundFge || x.noVertexFog != y.noVertexFog || x.fogged != y.fogged || x.writeDepth != y.writeDepth || x.noDepthWrite != y.noDepthWrite ||
             x.overlay != y.overlay || x.screen != y.screen || x.screenDepthTest != y.screenDepthTest || x.shadowVolume || y.shadowVolume ||
             x.reflectionSource != y.reflectionSource || x.reflectionSample != y.reflectionSample || x.refractionSample != y.refractionSample ||
-            x.fresnel != y.fresnel || x.screenCopy != y.screenCopy || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
+            x.fresnel != y.fresnel || x.mirrorBlur != y.mirrorBlur || x.screenCopy != y.screenCopy || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
             x.lit != y.lit || x.skinPalette || y.skinPalette)
             return false;
         if (!sameBits<sizeof(x.reflectionTint)>(x.reflectionTint, y.reflectionTint) || !sameBits<sizeof(x.mirrorRipple)>(x.mirrorRipple, y.mirrorRipple))
@@ -5177,6 +5224,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              native_renderer::tuning().glBlur93 ? 1 : 0, r93Stats.blur / fr,
                              native_renderer::tuning().glGlow93 ? 1 : 0, r93Stats.glow / fr);
                 r93Stats = {};
+                std::fprintf(stderr, "[w1] per frame: mirror blurred %.2f (SOTC_W1 %d)\n", w1Stats.blurred / fr, mirrorBlurOn() ? 1 : 0);
+                w1Stats = {};
                 std::fprintf(stderr, "[r94] per frame: bgcopy94 %d: %.2f | glow94 %d: %.2f | fx94 %d: shadows %.2f, glow in the atlas %.2f, water copy %.2f (fused into the copy %.2f), 2-pass copies %.2f, empty picture scenes skipped %.2f | bloom94 %d: %.2f (composite from the atlas %.2f), history moves %llu\n",
                              native_renderer::tuning().glBgCopy94 ? 1 : 0, r94Stats.bgCopy / fr, native_renderer::tuning().glGlow94 ? 1 : 0, r94Stats.glow / fr,
                              native_renderer::tuning().glFx94 ? 1 : 0, r94Stats.fxShadow / fr, r94Stats.fxGlow / fr, r94Stats.fxWater / fr, r94Stats.fxFuse / fr, r94Stats.copies / fr, r94Stats.emptyPass / fr,
@@ -6080,6 +6129,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (!mirror)
             {
                 bindTexture(2, mirrorTarget->texture); // round 88: the 256 x 256 one under glMirror88
+                boundMirror = mirrorTarget->texture;
                 bindTexture(3, refraction.texture);
             }
             glEnable(GL_DEPTH_TEST);
@@ -6317,7 +6367,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
                 Texture *tex = planned.tex;
                 const int textured = (skipKind == 4 && mesh.skinned) ? 0 : d.state.previousFrame ? 5 : d.state.reflectionSample ? 2 : (d.state.refractionSample ? 3 : (d.state.screenCopy ? 4 : (tex ? 1 : 0)));
-                const bool vertexFog = fog.vertexFog && !d.state.screen && (!d.state.background || (d.state.backgroundFge && bgFgeOn()));
+                const bool vertexFog = fog.vertexFog && !d.state.screen && !d.state.noVertexFog && (!d.state.background || (d.state.backgroundFge && bgFgeOn()));
 #if defined(PS2X_NATIVE_VITA)
                 // No depth texture for the zFog pass: the world before its layer
                 // blends to the background by its own depth here, slice for slice.
@@ -6655,6 +6705,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     bindTexture(0, previousTexture ? previousTexture : previous.texture);
                     cache.texture = ~0u;
+                }
+                if (textured == 2) // round W1: layer 15 reads the blurred mirror, layer 14 the mirror as drawn
+                {
+                    const GLuint want = mirrorRead15 && d.state.order >= 15u ? mirrorRead15->texture : mirrorTarget->texture;
+                    if (want != boundMirror)
+                    {
+                        bindTexture(2, want);
+                        glActiveTexture(GL_TEXTURE0);
+                        boundMirror = want;
+                    }
                 }
                 if (textured == 3 || textured == 4)
                 {
@@ -7032,6 +7092,73 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             ++r88Stats.mirrors;
             r88Stats.mirrorLow += mirrorTarget == &reflectionLow ? 1u : 0u;
             pass(*mirrorTarget, false, 0, ~0u, false, true);
+#if !defined(PS2X_NATIVE_VITA)
+            bloomStage("mirror", *mirrorTarget); // (SOTC_BLOOM_DUMP, the Mac)
+#endif
+        }
+        // Round W1: reflectionBegin's blur at the start of layer 15 (its
+        // *0x118c000 levels, the draws' mirrorBlur): the mirror shrunk to
+        // 128 x 128 (and to 64 x 64 and back up with 2 or more levels), then
+        // stretched back, each step a bilinear copy (TEX1 0x60, CLAMP 5) as
+        // the GS's spriteTexFast copies; layer 15 then reads that image
+        // rippled. Unblurred, the pillars' and the walls' reflections were
+        // sharp dark shapes with straight edges over the lake (the GS shows
+        // them soft). Into a target of its own: layer 14 reads the mirror as
+        // drawn. SOTC_W1=0: unblurred, as before.
+        mirrorRead15 = nullptr;
+        if (haveMirror && mirrorBlurOn())
+        {
+            int levels = 0;
+            for (const Draw &d : draws)
+                if (d.state.reflectionSample && d.state.order >= 15u)
+                    levels = std::max(levels, static_cast<int>(d.state.mirrorBlur));
+            if (levels > 0)
+            {
+                if (!mirrorHalf.texture)
+                    makeTarget(mirrorHalf, 128, 128, false);
+                if (levels >= 2 && !mirrorQuarter.texture)
+                    makeTarget(mirrorQuarter, 64, 64, false);
+                if (!mirrorBlurred.texture || mirrorBlurred.width != mirrorTarget->width || mirrorBlurred.height != mirrorTarget->height)
+                    makeTarget(mirrorBlurred, mirrorTarget->width, mirrorTarget->height, false);
+#if defined(PS2X_NATIVE_VITA)
+                if (regionReady)
+                {
+                    // Two scenes, not four: the shrink steps' boxes (256 -> 128
+                    // -> 64: an exact 4 x 4 box; one step: 2 x 2) as the mean of
+                    // four bilinear reads (the region program of fx94's water
+                    // copy, mode 25), then one bilinear stretch back (the GS
+                    // stretches 64 -> 128 -> 256: a hair smoother).
+                    Target &small = levels >= 2 ? mirrorQuarter : mirrorHalf;
+                    const float k = (levels >= 2 ? 1.0f : 0.5f) / 256.0f;
+                    const float size[4] = {k, k, 0, 0}, passes[4] = {levels >= 2 ? 2.0f : 1.0f, 0, 0, 0};
+                    bindTexture(0, mirrorTarget->texture);
+                    quadRegion(small, whole(small), 27, QuadBlend::None, passes, nullptr, nullptr, nullptr, size);
+                    bindTexture(0, small.texture);
+                    quad(mirrorBlurred, 28, QuadBlend::None, passes);
+                }
+                else
+#endif
+                {
+                    // The GS's passes one by one: rgb x a each (mode 27).
+                    const auto pass27 = [&](const Target &from, Target &to)
+                    {
+                        bindTexture(0, from.texture);
+                        quad(to, 27, QuadBlend::None);
+                    };
+                    pass27(*mirrorTarget, mirrorHalf);
+                    if (levels >= 2)
+                    {
+                        pass27(mirrorHalf, mirrorQuarter);
+                        pass27(mirrorQuarter, mirrorHalf);
+                    }
+                    pass27(mirrorHalf, mirrorBlurred);
+                }
+                mirrorRead15 = &mirrorBlurred;
+                ++w1Stats.blurred;
+#if !defined(PS2X_NATIVE_VITA)
+                bloomStage("mirrorBlurred", mirrorBlurred); // (SOTC_BLOOM_DUMP, the Mac: against the GS's buffers)
+#endif
+            }
         }
         // Round 87 (Tuning glBgSmall87, a console A/B candidate). With fog on,
         // the background layer (sky and far scenery, ~450 alpha-tested draws
@@ -8571,6 +8698,29 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             {
                 bindTexture(0, from.texture);
                 quad(color, 0, QuadBlend::None);
+            }
+        }
+        // SOTC_W1_AB_MARK=1 (debugging, round W1, with SOTC_W1_AB): a frame
+        // whose water read the mirror unblurred (the fix off) gets a magenta
+        // 16 x 16 square at its top-left corner, for window shots of one run
+        // sorted into old / new frames.
+        {
+            static const bool abMark = ps2_diag::env("SOTC_W1_AB_MARK") != nullptr;
+            if (abMark && haveMirror && mirrorRead && !mirrorRead15)
+            {
+                static GLuint markTexture = 0;
+                if (!markTexture)
+                {
+                    const uint8_t magenta[4] = {255, 0, 255, 255};
+                    glActiveTexture(GL_TEXTURE0);
+                    markTexture = newTexture(1, 1, false);
+                    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, magenta);
+                }
+                bindTexture(0, markTexture);
+                glEnable(GL_SCISSOR_TEST);
+                glScissor(8, static_cast<GLint>(color.height) - 24, 16, 16);
+                quad(color, 0, QuadBlend::None);
+                glDisable(GL_SCISSOR_TEST);
             }
         }
         // Round 45 (Tuning glFewCopies, the Vita): the host's copy below is the
