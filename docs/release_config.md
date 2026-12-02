@@ -17,7 +17,9 @@ classification is `docs/switches.md`.
   are off by default since F1. In a release build (`PS2X_VITA_RELEASE=ON`) every class-D read goes through `ps2_diag::env`,
   which is a constant `nullptr` there, so none of them can be turned on and their code is compiled out. The boot-time
   profilers (`SOTC_K2`, `SOTC_K2REMAP_DRY`, `SOTC_K2_PATH`, `SOTC_C1CORE3_EXPECT`) are behind `!ps2_diag::kRelease`.
-- **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / K3 / M1 / G1 and the rest, now
+- **Core 3 when the player has CapUnlocker** (round K4, docs/decomp_k4.md): a test thread at boot decides; with it the audio, loader,
+  log, main and watcher threads run on core 3, without it they keep cores 1-2. `SOTC_K3=0` turns it off. Not yet proven on the console.
+- **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / M1 / G1 and the rest, now
   including K1, SEG80's every-caller reuse and CHAR104 on the Vita) stays off with no env. Round F1 deleted the class-E
   paths (see `switches.md`); round Z3a (docs/decomp_z3a.md) deleted class C (`CHARLOD78`, `OBJ96`) and these class-F
   rounds with their code: the A12-A14 typed stages, the B1-B10 carrier rounds and T1LOOP, C1KEYS / C1RIG, P1-P4, R1, DC2's

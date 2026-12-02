@@ -8838,20 +8838,20 @@
  },
  "SOTC_K3": {
   "class": "F",
-  "default_now": "off",
-  "proposed_default": "off",
+  "default_now": "on",
+  "proposed_default": "on",
   "files": [
    "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_runtime.cpp"
   ],
   "round": "K3",
-  "evidence": "Light misc threads (audio, loader, log, main, watch) on core 3 through K2 C1 hook. Vita3K ran only the fallback ([k3] core 3 OFF, 0 of 17 moved): the real path has never executed anywhere. Missing: one console run with the [k3] line showing core 3 ON and no regressions; then A.",
+  "evidence": "Round K4: on unless SOTC_K3=0. Boot runs a test thread on core 3 (0x80000), legal with the CapUnlocker plugin; it ran: audio, loader, log, main and the resume watcher go to core 3; refused: today's cores. No kernel module. Vita3K runs only the fallback; the console run is pending.",
   "role": "switch",
   "console": "no",
   "docs": [
    "docs/decomp.md"
   ],
   "note": "boot-time switch read from env.txt by bootenv (\"SOTC_X=\" literal), not in the 1156-name grep",
-  "f1": "untouched: off with no env"
+  "f1": "round K4: on with no env, falls back by itself"
  },
  "SOTC_K3_EVERY": {
   "class": "D",
