@@ -250,104 +250,232 @@ namespace cw1
             }
             give(c, Edges && s == kClear ? 0u : static_cast<uint32_t>(s));
         }
-        // The walkers' slide: the sphere against the finder's planes of earlier walls (t0), then its triangles, each with the
-        // start moved as the triangle's part moved. 0x111ef10 (a filter, a word for each touch) and 0x111ecf0 (neither).
+        // The walkers' stop: the sphere against the finder's planes of earlier walls (t0), then its triangles. `moved`: the start
+        // is where each triangle's part was a frame ago (the first stop of a frame), else the same for all.
         constexpr uint32_t kMovedPoint = 0x01118B88u, kWallPlane = 0x0111DDC0u;
-        uint32_t slideList(const Host &h, uint32_t out, uint32_t startAt, uint32_t endAt, uint32_t finder, uint32_t walls, Filter filter, uint32_t onTouch, uint32_t user,
-                           float radius)
+        struct Stop
+        {
+            uint32_t kind = 0u; // 0 none, 1 a triangle, else the wall plane's
+            V3 point{}, n{};
+            float d = 0.0f;
+            coll::SurfaceId id{};
+        };
+        struct World // what a walker slides against
+        {
+            uint32_t finder, walls;
+            Filter filter;
+            float radius;
+        };
+        template <class Told>
+        Stop stop(const Host &h, const World &w, V3 start, V3 end, bool moved, Told told)
         {
             R5900Context *c = h.c;
-            const V3 start = vec(startAt);
-            *in<coll::Vec4>(out) = *in<const coll::Vec4>(endAt);
-            uint32_t kind = 0u;
-            auto told = [&](uint32_t idAt)
-            {
-                if (onTouch != 0u)
-                    ask(h, onTouch, idAt, kind, user);
-            };
-            if (walls != 0u)
-                if (const uint32_t n = *in<const coll::u32>(walls + 0x20u); n != 0u)
+            Stop r;
+            r.point = end;
+            if (w.walls != 0u)
+                if (const uint32_t n = *in<const coll::u32>(w.walls + 0x20u); n != 0u)
                 {
-                    // (the edge finder's wall planes: still the game's test, a record of 0x14 bytes each)
-                    const uint32_t frame = h.sp - 0x100u, from = frame, plane = frame + 0x10u, test = frame + 0x20u, moved = frame + 0x70u;
+                    // (the edge finder's wall planes, a record of 0x14 bytes each: still the game's test, on its own stack)
+                    const uint32_t frame = h.sp - 0x100u, from = frame, plane = frame + 0x10u, test = frame + 0x20u, start2 = frame + 0x70u, to = frame + 0x80u;
                     const Host deeper{h.c, h.runtime, frame, h.ra};
-                    *in<coll::Vec4>(from) = *in<const coll::Vec4>(startAt);
-                    uint32_t at = *in<const coll::u32>(walls + 0x24u);
+                    putPoint(from, start);
+                    begin();
+                    uint32_t at = *in<const coll::u32>(w.walls + 0x24u);
                     for (uint32_t i = 0; i < n; ++i, at += 0x14u)
                     {
-                        if (filter.address != 0u && ask(deeper, filter.address, at, filter.userAt) == 0u)
+                        const coll::SurfaceId id = *in<const coll::SurfaceId>(at);
+                        if (w.filter.address != 0u && !passes(w.filter, *triangle(id.object, id.word)))
                             continue;
-                        ask(deeper, kMovedPoint, moved, at, from, 1u);
-                        c->f[12] = radius;
+                        if (moved)
+                            ask(deeper, kMovedPoint, start2, at, from, 1u);
+                        putPoint(to, r.point);
+                        c->f[12] = w.radius;
                         SET_GPR_U32(c, 8, at);
-                        SET_GPR_U32(c, 9, walls);
-                        const uint32_t k = ask(deeper, kWallPlane, test, plane, moved, out);
+                        SET_GPR_U32(c, 9, w.walls);
+                        const uint32_t k = ask(deeper, kWallPlane, test, plane, moved ? start2 : from, to);
                         if (k == 0u)
                             continue;
-                        const coll::Vec4 p = *in<const coll::Vec4>(test + 0x40u), q = *in<const coll::Vec4>(plane);
+                        r.point = vec(test + 0x40u);
+                        r.n = vec(plane);
+                        r.d = in<const coll::Vec4>(plane)->w;
+                        r.id = id;
+                        r.kind = k;
                         if (k - 5u < 2u)
-                            *in<coll::Vec4>(from) = p;
-                        kind = k;
-                        *in<coll::Vec4>(out) = p;
-                        *in<coll::Vec4>(out + 0x10u) = q;
-                        *in<coll::SurfaceId>(out + 0x20u) = *in<const coll::SurfaceId>(at);
-                        told(at);
+                            putPoint(from, r.point);
+                        told(r, at);
                     }
                     SET_GPR_U32(c, 29, h.sp);
                     SET_GPR_U32(c, 31, h.ra);
                 }
-            Contacts *l = contacts(finder);
+            Contacts *l = contacts(w.finder);
             if (l == nullptr)
-                return kind;
-            V3 end = vec(out), from = start;
+                return r;
+            V3 from = start;
             uint32_t object = 0u, part = ~0u;
             for (int i = 0, n = count(l); i < n; i += 4)
             {
-                uint32_t m = reachable(l, i, end, radius);
+                uint32_t m = reachable(l, i, r.point, w.radius);
                 while (m != 0u)
                 {
                     const int k = __builtin_ctz(m);
                     m &= m - 1u;
                     const Triangle *t = i + k < n ? triangleAt(l, i + k) : nullptr;
-                    if (t == nullptr || !passes(filter, *t))
+                    if (t == nullptr || !passes(w.filter, *t))
                         continue;
-                    if (!coll::independent(t->word))
+                    if (moved && !coll::independent(t->word))
                     {
                         // a skinned triangle: its nearest vertex's move (01118B88)
                         *in<coll::SurfaceId>(h.sp - 0x30u) = {t->object, t->word};
-                        const Host deeper{h.c, h.runtime, h.sp - 0x40u, h.ra};
-                        ask(deeper, kMovedPoint, h.sp - 0x40u, h.sp - 0x30u, startAt, 1u);
+                        putPoint(h.sp - 0x50u, start);
+                        const Host deeper{h.c, h.runtime, h.sp - 0x50u, h.ra};
+                        ask(deeper, kMovedPoint, h.sp - 0x40u, h.sp - 0x30u, h.sp - 0x50u, 1u);
                         SET_GPR_U32(c, 29, h.sp);
                         from = vec(h.sp - 0x40u);
                         part = ~0u;
                     }
-                    else if (t->object != object || (t->word >> 24) != part)
+                    else if (moved && (t->object != object || (t->word >> 24) != part))
                     {
                         object = t->object;
                         part = t->word >> 24;
                         movedWith(*t, start, from);
                     }
                     Touch o;
-                    const int s = sweepFace(*t, from, end, radius, o);
-                    if (s == kClear || (s == kMiss && !sweepEdges(*t, from, end, radius, o)))
+                    const int s = sweepFace(*t, from, r.point, w.radius, o);
+                    if (s == kClear || (s == kMiss && !sweepEdges(*t, from, r.point, w.radius, o)))
                         continue;
-                    kind = 1u;
-                    end = o.point;
-                    putPoint(out, o.point);
-                    putPlane(out + 0x10u, o.n, o.d);
-                    putId(out + 0x20u, *t);
-                    told(in<const coll::Finder>(finder)->ids + static_cast<uint32_t>(i + k) * 8u);
-                    m = reachable(l, i, end, radius) & ~((2u << k) - 1u);
+                    r.kind = 1u;
+                    r.point = o.point;
+                    r.n = o.n;
+                    r.d = o.d;
+                    r.id = {t->object, t->word};
+                    told(r, in<const coll::Finder>(w.finder)->ids + static_cast<uint32_t>(i + k) * 8u);
+                    m = reachable(l, i, r.point, w.radius) & ~((2u << k) - 1u); // the end moved
                 }
             }
-            return kind;
+            return r;
+        }
+        void publish(uint32_t out, const Stop &r)
+        {
+            putPoint(out, r.point);
+            putPlane(out + 0x10u, r.n, r.d);
+            *in<coll::SurfaceId>(out + 0x20u) = r.id;
+        }
+        // ClipCollisionFinderWithKeep4DSlopeLimit (0x111ecf0) and ...CB (0x111ef10: a filter, a word for each touch).
+        uint32_t stopEntry(const Host &h, uint32_t out, uint32_t startAt, uint32_t endAt, const World &w, uint32_t onTouch, uint32_t user)
+        {
+            const V3 start = vec(startAt), end = vec(endAt);
+            *in<coll::Vec4>(out) = *in<const coll::Vec4>(endAt);
+            const Stop r = stop(h, w, start, end, true,
+                                [&](const Stop &s, uint32_t idAt)
+                                {
+                                    if (onTouch == 0u)
+                                        return;
+                                    publish(out, s); // (the caller's judge reads it)
+                                    ask(h, onTouch, idAt, s.kind, user);
+                                });
+            if (r.kind != 0u)
+                publish(out, r);
+            return r.kind;
+        }
+
+        // ---- the slide -------------------------------------------------------------------------------------------------------
+        struct Plane
+        {
+            V3 n;
+            float d;
+        };
+        inline V3 onto(const Plane &p, V3 q) { return q + p.n * -((dot(p.n, q) + p.d) / dot(p.n, p.n)); }
+        inline V3 unit(V3 v) { return v * (1.0f / std::sqrt(dot(v, v))); }
+        // The plane that closes the corner between two walls at `at`: upright on their common line, facing out of `a` (0x1133df8
+        // with t0 0). False: the walls are as good as parallel, or a level gutter whose sides face each other.
+        bool cornerPlane(const Plane &a, const Plane &b, V3 at, Plane &out)
+        {
+            V3 line = cross(a.n, b.n);
+            if (dot(line, line) < 0.00099999994f)
+                return false;
+            line = unit(line);
+            out.n = unit(cross(line, a.n));
+            // where the two walls meet the plane across their line at `at`
+            const float dl = -dot(line, at);
+            const V3 bl = cross(b.n, line), la = cross(line, a.n), ab = cross(a.n, b.n);
+            const V3 p = (bl * a.d + la * b.d + ab * dl) * (-1.0f / dot(a.n, bl));
+            out.d = -dot(out.n, p);
+            const bool level = line.y < 0.0f ? line.y > -0.01f : line.y < 0.01f;
+            return !(level && a.n.y >= 0.0f && b.n.y >= 0.0f && dot(a.n, b.n) <= 0.0f);
+        }
+        // The result's layout: the point, the first wall's plane and id; +0x30 the first stop on a surface whose attribute's lowest
+        // bit is set (+0x60: there is one); +0x70 / +0x74 the smallest and largest of the stops' works' +0x20.
+        struct Slide
+        {
+            uint32_t out;
+            uint32_t least, most;
+            void note(const Stop &r, bool first)
+            {
+                const uint32_t cls = classOf(r.id.object);
+                if (*in<const coll::u32>(out + 0x60u) == 0u && (*in<const coll::u32>(triangle(r.id.object, r.id.word)->attribute) & 1u) != 0u)
+                {
+                    publish(out + 0x30u, r);
+                    *in<coll::u32>(out + 0x60u) = 1u;
+                }
+                const int32_t v = *in<const coll::s32>(*in<const coll::u32>(cls + coll::layout::kWork) + 0x20u);
+                if (first || v < *in<const coll::s32>(out + 0x70u))
+                    *in<coll::s32>(out + 0x70u) = v;
+                if (first || v > *in<const coll::s32>(out + 0x74u))
+                    *in<coll::s32>(out + 0x74u) = v;
+            }
+        };
+        // SlideCollisionFinder4D (0x1126c10) and ...CB (0x1126e30), with their body 0x111f688: the way from start to end stopped
+        // at the first wall, what is left of it along that wall (`push` off it), stopped at a second one, and the rest along
+        // the second or down their corner. 0 no wall, 1, or 2: the corner.
+        uint32_t slideAlong(const Host &h, uint32_t out, V3 start, V3 end, const World &w, float push)
+        {
+            const auto quiet = [](const Stop &, uint32_t) {};
+            *in<coll::u32>(out + 0x60u) = 0u;
+            const Stop first = stop(h, w, start, end, true, quiet);
+            if (first.kind == 0u)
+                return 0u;
+            Slide s{out, 0u, 0u};
+            s.note(first, true);
+            const Plane a{first.n, first.d};
+            putPlane(out + 0x10u, a.n, a.d);
+            *in<coll::SurfaceId>(out + 0x20u) = first.id;
+            const V3 off = unit(a.n) * push;
+            const V3 along = onto(a, end) + off;
+            const Stop second = stop(h, w, first.point + off, along, false, quiet);
+            if (second.kind == 0u)
+            {
+                putPoint(out, along);
+                return 1u;
+            }
+            s.note(second, false);
+            const Plane b{second.n, second.d};
+            uint32_t mode = 1u;
+            V3 from, to;
+            Plane corner;
+            if (cornerPlane(b, a, second.point, corner) && dot(corner.n, end) + corner.d < 0.0f && cornerPlane(a, b, second.point, corner))
+            {
+                const V3 o = unit(corner.n) * push;
+                to = onto(corner, along) + o;
+                from = second.point + o;
+                mode = 2u;
+            }
+            else
+            {
+                const V3 o = unit(b.n) * push;
+                to = onto(b, end) + o;
+                from = second.point + o;
+            }
+            const Stop third = stop(h, w, from, to, false, quiet);
+            putPoint(out, third.kind != 0u ? third.point : to);
+            if (third.kind != 0u)
+                s.note(third, false);
+            return mode;
         }
         void slideFilteredEntry(uint8_t *, R5900Context *c, PS2Runtime *runtime)
         {
             Host h{c, runtime, GPR_U32(c, 29), GPR_U32(c, 31)};
             const uint32_t user = GPR_U32(c, 11);
-            give(c, slideList(h, GPR_U32(c, 4), GPR_U32(c, 5), GPR_U32(c, 6), GPR_U32(c, 7), GPR_U32(c, 8), filterAt(GPR_U32(c, 9), user, h), GPR_U32(c, 10), user,
-                              c->f[12]));
+            give(c, stopEntry(h, GPR_U32(c, 4), GPR_U32(c, 5), GPR_U32(c, 6), {GPR_U32(c, 7), GPR_U32(c, 8), filterAt(GPR_U32(c, 9), user, h), c->f[12]}, GPR_U32(c, 10), user));
         }
 
         struct Entry
@@ -363,6 +491,7 @@ namespace cw1
             {0x01125F90u, keepEntry, 2, nullptr},           {0x0111EF10u, slideFilteredEntry, 3, nullptr},
             {0x01129988u, sweepEntry<true, true>, 2, nullptr}, {0x0111C078u, sweepEntry<true, false>, 2, nullptr},
             {0x0111C810u, sweepEntry<false, true>, 2, nullptr}, {0x01129FA8u, emptyEntry, 0, nullptr},
+            {0x01126C10u, slideAll, 3, nullptr},
         };
         constexpr int kEntries = static_cast<int>(sizeof g_entries / sizeof g_entries[0]);
         bool g_on = true;
@@ -425,9 +554,9 @@ namespace cw1
             uint64_t calls, same, verdict, surface, points, far;
             double largest;
         };
-        Compared g_cmp[10];
+        Compared g_cmp[11];
         uint64_t g_printed = 0;
-        const char *const kNames[10] = {"fill", "object", "clipCB", "clip", "keep", "slide", "keepOne", "face", "edges", "empty"};
+        const char *const kNames[11] = {"fill", "object", "clipCB", "clip", "keep", "slide", "keepOne", "face", "edges", "empty", ""};
         struct Answer
         {
             uint32_t v0 = 0u;
@@ -472,7 +601,7 @@ namespace cw1
                 return e.before(ram_, c, runtime);
             ++g_depth;
             const uint32_t a0 = GPR_U32(c, 4), a1 = GPR_U32(c, 5);
-            if (I == 9)
+            if (I >= 9)
             {
                 e.before(ram_, c, runtime);
                 --g_depth;
@@ -593,7 +722,7 @@ namespace cw1
             if (sotc_decomp::g_gameFrame >= shownAt + 600u)
             {
                 shownAt = sotc_decomp::g_gameFrame;
-                for (int i = 0; i < 10; ++i)
+                for (int i = 0; i < 11; ++i)
                     if (g_cmp[i].calls)
                         std::fprintf(stderr, "[cw1sum] frame %llu %s: calls %llu same %llu verdict %llu surface %llu points %llu over 2 mm %llu largest %.5f\n",
                                      static_cast<unsigned long long>(shownAt), kNames[i], static_cast<unsigned long long>(g_cmp[i].calls), static_cast<unsigned long long>(g_cmp[i].same),
@@ -608,7 +737,8 @@ namespace cw1
             (runtime.registerFunction(g_entries[I].address, compared<I>), ...);
         }
         // The walkers' wrappers (lifted functions elsewhere): the results they leave, as raw words.
-        Entry g_wrappers[] = {{0x010D43E8u, groundFill, 0, nullptr}, {0x010DC7C0u, landing, 1, nullptr}, {0x010DC990u, waterStatus, 1, nullptr}};
+        Entry g_wrappers[] = {{0x010D43E8u, groundFill, 0, nullptr}, {0x010DC7C0u, landing, 1, nullptr}, {0x010DC990u, waterStatus, 1, nullptr},
+                              {0x01126E30u, slideFiltered, 3, nullptr}, {0x01126C10u, slideAll, 3, nullptr}};
         template <int I>
         void comparedWrapper(uint8_t *ram_, R5900Context *c, PS2Runtime *runtime)
         {
@@ -616,9 +746,9 @@ namespace cw1
             if (g_depth != 0)
                 return e.before(ram_, c, runtime);
             ++g_depth;
-            static const char *const names[3] = {"groundFill", "landing", "waterStatus"};
-            static uint64_t calls[3], differ[3];
-            static double largest[3];
+            static const char *const names[5] = {"groundFill", "landing", "waterStatus", "slideFiltered", "slideAll"};
+            static uint64_t calls[5], differ[5], corners[5];
+            static double largest[5];
             static R5900Context kept;
             static uint8_t scratch[0x800];
             static uint32_t out[2][1100];
@@ -627,7 +757,7 @@ namespace cw1
             std::memcpy(scratch, in<const uint8_t>(sp - 0x800u), sizeof scratch);
             // the words each leaves: [0] a verdict, then exact ones, then floats from `floats` on
             uint32_t was[0x20];
-            const uint32_t place[3] = {0u, a0, a0 + 0x10C0u};
+            const uint32_t place[5] = {0u, a0, a0 + 0x10C0u, a0, a0};
             if (I == 1)
                 std::memcpy(was, in<const uint8_t>(a0), 0x50);
             if (I == 2)
@@ -636,6 +766,8 @@ namespace cw1
                 std::memcpy(was + 4, in<const uint8_t>(a1), 0x10);
                 was[8] = *in<const uint8_t>(a0 + 0x362u);
             }
+            if (I >= 3)
+                std::memcpy(was, in<const uint8_t>(a0), 0x78);
             int n[2], floats[2];
             for (int side = 0; side < 2; ++side)
             {
@@ -663,6 +795,20 @@ namespace cw1
                         std::memcpy(o + n[side], &h.point, 12), n[side] += 3;
                     if (side == 0)
                         std::memcpy(in<uint8_t>(a0), was, 0x50);
+                }
+                else if (I >= 3)
+                {
+                    if (o[0] != 0u)
+                    {
+                        o[n[side]++] = *in<const uint32_t>(a0 + 0x20u), o[n[side]++] = *in<const uint32_t>(a0 + 0x24u);
+                        o[n[side]++] = *in<const uint32_t>(a0 + 0x60u), o[n[side]++] = *in<const uint32_t>(a0 + 0x70u), o[n[side]++] = *in<const uint32_t>(a0 + 0x74u);
+                        corners[I] += side == 1 && o[0] == 2u;
+                    }
+                    floats[side] = n[side];
+                    if (o[0] != 0u)
+                        std::memcpy(o + n[side], in<const uint8_t>(a0), 12), n[side] += 3;
+                    if (side == 0)
+                        std::memcpy(in<uint8_t>(a0), was, 0x78);
                 }
                 else
                 {
@@ -697,11 +843,16 @@ namespace cw1
                 bad = d > 0.002;
             }
             if (bad && ++differ[I] <= 40u)
-                std::fprintf(stderr, "[cw1chk] frame %llu %s differs: %u was %u, %d words was %d\n", static_cast<unsigned long long>(sotc_decomp::g_gameFrame), names[I],
+            {
+                std::fprintf(stderr, "[cw1chk] frame %llu %s differs: %u was %u, %d words was %d:", static_cast<unsigned long long>(sotc_decomp::g_gameFrame), names[I],
                              static_cast<unsigned>(out[0][0]), static_cast<unsigned>(out[1][0]), n[0], n[1]);
-            if ((calls[I] & 1023u) == 0u)
-                std::fprintf(stderr, "[cw1sum] frame %llu %s: calls %llu differ %llu largest %.5f\n", static_cast<unsigned long long>(sotc_decomp::g_gameFrame), names[I],
-                             static_cast<unsigned long long>(calls[I]), static_cast<unsigned long long>(differ[I]), largest[I]);
+                for (int i = 1; i < n[0] && i < n[1] && i < 10; ++i)
+                    std::fprintf(stderr, " %08x/%08x", static_cast<unsigned>(out[0][i]), static_cast<unsigned>(out[1][i]));
+                std::fprintf(stderr, "\n");
+            }
+            if ((calls[I] & 255u) == 0u)
+                std::fprintf(stderr, "[cw1sum] frame %llu %s: calls %llu differ %llu largest %.5f, down a corner %llu\n", static_cast<unsigned long long>(sotc_decomp::g_gameFrame), names[I],
+                             static_cast<unsigned long long>(calls[I]), static_cast<unsigned long long>(differ[I]), largest[I], static_cast<unsigned long long>(corners[I]));
             --g_depth;
         }
         template <int... I>
@@ -839,7 +990,24 @@ namespace cw1
     void slidePlain(uint8_t *, R5900Context *c, PS2Runtime *runtime)
     {
         const Host h{c, runtime, GPR_U32(c, 29), GPR_U32(c, 31)};
-        give(c, slideList(h, GPR_U32(c, 4), GPR_U32(c, 5), GPR_U32(c, 6), GPR_U32(c, 7), GPR_U32(c, 8), {}, 0u, 0u, c->f[12]));
+        give(c, stopEntry(h, GPR_U32(c, 4), GPR_U32(c, 5), GPR_U32(c, 6), {GPR_U32(c, 7), GPR_U32(c, 8), {}, c->f[12]}, 0u, 0u));
+    }
+    void gone(uint8_t *, R5900Context *c, PS2Runtime *)
+    {
+        std::fprintf(stderr, "[cw1] a converted function's old body was called (pc %08x, ra %08x): stop\n", static_cast<unsigned>(c->pc), static_cast<unsigned>(GPR_U32(c, 31)));
+        std::fflush(stderr);
+        std::abort();
+    }
+    void slideFiltered(uint8_t *, R5900Context *c, PS2Runtime *runtime)
+    {
+        Host h{c, runtime, GPR_U32(c, 29), GPR_U32(c, 31)};
+        give(c, slideAlong(h, GPR_U32(c, 4), vec(GPR_U32(c, 5)), vec(GPR_U32(c, 6)),
+                           {GPR_U32(c, 7), GPR_U32(c, 8), filterAt(GPR_U32(c, 9), GPR_U32(c, 10), h), c->f[12]}, c->f[13]));
+    }
+    void slideAll(uint8_t *, R5900Context *c, PS2Runtime *runtime)
+    {
+        const Host h{c, runtime, GPR_U32(c, 29), GPR_U32(c, 31)};
+        give(c, slideAlong(h, GPR_U32(c, 4), vec(GPR_U32(c, 5)), vec(GPR_U32(c, 6)), {GPR_U32(c, 7), GPR_U32(c, 8), {}, c->f[12]}, c->f[13]));
     }
 
     // After the other natives are in the table (sotc_decomp's install). SOTC_CW1=0: the code before this round.
@@ -861,7 +1029,7 @@ namespace cw1
         if (ps2_diag::env("SOTC_CW1_CHECK"))
         {
             comparers(runtime, std::make_integer_sequence<int, kEntries>{});
-            wrapperComparers(runtime, std::make_integer_sequence<int, 3>{});
+            wrapperComparers(runtime, std::make_integer_sequence<int, 5>{});
         }
 #endif
         std::fprintf(stderr, "[cw1] the collision world %s\n", g_on ? "on" : "off (SOTC_CW1=0)");

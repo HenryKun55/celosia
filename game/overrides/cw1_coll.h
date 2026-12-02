@@ -144,6 +144,9 @@ namespace cw1
     void install(PS2Runtime &runtime);
     void eachEntry(void (*give)(void *to, uint32_t address, void (*code)(uint8_t *, R5900Context *, PS2Runtime *)), void *to);
     void slidePlain(uint8_t *, R5900Context *c, PS2Runtime *runtime);   // ClipCollisionFinderWithKeep4DSlopeLimit (0x111ecf0)
+    void gone(uint8_t *, R5900Context *c, PS2Runtime *); // a body whose every caller is converted: never called
+    void slideFiltered(uint8_t *, R5900Context *c, PS2Runtime *runtime); // SlideCollisionFinder4DCB (0x1126e30)
+    void slideAll(uint8_t *, R5900Context *c, PS2Runtime *runtime);     // SlideCollisionFinder4D (0x1126c10)
     void groundFill(uint8_t *, R5900Context *c, PS2Runtime *runtime);   // charrootdyn_getCollisionDB (0x10d43e8)
     void landing(uint8_t *, R5900Context *c, PS2Runtime *runtime);      // charrootdyn_getLandingSurface (0x10dc7c0)
     void waterStatus(uint8_t *, R5900Context *c, PS2Runtime *runtime);  // charrootdyn_getWaterStatus (0x10dc990)
