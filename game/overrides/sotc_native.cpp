@@ -1777,6 +1777,16 @@ namespace sotc_native
         static const uint64_t ab = ps2_diag::env("SOTC_WATER_AB") ? std::strtoull(ps2_diag::env("SOTC_WATER_AB"), nullptr, 10) : 0u;
         return on && !(ab && ((g_frame / ab) & 1u));
     }
+    // Round W2 (docs/w1_water.md, section 9): the water as the GS draws it,
+    // checked pass by pass against its buffers. SOTC_WATER2=0: round W1's
+    // picture; SOTC_WATER2_AB=<n>: W1's in every other window of n frames
+    // (SOTC_WATER_AB_MARK=1 marks them).
+    bool w2WaterOn()
+    {
+        static const bool on = !(std::getenv("SOTC_WATER2") && std::atoi(std::getenv("SOTC_WATER2")) == 0); // (release builds too)
+        static const uint64_t ab = ps2_diag::env("SOTC_WATER2_AB") ? std::strtoull(ps2_diag::env("SOTC_WATER2_AB"), nullptr, 10) : 0u;
+        return on && !(ab && ((g_frame / ab) & 1u)) && w1On();
+    }
     // The rest, at the first draw of the surface this frame.
     const SurfaceInfo &surfaceInfoFull(SurfaceInfo &i, uint32_t surface)
     {
@@ -2867,6 +2877,9 @@ namespace sotc_native
     constexpr uint32_t kZFog = 0x010AC0A8u;
     PS2Runtime::RecompiledFunction g_zFog = nullptr;
     native_renderer::Fog g_fog;
+    // Round W2: the view depth at which the vertex fog's F = base + scale / w reaches 255 (nearer: no fog), as the last
+    // frame's end found it; 0: no fog.
+    float g_fogClear = 0.0f;
 
     // The bloom chain (0x109e2a0, layer 0x14; it runs in pieces, so it is
     // seen through gsReg): a mask of what lies beyond GS Z 0x118c094 (0:
@@ -4027,6 +4040,8 @@ namespace sotc_native
                 const float amount = std::max(0.0f, tune.vertexFogAmount);
                 g_fog.base = 255.0f - (255.0f - g_fog.base) * amount;
                 g_fog.scale *= amount;
+                g_fog.behind = w2WaterOn() ? 0.1f : -1e30f;
+                g_fogClear = g_fog.scale > 0.0f && g_fog.base < 255.0f ? g_fog.scale / (255.0f - g_fog.base) : 0.0f;
                 for (int i = 0; i < 3; ++i)
                     g_fog.colour[i] = static_cast<float>(word(0x118B8DCu + i * 4u) & 0xFFu) / 255.0f;
             }
@@ -5266,6 +5281,7 @@ namespace sotc_native
     struct ParticleEnv;
     struct PtclVtxJob
     {
+        float fogClear = 0.0f; // round W2: the view depth where the vertex fog's F reaches 255 (0: no fog)
         uint32_t count = 0, header = 0, layer = 0, blend = 0;
         float camera[16] = {}, eye[3] = {};
         std::vector<uint8_t> env;  // the ParticleEnv then (its bytes)
@@ -5717,6 +5733,92 @@ namespace sotc_native
         }
     }
 
+#if defined(__APPLE__)
+}
+extern std::atomic<uint64_t> ps2xGsPairTrace; // gs_cpu_backend.cpp
+extern char ps2xGsPairTraceDir[1024];
+namespace sotc_native
+{
+    // SOTC_PAIR_DUMP=<dir>:<from>:<to>[:<every>] (the Mac, debugging, round
+    // W2): both pictures of the SAME game frame. PS2X_SNAPSHOT_FRAMES saves
+    // what is shown at the moment, and with the GS's CPU raster that is many
+    // frames behind the native picture. Here, at the frame's end, the game
+    // thread waits for the native renderer and for the VU1 / GIF / raster
+    // queues, then writes n_<frame>.rgba (a "w h\n" line, then RGBA) and
+    // v_<frame>.bin (the GS's 4 MB; tools/w2_pairs.py decodes it), with
+    // SOTC_BLOOM_DUMP=1 the renderer's targets as s_<frame>_<name>.rgba.
+    void pairDump(uint64_t frame)
+    {
+        struct Cfg
+        {
+            std::string dir;
+            unsigned long long from = 0, to = 0, every = 1;
+        };
+        static const Cfg cfg = []
+        {
+            Cfg c;
+            char dir[1024] = {};
+            if (const char *env = ps2_diag::env("SOTC_PAIR_DUMP"))
+                if (std::sscanf(env, "%1023[^:]:%llu:%llu:%llu", dir, &c.from, &c.to, &c.every) >= 3)
+                    c.dir = dir;
+            c.every = std::max(c.every, 1ull);
+            return c;
+        }();
+        if (cfg.dir.empty() || !g_runtimeForLog)
+            return;
+        const auto wanted = [](uint64_t f) { return f >= cfg.from && f <= cfg.to && (f - cfg.from) % cfg.every == 0u; };
+        // SOTC_PAIR_TRACE=1: and the GS's draws of those frames, pass by pass (gs_cpu_backend.cpp).
+        static const bool trace = ps2_diag::env("SOTC_PAIR_TRACE") != nullptr;
+        struct Trace
+        {
+            uint64_t frame;
+            ~Trace()
+            {
+                if (trace)
+                {
+                    g_runtimeForLog->memory().syncVu1();
+                    g_runtimeForLog->gs().refreshDisplaySnapshot();
+                    if (wantedNext)
+                        std::snprintf(ps2xGsPairTraceDir, sizeof(ps2xGsPairTraceDir), "%s", cfg.dir.c_str());
+                    ps2xGsPairTrace.store(wantedNext ? frame + 1u : 0u, std::memory_order_release);
+                }
+            }
+            bool wantedNext;
+        } atEnd{frame, wanted(frame + 1u)};
+        if (!wanted(frame))
+            return;
+        native_renderer::finishFrames();
+        const auto put = [&](const std::string &name, uint32_t w, uint32_t h, const std::vector<uint8_t> &px)
+        {
+            if (FILE *f = std::fopen((cfg.dir + "/" + name).c_str(), "wb"))
+            {
+                std::fprintf(f, "%u %u\n", w, h);
+                std::fwrite(px.data(), 1, px.size(), f);
+                std::fclose(f);
+            }
+        };
+        std::vector<uint8_t> px;
+        uint32_t w = 0, h = 0;
+        if (native_renderer::latestFrame(px, w, h))
+            put("n_" + std::to_string(frame) + ".rgba", w, h, px);
+        std::vector<native_renderer::BloomStage> stages;
+        if (native_renderer::latestBloomStages(stages))
+            for (const native_renderer::BloomStage &st : stages)
+                put("s_" + std::to_string(frame) + "_" + st.name + ".rgba", st.width, st.height, st.rgba);
+        g_runtimeForLog->memory().syncVu1();
+        g_runtimeForLog->gs().refreshDisplaySnapshot();
+        uint32_t size = 0;
+        const uint8_t *vram = g_runtimeForLog->gs().lockDisplaySnapshot(size);
+        if (vram && size)
+            if (FILE *f = std::fopen((cfg.dir + "/v_" + std::to_string(frame) + ".bin").c_str(), "wb"))
+            {
+                std::fwrite(vram, 1, size, f);
+                std::fclose(f);
+            }
+        g_runtimeForLog->gs().unlockDisplaySnapshot();
+    }
+#endif
+
     // A frame of the game ends when the display list goes to the VIF1.
     void newDrawOrder();
     A9S_HOIST(uint64_t, a9s_sotc_native_stallMs_5905, ps2_diag::env("SOTC_FRAME_STALL_MS") ? std::strtoull(ps2_diag::env("SOTC_FRAME_STALL_MS"), nullptr, 10) : 0u); // round A9 sweep (a9sweep.h)
@@ -5786,6 +5888,9 @@ namespace sotc_native
                 const sotc_p2::Scope z4b(z4sync::id(z4sync::bEndFrame));
                 endFrame();
             }
+#if defined(__APPLE__)
+            pairDump(g_frame);
+#endif
             g_skinRecords.clear();
             g_skinDrawList.clear();
             g_kickOwns.clear();
@@ -6589,7 +6694,11 @@ namespace sotc_native
             captureBossFan(start, end);
         // 0x10f3fb0's strips (the heat haze behind the bird) sample the copy
         // of the screen 0x10f37c8 made in their layer (UV in its 256 x 256 texels).
-        const bool haze = ra >= 0x010F3FB0u && ra < 0x010F4890u;
+        // Round W2: so do DispWithSwordBlur's and DispWithTorchBlur's (0x13fdd68,
+        // 0x13fe740; the copy is 0x13fdb28's, in layer 23): the trail of the
+        // sword or the torch in motion. They took the last texture asked for,
+        // a character's: reddish streaks beside Wander at every stroke.
+        const bool haze = (ra >= 0x010F3FB0u && ra < 0x010F4890u) || (ra >= 0x013FDD68u && ra < 0x013FF118u && w2WaterOn());
         const uint32_t requested = g_requested;
         if (haze)
             g_requested = kScreenCopy;
@@ -7909,6 +8018,7 @@ namespace sotc_native
         job.header = header;
         job.layer = layer;
         job.blend = g_ptclBlend;
+        job.fogClear = g_fogClear;
         for (int i = 0; i < 16; ++i)
             job.camera[i] = real(g_cameraContext + 0x5A0u + i * 4u);
         const uint32_t consts = word(0x118BFF4u) & 0x0FFFFFFFu;
@@ -8026,6 +8136,7 @@ namespace sotc_native
         job->header = header;
         job->layer = layer;
         job->blend = blend;
+        job->fogClear = g_fogClear;
         for (int i = 0; i < 16; ++i)
             job->camera[i] = real(g_cameraContext + 0x5A0u + i * 4u);
         const uint32_t cst = word(0x118BFF4u) & 0x0FFFFFFFu;
@@ -8058,8 +8169,10 @@ namespace sotc_native
         // The particles' words (12 each) as captured: rd(i * 48 + offset).
         const auto rdq = [&job](uint32_t byte) { return job.data[byte >> 2]; };
         // Written straight into the frame's vertex buffer (at most 12 a particle,
-        // 24 with round W1's cut below).
-        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 24u) : nullptr;
+        // 24 with round W1's cut below, and 12 more for each of at most
+        // kFrustumCuts triangles cut by round W2's).
+        constexpr uint32_t kFrustumCuts = 24u;
+        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 24u + kFrustumCuts * 12u) : nullptr;
         uint32_t written = 0;
         static std::vector<native_renderer::Vertex> tris;
         tris.clear();
@@ -8084,10 +8197,78 @@ namespace sotc_native
         const bool nearCut = w1On();
         const float *cam = job.camera;
         const auto clipW = [cam](const native_renderer::Vertex &c) { return cam[3] * c.x + cam[7] * c.y + cam[11] * c.z + cam[15]; };
+        // Round W2: microcode 7 cuts a triangle that leaves the screen at all
+        // its edges (0x1da8, the clip matrix), not at the near plane alone, and
+        // works F out, clamped to 255, at each new corner. The fog runs straight
+        // across the screen between the corners, so where F is under 255 at
+        // one corner and over it at another the cut decides the fog of the whole
+        // triangle: the dark planes under the lake (40 units wide, F 142 at the
+        // far corner, 255 at the screen's lower edge) kept the far corner's fog
+        // down to that edge and came out pale. SOTC_WATER2=0: the near plane only.
+        const float fogClear = w2WaterOn() ? job.fogClear : 0.0f; // the view depth where F reaches 255
+        uint32_t frustumCuts = 0;
+        const auto frustumTri = [&](const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c)
+        {
+            struct Corner
+            {
+                native_renderer::Vertex v;
+                float x, y, w;
+            };
+            Corner buffers[2][9];
+            Corner *in = buffers[0], *out = buffers[1];
+            int n = 0;
+            for (const native_renderer::Vertex *v : {&a, &b, &c})
+                in[n++] = {*v, cam[0] * v->x + cam[4] * v->y + cam[8] * v->z + cam[12], cam[1] * v->x + cam[5] * v->y + cam[9] * v->z + cam[13], clipW(*v)};
+            const auto inside = [](const Corner &p, int plane)
+            {
+                switch (plane)
+                {
+                case 0: return p.w - 0.1005f;
+                case 1: return p.w - p.x;
+                case 2: return p.w + p.x;
+                case 3: return p.w - p.y;
+                default: return p.w + p.y;
+                }
+            };
+            for (int plane = 0; plane < 5 && n; ++plane)
+            {
+                int m = 0;
+                for (int i = 0; i < n; ++i)
+                {
+                    const Corner &p = in[i], &q = in[i + 1 == n ? 0 : i + 1];
+                    const float dp = inside(p, plane), dq = inside(q, plane);
+                    if (dp >= 0.0f)
+                        out[m++] = p;
+                    if ((dp >= 0.0f) != (dq >= 0.0f))
+                    {
+                        const float t = dp / (dp - dq);
+                        const auto mix = [t](float x, float y) { return x + (y - x) * t; };
+                        const auto mix8 = [t](uint8_t x, uint8_t y) { return static_cast<uint8_t>(x + (static_cast<float>(y) - x) * t + 0.5f); };
+                        Corner o = p;
+                        o.x = mix(p.x, q.x), o.y = mix(p.y, q.y), o.w = mix(p.w, q.w);
+                        o.v.x = mix(p.v.x, q.v.x), o.v.y = mix(p.v.y, q.v.y), o.v.z = mix(p.v.z, q.v.z);
+                        o.v.nx = mix(p.v.nx, q.v.nx), o.v.ny = mix(p.v.ny, q.v.ny), o.v.nz = mix(p.v.nz, q.v.nz);
+                        o.v.u = mix(p.v.u, q.v.u), o.v.v = mix(p.v.v, q.v.v);
+                        o.v.r = mix8(p.v.r, q.v.r), o.v.g = mix8(p.v.g, q.v.g), o.v.b = mix8(p.v.b, q.v.b), o.v.a = mix8(p.v.a, q.v.a);
+                        out[m++] = o;
+                    }
+                }
+                std::swap(in, out);
+                n = m;
+            }
+            for (int i = 1; i + 1 < n; ++i)
+                emit(in[0].v), emit(in[i].v), emit(in[i + 1].v);
+        };
         const auto tri = [&](const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c)
         {
             constexpr float kNear = 0.1005f;
             const float w[3] = {clipW(a), clipW(b), clipW(c)};
+            if (fogClear > 0.0f && frustumCuts < kFrustumCuts && std::min({w[0], w[1], w[2]}) < fogClear && std::max({w[0], w[1], w[2]}) > fogClear)
+            {
+                ++frustumCuts;
+                frustumTri(a, b, c);
+                return;
+            }
             if (!nearCut || (w[0] >= kNear && w[1] >= kNear && w[2] >= kNear))
             {
                 emit(a), emit(b), emit(c);
@@ -12039,6 +12220,12 @@ namespace sotc_native
             // being 0x20; the splash rings drawn after on the surface stay visible.
             if (((full ? static_cast<uint32_t>(full->flags) : word(s + 0x18u)) & 0x2200u) == 0x2200u)
                 state.noDepthWrite = true;
+            // Round W2: the rest of layer 17 (the lake's foam and highlights,
+            // two-texture surfaces) has TEST 0x51401 on the GS: ATST NEVER,
+            // AFAIL FB_ONLY, so no Z. Written natively, the foam's Z hid the
+            // rings round Wander, which lie 2e-5 under the surface.
+            if (layer == 17u && w2WaterOn())
+                state.noDepthWrite = true;
             const bool twoTextures = (full ? full->texMode : word(s + 0x1Cu)) == 2u && !posed && !state.debugColour;
             // SOTC_LOG_HEADER=<hex> (debugging, round 38): that model's surfaces as drawn.
             static const uint32_t logHeader = ps2_diag::env("SOTC_LOG_HEADER") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_LOG_HEADER"), nullptr, 16)) : 0u;
@@ -12150,7 +12337,11 @@ namespace sotc_native
                 std::memcpy(refl.light, mv ? mv : identity4, 16 * sizeof(float));
                 const float tintAlpha = env.tintAlpha;
                 refl.reflectionTint[0] = refl.reflectionTint[1] = refl.reflectionTint[2] = 1.0f;
-                refl.reflectionTint[3] = std::clamp(real(data + 0x3Cu) / 128.0f, 0.0f, 2.0f) * tintAlpha;
+                // The packet unpacks four qwords to VU 0x3f0-0x3f3 from data + 0x10 (V4-32):
+                // 0x3f3 w, an integer (ITOF0), is at + 0x4c. Round W2: + 0x3c is 0x3f2 w,
+                // the material's 128.0 (SOTC_WATER2=0: read as before): the lake's 75 of
+                // 128, so its reflection was 1.7 times as strong as the GS's.
+                refl.reflectionTint[3] = std::clamp(w2WaterOn() ? static_cast<float>(static_cast<int32_t>(word(data + 0x4Cu))) / 128.0f : real(data + 0x3Cu) / 128.0f, 0.0f, 2.0f) * tintAlpha;
                 // reflectionBegin's ripple: the mirror copied to fbp + 0x20 in 32
                 // bands of 8 rows, band i shifted by (sin(2 (12 i + t) x 24 pi / H)
                 // + 1) (0.8 x 8 i / H + 0.2) texels, t = *0x118c030 (+0.1 x the
@@ -12160,7 +12351,9 @@ namespace sotc_native
                 // Round W1: reflectionBegin blurs the mirror at the start of
                 // layer 15 (*0x118c000 levels: 1 down to 128 x 128 and back,
                 // 2 or more down to 64 x 64 and back), before the ripple.
-                refl.mirrorBlur = static_cast<uint8_t>(w1On() ? std::clamp(job.mirrorLevels, 0, 2) : 0);
+                // Round W2: and that blur copies the colour as it is (ABE 0),
+                // and the passes of layers 9 and 15 take the vertex fog.
+                refl.mirrorBlur = static_cast<uint8_t>(w1On() ? std::clamp(job.mirrorLevels, 0, 2) | (w2WaterOn() ? native_renderer::kWater2 : 0) : 0);
                 if (layer14)
                 {
                     refl.mirrorRipple[1] = 0.0f;

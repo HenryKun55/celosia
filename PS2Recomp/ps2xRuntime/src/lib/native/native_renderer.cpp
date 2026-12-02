@@ -2644,6 +2644,18 @@ namespace native_renderer
         }
         if (native_recorder::active())
             native_recorder::front::texture(id, width, height, rgba, levels);
+#if defined(__APPLE__)
+        // SOTC_TEX_DUMP=<dir> (debugging, round W2): every texture as <dir>/<id>.rgba, its levels one after another.
+        static const char *texDump = ps2_diag::env("SOTC_TEX_DUMP");
+        if (texDump)
+            if (FILE *f = std::fopen((std::string(texDump) + "/" + [&] { char n[24]; std::snprintf(n, sizeof(n), "%016llx", static_cast<unsigned long long>(id)); return std::string(n); }() + ".rgba").c_str(), "wb"))
+            {
+                std::fprintf(f, "%u %u\n", width, height);
+                for (uint32_t l = 0, w = width, h = height, at = 0; l < std::max(levels, 1u) && w && h; at += w * h * 4u, w /= 2u, h /= 2u, ++l)
+                    std::fwrite(rgba + at, 1, static_cast<size_t>(w) * h * 4u, f);
+                std::fclose(f);
+            }
+#endif
         if (!backend())
             return;
         if (!tuning().frameTiming())

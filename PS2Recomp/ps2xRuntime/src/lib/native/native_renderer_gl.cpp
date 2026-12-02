@@ -429,8 +429,11 @@ void main()
     vec4 c = uClip[0] * aPos.x + uClip[1] * aPos.y + uClip[2] * aPos.z + uClip[3];
     // Depth from w, near plane at w = 0.1: depth = 1 - 0.1 / w.
     gl_Position = vec4(c.x, c.y, c.w - 0.2, c.w);
-    float fog = uFogB.z > 0.5 ? clamp(uFogB.w + uFogC.x / max(c.w, 1e-3), 0.0, 255.0) / 255.0 : 1.0;
-    vUV = vec4(aUV + uMisc.zw, c.w, fog * c.w);
+    // F x w. Round W2: at a corner nearer than w = uFogB.y (the near plane: the GPU cuts the triangle there) F is not
+    // clamped: F x w = base x w + scale is a straight line through w = 0, so the cut finds F right; taken at w = 1e-3,
+    // as before (uFogB.y -1e30, SOTC_WATER2=0), it ran far under 0 and the triangle went past the fog's colour.
+    float fog = uFogB.z > 0.5 ? (c.w < uFogB.y ? (uFogB.w * c.w + uFogC.x) / 255.0 : clamp(uFogB.w + uFogC.x / max(c.w, 1e-3), 0.0, 255.0) / 255.0 * c.w) : c.w;
+    vUV = vec4(aUV + uMisc.zw, c.w, fog);
     vColor = aColor / 128.0;
     vColor.a *= uMisc.y;
     if (uMisc.x < -0.5) // water (microcode 1): alpha x (0.2 + 0.8 (1 - |n . v|)) in camera space
@@ -486,9 +489,11 @@ void main()
         oColor = c;
         return;
     }
+    // Round W2: the water's passes (layers 9 and 15) are drawn with FGE too (uFogA.w).
+    float waterFog = uFogA.w > 0.5 ? clamp(vUV.w / vUV.z, 0.0, 1.0) : 1.0;
     if (textured > 2.5)
     {
-        oColor = vec4(clamp(texture(uRefraction, screen).rgb * uDebug.rgb, 0.0, 1.0), -uDebug.w);
+        oColor = vec4(mix(uFogColour.rgb, clamp(texture(uRefraction, screen).rgb * uDebug.rgb, 0.0, 1.0), waterFog), -uDebug.w);
         return;
     }
     if (textured > 1.5)
@@ -501,7 +506,7 @@ void main()
             float band = floor(clamp(1.0 - uv.y, 0.0, 0.999) * 32.0);
             uv.x += (sin(2.0 * (12.0 * band + uFogC.y) * 75.39822 / uFogC.z) + 1.0) * (6.4 * band / uFogC.z + 0.2) / 256.0;
         }
-        oColor = vec4(clamp(texture(uReflection, uv).rgb * uDebug.rgb * vColor.rgb, 0.0, 1.0), clamp(vColor.a * -uDebug.w, 0.0, 1.0));
+        oColor = vec4(mix(uFogColour.rgb, clamp(texture(uReflection, uv).rgb * uDebug.rgb * vColor.rgb, 0.0, 1.0), waterFog), clamp(vColor.a * -uDebug.w, 0.0, 1.0));
         return;
     }
     float lod = uFogC.w > 0.0 ? clamp(log2(max(depth, 1e-3)) * uFogC.z + uFogC.y, 0.0, uFogC.w) : 0.0;
@@ -515,7 +520,7 @@ void main()
         return;
     }
     vec3 rgb = clamp(t.rgb * vColor.rgb, 0.0, 1.0);
-    rgb = mix(uFogColour.rgb, rgb, vUV.w / vUV.z);
+    rgb = mix(uFogColour.rgb, rgb, clamp(vUV.w / vUV.z, 0.0, 1.0));
     if (uFogA.w > 0.5)
     {
         float f = clamp((depth - uFogA.x) / uFogA.y, 0.0, 1.0);
@@ -563,7 +568,7 @@ void main()
         discard;
 #endif
     vec3 rgb = clamp(t.rgb * vColor.rgb, 0.0, 1.0);
-    rgb = mix(uFogColour.rgb, rgb, vUV.w / vUV.z);
+    rgb = mix(uFogColour.rgb, rgb, clamp(vUV.w / vUV.z, 0.0, 1.0));
 #if BG
     if (uFogA.w > 0.5)
     {
@@ -634,10 +639,10 @@ void main()
         oColor = vec4(texture(uSrc, vUV).rgb, uA.x);
     else if (uMode == 4) // tint: rgb x uA.rgb, alpha uA.a
         oColor = vec4(clamp(texture(uSrc, vUV).rgb * uA.rgb, 0.0, 1.0), uA.a);
-    else if (uMode == 27) // round W1: a pass of reflectionBegin's mirror blur (TCC 1, ALPHA 0x44 over black): rgb x a, a
+    else if (uMode == 27) // a pass of reflectionBegin's mirror blur (a plain copy: ABE 0; uA.x 1: round W1's rgb x a, wrong)
     {
         vec4 t = texture(uSrc, vUV);
-        oColor = vec4(t.rgb * t.a, t.a);
+        oColor = vec4(t.rgb * (uA.x > 0.5 ? t.a : 1.0), t.a);
     }
     else if (uMode == 13) // plain copy, alpha kept, shifted by uA.xy
         oColor = texture(uSrc, vUV + uA.xy);
@@ -821,8 +826,9 @@ void main(float3 aPos, float3 aNormal, float4 aColor, float2 aUV,
 {
     float4 c = uClip[0] * aPos.x + uClip[1] * aPos.y + uClip[2] * aPos.z + uClip[3];
     oPosition = float4(c.x, c.y, c.w - 0.2, c.w);
-    float fog = uFogB.z > 0.5 ? clamp(uFogB.w + uFogC.x / max(c.w, 1e-3), 0.0, 255.0) / 255.0 : 1.0;
-    vUV = float4(aUV + uMisc.zw, c.w, fog * c.w);
+    // F x w (see the GLSL one: round W2's corners behind the near plane).
+    float fog = uFogB.z > 0.5 ? (c.w < uFogB.y ? (uFogB.w * c.w + uFogC.x) / 255.0 : clamp(uFogB.w + uFogC.x / max(c.w, 1e-3), 0.0, 255.0) / 255.0 * c.w) : c.w;
+    vUV = float4(aUV + uMisc.zw, c.w, fog);
     vColor = aColor / 128.0;
     vColor.a *= uMisc.y;
     if (uMisc.x < -0.5) // water (microcode 1): alpha x (0.2 + 0.8 (1 - |n . v|)) in camera space
@@ -864,8 +870,10 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
             discard;
         return c;
     }
+    // Round W2: the water's passes' fog (see the GLSL one).
+    float waterFog = uFogA.w > 0.5 ? saturate(vUV.w / vUV.z) : 1.0;
     if (textured > 2.5)
-        return float4(saturate(tex2D(uRefraction, screen).rgb * uDebug.rgb), -uDebug.w);
+        return float4(lerp(uFogColour.rgb, saturate(tex2D(uRefraction, screen).rgb * uDebug.rgb), waterFog), -uDebug.w);
     if (textured > 1.5) // TEX0 TCC 0: the mirror's alpha is not read; reflectionBegin's ripple
     {
         float2 uv = screen;
@@ -874,7 +882,7 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
             float band = floor(clamp(1.0 - uv.y, 0.0, 0.999) * 32.0);
             uv.x += (sin(2.0 * (12.0 * band + uFogC.y) * 75.39822 / uFogC.z) + 1.0) * (6.4 * band / uFogC.z + 0.2) / 256.0;
         }
-        return float4(saturate(tex2D(uReflection, uv).rgb * uDebug.rgb * vColor.rgb), saturate(vColor.a * -uDebug.w));
+        return float4(lerp(uFogColour.rgb, saturate(tex2D(uReflection, uv).rgb * uDebug.rgb * vColor.rgb), waterFog), saturate(vColor.a * -uDebug.w));
     }
     float lod = uFogC.w > 0.0 ? clamp(log2(max(depth, 1e-3)) * uFogC.z + uFogC.y, 0.0, uFogC.w) : 0.0;
     float4 t = textured > 0.5 ? tex2Dlod(uTex, float4(vUV.xy, 0.0, lod)) : float4(0.50196, 0.50196, 0.50196, 1.0); // untextured: the vertex colour as is (255 = white)
@@ -884,7 +892,7 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
     if (uDebug.w > 0.0)
         return float4(uDebug.rgb, uDebug.w > 1.5 ? alpha : 1.0); // w 2: SOTC_GL_DYN_TINT (the draw's own alpha)
     float3 rgb = saturate(t.rgb * vColor.rgb);
-    rgb = lerp(uFogColour.rgb, rgb, vUV.w / vUV.z);
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
     if (uFogA.w > 0.5)
     {
         float f = saturate((depth - uFogA.x) / uFogA.y);
@@ -956,7 +964,7 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
         discard;
 #endif
     float3 rgb = saturate(t.rgb * vColor.rgb);
-    rgb = lerp(uFogColour.rgb, rgb, vUV.w / vUV.z);
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
 #if BG
     if (uFogA.w > 0.5)
     {
@@ -1284,21 +1292,34 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     float4 g2 = saturate(float4(tex2D(uSrc2, uv).rgb * uB.rgb, tex2D(uSrc2, uv).a * uB.a));
     return float4(g2.rgb * g2.a + g1.rgb * (g1.a * (1.0 - g2.a)), 1.0 - (1.0 - g1.a) * (1.0 - g2.a));
 #elif MODE == 27
-    // Round W1: reflectionBegin's shrink passes of the mirror (spriteTexFast
-    // copies, TEX0 TCC 1, ALPHA 0x44 over the black clear: each pass rgb x a,
-    // alpha a), the four bilinear reads at the source texels' corners being
-    // the first pass's 2 x 2 boxes. uA.x 2: two passes (256 -> 64: the mean of
-    // the four rgb x a, times the mean a), 1: one (256 -> 128).
+    // reflectionBegin's shrink passes of the mirror (spriteTexFast copies with
+    // ABE 0: the colour as it is), the four bilinear reads at the source
+    // texels' corners being the first pass's 2 x 2 boxes (256 -> 64 in one, or
+    // 256 -> 128). uA.y 1: round W1's picture (SOTC_WATER2=0), each pass rgb x
+    // a (uA.x 2: two passes, 1: one): the sky, whose alpha in the mirror is
+    // low, came out black and the walls pale.
     float4 t0 = tex2D(uSrc, uv - uSize.xy), t1 = tex2D(uSrc, uv + float2(uSize.x, -uSize.y)), t2 = tex2D(uSrc, uv + float2(-uSize.x, uSize.y)), t3 = tex2D(uSrc, uv + uSize.xy);
-    float m = (t0.a + t1.a + t2.a + t3.a) * 0.25;
-    if (uA.x > 1.5)
-        return float4((t0.rgb * t0.a + t1.rgb * t1.a + t2.rgb * t2.a + t3.rgb * t3.a) * 0.25 * m, m);
-    return float4((t0.rgb + t1.rgb + t2.rgb + t3.rgb) * 0.25 * m, m);
+    float4 mean = (t0 + t1 + t2 + t3) * 0.25;
+    float3 twice = (t0.rgb * t0.a + t1.rgb * t1.a + t2.rgb * t2.a + t3.rgb * t3.a) * 0.25;
+    float3 old = (uA.x > 1.5 ? twice : mean.rgb) * mean.a;
+    return float4(uA.y > 0.5 ? old : mean.rgb, mean.a);
 #elif MODE == 28
-    // Round W1: the mirror blur's stretch back (the GS's 64 -> 128 -> 256: two
-    // passes, rgb x a each; uA.x 2) or 128 -> 256 (one; uA.x 1), as one bilinear read.
-    float4 t = tex2D(uSrc, uv);
-    return float4(t.rgb * (uA.x > 1.5 ? t.a * t.a : t.a), t.a);
+    // The mirror blur's stretch back, 64 -> 128 -> 256 as the GS's two
+    // bilinear copies in one pass: the four texels of the 128 x 128 image
+    // around the pixel, each a bilinear read of the 64 x 64 one (of a 128 x 128
+    // source: the plain bilinear read). uA.y 1: round W1's rgb x a a pass.
+    // No branches: libshacccg did not come back from a version with `if`s.
+    float2 p = uv * 128.0 - 0.5;
+    float2 f = frac(p);
+    float2 lo = (p - f + 0.5) * 0.0078125;
+    float2 hi = lo + 0.0078125;
+    float4 c00 = tex2D(uSrc, lo);
+    float4 c10 = tex2D(uSrc, float2(hi.x, lo.y));
+    float4 c01 = tex2D(uSrc, float2(lo.x, hi.y));
+    float4 c11 = tex2D(uSrc, hi);
+    float4 t = lerp(lerp(c00, c10, f.x), lerp(c01, c11, f.x), f.y);
+    float k = uA.x > 1.5 ? t.a * t.a : t.a;
+    return float4(t.rgb * (uA.y > 0.5 ? k : 1.0), t.a);
 #else
     return float4(tex2D(uSrc, uv).rgb * uB.rgb * uB.a, 1.0);
 #endif
@@ -1572,6 +1593,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // blurred image (the mirror's size), made at their first use.
         Target mirrorHalf, mirrorQuarter, mirrorBlurred;
         const Target *mirrorRead15 = nullptr; // what layer 15 reads this frame (nullptr: the mirror as drawn)
+        bool water1Frame = false;             // round W2: this frame's water is round W1's (SOTC_WATER2=0 / _AB)
         GLuint boundMirror = 0;               // unit 2's texture in the pass being drawn
         // Round 88 ([r88] line with [shadow]): draws / vertices drawn with
         // blending off (glOpaque88); Normal-blend draws without discard that
@@ -1637,7 +1659,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Tuning midFrameRedraw: the picture up to a mid-frame effect's layer
         // drawn again into a target of its own (one per effect), and the
         // heat haze's 256 x 256 copy apart from the water's.
-        Target prefix[3], hazeSmall;
+        Target prefix[3], hazeSmall, hazeSmall2;
         Target shownFrame[2]; // what the host shows, alternately (the GPU draws later: never the target being drawn)
         int shownIndex = 0;
         // Round 73 (Tuning glFewScenes, the Vita): a second picture, drawn in
@@ -2687,6 +2709,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         native_renderer::GlowComposite glow;
         native_renderer::DepthOfField dof;
         bool hold = false; // holdFrame: uploads only, not drawn or shown
+        uint32_t stageOrder = ~0u; // SOTC_BLOOM_DUMP's per-layer pictures
 
         std::mutex outputMutex;
         std::vector<uint8_t> output;
@@ -3610,7 +3633,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glClearStencil(0);
                 uint32_t made = 0;
                 for (Target *t : {&color, &background, &snapshot, &shadowMask, &previous, &shownFrame[0], &shownFrame[1], &glowLayer, &glowSmall[0], &glowSmall[1],
-                                  &glowSmall[2], &glowSmall[3], &backgroundSmall, &reflection, &refraction, &hazeSmall, &refractionHalf, &bloomTex[0], &bloomTex[1],
+                                  &glowSmall[2], &glowSmall[3], &backgroundSmall, &reflection, &refraction, &hazeSmall, &hazeSmall2, &refractionHalf, &bloomTex[0], &bloomTex[1],
                                   &bloomTex[2], &colorPlain, &colorAlt, &colorAltPlain, &glowLayerAlt, &fxAtlas[0], &fxAtlas[1], &bloomAtlas, &mirrorHalf,
                                   &mirrorQuarter, &mirrorBlurred})
                     if (t->fbo)
@@ -6047,6 +6070,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // What the water (textured 3) and the heat haze (4) read when the
         // mid-frame redraw made them their own copies (0: the usual sources).
         GLuint waterSource = 0, hazeSourceTexture = 0;
+        GLuint hazeExtraTexture = 0; // round W2: and what the second layer with a copy reads
+        uint32_t hazeExtraOrder = 0;
         uint32_t softOrder = 0;
         float softAmount = 0.0f;
         if (!hardShadows)
@@ -6254,6 +6279,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 if (d.state.order < fromOrder || d.state.order >= toOrder)
                     continue;
+#if !defined(PS2X_NATIVE_VITA)
+                if (&target == &color && !mirror && !backgroundOnly && d.state.order != stageOrder) // SOTC_BLOOM_DUMP: the picture before each layer
+                {
+                    stageOrder = d.state.order;
+                    bloomStage(("L" + std::to_string(stageOrder)).c_str(), color);
+                }
+#endif
                 // Round 65e: layer 1 drawn into the picture (no zFog this
                 // frame): after it, bgEnd sets the PS2's Z to 1 over the whole
                 // frame (a Z-only sprite), so the sky and the far scenery are
@@ -6385,7 +6417,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     fogThis = false;
                     ++r98Stats.noFog;
                 }
-                const float fogA[4] = {fog.start, fog.width, static_cast<float>(fog.steps), fogThis ? 1.0f : 0.0f};
+                float fogA[4] = {fog.start, fog.width, static_cast<float>(fog.steps), fogThis ? 1.0f : 0.0f};
+                if (textured == 2 || textured == 3) // round W2: the water's own fog (the full program reads no zFog there)
+                {
+                    fogA[0] = fogA[1] = fogA[2] = 0.0f;
+                    fogA[3] = vertexFog && (d.state.mirrorBlur & native_renderer::kWater2) ? 1.0f : 0.0f;
+                }
                 // The program: a lean one for the plain world draws (only the
                 // samplers they read; without the cut-out when no pixel can be
                 // cut), the full one for the rest.
@@ -6720,7 +6757,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     const native_renderer::Tuning &t = native_renderer::tuning();
                     const int source = static_cast<int>((textured == 4 ? t.hazeSource : t.waterSource) + 0.5f);
-                    const GLuint redrawn = textured == 4 ? hazeSourceTexture : waterSource;
+                    const GLuint redrawn = textured != 4 ? waterSource : hazeExtraTexture && d.state.order == hazeExtraOrder ? hazeExtraTexture : hazeSourceTexture;
                     bindTexture(3, redrawn && source != 2 ? redrawn : (source == 2 ? (previousTexture ? previousTexture : previous.texture) : (source == 1 ? snapshot.texture : refraction.texture)));
                 }
                 if (textured == 1)
@@ -6783,7 +6820,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
                 const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
-                const float fogB[4] = {static_cast<float>(w), static_cast<float>(h), vertexFog ? 1.0f : 0.0f, fog.base};
+                const float fogB[4] = {static_cast<float>(w), fog.behind, vertexFog ? 1.0f : 0.0f, fog.base};
                 // The mirror's ripple (t, H) where a reflection reads no mip level.
                 const float fogC[4] = {fog.scale, d.state.reflectionSample ? d.state.mirrorRipple[0] : d.state.lodK,
                                        d.state.reflectionSample ? d.state.mirrorRipple[1] : d.state.lodScale, d.state.reflectionSample ? 0.0f : d.state.maxLod};
@@ -7109,9 +7146,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         if (haveMirror && mirrorBlurOn())
         {
             int levels = 0;
+            bool w1Alpha = false; // SOTC_WATER2=0: round W1's rgb x a in each pass
             for (const Draw &d : draws)
                 if (d.state.reflectionSample && d.state.order >= 15u)
-                    levels = std::max(levels, static_cast<int>(d.state.mirrorBlur));
+                {
+                    levels = std::max(levels, static_cast<int>(d.state.mirrorBlur & 3u));
+                    w1Alpha = !(d.state.mirrorBlur & native_renderer::kWater2);
+                }
+            water1Frame = w1Alpha;
             if (levels > 0)
             {
                 if (!mirrorHalf.texture)
@@ -7126,11 +7168,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     // Two scenes, not four: the shrink steps' boxes (256 -> 128
                     // -> 64: an exact 4 x 4 box; one step: 2 x 2) as the mean of
                     // four bilinear reads (the region program of fx94's water
-                    // copy, mode 25), then one bilinear stretch back (the GS
-                    // stretches 64 -> 128 -> 256: a hair smoother).
+                    // copy, mode 25), then the two stretches back (64 -> 128
+                    // -> 256) in one pass.
                     Target &small = levels >= 2 ? mirrorQuarter : mirrorHalf;
                     const float k = (levels >= 2 ? 1.0f : 0.5f) / 256.0f;
-                    const float size[4] = {k, k, 0, 0}, passes[4] = {levels >= 2 ? 2.0f : 1.0f, 0, 0, 0};
+                    const float size[4] = {k, k, 0, 0}, passes[4] = {levels >= 2 ? 2.0f : 1.0f, w1Alpha ? 1.0f : 0.0f, 0, 0};
                     bindTexture(0, mirrorTarget->texture);
                     quadRegion(small, whole(small), 27, QuadBlend::None, passes, nullptr, nullptr, nullptr, size);
                     bindTexture(0, small.texture);
@@ -7139,11 +7181,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 else
 #endif
                 {
-                    // The GS's passes one by one: rgb x a each (mode 27).
+                    // The GS's passes one by one (mode 27).
+                    const float mul[4] = {w1Alpha ? 1.0f : 0.0f, 0, 0, 0};
                     const auto pass27 = [&](const Target &from, Target &to)
                     {
                         bindTexture(0, from.texture);
-                        quad(to, 27, QuadBlend::None);
+                        quad(to, 27, QuadBlend::None, mul);
                     };
                     pass27(*mirrorTarget, mirrorHalf);
                     if (levels >= 2)
@@ -7349,6 +7392,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // redraw, which smeared there). `hazeHere`: the heat haze's copy at
         // the same layer made from the same picture first. False: not done
         // (the depth could not be shared).
+        // Round W2: the screen copy that 0x10f37c8 (layer 23) and refractionEnd (layer 19, the camera under water) read
+        // is one 512 x 448 -> 256 x 256 copy on the GS; only the water's (layer 9) goes through 128 x 128. Blurred, the
+        // view from under the lake was a smear (SOTC_WATER2=0: as before).
+        const bool plainHaze = fog.behind > 0.0f;
         auto doBlurApart = [&](const native_renderer::ScreenBlur &b, bool hazeHere) -> bool
         {
             if (!blurOut.texture)
@@ -7365,7 +7412,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const int hazeFrom = static_cast<int>(t.hazeSource + 0.5f);
                 if (hazeFrom == 0)
                 {
-                    blurCopy(color, hazeSmall); // the PS2's 256 x 256, blurred once through 128 x 128
+                    if (plainHaze)
+                        copy(color, hazeSmall); // the PS2's 256 x 256
+                    else
+                        blurCopy(color, hazeSmall); // (and once through 128 x 128, as the water's: before round W2)
                     hazeSourceTexture = hazeSmall.texture;
                 }
                 else
@@ -7950,7 +8000,25 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (d.state.screenCopy && !screenCopyOrder)
                 screenCopyOrder = d.state.order;
         }
-        auto doRefraction = [&]
+        // Round W2: with the camera under water two layers read a copy of the
+        // picture so far: refractionEnd's waves over the whole screen (19) and
+        // 0x10f37c8 (23). The GS copies it for each. One copy was made, at the
+        // layer recorded first (23), so the waves laid the last frame's over
+        // the picture at 96 / 128: the view from above the water stayed on
+        // screen for frames after the camera went under, and everything below
+        // it dragged a trail. extraCopyOrder: the second layer (the one of the
+        // screen blur, whose copy may be shared, stays screenCopyOrder).
+        uint32_t extraCopyOrder = 0;
+        if (plainHaze && screenCopyOrder)
+            for (const Draw &d : draws)
+                if (d.state.screenCopy && d.state.order != screenCopyOrder)
+                {
+                    extraCopyOrder = d.state.order;
+                    if (!blurs.empty() && extraCopyOrder == blurs[0].order)
+                        std::swap(screenCopyOrder, extraCopyOrder);
+                    break;
+                }
+        auto doRefraction = [&](bool hazeOnly = false) // hazeOnly: not the water's (layer 9)
         {
             // The copies the chosen sources need (Tuning hazeSource / waterSource).
             const native_renderer::Tuning &t = native_renderer::tuning();
@@ -7982,6 +8050,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
 #endif
             }
+            else if ((haze == 0 || water == 0) && !maskPending && hazeOnly && plainHaze)
+                copy(direct ? color : snapshot, refraction);
             else if ((haze == 0 || water == 0) && !maskPending)
                 blurCopy(direct ? color : snapshot, refraction);
             else if (haze == 0 || water == 0)
@@ -8003,6 +8073,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 pendingResolve = [&] { resolveMask(color); };
                 ++shadowStats.maskFused;
             }
+#endif
+#if !defined(PS2X_NATIVE_VITA)
+            bloomStage(hazeOnly ? "hazeCopy" : "waterCopy", refraction); // (SOTC_BLOOM_DUMP)
 #endif
             // Each draw binds its source (textured 3 / 4 in pass).
         };
@@ -8403,6 +8476,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             events.push_back({9u, -4});
         if (screenCopyOrder)
             events.push_back({screenCopyOrder, -4});
+        if (extraCopyOrder)
+            events.push_back({extraCopyOrder, -4});
 #if defined(PS2X_NATIVE_VITA)
         // The Vita: the glow layer shares the picture's depth through our
         // vitaGL's vglFramebufferShareDepth (round 19; before, layer 8 was
@@ -8526,7 +8601,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             {
                 const bool water = ev.blur == -4 && haveRefraction && ev.order == 9u && waterFrom != 2;
                 const bool haze = ev.blur == -4 && screenCopyOrder && ev.order == screenCopyOrder && hazeFrom != 2 && !hazeWithBlur;
-                if (!((ev.blur >= 0 && !blurApart) || water || haze))
+                const bool hazeExtra = ev.blur == -4 && extraCopyOrder && ev.order == extraCopyOrder && hazeFrom != 2;
+                if (!((ev.blur >= 0 && !blurApart) || water || haze || hazeExtra))
                     continue;
                 // Effects at the same layer read the same picture (the draws
                 // before that layer): drawn again once for all of them
@@ -8561,8 +8637,22 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (haze)
                 {
                     if (hazeFrom == 0)
-                        small(hazeSmall);
+                        if (plainHaze)
+                            copy(pre, hazeSmall);
+                        else
+                            small(hazeSmall);
                     hazeSourceTexture = hazeFrom == 0 ? hazeSmall.texture : pre.texture;
+                }
+                if (hazeExtra)
+                {
+                    if (hazeFrom == 0)
+                    {
+                        if (!hazeSmall2.texture)
+                            makeTarget(hazeSmall2, 256, 256, false);
+                        copy(pre, hazeSmall2);
+                    }
+                    hazeExtraTexture = hazeFrom == 0 ? hazeSmall2.texture : pre.texture;
+                    hazeExtraOrder = extraCopyOrder;
                 }
             }
         }
@@ -8650,7 +8740,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             else if (ev.blur == -5)
                 doDof();
             else if (ev.blur == -4)
-                doRefraction();
+                doRefraction(!(haveRefraction && ev.order == 9u));
             else if (ev.blur == -3)
                 doShadow();
             else if (ev.blur == -2)
@@ -8665,7 +8755,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (!doBlurApart(blurs[static_cast<size_t>(ev.blur)], hazeWithBlur))
                 {
                     if (hazeWithBlur && !hazeDone) // (the depth could not be shared: the copies as the console made them)
-                        doRefraction();
+                        doRefraction(true);
                     doBlur(blurs[static_cast<size_t>(ev.blur)], nullptr);
                 }
                 hazeDone = true;
@@ -8700,13 +8790,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 quad(color, 0, QuadBlend::None);
             }
         }
-        // SOTC_WATER_AB_MARK=1 (debugging, round W1, with SOTC_WATER_AB): a frame
-        // whose water read the mirror unblurred (the fix off) gets a magenta
+        // SOTC_WATER_AB_MARK=1 (debugging, round W1, with SOTC_WATER_AB, or round
+        // W2's SOTC_WATER2_AB): a frame with the older picture gets a magenta
         // 16 x 16 square at its top-left corner, for window shots of one run
         // sorted into old / new frames.
         {
             static const bool abMark = ps2_diag::env("SOTC_WATER_AB_MARK") != nullptr;
-            if (abMark && haveMirror && mirrorRead && !mirrorRead15)
+            if (abMark && haveMirror && mirrorRead && (!mirrorRead15 || water1Frame))
             {
                 static GLuint markTexture = 0;
                 if (!markTexture)
