@@ -16,11 +16,6 @@
 #include <psp2/kernel/processmgr.h>
 #endif
 
-// The comparison with the code before this round: compiled out by default (tools: docs/decomp_cw1.md section 4).
-#ifndef PS2X_CW1_CHECK
-#define PS2X_CW1_CHECK 0
-#endif
-
 extern "C" uint8_t *g_ps2gmRdram;
 
 namespace cw1
@@ -483,23 +478,20 @@ namespace cw1
             uint32_t address;
             Code code;
             int timer;
-            Code before;
         };
-        Entry g_entries[] = {
-            {0x01124C88u, fillEntry, 0, nullptr},           {0x01116958u, objectEntry, 0, nullptr},
-            {0x01125CC0u, clipEntry<true>, 1, nullptr},     {0x01125DC8u, clipEntry<false>, 1, nullptr},
-            {0x01125F90u, keepEntry, 2, nullptr},           {0x0111EF10u, slideFilteredEntry, 3, nullptr},
-            {0x01129988u, sweepEntry<true, true>, 2, nullptr}, {0x0111C078u, sweepEntry<true, false>, 2, nullptr},
-            {0x0111C810u, sweepEntry<false, true>, 2, nullptr}, {0x01129FA8u, emptyEntry, 0, nullptr},
-            {0x01126C10u, slideAll, 3, nullptr},
+        constexpr Entry g_entries[] = {
+            {0x01124C88u, fillEntry, 0},           {0x01116958u, objectEntry, 0},
+            {0x01125CC0u, clipEntry<true>, 1},     {0x01125DC8u, clipEntry<false>, 1},
+            {0x01125F90u, keepEntry, 2},           {0x0111EF10u, slideFilteredEntry, 3},
+            {0x01129988u, sweepEntry<true, true>, 2}, {0x0111C078u, sweepEntry<true, false>, 2},
+            {0x0111C810u, sweepEntry<false, true>, 2}, {0x01129FA8u, emptyEntry, 0},
+            {0x01126C10u, slideAll, 3},
         };
         constexpr int kEntries = static_cast<int>(sizeof g_entries / sizeof g_entries[0]);
-        bool g_on = true;
 
-        // SOTC_CW1_LOG=<frames>: each entry's calls and time a frame, this round's code or the one before.
+        // SOTC_CW1_LOG=<frames>: each entry's calls and time a frame.
         uint32_t g_logEvery = 0;
         uint64_t g_logAt = 0;
-        int g_depth = 0;
         void logTick()
         {
             const uint64_t f = sotc_decomp::g_gameFrame;
@@ -511,7 +503,7 @@ namespace cw1
             {
                 static const char *const names[4] = {"fill", "clip", "keep", "slide"};
                 double all = 0.0;
-                std::fprintf(stderr, "[cw1] frame %llu %s:", static_cast<unsigned long long>(f), g_on ? "on" : "off");
+                std::fprintf(stderr, "[cw1] frame %llu:", static_cast<unsigned long long>(f));
                 for (int i = 0; i < 4; ++i)
                 {
                     const double us = static_cast<double>(g_stats.us[i] - last.us[i]) / n, calls = static_cast<double>(g_stats.calls[i] - last.calls[i]) / n;
@@ -530,337 +522,17 @@ namespace cw1
         void timed(uint8_t *ram_, R5900Context *c, PS2Runtime *runtime)
         {
             const Entry &e = g_entries[I];
-            const Code code = g_on ? e.code : e.before;
-            if (g_depth != 0) // (the old keep pass calls the others through the table)
-                return code(ram_, c, runtime);
             logTick();
-            ++g_depth;
             const uint64_t t0 = now();
-            code(ram_, c, runtime);
+            e.code(ram_, c, runtime);
             g_stats.us[e.timer] += now() - t0;
             ++g_stats.calls[e.timer];
-            --g_depth;
         }
         template <int... I>
         void timers(PS2Runtime &runtime, std::integer_sequence<int, I...>)
         {
             (runtime.registerFunction(g_entries[I].address, timed<I>), ...);
         }
-
-#if PS2X_CW1_CHECK
-        // ---- the comparison: each call by this round's code, put back, then by the code before it (the game goes on from it) ----
-        struct Compared
-        {
-            uint64_t calls, same, verdict, surface, points, far;
-            double largest;
-        };
-        Compared g_cmp[11];
-        uint64_t g_printed = 0;
-        const char *const kNames[11] = {"fill", "object", "clipCB", "clip", "keep", "slide", "keepOne", "face", "edges", "empty", ""};
-        struct Answer
-        {
-            uint32_t v0 = 0u;
-            uint32_t ids[2 * 512];
-            int n = 0;
-            coll::Vec4 point{}, plane{};
-            coll::SurfaceId id{};
-        };
-        void readAnswer(int i, uint32_t v0, uint32_t a0, uint32_t a1, int32_t from, Answer &r)
-        {
-            r.v0 = v0;
-            if (i <= 1)
-            {
-                const coll::Finder &f = *in<const coll::Finder>(a0);
-                int32_t n = f.count < f.capacity ? f.count : f.capacity;
-                n = n > 512 ? 512 : n;
-                r.n = 0;
-                for (int32_t k = from; k < n; ++k)
-                    std::memcpy(r.ids + 2 * r.n++, in<const uint8_t>(f.ids + static_cast<uint32_t>(k) * 8u), 8);
-                r.v0 = static_cast<uint32_t>(f.count);
-            }
-            else if (i <= 3 || i >= 6)
-            {
-                const coll::Hit &h = *in<const coll::Hit>(a0);
-                r.point = h.point;
-                r.id = h.id;
-                if (i >= 6)
-                    r.plane = *in<const coll::Vec4>(a1);
-            }
-            else
-            {
-                r.point = *in<const coll::Vec4>(a0);
-                r.plane = *in<const coll::Vec4>(a0 + 0x10u);
-                r.id = *in<const coll::SurfaceId>(a0 + 0x20u);
-            }
-        }
-        template <int I>
-        void compared(uint8_t *ram_, R5900Context *c, PS2Runtime *runtime)
-        {
-            const Entry &e = g_entries[I];
-            if (g_depth != 0)
-                return e.before(ram_, c, runtime);
-            ++g_depth;
-            const uint32_t a0 = GPR_U32(c, 4), a1 = GPR_U32(c, 5);
-            if (I >= 9)
-            {
-                e.before(ram_, c, runtime);
-                --g_depth;
-                return;
-            }
-            const int32_t from = I == 1 ? in<const coll::Finder>(a0)->count : 0;
-            static Answer mine, its;
-            static R5900Context kept;
-            static uint8_t scratch[0x400], hit[0x50], plane[16];
-            kept = *c;
-            const uint32_t sp = GPR_U32(c, 29);
-            std::memcpy(scratch, in<const uint8_t>(sp - 0x400u), sizeof scratch);
-            if (I > 1)
-                std::memcpy(hit, in<const uint8_t>(a0), I == 4 || I == 5 ? 0x28u : 0x50u);
-            if (I >= 6)
-                std::memcpy(plane, in<const uint8_t>(a1), 16);
-            if (I == 5)
-                SET_GPR_U32(c, 10, 0u); // (no word to the caller)
-            e.code(ram_, c, runtime);
-            readAnswer(I, GPR_U32(c, 2), a0, a1, from, mine);
-            if (I == 1) // taken out again
-            {
-                coll::Finder &f = *in<coll::Finder>(a0);
-                for (int32_t k = from; k < f.count && k < f.capacity; ++k)
-                {
-                    coll::u32 *l = in<coll::u32>(f.links + static_cast<uint32_t>(k) * 12u);
-                    if (l[1] != 0u)
-                        *in<coll::u32>(l[1]) = l[0];
-                    if (l[0] != 0u)
-                        in<coll::u32>(l[0])[1] = l[1];
-                }
-                f.count = from;
-            }
-            if (I > 1)
-                std::memcpy(in<uint8_t>(a0), hit, I == 4 || I == 5 ? 0x28u : 0x50u);
-            if (I >= 6)
-                std::memcpy(in<uint8_t>(a1), plane, 16);
-            std::memcpy(in<uint8_t>(sp - 0x400u), scratch, sizeof scratch);
-            *c = kept;
-            e.before(ram_, c, runtime);
-            readAnswer(I, GPR_U32(c, 2), a0, a1, from, its);
-            Compared &r = g_cmp[I];
-            ++r.calls;
-            const char *what = nullptr;
-            double off = 0.0;
-            if (I <= 1)
-            {
-                if (mine.v0 != its.v0 || mine.n != its.n)
-                {
-                    ++r.verdict;
-                    what = "count";
-                }
-                else if (std::memcmp(mine.ids, its.ids, static_cast<size_t>(mine.n) * 8u) != 0)
-                {
-                    ++r.surface;
-                    what = "ids";
-                }
-            }
-            else if ((mine.v0 != 0u) != (its.v0 != 0u) || (I >= 6 && mine.v0 != its.v0))
-            {
-                ++r.verdict;
-                what = "verdict";
-            }
-            else if (its.v0 == 1u || (I < 6 && its.v0 != 0u))
-            {
-                const double dx = mine.point.x - its.point.x, dy = mine.point.y - its.point.y, dz = mine.point.z - its.point.z;
-                off = std::sqrt(dx * dx + dy * dy + dz * dz);
-                ++r.points;
-                if (off > r.largest)
-                    r.largest = off;
-                if (mine.id.object != its.id.object || mine.id.word != its.id.word)
-                {
-                    ++r.surface;
-                    what = "surface";
-                }
-                if (off > 0.002)
-                {
-                    ++r.far;
-                    what = "point";
-                }
-            }
-            if (what == nullptr)
-                ++r.same;
-            else if (g_printed < 200u)
-            {
-                ++g_printed;
-                if (I <= 1)
-                {
-                    std::fprintf(stderr, "[cw1chk] frame %llu %s %s: %d (%u) was %d (%u), at %.2f %.2f %.2f;", static_cast<unsigned long long>(sotc_decomp::g_gameFrame), kNames[I],
-                                 what, mine.n, mine.v0, its.n, its.v0, static_cast<double>(vec(GPR_U32(&kept, 6)).x), static_cast<double>(vec(GPR_U32(&kept, 6)).y),
-                                 static_cast<double>(vec(GPR_U32(&kept, 6)).z));
-                    for (int side = 0; side < 2; ++side)
-                    {
-                        const Answer &x = side ? its : mine, &y = side ? mine : its;
-                        int shown = 0;
-                        for (int k = 0; k < x.n && shown < 6; ++k)
-                        {
-                            bool there = false;
-                            for (int j = 0; j < y.n && !there; ++j)
-                                there = y.ids[2 * j] == x.ids[2 * k] && y.ids[2 * j + 1] == x.ids[2 * k + 1];
-                            if (!there)
-                            {
-                                std::fprintf(stderr, " %s %08x:%08x", side ? "lost" : "new", static_cast<unsigned>(x.ids[2 * k]), static_cast<unsigned>(x.ids[2 * k + 1]));
-                                ++shown;
-                            }
-                        }
-                    }
-                    std::fprintf(stderr, "\n");
-                }
-                else
-                    std::fprintf(stderr, "[cw1chk] frame %llu %s %s ra %08x: v0 %u was %u, %08x:%08x was %08x:%08x, off %.5f, at %.3f %.3f %.3f was %.3f %.3f %.3f\n",
-                                 static_cast<unsigned long long>(sotc_decomp::g_gameFrame), kNames[I], what, static_cast<unsigned>(GPR_U32(&kept, 31)), static_cast<unsigned>(mine.v0),
-                                 static_cast<unsigned>(its.v0), static_cast<unsigned>(mine.id.object), static_cast<unsigned>(mine.id.word), static_cast<unsigned>(its.id.object),
-                                 static_cast<unsigned>(its.id.word), off, static_cast<double>(mine.point.x), static_cast<double>(mine.point.y), static_cast<double>(mine.point.z),
-                                 static_cast<double>(its.point.x), static_cast<double>(its.point.y), static_cast<double>(its.point.z));
-            }
-            static uint64_t shownAt = 0;
-            if (sotc_decomp::g_gameFrame >= shownAt + 600u)
-            {
-                shownAt = sotc_decomp::g_gameFrame;
-                for (int i = 0; i < 11; ++i)
-                    if (g_cmp[i].calls)
-                        std::fprintf(stderr, "[cw1sum] frame %llu %s: calls %llu same %llu verdict %llu surface %llu points %llu over 2 mm %llu largest %.5f\n",
-                                     static_cast<unsigned long long>(shownAt), kNames[i], static_cast<unsigned long long>(g_cmp[i].calls), static_cast<unsigned long long>(g_cmp[i].same),
-                                     static_cast<unsigned long long>(g_cmp[i].verdict), static_cast<unsigned long long>(g_cmp[i].surface),
-                                     static_cast<unsigned long long>(g_cmp[i].points), static_cast<unsigned long long>(g_cmp[i].far), g_cmp[i].largest);
-            }
-            --g_depth;
-        }
-        template <int... I>
-        void comparers(PS2Runtime &runtime, std::integer_sequence<int, I...>)
-        {
-            (runtime.registerFunction(g_entries[I].address, compared<I>), ...);
-        }
-        // The walkers' wrappers (lifted functions elsewhere): the results they leave, as raw words.
-        Entry g_wrappers[] = {{0x010D43E8u, groundFill, 0, nullptr}, {0x010DC7C0u, landing, 1, nullptr}, {0x010DC990u, waterStatus, 1, nullptr},
-                              {0x01126E30u, slideFiltered, 3, nullptr}, {0x01126C10u, slideAll, 3, nullptr}};
-        template <int I>
-        void comparedWrapper(uint8_t *ram_, R5900Context *c, PS2Runtime *runtime)
-        {
-            const Entry &e = g_wrappers[I];
-            if (g_depth != 0)
-                return e.before(ram_, c, runtime);
-            ++g_depth;
-            static const char *const names[5] = {"groundFill", "landing", "waterStatus", "slideFiltered", "slideAll"};
-            static uint64_t calls[5], differ[5], corners[5];
-            static double largest[5];
-            static R5900Context kept;
-            static uint8_t scratch[0x800];
-            static uint32_t out[2][1100];
-            kept = *c;
-            const uint32_t sp = GPR_U32(c, 29), a0 = GPR_U32(c, 4), a1 = GPR_U32(c, 5);
-            std::memcpy(scratch, in<const uint8_t>(sp - 0x800u), sizeof scratch);
-            // the words each leaves: [0] a verdict, then exact ones, then floats from `floats` on
-            uint32_t was[0x20];
-            const uint32_t place[5] = {0u, a0, a0 + 0x10C0u, a0, a0};
-            if (I == 1)
-                std::memcpy(was, in<const uint8_t>(a0), 0x50);
-            if (I == 2)
-            {
-                std::memcpy(was, in<const uint8_t>(place[2]), 0x10);
-                std::memcpy(was + 4, in<const uint8_t>(a1), 0x10);
-                was[8] = *in<const uint8_t>(a0 + 0x362u);
-            }
-            if (I >= 3)
-                std::memcpy(was, in<const uint8_t>(a0), 0x78);
-            int n[2], floats[2];
-            for (int side = 0; side < 2; ++side)
-            {
-                (side == 0 ? e.code : e.before)(ram_, c, runtime);
-                uint32_t *o = out[side];
-                n[side] = 0;
-                o[n[side]++] = GPR_U32(c, 2);
-                if (I == 0)
-                {
-                    const coll::Finder &f = *in<const coll::Finder>(a0);
-                    int32_t k = f.count < f.capacity ? f.count : f.capacity;
-                    k = k > 512 ? 512 : k;
-                    o[0] = static_cast<uint32_t>(f.count);
-                    for (int32_t i = 0; i < 2 * k; ++i)
-                        o[n[side]++] = in<const uint32_t>(f.ids)[i];
-                    floats[side] = n[side];
-                }
-                else if (I == 1)
-                {
-                    const coll::Hit &h = *in<const coll::Hit>(a0);
-                    if (o[0] != 0u)
-                        o[n[side]++] = h.id.object, o[n[side]++] = h.id.word;
-                    floats[side] = n[side];
-                    if (o[0] != 0u)
-                        std::memcpy(o + n[side], &h.point, 12), n[side] += 3;
-                    if (side == 0)
-                        std::memcpy(in<uint8_t>(a0), was, 0x50);
-                }
-                else if (I >= 3)
-                {
-                    if (o[0] != 0u)
-                    {
-                        o[n[side]++] = *in<const uint32_t>(a0 + 0x20u), o[n[side]++] = *in<const uint32_t>(a0 + 0x24u);
-                        o[n[side]++] = *in<const uint32_t>(a0 + 0x60u), o[n[side]++] = *in<const uint32_t>(a0 + 0x70u), o[n[side]++] = *in<const uint32_t>(a0 + 0x74u);
-                        corners[I] += side == 1 && o[0] == 2u;
-                    }
-                    floats[side] = n[side];
-                    if (o[0] != 0u)
-                        std::memcpy(o + n[side], in<const uint8_t>(a0), 12), n[side] += 3;
-                    if (side == 0)
-                        std::memcpy(in<uint8_t>(a0), was, 0x78);
-                }
-                else
-                {
-                    o[n[side]++] = *in<const uint8_t>(a0 + 0x362u);
-                    floats[side] = n[side];
-                    std::memcpy(o + n[side], in<const uint8_t>(a0 + 0x10C4u), 12);
-                    std::memcpy(o + n[side] + 3, in<const uint8_t>(a1), 12);
-                    n[side] += 6;
-                    if (side == 0)
-                    {
-                        std::memcpy(in<uint8_t>(place[2]), was, 0x10);
-                        std::memcpy(in<uint8_t>(a1), was + 4, 0x10);
-                        *in<uint8_t>(a0 + 0x362u) = static_cast<uint8_t>(was[8]);
-                    }
-                }
-                if (side == 0)
-                {
-                    std::memcpy(in<uint8_t>(sp - 0x800u), scratch, sizeof scratch);
-                    *c = kept;
-                }
-            }
-            ++calls[I];
-            bool bad = n[0] != n[1] || floats[0] != floats[1] || std::memcmp(out[0], out[1], static_cast<size_t>(floats[0]) * 4u) != 0;
-            for (int i = floats[0]; !bad && i < n[0]; ++i)
-            {
-                float a, b;
-                std::memcpy(&a, &out[0][i], 4);
-                std::memcpy(&b, &out[1][i], 4);
-                const double d = std::fabs(static_cast<double>(a) - static_cast<double>(b));
-                if (d > largest[I])
-                    largest[I] = d;
-                bad = d > 0.002;
-            }
-            if (bad && ++differ[I] <= 40u)
-            {
-                std::fprintf(stderr, "[cw1chk] frame %llu %s differs: %u was %u, %d words was %d:", static_cast<unsigned long long>(sotc_decomp::g_gameFrame), names[I],
-                             static_cast<unsigned>(out[0][0]), static_cast<unsigned>(out[1][0]), n[0], n[1]);
-                for (int i = 1; i < n[0] && i < n[1] && i < 10; ++i)
-                    std::fprintf(stderr, " %08x/%08x", static_cast<unsigned>(out[0][i]), static_cast<unsigned>(out[1][i]));
-                std::fprintf(stderr, "\n");
-            }
-            if ((calls[I] & 255u) == 0u)
-                std::fprintf(stderr, "[cw1sum] frame %llu %s: calls %llu differ %llu largest %.5f, down a corner %llu\n", static_cast<unsigned long long>(sotc_decomp::g_gameFrame), names[I],
-                             static_cast<unsigned long long>(calls[I]), static_cast<unsigned long long>(differ[I]), largest[I], static_cast<unsigned long long>(corners[I]));
-            --g_depth;
-        }
-        template <int... I>
-        void wrapperComparers(PS2Runtime &runtime, std::integer_sequence<int, I...>)
-        {
-            ((g_wrappers[I].before = runtime.lookupFunction(g_wrappers[I].address), runtime.registerFunction(g_wrappers[I].address, comparedWrapper<I>)), ...);
-        }
-#endif
     }
 
     void eachEntry(void (*give)(void *to, uint32_t address, void (*code)(uint8_t *, R5900Context *, PS2Runtime *)), void *to)
@@ -1010,28 +682,14 @@ namespace cw1
         give(c, slideAlong(h, GPR_U32(c, 4), vec(GPR_U32(c, 5)), vec(GPR_U32(c, 6)), {GPR_U32(c, 7), GPR_U32(c, 8), {}, c->f[12]}, c->f[13]));
     }
 
-    // After the other natives are in the table (sotc_decomp's install). SOTC_CW1=0: the code before this round.
+    // After the other natives are in the table (sotc_decomp's install).
     void install(PS2Runtime &runtime)
     {
-        const char *on = std::getenv("SOTC_CW1");
-        g_on = on == nullptr || std::atoi(on) != 0;
         const char *log = ps2_diag::env("SOTC_CW1_LOG");
         g_logEvery = log ? static_cast<uint32_t>(std::atoi(log)) : 0u;
-        for (Entry &e : g_entries)
-        {
-            e.before = runtime.lookupFunction(e.address);
-            if (g_on)
-                runtime.registerFunction(e.address, e.code);
-        }
+        for (const Entry &e : g_entries)
+            runtime.registerFunction(e.address, e.code);
         if (g_logEvery != 0u)
             timers(runtime, std::make_integer_sequence<int, kEntries>{});
-#if PS2X_CW1_CHECK
-        if (ps2_diag::env("SOTC_CW1_CHECK"))
-        {
-            comparers(runtime, std::make_integer_sequence<int, kEntries>{});
-            wrapperComparers(runtime, std::make_integer_sequence<int, 5>{});
-        }
-#endif
-        std::fprintf(stderr, "[cw1] the collision world %s\n", g_on ? "on" : "off (SOTC_CW1=0)");
     }
 }

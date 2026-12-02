@@ -57,18 +57,9 @@
 #include <psp2/kernel/processmgr.h>
 #endif
 
-// Round 85 (decomp_hot47j's ground85): the finder leaf's entries recorded while
-// one object's step is being captured (the surface, its boundary sphere and
-// plane as the leaf tested them, the leaf's query centre and radius).
-#include "ground85_capture.h"
 #include "a9sweep.h"
 #include "cw1_coll.h" // round CW1: told of every flush
 #include "s6_coll.h" // round S6: the water probes over a host index
-namespace ground85
-{
-    Capture g_cap;
-    View g_view;
-}
 
 namespace decomp_collision
 {
@@ -1110,191 +1101,10 @@ namespace decomp_collision
         return clipDBT<false>(g, a0, a1, a2, a3, ra, spIn);
     }
 
-    // manager_sub_0111C078 (the "keep" variant of ClipCollisionDB that the
-    // character's probes use, ClipCollisionFinderWithKeep*): a0 the result,
-    // a1 more of it, a2 / a3 the segment's end / start, t0 the surface's id,
-    // f12 the distance to keep from the plane. Natively: the plane (made if
-    // not cached, as in clipDB) and the first test, the start at least f12
-    // in front of the plane: 2. The rest: the recompiled code from the start
-    // (the plane cached by then, nothing else written).
-    constexpr uint32_t kClipKeep = 0x0111C078u;
-}
-namespace decomp_hot44a
-{
-    void clipKeepTest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 namespace decomp_collision
 {
-    void clipKeep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        g_countKeep.hit();
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0xD0u;
-        const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6), a3 = GPR_U32(ctx, 7), id = GPR_U32(ctx, 8);
-        const float keep = ctx->f[12];
-        COLL_STAT(keep);
-        auto rest = [&]()
-        {
-            COLL_STAT(keepSlow);
-            SET_GPR_U32(ctx, 4, a0);
-            SET_GPR_U32(ctx, 5, a1);
-            SET_GPR_U32(ctx, 6, a2);
-            SET_GPR_U32(ctx, 7, a3);
-            SET_GPR_U32(ctx, 8, id);
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, spIn);
-            ctx->f[12] = keep;
-            ctx->pc = kClipKeep;
-            // Round 44: the whole test natively (decomp_hot44a.cpp; it runs
-            // the recompiled code itself with SOTC_HOTLIST44=0).
-            return decomp_hot44a::clipKeepTest(rdram, ctx, runtime);
-        };
-        const uint32_t w1 = g.u32(id + 4u);
-        uint32_t cls;
-        if (!layoutClass(g, g.u32(id), cls))
-            return rest();
-        const uint32_t s3 = w1 & 0x00FFFFFFu, s1 = (w1 >> 24) & 0x7Fu;
-        uint32_t normal;
-        if (static_cast<int32_t>(w1) < 0)
-        {
-            const uint32_t s2 = g.u32(g.u32(cls + 0x174u) + 0x24u) + s1 * 0x60u + 0x30u;
-            normal = g.u32(s2 + 0x14u) + s3 * 16u;
-            if (g.u8(g.u32(s2 + 8u) + s3) == 0u)
-            {
-                verticesIndep(g, sp, sp + 0x10u, cls, s1, s3, 0x0111C13Cu, sp);
-                plane(g, sp, normal);
-                entryModified(g, s2, s3, 0x0111C2E8u, sp);
-            }
-        }
-        else
-        {
-            const uint32_t t2 = g.u32(g.u32(cls + 0x184u) + 0x20u);
-            const uint32_t s2 = g.u32(cls + 0x174u) + 0x58u;
-            const uint32_t index = g.u32(g.u32(s1 * 0x90u + g.u32(t2 + 8u) + 0x54u) + s3 * 4u);
-            normal = g.u32(s2 + 0x14u) + index * 16u;
-            if (g.u8(g.u32(s2 + 8u) + index) == 0u)
-            {
-                const uint32_t a2c = g.u32(cls + 0x174u);
-                call(g, kVertices, 0x0111C250u, sp,
-                     {sp + 0x20u, sp + 0x30u, a2c + 0x28u, g.u32(a2c + 0x24u), g.u32(cls + 0x15Cu), g.u32(t2 + 8u), g.u32(t2 + 0x14u),
-                      g.u32(t2 + 0x18u) + index * 0x40u});
-                plane(g, sp + 0x20u, normal);
-                entryModified(g, s2, index, 0x0111C2E8u, sp);
-            }
-        }
-        auto exactDistance = [&]()
-        {
-            const __m128 n = vu::clamp(g.q(normal)), vf0c = vu::clamp(ctx->vu0_vf[0]);
-            const __m128 prod = vu::mulN(n, vu::clamp(g.q(a3)));
-            __m128 acc = vu::addN(vf0c, lane<0>(prod));
-            acc = vu::addN(acc, lane<1>(prod));
-            return x(vu::addN(vu::addN(acc, lane<2>(prod)), lane<3>(n)));
-        };
-        float d;
-#if PS2X_VU_NEON_A32
-        // Round 49 (SOTC_FASTNATIVE, Vita): the distance as clipDB's
-        // (fast::planeDistances' lane 0: the same chain, vf0.x + n.x a.x +
-        // n.y a.y + n.z a.z + n.w, without its clamps when everything is
-        // small; the operands unclamped, see clipDB).
-        bool small = false;
-        uint64_t bits = 0u;
-        if (sotc_decomp::fastNativeOn())
-        {
-            const __m128 pa = g.q(a3);
-            bits = fast::planeDistances(g.q(normal), ctx->vu0_vf[0], pa, pa, small);
-        }
-        if (small)
-            d = fast::asFloat(static_cast<uint32_t>(bits));
-        else
-#endif
-            d = exactDistance();
-        const float ahead = FPU_SUB_S(d, keep), zero = 0.0f;
-        if (!FPU_C_OLE_S(zero, ahead))
-            return rest();
-        g.f0(zero);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U64(ctx, 2, 2u);
-        returnTo(ctx);
-    }
 
-#include "coll119.h"
-    // Round 119 (SOTC_VIEW119): whether clipKeep (above, the table's native) for a surface whose plane is
-    // at `normal` (its cached flag at `flag`) and the point at `point` (its a3) with f12 = keep takes its
-    // first return (v0 2) having written only f0 = 0: the plane cached, the same distance (round 49's NEON
-    // form, small), 0 <= d - keep. False: not known that way (the call is made). Nothing written.
-    inline bool keepEarlyAt(const G g, uint32_t normal, uint32_t flag, uint32_t point, float keep)
-    {
-#if PS2X_VU_NEON_A32
-        if (g.rdram[flag] == 0u || !G::plain(point & ~0xFu, 16u))
-            return false;
-        const __m128 pa = g.q(point);
-        bool small = false;
-        const uint64_t bits = fast::planeDistances(g.q(normal), g.ctx->vu0_vf[0], pa, pa, small);
-        if (!small)
-            return false;
-        const float d = fast::asFloat(static_cast<uint32_t>(bits));
-        const float ahead = FPU_SUB_S(d, keep), zero = 0.0f;
-        return FPU_C_OLE_S(zero, ahead);
-#else
-        (void)g, (void)normal, (void)flag, (void)point, (void)keep;
-        return false;
-#endif
-    }
-#if PS2X_VU_NEON_A32
-    inline bool keepFastOk() { return sotc_decomp::fastNativeOn(); }
-#else
-    inline bool keepFastOk() { return false; } // (the fast natives are NEON only)
-#endif
-    // The same for the surface id at `id` (the chain made here).
-    bool keepEarly(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t id, uint32_t point, float keep)
-    {
-        if (!keepFastOk() || !G::plain(id, 8u))
-            return false;
-        const G g{rdram, ctx, runtime};
-        uint32_t normal, flag;
-        return coll119::planeAddrs(g, id, normal, flag) && keepEarlyAt(g, normal, flag, point, keep);
-    }
-    // A finder list's host view (coll119::viewOf; nullptr: none) and the test for its entry k.
-    const void *keepView(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t list, int32_t n)
-    {
-        // (Round F1: round 119's finder-list views, view119 / SOTC_VIEW119, deleted: none.)
-        (void)rdram, (void)ctx, (void)runtime, (void)list, (void)n;
-        return nullptr;
-    }
-    namespace coll125
-    {
-        int keepEarly125(const uint8_t *rdram, const R5900Context *ctx, const PS2Runtime *runtime, uint32_t id, uint32_t point, float keep); // coll125.h
-        template <int Tag>
-        int keepEarly125T(const uint8_t *rdram, const R5900Context *ctx, const PS2Runtime *runtime, uint32_t id, uint32_t point, float keep);
-    }
-    namespace s2coll
-    {
-        inline int keepEarly(const uint8_t *rdram, const R5900Context *ctx, const PS2Runtime *runtime, int32_t k, uint32_t id, uint32_t point, float keep); // s2_coll.h
-        inline bool on(const PS2Runtime *runtime);
-    }
-    bool keepEarlyFrom(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const void *view, int32_t k, uint32_t id, uint32_t point, float keep)
-    {
-        // Round S2 (SOTC_S2COLL): the plane from the list's host view (s2_coll.h).
-        if (const int s = s2coll::keepEarly(rdram, ctx, runtime, k, id, point, keep); s >= 0)
-            return s != 0;
-        if (s2coll::on(runtime))
-        {
-            // (S2 on, no view for it: fin125's answer through its own copy, for the sampler's A/B)
-            if (const int e = coll125::keepEarly125T<1>(rdram, ctx, runtime, id, point, keep); e >= 0)
-                return e != 0;
-        }
-        else
-        // Round 125 (SOTC_FIN125): the plane from the list's contact set when it holds the entry (this frame, this epoch).
-        if (const int e = coll125::keepEarly125(rdram, ctx, runtime, id, point, keep); e >= 0)
-            return e != 0;
-        coll119::View *v = static_cast<coll119::View *>(const_cast<void *>(view));
-        if (!v || k < 0 || k >= v->n || id != v->list + 8u * static_cast<uint32_t>(k))
-            return keepEarly(rdram, ctx, runtime, id, point, keep);
-        const G g{rdram, ctx, runtime};
-        const uint32_t normal = coll119::entry(g, *v, k);
-        return normal != 0u && keepEarlyAt(g, normal, v->flag[k], point, keep);
-    }
 
     void clipCollisionDB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -2360,446 +2170,11 @@ namespace decomp_collision
         returnTo(ctx);
     }
 
-    // ---- the collision finder (a sphere against the tree) ----------------------
-    // CheckCollisionFinderExistData (0x112a478): a0 the finder (+0 / +4 two
-    // counts, the smaller one bounds the list, +0xc the list: 8-byte ids),
-    // a1 the first index, a2 the surface: 1 if an id from a1 on has it.
-    uint64_t finderHasExact(const G g, uint32_t finder, int32_t first, uint64_t surface)
-    {
-        const int32_t a = static_cast<int32_t>(g.u32(finder + 4u)), b = static_cast<int32_t>(g.u32(finder));
-        const int32_t end = a < b ? a : b;
-        uint32_t at = g.u32(finder + 0xCu) + static_cast<uint32_t>(first) * 8u;
-        for (int32_t i = first; i < end; ++i, at += 8u)
-            if (static_cast<uint64_t>(g.u32(at + 4u) & 0x00FFFFFFu) == surface)
-                return 1u;
-        return 0u;
-    }
-    uint64_t finderHas(const G g, uint32_t finder, int32_t first, uint64_t surface)
-    {
-        // Round 58 (SOTC_FASTNATIVE3): the ids' words in main RAM read
-        // through a host pointer, without the per-word range test (the same
-        // words in the same order, the same answer).
-        if (sotc_decomp::fastNative3On())
-        {
-            const int32_t a = static_cast<int32_t>(g.u32(finder + 4u)), b = static_cast<int32_t>(g.u32(finder));
-            const int32_t end = a < b ? a : b;
-            const uint32_t at = g.u32(finder + 0xCu) + static_cast<uint32_t>(first) * 8u;
-            if (first >= end)
-                return 0u;
-            const uint32_t n = static_cast<uint32_t>(end - first);
-            if (first >= 0 && n < 0x00400000u && G::plain(at, n * 8u))
-            {
-                const uint8_t *q = g.rdram + at + 4u;
-                uint64_t found = 0u;
-                if (sotc_decomp::coll71On())
-                {
-                    // Round 71: from the newest entry back (the answer is
-                    // whether any entry matches; a surface met again is most
-                    // often one the same walk entered a leaf or two ago).
-                    const uint32_t want = static_cast<uint32_t>(surface);
-                    if (want <= 0x00FFFFFFu)
-                        for (uint32_t i = n; i != 0u;)
-                        {
-                            --i;
-                            uint32_t v;
-                            std::memcpy(&v, q + i * 8u, 4);
-                            if ((v & 0x00FFFFFFu) == want)
-                            {
-                                found = 1u;
-                                break;
-                            }
-                        }
-                }
-                else
-                    for (uint32_t i = 0; i < n; ++i, q += 8)
-                    {
-                        uint32_t v;
-                        std::memcpy(&v, q, 4);
-                        if (static_cast<uint64_t>(v & 0x00FFFFFFu) == surface)
-                        {
-                            found = 1u;
-                            break;
-                        }
-                    }
-                return found;
-            }
-        }
-        return finderHasExact(g, finder, first, surface);
-    }
 
-    void checkFinderExistData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        SET_GPR_U64(ctx, 2, finderHas(g, GPR_U32(ctx, 4), GPR_S32(ctx, 5), GPR_U64(ctx, 6)));
-        returnTo(ctx);
-    }
-
-    // EntryCollisionFinder (0x112a250), round 28: a0 the finder (+0 the
-    // count, +4 the capacity, +0xc the ids, 8 bytes each, +0x10 the links,
-    // 12 bytes each), a1 the object, a2 the surface word. Below the
-    // capacity: the id pair stored, its link (InitTwoWayLink: +8 the id's
-    // address, +0 / +4 cleared) put first after the head at the object's
-    // layout class (+0x174, +0x10; AddTwoWayLinkNext). The count goes up in
-    // either case; v0 the new count (the original's addiu, sign-extended). A
-    // layout class GetLayoutClass computes by a call: the recompiled code
-    // (nothing written yet).
-    constexpr uint32_t kEntryFinder = 0x0112A250u;
-    void entryFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        const uint32_t finder = GPR_U32(ctx, 4), object = GPR_U32(ctx, 5), word = GPR_U32(ctx, 6);
-        int32_t count = static_cast<int32_t>(g.u32(finder));
-        if (count < static_cast<int32_t>(g.u32(finder + 4u)))
-        {
-            uint32_t cls;
-            if (!layoutClass(g, object, cls))
-            {
-                ctx->pc = kEntryFinder;
-                return sotc_decomp::recompiled(kEntryFinder)(rdram, ctx, runtime);
-            }
-            const uint32_t n = static_cast<uint32_t>(count);
-            const uint32_t id = g.u32(finder + 0xCu) + n * 8u;
-            const uint32_t link = g.u32(finder + 0x10u) + n * 12u;
-            g.put32(id + 4u, word);
-            g.put32(id, object);
-            g.put32(link + 8u, id);
-            g.put32(link + 4u, 0u);
-            g.put32(link, 0u);
-            const uint32_t head = g.u32(cls + 0x174u) + 0x10u;
-            g.put32(link, head);
-            g.put32(link + 4u, g.u32(head + 4u));
-            if (const uint32_t next = g.u32(head + 4u); next != 0u)
-                g.put32(next, link);
-            g.put32(head + 4u, link);
-            count = static_cast<int32_t>(g.u32(finder));
-        }
-        const int32_t v0 = static_cast<int32_t>(static_cast<uint32_t>(count) + 1u);
-        g.put32(finder, static_cast<uint32_t>(v0));
-        SET_GPR_S32(ctx, 2, v0);
-        returnTo(ctx);
-    }
-
-    // The finder's leaf, 0x1115798 (byte count, first id above it) and
-    // 0x1115a50 (u16 count, u16 first id): a0 the query (+0 the finder, +4
-    // the object's id, +8 its layout class, +0xc / +0x30 the filters' words,
-    // +0x18 the radius, +0x20 the center, +0x28 a boundary filter, +0x2c an
-    // id filter, +0x34 the finder's first new index), a1 the tree, a2 the
-    // leaf. Each surface whose boundary meets the sphere and whose plane is
-    // nearer than the radius goes into the finder (EntryCollisionFinder,
-    // 0x112a250, a guest call) unless it is there already. A surface whose
-    // plane is not cached yet sends the whole leaf to the recompiled code
-    // (checked before anything is written).
-    struct FinderSites
-    {
-        uint32_t address, boundary, filter, idFilter, entry, vertices, modified;
-    };
-    constexpr FinderSites kFinderA{0x01115798u, 0x0111581Cu, 0x01115870u, 0x011159DCu, 0x01115A0Cu, 0x011158BCu, 0x01115950u};
-    constexpr FinderSites kFinderB{0x01115A50u, 0x01115ACCu, 0x01115B20u, 0x01115C8Cu, 0x01115CBCu, 0x01115B6Cu, 0x01115C00u};
 
 #if PS2X_VU_NEON_A32
-    // Round 49 (SOTC_FASTNATIVE, Vita): the finder leaf's run of surfaces
-    // whose boundary sphere misses the query's (round 28's NEON squared
-    // distance, its compare on the bits), in one tight loop: ids (u16, count
-    // of them), flags / table the class's boundary flags and records (index
-    // 0, every surface in range, the table 16-aligned so the record's radius
-    // is the qword's w), c the query's center. Stops at the first surface
-    // that is not thrown out that way (boundary not cached, a lane not
-    // small, or a hit); nothing written. Returns how many were rejected and
-    // the last one's f0 ((r + radius)^2, which the loop leaves in f0).
-    // Round 135 (pf135): the surfaces kPf135Ahead ahead asked for (their boundary record's line and their flag byte):
-    // the ids are known in advance, the records are spread over the class's table (a cache miss each on the A9).
-    // Reads nothing the loop uses, changes nothing.
-    constexpr uint32_t kPf135Ahead = 4u;
-    __attribute__((noinline)) uint32_t finderScan(const uint8_t *ids, uint32_t count, const uint8_t *flags, const uint8_t *table, float radius, float32x4_t c,
-                                                  float &lastF0)
-    {
-        const float32x4_t limit = vdupq_n_f32(0x1p61f);
-        const uint32x4_t cSmall = vcaltq_f32(c, limit);
-        float f0Last = lastF0;
-        uint32_t n = 0;
-        const bool pf = sotc_decomp::pf135On();
-        if (pf)
-            for (uint32_t k = 0; k < kPf135Ahead && k < count; ++k)
-            {
-                uint16_t s;
-                std::memcpy(&s, ids + k * 2u, 2);
-                __builtin_prefetch(table + static_cast<uint32_t>(s) * 16u);
-                __builtin_prefetch(flags + s);
-            }
-        for (; n < count; ++n)
-        {
-            uint16_t surface;
-            std::memcpy(&surface, ids + n * 2u, 2);
-            if (pf && n + kPf135Ahead < count)
-            {
-                uint16_t s;
-                std::memcpy(&s, ids + (n + kPf135Ahead) * 2u, 2);
-                __builtin_prefetch(table + static_cast<uint32_t>(s) * 16u);
-                __builtin_prefetch(flags + s);
-            }
-            if (__builtin_expect(flags[surface] == 0u, 0))
-                break;
-            const float32x4_t bq = vld1q_f32(reinterpret_cast<const float *>(table + static_cast<uint32_t>(surface) * 16u));
-            float f0 = FPU_ADD_S(vgetq_lane_f32(bq, 3), radius);
-            f0 = FPU_MUL_S(f0, f0);
-            // fast::squaredDistance, the small test folded in with the bits
-            const float32x4_t d = vsubq_f32(bq, c);
-            const float32x4_t sq = vmulq_f32(d, d);
-            const float32x2_t lo = vget_low_f32(sq);
-            float32x2_t sm = vadd_f32(lo, vdup_lane_f32(lo, 1));
-            sm = vadd_f32(sm, vget_high_f32(sq));
-            const uint32x2_t ok = fast::all(vandq_u32(vcaltq_f32(bq, limit), cSmall));
-            const uint64_t both = vget_lane_u64(vreinterpret_u64_u32(vzip_u32(vreinterpret_u32_f32(sm), ok).val[0]), 0);
-            uint32_t f0Bits;
-            std::memcpy(&f0Bits, &f0, 4);
-            const bool rejected = (both >> 32) != 0u && !(fast::key(static_cast<uint32_t>(both)) < fast::key(f0Bits));
-            if (!rejected)
-                break;
-            f0Last = f0;
-        }
-        lastF0 = f0Last;
-        return n;
-    }
 #endif
 
-    // Round 85: a leaf entry (or a surface already entered) of the captured object.
-    inline void capture85(const G g, uint32_t center, float radius, uint32_t bnd, uint32_t slot, uint32_t id, bool dup)
-    {
-        ground85::Capture &k = ground85::g_cap;
-        float cv[4], bq[4], pq[4];
-        const __m128 c = g.q(center), b = g.q(bnd), pl = g.q(slot);
-        std::memcpy(cv, &c, 16);
-        std::memcpy(bq, &b, 16);
-        std::memcpy(pq, &pl, 16);
-        if (!k.query)
-        {
-            std::memcpy(k.c, cv, 16);
-            k.r = radius;
-            k.query = true;
-        }
-        else if (!A9_MEMEQ(k.c, cv, 12) || k.r != radius)
-            k.queryDiffers = true;
-        k.record(id, dup, bq, pq);
-    }
-
-    template <bool ByteCount>
-    void finderLeaf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        (ByteCount ? g_countFinderLeaf : g_countFinderLeaf16).hit();
-        const FinderSites &site = ByteCount ? kFinderA : kFinderB;
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0x70u;
-        const uint32_t p = GPR_U32(ctx, 4), tree = GPR_U32(ctx, 5), leafIndex = GPR_U32(ctx, 6);
-        const uint32_t entry = g.u32(tree + 4u) + leafIndex * 4u;
-        uint32_t count, firstOffset;
-        if (ByteCount)
-        {
-            count = g.u8(entry);
-            firstOffset = (g.u32(entry) >> 8) << 1;
-        }
-        else
-        {
-            count = g.u16(entry);
-            firstOffset = static_cast<uint32_t>(g.u16(entry + 2u)) << 1;
-        }
-        const uint32_t cls = g.u32(p + 8u);
-        uint32_t ids = g.u32(tree) + firstOffset;
-        const uint32_t planes = g.u32(g.u32(cls + 0x174u) + 0x24u) + 0x30u;
-        COLL_STAT(finder);
-        if (g_statsOn)
-        {
-            g_stats.fLeaves.fetch_add(1, std::memory_order_relaxed);
-            g_stats.fSurf.fetch_add(count, std::memory_order_relaxed);
-        }
-        if (count == 0u)
-        {
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(firstOffset));
-            return returnTo(ctx);
-        }
-        const uint32_t center = g.u32(p + 0x20u);
-        const float radius = g.f32(p + 0x18u);
-        const __m128 vf0 = ctx->vu0_vf[0];
-        const __m128 vf7one = PS2_VADD(vf0, lane<3>(vf0));
-        const float zero = 0.0f;
-#if PS2X_VU_NEON_A32
-        const bool fastOn = sotc_decomp::fastNativeOn();
-#endif
-        const bool coll71 = sotc_decomp::coll71On();
-        (void)coll71;
-        for (; count != 0u; --count, ids += 2u)
-        {
-#if PS2X_VU_NEON_A32
-            if (fastOn)
-            {
-                // Round 49: the surfaces that miss, in finderScan's loop (the
-                // same values as below; boundary()'s cached case read as it
-                // reads it, only guest code changes it).
-                const uint32_t t2 = g.u32(g.u32(cls + 0x174u) + 0x24u) + 0x48u;
-                const uint32_t flags = g.u32(t2 + 8u), table = g.u32(t2 + 0x14u);
-                if ((table & 0xFu) == 0u && G::plain(ids, count * 2u) && G::plain(flags, 0x10000u) && G::plain(table, 0x100000u))
-                {
-                    float lastF0 = 0.0f;
-                    const uint32_t n = finderScan(rdram + ids, count, rdram + flags, rdram + table, radius, fast::f(g.q(center)), lastF0);
-                    if (n != 0u)
-                    {
-                        if (g_statsOn)
-                            g_stats.boundary.fetch_add(n, std::memory_order_relaxed), g_stats.fScanRej.fetch_add(n, std::memory_order_relaxed);
-                        g.f0(lastF0);
-                        count -= n;
-                        ids += n * 2u;
-                        if (count == 0u)
-                            break;
-                    }
-                }
-            }
-#endif
-            const uint32_t surface = g.u16(ids);
-            const uint32_t bnd = boundary(g, cls, 0u, surface, site.boundary, sp);
-            float f0 = FPU_ADD_S(g.f32(bnd + 0xCu), radius);
-            f0 = FPU_MUL_S(f0, f0);
-            const __m128 c = g.q(center);
-            g.f0(f0);
-#if PS2X_VU_NEON_A32
-            // Round 28: the squared distance without its clamps (fast::), one
-            // NEON -> ARM move, the compare on the bits.
-            bool small;
-            const uint32_t dBits = fast::squaredDistance(g.q(bnd), c, small);
-            if (__builtin_expect(small, 1))
-            {
-                uint32_t f0Bits;
-                std::memcpy(&f0Bits, &f0, 4);
-                if (!(fast::key(dBits) < fast::key(f0Bits)))
-                {
-                    COLL_STAT(fBndRej);
-                    continue;
-                }
-            }
-            else
-#endif
-            {
-                __m128 sq = PS2_VSUB(g.q(bnd), c);
-                sq = PS2_VMUL(sq, sq);
-                const __m128 d = PS2_VADD(PS2_VADD(sq, lane<1>(sq)), lane<2>(sq));
-                if (!FPU_C_OLT_S(x(d), f0))
-                {
-                    COLL_STAT(fBndRej);
-                    continue;
-                }
-            }
-            if (const uint32_t filter = g.u32(p + 0x28u); filter != 0u)
-            {
-                COLL_STAT(fBndFilter);
-                if (g_statsOn)
-                    g_stats.lastBndFilter = filter;
-                SET_GPR_U32(ctx, 4, bnd);
-                SET_GPR_U32(ctx, 5, g.u32(p + 0xCu));
-                SET_GPR_U32(ctx, 6, g.u32(p + 0x30u));
-                if (g_statsOn)
-                    countGuestFilter(filter | 1u);
-                guestCall(rdram, ctx, runtime, filter, site.filter, sp);
-                if (GPR_U64(ctx, 2) == 0u)
-                    continue;
-            }
-            const uint32_t slot = g.u32(planes + 0x14u) + surface * 16u;
-            if (g.u8(g.u32(planes + 8u) + surface) == 0u)
-            {
-                COLL_STAT(finderSlow);
-                verticesIndep(g, sp, sp + 0x10u, cls, 0u, surface, site.vertices, sp);
-                plane(g, sp, slot);
-                entryModified(g, planes, surface, site.modified, sp);
-            }
-            auto exactDist = [&]()
-            {
-                const __m128 n = vu::clamp(g.q(slot));
-                const __m128 prod = vu::mulN(n, vu::clamp(c));
-                __m128 acc = vu::addN(vu::clamp(vf0), lane<0>(prod));
-                acc = vu::addN(acc, lane<1>(prod));
-                return x(vu::addN(vu::addN(acc, lane<2>(prod)), lane<3>(n)));
-            };
-            (void)vf7one;
-            float dist;
-#if PS2X_VU_NEON_A32
-            // Round 71 (SOTC_COLL71, with SOTC_FASTNATIVE): the plane's
-            // distance as clipKeep's (round 49: the same chain without its
-            // clamps when every operand is small, the same bits).
-            bool smallP = false;
-            uint64_t pBits = 0u;
-            if (fastOn && coll71)
-            {
-                pBits = fast::planeDistances(g.q(slot), vf0, c, c, smallP);
-            }
-            if (smallP)
-                dist = fast::asFloat(static_cast<uint32_t>(pBits));
-            else
-#endif
-                dist = exactDist();
-            g.f0(zero);
-            if (FPU_C_OLT_S(dist, zero))
-            {
-                const float neg = FPU_NEG_S(dist);
-                g.f0(neg);
-                if (!FPU_C_OLT_S(neg, radius))
-                {
-                    COLL_STAT(fPlaneRej);
-                    continue;
-                }
-            }
-            else if (!FPU_C_OLT_S(dist, radius))
-            {
-                COLL_STAT(fPlaneRej);
-                continue;
-            }
-            const uint64_t id = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(surface | 0x80000000u)));
-            if (const uint32_t filter = g.u32(p + 0x2Cu); filter != 0u)
-            {
-                g.put32(sp, g.u32(p + 4u));
-                g.put32(sp + 4u, static_cast<uint32_t>(id));
-                uint64_t pass;
-                if (idFilter(g, filter, sp, g.u32(p + 0x30u), pass, sp))
-                {
-                    COLL_STAT(fIdNative);
-                    if (pass == 0u)
-                        continue;
-                }
-                else
-                {
-                SET_GPR_U32(ctx, 4, sp);
-                SET_GPR_U32(ctx, 5, g.u32(p + 0x30u));
-                if (g_statsOn)
-                    countGuestFilter(filter), g_stats.fIdGuest.fetch_add(1, std::memory_order_relaxed);
-                guestCall(rdram, ctx, runtime, filter, site.idFilter, sp);
-                if (GPR_U64(ctx, 2) == 0u)
-                    continue;
-                }
-            }
-            if (g_statsOn)
-            {
-                COLL_STAT(fHas);
-                const int32_t a = static_cast<int32_t>(g.u32(g.u32(p) + 4u)), b = static_cast<int32_t>(g.u32(g.u32(p))), first = static_cast<int32_t>(g.u32(p + 0x34u));
-                const int32_t end = a < b ? a : b;
-                if (end > first)
-                    g_stats.fHasLen.fetch_add(static_cast<uint64_t>(end - first), std::memory_order_relaxed);
-            }
-            if (finderHas(g, g.u32(p), static_cast<int32_t>(g.u32(p + 0x34u)), surface) != 0u)
-            {
-                COLL_STAT(fHasFound);
-                if (__builtin_expect(ground85::g_cap.on, 0) && !sotc_decomp::onWorkerLane(g.runtime) && g.u32(p + 4u) == ground85::g_cap.obj)
-                    capture85(g, center, radius, bnd, slot, static_cast<uint32_t>(id), true);
-                continue;
-            }
-            COLL_STAT(fEntry);
-            if (__builtin_expect(ground85::g_cap.on, 0) && !sotc_decomp::onWorkerLane(g.runtime) && g.u32(p + 4u) == ground85::g_cap.obj)
-                capture85(g, center, radius, bnd, slot, static_cast<uint32_t>(id), false);
-            SET_GPR_U32(ctx, 4, g.u32(p));
-            SET_GPR_U32(ctx, 5, g.u32(p + 4u));
-            SET_GPR_U64(ctx, 6, id);
-            guestCall(rdram, ctx, runtime, 0x0112A250u, site.entry, sp);
-        }
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_S64(ctx, 2, -1);
-        returnTo(ctx);
-    }
 
     // ---- GetCollisionDBAttributeAdr (0x1125b30) -------------------------------
     // a0 the surface's id: the address of its attribute record.
@@ -3637,7 +3012,6 @@ namespace decomp_collision
     }
 
 #include "coll115.h"
-    inline const bool g_tick119Set = [] { coll115::g_tick119 = coll119::tick119; return true; }(); // round 119
     namespace cammemo // (round 65, below cameraCheckDirect)
     {
         bool replay(const G g, uint32_t ra, uint32_t out, uint32_t &nth);
@@ -4393,12 +3767,6 @@ namespace decomp_collision
             const int o125 = obj125On(runtime) ? 1 : 0; // round 125
             g_obj125Us[o125] += dt;
             ++g_obj125N[o125];
-            if (st)
-            {
-                constexpr int p119 = 0; // round 119: by part119 too (F1: part119 deleted)
-                coll119::g_t.usQ[p119] += dt;
-                ++coll119::g_t.nQ[p119];
-            }
             return;
         }
         segMemo(rdram, ctx, runtime, 0u, [&] { directCallBackBody(rdram, ctx, runtime); });
@@ -4645,12 +4013,6 @@ namespace decomp_collision
                                             {
                                                 coll115::g_st.usW[st115] += coll115::nowUs() - tw;
                                                 ++coll115::g_st.nW[st115];
-                                                if (st115)
-                                                {
-                                                    constexpr int w119 = 0; // (F1: walk119 deleted)
-                                                    coll119::g_t.usW[w119] += coll115::nowUs() - tw;
-                                                    ++coll119::g_t.nW[w119];
-                                                }
                                             }
                                         }
                                         if (r2 != 0u)
@@ -5604,8 +4966,8 @@ namespace decomp_collision
         returnTo(ctx);
     }
 
-#include "coll125.h"
-#include "s2_coll.h" // round S2
+    // (Round CW1: the work FlushCollisionWorkByWorkStruct is flushing on the game thread; 0: a list flushed alone.)
+    uint32_t g_flushingWork = 0;
     // ---- FlushModifiedManager (0x1147798), round 11 ---------------------------
     // a0: a cache's modified list (+0 the count, +8 the flags base, +0xc the
     // index size 1 / 2 / 4, +0x10 the indices): each listed flag byte
@@ -5616,7 +4978,7 @@ namespace decomp_collision
     {
         const G g{rdram, ctx, runtime};
         const uint32_t m = GPR_U32(ctx, 4);
-        if (coll125::g_curWork == 0u)
+        if (g_flushingWork == 0u)
             cw1::flushedAll(); // (not from an object's flush: InitCollisionWork's, another model in this work)
         const int32_t count = static_cast<int32_t>(g.u32(m));
         if (count == 0)
@@ -5624,7 +4986,6 @@ namespace decomp_collision
             SET_GPR_U64(ctx, 2, 2u);
             return returnTo(ctx);
         }
-        coll125::flushed(runtime); // round 125: a cache changed (the surfaces of its object are checked again)
         const uint32_t size = g.u32(m + 0xCu);
         if (size != 1u && size != 2u && size != 4u)
         {
@@ -5644,7 +5005,6 @@ namespace decomp_collision
                 WRITE8(flag, 0u);
         }
         g.put32(m, 0u);
-        coll125::flushedEnd(runtime); // round 135
         SET_GPR_U64(ctx, 2, v0);
         returnTo(ctx);
     }
@@ -5660,16 +5020,6 @@ namespace decomp_collision
     void flushWorkBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void flushWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        // Round 119: SOTC_COLL115_LOG=1: the call's host time by flush119's state ([coll119t]).
-        if (__builtin_expect(coll115::params().log, 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            constexpr int st = 0; // (F1: flush119 deleted)
-            const uint64_t t0 = coll115::nowUs();
-            flushWorkBody(rdram, ctx, runtime);
-            coll119::g_t.usF[st] += coll115::nowUs() - t0;
-            ++coll119::g_t.nF[st];
-            return;
-        }
         flushWorkBody(rdram, ctx, runtime);
     }
     void flushWorkBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -5688,7 +5038,7 @@ namespace decomp_collision
         };
         cw1::flushed(work);
         uint32_t part = g.u32(work + 0x24u);
-        coll125::g_curWork = sotc_decomp::onWorkerLane(runtime) ? 0u : work; // round 125: its flushes move this work's epoch only
+        g_flushingWork = sotc_decomp::onWorkerLane(runtime) ? 0u : work;
         // Round 67 (SOTC_WALK67): the 0x60-byte parts' four list heads asked
         // for two parts ahead (a PLD each 32 bytes; nothing else changes).
         const bool w67 = sotc_decomp::walk67On();
@@ -5725,7 +5075,7 @@ namespace decomp_collision
             flush(work + 0x70u, 0x0112449Cu);
         }
         g.put32(work + 0x1Cu, 0u);
-        coll125::g_curWork = 0u;
+        g_flushingWork = 0u;
         SET_GPR_U32(ctx, 29, sp0);
         SET_GPR_U32(ctx, 31, ra0);
         SET_GPR_U64(ctx, 2, 1u);
@@ -5799,380 +5149,21 @@ namespace decomp_collision
         SET_GPR_S32(ctx, 6, static_cast<int32_t>(g.u32(counts + 0x10u)));
         sotc_decomp::callNative(rdram, ctx, runtime, kFlushWork, &flushWork, GPR_U32(ctx, 31), GPR_U32(ctx, 29));
     }
-
-    // ---- ClipCollisionFinder (0x1125dc8) / ClipCollisionFinderCallBack (0x1125cc0), round 11
-    // The segment (a2, copied into the frame at sp + 0, the copy a2 of each
-    // test) against a finder's candidates (a3: +0 / +4 two counts, the
-    // smaller one used, +0xc the list, 8 bytes each: the surface id pair),
-    // ClipCollisionDB for each non-empty one (natively, clipDB); a hit puts
-    // the result's segment (a0 + 0x40) in the copy for the rest, the last
-    // hit's id pair into a0 + 0 / + 4, its address in v0 (0: none). The
-    // CallBack variant asks t0(id, t1) first (the id filters natively when
-    // known, else a guest call). A negative count goes to the recompiled
-    // code (nothing written yet). v0 / f0 as the original leaves them.
-    template <bool Filtered>
-    void finderClipBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    // Round 138: SOTC_FIN138_LOG=1: the finder clips' host time by state (0 fin125 off, 1 fin125 with round 135's
-    // validate(), 2 fin125 with validate138) and the validations a frame, every 600 frames ([fin138t]): the
-    // console's per-call reading of the A/B (its frame times are too noisy for a 0.1-0.5 ms change).
-    namespace fin138t
-    {
-        inline uint64_t us[3] = {}, n[3] = {}, checks[3] = {}, frames[3] = {}, lastFrame = 0, logFrame = 0;
-        A9S_HOIST(bool, a9s_decomp_collision_w_6218, ps2_diag::env("SOTC_FIN138_LOG") && std::atoi(ps2_diag::env("SOTC_FIN138_LOG")) != 0); // round A9 sweep (a9sweep.h)
-        inline bool want()
-        {
-            return A9S_VAL(::a9sweep::on(), a9s_decomp_collision_w_6218, bool, ps2_diag::env("SOTC_FIN138_LOG") && std::atoi(ps2_diag::env("SOTC_FIN138_LOG")) != 0);
-        }
-        inline void log()
-        {
-            const uint64_t frame = sotc_decomp::g_gameFrame;
-            if (frame < logFrame + 600u)
-                return;
-            if (logFrame != 0u)
-                for (int i = 0; i < 3; ++i)
-                    if (n[i])
-                        std::fprintf(stderr, "[fin138t] frame %llu %s: %llu clips in %llu frames, %.2f us each, %.3f ms a frame, validations %.1f a frame\n", (unsigned long long)frame,
-                                     i == 0 ? "fin125 off" : i == 1 ? "validate135" : "validate138", (unsigned long long)n[i], (unsigned long long)frames[i],
-                                     (double)us[i] / n[i], frames[i] ? (double)us[i] / 1000.0 / frames[i] : 0.0, frames[i] ? (double)checks[i] / frames[i] : 0.0);
-            for (int i = 0; i < 3; ++i)
-                us[i] = n[i] = checks[i] = frames[i] = 0;
-            logFrame = frame;
-        }
-    }
-    template <bool Filtered>
-    void finderClipBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    template <bool Filtered>
-    void finderClip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // Round S2: SOTC_S2COLL_LOG=1: each finder clip's host time by the s2coll switch's state ([s2time]: the in-run A/B
-        // under SOTC_AB_MIX, the switch flipping frame by frame).
-        if (__builtin_expect(s2coll::logOn(), 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            const int st = s2coll::on(runtime) ? 1 : 0;
-            const uint64_t t0 = coll115::nowUs();
-            finderClipBody<Filtered>(rdram, ctx, runtime);
-            s2coll::timed(st, coll115::nowUs() - t0);
-            return;
-        }
-        if (__builtin_expect(fin138t::want(), 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            const int st = !coll125::on(runtime) ? 0 : coll125::on138() ? 2 : 1;
-            const uint64_t c0 = coll125::g_st.checks;
-            const uint64_t t0 = coll115::nowUs();
-            finderClipBody<Filtered>(rdram, ctx, runtime);
-            const uint64_t dt = coll115::nowUs() - t0;
-            fin138t::us[st] += dt;
-            ++fin138t::n[st];
-            fin138t::checks[st] += coll125::g_st.checks >= c0 ? coll125::g_st.checks - c0 : 0u;
-            if (sotc_decomp::g_gameFrame != fin138t::lastFrame)
-            {
-                fin138t::lastFrame = sotc_decomp::g_gameFrame;
-                ++fin138t::frames[st];
-            }
-            fin138t::log();
-            coll125::log(); // (the [fin125] lines when SOTC_COLL115_LOG asks)
-            return;
-        }
-        // Round 119: SOTC_COLL115_LOG=1: the call's host time by view119's state ([coll119t]).
-        if (__builtin_expect(coll115::params().log, 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            constexpr int st = 0; // (F1: view119 deleted)
-            const int s125 = coll125::on(runtime) ? 1 : 0; // round 125
-            const uint64_t t0 = coll115::nowUs();
-            finderClipBody<Filtered>(rdram, ctx, runtime);
-            const uint64_t dt = coll115::nowUs() - t0;
-            coll119::g_t.usC[st] += dt;
-            ++coll119::g_t.nC[st];
-            coll125::g_st.us[s125] += dt;
-            ++coll125::g_st.nq[s125];
-            coll125::log();
-            return;
-        }
-        finderClipBody<Filtered>(rdram, ctx, runtime);
-    }
-    template <bool Filtered>
-    void finderClipBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        constexpr uint32_t self = Filtered ? 0x01125CC0u : 0x01125DC8u;
-        constexpr uint32_t frameSize = Filtered ? 0x60u : 0x50u;
-        constexpr uint32_t filterSite = 0x01125D34u, clipSite = Filtered ? 0x01125D50u : 0x01125E34u;
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - frameSize;
-        const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6), a3 = GPR_U32(ctx, 7);
-        const uint32_t filter = GPR_U32(ctx, 8), user = GPR_U32(ctx, 9);
-        const int32_t c0 = static_cast<int32_t>(g.u32(a3)), c1 = static_cast<int32_t>(g.u32(a3 + 4u));
-        const int32_t n = c1 < c0 ? c1 : c0;
-        if (n < 0)
-        {
-            ctx->pc = self;
-            return sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-        }
-        uint32_t best = 0u;
-        if (__builtin_expect(g_queryNote != nullptr, 0))
-        {
-            uint64_t h = hashQ(rdram, a2, 1469598103934665603ull);
-            for (uint32_t v : {a0, a1, a3, static_cast<uint32_t>(n), g.u32(a3 + 0xCu), filter, user})
-                h = mixHash(h, v);
-            g_queryNote(Filtered ? 2 : 1, h);
-        }
-        // Round 125 (SOTC_FIN125): the list's host contact set (coll125.h).
-        else if (n != 0 && coll125::on(runtime))
-        {
-            if (n > 256 || !G::plain(g.u32(a3 + 0xCu), 8u * static_cast<uint32_t>(n)) || !G::plain(a0, 0x50u))
-                ++coll125::g_st.bigLists;
-            else
-            {
-                // Round S2 (SOTC_S2COLL): the list's host view (s2_coll.h).
-                if (s2coll::on(runtime))
-                    best = s2coll::clipList<Filtered>(g, a0, a1, a2, a3, n, filter, user, sp, filterSite, clipSite);
-                else
-                    best = coll125::run<Filtered>(g, a0, a1, a2, a3, n, filter, user, sp, filterSite, clipSite);
-                if (best != 0u)
-                {
-                    g.put32(a0, g.u32(best));
-                    g.put32(a0 + 4u, g.u32(best + 4u));
-                }
-                SET_GPR_U32(ctx, 31, ra);
-                SET_GPR_U32(ctx, 29, spIn);
-                SET_GPR_U64(ctx, 2, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(best))));
-                return returnTo(ctx);
-            }
-        }
-        if (n != 0)
-        {
-            g.put(sp, g.q(a2));
-            uint32_t cand = g.u32(a3 + 0xCu);
-            coll119::View *view119 = nullptr; // (F1: view119 deleted)
-            coll119::log();
-            // Round 85: the ground fill's candidates with their sphere and plane in host
-            // arrays (ground85::View): a candidate the segment cannot reach (both ends on
-            // one side of its plane, as clipDB's first test, or the segment farther from
-            // its boundary sphere than the radius, as its second) is passed over without
-            // the filter and clipDB, which would answer "no hit" for it.
-            ground85::View &view = ground85::g_view;
-            // (Round 108: lane 0's only: the game thread rewrites it at any time.)
-            // (Round 119, view119: the list's words compared with the view's copy, not hashed: 64-bit multiplies per word.)
-            const bool hostView = !sotc_decomp::onWorkerLane(g.runtime) && view.finder == a3 && view.list == cand && view.count >= n && sotc_decomp::ground85On() &&
-                                  ground85::listSum(g.rdram, cand, view.count) == view.sum;
-            if (hostView)
-                ++view.uses;
-            for (int32_t k = 0; k < n; ++k, cand += 8u)
-            {
-                if (g.u32(cand) == 0u)
-                    continue;
-                if (hostView && k < ground85::View::kMax && view.valid[k])
-                {
-                    ++view.tested;
-                    const __m128 qa = g.q(a1), qb = g.q(sp);
-                    float pa[4], pb[4];
-                    std::memcpy(pa, &qa, 16);
-                    std::memcpy(pb, &qb, 16);
-                    const float *pl = view.plane[k], *b = view.bnd[k];
-                    const float d0 = pl[0] * pa[0] + pl[1] * pa[1] + pl[2] * pa[2] + pl[3];
-                    const float d1 = pl[0] * pb[0] + pl[1] * pb[1] + pl[2] * pb[2] + pl[3];
-                    const float eps = 1e-3f * (1.0f + std::fabs(pl[3]));
-                    bool miss = d0 < -eps || d1 > eps;
-                    if (!miss)
-                    {
-                        // the segment's nearest point to the sphere's centre
-                        const float ux = pb[0] - pa[0], uy = pb[1] - pa[1], uz = pb[2] - pa[2];
-                        const float wx = b[0] - pa[0], wy = b[1] - pa[1], wz = b[2] - pa[2];
-                        const float uu = ux * ux + uy * uy + uz * uz;
-                        float t = uu > 0.0f ? (wx * ux + wy * uy + wz * uz) / uu : 0.0f;
-                        t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-                        const float ex = wx - t * ux, ey = wy - t * uy, ez = wz - t * uz;
-                        const float reach = b[3] * 1.001f + 1e-3f;
-                        miss = ex * ex + ey * ey + ez * ez > reach * reach;
-                    }
-                    if (miss)
-                    {
-                        ++view.rejected;
-                        continue;
-                    }
-                }
-                if (Filtered && !directFilter(g, filter, cand, user, filterSite + 8u, sp))
-                    continue;
-                if (view119)
-                {
-                    // Round 119: ClipCollisionDB's plane test from the list's host view; thrown out: f0 = 0,
-                    // all it would have written.
-                    ++coll119::g_vst.tested;
-                    const int rej = coll119::clipRejects(g, *view119, k, a1, sp);
-                    if (rej == 1)
-                    {
-                        ++coll119::g_vst.rejected;
-                        g.f0(0.0f);
-                        continue;
-                    }
-                }
-                if (clipDB(g, a0, a1, sp, cand, clipSite + 8u, sp) == 0u)
-                    continue;
-                g.put(sp, g.q(a0 + 0x40u));
-                best = cand;
-            }
-            if (best != 0u)
-            {
-                g.put32(a0, g.u32(best));
-                g.put32(a0 + 4u, g.u32(best + 4u));
-            }
-        }
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U64(ctx, 2, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(best))));
-        returnTo(ctx);
-    }
 }
 
-
-// ---- the sphere finder's tree walk (round 10) --------------------------------
-// manager_sub_01128F38: the finder's walk of a collision tree (the nodes as
-// above: split, axis, low / high child or leaf), every leaf whose half-space
-// the query box meets handed to the leaf callback. a0 the box (+0 / +4 / +8 /
-// +0xc: its coordinate by axis; +0xc is also the margin: low side when
-// box[axis] <= split x scale + margin, high side when split x scale - margin
-// <= box[axis]), a1 the tree, a2 the node, a3 the leaf callback (the finder's
-// leaves 01115798 / 01115A50, native, are called straight when the table
-// holds them; anything else is a guest call), t0 the query (+0x10 the split
-// scale; it is a0 of the callback). The low child is walked by recursion,
-// the high one by the loop, as the original (whose frame, saved registers
-// only, is dead below the caller's sp). v0 and f0 are left as the original
-// leaves them: v0 the last callback's or recursion's, else box + axis x 4;
-// f0 the last compare's operand or the last callback's.
-namespace decomp_finderwalk
-{
-    using sotc_decomp::returnTo;
-    constexpr uint32_t kWalk = 0x01128F38u;
-
-    struct W
-    {
-        uint8_t *rdram;
-        R5900Context *ctx;
-        PS2Runtime *runtime;
-        uint32_t box, tree, callback, query;
-        uint32_t u32(uint32_t a) const { uint32_t v; std::memcpy(&v, rdram + (a & 0x1FFFFFFu), 4); return v; }
-        float f32(uint32_t a) const { float v; std::memcpy(&v, rdram + (a & 0x1FFFFFFu), 4); return v; }
-        void leaf(uint32_t index, uint32_t site, uint32_t sp) const
-        {
-            SET_GPR_U32(ctx, 4, query);
-            SET_GPR_U32(ctx, 5, tree);
-            SET_GPR_U32(ctx, 6, index);
-            const PS2Runtime::RecompiledFunction fn = runtime->guestFunctionAt(callback);
-            if ((callback == 0x01115798u && fn == decomp_collision::finderLeaf<true>) || (callback == 0x01115A50u && fn == decomp_collision::finderLeaf<false>))
-            {
-                SET_GPR_U32(ctx, 31, site + 8u);
-                SET_GPR_U32(ctx, 29, sp);
-                ctx->pc = callback;
-                { fn(rdram, ctx, runtime); runtime->checkTransfer(); }
-            }
-            else
-                decomp_collision::guestCall(rdram, ctx, runtime, callback, site + 8u, sp);
-        }
-        // Round 85: the capture's split stack back to where this walk began; the box once.
-        // (Round 108: the capture is lane 0's; the worker never reads or writes it.)
-        void popTo85(int base) const
-        {
-            if (ground85::g_cap.on && !ps2_worker::isShell(runtime))
-                ground85::g_cap.depth = base;
-        }
-        void capBox85(float margin) const
-        {
-            ground85::Capture &k = ground85::g_cap;
-            float b[4] = {f32(box), f32(box + 4u), f32(box + 8u), margin};
-            if (!k.box)
-            {
-                std::memcpy(k.b, b, 16);
-                k.box = true;
-            }
-            else if (!A9_MEMEQ(k.b, b, 16))
-                k.boxDiffers = true;
-        }
-        void walk(uint32_t node, uint32_t spIn) const
-        {
-            const uint32_t sp = spIn - 0x40u;
-            const int base85 = ground85::g_cap.depth;
-            float f2 = f32(query + 0x10u);
-            const float margin = f32(box + 0xCu);
-            for (;;)
-            {
-                const uint32_t n = u32(tree + 8u) + node * 8u;
-                float f1 = f32(n);
-                const uint32_t word = u32(n + 4u);
-                const uint32_t axisAt = box + ((word & 3u) << 2);
-                SET_GPR_U32(ctx, 2, axisAt);
-                float f0 = FPU_ADD_S(FPU_MUL_S(f1, f2), margin);
-                const float coord = f32(axisAt);
-                ground85::Capture &k85 = ground85::g_cap;
-                const bool cap85 = __builtin_expect(k85.on, 0) && !ps2_worker::isShell(runtime);
-                if (cap85)
-                    capBox85(margin);
-                if (FPU_C_OLE_S(coord, f0))
-                {
-                    if (cap85 && k85.depth < ground85::Capture::kDepth)
-                        k85.stack[k85.depth] = {static_cast<uint8_t>(word & 3u), 1u, FPU_MUL_S(f1, f2)};
-                    if (cap85)
-                        ++k85.depth;
-                    if (((word >> 16) & 1u) == 0u)
-                    {
-                        // jal 0x1128f38 at 0x1128fec: the same box, tree, callback, query
-                        SET_GPR_U32(ctx, 31, 0x01128FF4u);
-                        walk((word >> 2) & 0x3FFFu, sp);
-                    }
-                    else
-                        leaf((word >> 2) & 0x3FFFu, 0x01128FC0u, sp);
-                    if (cap85)
-                        --k85.depth;
-                    f1 = f32(n);
-                    f2 = f32(query + 0x10u);
-                }
-                f0 = FPU_SUB_S(FPU_MUL_S(f1, f2), margin);
-                ctx->f[0] = f0;
-                if (!FPU_C_OLE_S(f0, coord))
-                    return popTo85(base85);
-                if (cap85 && k85.depth < ground85::Capture::kDepth)
-                    k85.stack[k85.depth] = {static_cast<uint8_t>(word & 3u), 0u, FPU_MUL_S(f1, f2)};
-                if (cap85)
-                    ++k85.depth;
-                const uint32_t high = u32(n + 4u);
-                SET_GPR_U32(ctx, 2, high);
-                if (static_cast<int32_t>(high) < 0)
-                {
-                    leaf((high >> 17) & 0x3FFFu, 0x01129028u, sp);
-                    return popTo85(base85);
-                }
-                SET_GPR_U32(ctx, 2, high >> 17);
-                node = (high >> 17) & 0x3FFFu;
-            }
-        }
-    };
-
-    void finderWalk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        const W w{rdram, ctx, runtime, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 7), GPR_U32(ctx, 8)};
-        w.walk(GPR_U32(ctx, 6), sp);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        ctx->pc = ra;
-    }
-}
 
 // Round D1's dispatchers (defined at the end of the file): d1native on, the D1 body; off, the old one.
 namespace decomp_collision
 {
     void directCallBackSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void clipCollisionDBSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void finderLeafSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void clipKeepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void waterSurfaceSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     // Round D2 (the same switch)
     void flushModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void flushWorkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void waterProbeSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    // Round D3 (the same switch)
-    void entryFinderSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void attributeAdrSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void finderHasSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void verticesIndepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void collisionPlaneSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void surfBoundarySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -6180,12 +5171,6 @@ namespace decomp_collision
     void exceptPluralSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void flushCollisionWorkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
-namespace decomp_finderwalk
-{
-    void finderWalkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-SOTC_DECOMP_FUNCTION(0x01128F38u, collisionFinderWalk, decomp_finderwalk::finderWalkSw);
-D1_ALIAS(0x01128F38u, collisionFinderWalk, decomp_finderwalk::finderWalkSw, decomp_finderwalk::finderWalk);
 SOTC_DECOMP_FUNCTION(0x0112D590u, ClipCollisionDirectCallBack, decomp_collision::directCallBackSw);
 D1_ALIAS(0x0112D590u, ClipCollisionDirectCallBack, decomp_collision::directCallBackSw, decomp_collision::directCallBack);
 SOTC_DECOMP_FUNCTION(0x0111B9F0u, ClipCollisionDB, decomp_collision::clipCollisionDBSw);
@@ -6196,29 +5181,18 @@ SOTC_DECOMP_FUNCTION(0x0112BE58u, collisionLeaf, decomp_collision::entry<decomp_
 SOTC_DECOMP_FUNCTION(0x0112C498u, collisionLow, decomp_collision::entry<decomp_collision::low>);
 SOTC_DECOMP_FUNCTION(0x0112C610u, collisionHigh, decomp_collision::entry<decomp_collision::high>);
 SOTC_DECOMP_FUNCTION(0x01131C80u, collisionNode, decomp_collision::entry<decomp_collision::node>);
-SOTC_DECOMP_FUNCTION(0x0112A478u, CheckCollisionFinderExistData, decomp_collision::finderHasSw);
-D1_ALIAS(0x0112A478u, CheckCollisionFinderExistData, decomp_collision::finderHasSw, decomp_collision::checkFinderExistData);
-SOTC_DECOMP_FUNCTION(0x01115798u, collisionFinderLeaf, decomp_collision::finderLeafSw);
-D1_ALIAS(0x01115798u, collisionFinderLeaf, decomp_collision::finderLeafSw, decomp_collision::finderLeaf<true>);
-SOTC_DECOMP_FUNCTION(0x01115A50u, collisionFinderLeaf16, decomp_collision::finderLeaf<false>);
 SOTC_DECOMP_FUNCTION(0x01123C60u, CollisionPlaneJudgeCallbackCameraLeave, decomp_collision::filterEntry<0>);
 SOTC_DECOMP_FUNCTION(0x010D41E0u, charaSurfaceFilter, decomp_collision::filterEntry<1>);
 SOTC_DECOMP_FUNCTION(0x01434C00u, gamecoreSurfaceFilter, decomp_collision::filterEntry<2>);
 SOTC_DECOMP_FUNCTION(0x011292B0u, collisionNotKind28Filter, decomp_collision::filterEntry<3>);
 SOTC_DECOMP_FUNCTION(0x014336A0u, pathJudgeFunc, decomp_collision::filterEntry<4>);
-SOTC_DECOMP_FUNCTION(0x0111C078u, clipCollisionKeep, decomp_collision::clipKeepSw);
-D1_ALIAS(0x0111C078u, clipCollisionKeep, decomp_collision::clipKeepSw, decomp_collision::clipKeep);
 SOTC_DECOMP_FUNCTION(0x011193C8u, GetCollisionDBSurfBoundary, decomp_collision::surfBoundarySw);
 D1_ALIAS(0x011193C8u, GetCollisionDBSurfBoundary, decomp_collision::surfBoundarySw, decomp_collision::surfBoundaryEntry);
 SOTC_DECOMP_FUNCTION(0x01123A58u, CollisionPlaneJudgeCallbackCameraVisibility, decomp_collision::cameraVisibilityEntry);
 SOTC_DECOMP_FUNCTION(0x01125B30u, GetCollisionDBAttributeAdr, decomp_collision::attributeAdrSw);
 D1_ALIAS(0x01125B30u, GetCollisionDBAttributeAdr, decomp_collision::attributeAdrSw, decomp_collision::attributeAdr);
-SOTC_DECOMP_FUNCTION(0x01125DC8u, ClipCollisionFinder, decomp_collision::finderClip<false>);
-SOTC_DECOMP_FUNCTION(0x01125CC0u, ClipCollisionFinderCallBack, decomp_collision::finderClip<true>);
 SOTC_DECOMP_FUNCTION(0x01147798u, FlushModifiedManager, decomp_collision::flushModifiedSw);
 D1_ALIAS(0x01147798u, FlushModifiedManager, decomp_collision::flushModifiedSw, decomp_collision::flushModified);
-SOTC_DECOMP_FUNCTION(0x0112A250u, EntryCollisionFinder, decomp_collision::entryFinderSw);
-D1_ALIAS(0x0112A250u, EntryCollisionFinder, decomp_collision::entryFinderSw, decomp_collision::entryFinder);
 // Round 39: the camera's segment tests (SOTC_CAMCOLL=0: all recompiled).
 SOTC_DECOMP_FUNCTION(0x0140EE60u, camera_collision_check_direct, decomp_collision::cameraCheckDirect);
 SOTC_DECOMP_FUNCTION(0x011478B8u, EntryModifiedManager, decomp_collision::entryModifiedSw);
@@ -6269,8 +5243,6 @@ D1_ALIAS(0x010F1D60u, FlushCollisionWork, decomp_collision::flushCollisionWorkSw
 namespace decomp_collision
 {
     D1_COUNTER(c_d1ClipDB, "collision.clipDB");
-    D1_COUNTER(c_d1Keep, "collision.clipKeep");
-    D1_COUNTER(c_d1Leaf, "collision.finderLeaf");
     D1_COUNTER(c_d1Direct, "collision.directCallBack");
     D1_COUNTER(c_d1ObjAry, "collision.objAry");
     D1_COUNTER(c_d1Water, "collision.waterSurface");
@@ -6537,236 +5509,6 @@ namespace decomp_collision
             clipCollisionDBD3(rdram, ctx, runtime);
         else
             clipCollisionDB(rdram, ctx, runtime);
-    }
-
-    // ---- clipCollisionKeep ----------------------------------------------------------------------------------------------
-    void clipKeepD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::fastNativeOn())
-            return clipKeep(rdram, ctx, runtime);
-        ++c_d1Keep.n;
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0xD0u;
-        const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6), a3 = GPR_U32(ctx, 7), id = GPR_U32(ctx, 8);
-        const float keep = ctx->f[12];
-        auto rest = [&]()
-        {
-            SET_GPR_U32(ctx, 4, a0);
-            SET_GPR_U32(ctx, 5, a1);
-            SET_GPR_U32(ctx, 6, a2);
-            SET_GPR_U32(ctx, 7, a3);
-            SET_GPR_U32(ctx, 8, id);
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, spIn);
-            ctx->f[12] = keep;
-            ctx->pc = kClipKeep;
-            return decomp_hot44a::clipKeepTest(rdram, ctx, runtime);
-        };
-        const uint32_t w1 = g.u32(id + 4u);
-        uint32_t cls;
-        if (!layoutClass(g, g.u32(id), cls))
-            return rest();
-        const uint32_t s3 = w1 & 0x00FFFFFFu, s1 = (w1 >> 24) & 0x7Fu;
-        uint32_t normal;
-        if (static_cast<int32_t>(w1) < 0)
-        {
-            const uint32_t s2 = g.u32(g.u32(cls + 0x174u) + 0x24u) + s1 * 0x60u + 0x30u;
-            normal = g.u32(s2 + 0x14u) + s3 * 16u;
-            if (g.u8(g.u32(s2 + 8u) + s3) == 0u)
-            {
-                verticesIndep(g, sp, sp + 0x10u, cls, s1, s3, 0x0111C13Cu, sp);
-                plane(g, sp, normal);
-                entryModified(g, s2, s3, 0x0111C2E8u, sp);
-            }
-        }
-        else
-        {
-            const uint32_t t2 = g.u32(g.u32(cls + 0x184u) + 0x20u);
-            const uint32_t s2 = g.u32(cls + 0x174u) + 0x58u;
-            const uint32_t index = g.u32(g.u32(s1 * 0x90u + g.u32(t2 + 8u) + 0x54u) + s3 * 4u);
-            normal = g.u32(s2 + 0x14u) + index * 16u;
-            if (g.u8(g.u32(s2 + 8u) + index) == 0u)
-            {
-                const uint32_t a2c = g.u32(cls + 0x174u);
-                call(g, kVertices, 0x0111C250u, sp,
-                     {sp + 0x20u, sp + 0x30u, a2c + 0x28u, g.u32(a2c + 0x24u), g.u32(cls + 0x15Cu), g.u32(t2 + 8u), g.u32(t2 + 0x14u),
-                      g.u32(t2 + 0x18u) + index * 0x40u});
-                plane(g, sp + 0x20u, normal);
-                entryModified(g, s2, index, 0x0111C2E8u, sp);
-            }
-        }
-        const float d = d1PlaneDist(g.q(normal), g.q(a3));
-        const float ahead = d1::sub(d, keep), zero = 0.0f;
-        if (!d1::le(zero, ahead))
-            return rest();
-        g.f0(zero);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U64(ctx, 2, 2u);
-        returnTo(ctx);
-    }
-    void clipKeepD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (the full core)
-    void clipKeepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            clipKeepD3(rdram, ctx, runtime);
-        else
-            clipKeep(rdram, ctx, runtime);
-    }
-
-    // ---- the finder leaf, 0x1115798 (byte count) -------------------------------------------------------------------------
-    // finderLeaf<true>'s surfaces in one loop (round 49's scan folded in: the boundary record read from the class's table
-    // while its flag byte says it is made, else boundary()'s guest path; the table's words read again after any call).
-    void finderLeafD1Loop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t p, uint32_t count, uint32_t ids, uint32_t ra, uint32_t spIn);
-    void finderLeafD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-#if PS2X_VU_NEON_A32
-        if (!sotc_decomp::fastNativeOn() || !sotc_decomp::coll71On() || g_statsOn)
-#else
-        if (!sotc_decomp::fastNativeOn() || !sotc_decomp::coll71On() || g_statsOn)
-#endif
-            return finderLeaf<true>(rdram, ctx, runtime);
-        ++c_d1Leaf.n;
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
-        const uint32_t p = GPR_U32(ctx, 4), tree = GPR_U32(ctx, 5), leafIndex = GPR_U32(ctx, 6);
-        const uint32_t entry = g.u32(tree + 4u) + leafIndex * 4u;
-        const uint32_t count = g.u8(entry);
-        const uint32_t firstOffset = (g.u32(entry) >> 8) << 1;
-        const uint32_t ids = g.u32(tree) + firstOffset;
-        if (count == 0u)
-        {
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(firstOffset));
-            return returnTo(ctx);
-        }
-        finderLeafD1Loop(rdram, ctx, runtime, p, count, ids, ra, spIn);
-    }
-    // The leaf's surfaces from `ids` on (`count` of them) as D1's body runs them; also round D3's rest after a surface
-    // its core leaves to the guest code (finderLeafD3).
-    void finderLeafD1Loop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t p, uint32_t count, uint32_t ids, uint32_t ra, uint32_t spIn)
-    {
-        const FinderSites &site = kFinderA;
-        const G g{rdram, ctx, runtime};
-        const uint32_t sp = spIn - 0x70u;
-        const uint32_t cls = g.u32(p + 8u);
-        const uint32_t planes = g.u32(g.u32(cls + 0x174u) + 0x24u) + 0x30u;
-        const uint32_t center = g.u32(p + 0x20u);
-        const float radius = g.f32(p + 0x18u);
-        const float zero = 0.0f;
-        D1F0 f0{ctx};
-        bool chain = false;
-        uint32_t flags = 0u, table = 0u;
-        for (; count != 0u; --count, ids += 2u)
-        {
-            const uint32_t surface = g.u16(ids);
-            if (!chain)
-            {
-                const uint32_t t2 = g.u32(g.u32(cls + 0x174u) + 0x24u) + 0x48u;
-                flags = g.u32(t2 + 8u);
-                table = g.u32(t2 + 0x14u);
-                chain = true;
-            }
-            uint32_t bnd;
-            if (__builtin_expect(g.u8(flags + surface) != 0u, 1))
-                bnd = table + surface * 16u;
-            else
-            {
-                f0.flush();
-                bnd = boundary(g, cls, 0u, surface, site.boundary, sp);
-                chain = false;
-            }
-            float reach = d1::add(g.f32(bnd + 0xCu), radius);
-            reach = d1::mul(reach, reach);
-            const __m128 c = g.q(center);
-            f0.set(reach);
-            {
-                __m128 sq = d1::vsub(g.q(bnd), c);
-                sq = d1::vmul(sq, sq);
-                const float de = d1::lane<0>(d1::vadd(d1::vadd(sq, d1::bc<1>(sq)), d1::bc<2>(sq)));
-                if (!d1::lt(de, reach))
-                    continue;
-            }
-            if (const uint32_t filter = g.u32(p + 0x28u); filter != 0u)
-            {
-                SET_GPR_U32(ctx, 4, bnd);
-                SET_GPR_U32(ctx, 5, g.u32(p + 0xCu));
-                SET_GPR_U32(ctx, 6, g.u32(p + 0x30u));
-                f0.flush();
-                guestCall(rdram, ctx, runtime, filter, site.filter, sp);
-                chain = false;
-                if (GPR_U64(ctx, 2) == 0u)
-                    continue;
-            }
-            const uint32_t slot = g.u32(planes + 0x14u) + surface * 16u;
-            if (g.u8(g.u32(planes + 8u) + surface) == 0u)
-            {
-                f0.flush();
-                verticesIndep(g, sp, sp + 0x10u, cls, 0u, surface, site.vertices, sp);
-                plane(g, sp, slot);
-                entryModified(g, planes, surface, site.modified, sp);
-                chain = false;
-            }
-            const float dist = d1PlaneDist(g.q(slot), c);
-            f0.set(zero);
-            if (d1::lt(dist, zero))
-            {
-                const float neg = -dist;
-                f0.set(neg);
-                if (!d1::lt(neg, radius))
-                    continue;
-            }
-            else if (!d1::lt(dist, radius))
-                continue;
-            const uint64_t id = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(surface | 0x80000000u)));
-            if (const uint32_t filter = g.u32(p + 0x2Cu); filter != 0u)
-            {
-                g.put32(sp, g.u32(p + 4u));
-                g.put32(sp + 4u, static_cast<uint32_t>(id));
-                f0.flush();
-                chain = false;
-                uint64_t pass;
-                if (idFilter(g, filter, sp, g.u32(p + 0x30u), pass, sp))
-                {
-                    if (pass == 0u)
-                        continue;
-                }
-                else
-                {
-                    SET_GPR_U32(ctx, 4, sp);
-                    SET_GPR_U32(ctx, 5, g.u32(p + 0x30u));
-                    guestCall(rdram, ctx, runtime, filter, site.idFilter, sp);
-                    if (GPR_U64(ctx, 2) == 0u)
-                        continue;
-                }
-            }
-            if (finderHas(g, g.u32(p), static_cast<int32_t>(g.u32(p + 0x34u)), surface) != 0u)
-            {
-                if (__builtin_expect(ground85::g_cap.on, 0) && !sotc_decomp::onWorkerLane(g.runtime) && g.u32(p + 4u) == ground85::g_cap.obj)
-                    capture85(g, center, radius, bnd, slot, static_cast<uint32_t>(id), true);
-                continue;
-            }
-            if (__builtin_expect(ground85::g_cap.on, 0) && !sotc_decomp::onWorkerLane(g.runtime) && g.u32(p + 4u) == ground85::g_cap.obj)
-                capture85(g, center, radius, bnd, slot, static_cast<uint32_t>(id), false);
-            SET_GPR_U32(ctx, 4, g.u32(p));
-            SET_GPR_U32(ctx, 5, g.u32(p + 4u));
-            SET_GPR_U64(ctx, 6, id);
-            f0.flush();
-            guestCall(rdram, ctx, runtime, 0x0112A250u, site.entry, sp);
-            chain = false;
-        }
-        f0.flush();
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_S64(ctx, 2, -1);
-        returnTo(ctx);
-    }
-    void finderLeafD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (the full core, D1's loop its rest)
-    void finderLeafSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            finderLeafD3(rdram, ctx, runtime);
-        else
-            finderLeaf<true>(rdram, ctx, runtime);
     }
 
     // ---- ClipCollisionDirectCallBack / ...ObjAry: obj125's loop (obj125Run) --------------------------------------------
@@ -7315,163 +6057,13 @@ namespace decomp_collision
     }
 }
 
-// ---- Round D1: the finder's tree walk (decomp_finderwalk::W with d1 scalars) ----------------------------------------------
-// The same walk; the split tests as d1::add / sub / mul and d1::le; v0 and f0 as locals stored before each leaf callback
-// (whose v0 / f0 then stand until the walk sets them again) and at the return. The leaf 0x1115798 called as the table's
-// native when the table holds it (the D1 dispatcher: its D1 body straight), anything else as before.
-namespace decomp_finderwalk
-{
-    struct WD1
-    {
-        uint8_t *rdram;
-        R5900Context *ctx;
-        PS2Runtime *runtime;
-        uint32_t box, tree, callback, query;
-        // the walk's v0 / f0 not yet stored into the context
-        uint32_t *v0;
-        float *f0;
-        bool *v0Dirty, *f0Dirty;
-        uint32_t u32(uint32_t a) const { return d1::Mem{rdram}.u32(a); }
-        float f32(uint32_t a) const { return d1::Mem{rdram}.f32(a); }
-        void setV0(uint32_t v) const
-        {
-            *v0 = v;
-            *v0Dirty = true;
-        }
-        void setF0(float v) const
-        {
-            *f0 = v;
-            *f0Dirty = true;
-        }
-        void flush() const
-        {
-            if (*v0Dirty)
-                SET_GPR_U32(ctx, 2, *v0);
-            if (*f0Dirty)
-                ctx->f[0] = *f0;
-            *v0Dirty = *f0Dirty = false;
-        }
-        void leaf(uint32_t index, uint32_t site, uint32_t sp) const
-        {
-            flush();
-            SET_GPR_U32(ctx, 4, query);
-            SET_GPR_U32(ctx, 5, tree);
-            SET_GPR_U32(ctx, 6, index);
-            const PS2Runtime::RecompiledFunction fn = runtime->guestFunctionAt(callback);
-            if ((callback == 0x01115798u && (fn == decomp_collision::finderLeafSw || fn == decomp_collision::finderLeaf<true>)) ||
-                (callback == 0x01115A50u && fn == decomp_collision::finderLeaf<false>))
-            {
-                SET_GPR_U32(ctx, 31, site + 8u);
-                SET_GPR_U32(ctx, 29, sp);
-                ctx->pc = callback;
-                fn(rdram, ctx, runtime);
-                runtime->checkTransfer();
-            }
-            else
-                decomp_collision::guestCall(rdram, ctx, runtime, callback, site + 8u, sp);
-        }
-        void popTo85(int base) const
-        {
-            if (ground85::g_cap.on && !ps2_worker::isShell(runtime))
-                ground85::g_cap.depth = base;
-        }
-        void capBox85(float margin) const
-        {
-            ground85::Capture &k = ground85::g_cap;
-            float b[4] = {f32(box), f32(box + 4u), f32(box + 8u), margin};
-            if (!k.box)
-            {
-                std::memcpy(k.b, b, 16);
-                k.box = true;
-            }
-            else if (!A9_MEMEQ(k.b, b, 16))
-                k.boxDiffers = true;
-        }
-        void walk(uint32_t node, uint32_t spIn) const
-        {
-            const uint32_t sp = spIn - 0x40u;
-            const int base85 = ground85::g_cap.depth;
-            float f2 = f32(query + 0x10u);
-            const float margin = f32(box + 0xCu);
-            for (;;)
-            {
-                const uint32_t n = u32(tree + 8u) + node * 8u;
-                float f1 = f32(n);
-                const uint32_t word = u32(n + 4u);
-                const uint32_t axisAt = box + ((word & 3u) << 2);
-                setV0(axisAt);
-                const float split = d1::mul(f1, f2);
-                const float hiEdge = d1::add(split, margin);
-                const float coord = f32(axisAt);
-                ground85::Capture &k85 = ground85::g_cap;
-                const bool cap85 = __builtin_expect(k85.on, 0) && !ps2_worker::isShell(runtime);
-                if (cap85)
-                    capBox85(margin);
-                if (d1::le(coord, hiEdge))
-                {
-                    if (cap85 && k85.depth < ground85::Capture::kDepth)
-                        k85.stack[k85.depth] = {static_cast<uint8_t>(word & 3u), 1u, split};
-                    if (cap85)
-                        ++k85.depth;
-                    if (((word >> 16) & 1u) == 0u)
-                        walk((word >> 2) & 0x3FFFu, sp); // jal 0x1128f38 at 0x1128fec: the same box, tree, callback, query
-                    else
-                        leaf((word >> 2) & 0x3FFFu, 0x01128FC0u, sp);
-                    if (cap85)
-                        --k85.depth;
-                    f1 = f32(n);
-                    f2 = f32(query + 0x10u);
-                }
-                const float split2 = d1::mul(f1, f2);
-                const float loEdge = d1::sub(split2, margin);
-                setF0(loEdge);
-                if (!d1::le(loEdge, coord))
-                    return popTo85(base85);
-                if (cap85 && k85.depth < ground85::Capture::kDepth)
-                    k85.stack[k85.depth] = {static_cast<uint8_t>(word & 3u), 0u, split2};
-                if (cap85)
-                    ++k85.depth;
-                const uint32_t high = u32(n + 4u);
-                if (static_cast<int32_t>(high) < 0)
-                {
-                    setV0(high);
-                    leaf((high >> 17) & 0x3FFFu, 0x01129028u, sp);
-                    return popTo85(base85);
-                }
-                setV0(high >> 17);
-                node = (high >> 17) & 0x3FFFu;
-            }
-        }
-    };
-
-    void finderWalkD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        uint32_t v0 = 0u;
-        float f0 = 0.0f;
-        bool v0Dirty = false, f0Dirty = false;
-        const WD1 w{rdram, ctx, runtime, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 7), GPR_U32(ctx, 8), &v0, &f0, &v0Dirty, &f0Dirty};
-        w.walk(GPR_U32(ctx, 6), sp);
-        w.flush();
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        ctx->pc = ra;
-    }
-    void finderWalkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            finderWalkD1(rdram, ctx, runtime);
-        else
-            finderWalk(rdram, ctx, runtime);
-    }
-}
 
 // ---- Round D2 (SOTC_D1NATIVE, the same switch and framework as D1): FlushModifiedManager, FlushCollisionWorkByWorkStruct,
 // the water probe (manager_sub_01117EA0) as native C++ ------------------------------------------------------------------
 // Full: each core takes C++ parameters and d1::Mem (typed guest memory), never the context; the adapters read the
 // arguments once, send the rare states (logs, switches off, guest RAM outside the plain block, an index size the
 // old body hands to the recompiled code) to the old body before any side effect, and write back what the old body leaves
-// (v0, a0, f0, ra / sp). The host epoch bumps (coll125::flushed / flushedEnd, runsOf) stay in the adapters.
+// (v0, a0, f0, ra / sp). The host epoch bumps (runsOf) stay in the adapters.
 namespace decomp_collision
 {
     D1_COUNTER(c_d2Flush, "collision.flushModified");
@@ -7556,16 +6148,11 @@ namespace decomp_collision
         ++c_d2Flush.n;
         ++runsOf(runtime); // (the old body's G)
         // the old body's epoch bump for a non-empty list (before its flags change; the worker lane's end bump after)
-        const bool empty = m.u32(list) == 0u;
-        if (coll125::g_curWork == 0u)
+        if (g_flushingWork == 0u)
             cw1::flushedAll();
-        if (!empty)
-            coll125::flushed(runtime);
         uint64_t v0 = 0u;
         if (!flushModifiedD2Core(m, list, v0))
             return flushModified(rdram, ctx, runtime); // refused before any write (one more epoch bump: host only)
-        if (!empty)
-            coll125::flushedEnd(runtime);
         SET_GPR_U64(ctx, 2, v0);
         returnTo(ctx);
     }
@@ -7682,12 +6269,11 @@ namespace decomp_collision
         const D2WorkLists w{work, part0, nParts, withA != 0u, withB != 0u};
         const uint32_t total = w.d2Total();
         cw1::flushed(work);
-        coll125::g_curWork = work; // round 125: this work's epoch (the game thread: the worker lane went to the old body)
+        g_flushingWork = work;
         const D2WorkOut out = flushWorkD2Core(m, w, sotc_decomp::walk67On());
         for (uint32_t i = 0; i < out.flushed; ++i)
         {
             ++runsOf(runtime); // (each FlushModifiedManager call's G)
-            coll125::flushed(runtime);
         }
         if (out.next == total)
         {
@@ -7705,7 +6291,7 @@ namespace decomp_collision
             }
             m.set<uint32_t>(work + 0x1Cu, 0u);
         }
-        coll125::g_curWork = 0u;
+        g_flushingWork = 0u;
         SET_GPR_U32(ctx, 29, sp0);
         SET_GPR_U32(ctx, 31, ra0);
         SET_GPR_U64(ctx, 2, 1u);
@@ -7899,11 +6485,8 @@ namespace decomp_collision
 // What the old bodies' host helpers leave in the context (f0 / f1, VU0 Q / status, v0, a0-a2) comes back in D3Regs.
 namespace decomp_collision
 {
-    D1_COUNTER(c_d3Leaf, "collision.finderLeafD3");
-    D1_COUNTER(c_d3Entry, "collision.entryFinder");
     D1_COUNTER(c_d3Modified, "collision.entryModified");
     D1_COUNTER(c_d3Attr, "collision.attributeAdr");
-    D1_COUNTER(c_d3Has, "collision.finderHas");
     D1_COUNTER(c_d3Vtx, "collision.verticesIndep");
     D1_COUNTER(c_d3Plane, "collision.plane");
     D1_COUNTER(c_d3SurfB, "collision.surfBoundary");
@@ -8130,318 +6713,9 @@ namespace decomp_collision
         return true;
     }
 
-    // The id filters idFilter() answers natively, on the attribute bits (the same tests): 1 / 0, -1 for the guest code
-    // (a layout class by a call, charaSurface's plane kinds). The adapters let only these filter addresses (with the
-    // switches idFilter tests on) reach a core.
-    int d3IdFilterEval(const d1::Mem &m, uint32_t filter, uint32_t id, uint32_t user)
-    {
-        uint32_t rec;
-        if (!d3AttrAddr(m, id, rec))
-            return -1;
-        const uint64_t bits = m.get<uint64_t>(rec);
-        const uint64_t kind = bits & 0xF80000000ull, surf = bits & 0x7C000000ull, cl = bits & 0x3C0000000000ull;
-        const int notCl8 = cl != 0x80000000000ull ? 1 : 0;
-        switch (filter)
-        {
-        case kSlideJudge:
-        {
-            const uint64_t sk = bits & (0xF800ull << 20), sb = bits & 0x7C000000ull;
-            constexpr uint64_t kNoSlide = 0x9000ull << 19, kBits = 0x14000000ull;
-            if (user == 0u)
-                return sk == kNoSlide ? 0 : (sb != kBits ? 1 : 0);
-            if (m.u32(user + 4u) == 0u && sk == kNoSlide)
-                return 0;
-            if (m.u32(user) != 0u)
-                return 1;
-            return sb != kBits ? 1 : 0;
-        }
-        case kNot30:
-            return (surf ^ 0x30000000ull) != 0u ? 1 : 0;
-        case kGamecore13cb8e8:
-            if (kind == 0x300000000ull || kind == 0x500000000ull || kind == 0x280000000ull)
-                return 0;
-            if (surf == 0x30000000u || surf == 0x34000000u || surf == 0x6C000000u || surf == 0x24000000u || surf == 0x04000000u || surf == 0x64000000u ||
-                surf == 0x68000000u)
-                return 0;
-            return notCl8;
-        case kAiJudgeColAttr:
-        {
-            if (kind == 0x200000000ull || kind == 0x300000000ull || kind == 0x500000000ull || kind == 0xB80000000ull || kind == 0x380000000ull)
-                return 0;
-            switch (bits & 0x7C00u)
-            {
-            case 0x3C00u: case 0x4000u: case 0x4400u: case 0x4C00u: case 0x5400u: case 0x5C00u: case 0x6400u: case 0x6C00u: case 0x7400u: case 0x7C00u:
-                return 0;
-            default:
-                break;
-            }
-            return notCl8;
-        }
-        case kIkColAttr:
-            switch (surf)
-            {
-            case 0x30000000u: case 0x04000000u: case 0x64000000u: case 0x68000000u: case 0x6C000000u: case 0x24000000u:
-                return 0;
-            default:
-                break;
-            }
-            switch (kind)
-            {
-            case 0x800000000ull: case 0x200000000ull: case 0xB80000000ull: case 0x300000000ull: case 0x500000000ull: case 0x380000000ull:
-            case 0x280000000ull:
-                return 0;
-            default:
-                break;
-            }
-            return notCl8;
-        case kCameraVisibility:
-            if (cl == 0x40000000000ull || cl == 0x200000000000ull)
-                return 0;
-            if (surf == 0x30000000u || surf == 0x34000000u || surf == 0x64000000u || surf == 0x68000000u || surf == 0x6C000000u || surf == 0x24000000u)
-                return 0;
-            if (kind == 0x300000000ull || kind == 0x500000000ull || kind == 0x200000000ull || kind == 0xB80000000ull || kind == 0x80000000ull || kind == 0x280000000ull)
-                return 0;
-            return notCl8;
-        case kCameraLeave:
-            return (cl ^ 0x80000000000ull) == 0u ? 1 : 0;
-        case kCharaSurface:
-            if (kind == 0x300000000ull || kind == 0x500000000ull || kind == 0x280000000ull)
-                return 0;
-            if (m.u32(user) == 0u && surf == 0x30000000u)
-                return 0;
-            if (m.u32(user + 4u) == 0u && surf == 0x34000000u)
-                return 0;
-            if (surf == 0x6C000000u)
-                return 0;
-            if (m.u32(user + 8u) == 0u && surf == 0x24000000u)
-                return 0;
-            if (m.u32(user + 0xCu) == 0u && (kind == 0x200000000ull || kind == 0xB80000000ull))
-                return 0;
-            if (m.u32(user + 0x18u) == 0u && surf == 0x04000000u)
-                return 0;
-            if (m.u32(user + 0x1Cu) == 0u && surf == 0x48000000u)
-                return 0;
-            if (surf == 0x64000000u)
-                return m.u32(user + 0x10u) == 0u ? 0 : -1;
-            if (surf == 0x68000000u)
-                return m.u32(user + 0x14u) == 0u ? 0 : -1;
-            if (surf == 0x3C000000u && m.u32(user + 0x20u) == 0u)
-                return 0;
-            return notCl8;
-        case kGamecoreSurface:
-        case kPathJudge:
-            if (bits & 0x2000000000000000ull)
-                return 0;
-            if (kind == 0xB80000000ull || surf == 0x7C000000u || (filter == kPathJudge && kind == 0x200000000ull))
-                return 1;
-            if (surf == 0x64000000u || surf == 0x68000000u || surf == 0x6C000000u || surf == 0x24000000u)
-                return 0;
-            if (kind == 0x300000000ull || kind == 0x500000000ull || kind == 0x280000000ull || kind == 0x380000000ull ||
-                (filter == kGamecoreSurface && kind == 0x200000000ull))
-                return 0;
-            return notCl8;
-        case kNotKind28:
-            return (kind ^ 0x280000000ull) != 0u ? 1 : 0;
-        case kCameraMove:
-            if (kind == 0x280000000ull)
-                return 1;
-            if (cl == 0x200000000000ull)
-                return 0;
-            if (surf == 0x30000000u || surf == 0x34000000u || surf == 0x64000000u || surf == 0x68000000u || surf == 0x6C000000u || surf == 0x24000000u)
-                return 0;
-            if (kind == 0x300000000ull || kind == 0x500000000ull || kind == 0x200000000ull || kind == 0xB80000000ull || kind == 0x80000000ull)
-                return 0;
-            return notCl8;
-        case kPlayerCameraFilter:
-            if (surf == 0x24000000u)
-                return 1;
-            if (surf == 0x34000000u || surf == 0x64000000u || surf == 0x68000000u || surf == 0x6C000000u || surf == 0x48000000u || surf == 0x30000000u ||
-                surf == 0x04000000u)
-                return 0;
-            if (kind == 0x200000000ull || kind == 0xB80000000ull || kind == 0x80000000ull || kind == 0x300000000ull || kind == 0x500000000ull ||
-                kind == 0x280000000ull)
-                return 0;
-            return notCl8;
-        case kAnySurface:
-            return 1;
-        case kGamecore1395830:
-            if (kind == 0x280000000ull || surf == 0x64000000u || surf == 0x68000000u || surf == 0x6C000000u || surf == 0x24000000u)
-                return 0;
-            return notCl8;
-        case kGamecore13958b8:
-            if (kind == 0x280000000ull || surf == 0x64000000u || surf == 0x68000000u || surf == 0x6C000000u || surf == 0x24000000u || cl == 0x80000000000ull ||
-                kind == 0x300000000ull || kind == 0x500000000ull)
-                return 0;
-            return 1;
-        case kNotKind80:
-            return kind != 0x800000000ull ? 1 : 0;
-        default:
-            return -1;
-        }
-    }
-    // The adapter's test: a filter idFilter() answers natively in the current switch state (d3IdFilterEval's set).
-    bool d3IdFilterNative(const uint8_t *ram, uint32_t filter)
-    {
-        switch (filter)
-        {
-        case 0u:
-        case kCameraVisibility: case kCameraLeave: case kCharaSurface: case kGamecoreSurface: case kNotKind28: case kPathJudge:
-            return true;
-        case kSlideJudge: case kNot30:
-            return sotc_decomp::coll71On();
-        case kGamecore13cb8e8: case kAiJudgeColAttr:
-            return sotc_decomp::collProbeOn();
-        case kIkColAttr:
-            return sotc_decomp::leavesOn() && sotc_decomp::jalTarget(ram, 0x01374F10u) == kAttributeAdr;
-        case kCameraMove: case kPlayerCameraFilter: case kAnySurface: case kGamecore1395830: case kGamecore13958b8: case kNotKind80:
-            return sotc_decomp::camCollOn();
-        default:
-            return false;
-        }
-    }
 
-    // CheckCollisionFinderExistData (finderHasExact: any of the finder's ids from `first` up to the smaller count with
-    // this surface; the fast paths' answer is the same).
-    uint64_t d3FinderHas(const d1::Mem &m, uint32_t finder, int32_t first, uint64_t surface)
-    {
-        const int32_t a = m.s32(finder + 4u), b = m.s32(finder);
-        const int32_t end = a < b ? a : b;
-        uint32_t at = m.u32(finder + 0xCu) + static_cast<uint32_t>(first) * 8u;
-        for (int32_t i = first; i < end; ++i, at += 8u)
-            if (static_cast<uint64_t>(m.u32(at + 4u) & 0x00FFFFFFu) == surface)
-                return 1u;
-        return 0u;
-    }
 
-    // EntryCollisionFinder (entryFinder): below the capacity the id pair and its link (first after the head at the
-    // object's class + 0x174 + 0x10); the count up either way; v0 the new count. false: a layout class by a call
-    // (nothing written).
-    bool d3EntryFinder(const d1::Mem &m, uint32_t finder, uint32_t object, uint32_t word, int32_t &v0)
-    {
-        int32_t count = m.s32(finder);
-        if (count < m.s32(finder + 4u))
-        {
-            uint32_t cls;
-            if (!d3LayoutClass(m, object, cls))
-                return false;
-            const uint32_t n = static_cast<uint32_t>(count);
-            const uint32_t id = m.u32(finder + 0xCu) + n * 8u;
-            const uint32_t link = m.u32(finder + 0x10u) + n * 12u;
-            d3Set32(m, id + 4u, word);
-            d3Set32(m, id, object);
-            d3Set32(m, link + 8u, id);
-            d3Set32(m, link + 4u, 0u);
-            d3Set32(m, link, 0u);
-            const uint32_t head = m.u32(cls + 0x174u) + 0x10u;
-            d3Set32(m, link, head);
-            d3Set32(m, link + 4u, m.u32(head + 4u));
-            if (const uint32_t next = m.u32(head + 4u); next != 0u)
-                d3Set32(m, next, link);
-            d3Set32(m, head + 4u, link);
-            count = m.s32(finder);
-        }
-        v0 = static_cast<int32_t>(static_cast<uint32_t>(count) + 1u);
-        d3Set32(m, finder, static_cast<uint32_t>(v0));
-        return true;
-    }
 
-    // ---- the finder leaf 0x1115798's core -----------------------------------------------------------------------------
-    struct D3LeafIn
-    {
-        uint32_t p, tree, leafIndex, sp; // sp: the old body's frame (spIn - 0x70)
-        bool camColl;
-    };
-    struct D3LeafOut
-    {
-        bool empty = false, done = false, entered = false;
-        uint32_t firstOffset = 0u, count = 0u, ids = 0u; // not done: the surfaces left (from ids, count of them)
-        uint32_t a0 = 0u, a1 = 0u;                        // the last EntryCollisionFinder call's a0 / a1 / a2
-        uint64_t a2 = 0u;
-    };
-    // finderLeaf<true> / finderLeafD1 with the boundary filter 0 and the id filter a native one (the adapter's gate): each
-    // surface's boundary sphere against the query's, its plane (made when not cached) nearer than the radius, the id
-    // filter, not in the finder yet: EntryCollisionFinder. Stops at a surface whose boundary is not cached or whose step
-    // needs the guest code (see the block comment): o.count / o.ids from that surface.
-    void d3FinderLeafCore(const d1::Mem &m, const D3LeafIn &in, D3LeafOut &o, D3Regs &r)
-    {
-        const uint32_t p = in.p, sp = in.sp;
-        const uint32_t entry = m.u32(in.tree + 4u) + in.leafIndex * 4u;
-        uint32_t count = d3U8(m, entry);
-        o.firstOffset = (m.u32(entry) >> 8) << 1;
-        const uint32_t cls = m.u32(p + 8u);
-        uint32_t ids = m.u32(in.tree) + o.firstOffset;
-        const uint32_t planes = m.u32(m.u32(cls + 0x174u) + 0x24u) + 0x30u;
-        if (count == 0u)
-        {
-            o.empty = o.done = true;
-            return;
-        }
-        const uint32_t center = m.u32(p + 0x20u), idf = m.u32(p + 0x2Cu);
-        const float radius = m.f32(p + 0x18u), zero = 0.0f;
-        for (; count != 0u; --count, ids += 2u)
-        {
-            const uint32_t surface = d3U16(m, ids);
-            const uint32_t t2 = m.u32(m.u32(cls + 0x174u) + 0x24u) + 0x48u;
-            if (d3U8(m, m.u32(t2 + 8u) + surface) == 0u)
-                break; // boundary() would call the guest code
-            const uint32_t bnd = m.u32(t2 + 0x14u) + surface * 16u;
-            float reach = d1::add(m.f32(bnd + 0xCu), radius);
-            reach = d1::mul(reach, reach);
-            const __m128 c = d3Q(m, center);
-            r.d3SetF0(reach);
-            {
-                __m128 sq = d1::vsub(d3Q(m, bnd), c);
-                sq = d1::vmul(sq, sq);
-                const float de = d1::lane<0>(d1::vadd(d1::vadd(sq, d1::bc<1>(sq)), d1::bc<2>(sq)));
-                if (!d1::lt(de, reach))
-                    continue;
-            }
-            const uint32_t slot = m.u32(planes + 0x14u) + surface * 16u;
-            if (d3U8(m, m.u32(planes + 8u) + surface) == 0u)
-            {
-                if (!d3VtxIndep(m, sp, sp + 0x10u, cls, 0u, surface, in.camColl, r))
-                    break;
-                d3Plane(m, sp, slot, r);
-                if (!d3EntryModified(m, planes, surface, r))
-                    break;
-            }
-            const float dist = d1PlaneDist(d3Q(m, slot), c);
-            r.d3SetF0(zero);
-            if (d1::lt(dist, zero))
-            {
-                const float neg = -dist;
-                r.d3SetF0(neg);
-                if (!d1::lt(neg, radius))
-                    continue;
-            }
-            else if (!d1::lt(dist, radius))
-                continue;
-            const uint32_t id = surface | 0x80000000u;
-            if (idf != 0u)
-            {
-                d3Set32(m, sp, m.u32(p + 4u));
-                d3Set32(m, sp + 4u, id);
-                const int pass = d3IdFilterEval(m, idf, sp, m.u32(p + 0x30u));
-                if (pass < 0)
-                    break;
-                if (pass == 0)
-                    continue;
-            }
-            if (d3FinderHas(m, m.u32(p), m.s32(p + 0x34u), surface) != 0u)
-                continue;
-            int32_t v0;
-            if (!d3EntryFinder(m, m.u32(p), m.u32(p + 4u), id, v0))
-                break;
-            r.bumps += 2u; // (the guest call's and the native's G)
-            o.entered = true;
-            o.a0 = m.u32(p);
-            o.a1 = m.u32(p + 4u);
-            o.a2 = d3Sext(id);
-        }
-        o.count = count;
-        o.ids = ids;
-        o.done = count == 0u;
-    }
 
     // The leftovers into the context (adapters only).
     void d3PutRegs(R5900Context *ctx, PS2Runtime *runtime, const D3Regs &r)
@@ -8456,70 +6730,6 @@ namespace decomp_collision
             ctx->vu0_q = r.q;
             ctx->vu0_status = r.status;
         }
-    }
-
-    void entryFinderSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void finderLeafD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
-        const uint32_t p = GPR_U32(ctx, 4), tree = GPR_U32(ctx, 5), leafIndex = GPR_U32(ctx, 6);
-        const d1::Mem m{rdram};
-        // D1's gates (finderLeafD1 sends those to the old body), then the core's: the plain block, no boundary filter, a
-        // native id filter, round 85's capture off, EntryCollisionFinder's slot the native's
-        if (!sotc_decomp::fastNativeOn() || !sotc_decomp::coll71On() || g_statsOn || !d2Plain(p, 0x38u) || !d2Plain(tree, 0xCu) ||
-            !d2Plain(spIn - 0x70u, 0x70u) || !d2Plain(m.u32(p), 0x14u) || ground85::g_cap.on || m.u32(p + 0x28u) != 0u ||
-            !d3IdFilterNative(rdram, m.u32(p + 0x2Cu)))
-            return finderLeafD1(rdram, ctx, runtime);
-        const PS2Runtime::RecompiledFunction slot = sotc_decomp::guestFunction(runtime, kEntryFinder);
-        if (slot != &entryFinder && slot != &entryFinderSw)
-            return finderLeafD1(rdram, ctx, runtime);
-        ++c_d3Leaf.n;
-        ++runsOf(runtime); // (the old body's G)
-        const D3LeafIn in{p, tree, leafIndex, spIn - 0x70u, sotc_decomp::camCollOn()};
-        D3LeafOut o;
-        D3Regs r;
-        r.status = ctx->vu0_status;
-        d3FinderLeafCore(m, in, o, r);
-        d3PutRegs(ctx, runtime, r);
-        if (o.entered)
-        {
-            SET_GPR_U32(ctx, 4, o.a0);
-            SET_GPR_U32(ctx, 5, o.a1);
-            SET_GPR_U64(ctx, 6, o.a2);
-        }
-        if (o.empty)
-        {
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(o.firstOffset));
-            return returnTo(ctx);
-        }
-        if (!o.done)
-            return finderLeafD1Loop(rdram, ctx, runtime, p, o.count, o.ids, ra, spIn); // the rest as D1's body
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_S64(ctx, 2, -1);
-        returnTo(ctx);
-    }
-
-    // ---- EntryCollisionFinder (0x112a250) -------------------------------------------------------------------------------
-    void entryFinderD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t finder = GPR_U32(ctx, 4), object = GPR_U32(ctx, 5), word = GPR_U32(ctx, 6);
-        if (!d2Plain(finder, 0x14u))
-            return entryFinder(rdram, ctx, runtime);
-        int32_t v0;
-        if (!d3EntryFinder(d1::Mem{rdram}, finder, object, word, v0))
-            return entryFinder(rdram, ctx, runtime); // nothing written
-        ++c_d3Entry.n;
-        ++runsOf(runtime); // (the old body's G)
-        SET_GPR_S32(ctx, 2, v0);
-        returnTo(ctx);
-    }
-    void entryFinderSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            entryFinderD3(rdram, ctx, runtime);
-        else
-            entryFinder(rdram, ctx, runtime);
     }
 
     // ---- EntryModifiedManager (0x11478b8) -------------------------------------------------------------------------------
@@ -8563,25 +6773,6 @@ namespace decomp_collision
             attributeAdrD3(rdram, ctx, runtime);
         else
             attributeAdr(rdram, ctx, runtime);
-    }
-
-    // ---- CheckCollisionFinderExistData (0x112a478) ----------------------------------------------------------------------
-    void finderHasD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t finder = GPR_U32(ctx, 4);
-        if (!d2Plain(finder, 0x10u))
-            return checkFinderExistData(rdram, ctx, runtime);
-        ++c_d3Has.n;
-        ++runsOf(runtime); // (the old body's G)
-        SET_GPR_U64(ctx, 2, d3FinderHas(d1::Mem{rdram}, finder, GPR_S32(ctx, 5), GPR_U64(ctx, 6)));
-        returnTo(ctx);
-    }
-    void finderHasSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            finderHasD3(rdram, ctx, runtime);
-        else
-            checkFinderExistData(rdram, ctx, runtime);
     }
 
     // ---- manager_sub_01114C70 (the vertex fetcher) -----------------------------------------------------------------------
@@ -8811,7 +7002,6 @@ namespace decomp_skinfinder
 }
 namespace decomp_collision
 {
-    D1_COUNTER(c_d3Keep, "collision.clipKeepD3");
     D1_COUNTER(c_d3ClipDB, "collision.clipDBD3");
 
     // vmulax / vmadday / vmaddaz / vmaddw by the four rows at mt (d1Xf on d1::Mem).
@@ -8851,55 +7041,6 @@ namespace decomp_collision
         return d3U8(m, m.u32(s2 + 8u) + index) != 0u;
     }
 
-    // ---- clipCollisionKeep's core: 1 the start at least `keep` in front of the plane (v0 2, f0 0); 0 the rest; -1 the old body.
-    int d3ClipKeepCore(const d1::Mem &m, uint32_t id, uint32_t point, float keep, uint32_t sp, bool camColl, D3Regs &r)
-    {
-        uint32_t cls, normal;
-        if (!d3PlaneOf(m, id, sp, camColl, r, cls, normal))
-            return -1;
-        const float d = d1PlaneDist(d3Q(m, normal), d3Q(m, point));
-        const float ahead = d1::sub(d, keep), zero = 0.0f;
-        if (!d1::le(zero, ahead))
-            return 0;
-        r.d3SetF0(zero);
-        return 1;
-    }
-    void clipKeepD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::fastNativeOn())
-            return clipKeep(rdram, ctx, runtime);
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0xD0u;
-        const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6), a3 = GPR_U32(ctx, 7), id = GPR_U32(ctx, 8);
-        const float keep = ctx->f[12];
-        if (!d2Plain(id, 8u) || !d2Plain(a3 & ~0xFu, 0x10u) || !d2Plain(sp, 0xD0u))
-            return clipKeep(rdram, ctx, runtime);
-        D3Regs r;
-        r.status = ctx->vu0_status;
-        const int k = d3ClipKeepCore(d1::Mem{rdram}, id, a3, keep, sp, sotc_decomp::camCollOn(), r);
-        d3PutRegs(ctx, runtime, r);
-        if (k < 0)
-            return clipKeep(rdram, ctx, runtime); // nothing written, or a plane / vertex it finds made
-        ++c_d3Keep.n;
-        ++runsOf(runtime); // (the old body's G)
-        if (k == 0)
-        {
-            // the old body's rest()
-            SET_GPR_U32(ctx, 4, a0);
-            SET_GPR_U32(ctx, 5, a1);
-            SET_GPR_U32(ctx, 6, a2);
-            SET_GPR_U32(ctx, 7, a3);
-            SET_GPR_U32(ctx, 8, id);
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, spIn);
-            ctx->f[12] = keep;
-            ctx->pc = kClipKeep;
-            return decomp_hot44a::clipKeepTest(rdram, ctx, runtime);
-        }
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U64(ctx, 2, 2u);
-        returnTo(ctx);
-    }
 
     // ---- ClipCollisionDB's core (clipDBD1's values) ------------------------------------------------------------------
     struct D3ClipIn

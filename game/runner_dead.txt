@@ -1,6 +1,7 @@
 # Generated bodies left out of the build (tools/x1_dead_generated.py; docs/decomp_x1_delete.md section 5).
 # Each is held by a lifted function that never gives its slot back by default; CMake defines the symbol as a
 # stub that runs that lifted copy (sotc_decomp.cpp, ps2xDeadGenerated). One <name>_0x<addr> a line.
+# Round Z3b (docs/decomp_z3b.md): round Z2's generated bodies retired, their stubs run the natives (z2_stubs.cpp).
 AI_CheckNearArrow_0x13d3aa0
 AI_GetAccelA3XYZ_0x13d41a0
 AI_GetAccelA3_0x13d4128
@@ -1676,7 +1677,6 @@ windowGetCurrentWindowHandle_0x11560f8
 windowSemiTransRate_0x1155b50
 windowSetTex_0x1156338
 zFogInit_0x10ac470
-# Round Z3b (docs/decomp_z3b.md): round Z2's generated bodies retired, their stubs run the natives (z2_stubs.cpp).
 SetInitFogColClassFromStageData_0x10ed358
 SetFogColAvailableFlag_0x10ed520
 manager_sub_010F3668_0x10f3668
@@ -2182,3 +2182,40 @@ setConditionResultBoss_0x1456378
 setConditionResultHorse_0x1456388
 SCRConditionResultBoss_0x1456398
 SCRConditionResultHorse_0x14563a8
+manager_sub_01116958_0x1116958
+GetCollisionDBCallBack_0x1124c88
+ClipCollisionFinderCallBack_0x1125cc0
+ClipCollisionFinder_0x1125dc8
+ClipCollisionFinderWithKeep_0x1125f90
+ClipCollisionFinderWithKeep4DSlopeLimitCB_0x111ef10
+manager_sub_01129988_0x1129988
+manager_sub_0111C078_0x111c078
+manager_sub_0111C810_0x111c810
+manager_sub_01115D00_0x1115d00
+manager_sub_01128F38_0x1128f38
+manager_sub_01128E08_0x1128e08
+manager_sub_01128CE0_0x1128ce0
+manager_sub_01115798_0x1115798
+manager_sub_01115A50_0x1115a50
+manager_sub_011154E8_0x11154e8
+CheckCollisionFinderExistData_0x112a478
+EntryCollisionFinder_0x112a250
+ClipCollisionFinderWithKeep4DSlopeLimit_0x111ecf0
+manager_sub_01118B88_0x1118b88
+GetCollisionDBEdgeInfoNext3_0x111a938
+ClipCollisionDirectCallBackObjAry_0x112e180
+ClipCollisionDirectCallBack_0x112d590
+manager_sub_0112BE58_0x112be58
+manager_sub_0112C498_0x112c498
+manager_sub_0112C610_0x112c610
+manager_sub_01131C80_0x1131c80
+charrootdyn_getCollisionDB_0x10d43e8
+charrootdyn_getLandingSurface_0x10dc7c0
+charrootdyn_getWaterStatus_0x10dc990
+FlushCollisionFinder_0x1129fa8
+DeleteCollisionFinder_0x112a2f0
+manager_sub_010DF590_0x10df590
+manager_sub_010DF5D0_0x10df5d0
+SlideCollisionFinder4DCB_0x1126e30
+SlideCollisionFinder4D_0x1126c10
+manager_sub_0111F688_0x111f688

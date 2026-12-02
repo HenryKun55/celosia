@@ -849,6 +849,11 @@ void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2R
         for (const sotc_decomp::Function &f : sotc_decomp::registry())
             if (f.lift && f.native && !m.count(f.address))
                 m.emplace(f.address, f.native);
+        for (const sotc_decomp::Function &f : sotc_decomp::registry()) // the collision natives whose bodies never go back (round CW1)
+            if (!f.lift && f.native && !m.count(f.address))
+                m.emplace(f.address, f.native);
+        cw1::eachEntry([](void *to, uint32_t address, PS2Runtime::RecompiledFunction code) // round CW1's
+                       { static_cast<std::unordered_map<uint32_t, PS2Runtime::RecompiledFunction> *>(to)->emplace(address, code); }, &m);
         return m;
     }();
     const auto it = lifted.find(address);

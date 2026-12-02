@@ -451,27 +451,15 @@ namespace sotc_worker
             0x01100BD8u, // GetSkeletonFocusNode
             0x0110CB28u, // GetScriptCharacterClass
             0x01114C70u, // manager_sub_01114C70 (verticesIndepEntry)
-            0x01115D00u, // manager_sub_01115D00 (treeNode)
-            0x01116958u, // manager_sub_01116958 (finder)
             0x01117EA0u, // manager_sub_01117EA0 (waterProbe)
             0x01118B88u, // manager_sub_01118B88 (movedPoint)
             0x01119248u, // getLayoutClassCollisionIndepSurfBoundary
             0x011193C8u, // GetCollisionDBSurfBoundary
             0x0111B9F0u, // ClipCollisionDB
-            0x0111C078u, // manager_sub_0111C078 (clipKeep)
-            0x0111C810u, // manager_sub_0111C810 (slopeProbe)
-            0x0111EF10u, // ClipCollisionFinderWithKeep4DSlopeLimitCB
             0x01124410u, // FlushCollisionWorkByWorkStruct
-            0x01124C88u, // GetCollisionDBCallBack (its memos lane 0's)
             0x011257A0u, // GetCollisionDBPlane
             0x01125B30u, // GetCollisionDBAttributeAdr
-            0x01125CC0u, // ClipCollisionFinderCallBack
-            0x01125DC8u, // ClipCollisionFinder
-            0x01125F90u, // ClipCollisionFinderWithKeep
-            0x01128F38u, // collisionFinderWalk (its capture lane 0's)
             0x011292B0u, // manager_sub_011292B0 (the finder's filter entry)
-            0x01129988u, // manager_sub_01129988 (keepThenSlope)
-            0x0112A250u, // EntryCollisionFinder
             0x0112BE58u, // manager_sub_0112BE58 (the collision leaf)
             0x0112C498u, // manager_sub_0112C498 (the node's low side)
             0x0112C610u, // manager_sub_0112C610 (the node's high side)

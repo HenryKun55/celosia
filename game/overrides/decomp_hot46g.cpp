@@ -80,7 +80,7 @@ namespace decomp_hot46g
     using sotc_decomp::callGuest;
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kObjAry = 0x0112E180u, kFinderSlopeCB = 0x0111EF10u;
+
 
     // The callees (constant jal targets of the generated code).
     constexpr uint32_t kInverseMatrix = 0x01133548u; // GetArbitraryDirectionInverseMatrix
@@ -93,7 +93,6 @@ namespace decomp_hot46g
     constexpr uint32_t kClipDB = 0x0111B9F0u;        // ClipCollisionDB
     constexpr uint32_t kSkinBoundary = 0x01124368u;  // ps2__CalcCollisionMultiDepSurfBoundary
     constexpr uint32_t kEntryModified = 0x011478B8u; // EntryModifiedManager
-    constexpr uint32_t kMovedPoint = 0x01118B88u, kPlaneTest = 0x0111DDC0u, kClipKeep = 0x0111C078u, kSlopeProbe = 0x0111C810u;
 
     constexpr uint32_t kOneBits = 0x3F800000u; // lui at, 0x3f80; mtc1 at
 
@@ -108,12 +107,6 @@ namespace decomp_hot46g
         uint32_t b;
         std::memcpy(&b, &f, 4);
         return b;
-    }
-
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
     }
 
     // The guest state one native works on: its frame (sp, the original's)
@@ -753,8 +746,6 @@ namespace decomp_hot46g
 
     void objAry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kObjAry, rdram, ctx, runtime);
         // Round 125 (SOTC_OBJ125): the object / part loop in host locals (decomp_collision's obj125Run).
         if (decomp_collision::objAry125(rdram, ctx, runtime, &objAry))
             return;
@@ -826,188 +817,6 @@ namespace decomp_hot46g
         returnTo(ctx);
     }
 
-    // ---- ClipCollisionFinderWithKeep4DSlopeLimitCB (0x111ef10) -----------------
-    // The frame (sp = entry sp - 0xf0): +0 the start (moved by a plane hit),
-    // +0x10 the plane out, +0x20 the plane test's record (+0x40 of it, sp +
-    // 0x60, its hit point), +0x50 clipCollisionKeep's point, +0x60 the moved
-    // start (surfaces), +0x70 the moved start (planes) / the end (surfaces),
-    // +0x80 the start's address, +0x84 the filter; +0x90.. the saves.
-    void finderSlopeCB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kFinderSlopeCB, rdram, ctx, runtime);
-        const uint32_t spIn = GPR_U32(ctx, 29), sp = spIn - 0xF0u;
-        const Guest g{rdram, ctx, runtime, sp};
-        float *const f = ctx->f;
-        const uint64_t result = GPR_U64(ctx, 4), kept = GPR_U64(ctx, 7), planes = GPR_U64(ctx, 8), user = GPR_U64(ctx, 11), onHit = GPR_U64(ctx, 10);
-        const uint32_t s4 = static_cast<uint32_t>(result);
-        g.save64(0xA8u, 19);
-        g.save64(0xB0u, 20);
-        g.save64(0xB8u, 21);
-        g.save64(0xC0u, 22);
-        g.save64(0xC8u, 23);
-        g.save64(0xD0u, 30);
-        g.saveF(0xE0u, 20);
-        f[20] = FPU_MOV_S(f[12]); // the radius
-        g.save64(0x90u, 16);
-        g.save64(0x98u, 17);
-        g.save64(0xA0u, 18);
-        g.save64(0xD8u, 31);
-        const __m128i endQ = g.q(GPR_U32(ctx, 6));
-        g.put(sp + 0x80u, GPR_U32(ctx, 5));
-        g.putq(s4, endQ);
-        g.put(sp + 0x84u, GPR_U32(ctx, 9));
-        uint64_t fp = 0u; // the last hit's kind
-        auto hit = [&](uint32_t idAt, uint32_t ra)
-        {
-            if (onHit == 0u)
-                return;
-            g.arg64(4, idAt);
-            g.arg64(5, fp);
-            g.arg64(6, user);
-            g.call(static_cast<uint32_t>(onHit), ra);
-        };
-
-        // The kept planes.
-        const uint32_t s3 = static_cast<uint32_t>(planes);
-        if (s3 != 0u)
-            if (const uint32_t n = g.w(s3 + 0x20u); n != 0u)
-            {
-                uint32_t s1 = n - 1u;
-                uint32_t s0 = g.w(s3 + 0x24u);
-                g.putq(sp, g.q(g.w(sp + 0x80u)));
-                if (s1 != 0xFFFFFFFFu)
-                {
-                    const uint32_t s2 = s4 + 0x20u;
-                    do
-                    {
-                        g.arg(4, s0);
-                        g.arg64(5, user);
-                        g.call(g.w(sp + 0x84u), 0x0111EFA8u);
-                        if (g.v0() != 0u)
-                        {
-                            g.arg(5, s0);
-                            g.arg(4, sp + 0x70u);
-                            g.arg(6, sp);
-                            g.arg(7, 1u);
-                            g.call(kMovedPoint, 0x0111EFC4u);
-                            g.arg(8, s0);
-                            g.arg(4, sp + 0x20u);
-                            f[12] = FPU_MOV_S(f[20]);
-                            g.arg(5, sp + 0x10u);
-                            g.arg(6, sp + 0x70u);
-                            g.arg64(7, result);
-                            g.arg64(9, planes);
-                            g.call(kPlaneTest, 0x0111EFE4u);
-                            const uint64_t kind = g.v0();
-                            if (kind != 0u)
-                            {
-                                const __m128i point = g.q(sp + 0x60u);
-                                if (static_cast<uint32_t>(kind) - 5u < 2u) // kinds 5 / 6: the start moves too
-                                    g.putq(sp, point);
-                                const __m128i plane = g.q(sp + 0x10u);
-                                fp = kind;
-                                g.putq(s4, point);
-                                g.putq(s4 + 0x10u, plane);
-                                g.put(s2, g.w(s0));
-                                g.put(s2 + 4u, g.w(s0 + 4u));
-                                hit(s0, 0x0111F034u);
-                            }
-                        }
-                        --s1;
-                        s0 += 0x14u;
-                    } while (s1 != 0xFFFFFFFFu);
-                }
-            }
-
-        // 0x111f044: the kept surfaces (the smaller of the two counts).
-        const uint32_t s7in = static_cast<uint32_t>(kept);
-        int32_t count = static_cast<int32_t>(g.w(s7in));
-        if (const int32_t other = static_cast<int32_t>(g.w(s7in + 4u)); other < count)
-            count = other;
-        if (count != 0)
-        {
-            uint32_t left = static_cast<uint32_t>(count) - 1u;
-            uint32_t s1 = g.w(s7in + 0xCu);
-            if (left != 0xFFFFFFFFu)
-            {
-                const uint32_t s7 = s4 + 0x20u;
-                do
-                {
-                    if (g.w(s1) != 0u)
-                    {
-                        g.arg(4, s1);
-                        g.arg64(5, user);
-                        g.call(g.w(sp + 0x84u), 0x0111F088u);
-                        if (g.v0() != 0u)
-                        {
-                            g.arg(5, s1);
-                            g.arg(4, sp + 0x60u);
-                            g.arg(6, g.w(sp + 0x80u));
-                            g.arg(7, 1u);
-                            g.call(kMovedPoint, 0x0111F0A4u);
-                            const __m128i end = g.q(s4);
-                            auto keepArgs = [&]
-                            {
-                                g.arg(8, s1);
-                                f[12] = FPU_MOV_S(f[20]);
-                                g.arg(4, sp + 0x10u);
-                                g.arg(5, sp);
-                                g.arg(6, sp + 0x60u);
-                                g.arg(7, sp + 0x70u);
-                            };
-                            keepArgs();
-                            g.putq(sp + 0x70u, end);
-                            g.call(kClipKeep, 0x0111F0C8u);
-                            const uint64_t verdict = g.v0();
-                            keepArgs();
-                            uint64_t s0 = 0u;
-                            if (verdict == 1u)
-                            {
-                                g.putq(sp + 0x70u, g.q(sp + 0x50u));
-                                s0 = 1u;
-                            }
-                            if (verdict == 0u)
-                            {
-                                g.call(kSlopeProbe, 0x0111F108u);
-                                if (g.v0() != 0u)
-                                    s0 = 1u;
-                            }
-                            if (s0 != 0u)
-                            {
-                                const __m128i point = g.q(sp + 0x50u);
-                                fp = s0;
-                                const __m128i plane = g.q(sp);
-                                g.putq(s4, point);
-                                g.putq(s4 + 0x10u, plane);
-                                g.put(s7, g.w(s1));
-                                g.put(s7 + 4u, g.w(s1 + 4u));
-                                hit(s1, 0x0111F148u);
-                            }
-                        }
-                    }
-                    --left;
-                    s1 += 8u;
-                } while (left != 0xFFFFFFFFu);
-            }
-        }
-
-        // 0x111f158
-        SET_GPR_U64(ctx, 2, fp);
-        g.restore64(0x90u, 16);
-        g.restore64(0x98u, 17);
-        g.restore64(0xA0u, 18);
-        g.restore64(0xA8u, 19);
-        g.restore64(0xB0u, 20);
-        g.restore64(0xB8u, 21);
-        g.restore64(0xC0u, 22);
-        g.restore64(0xC8u, 23);
-        g.restore64(0xD0u, 30);
-        g.restore64(0xD8u, 31);
-        g.restoreF(0xE0u, 20);
-        SET_GPR_S32(ctx, 29, static_cast<int32_t>(spIn));
-        returnTo(ctx);
-    }
 }
 
 namespace decomp_hot46g
@@ -1016,7 +825,6 @@ namespace decomp_hot46g
 }
 SOTC_DECOMP_FUNCTION(0x0112E180u, ClipCollisionDirectCallBackObjAry, decomp_hot46g::objArySw);
 D1_ALIAS(0x0112E180u, ClipCollisionDirectCallBackObjAry, decomp_hot46g::objArySw, decomp_hot46g::objAry);
-SOTC_DECOMP_FUNCTION(0x0111EF10u, ClipCollisionFinderWithKeep4DSlopeLimitCB, decomp_hot46g::finderSlopeCB);
 
 // ---- Round D1 (SOTC_D1NATIVE): ClipCollisionDirectCallBackObjAry ---------------------------------------------------
 // objAry's default path is obj125's loop (decomp_collision::objAry125 -> obj125Run<true>); its D1 body is that loop's
@@ -1030,7 +838,7 @@ namespace decomp_hot46g
 {
     void objAryD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (sotc_decomp::hotList46On() && decomp_collision::objAry125D1(rdram, ctx, runtime))
+        if (decomp_collision::objAry125D1(rdram, ctx, runtime))
             return;
         objAry(rdram, ctx, runtime);
     }
