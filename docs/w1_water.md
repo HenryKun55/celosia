@@ -356,6 +356,9 @@ not their softness.
 | nS | shrine 420 s, defaults | nothing else broken | 0 Unhandled; the altar, 20-24 fps (`out/vita3k_shrine.jpg`) |
 | nR | ride7 600 s, defaults | nothing else broken | 0 Unhandled, Agro mounted at frame 3767, the plain and the cliffs looked at (`out/vita3k_ride7.jpg`). 217-335 s: frames of 1-11 s each with the host at a load average of 35-54 (load.txt); two shots there are black with the fps line on them, which is what the host thread draws when no frame came for 3 s (ps2_runtime.cpp, `gsPresent > 3.0`: the GS's own, empty, picture) (**inference from the code, not reproduced**). Before and after it 20-40 fps and normal pictures |
 
+Load Game boots (`bl2.sh`, shrine, the frames still advancing 60 s after the load): **4 of 4 OK**, then stopped (the machine's two
+Vita3K slots were held by other rounds for over 25 minutes); ten were planned.
+
 The magenta mark of the old windows is not drawn while the camera is under water (no water surface in view): those shots are
 sorted by the frame number. Ripple energy round Wander from shot to shot (~4-10 shots a second, so with his own motion in it; xL,
 373 / 384 shots): change 5.2 % median / 17.7 % p90 before, **1.9 % / 9.3 % after**; energy 1.06 -> 1.43. The plain change from shot
