@@ -86,11 +86,6 @@ Z3_GEN(GetScriptSpriteClass_0x1114238);
 Z3_GEN(GetSubLinkClass_0x1114490);
 Z3_GEN(CheckCollisionFinderAlive_0x112a450);
 Z3_GEN(CopyGeometryPointer_0x11327b0);
-Z3_GEN(is_eternal_wind_0x11464c0);
-Z3_GEN(stop_wind_emitter_geometry_pointer_reference_0x1146980);
-Z3_GEN(stop_wind_emitter_callback_0x11469d0);
-Z3_GEN(end_wind_emitter_0x1146a10);
-Z3_GEN(add_wind_segment_0x1147430);
 Z3_GEN(RelocateModifiedManager_0x1147950);
 Z3_GEN(GetSizeOfModifiedManagerWork_0x1147a28);
 Z3_GEN(sheetMgrChkStageIndexResolve_0x115ee68);
@@ -808,7 +803,6 @@ Z3_GEN(constructor_camera_context_0x1160d70);
 Z3_GEN(set_screen_size_0x1164368);
 Z3_GEN(manager_sub_01164AC0_0x1164ac0);
 Z3_GEN(manager_sub_01164BC0_0x1164bc0);
-Z3_GEN(manager_sub_01169B20_0x1169b20);
 Z3_GEN(GAMEUTIL_get_sight_on_angle_vel_ratio_float_0x1342ba0);
 Z3_GEN(GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float_0x1342cd0);
 Z3_GEN(gamecore_sub_01345FB0_0x1345fb0);
@@ -1137,7 +1131,6 @@ Z3_GEN(UpdateOutRangeLightGeo_0x110c878);
 Z3_GEN(GetScriptLayoutClass_0x110d058);
 Z3_GEN(GetGeometryPointerCollisionSurfSTPosition_0x1128400);
 Z3_GEN(RequestCollisionWideAreaSearch_0x112a5d8);
-Z3_GEN(get_wind_effect_data_0x11463b0);
 Z3_GEN(manager_sub_0114F998_0x114f998);
 Z3_GEN(manager_sub_01153610_0x1153610);
 Z3_GEN(windowSetCursorPos_0x1155fb8);
@@ -3611,107 +3604,6 @@ uint64_t CopyGeometryPointer(PS2Runtime *rt, uint32_t a0, uint32_t a1)
     k.run();
     k.verdict(n, 0.0f);
     return k.v0();
-}
-
-a1::RetVF is_eternal_wind(PS2Runtime *rt, uint32_t a0)
-{
-    static Fn s_fn{"is_eternal_wind", &is_eternal_wind_0x11464c0, kRetVF, &g_a2Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-    {
-        const z2::RetVF r = z2::is_eternal_wind(z2::S5745{a0});
-        return a1::RetVF{r.v0, r.f0};
-    }
-    k.g(4, z2f::sx64(a0));
-    volatile uint64_t nv = 0;
-    volatile float nf = 0.0f;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        const z2c::RetVF n = z2c::is_eternal_wind(z2c::S5745{a0});
-        nv = n.v0;
-        nf = n.f0;
-        k.disarm();
-    }
-    k.run();
-    k.verdict(nv, nf);
-    return a1::RetVF{k.v0(), k.f0()};
-}
-
-uint32_t stop_wind_emitter_geometry_pointer_reference(PS2Runtime *rt, uint64_t a0)
-{
-    static Fn s_fn{"stop_wind_emitter_geometry_pointer_reference", &stop_wind_emitter_geometry_pointer_reference_0x1146980, kRetSx, &g_a2Typed, true};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::stop_wind_emitter_geometry_pointer_reference(a0);
-    k.g(4, a0);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::stop_wind_emitter_geometry_pointer_reference(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-uint32_t stop_wind_emitter_callback(PS2Runtime *rt, uint64_t a0)
-{
-    static Fn s_fn{"stop_wind_emitter_callback", &stop_wind_emitter_callback_0x11469d0, kRetSx, &g_a2Typed, true};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::stop_wind_emitter_callback(a0);
-    k.g(4, a0);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::stop_wind_emitter_callback(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-uint32_t end_wind_emitter(PS2Runtime *rt, uint64_t a0)
-{
-    static Fn s_fn{"end_wind_emitter", &end_wind_emitter_0x1146a10, kRetSx, &g_a2Typed, true};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::end_wind_emitter(a0);
-    k.g(4, a0);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::end_wind_emitter(a0);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-void add_wind_segment(PS2Runtime *rt)
-{
-    static Fn s_fn{"add_wind_segment", &add_wind_segment_0x1147430, kRetVoid, &g_a2Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-    {
-        z2::add_wind_segment();
-        return;
-    }
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        z2c::add_wind_segment();
-        k.disarm();
-    }
-    k.run();
-    k.verdict(0u, 0.0f);
 }
 
 uint64_t RelocateModifiedManager(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2)
@@ -28343,34 +28235,6 @@ a1::RetVF manager_sub_01164BC0(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_
     return a1::RetVF{k.v0(), k.f0()};
 }
 
-uint32_t manager_sub_01169B20(PS2Runtime *rt, uint32_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    static Fn s_fn{"manager_sub_01169B20", &manager_sub_01169B20_0x1169b20, kRetSx, &g_a5Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::manager_sub_01169B20(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19);
-    k.g(4, z2f::sx64(a0));
-    k.g(5, a1);
-    k.f(12, f12);
-    k.f(13, f13);
-    k.f(14, f14);
-    k.f(15, f15);
-    k.f(16, f16);
-    k.f(17, f17);
-    k.f(18, f18);
-    k.f(19, f19);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::manager_sub_01169B20(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19);
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
 a1::RetVF GAMEUTIL_get_sight_on_angle_vel_ratio_float(PS2Runtime *rt, uint64_t *xo)
 {
     static Fn s_fn{"GAMEUTIL_get_sight_on_angle_vel_ratio_float", &GAMEUTIL_get_sight_on_angle_vel_ratio_float_0x1342ba0, kRetVF, &g_a5Typed, false};
@@ -40035,53 +39899,6 @@ uint64_t RequestCollisionWideAreaSearch(PS2Runtime *rt, uint64_t a0, uint64_t a1
         k.disarm();
     }
     k.run();
-    k.verdict(n, 0.0f);
-    return k.v0();
-}
-
-uint64_t get_wind_effect_data(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
-{
-    static Fn s_fn{"get_wind_effect_data", &get_wind_effect_data_0x11463b0, kRetU64, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::get_wind_effect_data(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
-    uint64_t xn[2] = {};
-    if (xo)
-    {
-        xn[0] = xo[0];
-        k.g(5, xo[0]);
-        xn[1] = xo[1];
-        k.g(6, xo[1]);
-    }
-    k.g(4, a0);
-    k.g(5, a1);
-    k.f(12, f12);
-    k.f(13, f13);
-    k.f(14, f14);
-    k.f(15, f15);
-    k.f(16, f16);
-    k.f(17, f17);
-    k.f(18, f18);
-    k.f(19, f19);
-    k.h(2, io_h2);
-    uint64_t n_io_h2 = io_h2;
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::get_wind_effect_data(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, n_io_h2, xo ? xn : nullptr);
-        k.disarm();
-    }
-    k.run();
-    if (xo)
-    {
-        xo[0] = k.rg(5);
-        k.xo(xn[0], xo[0], 0);
-        xo[1] = k.rg(6);
-        k.xo(xn[1], xo[1], 1);
-    }
-    io_h2 = k.rh(2);
-    k.cmp(n_io_h2, io_h2);
     k.verdict(n, 0.0f);
     return k.v0();
 }

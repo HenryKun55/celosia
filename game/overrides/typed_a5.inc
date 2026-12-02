@@ -945,14 +945,6 @@ inline a1::RetVF manager_sub_01164BC0(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return a1::RetVF{r.v0, r.f0};
 }
 
-// manager_sub_01169B20 (0x1169b20): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::manager_sub_01169B20 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t manager_sub_01169B20(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::manager_sub_01169B20(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19);
-    return z2::manager_sub_01169B20(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19);
-}
-
 // GAMEUTIL_get_sight_on_angle_vel_ratio_float (0x1342ba0): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=f13 xo[1]=f14; VU0 in -, out -, relocated calls 4, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GAMEUTIL_get_sight_on_angle_vel_ratio_float (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF GAMEUTIL_get_sight_on_angle_vel_ratio_float(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
 {

@@ -181,11 +181,6 @@ namespace s3chara { bool on(); }
 #include "w1_disp.h" // round W1
 #include "sotc_p2.h" // round W1: the direct brackets
 
-namespace decomp_wind
-{
-    extern bool g_s7AbOff; // round S7 (decomp_wind.cpp): the A/B windows' `s7wind`
-    extern bool g_s7AbOn;  // round S20: the A/B's on windows of a listed s7wind
-}
 namespace native_renderer
 {
     extern bool g_s9Evict; // round S9 (native_renderer_gl.cpp): evictKept's textures-only pass
@@ -3469,23 +3464,6 @@ namespace sotc_native
         if (keep99At >= 0) // round mem99
             g_jobTrimOff = isOffAt(keep99At);
         {
-            // Round S7: `s7wind` (decomp_wind.cpp's wind-zone query; not a sotc_decomp switch).
-            static const int s7windAt = indexOf("s7wind");
-            if (s7windAt >= 0)
-            {
-                // Round S20: listed, its on windows turn it on even without SOTC_S7WIND=1 (SOTC_AB_FORCE_ON=0: the old rule).
-                static const bool s7On = []
-                {
-                    const bool force = !(ps2_diag::env("SOTC_AB_FORCE_ON") && ps2_diag::env("SOTC_AB_FORCE_ON")[0] == '0');
-                    const char *e = std::getenv("SOTC_S7WIND");
-                    if (e && std::atoi(e) == 0) // on by default since S20; off only with SOTC_S7WIND=0
-                        std::fprintf(stderr, "[ab] WARNING: s7wind (SOTC_S7WIND) is off at the start: its on windows turn it %s\n",
-                                     force ? "ON (S20 rule)" : "OFF too (SOTC_AB_FORCE_ON=0: an A/A)");
-                    return force;
-                }();
-                decomp_wind::g_s7AbOff = isOffAt(s7windAt);
-                decomp_wind::g_s7AbOn = s7On && !decomp_wind::g_s7AbOff;
-            }
         }
         if (sblur100At >= 0 || r100AllAt >= 0) // round 100
             g_sblur100 = !((sblur100At >= 0 && isOffAt(sblur100At)) || (r100AllAt >= 0 && isOffAt(r100AllAt)));

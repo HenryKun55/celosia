@@ -5178,50 +5178,6 @@ void GetRateInOutEllipticalSphereVolume(uint8_t *rdram, R5900Context *ctx, PS2Ru
     z1fb::note(runtime); GetRateInOutEllipticalSphereVolume_0x1136d28(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
-// manager_sub_01146D10 (0x1146d10-0x1146d60)
-void manager_sub_01146D10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1146D10u, 0)) { manager_sub_01146D10_0x1146d10(rdram, ctx, runtime); return; }
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
-    bool df_v0 = false, df_v1 = false, df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    v1 = 1u; df_v1 = true;
-    WRITE64_B(sp, 0, s0);
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    (v0 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 240)))); df_v0 = true;
-    if (v0 != v1) {
-        WRITE32_B((uint32_t)s0, 248, 0u);
-    } else {
-        (v0 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 244)))); df_v0 = true;
-        if (v0 == 0) {
-            WRITE32_B((uint32_t)s0, 248, 0u);
-        } else {
-            {
-                const uint32_t jumpTarget = v0;
-                ra = 0x1146D44u;
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 248))));
-                Ps2SetGpr64(ctx, 16, s0); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST(jumpTarget, 0x1146D44u, 0x1146D3Cu, IndirectCall, "JALR")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v0 = false; df_v1 = false; df_sp = false;
-            WRITE32_B((uint32_t)s0, 248, 0u);
-        }
-    }
-    WRITE32_B((uint32_t)s0, 244, 0u);
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
-}
-
 // manager_sub_01156A08 (0x1156a08-0x1156c00)
 void manager_sub_01156A08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -20240,7 +20196,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D12(0x01120A70u, GetCollisionCameraAttributeShareArray
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01125190u, GetCollisionDBVertexPoint, lift_d1::GetCollisionDBVertexPoint, GetCollisionDBVertexPoint_0x1125190);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x0112C780u, CheckCollisionInsideOfSurfaceXZ, lift_d1::CheckCollisionInsideOfSurfaceXZ, CheckCollisionInsideOfSurfaceXZ_0x112c780);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01136D28u, GetRateInOutEllipticalSphereVolume, lift_d1::GetRateInOutEllipticalSphereVolume, GetRateInOutEllipticalSphereVolume_0x1136d28);
-SOTC_DECOMP_LIFT_FUNCTION_D12(0x01146D10u, manager_sub_01146D10, lift_d1::manager_sub_01146D10, manager_sub_01146D10_0x1146d10);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01156A08u, manager_sub_01156A08, lift_d1::manager_sub_01156A08, manager_sub_01156A08_0x1156a08);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x0115ED70u, sheetMgrCheckSegInitList, lift_d1::sheetMgrCheckSegInitList, sheetMgrCheckSegInitList_0x115ed70);
 SOTC_DECOMP_LIFT_FUNCTION_D12(0x01165980u, manager_sub_01165980, lift_d1::manager_sub_01165980, manager_sub_01165980_0x1165980);

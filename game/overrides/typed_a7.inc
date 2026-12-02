@@ -2853,37 +2853,6 @@ inline uint64_t SetClothSingleFixedChainLeafFixGeometryPointer(uint8_t *, [[mayb
     return z2::SetClothSingleFixedChainLeafFixGeometryPointer(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 
-// init_wind_manager (0x1146230): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2; VU0 in h4, out h2, relocated calls 2, frame 16 bytes, 0 slot accesses)
-inline uint64_t init_wind_manager(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h4, uint64_t *xo = nullptr)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint64_t a1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    a0 = 0x1210000u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    a0 = a0 + 0x6EF0u;
-    { a2 = 0x140u; A3_CHARGE(); v0 = a6x::memset(ram, rt, a1_sx64(a0), (uint32_t)a1, a2, h2, h4); }
-    a0 = 0x1210000u;
-    a0 = a0 + 0x7030u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { a2 = 0xC8u; A3_CHARGE(); v0 = a6x::memset(ram, rt, a1_sx64(a0), (uint32_t)a1, a2, h2, h4); }
-    v1 = 0x1190000u;
-    v1 = v1 - 0x2AB0u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294956360))));
-    v1 = v1 + 0xC4u;
-    a0 = 0x31u;
-L_1146278:;
-    a0 = a0 - 1u;
-    A1_W32B(v1, 0, (uint32_t)v0);
-    { const bool c = (int32_t)a0 >= 0; v1 = v1 - 4u; if (c) { A3_BACK(); goto L_1146278; } }
-    { if (xo) { xo[0] = a1_sx64(a0); xo[1] = a1; xo[2] = a1_sx64(a2); } io_h2 = h2; return v0; }
-    __builtin_unreachable();
-}
-
 // seSopStageTypeAll (0x1158830): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::seSopStageTypeAll (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t seSopStageTypeAll(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
 {

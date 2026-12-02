@@ -16,8 +16,7 @@
 #include "particles.h"
 #include "particles_internal.h"
 
-#include "sotc_decomp.h"
-#include "runtime/ps2_memory.h"
+#include "old_call.h"
 
 #include <cmath>
 #include <cstring>
@@ -30,6 +29,11 @@ namespace sotc_native
                       bool);
 }
 
+namespace wind
+{
+    particles::Vec4 atPoint(OldCall &c, const particles::Vec4 &point); // wind_guest.cpp
+}
+
 namespace particles
 {
     namespace
@@ -39,7 +43,7 @@ namespace particles
         {
             kAllocate = 0x01082E20u, kAllocateName = 0x01195850u,
             kPlaceCopy = 0x011327B0u, kPlacePosition = 0x01131D80u, kPlaceRotation = 0x01132098u, kPlaceFromState = 0x011328F8u, kPlacePlane = 0x01132850u,
-            kWind = 0x01146A50u, kWater = 0x01127670u, kWaterWide = 0x01127690u, kWaterAround = 0x011278F0u, kWaterSurfaceMesh = 0x01127280u, kFogUnderWater = 0x01089968u,
+            kWater = 0x01127670u, kWaterWide = 0x01127690u, kWaterAround = 0x011278F0u, kWaterSurfaceMesh = 0x01127280u, kFogUnderWater = 0x01089968u,
             kRay = 0x0112D590u, kRayFilter = 0x01123520u, kRayClear = 0x0112ED58u,
             kCloudAlive = 0x0112A450u, kCloudRelease = 0x0112A380u, kCloudInit = 0x0112A038u, kCloudCopy = 0x0112A350u, kCloudNone = 0x0118CE70u, kCloudSet = 0x01118920u,
             kCloudAdd = 0x011186A8u, kCloudHit = 0x01125DC8u, kCloudPartition = 0x001E0C88u,
@@ -52,70 +56,35 @@ namespace particles
             kGlWrap = 0x0108F498u, kGlMatrix = 0x0108ED78u, kGlColour = 0x0108E938u, kGlUv = 0x0108E9F0u, kGlVertex = 0x0108ECA0u, kGlFog = 0x0108F530u,
             kGlFogDirect = 0x0108F608u, kDrawContext = 0x001BF308u, kFree = 0x001B0328u,
             kNullSheet = 0x001E0ED4u, // the word that says "no sheet"
-            kReturn = 0x0113F4D8u,    // the engine's functions come back to this address
             kFromCamera = 0x0113A740u, // ... but the search around the camera to its own: decomp_probe84 knows it by that
         };
 
         // ---- the caller of the moment ----------------------------------------------------------------------------------
-        struct Caller
-        {
-            uint8_t *rdram = nullptr;
-            R5900Context *ctx = nullptr;
-            PS2Runtime *runtime = nullptr;
-            uint32_t scratch = 0; // 0x200 bytes on the caller's stack, below its frame
-            uint32_t sp = 0;
-        };
-        Caller c;
+        // (the system runs on the game's thread only; a boot from an end callback nests)
+        OldCall *cur = nullptr;
         bool s_cameraRead = false;
-        struct Enter
+        struct Moment
         {
-            Caller keep = c;
-            Enter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+            OldCall *keep = cur;
+            explicit Moment(OldCall &c)
             {
-                const uint32_t sp = GPR_U32(ctx, 29) & ~15u;
-                c = {rdram, ctx, runtime, sp - 0x200u, sp - 0x280u};
-                ra = GPR_U64(ctx, 31), sp0 = GPR_U64(ctx, 29);
+                cur = &c;
                 s_cameraRead = false;
             }
-            ~Enter()
+            ~Moment()
             {
-                SET_GPR_U64(c.ctx, 31, ra);
-                SET_GPR_U64(c.ctx, 29, sp0);
-                sotc_decomp::returnTo(c.ctx);
-                c = keep;
+                cur = keep;
                 s_cameraRead = false;
             }
-            uint64_t ra, sp0;
         };
-        uint32_t arg(int i) { return GPR_U32(c.ctx, 4 + i); }
-        void result(int32_t v) { SET_GPR_S32(c.ctx, 2, v); }
-        template <class T> T read(uint32_t at)
-        {
-            T v;
-            std::memcpy(&v, c.rdram + (at & PS2_RAM_MASK), sizeof(T));
-            return v;
-        }
-        template <class T> void write(uint32_t at, const T &v) { std::memcpy(c.rdram + (at & PS2_RAM_MASK), &v, sizeof(T)); }
-        uint32_t call(uint32_t fn, std::initializer_list<uint32_t> args = {}, std::initializer_list<float> floats = {}, uint32_t from = kReturn)
-        {
-            int r = 4;
-            for (uint32_t v : args)
-            {
-                SET_GPR_S32(c.ctx, r, static_cast<int32_t>(v));
-                ++r;
-            }
-            r = 12;
-            for (float v : floats)
-                c.ctx->f[r++] = v;
-            sotc_decomp::callGuest(c.rdram, c.ctx, c.runtime, fn, from, c.sp);
-            return GPR_U32(c.ctx, 2);
-        }
-        uint32_t vec(int k, const Vec4 &v) // the k-th vector of the scratch block
-        {
-            write(c.scratch + static_cast<uint32_t>(k) * 16u, v);
-            return c.scratch + static_cast<uint32_t>(k) * 16u;
-        }
-        Vec4 vecAt(int k) { return read<Vec4>(c.scratch + static_cast<uint32_t>(k) * 16u); }
+        uint32_t arg(int i) { return cur->arg(i); }
+        void result(int32_t v) { cur->result(v); }
+        template <class T> T read(uint32_t at) { return cur->read<T>(at); }
+        template <class T> void write(uint32_t at, const T &v) { cur->write(at, v); }
+        uint32_t call(uint32_t fn, std::initializer_list<uint32_t> args = {}, std::initializer_list<float> floats = {}) { return cur->call(fn, args, floats); }
+        uint32_t vec(int k, const Vec4 &v) { return cur->vec(k, v); }
+        uint32_t scratch(int k = 0) { return cur->at(k); }
+        Vec4 vecAt(int k) { return cur->read<Vec4>(cur->at(k)); }
 
         // ---- the table in the old RAM -------------------------------------------------------------------------------------
         constexpr uint32_t kPlaceSize = 0x60u, kCloudAt = 0x40u, kHandleOff = 0xE0u;
@@ -213,18 +182,18 @@ namespace particles
         }
         Vec4 placePosition(int slot)
         {
-            call(kPlacePosition, {c.scratch, placeAt(slot)});
+            call(kPlacePosition, {scratch(), placeAt(slot)});
             return vecAt(0);
         }
         Vec4 placeRotation(int slot)
         {
-            call(kPlaceRotation, {c.scratch, placeAt(slot)});
+            call(kPlaceRotation, {scratch(), placeAt(slot)});
             return vecAt(0);
         }
-        Vec4 wind(const Vec4 &at) { return read<Vec4>(call(kWind, {0u, vec(1, at)})); }
+        Vec4 wind(const Vec4 &at) { return ::wind::atPoint(*cur, at); }
         bool waterUnder(const Vec4 &at, float &y)
         {
-            if (call(kWater, {c.scratch, vec(1, at), s_ground}, {100.0f, -500.0f}) != 1u)
+            if (call(kWater, {scratch(), vec(1, at), s_ground}, {100.0f, -500.0f}) != 1u)
                 return false;
             y = vecAt(0).x;
             return true;
@@ -234,24 +203,24 @@ namespace particles
             const Vec4 eye = camera().pos;
             s_water.previous = s_water.y;
             bool found;
-            write(c.scratch, s_water.y);
+            write(scratch(), s_water.y);
             if (s_inWaterArea)
             {
-                found = call(kWaterWide, {c.scratch, vec(1, eye), s_ground, 1u}, {100.0f, -500.0f, 1.0f}) != 0u;
+                found = call(kWaterWide, {scratch(), vec(1, eye), s_ground, 1u}, {100.0f, -500.0f, 1.0f}) != 0u;
                 s_water.y = vecAt(0).x;
             }
             else
             {
                 // (the surface record's height is its 0x44th byte)
                 const uint32_t top = vec(1, {eye.x, 100.0f, eye.z, eye.w}), bottom = vec(2, {eye.x, -500.0f, eye.z, eye.w});
-                found = call(kWaterSurfaceMesh, {c.scratch + 0x40u, top, bottom, s_ground}) != 0u;
+                found = call(kWaterSurfaceMesh, {scratch(4), top, bottom, s_ground}) != 0u;
                 if (found)
-                    s_water.y = read<float>(c.scratch + 0x84u);
+                    s_water.y = read<float>(scratch(4) + 0x44u);
             }
             if (!found)
             {
-                write(c.scratch, s_water.y);
-                if (call(kWaterAround, {c.scratch, vec(1, eye), s_ground}, {50.0f, 1.0f}, kFromCamera) != 0u)
+                write(scratch(), s_water.y);
+                if (cur->call(kWaterAround, {scratch(), vec(1, eye), s_ground}, {50.0f, 1.0f}, kFromCamera) != 0u)
                     s_water.y = vecAt(0).x;
                 else
                     s_water.y = -10000.0f;
@@ -279,7 +248,7 @@ namespace particles
         }
         bool cloudHit(int slot, const Vec4 &from, const Vec4 &to, Vec4 &point, Vec4 &normal)
         {
-            const uint32_t found = c.scratch + 0x40u, a = vec(0, from), b = vec(1, to);
+            const uint32_t found = scratch(4), a = vec(0, from), b = vec(1, to);
             if (call(kCloudHit, {found, a, b, placeAt(slot) + kCloudAt}) != 1u)
                 return false;
             surface(found, point, normal);
@@ -294,8 +263,8 @@ namespace particles
         }
         bool rayHit(const Vec4 &from, const Vec4 &to, Vec4 &point, Vec4 &normal)
         {
-            const uint32_t found = c.scratch + 0x40u, a = vec(0, from), b = vec(1, to);
-            write(c.sp, 0u); // the ninth argument
+            const uint32_t found = scratch(4), a = vec(0, from), b = vec(1, to);
+            write(cur->sp, 0u); // the ninth argument
             if (call(kRay, {found, a, b, s_solid, 0u, 0u, 0u, kRayFilter}) != 1u)
                 return false;
             surface(found, point, normal);
@@ -307,13 +276,13 @@ namespace particles
         {
             // Only in sight of the player from where the particle was born.
             const uint32_t player = read<uint32_t>(call(kLayoutClass, {s_player}) + 0x134u);
-            if (call(kRayClear, {c.scratch + 0x40u, player, vec(0, {p.angle, p.turn, p.turnBase, 1.0f}), s_solid}))
+            if (call(kRayClear, {scratch(4), player, vec(0, {p.angle, p.turn, p.turnBase, 1.0f}), s_solid}))
                 return;
             call(kSendDamage, {0u, read<uint32_t>(kDamageFrom), sheet.damage, vec(0, {p.pos.x, p.pos.y, p.pos.z, p.size})});
         }
         void bootAt(uint32_t row, const Vec4 &point, const Vec4 &normal)
         {
-            const uint32_t rot = c.scratch + 0x40u, place = c.scratch + 0x50u;
+            const uint32_t rot = scratch(4), place = scratch(5);
             call(kRotationTo, {rot, kAxisZ, vec(0, normal), 1u});
             call(kPlaceFromState, {place, rot, vec(1, point)});
             BootArgs a;
@@ -361,16 +330,11 @@ namespace particles
         }
         void layerPop() { call(kLayerPop); }
 
-        // The depth test word (TEST_1): as the draw context's, reading depth only.
-        static void depthTest(bool readOnly)
+        // The depth buffer's register as the draw context has it, with or without writes to it.
+        static void depthWrites(bool on)
         {
-            const uint32_t dc = call(kDrawContext);
-            uint64_t v = read<uint32_t>(dc + 0x164u) | 0x31000000ull;
-            if (readOnly)
-                v |= 0x8000ull << 17;
-            SET_GPR_U64(c.ctx, 5, v);
-            SET_GPR_U32(c.ctx, 4, 0x4Eu);
-            sotc_decomp::callGuest(c.rdram, c.ctx, c.runtime, kGlReg, kReturn, c.sp);
+            const uint64_t zbuf = read<uint32_t>(call(kDrawContext) + 0x164u) | 0x31000000ull | (on ? 0ull : 1ull << 32);
+            cur->callWide(kGlReg, 0x4Eu, zbuf);
         }
         void stripsBegin(uint32_t blend, bool refract)
         {
@@ -381,7 +345,7 @@ namespace particles
             call(kGlDisable, {8u});
             call(refract ? kGlDisable : kGlEnable, {4u});
             call(kGlEnable, {1u});
-            depthTest(true);
+            depthWrites(false);
             call(kGlBlend, {blend});
             if (refract)
                 call(kGlDisable, {0x13u});
@@ -392,7 +356,7 @@ namespace particles
         void fogByDistance(const Vec4 &at, float transparency)
         {
             call(kGlFog, {vec(0, at)});
-            const float f = c.ctx->f[0];
+            const float f = cur->fcall();
             call(kGlFogDirect, {static_cast<uint32_t>(255 - static_cast<int32_t>((255.0f - f) * transparency))});
         }
         void strip(const Corner *k, int n)
@@ -414,7 +378,7 @@ namespace particles
                 return;
             }
             call(kGlBegin, {8u});
-            depthTest(false);
+            depthWrites(true);
             for (uint32_t off : {0u, 3u, 4u})
                 call(kGlDisable, {off});
             call(kGlEnd);
@@ -438,7 +402,7 @@ namespace particles
             for (Tuned &t : s_tuned)
                 t = Tuned();
             s_places = call(kAllocate, {kMaxEmitters * kPlaceSize + kTuned * kTunedSize, kAllocateName});
-            std::memset(c.rdram + (s_places & PS2_RAM_MASK), 0, kMaxEmitters * kPlaceSize + kTuned * kTunedSize);
+            std::memset(cur->rdram + (s_places & PS2_RAM_MASK), 0, kMaxEmitters * kPlaceSize + kTuned * kTunedSize);
             s_water = {};
         }
         // (ground collision, solid collision, the player, near water; game time, real time)
@@ -446,7 +410,7 @@ namespace particles
         {
             s_ground = arg(0), s_solid = arg(1), s_player = arg(2);
             s_inWaterArea = arg(3) == 1u;
-            const float gameDt = c.ctx->f[12], realDt = c.ctx->f[13];
+            const float gameDt = cur->farg(0), realDt = cur->farg(1);
             takeTuned();
             update(gameDt, realDt);
             if (!s_toFree.empty())
@@ -487,8 +451,8 @@ namespace particles
             if (!k)
                 return;
             Surroundings s;
-            std::memcpy(&s.colour, c.rdram + ((cls + 0x80u) & PS2_RAM_MASK), sizeof(s.colour));
-            std::memcpy(&s.axis, c.rdram + ((cls + 0x40u) & PS2_RAM_MASK), sizeof(s.axis));
+            std::memcpy(&s.colour, cur->rdram + ((cls + 0x80u) & PS2_RAM_MASK), sizeof(s.colour));
+            std::memcpy(&s.axis, cur->rdram + ((cls + 0x40u) & PS2_RAM_MASK), sizeof(s.axis));
             drawGroup(*k, s);
         }
 
@@ -503,7 +467,7 @@ namespace particles
             if (!file)
                 return nullptr;
             Effect *e = new Effect();
-            if (!parseEffect(*e, c.rdram + (file & PS2_RAM_MASK), texture))
+            if (!parseEffect(*e, cur->rdram + (file & PS2_RAM_MASK), texture))
             {
                 delete e;
                 e = nullptr;
@@ -528,7 +492,7 @@ namespace particles
                 Sheet *s = addSheet(row, segmentOf(sheet));
                 s->main = effectFrom(row, 0x0Cu, texture);
                 s->sub = effectFrom(row, 0x1Cu, 0u);
-                const char *name = reinterpret_cast<const char *>(c.rdram + (read<uint32_t>(row + 0x24u) & PS2_RAM_MASK));
+                const char *name = cur->text(read<uint32_t>(row + 0x24u));
                 s->pauseClock = !std::strcmp(name, "PAUSE_START") || !std::strcmp(name, "PAUSE_END");
                 s->layer = read<int32_t>(row + 0x28u);
                 s->group = read<int32_t>(row + 0x2Cu);
@@ -566,7 +530,7 @@ namespace particles
             result(e ? static_cast<int32_t>(handleOf(*e)) : -1);
         }
         void emitterBoot() { bootEmitter(0); }
-        void emitterBootAxis() { bootEmitter(static_cast<int>(GPR_U32(c.ctx, 8))); }
+        void emitterBootAxis() { bootEmitter(static_cast<int>(arg(4))); }
         template <class F> void withEmitter(F f) // (-, handle, ...): 1 when there is one
         {
             Emitter *e = emitterOf(arg(1));
@@ -577,7 +541,7 @@ namespace particles
         void emitterLetGo() { withEmitter([](Emitter &e) { e.attached = false; }); }
         void emitterNoCallback() { withEmitter([](Emitter &e) { e.callback = false; }); }
         void emitterGenerate() { withEmitter([](Emitter &e) { e.generate = arg(2) != 0u; }); }
-        void emitterBlend() { withEmitter([](Emitter &e) { e.blendRatio = c.ctx->f[12]; }); }
+        void emitterBlend() { withEmitter([](Emitter &e) { e.blendRatio = cur->farg(0); }); }
         void emitterEnd()
         {
             withEmitter([](Emitter &e) {
@@ -591,7 +555,7 @@ namespace particles
         void effectByName()
         {
             const uint32_t at = arg(0);
-            const char *name = reinterpret_cast<const char *>(c.rdram + (arg(1) & PS2_RAM_MASK));
+            const char *name = cur->text(arg(1));
             const uint32_t w = at ? read<uint32_t>(at) : 0u;
             const uint32_t owner = w & 0x3FFFFu ? read<uint32_t>(at - (w & 0x3FFFFu)) : 0u;
             uint32_t found = 0;
@@ -599,7 +563,7 @@ namespace particles
             {
                 const uint32_t rows = read<uint32_t>(owner + 0x10u), n = read<uint32_t>(owner + 0xCu);
                 for (uint32_t i = 0; i < n && !found; ++i)
-                    if (!std::strcmp(reinterpret_cast<const char *>(c.rdram + (read<uint32_t>(rows + i * 0x54u + 0x24u) & PS2_RAM_MASK)), name))
+                    if (!std::strcmp(cur->text(read<uint32_t>(rows + i * 0x54u + 0x24u)), name))
                         found = rows + i * 0x54u;
             }
             result(static_cast<int32_t>(found));
@@ -629,7 +593,8 @@ namespace particles
 
         template <void (*F)()> void entry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            const Enter in(rdram, ctx, runtime);
+            OldCall c(rdram, ctx, runtime);
+            const Moment now(c);
             F();
         }
     }

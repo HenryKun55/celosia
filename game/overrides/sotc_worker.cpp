@@ -75,18 +75,6 @@ namespace sotc_worker
 {
     namespace
     {
-        // The wind module: a job may run its code; the game thread joins at its
-        // entries. (Round PS1: the particles, the rest of the module, are host code.)
-        constexpr uint32_t kModuleBegin = 0x01145D28u, kModuleEnd = 0x01147530u;
-        constexpr uint32_t kModuleEntries[] = {
-        0x01145D28u, 0x01145F78u, 0x011461C0u, 0x011461E0u, 0x01146208u, 0x01146230u, 0x011462A0u, 0x011463B0u,
-        0x011464C0u, 0x011464E0u, 0x01146668u, 0x01146818u, 0x01146980u, 0x011469D0u, 0x01146A10u, 0x01146A50u,
-        0x01146C08u, 0x01146C30u, 0x01146C40u, 0x01146C58u, 0x01146C70u, 0x01146CC0u, 0x01146D10u, 0x01146D60u,
-        0x01146D78u, 0x01146D90u, 0x01146DA8u, 0x01146EB8u, 0x01146FB8u, 0x01147070u, 0x01147150u, 0x011472A8u,
-        0x01147430u, 0x01147438u,
-        };
-        constexpr int kModuleCount = sizeof(kModuleEntries) / sizeof(kModuleEntries[0]);
-
         // Pure functions outside the module, [entry, next function): they read
         // and write only their arguments, the context's registers, the
         // worker's own VU0 data (the matrix stack) or data nobody writes while
@@ -238,7 +226,7 @@ namespace sotc_worker
         bool g_jobParked = false;
         bool g_replayParked = false;  // round 108: the job waited for the join only to make its kept calls
         uint64_t g_replayStartUs = 0;
-        std::unordered_map<uint32_t, uint64_t> g_parkCauses, g_moduleJoins;
+        std::unordered_map<uint32_t, uint64_t> g_parkCauses;
         uint32_t g_parkTarget = 0, g_parkRa = 0;
         std::unordered_map<uint64_t, uint64_t> g_parkSites; // round 108: (target << 32 | ra) of each park
         uint64_t g_frames = 0;
@@ -289,7 +277,7 @@ namespace sotc_worker
         {
             if (g_admitFn)
                 return g_admitFn(at);
-            if (at >= kModuleBegin && at < kModuleEnd)
+            if (at == 0x01146A50u) // GetWindVector: host code that only reads (wind.cpp; a volume's test comes back here)
                 return true;
             const Range *r = std::upper_bound(std::begin(kPure), std::end(kPure), at, [](uint32_t a, const Range &x) { return a < x.begin; });
             return r != std::begin(kPure) && at < (r - 1)->end;
@@ -914,27 +902,9 @@ namespace sotc_worker
             return true;
         }
 
-        // ---- the game thread's joins at the module's entries -------------------
-        PS2Runtime::RecompiledFunction g_orig[kModuleCount] = {};
-        bool g_gated = false;     // round 95: the module entries are wrapped (install ran)
         bool g_walked = false;    // round 95: the display walk ran this frame (noteWalk; cleared at the frame's end)
         int g_lastJoinSite = -1;  // round 95: unused bookkeeping
         uint64_t g_frameJoins = 0;
-        template <int I>
-        void gate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            if (g_busy.load(std::memory_order_relaxed) && !t_onWorker && !g_moduleFree)
-            {
-                ++g_moduleJoins[kModuleEntries[I]];
-                join(kSiteModule);
-            }
-            g_orig[I](rdram, ctx, runtime);
-        }
-        template <int... I>
-        void installGates(PS2Runtime &runtime, std::integer_sequence<int, I...>)
-        {
-            ((runtime.hasFunction(kModuleEntries[I]) ? (g_orig[I] = runtime.lookupFunction(kModuleEntries[I]), runtime.registerFunction(kModuleEntries[I], gate<I>), 0) : 0), ...);
-        }
         // The module loader (code and data move).
         constexpr uint32_t kLoaderSites[] = {0x001004B8u, 0x00100278u, 0x001B4C20u};
         PS2Runtime::RecompiledFunction g_loaderOrig[3] = {};
@@ -967,7 +937,6 @@ namespace sotc_worker
     }
 
     bool onWorker() { return t_onWorker; }
-    bool gated() { return g_gated; }
     void noteWalk() { g_walked = true; }
     bool walked() { return g_walked; }
     bool busy() { return g_busy.load(std::memory_order_relaxed); }
@@ -1290,8 +1259,6 @@ namespace sotc_worker
     {
         if (!wanted())
             return;
-        installGates(runtime, std::make_integer_sequence<int, kModuleCount>{});
-        g_gated = runtime.hasFunction(kModuleEntries[0]);
         for (int i = 0; i < 3; ++i)
             if (runtime.hasFunction(kLoaderSites[i]))
             {
@@ -1325,10 +1292,6 @@ namespace sotc_worker
         std::fprintf(stderr, " | parked at");
         for (size_t i = 0; i < causes.size() && i < 6u; ++i)
             std::fprintf(stderr, " %08x x%llu", causes[i].second, (unsigned long long)causes[i].first);
-        causes.clear();
-        for (const auto &[at, c] : g_moduleJoins)
-            causes.push_back({c, at});
-        std::sort(causes.rbegin(), causes.rend());
         {
             std::vector<std::pair<uint64_t, uint64_t>> sites;
             for (const auto &[k, c] : g_parkSites)
@@ -1350,15 +1313,11 @@ namespace sotc_worker
                 std::fprintf(stderr, " %08x/%08x x%llu", static_cast<uint32_t>(sites[i].second >> 32), static_cast<uint32_t>(sites[i].second), (unsigned long long)sites[i].first);
             g_exclHeap.clear();
         }
-        std::fprintf(stderr, " | module joins at");
-        for (size_t i = 0; i < causes.size() && i < 6u; ++i)
-            std::fprintf(stderr, " %08x x%llu", causes[i].second, (unsigned long long)causes[i].first);
         std::fprintf(stderr, "\n");
         g_startLatUs = 0;
         g_jobs = g_refused = g_parks = g_joinWaits = g_joinWaitUs = g_jobUsSum = g_parkUsSum = g_afterCalls = g_answered = g_keptCalls = 0;
         for (int s = 0; s < kSiteCount; ++s)
             g_siteJoins[s] = g_siteWaitUs[s] = 0;
         g_parkCauses.clear();
-        g_moduleJoins.clear();
     }
 }

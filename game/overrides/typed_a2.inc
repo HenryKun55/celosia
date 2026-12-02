@@ -638,47 +638,6 @@ inline uint64_t CopyGeometryPointer(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::CopyGeometryPointer(z2::S5401{a0}, z2::S5402{a1});
 }
 
-// is_eternal_wind (0x11464c0): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::is_eternal_wind (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline a1::RetVF is_eternal_wind(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::is_eternal_wind(rt, a0);
-    const z2::RetVF r = z2::is_eternal_wind(z2::S5745{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// stop_wind_emitter_geometry_pointer_reference (0x1146980): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::stop_wind_emitter_geometry_pointer_reference (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t stop_wind_emitter_geometry_pointer_reference(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::stop_wind_emitter_geometry_pointer_reference(rt, a0);
-    return z2::stop_wind_emitter_geometry_pointer_reference(a0);
-}
-
-// stop_wind_emitter_callback (0x11469d0): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::stop_wind_emitter_callback (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t stop_wind_emitter_callback(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::stop_wind_emitter_callback(rt, a0);
-    return z2::stop_wind_emitter_callback(a0);
-}
-
-// end_wind_emitter (0x1146a10): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::end_wind_emitter (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t end_wind_emitter(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::end_wind_emitter(rt, a0);
-    return z2::end_wind_emitter(a0);
-}
-
-// add_wind_segment (0x1147430): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::add_wind_segment (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline void add_wind_segment(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::add_wind_segment(rt);
-    z2::add_wind_segment();
-}
-
 // RelocateModifiedManager (0x1147950): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::RelocateModifiedManager (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t RelocateModifiedManager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2)
 {

@@ -2474,69 +2474,6 @@ void CheckCylinderVolumeWithInverseMatrix(uint8_t *rdram, R5900Context *ctx, PS2
     }
     ::CheckCylinderVolumeWithInverseMatrix_0x1136be0(rdram, ctx, runtime);
 }
-// dynamic_cast_to_wind_emitter_sphere (0x11461c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void dynamic_cast_to_wind_emitter_sphere(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x11461C0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(296); const uint64_t a2_r = typed::dynamic_cast_to_wind_emitter_sphere(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::dynamic_cast_to_wind_emitter_sphere_0x11461c0(rdram, ctx, runtime);
-}
-// dynamic_cast_to_wind_emitter_box (0x11461e0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void dynamic_cast_to_wind_emitter_box(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x11461E0u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(297); const uint64_t a2_r = typed::dynamic_cast_to_wind_emitter_box(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::dynamic_cast_to_wind_emitter_box_0x11461e0(rdram, ctx, runtime);
-}
-// dynamic_cast_to_wind_emitter_judge_volume (0x1146208): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void dynamic_cast_to_wind_emitter_judge_volume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1146208u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(298); const uint64_t a2_r = typed::dynamic_cast_to_wind_emitter_judge_volume(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::dynamic_cast_to_wind_emitter_judge_volume_0x1146208(rdram, ctx, runtime);
-}
-// constructor_wind_effect_data (0x1146c08): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void constructor_wind_effect_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1146C08u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(299); const uint32_t a2_r = typed::constructor_wind_effect_data(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::constructor_wind_effect_data_0x1146c08(rdram, ctx, runtime);
-}
-// is_ambient_directional_wind_emitter (0x1146c30): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void is_ambient_directional_wind_emitter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1146C30u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(300); const uint32_t a2_r = typed::is_ambient_directional_wind_emitter(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::is_ambient_directional_wind_emitter_0x1146c30(rdram, ctx, runtime);
-}
-// get_wind_emitter_direct (0x1146c40): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_wind_emitter_direct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1146C40u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(301); const uint32_t a2_r = typed::get_wind_emitter_direct(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::get_wind_emitter_direct_0x1146c40(rdram, ctx, runtime);
-}
-// get_wind_effect_data_direct (0x1146c58): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void get_wind_effect_data_direct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1146C58u, 1))
-    {
-        if (PS2_EXPECT(A6_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(302); const uint32_t a2_r = typed::get_wind_effect_data_direct(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::get_wind_effect_data_direct_0x1146c58(rdram, ctx, runtime);
-}
 // DeleteModifiedManager (0x1147a20): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void DeleteModifiedManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -8850,13 +8787,6 @@ namespace
         {0x1135B20u, &::CopyQuatPos_0x1135b20, &a6ad::CopyQuatPos},
         {0x1136380u, &::CheckEllipticalSphereVolumeWithInverseMatrix_0x1136380, &a6ad::CheckEllipticalSphereVolumeWithInverseMatrix},
         {0x1136BE0u, &::CheckCylinderVolumeWithInverseMatrix_0x1136be0, &a6ad::CheckCylinderVolumeWithInverseMatrix},
-        {0x11461C0u, &::dynamic_cast_to_wind_emitter_sphere_0x11461c0, &a6ad::dynamic_cast_to_wind_emitter_sphere},
-        {0x11461E0u, &::dynamic_cast_to_wind_emitter_box_0x11461e0, &a6ad::dynamic_cast_to_wind_emitter_box},
-        {0x1146208u, &::dynamic_cast_to_wind_emitter_judge_volume_0x1146208, &a6ad::dynamic_cast_to_wind_emitter_judge_volume},
-        {0x1146C08u, &::constructor_wind_effect_data_0x1146c08, &a6ad::constructor_wind_effect_data},
-        {0x1146C30u, &::is_ambient_directional_wind_emitter_0x1146c30, &a6ad::is_ambient_directional_wind_emitter},
-        {0x1146C40u, &::get_wind_emitter_direct_0x1146c40, &a6ad::get_wind_emitter_direct},
-        {0x1146C58u, &::get_wind_effect_data_direct_0x1146c58, &a6ad::get_wind_effect_data_direct},
         {0x1147A20u, &::DeleteModifiedManager_0x1147a20, &a6ad::DeleteModifiedManager},
         {0x114A310u, &::mcSetGameClearFlag_0x114a310, &a6ad::mcSetGameClearFlag},
         {0x114A340u, &::mcSetCompleteTimeAttack_0x114a340, &a6ad::mcSetCompleteTimeAttack},

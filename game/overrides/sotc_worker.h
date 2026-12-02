@@ -36,8 +36,6 @@ namespace sotc_worker
     void join(Site site);
     // A job handed over and not joined yet (the game thread's view).
     bool busy();
-    // Round 95: the module's entries are wrapped (the joins work).
-    bool gated();
     // Round 95: the display walk ran this frame (it calls noteWalk; cleared at the frame's end).
     void noteWalk();
     bool walked();

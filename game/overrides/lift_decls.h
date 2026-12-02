@@ -1591,7 +1591,6 @@ namespace lift_d1
     LiftFn add_camera_vs_ofst_cntrl_param_segment;
     LiftFn add_node_expression;
     LiftFn add_object_animation_camera_region;
-    LiftFn add_wind_segment;
     LiftFn adjustAngleForLimit;
     LiftFn adjustAnglePI;
     LiftFn adjustCurveAngleForCollision;
@@ -1668,9 +1667,6 @@ namespace lift_d1
     LiftFn boot_camera_lws_animation;
     LiftFn boot_camera_lws_animation_by_script;
     LiftFn boot_weakpoint_effect;
-    LiftFn boot_wind_emitter;
-    LiftFn boot_wind_emitter_by_box;
-    LiftFn boot_wind_emitter_by_judge_volume;
     LiftFn bootmccheck;
     LiftFn bootmccheckscript;
     LiftFn bootprogressivecheck;
@@ -1936,7 +1932,6 @@ namespace lift_d1
     LiftFn doit_motion_ik_interest;
     LiftFn doit_nico_sight_on;
     LiftFn doit_nico_yaw_pitch_cntrl;
-    LiftFn doit_wind_manager;
     LiftFn dptoul;
     LiftFn drawDemoBar;
     LiftFn drawFrontFog;
@@ -1968,7 +1963,6 @@ namespace lift_d1
     LiftFn end_object_interest_game_camera;
     LiftFn end_rewind_camera_dist_to_look_at;
     LiftFn end_stream_lws_movie_playing_game_camera;
-    LiftFn end_wind_emitter;
     LiftFn endingflowEndAdpcmSeq;
     LiftFn endingflowStartAdpcmSeq;
     LiftFn endingflowTickAdpcmSeq;
@@ -2002,7 +1996,6 @@ namespace lift_d1
     LiftFn free_camera_lws_animation_segment;
     LiftFn free_camera_mode_manager_segment;
     LiftFn free_camera_vs_ofst_cntrl_param_segment;
-    LiftFn free_wind_segment;
     LiftFn fruitsFlagChk;
     LiftFn fruitsFlagSet;
     LiftFn fsEffectCreateSetScript;
@@ -3235,7 +3228,6 @@ namespace lift_d1
     LiftFn get_view_angle_camera_view_angle_cntrl;
     LiftFn get_view_angle_lws_anime_mode_base;
     LiftFn get_view_matrix;
-    LiftFn get_wind_effect_data;
     LiftFn get_yaw_pitch_camera_target_lost_angle;
     LiftFn get_z_buf_max_clip_screen;
     LiftFn get_z_buf_min_clip_screen;
@@ -3354,7 +3346,6 @@ namespace lift_d1
     LiftFn init_letter_type_store;
     LiftFn init_motion_ik_base;
     LiftFn init_player_expression;
-    LiftFn init_wind_manager;
     LiftFn initdefaultaitask;
     LiftFn initgc;
     LiftFn initgcchartest;
@@ -3647,7 +3638,6 @@ namespace lift_d1
     LiftFn is_enable_reach_src_yaw_nico_sight_on;
     LiftFn is_end_camera_pause_rise;
     LiftFn is_end_pause_rise_game_camera;
-    LiftFn is_eternal_wind;
     LiftFn is_have_region_camera_region;
     LiftFn is_hit_cam_opt_leave_collision_attribute;
     LiftFn is_hit_leave_plane_game_camera;
@@ -4082,16 +4072,6 @@ namespace lift_d1
     LiftFn manager_sub_01137F78;
     LiftFn manager_sub_011382E0;
     LiftFn manager_sub_01142648;
-    LiftFn manager_sub_01145D28;
-    LiftFn manager_sub_01146C70;
-    LiftFn manager_sub_01146CC0;
-    LiftFn manager_sub_01146D10;
-    LiftFn manager_sub_01146D60;
-    LiftFn manager_sub_01146D78;
-    LiftFn manager_sub_01146DA8;
-    LiftFn manager_sub_01146EB8;
-    LiftFn manager_sub_01146FB8;
-    LiftFn manager_sub_01147150;
     LiftFn manager_sub_01147F80;
     LiftFn manager_sub_01148D38;
     LiftFn manager_sub_0114A4B0;
@@ -4178,7 +4158,6 @@ namespace lift_d1
     LiftFn manager_sub_011697E8;
     LiftFn manager_sub_011698D8;
     LiftFn manager_sub_011698F0;
-    LiftFn manager_sub_01169B20;
     LiftFn manager_sub_01169B58;
     LiftFn mapLogReset;
     LiftFn mapScript;
@@ -4911,8 +4890,6 @@ namespace lift_d1
     LiftFn startHintWork;
     LiftFn stop_camera_lws_animation_callback;
     LiftFn stop_camera_lws_animation_geometry_pointer_reference;
-    LiftFn stop_wind_emitter_callback;
-    LiftFn stop_wind_emitter_geometry_pointer_reference;
     LiftFn strtod_lift;
     LiftFn strtoul_lift;
     LiftFn sub_00100010;

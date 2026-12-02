@@ -1999,103 +1999,6 @@ inline a1::RetVF CheckCylinderVolumeWithInverseMatrix(uint8_t *, [[maybe_unused]
     return a1::RetVF{r.v0, r.f0};
 }
 
-// dynamic_cast_to_wind_emitter_sphere (0x11461c0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline uint64_t dynamic_cast_to_wind_emitter_sphere(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    { const bool c = (int64_t)a0 == 0; (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); if (c) goto L_11461d4; }
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    if (v1 == 0) goto L_11461d8;
-L_11461d4:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11461d8:;
-    { return v0; }
-    __builtin_unreachable();
-}
-
-// dynamic_cast_to_wind_emitter_box (0x11461e0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline uint64_t dynamic_cast_to_wind_emitter_box(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    { const bool c = (int64_t)a0 == 0; (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); if (c) goto L_11461f8; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    v1 = 1u;
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) goto L_11461fc;
-L_11461f8:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11461fc:;
-    { return v0; }
-    __builtin_unreachable();
-}
-
-// dynamic_cast_to_wind_emitter_judge_volume (0x1146208): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline uint64_t dynamic_cast_to_wind_emitter_judge_volume(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    { const bool c = (int64_t)a0 == 0; (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL)); if (c) goto L_1146220; }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 0))));
-    v1 = 2u;
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) goto L_1146224;
-L_1146220:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1146224:;
-    { return v0; }
-    __builtin_unreachable();
-}
-
-// constructor_wind_effect_data (0x1146c08): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline uint32_t constructor_wind_effect_data(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = 0x1190000u;
-    A1_W32(a0, 0u);
-    v0 = v0 - 0x2AB8u;
-    A1_W32B(a0, 4, 0u);
-    A1_W32B(a0, 20, v0);
-    A1_W32B(a0, 8, 0u);
-    A1_W32B(a0, 12, 0u);
-    { A1_W32B(a0, 16, 0u); return v0; }
-    __builtin_unreachable();
-}
-
-// is_ambient_directional_wind_emitter (0x1146c30): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline uint32_t is_ambient_directional_wind_emitter(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = A1_R32B(a0, 4);
-    v0 = A1_R32B(v1, 4);
-    { v0 = v0 < 1u ? 1u : 0u; return v0; }
-    __builtin_unreachable();
-}
-
-// get_wind_emitter_direct (0x1146c40): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline uint32_t get_wind_emitter_direct(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    uint32_t v0 = 0;
-    a0 = a0 << 2;
-    v0 = 0x1210000u;
-    v0 = v0 + a0;
-    v0 = A1_R32B(v0, 28400);
-    { return v0; }
-    __builtin_unreachable();
-}
-
-// get_wind_effect_data_direct (0x1146c58): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline uint32_t get_wind_effect_data_direct(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    uint32_t v0 = 0;
-    a0 = a0 << 2;
-    v0 = 0x1210000u;
-    v0 = v0 + a0;
-    v0 = A1_R32B(v0, 28720);
-    { return v0; }
-    __builtin_unreachable();
-}
-
 // DeleteModifiedManager (0x1147a20): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void DeleteModifiedManager(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -6894,14 +6797,6 @@ inline uint64_t RequestCollisionWideAreaSearch(uint8_t *, [[maybe_unused]] PS2Ru
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::RequestCollisionWideAreaSearch(rt, a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19);
     return z2::RequestCollisionWideAreaSearch(a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19);
-}
-
-// get_wind_effect_data (0x11463b0): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2; VU0 in h2, out h2, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::get_wind_effect_data (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t get_wind_effect_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::get_wind_effect_data(rt, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
-    return z2::get_wind_effect_data(a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
 }
 
 // manager_sub_0114F998 (0x114f998): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::manager_sub_0114F998 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

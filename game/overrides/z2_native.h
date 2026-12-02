@@ -117,11 +117,6 @@ namespace z3x
     uint64_t GetSubLinkClass(PS2Runtime *rt, uint64_t a0);
     uint32_t CheckCollisionFinderAlive(PS2Runtime *rt, uint32_t a0);
     uint64_t CopyGeometryPointer(PS2Runtime *rt, uint32_t a0, uint32_t a1);
-    a1::RetVF is_eternal_wind(PS2Runtime *rt, uint32_t a0);
-    uint32_t stop_wind_emitter_geometry_pointer_reference(PS2Runtime *rt, uint64_t a0);
-    uint32_t stop_wind_emitter_callback(PS2Runtime *rt, uint64_t a0);
-    uint32_t end_wind_emitter(PS2Runtime *rt, uint64_t a0);
-    void add_wind_segment(PS2Runtime *rt);
     uint64_t RelocateModifiedManager(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2);
     uint64_t GetSizeOfModifiedManagerWork(PS2Runtime *rt, uint64_t a0);
     uint64_t sheetMgrChkStageIndexResolve(PS2Runtime *rt, uint64_t a0);
@@ -839,7 +834,6 @@ namespace z3x
     a1::RetVF set_screen_size(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t a1, uint32_t a2, float f20, uint64_t *xo);
     a1::RetVF manager_sub_01164AC0(PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo);
     a1::RetVF manager_sub_01164BC0(PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, float f20, float f21, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo);
-    uint32_t manager_sub_01169B20(PS2Runtime *rt, uint32_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     a1::RetVF GAMEUTIL_get_sight_on_angle_vel_ratio_float(PS2Runtime *rt, uint64_t *xo);
     a1::RetVF GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float(PS2Runtime *rt, uint64_t *xo);
     uint64_t gamecore_sub_01345FB0(PS2Runtime *rt, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
@@ -1168,7 +1162,6 @@ namespace z3x
     uint64_t GetScriptLayoutClass(PS2Runtime *rt, uint64_t a0);
     uint64_t GetGeometryPointerCollisionSurfSTPosition(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2);
     uint64_t RequestCollisionWideAreaSearch(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
-    uint64_t get_wind_effect_data(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo);
     uint32_t manager_sub_0114F998(PS2Runtime *rt, uint64_t a1);
     uint64_t manager_sub_01153610(PS2Runtime *rt, uint64_t a0, uint64_t sp, uint64_t *xo);
     a1::RetVF windowSetCursorPos(PS2Runtime *rt, uint64_t a0, uint64_t & io_h2);
