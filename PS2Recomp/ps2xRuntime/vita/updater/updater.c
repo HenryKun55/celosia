@@ -40,6 +40,7 @@
 #define GAME_TITLE  "CELO00001"
 #define GAME_DIR    "ux0:app/" GAME_TITLE
 #define PLAN_FILE   UPDATE_DIR "/plan.txt"
+#define VPK_FILE    UPDATE_DIR "/celosia.vpk"
 #define RESULT_FILE UPDATE_DIR "/result.txt"
 #define LOG_FILE    UPDATE_DIR "/update.log"
 
@@ -103,7 +104,9 @@ static void WaitCrossAndExit(void)
     }
 }
 
-/* Every failure ends here: shown on screen, logged, and saved for the game. */
+static void RemoveTree(const char *path);
+
+/* Every failure ends here: told on screen in plain words, the technical part in update.log, the step saved for the game. */
 static void Fail(const char *step, int code, const char *fmt, ...) __attribute__((format(printf, 3, 4), noreturn));
 static void Fail(const char *step, int code, const char *fmt, ...)
 {
@@ -120,8 +123,15 @@ static void Fail(const char *step, int code, const char *fmt, ...)
         g_screen = 1;
         Say("\e[33;1mShadow of the Colossus updater\e[0m\n");
     }
-    Say("\n\e[31;1mThe update failed (step: %s, code 0x%08X).\e[0m\n%s\n", step, (unsigned)code, detail);
-    Say("The details are in " LOG_FILE "\n");
+    if (strcmp(step, "install") && strcmp(step, "start")) {
+        /* nothing of the game was touched yet: what was downloaded is thrown away, so the next try starts over */
+        RemoveTree(PKG_DIR);
+        sceIoRemove(VPK_FILE);
+        sceIoRemove(PLAN_FILE);
+        Say("\n\e[31;1mThe update could not be installed.\e[0m\nNothing was changed: the installed game still works.\n");
+    } else {
+        Say("\n\e[31;1mThe update could not be finished.\e[0m\n%s\n", detail);
+    }
     WaitCrossAndExit();
 }
 

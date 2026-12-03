@@ -99,7 +99,10 @@ typedef struct {
     char          *base;
     SceSize        size;
     SceClibMspace  space;
+    unsigned       used, peak; // bytes handed out, headers included (this thread's alone)
 } arena_t;
+
+#define ARENA_HEAD 16 // before each piece: its size
 
 #define ARENA_SSL_SIZE  (2 * 1024 * 1024)
 #define ARENA_WORK_SIZE (3 * 1024 * 1024)
@@ -141,35 +144,84 @@ static int VU_In(const arena_t *a, const void *p)
     return a->base && (const char *)p >= a->base && (const char *)p < a->base + a->size;
 }
 
+static void *VU_Get(arena_t *a, size_t n)
+{
+    char *p = a->space ? (char *)sceClibMspaceMalloc(a->space, n + ARENA_HEAD) : NULL;
+
+    if (!p) {
+        return NULL;
+    }
+    *(size_t *)p = n + ARENA_HEAD;
+    a->used += n + ARENA_HEAD;
+    if (a->used > a->peak) {
+        a->peak = a->used;
+    }
+    return p + ARENA_HEAD;
+}
+
+static void VU_Put(arena_t *a, void *p)
+{
+    if (p) {
+        char *const head = (char *)p - ARENA_HEAD;
+        a->used -= *(size_t *)head;
+        sceClibMspaceFree(a->space, head);
+    }
+}
+
+static void *VU_Grow(arena_t *a, void *p, size_t n)
+{
+    void *q;
+
+    if (!p) {
+        return VU_Get(a, n);
+    }
+    if (!n) {
+        VU_Put(a, p);
+        return NULL;
+    }
+    q = VU_Get(a, n);
+    if (q) {
+        const size_t old = *(size_t *)((char *)p - ARENA_HEAD) - ARENA_HEAD;
+        memcpy(q, p, old < n ? old : n);
+        VU_Put(a, p);
+    }
+    return q;
+}
+
+static void *VU_GetZero(arena_t *a, size_t n)
+{
+    void *p = VU_Get(a, n);
+    return p ? memset(p, 0, n) : NULL;
+}
+
 static void *VU_SslMalloc(size_t n, const char *file, int line)
 {
     (void)file;
     (void)line;
-    return sceClibMspaceMalloc(s_ssl.space, n);
+    return VU_Get(&s_ssl, n);
 }
 static void *VU_SslRealloc(void *p, size_t n, const char *file, int line)
 {
     (void)file;
     (void)line;
-    return sceClibMspaceRealloc(s_ssl.space, p, n);
+    return VU_Grow(&s_ssl, p, n);
 }
 static void VU_SslFree(void *p, const char *file, int line)
 {
     (void)file;
     (void)line;
-    if (p) {
-        sceClibMspaceFree(s_ssl.space, p);
-    }
+    VU_Put(&s_ssl, p);
 }
-static void *VU_Malloc(size_t n) { return sceClibMspaceMalloc(s_work.space, n ? n : 1); }
-static void *VU_Calloc(size_t n, size_t size) { return sceClibMspaceCalloc(s_work.space, n, size); }
-static void *VU_Realloc(void *p, size_t n) { return sceClibMspaceRealloc(s_work.space, p, n); }
-static void  VU_Free(void *p)
+static void *VU_Malloc(size_t n) { return VU_Get(&s_work, n ? n : 1); }
+static void *VU_Calloc(size_t n, size_t size)
 {
-    if (p) {
-        sceClibMspaceFree(s_work.space, p);
+    if (size && n > 0x10000000u / size) {
+        return NULL;
     }
+    return VU_GetZero(&s_work, n > 0 && size > 0 ? n * size : 1);
 }
+static void *VU_Realloc(void *p, size_t n) { return VU_Grow(&s_work, p, n); }
+static void  VU_Free(void *p) { VU_Put(&s_work, p); }
 static char *VU_Strdup(const char *t)
 {
     const size_t n = strlen(t) + 1;
@@ -180,12 +232,12 @@ static char *VU_Strdup(const char *t)
 // OpenSSL's locks (vita_rwlock.c): in its block, the plain heap for anyone else's.
 void *VitaUpdate_LockAlloc(unsigned size)
 {
-    return s_ssl.space ? sceClibMspaceCalloc(s_ssl.space, 1, size) : calloc(1, size);
+    return s_ssl.space ? VU_GetZero(&s_ssl, size) : calloc(1, size);
 }
 void VitaUpdate_LockFree(void *p)
 {
     if (VU_In(&s_ssl, p)) {
-        sceClibMspaceFree(s_ssl.space, p);
+        VU_Put(&s_ssl, p);
     } else {
         free(p);
     }
@@ -1018,19 +1070,12 @@ static void VU_FreeAll(void)
 static void VU_MemLog(const char *when)
 {
     SceKernelFreeMemorySizeInfo info;
-    SceClibMspaceStats          ssl, work;
 
     memset(&info, 0, sizeof(info));
     info.size = sizeof(info);
     sceKernelGetFreeMemorySize(&info);
-    memset(&ssl, 0, sizeof(ssl));
-    memset(&work, 0, sizeof(work));
-    if (s_ssl.space) sceClibMspaceMallocStats(s_ssl.space, &ssl);
-    if (s_work.space) sceClibMspaceMallocStats(s_work.space, &work);
-    VU_Log("blocks at %p (OpenSSL) and %p (work)", s_ssl.base, s_work.base);
-    VU_Log("memory %s: free user %d KB; own blocks: OpenSSL %d of %d KB (peak %d), work %d of %d KB (peak %d)", when, info.size_user / 1024,
-           (int)ssl.current_in_use / 1024, s_ssl.size / 1024, (int)ssl.peak_in_use / 1024, (int)work.current_in_use / 1024, s_work.size / 1024,
-           (int)work.peak_in_use / 1024);
+    VU_Log("memory %s: free user %d KB; own blocks: OpenSSL %u KB used, peak %u of %d; work %u KB used, peak %u of %d", when, info.size_user / 1024,
+           s_ssl.used / 1024u, s_ssl.peak / 1024u, s_ssl.size / 1024, s_work.used / 1024u, s_work.peak / 1024u, s_work.size / 1024);
 }
 
 static void *VU_Main(void *arg)
