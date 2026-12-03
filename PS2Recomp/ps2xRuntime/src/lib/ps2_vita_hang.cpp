@@ -26,7 +26,6 @@
 #include <psp2/io/dirent.h>
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
-#include <psp2/kernel/clib.h>
 #include <psp2/kernel/modulemgr.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/sysmem.h>
@@ -219,6 +218,93 @@ namespace
     }
 
     // ---- the report's text -------------------------------------------------------------------------------------------------
+    // The formatter (what the lines here use: %s %-Ns %.Ns, %d %u %x with a width and zeros, %%): no library (Vita3K's
+    // sceClibVsnprintf answers 0, not the length: its first report was empty).
+    size_t formatTo(char *out, size_t room, const char *f, va_list args)
+    {
+        size_t n = 0;
+        auto put = [&](char c)
+        {
+            if (n + 1u < room)
+                out[n++] = c;
+        };
+        for (; *f; ++f)
+        {
+            if (*f != '%')
+            {
+                put(*f);
+                continue;
+            }
+            ++f;
+            bool left = false, zero = false;
+            for (;; ++f)
+                if (*f == '-')
+                    left = true;
+                else if (*f == '0')
+                    zero = true;
+                else
+                    break;
+            int width = 0, prec = -1;
+            for (; *f >= '0' && *f <= '9'; ++f)
+                width = width * 10 + (*f - '0');
+            if (*f == '.')
+                for (prec = 0, ++f; *f >= '0' && *f <= '9'; ++f)
+                    prec = prec * 10 + (*f - '0');
+            char digits[12];
+            const char *text = digits;
+            int len = 0;
+            bool minus = false;
+            if (*f == 's')
+            {
+                text = va_arg(args, const char *);
+                if (!text)
+                    text = "(null)";
+                while (text[len] && (prec < 0 || len < prec))
+                    ++len;
+            }
+            else if (*f == 'd' || *f == 'u' || *f == 'x')
+            {
+                uint32_t v = va_arg(args, uint32_t);
+                const uint32_t base = *f == 'x' ? 16u : 10u;
+                if (*f == 'd' && static_cast<int32_t>(v) < 0)
+                {
+                    minus = true;
+                    v = 0u - v;
+                }
+                char back[12];
+                do
+                    back[len++] = "0123456789abcdef"[v % base];
+                while (v /= base);
+                for (int i = 0; i < len; ++i)
+                    digits[i] = back[len - 1 - i];
+            }
+            else
+            {
+                put('%');
+                if (!*f)
+                    break;
+                if (*f != '%')
+                    put(*f);
+                continue;
+            }
+            const int pad = width - len - (minus ? 1 : 0);
+            if (minus && zero)
+                put('-');
+            if (!left)
+                for (int i = 0; i < pad; ++i)
+                    put(zero && *f != 's' ? '0' : ' ');
+            if (minus && !zero)
+                put('-');
+            for (int i = 0; i < len; ++i)
+                put(text[i]);
+            if (left)
+                for (int i = 0; i < pad; ++i)
+                    put(' ');
+        }
+        if (room)
+            out[n] = 0;
+        return n;
+    }
     struct Text
     {
         char *p;
@@ -229,17 +315,15 @@ namespace
                 return;
             va_list args;
             va_start(args, format);
-            const int k = sceClibVsnprintf(p + n, room - n, format, args);
+            n += formatTo(p + n, room - n, format, args);
             va_end(args);
-            if (k > 0)
-                n = n + static_cast<size_t>(k) < room ? n + static_cast<size_t>(k) : room - 1u;
         }
     };
     char g_text[40 * 1024], g_uxText[40 * 1024], g_regText[24 * 1024];
 
     const char *roleOf(int tid)
     {
-        for (int w = 0; w < kWhos; ++w)
+        for (int w = 0; w < kWhos && tid; ++w)
             if (g_marks[w].tid.load(std::memory_order_relaxed) == tid)
                 return kNames[w];
         return "";
@@ -311,11 +395,8 @@ namespace
     // Part 1: what this process' memory says, no kernel question but the time.
     void partMarks(Text &t, const char *what, double still)
     {
-        SceDateTime d{};
-        sceRtcGetCurrentClockLocalTime(&d);
         t.f("\n==== CELOSIA HANG REPORT: %s ====\n", what);
-        t.f("clock %04d-%02d-%02d %02d:%02d:%02d, process %u ms, no game frame for %d ms, frames %u, VBlanks %u\n", d.year, d.month, d.day, d.hour, d.minute, d.second, nowMs(),
-            static_cast<int>(still * 1000.0), static_cast<unsigned>(ps2_stats::vif1Chains.load(std::memory_order_relaxed)),
+        t.f("process %u ms, no game frame for %d ms, frames %u, VBlanks %u\n", static_cast<unsigned>(nowMs()), static_cast<int>(still * 1000.0), static_cast<unsigned>(ps2_stats::vif1Chains.load(std::memory_order_relaxed)),
             static_cast<unsigned>(ps2_stats::vblanks.load(std::memory_order_relaxed)));
         t.f("code at %08x + %x (ELF 81000000), built " __DATE__ " " __TIME__ "\n", static_cast<unsigned>(g_textBase), static_cast<unsigned>(g_textSize));
         t.f("[marks] the last point each thread passed; 'still' = since it last passed one (looks every 250 ms)\n");
@@ -528,15 +609,30 @@ namespace
             x0 += (k.w + 1) * 2;
         }
     }
-    char g_line[160];
+    // The lines are drawn by a thread of their own, again and again (the window may be drawn over them): the display calls
+    // can wait, the report may not.
+    char g_screen[10][160] = {};
+    std::atomic<int> g_screenOn{0};
     void screenF(int row, const char *format, ...) __attribute__((format(printf, 2, 3)));
     void screenF(int row, const char *format, ...)
     {
         va_list args;
         va_start(args, format);
-        sceClibVsnprintf(g_line, sizeof(g_line), format, args);
+        formatTo(g_screen[row], sizeof(g_screen[row]), format, args);
         va_end(args);
-        screenLine(row, g_line);
+        g_screenOn.store(1, std::memory_order_release);
+    }
+    int screenLoop(SceSize, void *)
+    {
+        for (;;)
+        {
+            sceKernelDelayThread(200000);
+            if (g_screenOn.load(std::memory_order_acquire))
+                for (int row = 0; row < 10; ++row)
+                    if (g_screen[row][0])
+                        screenLine(row, g_screen[row]);
+        }
+        return 0;
     }
 
     // ---- the files ---------------------------------------------------------------------------------------------------------
@@ -676,7 +772,7 @@ namespace
     {
         static const char *const kWhat[3] = {"1 of 3 (6 s)", "2 of 3 (12 s)", "3 of 3 (30 s)"};
         const uint32_t t0 = nowMs();
-        screenF(0, "CELOSIA: the game has stopped (%d s). Please wait for DONE, then close it.", static_cast<int>(still));
+        screenF(0, "CELOSIA: the game has stopped (%d s). Please wait for DONE, then close it.", static_cast<int>(still)); // (drawn by its own thread)
         Text t{g_text, sizeof(g_text)};
         partMarks(t, kWhat[k], still);
         size_t done = t.n;
@@ -696,10 +792,12 @@ namespace
             sceKernelDelayThread(100000);
         const int ux = g_uxState.load(std::memory_order_acquire);
         Text s{g_text, sizeof(g_text)};
-        s.f("[ux0] %s (state %d, %u ms); ur0 took %u ms for this report; process %u ms\n",
+        SceDateTime d{};
+        sceRtcGetCurrentClockLocalTime(&d); // (here: the parts before are on ur0:)
+        s.f("[ux0] %s (state %d, %u ms); ur0 took %u ms for this report; process %u ms; clock %04d-%02d-%02d %02d:%02d:%02d\n",
             ux > 0 ? (stuck ? "STILL DOES NOT ANSWER (the report before is not written)" : "DOES NOT ANSWER: the same text is not written after 2 s")
                    : (ux < 0 ? "refused the text" : "the same text written"),
-            ux, static_cast<unsigned>(ux > 0 ? nowMs() - ux0 : g_uxTook.load(std::memory_order_relaxed)), static_cast<unsigned>(ux0 - t0), static_cast<unsigned>(nowMs()));
+            ux, static_cast<unsigned>(ux > 0 ? nowMs() - ux0 : g_uxTook.load(std::memory_order_relaxed)), static_cast<unsigned>(ux0 - t0), static_cast<unsigned>(nowMs()), d.year, d.month, d.day, d.hour, d.minute, d.second);
         ur0(s.p, s.n);
         screenF(2, "report %d: threads ur0 %s, ux0 %s", k + 1, g_ur0Rc > 0 ? "written" : "NOT written", ux > 0 ? "DOES NOT ANSWER" : ux < 0 ? "refused" : "written");
         {
@@ -754,6 +852,7 @@ namespace
                     t.f("==== the game moves again: frame %u after %u ms (process %u ms) ====\n", static_cast<unsigned>(frame), static_cast<unsigned>(polls * 250u), static_cast<unsigned>(nowMs()));
                     ur0(t.p, t.n);
                     uxSend(t);
+                    g_screenOn.store(0, std::memory_order_relaxed);
                     ++stops;
                 }
                 last = frame;
@@ -866,14 +965,14 @@ namespace ps2_hang
         {
             const char *name;
             SceKernelThreadEntry entry;
-        } const kMake[3] = {{"celosia_hangux", uxLoop}, {"celosia_hangreg", regLoop}, {"celosia_hang", loop}};
+        } const kMake[4] = {{"celosia_hangux", uxLoop}, {"celosia_hangreg", regLoop}, {"celosia_hangscr", screenLoop}, {"celosia_hang", loop}};
         int made = 0;
         for (const auto &m : kMake)
         {
             const SceUID id = sceKernelCreateThread(m.name, m.entry, 64, 0x4000, 0, 0, nullptr);
             made += id >= 0 && sceKernelStartThread(id, 0, nullptr) >= 0 ? 1 : 0;
         }
-        std::fprintf(stderr, "[hang] watchdog up (%d of 3 threads, code at %08x): after 6 / 12 / 30 s without a game frame a report in %s and %s\n", made,
+        std::fprintf(stderr, "[hang] watchdog up (%d of 4 threads, code at %08x): after 6 / 12 / 30 s without a game frame a report in %s and %s\n", made,
                      static_cast<unsigned>(g_textBase), kUr0, kUx0);
     }
 }
