@@ -208,7 +208,7 @@ namespace native_renderer
                 d.hookWorker = std::atoi(std::getenv("SOTC_HOOK_ASYNC")) != 0;
             if (on("SOTC_EE_TRUST"))
                 d.trustFinite = std::atoi(std::getenv("SOTC_EE_TRUST")) != 0;
-            for (const auto &[name, flag] : {std::pair<const char *, bool Tuning::*>{"SOTC_GL_POOLS", &Tuning::glMeshPools}, {"SOTC_GL_MERGE", &Tuning::glMergeDraws},
+            for (const auto &[name, flag] : {std::pair<const char *, bool Tuning::*>{"SOTC_GL_MERGE", &Tuning::glMergeDraws},
                                              {"SOTC_GL_LEAN", &Tuning::glLeanPrograms}, {"SOTC_GL_NODISCARD", &Tuning::glNoDiscard},
                                          {"SOTC_GL_DEPTH_KEEP", &Tuning::glDepthKeep}, {"SOTC_GL_FEW_COPIES", &Tuning::glFewCopies}, {"SOTC_GL_VOLUME_PROG", &Tuning::glVolumeProgram},
                                          {"SOTC_GL_AT_MERGE", &Tuning::alphaTestMerge}, {"SOTC_SHADOW_INDEXED", &Tuning::shadowIndexed},
@@ -297,7 +297,7 @@ namespace native_renderer
             add(std::string("SOTC_RENDER_THREAD=") + (t.renderThread ? "1" : "0"));
         if (t.warmShaders != d.warmShaders)
             add(std::string("SOTC_GL_WARM=") + (t.warmShaders ? "1" : "0"));
-        for (const auto &[name, flag] : {std::pair<const char *, bool Tuning::*>{"SOTC_GL_POOLS", &Tuning::glMeshPools}, {"SOTC_GL_MERGE", &Tuning::glMergeDraws},
+        for (const auto &[name, flag] : {std::pair<const char *, bool Tuning::*>{"SOTC_GL_MERGE", &Tuning::glMergeDraws},
                                          {"SOTC_GL_LEAN", &Tuning::glLeanPrograms}, {"SOTC_GL_NODISCARD", &Tuning::glNoDiscard},
                                          {"SOTC_GL_DEPTH_KEEP", &Tuning::glDepthKeep}, {"SOTC_GL_FEW_COPIES", &Tuning::glFewCopies}, {"SOTC_GL_VOLUME_PROG", &Tuning::glVolumeProgram},
                                          {"SOTC_GL_AT_MERGE", &Tuning::alphaTestMerge}, {"SOTC_SHADOW_INDEXED", &Tuning::shadowIndexed},
@@ -691,10 +691,6 @@ namespace native_renderer
                     "OpenGL / Vita: each shader drawn once with every blend state when the renderer starts, so their first use in the game does not stall (takes effect at the next start).",
                     "OpenGL / Vita: cada shader desenhado uma vez com cada modo de mistura quando o renderizador começa, pra que o primeiro uso no jogo não trave (vale a partir do próximo início).",
                     &Tuning::warmShaders, "SOTC_GL_WARM");
-        debugToggle("dbg_gl_pools", "Shared mesh buffers", "Buffers de malha compartilhados",
-                    "OpenGL / Vita: models' meshes packed into a few large buffers, set up once each instead of once per mesh (applies to meshes uploaded after the change).",
-                    "OpenGL / Vita: as malhas dos modelos guardadas em poucos buffers grandes, configurados uma vez cada em vez de uma vez por malha (vale para as malhas enviadas depois da mudança).",
-                    &Tuning::glMeshPools, "SOTC_GL_POOLS");
         debugToggle("dbg_gl_merge", "Merge draws", "Juntar desenhos",
                     "OpenGL / Vita: consecutive draws with the same texture, blending and matrix drawn as one (the picture does not change).",
                     "OpenGL / Vita: desenhos seguidos com a mesma textura, mistura e matriz desenhados como um só (a imagem não muda).",

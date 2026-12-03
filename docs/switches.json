@@ -6994,18 +6994,6 @@
    "docs/rounds.json"
   ]
  },
- "SOTC_GL_POOLS": {
-  "class": "A",
-  "default_now": "on (Tuning default)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit"
- },
  "SOTC_GL_POOL_LOW_MB": {
   "class": "A",
   "default_now": "value 12.0",
@@ -8016,33 +8004,6 @@
    "docs/decomp.md"
   ],
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
- },
- "SOTC_HOLD_FRAMES": {
-  "class": "A",
-  "default_now": "value 3 (Tuning)",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_HOLD_INCOMPLETE": {
-  "class": "A",
-  "default_now": "on (Vita defaultTuning)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit"
  },
  "SOTC_HOOK_ASYNC": {
   "class": "A",
@@ -10421,21 +10382,6 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_MOVE_MEMO": {
-  "class": "A",
-  "default_now": "on (from comment)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "game/overrides/sotc_native.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
  },
  "SOTC_MOVE_MEMO_CHECK": {
   "class": "D",

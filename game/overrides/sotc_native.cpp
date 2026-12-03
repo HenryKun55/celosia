@@ -289,8 +289,6 @@ namespace sotc_native
     // SOTC_NATIVE_R2=0 (no longer alternated by SOTC_AB); set once a frame
     // (syncFrame). Each part has a switch of its own too.
     bool g_r2 = true;
-    // SOTC_MOVE_MEMO=0: a packet / texture moved by a garbage move is hashed again (round 13).
-    bool g_moveMemo = !std::getenv("SOTC_MOVE_MEMO") || std::atoi(std::getenv("SOTC_MOVE_MEMO")) != 0;
     bool g_quickTextures = true; // decodedTexture: no sample for a texture drawn the frame before (SOTC_TEX_QUICK=0: off)
     bool g_surfaceMemo = true;   // modelDispHook: a surface's state worked out once a frame (SOTC_SURFACE_MEMO=0: off)
     bool g_prefetch = true;      // modelDispState / modelDispHook: guest lines asked for ahead (SOTC_HOOK_PREFETCH=0: off)
@@ -1288,8 +1286,8 @@ namespace sotc_native
     }
     PacketMemoTable<2048> g_packetMemo;
     // The garbage moves carried into the packet memo (round 14). An area
-    // change moves ~250 blocks a frame for 10-20 frames, and walkGuestMoves
-    // (at a lookup, a few moves back) found few of the moved packets: a
+    // change moves ~250 blocks a frame for 10-20 frames, and looking a few moves
+    // back at each lookup found few of the moved packets: a
     // packet moved into the address another moved packet had left took that
     // one's memo first (the draw order is not the heap's), so 700-1 400
     // packets (1-1.6 MB) were hashed again in each of those frames on the
@@ -1298,7 +1296,7 @@ namespace sotc_native
     // move's source holds goes to its destination (moves in their order),
     // marked movedFrom: its next lookup takes its id when the 32 sampled
     // words at the new place are the memo's (sampleAt as if at the old
-    // address), as walkGuestMoves does. SOTC_MOVE_REKEY=0: off.
+    // address). SOTC_MOVE_REKEY=0: off (hashed again).
     bool g_moveRekey = !std::getenv("SOTC_MOVE_REKEY") || std::atoi(std::getenv("SOTC_MOVE_REKEY")) != 0;
     uint32_t g_rekeyedAt = 0; // sotc_decomp::g_guestMoveCount carried in so far
     uint64_t g_rekeyed = 0, g_rekeyHits = 0;
@@ -1402,7 +1400,7 @@ namespace sotc_native
         g_packetRewritten = false;
         if (!fast)
             return ((static_cast<uint64_t>(size) << 32) | data) ^ (sample(data, size, 32u) & 0x7FFF000000000000ull);
-        if (g_moveRekey && g_moveMemo && sotc_decomp::moveCountSeen() != g_rekeyedAt)
+        if (g_moveRekey && sotc_decomp::moveCountSeen() != g_rekeyedAt)
         {
             SOTC_PROF_SCOPE(kHookMoves);
             rekeyPacketMemo();

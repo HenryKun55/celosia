@@ -194,10 +194,6 @@ namespace native_renderer
         // game sees nothing of it. On by default on the Vita (SOTC_HOOK_ASYNC=0/1).
         bool hookWorker = false;
         // OpenGL / Vita, the render thread's cost per draw:
-        // kept meshes packed into a few shared vertex buffers (attributes set
-        // once per buffer, not per mesh; SOTC_GL_POOLS=0/1, read when a mesh
-        // is uploaded);
-        bool glMeshPools = true;
         // a run of draws with the same state and matrix whose meshes share a
         // buffer drawn as one (a range, or indices made per frame;
         // SOTC_GL_MERGE=0/1);
