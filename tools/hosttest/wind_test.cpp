@@ -16,6 +16,8 @@
 // The particle files are linked for their math only.
 namespace particles::env
 {
+    bool beside(void (*)()) { return false; }
+    void besideDone() {}
     const Camera &camera() { static Camera c; return c; }
     Mat4 pictureMatrix() { return {}; }
     void placeCopy(int, uint32_t) {}

@@ -221,6 +221,8 @@ namespace
 // ---- the services, answered by the engine's own code on N ---------------------------------------------------------
 namespace particles::env
 {
+    bool beside(void (*)()) { return false; }
+    void besideDone() {}
     static Camera cam;
     static uint32_t context()
     {

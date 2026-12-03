@@ -719,8 +719,19 @@ namespace particles
             e.roll = 6.28318501f - e.roll;
     }
 
-    static void stepEmitter(Emitter &e)
+    // An emitter's frame, in two halves.
+    struct Step
     {
+        Emitter *e;
+        StepParams p;
+        StepContext c;
+    };
+    static std::vector<Step> s_later; // the second halves that run beside the game's thread
+    static bool needsEngine(const Emitter &e, const Step &step) { return step.c.l->collision != 0 || (e.sheet->damage && env::damageActive()); }
+    // First what only the engine can say (where it is, the wind, what its probe meets): on the game's thread.
+    static void ask(Emitter &e, Step &step)
+    {
+        step.e = &e;
         const Sheet &sheet = *e.sheet;
         const Effect &fx = *sheet.main;
         const Clock &clock = g.clocks[sheet.pauseClock ? 2 : fx.waterMode == 2 && fx.waterSide == 2 ? 1 : 0];
@@ -743,10 +754,10 @@ namespace particles
         if (l.rollMode == 2)
             rollToLight(e, fx);
         const StepParams *sub = sheet.sub ? &sheet.sub->lod[std::min(e.lod, sheet.sub->lodCount - 1)].step : nullptr;
-        StepParams p; // this frame's numbers
+        StepParams &p = step.p; // this frame's numbers
         blendParams(p, l.step, sub, e.blendRatio);
 
-        StepContext c;
+        StepContext &c = step.c;
         c.e = &e, c.fx = &fx, c.l = &l, c.p = &p, c.clock = &clock;
         c.move = {};
         if (l.space == Space::FollowMove || l.space == Space::LocalMove)
@@ -770,7 +781,17 @@ namespace particles
         c.colourD[0] = power(p.red.damp, v), c.colourD[1] = power(p.green.damp, v), c.colourD[2] = power(p.blue.damp, v);
         e.wind = p.windPull == 0.0f && p.windPullVar == 0.0f ? Vec4{} : env::wind(e.pos);
         probe(e, l, clock.dt);
+    }
 
+    // Then its particles: host numbers only, unless one can hit something (needsEngine).
+    static void advance(Step &step)
+    {
+        Emitter &e = *step.e;
+        const StepContext &c = step.c;
+        const StepParams &p = step.p;
+        const Effect &fx = *c.fx;
+        const Lod &l = *c.l;
+        const Clock &clock = *c.clock;
         // How many to make: the rate's whole part, the rest carried over; the first frame makes at least one.
         const bool make = !e.done && e.generate;
         float due = 0.0f;
@@ -858,10 +879,11 @@ namespace particles
     }
 
     // Puffs and quads are drawn one by one: past the limit the layers behind (from the last to the first) lose theirs.
+    static bool s_drawingOn = false;
     static void pickDrawn()
     {
         int total = 0;
-        const bool on = env::drawingOn();
+        const bool on = s_drawingOn;
         for (int layer = 4; layer >= 0; --layer)
             for (Group *k = g.groups; k; k = k->next)
                 for (Emitter *e = k->first; e; e = e->next)
@@ -879,8 +901,19 @@ namespace particles
                 }
     }
 
+    static void runLater()
+    {
+        for (Step &step : s_later)
+            advance(step);
+        pickDrawn();
+    }
+    // An emitter that is ending or can hit something is done whole, here; the others' second halves run beside the game until
+    // settle(). (One that is not ending cannot finish in its frame: nothing about the lists changes there.)
     void update(float gameDt, float realDt)
     {
+        s_later.clear();
+        s_later.reserve(kMaxEmitters);
+        s_drawingOn = env::drawingOn();
         tick(g.clocks[0], gameDt);
         tick(g.clocks[1], 1.0f / 30.0f);
         tick(g.clocks[2], realDt);
@@ -891,7 +924,17 @@ namespace particles
             for (Emitter **link = &k->first; *link;)
             {
                 Emitter *e = *link;
-                stepEmitter(*e);
+                s_later.emplace_back();
+                ask(*e, s_later.back());
+                if (e->done || needsEngine(*e, s_later.back()))
+                {
+                    Step step = s_later.back();
+                    s_later.pop_back();
+                    step.c.p = &step.p;
+                    advance(step);
+                }
+                else
+                    s_later.back().c.p = &s_later.back().p;
                 if (e->finished)
                 {
                     // (a hit effect booted meanwhile may have joined this list: find the link again)
@@ -914,8 +957,10 @@ namespace particles
             else
                 at = &k->next;
         }
-        pickDrawn();
+        if (!env::beside(runLater))
+            runLater();
     }
+    void settle() { env::besideDone(); }
 
     Group *groupAt(int slot) { return slot >= 0 && slot < kMaxEmitters ? g.groupSlots[slot] : nullptr; }
     Group *firstGroup() { return g.groups; }

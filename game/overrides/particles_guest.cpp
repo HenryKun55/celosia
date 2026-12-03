@@ -18,8 +18,14 @@
 
 #include "old_call.h"
 
+#include "runtime/native_renderer.h"
+
+#include <atomic>
 #include <cmath>
+#include <condition_variable>
 #include <cstring>
+#include <mutex>
+#include <thread>
 #include <vector>
 
 namespace sotc_native
@@ -151,6 +157,32 @@ namespace particles
                     t = Tuned();
         }
 
+        // The thread that moves the particles beside the game. A job it has not begun when the game needs the answer is
+        // done by the game itself.
+        enum Beside { kIdle, kPosted, kTaken, kDone };
+        std::atomic<int> s_beside{kIdle};
+        std::mutex s_besideLock;
+        std::condition_variable s_besidePosted;
+        void (*s_besideJob)() = nullptr;
+        bool s_besidePending = false; // (the game thread's)
+        void besideThread()
+        {
+            native_renderer::threads::place(native_renderer::threads::kOffload);
+            ps2SetEeFloatingPointMode(); // the game thread's float mode
+            for (;;)
+            {
+                {
+                    std::unique_lock<std::mutex> lock(s_besideLock);
+                    s_besidePosted.wait(lock, [] { return s_beside.load(std::memory_order_acquire) == kPosted; });
+                }
+                int expect = kPosted;
+                if (!s_beside.compare_exchange_strong(expect, kTaken, std::memory_order_acq_rel))
+                    continue;
+                s_besideJob();
+                s_beside.store(kDone, std::memory_order_release);
+            }
+        }
+
         Camera s_camera;
         env::WaterAtCamera s_water{};
         bool s_inWaterArea = false; // the game's "near water" flag of the frame
@@ -159,6 +191,36 @@ namespace particles
     // ==== what the system asks of the engine ==================================================================================
     namespace env
     {
+        bool beside(void (*job)())
+        {
+            static bool started = false;
+            if (!started)
+            {
+                started = true;
+                std::thread(besideThread).detach();
+            }
+            s_besideJob = job;
+            s_besidePending = true;
+            {
+                std::lock_guard<std::mutex> lock(s_besideLock);
+                s_beside.store(kPosted, std::memory_order_release);
+            }
+            s_besidePosted.notify_one();
+            return true;
+        }
+        void besideDone()
+        {
+            if (!s_besidePending)
+                return;
+            s_besidePending = false;
+            int expect = kPosted;
+            if (s_beside.compare_exchange_strong(expect, kTaken, std::memory_order_acq_rel))
+                s_besideJob();
+            else
+                while (s_beside.load(std::memory_order_acquire) != kDone)
+                    std::this_thread::yield();
+            s_beside.store(kIdle, std::memory_order_release);
+        }
         const Camera &camera()
         {
             if (!s_cameraRead)
@@ -599,19 +661,25 @@ namespace particles
             result(static_cast<int32_t>(s ? tuned(s->sub) : 0u));
         }
 
-        template <void (*F)()> void entry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        // (these look at sheets only: the particles' step may still be running)
+        template <void (*F)()> void sheetEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             OldCall c(rdram, ctx, runtime);
             const Moment now(c);
             F();
+        }
+        template <void (*F)()> void entry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        {
+            settle();
+            sheetEntry<F>(rdram, ctx, runtime);
         }
     }
 }
 
 SOTC_REMADE(0x0113A1E8u, init_particle_manager, particles::entry<particles::managerInit>);
 SOTC_REMADE(0x0113A340u, doit_particle_manager, particles::entry<particles::managerFrame>);
-SOTC_REMADE(0x0113F220u, disp_particle_manager, particles::entry<particles::nothing>);
-SOTC_REMADE(0x0113F370u, free_all_emitter_and_particle_particle_manager, particles::entry<particles::nothing>);
+SOTC_REMADE(0x0113F220u, disp_particle_manager, particles::sheetEntry<particles::nothing>);
+SOTC_REMADE(0x0113F370u, free_all_emitter_and_particle_particle_manager, particles::sheetEntry<particles::nothing>);
 SOTC_REMADE(0x0113F530u, clip_particle_geodisp, particles::entry<particles::objectClip>);
 SOTC_REMADE(0x0113F600u, calc_light_particle_geodisp, particles::entry<particles::objectLight>);
 SOTC_REMADE(0x0113F6A8u, disp_particle_geodisp, particles::entry<particles::objectDraw>);
@@ -624,13 +692,13 @@ SOTC_REMADE(0x0113F808u, stop_particle_emitter_callback, particles::entry<partic
 SOTC_REMADE(0x0113F838u, set_generate_particle_flag, particles::entry<particles::emitterGenerate>);
 SOTC_REMADE(0x0113F878u, set_npe_blend_ratio_particle_emitter, particles::entry<particles::emitterBlend>);
 SOTC_REMADE(0x0113F8B0u, end_particle_emitter, particles::entry<particles::emitterEnd>);
-SOTC_REMADE(0x0113F8F8u, get_particle_effect_id_by_name, particles::entry<particles::effectByName>);
-SOTC_REMADE(0x0113FA20u, get_particle_effect_id_from_sheet, particles::entry<particles::effectId>);
-SOTC_REMADE(0x0113FA40u, get_particle_camera_follow_attr_from_effect_id, particles::entry<particles::effectCameraFollow>);
-SOTC_REMADE(0x0113FA70u, get_particle_emitter_from_emitter_id, particles::entry<particles::emitterRecord>);
-SOTC_REMADE(0x0113FA88u, get_main_particle_effect_lod_from_sheet, particles::entry<particles::effectMainSet>);
-SOTC_REMADE(0x0113FA90u, get_sub_particle_effect_lod_from_sheet, particles::entry<particles::effectSubSet>);
-SOTC_REMADE(0x0113FA98u, get_top_particle_effect_from_lod, particles::entry<particles::effectId>);
-SOTC_REMADE(0x0113F700u, is_loop_particle, particles::entry<particles::effectLoops>);
+SOTC_REMADE(0x0113F8F8u, get_particle_effect_id_by_name, particles::sheetEntry<particles::effectByName>);
+SOTC_REMADE(0x0113FA20u, get_particle_effect_id_from_sheet, particles::sheetEntry<particles::effectId>);
+SOTC_REMADE(0x0113FA40u, get_particle_camera_follow_attr_from_effect_id, particles::sheetEntry<particles::effectCameraFollow>);
+SOTC_REMADE(0x0113FA70u, get_particle_emitter_from_emitter_id, particles::sheetEntry<particles::emitterRecord>);
+SOTC_REMADE(0x0113FA88u, get_main_particle_effect_lod_from_sheet, particles::sheetEntry<particles::effectMainSet>);
+SOTC_REMADE(0x0113FA90u, get_sub_particle_effect_lod_from_sheet, particles::sheetEntry<particles::effectSubSet>);
+SOTC_REMADE(0x0113FA98u, get_top_particle_effect_from_lod, particles::sheetEntry<particles::effectId>);
+SOTC_REMADE(0x0113F700u, is_loop_particle, particles::sheetEntry<particles::effectLoops>);
 SOTC_REMADE(0x01140730u, unload_npe_file_main, oldEmpty); // the sheet loader's table of "unload" functions
 SOTC_REMADE(0x01140738u, unload_npe_file_sub, oldEmpty);

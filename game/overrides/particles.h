@@ -270,11 +270,14 @@ namespace particles
     extern float (*g_randomHook)();
     Group *firstGroup();
     const Clock &clock(int which);
+    void settle(); // the frame's step is through: before anything looks at an emitter
     void releaseAll();
 
     // ---- what it asks of the engine (particles_guest.cpp; the tests have their own) ---------------------------------
     namespace env
     {
+        bool beside(void (*job)()); // runs it on another thread from now on; false: it cannot
+        void besideDone();          // back when that job is through
         const Camera &camera();
         Mat4 pictureMatrix(); // world -> the picture, 0..1
         // An emitter's place: a copy of the engine's geometry pointer kept per slot.
