@@ -3480,6 +3480,40 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #endif
         }
 
+#if defined(PS2X_NATIVE_VITA)
+        // Round LD1: the targets whose first scene is still to be made, one a call (the GL lock held). false: none left.
+        std::vector<Target *> warmLeft;
+        uint32_t warmCount = 0;
+        uint64_t warmUs = 0, warmMaxUs = 0;
+        bool warmStep()
+        {
+            if (warmLeft.empty())
+                return false;
+            const uint64_t start = native_renderer::nowUs();
+            Target *t = warmLeft.back();
+            warmLeft.pop_back();
+            glDisable(GL_SCISSOR_TEST);
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glDepthMask(GL_TRUE);
+            glStencilMask(0xFF);
+            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+            glClearDepthf(1.0f);
+            glClearStencil(0);
+            glBindFramebuffer(GL_FRAMEBUFFER, t->fbo);
+            glViewport(0, 0, static_cast<GLsizei>(t->width), static_cast<GLsizei>(t->height));
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+            glFinish();
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            boundFbo = boundProgram = ~0u;
+            const uint64_t us = native_renderer::nowUs() - start;
+            warmUs += us;
+            warmMaxUs = std::max(warmMaxUs, us);
+            if (warmLeft.empty())
+                std::fprintf(stderr, "[native:gl] %u targets made at %ux%u (their first scene) in %.1f ms, longest %.1f, at %.2f s\n", warmCount, width, height, warmUs / 1000.0,
+                             warmMaxUs / 1000.0, ps2_stats::sinceStart());
+            return true;
+        }
+#endif
         void ensureTargets(uint32_t w, uint32_t h)
         {
             if (color.texture && width == w && height == h)
@@ -3616,39 +3650,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             width = w;
             height = h;
 #if defined(PS2X_NATIVE_VITA)
-            // Round 45: each target's first scene made now, once (vitaGL makes a
-            // framebuffer's GXM render target and its depth at its first scene:
-            // in the middle of a frame the first time an effect is drawn; the
-            // console's two 155 ms draw spikes stood at an effect's layer after
-            // a load). Cleared to nothing, waited for. SOTC_GL_WARM_TARGETS=0: off.
+            // Round 45: each target's first scene made before its first use (vitaGL makes a framebuffer's GXM render target and
+            // its depth at its first scene: in the middle of a frame the first time an effect is drawn). Round LD1: one target a
+            // turn of the render thread without work (warmStep), not all at the first frame: the console showed 555 to 676 ms
+            // there, with the game waiting. SOTC_GL_WARM_TARGETS=0: off.
             static const bool warmTargets = !std::getenv("SOTC_GL_WARM_TARGETS") || std::atoi(std::getenv("SOTC_GL_WARM_TARGETS")) != 0;
+            warmLeft.clear();
             if (warmTargets)
-            {
-                const uint64_t start = native_renderer::nowUs();
-                glDisable(GL_SCISSOR_TEST);
-                glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-                glDepthMask(GL_TRUE);
-                glStencilMask(0xFF);
-                glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-                glClearDepthf(1.0f);
-                glClearStencil(0);
-                uint32_t made = 0;
-                for (Target *t : {&color, &background, &snapshot, &shadowMask, &previous, &shownFrame[0], &shownFrame[1], &glowLayer, &glowSmall[0], &glowSmall[1],
-                                  &glowSmall[2], &glowSmall[3], &backgroundSmall, &reflection, &refraction, &hazeSmall, &hazeSmall2, &refractionHalf, &bloomTex[0], &bloomTex[1],
-                                  &bloomTex[2], &colorPlain, &colorAlt, &colorAltPlain, &glowLayerAlt, &fxAtlas[0], &fxAtlas[1], &bloomAtlas, &mirrorHalf,
-                                  &mirrorQuarter, &mirrorBlurred})
+                for (Target *t : {&mirrorBlurred, &mirrorQuarter, &mirrorHalf, &bloomAtlas, &fxAtlas[1], &fxAtlas[0], &glowLayerAlt, &colorAltPlain, &colorAlt, &colorPlain,
+                                  &bloomTex[2], &bloomTex[1], &bloomTex[0], &refractionHalf, &hazeSmall2, &hazeSmall, &refraction, &reflection, &backgroundSmall, &glowSmall[3],
+                                  &glowSmall[2], &glowSmall[1], &glowSmall[0], &glowLayer, &shownFrame[1], &shownFrame[0], &previous, &shadowMask, &snapshot, &background, &color})
                     if (t->fbo)
-                    {
-                        glBindFramebuffer(GL_FRAMEBUFFER, t->fbo);
-                        glViewport(0, 0, static_cast<GLsizei>(t->width), static_cast<GLsizei>(t->height));
-                        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-                        ++made;
-                    }
-                glFinish();
-                glBindFramebuffer(GL_FRAMEBUFFER, 0);
-                boundFbo = boundProgram = ~0u;
-                std::fprintf(stderr, "[native:gl] %u targets made at %ux%u (their first scene) in %.1f ms\n", made, w, h, (native_renderer::nowUs() - start) / 1000.0);
-            }
+                        warmLeft.push_back(t); // (the last first)
+            warmCount = static_cast<uint32_t>(warmLeft.size());
+            warmUs = warmMaxUs = 0;
             // Round 55 (SOTC_GL_LAYER_LOG): each target's colour memory.
             if (ps2_diag::env("SOTC_GL_LAYER_LOG"))
             {
@@ -5856,6 +5871,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // them slower, +3.7 and +1.0 ms a frame.)
         fitTargets(w, h);
         ensureTargets(w, h);
+#if defined(PS2X_NATIVE_VITA)
+        if (__builtin_expect(!warmLeft.empty(), 0)) // a frame before all were ready: the others are made at their first use (a late clear could wipe a drawn one)
+        {
+            std::fprintf(stderr, "[native:gl] first frame with %u of %u targets not made yet\n", static_cast<unsigned>(warmLeft.size()), warmCount);
+            warmLeft.clear();
+        }
+#endif
         {
             // Round 98 (Tuning glDiag98, a console diagnostic): at each window's
             // start the next class of SOTC_GL_DIAG98_CLASSES; 0 outside.
@@ -9932,6 +9954,27 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::unique_lock<std::mutex> lock(m_mutex);
                 while (!m_queued && m_side.empty())
                 {
+#if defined(PS2X_NATIVE_VITA)
+                    // Round LD1: nothing to draw: the next thing the first frames will need is made now.
+                    if (!r->width || !r->warmLeft.empty())
+                    {
+                        lock.unlock();
+                        {
+                            Lock gl;
+                            const uint64_t t0 = native_renderer::nowUs();
+                            if (!r->width)
+                            {
+                                const float scale = std::clamp(native_renderer::tuning().renderScale, native_renderer::kMinRenderScale, native_renderer::kMaxRenderScale);
+                                r->ensureTargets(static_cast<uint32_t>(512.0f * scale + 0.5f), static_cast<uint32_t>(448.0f * scale + 0.5f));
+                                std::fprintf(stderr, "[native:gl] %u targets' memory in %.1f ms, before the first frame\n", r->warmCount, (native_renderer::nowUs() - t0) / 1000.0);
+                            }
+                            else
+                                r->warmStep();
+                        }
+                        lock.lock();
+                        continue;
+                    }
+#endif
 #if defined(__vita__)
                     // Round 105 (render105): idle on a kernel semaphore that
                     // the hand-overs signal when this side said it sleeps
