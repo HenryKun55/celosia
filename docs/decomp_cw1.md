@@ -71,46 +71,59 @@ one entry past its nine-entry table and wrote the result into the tenth word.
   runs.
 - **Where:** commits 43f0c0f to 92f6a96 and the build p1. Never on main, never on the console.
 
-## 5. State (2026-12-02 23:00): work in progress, the final tree has NOT been built or run yet
+## 5. Results
 
-Commits on branch cw1: 8b9e1fa, 43f0c0f, ad171ea (the new code beside the old, `SOTC_CW1=0/1`, the comparison), e34b7ec (the old code
-deleted, no kill switch), ec07ae4 (the skinned rule). Grand total, main 2 727 458 -> **2 700 991 (-26 467)**: lifted 1 098 206 ->
-1 094 287, other overrides 93 821 -> 90 787, generated 1 476 300 -> 1 456 564, stubs 12 627 -> 12 849; no bookkeeping part. Of the
-37 generated bodies left out, 8 (about 6 100 markers) belong to collision natives this round does not replace (the segment test's
-0x112D590, 0x112E180, 0x112BE58, 0x112C498, 0x112C610, 0x1131C80, and 0x1118B88, 0x111A938): deletions of copies, not conversions. New code
-uses a masked host pointer into the game's block (`in<T>(address)`) to parse the models and publish results: not counted as a marker,
-but not native data either.
+### 5.1 Markers
 
-Also converted: charrootdyn_getCollisionDB (0x10D43E8), charrootdyn_getLandingSurface (0x10DC7C0), charrootdyn_getWaterStatus (0x10DC990; the
-water probe itself is still the game's), the slide along one or two walls (0x1126C10, 0x1126E30, 0x111F688), FlushCollisionFinder,
-DeleteCollisionFinder.
+Grand total, main 2 727 458 -> **2 700 991 (-26 467)**, no bookkeeping part. Lifted 1 098 206 -> 1 094 287, other overrides 93 821 ->
+90 787, generated 1 476 300 -> 1 456 564, stubs 12 627 -> 12 849. About 6 100 of it are 8 generated copies whose natives this round
+does not replace (the segment test and its walk, 0x1118B88, 0x111A938): copies deleted, nothing converted there.
+No kill switch: the old code is gone. The final build's code is 0.6 MB smaller than main's.
 
-### The comparison (build p1: commit ad171ea + the check; every call by the new code, put back, then by the old one)
+Not native yet, and not counted as markers: the new code reads the models and writes its answers through a masked pointer into the game's
+own memory block (`in<T>(address)`). The wall-plane test (0x111DDC0), the water probe and the moved point of skinned triangles are still the
+game's code.
 
-| | lake6, 5 355 frames (kL_p1) | shrine, ~5 900 frames (kS2_p1) | ride7, 17 073 frames, mounted (kR2_p1) |
+### 5.2 Old code against new code
+
+Every call is run by both. Build p1b / p1c: the old and the new code side by side, the new one as shipped. In these runs **the game
+goes on from the NEW results** (`SOTC_CW1_CHECK=2`), and the fills are compared with the game's own finder (`SOTC_GROUND85=0`). Last printed totals; calls that
+differ / calls:
+
+| query | shrine, 6 367 frames | ride7, 12 873 frames, mounted | lake6, 10 461 frames |
 |---|---|---|---|
-| fill | 133 of 4 942 differ | 51 of 4 399 | 112 of 38 517 |
-| ground fill | 29 of 13 824 | 107 of 29 696 | 9 of 43 520 |
-| clip, filtered | 1 of 22 126 | 1 of 27 727 | 0 of 75 026 |
-| clip | 3 of 43 152 | 2 of 51 872 | 7 of 128 104 |
-| keep pass | 2 of 12 504 | 1 of 15 841 | 0 of 38 805 |
-| slide (first stop) | 1 of 7 663 | 1 of 7 921 | 0 of 24 696 |
-| one face / its edges | 6 of 136 949 / 0 of 4 222 | 0 of 88 576 / 0 of 1 157 | 3 of 91 723 / 0 of 2 343 |
-| landing / water status | 3 of 16 640 / 0 of 9 984 | 3 of 20 992 / 0 of 12 544 | 0 of 44 032 / 0 of 24 576 |
-| largest distance between two points | 4.5 mm | 62 mm (one clip, two overlapping surfaces) | 1.1 mm |
+| fill | 5 / 5 425 | 3 / 21 758 | 4 / 10 247 |
+| ground fill | 9 / 36 608 | 15 / 40 704 | 20 / 22 016 |
+| clip, filtered | 3 / 34 146 | 4 / 62 887 | 11 / 41 538 |
+| clip | 2 / 64 821 | 6 / 109 188 | 78 / 88 147 |
+| keep pass | 0 / 19 509 | 0 / 33 310 | 0 / 22 000 |
+| slide, first stop | 0 / 9 755 | 2 / 20 144 | 45 / 17 928 |
+| one face | 0 / 132 190 | 2 / 80 332 | 5 / about 200 000 |
+| its edges | 0 / 1 554 | 0 / 2 035 | 0 / 5 928 |
+| landing | 0 / 25 856 | 1 / 37 632 | 1 / 30 464 |
+| water status | 0 / 16 128 | 0 / 20 736 | 0 / 19 456 |
+| largest gap between two points | 0.6 mm | 2.2 mm | 6.9 mm |
 
-(Last printed totals.) The fills that differ in the prints lack skinned triangles (two bodies, by the ids) that the old code took because another query had
-made them: ec07ae4 applies that rule, **not run yet**. The ground fills are compared with round 85's kept patches, which are not the
-game's finder exactly; a run against the finder itself (`SOTC_GROUND85=0`) is queued. The rest are ties: an end on the plane within
-rounding, or a shared edge named as the neighbour. kR_p1, an earlier ride at load 75-100 (2 047 frames), showed 45 verdict differences of one caller
-(0x10D71C0, a ring of eight segments around a walker that just touches a wall: one segment ends and the next starts on the plane);
-the caller's own result was not compared. The two-wall slide's corner case (mode 2) has not been seen in any run.
-kS_p1 is void (load 74: the menu input was lost, no world).
+What the differences are: (1) two surfaces that overlap, where each code names another one and the point agrees to 0.6 mm (116 of the lake's 144: one
+spot on the shore); (2) an end exactly on a plane or an edge, where rounding decides touch or no touch; (3) once at the start of a load, a fill without three
+skinned triangles (shrine, lake: frame 893 / 914); (4) one teleport frame whose fill asks for 11 000 surfaces into a list of 512.
+The lake's 7 caller 0x13704F4 cases (an IK foot probe) find a foot touch the old code misses: the segment ends on the surface.
 
-Pictures looked at: kS2_p1 at 420 s (Wander at the altar, Mono), kR2_p1 at 660 s (Wander riding on the plain). 0 Unhandled in the three
-runs. In these runs the game goes on from the OLD results: they say nothing yet about a game played on the new ones.
+### 5.3 The two-wall slide
 
-### Not done
+Real play never reached its rare branch (two walls that close a corner) in any run, so it was tested two ways:
+- in the game (p1c): made-up slides around the walker, against the real walls: 57 344 tries on ride7 and lake6, **906 down a corner**. The answer's kind
+  differs in 1 (lake), never on ride7. Gap over 5 mm: 21 slides (2 + 5 grazing hits on ride7: up to 39 cm; 14 on the lake: up to 2.1 m, all one wall or the
+  other at a grazing angle). Corner slides: at most 12 mm.
+- on the Mac (build/agent-scratch/cw1/ut/corner.cpp): the corner plane against a line-by-line copy of 0x1133DF8: 2 000 000 wall pairs, 0 different
+  answers, plane at most 0.7 mm off. (The copy was made by me from the machine code.)
 
-The p2 build (the final tree) and its gates; the three routes, the pictures and the 10 Load Game boots on it; the A/B (no time was measured: **no gain
-is claimed**); the comparison with ec07ae4; docs/rounds.json. The estimates of section 3 stay estimates.
+### 5.4 The final build (p2)
+
+Gates: 0 errors, 0 sp-based NEON accesses (of 2 076), `sotc_vita_elf_room` 0001e000, no overlap.
+
+| run | result | load |
+|---|---|---|
+| shrine 300 s | 0 Unhandled, 8 358 frames, picture: Wander at the altar, Mono | 8 |
+| ride7 480 s | 0 Unhandled, mounted at 2 393, 15 258 frames; pictures: riding the plain, standing at a cliff edge, hooves on the ground | 7 |
+| lake6 360 s | 0 Unhandled, 11 658 frames; picture: swimming in the lake | 7 |
