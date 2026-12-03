@@ -104,6 +104,8 @@ A dev build (`PS2X_VITA_RELEASE=OFF`, what the scratch scripts build) reads ever
 - a round's own log: `SOTC_<ROUND>_LOG=<frames>` (for example `SOTC_W1_LOG=1`, `SOTC_X3_LOG=1`, `SOTC_DT1_LOG=600`,
   which F1 turned off by default). The rounds' own checks (`SOTC_<ROUND>_CHECK=1`) and the difftest (`SOTC_DIFFTEST`)
   were deleted in round Z1b (docs/decomp_z1b.md); the only checks left are T4 / T4b's (`SOTC_T4_CHECK`, `SOTC_T4B_CHECK`, above);
+- `SOTC_UP1_TEST="key=value;..."`: the updater's tests (round UP1, docs/decomp_up1.md). The round has no kill switch: the player's "Look for
+  updates" (settings.cfg `update_check=0`) turns the check off;
 - profilers: `SOTC_P2BRACKET=1`, `SOTC_PROF129=1`, `SOTC_K2=1` + `SOTC_M1PMU=<n>` (console), `SOTC_SUBSYS_PROF=1`;
 - recorder / replay / route aids: `SOTC_INPUT_*`, `SOTC_REC_*`, `SOTC_TELEPORT`, `SOTC_RIDE_STEER`, `SOTC_VITA_EAT_USER_MB`.
 
