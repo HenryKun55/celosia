@@ -1,0 +1,1300 @@
+// Round CW1 (cw1_coll.h, docs/decomp_cw1.md): the collision world as host data and the queries on it.
+#include "cw1_coll.h"
+
+#include "coll_types.h"
+#include "sotc_decomp.h"
+
+#include <cmath>
+#include <cstring>
+#include <unordered_map>
+#include <vector>
+#if defined(__ARM_NEON)
+#include <arm_neon.h>
+#endif
+
+extern "C" uint8_t *g_ps2gmRdram;
+
+namespace cw1
+{
+    Stats g_stats{};
+
+    // ---- the models and the objects, where the game's loader put them -------------------------------------------------
+    // (Read when an instance is compared, a leaf or a triangle is made; never in a query's loops.)
+    constexpr uint32_t kBlock = 32u * 1024u * 1024u;
+    template <class T>
+    inline T *in(uint32_t address)
+    {
+        return reinterpret_cast<T *>(g_ps2gmRdram + (address & (kBlock - 1u)));
+    }
+    inline uint32_t word(uint32_t address) { return *in<const coll::u32>(address); }
+    inline float real(uint32_t address) { return *in<const coll::f32>(address); }
+
+    uint32_t classOf(uint32_t object)
+    {
+        switch (*in<const uint8_t>(object + coll::object::kType))
+        {
+        case 9: case 11: case 13: case 22:
+            return object + 0x90u;
+        case 10: case 17: case 19:
+            return object + 0x20u;
+        default:
+            return 0u;
+        }
+    }
+    inline const coll::DB *modelOf(uint32_t cls) { return in<const coll::DB>(word(word(cls + coll::layout::kRecord) + coll::layout::kRecordDB)); }
+
+    struct Matrix // four rows: x, y, z, translation
+    {
+        float m[16];
+        V3 point(V3 p) const { return point(p, 1.0f); }
+        V3 point(V3 p, float w) const
+        {
+            return {m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12] * w, m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13] * w,
+                    m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14] * w};
+        }
+    };
+    inline const Matrix &matrixAt(uint32_t address) { return *in<const Matrix>(address); }
+    inline V3 vec(uint32_t address)
+    {
+        const coll::Vec4 &v = *in<const coll::Vec4>(address);
+        return {v.x, v.y, v.z};
+    }
+
+    // ---- instances ------------------------------------------------------------------------------------------------------
+    constexpr uint32_t kSkinned = 0x80u; // Instance::part: the part's skinned triangles
+    struct Instance
+    {
+        uint32_t object = 0, part = 0;
+        uint32_t gen = 0;     // another number after every change: the triangles made before are not used again
+        uint32_t checked = 0; // the query it was last compared in
+        uint32_t used = 0;
+        uint32_t cls, db, record, bones, work; // the model's records
+        uint32_t state;                        // skinned: the work's flush count and the frame
+        float radiusScale;
+        Matrix world;
+        uint32_t shape[12]; // the part record's first words (another model put at the same addresses)
+    };
+    constexpr uint32_t kInstanceSets = 64, kInstanceWays = 4;
+    Instance g_instances[kInstanceSets * kInstanceWays];
+    uint32_t g_gen = 1, g_query = 1;
+
+    // The collision works' flush counts (by address; two works in one place only flush each other's a little earlier).
+    constexpr uint32_t kWorks = 1024;
+    uint32_t g_flushes[kWorks], g_flushesAll = 1;
+    inline uint32_t workSlot(uint32_t work) { return (work * 0x9E3779B1u) >> 22; }
+    inline uint32_t flushesOf(uint32_t work) { return g_flushes[workSlot(work)] + g_flushesAll; }
+    void flushed(uint32_t work) { ++g_flushes[workSlot(work)]; }
+    void flushedAll() { ++g_flushesAll; }
+
+    void begin() { ++g_query; }
+
+    void compare(Instance &i)
+    {
+        i.checked = g_query;
+        const uint32_t cls = classOf(i.object);
+        const uint32_t db = word(word(cls + coll::layout::kRecord) + coll::layout::kRecordDB);
+        const uint32_t part = i.part & 0x7Fu, record = word(db + offsetof(coll::DB, parts)) + part * static_cast<uint32_t>(sizeof(coll::Part));
+        const uint32_t bones = word(cls + coll::layout::kPartWorld), work = word(cls + coll::layout::kWork);
+        const float radiusScale = real(cls + 0x9Cu);
+        bool same = i.gen != 0u && cls == i.cls && db == i.db && record == i.record && bones == i.bones && work == i.work && radiusScale == i.radiusScale &&
+                    std::memcmp(i.shape, in<const uint8_t>(record), sizeof i.shape) == 0;
+        if (i.part & kSkinned)
+        {
+            const uint32_t state = flushesOf(work) * 0x10001u + static_cast<uint32_t>(sotc_decomp::g_gameFrame);
+            same = same && state == i.state;
+            i.state = state;
+        }
+        else
+        {
+            const Matrix &m = matrixAt(bones + part * 0x40u);
+            if (std::memcmp(&i.world, &m, sizeof m) != 0)
+            {
+                same = false;
+                i.world = m;
+            }
+        }
+        if (same)
+            return;
+        i.cls = cls;
+        i.db = db;
+        i.record = record;
+        i.bones = bones;
+        i.work = work;
+        i.radiusScale = radiusScale;
+        std::memcpy(i.shape, in<const uint8_t>(record), sizeof i.shape);
+        i.gen = ++g_gen;
+    }
+    Instance &instance(uint32_t object, uint32_t part)
+    {
+        Instance *const set = g_instances + ((object * 0x9E3779B1u + part * 0x85EBCA6Bu) >> 26) * kInstanceWays;
+        Instance *at = nullptr, *oldest = set;
+        for (uint32_t w = 0; w < kInstanceWays; ++w)
+        {
+            if (set[w].object == object && set[w].part == part && set[w].gen != 0u)
+            {
+                at = set + w;
+                break;
+            }
+            if (set[w].used < oldest->used)
+                oldest = set + w;
+        }
+        if (at == nullptr)
+        {
+            at = oldest;
+            at->object = object;
+            at->part = part;
+            at->gen = 0u;
+            at->checked = 0u;
+        }
+        at->used = g_query;
+        if (at->checked != g_query)
+            compare(*at);
+        return *at;
+    }
+
+    // ---- triangles ------------------------------------------------------------------------------------------------------
+    // A surface's three local vertices and its names, from the model's record.
+    struct Local
+    {
+        V3 v[3];
+        float w[3];
+        uint32_t id[3];
+        uint32_t attribute;
+    };
+    V3 vertexOf(const coll::Part &p, uint32_t id, float &w)
+    {
+        w = 1.0f;
+        if (p.packed)
+        {
+            const auto *s = in<const int16_t __attribute__((may_alias))>(p.vertices + id * 6u);
+            const auto *so = in<const coll::Vec4>(p.scaleOffset);
+            constexpr float k = 3.05175781e-05f; // 2^-15
+            return {static_cast<float>(s[0]) * k * so[1].x + so[0].x, static_cast<float>(s[1]) * k * so[1].y + so[0].y,
+                    static_cast<float>(s[2]) * k * so[1].z + so[0].z};
+        }
+        if (p.shortIds)
+        {
+            const coll::f32 *f = in<const coll::f32>(p.vertices + id * 12u);
+            return {f[0], f[1], f[2]};
+        }
+        const coll::Vec4 &q = *in<const coll::Vec4>(p.vertices + id * 16u);
+        w = q.w;
+        return {q.x, q.y, q.z};
+    }
+    void localOf(const coll::Part &p, uint32_t surface, Local &l)
+    {
+        if (p.shortIds)
+        {
+            const coll::SurfaceShort &s = in<const coll::SurfaceShort>(p.surfaces)[surface];
+            for (int k = 0; k < 3; ++k)
+                l.id[k] = s.v[k];
+            l.attribute = s.attribute;
+        }
+        else
+        {
+            const coll::SurfaceLong &s = in<const coll::SurfaceLong>(p.surfaces)[surface];
+            for (int k = 0; k < 3; ++k)
+                l.id[k] = s.v[k];
+            l.attribute = s.attribute;
+        }
+        for (int k = 0; k < 3; ++k)
+            l.v[k] = vertexOf(p, l.id[k], l.w[k]);
+    }
+    // The surface's own bounding sphere in the model (centre, radius).
+    void sphereOf(const coll::Part &p, uint32_t surface, V3 &c, float &r)
+    {
+        if (p.packed)
+        {
+            const auto *s = in<const int16_t __attribute__((may_alias))>(p.w18 + surface * 8u);
+            const auto *so = in<const coll::Vec4>(p.scaleOffset);
+            constexpr float k = 3.05175781e-05f;
+            c = {static_cast<float>(s[0]) * k * so[1].x + so[0].x, static_cast<float>(s[1]) * k * so[1].y + so[0].y,
+                 static_cast<float>(s[2]) * k * so[1].z + so[0].z};
+            r = static_cast<float>(static_cast<uint16_t>(s[3]) >> 1) * k * so[1].w;
+            return;
+        }
+        const coll::Vec4 &q = *in<const coll::Vec4>(p.w18 + surface * 16u);
+        c = {q.x, q.y, q.z};
+        r = q.w;
+    }
+    inline void planeOf(const V3 v[3], V3 &n, float &d)
+    {
+        n = cross(v[0] - v[1], v[1] - v[2]);
+        const float l2 = dot(n, n);
+        n = l2 > 0.0f ? n * (1.0f / std::sqrt(l2)) : V3{0.0f, 0.0f, 0.0f};
+        d = -dot(n, v[0]);
+    }
+
+    constexpr uint32_t kSkinFace = 0x40u; // the skinned faces' records: three (bone, vertex) pairs, three edges, +0x3C the attribute
+    // A skinned vertex: one bone's, or the sum over a blend list's bones (the weights are in the vertices' w).
+    V3 skinVertex(const Instance &i, const coll::DB &db, uint32_t bone, uint32_t vertex)
+    {
+        auto one = [&](uint32_t b, uint32_t v)
+        {
+            const coll::Part &p = in<const coll::Part>(db.parts)[b];
+            const coll::Vec4 &q = *in<const coll::Vec4>(p.vertices + v * 16u);
+            return matrixAt(i.bones + b * 0x40u).point({q.x, q.y, q.z}, q.w);
+        };
+        if (bone != 0xFFFFFFFFu)
+            return one(bone, vertex);
+        const uint32_t *list = in<const uint32_t>(word(db.blend + vertex * 4u));
+        V3 sum{0.0f, 0.0f, 0.0f};
+        for (uint32_t k = 0, n = list[0] < 64u ? list[0] : 0u; k < n; ++k)
+            sum = sum + one(list[1 + 2 * k], list[2 + 2 * k]);
+        return sum;
+    }
+
+    constexpr uint32_t kTriangleSets = 256, kTriangleWays = 4;
+    Triangle g_triangles[kTriangleSets * kTriangleWays];
+    std::vector<Triangle> g_spill; // a set with every way in use by the query running (cleared at the next)
+    uint32_t g_spillQuery = 0;
+
+    struct Contacts
+    {
+        uint32_t finder = 0, used = 0, made = 0;
+        int n = 0;
+        bool transient = false;
+        std::vector<uint32_t> words;
+        std::vector<Triangle *> t;
+        std::vector<float> nx, ny, nz, d;
+        std::vector<std::pair<uint8_t, uint32_t>> seen; // the instances and what they were
+    };
+    Contacts *g_active = nullptr; // the list of the query running: its triangles are not given up
+
+    void make(Triangle &t, const Instance &i, uint32_t surface)
+    {
+        const coll::DB &db = *in<const coll::DB>(i.db);
+        const coll::Part &p = *in<const coll::Part>(i.record);
+        uint32_t attribute;
+        if (i.part & kSkinned)
+        {
+            ++g_stats.skinnedMade;
+            const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + surface * 4u) * kSkinFace);
+            for (int k = 0; k < 3; ++k)
+            {
+                t.v[k] = skinVertex(i, db, f[2 * k], f[2 * k + 1]);
+                t.corner[k] = (f[2 * k] << 24) | f[2 * k + 1];
+            }
+            attribute = f[15];
+            t.c = (t.v[0] + t.v[1] + t.v[2]) * (1.0f / 3.0f);
+            t.r2 = 0.0f;
+            for (int k = 0; k < 3; ++k)
+            {
+                const V3 e = t.v[k] - t.c;
+                const float r2 = dot(e, e);
+                if (r2 > t.r2)
+                    t.r2 = r2;
+            }
+        }
+        else
+        {
+            ++g_stats.trianglesMade;
+            Local l;
+            localOf(p, surface, l);
+            for (int k = 0; k < 3; ++k)
+            {
+                t.v[k] = i.world.point(l.v[k], l.w[k]);
+                t.corner[k] = (i.part << 24) | l.id[k];
+            }
+            attribute = l.attribute;
+            float r;
+            sphereOf(p, surface, t.c, r);
+            t.c = i.world.point(t.c);
+            r *= i.radiusScale;
+            t.r2 = r * r;
+        }
+        planeOf(t.v, t.n, t.d);
+        const V3 e1 = t.v[1] - t.v[0], e2 = t.v[2] - t.v[0], m = cross(e1, e2);
+        const V3 a = cross(m, e2), b = cross(m, e1);
+        const float da = dot(a, e1), db2 = dot(b, e2);
+        t.du = da != 0.0f ? a * (1.0f / da) : V3{0.0f, 0.0f, 0.0f};
+        t.dv = db2 != 0.0f ? b * (1.0f / db2) : V3{0.0f, 0.0f, 0.0f};
+        t.attribute = db.attributes + attribute * 16u;
+        t.edges = false;
+    }
+
+    Triangle *triangleOf(uint32_t object, uint32_t name)
+    {
+        Instance &i = instance(object, coll::partOf(name) | (coll::independent(name) ? 0u : kSkinned));
+        Triangle *const set = g_triangles + ((object * 0x9E3779B1u + name * 0x85EBCA6Bu) >> 24) * kTriangleWays;
+        Triangle *at = nullptr;
+        for (uint32_t w = 0; w < kTriangleWays; ++w)
+            if (set[w].word == name && set[w].object == object)
+            {
+                at = set + w;
+                if (at->gen == i.gen)
+                {
+                    at->stamp = g_query;
+                    return at;
+                }
+                break;
+            }
+        if (at == nullptr)
+        {
+            auto free = [](const Triangle *t)
+            {
+                if (t->stamp == g_query && t->object != 0u)
+                    return false;
+                if (g_active)
+                    for (const Triangle *u : g_active->t)
+                        if (u == t)
+                            return false;
+                return true;
+            };
+            for (uint32_t w = 0; w < kTriangleWays; ++w)
+                if ((at == nullptr || set[w].stamp < at->stamp) && free(set + w))
+                    at = set + w;
+            if (at == nullptr)
+            {
+                if (g_spillQuery != g_query)
+                {
+                    g_spill.clear();
+                    g_spillQuery = g_query;
+                }
+                for (Triangle &s : g_spill)
+                    if (s.object == object && s.word == name)
+                        return &s;
+                if (g_spill.capacity() == 0u)
+                    g_spill.reserve(512);
+                ++g_stats.spilled;
+                if (g_spill.size() == g_spill.capacity()) // (never seen: 512 triangles in one query past a full set)
+                    g_spill.clear();
+                g_spill.emplace_back();
+                at = &g_spill.back();
+            }
+            else if (at->object != 0u)
+                ++g_stats.evicted;
+        }
+        at->object = object;
+        at->word = name;
+        at->gen = i.gen;
+        at->stamp = g_query;
+        at->instance = static_cast<uint8_t>(&i - g_instances);
+        make(*at, i, coll::surfaceOf(name));
+        return at;
+    }
+    const Triangle *triangle(uint32_t object, uint32_t name) { return triangleOf(object, name); }
+    // Is it there, as its object stands now?
+    bool known(uint32_t object, uint32_t name)
+    {
+        const uint32_t gen = instance(object, coll::partOf(name) | (coll::independent(name) ? 0u : kSkinned)).gen;
+        const Triangle *const set = g_triangles + ((object * 0x9E3779B1u + name * 0x85EBCA6Bu) >> 24) * kTriangleWays;
+        for (uint32_t w = 0; w < kTriangleWays; ++w)
+            if (set[w].word == name && set[w].object == object)
+                return set[w].gen == gen;
+        return false;
+    }
+
+    bool movedWith(const Triangle &t, V3 p, V3 &out)
+    {
+        if (!coll::independent(t.word))
+            return false;
+        out = matrixAt(word(classOf(t.object) + coll::layout::kPartMove0) + coll::partOf(t.word) * 0x40u).point(p);
+        return true;
+    }
+    V3 localPoint(const Triangle &t, V3 p)
+    {
+        const uint32_t cls = classOf(t.object);
+        const V3 l = matrixAt(word(cls + coll::layout::kPartInverse) + coll::partOf(t.word) * 0x40u).point(p);
+        const coll::Vec4 &s = *in<const coll::Vec4>(cls + coll::layout::kScaleVec);
+        return {l.x * s.x, l.y * s.y, l.z * s.z};
+    }
+
+    // The three edges' neighbours (GetCollisionDBEdgeInfo's records): made once a triangle's edges are first swept.
+    void makeEdges(Triangle &t)
+    {
+        const Instance i = instance(t.object, coll::partOf(t.word) | (coll::independent(t.word) ? 0u : kSkinned)); // (a copy: the neighbours' parts may take its slot)
+        const coll::Part &p = *in<const coll::Part>(i.record);
+        const uint32_t surface = coll::surfaceOf(t.word);
+        uint32_t next[3];
+        bool has[3];
+        if (p.shortIds && !(i.part & kSkinned))
+        {
+            const coll::SurfaceShort &s = in<const coll::SurfaceShort>(p.surfaces)[surface];
+            for (int k = 0; k < 3; ++k)
+            {
+                has[k] = (s.links[2 * k] & 0x8000u) == 0u;
+                next[k] = s.links[2 * k + 1] | 0x80000000u;
+            }
+        }
+        else
+        {
+            const coll::EdgeLong *e = i.part & kSkinned
+                                          ? in<const coll::EdgeLong>(in<const coll::DB>(i.db)->faces + word(p.skinIndex + surface * 4u) * kSkinFace + 0x18u)
+                                          : in<const coll::SurfaceLong>(p.surfaces)[surface].edge;
+            for (int k = 0; k < 3; ++k)
+            {
+                has[k] = e[k].surface != 0xFFFFFFFFu;
+                next[k] = (e[k].part << 24) | e[k].surface | (static_cast<int32_t>(e[k].part) < 0 ? 0x80000000u : 0u);
+            }
+        }
+for (int k = 0; k < 3; ++k)
+        {
+            Edge &e = t.edge[k];
+            e.convex = false;
+            if (!has[k])
+                continue;
+            const Triangle *o = triangleOf(t.object, next[k]);
+            if (!(dot(o->n, t.c) + o->d < 0.0f))
+                continue;
+            e.convex = true;
+            e.neighbour = o->n;
+            e.across = cross(o->n - t.n, t.v[k == 2 ? 0 : k + 1] - t.v[k]);
+        }
+        t.edges = true;
+    }
+
+    // ---- the vertex normals ----------------------------------------------------------------------------------------------
+    // The first convex edge that reaches a vertex after its object's flush leaves its triangle's normal there; a later one
+    // with another normal closes the corner between the two with a small bevel. (The order of the sweeps decides, as in the
+    // game: the original keeps these in the object's collision work; nothing else reads them.)
+    struct Corner
+    {
+        uint32_t work, name, flushes;
+        V3 n;
+    };
+    constexpr uint32_t kCorners = 2048;
+    Corner g_corners[kCorners];
+    // True and the normal when the vertex has one; else this one is left.
+    bool cornerNormal(uint32_t work, uint32_t name, V3 own, V3 &n)
+    {
+        const uint32_t flushes = flushesOf(work), h = (work * 0x9E3779B1u + name * 0x85EBCA6Bu) >> 21;
+        Corner *free = nullptr;
+        for (uint32_t k = 0; k < 8u; ++k)
+        {
+            Corner &c = g_corners[(h + k) & (kCorners - 1u)];
+            if (c.work == work && c.name == name)
+            {
+                if (c.flushes == flushes)
+                {
+                    n = c.n;
+                    return true;
+                }
+                free = &c;
+                break;
+            }
+            if (free == nullptr && (c.work == 0u || c.flushes != flushesOf(c.work)))
+                free = &c;
+        }
+        if (free == nullptr)
+            free = &g_corners[h & (kCorners - 1u)];
+        *free = {work, name, flushes, own};
+        return false;
+    }
+
+    // ---- one triangle ----------------------------------------------------------------------------------------------------
+    constexpr float kIn = -2e-05f, kOut = 2e-05f, kSpan = 0.0004999999f;
+    inline bool inside(const Triangle &t, V3 w, float &u, float &v)
+    {
+        u = dot(t.du, w);
+        if (u < kIn)
+            return false;
+        v = dot(t.dv, w);
+        return !(v < kIn) && !(u + v - 1.0f > kOut);
+    }
+    // The segment a -> b from the front to the back of the triangle (ClipCollisionDB).
+    inline bool cross1(const Triangle &t, V3 a, V3 b, Touch &o)
+    {
+        const float da = dot(t.n, a) + t.d, db = dot(t.n, b) + t.d;
+        if (da < 0.0f || db > 0.0f)
+            return false;
+        const float span = db - da;
+        V3 x = a;
+        if (std::fabs(span) >= kSpan)
+        {
+            const float k = db / span;
+            x = a * k + b * (1.0f - k);
+        }
+        const V3 off = t.c - x;
+        if (dot(off, off) > t.r2)
+            return false;
+        float u, v;
+        if (!inside(t, x - t.v[0], u, v))
+            return false;
+        o.point = x;
+        o.u = u;
+        o.v = v;
+        return true;
+    }
+    // A sphere's centre moved from start to end against the triangle's face, the face moved out by the radius (0111C078).
+    int sweepFace(const Triangle &t, V3 start, V3 end, float radius, Touch &o)
+    {
+        const float d1 = dot(t.n, end) + t.d, e1 = d1 - radius;
+        if (e1 >= 0.0f)
+            return kClear;
+        const float d0 = dot(t.n, start) + t.d, e0 = d0 - radius;
+        V3 x;
+        if (e0 > 0.0f)
+        {
+            const float span = e1 - e0;
+            if (std::fabs(span) < kSpan)
+                return kClear;
+            const float k = e1 / span;
+            x = start * k + end * (1.0f - k);
+        }
+        else if (d0 >= 0.0f) // the start within the radius: pushed out
+            x = start + t.n * -e0;
+        else if (d1 > 0.0f) // only the end in front
+            x = end + t.n * -e1;
+        else
+            return d1 < -radius ? kClear : kMiss;
+        {
+            const V3 off = t.c - x;
+            const float away = dot(off, off);
+            if (t.r2 + radius < away)
+            {
+                // (the game's bound of (r + radius)^2 from r^2: r^2 + radius^2 + 2 radius max(1, r^2))
+                const float reach = t.r2 + radius * radius + 2.0f * radius * (t.r2 < 1.0f ? 1.0f : t.r2);
+                return reach < away ? kClear : kMiss;
+            }
+        }
+        float u, v;
+        if (!inside(t, x - (t.v[0] + t.n * radius), u, v))
+            return kMiss;
+        o.point = x;
+        o.u = u;
+        o.v = v;
+        o.n = t.n;
+        o.d = t.d - radius;
+        return kTouch;
+    }
+    // The segment p -> q against the small triangle at r with the edges a, b (0116A0D4); s: a point of the plane p must be
+    // in front of when it is behind the triangle. `m` = b x a.
+    inline bool bevel(V3 p, V3 q, V3 r, V3 s, V3 a, V3 b, V3 m, Touch &o)
+    {
+        const float off = -dot(m, r), dq = dot(m, q) + off;
+        if (dq >= 0.0f)
+            return false;
+        const float dp = dot(m, p) + off;
+        V3 x;
+        if (dp < 0.0f)
+        {
+            if (dot(m, p) - dot(m, s) < 0.0f)
+                return false;
+            x = p - m * (dp / dot(m, m));
+        }
+        else
+        {
+            const float span = dq - dp;
+            if (std::fabs(span) < 0.0005f)
+                return false;
+            const float k = dq / span;
+            x = p * k + q * (1.0f - k);
+        }
+        const V3 w = x - r, z = cross(a, b), zb = cross(z, b), za = cross(z, a);
+        const float u = dot(zb, w) / dot(zb, a);
+        if (u < kIn)
+            return false;
+        const float v = dot(za, w) / dot(za, b);
+        if (v < kIn || !(u + v <= 1.00002f))
+            return false;
+        o.point = x;
+        o.n = m;
+        o.d = off;
+        return true;
+    }
+    // The same sphere against the triangle's convex edges and corners (0111C810): each touch moves the end. u = v = 0.
+    bool sweepEdges(const Triangle &in, V3 start, V3 end, float radius, Touch &o)
+    {
+        Triangle &t = const_cast<Triangle &>(in);
+        if (!t.edges)
+            makeEdges(t);
+        bool any = false;
+        uint32_t work = 0u;
+        for (int k = 0; k < 3; ++k)
+        {
+            const Edge &e = t.edge[k];
+            if (!e.convex)
+                continue;
+            const V3 at = t.v[k], own = at + t.n * radius, other = at + e.neighbour * radius;
+            if (bevel(start, end, own, at, t.v[k == 2 ? 0 : k + 1] - at, other - own, e.across * radius, o))
+            {
+                any = true;
+                end = o.point;
+            }
+            if (work == 0u)
+                work = instance(t.object, coll::partOf(t.word) | (coll::independent(t.word) ? 0u : kSkinned)).work;
+            V3 n;
+            if (!cornerNormal(work, t.corner[k], t.n, n))
+                continue;
+            const V3 c = at + n * radius, a = own - c, b = other - c;
+            if (bevel(start, end, c, at, a, b, cross(b, a), o))
+            {
+                any = true;
+                end = o.point;
+            }
+        }
+        if (any)
+            o.u = o.v = 0.0f;
+        return any;
+    }
+
+    // ---- the filters -------------------------------------------------------------------------------------------------------
+    // A surface's 64 attribute bits: bits 31-35 the ground's kind, 26-30 the surface's, 42-45 the class.
+    constexpr uint32_t kCharacterSurface = 0x010D41E0u, kSlide = 0x010DC808u, kNotWater30 = 0x010DF8F0u, kFeet = 0x01374F08u, kNotKind28 = 0x011292B0u;
+    inline bool notClass8(uint64_t bits) { return (bits & 0x3C0000000000ull) != 0x80000000000ull; }
+    bool passes(const Filter &f, const Triangle &t)
+    {
+        if (f.address == 0u)
+            return true;
+        uint64_t bits;
+        std::memcpy(&bits, in<const uint8_t>(t.attribute), 8);
+        const uint32_t kind = static_cast<uint32_t>(bits >> 31) & 0x1Fu, surface = static_cast<uint32_t>(bits >> 26) & 0x1Fu;
+        const uint32_t *const u = f.user;
+        const float *const uf = reinterpret_cast<const coll::f32 *>(u);
+        switch (f.address)
+        {
+        case kCharacterSurface: // which surfaces a walker's root collides with (u: its switches)
+            if (kind == 6 || kind == 10 || kind == 5 || surface == 27)
+                return false;
+            if ((surface == 12 && u[0] == 0u) || (surface == 13 && u[1] == 0u) || (surface == 9 && u[2] == 0u) || ((kind == 4 || kind == 23) && u[3] == 0u) ||
+                (surface == 1 && u[6] == 0u) || (surface == 18 && u[7] == 0u))
+                return false;
+            if (surface == 25 && (u[4] == 0u || uf[9] < t.n.y)) // too flat
+                return false;
+            if (surface == 26 && (u[5] == 0u || uf[10] < -dot(t.n, {uf[12], uf[13], uf[14]}))) // not facing the climber
+                return false;
+            if (surface == 15 && u[8] == 0u)
+                return false;
+            return notClass8(bits);
+        case kSlide:
+        {
+            const uint32_t sk = static_cast<uint32_t>(bits >> 31) & 0x1Fu;
+            const bool noSlide = sk == 9, flagged = surface == 5;
+            if (u == nullptr)
+                return !noSlide && !flagged;
+            if (u[1] == 0u && noSlide)
+                return false;
+            return u[0] != 0u || !flagged;
+        }
+        case kNotWater30:
+            return surface != 12;
+        case kNotKind28:
+            return kind != 5;
+        case kFeet:
+            if (surface == 12 || surface == 1 || surface == 25 || surface == 26 || surface == 27 || surface == 9)
+                return false;
+            if (kind == 16 || kind == 4 || kind == 23 || kind == 6 || kind == 10 || kind == 7 || kind == 5)
+                return false;
+            return notClass8(bits);
+        default:
+            return f.call == nullptr || f.call(f.host, f, t.object, t.word);
+        }
+    }
+
+    // ---- the models' trees: their leaves as blocks of four -----------------------------------------------------------------
+    struct Block // in the model's own space (the game's lane order does not matter: a block is tested whole)
+    {
+        float cx[4], cy[4], cz[4], r[4], nx[4], ny[4], nz[4], d[4];
+        uint32_t id[4]; // ~0: empty
+    };
+    struct Leaf
+    {
+        uint32_t words[2] = {~0u, ~0u}; // the model's leaf words when it was parsed
+        uint32_t first = 0;
+        uint16_t blocks = 0;
+        bool made = false;
+    };
+    struct Mesh
+    {
+        uint32_t shape[12] = {};
+        uint32_t checked = 0, used = 0; // frames
+        std::vector<Leaf> leaves;
+        std::vector<Block> blocks;
+    };
+    std::unordered_map<uint32_t, Mesh> g_meshes; // by the tree's address
+    size_t g_blocks = 0;
+    constexpr size_t kMaxBlocks = 4096; // 0.65 MB
+
+    enum class Format
+    {
+        wide, // 16-byte nodes, 32-bit ids
+        half, // 8-byte nodes, 16-bit counts (kind < 3)
+        byte, // 8-byte nodes, a count byte and a 24-bit start
+    };
+    const Block *leafBlocks(Mesh &m, const coll::Tree &tree, Format f, const coll::Part &p, uint32_t index, int &count)
+    {
+        if (index >= m.leaves.size())
+            m.leaves.resize(index + 1u + index / 2u);
+        Leaf &l = m.leaves[index];
+        uint32_t w[2] = {0u, 0u};
+        uint32_t n, first;
+        if (f == Format::wide)
+        {
+            w[0] = word(tree.leaves + index * 8u);
+            w[1] = word(tree.leaves + index * 8u + 4u);
+            n = w[0];
+            first = w[1];
+        }
+        else
+        {
+            w[0] = word(tree.leaves + index * 4u);
+            n = f == Format::half ? w[0] & 0xFFFFu : w[0] & 0xFFu;
+            first = f == Format::half ? w[0] >> 16 : w[0] >> 8;
+        }
+        if (!l.made || l.words[0] != w[0] || l.words[1] != w[1])
+        {
+            ++g_stats.leaves;
+            l.made = true;
+            l.words[0] = w[0];
+            l.words[1] = w[1];
+            l.first = static_cast<uint32_t>(m.blocks.size());
+            l.blocks = static_cast<uint16_t>((n + 3u) / 4u);
+            m.blocks.resize(m.blocks.size() + l.blocks);
+            g_blocks += l.blocks;
+            for (uint32_t i = 0; i < l.blocks * 4u; ++i)
+            {
+                Block &b = m.blocks[l.first + i / 4u];
+                const uint32_t k = i & 3u;
+                V3 c{1e18f, 1e18f, 1e18f}, normal{0.0f, 0.0f, 0.0f};
+                float r = 0.0f, d = 0.0f;
+                b.id[k] = ~0u;
+                if (i < n)
+                {
+                    b.id[k] = f == Format::wide ? word(tree.ids + (first + i) * 4u) : *in<const coll::u16>(tree.ids + (first + i) * 2u);
+                    Local v;
+                    localOf(p, b.id[k], v);
+                    planeOf(v.v, normal, d);
+                    sphereOf(p, b.id[k], c, r);
+                }
+                b.cx[k] = c.x, b.cy[k] = c.y, b.cz[k] = c.z, b.r[k] = r;
+                b.nx[k] = normal.x, b.ny[k] = normal.y, b.nz[k] = normal.z, b.d[k] = d;
+            }
+        }
+        count = l.blocks;
+        return m.blocks.data() + l.first;
+    }
+    Mesh &meshOf(uint32_t tree, const coll::Part &p)
+    {
+        const uint32_t frame = static_cast<uint32_t>(sotc_decomp::g_gameFrame) + 1u;
+        if (g_blocks > kMaxBlocks)
+        {
+            for (auto it = g_meshes.begin(); it != g_meshes.end();)
+                if (it->second.used != frame)
+                {
+                    g_blocks -= it->second.blocks.size();
+                    it = g_meshes.erase(it);
+                }
+                else
+                    ++it;
+            if (g_blocks > kMaxBlocks)
+            {
+                g_meshes.clear();
+                g_blocks = 0;
+            }
+        }
+        Mesh &m = g_meshes[tree];
+        if (m.checked != frame)
+        {
+            m.checked = frame;
+            uint32_t shape[12];
+            std::memcpy(shape, in<const uint8_t>(tree), 20);
+            std::memcpy(shape + 5, in<const uint8_t>(static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(&p) - g_ps2gmRdram)), 28);
+            if (std::memcmp(shape, m.shape, sizeof shape) != 0)
+            {
+                g_blocks -= m.blocks.size();
+                m.leaves.clear();
+                m.blocks.clear();
+                std::memcpy(m.shape, shape, sizeof shape);
+            }
+        }
+        m.used = frame;
+        return m;
+    }
+
+    // ---- the finder's list ---------------------------------------------------------------------------------------------------
+    // (Its ids, count and links stay where the unconverted readers look for them.)
+    struct Out
+    {
+        coll::Finder *finder;
+        uint32_t address, object, links;
+        int32_t before;
+
+        bool room() const { return finder->count < finder->capacity; }
+        int32_t added() const { return finder->count - before; }
+        void add(uint32_t name)
+        {
+            const int32_t n = finder->count;
+            if (n < finder->capacity)
+            {
+                coll::SurfaceId *id = in<coll::SurfaceId>(finder->ids) + n;
+                id->object = object;
+                id->word = name;
+                const uint32_t at = finder->links + static_cast<uint32_t>(n) * 12u, head = links;
+                coll::u32 *l = in<coll::u32>(at), *h = in<coll::u32>(head); // a link: previous, next, the id
+                l[2] = finder->ids + static_cast<uint32_t>(n) * 8u;
+                l[0] = head;
+                l[1] = h[1];
+                if (h[1] != 0u)
+                    *in<coll::u32>(h[1]) = at;
+                h[1] = at;
+            }
+            finder->count = n + 1;
+            ++g_stats.entered;
+        }
+        bool has(uint32_t surface, int32_t from) const
+        {
+            const int32_t end = finder->count < finder->capacity ? finder->count : finder->capacity;
+            const coll::SurfaceId *id = in<const coll::SurfaceId>(finder->ids);
+            for (int32_t i = end - 1; i >= from; --i)
+                if (coll::surfaceOf(id[i].word) == surface)
+                    return true;
+            return false;
+        }
+    };
+    inline void unlink(uint32_t at)
+    {
+        coll::u32 *l = in<coll::u32>(at);
+        if (l[1] != 0u)
+            *in<coll::u32>(l[1]) = l[0];
+        if (l[0] != 0u)
+            in<coll::u32>(l[0])[1] = l[1];
+        l[0] = l[1] = 0u;
+    }
+    void emptyFinder(coll::Finder &f)
+    {
+        const int32_t n = f.count < f.capacity ? f.count : f.capacity;
+        const coll::SurfaceId *id = in<const coll::SurfaceId>(f.ids);
+        for (int32_t i = 0; i < n; ++i)
+            if (id[i].object != 0u)
+                unlink(f.links + static_cast<uint32_t>(i) * 12u);
+        f.count = 0;
+    }
+
+    void emptyFinder(uint32_t finder) { emptyFinder(*in<coll::Finder>(finder)); }
+    void removeFrom(uint32_t finder, int32_t index)
+    {
+        const coll::Finder &f = *in<const coll::Finder>(finder);
+        in<coll::SurfaceId>(f.ids)[index].object = 0u;
+        unlink(f.links + static_cast<uint32_t>(index) * 12u);
+    }
+
+    // ---- the sphere query of one object ----------------------------------------------------------------------------------------
+    struct Near // a part's query
+    {
+        const Query &q;
+        Out &out;
+        uint32_t cls, part;
+        V3 treeCentre, world, local; // the query's centre in the tree's, the world's and the model's space
+        float scale, radius, localRadius, localSlack, sphereScale;
+        bool uniform;
+        int32_t from;
+    };
+    inline void tryTriangle(const Near &n, uint32_t surface, bool once)
+    {
+        const uint32_t name = surface | (n.part << 24) | 0x80000000u;
+        const Triangle &t = *triangleOf(n.out.object, name);
+        const V3 off = t.c - n.world;
+        const float r = std::sqrt(t.r2) + n.radius;
+        if (!once)
+        {
+            const float whole = static_cast<float>(static_cast<int32_t>(r)); // the list's test is in whole units
+            if (!(dot(off, off) < whole * whole))
+                return;
+        }
+        else if (!(dot(off, off) < r * r))
+            return;
+        if (!(std::fabs(dot(t.n, n.world) + t.d) < n.radius))
+            return;
+        if (n.q.sphere.address != 0u && !n.q.askSphere(n.q.sphere.host, n.q, n.cls, n.part, t.c, std::sqrt(t.r2)))
+            return;
+        if (!passes(n.q.triangle, t))
+            return;
+        if (once && n.out.has(surface, n.from))
+            return;
+        n.out.add(name);
+    }
+    void leaf(const Near &n, const Block *b, int blocks)
+    {
+        g_stats.blocks += static_cast<uint64_t>(blocks);
+        for (; blocks > 0; --blocks, ++b)
+        {
+            uint32_t hit = 0;
+#if defined(__ARM_NEON)
+            const float32x4_t dx = vsubq_f32(vld1q_f32(b->cx), vdupq_n_f32(n.local.x)), dy = vsubq_f32(vld1q_f32(b->cy), vdupq_n_f32(n.local.y)),
+                              dz = vsubq_f32(vld1q_f32(b->cz), vdupq_n_f32(n.local.z));
+            const float32x4_t reach = vmlaq_n_f32(vdupq_n_f32(n.localRadius), vld1q_f32(b->r), n.sphereScale);
+            float32x4_t d2 = vmulq_f32(dx, dx);
+            d2 = vmlaq_f32(d2, dy, dy);
+            d2 = vmlaq_f32(d2, dz, dz);
+            uint32x4_t in4 = vcleq_f32(d2, vmulq_f32(reach, reach));
+            if (n.uniform)
+            {
+                float32x4_t d = vmlaq_n_f32(vld1q_f32(b->d), vld1q_f32(b->nx), n.local.x);
+                d = vmlaq_n_f32(d, vld1q_f32(b->ny), n.local.y);
+                d = vmlaq_n_f32(d, vld1q_f32(b->nz), n.local.z);
+                in4 = vandq_u32(in4, vcleq_f32(vabsq_f32(d), vdupq_n_f32(n.localRadius)));
+            }
+            static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
+            const uint32x4_t m = vandq_u32(in4, vld1q_u32(bits));
+            const uint32x2_t p = vorr_u32(vget_low_u32(m), vget_high_u32(m));
+            hit = vget_lane_u32(p, 0) | vget_lane_u32(p, 1);
+#else
+            for (int k = 0; k < 4; ++k)
+            {
+                const float dx = b->cx[k] - n.local.x, dy = b->cy[k] - n.local.y, dz = b->cz[k] - n.local.z, reach = n.localRadius + b->r[k] * n.sphereScale;
+                if (dx * dx + dy * dy + dz * dz <= reach * reach &&
+                    (!n.uniform || std::fabs(b->nx[k] * n.local.x + b->ny[k] * n.local.y + b->nz[k] * n.local.z + b->d[k]) <= n.localRadius))
+                    hit |= 1u << k;
+            }
+#endif
+            for (int k = 0; hit != 0u; ++k, hit >>= 1)
+                if ((hit & 1u) != 0u && b->id[k] != ~0u)
+                {
+                    ++g_stats.tested;
+                    tryTriangle(n, b->id[k], true);
+                }
+        }
+    }
+    void walk(const Near &n, const coll::Tree &tree, const coll::Part &p, Mesh &mesh, Format f)
+    {
+        uint32_t stack[64];
+        int depth = 0;
+        stack[depth++] = tree.root; // bit 31: a leaf
+        const float at[4] = {n.treeCentre.x, n.treeCentre.y, n.treeCentre.z, n.radius};
+        while (depth > 0)
+        {
+            const uint32_t node = stack[--depth];
+            if (node & 0x80000000u)
+            {
+                int blocks;
+                const Block *b = leafBlocks(mesh, tree, f, p, node & 0x7FFFFFFFu, blocks);
+                leaf(n, b, blocks);
+                continue;
+            }
+            uint32_t axis, low, high;
+            float split;
+            if (f == Format::wide)
+            {
+                const coll::u32 *w = in<const coll::u32>(tree.nodes + node * 16u);
+                axis = w[0] & 3u;
+                split = real(tree.nodes + node * 16u + 4u) * n.scale;
+                low = w[2];
+                high = w[3];
+            }
+            else
+            {
+                const coll::Node &w = in<const coll::Node>(tree.nodes)[node];
+                axis = coll::nodeAxis(w.word);
+                split = w.split * n.scale;
+                low = coll::nodeLow(w.word) | (coll::nodeLowLeaf(w.word) ? 0x80000000u : 0u);
+                high = coll::nodeHigh(w.word) | (coll::nodeHighLeaf(w.word) ? 0x80000000u : 0u);
+            }
+            const bool toLow = at[axis] <= split + n.radius, toHigh = split - n.radius <= at[axis];
+            if (depth > 61) // (a tree this deep does not exist: the deepest is 15)
+                return;
+            if (toHigh)
+                stack[depth++] = high;
+            if (toLow)
+                stack[depth++] = low; // the low side first, as the game
+        }
+    }
+    void skinnedTriangles(const Near &n, const coll::DB &db, const coll::Part &p)
+    {
+        const coll::Vec4 *s = in<const coll::Vec4>(p.skinSpheres);
+        // The triangle's sphere over its poses (in the part's space, whole units) is asked only while nobody has made the
+        // triangle as it stands: it leaves out some that are near, and one made for another query is taken by its own sphere
+        // (the game's rule; the segment tests make theirs in the object's collision work, +0x70).
+        const coll::ModifiedManager &made = *in<const coll::ModifiedManager>(word(n.cls + coll::layout::kWork) + coll::work::kSkinBoundaries);
+        for (int32_t k = 0; k < p.skinCount; ++k)
+        {
+            const uint32_t name = (n.part << 24) | static_cast<uint32_t>(k);
+            const float whole = static_cast<float>(static_cast<int32_t>(s[k].w * n.scale + n.radius));
+            const V3 off = V3{s[k].x, s[k].y, s[k].z} * n.scale - n.treeCentre;
+            if (whole * whole < dot(off, off) && *in<const uint8_t>(made.flags + word(p.skinIndex + static_cast<uint32_t>(k) * 4u)) == 0u &&
+                !known(n.out.object, name))
+                continue;
+            ++g_stats.tested;
+            const Triangle &t = *triangleOf(n.out.object, name);
+            const V3 w = t.c - n.world;
+            const float r = std::sqrt(t.r2) + n.radius;
+            if (!(dot(w, w) <= r * r))
+                continue;
+            if (n.q.sphere.address != 0u && !n.q.askSphere(n.q.sphere.host, n.q, 0u, n.part, t.c, t.r2))
+                continue;
+            if (passes(n.q.triangle, t))
+                n.out.add(name);
+        }
+    }
+    int32_t objectNear(const Query &q, uint32_t object)
+    {
+        ++g_stats.objects;
+        const uint32_t cls = classOf(object);
+        if (cls == 0u || *in<const int8_t>(cls + coll::layout::kEnableB) == 0 || *in<const int8_t>(cls + coll::layout::kEnableA) == 0)
+            return 0;
+        const float sx = real(cls + coll::layout::kScale), sy = real(cls + 0x94u), sz = real(cls + 0x98u);
+        if (sx == 0.0f)
+            return 0;
+        const float scale = std::fmax(sx, std::fmax(sy, sz));
+        const coll::DB &db = *modelOf(cls);
+        const uint32_t work = word(cls + coll::layout::kWork);
+        const float half = std::sqrt(dot(q.a - q.b, q.a - q.b)) * 0.5f;
+        const V3 middle = (q.a + q.b) * 0.5f;
+        Out out{in<coll::Finder>(q.finder), q.finder, object, work + coll::work::kFinderLinks, 0};
+        out.before = out.finder->count;
+        if (db.radius != 0.0f)
+        {
+            // the object's bounding sphere over its move since the last frame
+            const V3 now = vec(word(cls + coll::layout::kPosition)), then = vec(word(cls + 0x138u)), moved = then - now;
+            const float reach = db.radius * scale + std::sqrt(dot(moved, moved)) * 0.5f + half + q.radius;
+            const V3 off = (now + then) * 0.5f - middle;
+            if (!(dot(off, off) < reach * reach))
+                return 0;
+        }
+        ++g_stats.near;
+        const uint32_t toPart = word(cls + coll::layout::kPartInverse), toPartThen = word(cls + 0x168u), toWorld = word(cls + coll::layout::kPartToTree);
+        for (int32_t part = 0; part < db.partCount; ++part)
+        {
+            const coll::Part &p = in<const coll::Part>(db.parts)[part];
+            if (p.vertices == 0u)
+                continue;
+            const uint32_t at = static_cast<uint32_t>(part) * 0x40u;
+            const V3 a = matrixAt(toPart + at).point(q.a), b = matrixAt(toPartThen + at).point(q.b), c = (a + b) * 0.5f;
+            Near n{q, out, cls, static_cast<uint32_t>(part), c, matrixAt(toWorld + at).point(c), {}, scale, std::sqrt(dot(c - a, c - a)) + q.radius, 0.0f, 0.0f, 0.0f,
+                   sx == sy && sy == sz, out.finder->count};
+            auto groupNear = [&](float r, const coll::Vec4 &centre)
+            {
+                const V3 off = c - V3{centre.x, centre.y, centre.z} * scale;
+                const float reach = n.radius + r * scale;
+                return dot(off, off) < reach * reach && (q.part.address == 0u || q.askPart(q.part.host, q, cls, static_cast<uint32_t>(part), c));
+            };
+            if (p.surfaceCount != 0 && groupNear(p.sphereRadius, p.sphereCentre))
+            {
+                if (db.tree != 0u)
+                {
+                    const float least = std::fmin(std::fabs(sx), std::fmin(std::fabs(sy), std::fabs(sz)));
+                    n.local = {c.x / sx, c.y / sy, c.z / sz};
+                    n.localRadius = (n.radius * 1.001f + 0.01f) / least; // the blocks only leave out what the world's test would
+                    n.sphereScale = std::fabs(real(cls + 0x9Cu)) / least * 1.001f;
+                    n.part = 0u; // (the trees' surfaces are named as part 0's)
+                    const coll::Tree &tree = *in<const coll::Tree>(db.tree);
+                    walk(n, tree, in<const coll::Part>(db.parts)[0], meshOf(db.tree, in<const coll::Part>(db.parts)[0]),
+                         tree.oldNodes != 0u ? Format::wide : db.kind < 3 ? Format::half : Format::byte);
+                }
+                else
+                    for (int32_t s = 0; s < p.surfaceCount; ++s)
+                        tryTriangle(n, static_cast<uint32_t>(s), false);
+            }
+            if (p.skinCount != 0 && groupNear(p.skinRadius, p.skinCentre))
+            {
+                n.part = static_cast<uint32_t>(part);
+                skinnedTriangles(n, db, p);
+            }
+        }
+        return out.added();
+    }
+    int32_t addObject(const Query &q, uint32_t object)
+    {
+        begin();
+        g_active = nullptr;
+        return objectNear(q, object);
+    }
+
+    // ---- the group ---------------------------------------------------------------------------------------------------------------
+    void fill(const Query &q)
+    {
+        begin();
+        ++g_stats.fills;
+        g_active = nullptr;
+        coll::Finder &f = *in<coll::Finder>(q.finder);
+        emptyFinder(f);
+        const int32_t keep = f.keepIndex;
+        const coll::GroupLink *links = in<const coll::GroupLink>(coll::kGroupLinks);
+        for (uint32_t i = *in<const coll::u16>(q.group); i != 0u; i = links[i].next)
+        {
+            if (links[i].deleting != 0u || (*in<const coll::u16>(links[i].object + coll::object::kFlags) & 1u) != 0u)
+                continue;
+            const uint32_t object = links[i].object;
+            if (keep < 0 && f.count >= f.capacity)
+                break;
+            if (q.object.address != 0u && !q.object.call(q.object.host, q.object, object, 0u))
+                continue;
+            const int32_t before = f.count;
+            const int32_t added = objectNear(q, object);
+            // A script's character never gives more than `keep`: past that none of its triangles stay.
+            if (keep >= 0 && added > keep && *in<const uint8_t>(object + coll::object::kType) == 9u)
+            {
+                const int32_t end = f.count < f.capacity ? f.count : f.capacity;
+                coll::SurfaceId *id = in<coll::SurfaceId>(f.ids);
+                for (int32_t k = before; k < end; ++k)
+                {
+                    id[k].object = 0u;
+                    unlink(f.links + static_cast<uint32_t>(k) * 12u);
+                }
+                f.count = before;
+            }
+        }
+    }
+
+    // ---- the contacts --------------------------------------------------------------------------------------------------------------
+    Contacts g_lists[4];
+    constexpr float kFar = 1e30f;
+    Contacts *contacts(uint32_t finder)
+    {
+        begin();
+        g_active = nullptr;
+        const coll::Finder &f = *in<const coll::Finder>(finder);
+        const int n = f.count < f.capacity ? f.count : f.capacity;
+        Contacts *c = nullptr, *oldest = g_lists;
+        for (Contacts &l : g_lists)
+        {
+            if (l.finder == finder)
+                c = &l;
+            if (l.used < oldest->used)
+                oldest = &l;
+        }
+        const uint32_t *words = in<const uint32_t>(f.ids);
+        if (n <= 0)
+            return nullptr;
+        if (c != nullptr && c->n == n && !c->transient && std::memcmp(c->words.data(), words, static_cast<size_t>(n) * 8u) == 0)
+        {
+            bool same = true;
+            for (const auto &s : c->seen)
+            {
+                Instance &i = g_instances[s.first];
+                if (i.checked != g_query)
+                    compare(i);
+                i.used = g_query;
+                if (i.gen != s.second)
+                {
+                    same = false;
+                    break;
+                }
+            }
+            if (same && c->made == static_cast<uint32_t>(g_stats.evicted))
+            {
+                c->used = g_query;
+                g_active = c;
+                return c;
+            }
+        }
+        if (c == nullptr)
+            c = oldest;
+        ++g_stats.contactsMade;
+        c->finder = finder;
+        c->used = g_query;
+        c->n = n;
+        c->words.assign(words, words + 2 * n);
+        c->t.assign(static_cast<size_t>(n), nullptr);
+        const size_t room = (static_cast<size_t>(n) + 3u) & ~size_t{3};
+        c->nx.assign(room, 0.0f);
+        c->ny.assign(room, 0.0f);
+        c->nz.assign(room, 0.0f);
+        c->d.assign(room, kFar);
+        c->seen.clear();
+        g_active = c;
+        for (int k = 0; k < n; ++k)
+        {
+            if (words[2 * k] == 0u) // taken out again
+                continue;
+            Triangle *t = triangleOf(words[2 * k], words[2 * k + 1]);
+            c->t[static_cast<size_t>(k)] = t;
+            c->nx[static_cast<size_t>(k)] = t->n.x;
+            c->ny[static_cast<size_t>(k)] = t->n.y;
+            c->nz[static_cast<size_t>(k)] = t->n.z;
+            c->d[static_cast<size_t>(k)] = t->d;
+            bool known = false;
+            for (const auto &s : c->seen)
+                known = known || s.first == t->instance;
+            if (!known)
+                c->seen.push_back({t->instance, t->gen});
+        }
+        c->transient = g_spillQuery == g_query;
+        c->made = static_cast<uint32_t>(g_stats.evicted);
+        return c;
+    }
+    int count(const Contacts *c) { return c->n; }
+    const Triangle *triangleAt(const Contacts *c, int i) { return c->t[static_cast<size_t>(i)]; }
+
+    uint32_t reachable(const Contacts *c, int first, V3 end, float radius)
+    {
+#if defined(__ARM_NEON)
+        float32x4_t d = vmlaq_n_f32(vld1q_f32(&c->d[static_cast<size_t>(first)]), vld1q_f32(&c->nx[static_cast<size_t>(first)]), end.x);
+        d = vmlaq_n_f32(d, vld1q_f32(&c->ny[static_cast<size_t>(first)]), end.y);
+        d = vmlaq_n_f32(d, vld1q_f32(&c->nz[static_cast<size_t>(first)]), end.z);
+        static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
+        const uint32x4_t m = vandq_u32(vcltq_f32(d, vdupq_n_f32(radius + 1e-3f)), vld1q_u32(bits)); // (sweepFace decides exactly)
+        const uint32x2_t p = vorr_u32(vget_low_u32(m), vget_high_u32(m));
+        return vget_lane_u32(p, 0) | vget_lane_u32(p, 1);
+#else
+        uint32_t m = 0;
+        for (int k = 0; k < 4; ++k)
+        {
+            const size_t i = static_cast<size_t>(first + k);
+            if (c->nx[i] * end.x + c->ny[i] * end.y + c->nz[i] * end.z + c->d[i] < radius + 1e-3f)
+                m |= 1u << k;
+        }
+        return m;
+#endif
+    }
+    // The contacts the segment a -> b goes through from the front (with a margin: cross1 decides).
+    inline uint32_t crossed(const Contacts *c, int first, V3 a, V3 b)
+    {
+#if defined(__ARM_NEON)
+        const float32x4_t nx = vld1q_f32(&c->nx[static_cast<size_t>(first)]), ny = vld1q_f32(&c->ny[static_cast<size_t>(first)]),
+                          nz = vld1q_f32(&c->nz[static_cast<size_t>(first)]), d = vld1q_f32(&c->d[static_cast<size_t>(first)]);
+        float32x4_t da = vmlaq_n_f32(d, nx, a.x), db = vmlaq_n_f32(d, nx, b.x);
+        da = vmlaq_n_f32(da, ny, a.y), db = vmlaq_n_f32(db, ny, b.y);
+        da = vmlaq_n_f32(da, nz, a.z), db = vmlaq_n_f32(db, nz, b.z);
+        static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
+        const uint32x4_t m = vandq_u32(vandq_u32(vcgeq_f32(da, vdupq_n_f32(-1e-3f)), vcleq_f32(db, vdupq_n_f32(1e-3f))), vld1q_u32(bits));
+        const uint32x2_t p = vorr_u32(vget_low_u32(m), vget_high_u32(m));
+        return vget_lane_u32(p, 0) | vget_lane_u32(p, 1);
+#else
+        uint32_t m = 0;
+        for (int k = 0; k < 4; ++k)
+        {
+            const size_t i = static_cast<size_t>(first + k);
+            const V3 n{c->nx[i], c->ny[i], c->nz[i]};
+            if (dot(n, a) + c->d[i] >= -1e-3f && dot(n, b) + c->d[i] <= 1e-3f)
+                m |= 1u << k;
+        }
+        return m;
+#endif
+    }
+
+    int clip(Contacts *c, V3 a, V3 b, const Filter &f, Touch &t)
+    {
+        ++g_stats.clips;
+        int best = -1;
+        for (int i = 0; i < c->n; i += 4)
+            for (uint32_t m = crossed(c, i, a, b); m != 0u; m &= m - 1u)
+            {
+                const int k = i + __builtin_ctz(m);
+                const Triangle *o = k < c->n ? c->t[static_cast<size_t>(k)] : nullptr;
+                Touch h;
+                if (o == nullptr || !cross1(*o, a, b, h) || !passes(f, *o))
+                    continue;
+                t = h;
+                b = h.point;
+                best = k;
+            }
+        return best;
+    }
+    int slide(Contacts *c, V3 start, V3 end, float radius, Touch &t)
+    {
+        ++g_stats.slides;
+        int best = -1;
+        for (int i = 0; i < c->n; i += 4)
+        {
+            uint32_t m = reachable(c, i, end, radius);
+            while (m != 0u)
+            {
+                const int k = __builtin_ctz(m);
+                m &= m - 1u;
+                const Triangle *o = i + k < c->n ? c->t[static_cast<size_t>(i + k)] : nullptr;
+                if (o == nullptr)
+                    continue;
+                Touch h;
+                const int s = sweepFace(*o, start, end, radius, h);
+                if (s == kClear || (s == kMiss && !sweepEdges(*o, start, end, radius, h)))
+                    continue;
+                t = h;
+                end = h.point;
+                best = i + k;
+                m = reachable(c, i, end, radius) & ~((2u << k) - 1u); // the end moved
+            }
+        }
+        return best;
+    }
+}

@@ -84,7 +84,7 @@ namespace decomp_hot48c
 {
     using sotc_decomp::callGuest;
 
-    constexpr uint32_t kEdgeNext3 = 0x0111A938u, kRotVelocity = 0x013D4820u, kSpring3D = 0x01082FF0u, kTreeNode = 0x01115D00u,
+    constexpr uint32_t kRotVelocity = 0x013D4820u, kSpring3D = 0x01082FF0u,
                        kAddSubGeoms = 0x010C4CA8u, kCopyQuats = 0x001BC2D0u, kWindVector = 0x01146A50u;
 
     // The callees (constant jal targets of the generated code).
@@ -93,8 +93,6 @@ namespace decomp_hot48c
     constexpr uint32_t kDifference = 0x01080220u;    // GAMEUTIL_get_difference_value
     constexpr uint32_t kNearlyZero = 0x0107EC28u;    // GAMEUTIL_is_nearly_equal_zero
     constexpr uint32_t kIncrease = 0x01080258u;      // GAMEUTIL_get_increase_value
-    constexpr uint32_t kWalk16 = 0x01128CE0u, kWalkKind3 = 0x01128F38u, kWalkKindLow = 0x01128E08u; // the next tree levels
-    constexpr uint32_t kLeaf16 = 0x011154E8u, kLeafKind3 = 0x01115798u, kLeafKindLow = 0x01115A50u; // the leaf callbacks (lui 0x111; addiu)
     constexpr uint32_t kSubGeomAdd = 0x010C4220u;    // manager_sub_010C4220
     constexpr uint32_t kWindFind = 0x01145F78u;      // manager_sub_01145F78
     constexpr uint32_t kWindSource = 0x01146DA8u;    // manager_sub_01146DA8
@@ -154,9 +152,6 @@ namespace decomp_hot48c
 
     void edgeInfoNext3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kEdgeNext3, rdram, ctx, runtime);
-
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x50u;
         EdgeState e{rdram, ctx, runtime, sp, GPR_U64(ctx, 4), GPR_U64(ctx, 5)};
@@ -723,243 +718,6 @@ namespace decomp_hot48c
         sotc_decomp::returnTo(ctx);
     }
 
-    // ---- manager_sub_01115D00 (0x1115d00) ----------------------------------
-    // The frame (sp = entry sp - 0xd0): +0 the query record's copy (0x38
-    // bytes), +0x40 the query record (s3; its first 16 bytes then replaced
-    // by the quadword at t1, +0xc by f12), +0x80.. the saves s0-s5, ra, f20
-    // (+0xb8), f21 (+0xc0).
-    // One side of the node: f21 the record's plane value (+node's axis x 4),
-    // the node's split f1 x the record's +0x10 value against it +- f20.
-    struct TreeNode
-    {
-        uint8_t *rdram;
-        R5900Context *ctx;
-        PS2Runtime *runtime;
-        uint32_t sp;
-        void jal(uint32_t target, uint32_t ra) const { callGuest(rdram, ctx, runtime, target, ra, sp); }
-    };
-
-    void treeNode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kTreeNode, rdram, ctx, runtime);
-        const uint32_t entrySp = GPR_U32(ctx, 29);
-        if ((entrySp & 7u) != 0u)
-            return fallback(kTreeNode, rdram, ctx, runtime);
-
-        const uint32_t sp = entrySp - 0xd0u;
-        float *const f = ctx->f;
-        const TreeNode t{rdram, ctx, runtime, sp};
-        const uint32_t s3 = sp + 0x40u;
-        WRITE64(sp + 0x98u, GPR_U64(ctx, 19));
-        setS(ctx, 19, s3);
-        HOT48C_SWC1(sp + 0xb8u, f[20]);
-        f[20] = FPU_MOV_S(f[12]);
-        WRITE64(sp + 0x80u, GPR_U64(ctx, 16));
-        WRITE64(sp + 0x88u, GPR_U64(ctx, 17));
-        WRITE64(sp + 0x90u, GPR_U64(ctx, 18));
-        WRITE64(sp + 0xa0u, GPR_U64(ctx, 20));
-        WRITE64(sp + 0xa8u, GPR_U64(ctx, 21));
-        WRITE64(sp + 0xb0u, GPR_U64(ctx, 31));
-        HOT48C_SWC1(sp + 0xc0u, f[21]);
-        // The query record.
-        const uint32_t a0 = GPR_U32(ctx, 4), a2 = GPR_U32(ctx, 6), a3 = GPR_U32(ctx, 7);
-        const uint32_t t0 = GPR_U32(ctx, 8), t1 = GPR_U32(ctx, 9), t2 = GPR_U32(ctx, 10), t3 = GPR_U32(ctx, 11);
-        const uint32_t stack0 = READ32(sp + 0xd0u);
-        const uint32_t t6 = READ32(a0);
-        const uint32_t t5 = READ32(sp + 0xf0u);
-        const uint32_t t4 = READ32(sp + 0xd8u);
-        const uint32_t stack2 = READ32(sp + 0xe0u);
-        const uint32_t stack3 = READ32(sp + 0xe8u);
-        WRITE32(sp + 0x44u, stack0);
-        WRITE32(sp + 0x4cu, t0);
-        WRITE32(sp + 0x48u, t3);
-        HOT48C_SWC1(sp + 0x50u, f[13]);
-        WRITE32(sp + 0x54u, a3);
-        WRITE32(sp + 0x60u, t2);
-        WRITE32(sp + 0x64u, t4);
-        WRITE32(sp + 0x68u, stack2);
-        WRITE32(sp + 0x6cu, stack3);
-        WRITE32(sp + 0x70u, t5);
-        WRITE32(sp + 0x74u, t6);
-        WRITE32(sp + 0x40u, a0);
-        HOT48C_SWC1(sp + 0x58u, f[20]);
-        WRITE32(sp + 0x5cu, t1);
-        const __m128i head = READ128(t1);
-        // The 0x38-byte copy to sp + 0 (ldl / ldr, sdl / sdr of 64-bit words).
-        uint64_t w[7];
-        for (int i = 0; i < 7; ++i)
-            w[i] = READ64(s3 + 8u * static_cast<uint32_t>(i));
-        for (int i = 0; i < 7; ++i)
-            WRITE64(sp + 8u * static_cast<uint32_t>(i), w[i]);
-        SET_GPR_U64(ctx, 3, w[4]);
-        SET_GPR_U64(ctx, 4, w[5]);
-        SET_GPR_U64(ctx, 5, w[6]);
-        SET_GPR_U64(ctx, 7, w[3]);
-        const uint32_t s0 = READ32(a2 + 0x1cu); // the tree
-        setS(ctx, 16, s0);
-        WRITE128(sp + 0x40u, head);
-        HOT48C_SWC1(sp + 0x4cu, f[20]);
-        SET_GPR_VEC(ctx, 2, head);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(READ32(s0 + 0x10u)));
-
-        if (GPR_U32(ctx, 2) != 0u)
-        {
-            // The 16-byte nodes: +0 the axis, +4 the split, +8 / +0xc the sides (< 0: a leaf).
-            const uint32_t s2 = kLeaf16;
-            uint32_t v0 = READ32(s0 + 0xcu);
-            const uint32_t nodes = READ32(s0 + 8u);
-            v0 <<= 4;
-            f[0] = HOT48C_LWC1(sp + 0x10u);
-            const uint32_t s1 = nodes + v0;
-            setS(ctx, 17, s1);
-            setS(ctx, 18, s2);
-            setS(ctx, 21, s2);
-            f[1] = HOT48C_LWC1(s1 + 4u);
-            v0 = READ32(s1);
-            f[0] = FPU_MUL_S(f[1], f[0]);
-            v0 = (v0 << 2) + s3;
-            setS(ctx, 2, v0);
-            f[21] = HOT48C_LWC1(v0);
-            f[0] = FPU_ADD_S(f[0], f[20]);
-            setC(ctx, FPU_C_OLE_S(f[21], f[0]));
-            SET_GPR_U64(ctx, 20, sx(sp)); // s4 = sp
-            if (cBit(ctx))
-            {
-                const uint32_t side = READ32(s1 + 8u);
-                SET_GPR_U64(ctx, 4, sx(sp));
-                if (static_cast<int32_t>(side) < 0)
-                {
-                    setS(ctx, 6, static_cast<uint32_t>(static_cast<int32_t>(side << 1) >> 1));
-                    setS(ctx, 5, s0);
-                    t.jal(s2, 0x01115E6Cu);
-                    f[1] = HOT48C_LWC1(s1 + 4u);
-                }
-                else
-                {
-                    setS(ctx, 4, s3);
-                    setS(ctx, 6, static_cast<uint32_t>(static_cast<int32_t>(side << 1) >> 1));
-                    setS(ctx, 5, s0);
-                    setS(ctx, 7, s2);
-                    SET_GPR_U64(ctx, 8, sx(sp));
-                    t.jal(kWalk16, 0x01115E94u);
-                    f[1] = HOT48C_LWC1(s1 + 4u);
-                }
-            }
-            f[0] = HOT48C_LWC1(sp + 0x10u);
-            f[0] = FPU_MUL_S(f[1], f[0]);
-            f[0] = FPU_SUB_S(f[0], f[20]);
-            setC(ctx, FPU_C_OLE_S(f[0], f[21]));
-            if (cBit(ctx))
-            {
-                const uint32_t side = READ32(s1 + 0xcu);
-                setS(ctx, 2, side);
-                const uint32_t a2v = static_cast<uint32_t>(static_cast<int32_t>(side << 1) >> 1);
-                if (static_cast<int32_t>(side) < 0)
-                {
-                    SET_GPR_U64(ctx, 4, sx(sp));
-                    setS(ctx, 5, s0);
-                    setS(ctx, 6, a2v);
-                    t.jal(s2, 0x01115ECCu);
-                }
-                else
-                {
-                    setS(ctx, 4, s3);
-                    setS(ctx, 5, s0);
-                    setS(ctx, 6, a2v);
-                    setS(ctx, 7, s2);
-                    SET_GPR_U64(ctx, 8, sx(sp));
-                    t.jal(kWalk16, 0x01115EF0u);
-                }
-            }
-        }
-        else
-        {
-            // 8-byte nodes: +0 the split, +4 the packed word (bits 0-1 the
-            // axis, bit 16 the near side a leaf, bits 2-15 its index; bit 31
-            // the far side a leaf, bits 17-30 its index).
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(READ32(sp + 8u)));
-            const uint32_t db = READ32(READ32(GPR_U32(ctx, 2) + 0x184u) + 0x20u);
-            const bool lowKind = static_cast<int32_t>(READ32(db)) < 3; // slti v0, kind, 3
-            uint32_t v0 = READ32(s0 + 0xcu);
-            const uint32_t s2 = lowKind ? kLeafKindLow : kLeafKind3;
-            const uint32_t walk = lowKind ? kWalkKindLow : kWalkKind3;
-            const uint32_t raNearLeaf = lowKind ? 0x01116058u : 0x01115F7Cu;
-            const uint32_t raNearWalk = lowKind ? 0x0111607Cu : 0x01115FA4u;
-            const uint32_t raFarWalk = lowKind ? 0x011160D8u : 0x01115FE4u;
-            const uint32_t nodes = READ32(s0 + 8u);
-            v0 <<= 3;
-            f[0] = HOT48C_LWC1(sp + 0x10u);
-            const uint32_t s1 = nodes + v0;
-            setS(ctx, 17, s1);
-            setS(ctx, 18, s2);
-            setS(ctx, 21, s2);
-            f[1] = HOT48C_LWC1(s1);
-            const uint32_t word = READ32(s1 + 4u);
-            f[0] = FPU_MUL_S(f[1], f[0]);
-            v0 = ((word & 3u) << 2) + s3;
-            setS(ctx, 2, v0);
-            f[0] = FPU_ADD_S(f[0], f[20]);
-            f[21] = HOT48C_LWC1(v0);
-            setC(ctx, FPU_C_OLE_S(f[21], f[0]));
-            SET_GPR_U64(ctx, 20, sx(sp)); // s4 = sp
-            if (cBit(ctx))
-            {
-                v0 = (word >> 16) & 1u;
-                setS(ctx, 2, v0);
-                SET_GPR_U64(ctx, 4, sx(sp));
-                setS(ctx, 6, (word >> 2) & 0x3fffu);
-                setS(ctx, 5, s0);
-                if (v0 != 0u)
-                    t.jal(s2, raNearLeaf);
-                else
-                {
-                    setS(ctx, 4, s3);
-                    setS(ctx, 7, s2);
-                    SET_GPR_U64(ctx, 8, sx(sp));
-                    t.jal(walk, raNearWalk);
-                }
-                f[1] = HOT48C_LWC1(s1);
-            }
-            f[0] = HOT48C_LWC1(sp + 0x10u);
-            f[0] = FPU_MUL_S(f[1], f[0]);
-            f[0] = FPU_SUB_S(f[0], f[20]);
-            setC(ctx, FPU_C_OLE_S(f[0], f[21]));
-            if (cBit(ctx))
-            {
-                const uint32_t w4 = READ32(s1 + 4u);
-                const uint32_t a2v = (w4 >> 17) & 0x3fffu;
-                if (static_cast<int32_t>(w4) < 0)
-                {
-                    SET_GPR_U64(ctx, 4, sx(sp));
-                    setS(ctx, 5, s0);
-                    setS(ctx, 6, a2v);
-                    t.jal(s2, 0x011160B4u);
-                }
-                else
-                {
-                    setS(ctx, 4, s3);
-                    setS(ctx, 5, s0);
-                    setS(ctx, 6, a2v);
-                    setS(ctx, 7, s2);
-                    SET_GPR_U64(ctx, 8, sx(sp));
-                    t.jal(walk, raFarWalk);
-                }
-            }
-        }
-
-        SET_GPR_U64(ctx, 16, READ64(sp + 0x80u));
-        SET_GPR_U64(ctx, 17, READ64(sp + 0x88u));
-        SET_GPR_U64(ctx, 18, READ64(sp + 0x90u));
-        SET_GPR_U64(ctx, 19, READ64(sp + 0x98u));
-        SET_GPR_U64(ctx, 20, READ64(sp + 0xa0u));
-        SET_GPR_U64(ctx, 21, READ64(sp + 0xa8u));
-        SET_GPR_U64(ctx, 31, READ64(sp + 0xb0u));
-        f[21] = HOT48C_LWC1(sp + 0xc0u);
-        f[20] = HOT48C_LWC1(sp + 0xb8u);
-        SET_GPR_U64(ctx, 29, sx(entrySp));
-        sotc_decomp::returnTo(ctx);
-    }
 
     // ---- AddCharacterClassSubGeometries (0x10c4ca8) ------------------------
     // The frame (sp = entry sp - 0xa0): +0.. the callee's stack arguments
@@ -1300,7 +1058,6 @@ D1_ALIAS(0x013D4820u, AI_GetRotVelocity, decomp_hot48c::rotVelocitySw, decomp_ho
 namespace decomp_hot48c { void spring3DSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); } // round D3
 SOTC_DECOMP_FUNCTION(0x01082FF0u, GAMEUTIL_get_spring_interpolate_value3D_extend, decomp_hot48c::spring3DSw);
 D1_ALIAS(0x01082FF0u, GAMEUTIL_get_spring_interpolate_value3D_extend, decomp_hot48c::spring3DSw, decomp_hot48c::spring3D);
-SOTC_DECOMP_FUNCTION(0x01115D00u, manager_sub_01115D00, decomp_hot48c::treeNode);
 SOTC_DECOMP_FUNCTION(0x010C4CA8u, AddCharacterClassSubGeometries, decomp_hot48c::addSubGeometries);
 SOTC_DECOMP_FUNCTION(0x001BC2D0u, CopyMultiQuaternion, decomp_hot48c::copyQuatsSw);
 D1_ALIAS(0x001BC2D0u, CopyMultiQuaternion, decomp_hot48c::copyQuatsSw, decomp_hot48c::copyQuats);

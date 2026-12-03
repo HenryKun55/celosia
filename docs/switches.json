@@ -5240,7 +5240,7 @@
  },
  "SOTC_FIN125": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -5253,7 +5253,8 @@
    "docs/decomp.md",
    "docs/collision_map.md",
    "docs/collision_s2.md"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_FIN125_CHECK": {
   "class": "D",
@@ -5275,7 +5276,7 @@
  },
  "SOTC_FIN138": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -5287,11 +5288,12 @@
   "docs": [
    "docs/collision_map.md",
    "docs/decomp.md"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_FIN138_LOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_collision.cpp"
@@ -5305,7 +5307,8 @@
    "docs/collision_map.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_FIND84": {
   "class": "E",
@@ -5389,7 +5392,7 @@
  },
  "SOTC_FINDER_STATS": {
   "class": "D",
-  "default_now": "off",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_finder.cpp"
@@ -5401,7 +5404,8 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_FIXED_STEP": {
   "class": "D",
@@ -7727,7 +7731,7 @@
  },
  "SOTC_GROUND85": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -7740,11 +7744,12 @@
    "docs/decomp.md",
    "docs/collision_map.md",
    "docs/rounds.json"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_GROUND85_AGE": {
   "class": "A",
-  "default_now": "built-in value at the read site",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "constant (keep current built-in default)",
   "files": [
    "game/overrides/decomp_hot47j.cpp"
@@ -7755,7 +7760,8 @@
   "role": "sub-knob",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_GROUND85_CHECK": {
   "class": "D",
@@ -7779,7 +7785,7 @@
  },
  "SOTC_GROUND85_COOL": {
   "class": "A",
-  "default_now": "built-in value at the read site",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "constant (keep current built-in default)",
   "files": [
    "game/overrides/decomp_hot47j.cpp"
@@ -7790,11 +7796,12 @@
   "role": "sub-knob",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_GROUND85_LOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/decomp_hot47j.cpp"
@@ -7807,11 +7814,12 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_GROUND85_MARGIN": {
   "class": "A",
-  "default_now": "built-in value at the read site",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "constant (keep current built-in default)",
   "files": [
    "game/overrides/decomp_hot47j.cpp"
@@ -7822,7 +7830,8 @@
   "role": "sub-knob",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_GRP106": {
   "class": "A",
@@ -15008,7 +15017,7 @@
  },
  "SOTC_S2COLL_VIEWS": {
   "class": "A",
-  "default_now": "on (from comment)",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "constant (keep current built-in default)",
   "files": [
    "game/overrides/s2_coll.h"
@@ -15021,7 +15030,8 @@
    "docs/collision_s2.md",
    "docs/decomp.md",
    "docs/rounds.json"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_S2COLL_WATER": {
   "class": "A",
@@ -16185,7 +16195,7 @@
  },
  "SOTC_SEL96": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -16197,11 +16207,12 @@
   "docs": [
    "docs/collision_map.md",
    "docs/decomp.md"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_SEL97": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "deleted (round CW1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sotc_decomp.h"
@@ -16212,7 +16223,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "cw1": "deleted (round CW1: the walkers' finder queries moved to cw1_coll; docs/decomp_cw1.md)"
  },
  "SOTC_SEM139": {
   "class": "A",
@@ -19659,5 +19671,20 @@
   "docs": [
    "docs/w1_water.md"
   ]
+ },
+ "SOTC_CW1_LOG": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/cw1_entries.cpp"
+  ],
+  "round": "CW1",
+  "evidence": "[cw1] every <n> frames: the fills', clips', keep passes' and slides' calls and microseconds a frame, the world's counts",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_cw1.md"
+  ],
+  "compiled_out_by_release_build": true
  }
 }

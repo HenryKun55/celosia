@@ -1,5 +1,6 @@
 // The decompiled functions' registry (see sotc_decomp.h).
 #include "sotc_decomp.h"
+#include "cw1_coll.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -811,6 +812,7 @@ namespace sotc_decomp
             g_switchChanged = liftSwitchChanged;
             std::cerr << "[liftd5] " << g_liftFallback.size() << " lifted copies serve recompiled() (natives' fallbacks)" << std::endl;
         }
+        cw1::install(runtime); // round CW1: the collision world's entries over the collision natives'
         buildRecompiledTable();
         // Round N3: the direct calls (PS2_CALL_GUEST_DIRECT) on while every target's slot holds its lifted function.
         g_switchChanged = liftSwitchChanged;
@@ -847,6 +849,11 @@ void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2R
         for (const sotc_decomp::Function &f : sotc_decomp::registry())
             if (f.lift && f.native && !m.count(f.address))
                 m.emplace(f.address, f.native);
+        for (const sotc_decomp::Function &f : sotc_decomp::registry()) // the collision natives whose bodies never go back (round CW1)
+            if (!f.lift && f.native && !m.count(f.address))
+                m.emplace(f.address, f.native);
+        cw1::eachEntry([](void *to, uint32_t address, PS2Runtime::RecompiledFunction code) // round CW1's
+                       { static_cast<std::unordered_map<uint32_t, PS2Runtime::RecompiledFunction> *>(to)->emplace(address, code); }, &m);
         return m;
     }();
     const auto it = lifted.find(address);

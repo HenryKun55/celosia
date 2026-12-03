@@ -4,6 +4,7 @@
 // functions they call are called directly. Regenerate with the tool; see docs/decomp.md "Decomp D7".
 // D5: --fallback: lifted copies of functions natives replace (their slots hold the natives); sotc_decomp::
 // recompiled() gives them to the natives' fallbacks while SOTC_LIFTD7 is on (SOTC_DECOMP_LIFT_FALLBACK_D7).
+#include "cw1_coll.h"
 #include "sotc_decomp.h"
 #include "typed_a5.h" // a5
 #include "typed_a7.h" // a7
@@ -205,12 +206,8 @@ void getLayoutClassCollisionIndepSurfBoundary(uint8_t *rdram, R5900Context *ctx,
     z1fb::note(runtime); getLayoutClassCollisionIndepSurfBoundary_0x1119248(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
-// DeleteCollisionFinder (0x112a2f0-0x112a330)
-void DeleteCollisionFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1147AB0u, lift_d1::DeleteTwoWayLink), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A5_IN(89); const uint32_t a2_r = typed::DeleteCollisionFinder(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    z1fb::note(runtime); DeleteCollisionFinder_0x112a2f0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
+// DeleteCollisionFinder (0x112a2f0-0x112a330): round CW1's (cw1_entries.cpp)
+void DeleteCollisionFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { cw1::removeEntry(rdram, ctx, runtime); }
 
 // GetGeometryPointerQuaternion (0x1132098-0x1132270)
 void GetGeometryPointerQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
