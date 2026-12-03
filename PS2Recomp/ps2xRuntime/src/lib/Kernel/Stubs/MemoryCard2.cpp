@@ -12,8 +12,12 @@
 // ./memcards) as Mcd001.ps2 / Mcd002.ps2. Slot 1 always holds a card (a blank,
 // unformatted one is created on first use); slot 2 only if its image exists.
 #include "Common.h"
+#include "runtime/native_renderer.h"
+#include "runtime/ps2_mc.h"
 #include "runtime/ps2_resume.h"
 #include <chrono>
+#include <condition_variable>
+#include <deque>
 #include <thread>
 
 namespace ps2_stubs
@@ -72,17 +76,14 @@ namespace ps2_stubs
             ecc[2] = line1;
         }
 
+        // Round LD2: the card's file belongs to one thread, "card". It reads the whole image when the program starts, and
+        // writes what the game saves, in the game's order. The game's side only copies to and from the image in memory:
+        // no file work on the game thread (the console: 0.71 to 0.81 s of standing picture at the first card check).
         struct Card
         {
             std::filesystem::path path;
-            std::fstream file;
-            // The whole image in memory (round 19): reads are copies, writes
-            // go to both. Read a page at a time through the file, the
-            // console's card check before the title menu took ~10 s
-            // (one seek and read for each of thousands of pages).
-            std::vector<uint8_t> image;
+            std::vector<uint8_t> image; // empty: no card
             bool newCard = true; // reported once by CheckNewCard after insertion
-            uint32_t resumeGen = 0, testGen = 0; // round V2: ps2_resume's counts when the handle was opened
         };
 
         struct Socket
@@ -95,7 +96,18 @@ namespace ps2_stubs
         std::array<Card, 2> g_cards;
         std::array<Socket, kSockets> g_sockets;
         std::vector<uint8_t> g_lastWrite;
-        bool writeRun(Card &card, std::streamoff at, const uint8_t *p, std::streamsize n);
+        // The "card" thread's side. g_read: both slots' images are there (or there is no card).
+        struct Write
+        {
+            int port;
+            std::streamoff at;
+            std::vector<uint8_t> bytes;
+        };
+        std::mutex g_fileMutex;
+        std::condition_variable g_fileWork, g_readDone;
+        std::deque<Write> g_writes;
+        bool g_started = false, g_read = false;
+        bool writeRun(int port, std::streamoff at, const uint8_t *p, std::streamsize n);
 
         std::filesystem::path cardDirectory()
         {
@@ -108,54 +120,142 @@ namespace ps2_stubs
 #endif
         }
 
-        // Opens (creating a blank card for slot 1) the image behind a port.
+        // One slot's file, used by the "card" thread only (and by SOTC_TEST_SUSPEND's check, which takes g_openMutex too).
+        struct File
+        {
+            std::filesystem::path path;
+            std::fstream stream;
+            uint32_t resumeGen = 0, testGen = 0; // round V2: ps2_resume's counts when the handle was opened
+        };
+        std::mutex g_openMutex;
+        std::array<File, 2> g_files;
+
+        bool openFile(File &f)
+        {
+            f.stream.close();
+            f.stream.clear();
+            f.stream.open(f.path, std::ios::binary | std::ios::in | std::ios::out);
+            f.resumeGen = ps2_resume::gen();
+            f.testGen = ps2_resume::g_testCardGen.load(std::memory_order_relaxed);
+            return f.stream.is_open();
+        }
+        // A slot's image read from its file (slot 1: a blank card is made when there is none). Empty: no card.
+        std::vector<uint8_t> readImage(int port)
+        {
+            std::lock_guard<std::mutex> lock(g_openMutex);
+            File &f = g_files[port];
+            f.path = cardDirectory() / (port == 0 ? "Mcd001.ps2" : "Mcd002.ps2");
+            std::error_code ec;
+            if (!std::filesystem::exists(f.path, ec))
+            {
+                if (port != 0)
+                    return {};
+                std::filesystem::create_directories(f.path.parent_path(), ec);
+                std::ofstream blank(f.path, std::ios::binary);
+                const std::vector<uint8_t> erased(kCardBytes, 0xFF);
+                blank.write(reinterpret_cast<const char *>(erased.data()), erased.size());
+                if (!blank)
+                {
+                    std::cerr << "[mc2] cannot create " << f.path << std::endl;
+                    return {};
+                }
+                std::cerr << "[mc2] created blank card " << f.path << std::endl;
+            }
+            if (!openFile(f))
+            {
+                std::cerr << "[mc2] cannot open " << f.path << std::endl;
+                return {};
+            }
+            if (std::filesystem::file_size(f.path, ec) < kCardBytes)
+                std::cerr << "[mc2] warning: " << f.path << " is not an 8 MB card image" << std::endl;
+            std::vector<uint8_t> image(kCardBytes, 0xFF);
+            f.stream.seekg(0);
+            f.stream.read(reinterpret_cast<char *>(image.data()), kCardBytes);
+            f.stream.clear(); // a short image: the rest reads as erased
+            return image;
+        }
+        void cardLoop()
+        {
+            const auto t0 = std::chrono::steady_clock::now();
+            std::vector<uint8_t> images[2] = {readImage(0), readImage(1)};
+            const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            {
+                std::lock_guard<std::mutex> lock(g_mutex);
+                for (int port = 0; port < 2; ++port)
+                    g_cards[port].image = std::move(images[port]);
+            }
+            if (ps2_resume::testArmed())
+                ps2_resume::g_testCardWrite = [] // SOTC_TEST_SUSPEND: slot 1's first page written back as it is
+                {
+                    std::vector<uint8_t> page;
+                    {
+                        std::lock_guard<std::mutex> lock(g_mutex);
+                        if (g_cards[0].image.size() < kRawPageSize)
+                            return false;
+                        page.assign(g_cards[0].image.begin(), g_cards[0].image.begin() + kRawPageSize);
+                    }
+                    return writeRun(0, 0, page.data(), kRawPageSize);
+                };
+            std::fprintf(stderr, "[mc2] cards read in %.1f ms on their own thread (slot 1: %s, slot 2: %s)\n", ms, g_cards[0].image.empty() ? "none" : "a card",
+                         g_cards[1].image.empty() ? "none" : "a card");
+            native_renderer::threads::place(native_renderer::threads::kLoader);
+            std::unique_lock<std::mutex> lock(g_fileMutex);
+            g_read = true;
+            g_readDone.notify_all();
+            for (;;)
+            {
+                g_fileWork.wait(lock, [] { return !g_writes.empty(); });
+                Write w = std::move(g_writes.front());
+                g_writes.pop_front();
+                // Neighbouring writes that wait become one.
+                while (!g_writes.empty() && g_writes.front().port == w.port && g_writes.front().at == w.at + static_cast<std::streamoff>(w.bytes.size()) &&
+                       w.bytes.size() < 256u * 1024u)
+                {
+                    w.bytes.insert(w.bytes.end(), g_writes.front().bytes.begin(), g_writes.front().bytes.end());
+                    g_writes.pop_front();
+                }
+                lock.unlock();
+                const auto start = std::chrono::steady_clock::now();
+                while (!writeRun(w.port, w.at, w.bytes.data(), static_cast<std::streamsize>(w.bytes.size())))
+                    std::cerr << "[mc2] slot " << w.port + 1 << ": a write failed for 5 s, tried again" << std::endl;
+                const double took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+                lock.lock();
+                static unsigned n = 0;
+                static double total = 0.0, longest = 0.0;
+                ++n, total += took, longest = std::max(longest, took);
+                if (g_writes.empty())
+                    std::fprintf(stderr, "[mc2] card written: %u writes so far, %.1f ms in all on their own thread, longest %.1f\n", n, total, longest);
+            }
+        }
+        // The card behind a port, or none. Only a game that asks before the start-up read is done waits (logged).
         Card *cardForPort(int port)
         {
             if (port < 0 || port > 1)
                 return nullptr;
             Card &card = g_cards[port];
-            if (card.file.is_open())
-                return &card;
-            card.path = cardDirectory() / (port == 0 ? "Mcd001.ps2" : "Mcd002.ps2");
-            std::error_code ec;
-            if (!std::filesystem::exists(card.path, ec))
+            return card.image.empty() ? nullptr : &card;
+        }
+        // Taken by every call below: the images, read.
+        std::unique_lock<std::mutex> cards()
+        {
+            ps2mc::start();
             {
-                if (port != 0)
-                    return nullptr;
-                std::filesystem::create_directories(card.path.parent_path(), ec);
-                std::ofstream blank(card.path, std::ios::binary);
-                const std::vector<uint8_t> erased(kCardBytes, 0xFF);
-                blank.write(reinterpret_cast<const char *>(erased.data()), erased.size());
-                if (!blank)
+                std::unique_lock<std::mutex> lock(g_fileMutex);
+                if (!g_read)
                 {
-                    std::cerr << "[mc2] cannot create " << card.path << std::endl;
-                    return nullptr;
+                    const auto t0 = std::chrono::steady_clock::now();
+                    g_readDone.wait(lock, [] { return g_read; });
+                    std::fprintf(stderr, "[mc2] the game waited %.1f ms for the cards\n",
+                                 std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
                 }
-                std::cerr << "[mc2] created blank card " << card.path << std::endl;
             }
-            card.file.open(card.path, std::ios::binary | std::ios::in | std::ios::out);
-            if (!card.file.is_open())
-            {
-                std::cerr << "[mc2] cannot open " << card.path << std::endl;
-                return nullptr;
-            }
-            card.resumeGen = ps2_resume::gen();
-            card.testGen = ps2_resume::g_testCardGen.load(std::memory_order_relaxed);
-            if (port == 0 && ps2_resume::testArmed())
-                ps2_resume::g_testCardWrite = [] // SOTC_TEST_SUSPEND: slot 1's first page written back as it is
-                {
-                    std::lock_guard<std::mutex> lock(g_mutex);
-                    Card &c = g_cards[0];
-                    return c.image.size() >= kRawPageSize && writeRun(c, 0, c.image.data(), kRawPageSize);
-                };
-            if (std::filesystem::file_size(card.path, ec) < kCardBytes)
-                std::cerr << "[mc2] warning: " << card.path << " is not an 8 MB card image" << std::endl;
-            card.image.assign(kCardBytes, 0xFF);
-            card.file.seekg(0);
-            card.file.read(reinterpret_cast<char *>(card.image.data()), kCardBytes);
-            card.file.clear(); // a short image: the rest reads as erased
-            std::cerr << "[mc2] slot " << port + 1 << ": " << card.path << std::endl;
-            return &card;
+            return std::unique_lock<std::mutex>(g_mutex);
+        }
+        void queueWrite(int port, std::streamoff at, const uint8_t *p, size_t n)
+        {
+            std::lock_guard<std::mutex> lock(g_fileMutex);
+            g_writes.push_back(Write{port, at, std::vector<uint8_t>(p, p + n)});
+            g_fileWork.notify_one();
         }
 
         Card *cardForSocket(int socket)
@@ -176,31 +276,22 @@ namespace ps2_stubs
             return true;
         }
 
-        // Round V2: the image's handle opened again (the image in memory holds every page).
-        bool reopenCard(Card &card)
+        // A run of the image written to the file. Back from standby / LiveArea the Vita has closed the handle the image was
+        // opened with (round V2): after a resume the file is opened again first, and a write that fails is retried on a
+        // new handle (every 100 ms, up to 5 s).
+        bool writeRun(int port, std::streamoff at, const uint8_t *p, std::streamsize n)
         {
-            card.file.close();
-            card.file.clear();
-            card.file.open(card.path, std::ios::binary | std::ios::in | std::ios::out);
-            card.resumeGen = ps2_resume::gen();
-            card.testGen = ps2_resume::g_testCardGen.load(std::memory_order_relaxed);
-            return card.file.is_open();
-        }
-        // A run of the image written to the file. Back from standby / LiveArea the Vita has closed the
-        // handle the image was opened with (the writes failed: no save after a resume): after a resume
-        // the file is opened again first, and a write that fails is retried on a new handle (every
-        // 100 ms, up to 5 s).
-        bool writeRun(Card &card, std::streamoff at, const uint8_t *p, std::streamsize n)
-        {
-            if (__builtin_expect(card.testGen != ps2_resume::g_testCardGen.load(std::memory_order_relaxed), 0))
+            std::lock_guard<std::mutex> lock(g_openMutex);
+            File &f = g_files[port];
+            if (__builtin_expect(f.testGen != ps2_resume::g_testCardGen.load(std::memory_order_relaxed), 0))
             {
-                card.file.close(); // (SOTC_TEST_SUSPEND: the handle lost behind the card's back)
-                card.testGen = ps2_resume::g_testCardGen.load(std::memory_order_relaxed);
+                f.stream.close(); // (SOTC_TEST_SUSPEND: the handle lost behind the card's back)
+                f.testGen = ps2_resume::g_testCardGen.load(std::memory_order_relaxed);
             }
-            if (__builtin_expect(card.resumeGen != ps2_resume::gen(), 0))
+            if (__builtin_expect(f.resumeGen != ps2_resume::gen(), 0))
             {
-                const bool ok = reopenCard(card);
-                std::cerr << "[resume] memory card image " << card.path << " opened again after a resume: " << (ok ? "ok" : "failed") << std::endl;
+                const bool ok = openFile(f);
+                std::cerr << "[resume] memory card image " << f.path << " opened again after a resume: " << (ok ? "ok" : "failed") << std::endl;
             }
             for (int attempt = 0; attempt < 50; ++attempt)
             {
@@ -208,20 +299,20 @@ namespace ps2_stubs
                 {
                     if (attempt > 1)
                         std::this_thread::sleep_for(std::chrono::milliseconds(100));
-                    const bool ok = reopenCard(card);
+                    const bool ok = openFile(f);
                     if (attempt == 1 || ok)
-                        std::cerr << "[resume] memory card write failed: image " << card.path << " opened again (try " << attempt << "): " << (ok ? "ok" : "failed") << std::endl;
+                        std::cerr << "[resume] memory card write failed: image " << f.path << " opened again (try " << attempt << "): " << (ok ? "ok" : "failed") << std::endl;
                 }
-                card.file.seekp(at);
-                card.file.write(reinterpret_cast<const char *>(p), n);
-                card.file.flush();
-                if (card.file)
+                f.stream.seekp(at);
+                f.stream.write(reinterpret_cast<const char *>(p), n);
+                f.stream.flush();
+                if (f.stream)
                 {
                     if (attempt)
                         std::cerr << "[resume] memory card write went through (try " << attempt + 1 << ")" << std::endl;
                     return true;
                 }
-                card.file.clear();
+                f.stream.clear();
             }
             return false;
         }
@@ -241,8 +332,9 @@ namespace ps2_stubs
                 for (uint32_t c = 0; c < kPageSize / 128; ++c)
                     computeChunkEcc(raw + c * 128, raw + kPageSize + c * 3);
             }
-            // The pages are one run in the image: one write.
-            return writeRun(card, static_cast<std::streamoff>(page) * kRawPageSize, first, static_cast<std::streamsize>(count) * kRawPageSize);
+            // The pages are one run in the image: one write, by the "card" thread.
+            queueWrite(static_cast<int>(&card - g_cards.data()), static_cast<std::streamoff>(page) * kRawPageSize, first, static_cast<size_t>(count) * kRawPageSize);
+            return true;
         }
 
         uint8_t *guestRange(uint8_t *rdram, uint32_t addr, uint32_t size)
@@ -287,11 +379,7 @@ namespace ps2_stubs
         std::lock_guard<std::mutex> lock(g_mutex);
         g_sockets = {};
         for (Card &card : g_cards)
-        {
-            if (card.file.is_open())
-                card.file.close();
             card.newCard = true;
-        }
         setReturnS32(ctx, 1);
     }
 
@@ -359,7 +447,7 @@ namespace ps2_stubs
 
     void _sceMcCoreGetConnection(uint8_t *, R5900Context *ctx, PS2Runtime *)
     {
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         setReturnS32(ctx, cardForSocket(static_cast<int>(getRegU32(ctx, 4))) ? 1 : 0);
         traceCall("GetConnection", ctx);
     }
@@ -368,7 +456,7 @@ namespace ps2_stubs
     void _sceMcCoreGetCardSpec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
     {
         uint8_t *spec = guestRange(rdram, getRegU32(ctx, 5), 16);
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         if (!spec || !cardForSocket(static_cast<int>(getRegU32(ctx, 4))))
         {
             setReturnS32(ctx, 0);
@@ -388,7 +476,7 @@ namespace ps2_stubs
     // 0: no card, 1: same card as before, 2: a card was (re)inserted.
     void _sceMcCoreCheckNewCard(uint8_t *, R5900Context *ctx, PS2Runtime *)
     {
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         Card *card = cardForSocket(static_cast<int>(getRegU32(ctx, 4)));
         setReturnS32(ctx, !card ? 0 : (card->newCard ? 2 : 1));
         traceCall("CheckNewCard", ctx);
@@ -396,7 +484,7 @@ namespace ps2_stubs
 
     void _sceMcCoreClearNewCardFlag(uint8_t *, R5900Context *ctx, PS2Runtime *)
     {
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         Card *card = cardForSocket(static_cast<int>(getRegU32(ctx, 4)));
         if (card)
             card->newCard = false;
@@ -406,7 +494,7 @@ namespace ps2_stubs
 
     void _sceMcCoreAuthentication(uint8_t *, R5900Context *ctx, PS2Runtime *)
     {
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         setReturnS32(ctx, cardForSocket(static_cast<int>(getRegU32(ctx, 4))) ? 1 : 0);
         traceCall("Authentication", ctx);
     }
@@ -419,7 +507,7 @@ namespace ps2_stubs
 
     void _sceMcCoreWriteBack(uint8_t *, R5900Context *ctx, PS2Runtime *)
     {
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         setReturnS32(ctx, cardForSocket(static_cast<int>(getRegU32(ctx, 4))) ? 1 : 0);
         traceCall("WriteBack", ctx);
     }
@@ -455,7 +543,7 @@ namespace ps2_stubs
         const uint32_t page = getRegU32(ctx, 6);
         const uint32_t count = getRegU32(ctx, 7);
         uint8_t *out = guestRange(rdram, getRegU32(ctx, 5), count * kPageSize);
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         Card *card = cardForSocket(socket);
         const bool ok = card && out && readPages(*card, page, count, out);
         if (traceMc2())
@@ -476,7 +564,7 @@ namespace ps2_stubs
         const uint32_t page = getRegU32(ctx, 6);
         const uint32_t count = getRegU32(ctx, 7);
         const uint8_t *data = guestRange(rdram, getRegU32(ctx, 5), count * kPageSize);
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         Card *card = cardForSocket(socket);
         bool ok = card && data && count * kPageSize <= 0x2000 && writePages(*card, page, count, data);
         if (ok)
@@ -493,7 +581,7 @@ namespace ps2_stubs
         const int socket = static_cast<int>(getRegU32(ctx, 4));
         const uint32_t page = getRegU32(ctx, 5);
         const uint32_t count = getRegU32(ctx, 6);
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         Card *card = cardForSocket(socket);
         bool ok = card && !g_lastWrite.empty();
         for (uint32_t i = 0; ok && i < count; ++i)
@@ -506,19 +594,14 @@ namespace ps2_stubs
     {
         const int socket = static_cast<int>(getRegU32(ctx, 4));
         const uint32_t block = getRegU32(ctx, 5);
-        std::lock_guard<std::mutex> lock(g_mutex);
+        const std::unique_lock<std::mutex> lock = cards();
         Card *card = cardForSocket(socket);
         bool ok = card && block < kCardPages / kPagesPerBlock;
         if (ok)
         {
-            const std::vector<uint8_t> erased(kPagesPerBlock * kRawPageSize, 0xFF);
-            if (card->image.size() >= kCardBytes)
-                std::memcpy(card->image.data() + static_cast<size_t>(block) * kPagesPerBlock * kRawPageSize, erased.data(), erased.size());
-            card->file.seekp(static_cast<std::streamoff>(block) * kPagesPerBlock * kRawPageSize);
-            card->file.write(reinterpret_cast<const char *>(erased.data()), erased.size());
-            card->file.flush();
-            ok = static_cast<bool>(card->file);
-            card->file.clear();
+            const size_t at = static_cast<size_t>(block) * kPagesPerBlock * kRawPageSize, bytes = kPagesPerBlock * kRawPageSize;
+            std::memset(card->image.data() + at, 0xFF, bytes);
+            queueWrite(static_cast<int>(card - g_cards.data()), static_cast<std::streamoff>(at), card->image.data() + at, bytes);
         }
         setReturnS32(ctx, ok ? 1 : 0);
         traceCall("BlockErase", ctx);
@@ -529,10 +612,21 @@ namespace ps2_stubs
 // (the in-memory copy), saved with a recording.
 bool ps2McSnapshot(int port, std::vector<uint8_t> &out)
 {
-    std::lock_guard<std::mutex> lock(ps2_stubs::g_mutex);
+    const std::unique_lock<std::mutex> lock = ps2_stubs::cards();
     ps2_stubs::Card *card = ps2_stubs::cardForPort(port);
     if (!card || card->image.empty())
         return false;
     out = card->image;
     return true;
+}
+
+void ps2mc::start()
+{
+    using namespace ps2_stubs;
+    std::lock_guard<std::mutex> lock(g_fileMutex);
+    if (!g_started)
+    {
+        g_started = true;
+        std::thread(cardLoop).detach();
+    }
 }
