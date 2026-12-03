@@ -1,4 +1,5 @@
 #include <tuple>
+#include "asset_reads.h"
 #include "world_shapes.h"
 #include "t1_core.h" // round T1
 #include "sotc_replay.h"
@@ -788,6 +789,8 @@ namespace sotc_native
         uint32_t header = 0, psm = 0, width = 0, height = 0, levels = 1;
         uint8_t swizzleBits = 0;
         uint32_t palette[256] = {};
+        size_t reach = 0;        // bytes of pixels
+        uint32_t pixelsFrom = 0; // from the header
         std::vector<uint8_t> pixels;
     };
 
@@ -828,7 +831,7 @@ namespace sotc_native
     }
 
     // The source of a texture (formats checked by the caller); false: no room.
-    bool texSource(uint32_t header, TexSource &src)
+    bool texSource(uint32_t header, TexSource &src, bool withPixels = true)
     {
         SOTC_READ_SITE(6);
         const uint32_t format = word(header + 0x1Cu);
@@ -863,6 +866,10 @@ namespace sotc_native
             reach = std::max(reach, at + read);
             at += bytes;
         }
+        src.reach = reach;
+        src.pixelsFrom = word(header + 0x14u);
+        if (!withPixels)
+            return true; // (the build thread's: asset_reads)
         try
         {
             src.pixels.resize(reach);
@@ -988,6 +995,7 @@ namespace sotc_native
             std::atomic<int> state{0}; // 0 queued, 1 being unpacked, 2 unpacked
             bool handedOver = false, asked = false;
             uint64_t lateSince = 0;
+            std::shared_ptr<asset_reads::Place> place = std::make_shared<asset_reads::Place>();
             TexSource src;
             std::vector<uint8_t> rgba;
             uint32_t decoded = 0, width = 0, height = 0;
@@ -1018,8 +1026,28 @@ namespace sotc_native
         void unpack(Tex &t)
         {
             t.state.store(1, std::memory_order_release);
-            if (!decodeTexture(t.src, t.rgba, t.decoded))
+            t.decoded = 0;
+            try
+            {
+                t.src.pixels.resize(t.src.reach);
+                const bool there = asset_reads::read(*t.place, [&](uint32_t header)
+                {
+                    const uint32_t from = (header + t.src.pixelsFrom) & 0x1FFFFFFu;
+                    for (size_t i = 0; i < t.src.reach;)
+                    {
+                        const size_t n = std::min<size_t>(t.src.reach - i, 0x2000000u - ((from + i) & 0x1FFFFFFu));
+                        std::memcpy(t.src.pixels.data() + i, g_ram + ((from + i) & 0x1FFFFFFu), n);
+                        i += n;
+                    }
+                });
+                if (there && !decodeTexture(t.src, t.rgba, t.decoded))
+                    t.decoded = 0;
+            }
+            catch (const std::bad_alloc &)
+            {
                 t.decoded = 0; // no room: asked for again
+            }
+            asset_reads::done(t.place);
             std::vector<uint8_t>().swap(t.src.pixels);
             t.state.store(2, std::memory_order_release);
         }
@@ -1052,6 +1080,7 @@ namespace sotc_native
         // On the build thread; draws that name it are left out until it is there (native_renderer::buildAsync's ids).
         void queue(const std::shared_ptr<Tex> &t)
         {
+            asset_reads::track(t->place);
             auto *work = new Work();
             work->tex = t;
             work->ids[0] = t->key;
@@ -1070,8 +1099,9 @@ namespace sotc_native
         std::shared_ptr<Tex> make(uint32_t header)
         {
             auto t = std::make_shared<Tex>();
-            if (!texSource(header, t->src))
+            if (!texSource(header, t->src, false))
                 return nullptr;
+            t->place->at.store(header & 0x1FFFFFFu);
             t->width = t->src.width;
             t->height = t->src.height;
             t->frame = g_frame;
@@ -1083,6 +1113,7 @@ namespace sotc_native
             const std::shared_ptr<Tex> t = find(header);
             if (!t)
                 return;
+            t->place->gone.store(true, std::memory_order_seq_cst); // (before its memory goes)
             g_gone.push_back({t, g_frame});
             g_slots[t->slot].tex.reset();
             g_free.push_back(t->slot);
@@ -1163,8 +1194,9 @@ namespace sotc_native
         {
             // No room when it was unpacked or sent (or the scene recorder has not got it): made again on the build thread.
             ++textures::g_stats.again;
-            if (!texSource(header, t->src))
+            if (!texSource(header, t->src, false))
                 return 0;
+            t->place->at.store(header & 0x1FFFFFFu);
             t->handedOver = false;
             textures::queue(t);
         }
@@ -11839,6 +11871,9 @@ namespace sotc_native
         if (!walkShapes)
         {
             ++native_renderer::frameCounters().modelsLate;
+            static const bool lateLog = ps2_diag::env("SOTC_WV1_LATE_LOG") != nullptr;
+            if (lateLog)
+                std::fprintf(stderr, "[late] frame %llu model %08x lod %u depth %.1f radius %.1f\n", (unsigned long long)g_frame, number, lod, clip[15], real(header + 0x2Cu));
             return;
         }
         static std::vector<native_renderer::Vertex> vertices;
@@ -12903,7 +12938,17 @@ void installSotcNative(PS2Runtime &runtime)
     sotc_decomp::g_beforeGuestMove = [] // the jobs' memos by address
     {
         sotc_native::hookJoin(hookjobs::k_move);
+        asset_reads::moveBegins(); // round WV1
     };
+    {
+        static void (*before)(uint32_t, uint32_t, uint32_t) = sotc_decomp::g_afterGuestMove;
+        sotc_decomp::g_afterGuestMove = [](uint32_t src, uint32_t dst, uint32_t bytes)
+        {
+            if (before)
+                before(src, dst, bytes);
+            asset_reads::moveEnds(src, dst, bytes);
+        };
+    }
     g_getCameraContext = sotc_decomp::behindHook(runtime, kGetCameraContext); // its native when registered (round 42)
     runtime.registerFunction(kGetCameraContext, getCameraContextHook);
     if (runtime.hasFunction(kGsReg) && runtime.hasFunction(kTexTransRequest) && runtime.hasFunction(kPushLayer) && runtime.hasFunction(kPopLayer))

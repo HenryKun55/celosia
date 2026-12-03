@@ -1,5 +1,6 @@
 // Round WV1: see world_shapes.h.
 #include "world_shapes.h"
+#include "asset_reads.h"
 
 #include "runtime/native_renderer.h"
 
@@ -226,17 +227,18 @@ namespace world_shapes
         std::atomic<int> state{Queued};
         uint64_t lateSince = 0; // the first frame a draw asked for it before it was made (under g_mutex; 0: none)
         bool handedOver = false; // (under g_mutex)
-        std::vector<uint8_t> bytes;
+        const uint8_t *ram = nullptr;
+        std::shared_ptr<asset_reads::Place> place = std::make_shared<asset_reads::Place>();
         struct Source
         {
-            uint32_t at, size;
+            uint32_t at, size; // from the header
             bool two; // its surface has two textures
         };
         std::vector<Source> packets;
         std::vector<Piece> pieces;
         std::vector<native_renderer::ShapePackage> packages;
         std::vector<uint64_t> ids;
-        uint64_t gpuBytes = 0, copied = 0, frame = 0;
+        uint64_t gpuBytes = 0, frame = 0;
         bool asked = false; // a draw asked for it (under g_mutex)
     };
 
@@ -267,6 +269,7 @@ namespace world_shapes
         {
             const uint64_t start = native_renderer::nowUs();
             Packet d;
+            std::vector<uint8_t> bytes;
             uint64_t bad = 0;
             const auto room = [&](uint32_t corners) -> native_renderer::ShapePackage &
             {
@@ -282,7 +285,16 @@ namespace world_shapes
             {
                 const Model::Source &k = m.packets[i];
                 Piece &p = m.pieces[i];
-                read(m.bytes.data() + k.at, k.size, d);
+                bytes.resize(k.size);
+                const bool there = asset_reads::read(*m.place, [&](uint32_t header)
+                {
+                    const uint32_t from = (header + k.at) & (kRamSize - 1u);
+                    if (from <= kRamSize - k.size)
+                        std::memcpy(bytes.data(), m.ram + from, k.size);
+                });
+                if (!there)
+                    break; // its file left
+                read(bytes.data(), k.size, d);
                 bad += d.bad;
                 p.skinned = d.skinned;
                 p.lit = d.lit;
@@ -304,14 +316,13 @@ namespace world_shapes
             }
             for (const native_renderer::ShapePackage &k : m.packages)
                 m.gpuBytes += k.vertices.size() * sizeof(native_renderer::Vertex) + k.indices.size() * sizeof(uint16_t);
-            std::vector<uint8_t>().swap(m.bytes);
+            asset_reads::done(m.place);
             const uint64_t took = native_renderer::nowUs() - start;
             std::lock_guard<std::mutex> lock(g_mutex);
             g_stats.badPackets += bad;
             g_stats.buildUs += took;
             g_stats.worstBuildUs = std::max(g_stats.worstBuildUs, took);
             g_stats.waitingBytes += m.gpuBytes;
-            g_stats.waitingBytes -= m.copied;
             g_stats.peakWaitingBytes = std::max(g_stats.peakWaitingBytes, g_stats.waitingBytes);
             ++g_frameBuilds;
             g_frameBuildUs += took;
@@ -326,6 +337,7 @@ namespace world_shapes
             catch (const std::bad_alloc &)
             {
                 m.packages.clear(); // no room: this model is not drawn
+                asset_reads::done(m.place);
             }
             m.state.store(Model::Built, std::memory_order_release);
         }
@@ -374,29 +386,18 @@ namespace world_shapes
         const uint64_t start = native_renderer::nowUs();
         auto m = std::make_shared<Model>();
         const uint32_t count = word(ram, header + 0x64u), list = word(ram, header + 0x60u), surfaces = word(ram, header + 0x50u);
-        {
-            uint64_t all = 0; // the room once, not grown a packet at a time
-            uint32_t n = 0;
-            for (; n < count && n < 0x4000u; ++n)
-            {
-                const uint32_t size = word(ram, list + n * 32u);
-                if (!size || size > kRamSize)
-                    break;
-                all += size;
-            }
-            m->packets.reserve(n);
-            m->bytes.reserve(static_cast<size_t>(std::min<uint64_t>(all, kRamSize)));
-        }
+        m->ram = ram;
+        m->place->at.store(header & (kRamSize - 1u));
+        m->packets.reserve(std::min(count, 0x4000u));
         for (uint32_t i = 0; i < count && i < 0x4000u; ++i)
         {
             const uint32_t size = word(ram, list + i * 32u), from = word(ram, list + i * 32u + 16u) & (kRamSize - 1u);
             if (!size || size > kRamSize || from > kRamSize - size)
                 break;
-            m->packets.push_back({static_cast<uint32_t>(m->bytes.size()), size, word(ram, surfaces + word(ram, list + i * 32u + 8u) * 0x120u + 0x1Cu) == 2u});
-            m->bytes.insert(m->bytes.end(), ram + from, ram + from + size);
+            m->packets.push_back({from - (header & (kRamSize - 1u)), size, word(ram, surfaces + word(ram, list + i * 32u + 8u) * 0x120u + 0x1Cu) == 2u});
         }
+        asset_reads::track(m->place);
         m->frame = g_nowFrame;
-        m->copied = m->bytes.size();
         m->pieces.resize(m->packets.size());
         {
             std::lock_guard<std::mutex> lock(g_mutex);
@@ -420,8 +421,6 @@ namespace world_shapes
             g_stats.pieces += m->packets.size();
             g_stats.copyUs += took;
             g_stats.worstCopyUs = std::max(g_stats.worstCopyUs, took);
-            g_stats.waitingBytes += m->copied;
-            g_stats.peakWaitingBytes = std::max(g_stats.peakWaitingBytes, g_stats.waitingBytes);
         }
         (void)frame;
         auto *work = new BuildWork();
@@ -483,6 +482,7 @@ namespace world_shapes
         const uint32_t slot = v & 0xFFFu;
         if (slot >= g_slots.size() || !g_slots[slot].model || numberOf(slot, g_slots[slot].generation) != v)
             return;
+        g_slots[slot].model->place->gone.store(true, std::memory_order_seq_cst); // (before its memory goes)
         g_gone.push_back({std::move(g_slots[slot].model), g_nowFrame});
         g_slots[slot].model.reset();
         g_free.push_back(slot);
@@ -518,7 +518,7 @@ namespace world_shapes
                     g_stats.gpuBytes -= m.gpuBytes;
                 }
                 else
-                    g_stats.waitingBytes -= m.state.load(std::memory_order_acquire) == Model::Built ? m.gpuBytes : m.copied;
+                    g_stats.waitingBytes -= m.state.load(std::memory_order_acquire) == Model::Built ? m.gpuBytes : 0u;
                 g_gone.pop_front();
             }
         }
