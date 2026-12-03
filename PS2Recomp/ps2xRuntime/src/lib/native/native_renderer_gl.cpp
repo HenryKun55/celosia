@@ -1495,7 +1495,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     struct Mesh
     {
         GLuint buffer = 0;
-        int pool = -1;        // a kept mesh in a shared buffer (Renderer::pools), from vertex `first` (buffer 0)
         uint8_t minAlpha = 0; // the least vertex alpha (kept meshes; 0: not known)
         uint8_t maxAlpha = 0xFF; // round 45: the greatest (kept meshes; 0xFF: not known)
         // Round 45: a frame's own mesh's least / greatest vertex alpha, read in
@@ -2084,57 +2083,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #endif
         IdMap<Mesh> meshes;
         IdMap<Texture> textures;
-        // Kept meshes share a few large vertex buffers (Tuning glMeshPools):
-        // the attributes are set once per buffer, not once per mesh (~2,500
-        // meshes at the altar, most a few dozen vertices), and the draws of
-        // meshes uploaded one after the other can be merged into one range.
-        // Each pool's free ranges (start, count) in vertex order; what is let
-        // go waits kPoolReuseFrames frames (the GPU may still read it).
-        struct Pool
-        {
-            GLuint buffer = 0;
-            uint8_t *mapped = nullptr; // the Vita: its memory, written in place
-            // Round 118 (SOTC_RUNSRC118, default 1): the same bytes at the same
-            // offsets in cached main RAM (a memory block of its own, outside the
-            // newlib heap), written beside `mapped` at upload and compaction.
-            // Run copies and compaction read their vertices from here: the
-            // CPU never reads `mapped` (GPU memory, uncached: the console's
-            // ~35 ms per MB of round 112). nullptr: no block (its meshes'
-            // runs are drawn one by one).
-            uint8_t *source = nullptr;
-            int sourceBlock = -1;
-            uint32_t capacity = 0;
-            std::vector<std::pair<uint32_t, uint32_t>> free;
-        };
-        struct PoolRange
-        {
-            int pool;
-            uint32_t first, count;
-            uint64_t frame;
-        };
-        // 16-bit indices reach every vertex of a pool (merged runs drawn
-        // through indices: 32-bit ones from a buffer drew nothing in Vita3K).
+        // A pool's corners: what 16-bit indices reach.
         static constexpr uint32_t kPoolVertices = 0xFFFFu; // 2.3 MB each
         static constexpr uint64_t kPoolReuseFrames = 4;
-        std::vector<Pool> pools;
-        std::vector<PoolRange> poolPending; // let go, not reusable yet
-        std::vector<PoolRange> deadRanges;  // evicted (GlBackend::evictKept): let go before the next frame
-        bool poolAlloc(uint32_t count, int &pool, uint32_t &first);
-        void poolFree(int pool, uint32_t first, uint32_t count) { poolPending.push_back({pool, first, count, arenaFrame}); }
-        void poolRelease();
-        // Round 34: a pool only goes when empty, and after a scene change the
-        // few meshes still drawn keep many pools mostly empty (Vita3K, the
-        // route's plain: 7 pools, 15.7 MB of vitaGL memory, 13.7 MB of it
-        // free, for 1.7 MB of meshes and 0.8 MB of run copies; on a console
-        // that memory is the CDRAM whose exhaustion sends vitaGL's next GPU
-        // objects into the newlib heap). poolCompact empties the emptiest
-        // such pool into the others' free room (its meshes copied, a budget
-        // of vertices a frame; its run copies dropped, made again when drawn),
-        // and poolRelease lets it go. The same vertices are drawn
-        // (SOTC_GL_POOL_COMPACT=0: off).
-        int poolDraining = -1;
-        uint64_t poolMoved = 0, poolsEmptied = 0; // ([gl:mem])
-        void poolCompact();
         // ---- Round WV1: the world's shapes ------------------------------------------------------------------------------
         // Models' geometry as their files arrive (native_renderer::uploadShapes), in pools of one vertex buffer and one list of
         // 16-bit indices each, until the model's file leaves (dropShapes). Never evicted by age, budget or pressure: the files'
@@ -2230,7 +2181,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             Texture *tex = nullptr;
             uint32_t run = 1;          // the leader: draws merged into it (itself included); 0: merged into an earlier one
             uint32_t mergedCount = 0;  // run > 1: vertices
-            int runPool = -1;          // run > 1, meshes apart: its copy (runs), in this pool from runFirst
             uint32_t runFirst = 0;
             uint8_t shapeRun = 0;      // round WV1: run > 1 of shapes: 1 the pool's own list from runFirst, 2 joined (shapeJoin)
             uint8_t minAlpha = 0;      // the least vertex alpha of its mesh(es) (0: not known)
@@ -2240,57 +2190,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         };
         std::vector<Planned> plan;
         void drawRun(const Planned &planned, const Mesh &mesh, GLint firstVertex); // a merged run's draw
-        // Merged runs whose meshes lie apart in the pools: their vertices
-        // copied side by side once (by the run's mesh ids, which hash the
-        // meshes' content), drawn as one range from then on. Indices made per
-        // frame would do without the copies, but cost the render thread every
-        // frame (and Vita3K drew indexed draws from a shared buffer wrongly).
-        struct RunCopy
+        // Round 118: uploadTexture's parts ([hitch112] with SOTC_HITCH112_LOG=1).
+        struct
         {
-            int pool = -1; // -1: seen, not copied yet
-            uint32_t first = 0, count = 0;
-            uint64_t used = 0;
-            uint32_t frames = 0; // frames in a row it was drawn (copied from kRunFrames on)
-            uint32_t made = 0;   // round 118: times copied (churn: made again after its copy went)
-            uint64_t madeAt = 0; // round 118: the frame of its last copy
-        };
-        // Round 118 ([hitch118] / [hitch118s] with SOTC_HITCH112_LOG=1): where
-        // run copies come from and why they are made again.
-        struct Hitch118
-        {
-            uint64_t copyUs = 0;      // copyRun whole (room, allocation, copy)
-            uint64_t gpuReadBytes = 0, gpuReadUs = 0; // bytes the CPU / DMA read from the pools' GPU memory (0 with SOTC_RUNSRC118=1)
-            uint32_t fresh = 0, remade = 0, remadeSoon = 0; // copies of runs never copied / copied before / again within 60 frames of the last
-            uint32_t noSource = 0;    // runs drawn one by one: a member's pool has no RAM source
-            uint32_t lostBudget = 0, lostCompact = 0, lostAged = 0; // copies let go: room for others, their pool compacted, unused 600 frames
-            uint64_t texAlphaUs = 0, texSwzUs = 0, texVglUs = 0, texBytes = 0; // uploadTexture's parts
-            // the 600-frame window
-            uint64_t wCopyUs = 0, wCopyMaxUs = 0, wGpuReadBytes = 0, wGpuReadUs = 0, wFresh = 0, wRemade = 0, wRemadeSoon = 0, wNoSource = 0, wLostBudget = 0,
-                     wLostCompact = 0, wLostAged = 0, wTexN = 0, wTexUs = 0, wTexMaxUs = 0, wTexAlphaUs = 0, wTexSwzUs = 0, wTexVglUs = 0, wTexBytes = 0,
-                     wMeshN = 0, wMeshUs = 0, wRam = 0;
-            uint32_t sourceBlocks = 0, sourceFails = 0; // RAM sources made / not made (this session)
+            uint64_t texAlphaUs = 0, texSwzUs = 0, texVglUs = 0, texBytes = 0;
         } h118;
-        uint64_t runBudget = kRunBudget0; // round 118: SOTC_RUNBUDGET118_KB
-        // A run is copied once drawn kRunFrames frames in a row; the copies
-        // together hold at most kRunBudget vertices, the least recently drawn
-        // going first. Round 13: 1 (was 4, against runs a moving camera makes
-        // that do not last): after an area change the new area's runs were
-        // drawn one by one for 4 frames, the render thread 170-190 ms each
-        // against ~88 once copied (calibrated Vita3K, 240 MHz).
-        static constexpr uint32_t kRunFrames = 1;
-        static constexpr uint64_t kRunBudget0 = 0x30000; // ~7 MB (round 118: runBudget, SOTC_RUNBUDGET118_KB)
-        IdMap<RunCopy> runs;
-        uint64_t runVertices = 0;
-        uint64_t runScanFrame = 0; // round 36: the frame of the last scan for room that found none
-        bool copyRun(size_t from, size_t to, uint32_t total, RunCopy &copy);
-        bool copyRunBody(size_t from, size_t to, uint32_t total, RunCopy &copy);
-        static bool runSourceOn();
-        void poolSourceMake(Pool &p);
-        void poolSourceFree(Pool &p);
-        static size_t poolSourceSize(const Pool &p) { return (static_cast<size_t>(p.capacity) * sizeof(native_renderer::Vertex) + 0xFFFu) & ~static_cast<size_t>(0xFFFu); }
-        uint64_t sourceBytes = 0;   // round 118: the pools' RAM sources (spares included)
-        std::vector<std::pair<int, uint8_t *>> sourceSpares; // round 118: blocks of pools let go
-        uint32_t ramCopies118 = 0;  // round 118: run copy / compaction spans copied from RAM sources this frame
         std::vector<std::pair<uint32_t, uint32_t>> planRanges; // scratch: a run's (first, count)
         void planFrame();
         void mergeStats();
@@ -2662,7 +2566,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             uint64_t renderUs = 0, presentUs = 0;
             uint64_t lockUs = 0, uploadUs = 0, drawUs = 0, sweepUs = 0; // round 36: renderUs by part
             uint64_t planUs = 0, passUs = 0, callUs = 0, calls = 0; // round 74: drawUs by part (SOTC_GL_PHASE_LOG=1)
-            uint32_t runCopies = 0, runScans = 0;                       // round 36: merged runs copied, scans for their room
             // Round WV1 (native_renderer::FrameCounters::shape*).
             uint32_t shapePackages = 0, shapeLate = 0, shapeDraws = 0, shapeMissing = 0, shapeJoinIndices = 0, shapeJoinFull = 0;
             uint64_t shapeBytes = 0, shapeUs = 0, shapeLateUs = 0, shapeTriangles = 0;
@@ -2690,8 +2593,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             uint32_t callIndex = 0;
         } spike;
         // Round 112 (camera-turn hitches, SOTC_HITCH112_LOG=1): the render
-        // thread's one-off work in a frame, by kind: merged-run copies and
-        // pool compaction (vertices copied from one mesh pool to another),
+        // thread's one-off work in a frame, by kind: 
         // applyUploads' parts, and draws whose program / blend / layout
         // combination is new this session (vitaGL patches a vertex or
         // fragment program the first time it meets one). [hitch112] for a
@@ -2700,103 +2602,49 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         struct Hitch112
         {
             bool log = false;
-            uint64_t copyUs = 0, copyBytes = 0, compactUs = 0, compactBytes = 0;
-            uint32_t copies = 0, dmaCalls = 0, cpuCalls = 0, deferred = 0;
-            uint64_t delUs = 0, relUs = 0, texUs = 0, meshUs = 0;
+            uint64_t delUs = 0, texUs = 0, meshUs = 0;
             uint32_t texN = 0, meshN = 0, newVar = 0;
             uint64_t newVarUs = 0, newVarMaxUs = 0;
             // the 600-frame window
-            uint64_t wFrames = 0, wHitches = 0, wCopyUs = 0, wCopyBytes = 0, wCopyMaxUs = 0, wCompactUs = 0, wUpUs = 0, wUpMaxUs = 0, wNewVar = 0, wNewVarUs = 0,
-                     wNewVarMaxUs = 0, wDma = 0, wCpu = 0;
+            uint64_t wFrames = 0, wHitches = 0, wUpUs = 0, wUpMaxUs = 0, wNewVar = 0, wNewVarUs = 0, wNewVarMaxUs = 0;
             std::unordered_set<uint64_t> variants;
             uint64_t lastVariant = 0;
         } h112;
-        // Round 112: vertices copied between mesh pools (run copies, pool
-        // compaction). The pools are vitaGL buffer memory (CDRAM first), which
-        // the CPU reads uncached: a memcpy from it ran at bus speed, the bulk
-        // of the console's draw-time hitches when a camera turn brings new
-        // runs. SOTC_RUNDMA112 (default 1): the DMA controller copies instead
-        // (sceDmacMemcpy, as vitaGL's own vgl_memcpy does for its uncached
-        // memory: both ends below 0x81000000, i.e. not the cached newlib
-        // heap); the same bytes land in the same place. 0: memcpy as before.
-        void poolCopy(uint8_t *dst, const uint8_t *src, size_t bytes);
-        void poolCopyRaw(uint8_t *dst, const uint8_t *src, size_t bytes);
-        uint64_t frameCopyBytes = 0; // round 112: run copies made this frame (SOTC_RUNCOPY112_KB)
         // The frame's [hitch112] line (render thread, after its draws).
         void hitch112Frame(uint64_t uploadUs, uint64_t drawUs)
         {
             static const bool on = ps2_diag::env("SOTC_HITCH112_LOG") && std::atoi(ps2_diag::env("SOTC_HITCH112_LOG")) != 0;
             static const uint64_t limitUs = ps2_diag::env("SOTC_HITCH112_MS") ? std::strtoull(ps2_diag::env("SOTC_HITCH112_MS"), nullptr, 10) * 1000u : 4000u;
             Hitch112 &h = h112;
-            frameCopyBytes = 0;
             if (!h.log)
             {
                 h.log = on;
                 return;
             }
-            Hitch118 &g = h118;
-            const uint64_t parts = std::max(h.copyUs, g.copyUs) + h.compactUs + h.delUs + h.relUs + h.texUs + h.meshUs + h.newVarUs;
-            // Round 118: the window's sums
-            g.wCopyUs += g.copyUs, g.wCopyMaxUs = std::max(g.wCopyMaxUs, g.copyUs), g.wGpuReadBytes += g.gpuReadBytes, g.wGpuReadUs += g.gpuReadUs;
-            g.wFresh += g.fresh, g.wRemade += g.remade, g.wRemadeSoon += g.remadeSoon, g.wNoSource += g.noSource, g.wLostBudget += g.lostBudget;
-            g.wLostCompact += g.lostCompact, g.wLostAged += g.lostAged, g.wTexN += h.texN, g.wTexUs += h.texUs, g.wTexMaxUs = std::max(g.wTexMaxUs, h.texUs);
-            g.wTexAlphaUs += g.texAlphaUs, g.wTexSwzUs += g.texSwzUs, g.wTexVglUs += g.texVglUs, g.wTexBytes += g.texBytes, g.wMeshN += h.meshN, g.wMeshUs += h.meshUs;
-            g.wRam += ramCopies118;
+            const uint64_t parts = h.delUs + h.texUs + h.meshUs + h.newVarUs;
             ++h.wFrames;
-            h.wCopyUs += h.copyUs, h.wCopyBytes += h.copyBytes, h.wCopyMaxUs = std::max(h.wCopyMaxUs, h.copyUs);
-            h.wCompactUs += h.compactUs, h.wUpUs += uploadUs, h.wUpMaxUs = std::max(h.wUpMaxUs, uploadUs);
+            h.wUpUs += uploadUs, h.wUpMaxUs = std::max(h.wUpMaxUs, uploadUs);
             h.wNewVar += h.newVar, h.wNewVarUs += h.newVarUs, h.wNewVarMaxUs = std::max(h.wNewVarMaxUs, h.newVarUs);
-            h.wDma += h.dmaCalls, h.wCpu += h.cpuCalls;
             if (parts >= limitUs || uploadUs >= 2u * limitUs)
             {
                 ++h.wHitches;
                 std::fprintf(stderr,
-                             "[hitch112] arena %llu: upload part %.1f ms, draw part %.1f ms | run copies %u (%.0f KB) %.1f ms, %u put off, compaction %.0f KB %.1f ms, copies by DMA %u / CPU %u"
-                             " | deletes %.1f, pool release %.1f, textures %u %.1f ms, meshes %u %.1f ms | new program variants %u: %.1f ms (slowest %.2f)\n",
-                             (unsigned long long)arenaFrame, uploadUs / 1000.0, drawUs / 1000.0, h.copies, h.copyBytes / 1024.0, h.copyUs / 1000.0, h.deferred,
-                             h.compactBytes / 1024.0, h.compactUs / 1000.0, h.dmaCalls, h.cpuCalls, h.delUs / 1000.0, h.relUs / 1000.0, h.texN, h.texUs / 1000.0,
-                             h.meshN, h.meshUs / 1000.0, h.newVar, h.newVarUs / 1000.0, h.newVarMaxUs / 1000.0);
-                // Round 118: the copies' source and churn, GPU-memory reads (0 with SOTC_RUNSRC118=1), the textures' parts.
-                std::fprintf(stderr,
-                             "[hitch118] arena %llu: run copies whole %.1f ms (%u new, %u made again, %u of them within 60 frames), spans from RAM %u, "
-                             "GPU memory read %.0f KB %.1f ms, runs one by one for no RAM source %u | copies let go: budget %u, compaction %u, unused %u | "
-                             "textures %.0f KB: alpha %.1f, swizzle %.1f, vitaGL %.1f ms\n",
-                             (unsigned long long)arenaFrame, g.copyUs / 1000.0, g.fresh, g.remade, g.remadeSoon, ramCopies118, g.gpuReadBytes / 1024.0, g.gpuReadUs / 1000.0,
-                             g.noSource, g.lostBudget, g.lostCompact, g.lostAged, g.texBytes / 1024.0, g.texAlphaUs / 1000.0, g.texSwzUs / 1000.0, g.texVglUs / 1000.0);
+                             "[hitch112] arena %llu: upload part %.1f ms, draw part %.1f ms | deletes %.1f, textures %u %.1f ms (%.0f KB: alpha %.1f, swizzle %.1f, vitaGL %.1f), meshes %u %.1f ms | "
+                             "new program variants %u: %.1f ms (slowest %.1f)\n",
+                             (unsigned long long)arenaFrame, uploadUs / 1000.0, drawUs / 1000.0, h.delUs / 1000.0, h.texN, h.texUs / 1000.0, h118.texBytes / 1024.0,
+                             h118.texAlphaUs / 1000.0, h118.texSwzUs / 1000.0, h118.texVglUs / 1000.0, h.meshN, h.meshUs / 1000.0, h.newVar, h.newVarUs / 1000.0, h.newVarMaxUs / 1000.0);
             }
             if (h.wFrames >= 600u)
             {
                 std::fprintf(stderr,
-                             "[hitch112s] %llu frames: %llu with one-off work >= limit | run copies %.1f MB %.1f ms (slowest frame %.1f ms), DMA %llu / CPU %llu copies | "
-                             "compaction %.1f ms | upload part %.1f ms (slowest %.1f) | new program variants %llu, %.1f ms (slowest frame %.1f), %u seen this session\n",
-                             (unsigned long long)h.wFrames, (unsigned long long)h.wHitches, h.wCopyBytes / 1048576.0, h.wCopyUs / 1000.0, h.wCopyMaxUs / 1000.0,
-                             (unsigned long long)h.wDma, (unsigned long long)h.wCpu, h.wCompactUs / 1000.0, h.wUpUs / 1000.0, h.wUpMaxUs / 1000.0,
-                             (unsigned long long)h.wNewVar, h.wNewVarUs / 1000.0, h.wNewVarMaxUs / 1000.0, static_cast<unsigned>(h.variants.size()));
-                uint32_t copiesLive = 0;
-                runs.forEach([&](uint64_t, const RunCopy &r) { copiesLive += r.pool >= 0 ? 1u : 0u; });
-                std::fprintf(stderr,
-                             "[hitch118s] %llu frames: run copies whole %.1f ms (slowest frame %.1f ms): %llu new, %llu made again (%llu within 60 frames), spans from RAM %llu | "
-                             "GPU memory read %.2f MB %.1f ms | runs one by one for no RAM source %llu | copies let go: budget %llu, compaction %llu, unused %llu | "
-                             "runs known %u, copied now %u (%.1f of %.1f MB) | RAM sources %u pools %.1f MB (made %u, not made %u) | "
-                             "textures %llu, %.1f MB, %.1f ms (slowest frame %.1f): alpha %.1f, swizzle %.1f, vitaGL %.1f | meshes %llu, %.1f ms\n",
-                             (unsigned long long)h.wFrames, g.wCopyUs / 1000.0, g.wCopyMaxUs / 1000.0, (unsigned long long)g.wFresh, (unsigned long long)g.wRemade,
-                             (unsigned long long)g.wRemadeSoon, (unsigned long long)g.wRam, g.wGpuReadBytes / 1048576.0, g.wGpuReadUs / 1000.0, (unsigned long long)g.wNoSource,
-                             (unsigned long long)g.wLostBudget, (unsigned long long)g.wLostCompact, (unsigned long long)g.wLostAged, static_cast<unsigned>(runs.size()), copiesLive,
-                             runVertices * sizeof(native_renderer::Vertex) / 1048576.0, runBudget * sizeof(native_renderer::Vertex) / 1048576.0,
-                             [&] { unsigned n = 0; for (const Pool &q : pools) n += q.source ? 1u : 0u; return n; }(), sourceBytes / 1048576.0, g.sourceBlocks, g.sourceFails,
-                             (unsigned long long)g.wTexN, g.wTexBytes / 1048576.0, g.wTexUs / 1000.0, g.wTexMaxUs / 1000.0, g.wTexAlphaUs / 1000.0, g.wTexSwzUs / 1000.0,
-                             g.wTexVglUs / 1000.0, (unsigned long long)g.wMeshN, g.wMeshUs / 1000.0);
-                h.wFrames = h.wHitches = h.wCopyUs = h.wCopyBytes = h.wCopyMaxUs = h.wCompactUs = h.wUpUs = h.wUpMaxUs = h.wNewVar = h.wNewVarUs = h.wNewVarMaxUs = h.wDma =
-                    h.wCpu = 0;
-                const uint32_t blocks = g.sourceBlocks, fails = g.sourceFails;
-                g = Hitch118{};
-                g.sourceBlocks = blocks, g.sourceFails = fails;
+                             "[hitch112s] %llu frames: %llu with one-off work >= limit | upload part %.1f ms (slowest %.1f) | new program variants %llu, %.1f ms (slowest frame %.1f), %u seen\n",
+                             (unsigned long long)h.wFrames, (unsigned long long)h.wHitches, h.wUpUs / 1000.0, h.wUpMaxUs / 1000.0, (unsigned long long)h.wNewVar, h.wNewVarUs / 1000.0,
+                             h.wNewVarMaxUs / 1000.0, static_cast<unsigned>(h.variants.size()));
+                h.wFrames = h.wHitches = h.wUpUs = h.wUpMaxUs = h.wNewVar = h.wNewVarUs = h.wNewVarMaxUs = 0;
             }
-            h.copyUs = h.copyBytes = h.compactUs = h.compactBytes = h.delUs = h.relUs = h.texUs = h.meshUs = h.newVarUs = h.newVarMaxUs = 0;
-            h.copies = h.dmaCalls = h.cpuCalls = h.deferred = h.texN = h.meshN = h.newVar = 0;
-            g.copyUs = g.gpuReadBytes = g.gpuReadUs = g.texAlphaUs = g.texSwzUs = g.texVglUs = g.texBytes = 0;
-            g.fresh = g.remade = g.remadeSoon = g.noSource = g.lostBudget = g.lostCompact = g.lostAged = 0;
-            ramCopies118 = 0;
+            h.delUs = h.texUs = h.meshUs = h.newVarUs = h.newVarMaxUs = 0;
+            h.texN = h.meshN = h.newVar = 0;
+            h118 = {};
         }
         std::vector<native_renderer::ScreenBlur> blurs;
         native_renderer::Fog fog;
@@ -4193,19 +4041,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // kept meshes and the textures go at a hand-over (GlBackend::evictKept),
         // where the game thread's list of what is here changes with them.
         const uint64_t before = arenaFrame - kUnused;
-        // Run copies no frame drew lately (a scene left, the camera turned).
-        runs.eraseIf([&](const RunCopy &r)
-        {
-            if (r.used + 600u >= arenaFrame)
-                return false;
-            if (r.pool >= 0)
-            {
-                poolFree(r.pool, r.first, r.count);
-                runVertices -= r.count;
-                ++h118.lostAged;
-            }
-            return true;
-        });
         meshes.eraseIf([&](const Mesh &m)
         {
             if (!m.dynamic || m.frame >= before)
@@ -4214,8 +4049,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glDeleteBuffers(1, &m.buffer);
             if (m.indexBuffer)
                 glDeleteBuffers(1, &m.indexBuffer);
-            if (m.pool >= 0)
-                poolFree(m.pool, m.first, m.count);
             forget(m);
             return true;
         });
@@ -4227,11 +4060,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         forget(mesh);
         mesh.used = arenaFrame;
         mesh.dynamic = mesh.indexed = mesh.skinned = false;
-        if (mesh.pool >= 0) // made again: the old range goes (the GPU may still read it)
-        {
-            poolFree(mesh.pool, mesh.first, mesh.count);
-            mesh.pool = -1;
-        }
         uint8_t minAlpha = 0xFF, maxAlpha = 0;
         float lo[3] = {INFINITY, INFINITY, INFINITY}, hi[3] = {-INFINITY, -INFINITY, -INFINITY};
         for (uint32_t i = 0; i < count; ++i)
@@ -4247,290 +4075,22 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         mesh.box = count && std::isfinite(lo[0] + lo[1] + lo[2] + hi[0] + hi[1] + hi[2]); // (NaN / inf positions: not known)
         std::memcpy(mesh.lo, lo, sizeof(lo));
         std::memcpy(mesh.hi, hi, sizeof(hi));
-        int pool = -1;
-        uint32_t first = 0;
-        if (count && native_renderer::tuning().glMeshPools && poolAlloc(count, pool, first))
-        {
-            if (mesh.buffer)
-            {
-                glDeleteBuffers(1, &mesh.buffer);
-                mesh.buffer = 0;
-            }
-            mesh.pool = pool;
-            mesh.first = first;
-            glBindBuffer(GL_ARRAY_BUFFER, pools[static_cast<size_t>(pool)].buffer);
-            const size_t offset = static_cast<size_t>(first) * sizeof(native_renderer::Vertex), bytes = static_cast<size_t>(count) * sizeof(native_renderer::Vertex);
-#if defined(PS2X_NATIVE_VITA)
-            std::memcpy(pools[static_cast<size_t>(pool)].mapped + offset, vertices, bytes);
-            if (uint8_t *src = pools[static_cast<size_t>(pool)].source) // round 118: and its RAM source
-                std::memcpy(src + offset, vertices, bytes);
-#else
-            glBufferSubData(GL_ARRAY_BUFFER, static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(bytes), vertices);
-#endif
-        }
-        else
-        {
-            mesh.first = 0;
-            if (!mesh.buffer)
-                glGenBuffers(1, &mesh.buffer);
-            glBindBuffer(GL_ARRAY_BUFFER, mesh.buffer);
-            uploadStream(GL_ARRAY_BUFFER, vertices, count * sizeof(native_renderer::Vertex), GL_STATIC_DRAW); // (round 65b, see there)
-        }
+        mesh.first = 0;
+        if (!mesh.buffer)
+            glGenBuffers(1, &mesh.buffer);
+        glBindBuffer(GL_ARRAY_BUFFER, mesh.buffer);
+        uploadStream(GL_ARRAY_BUFFER, vertices, count * sizeof(native_renderer::Vertex), GL_STATIC_DRAW); // (round 65b, see there)
         mesh.count = count;
         mesh.bytes = static_cast<uint64_t>(count) * sizeof(native_renderer::Vertex);
         meshBytes += mesh.bytes;
         cache.buffer = ~0u;
-#if defined(PS2X_NATIVE_VITA)
-        const bool px98Copy = px98.every && mesh.pool < 0; // (a pool's mapped memory is read in place)
-#else
-        const bool px98Copy = px98.every != 0;
-#endif
-        if (px98Copy) // round 98: the CPU's copy for the pixel estimate
+        if (px98.every) // round 98: the CPU's copy for the pixel estimate
         {
             std::vector<float> &p = px98.pos[id];
             p.resize(static_cast<size_t>(count) * 3u);
             for (uint32_t i = 0; i < count; ++i)
                 p[3u * i] = vertices[i].x, p[3u * i + 1u] = vertices[i].y, p[3u * i + 2u] = vertices[i].z;
         }
-        else if (px98.every)
-            px98.pos.erase(id);
-    }
-
-    // First fit over the pools' free ranges; a new pool when none has room
-    // (false: larger than a pool, the mesh gets a buffer of its own).
-    bool Renderer::poolAlloc(uint32_t count, int &pool, uint32_t &first)
-    {
-        if (count > kPoolVertices)
-            return false;
-        for (size_t p = 0; p < pools.size(); ++p)
-        {
-            if (!pools[p].buffer || static_cast<int>(p) == poolDraining)
-                continue;
-            auto &free = pools[p].free;
-            for (size_t i = 0; i < free.size(); ++i)
-                if (free[i].second >= count)
-                {
-                    pool = static_cast<int>(p);
-                    first = free[i].first;
-                    free[i].first += count;
-                    free[i].second -= count;
-                    if (!free[i].second)
-                        free.erase(free.begin() + static_cast<std::ptrdiff_t>(i));
-                    return true;
-                }
-        }
-        // A new pool (in a slot a pool let go left, if any).
-        size_t slot = pools.size();
-        for (size_t i = 0; i < pools.size(); ++i)
-            if (!pools[i].buffer)
-            {
-                slot = i;
-                break;
-            }
-        Pool p;
-        p.capacity = kPoolVertices;
-        glGenBuffers(1, &p.buffer);
-        glBindBuffer(GL_ARRAY_BUFFER, p.buffer);
-        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(static_cast<size_t>(kPoolVertices) * sizeof(native_renderer::Vertex)), nullptr, GL_STATIC_DRAW);
-#if defined(PS2X_NATIVE_VITA)
-        // vitaGL's buffer memory, mapped for good (glBufferSubData would copy
-        // the whole buffer anew while the GPU uses it; only ranges no draw in
-        // flight reads are written).
-        p.mapped = static_cast<uint8_t *>(glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY));
-        glUnmapBuffer(GL_ARRAY_BUFFER);
-        if (!p.mapped)
-        {
-            glDeleteBuffers(1, &p.buffer);
-            return false;
-        }
-        static const bool poolLog = ps2_diag::env("SOTC_HITCH112_LOG") && std::atoi(ps2_diag::env("SOTC_HITCH112_LOG")) != 0;
-        if (poolLog) // round 112: where vitaGL put it (below 0x81000000: GPU memory, copied by DMA)
-            std::fprintf(stderr, "[hitch112] mesh pool %u made at 0x%08lx (arena %llu)\n", static_cast<unsigned>(slot),
-                         static_cast<unsigned long>(reinterpret_cast<uintptr_t>(p.mapped)), (unsigned long long)arenaFrame);
-#endif
-        poolSourceMake(p); // round 118
-        p.free.push_back({count, kPoolVertices - count});
-        if (slot == pools.size())
-            pools.push_back(std::move(p));
-        else
-            pools[slot] = std::move(p);
-        pool = static_cast<int>(slot);
-        first = 0;
-        cache.buffer = ~0u;
-        return true;
-    }
-
-    // Ranges let go long enough ago go back to their pool's free list
-    // (kept in order, neighbours joined).
-    void Renderer::poolRelease()
-    {
-        for (const PoolRange &r : deadRanges)
-            poolFree(r.pool, r.first, r.count);
-        deadRanges.clear();
-        size_t kept = 0;
-        for (const PoolRange &r : poolPending)
-        {
-            if (r.frame + kPoolReuseFrames > arenaFrame)
-            {
-                poolPending[kept++] = r;
-                continue;
-            }
-            auto &free = pools[static_cast<size_t>(r.pool)].free;
-            auto at = std::lower_bound(free.begin(), free.end(), std::make_pair(r.first, 0u));
-            at = free.insert(at, {r.first, r.count});
-            if (at + 1 != free.end() && at->first + at->second == (at + 1)->first)
-            {
-                at->second += (at + 1)->second;
-                free.erase(at + 1);
-            }
-            if (at != free.begin() && (at - 1)->first + (at - 1)->second == at->first)
-            {
-                (at - 1)->second += at->second;
-                free.erase(at);
-            }
-        }
-        poolPending.resize(kept);
-        // A pool with nothing left in it goes (a scene's meshes evicted):
-        // its slot is taken again by the next new pool.
-        for (Pool &pool : pools)
-            if (pool.buffer && pool.free.size() == 1 && pool.free[0].first == 0 && pool.free[0].second == pool.capacity)
-            {
-                bool pending = false;
-                for (const PoolRange &r : poolPending)
-                    pending = pending || &pools[static_cast<size_t>(r.pool)] == &pool;
-                if (pending)
-                    continue;
-                glDeleteBuffers(1, &pool.buffer);
-                poolSourceFree(pool); // round 118
-                pool = Pool{};
-                cache.buffer = ~0u;
-            }
-    }
-
-    void Renderer::poolCompact()
-    {
-        static const bool on = !std::getenv("SOTC_GL_POOL_COMPACT") || std::atoi(std::getenv("SOTC_GL_POOL_COMPACT")) != 0;
-        if (!on || !native_renderer::tuning().glMeshPools)
-            return;
-        constexpr uint32_t kMoveBudget = 0x4000u; // vertices a frame (~0.6 MB)
-        if (poolDraining < 0)
-        {
-            // Round 112 (SOTC_GL_POOL_COMPACT_EVERY, default 300 frames; was
-            // 30): each look that picks a pool walks every kept mesh (~10 000
-            // in the shrine) and drops the pool's run copies, which the next
-            // frames copy again: the console's render thread had a 12-30 ms
-            // upload part every 30 frames. The same pools are emptied, later.
-            static const uint64_t every = ps2_diag::env("SOTC_GL_POOL_COMPACT_EVERY") ? std::max(1, std::atoi(ps2_diag::env("SOTC_GL_POOL_COMPACT_EVERY"))) : 300;
-            if (arenaFrame % every != 0u)
-                return;
-            // Each pool's live vertices (capacity less its free and let-go ranges).
-            std::vector<uint64_t> live(pools.size(), 0);
-            uint64_t freeAll = 0;
-            size_t count = 0;
-            for (size_t p = 0; p < pools.size(); ++p)
-                if (pools[p].buffer)
-                {
-                    ++count;
-                    uint64_t f = 0;
-                    for (const auto &r : pools[p].free)
-                        f += r.second;
-                    live[p] = pools[p].capacity - f;
-                    freeAll += f;
-                }
-            for (const PoolRange &r : poolPending)
-                if (r.pool >= 0 && static_cast<size_t>(r.pool) < live.size())
-                    live[static_cast<size_t>(r.pool)] -= std::min<uint64_t>(live[static_cast<size_t>(r.pool)], r.count);
-            if (count < 2u)
-                return;
-            int best = -1;
-            for (size_t p = 0; p < pools.size(); ++p)
-                if (pools[p].buffer && live[p] * 2u < pools[p].capacity && (best < 0 || live[p] < live[static_cast<size_t>(best)]) &&
-                    (pools[p].source || !runSourceOn())) // round 118: its meshes read from RAM, not GPU memory
-                    best = static_cast<int>(p);
-            if (best < 0)
-                return;
-            uint64_t freeElsewhere = freeAll;
-            for (const auto &r : pools[static_cast<size_t>(best)].free)
-                freeElsewhere -= r.second;
-            // Room for its live vertices elsewhere, with a pool's worth to spare
-            // (first fit over ranges: not every free vertex is usable).
-            if (freeElsewhere < live[static_cast<size_t>(best)] + kPoolVertices / 4u)
-                return;
-            poolDraining = best;
-        }
-        Pool &from = pools[static_cast<size_t>(poolDraining)];
-        if (!from.buffer)
-        {
-            poolDraining = -1;
-            return;
-        }
-        uint32_t moved = 0;
-        bool left = false, stuck = false;
-        constexpr size_t stride = sizeof(native_renderer::Vertex);
-        meshes.forEach([&](uint64_t, Mesh &m)
-        {
-            if (m.pool != poolDraining || m.dynamic || stuck)
-                return;
-            if (moved >= kMoveBudget)
-            {
-                left = true;
-                return;
-            }
-            int pool = -1;
-            uint32_t first = 0;
-            if (!poolAlloc(m.count, pool, first))
-            {
-                stuck = true;
-                return;
-            }
-#if defined(PS2X_NATIVE_VITA)
-            if (from.source) // round 118: from its RAM source, into the other pool and its source
-            {
-                const size_t n = static_cast<size_t>(m.count) * stride;
-                const uint8_t *src = from.source + static_cast<size_t>(m.first) * stride;
-                std::memcpy(pools[static_cast<size_t>(pool)].mapped + static_cast<size_t>(first) * stride, src, n);
-                if (uint8_t *dstSource = pools[static_cast<size_t>(pool)].source)
-                    std::memcpy(dstSource + static_cast<size_t>(first) * stride, src, n);
-                ++ramCopies118;
-            }
-            else
-                poolCopy(pools[static_cast<size_t>(pool)].mapped + static_cast<size_t>(first) * stride, from.mapped + static_cast<size_t>(m.first) * stride,
-                         static_cast<size_t>(m.count) * stride); // (round 112: DMA)
-            h112.compactBytes += static_cast<size_t>(m.count) * stride;
-#else
-            glBindBuffer(GL_COPY_READ_BUFFER, from.buffer);
-            glBindBuffer(GL_COPY_WRITE_BUFFER, pools[static_cast<size_t>(pool)].buffer);
-            glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, static_cast<GLintptr>(m.first) * stride, static_cast<GLintptr>(first) * stride,
-                                static_cast<GLsizeiptr>(m.count) * stride);
-#endif
-            poolFree(poolDraining, m.first, m.count); // (the GPU may still read it: let go after kPoolReuseFrames)
-            m.pool = pool;
-            m.first = first;
-            moved += m.count;
-        });
-        if (moved)
-            cache.buffer = ~0u;
-        poolMoved += moved;
-        if (stuck)
-        {
-            poolDraining = -1; // no room elsewhere after all: left as it is
-            return;
-        }
-        if (left)
-            return;
-        // Its meshes are out: its run copies go too (made again when drawn).
-        runs.forEach([&](uint64_t, RunCopy &r)
-        {
-            if (r.pool != poolDraining)
-                return;
-            poolFree(r.pool, r.first, r.count);
-            runVertices -= r.count;
-            r.pool = -1;
-            r.frames = 0;
-            ++h118.lostCompact;
-        });
-        ++poolsEmptied;
-        poolDraining = -1; // poolRelease lets it go once its ranges are back
     }
 
     void Renderer::uploadSkinned(uint64_t id, const native_renderer::SkinVertex *vertices, uint32_t count, const uint32_t *indices, uint32_t indexCount)
@@ -4550,11 +4110,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
         mesh.minAlpha = count ? minAlpha : 0;
         mesh.maxAlpha = count ? maxAlpha : 0xFF;
-        if (mesh.pool >= 0)
-        {
-            poolFree(mesh.pool, mesh.first, mesh.count);
-            mesh.pool = -1;
-        }
         if (!mesh.buffer)
             glGenBuffers(1, &mesh.buffer);
         if (!mesh.indexBuffer)
@@ -4646,13 +4201,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             base = reinterpret_cast<const float *>(arena.data());
             avail = arena.size();
         }
-#if defined(PS2X_NATIVE_VITA)
-        else if (m.pool >= 0 && pools[static_cast<size_t>(m.pool)].mapped)
-        {
-            base = reinterpret_cast<const float *>(pools[static_cast<size_t>(m.pool)].mapped) + static_cast<size_t>(m.first) * stride;
-            avail = m.count;
-        }
-#endif
         else
         {
             auto p = px98.pos.find(meshId);
@@ -5072,26 +4620,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             glDeleteTextures(static_cast<GLsizei>(deadTextures.size()), deadTextures.data());
         deadBuffers.clear();
         deadTextures.clear();
-        const uint64_t t1 = h112.log ? native_renderer::nowUs() : 0u;
-        poolRelease();
-        const uint64_t t2 = h112.log ? native_renderer::nowUs() : 0u;
-        poolCompact();
         if (h112.log) // round 112: applyUploads by part
-        {
-            const uint64_t t3 = native_renderer::nowUs();
-            h112.delUs += t1 - t0;
-            h112.relUs += t2 - t1;
-            h112.compactUs += t3 - t2;
-        }
+            h112.delUs += native_renderer::nowUs() - t0;
         applyUploadList(uploads);
         for (const FrameMesh &f : frameMeshes)
         {
             Mesh &mesh = meshes[f.id];
-            if (mesh.pool >= 0)
-            {
-                poolFree(mesh.pool, mesh.first, mesh.count);
-                mesh.pool = -1;
-            }
             mesh.minAlpha = 0;
             mesh.maxAlpha = 0xFF;
             mesh.box = false;
@@ -5705,23 +5239,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             drawStats.draws += n;
             if (++drawStats.frames % 300u == 0u)
             {
-                uint64_t free = 0;
-                for (const Pool &pool : pools)
-                    for (const auto &range : pool.free)
-                        free += range.second;
-                for (const PoolRange &r : poolPending)
-                    free += r.count;
-                unsigned live = 0;
-                for (const Pool &pool : pools)
-                    live += pool.buffer ? 1u : 0u;
-                std::fprintf(stderr, "[gl:pools] %u pools of %u vertices: %.1f%% free; meshes %u (%.1f MB)\n", live, kPoolVertices,
-                             live ? 100.0 * free / (live * double(kPoolVertices)) : 0.0, static_cast<unsigned>(meshes.size()), meshBytes / 1048576.0);
                 const double f = 300.0;
-                std::fprintf(stderr, "[gl:draws] per frame: draws %.0f, GL draw calls %.0f (all passes), merged away %.0f in %.0f ranges + %.0f run copies, "
-                                     "no-discard %.0f, discard %.0f (%.0f writing depth), soft cut %.0f, vertex buffer switches %.0f | pools %u, run copies %u (%.0f KB)\n",
+                std::fprintf(stderr, "[gl:draws] per frame: draws %.0f, GL draw calls %.0f (all passes), merged away %.0f in %.0f ranges + %.0f joined, "
+                                     "no-discard %.0f, discard %.0f (%.0f writing depth), soft cut %.0f, vertex buffer switches %.0f\n",
                              drawStats.draws / f, drawStats.calls / f, drawStats.merged / f, drawStats.ranges / f, drawStats.indexed / f,
-                             drawStats.noDiscard / f, drawStats.cut / f, drawStats.cutDepth / f, drawStats.soft / f, drawStats.bufferSwitches / f, static_cast<unsigned>(pools.size()), static_cast<unsigned>(runs.size()),
-                             runVertices * sizeof(native_renderer::Vertex) / 1024.0);
+                             drawStats.noDiscard / f, drawStats.cut / f, drawStats.cutDepth / f, drawStats.soft / f, drawStats.bufferSwitches / f);
                 std::fprintf(stderr, "[gl:cut] per frame: vertices through discard %.0f, soft cut %.0f, no cut %.0f, the full program %.0f | the full program's calls by textured 0-5: %.0f %.0f %.0f %.0f %.0f %.0f | depth-writing discards: alpha test %.0f, layer 1's near plane %.0f, least alpha not known: frame mesh %.0f, fresnel %.0f, other %.0f; under 0.03 %.0f | layer 1's near plane: %.0f draws, %.0f wholly past it\n",
                              drawStats.vertsCut / f, drawStats.vertsSoft / f, drawStats.vertsPlain / f, drawStats.vertsMain / f, drawStats.mainKind[0] / f,
                              drawStats.mainKind[1] / f, drawStats.mainKind[2] / f, drawStats.mainKind[3] / f, drawStats.mainKind[4] / f, drawStats.mainKind[5] / f,
@@ -5733,9 +5255,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
         if (!native_renderer::tuning().glMergeDraws)
             return;
-        // SOTC_GL_MERGE_MODE (debugging): bit 0 meshes side by side, bit 1 run copies, bit 2 the frame's own meshes.
-        static const int mode = std::getenv("SOTC_GL_MERGE_MODE") ? std::atoi(std::getenv("SOTC_GL_MERGE_MODE")) : 7;
-        auto plainMesh = [](const Mesh *m) { return m && !m->skinned && !m->indexed && ((m->dynamic && (mode & 4)) || m->pool >= 0); };
+        auto plainMesh = [](const Mesh *m) { return m && !m->skinned && !m->indexed && m->dynamic; }; // (the frame's own)
         for (size_t k = 0; k < n;)
         {
             const Draw &lead = drawAt(k);
@@ -5746,12 +5266,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 while (end < n)
                 {
                     const Mesh *o = plan[end].mesh;
-                    // One range: the frame's own meshes together, the kept ones
-                    // together; at most what vitaGL's glDrawArrays takes (0xC000).
+                    // One range: the frame's own meshes; at most what vitaGL's glDrawArrays takes (0xC000).
                     // Round 116: a member after another of its record merges
                     // as that one did (the same state and matrix bit for bit);
                     // the record's first comparison is made in full.
-                    if (!plainMesh(o) || o->dynamic != m->dynamic || total + o->count > 0xC000u || plan[end].tex != plan[k].tex ||
+                    if (!plainMesh(o) || total + o->count > 0xC000u || plan[end].tex != plan[k].tex ||
                         !((end - 1u > k && recAt(end) == recAt(end - 1u)) || sameDraw(lead, drawAt(end))))
                         break;
                     total += o->count;
@@ -5803,45 +5322,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 Planned &p = plan[k];
                 bool contiguous = true;
                 uint32_t next = m->first;
-                uint64_t key = 0x9E3779B97F4A7C15ull;
                 for (size_t j = k; j < end; ++j)
                 {
                     const Mesh *o = plan[j].mesh;
-                    contiguous = contiguous && o->first == next && o->pool == m->pool;
+                    contiguous = contiguous && o->first == next;
                     next = o->first + o->count;
                     p.minAlpha = std::min(p.minAlpha, plan[j].minAlpha);
                     p.maxAlpha = std::max(p.maxAlpha, plan[j].maxAlpha);
                     p.minW = std::min(p.minW, plan[j].minW); // (-1 if any is not known)
                     p.maxW = (p.maxW < 0.0f || plan[j].maxW < 0.0f) ? -1.0f : std::max(p.maxW, plan[j].maxW); // (round 98)
-                    key = (key ^ meshAt(j)) * 0xff51afd7ed558ccdull;
-                    key ^= key >> 29;
                 }
                 if (!contiguous)
                 {
-                    // Kept meshes apart: drawn from a copy of the run.
-                    RunCopy *copy = nullptr;
-                    if (!m->dynamic && (mode & 2))
-                    {
-                        copy = &runs[key];
-                        if (copy->used != arenaFrame) // (the same run twice in a frame counts once)
-                            copy->frames = copy->used + 1u == arenaFrame ? copy->frames + 1u : 1u;
-                        copy->used = arenaFrame;
-                        // SOTC_GL_RUN_FRAMES=<n>: frames in a row before the copy (kRunFrames).
-                        static const uint32_t runFrames = std::getenv("SOTC_GL_RUN_FRAMES") ? std::max(1, std::atoi(std::getenv("SOTC_GL_RUN_FRAMES"))) : kRunFrames;
-                        if (copy->pool < 0 && copy->frames >= runFrames && !copyRun(k, end, total, *copy))
-                            copy->frames = 0; // no room: tried again later
-                    }
-                    if (!copy || copy->pool < 0 || copy->count != total)
-                    {
-                        k = end; // drawn one by one
-                        continue;
-                    }
-                    p.runPool = copy->pool;
-                    p.runFirst = copy->first;
-                }
-                else if (!(mode & 1))
-                {
-                    k = end;
+                    k = end; // drawn one by one
                     continue;
                 }
                 p.mergedCount = total;
@@ -5950,276 +5443,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     }
 
     // A run's kept meshes copied side by side into a pool range of its own.
-    void Renderer::poolCopy(uint8_t *dst, const uint8_t *src, size_t bytes)
-    {
-        // Round 118: only when the RAM sources are off (SOTC_RUNSRC118=0):
-        // this reads the pools' GPU memory. Counted, and in Vita3K (which
-        // reads it at host speed) SOTC_GPUREAD118_US_PER_MB /
-        // SOTC_GPUREAD118_US_PER_CALL wait as the console would.
-        static const uint64_t usPerMB = ps2_diag::env("SOTC_GPUREAD118_US_PER_MB") ? std::strtoull(ps2_diag::env("SOTC_GPUREAD118_US_PER_MB"), nullptr, 10) : 0u;
-        static const uint64_t usPerCall = ps2_diag::env("SOTC_GPUREAD118_US_PER_CALL") ? std::strtoull(ps2_diag::env("SOTC_GPUREAD118_US_PER_CALL"), nullptr, 10) : 0u;
-        const uint64_t start = native_renderer::nowUs();
-        h118.gpuReadBytes += bytes;
-        poolCopyRaw(dst, src, bytes);
-        if (usPerMB || usPerCall)
-        {
-            const uint64_t until = start + usPerCall + bytes * usPerMB / 1048576u;
-            while (native_renderer::nowUs() < until)
-            {
-            }
-        }
-        h118.gpuReadUs += native_renderer::nowUs() - start;
-    }
-    void Renderer::poolCopyRaw(uint8_t *dst, const uint8_t *src, size_t bytes)
-    {
-#if defined(PS2X_NATIVE_VITA)
-        static const bool dma = !std::getenv("SOTC_RUNDMA112") || std::atoi(std::getenv("SOTC_RUNDMA112")) != 0;
-        if (dma && bytes && reinterpret_cast<uintptr_t>(dst) < 0x81000000u && reinterpret_cast<uintptr_t>(src) < 0x81000000u &&
-            sceDmacMemcpy(dst, src, static_cast<SceSize>(bytes)) >= 0)
-        {
-            ++h112.dmaCalls;
-            return;
-        }
-#endif
-        ++h112.cpuCalls;
-        std::memcpy(dst, src, bytes);
-    }
-
-    // Round 118: the pools' RAM sources (Pool::source). A memory block of
-    // main RAM (cached) per pool, outside the newlib heap (whose use drives
-    // the eviction's pressure rules); SOTC_RUNSRC118=0: none, round 112's
-    // copies from GPU memory. SOTC_RUNSRC118_MB (default 64): at most that
-    // much in sources; past it new pools have none (their meshes' runs are
-    // drawn one by one).
-    bool Renderer::runSourceOn()
-    {
-#if defined(PS2X_NATIVE_VITA)
-        static const bool on = !std::getenv("SOTC_RUNSRC118") || std::atoi(std::getenv("SOTC_RUNSRC118")) != 0;
-        return on;
-#else
-        return false; // (the Mac copies between buffers on the GPU)
-#endif
-    }
-    void Renderer::poolSourceMake(Pool &p)
-    {
-        p.source = nullptr;
-        p.sourceBlock = -1;
-        if (!runSourceOn())
-            return;
-#if defined(PS2X_NATIVE_VITA)
-        static const uint64_t limit = static_cast<uint64_t>(std::getenv("SOTC_RUNSRC118_MB") ? std::max(0, std::atoi(std::getenv("SOTC_RUNSRC118_MB"))) : 64) << 20;
-        const size_t bytes = poolSourceSize(p);
-        if (!sourceSpares.empty()) // a pool let go left its block (a new one costs a kernel call and its pages)
-        {
-            p.sourceBlock = sourceSpares.back().first;
-            p.source = sourceSpares.back().second;
-            sourceSpares.pop_back();
-            return;
-        }
-        if (sourceBytes + bytes > limit)
-        {
-            ++h118.sourceFails;
-            return;
-        }
-        const SceUID block = sceKernelAllocMemBlock("sotc_poolsrc", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, bytes, nullptr);
-        void *base = nullptr;
-        if (block < 0 || sceKernelGetMemBlockBase(block, &base) < 0 || !base)
-        {
-            if (block >= 0)
-                sceKernelFreeMemBlock(block);
-            ++h118.sourceFails;
-            return;
-        }
-        p.source = static_cast<uint8_t *>(base);
-        p.sourceBlock = block;
-        sourceBytes += bytes;
-        ++h118.sourceBlocks;
-#endif
-    }
-    void Renderer::poolSourceFree(Pool &p)
-    {
-#if defined(PS2X_NATIVE_VITA)
-        if (p.sourceBlock >= 0)
-        {
-            if (sourceSpares.size() < 4u) // kept for the next pool (at most 4 spare)
-                sourceSpares.push_back({p.sourceBlock, p.source});
-            else
-            {
-                sceKernelFreeMemBlock(p.sourceBlock);
-                sourceBytes -= poolSourceSize(p);
-            }
-        }
-#endif
-        p.source = nullptr;
-        p.sourceBlock = -1;
-    }
-
-    bool Renderer::copyRun(size_t from, size_t to, uint32_t total, RunCopy &copy)
-    {
-        const uint64_t start = h112.log ? native_renderer::nowUs() : 0u;
-        const bool made = copyRunBody(from, to, total, copy);
-        if (h112.log)
-            h118.copyUs += native_renderer::nowUs() - start;
-        if (made)
-        {
-            if (copy.made)
-            {
-                ++h118.remade;
-                h118.remadeSoon += copy.madeAt + 60u > arenaFrame ? 1u : 0u;
-            }
-            else
-                ++h118.fresh;
-            ++copy.made;
-            copy.madeAt = arenaFrame;
-        }
-        return made;
-    }
-
-    bool Renderer::copyRunBody(size_t from, size_t to, uint32_t total, RunCopy &copy)
-    {
-        // Round 118: every member's pool has its RAM source (else the run is
-        // drawn one by one: nothing is read from GPU memory).
-        const bool fromSource = runSourceOn();
-        if (fromSource)
-            for (size_t j = from; j < to; ++j)
-                if (!pools[static_cast<size_t>(plan[j].mesh->pool)].source)
-                {
-                    ++h118.noSource;
-                    return false;
-                }
-        // Round 112 (SOTC_RUNCOPY112_KB, default 1024; 0: no limit): the
-        // copies one frame makes, at most this much; the runs past it are
-        // drawn one by one this frame (the same vertices in the same order,
-        // as when the copies' budget has no room) and copied in the next
-        // frames, so a camera turn that brings hundreds of new runs spreads
-        // the copying instead of stalling one frame.
-        static const uint64_t frameLimit = static_cast<uint64_t>(std::getenv("SOTC_RUNCOPY112_KB") ? std::max(0, std::atoi(std::getenv("SOTC_RUNCOPY112_KB"))) : 1024) * 1024u;
-        const uint64_t bytes = static_cast<uint64_t>(total) * sizeof(native_renderer::Vertex);
-        if (frameLimit && frameCopyBytes && frameCopyBytes + bytes > frameLimit)
-        {
-            ++h112.deferred;
-            return false;
-        }
-        frameCopyBytes += bytes;
-        // Round 118 (SOTC_RUNBUDGET118_KB): the copies' budget (default
-        // 0x30000 vertices, ~6.75 MB of GPU memory).
-        static const uint64_t envBudget = std::getenv("SOTC_RUNBUDGET118_KB")
-                                              ? static_cast<uint64_t>(std::max(256, std::atoi(std::getenv("SOTC_RUNBUDGET118_KB")))) * 1024u / sizeof(native_renderer::Vertex)
-                                              : kRunBudget0;
-        runBudget = envBudget;
-        const uint64_t kRunBudget = runBudget;
-        if (runVertices + total > kRunBudget)
-        {
-            // Round 36: one scan a frame at most. Each copy past the budget
-            // scanned and sorted every copy (and every run that found no room
-            // scanned again, every frame): a camera turn bringing a few
-            // hundred new runs made it quadratic on the render thread (the
-            // console's 110-170 ms render frames with few uploads are a
-            // suspect). Now a scan frees down to 7/8 of the budget, and a
-            // frame whose scan found nothing old enough does not scan again.
-            if (runScanFrame == arenaFrame)
-                return false;
-            runScanFrame = arenaFrame;
-            ++stats.runScans;
-            const uint64_t goal = std::min<uint64_t>(kRunBudget - kRunBudget / 8u, kRunBudget - std::min<uint64_t>(total, kRunBudget));
-            // Room made from the copies drawn longest ago (not this frame's
-            // or the last one's: the GPU may still read them).
-            std::vector<std::pair<uint64_t, uint64_t>> old; // (used, key)
-            runs.forEach([&](uint64_t key, const RunCopy &r)
-            {
-                if (r.pool >= 0 && r.used + 2u < arenaFrame)
-                    old.push_back({r.used, key});
-            });
-            std::sort(old.begin(), old.end());
-            for (const auto &[used, key] : old)
-            {
-                if (runVertices <= goal)
-                    break;
-                RunCopy *r = runs.find(key);
-                poolFree(r->pool, r->first, r->count);
-                runVertices -= r->count;
-                r->pool = -1;
-                r->frames = 0;
-                ++h118.lostBudget;
-            }
-            if (runVertices + total > kRunBudget)
-                return false;
-            runScanFrame = 0; // room made: later copies this frame may use it without a scan
-        }
-        int pool = -1;
-        uint32_t first = 0;
-        if (!poolAlloc(total, pool, first))
-            return false;
-        constexpr size_t stride = sizeof(native_renderer::Vertex);
-#if !defined(PS2X_NATIVE_VITA)
-        glBindBuffer(GL_COPY_WRITE_BUFFER, pools[static_cast<size_t>(pool)].buffer);
-#endif
-        uint32_t at = first;
-#if defined(PS2X_NATIVE_VITA)
-        // Round 112: meshes lying one after the other in the same pool go in
-        // one copy (a run's meshes were mostly uploaded together). Round 118:
-        // from the pools' RAM sources (cached reads, uncached writes only).
-        const uint64_t copyStart = h112.log ? native_renderer::nowUs() : 0u;
-        int spanPool = -1;
-        uint32_t spanFirst = 0, spanCount = 0, spanAt = first;
-        uint8_t *const dstBase = pools[static_cast<size_t>(pool)].mapped;
-        auto flush = [&]
-        {
-            if (!spanCount)
-                return;
-            const Pool &src = pools[static_cast<size_t>(spanPool)];
-            uint8_t *dst = dstBase + static_cast<size_t>(spanAt) * stride;
-            const size_t n = static_cast<size_t>(spanCount) * stride;
-            if (fromSource)
-            {
-                std::memcpy(dst, src.source + static_cast<size_t>(spanFirst) * stride, n);
-                ++ramCopies118;
-            }
-            else
-                poolCopy(dst, src.mapped + static_cast<size_t>(spanFirst) * stride, n);
-        };
-        for (size_t j = from; j < to; ++j)
-        {
-            const Mesh *o = plan[j].mesh;
-            if (spanCount && o->pool == spanPool && o->first == spanFirst + spanCount)
-                spanCount += o->count;
-            else
-            {
-                flush();
-                spanPool = o->pool;
-                spanFirst = o->first;
-                spanCount = o->count;
-                spanAt = at;
-            }
-            at += o->count;
-        }
-        flush();
-        if (h112.log)
-        {
-            h112.copyUs += native_renderer::nowUs() - copyStart;
-            h112.copyBytes += static_cast<uint64_t>(total) * stride;
-            ++h112.copies;
-        }
-#else
-        for (size_t j = from; j < to; ++j)
-        {
-            const Mesh *o = plan[j].mesh;
-            const Pool &src = pools[static_cast<size_t>(o->pool)];
-            glBindBuffer(GL_COPY_READ_BUFFER, src.buffer);
-            glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, static_cast<GLintptr>(o->first) * stride, static_cast<GLintptr>(at) * stride,
-                                static_cast<GLsizeiptr>(o->count) * stride);
-            at += o->count;
-        }
-#endif
-        copy.pool = pool;
-        copy.first = first;
-        copy.count = total;
-        copy.used = arenaFrame;
-        runVertices += total;
-        ++stats.runCopies;
-        return true;
-    }
-
     // Round 45: the frame's GXM scenes, binds and depth traffic, a [gl:scenes]
     // line every 300 frames (the console's log; elsewhere SOTC_GL_SCENE_LOG=1).
     // Round 86: the host's present of the picture render kept (the swap:
@@ -6839,12 +6062,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // to glDrawArrays (vitaGL keeps a pointer offset in GXM's 16-bit
                 // attribute offset: past 64 KB it read garbage).
                 const size_t base = 0u;
-                // A merged run whose meshes lie apart is drawn from its copy (runs).
-                const bool runCopy = planned.run > 1 && planned.runPool >= 0 && mesh.shapePool < 0;
-                const GLint firstVertex = runCopy ? static_cast<GLint>(planned.runFirst) : (mesh.dynamic || mesh.pool >= 0 ? static_cast<GLint>(mesh.first) : 0);
+                const GLint firstVertex = mesh.dynamic ? static_cast<GLint>(mesh.first) : 0;
                 const GLuint vertexBuffer = mesh.shapePool >= 0 ? shapePools[static_cast<size_t>(mesh.shapePool)].vertexBuffer
-                                          : runCopy ? pools[static_cast<size_t>(planned.runPool)].buffer
-                                                    : (mesh.dynamic ? arenaBuffers[arenaIndex] : (mesh.pool >= 0 ? pools[static_cast<size_t>(mesh.pool)].buffer : mesh.buffer));
+                                                                : (mesh.dynamic ? arenaBuffers[arenaIndex] : mesh.buffer);
                 if (vertexBuffer != cache.buffer) // the frame's dynamic meshes share one buffer, the kept ones a few: set once
                 {
                     cache.buffer = vertexBuffer;
@@ -7323,7 +6543,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         loggedFrame = arenaFrame;
                         std::fprintf(stderr, "[gl:dyn] frame %llu tint #%u %06x: order %u screen %d blend %d tex %llx count %u textured %d mesh %016llx indexed %d pool %d overlay %d alphaTest %x opacity %.3f\n",
                                      (unsigned long long)arenaFrame, tintIndex, c, d.state.order, d.state.screen ? 1 : 0, static_cast<int>(d.state.blend),
-                                     (unsigned long long)d.state.texture, mesh.count, textured, (unsigned long long)dMesh, mesh.indexed ? 1 : 0, mesh.pool,
+                                     (unsigned long long)d.state.texture, mesh.count, textured, (unsigned long long)dMesh, mesh.indexed ? 1 : 0, mesh.shapePool,
                                      d.state.overlay ? 1 : 0, d.state.alphaTest, d.state.opacity);
                     }
                     ++tintIndex;
@@ -7461,7 +6681,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (planned.run > 1)
                 {
                     drawStats.merged += planned.run - 1u;
-                    ++(planned.runPool >= 0 ? drawStats.indexed : drawStats.ranges);
+                    ++(planned.shapeRun == 2 ? drawStats.indexed : drawStats.ranges);
                     drawRun(planned, mesh, firstVertex);
                 }
                 else
@@ -9666,8 +8886,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 c.renderPassUs += r->stats.passUs;
                 c.renderCallUs += r->stats.callUs;
                 c.renderCalls += static_cast<uint32_t>(r->stats.calls);
-                c.renderRunCopies += r->stats.runCopies;
-                c.renderRunScans += r->stats.runScans;
                 c.targets += r->stats.targets;
                 c.scenes += r->stats.scenes;
                 c.depthKB += r->stats.depthKB;
@@ -9953,7 +9171,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         struct MemWalk
         {
             uint32_t kept = 0, pools = 0;
-            uint64_t recentBytes = 0, poolFree = 0, poolLargest = 0, poolPending = 0;
+            uint64_t recentBytes = 0, poolFree = 0, poolPending = 0;
         };
         MemSnap m_z4Ask; // under m_mutex: the snapshot handed to the render thread (asked: a line wanted)
         MemSnap memSnap()
@@ -9996,22 +9214,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
             });
             r->textures.forEach([&](uint64_t, const Texture &t) { W.recentBytes += t.used >= recent ? t.bytes : 0u; });
-            // Round 34: the mesh pools themselves (each 2.3 MB of vitaGL
-            // memory however little of it the meshes use; a pool goes only
-            // when empty): their number, size, room free, largest free range,
-            // ranges let go but not yet reusable; and the merged runs' copies.
-            for (const Renderer::Pool &pool : r->pools)
-                if (pool.buffer)
+            // Round WV1: the shapes' pools (2.7 MB of GPU memory each): how many, their free room, what is let go but still read.
+            for (const Renderer::ShapePool &pool : r->shapePools)
+                if (pool.vertexBuffer)
                 {
                     ++W.pools;
-                    for (const auto &f : pool.free)
-                    {
-                        W.poolFree += f.second;
-                        W.poolLargest = std::max<uint64_t>(W.poolLargest, f.second);
-                    }
+                    for (const auto &f : pool.vertexFree)
+                        W.poolFree += static_cast<uint64_t>(f.second) * sizeof(native_renderer::Vertex);
                 }
-            for (const Renderer::PoolRange &pr : r->poolPending)
-                W.poolPending += pr.count;
+            for (const Renderer::ShapeRange &g : r->shapePending)
+                W.poolPending += static_cast<uint64_t>(g.vertexCount) * sizeof(native_renderer::Vertex);
             return W;
         }
         void memPrint(const MemSnap &S, const MemWalk &W)
@@ -10024,14 +9236,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                          "[gl:mem] t=%.0f heap %.1f MB | textures %u %.1f MB (in heap %.1f) | meshes %u %.1f MB (skinned %.1f) | drawn in 120 frames %.1f MB, budget %.0f MB | "
                          "uploads peak %.1f MB a frame, flushes %u | arenas %.1f MB, draw lists %.1f MB | hooks' skinned packets %.1f MB | "
                          "evicted aged %u, budget %u (%.1f MB), pressure %u (%.1f MB), kept in pools %u | skipped %u | "
-                         "mesh pools %u (%.1f MB, free %.1f MB, largest free %.0f KB, let go %.1f MB; emptied %llu, %.1f MB moved), run copies %.1f MB | "
+                         "shapes %.1f MB in %u pools (%.1f MB, free %.1f MB, let go %.1f MB), waiting %u packages | "
                          "vgl pools free %.1f MB, low-room passes %llu\n",
                          (native_renderer::nowUs() - m_startUs) / 1e6, S.heap / MB, static_cast<unsigned>(r->textures.size()), r->textureBytes / MB,
                          r->textureHeapBytes / MB, W.kept, r->meshBytes / MB, r->skinnedBytes / MB, W.recentBytes / MB, S.cacheBudget == ~0ull ? 0.0 : S.cacheBudget / MB,
                          S.uploadPeak / MB, S.flushes, arenas / MB, lists / MB, S.skinnedPackets / MB, S.evictedAged, S.evictedBudget,
-                         S.evictedBudgetBytes / MB, S.evictedPressure, S.evictedPressureBytes / MB, S.pressureSpared, S.skipped, W.pools,
-                         W.pools * static_cast<double>(Renderer::kPoolVertices) * vb / MB, W.poolFree * vb / MB, W.poolLargest * vb / 1024.0, W.poolPending * vb / MB,
-                         static_cast<unsigned long long>(r->poolsEmptied), r->poolMoved * vb / MB, r->runVertices * vb / MB, S.vglPoolFree / MB,
+                         S.evictedBudgetBytes / MB, S.evictedPressure, S.evictedPressureBytes / MB, S.pressureSpared, S.skipped, r->shapeBytes / MB, W.pools,
+                         W.pools * (static_cast<double>(Renderer::kPoolVertices) * vb + Renderer::kShapeIndices * 2.0) / MB, W.poolFree / MB, W.poolPending / MB,
+                         static_cast<unsigned>(r->shapeOrder.size()), S.vglPoolFree / MB,
                          static_cast<unsigned long long>(S.poolLowPasses));
 #if defined(PS2X_NATIVE_VITA)
             {
@@ -10335,8 +9547,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         r->deadBuffers.push_back(m->buffer);
                     if (m->indexBuffer)
                         r->deadBuffers.push_back(m->indexBuffer);
-                    if (m->pool >= 0)
-                        r->deadRanges.push_back({m->pool, m->first, m->count, 0});
                     r->forget(*m);
                     r->meshes.erase(c.id);
                     m_knownMeshes.erase(c.id);
