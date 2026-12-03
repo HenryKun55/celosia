@@ -17,6 +17,7 @@
 #include "runtime/ps2_stats.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -351,5 +352,38 @@ namespace lift_d1
         const uint32_t out = GPR_U32(ctx, 4), old = GPR_U32(ctx, 5), ra = GPR_U32(ctx, 31);
         stage_manager::wantedSubcells(rdram, ctx, runtime, out, old);
         ctx->pc = ra;
+    }
+    // SeamlessStageLoadComplete (0x135b578): 1 when no ground cell is still being loaded. Each cell (24 bytes) has two pieces;
+    // a piece's state is the low 4 bits of its word, and the game counts the states 1, 2 and 4 as loading.
+    void SeamlessStageLoadComplete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
+    {
+        constexpr uint32_t kGround = 0x01465E80u;
+        struct Ground
+        {
+            uint32_t unused0[2];
+            uint32_t cells;
+            uint32_t unused1[15];
+            int32_t columns, rows;
+        };
+        static_assert(offsetof(Ground, columns) == 0x48);
+        struct Cell
+        {
+            uint32_t unused0[2];
+            uint32_t piece[2];
+            uint32_t unused1[2];
+        };
+        static_assert(sizeof(Cell) == 24);
+        const Ground &ground = *reinterpret_cast<const Ground *>(rdram + kGround);
+        bool done = true;
+        if (ground.cells && ground.rows > 0 && ground.columns > 0)
+        {
+            const Cell *cell = reinterpret_cast<const Cell *>(rdram + (ground.cells & 0x1FFFFFCu));
+            const auto loading = [](uint32_t piece)
+            { return ((0x16u >> (piece & 15u)) & 1u) != 0u; }; // states 1, 2, 4
+            for (const Cell *end = cell + static_cast<size_t>(ground.rows) * static_cast<size_t>(ground.columns); cell != end && done; ++cell)
+                done = !loading(cell->piece[0]) && !loading(cell->piece[1]);
+        }
+        Ps2SetGpr64(ctx, 2, done ? 1u : 0u);
+        ctx->pc = GPR_U32(ctx, 31);
     }
 }
