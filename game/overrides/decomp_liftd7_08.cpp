@@ -1508,7 +1508,7 @@ void optionMenuParamSetLoadData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
         (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::setSoundMode, 0x13AC324u, 0x13AC31Cu, IndirectCall, "JALR")) { return; }
+        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, setSoundMode_0x1cb430, 0x13AC324u, 0x13AC31Cu, IndirectCall, "JALR")) { return; }
     }
     s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
     {

@@ -128,6 +128,19 @@ for p in texts:
         t = re.sub(r'(?:::)?lift_d1::(%s)\b(?!_0x)' % alt, sym, t)
     texts[p] = t
 
+# Round N4's native entries (static helpers NAME_n4 beside the lifted code) of the dropped, and their lost comment lines
+for p in LIFT:
+    t = texts[p]
+    while True:
+        dead_n4 = [m for m in re.finditer(r'^static inline [^\n]*?\b(\w+)_n4\([^\n]*\)\n\{\n.*?\n\}\n', t, flags=re.M | re.S) if m.group(1) in drop and len(re.findall(r'\b%s_n4\(' % m.group(1), t)) == 1]
+        if not dead_n4:
+            break
+        for m in reversed(dead_n4):
+            t = t[:m.start()] + t[m.end():]
+            count['n4'] = count.get('n4', 0) + 1
+    t = re.sub(r'^// (\w+): native entry \(0x([0-9a-f]+)\)\n(?!static inline [^\n]*\b\1_n4)', lambda m: '' if int(m.group(2), 16) in addr_names else m.group(0), t, flags=re.M)
+    texts[p] = t
+
 # The retired bodies' thunks whose native is gone (a thunk and its table line carry the same name)
 stubs_p = OVR + '/z2_stubs.inc'
 orig[stubs_p] = open(stubs_p).read()

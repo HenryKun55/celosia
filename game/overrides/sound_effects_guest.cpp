@@ -1,8 +1,9 @@
 // The sound effects' boundary with the old game (round PS1; sound_effects.h, old_call.h): the calls that play, stop and set
 // an effect, the frame's turn (the main loop's, kernel_sub_001C7AE0), and what the players ask: the camera, the place they
-// follow, the distance table, the sample banks (opened by the sheet loader, still the old code) and the SG2 sequencer.
+// follow, the distance table, the sample banks (opened by the sheet loader, still the old code).
 // In the old RAM: one geometry pointer a player, where the game had its own (the players' work table, 0x50 bytes each).
 #include "sound_effects.h"
+#include "sound_notes.h"
 #include "particles_internal.h"
 
 #include "old_call.h"
@@ -16,7 +17,6 @@ namespace sound_effects
             kPlaces = 0x0121CD00u, kPlaceSize = 0x50u, kPlaceCopy = 0x011327B0u, kPlacePosition = 0x01131D80u,
             kCameraPlace = 0x01344E60u, kFogUnderWater = 0x01089968u, kNullSheet = 0x001E0ED4u,
             kDistanceSheet = 0x01539388u, kDistanceTable = 0x01169C30u,
-            kSequenceStart = 0x001D25B8u, kSequenceGoing = 0x001D2B98u, kSequenceStop = 0x001D27E8u, kSequenceSilence = 0x001D28A0u, kSequenceSet = 0x001D2C08u,
             kRows = 0x01565CD0u, kAllocate = 0x001AFFD8u, kAllocatePool = 0x001E0C88u, kBankTable = 0x0121D700u,
         };
         OldCall *cur = nullptr; // (an end callback may play: it nests)
@@ -105,7 +105,6 @@ namespace sound_effects
                 c.write(table + i * 8u, 0u), c.write(table + i * 8u + 4u, rows + i * 8u);
             c.write(kBankTable, table), c.write(kBankTable + 4u, n);
         }
-        void playersInit(OldCall &) { init(); }
         void soundTick(OldCall &c)
         {
             const Moment now(c);
@@ -142,16 +141,19 @@ namespace sound_effects
         }
         int bankOf(const Sheet &s) { return bankAt(*cur, s.row); }
         void ended(uint32_t function, uint32_t arg) { cur->call(function, {arg}); }
-        int sequenceStart(int bank, int sequence, int track)
-        {
-            return static_cast<int>(cur->call(kSequenceStart, {static_cast<uint32_t>(bank), static_cast<uint32_t>(sequence), static_cast<uint32_t>(track), 0u}));
-        }
-        bool sequenceGoing(int song) { return cur->call(kSequenceGoing, {static_cast<uint32_t>(song)}) != 0u; }
-        void sequenceStop(int song) { cur->call(kSequenceStop, {static_cast<uint32_t>(song)}); }
-        void sequenceSilence(int song) { cur->call(kSequenceSilence, {static_cast<uint32_t>(song)}); }
+        int sequenceStart(int bank, int sequence, int track) { return sound_notes::play(bank, sequence, track); }
+        bool sequenceGoing(int song) { return sound_notes::going(song); }
+        void sequenceStop(int song) { sound_notes::stop(song); }
+        void sequenceSilence(int song) { sound_notes::silence(song); }
         void sequenceSet(int song, int what, int a, int b)
         {
-            cur->call(kSequenceSet, {static_cast<uint32_t>(song), static_cast<uint32_t>(what), static_cast<uint32_t>(a), static_cast<uint32_t>(b)});
+            switch (what)
+            {
+            case 2: sound_notes::volume(song, a); break;
+            case 4: sound_notes::side(song, a); break;
+            case 0x40: sound_notes::tune(song, a); break;
+            case 0x80: sound_notes::phase(song, a, b); break;
+            }
         }
     }
 
@@ -164,7 +166,6 @@ namespace sound_effects
 }
 
 SOTC_REMADE(0x001CA800u, sndSepTickProc, oldEntry<sound_effects::soundTick>);
-SOTC_REMADE(0x001CAEB8u, sndSepInit, oldEntry<sound_effects::playersInit>);
 SOTC_REMADE(0x001CAD90u, sndSepPauseAll, oldEntry<sound_effects::pauseEverything>);
 SOTC_REMADE(0x001CADB8u, sndSepPause, oldEntry<sound_effects::pauseOne>);
 SOTC_REMADE(0x001CADD0u, sndSepCont, oldEntry<sound_effects::goOn>);
@@ -177,28 +178,3 @@ SOTC_REMADE(0x011587A8u, seSetVol, oldEntry<sound_effects::setVolumeOf>);
 SOTC_REMADE(0x011587B0u, seStop, oldEntry<sound_effects::stopOne>);
 SOTC_REMADE(0x011587C8u, seStopLoopType, oldEntry<sound_effects::stopPlace>);
 SOTC_REMADE(0x01158830u, seSopStageTypeAll, oldEntry<sound_effects::stopStage>);
-
-// The library's MIDI file player and PCM streams: set up and turned every tick, but nobody opens one. What is left is the two
-// commands the sound processor gets at the start (PCM streams: set up, stop).
-namespace sound_effects
-{
-    static void pcmInit(OldCall &c)
-    {
-        constexpr uint32_t kCommand = 0x001D2010u;
-        c.call(kCommand, {30u, 0u, 0u, 0u});
-        c.call(kCommand, {33u, 0u, 0u, 0u});
-        c.result(0);
-    }
-}
-SOTC_REMADE(0x001DC2E0u, Sg2ExPcmInit, oldEntry<sound_effects::pcmInit>);
-SOTC_REMADE(0x001DC210u, Sg2ExPcmTickProc, oldEmpty);
-SOTC_REMADE(0x001D9178u, Sg2SmfpInit, oldEmpty);
-SOTC_REMADE(0x001D84F0u, Sg2SmfpVabStopSndOff, oldEmpty);
-
-// The sequencer's table of controller messages (0x1E18E8, Sg2ModTickProc): the messages it ignores.
-SOTC_REMADE(0x001D18D8u, kernel_sub_001D18D8, oldEmpty);
-SOTC_REMADE(0x001D1F08u, kernel_sub_001D1F08, oldEmpty);
-SOTC_REMADE(0x001D1F10u, kernel_sub_001D1F10, oldEmpty);
-SOTC_REMADE(0x001D1F18u, kernel_sub_001D1F18, oldEmpty);
-SOTC_REMADE(0x001D1F20u, kernel_sub_001D1F20, oldEmpty);
-SOTC_REMADE(0x001D2008u, kernel_sub_001D2008, oldEmpty);

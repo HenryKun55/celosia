@@ -14,7 +14,7 @@
 0x001cadd0 sndSepCont entry
 0x001cadf8 sndSepStopTypeAll gone
 0x001cae48 sndSepInitTickParam gone
-0x001caeb8 sndSepInit entry
+0x001caeb8 sndSepInit gone
 0x01157f98 sound3DCalc gone
 0x011583e8 sePlay3D entry
 0x011585c0 sePlayStageEnv entry

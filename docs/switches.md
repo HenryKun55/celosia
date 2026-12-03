@@ -280,7 +280,7 @@ The table below is F0's record.
 
 **Round Z1b (2026-12-01)** deleted the round-level check code: 171 names (every `*_CHECK` / `*_RAMCHECK` / `*_CHECK_*` knob but `T4_CHECK` / `T4B_CHECK`, the difftest and its knobs, `COLL63_VERIFY`, `DMA_ASYNC_DELAY_US`, `DC2_RAMAA`); their JSON entries say `deleted (round Z1b)` (docs/decomp_z1b.md).
 
-**Round PS1 (2026-12-02)** made the particles and the wind host code and deleted their old paths with their switches: BLEND123, DRAW117, LEAF117, PKT117, PTCL103, PTCL123, PTCL62, PTCL83, PTCL89, PTCL_STATS, S1PTCL, S1PTCL_LOG, S5PTCL, S5PTCL_DRAW, S5PTCL_LOG, S5PTCL_THREAD, S7WIND, S7WIND_LOG. No new switch (docs/decomp_ps1.md).
+**Round PS1 (2026-12-02)** made the particles and the wind host code and deleted their old paths with their switches: BLEND123, DRAW117, LEAF117, PKT117, PTCL103, PTCL123, PTCL62, PTCL83, PTCL89, PTCL_STATS, S1PTCL, S1PTCL_LOG, S5PTCL, S5PTCL_DRAW, S5PTCL_LOG, S5PTCL_THREAD, S7WIND, S7WIND_LOG; the sound library (SG2) became host code over round N2's native driver: N2SLOT, N2SND_LOG, LOG_SG2 went, N2SND is only the mixer's now. No new switch (docs/decomp_ps1.md).
 
 **Round Z3a (2026-12-01)** deleted the opt-in rounds that never ran by default, with their code: 108 names (the switches A12TYPED / A13TYPED / A14TYPED, B1SOUND .. B10SWITCH, C1KEYS, C1RIG, CHARLOD78, DC2CHARA, OBJ96, P1CHARA, P2PTCL, P3PAR, P4MOVE, PTCL79, R1CHAR, A15_LOADCENTER and every knob / log of theirs, SOTC_PTCL83_FAR, SOTC_CK_EVERY; SOTC_T1LOOP and SOTC_T1_HANGDIAG, not in the JSON); their rows left the tables above, their JSON entries say `deleted (round Z3a)` (docs/decomp_z3a.md). With them gone the switch table has no opt-in entry left: every remaining switch is on unless `SOTC_<NAME>=0`.
 

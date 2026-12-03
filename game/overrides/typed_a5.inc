@@ -501,14 +501,6 @@ inline uint64_t iosSetBGColor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64
     return z2::iosSetBGColor(v0, a0, a1, a2, sp);
 }
 
-// Sg2VabHdClose (0x1da5f0): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2VabHdClose (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2VabHdClose(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2VabHdClose(rt, v0, a0);
-    return z2::Sg2VabHdClose(v0, a0);
-}
-
 // GAMEUTIL_get_move_radi_from_yaw1_to_yaw2_extend (0x107d2c8): typed by tools/typed_lift2.py (round A5; guest frame calls, extra outputs xo[0]=f20 xo[1]=f21 xo[2]=f22 xo[3]=f23 xo[4]=f24 xo[5]=f25 xo[6]=f26; VU0 in -, out -) // z3: the body is z2::GAMEUTIL_get_move_radi_from_yaw1_to_yaw2_extend (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF GAMEUTIL_get_move_radi_from_yaw1_to_yaw2_extend(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f20, float f21, float f22, float f23, float f24, float f25, float f26, uint64_t *xo = nullptr)
 {
@@ -2156,14 +2148,6 @@ inline uint32_t add_node_expression(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::add_node_expression(rt, a0, a1, xo);
     return z2::add_node_expression(a0, a1, xo);
-}
-
-// gamecore_sub_013AE898 (0x13ae898): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::gamecore_sub_013AE898 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t gamecore_sub_013AE898(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::gamecore_sub_013AE898(rt, a0);
-    return z2::gamecore_sub_013AE898(a0);
 }
 
 // GetWeaponRange (0x14075b8): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, jump tables 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetWeaponRange (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

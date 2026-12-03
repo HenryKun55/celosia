@@ -152,30 +152,6 @@ inline uint64_t iosGetFontIDWithSJIS(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::iosGetFontIDWithSJIS(a0);
 }
 
-// kernel_sub_001D1420 (0x1d1420): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::kernel_sub_001D1420 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t kernel_sub_001D1420(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::kernel_sub_001D1420(rt);
-    return z2::kernel_sub_001D1420();
-}
-
-// kernel_sub_001D15B8 (0x1d15b8): typed by tools/typed_lift2.py (round A2; frame leaf, frame 16 bytes, 9 slot accesses) // z3: the body is z2::kernel_sub_001D15B8 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t kernel_sub_001D15B8(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::kernel_sub_001D15B8(rt);
-    return z2::kernel_sub_001D15B8();
-}
-
-// vab_get_splitchunk (0x1da330): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::vab_get_splitchunk (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t vab_get_splitchunk(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::vab_get_splitchunk(rt, a0);
-    return z2::vab_get_splitchunk(a0);
-}
-
 // GAMEUTIL_is_yaw_pitch_get_direction (0x10817c8): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::GAMEUTIL_is_yaw_pitch_get_direction (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF GAMEUTIL_is_yaw_pitch_get_direction(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -1286,30 +1262,6 @@ inline void InitSubThread(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     if (PS2_EXPECT(g_z3Mode != 0, 0))
         return z3x::InitSubThread(rt);
     z2::InitSubThread();
-}
-
-// setSoundMode (0x1cb430): typed by tools/typed_lift2.py (round A2; frame calls, frame 16 bytes, 0 slot accesses) // z3: the body is z2::setSoundMode (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t setSoundMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::setSoundMode(rt, a0);
-    return z2::setSoundMode(a0);
-}
-
-// Sg2DmaTransStatus (0x1cc300): typed by tools/typed_lift2.py (round A2; frame calls, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2DmaTransStatus (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2DmaTransStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2DmaTransStatus(rt, a0);
-    return z2::Sg2DmaTransStatus(a0);
-}
-
-// Sg2VabBdOpen (0x1da530): typed by tools/typed_lift2.py (round A2; frame calls, frame 32 bytes, 0 slot accesses) // z3: the body is z2::Sg2VabBdOpen (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t Sg2VabBdOpen(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2VabBdOpen(rt, a0, a1);
-    return z2::Sg2VabBdOpen(a0, a1);
 }
 
 // GAMEUTIL_get_difference_value (0x1080220): typed by tools/typed_lift2.py (round A2; frame calls, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GAMEUTIL_get_difference_value (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

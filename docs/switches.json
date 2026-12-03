@@ -10099,7 +10099,7 @@
  },
  "SOTC_LOG_SG2": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_overrides.cpp"
@@ -10573,7 +10573,7 @@
  },
  "SOTC_N2SLOT": {
   "class": "A",
-  "default_now": "on",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
    "game/overrides/sound_n2.cpp"
@@ -10608,11 +10608,10 @@
  },
  "SOTC_N2SND": {
   "class": "A",
-  "default_now": "on (switch table)",
+  "default_now": "on (the mixer only)",
   "proposed_default": "on (already default; delete the =0 path later)",
   "files": [
-   "PS2Recomp/ps2xIOP/include/ps2x/iop/audio_stats.h",
-   "game/overrides/sotc_decomp.h"
+   "PS2Recomp/ps2xIOP/include/ps2x/iop/audio_stats.h"
   ],
   "round": "N2",
   "evidence": "On by default in the sotc_decomp.h switch table (off only with =0); exact per its round doc; shipped in every console package since its round.",
@@ -10622,7 +10621,8 @@
    "docs/sound_n2.md",
    "docs/decomp.md",
    "docs/rounds.json"
-  ]
+  ],
+  "ps1": "round PS1: the sound library is host code and always talks to the native driver; the name is left for the mixer's N2 paths (PS2X side)"
  },
  "SOTC_N2SND_CHECK": {
   "class": "D",
@@ -10644,7 +10644,7 @@
  },
  "SOTC_N2SND_LOG": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round PS1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sound_n2.cpp"

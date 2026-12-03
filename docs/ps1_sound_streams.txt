@@ -1,7 +1,7 @@
 # Round PS1: the streamed sound: the game's stream manager (0x011567C0-0x01157F98) and the SG2 library's stream layer above the voices'
 # commands (0x001CC838-0x001CDDE8): every function and what became of it (tools/ps1_remove.py). entry: answered by
 # sound_streams_guest.cpp; gone: no code left; keep: as it was (adpcmLoadStsFile reads a sheet's headers: it waits for the disc).
-0x001cc838 Sg2ExStAdpcmInit entry
+0x001cc838 Sg2ExStAdpcmInit gone
 0x001cc8e8 Sg2ExStAdpcmSlotReserv gone
 0x001cca08 Sg2ExStAdpcmWorkClear gone
 0x001cca50 kernel_sub_001CCA50 gone

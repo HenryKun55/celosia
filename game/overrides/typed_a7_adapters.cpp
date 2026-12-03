@@ -98,42 +98,6 @@ void gsRegBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
     ::gsRegBegin_0x1c39e8(rdram, ctx, runtime);
 }
-// all_soundpause (0x1ce1b8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void all_soundpause(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1CE1B8u, 1))
-    {
-        if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1D5F88u, lift_d1::Sg2SlotFindSlotClass) && A7_HOLDS(0x1D65F0u, lift_d1::Sg2SlotSetPause), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_29 = Ps2GprU32(ctx, 29); uint64_t a3_xo[4] = {Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7)}; A7_IN(30); const uint64_t a2_r = typed::all_soundpause(rdram, runtime, a2_4, a2_5, a2_29, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 4, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); Ps2SetGpr64(ctx, 7, a3_xo[3]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    }
-    ::all_soundpause_0x1ce1b8(rdram, ctx, runtime);
-}
-// all_soundmute (0x1ce240): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void all_soundmute(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1CE240u, 1))
-    {
-        if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1D5F88u, lift_d1::Sg2SlotFindSlotClass) && A7_HOLDS(0x1D6270u, lift_d1::Sg2SlotSetMute), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_29 = Ps2GprU32(ctx, 29); uint64_t a3_xo[4] = {Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7)}; A7_IN(31); const uint64_t a2_r = typed::all_soundmute(rdram, runtime, a2_4, a2_5, a2_29, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 4, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); Ps2SetGpr64(ctx, 7, a3_xo[3]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    }
-    ::all_soundmute_0x1ce240(rdram, ctx, runtime);
-}
-// kernel_sub_001D0DB0 (0x1d0db0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void kernel_sub_001D0DB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1D0DB0u, 1))
-    {
-        if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1D5FD8u, lift_d1::Sg2SlotFindSlotClassCh) && A7_HOLDS(0x1D68A8u, lift_d1::Sg2SlotSetLfoPitchDepth), 1)) { const uint32_t a2_29 = Ps2GprU32(ctx, 29); A7_IN(33); const uint64_t a2_r = typed::kernel_sub_001D0DB0(rdram, runtime, a2_29); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    }
-    ::kernel_sub_001D0DB0_0x1d0db0(rdram, ctx, runtime);
-}
-// kernel_sub_001D18E0 (0x1d18e0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void kernel_sub_001D18E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1D18E0u, 1))
-    {
-        if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1D5FD8u, lift_d1::Sg2SlotFindSlotClassCh) && A7_HOLDS(0x1D6548u, lift_d1::Sg2SlotSetBendValue), 1)) { const uint32_t a2_29 = Ps2GprU32(ctx, 29); A7_IN(34); const uint64_t a2_r = typed::kernel_sub_001D18E0(rdram, runtime, a2_29); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    }
-    ::kernel_sub_001D18E0_0x1d18e0(rdram, ctx, runtime);
-}
 // glScalef (0x108eec8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void glScalef(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -2682,10 +2646,6 @@ namespace
         {0x1B6BF8u, &::kernel_sub_001B6BF8_0x1b6bf8, &a7ad::kernel_sub_001B6BF8},
         {0x1BBCA8u, &::SetQuaternionByAxisRotateWithNoRegularize_0x1bbca8, &a7ad::SetQuaternionByAxisRotateWithNoRegularize},
         {0x1C39E8u, &::gsRegBegin_0x1c39e8, &a7ad::gsRegBegin},
-        {0x1CE1B8u, &::all_soundpause_0x1ce1b8, &a7ad::all_soundpause},
-        {0x1CE240u, &::all_soundmute_0x1ce240, &a7ad::all_soundmute},
-        {0x1D0DB0u, &::kernel_sub_001D0DB0_0x1d0db0, &a7ad::kernel_sub_001D0DB0},
-        {0x1D18E0u, &::kernel_sub_001D18E0_0x1d18e0, &a7ad::kernel_sub_001D18E0},
         {0x108EEC8u, &::glScalef_0x108eec8, &a7ad::glScalef},
         {0x10BA970u, &::GetAnimationClassCurrentInfoWithOutsideLimit_0x10ba970, &a7ad::GetAnimationClassCurrentInfoWithOutsideLimit},
         {0x10BAA80u, &::SetAnimationClassLastInfoDirectResource_0x10baa80, &a7ad::SetAnimationClassLastInfoDirectResource},

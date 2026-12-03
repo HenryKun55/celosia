@@ -422,7 +422,22 @@ struct R5900
             else if (sa == 27) for (int i = 0; i < 8; ++i) o.h[i] = t.h[i & 4]; // pcpyh
             else die("mmi3", w);
             break;
-        case 24: case 25: die("mult1", w);
+        case 24: case 25: // mult1, multu1
+        {
+            const uint64_t p = fn == 24 ? static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(s.w[0])) * static_cast<int32_t>(t.w[0]))
+                                        : static_cast<uint64_t>(s.w[0]) * t.w[0];
+            lo1 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(p)));
+            hi1 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(p >> 32)));
+            r[rdn].d[0] = lo1, r[0].d[0] = 0;
+            return;
+        }
+        case 27: // divu1
+            if (t.w[0])
+            {
+                lo1 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(s.w[0] / t.w[0])));
+                hi1 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(s.w[0] % t.w[0])));
+            }
+            return;
         case 16: r[rdn].d[0] = hi1; r[0].d[0] = 0; return; // mfhi1
         case 18: r[rdn].d[0] = lo1; r[0].d[0] = 0; return; // mflo1
         case 26: // div1

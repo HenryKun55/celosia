@@ -6400,14 +6400,6 @@ void gamecore_sub_013AE880(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
     }
 }
 
-// gamecore_sub_013AE898 (0x13ae898-0x13ae8c8)
-void gamecore_sub_013AE898(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x13AE898u, 0)) { gamecore_sub_013AE898_0x13ae898(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1CB430u, lift_d1::setSoundMode) && A5_HOLDS(0x1D7458u, lift_d1::Sg2SlotSetOutputMode) && A5_HOLDS(0x134EF50u, lift_d1::_optionWorkSet) && A5_JAL(0x13AE8C0u, 0x1CB430u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A5_IN(230); const uint32_t a2_r = typed::gamecore_sub_013AE898(rdram, runtime, a2_4); A5_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    z1fb::note(runtime); gamecore_sub_013AE898_0x13ae898(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
 // OptionMenuStart (0x13ae8c8-0x13ae8f8)
 void OptionMenuStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -12887,7 +12879,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D11(0x013AE7D8u, gamecore_sub_013AE7D8, lift_d1::gamec
 SOTC_DECOMP_LIFT_FUNCTION_D11(0x013AE810u, gamecore_sub_013AE810, lift_d1::gamecore_sub_013AE810, gamecore_sub_013AE810_0x13ae810);
 SOTC_DECOMP_LIFT_FUNCTION_D11(0x013AE848u, gamecore_sub_013AE848, lift_d1::gamecore_sub_013AE848, gamecore_sub_013AE848_0x13ae848);
 SOTC_DECOMP_LIFT_FUNCTION_D11(0x013AE880u, gamecore_sub_013AE880, lift_d1::gamecore_sub_013AE880, gamecore_sub_013AE880_0x13ae880);
-SOTC_DECOMP_LIFT_FUNCTION_D11(0x013AE898u, gamecore_sub_013AE898, lift_d1::gamecore_sub_013AE898, gamecore_sub_013AE898_0x13ae898);
 SOTC_DECOMP_LIFT_FUNCTION_D11(0x013AE8C8u, OptionMenuStart, lift_d1::OptionMenuStart, OptionMenuStart_0x13ae8c8);
 SOTC_DECOMP_LIFT_FUNCTION_D11(0x013AE8F8u, gamecore_sub_013AE8F8, lift_d1::gamecore_sub_013AE8F8, gamecore_sub_013AE8F8_0x13ae8f8);
 SOTC_DECOMP_LIFT_FUNCTION_D11(0x013AECA8u, gamecore_sub_013AECA8, lift_d1::gamecore_sub_013AECA8, gamecore_sub_013AECA8_0x13aeca8);

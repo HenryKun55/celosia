@@ -61,88 +61,6 @@ namespace lift_d1
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
 // GAMEUTIL_is_nearly_equal_zero: native entry (0x107ec28)
 // N4 native entries end
-// Sg2SlotGetVol (0x1d6d50-0x1d6d70)
-void Sg2SlotGetVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::Sg2SlotGetVol(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// Sg2SlotGetPan (0x1d6d70-0x1d6d90)
-void Sg2SlotGetPan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::Sg2SlotGetPan(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// Sg2SlotSetOutputMode (0x1d7458-0x1d7470)
-void Sg2SlotSetOutputMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::Sg2SlotSetOutputMode(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// get_vabid (0x1d9ec8-0x1d9f08)
-void get_vabid(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1D9EC8u, 0)) { get_vabid_0x1d9ec8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO(), 1)) { uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A3_IN(119); const uint64_t a2_r = typed::get_vabid(rdram, runtime, a3_xo); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); get_vabid_0x1d9ec8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// kernel_sub_001D9F08 (0x1d9f08-0x1da0a0)
-void kernel_sub_001D9F08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1D9F08u, 0)) { kernel_sub_001D9F08_0x1d9f08(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); uint64_t a3_xo[2] = {Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6)}; const uint32_t a2_r = typed::kernel_sub_001D9F08(rdram, runtime, a2_4, a2_5, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 5, a3_xo[0]); Ps2SetGpr64(ctx, 6, a3_xo[1]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); kernel_sub_001D9F08_0x1d9f08(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// vab_check_alive (0x1da0a0-0x1da0e0)
-void vab_check_alive(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::vab_check_alive(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// vab_get_info (0x1da0e0-0x1da120)
-void vab_get_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const uint64_t a1_r = typed::vab_get_info(rdram, runtime, a1_4, a1_5, a1_6); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// vab_get_splitchunk (0x1da330-0x1da348)
-void vab_get_splitchunk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::vab_get_splitchunk(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint64_t)(v0 ^ (uint64_t)(uint16_t)0));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 8))));
-    {
-        const uint32_t target = ra;
-        if (v1 == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
-}
-
-// vab_get_veltbl (0x1da348-0x1da380)
-void vab_get_veltbl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_r = typed::vab_get_veltbl(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// vab_get_lfotbl_param (0x1da380-0x1da3c8)
-void vab_get_lfotbl_param(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const uint32_t a1_r = typed::vab_get_lfotbl_param(rdram, runtime, a1_4, a1_5, a1_6); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// vab_get_semastervol (0x1da3f8-0x1da420)
-void vab_get_semastervol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::vab_get_semastervol(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // fabsf (0x1dd8a0-0x1dd8c8)
 void fabsf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -2956,17 +2874,6 @@ void getValueInterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 
 #pragma GCC diagnostic pop
 
-SOTC_DECOMP_LIFT_FUNCTION(0x001D6D50u, Sg2SlotGetVol, lift_d1::Sg2SlotGetVol, Sg2SlotGetVol_0x1d6d50);
-SOTC_DECOMP_LIFT_FUNCTION(0x001D6D70u, Sg2SlotGetPan, lift_d1::Sg2SlotGetPan, Sg2SlotGetPan_0x1d6d70);
-SOTC_DECOMP_LIFT_FUNCTION(0x001D7458u, Sg2SlotSetOutputMode, lift_d1::Sg2SlotSetOutputMode, Sg2SlotSetOutputMode_0x1d7458);
-SOTC_DECOMP_LIFT_FUNCTION(0x001D9EC8u, get_vabid, lift_d1::get_vabid, get_vabid_0x1d9ec8);
-SOTC_DECOMP_LIFT_FUNCTION(0x001D9F08u, kernel_sub_001D9F08, lift_d1::kernel_sub_001D9F08, kernel_sub_001D9F08_0x1d9f08);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DA0A0u, vab_check_alive, lift_d1::vab_check_alive, vab_check_alive_0x1da0a0);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DA0E0u, vab_get_info, lift_d1::vab_get_info, vab_get_info_0x1da0e0);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DA330u, vab_get_splitchunk, lift_d1::vab_get_splitchunk, vab_get_splitchunk_0x1da330);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DA348u, vab_get_veltbl, lift_d1::vab_get_veltbl, vab_get_veltbl_0x1da348);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DA380u, vab_get_lfotbl_param, lift_d1::vab_get_lfotbl_param, vab_get_lfotbl_param_0x1da380);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DA3F8u, vab_get_semastervol, lift_d1::vab_get_semastervol, vab_get_semastervol_0x1da3f8);
 SOTC_DECOMP_LIFT_FUNCTION(0x001DD8A0u, fabsf, lift_d1::fabsf, fabsf_0x1dd8a0);
 SOTC_DECOMP_LIFT_FUNCTION(0x001DE720u, ps2___ieee754_fmodf, lift_d1::ps2___ieee754_fmodf, ps2___ieee754_fmodf_0x1de720);
 SOTC_DECOMP_LIFT_FUNCTION(0x001E01B0u, copysignf, lift_d1::copysignf, copysignf_0x1e01b0);

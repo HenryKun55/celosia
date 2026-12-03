@@ -6704,15 +6704,6 @@ void iosGetIopTotalMemSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
     }
     ::iosGetIopTotalMemSize_0x1cb630(rdram, ctx, runtime);
 }
-// Sg2StAdpcmIopReadAdr (0x1d9e50): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void Sg2StAdpcmIopReadAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1D9E50u, 1))
-    {
-        if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x1D2170u, lift_d1::Sg2RemoteGetAdpStmAdr), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(793); const uint32_t a2_r = typed::Sg2StAdpcmIopReadAdr(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    }
-    ::Sg2StAdpcmIopReadAdr_0x1d9e50(rdram, ctx, runtime);
-}
 // DEBUG_get_2d_font_disp_position (0x107c7c8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void DEBUG_get_2d_font_disp_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -9095,7 +9086,6 @@ namespace
         {0x1C9550u, &::iosGetFontIDWithEUC_0x1c9550, &a6ad::iosGetFontIDWithEUC},
         {0x1C9738u, &::_isysRecvSubMsg_0x1c9738, &a6ad::_isysRecvSubMsg},
         {0x1CB630u, &::iosGetIopTotalMemSize_0x1cb630, &a6ad::iosGetIopTotalMemSize},
-        {0x1D9E50u, &::Sg2StAdpcmIopReadAdr_0x1d9e50, &a6ad::Sg2StAdpcmIopReadAdr},
         {0x107C7C8u, &::DEBUG_get_2d_font_disp_position_0x107c7c8, &a6ad::DEBUG_get_2d_font_disp_position},
         {0x107C888u, &::DEBUG_get_2d_font_default_height_offset_0x107c888, &a6ad::DEBUG_get_2d_font_default_height_offset},
         {0x107C8C0u, &::DEBUG_get_cntrl_mode_name_0x107c8c0, &a6ad::DEBUG_get_cntrl_mode_name},

@@ -5847,14 +5847,6 @@ inline uint64_t iosGetIopTotalMemSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::iosGetIopTotalMemSize(v0, io_h3, io_h4);
 }
 
-// Sg2StAdpcmIopReadAdr (0x1d9e50): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2StAdpcmIopReadAdr (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2StAdpcmIopReadAdr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2StAdpcmIopReadAdr(rt, a0);
-    return z2::Sg2StAdpcmIopReadAdr(a0);
-}
-
 // DEBUG_get_2d_font_disp_position (0x107c7c8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20 xo[1]=f21 xo[2]=f22; VU0 in -, out -, relocated calls 4, frame 64 bytes, 6 slot accesses) // z3: the body is z2::DEBUG_get_2d_font_disp_position (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF DEBUG_get_2d_font_disp_position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f20, float f21, float f22, uint64_t *xo = nullptr)
 {

@@ -1,10 +1,11 @@
 // The streams' boundary with the old game (round PS1; sound_streams.h, old_call.h): the calls of the music code (a stream is its
 // number), the two turns a frame (the main loop's and the frame release's), and what the streams ask: the sheet manager's
-// loader for sectors, the SG2 library for the voices (its commands to the sound processor), a piece's chooser (the opening, the
+// loader for sectors, the sound processor's commands, a piece's chooser (the opening, the
 // ending, some stages).
 // In the old RAM, where the old records were: the 14 words a chooser may write its next pieces in, and the loader's answer
 // words.
 #include "sound_streams.h"
+#include "sound_notes.h"
 
 #include "old_call.h"
 
@@ -16,9 +17,7 @@ namespace sound_streams
         {
             kRecords = 0x0121BCD8u, kRecordSize = 0x560u, kInfo = 4u, kAnswers = 0x94u, kAnswerStep = 0x18u,
             kMusicFrame = 0x0118FAFCu, kRingBytes = 0x0118FAF4u, kRows = 0x01587C58u, kNullSheet = 0x001E0ED4u, kMainTurn = 0x001E1330u, kReleaseTurn = 0x001E1318u,
-            kOutputMode = 0x001CB460u, kTicks = 0x001E1564u, kLoad = 0x0115F580u, kIopMemory = 0x0010DDE0u, kIopMemoryNote = 0x00102830u,
-            kVoiceFree = 0x001D3F30u, kVoiceBlock = 0x001D5CB8u, kVoicesOff = 0x001D9E68u, kVoiceOpen = 0x001D9C18u, kVoiceClose = 0x001D9CA0u, kVoicesVolume = 0x001D9CD0u,
-            kVoicesRate = 0x001D9D48u, kVoicesPlay = 0x001D9DB0u, kVoicesStop = 0x001D9E00u, kVoiceRead = 0x001D9E50u, kReverbOn = 0x001D72A8u, kReverbOff = 0x001D7310u,
+            kMono = 0x001E1560u, kLoad = 0x0115F580u, kIopMemory = 0x0010DDE0u, kIopMemoryNote = 0x00102830u,
         };
         OldCall *cur = nullptr; // (a chooser may call back: it nests)
         struct Moment
@@ -33,13 +32,19 @@ namespace sound_streams
             const uint32_t rows = cur->read<uint32_t>(kNullSheet) == kRows ? 0u : cur->read<uint32_t>(kRows + 0x10u);
             return rows + static_cast<uint32_t>(index) * 20u;
         }
-        uint32_t maskOf(uint64_t voices) { return static_cast<uint32_t>(voices); } // (the first core's 24)
+        // The sound processor's commands for the streams' voices.
+        enum Command : uint32_t { kReset = 22, kOpen = 24, kClose = 25, kVolume = 26, kRate = 27, kPlay = 28, kStop = 29 };
+        void command(Command what, uint64_t voices, uint32_t value)
+        {
+            if (voices)
+                sound_notes::env::command(what, static_cast<uint32_t>(voices & 0xFFFFFFu), static_cast<uint32_t>(voices >> 24), value);
+        }
 
         // ---- the calls ------------------------------------------------------------------------------------------------------
         void managerInit(OldCall &c)
         {
             const Moment now(c);
-            c.call(kVoicesOff, {0u});
+            sound_notes::env::command(kReset, 0, 0, 0);
             reserveVoices();
             uint32_t ring[kStreams];
             const uint32_t bytes = c.read<uint32_t>(kRingBytes);
@@ -51,7 +56,6 @@ namespace sound_streams
             init(bytes, 360, ring);
             c.write(kMainTurn, 0x01157250u), c.write(kReleaseTurn, 0x01156F18u);
         }
-        void libraryInit(OldCall &c) { c.call(kVoicesOff, {0u}); }
         void openStream(OldCall &c)
         {
             const Moment now(c);
@@ -128,8 +132,8 @@ namespace sound_streams
             }
             return h;
         }
-        int outputMode() { return cur->call(kOutputMode) == 0u ? 1 : 2; }
-        uint32_t frameCount() { return cur->read<uint32_t>(kTicks); }
+        int outputMode() { return cur->read<uint32_t>(kMono) == 1u ? 2 : 1; }
+        uint32_t frameCount() { return sound_notes::ticks(); }
         void infoKeep(int i, const uint32_t info[14])
         {
             for (uint32_t w = 0; w < 14u; ++w)
@@ -157,30 +161,32 @@ namespace sound_streams
         bool loaded(int i, int piece) { return cur->read<uint32_t>(answerAt(i, piece)) - 0xDEAFu < 2u; }
         void word(uint32_t at, uint32_t value) { cur->write(at, value); }
 
-        int voiceFind()
-        {
-            const int v = static_cast<int>(cur->call(kVoiceFree, {0u}));
-            if (v != -1)
-                cur->call(kVoiceBlock, {3u, static_cast<uint32_t>(v)});
-            return v;
-        }
+        int voiceFind() { return sound_notes::reserveVoice(); }
         void voiceOpen(int voice, uint32_t format, uint32_t ring, uint32_t memory)
         {
-            const struct { uint32_t w[6]; } what = {{static_cast<uint32_t>(voice), format, ring, cur->read<uint32_t>(kRingBytes), memory, 0x4000u}};
-            cur->write(cur->at(0), what);
-            cur->call(kVoiceOpen, {cur->at(0)});
+            constexpr uint32_t kVoiceMemory = 0x4000u;
+            const uint32_t bytes = cur->read<uint32_t>(kRingBytes);
+            sound_notes::env::command(kOpen, static_cast<uint32_t>(voice) << 24 | (format & 0xFF0000u) | (kVoiceMemory & 0xFF00u) | (memory & 0xFF0000u) >> 16,
+                                      memory << 16 | (bytes >> 8 & 0xFFFFu), bytes << 24 | (ring & 0xFFFFFFu));
         }
-        void voiceClose(int voice) { cur->call(kVoiceClose, {static_cast<uint32_t>(voice)}); }
-        void voicesVolume(uint64_t voices, int left, int right) { cur->call(kVoicesVolume, {maskOf(voices), static_cast<uint32_t>(left), static_cast<uint32_t>(right)}); }
-        void voicesRate(uint64_t voices, int rate) { cur->call(kVoicesRate, {maskOf(voices), static_cast<uint32_t>(rate)}); }
-        void voicesPlay(uint64_t voices) { cur->call(kVoicesPlay, {maskOf(voices)}); }
-        void voicesStop(uint64_t voices) { cur->call(kVoicesStop, {maskOf(voices)}); }
-        void voicesReverb(int core, bool on, uint32_t mask) { cur->call(on ? kReverbOn : kReverbOff, {static_cast<uint32_t>(core), mask}); }
-        int voiceRead(int voice) { return static_cast<int>(cur->call(kVoiceRead, {static_cast<uint32_t>(voice)})); }
+        void voiceClose(int voice) { sound_notes::env::command(kClose, static_cast<uint32_t>(voice), 0, 0); }
+        void voicesVolume(uint64_t voices, int left, int right)
+        {
+            if (left >= 0 && right >= 0 && left < 0x4000 && right < 0x4000)
+                command(kVolume, voices, static_cast<uint32_t>(left) << 16 | static_cast<uint32_t>(right));
+        }
+        void voicesRate(uint64_t voices, int rate)
+        {
+            if (static_cast<uint32_t>(rate) <= 192000u)
+                command(kRate, voices, static_cast<uint32_t>(rate));
+        }
+        void voicesPlay(uint64_t voices) { command(kPlay, voices, 0); }
+        void voicesStop(uint64_t voices) { command(kStop, voices, 0); }
+        void voicesReverb(int, bool on, uint32_t mask) { sound_notes::reverb(mask, on); } // (the first core's)
+        int voiceRead(int voice) { return sound_notes::streamPlace(voice); }
     }
 }
 
-SOTC_REMADE(0x001CC838u, Sg2ExStAdpcmInit, oldEntry<sound_streams::libraryInit>);
 SOTC_REMADE(0x01157AB8u, adpcmMgrInit, oldEntry<sound_streams::managerInit>);
 SOTC_REMADE(0x01156C00u, _adpcmOpenReq, oldEntry<sound_streams::openStream>);
 SOTC_REMADE(0x01156F18u, manager_sub_01156F18, oldEntry<sound_streams::releaseTurn>);
