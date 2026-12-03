@@ -49,3 +49,31 @@ A walker still waits while its piece is really on its way. That wait ends with t
 | segment decoding (0x115C500) and the 13 request kinds (0x115E4C0) | lifted MIPS on the game thread's core | open |
 | memory card | libmc2 (lifted) over our card image | open |
 | movies | none: NICO.DAT and three XFF are the only data; references to sceMpeg / sceCdSt to be proven absent by an address scan | open |
+
+## 4. A pause of the whole process (the PS button, standby)
+
+While the console pauses the game, no thread runs. Then time jumps. What can break (read from the code; "console" = only the
+console can show it):
+
+| part | what happens after the pause | state |
+|---|---|---|
+| disc file (disc.cpp) | the handle is dead; the read fails | the loader opens it again and tries until it works; only the thread that asked waits |
+| emulated clock | it followed the real clock, at most 8 VBlanks behind | a gap of 2 s or more is now left out (one late frame). Its math broke after a 17 hour pause or 17 hours of play: fixed |
+| VBlank and timer limits | stay behind real time; VBlanks then come at the clock's speed | unchanged; V2's "move them all" stalled a load once. Cause not found by reading. My guess: a disc reply that came before its thread waited was thrown away (CO1 keeps it now) |
+| parked guest threads | their wake-up is an event in our queue, not a timer | unchanged |
+| worker threads (render, hook, DT1, builds, loader, sound) | all waits re-check within 1 to 20 ms or sleep on a semaphore | no wait found that depends on time passing |
+| display queue | the next picture's slot could lie minutes ahead | V2: the pacing chain starts again; a slot is at most 30 refreshes ahead |
+| GPU (GXM) | contexts are kept by the system | console |
+| sound | SDL blocks per buffer; the mixer goes on | console; in Vita3K muted |
+| pad | read again each frame | no state found |
+| memory card | one file handle; writes failed after a pause | V2: opened again before a write, retried up to 5 s; a pause in the middle of a write: not tested |
+| logs | one handle each | V2: opened again |
+| clocks (444 / 222 / 222 / 166), CapUnlocker's core 3 | the system resets them | V2 sets the clocks again; core 3: console |
+| HW1's watchdog (branch hw1) | it counts its own looks, not time | a pause does not count; not tested here |
+| files the game opens at other times (shader cache, settings) | opened and closed per use | no change |
+
+### Test
+
+`build/agent-scratch/ld1/pause.sh` stops my own Vita3K process (SIGSTOP), waits, and lets it go on (SIGCONT). Nothing runs and the
+host's clock jumps, as on the console. It does not close file handles: that is SOTC_TEST_SUSPEND's part.
+(results in section 6)
