@@ -9839,20 +9839,8 @@ namespace sotc_native
         return native_renderer::buildAsync(job);
     }
 
-    // Round WV1: a model's arrival (modelInitialize: its file is in and relocated) and its end (a module object's destructor).
-    PS2Runtime::RecompiledFunction g_modelArrives = nullptr, g_moduleEnds = nullptr;
-    void modelArrivesHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        g_ram = rdram;
-        if (ctx->pc == 0x01099680u)
-        {
-#if defined(SOTC_WV1_CHECK) && SOTC_WV1_CHECK
-            g_wv1Check.arrive(GPR_U32(ctx, 5), GPR_U32(ctx, 31) == 0x0135D334u);
-#endif
-            world_shapes::arrive(rdram, GPR_U32(ctx, 5), g_frame);
-        }
-        g_modelArrives(rdram, ctx, runtime);
-    }
+    // Round WV1: a model's end: its module object's destructor (its arrival: world_shapes_guest.cpp).
+    PS2Runtime::RecompiledFunction g_moduleEnds = nullptr;
     void moduleEndsHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         g_ram = rdram;
@@ -13225,8 +13213,6 @@ void installSotcNative(PS2Runtime &runtime)
         g_zFog = runtime.lookupFunction(kZFog);
         runtime.registerFunction(kZFog, zFogHook);
     }
-    sotc_native::g_modelArrives = sotc_decomp::behindHook(runtime, 0x01099680u); // round WV1
-    runtime.registerFunction(0x01099680u, sotc_native::modelArrivesHook);
 #if defined(SOTC_WV1_CHECK) && SOTC_WV1_CHECK
     sotc_native::g_wv1TexInit = sotc_decomp::behindHook(runtime, 0x010AB0F8u);
     runtime.registerFunction(0x010AB0F8u, sotc_native::wv1TexInitHook);

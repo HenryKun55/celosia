@@ -3947,7 +3947,6 @@ namespace lift_d1
     LiftFn modelGetWorkSize;
     LiftFn modelInit;
     LiftFn modelInitDispModelClass;
-    LiftFn modelInitialize;
     LiftFn modelResetSurface;
     LiftFn modelSetEnviroment;
     LiftFn modelSetMatrixTransTag;

@@ -3504,94 +3504,6 @@ void graphFrameBufferReInitialize(uint8_t *rdram, R5900Context *ctx, PS2Runtime 
     }
 }
 
-// modelInitialize (0x1099680-0x1099750)
-void modelInitialize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967264))));
-    WRITE64_B((uint32_t)sp, 8, s1);
-    (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    WRITE64_B((uint32_t)sp, 0, s0);
-    WRITE64_B((uint32_t)sp, 16, ra);
-    {
-        ra = 0x109969Cu;
-        (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 31, ra);
-        ctx->pc = 0x1096840u;
-        if (!PS2_CALL_GUEST_DIRECT(0x1096840u, lift_d1::modelCreatePacketTransPacket, 0x109969Cu, 0x1099694u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 68))));
-    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)v0 == 0;
-        WRITE32_B((uint32_t)s1, 8, (uint32_t)s0);
-        if (!c) {
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 64))));
-L_10996b0:
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a2, 5))));
-            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 1))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, (uint32_t)v1))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 16))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 12))));
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 40))));
-            WRITE32_B((uint32_t)a1, 16, (uint32_t)a0);
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 68))));
-            (v0 = (uint64_t)(((uint64_t)RC_U64X(a2) < (uint64_t)RC_U64X(v0)) ? 1 : 0));
-            if ((int64_t)v0 != 0) {
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 64))));
-                runtime->eeCheckpointDue();
-                goto L_10996b0;
-            }
-        }
-    }
-    (v0 = (uint64_t)(READ64_B((uint32_t)s1, 24)));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294966911))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 84))));
-    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (v0 = (uint64_t)(v0 & RC_U64X(v1)));
-    {
-        const bool c = (int64_t)a0 == 0;
-        WRITE64_B((uint32_t)s1, 24, v0);
-        if (!c) {
-            (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-            (a3 = (uint64_t)(RC_U64X(a3) << 16));
-            (a3 = (uint64_t)(a3 | (uint64_t)(uint16_t)16383));
-            (a3 = (uint64_t)(a3 << 16));
-            (a3 = (uint64_t)(a3 | (uint64_t)(uint16_t)65535));
-            (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1099710:
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 80))));
-            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a2, 1))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, (uint32_t)v0))));
-            (v1 = (uint64_t)(READ64_B((uint32_t)v0, 24)));
-            (v1 = (uint64_t)(v1 & a3));
-            WRITE64_B((uint32_t)v0, 24, v1);
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 84))));
-            (a0 = (uint64_t)(((uint64_t)RC_U64X(a2) < (uint64_t)RC_U64X(a0)) ? 1 : 0));
-            {
-                const bool c = (int64_t)a0 != 0;
-                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 288))));
-                if (c) {
-                    runtime->eeCheckpointDue();
-                    goto L_1099710;
-                }
-            }
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 31, v); ra = (uint64_t)v; } // restore ra
-    {
-        const uint32_t target = (uint32_t)ra;
-        (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 32))));
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3);
-        ctx->pc = target;
-        return;
-    }
-}
-
 // meshCreate (0x109a570-0x109aa48)
 void meshCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -14296,7 +14208,7 @@ L_10fc8d4:
                 (a2 = (uint64_t)((uint64_t)s7 + (uint64_t)0ULL));
                 Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2);
                 ctx->pc = 0x1099680u;
-                if (!PS2_CALL_GUEST_KNOWN(0x1099680u, lift_d1::modelInitialize, 0x10FC970u, 0x10FC968u, DirectCall, "JAL")) { return; }
+                if (!PS2_CALL_GUEST_KNOWN(0x1099680u, modelInitialize_0x1099680, 0x10FC970u, 0x10FC968u, DirectCall, "JAL")) { return; }
             }
             t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); fp = Ps2GprU32(ctx, 30); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); hi = ctx->hi; lo = ctx->lo; df_v1 = false; df_fp = false;
             v1 = 0x1190000u; df_v1 = true;
@@ -20076,7 +19988,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D6(0x001CA1C0u, isysInitSubThreadObj, lift_d1::isysIni
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x001CB660u, iosWaitIopSema, lift_d1::iosWaitIopSema, iosWaitIopSema_0x1cb660);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x01089340u, manager_sub_01089340, lift_d1::manager_sub_01089340, manager_sub_01089340_0x1089340);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x0108FA08u, graphFrameBufferReInitialize, lift_d1::graphFrameBufferReInitialize, graphFrameBufferReInitialize_0x108fa08);
-SOTC_DECOMP_LIFT_FUNCTION_D6(0x01099680u, modelInitialize, lift_d1::modelInitialize, modelInitialize_0x1099680);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x0109A570u, meshCreate, lift_d1::meshCreate, meshCreate_0x109a570);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x010A8E38u, manager_sub_010A8E38, lift_d1::manager_sub_010A8E38, manager_sub_010A8E38_0x10a8e38);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x010BAAF0u, manager_sub_010BAAF0, lift_d1::manager_sub_010BAAF0, manager_sub_010BAAF0_0x10baaf0);
