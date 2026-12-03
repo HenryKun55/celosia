@@ -10711,6 +10711,19 @@ namespace sotc_native
             }
         }
 
+        // Round HW1 (docs/decomp_hw1.md): a worker's wait gives its core away. std::this_thread::yield() is empty in the Vita's
+        // libstdc++ (no _GLIBCXX_USE_SCHED_YIELD), so waitDone and the loop below ran on at priority 150 / 140, and the Vita
+        // keeps the higher priority running. The freeze: the hook worker, moved onto core 2 in the middle of the render
+        // thread's malloc / free (191, core 2 alone), waited here for a record; the DT1 worker making that record waited for
+        // the heap's lock; the render thread, which held it, never ran again; every other thread stopped at its next malloc.
+        inline void giveWay()
+        {
+#if defined(__vita__)
+            sceKernelDelayThread(50);
+#else
+            std::this_thread::yield();
+#endif
+        }
         // Records up to `end` made by the caller when the token is free (false: someone else holds it). The worker and the
         // hook worker give the token up after a record when the game thread wants it (g_helpWanted).
         bool runTo(uint64_t end, uint64_t *made)
@@ -10787,7 +10800,7 @@ namespace sotc_native
                 }
                 if (g_helpWanted.load(std::memory_order_seq_cst))
                 {
-                    std::this_thread::yield();
+                    giveWay();
                     continue;
                 }
                 idle = 0;
@@ -10795,7 +10808,7 @@ namespace sotc_native
                 if (runTo(pushed, &made))
                     g_workerMade.fetch_add(made, std::memory_order_relaxed);
                 else
-                    std::this_thread::yield();
+                    giveWay();
             }
         }
         void start()
@@ -10878,7 +10891,7 @@ namespace sotc_native
                     continue;
                 }
                 if (spin >= 256u)
-                    std::this_thread::yield();
+                    giveWay();
             }
         }
 
