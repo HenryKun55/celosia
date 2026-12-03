@@ -374,6 +374,16 @@ namespace cw1
         return at;
     }
     const Triangle *triangle(uint32_t object, uint32_t name) { return triangleOf(object, name); }
+    // Is it there, as its object stands now?
+    bool known(uint32_t object, uint32_t name)
+    {
+        const uint32_t gen = instance(object, coll::partOf(name) | (coll::independent(name) ? 0u : kSkinned)).gen;
+        const Triangle *const set = g_triangles + ((object * 0x9E3779B1u + name * 0x85EBCA6Bu) >> 24) * kTriangleWays;
+        for (uint32_t w = 0; w < kTriangleWays; ++w)
+            if (set[w].word == name && set[w].object == object)
+                return set[w].gen == gen;
+        return false;
+    }
 
     bool movedWith(const Triangle &t, V3 p, V3 &out)
     {
@@ -982,15 +992,19 @@ for (int k = 0; k < 3; ++k)
     void skinnedTriangles(const Near &n, const coll::DB &db, const coll::Part &p)
     {
         const coll::Vec4 *s = in<const coll::Vec4>(p.skinSpheres);
+        // The triangle's sphere over its poses (in the part's space, whole units) is asked only while nobody has made the
+        // triangle as it stands: it leaves out some that are near, and one made for another query is taken by its own sphere
+        // (the game's rule; the segment tests make theirs in the object's collision work, +0x70).
+        const coll::ModifiedManager &made = *in<const coll::ModifiedManager>(word(n.cls + coll::layout::kWork) + coll::work::kSkinBoundaries);
         for (int32_t k = 0; k < p.skinCount; ++k)
         {
-            // the triangle's sphere over its poses, in the part's space (whole units, as the game)
+            const uint32_t name = (n.part << 24) | static_cast<uint32_t>(k);
             const float whole = static_cast<float>(static_cast<int32_t>(s[k].w * n.scale + n.radius));
             const V3 off = V3{s[k].x, s[k].y, s[k].z} * n.scale - n.treeCentre;
-            if (whole * whole < dot(off, off))
+            if (whole * whole < dot(off, off) && *in<const uint8_t>(made.flags + word(p.skinIndex + static_cast<uint32_t>(k) * 4u)) == 0u &&
+                !known(n.out.object, name))
                 continue;
             ++g_stats.tested;
-            const uint32_t name = (n.part << 24) | static_cast<uint32_t>(k);
             const Triangle &t = *triangleOf(n.out.object, name);
             const V3 w = t.c - n.world;
             const float r = std::sqrt(t.r2) + n.radius;
