@@ -668,6 +668,7 @@ private:
     bool m_gateEnabled = true;     // PS2X_EE_GATE=0: every checkpoint goes through the scheduler
     std::chrono::steady_clock::time_point m_hostClockBase{};
     bool m_hostClockSync = false;
+    std::chrono::steady_clock::duration m_lastHostElapsed{}; // round LD1: syncCyclesToHostClock's last (a pause shows as a gap)
     uint64_t m_sliceEndCycle = kDefaultTimeSliceCycles;
     uint64_t m_sliceBase = 0;      // round S13: the cycle the stretched slice was renewed at
     bool m_sliceStretched = false; // round S13: the slice ends g_ps2xSliceStretch plain slices after m_sliceBase
