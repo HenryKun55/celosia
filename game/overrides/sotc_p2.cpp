@@ -98,8 +98,6 @@ namespace sotc_p2
             {0x01102930u, "scripts:execScript"},
             {0x0110D0F8u, "scripts:ExecScriptLayoutObj"},
             {0x0113A340u, "particles:doit_particle_manager"},
-            {0x0113CA58u, "particles:particleUpdate"},
-            {0x0113E940u, "particles:particleDraw"},
             {0x011462A0u, "particles:doit_wind_manager"},
         };
         // Round P3 (SOTC_P2BRACKET=2; docs/decomp_p3.md): one level down, where the P2 console run's self cycles were
@@ -168,7 +166,6 @@ namespace sotc_p2
             {0x010F64C0u, "display:SetGeoDispClassLightColMan"},
             {0x010F8728u, "display:ExecGlobalLightMan"},
             {0x010F1A20u, "display:GetLayoutClass"},
-            {0x0113D988u, "particles:disp_particle_emitter"},
             {0x013FDD68u, "display:DispWithSwordBlur"},
             {0x0108D730u, "display:glVertexKick"},
             {0x0108FCC8u, "display:graphFsEffectReset"},

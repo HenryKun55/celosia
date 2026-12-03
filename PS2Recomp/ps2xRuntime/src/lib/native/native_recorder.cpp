@@ -217,6 +217,7 @@ namespace native_recorder::detail
         r.get(f.order);
         f.vertexFog = r.get<uint8_t>() != 0;
         r.get(f.base), r.get(f.scale), r.get(f.colour);
+        f.behind = 0.1f; // not recorded (round W2's default)
         return f;
     }
     void putBloom(Buf &o, const native_renderer::Bloom &b)

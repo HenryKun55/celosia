@@ -1,0 +1,36 @@
+# Round PS1: the wind module (GAMECORE 0x01145D28-0x01147530): every function and what became of it (tools/ps1_remove.py)
+# entry: answered by wind_guest.cpp; gone: no code left.
+0x01145d28 manager_sub_01145D28 gone
+0x01145f78 manager_sub_01145F78 gone
+0x011461c0 dynamic_cast_to_wind_emitter_sphere gone
+0x011461e0 dynamic_cast_to_wind_emitter_box gone
+0x01146208 dynamic_cast_to_wind_emitter_judge_volume gone
+0x01146230 init_wind_manager entry
+0x011462a0 doit_wind_manager entry
+0x011463b0 get_wind_effect_data entry
+0x011464c0 is_eternal_wind entry
+0x011464e0 boot_wind_emitter entry
+0x01146668 boot_wind_emitter_by_box entry
+0x01146818 boot_wind_emitter_by_judge_volume entry
+0x01146980 stop_wind_emitter_geometry_pointer_reference entry
+0x011469d0 stop_wind_emitter_callback entry
+0x01146a10 end_wind_emitter entry
+0x01146a50 GetWindVector entry
+0x01146c08 constructor_wind_effect_data gone
+0x01146c30 is_ambient_directional_wind_emitter gone
+0x01146c40 get_wind_emitter_direct gone
+0x01146c58 get_wind_effect_data_direct gone
+0x01146c70 manager_sub_01146C70 gone
+0x01146cc0 manager_sub_01146CC0 gone
+0x01146d10 manager_sub_01146D10 gone
+0x01146d60 manager_sub_01146D60 gone
+0x01146d78 manager_sub_01146D78 gone
+0x01146d90 manager_sub_01146D90 gone
+0x01146da8 manager_sub_01146DA8 gone
+0x01146eb8 manager_sub_01146EB8 gone
+0x01146fb8 manager_sub_01146FB8 gone
+0x01147070 manager_sub_01147070 gone
+0x01147150 manager_sub_01147150 gone
+0x011472a8 manager_sub_011472A8 gone
+0x01147430 add_wind_segment entry
+0x01147438 free_wind_segment entry

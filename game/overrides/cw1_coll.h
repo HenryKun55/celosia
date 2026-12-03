@@ -1,0 +1,161 @@
+// Round CW1 (docs/decomp_cw1.md): the collision world as host data, and the walking characters' queries on it.
+//
+// What it holds (all host memory, plain float, laid out for the Cortex-A9):
+//   Instance   one part of one object of the world: its transform and where its triangles come from.
+//   Mesh       a collision tree's leaves, parsed from the model once: four triangles a block, one array per component
+//              (bounding sphere and plane in the model's own space): the hot part, read by the sphere query only.
+//   Triangle   one triangle in world space: plane, bounding sphere, vertices, the two barycentric vectors (cold: read once
+//              a query is near it) and, made at the first sweep that needs them, its three edges' neighbour normals.
+//   Contacts   a finder's triangles as one list: planes as arrays for the first rejection, then the Triangle records.
+// The parse reads the model's own records (coll_types.h) once; a query reads no model data.
+//
+// An instance is compared with its object's transform at the start of every query (64 bytes), so a triangle is made again
+// when its object moved and stays for as long as it did not: there is no per-frame flag, list or flush for a static object.
+// Skinned triangles (the characters' and colossi's bodies) live until the object's collision work is flushed (`flushed`) or
+// the frame ends.
+//
+// Still shared with unconverted code, so still published into game memory by the entries (cw1_entries.cpp): the finder's id
+// list with its links (the edge finder, the scripts' character classes, DeleteCollisionFinder), the hit records.
+#pragma once
+
+#include <cstdint>
+
+class PS2Runtime;
+struct R5900Context;
+
+namespace cw1
+{
+    struct V3
+    {
+        float x, y, z;
+    };
+    inline V3 operator+(V3 a, V3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+    inline V3 operator-(V3 a, V3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+    inline V3 operator*(V3 a, float s) { return {a.x * s, a.y * s, a.z * s}; }
+    inline float dot(V3 a, V3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+    inline V3 cross(V3 a, V3 b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+
+    // Where one edge leads: the neighbour's normal, kept only when the edge can stop a sphere (the neighbour folds away
+    // behind this triangle's centre: a convex edge).
+    struct Edge
+    {
+        V3 neighbour; // the neighbour's unit normal
+        V3 across;    // (neighbour - own normal) x the edge: the direction of the bevel between the two offset planes
+        bool convex;
+    };
+    struct Triangle
+    {
+        V3 n;       // the plane: n . p + d
+        float d;
+        V3 c;       // the bounding sphere
+        float r2;
+        V3 v[3];
+        V3 du, dv;  // u = du . (p - v[0]), v = dv . (p - v[0])
+        uint32_t object, word; // the surface's name (coll::SurfaceId)
+        uint32_t gen;          // the instance's when it was made
+        uint32_t stamp;        // the last query that used it (the replacement order)
+        uint32_t attribute;    // its record's address in the model's attribute table
+        uint32_t corner[3];    // the vertices' names (the vertex normals' keys)
+        uint8_t instance;
+        bool edges;            // `edge` made
+        Edge edge[3];
+    };
+
+    // What a sweep or a segment found.
+    struct Touch
+    {
+        V3 point;
+        float u, v;
+        V3 n;    // the plane the sphere's centre stopped on (not of unit length for an edge or a corner)
+        float d;
+    };
+    enum Sweep : int
+    {
+        kMiss = 0,  // near, but not inside the triangle: its edges may still stop it
+        kTouch = 1,
+        kClear = 2, // nothing of it can be reached
+    };
+
+    struct Contacts;
+
+    // A filter on a triangle's attributes: true lets it through. `address` 0: none.
+    struct Filter
+    {
+        uint32_t address = 0u;
+        const uint32_t *user = nullptr; // the judge's switches
+        uint32_t userAt = 0u;           // and where the game keeps them, for a judge asked by call
+        bool (*call)(void *host, const Filter &f, uint32_t object, uint32_t word) = nullptr; // one this file does not know
+        void *host = nullptr;
+    };
+
+    struct Query // GetCollisionDBCallBack's sphere along a segment
+    {
+        V3 a, b;
+        float radius;
+        uint32_t finder, group;
+        Filter object, triangle;
+        // the part and bounding sphere filters (nothing in the walking paths passes them): asked through the caller
+        Filter part, sphere;
+        bool (*askPart)(void *host, const Query &q, uint32_t cls, uint32_t part, V3 centre) = nullptr;
+        bool (*askSphere)(void *host, const Query &q, uint32_t cls, uint32_t part, V3 centre, float r) = nullptr;
+    };
+
+    // ---- the queries ----
+    void emptyFinder(uint32_t finder);
+    void removeFrom(uint32_t finder, int32_t index);
+    // The finder's list emptied and filled from a group of objects.
+    void fill(const Query &q);
+    // One object's triangles near the sphere, added to the finder; how many.
+    int32_t addObject(const Query &q, uint32_t object);
+
+    // The finder's list as contacts, current for this query (made again when its words or an object changed).
+    Contacts *contacts(uint32_t finder);
+    int count(const Contacts *c);
+    const Triangle *triangleAt(const Contacts *c, int i);
+
+    // The first-order clip: the segment a -> b against every contact, shortened at each hit. The last hit's index or -1.
+    int clip(Contacts *c, V3 a, V3 b, const Filter &f, Touch &t);
+    // A sphere moved from `start` to `end` against every contact: pushed back at each touch; the last one's index or -1.
+    int slide(Contacts *c, V3 start, V3 end, float radius, Touch &t);
+
+    // One triangle by its name (made when it is not there); null: no such triangle.
+    const Triangle *triangle(uint32_t object, uint32_t word);
+    int sweepFace(const Triangle &t, V3 start, V3 end, float radius, Touch &out);
+    bool sweepEdges(const Triangle &t, V3 start, V3 end, float radius, Touch &out);
+    bool passes(const Filter &f, const Triangle &t);
+
+    // An object's layout class by its type (GetLayoutClass, 0x10f1a20); 0: none.
+    uint32_t classOf(uint32_t object);
+    // Where a point fixed to the triangle's part was a frame ago (01118B88 for the world's parts). False: a skinned triangle.
+    bool movedWith(const Triangle &t, V3 p, V3 &out);
+    // A hit's point in the part's own space (a hit record's +0x10).
+    V3 localPoint(const Triangle &t, V3 p);
+
+    // The world query's start (instances are compared again) for callers that use `triangle` directly.
+    void begin();
+    // Reject helper for callers' own loops over contacts: can contact i be reached by a sphere ending at `end`?
+    uint32_t reachable(const Contacts *c, int first, V3 end, float radius); // bits 0-3: contacts first .. first + 3
+
+    // An object's collision work was flushed: its skinned triangles and the vertex normals gathered since are gone.
+    void flushed(uint32_t work);
+    void flushedAll();
+
+    // cw1_entries.cpp: the game's entries
+    void install(PS2Runtime &runtime);
+    void eachEntry(void (*give)(void *to, uint32_t address, void (*code)(uint8_t *, R5900Context *, PS2Runtime *)), void *to);
+    void slidePlain(uint8_t *, R5900Context *c, PS2Runtime *runtime);   // ClipCollisionFinderWithKeep4DSlopeLimit (0x111ecf0)
+    void gone(uint8_t *, R5900Context *c, PS2Runtime *); // a body whose every caller is converted: never called
+    void slideFiltered(uint8_t *, R5900Context *c, PS2Runtime *runtime); // SlideCollisionFinder4DCB (0x1126e30)
+    void slideAll(uint8_t *, R5900Context *c, PS2Runtime *runtime);     // SlideCollisionFinder4D (0x1126c10)
+    void groundFill(uint8_t *, R5900Context *c, PS2Runtime *runtime);   // charrootdyn_getCollisionDB (0x10d43e8)
+    void landing(uint8_t *, R5900Context *c, PS2Runtime *runtime);      // charrootdyn_getLandingSurface (0x10dc7c0)
+    void waterStatus(uint8_t *, R5900Context *c, PS2Runtime *runtime);  // charrootdyn_getWaterStatus (0x10dc990)
+    void removeEntry(uint8_t *, R5900Context *c, PS2Runtime *runtime);  // DeleteCollisionFinder (0x112a2f0)
+
+    struct Stats
+    {
+        uint64_t fills, objects, near, leaves, blocks, tested, entered, trianglesMade, skinnedMade, contactsMade, clips, slides, evicted, spilled;
+        uint64_t us[4], calls[4]; // fill, clip, keep pass, slide
+    };
+    extern Stats g_stats;
+}

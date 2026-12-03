@@ -45,6 +45,7 @@ import co1_reach  # noqa: E402
 # still matter are the ones another function's own jump enters.
 CROSS = co1_reach.cross(RUN)
 KEEP = co1_reach.keep(RUN)
+REMADE = co1_reach.remade()  # rounds PS1, CW1: no old copy is left; the generated body stays out whoever holds the slot
 
 # Files another round is editing right now (flag holders there). Round Z3a emptied the list (X1's busy files are done).
 BUSY = re.compile(r'(?!)')
@@ -284,7 +285,6 @@ def _scan(path, lo, hi, cond):
 OV = OVR + '/sotc_overrides.cpp'
 _scan(OV, 1212, 1252, 'applySotcOverrides')
 _scan(OVR + '/sotc_native.cpp', 15696, 15849, 'installSotcNative (SOTC_NATIVE, default 1 on the Vita)')
-_scan(OVR + '/sound_n2.cpp', 693, 712, 'sound_n2::install')
 behind_addrs = set()
 for m in re.finditer(r'behindHook\(\s*runtime\s*,\s*([\w:]+)\s*\)', NOCOM[OVR + '/sotc_native.cpp']):
     behind_addrs.add(addr_of(m.group(1), OVR + '/sotc_native.cpp'))
@@ -335,7 +335,11 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
     if AD_ and BUSY.match(AD_[3].split(':')[0]):
         busy.append(AD_[3])
     verdict = None
-    if s in KEEP and kind != 'none':
+    if A in REMADE:
+        kind = 'remade'
+        verdict = 'DEAD-default'
+        reasons.append('remade on host data (docs/ps1_*.txt, docs/cw1_removed.txt): its old copies are deleted')
+    if verdict is None and s in KEEP and kind != 'none':
         verdict = 'LIVE'
         reasons.append('co1_reach: ' + KEEP[s])
     if verdict is None and kind == 'hook':
@@ -487,8 +491,8 @@ if __name__ == '__main__':
         kept = set()
         if os.path.exists(ARGS.write):
             kept = {x.strip() for x in open(ARGS.write) if re.match(r'^\w+_0x[0-9a-f]+$', x.strip()) and excluded(x.strip())}
-        dead = sorted(set(r[0] for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter') and 'BUSY' not in r[10] and not excluded(r[0])) | kept)
-        print('left out by --exclude:', sum(1 for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter') and excluded(r[0])))
+        dead = sorted(set(r[0] for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter', 'remade') and 'BUSY' not in r[10] and not excluded(r[0])) | kept)
+        print('left out by --exclude:', sum(1 for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter', 'remade') and excluded(r[0])))
         with open(ARGS.write, 'w') as f:
             f.write('# Generated bodies left out of the build (tools/x1_dead_generated.py; docs/decomp_x1_delete.md section 5).\n')
             f.write('# Each is held by a lifted or typed function that never gives its slot back by default; CMake defines every one\n')

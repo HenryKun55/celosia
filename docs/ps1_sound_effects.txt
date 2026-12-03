@@ -1,0 +1,42 @@
+# Round PS1: the sound effects' players (0x001CA5B8-0x001CAF08, GAMECORE 0x01157F98-0x011590B0): every function and what became
+# of it (tools/ps1_remove.py). entry: answered by sound_effects_guest.cpp; gone: no code left; keep: as it was.
+0x001ca5b8 kernel_sub_001CA5B8 gone
+0x001ca800 sndSepTickProc entry
+0x001caa10 sndSepReq gone
+0x001cab80 sndSepPlayerSrh gone
+0x001cac08 sndSepPlayerSrh2 gone
+0x001cac80 sndSepStopReq gone
+0x001cac98 sndSepSetVol gone
+0x001cacd8 sndSepSetPan gone
+0x001cad30 sndSepSetDefaultParam gone
+0x001cad90 sndSepPauseAll entry
+0x001cadb8 sndSepPause entry
+0x001cadd0 sndSepCont entry
+0x001cadf8 sndSepStopTypeAll gone
+0x001cae48 sndSepInitTickParam gone
+0x001caeb8 sndSepInit gone
+0x01157f98 sound3DCalc gone
+0x011583e8 sePlay3D entry
+0x011585c0 sePlayStageEnv entry
+0x01158638 initSoundManager entry
+0x011586f8 sePlay entry
+0x01158750 sePlaySystemSound entry
+0x011587a8 seSetVol entry
+0x011587b0 seStop entry
+0x011587c8 seStopLoopType entry
+0x01158830 seSopStageTypeAll entry
+0x01158bc8 manager_sub_01158BC8 gone
+0x01158c90 manager_sub_01158C90 gone
+0x01158d98 manager_sub_01158D98 gone
+0x01158e98 manager_sub_01158E98 gone
+0x01158fb8 manager_sub_01158FB8 gone
+0x01159008 manager_sub_01159008 gone
+0x01159070 manager_sub_01159070 gone
+# The bank loader (waits for the disc and the sound processor: it blocks, until round CO1) and a debug hook.
+0x01158180 manager_sub_01158180 keep
+0x01158848 seSetDebugTrigFunc keep
+0x01158858 seLoadHDFile keep
+0x01158950 manager_sub_01158950 keep
+0x011589c0 manager_sub_011589C0 keep
+0x01158ab0 seLoadBDFile keep
+0x01158b58 seUnloadBDFile keep

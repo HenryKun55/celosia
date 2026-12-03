@@ -156,6 +156,18 @@ namespace host_co
         constexpr size_t kCanary = 64;
     }
 
+    Known g_known[kKnown];
+    void know(const Stack &stack, const uintptr_t *sp, const int *thread)
+    {
+        for (Known &k : g_known)
+            if (!k.base.load(std::memory_order_relaxed))
+            {
+                k.size = stack.size, k.sp = sp, k.thread = thread;
+                k.base.store(stack.base, std::memory_order_release);
+                return;
+            }
+    }
+
     bool Stack::allocate(size_t bytes)
     {
         size = (bytes + 4095u) & ~size_t{4095};
@@ -176,6 +188,9 @@ namespace host_co
 
     void Stack::release()
     {
+        for (Known &k : g_known)
+            if (base && k.base.load(std::memory_order_relaxed) == base)
+                k.base.store(nullptr, std::memory_order_release);
         std::free(base);
         base = nullptr;
         size = 0;

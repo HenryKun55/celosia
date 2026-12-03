@@ -17,7 +17,9 @@ classification is `docs/switches.md`.
   are off by default since F1. In a release build (`PS2X_VITA_RELEASE=ON`) every class-D read goes through `ps2_diag::env`,
   which is a constant `nullptr` there, so none of them can be turned on and their code is compiled out. The boot-time
   profilers (`SOTC_K2`, `SOTC_K2REMAP_DRY`, `SOTC_K2_PATH`, `SOTC_C1CORE3_EXPECT`) are behind `!ps2_diag::kRelease`.
-- **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / K3 / M1 / G1 and the rest, now
+- **Core 3 when the player has CapUnlocker** (round K4, docs/decomp_k4.md): a test thread at boot decides; with it the audio, loader,
+  log, main and watcher threads run on core 3, without it they keep cores 1-2. `SOTC_K3=0` turns it off. Not yet proven on the console.
+- **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / M1 / G1 and the rest, now
   including K1, SEG80's every-caller reuse and CHAR104 on the Vita) stays off with no env. Round F1 deleted the class-E
   paths (see `switches.md`); round Z3a (docs/decomp_z3a.md) deleted class C (`CHARLOD78`, `OBJ96`) and these class-F
   rounds with their code: the A12-A14 typed stages, the B1-B10 carrier rounds and T1LOOP, C1KEYS / C1RIG, P1-P4, R1, DC2's
@@ -81,6 +83,8 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_T4=0` | round T4 / T4c (docs/decomp_t4.md, docs/decomp_t4c.md): the display walk runs in the recompiled code for the whole call (round T4c: no per-read branch in the native walk; its light pass then runs in the recompiled code too) | no |
 | `SOTC_T4B=0` | round T4b / T4c (docs/decomp_t4b.md, docs/decomp_t4c.md): the writers keep no host object records and the display walk and the light pass run in the recompiled code for the whole call (round T4c: the PS2 views deleted) | no |
 | `SOTC_H1TURN=0` | round H1's Load Game hang fix off: the frame's release no longer waits for the memory-card manager thread (`[h1turn]` lines; docs/decomp_h1.md); Load Game can hang | no |
+| `SOTC_HW1=0` | round HW1's hang watchdog off (no reports in ur0:data/celosia_hang.txt / ux0:data/celosia/hang.txt when the game stops; docs/decomp_hw1.md) | no |
+| `SOTC_WATER2=0` | round W2 (docs/w1_water.md, section 9): the lake's water as round W1 drew it (pale walls on black in the reflection, no distance fog on it, no rings round Wander, wrong fog on triangles crossing the near plane, the last frame's picture over the under-water view) | no |
 | `SOTC_T4B_CHECK=1` / `SOTC_T4_CHECK=1` | rounds T4 / T4b / T4c's checks (getenv, release too; all check code in game/overrides/t4c_check.h): every field taken from a host object record / every list node / the clip result / list 1's key compared with the guest word it replaces (`[t4bchk]` / `[t4chk]`, counters in `[t4b]` / `[t4]` every 600 walks with the `[t4c]` fallback line; `SOTC_T4B_LOG=1` the counters alone); costs a guest read per field | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):
@@ -93,6 +97,8 @@ The older class-A rounds keep their own `SOTC_<NAME>=0` in the switch table (`so
 A dev build (`PS2X_VITA_RELEASE=OFF`, what the scratch scripts build) reads every class-D variable from `env.txt` as before:
 
 - frame summary: `SOTC_FRAME_LOG=1` (`[frame]` lines), `SOTC_FRAME_SLOW_MS=<ms>`;
+- `SOTC_CW1_LOG=<frames>`: round CW1's collision world (`[cw1]`: calls and time a frame). The round has no kill switch: the code it replaced is deleted
+  (docs/decomp_cw1.md);
 - a round's own log: `SOTC_<ROUND>_LOG=<frames>` (for example `SOTC_W1_LOG=1`, `SOTC_X3_LOG=1`, `SOTC_DT1_LOG=600`,
   which F1 turned off by default). The rounds' own checks (`SOTC_<ROUND>_CHECK=1`) and the difftest (`SOTC_DIFFTEST`)
   were deleted in round Z1b (docs/decomp_z1b.md); the only checks left are T4 / T4b's (`SOTC_T4_CHECK`, `SOTC_T4B_CHECK`, above);

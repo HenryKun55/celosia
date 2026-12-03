@@ -25,8 +25,22 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OVR = os.path.join(ROOT, 'game', 'overrides')
-HOOK_FILES = ('sotc_native.cpp', 'sotc_overrides.cpp', 'sound_n2.cpp', 'sotc_vu1_world.cpp')
+HOOK_FILES = ('sotc_native.cpp', 'sotc_overrides.cpp', 'sotc_vu1_world.cpp')
+# (round PS1 deleted sound_n2.cpp. The files rounds CW1, PS1 and HW1 added hook nothing before sotc_decomp::install: SOTC_REMADE
+# is a registrar, cw1::install runs inside sotc_decomp::install, after the natives.)
 DEAD_LIST = os.path.join(ROOT, 'game', 'runner_dead.txt')
+
+
+def remade():
+    """{start}: functions whose old copies rounds PS1 and CW1 deleted on purpose (an adapter or a native that never goes back
+    holds the slot, or nobody calls them: tools/ps1_check.py). No body to put back: their generated ones stay out."""
+    out = set()
+    for p in glob.glob(os.path.join(ROOT, 'docs', 'ps1_*.txt')) + [os.path.join(ROOT, 'docs', 'cw1_removed.txt')]:
+        for l in open(p):
+            w = l.split()
+            if len(w) >= 3 and w[0].startswith('0x') and w[2] in ('entry', 'gone'):
+                out.add(int(w[0], 16))
+    return out
 
 
 def nocom(t):
@@ -50,8 +64,9 @@ def entry(sym):
 
 
 def cross(run, slot=None):
-    """{function: labels} entered in the middle through the table."""
+    """{function: labels} entered in the middle through the table. A remade function's own jumps are not there any more."""
     slot = slot or slots(run)
+    again = remade()
     count = collections.Counter(slot.values())
     pats = [re.compile(r'PS2_(?:JUMP_GUEST|TAIL_GUEST_KNOWN|CALL_GUEST(?:_\w+)?)\((0x[0-9A-Fa-f]+)u'),
             re.compile(r'ctx->pc = (0x[0-9A-Fa-f]+)u;\s*\n\s*(?:runtime->jumpGuest|return;|PS2_JUMP)')]
@@ -60,6 +75,8 @@ def cross(run, slot=None):
         if '_0x' not in f or not f.endswith('.cpp'):
             continue
         s = f[:-4]
+        if entry(s) in again:
+            continue
         t = open(os.path.join(run, f), errors='replace').read()
         # an unresolved jump table (jr through a table the recompiler did not find): every instruction is a label
         n = len(re.findall(r'^    // 0x[0-9a-f]+: 0x', t, re.M))
@@ -111,8 +128,10 @@ def keep(run):
     out = {}
     for a, b in hooked(starts).items():
         out[starts[a]] = 'named in a file that installs hooks: ' + b
+    again = remade()
     for s in fallbacks():
-        out[s] = 'the lifted copy behind a native'
+        if entry(s) not in again:  # (DeleteCollisionFinder: recompiled() gives round CW1's function)
+            out[s] = 'the lifted copy behind a native'
     for s, l in cross(run, slot).items():
         out[s] = 'labels entered through the table: ' + ' '.join('%x' % a for a in sorted(l)[:4])
     return out
@@ -129,7 +148,8 @@ def main():
     bad = sorted(dead & set(k))
     # natives: recompiled() of one without a lifted copy gives the generated body
     nat = re.compile(r'SOTC_DECOMP_(?:FUNCTION|AB_FUNCTION|FLOAT_FUNCTION|COROUTINE|UNCHECKED|SWITCH_FUNCTION|SWITCH_ONCE_FUNCTION)\(\s*([\w:]+)')
-    by = {entry(s): s for s in dead}
+    again = remade()  # recompiled() of one gives the stub, which runs the adapter / the native (ps2xDeadGenerated)
+    by = {entry(s): s for s in dead if entry(s) not in again}
     for p in glob.glob(OVR + '/*.cpp'):
         t = nocom(open(p, errors='replace').read())
         local = dict(re.findall(r'\b(k[A-Z]\w*)\s*=\s*(0x[0-9A-Fa-f]{5,8})u?\b', t))

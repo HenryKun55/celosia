@@ -31,6 +31,7 @@
 #include <unistd.h>
 #endif
 #include "runtime/ps2_resume.h"
+#include "runtime/ps2_hang.h"
 #include <thread>
 #include <unordered_set>
 #if defined(__vita__)
@@ -1904,16 +1905,28 @@ namespace native_renderer
             {
                 ThreadNaming::SetCurrentThreadName("LogWriter");
                 threads::place(threads::kLog);
+                ps2_hang::iam(ps2_hang::kLog); // round HW1
                 for (;;)
                 {
+                    ps2_hang::mark(ps2_hang::kLog, "sleeps 50 ms");
                     std::this_thread::sleep_for(std::chrono::milliseconds(50));
+                    ps2_hang::mark(ps2_hang::kLog, "writes the ring to err.txt");
                     write();
                 }
             }
         };
         LogRing &logRing()
         {
-            static LogRing *r = new LogRing; // never destroyed (the writer runs to the end)
+            static LogRing *r = []
+            {
+                LogRing *ring = new LogRing; // never destroyed (the writer runs to the end)
+#if defined(__vita__)
+                ps2_hang::noteMutex("log ring", &ring->mutex); // round HW1
+                ps2_hang::noteMutex("log out", &ring->outMutex);
+                ps2_hang::noteLogRing([] { return ps2_hang::LogView{logRing().data.data(), logRing().used, logRing().dropped}; });
+#endif
+                return ring;
+            }();
             return *r;
         }
         bool logAsync()
@@ -2300,9 +2313,12 @@ namespace native_renderer
             ThreadNaming::SetCurrentThreadName("BuildWorker");
             // Off core 0 (the game thread's); the render thread has core 2.
             threads::place(threads::kBuild);
+            ps2_hang::iam(ps2_hang::kBuild); // round HW1
+            ps2_hang::noteMutex("builds", &mutex);
             for (;;)
             {
                 Job job;
+                ps2_hang::mark(ps2_hang::kBuild, "waits for a build");
                 {
                     std::unique_lock<std::mutex> lock(mutex);
                     while (todo.empty())
@@ -2332,6 +2348,7 @@ namespace native_renderer
                     job = std::move(todo.front());
                     todo.pop_front();
                 }
+                ps2_hang::mark(ps2_hang::kBuild, "in a build");
                 if (job.w)
                     job.w->work();
                 std::lock_guard<std::mutex> lock(mutex);
@@ -2644,6 +2661,18 @@ namespace native_renderer
         }
         if (native_recorder::active())
             native_recorder::front::texture(id, width, height, rgba, levels);
+#if defined(__APPLE__)
+        // SOTC_TEX_DUMP=<dir> (debugging, round W2): every texture as <dir>/<id>.rgba, its levels one after another.
+        static const char *texDump = ps2_diag::env("SOTC_TEX_DUMP");
+        if (texDump)
+            if (FILE *f = std::fopen((std::string(texDump) + "/" + [&] { char n[24]; std::snprintf(n, sizeof(n), "%016llx", static_cast<unsigned long long>(id)); return std::string(n); }() + ".rgba").c_str(), "wb"))
+            {
+                std::fprintf(f, "%u %u\n", width, height);
+                for (uint32_t l = 0, w = width, h = height, at = 0; l < std::max(levels, 1u) && w && h; at += w * h * 4u, w /= 2u, h /= 2u, ++l)
+                    std::fwrite(rgba + at, 1, static_cast<size_t>(w) * h * 4u, f);
+                std::fclose(f);
+            }
+#endif
         if (!backend())
             return;
         if (!tuning().frameTiming())

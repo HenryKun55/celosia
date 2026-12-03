@@ -11,6 +11,7 @@
 #include "runtime/ee_scheduler.h"
 #include "runtime/native_renderer.h"
 #include "runtime/ps2_diag.h"
+#include "runtime/ps2_hang.h"
 #include "runtime/ps2_resume.h"
 #include "runtime/ps2_stats.h"
 
@@ -101,6 +102,7 @@ namespace disc
         void loop()
         {
             native_renderer::threads::place(native_renderer::threads::kLoader);
+            ps2_hang::iam(ps2_hang::kReader); // round HW1's watchdog
             std::unique_lock lock(g_mutex);
             for (;;)
             {

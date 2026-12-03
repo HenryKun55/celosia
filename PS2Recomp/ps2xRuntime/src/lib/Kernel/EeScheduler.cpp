@@ -2183,6 +2183,7 @@ EeHostCo &EeScheduler::coFor(GuestThread &item)
         co->owner = this;
         if (!co->stack.allocate(bytes))
             throw std::runtime_error("EE: no memory for a guest thread's host stack");
+        host_co::know(co->stack, &co->sp, &co->threadId); // (the watchdog's list: an EeHostCo lives as long as the scheduler)
         std::fprintf(stderr, "[co1] coroutine %u: %u KB at %p for thread %d (entry %08x)\n", static_cast<unsigned>(m_co.size()),
                      static_cast<unsigned>(bytes / 1024u), static_cast<void *>(co->stack.base), item.id, item.entry);
         m_coFree.push_back(co.get());

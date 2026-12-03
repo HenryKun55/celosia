@@ -61,6 +61,7 @@
 #include "runtime/native_renderer.h"
 #include "runtime/ps2_memory.h"
 #include "runtime/ps2_thread_load.h"
+#include "runtime/ps2_hang.h"
 
 #include <atomic>
 #include <chrono>
@@ -185,15 +186,18 @@ namespace decomp_tex64
     void loop()
     {
         native_renderer::threads::place(native_renderer::threads::kOffload);
+        ps2_hang::iam(ps2_hang::kTex); // round HW1
         ps2SetEeFloatingPointMode(); // the game thread's rounding (toward zero) and flush-to-zero
         uint64_t next = 0;
         for (;;)
         {
             {
+                ps2_hang::mark(ps2_hang::kTex, "waits for a job");
                 std::unique_lock<std::mutex> lock(g_mutex);
                 g_work.wait(lock, [&] { return g_posted.load(std::memory_order_acquire) > next; });
             }
             next = g_posted.load(std::memory_order_acquire);
+            ps2_hang::mark(ps2_hang::kTex, "in a job");
             runLoop(g_job);
             g_done.store(next, std::memory_order_release);
             if (g_waiting.load(std::memory_order_seq_cst))

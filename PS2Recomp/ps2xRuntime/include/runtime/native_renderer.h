@@ -235,6 +235,7 @@ namespace native_renderer
         Opaque,   // no blending (alpha still cuts out)
         Subtract, // Cd - Cs x As
     };
+    constexpr uint8_t kWater2 = 0x80u; // DrawState::mirrorBlur
     struct DrawState
     {
         uint64_t texture = 0; // 0: none
@@ -308,7 +309,10 @@ namespace native_renderer
         // Round W1: reflectionBegin's blur of the mirror image before the
         // ripple (the game's *0x118c000 levels: 0 none, 1 down to 128 x 128
         // and back, 2 or more down to 64 x 64 and back): what layer 15 reads.
-        // Layer 14 reads the mirror unblurred (0).
+        // Layer 14 reads the mirror unblurred (0). Round W2: | kWater2 (on
+        // layer 9's refraction draws too): the blur's copies keep the colour
+        // as it is and layers 9 and 15 take the vertex fog, as on the GS;
+        // without it, round W1's picture (SOTC_WATER2=0).
         uint8_t mirrorBlur = 0;
         // A screen-copy draw (SotC's 0x10f37c8 at layer 23): its texture is
         // the picture before its layer reduced to 256 x 256, at its own UV.
@@ -356,6 +360,9 @@ namespace native_renderer
         bool vertexFog = false;
         float base = 255.0f, scale = 0.0f;
         float colour[3] = {0, 0, 0}; // 0..1
+        // Round W2 (the OpenGL renderer): corners nearer than this view depth
+        // (the near plane) carry F x w unclamped; -1e30: none (as before).
+        float behind = -1e30f;
         // Layer 1 (the sky, the far scenery) has a projection of its own
         // (0x1098e20's third camera packet): near = max(getZFogNear -
         // *0x118c478, 10). The world microcode clips what lies nearer (its

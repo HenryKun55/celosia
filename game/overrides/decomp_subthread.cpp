@@ -376,8 +376,12 @@ namespace decomp_subthread
         {
             if (g_running)
                 stop("woken by another sub-thread", record, g_record);
-            if (!g_stack.base && !g_stack.allocate(kStack))
-                stop("no memory for the host stack", 0u, 0u);
+            if (!g_stack.base)
+            {
+                if (!g_stack.allocate(kStack))
+                    stop("no memory for the host stack", 0u, 0u);
+                host_co::know(g_stack, &g_sub, nullptr); // (the hang watchdog's list)
+            }
             g_rdram = rdram;
             g_ctx = ctx;
             g_runtime = runtime;

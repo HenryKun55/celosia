@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
@@ -29,4 +30,17 @@ namespace host_co
         [[nodiscard]] bool intact() const;     // the lowest words were never written
         [[nodiscard]] size_t deepest() const;  // bytes used at the deepest point since it was painted
     };
+
+    // Round MG1: the stacks in use, for the hang watchdog (ps2_vita_hang.cpp reads them with no lock): where each lies, where the
+    // coroutine on it last switched away, the guest thread it runs (null: the script sub-threads').
+    struct Known
+    {
+        std::atomic<const uint8_t *> base{nullptr}; // set last
+        size_t size = 0;
+        const uintptr_t *sp = nullptr;
+        const int *thread = nullptr;
+    };
+    constexpr int kKnown = 32;
+    extern Known g_known[kKnown];
+    void know(const Stack &stack, const uintptr_t *sp, const int *thread);
 }
