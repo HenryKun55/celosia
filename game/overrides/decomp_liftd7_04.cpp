@@ -7268,6 +7268,7 @@ L_1148e94:
 }
 
 // mcManager (0x11490f8-0x1149350)
+void cardRequestDone(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t request);
 void mcManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     uint32_t a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), t2 = Ps2GprU32(ctx, 10), s0 = Ps2GprU32(ctx, 16), s1 = Ps2GprU32(ctx, 17), s3 = Ps2GprU32(ctx, 19), s4 = Ps2GprU32(ctx, 20), s5 = Ps2GprU32(ctx, 21), s6 = Ps2GprU32(ctx, 22), s7 = Ps2GprU32(ctx, 23), sp = Ps2GprU32(ctx, 29), fp = Ps2GprU32(ctx, 30), ra = Ps2GprU32(ctx, 31);
@@ -7573,6 +7574,7 @@ L_1149338:
 L_1149344:
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(sp, 0))));
 L_1149348:
+    cardRequestDone(rdram, ctx, runtime, (uint32_t)v0); // round LD2: on the disk before the game hears "done" (card_done.cpp)
     WRITE32_B((uint32_t)v0, 0, 0u);
     runtime->eeCheckpointDue();
     goto L_1149138;
