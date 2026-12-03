@@ -557,7 +557,7 @@ namespace cw1
         {
             const uint32_t flags = w(motion + 0x68u);
             static constexpr int bit[9] = {5, 6, 7, 10, 8, 9, 12, 14, 16};
-            for (int i = 0; i < 10; ++i)
+            for (int i = 0; i < 9; ++i)
                 s[i] = (flags >> bit[i]) & 1u;
         }
         else
