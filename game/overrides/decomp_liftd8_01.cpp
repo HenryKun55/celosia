@@ -7387,7 +7387,7 @@ L_1376ca0:
         ra = 0x1376D14u;
         Ps2SetGpr64(ctx, 31, sx64(ra));
         ctx->pc = 0x1388288u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1388288u, lift_d1::init_weakpoint_effect, 0x1376D14u, 0x1376D0Cu, DirectCall, "JAL")) { return; }
+        if (!PS2_CALL_GUEST_KNOWN(0x1388288u, init_weakpoint_effect_0x1388288, 0x1376D14u, 0x1376D0Cu, DirectCall, "JAL")) { return; }
     }
     f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f15 = ctx->f[15]; f16 = ctx->f[16]; f17 = ctx->f[17]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); fcr31 = ctx->fcr31; hi = ctx->hi; lo = ctx->lo; df_s2 = false; df_s3 = false; df_s4 = false;
     {
@@ -8993,7 +8993,7 @@ L_1378048:
                 ra = 0x13780ACu;
                 Ps2SetGpr64(ctx, 31, ra);
                 ctx->pc = 0x1388440u;
-                if (!PS2_CALL_GUEST_KNOWN(0x1388440u, lift_d1::end_weakpoint_effect, 0x13780ACu, 0x13780A4u, DirectCall, "JAL")) { return; }
+                if (!PS2_CALL_GUEST_KNOWN(0x1388440u, end_weakpoint_effect_0x1388440, 0x13780ACu, 0x13780A4u, DirectCall, "JAL")) { return; }
             }
             f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f3 = ctx->f[3]; f4 = ctx->f[4]; f5 = ctx->f[5]; at = Ps2GprU64(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); fcr31 = ctx->fcr31; hi = ctx->hi; lo = ctx->lo;
         }
@@ -9057,7 +9057,7 @@ void SCRReleaseBossWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = 0x1388440u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1388440u, lift_d1::end_weakpoint_effect, 0x13787B4u, 0x13787ACu, DirectCall, "JAL")) { return; }
+        if (!PS2_CALL_GUEST_KNOWN(0x1388440u, end_weakpoint_effect_0x1388440, 0x13787B4u, 0x13787ACu, DirectCall, "JAL")) { return; }
     }
     f12 = ctx->f[12]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5); df_v0 = false; df_v1 = false;
     (a1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 8))));
@@ -9631,14 +9631,6 @@ void gamecore_sub_01386B98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
     z1fb::note(runtime); gamecore_sub_01386B98_0x1386b98(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
-// gamecore_sub_01386EF8 (0x1386ef8-0x1387090)
-void gamecore_sub_01386EF8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1386EF8u, 0)) { gamecore_sub_01386EF8_0x1386ef8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A8_GO() && A8_HOLDS(0x11328F8u, lift_d1::SetGeometryPointerGlobalState) && A8_HOLDS(0x113F7D8u, lift_d1::stop_particle_emitter_geometry_pointer_reference) && A8_HOLDS(0x113F8B0u, lift_d1::end_particle_emitter) && A8_HOLDS(0x113FA20u, lift_d1::get_particle_effect_id_from_sheet) && A8_HOLDS(0x113FA70u, lift_d1::get_particle_emitter_from_emitter_id) && A5_JAL(0x1386FF4u, 0x11328F8u) && A5_JAL(0x1387010u, 0x113FA20u) && A5_JAL(0x138701Cu, 0x113F7D8u) && A5_JAL(0x1387038u, 0x113FA20u) && A5_JAL(0x1387048u, 0x113F8B0u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a3_xo[8] = {Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11)}; A8_IN(38); const uint64_t a2_r = typed::gamecore_sub_01386EF8(rdram, runtime, a2_4, a2_5, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h3, a3_xo); A8_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 4, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); Ps2SetGpr64(ctx, 7, a3_xo[3]); Ps2SetGpr64(ctx, 8, a3_xo[4]); Ps2SetGpr64(ctx, 9, a3_xo[5]); Ps2SetGpr64(ctx, 10, a3_xo[6]); Ps2SetGpr64(ctx, 11, a3_xo[7]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a8
-    z1fb::note(runtime); gamecore_sub_01386EF8_0x1386ef8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
 // effect_blood_init (0x1387db8-0x1387eb8)
 void effect_blood_init(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -9835,14 +9827,6 @@ void getWeakPointEffectIntensity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const a1::RetVF a1_r = typed::getWeakPointEffectIntensity(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
-// init_weakpoint_effect (0x1388288-0x13883b0)
-void init_weakpoint_effect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1388288u, 0)) { init_weakpoint_effect_0x1388288(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A8_GO() && A8_HOLDS(0x11328F8u, lift_d1::SetGeometryPointerGlobalState) && A8_HOLDS(0x113F7D8u, lift_d1::stop_particle_emitter_geometry_pointer_reference) && A8_HOLDS(0x113F8B0u, lift_d1::end_particle_emitter) && A8_HOLDS(0x113FA20u, lift_d1::get_particle_effect_id_from_sheet) && A8_HOLDS(0x113FA70u, lift_d1::get_particle_emitter_from_emitter_id) && A8_HOLDS(0x1386B98u, lift_d1::gamecore_sub_01386B98) && A8_HOLDS(0x1386EF8u, lift_d1::gamecore_sub_01386EF8) && A5_JAL(0x1386FF4u, 0x11328F8u) && A5_JAL(0x1387010u, 0x113FA20u) && A5_JAL(0x138701Cu, 0x113F7D8u) && A5_JAL(0x1387038u, 0x113FA20u) && A5_JAL(0x1387048u, 0x113F8B0u) && A5_JAL(0x1388310u, 0x11328F8u) && A5_JAL(0x1388324u, 0x113FA20u) && A5_JAL(0x1388330u, 0x113F7D8u) && A5_JAL(0x1388344u, 0x113FA20u) && A5_JAL(0x1388354u, 0x113F8B0u), 1)) { const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f0 = ctx->f[0]; const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a3_xo[6] = {(uint64_t)a1_bits(ctx->f[0]), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11)}; A8_IN(65); const uint64_t a2_r = typed::init_weakpoint_effect(rdram, runtime, a2_5, a2_29, a2_f0, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h3, a3_xo); A8_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); Ps2SetGpr64(ctx, 8, a3_xo[2]); Ps2SetGpr64(ctx, 9, a3_xo[3]); Ps2SetGpr64(ctx, 10, a3_xo[4]); Ps2SetGpr64(ctx, 11, a3_xo[5]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a8
-    z1fb::note(runtime); init_weakpoint_effect_0x1388288(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
 // fadeout_weakpoint_effect (0x13883b0-0x13883f8)
 void fadeout_weakpoint_effect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -9857,14 +9841,6 @@ void cancel_fadeout_weakpoint_effect(uint8_t *rdram, R5900Context *ctx, PS2Runti
     if (__builtin_expect(ctx->pc != 0x13883F8u, 0)) { cancel_fadeout_weakpoint_effect_0x13883f8(rdram, ctx, runtime); return; }
     if (PS2_EXPECT(A3_GO(), 1)) { A3_IN(267); const uint32_t a2_r = typed::cancel_fadeout_weakpoint_effect(rdram, runtime); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
     z1fb::note(runtime); cancel_fadeout_weakpoint_effect_0x13883f8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// end_weakpoint_effect (0x1388440-0x1388568)
-void end_weakpoint_effect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1388440u, 0)) { end_weakpoint_effect_0x1388440(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A8_GO() && A8_HOLDS(0x11328F8u, lift_d1::SetGeometryPointerGlobalState) && A8_HOLDS(0x113F7D8u, lift_d1::stop_particle_emitter_geometry_pointer_reference) && A8_HOLDS(0x113F8B0u, lift_d1::end_particle_emitter) && A8_HOLDS(0x113FA20u, lift_d1::get_particle_effect_id_from_sheet) && A8_HOLDS(0x113FA70u, lift_d1::get_particle_emitter_from_emitter_id) && A8_HOLDS(0x1386EF8u, lift_d1::gamecore_sub_01386EF8) && A5_JAL(0x1386FF4u, 0x11328F8u) && A5_JAL(0x1387010u, 0x113FA20u) && A5_JAL(0x138701Cu, 0x113F7D8u) && A5_JAL(0x1387038u, 0x113FA20u) && A5_JAL(0x1387048u, 0x113F8B0u) && A5_JAL(0x13884D8u, 0x11328F8u) && A5_JAL(0x13884ECu, 0x113FA20u) && A5_JAL(0x13884F8u, 0x113F7D8u) && A5_JAL(0x138850Cu, 0x113FA20u) && A5_JAL(0x138851Cu, 0x113F8B0u), 1)) { const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a3_xo[6] = {Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11)}; A8_IN(66); const uint64_t a2_r = typed::end_weakpoint_effect(rdram, runtime, a2_5, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h3, a3_xo); A8_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); Ps2SetGpr64(ctx, 8, a3_xo[2]); Ps2SetGpr64(ctx, 9, a3_xo[3]); Ps2SetGpr64(ctx, 10, a3_xo[4]); Ps2SetGpr64(ctx, 11, a3_xo[5]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a8
-    z1fb::note(runtime); end_weakpoint_effect_0x1388440(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // effectClearDamageWork (0x13885f0-0x1388600)
@@ -19282,16 +19258,13 @@ SOTC_DECOMP_LIFT_FUNCTION_D8(0x0137CBE8u, ps2__SCRSetupLWSWithTargetNodeParent, 
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x0137D238u, ps2__SCRGetCollisionTwoBoneRay3D, lift_d1::ps2__SCRGetCollisionTwoBoneRay3D, ps2__SCRGetCollisionTwoBoneRay3D_0x137d238);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x0137E138u, bootTexAlphaAnim, lift_d1::bootTexAlphaAnim, bootTexAlphaAnim_0x137e138);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01386B98u, gamecore_sub_01386B98, lift_d1::gamecore_sub_01386B98, gamecore_sub_01386B98_0x1386b98);
-SOTC_DECOMP_LIFT_FUNCTION_D8(0x01386EF8u, gamecore_sub_01386EF8, lift_d1::gamecore_sub_01386EF8, gamecore_sub_01386EF8_0x1386ef8);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01387DB8u, effect_blood_init, lift_d1::effect_blood_init, effect_blood_init_0x1387db8);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01387EB8u, effect_blood_free, lift_d1::effect_blood_free, effect_blood_free_0x1387eb8);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01387ED0u, effect_blood_frame, lift_d1::effect_blood_frame, effect_blood_frame_0x1387ed0);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01388048u, getEffectBloodWorkSize, lift_d1::getEffectBloodWorkSize, getEffectBloodWorkSize_0x1388048);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x01388060u, getWeakPointEffectIntensity, lift_d1::getWeakPointEffectIntensity, getWeakPointEffectIntensity_0x1388060);
-SOTC_DECOMP_LIFT_FUNCTION_D8(0x01388288u, init_weakpoint_effect, lift_d1::init_weakpoint_effect, init_weakpoint_effect_0x1388288);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x013883B0u, fadeout_weakpoint_effect, lift_d1::fadeout_weakpoint_effect, fadeout_weakpoint_effect_0x13883b0);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x013883F8u, cancel_fadeout_weakpoint_effect, lift_d1::cancel_fadeout_weakpoint_effect, cancel_fadeout_weakpoint_effect_0x13883f8);
-SOTC_DECOMP_LIFT_FUNCTION_D8(0x01388440u, end_weakpoint_effect, lift_d1::end_weakpoint_effect, end_weakpoint_effect_0x1388440);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x013885F0u, effectClearDamageWork, lift_d1::effectClearDamageWork, effectClearDamageWork_0x13885f0);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x0138C218u, gamecore_sub_0138C218, lift_d1::gamecore_sub_0138C218, gamecore_sub_0138C218_0x138c218);
 SOTC_DECOMP_LIFT_FUNCTION_D8(0x0138C388u, gamecore_sub_0138C388, lift_d1::gamecore_sub_0138C388, gamecore_sub_0138C388_0x138c388);

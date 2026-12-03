@@ -5724,14 +5724,6 @@ L_136a9d0:
     }
 }
 
-// bgmChkStandbyComplete (0x136a9f8-0x136aa38)
-void bgmChkStandbyComplete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x136A9F8u, 0)) { bgmChkStandbyComplete_0x136a9f8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1157870u, lift_d1::adpcmOpenChkComplete) && A5_JAL(0x136AA1Cu, 0x1157870u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; A5_IN(125); const uint64_t a2_r = typed::bgmChkStandbyComplete(rdram, runtime, a2_4, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    z1fb::note(runtime); bgmChkStandbyComplete_0x136a9f8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
 // bgmPlay (0x136aa38-0x136aa50)
 void bgmPlay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -20615,7 +20607,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D7(0x0136A420u, initAdpcmOrient, lift_d1::initAdpcmOri
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x0136A428u, deleteAdpcmOrient, lift_d1::deleteAdpcmOrient, deleteAdpcmOrient_0x136a428);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x0136A830u, bgmStandbyWithPri, lift_d1::bgmStandbyWithPri, bgmStandbyWithPri_0x136a830);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x0136A918u, bgmStandby, lift_d1::bgmStandby, bgmStandby_0x136a918);
-SOTC_DECOMP_LIFT_FUNCTION_D7(0x0136A9F8u, bgmChkStandbyComplete, lift_d1::bgmChkStandbyComplete, bgmChkStandbyComplete_0x136a9f8);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x0136AA38u, bgmPlay, lift_d1::bgmPlay, bgmPlay_0x136aa38);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x0136AA50u, bgmStop, lift_d1::bgmStop, bgmStop_0x136aa50);
 SOTC_DECOMP_LIFT_FUNCTION_D7(0x0136AAD0u, bgmChangeVol, lift_d1::bgmChangeVol, bgmChangeVol_0x136aad0);

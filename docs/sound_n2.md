@@ -1,5 +1,9 @@
 # N2: the sound native, step one (2026-11-19)
 
+**Round PS1 (2026-12-02):** the library above this driver is host code now (game/overrides/sound_notes.cpp, sound_streams.cpp) and
+hands its commands to `ps2xSg2Serve` itself; `sound_n2.cpp` (sections below: the send / tick hooks, the slot tick, their checks) is
+deleted. The driver and the mixer's N2 paths stay. docs/decomp_ps1.md.
+
 Round N2's brief (the user, 2026-11-19: "nada de ps2 emulado, fakeado, nada disso! tudo nativo, tudo!"): the sound
 was still PS2-shaped. The game's SG2 engine (237 `Sg2*` functions, ~42 KB of MIPS: voices / slots, sequence players,
 sample banks, ADPCM streams) runs as recompiled code and talks to a host stand-in of the IOP driver (Sg2Driver,

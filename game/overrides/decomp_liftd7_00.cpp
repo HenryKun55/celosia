@@ -13099,7 +13099,7 @@ void kernel_sub_001B34A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         ra = 0x1B34B8u;
         Ps2SetGpr64(ctx, 31, sx64(ra));
         ctx->pc = 0x1CB1A8u;
-        if (!PS2_CALL_GUEST_KNOWN(0x1CB1A8u, lift_d1::initSound, 0x1B34B8u, 0x1B34B0u, DirectCall, "JAL")) { return; }
+        if (!PS2_CALL_GUEST_KNOWN(0x1CB1A8u, initSound_0x1cb1a8, 0x1B34B8u, 0x1B34B0u, DirectCall, "JAL")) { return; }
     }
     sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
     {

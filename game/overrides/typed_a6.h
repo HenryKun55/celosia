@@ -36,7 +36,6 @@ namespace a6ad { void get_cur_base_mode_manager_game_camera_param_manager(uint8_
 namespace a6ad { void manager_sub_010BA688(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace a6ad { void modelGetName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace a6ad { void setLoadingCheckFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace a6ad { void sndSepStopReq(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace a6ad { void windowCloseRequest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_characlass { void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_copymatrix { void copyMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }

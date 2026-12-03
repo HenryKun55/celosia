@@ -11335,14 +11335,6 @@ L_116999c:
     }
 }
 
-// manager_sub_01169B20 (0x1169b20-0x1169b58)
-void manager_sub_01169B20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1169B20u, 0)) { manager_sub_01169B20_0x1169b20(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1146980u, lift_d1::stop_wind_emitter_geometry_pointer_reference) && A5_HOLDS(0x11469D0u, lift_d1::stop_wind_emitter_callback) && A5_HOLDS(0x1146A10u, lift_d1::end_wind_emitter), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A5_IN(109); const uint32_t a2_r = typed::manager_sub_01169B20(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A5_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    z1fb::note(runtime); manager_sub_01169B20_0x1169b20(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
 // GAMEUTIL_constructor_col_plane_info (0x1343fe0-0x1344020)
 void GAMEUTIL_constructor_col_plane_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -13236,7 +13228,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D5(0x01162748u, manager_sub_01162748, lift_d1::manager
 SOTC_DECOMP_LIFT_FUNCTION_D5(0x01162918u, manager_sub_01162918, lift_d1::manager_sub_01162918, manager_sub_01162918_0x1162918);
 SOTC_DECOMP_LIFT_FUNCTION_D5(0x011637D0u, get_priority_camera_region, lift_d1::get_priority_camera_region, get_priority_camera_region_0x11637d0);
 SOTC_DECOMP_LIFT_FUNCTION_D5(0x01169908u, SequenceKickWind, lift_d1::SequenceKickWind, SequenceKickWind_0x1169908);
-SOTC_DECOMP_LIFT_FUNCTION_D5(0x01169B20u, manager_sub_01169B20, lift_d1::manager_sub_01169B20, manager_sub_01169B20_0x1169b20);
 SOTC_DECOMP_LIFT_FUNCTION_D5(0x01343FE0u, GAMEUTIL_constructor_col_plane_info, lift_d1::GAMEUTIL_constructor_col_plane_info, GAMEUTIL_constructor_col_plane_info_0x1343fe0);
 SOTC_DECOMP_LIFT_FUNCTION_D5(0x01344040u, GAMEUTIL_init_col_plane_info_filter, lift_d1::GAMEUTIL_init_col_plane_info_filter, GAMEUTIL_init_col_plane_info_filter_0x1344040);
 SOTC_DECOMP_LIFT_FUNCTION_D5(0x0134B260u, CheckDemoCameraOrientFinished, lift_d1::CheckDemoCameraOrientFinished, CheckDemoCameraOrientFinished_0x134b260);

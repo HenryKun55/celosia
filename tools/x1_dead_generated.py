@@ -278,7 +278,6 @@ def _scan(path, lo, hi, cond):
 OV = OVR + '/sotc_overrides.cpp'
 _scan(OV, 1212, 1252, 'applySotcOverrides')
 _scan(OVR + '/sotc_native.cpp', 15696, 15849, 'installSotcNative (SOTC_NATIVE, default 1 on the Vita)')
-_scan(OVR + '/sound_n2.cpp', 693, 712, 'sound_n2::install')
 behind_addrs = set()
 for m in re.finditer(r'behindHook\(\s*runtime\s*,\s*([\w:]+)\s*\)', NOCOM[OVR + '/sotc_native.cpp']):
     behind_addrs.add(addr_of(m.group(1), OVR + '/sotc_native.cpp'))

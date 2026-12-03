@@ -45,7 +45,6 @@
 #include "sotc_prof.h"
 #include "sotc_decomp.h"
 #include "sotc_worker.h"
-#include "s5_particles.h"
 #include "s6_coll.h"
 namespace char104 // round 104 (decomp_char104.cpp)
 {
@@ -183,11 +182,6 @@ namespace s3chara { bool on(); }
 #include "w1_disp.h" // round W1
 #include "sotc_p2.h" // round W1: the direct brackets
 
-namespace decomp_wind
-{
-    extern bool g_s7AbOff; // round S7 (decomp_wind.cpp): the A/B windows' `s7wind`
-    extern bool g_s7AbOn;  // round S20: the A/B's on windows of a listed s7wind
-}
 namespace native_renderer
 {
     extern bool g_s9Evict; // round S9 (native_renderer_gl.cpp): evictKept's textures-only pass
@@ -3198,13 +3192,12 @@ namespace sotc_native
         constexpr size_t kTuningCount = sizeof(kTuningFlags) / sizeof(kTuningFlags[0]);
         static int tuningAt[kTuningCount];
         // The decomp rounds' subsystem switches (sotc_decomp.h's table).
-        static const char *const switchNames[sotc_decomp::kSwitchCount] = {"camcoll", "collprobe", "motion", "leaves", "hotlist", "hotlist44", "hotlist46", "hotlist47", "scriptvm", "isys", "hotlist48", "fastnative", "fastnative2", "fastnative3", "ptcl62", "coll63", "tex64", "walk67", "pref69", "coll71", "seg80", "pose82", "walk83", "ptcl83", "probe84", "ptcl89", "join95", "draw95", "links97", "path97", "plan97", "walk101", "skin101", "leaf101", "obj101", "sw102", "ptcl103", "solid103", "grp106", "ai106", "coll115", "pkt117", "glv117", "draw117", "leaf117", "sym120", "heap120", "ptcl123", "blend123", "cloth122", "quat122", "keys122", "obj125", "scroll127", "geo126", "imm128", "pf134", "clip134", "key136", "euler136", "pf135", "sub139", "rnd139", "gc139", "sort140", "quad140", "pf141", "pfc141", "liftd1", "liftd2", "liftd3", "liftd4", "liftd5", "liftd6", "liftd7", "liftd8", "liftd9", "liftd10", "liftd11", "liftd12", "liftd13", "liftd14", "liftd15", "liftd16", "liftd17", "liftd18", "liftd20", "liftalt", "s1ptcl", "s2coll", "s3chara", "a9cmp", "s4disp", "a9sweep", "s5ptcl", "s6coll", "s9rt", "s10draw", "s11rt", "s17iop", "s21light", "n2snd", "n5sched", "n3direct", "r1sort", "n6nochk", "n4native", "dc1mot", "a1typed", "a2typed", "a3typed", "a4typed", "a5typed", "a6typed", "a7typed", "a8typed", "a9typed", "a10typed", "a11typed", "d1native", "w2"};
+        static const char *const switchNames[sotc_decomp::kSwitchCount] = {"camcoll", "collprobe", "motion", "leaves", "hotlist", "hotlist44", "hotlist46", "hotlist47", "scriptvm", "isys", "hotlist48", "fastnative", "fastnative2", "fastnative3", "coll63", "tex64", "walk67", "pref69", "coll71", "seg80", "pose82", "walk83", "probe84", "join95", "draw95", "links97", "path97", "plan97", "walk101", "skin101", "leaf101", "obj101", "sw102", "solid103", "grp106", "ai106", "coll115", "glv117", "sym120", "heap120", "cloth122", "quat122", "keys122", "obj125", "scroll127", "geo126", "imm128", "pf134", "clip134", "key136", "euler136", "pf135", "sub139", "rnd139", "gc139", "sort140", "quad140", "pf141", "pfc141", "liftd1", "liftd2", "liftd3", "liftd4", "liftd5", "liftd6", "liftd7", "liftd8", "liftd9", "liftd10", "liftd11", "liftd12", "liftd13", "liftd14", "liftd15", "liftd16", "liftd17", "liftd18", "liftd20", "liftalt", "s2coll", "s3chara", "a9cmp", "s4disp", "a9sweep", "s6coll", "s9rt", "s10draw", "s11rt", "s17iop", "s21light", "n5sched", "n3direct", "r1sort", "n6nochk", "n4native", "dc1mot", "a1typed", "a2typed", "a3typed", "a4typed", "a5typed", "a6typed", "a7typed", "a8typed", "a9typed", "a10typed", "a11typed", "d1native", "w2"};
         static int switchAt[sotc_decomp::kSwitchCount];
         static bool switchStart[sotc_decomp::kSwitchCount];
         static int layerAt[32];
-        static int xferAt = -1, sblurLazyAt = -1, dmaAsyncAt = -1, mdsLaneAt = -1, lazySnapAt = -1, sacAllAt = -1, laneHelpAt = -1, r74AllAt = -1, log76At = -1, r80AllAt = -1, r82AllAt = -1, r83AllAt = -1, r84AllAt = -1, r86AllAt = -1, r87AllAt = -1, r89AllAt = -1, newDirAt = -1, aud90vAt = -1, aud90cAt = -1, r90AllAt = -1, chunk90At = -1, flush90At = -1, r91AllAt = -1, r92AllAt = -1, r93AllAt = -1, r94AllAt = -1, r94OnAt = -1, r95AllAt = -1, r98AllAt = -1, keep99At = -1, r97AllAt = -1, sblur100At = -1, r100AllAt = -1, r101AllAt = -1, fmt102At = -1, r102AllAt = -1, r103AllAt = -1, char104At = -1, r104AllAt = -1, r106AllAt = -1, r120AllAt = -1, r117AllAt = -1;
+        static int xferAt = -1, sblurLazyAt = -1, dmaAsyncAt = -1, mdsLaneAt = -1, lazySnapAt = -1, sacAllAt = -1, laneHelpAt = -1, r74AllAt = -1, log76At = -1, r80AllAt = -1, r82AllAt = -1, r83AllAt = -1, r84AllAt = -1, r86AllAt = -1, r87AllAt = -1, newDirAt = -1, aud90vAt = -1, aud90cAt = -1, r90AllAt = -1, chunk90At = -1, flush90At = -1, r91AllAt = -1, r92AllAt = -1, r93AllAt = -1, r94AllAt = -1, r94OnAt = -1, r95AllAt = -1, r98AllAt = -1, keep99At = -1, r97AllAt = -1, sblur100At = -1, r100AllAt = -1, r101AllAt = -1, fmt102At = -1, r102AllAt = -1, r103AllAt = -1, char104At = -1, r104AllAt = -1, r106AllAt = -1, r120AllAt = -1, r117AllAt = -1;
         static int r119AllAt = -1; // round 119
-        static int r123AllAt = -1; // round 123
         static int r122AllAt = -1; // round 122
         static int r125AllAt = -1; // round 125
         static int r127AllAt = -1; // round 127
@@ -3250,7 +3243,6 @@ namespace sotc_native
             r84AllAt = indexOf("r84all");
             r86AllAt = indexOf("r86all");
             r87AllAt = indexOf("r87all");
-            r89AllAt = indexOf("r89all");
             aud90vAt = indexOf("aud90v"); // round 90: the mixer's paths (ps2x::iop::audio_stats::mix90*)
             aud90cAt = indexOf("aud90c");
             r90AllAt = indexOf("r90all");
@@ -3277,7 +3269,6 @@ namespace sotc_native
             r125AllAt = indexOf("r125all"); // round 125: the native collision object system's switches off together
             r127AllAt = indexOf("r127all"); // round 127: the display path's switches off together
             r128AllAt = indexOf("r128all"); // round 128: the immediate quads / texreset switches off together
-            r123AllAt = indexOf("r123all"); // round 123: the particle step / blend in host floats and the validated segment memo off together
             r122AllAt = indexOf("r122all"); // round 122: the characters' host rewrites off together
             r126AllAt = indexOf("r126all"); // round 126: the camera / control rewrites off together
             r98AllAt = indexOf("r98all"); // round 98: the round's GPU switches (at98, ...) off together
@@ -3306,24 +3297,20 @@ namespace sotc_native
             static const int r80Switches[] = {static_cast<int>(sotc_decomp::kSeg80)};
             // Round 83: `r83all` (walk83, ptcl83) likewise, in `newdir` too.
             static const int r82Switches[] = {static_cast<int>(sotc_decomp::kPose82)};
-            static const int r83Switches[] = {static_cast<int>(sotc_decomp::kWalk83), static_cast<int>(sotc_decomp::kPtcl83)};
+            static const int r83Switches[] = {static_cast<int>(sotc_decomp::kWalk83)};
             // Round 84: `r84all` (probe84) likewise, in `newdir` too.
             static const int r84Switches[] = {static_cast<int>(sotc_decomp::kProbe84)};
-            // Round 89: `r89all` (ptcl89, and ptcl83, on by default since round 89) likewise, in `newdir` too.
-            static const int r89Switches[] = {static_cast<int>(sotc_decomp::kPtcl89), static_cast<int>(sotc_decomp::kPtcl83)};
             static const int newDirSwitches[] = {static_cast<int>(sotc_decomp::kSeg80),
-                                                 static_cast<int>(sotc_decomp::kPose82), static_cast<int>(sotc_decomp::kWalk83), static_cast<int>(sotc_decomp::kPtcl83),
-                                                 static_cast<int>(sotc_decomp::kProbe84), static_cast<int>(sotc_decomp::kPtcl89),
-                                                 static_cast<int>(sotc_decomp::kPtcl83)};
-            if (r80AllAt >= 0 || r82AllAt >= 0 || r83AllAt >= 0 || r84AllAt >= 0 || r89AllAt >= 0 || newDirAt >= 0)
+                                                 static_cast<int>(sotc_decomp::kPose82), static_cast<int>(sotc_decomp::kWalk83),
+                                                 static_cast<int>(sotc_decomp::kProbe84)};
+            if (r80AllAt >= 0 || r82AllAt >= 0 || r83AllAt >= 0 || r84AllAt >= 0 || newDirAt >= 0)
                 for (int i : newDirSwitches)
                 {
                     const bool groupOff = (newDirAt >= 0 && isOffAt(newDirAt)) ||
                                           (r80AllAt >= 0 && isOffAt(r80AllAt) && std::find(std::begin(r80Switches), std::end(r80Switches), i) != std::end(r80Switches)) ||
                                           (r82AllAt >= 0 && isOffAt(r82AllAt) && std::find(std::begin(r82Switches), std::end(r82Switches), i) != std::end(r82Switches)) ||
                                           (r83AllAt >= 0 && isOffAt(r83AllAt) && std::find(std::begin(r83Switches), std::end(r83Switches), i) != std::end(r83Switches)) ||
-                                          (r84AllAt >= 0 && isOffAt(r84AllAt) && std::find(std::begin(r84Switches), std::end(r84Switches), i) != std::end(r84Switches)) ||
-                                          (r89AllAt >= 0 && isOffAt(r89AllAt) && std::find(std::begin(r89Switches), std::end(r89Switches), i) != std::end(r89Switches));
+                                          (r84AllAt >= 0 && isOffAt(r84AllAt) && std::find(std::begin(r84Switches), std::end(r84Switches), i) != std::end(r84Switches));
                     if (groupOff)
                         sotc_decomp::setSwitch(i, false);
                     else if (switchAt[i] < 0)
@@ -3347,14 +3334,9 @@ namespace sotc_native
                     sotc_decomp::setSwitch(i, isOffAt(r101AllAt) ? false : switchStart[i]);
         // Round 103: `r103all` the round's switches off in its windows.
         if (r103AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kPtcl103), static_cast<int>(sotc_decomp::kSolid103)})
+            for (int i : {static_cast<int>(sotc_decomp::kSolid103)})
                 if (isOffAt(r103AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r103AllAt) ? false : switchStart[i]);
-        // Round 123: `r123all` the round's switches (ptcl123, blend123, seg123) off in its windows.
-        if (r123AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kPtcl123), static_cast<int>(sotc_decomp::kBlend123)})
-                if (isOffAt(r123AllAt) || switchAt[i] < 0)
-                    sotc_decomp::setSwitch(i, isOffAt(r123AllAt) ? false : switchStart[i]);
         // Round 122: `r122all` the round's switches (gaze122, cloth122, quat122, keys122) off in its windows.
         if (r122AllAt >= 0)
             for (int i : {static_cast<int>(sotc_decomp::kCloth122), static_cast<int>(sotc_decomp::kQuat122), static_cast<int>(sotc_decomp::kKeys122)})
@@ -3387,8 +3369,7 @@ namespace sotc_native
                     sotc_decomp::setSwitch(i, isOffAt(r106AllAt) ? false : switchStart[i]);
         // Round 117: `r117all` the round's switches (pkt117, glv117, draw117, leaf117) off in its windows.
         if (r117AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kPkt117), static_cast<int>(sotc_decomp::kGlv117), static_cast<int>(sotc_decomp::kDraw117),
-                          static_cast<int>(sotc_decomp::kLeaf117)})
+            for (int i : {static_cast<int>(sotc_decomp::kGlv117)})
                 if (isOffAt(r117AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r117AllAt) ? false : switchStart[i]);
         // Round 120: `r120all` the round's switches (sym120, heap120) off in its windows.
@@ -3474,23 +3455,6 @@ namespace sotc_native
         if (keep99At >= 0) // round mem99
             g_jobTrimOff = isOffAt(keep99At);
         {
-            // Round S7: `s7wind` (decomp_wind.cpp's wind-zone query; not a sotc_decomp switch).
-            static const int s7windAt = indexOf("s7wind");
-            if (s7windAt >= 0)
-            {
-                // Round S20: listed, its on windows turn it on even without SOTC_S7WIND=1 (SOTC_AB_FORCE_ON=0: the old rule).
-                static const bool s7On = []
-                {
-                    const bool force = !(ps2_diag::env("SOTC_AB_FORCE_ON") && ps2_diag::env("SOTC_AB_FORCE_ON")[0] == '0');
-                    const char *e = std::getenv("SOTC_S7WIND");
-                    if (e && std::atoi(e) == 0) // on by default since S20; off only with SOTC_S7WIND=0
-                        std::fprintf(stderr, "[ab] WARNING: s7wind (SOTC_S7WIND) is off at the start: its on windows turn it %s\n",
-                                     force ? "ON (S20 rule)" : "OFF too (SOTC_AB_FORCE_ON=0: an A/A)");
-                    return force;
-                }();
-                decomp_wind::g_s7AbOff = isOffAt(s7windAt);
-                decomp_wind::g_s7AbOn = s7On && !decomp_wind::g_s7AbOff;
-            }
         }
         if (sblur100At >= 0 || r100AllAt >= 0) // round 100
             g_sblur100 = !((sblur100At >= 0 && isOffAt(sblur100At)) || (r100AllAt >= 0 && isOffAt(r100AllAt)));
@@ -5970,9 +5934,6 @@ namespace sotc_native
                 z4sync::Part z4w(z4sync::id(z4sync::bTkWorker));
                 sotc_worker::frameTick(frame); // round 91: the guest worker joined at the frame's end, its statistics
                 z4w.close();
-                z4sync::Part z4s5(z4sync::id(z4sync::bTkS5));
-                s5ptcl::frameEnd(); // round S5: the particle batch joined at the frame's end, its statistics
-                z4s5.close();
                 const z4sync::Part z4s6(z4sync::id(z4sync::bTkS6));
                 s6coll::frameEnd(rdram); // round S6: the water indexes handed to the worker to be vouched for / made
             }
@@ -8041,48 +8002,10 @@ namespace sotc_native
         hookjobs::push();
     }
 
-    // Round 103 (ptcl103, decomp_ptcldraw.cpp): particleDraw's packets
-    // (ptclmanBuildMatPacket / BuildEnvPacket / BuildVtxPacket) made for the
-    // PS2's VU1 only; the job the three hooks would make from their inputs,
-    // made here from the same inputs, without the guest's packets. False
-    // (nothing done) when the hooks are not the drawing path.
-    bool ptclDirect103(uint32_t data, uint32_t count, uint32_t blend, uint32_t vec, uint32_t type, const float mat[16], uint32_t lightAt, uint32_t shadeAt,
-                       float fade)
-    {
-        if (!g_ptclVtx || !g_ptclEnv || !g_ptclMat || !g_ram || !GS::skipRaster())
-            return false;
-        syncFrame(const_cast<uint8_t *>(g_ram));
-        g_ptclBlend = blend; // ptclMatHook
-        ptclEnvTake(vec, type, 0u, mat, lightAt, shadeAt, fade); // ptclEnvHook
-        ptclVtxTake(data, count, g_requested, g_layers.empty() ? 18u : g_layers.back()); // ptclVtxHook
-        return true;
-    }
-
-    // Round 117 (pkt117, decomp_hot46j.cpp): the other particle drawers
-    // (0113DBF8, 0113E6C8, 0113DEA0) end with the same packets as
-    // particleDraw: ptclDisplayListPut, transMicroCode(7), ptclmanBegin,
-    // BuildMatPacket(blend), BuildEnvPacket(vec, type, the matrix at the guest
-    // address `mat`, light, shade, fade), BuildVtxPacket (not always:
-    // `vertices`), ptclmanEnd. As round 103: the hooks' state changes and job
-    // made from the same inputs in the same order, no packets. False (nothing
-    // done) when the hooks are not the drawing path.
-    bool ptclDirect117(uint32_t data, uint32_t count, uint32_t blend, uint32_t vec, uint32_t type, uint32_t mat, uint32_t lightAt, uint32_t shadeAt, float fade,
-                       bool vertices)
-    {
-        if (!g_ptclVtx || !g_ptclEnv || !g_ptclMat || !g_ram || !GS::skipRaster())
-            return false;
-        syncFrame(const_cast<uint8_t *>(g_ram));
-        g_ptclBlend = blend;                                     // ptclMatHook
-        ptclEnvTake(vec, type, mat, nullptr, lightAt, shadeAt, fade); // ptclEnvHook
-        if (vertices)
-            ptclVtxTake(data, count, g_requested, g_layers.empty() ? 18u : g_layers.back()); // ptclVtxHook
-        return true;
-    }
-
-    // Round S1 (s1_particles.cpp, SOTC_S1PTCL): a particle draw whose 48-byte
+    // Round S1 / PS1 (particles_guest.cpp): a particle draw whose 48-byte
     // records the caller writes straight into the renderer's job (host
     // floats, no guest display list, no copy). ptclS1Begin: false when the
-    // hooks are not the drawing path (the caller takes the original path);
+    // hooks are not the drawing path (nothing is drawn then);
     // else *room holds `most` records' room (the job's own data).
     // ptclS1Commit(written, ...): what the original's packets would have done
     // for `written` records (none: nothing at all, as the original draws and

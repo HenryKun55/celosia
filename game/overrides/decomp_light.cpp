@@ -1561,8 +1561,7 @@ namespace decomp_light
                     SET_GPR_U32(ctx, 4, id);
                     SET_GPR_U32(ctx, 5, obj);
                     // Round 83: a particle system's light through the colours' cache.
-                    if (!(callback == 0x0113F600u && sotc_decomp::walk83ParticleLight(rdram, ctx, runtime, id, frame, 0x010F5074u + 8u)))
-                        call(callback, 0x010F5074u);
+                    call(callback, 0x010F5074u);
                 }
             }
         }
@@ -1592,8 +1591,7 @@ namespace decomp_light
                 {
                     SET_GPR_U32(ctx, 4, id);
                     SET_GPR_U32(ctx, 5, obj);
-                    if (!(callback == 0x0113F600u && sotc_decomp::walk83ParticleLight(rdram, ctx, runtime, id, frame, 0x010F5074u + 8u)))
-                        call(callback, 0x010F5074u);
+                    call(callback, 0x010F5074u);
                 }
             }
         }
@@ -2512,8 +2510,7 @@ namespace decomp_light
                 SET_GPR_U32(ctx, 4, id);
                 SET_GPR_U32(ctx, 5, obj);
                 // Round 83: a particle system's light through the colours' cache.
-                if (!(callback == 0x0113F600u && sotc_decomp::walk83ParticleLight(rdram, ctx, runtime, id, frame, 0x010F5074u + 8u)))
-                    call(callback, 0x010F5074u);
+                call(callback, 0x010F5074u);
             }
         };
 

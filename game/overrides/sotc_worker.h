@@ -36,18 +36,6 @@ namespace sotc_worker
     void join(Site site);
     // A job handed over and not joined yet (the game thread's view).
     bool busy();
-    // Round 95 (early95): the game thread's next call of the module entry
-    // `entry` returns at once (it ran earlier this frame), without a join.
-    void skipEntryOnce(uint32_t entry);
-    // Round 95: the module's entries are wrapped (the joins and skipEntryOnce work).
-    bool gated();
-    // Round 95: a skipEntryOnce not reached yet.
-    bool skipPending();
-    // Round S22: the native behind a module entry's gate (fn the table's entry for `entry`): the gate's own original
-    // when fn is that entry's gate, else fn. A caller may run it straight while !busy() && !skipPending() (the gate then
-    // only joins round S5's batch, which the caller does itself).
-    using EntryFn = void (*)(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // PS2Runtime::RecompiledFunction
-    EntryFn behindGate(uint32_t entry, EntryFn fn);
     // Round 95: the display walk ran this frame (it calls noteWalk; cleared at the frame's end).
     void noteWalk();
     bool walked();
@@ -119,20 +107,8 @@ namespace sotc_worker
     bool deferHost(void (*fn)(void *), void *arg);
     // Calls kept and made / those whose context's VU0 R changed in them (statistics, cleared).
     void deferStats(uint64_t &made, uint64_t &rDrawn);
-    // The game thread asks for the guest function at `target` to be called
-    // after the job, on the worker, with its context (a0-a3 as given, ra the
-    // caller's return). False when no job is running any more: the caller
-    // calls it itself.
-    bool callAfterJob(uint32_t target, uint32_t ra, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3);
     // The top of the worker's guest stack (a job's first frame goes below it).
     uint32_t stackTop();
-    // Answers the game thread prepares before a hand-over: the job's call of
-    // `target` with a1 == `key` copies the 16 bytes at `out` (guest RAM the
-    // game thread filled by making that call itself) to a0 instead of
-    // running it. Cleared at each hand-over (after it is read). prepareOut
-    // gives the guest address for the n-th answer (0: no room).
-    uint32_t prepareOut(uint32_t n);
-    void prepare(uint32_t target, uint32_t key, uint32_t out);
     // On the worker: a call whose result nobody reads and which may run after
     // the rest of the job (a dead emitter's end callback, its collision
     // finder's release, its iosFree) is kept and made at the job's end, once
