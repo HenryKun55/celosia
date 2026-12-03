@@ -85,7 +85,7 @@ decomp_hot47e, decomp_wind, sound_n2; parts of decomp_ptcl62, decomp_hot46j, dec
 sotc_overrides. 21 switch names went (docs/switches.md); SOTC_N2SND is the mixer's only. `PS2X_NATIVE_SG2=0` (the original IOP driver under
 the RPC) has no EE side any more.
 
-Grand total (tools/grand_total.py): **2 727 458 -> 2 612 682**. All of it is removal of real copies; nothing was renamed, moved or hidden,
+Grand total (tools/grand_total.py): **2 727 458 -> 2 612 687**. All of it is removal of real copies; nothing was renamed, moved or hidden,
 and the new files are counted.
 
 ## 4. Differences from the original, on purpose
@@ -97,7 +97,10 @@ and the new files are counted.
   effect's place).
 - A note that finds no voice it may take is left out (the original wrote over the words before its voice table and sent commands for
   voice -1).
-- The particles' step is on the game thread again (round S5's worker is gone); the times are in section 6.
+- The particles' step runs in two halves: the engine's answers (places, wind, probes) on the game's thread, the particles on a host
+  thread until something looks at an emitter (`particles::settle`). An emitter whose last particle may die this frame, or one that can
+  hit something, is stepped whole on the game's thread, so ends and their callbacks keep their frame.
+- The particles have their own random numbers (the original drew from the VU0's register, which other code may draw from too).
 
 ## 5. Host checks (tools/hosttest)
 
@@ -116,3 +119,69 @@ The particles' 65 750: the original's approximate acos (the roll angle by up to 
 0.187), 59 refraction uv values near the camera's plane (2.4 %), UNDER_WATER_FOG's velocity by 0.004. Positions: 1.8e-4 at most. **Not
 covered:** the collision modes 1-3 (off in the test: the collision code needs scratchpad tables a RAM dump does not have; 6 effects use
 mode 2) and damage.
+
+## 6. In the game (Vita3K, 222 MHz setting, muted)
+
+Final build p9 (commit d47adb4): 0 errors, 0 sp-based NEON alignment accesses, room 0001e000, no overlap. Size against base: .text
+-2.7 MB, .data +0.2 MB (the host state).
+
+| run | result |
+|---|---|
+| shrine, lake6, ride7 | 0 Unhandled each; Agro mounted at 3 428; pictures looked at: normal (splashes and drops on the lake; hoof dust cannot be told in stills of either build) |
+| the same routes on p2 (before the second thread) | 0 Unhandled each; mounted at 3 002; 10 / 10 Load Game boots OK |
+| 10 Load Game boots on p9 | 10 / 10 OK (frames still advance 60 s after the load), 0 Unhandled |
+| particles alive on the lake | 240-267 on average (the old build's two dumps: 206, 234) |
+
+**Sound**, the mixer's samples recorded (tools/hosttest/mix_compare.cpp: level curves, level, octaves), new against old:
+
+| route | agreement | level | octaves apart | old against old |
+|---|---|---|---|---|
+| shrine | 0.997 | 1 951 / 1 953 | 0.3 dB | 0.990 |
+| lake6 | 0.882 | 1 631 / 1 663 | 0.4 dB | 0.779 |
+| ride7 (p2) | 0.801 | 1 522 / 1 576 | 0.8 dB | not measured |
+
+The ride and the lake are played differently each time, so there the old build's own spread is the measure. On p2's lake one splash was
+1.84 times as loud as the old recording's; a log of every sound started (p3) showed no sound started twice at once, and the final build's
+recording has nothing like it.
+
+**Times** (Vita3K, not the console). Shrine, alone among the emulators (solo slot), frames 2 500-4 900, medians of 40 summaries:
+
+| | pair 1 | pair 2 | machine load |
+|---|---|---|---|
+| base | 43.3 ms | 43.7 ms | 8, 9 |
+| p9 | 39.5 ms | 37.9 ms | 9, 8 |
+
+3.8 and 5.8 ms less a frame; the same build's two runs differ by 0.4 (base) and 1.6 ms (p9). Four earlier runs beside another emulator
+(load 5-9): base 41.8, 42.3; p2 37.8, 37.8. Which unit gives how much was not measured.
+
+The particles on the lake (about 50 emitters, 250 particles; kit-only timers, whose clock reads cost here):
+
+| | game thread, frame's step | beside | waited for |
+|---|---|---|---|
+| p2 (whole step on the game's thread) | 1.0-1.4 ms | - | - |
+| p5 (second half beside, ending emitters not) | 1.2 ms | 0.13 ms | 0.003 ms |
+| p8 = p9 + timers | 0.7 ms | 0.2 ms | 0.003-0.02 ms on average; once 5.8 ms |
+
+What is left on the game's thread is the engine's own answers: the camera's water height about 0.5 ms (one query; the collision code is
+round CW1's), the wind about 0.2 ms, the places. The old build asked for them there too. The drawing (1.0-1.1 ms) was there before too.
+
+
+## 7. Open: the hero who turned around
+
+In one shrine run of p2 the hero, with Agro beside him, had turned around between two pictures (around frame 2 500-3 500). Paired runs
+of the same route, pictures matched by game frame:
+
+| build | runs | turned |
+|---|---|---|
+| new (p2 three times, p6 once, p9 once) | 5 | 1 |
+| old (base.vpk, the same code as main 05a700d) | 3 | 0 |
+
+It is not shown to be chance (the old build did not do it) and not shown to be a change (it did not come back in four runs). Agro moves by
+himself and stands beside the hero in both builds. The particles' own random stream (section 4) is a possible reason; not tested.
+
+## 8. Left
+
+- The blocking loaders and the old-RAM tables of section 2; the weak points' effects (0x1386C60-0x1388790, 0x13FAB78-0x13FCFC8: they
+  would free the "tuned" records); the music script layer (0x1369C40-0x136AB40).
+- Particle collision modes 1-3 and damage are not covered by a check.
+- The camera is a round of its own: 538 functions, 124 472 bytes (0x140E000-0x142C900), 58 entries called from outside, 304 outside callees.
