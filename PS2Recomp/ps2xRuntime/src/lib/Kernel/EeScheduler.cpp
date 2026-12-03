@@ -2408,11 +2408,11 @@ int EeScheduler::coReport(char *out, size_t size) const
                           (unsigned long long)g_eeCo.labels, (unsigned long long)g_eeCo.floors, (unsigned long long)g_eeCo.dropped, (unsigned long long)g_eeCo.early);
     for (const auto &co : m_co)
     {
-        if (n <= 0 || static_cast<size_t>(n) + 40u >= size)
+        if (n <= 0 || static_cast<size_t>(n) + 60u >= size)
             break;
         const GuestThread *t = co->threadId != 0 ? thread(co->threadId) : nullptr;
         n += std::snprintf(out + n, size - n, " t%d(%x) %uB/%uK n%d%s", co->threadId, t ? t->entry : 0u, static_cast<unsigned>(co->stack.deepest()),
-                           static_cast<unsigned>(co->stack.size / 1024u), co->stack.intact() ? "" : " OVERFLOW");
+                           static_cast<unsigned>(co->stack.size / 1024u), co->deepest, co->stack.intact() ? "" : " OVERFLOW");
     }
     return n;
 }
