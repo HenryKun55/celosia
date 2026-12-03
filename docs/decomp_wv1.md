@@ -191,8 +191,8 @@ place after it (`watchFiles`): 0 wrong. Neither function is on the list of direc
 **Also in C++ now:** `texInitialize` (read against the original, instruction by instruction).
 **Deleted:** the packet memo's walk over the moves and its index, `glMeshPools`, and four entries of `docs/switches.json`.
 
-**Grand total:** m3 1 686 129, now 1 686 060 (69 lower). Before the rebase: 2 586 087 against 2 586 222 (135 lower). It is
-smaller now because the new hooks and the copy rules were added.
+**Grand total:** m3 1 686 129, now 1 686 060 (69 lower). Before the rebase: 2 586 087 against 2 586 222 (135 lower). Why the
+gain is smaller on m3 was not looked into.
 
 **Runs left out of every timing.**
 - `base2_turns` (first try): the Mac's load was 20 / 41 / 59 (low / middle / high). No use as a timing; kept as `_overloaded`.
