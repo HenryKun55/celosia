@@ -509,9 +509,6 @@ namespace native_renderer
         // buildAsync: draws left out (their mesh or texture still on the
         // worker), jobs handed to it, and finished jobs taken up.
         uint32_t heldDraws = 0, asyncJobs = 0, asyncDone = 0;
-        // Of the held draws, those of the world's rigid surfaces (layers 1-3,
-        // 3D): a frame without some of them shows holes (round 27: held).
-        uint32_t heldTerrain = 0;
         uint32_t heldPicture = 0; // 1: endFrame kept the last picture up (holdIncomplete)
         // Round WV1: the world's shapes. Packages / KB copied to the GPU for the last frame drawn and the render thread's
         // time for it (slices: ahead of need; late: the frame drew a piece not copied yet, so it was copied first), indexed

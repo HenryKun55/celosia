@@ -2798,8 +2798,6 @@ namespace native_renderer
                          (unsigned long long)(s.lit || s.fresnel ? dumpHash(s.light, 32) : 0ull), s.skinPalette ? 1u : 0u, s.skinPaletteCount);
         }
     }
-    // A draw of the world's rigid surfaces (the sky and the terrain's layers).
-    inline bool terrainDraw(const DrawState &s) { return s.order >= 1u && s.order <= 3u && !s.screen && !s.skinPalette; }
     // Still on the worker, and not in the backend already: a build the scene
     // recorder asked for again (hasMesh says no for what it has not got) is
     // of the same content (ids hash it), so the backend's copy is drawn.
@@ -2821,8 +2819,6 @@ namespace native_renderer
         if (asyncBuilds().anyPending() && (heldMesh(mesh) || heldTexture(state.texture)))
         {
             ++frameCounters().heldDraws;
-            if (terrainDraw(state))
-                ++frameCounters().heldTerrain;
             if (native_recorder::active())
                 native_recorder::front::draw(&mesh, 1, clip, state, 1);
             return;
@@ -2877,8 +2873,6 @@ namespace native_renderer
         if (texturePending)
         {
             frameCounters().heldDraws += count;
-            if (terrainDraw(state))
-                frameCounters().heldTerrain += count;
             if (native_recorder::active())
                 native_recorder::front::draw(meshes, count, clip, state, 1);
             return;
@@ -2889,12 +2883,10 @@ namespace native_renderer
         if (asyncBuilds().anyPending())
         {
             kept.clear();
-            const bool terrain = terrainDraw(state);
             for (uint32_t i = 0; i < count; ++i)
                 if (heldMesh(meshes[i]))
                 {
                     ++frameCounters().heldDraws;
-                    frameCounters().heldTerrain += terrain ? 1u : 0u;
                 }
                 else
                     kept.push_back(meshes[i]);
@@ -3036,25 +3028,11 @@ namespace native_renderer
         // picture stays up rather than one with holes (holdIncomplete).
         {
             static uint32_t heldRun = 0;
-            static uint64_t heldSince = 0;
             FrameCounters &c = frameCounters();
-            // Up to SOTC_HOLD_FRAMES frames in a row (3) when an eighth of the
-            // draws are missing. Round 27: also when any of the terrain's
-            // (layers 1-3) is, for up to SOTC_HOLD_TERRAIN_MS (1500 ms; 0: not) in a
-            // row: at 8-20 fps a fight's disc burst (650-870 builds) kept 1-2
-            // frames with a few terrain packets missing, under the eighth,
-            // and they were shown with holes. Past that time the frame is
-            // shown as it is (a worker that never catches up must not freeze
-            // the picture).
-            static const uint64_t terrainMs = std::getenv("SOTC_HOLD_TERRAIN_MS") ? static_cast<uint64_t>(std::max(0, std::atoi(std::getenv("SOTC_HOLD_TERRAIN_MS")))) : 1500u;
+            // Up to SOTC_HOLD_FRAMES frames in a row (3) when an eighth of the draws are missing (characters' first packets:
+            // the world's shapes and textures are made when their files arrive, round WV1).
             const uint32_t holdFrames = static_cast<uint32_t>(tuning().holdFrames + 0.5f);
-            const uint64_t now = nowUs();
-            const bool on = tuning().asyncBuilds && tuning().holdIncomplete;
-            const bool many = c.heldDraws * 8u > c.draws + c.heldDraws && heldRun < holdFrames;
-            const bool terrain = terrainMs && c.heldTerrain != 0u && (heldRun == 0u || now - heldSince < terrainMs * 1000u);
-            const bool hold = on && (many || terrain);
-            if (hold && heldRun == 0u)
-                heldSince = now;
+            const bool hold = tuning().asyncBuilds && tuning().holdIncomplete && c.heldDraws * 8u > c.draws + c.heldDraws && heldRun < holdFrames;
             heldRun = hold ? heldRun + 1u : 0u;
             frameCounters().heldPicture = hold ? 1u : 0u;
             if (hold && backend())
