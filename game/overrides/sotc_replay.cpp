@@ -94,6 +94,8 @@ uint32_t ps2SteerButtons(); // ps2_pad.cpp (SOTC_RIDE_LOG)
 
 extern char **environ;
 
+void memcardTestSave(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint64_t frame); // memcard_test.cpp
+
 namespace sotc_replay
 {
     namespace
@@ -1324,6 +1326,7 @@ namespace sotc_replay
                 const uint32_t table = sotc_decomp::relocated(rdram, 0x0134A51Cu, 0x0134A528u);
                 const uint32_t count = rd(table + 0xCu), records = rd(table + 0x10u);
                 const uint64_t now = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+                memcardTestSave(rdram, ctx, runtime, now);
                 if (g_teleportPosEvery && now >= g_teleportPosNext)
                 {
                     g_teleportPosNext = now + g_teleportPosEvery;
