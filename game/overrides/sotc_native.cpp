@@ -6041,6 +6041,16 @@ namespace sotc_native
             if (frame % 300u == 0u)
                 wv1Summary();
 #endif
+            if (frame % 600u == 0u)
+            {
+                const world_shapes::Stats S = world_shapes::stats();
+                std::fprintf(stderr, "[shapes] models in %llu out %llu now %llu, %llu pieces (%llu odd) | GPU %.1f MB (peak %.1f), not handed over %.1f MB (peak %.1f) | first drawn after frames 0-6 / more: %llu %llu %llu %llu %llu %llu %llu / %llu | copies %.1f ms (worst %.2f), builds %.1f ms (worst %.1f), waits %llu, %.1f ms (worst %.1f)\n",
+                             (unsigned long long)S.arrived, (unsigned long long)S.left, (unsigned long long)S.live, (unsigned long long)S.pieces, (unsigned long long)S.badPackets,
+                             S.gpuBytes / 1048576.0, S.peakGpuBytes / 1048576.0, S.waitingBytes / 1048576.0, S.peakWaitingBytes / 1048576.0, (unsigned long long)S.firstAsked[0],
+                             (unsigned long long)S.firstAsked[1], (unsigned long long)S.firstAsked[2], (unsigned long long)S.firstAsked[3], (unsigned long long)S.firstAsked[4],
+                             (unsigned long long)S.firstAsked[5], (unsigned long long)S.firstAsked[6], (unsigned long long)S.firstAsked[7], S.copyUs / 1000.0, S.worstCopyUs / 1000.0,
+                             S.buildUs / 1000.0, S.worstBuildUs / 1000.0, (unsigned long long)S.waits, S.waitUs / 1000.0, S.worstWaitUs / 1000.0);
+            }
             if (posEvery && frame % posEvery == 0u)
             {
                 auto w = [rdram](uint32_t a) { uint32_t v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
@@ -9841,6 +9851,19 @@ namespace sotc_native
 
     // Round WV1: a model's end: its module object's destructor (its arrival: world_shapes_guest.cpp).
     PS2Runtime::RecompiledFunction g_moduleEnds = nullptr;
+    // ... and the loader's last step with a file (isysResolveOneModuleObj; streamed land's own start comes a step later).
+    PS2Runtime::RecompiledFunction g_moduleReady = nullptr;
+    void moduleReadyHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        g_ram = rdram;
+        if (ctx->pc == 0x001B6310u)
+        {
+            const uint32_t header = word(GPR_U32(ctx, 4) + 0x20u);
+            if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x004F4D4Eu && word(header + 4u) == 3u)
+                world_shapes::arrive(rdram, header, g_frame);
+        }
+        g_moduleReady(rdram, ctx, runtime);
+    }
     void moduleEndsHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         g_ram = rdram;
@@ -13217,6 +13240,8 @@ void installSotcNative(PS2Runtime &runtime)
     sotc_native::g_wv1TexInit = sotc_decomp::behindHook(runtime, 0x010AB0F8u);
     runtime.registerFunction(0x010AB0F8u, sotc_native::wv1TexInitHook);
 #endif
+    sotc_native::g_moduleReady = sotc_decomp::behindHook(runtime, 0x001B6310u);
+    runtime.registerFunction(0x001B6310u, sotc_native::moduleReadyHook);
     sotc_native::g_moduleEnds = sotc_decomp::behindHook(runtime, 0x001B6CB0u);
     runtime.registerFunction(0x001B6CB0u, sotc_native::moduleEndsHook);
     std::cerr << "[sotc:native] models drawn by the native renderer" << std::endl;

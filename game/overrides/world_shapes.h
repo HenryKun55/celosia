@@ -36,6 +36,7 @@ namespace world_shapes
     {
         uint64_t arrived = 0, left = 0, live = 0, pieces = 0, copyUs = 0, worstCopyUs = 0, buildUs = 0, worstBuildUs = 0, waits = 0, waitUs = 0, worstWaitUs = 0,
                  gpuBytes = 0, peakGpuBytes = 0, waitingBytes = 0, peakWaitingBytes = 0, badPackets = 0;
+        uint64_t firstAsked[8] = {}; // models by the frames from arrival to the first draw (the last: 7 or more)
     };
     Stats stats();
 }

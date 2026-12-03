@@ -249,7 +249,8 @@ namespace world_shapes
         std::vector<Piece> pieces;
         std::vector<native_renderer::ShapePackage> packages;
         std::vector<uint64_t> ids;
-        uint64_t gpuBytes = 0, copied = 0;
+        uint64_t gpuBytes = 0, copied = 0, frame = 0;
+        bool asked = false; // a draw asked for it (under g_mutex)
     };
 
     namespace
@@ -422,6 +423,13 @@ namespace world_shapes
 
     void arrive(uint8_t *ram, uint32_t header, uint64_t frame)
     {
+        {
+            // Once a model: its file's last step finds the number the loader's step gave it.
+            std::lock_guard<std::mutex> lock(g_mutex);
+            const uint32_t v = number(ram, header), slot = v & 0xFFFu;
+            if (v && slot < g_slots.size() && g_slots[slot].model && numberOf(slot, g_slots[slot].generation) == v)
+                return;
+        }
         const uint64_t start = native_renderer::nowUs();
         auto m = std::make_shared<Model>();
         const uint32_t count = word(ram, header + 0x64u), list = word(ram, header + 0x60u), surfaces = word(ram, header + 0x50u);
@@ -433,6 +441,7 @@ namespace world_shapes
             m->packets.push_back({static_cast<uint32_t>(m->bytes.size()), size, word(ram, surfaces + word(ram, list + i * 32u + 8u) * 0x120u + 0x1Cu) == 2u});
             m->bytes.insert(m->bytes.end(), ram + from, ram + from + size);
         }
+        m->frame = g_nowFrame;
         m->copied = m->bytes.size();
         m->pieces.resize(m->packets.size());
         for (size_t i = 0, first = 0, bytes = 0; i < m->packets.size(); ++i)
@@ -447,7 +456,6 @@ namespace world_shapes
         }
         if (m->parts.empty())
             m->parts.push_back(Model::Part{0u, 0u, {}, 0u});
-        leave(ram, header); // (a header the game starts again: the number it had goes)
         {
             std::lock_guard<std::mutex> lock(g_mutex);
             uint32_t slot;
@@ -500,6 +508,12 @@ namespace world_shapes
             if (!number || slot >= g_slots.size() || !g_slots[slot].model || numberOf(slot, g_slots[slot].generation) != number)
                 return nullptr;
             m = g_slots[slot].model;
+            if (!m->asked)
+            {
+                m->asked = true;
+                const uint64_t age = std::min<uint64_t>(g_nowFrame - m->frame, 7u);
+                ++g_stats.firstAsked[age];
+            }
         }
         if (m->state.load(std::memory_order_acquire) != Model::Built)
         {
