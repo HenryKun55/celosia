@@ -17,24 +17,24 @@
 #include <psp2/io/stat.h>
 #include <psp2/net/net.h>
 #include <psp2/net/netctl.h>
+#include <psp2/kernel/clib.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/sysmem.h>
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/sysmodule.h>
 
 #include <curl/curl.h>
+#include <openssl/crypto.h>
 #include <openssl/sha.h>
 #include <openssl/err.h>
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
 
-#include <malloc.h>
 #include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 #ifndef CELOSIA_PORT_VERSION
 #    define CELOSIA_PORT_VERSION "0.0.0"
@@ -86,6 +86,106 @@ static void VU_SetState(vitaUpdateState_t st)
     g_vu.state = st;
 }
 
+// ---------- memory of its own ----------
+//
+// Nothing here takes memory from the game's heap: it has one lock, and this thread, at the lowest priority, could be
+// stopped while holding it; the game would then wait for this thread (round HW1 found a freeze made of exactly that).
+// Two private blocks, used by this thread alone. ARENA_WORK (curl, the certificates' file, the network's pool) is given
+// back when a check or a download ends. ARENA_SSL stays from the first one on: OpenSSL keeps tables for the rest of the
+// run (it cannot be started again once cleaned up), and the next check uses the same block.
+
+typedef struct {
+    SceUID         block;
+    char          *base;
+    SceSize        size;
+    SceClibMspace  space;
+} arena_t;
+
+#define ARENA_SSL_SIZE  (2 * 1024 * 1024)
+#define ARENA_WORK_SIZE (3 * 1024 * 1024)
+static arena_t s_ssl, s_work;
+
+static int VU_ArenaUp(arena_t *a, const char *name, SceSize size)
+{
+    void *base = NULL;
+
+    if (a->space) {
+        return 1;
+    }
+    a->block = sceKernelAllocMemBlock(name, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, NULL);
+    if (a->block < 0 || sceKernelGetMemBlockBase(a->block, &base) < 0) {
+        return 0;
+    }
+    a->base  = (char *)base;
+    a->size  = size;
+    a->space = sceClibMspaceCreate(base, size);
+    return a->space != NULL;
+}
+
+static void VU_ArenaDown(arena_t *a)
+{
+    if (a->space) {
+        sceClibMspaceDestroy(a->space);
+        sceKernelFreeMemBlock(a->block);
+        memset(a, 0, sizeof(*a));
+    }
+}
+
+static int VU_In(const arena_t *a, const void *p)
+{
+    return a->base && (const char *)p >= a->base && (const char *)p < a->base + a->size;
+}
+
+static void *VU_SslMalloc(size_t n, const char *file, int line)
+{
+    (void)file;
+    (void)line;
+    return sceClibMspaceMalloc(s_ssl.space, n);
+}
+static void *VU_SslRealloc(void *p, size_t n, const char *file, int line)
+{
+    (void)file;
+    (void)line;
+    return sceClibMspaceRealloc(s_ssl.space, p, n);
+}
+static void VU_SslFree(void *p, const char *file, int line)
+{
+    (void)file;
+    (void)line;
+    if (p) {
+        sceClibMspaceFree(s_ssl.space, p);
+    }
+}
+static void *VU_Malloc(size_t n) { return sceClibMspaceMalloc(s_work.space, n ? n : 1); }
+static void *VU_Calloc(size_t n, size_t size) { return sceClibMspaceCalloc(s_work.space, n, size); }
+static void *VU_Realloc(void *p, size_t n) { return sceClibMspaceRealloc(s_work.space, p, n); }
+static void  VU_Free(void *p)
+{
+    if (p) {
+        sceClibMspaceFree(s_work.space, p);
+    }
+}
+static char *VU_Strdup(const char *t)
+{
+    const size_t n = strlen(t) + 1;
+    char        *p = (char *)VU_Malloc(n);
+    return p ? (char *)memcpy(p, t, n) : NULL;
+}
+
+// OpenSSL's locks (vita_rwlock.c): in its block, the plain heap for anyone else's.
+void *VitaUpdate_LockAlloc(unsigned size)
+{
+    return s_ssl.space ? sceClibMspaceCalloc(s_ssl.space, 1, size) : calloc(1, size);
+}
+void VitaUpdate_LockFree(void *p)
+{
+    if (VU_In(&s_ssl, p)) {
+        sceClibMspaceFree(s_ssl.space, p);
+    } else {
+        free(p);
+    }
+}
+
 // Tests, in a dev build only (SOTC_RELEASE compiles it out): SOTC_UP1_TEST="key=value;key=value" in env.txt.
 //   url    the release's address (a local server), in place of GitHub's
 //   delay  seconds before the check at start
@@ -126,26 +226,37 @@ static const char *VU_TestUrl(void)
 static void VU_Log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void VU_Log(const char *fmt, ...)
 {
-    char      line[600];
+    char      line[700];
+    int       n;
     va_list   ap;
-    FILE     *f;
-    time_t    now = time(NULL);
-    struct tm tmv;
+    SceUID    fd;
+    SceIoStat st;
 
+    n = snprintf(line, sizeof(line), "[%u ms] ", (unsigned)(sceKernelGetProcessTimeWide() / 1000u));
     va_start(ap, fmt);
-    vsnprintf(line, sizeof(line), fmt, ap);
+    vsnprintf(line + n, sizeof(line) - (size_t)n - 1, fmt, ap);
     va_end(ap);
+    strcat(line, "\n");
     sceIoMkdir(UPDATE_DIR, 0777);
-    {
-        SceIoStat st;
-        f = fopen(LOG_FILE, sceIoGetstat(LOG_FILE, &st) >= 0 && st.st_size > LOG_MAX ? "w" : "a");
+    fd = sceIoOpen(LOG_FILE, SCE_O_WRONLY | SCE_O_CREAT | (sceIoGetstat(LOG_FILE, &st) >= 0 && st.st_size > LOG_MAX ? SCE_O_TRUNC : SCE_O_APPEND), 0777);
+    if (fd >= 0) {
+        sceIoWrite(fd, line, strlen(line));
+        sceIoClose(fd);
     }
-    if (f) {
-        localtime_r(&now, &tmv);
-        fprintf(f, "[%04d-%02d-%02d %02d:%02d:%02d] %s\n", tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday,
-                tmv.tm_hour, tmv.tm_min, tmv.tm_sec, line);
-        fclose(f);
+}
+
+// A small text file, replaced.
+static int VU_WriteText(const char *path, const char *text)
+{
+    const SceUID fd = sceIoOpen(path, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
+    const int    n  = (int)strlen(text);
+    int          ok = fd >= 0;
+
+    if (ok) {
+        ok = sceIoWrite(fd, text, (SceSize)n) == n;
+        sceIoClose(fd);
     }
+    return ok;
 }
 
 // 'error' is the sentence shown, 'detail' the technical part under it.
@@ -177,7 +288,7 @@ static int VU_NetUp(void)
         return 0;
     }
     if (!s_netPool) {
-        s_netPool = malloc(NET_POOL_SIZE);
+        s_netPool = VU_Malloc(NET_POOL_SIZE);
         if (!s_netPool) {
             VU_Fail("Out of memory.", "network pool (%d KB)", NET_POOL_SIZE / 1024);
             return 0;
@@ -187,7 +298,7 @@ static int VU_NetUp(void)
         param.flags  = 0;
         res          = sceNetInit(&param);
         if (res < 0 && res != (int)0x80410110 /* already initialised */) {
-            free(s_netPool);
+            VU_Free(s_netPool);
             s_netPool = NULL;
             VU_Fail("The Vita's network could not start.", "sceNetInit = 0x%08X", (unsigned)res);
             return 0;
@@ -276,7 +387,7 @@ static size_t VU_ToBuffer(void *ptr, size_t size, size_t n, void *user)
     }
     if (b->len + add + 1 > b->cap) {
         size_t cap  = (b->len + add + 1) * 2;
-        char  *data = realloc(b->data, cap);
+        char  *data = VU_Realloc(b->data, cap);
         if (!data) {
             return 0;
         }
@@ -330,13 +441,13 @@ static void VU_LoadCA(void)
     size = sceIoLseek(fd, 0, SCE_SEEK_END);
     sceIoLseek(fd, 0, SCE_SEEK_SET);
     if (size > 0 && size < 4 * 1024 * 1024) {
-        char *buf = (char *)malloc((size_t)size + 1);
+        char *buf = (char *)VU_Malloc((size_t)size + 1);
         if (buf && sceIoRead(fd, buf, (SceSize)size) == (int)size) {
             buf[size] = 0;
             s_caBlob  = buf;
             s_caLen   = (size_t)size;
         } else {
-            free(buf);
+            VU_Free(buf);
         }
     }
     sceIoClose(fd);
@@ -685,11 +796,7 @@ static void VU_CheckWork(void)
     if (res != CURLE_OK) {
         VU_CurlFail(res, "checking the latest release", errbuf);
     } else if ((http == 403 || http == 429) && rl.remaining == 0) {
-        time_t    reset = (time_t)rl.reset;
-        struct tm tmv;
-        localtime_r(&reset, &tmv);
-        VU_Fail("GitHub is limiting update checks from this network for a while. Try again later.",
-                "HTTP %ld, allowed again at %02d:%02d", http, tmv.tm_hour, tmv.tm_min);
+        VU_Fail("GitHub is limiting update checks from this network for a while. Try again later.", "HTTP %ld", http);
     } else if (http == 404) {
         VU_Log("no release yet");
         sceIoRemove(LATEST_FILE);
@@ -701,13 +808,7 @@ static void VU_CheckWork(void)
     } else if (VU_ParseRelease(body.data)) {
         if (VU_CompareVersions(g_vu.newVersion, CELOSIA_PORT_VERSION) > 0) {
             VU_Log("version %s is available", g_vu.newVersion);
-            {
-                FILE *f = fopen(LATEST_FILE, "w");
-                if (f) {
-                    fprintf(f, "%s\n", g_vu.newVersion);
-                    fclose(f);
-                }
-            }
+            VU_WriteText(LATEST_FILE, g_vu.newVersion);
             VU_SetState(VU_AVAILABLE);
         } else {
             VU_Log("up to date");
@@ -715,7 +816,7 @@ static void VU_CheckWork(void)
             VU_SetState(VU_UPTODATE);
         }
     }
-    free(body.data);
+    VU_Free(body.data);
 }
 
 // ---------- download ----------
@@ -843,7 +944,7 @@ static void VU_DownloadWork(void)
 {
     SceIoDevInfo info;
     long long    need, freeBytes;
-    FILE        *plan;
+    char         plan[256];
     int          res;
 
     sceIoMkdir(UPDATE_DIR, 0777);
@@ -872,13 +973,11 @@ static void VU_DownloadWork(void)
     }
 
     // what updater.bin has to do
-    plan = fopen(PLAN_FILE, "w");
-    if (!plan) {
-        VU_Fail("Could not write the download to the memory card.", "open %s", PLAN_FILE);
+    snprintf(plan, sizeof(plan), "version=%s\nvpk=%s\n", g_vu.newVersion, VPK_PATH);
+    if (!VU_WriteText(PLAN_FILE, plan)) {
+        VU_Fail("Could not write the download to the memory card.", "write %s", PLAN_FILE);
         return;
     }
-    fprintf(plan, "version=%s\nvpk=%s\n", g_vu.newVersion, VPK_PATH);
-    fclose(plan);
     VU_Log("ready to install %s", g_vu.newVersion);
     VU_SetState(VU_READY);
 }
@@ -888,29 +987,39 @@ static void VU_DownloadWork(void)
 // Everything a check or a download took, given back.
 static void VU_FreeAll(void)
 {
+    if (!s_work.space) {
+        return;
+    }
     curl_global_cleanup();
     OPENSSL_thread_stop(); // (OpenSSL's own tables stay: it cannot be started again after OPENSSL_cleanup)
-    free(s_caBlob);
+    VU_Free(s_caBlob);
     s_caBlob = NULL;
     s_caLen  = 0;
     if (s_netPool) {
         sceNetCtlTerm();
         sceNetTerm();
-        free(s_netPool);
+        VU_Free(s_netPool);
         s_netPool = NULL;
         sceSysmoduleUnloadModule(SCE_SYSMODULE_NET);
     }
+    VU_ArenaDown(&s_work);
 }
 
 static void VU_MemLog(const char *when)
 {
-    const struct mallinfo       mi = mallinfo();
     SceKernelFreeMemorySizeInfo info;
+    SceClibMspaceStats          ssl, work;
 
     memset(&info, 0, sizeof(info));
     info.size = sizeof(info);
     sceKernelGetFreeMemorySize(&info);
-    VU_Log("memory %s: heap used %u KB, free user %d KB", when, (unsigned)mi.uordblks / 1024u, info.size_user / 1024);
+    memset(&ssl, 0, sizeof(ssl));
+    memset(&work, 0, sizeof(work));
+    if (s_ssl.space) sceClibMspaceMallocStats(s_ssl.space, &ssl);
+    if (s_work.space) sceClibMspaceMallocStats(s_work.space, &work);
+    VU_Log("memory %s: free user %d KB; own blocks: OpenSSL %d of %d KB (peak %d), work %d of %d KB (peak %d)", when, info.size_user / 1024,
+           (int)ssl.current_in_use / 1024, s_ssl.size / 1024, (int)ssl.peak_in_use / 1024, (int)work.current_in_use / 1024, s_work.size / 1024,
+           (int)work.peak_in_use / 1024);
 }
 
 static void *VU_Main(void *arg)
@@ -935,8 +1044,19 @@ static void *VU_Main(void *arg)
     }
     g_vu.wantCheck = 0;
     VU_MemLog("before");
-    curl_global_init(CURL_GLOBAL_DEFAULT);
-    work();
+    if (VU_ArenaUp(&s_ssl, "celosia_update_ssl", ARENA_SSL_SIZE) && VU_ArenaUp(&s_work, "celosia_update", ARENA_WORK_SIZE)) {
+        static int once;
+        if (!once) {
+            once = 1;
+            if (!CRYPTO_set_mem_functions(VU_SslMalloc, VU_SslRealloc, VU_SslFree)) {
+                VU_Log("OpenSSL keeps the game's heap");
+            }
+        }
+        curl_global_init_mem(CURL_GLOBAL_DEFAULT, VU_Malloc, VU_Free, VU_Realloc, VU_Strdup, VU_Calloc);
+        work();
+    } else {
+        VU_Fail("Out of memory.", "no block of %d KB", (ARENA_SSL_SIZE + ARENA_WORK_SIZE) / 1024);
+    }
     VU_MemLog("in use");
     VU_FreeAll();
     VU_MemLog("after");
@@ -946,6 +1066,7 @@ static void *VU_Main(void *arg)
         VU_Log("took %u ms, %u ms of CPU time", (unsigned)((sceKernelGetProcessTimeWide() - t0) / 1000u),
                (unsigned)((uint64_t)info.runClocks / 1000u));
     }
+    sceKernelChangeThreadPriority(self, 100); // (the thread's own end frees a little on the game's heap: not stopped half-way)
     __sync_synchronize();
     g_vu.busy = 0;
     return NULL;

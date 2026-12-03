@@ -11,6 +11,10 @@
 #include <stdlib.h>
 #include <psp2/kernel/threadmgr.h>
 
+/* vita_update.c: from the update thread's own memory, not the game's heap */
+void *VitaUpdate_LockAlloc(unsigned size);
+void VitaUpdate_LockFree(void *p);
+
 typedef struct {
     volatile int state;
 } vitaRwlock_t;
@@ -37,12 +41,12 @@ static vitaRwlock_t *VitaRw_Get(pthread_rwlock_t *lock)
         return (vitaRwlock_t *)cur;
     }
     if (cur == VITA_RWLOCK_STATIC) {
-        vitaRwlock_t *fresh = (vitaRwlock_t *)calloc(1, sizeof(*fresh));
+        vitaRwlock_t *fresh = (vitaRwlock_t *)VitaUpdate_LockAlloc(sizeof(*fresh));
         if (!fresh) {
             return NULL;
         }
         if (!__sync_bool_compare_and_swap(lock, VITA_RWLOCK_STATIC, (pthread_rwlock_t)fresh)) {
-            free(fresh); /* another thread won */
+            VitaUpdate_LockFree(fresh); /* another thread won */
         }
         return (vitaRwlock_t *)*lock;
     }
@@ -57,7 +61,7 @@ int __wrap_pthread_rwlock_init(pthread_rwlock_t *lock, const pthread_rwlockattr_
     if (!lock) {
         return EINVAL;
     }
-    l = (vitaRwlock_t *)calloc(1, sizeof(*l));
+    l = (vitaRwlock_t *)VitaUpdate_LockAlloc(sizeof(*l));
     if (!l) {
         return ENOMEM;
     }
@@ -71,7 +75,7 @@ int __wrap_pthread_rwlock_destroy(pthread_rwlock_t *lock)
         return EINVAL;
     }
     if (*lock && *lock != VITA_RWLOCK_STATIC) {
-        free(*lock);
+        VitaUpdate_LockFree(*lock);
     }
     *lock = NULL;
     return 0;
