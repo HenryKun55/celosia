@@ -104,8 +104,8 @@ typedef struct {
 
 #define ARENA_HEAD 16 // before each piece: its size
 
-#define ARENA_SSL_SIZE  (2 * 1024 * 1024)
-#define ARENA_WORK_SIZE (3 * 1024 * 1024)
+#define ARENA_SSL_SIZE  (1280 * 1024) // measured: 852 KB at most (121 certificates read), 111 KB kept between checks
+#define ARENA_WORK_SIZE (1664 * 1024) // measured: 1 240 KB at most (the network's pool is 1 024 of it)
 static arena_t s_ssl, s_work;
 
 static int VU_ArenaUp(arena_t *a, const char *name, SceSize size)
@@ -248,7 +248,7 @@ void VitaUpdate_LockFree(void *p)
 //   delay  seconds before the check at start
 //   auto   1: a newer version is downloaded and installed without asking (scripts cannot press the menu's buttons)
 //   loop   that many checks at start, one after the other (memory: the last must end where the first ended)
-//   blocks that many times a 3 MB block taken and given back before the first check, its address logged
+//   blocks that many times a block taken and given back before the first check, its address logged
 //   tab, item   the settings menu opened there at start (host_menu.cpp), for pictures
 int VitaUpdate_TestValue(const char *key, char *out, int outSize)
 {
