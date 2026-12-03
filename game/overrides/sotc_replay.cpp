@@ -107,7 +107,6 @@ namespace sotc_replay
         constexpr uint32_t kVIntrCount = 0x001E1314u; // the VBlank count (the interrupt handler's)
         // Its readers: getVIntrCnt, setVIntrBaseTime, getVIntrDiffTime, addVIntrTime.
         constexpr uint32_t kVIntrReaders[4] = {0x001C7D98u, 0x001C7DB0u, 0x001C7DC8u, 0x001C7E30u};
-        constexpr uint32_t kCdRead = 0x001E05F8u, kCdSync = 0x00117798u;
         constexpr uint32_t kPadBlocks = 0x0118D680u, kPadBlockSize = 0xF98u;
         constexpr int kPadWords = 74, kAllPadWords = 2 * kPadWords;
 
@@ -195,7 +194,6 @@ namespace sotc_replay
         // GP thread's frame releases since its frame-time call (one a frame).
         uint64_t g_releasesInTick = 0;
         uint64_t frameKey() { return running() * 1024u + std::min<uint64_t>(g_releasesInTick, 1023u); }
-        PS2Runtime::RecompiledFunction g_cdReadOriginal = nullptr, g_cdSyncOriginal = nullptr;
         // The VBlank count as each of its readers saw it this tick.
         std::vector<uint32_t> g_vintrNow;
         size_t g_vintrCalls = 0;
@@ -578,55 +576,6 @@ namespace sotc_replay
                 ++g_releasesInTick;
             }
             g_gpReleaseOriginal(rdram, ctx, runtime);
-        }
-
-        // sceCdRead: a replay issues a thread's read k no earlier than the recording's tick.
-        void cdReadHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            if (ctx->pc != kCdRead)
-                return g_cdReadOriginal(rdram, ctx, runtime);
-            const int thread = currentThread();
-            ThreadReads &r = g_reads[thread];
-            while (g_mode == kReplay && !g_gateOff && r.issued < r.issueTick.size() && r.issueTick[r.issued] > frameKey() && g_tick > 1u)
-                runtime->eeWaitVSyncTicks(1u);
-            ++r.issued;
-            if (g_mode == kRecord)
-                std::fprintf(g_out, "C %llu %d %llu %llu\n", (unsigned long long)running(), thread, (unsigned long long)r.issued, (unsigned long long)g_releasesInTick);
-            g_cdReadOriginal(rdram, ctx, runtime);
-        }
-
-        // sceCdSync: a replay says a thread's read is done no earlier than the recording's tick.
-        void cdSyncHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            if (ctx->pc != kCdSync)
-                return g_cdSyncOriginal(rdram, ctx, runtime);
-            const int thread = currentThread();
-            if (g_mode == kReplay && !g_gateOff)
-            {
-                const ThreadReads &r = g_reads[thread];
-                while (r.issued > r.observed && r.issued - 1u < r.observeTick.size() && r.observeTick[r.issued - 1u] > frameKey() && g_tick > 1u)
-                {
-                    if (GPR_U32(ctx, 4) & 1u)
-                    {
-                        SET_GPR_S32(ctx, 2, 1); // busy
-                        ctx->pc = GPR_U32(ctx, 31);
-                        return;
-                    }
-                    runtime->eeWaitVSyncTicks(1u);
-                }
-            }
-            g_cdSyncOriginal(rdram, ctx, runtime);
-        }
-
-        void cdSyncDone()
-        {
-            const int thread = currentThread();
-            ThreadReads &r = g_reads[thread];
-            if (r.issued <= r.observed)
-                return;
-            r.observed = r.issued;
-            if (g_mode == kRecord)
-                std::fprintf(g_out, "O %llu %d %llu %llu\n", (unsigned long long)running(), thread, (unsigned long long)r.observed, (unsigned long long)g_releasesInTick);
         }
 
         template <int K>
@@ -2217,16 +2166,6 @@ namespace sotc_replay
         }
         g_flushOriginal = runtime.lookupFunction(kFlush);
         runtime.registerFunction(kFlush, flushHook);
-        if (runtime.hasFunction(kCdRead) && runtime.hasFunction(kCdSync))
-        {
-            g_cdReadOriginal = runtime.lookupFunction(kCdRead);
-            runtime.registerFunction(kCdRead, cdReadHook);
-            g_cdSyncOriginal = runtime.lookupFunction(kCdSync);
-            runtime.registerFunction(kCdSync, cdSyncHook);
-            ps2_stats::cdSyncDone = cdSyncDone;
-        }
-        else
-            std::fprintf(stderr, "[rec] sceCdRead / sceCdSync not in the table: disc reads not kept in step\n");
         if (runtime.hasFunction(kGpReleaseFrame))
         {
             g_gpReleaseOriginal = runtime.lookupFunction(kGpReleaseFrame);

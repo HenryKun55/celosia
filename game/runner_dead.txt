@@ -5442,6 +5442,10 @@ rintf_0x116ad80
 rootscripttest_0x13d0b48
 rotLightVector_0x1092680
 sceCdPOffCallback_0x117138
+sceCdReadIOPm_0x1e07d8
+sceCdRead_0x1e05f8
+sceCdSyncS_0x117838
+sceCdSync_0x117798
 sceDbcInit_0x115a88
 sceDbcSendData2_0x116828
 sceDbcSetWorkAddr_0x115dd0
