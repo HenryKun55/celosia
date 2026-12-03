@@ -57,3 +57,47 @@ r^2, the edge bevel's normal not of unit length): they decide which surfaces a w
 
 Estimates before the work (**estimates, not measured**): -14 000 to -20 000 markers; fill 1.0-1.4 -> 0.3-0.5 ms a call, keep
 pass 0.7-1.3 -> 0.1-0.2 ms in Vita3K.
+
+## 4. State (2026-12-02 23:00): work in progress, the final tree has NOT been built or run yet
+
+Commits on branch cw1: 8b9e1fa, 43f0c0f, ad171ea (the new code beside the old, `SOTC_CW1=0/1`, the comparison), e34b7ec (the old code
+deleted, no kill switch), ec07ae4 (the skinned rule). Grand total, main 2 727 458 -> **2 700 991 (-26 467)**: lifted 1 098 206 ->
+1 094 287, other overrides 93 821 -> 90 787, generated 1 476 300 -> 1 456 564, stubs 12 627 -> 12 849; no bookkeeping part. Of the
+37 generated bodies left out, 8 (about 6 100 markers) belong to collision natives this round does not replace (the segment test's
+0x112D590, 0x112E180, 0x112BE58, 0x112C498, 0x112C610, 0x1131C80, and 0x1118B88, 0x111A938): deletions of copies, not conversions. New code
+uses a masked host pointer into the game's block (`in<T>(address)`) to parse the models and publish results: not counted as a marker,
+but not native data either.
+
+Also converted: charrootdyn_getCollisionDB (0x10D43E8), charrootdyn_getLandingSurface (0x10DC7C0), charrootdyn_getWaterStatus (0x10DC990; the
+water probe itself is still the game's), the slide along one or two walls (0x1126C10, 0x1126E30, 0x111F688), FlushCollisionFinder,
+DeleteCollisionFinder.
+
+### The comparison (build p1: commit ad171ea + the check; every call by the new code, put back, then by the old one)
+
+| | lake6, 5 355 frames (kL_p1) | shrine, ~5 900 frames (kS2_p1) | ride7, 17 073 frames, mounted (kR2_p1) |
+|---|---|---|---|
+| fill | 133 of 4 942 differ | 51 of 4 399 | 112 of 38 517 |
+| ground fill | 29 of 13 824 | 107 of 29 696 | 9 of 43 520 |
+| clip, filtered | 1 of 22 126 | 1 of 27 727 | 0 of 75 026 |
+| clip | 3 of 43 152 | 2 of 51 872 | 7 of 128 104 |
+| keep pass | 2 of 12 504 | 1 of 15 841 | 0 of 38 805 |
+| slide (first stop) | 1 of 7 663 | 1 of 7 921 | 0 of 24 696 |
+| one face / its edges | 6 of 136 949 / 0 of 4 222 | 0 of 88 576 / 0 of 1 157 | 3 of 91 723 / 0 of 2 343 |
+| landing / water status | 3 of 16 640 / 0 of 9 984 | 3 of 20 992 / 0 of 12 544 | 0 of 44 032 / 0 of 24 576 |
+| largest distance between two points | 4.5 mm | 62 mm (one clip, two overlapping surfaces) | 1.1 mm |
+
+(Last printed totals.) The fills that differ in the prints lack skinned triangles (two bodies, by the ids) that the old code took because another query had
+made them: ec07ae4 applies that rule, **not run yet**. The ground fills are compared with round 85's kept patches, which are not the
+game's finder exactly; a run against the finder itself (`SOTC_GROUND85=0`) is queued. The rest are ties: an end on the plane within
+rounding, or a shared edge named as the neighbour. kR_p1, an earlier ride at load 75-100 (2 047 frames), showed 45 verdict differences of one caller
+(0x10D71C0, a ring of eight segments around a walker that just touches a wall: one segment ends and the next starts on the plane);
+the caller's own result was not compared. The two-wall slide's corner case (mode 2) has not been seen in any run.
+kS_p1 is void (load 74: the menu input was lost, no world).
+
+Pictures looked at: kS2_p1 at 420 s (Wander at the altar, Mono), kR2_p1 at 660 s (Wander riding on the plain). 0 Unhandled in the three
+runs. In these runs the game goes on from the OLD results: they say nothing yet about a game played on the new ones.
+
+### Not done
+
+The p2 build (the final tree) and its gates; the three routes, the pictures and the 10 Load Game boots on it; the A/B (no time was measured: **no gain
+is claimed**); the comparison with ec07ae4; docs/rounds.json. The estimates of section 3 stay estimates.
