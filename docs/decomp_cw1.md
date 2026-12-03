@@ -127,3 +127,38 @@ Gates: 0 errors, 0 sp-based NEON accesses (of 2 076), `sotc_vita_elf_room` 0001e
 | shrine 300 s | 0 Unhandled, 8 358 frames, picture: Wander at the altar, Mono | 8 |
 | ride7 480 s | 0 Unhandled, mounted at 2 393, 15 258 frames; pictures: riding the plain, standing at a cliff edge, hooves on the ground | 7 |
 | lake6 360 s | 0 Unhandled, 11 658 frames; picture: swimming in the lake | 7 |
+
+The last line of each run's log has no new error. In all three the new code is the only code for these queries.
+
+**10 Load Game boots:** 10 of 10 OK (frames still advance 60 s after the load), 0 Unhandled in each. The first is in bl2-p2.log, the other nine in
+bl2-p2b.log. (The first run of the script did not stop the emulator after its verdict: it ignores the polite close signal. The script was corrected; the
+verdict was already in.)
+
+### 5.5 Time
+
+Both builds, solo (no other emulator run beside them), same route, SOTC_P2BRACKET=2: the recording itself adds time, so the numbers are for comparing only.
+The machine ran 0-8 % faster in the new build's shrine run than in the base's, so "corrected" divides the new build's time by the ratio measured on 47
+parts of the game neither build changed (their own time: 37.3 -> 35.0, 37.3 -> 34.4, 36.4 -> 36.4 ms).
+
+Shrine, root dynamics of all walkers (GetCharaRootDynamics), ms a frame:
+
+| frames | base (main) | p2 | p2 corrected | less |
+|---|---:|---:|---:|---:|
+| 1 400-2 600 | 7.4 | 3.3 | 3.5 | 3.9 |
+| 2 600-4 200 | 5.7 | 2.6 | 2.8 | 2.9 |
+| 4 200-5 000 | 5.2 | 3.0 | 3.0 | 2.2 |
+
+Of it the walk (xz): 6.6 -> 2.7, 4.9 -> 2.1, 4.5 -> 2.3 (corrected). The fills that a ground fill makes are not counted apart any more.
+Game thread, ms a frame: 62.3 -> 52.9, 55.3 -> 48.3, 54.4 -> 52.0 (not corrected: part of it is the machine; nothing else explains more than the
+root dynamics).
+
+**Ride7 is not comparable:** the base mounted at frame 4 877, p2 at 2 260 (the input's timing), so the two runs show different scenes. Root dynamics
+on foot before any mount (frames 1 400-2 200): base 4.7, p2 2.4 ms, the same machine effect not corrected. **No ride gain is claimed.**
+**Only Vita3K was measured, and only these runs.** The gain on the console is not known.
+
+### 5.6 What is left
+
+- The readers that keep the guest caches alive: the camera, the scripts' segment tests, the AI paths, the sheath / cloth, the water probes, hanging.
+- The shared model parse through a masked pointer; the wall-plane test; the water probe; the skinned moved point.
+- A player cannot see any of it: the comparison and the pictures say the walking, riding and swimming are as before, but climbing and
+  hanging were not run on the new results.
