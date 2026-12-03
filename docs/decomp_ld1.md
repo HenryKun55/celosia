@@ -22,7 +22,15 @@ is at x = -155.9, 6 units from the edge, and the wanted list has no piece east o
 
 | run | variation set to | Agro put at x = -148 | result |
 |---|---|---|---|
-(table filled from the runs, section 6)
+| f2_1, o2_1 (riding), to2_1, to2_2 (on foot) | 2 (old rule) | yes | **froze, 4 of 4**; after the number was set to 0: moved again, 4 of 4 |
+| f0_1, f0_2, o0_1, o0_2, o0_3 (riding), to0_1 (on foot) | 0 (old rule) | yes | no freeze, 6 of 6 |
+| n2_1, n2_3 (riding), tn2_1a (on foot) | 2 (new rule) | yes | no freeze, 3 of 3: the game asked for variation 0 by itself |
+
+Not counted: f2_2 (the test put Agro back inside the shrine's ring, the scripts set 2 again), o2_2, n2_2, o2_3 (Wander never
+mounted), tn2_1 (the run ended before the test step, host load 50).
+
+**Old against new function** (check build: both run on the same data, every list, mark and flag compared): ride route 13 800 calls,
+shrine 3 000, lake6 6 600, on foot 8 400: 0 different.
 
 ### Can a player reach it?
 
