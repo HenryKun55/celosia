@@ -1507,8 +1507,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         bool indexed = false; // `count` indices: dynamic from indexArena[firstIndex], else in indexBuffer
         uint32_t firstIndex = 0;
         GLuint indexBuffer = 0;
-        // Round WV1: a piece of a world model (Renderer::shapePools[shapePool]): `count` 16-bit indices from `first` of the pool's
-        // list; -1: not one. waiting: its package is not copied to the GPU yet (Renderer::shapesIn's slot).
+        // Round WV1: a piece of a world model (Renderer::shapeBlocks[shapePool]): `count` 16-bit indices from `first` of the
+        // package's list; -1: not one. waiting: its package is not copied to the GPU yet (Renderer::shapesIn's slot).
         int shapePool = -1;
         int waiting = -1;
         bool skinned = false; // uploadSkinnedMesh: SkinVertex, posed by skinProgram
@@ -2083,24 +2083,22 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #endif
         IdMap<Mesh> meshes;
         IdMap<Texture> textures;
-        // A pool's corners: what 16-bit indices reach.
-        static constexpr uint32_t kPoolVertices = 0xFFFFu; // 2.3 MB each
-        static constexpr uint64_t kPoolReuseFrames = 4;
         // ---- Round WV1: the world's shapes ------------------------------------------------------------------------------
-        // Models' geometry as their files arrive (native_renderer::uploadShapes), in pools of one vertex buffer and one list of
-        // 16-bit indices each, until the model's file leaves (dropShapes). Never evicted by age, budget or pressure: the files'
-        // own coming and going is the budget. The lists are kept in main RAM too (a run's lists joined: the CPU never reads
-        // the GPU's memory); the vertices are not.
-        struct ShapePool
+        // Models' geometry as their files arrive (native_renderer::uploadShapes): a package a vertex buffer and a list of 16-bit
+        // indices of its own, until its last piece's model leaves (dropShapes). Never evicted by age, budget or pressure: the
+        // files' own coming and going is the budget. The lists are kept in main RAM too (neighbours' lists joined: the CPU
+        // never reads the GPU's memory); the vertices are not. Packages are small (world_shapes.cpp): Vita3K copies, for
+        // each indexed draw, its vertex buffer from the start to the draw's last vertex into a 64 MB ring (with 2.3 MB
+        // buffers the ring overran itself: torn pictures); the console reads only the vertices named.
+        struct ShapeBlock
         {
             GLuint vertexBuffer = 0, indexBuffer = 0;
-            uint8_t *vertexMap = nullptr, *indexMap = nullptr; // the Vita: written in place
-            std::vector<uint16_t> list;                        // the index buffer's content
-            std::vector<std::pair<uint32_t, uint32_t>> vertexFree, indexFree;
-            uint32_t pieces = 0;
+            std::vector<uint16_t> list; // the index buffer's content
+            uint32_t pieces = 0;        // whose model is still there
+            uint64_t bytes = 0;
         };
-        static constexpr uint32_t kShapeIndices = 0x30000u; // a pool's list (3 a vertex)
-        std::vector<ShapePool> shapePools;
+        std::vector<ShapeBlock> shapeBlocks;
+        std::vector<int> shapeBlocksFree;
         struct ShapeWait
         {
             native_renderer::ShapePackage package;
@@ -2111,59 +2109,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         std::vector<int> shapeSlots;           // slots free
         std::vector<native_renderer::ShapePackage> shapesNew; // handed over with the frame
         std::vector<uint64_t> shapesGone;                     // pieces whose model left
-        struct ShapeRange
-        {
-            int pool;
-            uint32_t firstVertex, vertexCount, firstIndex, indexCount;
-            uint64_t frame;
-        };
-        std::vector<ShapeRange> shapePending; // let go, the GPU may still read it
-        struct ShapeBlock // a package's vertices: let go when its last piece is
-        {
-            int pool;
-            uint32_t firstVertex, vertexCount, pieces;
-        };
-        std::unordered_map<uint64_t, ShapeBlock> shapeBlocks; // pool << 32 | first vertex
-        std::unordered_map<uint64_t, uint64_t> shapeBlockOf;  // piece -> its block
         uint64_t shapeBytes = 0;
         GLuint shapeJoin[3] = {};
         uint8_t *shapeJoinMap[3] = {};
         static constexpr uint32_t kShapeJoin = 0x40000u; // indices a frame
         uint32_t shapeJoinAt = 0;
         static bool isShape(uint64_t id) { return ((id & ~(1ull << 61)) >> 57) == 1u; }
-        static void freeRange(std::vector<std::pair<uint32_t, uint32_t>> &free, uint32_t first, uint32_t count)
-        {
-            if (!count)
-                return;
-            auto at = std::lower_bound(free.begin(), free.end(), std::make_pair(first, 0u));
-            at = free.insert(at, {first, count});
-            if (at + 1 != free.end() && at->first + at->second == (at + 1)->first)
-            {
-                at->second += (at + 1)->second;
-                free.erase(at + 1);
-            }
-            if (at != free.begin() && (at - 1)->first + (at - 1)->second == at->first)
-            {
-                (at - 1)->second += at->second;
-                free.erase(at);
-            }
-        }
-        static bool takeRange(std::vector<std::pair<uint32_t, uint32_t>> &free, uint32_t count, uint32_t &first)
-        {
-            for (size_t i = 0; i < free.size(); ++i)
-                if (free[i].second >= count)
-                {
-                    first = free[i].first;
-                    free[i].first += count;
-                    free[i].second -= count;
-                    if (!free[i].second)
-                        free.erase(free.begin() + static_cast<std::ptrdiff_t>(i));
-                    return true;
-                }
-            return false;
-        }
-        bool shapeRoom(uint32_t vertices, uint32_t indices, int &pool, uint32_t &firstVertex, uint32_t &firstIndex);
-        void shapeWrite(GLenum target, GLuint buffer, uint8_t *map, size_t offset, const void *data, size_t bytes);
+        bool shapeMake(GLenum target, GLuint &buffer, const void *data, size_t bytes);
         bool shapeCopy(int slot);
         void shapesTake();  // the hand-over's packages and departures
         void shapesFrame(); // the frame's needs first, then a slice
@@ -2182,7 +2134,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             uint32_t run = 1;          // the leader: draws merged into it (itself included); 0: merged into an earlier one
             uint32_t mergedCount = 0;  // run > 1: vertices
             uint32_t runFirst = 0;
-            uint8_t shapeRun = 0;      // round WV1: run > 1 of shapes: 1 the pool's own list from runFirst, 2 joined (shapeJoin)
+            uint8_t shapeRun = 0;      // round WV1: run > 1 of shapes: 1 the package's own list from runFirst, 2 joined (shapeJoin)
             uint8_t minAlpha = 0;      // the least vertex alpha of its mesh(es) (0: not known)
             uint8_t maxAlpha = 0xFF;   // round 45: the greatest (0xFF: not known)
             float minW = -1.0f;        // round 75: a background draw's least clip w over its mesh(es)' bounds (-1: not known)
@@ -3905,7 +3857,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const uint32_t count = diagHalf(mesh.count);
             if (mesh.shapePool >= 0)
             {
-                glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, shapePools[static_cast<size_t>(mesh.shapePool)].indexBuffer);
+                glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, shapeBlocks[static_cast<size_t>(mesh.shapePool)].indexBuffer);
                 glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, reinterpret_cast<const void *>(static_cast<uintptr_t>(mesh.first) * sizeof(uint16_t)));
                 ++stats.shapeDraws;
                 stats.shapeTriangles += count / 3u;
@@ -4700,150 +4652,53 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     }
 
     // ---- Round WV1: the world's shapes (see the members) ----------------------------------------------------------------
-    void Renderer::shapeWrite(GLenum target, GLuint buffer, uint8_t *map, size_t offset, const void *data, size_t bytes)
+    bool Renderer::shapeMake(GLenum target, GLuint &buffer, const void *data, size_t bytes)
     {
-#if defined(PS2X_NATIVE_VITA)
-        (void)target, (void)buffer;
-        std::memcpy(map + offset, data, bytes);
-#else
-        (void)map;
+        glGenBuffers(1, &buffer);
         glBindBuffer(target, buffer);
-        glBufferSubData(target, static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(bytes), data);
-#endif
-    }
-    bool Renderer::shapeRoom(uint32_t vertices, uint32_t indices, int &pool, uint32_t &firstVertex, uint32_t &firstIndex)
-    {
-        for (size_t p = 0; p < shapePools.size(); ++p)
-        {
-            ShapePool &s = shapePools[p];
-            if (!s.vertexBuffer || !takeRange(s.vertexFree, vertices, firstVertex))
-                continue;
-            if (takeRange(s.indexFree, indices, firstIndex))
-            {
-                pool = static_cast<int>(p);
-                return true;
-            }
-            freeRange(s.vertexFree, firstVertex, vertices);
-        }
-        size_t slot = shapePools.size();
-        for (size_t p = 0; p < shapePools.size(); ++p)
-            if (!shapePools[p].vertexBuffer)
-            {
-                slot = p;
-                break;
-            }
-        ShapePool s;
-        try
-        {
-            s.list.resize(kShapeIndices);
-        }
-        catch (const std::bad_alloc &)
-        {
-            return false;
-        }
-        const auto make = [](GLenum target, GLuint &buffer, uint8_t *&map, size_t bytes)
-        {
-            glGenBuffers(1, &buffer);
-            glBindBuffer(target, buffer);
-            glBufferData(target, static_cast<GLsizeiptr>(bytes), nullptr, GL_STATIC_DRAW);
-#if defined(PS2X_NATIVE_VITA)
-            map = static_cast<uint8_t *>(glMapBuffer(target, GL_WRITE_ONLY));
-            glUnmapBuffer(target);
-            return map != nullptr;
-#else
-            (void)map;
-            return true;
-#endif
-        };
-        const bool ok = make(GL_ARRAY_BUFFER, s.vertexBuffer, s.vertexMap, static_cast<size_t>(kPoolVertices) * sizeof(native_renderer::Vertex)) &&
-                        make(GL_ELEMENT_ARRAY_BUFFER, s.indexBuffer, s.indexMap, static_cast<size_t>(kShapeIndices) * sizeof(uint16_t));
-        cache.buffer = ~0u;
-        if (!ok)
-        {
-            glDeleteBuffers(1, &s.vertexBuffer);
-            if (s.indexBuffer)
-                glDeleteBuffers(1, &s.indexBuffer);
-            return false;
-        }
-        s.vertexFree.push_back({0u, kPoolVertices});
-        s.indexFree.push_back({0u, kShapeIndices});
-        if (!takeRange(s.vertexFree, vertices, firstVertex) || !takeRange(s.indexFree, indices, firstIndex))
-            return false; // (a package is never that large)
-        pool = static_cast<int>(slot);
-        if (slot == shapePools.size())
-            shapePools.push_back(std::move(s));
-        else
-            shapePools[slot] = std::move(s);
-        return true;
+        uploadStream(target, data, bytes, GL_STATIC_DRAW); // (round 65b: written by the CPU)
+        return buffer != 0;
     }
     // A waiting package to the GPU. False: no room (tried again at the next frame).
     bool Renderer::shapeCopy(int slot)
     {
         ShapeWait &w = shapesIn[static_cast<size_t>(slot)];
         native_renderer::ShapePackage &k = w.package;
-        const uint32_t nv = static_cast<uint32_t>(k.vertices.size()), ni = static_cast<uint32_t>(k.indices.size());
-        int pool = -1;
-        uint32_t firstVertex = 0, firstIndex = 0;
-        bool wanted = false; // a piece whose model is still there
+        uint32_t live = 0; // pieces whose model is still there
         for (const native_renderer::ShapePiece &p : k.pieces)
             if (const Mesh *m = meshes.find(p.id); m && m->waiting == slot)
-            {
-                wanted = true;
-                break;
-            }
-        if (!wanted)
+                ++live;
+        if (live && !k.vertices.empty() && !k.indices.empty())
         {
-            w.package = native_renderer::ShapePackage{};
-            w.live = false;
-            shapeSlots.push_back(slot);
-            return true;
-        }
-        if (nv && ni && !shapeRoom(nv, ni, pool, firstVertex, firstIndex))
-            return false;
-        if (nv && ni)
-        {
-            ShapePool &s = shapePools[static_cast<size_t>(pool)];
-            shapeWrite(GL_ARRAY_BUFFER, s.vertexBuffer, s.vertexMap, static_cast<size_t>(firstVertex) * sizeof(native_renderer::Vertex), k.vertices.data(),
-                       nv * sizeof(native_renderer::Vertex));
-            for (uint32_t i = 0; i < ni; ++i)
-                s.list[firstIndex + i] = static_cast<uint16_t>(k.indices[i] + firstVertex);
-            shapeWrite(GL_ELEMENT_ARRAY_BUFFER, s.indexBuffer, s.indexMap, static_cast<size_t>(firstIndex) * sizeof(uint16_t), s.list.data() + firstIndex, ni * sizeof(uint16_t));
-            const uint64_t blockKey = (static_cast<uint64_t>(pool) << 32) | firstVertex;
-            ShapeBlock block{pool, firstVertex, nv, 0u};
-            uint32_t listed = 0;
+            int at;
+            if (!shapeBlocksFree.empty())
+                at = shapeBlocksFree.back(), shapeBlocksFree.pop_back();
+            else
+                at = static_cast<int>(shapeBlocks.size()), shapeBlocks.emplace_back();
+            ShapeBlock &b = shapeBlocks[static_cast<size_t>(at)];
+            b.pieces = live;
+            b.bytes = k.vertices.size() * sizeof(native_renderer::Vertex) + k.indices.size() * sizeof(uint16_t);
+            shapeMake(GL_ARRAY_BUFFER, b.vertexBuffer, k.vertices.data(), k.vertices.size() * sizeof(native_renderer::Vertex));
+            shapeMake(GL_ELEMENT_ARRAY_BUFFER, b.indexBuffer, k.indices.data(), k.indices.size() * sizeof(uint16_t));
+            b.list = std::move(k.indices);
+            shapeBytes += b.bytes;
+            stats.shapeBytes += b.bytes;
+            cache.buffer = ~0u;
             for (const native_renderer::ShapePiece &p : k.pieces)
             {
                 Mesh *m = meshes.find(p.id);
-                if (!m || m->waiting != slot) // its model left while it waited
-                {
-                    if (p.indexCount)
-                        shapePending.push_back({pool, 0u, 0u, firstIndex + p.firstIndex, p.indexCount, arenaFrame});
-                    listed += p.indexCount;
-                    continue;
-                }
+                if (!m || m->waiting != slot)
+                    continue; // its model left while it waited
                 m->waiting = -1;
-                m->shapePool = pool;
-                m->first = firstIndex + p.firstIndex;
+                m->shapePool = at;
+                m->first = p.firstIndex;
                 m->count = p.indexCount;
                 m->minAlpha = p.minAlpha;
                 m->maxAlpha = p.maxAlpha;
                 m->box = p.indexCount && std::isfinite(p.lo[0] + p.lo[1] + p.lo[2] + p.hi[0] + p.hi[1] + p.hi[2]);
                 std::memcpy(m->lo, p.lo, sizeof(m->lo));
                 std::memcpy(m->hi, p.hi, sizeof(m->hi));
-                listed += p.indexCount;
-                ++block.pieces;
-                shapeBlockOf[p.id] = blockKey;
             }
-            s.pieces += block.pieces;
-            if (block.pieces)
-                shapeBlocks[blockKey] = block;
-            else
-                shapePending.push_back({pool, firstVertex, nv, 0u, 0u, arenaFrame});
-            shapeBytes += static_cast<uint64_t>(nv) * sizeof(native_renderer::Vertex) + static_cast<uint64_t>(ni) * sizeof(uint16_t);
-            if (listed < ni) // (the builder leaves none)
-                shapePending.push_back({pool, 0u, 0u, firstIndex + listed, ni - listed, arenaFrame});
-            stats.shapeBytes += static_cast<uint64_t>(nv) * sizeof(native_renderer::Vertex) + static_cast<uint64_t>(ni) * sizeof(uint16_t);
-            cache.buffer = ~0u;
         }
         else
             for (const native_renderer::ShapePiece &p : k.pieces)
@@ -4857,32 +4712,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     }
     void Renderer::shapesTake()
     {
-        // Ranges let go long enough ago.
-        size_t kept = 0;
-        for (const ShapeRange &g : shapePending)
-        {
-            if (g.frame + kPoolReuseFrames > arenaFrame)
-            {
-                shapePending[kept++] = g;
-                continue;
-            }
-            ShapePool &s = shapePools[static_cast<size_t>(g.pool)];
-            freeRange(s.vertexFree, g.firstVertex, g.vertexCount);
-            freeRange(s.indexFree, g.firstIndex, g.indexCount);
-            shapeBytes -= static_cast<uint64_t>(g.vertexCount) * sizeof(native_renderer::Vertex) + static_cast<uint64_t>(g.indexCount) * sizeof(uint16_t);
-        }
-        shapePending.resize(kept);
-        for (size_t p = 0; p < shapePools.size(); ++p)
-        {
-            ShapePool &s = shapePools[p];
-            if (!s.vertexBuffer || s.pieces || s.vertexFree.size() != 1u || s.vertexFree[0].second != kPoolVertices || s.indexFree.size() != 1u ||
-                s.indexFree[0].second != kShapeIndices)
-                continue;
-            glDeleteBuffers(1, &s.vertexBuffer);
-            glDeleteBuffers(1, &s.indexBuffer);
-            s = ShapePool{};
-            cache.buffer = ~0u;
-        }
         for (native_renderer::ShapePackage &k : shapesNew)
         {
             int slot;
@@ -4910,20 +4739,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 continue;
             if (m->shapePool >= 0)
             {
-                ShapePool &s = shapePools[static_cast<size_t>(m->shapePool)];
-                if (m->count)
-                    shapePending.push_back({m->shapePool, 0u, 0u, m->first, m->count, arenaFrame});
-                --s.pieces;
-                const auto of = shapeBlockOf.find(id);
-                if (of != shapeBlockOf.end())
+                ShapeBlock &b = shapeBlocks[static_cast<size_t>(m->shapePool)];
+                if (--b.pieces == 0u)
                 {
-                    const auto b = shapeBlocks.find(of->second);
-                    if (b != shapeBlocks.end() && --b->second.pieces == 0u)
-                    {
-                        shapePending.push_back({b->second.pool, b->second.firstVertex, b->second.vertexCount, 0u, 0u, arenaFrame});
-                        shapeBlocks.erase(b);
-                    }
-                    shapeBlockOf.erase(of);
+                    shapeBytes -= b.bytes;
+                    deadBuffers.push_back(b.vertexBuffer); // (vitaGL frees a buffer once the GPU is past it)
+                    deadBuffers.push_back(b.indexBuffer);
+                    shapeBlocksFree.push_back(m->shapePool);
+                    b = ShapeBlock{};
+                    cache.buffer = ~0u;
                 }
             }
             meshes.erase(id);
@@ -5002,8 +4826,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             size_t e = j + 1;
             while (e < to && plan[e].mesh->first == m->first + count)
                 count += plan[e++].mesh->count;
-            shapeWrite(GL_ELEMENT_ARRAY_BUFFER, shapeJoin[b], shapeJoinMap[b], static_cast<size_t>(at) * sizeof(uint16_t),
-                       shapePools[static_cast<size_t>(m->shapePool)].list.data() + m->first, static_cast<size_t>(count) * sizeof(uint16_t));
+            const uint16_t *list = shapeBlocks[static_cast<size_t>(m->shapePool)].list.data() + m->first;
+#if defined(PS2X_NATIVE_VITA)
+            std::memcpy(shapeJoinMap[b] + static_cast<size_t>(at) * sizeof(uint16_t), list, static_cast<size_t>(count) * sizeof(uint16_t));
+#else
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, shapeJoin[b]);
+            glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLintptr>(at) * 2, static_cast<GLsizeiptr>(count) * 2, list);
+#endif
             at += count;
             j = e;
         }
@@ -5019,7 +4848,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             glDrawArrays(GL_TRIANGLES, firstVertex, static_cast<GLsizei>(count));
             return;
         }
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, planned.shapeRun == 1 ? shapePools[static_cast<size_t>(mesh.shapePool)].indexBuffer : shapeJoin[arenaFrame % 3u]);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, planned.shapeRun == 1 ? shapeBlocks[static_cast<size_t>(mesh.shapePool)].indexBuffer : shapeJoin[arenaFrame % 3u]);
         glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, reinterpret_cast<const void *>(static_cast<uintptr_t>(planned.runFirst) * sizeof(uint16_t)));
         ++stats.shapeDraws;
         stats.shapeTriangles += count / 3u;
@@ -5278,7 +5107,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
             if (m && m->shapePool >= 0 && m->waiting < 0)
             {
-                // Round WV1: pieces of one pool one after the other with the same state: one list.
+                // Round WV1: pieces of one package one after the other with the same state: one list.
                 while (end < n)
                 {
                     const Mesh *o = plan[end].mesh;
@@ -6063,7 +5892,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // attribute offset: past 64 KB it read garbage).
                 const size_t base = 0u;
                 const GLint firstVertex = mesh.dynamic ? static_cast<GLint>(mesh.first) : 0;
-                const GLuint vertexBuffer = mesh.shapePool >= 0 ? shapePools[static_cast<size_t>(mesh.shapePool)].vertexBuffer
+                const GLuint vertexBuffer = mesh.shapePool >= 0 ? shapeBlocks[static_cast<size_t>(mesh.shapePool)].vertexBuffer
                                                                 : (mesh.dynamic ? arenaBuffers[arenaIndex] : mesh.buffer);
                 if (vertexBuffer != cache.buffer) // the frame's dynamic meshes share one buffer, the kept ones a few: set once
                 {
@@ -9170,8 +8999,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         };
         struct MemWalk
         {
-            uint32_t kept = 0, pools = 0;
-            uint64_t recentBytes = 0, poolFree = 0, poolPending = 0;
+            uint32_t kept = 0, blocks = 0; // (blocks: the shapes' packages, round WV1)
+            uint64_t recentBytes = 0;
         };
         MemSnap m_z4Ask; // under m_mutex: the snapshot handed to the render thread (asked: a line wanted)
         MemSnap memSnap()
@@ -9214,16 +9043,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
             });
             r->textures.forEach([&](uint64_t, const Texture &t) { W.recentBytes += t.used >= recent ? t.bytes : 0u; });
-            // Round WV1: the shapes' pools (2.7 MB of GPU memory each): how many, their free room, what is let go but still read.
-            for (const Renderer::ShapePool &pool : r->shapePools)
-                if (pool.vertexBuffer)
-                {
-                    ++W.pools;
-                    for (const auto &f : pool.vertexFree)
-                        W.poolFree += static_cast<uint64_t>(f.second) * sizeof(native_renderer::Vertex);
-                }
-            for (const Renderer::ShapeRange &g : r->shapePending)
-                W.poolPending += static_cast<uint64_t>(g.vertexCount) * sizeof(native_renderer::Vertex);
+            for (const Renderer::ShapeBlock &b : r->shapeBlocks)
+                W.blocks += b.vertexBuffer ? 1u : 0u;
             return W;
         }
         void memPrint(const MemSnap &S, const MemWalk &W)
@@ -9231,18 +9052,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const double MB = 1048576.0;
             const uint64_t arenas = r->arena.bytes() + r->indexArena.bytes() + S.recArenaBytes;
             const uint64_t lists = (r->draws.capacity() + S.recDrawCap) * sizeof(Draw) + (r->palettes.capacity() + S.recPaletteCap) * sizeof(float);
-            const double vb = static_cast<double>(sizeof(native_renderer::Vertex));
             std::fprintf(stderr,
                          "[gl:mem] t=%.0f heap %.1f MB | textures %u %.1f MB (in heap %.1f) | meshes %u %.1f MB (skinned %.1f) | drawn in 120 frames %.1f MB, budget %.0f MB | "
                          "uploads peak %.1f MB a frame, flushes %u | arenas %.1f MB, draw lists %.1f MB | hooks' skinned packets %.1f MB | "
                          "evicted aged %u, budget %u (%.1f MB), pressure %u (%.1f MB), kept in pools %u | skipped %u | "
-                         "shapes %.1f MB in %u pools (%.1f MB, free %.1f MB, let go %.1f MB), waiting %u packages | "
+                         "shapes %.1f MB in %u packages, waiting %u | "
                          "vgl pools free %.1f MB, low-room passes %llu\n",
                          (native_renderer::nowUs() - m_startUs) / 1e6, S.heap / MB, static_cast<unsigned>(r->textures.size()), r->textureBytes / MB,
                          r->textureHeapBytes / MB, W.kept, r->meshBytes / MB, r->skinnedBytes / MB, W.recentBytes / MB, S.cacheBudget == ~0ull ? 0.0 : S.cacheBudget / MB,
                          S.uploadPeak / MB, S.flushes, arenas / MB, lists / MB, S.skinnedPackets / MB, S.evictedAged, S.evictedBudget,
-                         S.evictedBudgetBytes / MB, S.evictedPressure, S.evictedPressureBytes / MB, S.pressureSpared, S.skipped, r->shapeBytes / MB, W.pools,
-                         W.pools * (static_cast<double>(Renderer::kPoolVertices) * vb + Renderer::kShapeIndices * 2.0) / MB, W.poolFree / MB, W.poolPending / MB,
+                         S.evictedBudgetBytes / MB, S.evictedPressure, S.evictedPressureBytes / MB, S.pressureSpared, S.skipped, r->shapeBytes / MB, W.blocks,
                          static_cast<unsigned>(r->shapeOrder.size()), S.vglPoolFree / MB,
                          static_cast<unsigned long long>(S.poolLowPasses));
 #if defined(PS2X_NATIVE_VITA)

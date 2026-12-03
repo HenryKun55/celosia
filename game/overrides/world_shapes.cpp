@@ -18,7 +18,7 @@ namespace world_shapes
     namespace
     {
         constexpr uint32_t kNumberAt = 0x58u, kRamSize = 0x2000000u;
-        constexpr uint32_t kPackage = 8192u; // corners in a package (one more piece may pass it)
+        constexpr uint32_t kPackage = 1024u; // corners in a package, about (a piece is never split): see the renderer's ShapeBlock
 
         uint32_t word(const uint8_t *ram, uint32_t at)
         {
@@ -269,7 +269,7 @@ namespace world_shapes
             uint64_t bad = 0;
             const auto room = [&](uint32_t corners) -> native_renderer::ShapePackage &
             {
-                if (m.packages.empty() || m.packages.back().vertices.size() >= kPackage || m.packages.back().vertices.size() + corners > 0xFFFFu)
+                if (m.packages.empty() || (!m.packages.back().vertices.empty() && m.packages.back().vertices.size() + corners > kPackage))
                     m.packages.emplace_back();
                 return m.packages.back();
             };
