@@ -10090,7 +10090,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     const uint64_t lockStart = native_renderer::nowUs();
                     ps2_hang::mark(ps2_hang::kRender, "waits for the GL lock");
+#if defined(__vita__)
+                    const char *const mainWas = ps2_hang::g_marks[ps2_hang::kMain].site.load(std::memory_order_relaxed); // round LD2: who has it
+                    const char *const gameWas = ps2_hang::g_marks[ps2_hang::kGame].site.load(std::memory_order_relaxed);
+#endif
                     Lock gl;
+#if defined(__vita__)
+                    if (const uint64_t waited = native_renderer::nowUs() - lockStart; __builtin_expect(waited > 30000u, 0))
+                        std::fprintf(stderr, "[gllock] picture %llu at %.2f s: the render thread waited %.1f ms for the GL lock; main was at \"%s\", game at \"%s\"\n",
+                                     (unsigned long long)r->arenaFrame, ps2_stats::sinceStart(), waited / 1000.0, mainWas ? mainWas : "?", gameWas ? gameWas : "?");
+#endif
                     ps2_hang::mark(ps2_hang::kRender, "uploads");
                     ps2_hang::test(ps2_hang::kRender);
                     const uint64_t start = native_renderer::nowUs(), present = r->stats.presentUs;
