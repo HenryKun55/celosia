@@ -21,9 +21,6 @@
 #include <type_traits>
 #include <iostream>
 #include <stdexcept>
-#if !defined(__vita__)
-#include <execinfo.h>
-#endif
 
 void (*g_eeDispatchProbe)(R5900Context *, int) = nullptr;
 
@@ -139,7 +136,6 @@ namespace
 
 EeScheduler::EeScheduler(PS2Runtime &runtime)
     : m_runtime(runtime),
-      m_unwinding(runtime.m_eeClock.unwinding),
       m_clock(runtime.m_eeClock),
       m_checkpointPending(runtime.m_eeClock.pending)
 {
@@ -157,6 +153,12 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     m_readyQueues = {};
     m_threads.clear();
     forgetThreadCache();
+    m_coFree.clear();
+    for (const auto &co : m_co)
+        m_coFree.push_back(co.get());
+    m_coRunning = nullptr;
+    m_coError = nullptr;
+    m_earlyWakes.clear();
     m_semaphores.clear();
     m_semaphoreCacheId = -1;
     m_semaphoreCache = nullptr;
@@ -185,17 +187,9 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     m_pendingEeTimerInterrupts = 0u;
     m_clock.reset();
     m_accountedCycle = 0u;
-    m_unwinding = false;
     // A/B switches for the dispatch fast paths (read here: on the Vita the
     // environment comes from env.txt, loaded after the runtime is built).
     {
-        const char *xfer = std::getenv("PS2X_XFER_RETURN");
-        m_xferReturn = !(xfer && xfer[0] == '0');
-        m_xferThrowDepth = 0;
-        m_clock.transferred = false;
-#if !defined(__vita__)
-        m_xferAudit = std::getenv("PS2X_XFER_AUDIT") != nullptr;
-#endif
         const char *gate = std::getenv("PS2X_EE_GATE");
         m_gateEnabled = !(gate && gate[0] == '0');
         const char *direct = std::getenv("PS2X_DIRECT_DISPATCH");
@@ -245,25 +239,95 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     publishSnapshot();
 }
 
+// The last turns, for a stop: t: a turn given to that thread, e: it ended, f: its stack given back while it waited, x: an exception.
+static struct
+{
+    char op[32];
+    int8_t thread[32];
+    uint32_t n;
+} g_coTrail;
+static inline void coTrail(char op, int thread) noexcept
+{
+    const uint32_t i = g_coTrail.n++ & 31u;
+    g_coTrail.op[i] = op;
+    g_coTrail.thread[i] = static_cast<int8_t>(thread);
+}
+[[noreturn]] static void coStop(const char *what, int thread)
+{
+    std::fprintf(stderr, "[co1] %s (thread %d): stop. The last turns:", what, thread);
+    for (uint32_t k = g_coTrail.n > 32u ? g_coTrail.n - 32u : 0u; k < g_coTrail.n; ++k)
+        std::fprintf(stderr, " %c%d", g_coTrail.op[k & 31u], g_coTrail.thread[k & 31u]);
+    std::fputc('\n', stderr);
+    std::fflush(stderr);
+    std::abort();
+}
+
+// Round N5b: each guest thread's priority, state (R running, r ready, W waiting + reason, w waiting suspended, S suspended,
+// D dormant) and pc / ra with the [n5] line.
+void EeScheduler::n5Threads() const
+{
+    char buf[1600];
+    int n = std::snprintf(buf, sizeof(buf), "[n5t] running %d:", m_currentThreadId);
+    static const char st[] = "RrWwSD";
+    for (const auto &[id, t] : m_threads)
+    {
+        if (n <= 0 || n > 1500)
+            break;
+        const unsigned state = static_cast<unsigned>(t.status);
+        n += std::snprintf(buf + n, sizeof(buf) - n, " t%d(e%x) p%d %c%u %x/%x a0 %x s0 %x", id, t.entry, t.currentPriority, state < 6u ? st[state] : '?',
+                           static_cast<unsigned>(t.wait.reason), t.activeContext().pc, getRegU32(&t.activeContext(), 31),
+                           getRegU32(&t.activeContext(), 4), getRegU32(&t.activeContext(), 16));
+    }
+    std::fprintf(stderr, "%s\n", buf);
+}
+
+// Round 139 (SOTC_STAT139): the [stat139] line every 600 frames.
+static void stat139Line()
+{
+    static uint64_t lastFrame = 0;
+    ++stat139::disp;
+    const uint64_t frame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+    if (frame / 600u == lastFrame / 600u)
+        return;
+    const double f = static_cast<double>(frame - lastFrame);
+    lastFrame = frame;
+    char line[1600];
+    int n = std::snprintf(line, sizeof(line), "[stat139] frame %llu: a frame: thread turns %.1f leaves %.1f rpc sg2 %.2f (%.1f us) other %.2f (%.1f us) | turns by thread",
+                          (unsigned long long)frame, stat139::disp / f, stat139::leaves / f, stat139::rpcN[0] / f, stat139::rpcUs[0] / f, stat139::rpcN[1] / f,
+                          stat139::rpcUs[1] / f);
+    for (uint32_t t = 0; t < 32u && n > 0 && n < 1400; ++t)
+        if (stat139::threadRuns[t])
+            n += std::snprintf(line + n, sizeof(line) - n, " t%u %.2f", t, stat139::threadRuns[t] / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | leaves at");
+    for (stat139::Pc &e : stat139::leavePc)
+        if (e.n && n < 1400)
+            n += std::snprintf(line + n, sizeof(line) - n, " %x %.2f", e.pc, e.n / f);
+    {
+        namespace as = ps2x::iop::audio_stats;
+        static uint64_t r0 = 0, d0 = 0, k0 = 0;
+        const uint64_t r = as::sg2Requests.load(std::memory_order_relaxed), d = as::sg2Deferred.load(std::memory_order_relaxed),
+                       k = as::sg2Drains.load(std::memory_order_relaxed);
+        n += std::snprintf(line + n, sizeof(line) - n, " | sg2q139 requests %llu deferred %llu drains %llu", (unsigned long long)(r - r0),
+                           (unsigned long long)(d - d0), (unsigned long long)(k - k0));
+        r0 = r, d0 = d, k0 = k;
+    }
+    if (stat139::extra && n < 1400)
+        n += stat139::extra(line + n, sizeof(line) - n);
+    std::fprintf(stderr, "%s\n", line);
+    stat139::disp = stat139::runs = stat139::leaves = 0;
+    for (int i = 0; i < 4; ++i)
+        stat139::rpcN[i] = stat139::rpcUs[i] = 0;
+    for (auto &t : stat139::threadRuns)
+        t = 0;
+    for (auto &e : stat139::leavePc)
+        e = {};
+}
+
 void EeScheduler::run()
 {
     assertExecutor();
     t_ps2xEeGuestRunner = true; // round B3: the game thread's role (PS2Memory's owner checks)
     m_running.store(true, std::memory_order_release);
-    // Host stack budget for nested guest calls and jumps (PS2Runtime::
-    // callGuest / jumpGuest): past it they unwind to here. The game thread
-    // has 512 KB on macOS, 1 MB on the Vita (ps2_runtime.cpp).
-    {
-        const char *kb = std::getenv("PS2X_HOST_STACK_KB");
-        const uintptr_t budget = static_cast<uintptr_t>(kb ? std::strtoul(kb, nullptr, 0) : 384u) * 1024u;
-        const uintptr_t base = reinterpret_cast<uintptr_t>(__builtin_frame_address(0));
-        m_runtime.m_hostStackFloor = base > budget ? base - budget : 0u;
-        // PS2X_DIRECT_DISPATCH=0: every call / jump past the floor test to
-        // their slow paths (PS2Runtime::callGuestFn).
-        if (!m_runtime.m_directDispatch)
-            m_runtime.m_hostStackFloor = UINTPTR_MAX;
-    }
-
     while (!m_stopRequested.load(std::memory_order_relaxed))
     {
         processPendingEvents();
@@ -281,7 +345,6 @@ void EeScheduler::run()
                 publishIdleDebugContext();
                 publishSnapshot();
                 waitForEvent();
-                stat139::dispFrom = 0; // round 139's dispatcher time leaves the idle wait out
                 continue;
             }
             if (next)
@@ -299,37 +362,11 @@ void EeScheduler::run()
                 owner->status = EeThreadStatus::Running;
                 m_currentThreadId = owner->id;
                 renewTimeSlice();
-                // Moved once, straight into place (a whole guest context). The
-                // stack top depends on the depth before it.
-                const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
-                const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
-                GuestInvocation &invocation = owner->invocations.emplace_back(std::move(m_pendingInvocations.front()));
-                m_pendingInvocations.pop_front();
-                if (needsStack)
-                    SET_GPR_U32(&invocation.context, 29, stackTop);
             }
         }
 
         GuestThread *running = currentThread();
         assert(running != nullptr);
-        if (running->resumeCompletion)
-        {
-            auto completion = std::move(running->resumeCompletion);
-            running->resumeCompletion = {};
-            try
-            {
-                const ThrowScope noReturn(*this);
-                completion(running->activeContext());
-            }
-            catch (const EeDispatcherTransfer &)
-            {
-            }
-            m_clock.transferred = false;
-            if (m_currentThreadId == 0)
-            {
-                continue;
-            }
-        }
         R5900Context &context = running->activeContext();
         if (m_debugPublishCountdown == 0u)
         {
@@ -345,270 +382,37 @@ void EeScheduler::run()
         publishDebugContext(context);
         m_profileContext.store(&context, std::memory_order_relaxed);
 
-        if (context.pc == 0u)
+        // The thread's turn, on its own stack, until it parks, is preempted or ends.
+        EeHostCo &co = coFor(*running);
+        ++g_eeCo.switches;
+        coTrail('t', running->id);
+        if (g_eeDispatchProbe)
+            g_eeDispatchProbe(&context, 0);
+        if (ps2_load::zonesWanted() && ps2_load::t_slot == ps2_load::kGame) // round 134: prof129's zone 0x2040 (the dispatcher)
+            ps2_load::gameZone.store(0u, std::memory_order_relaxed);
+        m_guestExecuting.store(true, std::memory_order_relaxed);
+        const uint64_t t0 = g_ps2xN5Log != 0u ? ps2_stats::nowUs() : 0u;
+        const uint32_t tid = static_cast<uint32_t>(running->id) & 31u;
+        host_co::ps2HostCoSwitch(&m_dispatcherSp, co.sp);
+        m_guestExecuting.store(false, std::memory_order_relaxed);
+        if (__builtin_expect(g_ps2xN5Log != 0u, 0))
         {
-            if (!running->invocations.empty())
-            {
-                if (m_vu0OwnerValid && m_vu0Owner.threadId == running->id &&
-                    m_vu0Owner.depth == running->invocations.size())
-                    flushVu0Owner();
-                GuestInvocation completed = std::move(running->invocations.back());
-                running->invocations.pop_back();
-                if (completed.onComplete)
-                {
-                    try
-                    {
-                        const ThrowScope noReturn(*this);
-                        completed.onComplete(completed.context, running->activeContext());
-                    }
-                    catch (const EeDispatcherTransfer &)
-                    {
-                    }
-                    m_clock.transferred = false;
-                }
-                continue;
-            }
-            makeDormant(*running);
-            m_currentThreadId = 0;
-            copyMainContextToRuntime();
-            publishIdleDebugContext();
-            publishSnapshot();
-            continue;
-        }
-
-        if (!m_pendingInvocations.empty() && running->invocations.empty())
-        {
-            const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
-            const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
-            GuestInvocation &invocation = running->invocations.emplace_back(std::move(m_pendingInvocations.front()));
-            m_pendingInvocations.pop_front();
-            if (needsStack)
-                SET_GPR_U32(&invocation.context, 29, stackTop);
-            if (__builtin_expect(m_s17Open, 0))
-            {
-                s17Note(6, invocation.context.pc);
-                s17NotePc(127u << 25 | (invocation.context.pc & 0x1FFFFFFu));
-            }
-            continue;
-        }
-
-        if (!m_runtime.hasFunction(context.pc))
-        {
-            if (!running->invocations.empty())
-            {
-                context.pc = 0u;
-            }
-            else
-            {
-                m_runtime.reportMissingFunction(m_rdram,
-                                                &context,
-                                                context.pc,
-                                                context.pc,
-                                                PS2Runtime::GuestBranchKind::DirectJump,
-                                                "EE scheduler");
-                makeDormant(*running);
-                m_currentThreadId = 0;
-            }
-            continue;
-        }
-        PS2Runtime::RecompiledFunction function = m_runtime.lookupFunction(context.pc);
-
-        if (checkpointDue(kGuestDispatchCycles))
-        {
-            continue;
-        }
-
-        // VU0 registers are one hardware unit shared by every thread and
-        // interrupt handler, but each guest context carries its own copy.
-        // Keep them coherent by moving the live VU0 state into whichever
-        // context runs next.
-        static const bool sharedVu0 = std::getenv("PS2X_VU0_PER_THREAD") == nullptr;
-        if (sharedVu0)
-        {
-            const Vu0OwnerKey key{m_currentThreadId, running->invocations.size(),
-                                  running->invocations.empty() ? 0u : running->invocations.back().sequence};
-            if (!m_vu0OwnerValid || !(key == m_vu0Owner))
-            {
-                // PS2X_SCHED_STATS=1: what changes the VU0 owner (thread or
-                // invocation switches), per second, by thread and guest PC.
-                static const bool schedStats = std::getenv("PS2X_SCHED_STATS") != nullptr; // the Vita: env.txt
-                if (schedStats)
-                {
-                    static std::map<std::tuple<int, size_t, uint32_t>, uint64_t> switches;
-                    static auto last = std::chrono::steady_clock::now();
-                    ++switches[{key.threadId, key.depth, context.pc}];
-                    const auto now = std::chrono::steady_clock::now();
-                    if (now - last >= std::chrono::seconds(5))
-                    {
-                        last = now;
-                        std::vector<std::pair<uint64_t, std::tuple<int, size_t, uint32_t>>> top;
-                        uint64_t total = 0;
-                        for (const auto &[k, n] : switches)
-                        {
-                            top.push_back({n, k});
-                            total += n;
-                        }
-                        std::sort(top.rbegin(), top.rend());
-                        std::cerr << "[sched] vu0 owner changes/s=" << total / 5 << " top:";
-                        for (size_t i = 0; i < top.size() && i < 8; ++i)
-                            std::cerr << " t" << std::get<0>(top[i].second) << "/d" << std::get<1>(top[i].second) << "@0x" << std::hex
-                                      << std::get<2>(top[i].second) << std::dec << "=" << top[i].first / 5;
-                        std::cerr << std::endl;
-                        switches.clear();
-                    }
-                }
-                flushVu0Owner();
-                loadGlobalVu0(context);
-                m_vu0Owner = key;
-                m_vu0OwnerValid = true;
-            }
-        }
-        if (__builtin_expect(g_ps2xS17Log != 0u, 0) && s18Since != 0u)
-        {
-            // Round S18: a run of the home thread's pending checkpoints ends at this dispatch.
-            const uint32_t n = s18Since;
-            s18Since = 0u;
-            ++g_eeS17.s18Runs;
-            ++g_eeS17.s18Hist[n < 2u ? 0 : n < 4u ? 1 : n < 16u ? 2 : n < 64u ? 3 : n < 256u ? 4 : 5];
-        }
-        if (__builtin_expect(g_ps2xS17Log != 0u, 0) && running->invocations.empty() && running->id == m_s17Home)
-        {
-            // Round S17: the home thread dispatched again at its own context (an unwound episode's end; the rebuild's hops)
-            ++g_eeS17.homeDispatch;
-            if (m_s17Open)
-                s17End();
-        }
-        try
-        {
-            m_insideInterrupt = !running->invocations.empty() && running->invocations.back().kind == GuestInvocationKind::Interrupt;
-            // Relaxed: a flag for other threads to look at (isExecutingGuest),
-            // set twice per dispatch; a release store is a barrier on ARM.
-            m_guestExecuting.store(true, std::memory_order_relaxed);
-            m_unwinding = false;
-            m_clock.transferred = false;
-            updateGate();
-            if (g_eeDispatchProbe)
-                g_eeDispatchProbe(&context, 0);
-            // Round 134: prof129's zone 0x2040 (the dispatcher between two guest runs: a thread switch, the
-            // events) ends here; set again below once the run is over.
-            if (ps2_load::zonesWanted() && ps2_load::t_slot == ps2_load::kGame) // (round A9 sweep: zonesWanted)
-                ps2_load::gameZone.store(0u, std::memory_order_relaxed);
-            if (__builtin_expect(stat139::on(), 0))
-            {
-                static uint64_t lastFrame = 0;
-                uint64_t &lastEnd = stat139::dispFrom;
-                const uint64_t now = ps2_stats::nowUs();
-                if (lastEnd)
-                    stat139::dispUs += now - lastEnd;
-                ++stat139::disp;
-                const uint64_t frame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-                if (frame / 600u != lastFrame / 600u)
-                {
-                    const double f = static_cast<double>(frame - lastFrame);
-                    lastFrame = frame;
-                    char line[1600];
-                    int n = std::snprintf(line, sizeof(line), "[stat139] frame %llu: a frame: dispatches %.1f (%.1f us) thread runs %.1f leaves %.1f rpc sg2 %.2f (%.1f us) other %.2f (%.1f us) | runs by thread",
-                                          (unsigned long long)frame, stat139::disp / f, stat139::dispUs / f, stat139::runs / f, stat139::leaves / f, stat139::rpcN[0] / f,
-                                          stat139::rpcUs[0] / f, stat139::rpcN[1] / f, stat139::rpcUs[1] / f);
-                    for (uint32_t t = 0; t < 32u && n > 0 && n < 1400; ++t)
-                        if (stat139::threadRuns[t])
-                            n += std::snprintf(line + n, sizeof(line) - n, " t%u %.2f", t, stat139::threadRuns[t] / f);
-                    n += std::snprintf(line + n, sizeof(line) - n, " | leaves at");
-                    for (stat139::Pc &e : stat139::leavePc)
-                        if (e.n && n < 1400)
-                            n += std::snprintf(line + n, sizeof(line) - n, " %x %.2f", e.pc, e.n / f);
-                    {
-                        namespace as = ps2x::iop::audio_stats;
-                        static uint64_t r0 = 0, d0 = 0, k0 = 0;
-                        const uint64_t r = as::sg2Requests.load(std::memory_order_relaxed), d = as::sg2Deferred.load(std::memory_order_relaxed),
-                                       k = as::sg2Drains.load(std::memory_order_relaxed);
-                        n += std::snprintf(line + n, sizeof(line) - n, " | sg2q139 requests %llu deferred %llu drains %llu", (unsigned long long)(r - r0),
-                                           (unsigned long long)(d - d0), (unsigned long long)(k - k0));
-                        r0 = r, d0 = d, k0 = k;
-                    }
-                    if (stat139::extra && n < 1400)
-                        n += stat139::extra(line + n, sizeof(line) - n);
-                    std::fprintf(stderr, "%s\n", line);
-                    stat139::disp = stat139::runs = stat139::leaves = stat139::dispUs = 0;
-                    for (int i = 0; i < 4; ++i)
-                        stat139::rpcN[i] = stat139::rpcUs[i] = 0;
-                    for (auto &t : stat139::threadRuns)
-                        t = 0;
-                    for (auto &e : stat139::leavePc)
-                        e = {};
-                }
-                function(m_rdram, &context, &m_runtime);
-                lastEnd = ps2_stats::nowUs();
-            }
-            else if (__builtin_expect(g_ps2xN5Log != 0u, 0))
-            {
-                const uint64_t t0 = ps2_stats::nowUs(), n0 = n5stat::nestedUs;
-                const uint32_t tid = static_cast<uint32_t>(running->id) & 31u;
-                function(m_rdram, &context, &m_runtime);
-                n5stat::us[tid] += (ps2_stats::nowUs() - t0) - (n5stat::nestedUs - n0);
-                ++n5stat::runs[tid];
-                if (n5stat::line(ps2_stats::vif1Chains.load(std::memory_order_relaxed)))
-                {
-                    // Round N5b: each guest thread's priority, state (R running, r ready, W waiting + reason, w waiting
-                    // suspended, S suspended, D dormant) and pc / ra with the [n5] line.
-                    char buf[1600];
-                    int n = std::snprintf(buf, sizeof(buf), "[n5t] running %d:", m_currentThreadId);
-                    static const char st[] = "RrWwSD";
-                    for (const auto &[id, t] : m_threads)
-                    {
-                        if (n <= 0 || n > 1500)
-                            break;
-                        const unsigned s = static_cast<unsigned>(t.status);
-                        n += std::snprintf(buf + n, sizeof(buf) - n, " t%d(e%x) p%d %c%u %x/%x a0 %x s0 %x", id, t.entry, t.currentPriority, s < 6u ? st[s] : '?',
-                                           static_cast<unsigned>(t.wait.reason), t.activeContext().pc, getRegU32(&t.activeContext(), 31),
-                                           getRegU32(&t.activeContext(), 4), getRegU32(&t.activeContext(), 16));
-                    }
-                    std::fprintf(stderr, "%s\n", buf);
-                }
-            }
-            else
-                function(m_rdram, &context, &m_runtime);
-            m_guestExecuting.store(false, std::memory_order_relaxed);
-            m_insideInterrupt = false;
-            // A switch made by returning (leaveThread) ends here as the
-            // exception's did in the catch below.
-            if (m_clock.transferred)
-            {
-                m_clock.transferred = false;
-                if (m_xferAudit)
-                    updateGate(); // closed by leaveThread for the audit
-            }
-        }
-        catch (const EeDispatcherTransfer &)
-        {
-            m_guestExecuting.store(false, std::memory_order_relaxed);
-            m_insideInterrupt = false;
-            m_clock.transferred = false;
-        }
-        catch (...)
-        {
-            m_guestExecuting.store(false, std::memory_order_release);
-            m_running.store(false, std::memory_order_release);
-            publishSnapshot();
-            throw;
+            n5stat::us[tid] += ps2_stats::nowUs() - t0;
+            ++n5stat::runs[tid];
+            if (n5stat::line(ps2_stats::vif1Chains.load(std::memory_order_relaxed)))
+                n5Threads();
         }
         if (ps2_load::zonesWanted() && ps2_load::t_slot == ps2_load::kGame)
             ps2_load::gameZone.store(0x2040u, std::memory_order_relaxed);
         if (g_eeDispatchProbe)
+            g_eeDispatchProbe(&context, 2);
+        if (__builtin_expect(stat139::on(), 0))
+            stat139Line();
+        if (m_coError)
         {
-            const GuestThread *after = m_currentThreadId != 0 ? currentThread() : nullptr;
-            g_eeDispatchProbe(&context, after && &after->activeContext() == &context ? 1 : 2);
-        }
-
-        processPendingEvents();
-        if (m_rescheduleRequested && m_currentThreadId != 0)
-        {
-            GuestThread *preempted = currentThread();
-            assert(preempted != nullptr);
-            enqueueReady(*preempted, !m_timeSliceExpired);
-            m_currentThreadId = 0;
-            m_rescheduleRequested = false;
-            m_timeSliceExpired = false;
+            m_running.store(false, std::memory_order_release);
+            publishSnapshot();
+            std::rethrow_exception(std::exchange(m_coError, nullptr));
         }
     }
 
@@ -641,31 +445,52 @@ void EeScheduler::postEvent(EeEvent event)
     m_eventCv.notify_one();
 }
 
-bool EeScheduler::checkpointDue(uint32_t cycles) noexcept
-{
-    return m_runtime.eeCheckpointDue(cycles);
-}
-
 EeS11Stats g_eeS11;
 
-bool EeScheduler::checkpointSlow() noexcept
+EeCoStats g_eeCo;
+
+// PS2X_POLL_LOG=1: the guest threads that run through a whole time slice (65 536 EE cycles) without waiting, by thread and
+// return address, once each ("[poll]"): what they call in a loop is a poll of another thread's (or the hardware's) work, or
+// plain long work. shared: a thread of the same or a higher priority was ready and took the turn.
+void EeScheduler::notePoller(bool shared) const
+{
+    static const bool on = std::getenv("PS2X_POLL_LOG") != nullptr;
+    const GuestThread *self = on ? currentThread() : nullptr;
+    if (!self)
+        return;
+    struct Seen
+    {
+        uint32_t key, ra;
+        uint64_t n;
+    };
+    static Seen seen[256];
+    const R5900Context &c = self->activeContext();
+    const uint32_t key = static_cast<uint32_t>(self->id) << 1 | (shared ? 1u : 0u), ra = getRegU32(&c, 31);
+    for (Seen &e : seen)
+    {
+        if (e.n != 0u && (e.key != key || e.ra != ra))
+            continue;
+        e.key = key;
+        e.ra = ra;
+        ++e.n;
+        if ((e.n & (e.n - 1u)) == 0u && (e.n == 1u || e.n >= 64u))
+            std::fprintf(stderr, "[poll] t%d p%d (entry %08x) pc %08x ra %08x n %llu%s vblank %llu\n", self->id, self->currentPriority, self->entry, c.pc, ra,
+                         static_cast<unsigned long long>(e.n), shared ? " shared" : "", static_cast<unsigned long long>(m_vsyncTick));
+        return;
+    }
+}
+
+void EeScheduler::checkpointSlow() noexcept
 {
     ++g_eeS11.slow;
-#if !defined(__vita__)
-    // PS2X_XFER_AUDIT=1: guest code ran after a thread switch made by
-    // returning, before the dispatcher took over: a host frame on the way
-    // went on after its guest call instead of returning or rethrowing
-    // (PS2Runtime::checkTransfer). Its backtrace, then abort.
-    if (m_xferAudit && m_clock.transferred)
-    {
-        std::fprintf(stderr, "[xfer] audit: guest code ran after a returned thread switch\n");
-        void *frames[64];
-        const int n = backtrace(frames, 64);
-        backtrace_symbols_fd(frames, n, 2);
-        std::abort();
-    }
-#endif
     syncAccounting();
+    if (__builtin_expect(m_coRunning == nullptr || m_insideInterrupt, 0))
+    {
+        // An interrupt handler runs to its end first (serviceCurrent takes what is due right after it).
+        m_clock.fold();
+        m_clock.setGate(eeNow() + 4096u);
+        return;
+    }
 
     // Relaxed: these run every few guest instructions, and on ARM an acquire
     // load is a barrier each. What they flag is taken under m_eventMutex
@@ -673,18 +498,8 @@ bool EeScheduler::checkpointSlow() noexcept
     if (m_checkpointPending.load(std::memory_order_relaxed) ||
         m_stopRequested.load(std::memory_order_relaxed))
     {
-        // Round S17: the dispatch nested here instead of the unwind (s17Checkpoint).
-        if (__builtin_expect((g_ps2xS17Parts | g_ps2xS17Log) != 0u, 0))
-        {
-            if (g_ps2xS17Log != 0u)
-                s18NotePending();
-            const int r = s17Checkpoint();
-            if (r == 0)
-                return false;
-        }
         ++g_eeS11.pending;
-        m_unwinding = true;
-        return true;
+        return reschedule();
     }
 
     const uint64_t nextEventCycle = m_nextDeadlineCycle.load(std::memory_order_relaxed);
@@ -692,14 +507,7 @@ bool EeScheduler::checkpointSlow() noexcept
     {
         ++g_eeS11.deadline;
         flagCheckpoint(3);
-        if (__builtin_expect((g_ps2xS17Parts | g_ps2xS17Log) != 0u, 0))
-        {
-            const int r = s17Checkpoint();
-            if (r == 0)
-                return false;
-        }
-        m_unwinding = true;
-        return true;
+        return reschedule();
     }
 
     // Round N5: switched off with a slice of n5sched's length running: back to the plain slice from now.
@@ -709,7 +517,7 @@ bool EeScheduler::checkpointSlow() noexcept
     {
         ++g_eeS11.cont;
         updateGate();
-        return false;
+        return;
     }
 
     const GuestThread *running = currentThread();
@@ -718,21 +526,16 @@ bool EeScheduler::checkpointSlow() noexcept
     if (running != nullptr && hasReadyAtOrAbovePriority(running->currentPriority - (g_ps2xN5Sched != 0u && g_ps2xN5Spin == 0u ? 1 : 0)))
     {
         ++g_eeS11.preempt;
+        notePoller(true);
         if (g_ps2xN5Sched != 0u)
             ++n5stat::spinPreempts;
         m_rescheduleRequested = true;
         m_timeSliceExpired = true;
-        if (__builtin_expect((g_ps2xS17Parts | g_ps2xS17Log) != 0u, 0))
-        {
-            const int r = s17Checkpoint();
-            if (r == 0)
-                return false;
-        }
-        m_unwinding = true;
-        return true;
+        return reschedule();
     }
 
     ++g_eeS11.renew;
+    notePoller(false);
     if (g_ps2xN5Sched != 0u)
         ++n5stat::spinRenews;
     renewTimeSlice();
@@ -746,7 +549,6 @@ bool EeScheduler::checkpointSlow() noexcept
         ++g_eeS11.stretch;
         updateGate();
     }
-    return false;
 }
 
 uint32_t g_ps2xSliceStretch = 1u;
@@ -992,7 +794,7 @@ int EeScheduler::startThread(int id, uint32_t arg, const R5900Context &caller, b
         m_runtime.guestFree(ownedStack);
     }
     publishSnapshot();
-    throw EeDispatcherTransfer{};
+    throw EeThreadExit{};
 }
 
 int EeScheduler::terminateThread(int id, uint32_t &ownedStack, bool interruptSafe)
@@ -1103,7 +905,7 @@ int EeScheduler::resumeThread(int id, bool interruptSafe)
     return KE_OK;
 }
 
-void EeScheduler::sleepCurrent()
+bool EeScheduler::sleepCurrent()
 {
     assertExecutor();
     GuestThread *self = currentThread();
@@ -1111,16 +913,15 @@ void EeScheduler::sleepCurrent()
     if (self->wakeupCount != 0u)
     {
         --self->wakeupCount;
-        setReturnS32(&self->activeContext(), KE_OK);
-        return;
+        return false;
     }
-    blockCurrentOrReturn(EeWaitState{EeWaitReason::Sleep, std::monostate{}});
+    blockCurrent(EeWaitState{EeWaitReason::Sleep, std::monostate{}});
+    return true;
 }
 
 int EeScheduler::wakeupThread(int id, bool interruptSafe)
 {
     assertExecutor();
-    s17Note(3, static_cast<uint32_t>(id));
     // iWakeupThread of the thread an interrupt stopped counts a wakeup, as
     // on the console (only WakeupThread of oneself is illegal). SotC's
     // VBlank thread (0x1c80a0: SleepThread, then the sound tick, the pads
@@ -1276,7 +1077,12 @@ int EeScheduler::rotateReadyQueue(int priority, bool interruptSafe)
     }
 
     GuestThread *self = currentThread();
-    if (self && self->currentPriority == priority)
+    if (self && self->currentPriority == priority && m_insideInterrupt)
+    {
+        m_rescheduleRequested = true; // at the handler's end, to the back of its queue
+        m_timeSliceExpired = true;
+    }
+    else if (self && self->currentPriority == priority)
     {
         enqueueReady(*self);
         m_currentThreadId = 0;
@@ -1390,7 +1196,6 @@ int EeScheduler::deleteSemaphore(int id, bool interruptSafe)
 int EeScheduler::signalSemaphore(int id, bool interruptSafe)
 {
     assertExecutor();
-    s17Note(2, static_cast<uint32_t>(id));
     EeSemaphore *object = semaphore(id);
     if (!object)
     {
@@ -1455,7 +1260,7 @@ void EeScheduler::waitSemaphore(int id)
     GuestThread *self = currentThread();
     assert(self != nullptr);
     object->waiters.push_back(self->id);
-    blockCurrentOrReturn(EeWaitState{EeWaitReason::Semaphore, EeSemaphoreWait{id}});
+    blockCurrent(EeWaitState{EeWaitReason::Semaphore, EeSemaphoreWait{id}});
 }
 
 int EeScheduler::createEventFlag(uint32_t initialBits, uint32_t attr, uint32_t option)
@@ -1578,7 +1383,7 @@ void EeScheduler::waitEventFlag(int id, uint32_t bits, uint32_t mode, uint32_t r
         return;
     }
     flag->waiters.push_back(self->id);
-    blockCurrentOrReturn(EeWaitState{EeWaitReason::EventFlag,
+    blockCurrent(EeWaitState{EeWaitReason::EventFlag,
                              EeEventFlagWait{id, bits, mode, resultAddress}});
 }
 
@@ -1631,7 +1436,7 @@ void EeScheduler::queueInvocation(GuestInvocation invocation)
     flagCheckpoint(5);
 }
 
-[[noreturn]] void EeScheduler::invokeCurrent(GuestInvocation invocation)
+void EeScheduler::invokeCurrent(GuestInvocation invocation)
 {
     assertExecutor();
     GuestThread *owner = currentThread();
@@ -1641,28 +1446,11 @@ void EeScheduler::queueInvocation(GuestInvocation invocation)
         SET_GPR_U32(&invocation.context, 29, invocationStackTop());
     }
     invocation.sequence = ++m_invocationSequence;
+    if (owner->invocations.size() >= GuestThread::kMaxInvocations)
+        throw std::runtime_error("EE: too many nested guest callbacks");
     owner->invocations.push_back(std::move(invocation));
     publishSnapshot();
-    throw EeDispatcherTransfer{};
-}
-
-[[noreturn]] void EeScheduler::invokeCurrentSequence(std::vector<GuestInvocation> invocations)
-{
-    assertExecutor();
-    GuestThread *owner = currentThread();
-    assert(owner != nullptr);
-    assert(!invocations.empty());
-    for (auto it = invocations.rbegin(); it != invocations.rend(); ++it)
-    {
-        if (getRegU32(&it->context, 29) == 0u)
-        {
-            SET_GPR_U32(&it->context, 29, invocationStackTop());
-        }
-        it->sequence = ++m_invocationSequence;
-        owner->invocations.push_back(std::move(*it));
-    }
-    publishSnapshot();
-    throw EeDispatcherTransfer{};
+    runInvocation(*owner);
 }
 
 bool EeScheduler::hasInvocation(GuestInvocationKind kind, uint64_t tag) const
@@ -1835,7 +1623,6 @@ void EeScheduler::dispatchIrq(bool dmac, uint32_t cause)
         SET_GPR_U32(&invocation.context, 28, handler.gp);
         SET_GPR_U32(&invocation.context, 29, 0u);
         SET_GPR_U32(&invocation.context, 31, 0u);
-        s17Note(5, handler.handler);
         flagCheckpoint(6);
     }
 }
@@ -1925,6 +1712,15 @@ void EeScheduler::completeExternalWait(uint32_t type, uint64_t token, int result
         }
     }
     std::sort(completed.begin(), completed.end());
+    if (completed.empty())
+    {
+        // The reply came before its waiter parked: kept, so that the wait ends at once (waitExternal). Nobody may come for
+        // it (a request only polled): the oldest goes.
+        ++g_eeCo.early;
+        if (m_earlyWakes.size() >= 16u)
+            m_earlyWakes.erase(m_earlyWakes.begin());
+        m_earlyWakes.push_back(EeExternalWait{type, token});
+    }
     for (const int id : completed)
     {
         GuestThread *waiter = thread(id);
@@ -1939,6 +1735,16 @@ void EeScheduler::waitExternal(EeWaitReason reason,
                                uint64_t token,
                                std::function<void(R5900Context &)> completion)
 {
+    for (auto it = m_earlyWakes.begin(); it != m_earlyWakes.end(); ++it)
+        if (it->type == type && it->token == token)
+        {
+            m_earlyWakes.erase(it);
+            R5900Context &context = currentThread()->activeContext();
+            setReturnS32(&context, KE_OK);
+            if (completion)
+                completion(context);
+            return;
+        }
     EeWaitState wait{reason, EeExternalWait{type, token}, std::move(completion)};
     blockCurrent(std::move(wait));
 }
@@ -2279,19 +2085,12 @@ void EeScheduler::makeRunning(GuestThread &item)
     assert(item.status == EeThreadStatus::Ready);
     item.status = EeThreadStatus::Running;
     m_currentThreadId = item.id;
-    ++g_eeS11.runs[item.id < 15 ? item.id : 15];
-    if (__builtin_expect(m_s17Open, 0))
-    {
-        s17Note(0, static_cast<uint32_t>(item.id));
-        ++g_eeS17.runs[m_s17Path][item.id < 15 ? item.id : 15];
-        s17NotePc(static_cast<uint32_t>(item.id & 127) << 25 | (item.activeContext().pc & 0x1FFFFFFu));
-    }
+    ++g_eeS11.runs[item.id >= 0 && item.id < 15 ? item.id : 15];
     renewTimeSlice();
 }
 
 void EeScheduler::makeDormant(GuestThread &item)
 {
-    s17Note(7, static_cast<uint32_t>(item.id));
     if (m_vu0OwnerValid && m_vu0Owner.threadId == item.id)
         flushVu0Owner();
     removeReady(item);
@@ -2302,6 +2101,14 @@ void EeScheduler::makeDormant(GuestThread &item)
     item.suspendCount = 0;
     item.wakeupCount = 0;
     item.invocations.clear();
+    if (item.co && item.co != m_coRunning)
+    {
+        // Another thread ended it (TerminateThread): its frames are given up where they are.
+        ++g_eeCo.dropped;
+        coTrail('f', item.id);
+        freeCo(item.co);
+    }
+    item.co = nullptr;
 }
 
 void EeScheduler::removeFromWaitObject(GuestThread &item)
@@ -2340,69 +2147,275 @@ static bool traceScheduler()
     return enabled;
 }
 
-[[noreturn]] void EeScheduler::blockCurrent(EeWaitState wait)
-{
-    parkCurrent(std::move(wait));
-    throw EeDispatcherTransfer{};
-}
-
-void EeScheduler::blockCurrentOrReturn(EeWaitState wait)
+void EeScheduler::blockCurrent(EeWaitState wait)
 {
     parkCurrent(std::move(wait));
     leaveThread();
 }
 
-namespace
+// ---------------------------------------------------------------------------------------------------------------------
+// Round CO1 (docs/decomp_co1.md): the guest threads as host coroutines.
+//
+// run() is the dispatcher, on the game host thread's own stack: it takes the events, picks the ready thread of the highest
+// priority and switches to that thread's stack (EeHostCo). The thread runs until it waits (a semaphore, a sleep, an event
+// flag, an external reply), a checkpoint finds a higher-priority thread ready, or it ends; then it switches back
+// (leaveThread) and goes on from there at its next turn: the wait was a call that returned. Nothing is unwound and nothing
+// is entered again at a label.
+//
+// Interrupt handlers and callbacks (the VBlank's, the GS's, the timers', the SIF's) run on top of the thread whose turn it
+// is, with contexts of their own, before it goes on (serviceCurrent). A handler is not preempted; the threads it woke get
+// their turn when it ends. When no thread is ready, a thread made for it (id < 0) runs them.
+static constexpr size_t kCoStack = 512u * 1024u;  // PS2X_HOST_STACK_KB
+static constexpr size_t kCoReserve = 96u * 1024u; // below the floor: the host code under the deepest guest call
+
+EeHostCo &EeScheduler::coFor(GuestThread &item)
 {
-    // PS2X_XFER_STATS=1: thread switches by returning / by the exception,
-    // and the returned ones a host frame rethrew (checkTransfer), per second.
-    void noteLeave(int kind)
+    if (item.co)
+        return *item.co;
+    if (m_coFree.empty())
     {
-        static const bool on = std::getenv("PS2X_XFER_STATS") != nullptr;
-        if (__builtin_expect(!on, 1))
-            return;
-        static uint64_t counts[3]{};
-        static auto last = std::chrono::steady_clock::now();
-        ++counts[kind];
-        const auto now = std::chrono::steady_clock::now();
-        if (now - last >= std::chrono::seconds(5))
+        static const size_t bytes = []
         {
-            std::fprintf(stderr, "[xfer] thread switches/s: %llu returned (%llu of them rethrown), %llu thrown\n", (unsigned long long)(counts[0] / 5),
-                         (unsigned long long)(counts[2] / 5), (unsigned long long)(counts[1] / 5));
-            counts[0] = counts[1] = counts[2] = 0;
-            last = now;
+            const char *kb = std::getenv("PS2X_HOST_STACK_KB");
+            return kb ? std::max<size_t>(std::strtoul(kb, nullptr, 0) * 1024u, 2u * kCoReserve) : kCoStack;
+        }();
+        auto co = std::make_unique<EeHostCo>();
+        co->owner = this;
+        if (!co->stack.allocate(bytes))
+            throw std::runtime_error("EE: no memory for a guest thread's host stack");
+        host_co::know(co->stack, &co->sp, &co->threadId); // (the watchdog's list: an EeHostCo lives as long as the scheduler)
+        std::fprintf(stderr, "[co1] coroutine %u: %u KB at %p for thread %d (entry %08x)\n", static_cast<unsigned>(m_co.size()),
+                     static_cast<unsigned>(bytes / 1024u), static_cast<void *>(co->stack.base), item.id, item.entry);
+        m_coFree.push_back(co.get());
+        m_co.push_back(std::move(co));
+    }
+    EeHostCo *co = m_coFree.back();
+    m_coFree.pop_back();
+    co->threadId = item.id;
+    co->depth = 0;
+    co->sp = host_co::make(co->stack.top(), &EeScheduler::coEntry, co);
+    item.co = co;
+    item.invocations.reserve(GuestThread::kMaxInvocations);
+    return *co;
+}
+
+void EeScheduler::freeCo(EeHostCo *co)
+{
+    co->threadId = 0;
+    m_coFree.push_back(co);
+}
+
+void EeScheduler::coEntry(void *co)
+{
+    auto *self = static_cast<EeHostCo *>(co);
+    self->owner->coMain(*self);
+}
+
+[[noreturn]] void EeScheduler::coMain(EeHostCo &co)
+{
+    const int id = co.threadId;
+    m_coRunning = &co;
+    // PS2X_DIRECT_DISPATCH=0: every call / jump past the floor test to their slow paths.
+    m_runtime.setHostStackFloor(m_runtime.m_directDispatch ? reinterpret_cast<uintptr_t>(co.stack.base) + kCoReserve : UINTPTR_MAX);
+    m_insideInterrupt = false;
+    try
+    {
+        if (afterTurn())
+            leaveThread();
+        if (id > 0)
+            runGuest(thread(id)->context);
+    }
+    catch (const EeThreadExit &)
+    {
+    }
+    catch (...)
+    {
+        m_coError = std::current_exception();
+        coTrail('x', id);
+    }
+    if (GuestThread *self = thread(id); self && self->co == &co) // (not after ExitThread: exitCurrent ended it)
+    {
+        makeDormant(*self);
+        m_currentThreadId = 0;
+    }
+    freeCo(&co); // (its stack is used again only from the dispatcher)
+    m_coRunning = nullptr;
+    coTrail('e', id);
+    host_co::ps2HostCoSwitch(&co.sp, m_dispatcherSp);
+    coStop("an ended thread's stack was switched to", id); // (a new thread enters it at its top)
+}
+
+// Guest code from pc until it returns out of its first function (pc 0). One turn of the loop in every run so far: a
+// function that returns elsewhere (a jump out of a call: a recover point, the host stack's floor) goes on here.
+void EeScheduler::runGuest(R5900Context &context)
+{
+    while (context.pc != 0u)
+    {
+        if (!m_runtime.hasFunction(context.pc))
+        {
+            m_runtime.reportMissingFunction(m_rdram, &context, context.pc, context.pc, PS2Runtime::GuestBranchKind::DirectJump, "EE scheduler");
+            return;
+        }
+        m_profileContext.store(&context, std::memory_order_relaxed);
+        m_runtime.eeCheckpointDue(kGuestDispatchCycles);
+        const uint32_t pc = context.pc;
+        m_runtime.lookupFunction(pc)(m_rdram, &context, &m_runtime);
+        if (context.pc != 0u)
+        {
+            const uint64_t n = ++g_eeCo.labels;
+            if ((n & (n - 1u)) == 0u)
+                std::fprintf(stderr, "[co1] %llu guest jumps out of a call (thread %d: %08x went on at %08x)\n", static_cast<unsigned long long>(n),
+                             m_currentThreadId, pc, context.pc);
         }
     }
 }
 
 void EeScheduler::leaveThread()
 {
-    // Round 52. The thread switch used to throw EeDispatcherTransfer to
-    // run(); on the Vita each throw is an ARM EHABI unwind (the table
-    // lookups, every frame's register pops, the personality routine's LSDA
-    // reads). Generated code returns at once when `unwinding` is set (its
-    // calls test it: PS2Runtime::callGuestFn / finishGuestCall), with
-    // ctx->pc where the thread resumes, exactly what the exception leaves.
-    // Host frames that go on after their guest calls rethrow at the first
-    // one (PS2Runtime::checkTransfer); frames that cannot do either hold a
-    // ThrowScope, and then this throws as before.
-    if (m_xferReturn && m_xferThrowDepth == 0)
+    EeHostCo *co = m_coRunning;
+    if (__builtin_expect(co == nullptr, 0))
+        throw std::logic_error("EE: a guest wait outside a guest thread");
+    if (__builtin_expect(!co->stack.intact(), 0))
+        coStop("a host stack overflowed", co->threadId);
+    // (a loop, not a call from afterTurn: the idle thread, interrupted at every turn's start, went one frame deeper each time)
+    // A leave inside a leave on one stack: only through a completion or a callback that waits itself (counted; never deep).
+    ++co->depth;
+    co->deepest = std::max(co->deepest, co->depth);
+    if (__builtin_expect(co->depth > 8, 0))
+        coStop("leaveThread nests", co->threadId);
+    do
     {
-        m_unwinding = true;
-        m_clock.transferred = true;
-        if (m_xferAudit)
-            m_clock.closeGate(); // the next checkpoint reports a frame that went on
-        noteLeave(0);
-        return;
-    }
-    noteLeave(1);
-    throw EeDispatcherTransfer{};
+        co->floor = m_runtime.m_hostStackFloor;
+        co->jumpSerial = m_runtime.m_guestJumpSerial;
+        co->insideInterrupt = m_insideInterrupt;
+        m_coRunning = nullptr;
+        host_co::ps2HostCoSwitch(&co->sp, m_dispatcherSp);
+        m_coRunning = co;
+        m_runtime.setHostStackFloor(co->floor);
+        m_runtime.m_guestJumpSerial = co->jumpSerial;
+        m_insideInterrupt = co->insideInterrupt;
+    } while (afterTurn());
+    --co->depth;
 }
 
-void PS2Runtime::rethrowTransfer()
+// True: what it ran gave the turn to a higher-priority thread (the caller leaves).
+bool EeScheduler::afterTurn()
 {
-    noteLeave(2);
-    throw EeDispatcherTransfer{};
+    GuestThread &self = *currentThread();
+    vu0Acquire(self);
+    m_profileContext.store(&self.activeContext(), std::memory_order_relaxed);
+    if (serviceCurrent())
+        return true;
+    updateGate();
+    return false;
+}
+
+// The running thread's completion and the handlers queued; true: a thread they woke takes the turn (the rest at the next one's
+// start).
+bool EeScheduler::serviceCurrent()
+{
+    GuestThread &self = *currentThread();
+    for (;;)
+    {
+        if (self.resumeCompletion)
+        {
+            auto completion = std::move(self.resumeCompletion);
+            self.resumeCompletion = {};
+            completion(self.activeContext()); // (it may wait again)
+            continue;
+        }
+        if (m_pendingInvocations.empty() || !self.invocations.empty())
+            return false;
+        pushPending(self);
+        runInvocation(self);
+        processPendingEvents(); // what the handler woke
+        if (m_currentThreadId != self.id)
+            return true;
+    }
+}
+
+void EeScheduler::reschedule()
+{
+    ++g_eeCo.checkpoints;
+    if (m_stopRequested.load(std::memory_order_relaxed))
+        return leaveThread(); // run() ends: no next turn
+    const int id = m_currentThreadId;
+    processPendingEvents();
+    if (m_currentThreadId != id)
+        return leaveThread();
+    if (serviceCurrent())
+        return leaveThread();
+    updateGate();
+}
+
+void EeScheduler::pushPending(GuestThread &self)
+{
+    const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
+    const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
+    GuestInvocation &invocation = self.invocations.emplace_back(std::move(m_pendingInvocations.front()));
+    m_pendingInvocations.pop_front();
+    if (needsStack)
+        SET_GPR_U32(&invocation.context, 29, stackTop);
+}
+
+void EeScheduler::runInvocation(GuestThread &self)
+{
+    ++g_eeCo.handlers;
+    const bool wasInside = m_insideInterrupt;
+    {
+        GuestInvocation &invocation = self.invocations.back();
+        m_insideInterrupt = invocation.kind == GuestInvocationKind::Interrupt;
+        vu0Acquire(self);
+        runGuest(invocation.context);
+    }
+    if (m_vu0OwnerValid && m_vu0Owner.threadId == self.id && m_vu0Owner.depth == self.invocations.size())
+        flushVu0Owner();
+    GuestInvocation completed = std::move(self.invocations.back());
+    self.invocations.pop_back();
+    m_insideInterrupt = wasInside;
+    vu0Acquire(self);
+    m_profileContext.store(&self.activeContext(), std::memory_order_relaxed);
+    if (completed.onComplete)
+        completed.onComplete(completed.context, self.activeContext());
+}
+
+// The VU0 registers are one hardware unit shared by every thread and handler, but each guest context carries its own copy:
+// the live ones move into whichever context runs next.
+void EeScheduler::vu0Acquire(GuestThread &self)
+{
+    static const bool shared = std::getenv("PS2X_VU0_PER_THREAD") == nullptr;
+    if (!shared)
+        return;
+    const Vu0OwnerKey key{self.id, self.invocations.size(), self.invocations.empty() ? 0u : self.invocations.back().sequence};
+    if (m_vu0OwnerValid && key == m_vu0Owner)
+        return;
+    flushVu0Owner();
+    loadGlobalVu0(self.activeContext());
+    m_vu0Owner = key;
+    m_vu0OwnerValid = true;
+}
+
+void PS2Runtime::noteStackFloor(uint32_t target) noexcept
+{
+    const uint64_t n = ++g_eeCo.floors;
+    if ((n & (n - 1u)) == 0u)
+        std::fprintf(stderr, "[co1] %llu calls / jumps below the host stack's floor (last to %08x)\n", static_cast<unsigned long long>(n), target);
+}
+
+int EeScheduler::coReport(char *out, size_t size) const
+{
+    int n = std::snprintf(out, size, "[co1] turns %llu checkpoints %llu handlers %llu | jumps out of calls %llu floor %llu dropped %llu early wakes %llu | stacks (bytes used of KB, n the deepest nesting of leaveThread)",
+                          (unsigned long long)g_eeCo.switches, (unsigned long long)g_eeCo.checkpoints, (unsigned long long)g_eeCo.handlers,
+                          (unsigned long long)g_eeCo.labels, (unsigned long long)g_eeCo.floors, (unsigned long long)g_eeCo.dropped, (unsigned long long)g_eeCo.early);
+    for (const auto &co : m_co)
+    {
+        if (n <= 0 || static_cast<size_t>(n) + 60u >= size)
+            break;
+        const GuestThread *t = co->threadId != 0 ? thread(co->threadId) : nullptr;
+        n += std::snprintf(out + n, size - n, " t%d(%x) %uB/%uK n%d%s", co->threadId, t ? t->entry : 0u, static_cast<unsigned>(co->stack.deepest()),
+                           static_cast<unsigned>(co->stack.size / 1024u), co->deepest, co->stack.intact() ? "" : " OVERFLOW");
+    }
+    return n;
 }
 
 void EeScheduler::parkCurrent(EeWaitState wait)
@@ -2423,7 +2436,6 @@ void EeScheduler::parkCurrent(EeWaitState wait)
         ++stat139::leaves;
         stat139::noteLeave(GPR_U32(&self->activeContext(), 31) | (static_cast<uint32_t>(wait.reason) << 28));
     }
-    s17Note(1, static_cast<uint32_t>(wait.reason) << 16 | static_cast<uint32_t>(self->id));
     self->wait = std::move(wait);
     self->status = self->suspendCount == 0 ? EeThreadStatus::Waiting : EeThreadStatus::WaitingSuspended;
     m_currentThreadId = 0;
@@ -2443,7 +2455,6 @@ void EeScheduler::makeReady(GuestThread &item, int result, bool interruptSafe)
         }
         std::cerr << std::endl;
     }
-    s17Note(4, static_cast<uint32_t>(item.id));
     auto completion = std::move(item.wait.completion);
     item.wait = {};
     setReturnS32(&item.activeContext(), result);
@@ -3114,412 +3125,3 @@ void EeScheduler::publishIdleDebugContext()
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Round S17 (g_ps2xS17Parts; the game's switch s17iop): the dispatch nested at the checkpoint (docs/runtime_s17.md).
-//
-// Before: a checkpoint that finds work for the scheduler (an IOP reply's SIF interrupt, a semaphore signal that readies
-// a higher-priority streaming / loader thread, the VBlank or GS handlers, a deadline) sets `unwinding`; every host frame
-// of the running thread returns, run() takes the events, runs the handlers and the woken threads, and when the running
-// thread is picked again it is dispatched at the checkpoint's pc and climbs back up its guest call chain one dispatcher
-// hop per frame (each a table lookup, a checkpoint and a resumed function).
-//
-// S17: the same dispatch loop runs right at the checkpoint, on top of the running ("home") thread's host frames, until
-// it would pick the home thread at its own context again; then the checkpoint returns false and the home thread's frames
-// go on. The order of everything the guest sees is run()'s: the events taken where run() takes them (after the function
-// returns, then at the loop's top), the interrupt handlers queued on the home thread as run() queues them, the woken
-// threads picked by priority, the home thread put back at the front of its queue (behind at a slice end) and picked as
-// run() picks it, the shared VU0 registers handed over as run() hands them. A nested thread's own checkpoints and parks
-// unwind to this loop as they unwind to run(). Not nested (the old unwind): inside an interrupt handler or invocation,
-// a posted external wake whose waiter has not parked yet (S15's boot hang: a request's reply taken before its waiter
-// parks), host stack below 192 KB of room. When the home thread stops being ready (suspended,
-// terminated) or the emulator stops, the nested loop hands over to run() by unwinding the home thread then.
-// What differs from the old path: the dispatcher's hops on the way back up (8 cycles each) are not charged.
-uint32_t g_ps2xS17Parts = 0u, g_ps2xS17Log = 0u;
-int g_ps2xS17Home = 0;
-EeS17Stats g_eeS17;
-
-// Round S18: the home thread's pending checkpoints at its own context, counted (the [s18] lines; docs/runtime_s18.md).
-uint32_t EeScheduler::s18Since = 0u;
-
-static void s18Note(EeS17Stats::Pc (&table)[32], uint32_t key) noexcept
-{
-    EeS17Stats::Pc *free = nullptr;
-    for (EeS17Stats::Pc &e : table)
-    {
-        if (e.key == key && e.n != 0u)
-        {
-            ++e.n;
-            return;
-        }
-        if (!free && e.n == 0u)
-            free = &e;
-    }
-    if (free)
-    {
-        free->key = key;
-        free->n = 1u;
-    }
-}
-
-void EeScheduler::s18NotePending() noexcept
-{
-    if (m_s17Depth != 0 || std::this_thread::get_id() != m_executorThread)
-        return;
-    GuestThread *home = currentThread();
-    if (!home || g_ps2xS17Home == 0 || home->id != g_ps2xS17Home || m_insideInterrupt || !home->invocations.empty())
-        return;
-    ++g_eeS17.s18Pend;
-    if (m_unwinding || m_clock.transferred)
-        ++g_eeS17.s18PendUnw;
-    const R5900Context &c = home->activeContext();
-    s18Note(s18Since == 0u ? g_eeS17.s18First : g_eeS17.s18Rep, c.pc & 0x1FFFFFFu);
-    ++s18Since;
-}
-
-void EeScheduler::s17NotePc(uint32_t key) noexcept
-{
-    EeS17Stats::Pc *free = nullptr;
-    for (EeS17Stats::Pc &e : g_eeS17.pcs)
-    {
-        if (e.key == key && e.n != 0u)
-        {
-            ++e.n;
-            return;
-        }
-        if (!free && e.n == 0u)
-            free = &e;
-    }
-    if (free)
-    {
-        free->key = key;
-        free->n = 1u;
-    }
-}
-
-void EeScheduler::s17Begin(int home, int path) noexcept
-{
-    m_s17Open = true;
-    m_s17Path = path & 1;
-    m_s17Home = home;
-    m_s17Hash = 0xcbf29ce484222325ull;
-    m_s17T0 = ps2_stats::nowUs();
-    ++g_eeS17.episodes[m_s17Path];
-    g_eeS17.homeId = static_cast<uint32_t>(home);
-}
-
-void EeScheduler::s17End() noexcept
-{
-    m_s17Open = false;
-    g_eeS17.us[m_s17Path] += ps2_stats::nowUs() - m_s17T0;
-    const uint64_t h = m_s17Hash;
-    EeS17Stats::Sig *free = nullptr;
-    for (EeS17Stats::Sig &e : g_eeS17.sigs)
-    {
-        if ((e.n[0] | e.n[1]) != 0u && e.h == h)
-        {
-            ++e.n[m_s17Path];
-            return;
-        }
-        if (!free && (e.n[0] | e.n[1]) == 0u)
-            free = &e;
-    }
-    if (free)
-    {
-        free->h = h;
-        free->n[m_s17Path] = 1u;
-    }
-    else
-        ++g_eeS17.sigOther[m_s17Path];
-}
-
-int EeScheduler::s17Checkpoint() noexcept
-{
-    ++g_eeS17.hooks;
-    // Not nested: counted by why; the comparable ones (off) recorded as old-path episodes.
-    auto no = [this](int why, const GuestThread *home)
-    {
-        ++g_eeS17.notNested[why < 10 ? why : 9];
-        if (g_ps2xS17Log != 0u && home && !m_s17Open && why == 6)
-            s17Begin(home->id, 0);
-        return -1;
-    };
-    if (m_s17Depth != 0)
-        return no(7, nullptr);
-    GuestThread *home = currentThread();
-    if (!home || std::this_thread::get_id() != m_executorThread)
-        return no(2, nullptr);
-    if (m_stopRequested.load(std::memory_order_relaxed))
-        return no(0, nullptr);
-    if (m_insideInterrupt || !home->invocations.empty() || home->resumeCompletion)
-        return no(1, nullptr);
-    if (g_ps2xS17Home == 0 || home->id != g_ps2xS17Home)
-        return no(8, nullptr); // (a thread nested on another one's frames would run with less host stack; the game thread
-                               // nested there could not nest its own checkpoints for the rest of its run)
-    if ((g_ps2xS17Parts & 1u) == 0u)
-        return no(6, home);
-    if (reinterpret_cast<uintptr_t>(__builtin_frame_address(0)) < m_runtime.m_hostStackFloor + 192u * 1024u)
-        return no(3, nullptr);
-    {
-        // A posted external wake (a host request's reply) whose waiter has not parked yet: the old path (the request's
-        // code may poll again after the unwind; S15's p1 lost such a reply).
-        std::lock_guard lock(m_eventMutex);
-        for (const EeEvent &event : m_events)
-        {
-            if (event.type != EeEventType::ExternalWake)
-                continue;
-            bool parked = false;
-            for (const auto &[id, candidate] : m_threads)
-            {
-                (void)id;
-                if ((candidate.status == EeThreadStatus::Waiting || candidate.status == EeThreadStatus::WaitingSuspended) &&
-                    (candidate.wait.reason == EeWaitReason::External || candidate.wait.reason == EeWaitReason::Mpeg))
-                {
-                    const auto &external = std::get<EeExternalWait>(candidate.wait.payload);
-                    if (external.type == event.id && external.token == event.value)
-                    {
-                        parked = true;
-                        break;
-                    }
-                }
-            }
-            if (!parked)
-                return no(4, nullptr);
-        }
-    }
-    return s17Nest(*home);
-}
-
-int EeScheduler::s17Nest(GuestThread &home) noexcept
-{
-    if (g_ps2xS17Log != 0u && !m_s17Open)
-        s17Begin(home.id, 1);
-    ++g_eeS17.nested;
-    const int homeId = home.id;
-    const int saveThrow = m_xferThrowDepth;
-    const uint32_t saveSerial = m_runtime.m_guestJumpSerial;
-    m_xferThrowDepth = 0; // (the home thread's frames that cannot return are below: the nested threads' are their own)
-    ++m_s17Depth;
-    bool switched = false;
-    int bail = -1;
-    auto pushInvocation = [this](GuestThread &owner)
-    {
-        const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
-        const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
-        GuestInvocation &invocation = owner.invocations.emplace_back(std::move(m_pendingInvocations.front()));
-        m_pendingInvocations.pop_front();
-        if (needsStack)
-            SET_GPR_U32(&invocation.context, 29, stackTop);
-        if (m_s17Open)
-        {
-            s17Note(6, invocation.context.pc);
-            s17NotePc(127u << 25 | (invocation.context.pc & 0x1FFFFFFu));
-        }
-    };
-    auto handOverVu0 = [this](GuestThread &running, R5900Context &context)
-    {
-        static const bool sharedVu0 = std::getenv("PS2X_VU0_PER_THREAD") == nullptr;
-        if (!sharedVu0)
-            return;
-        const Vu0OwnerKey key{m_currentThreadId, running.invocations.size(), running.invocations.empty() ? 0u : running.invocations.back().sequence};
-        if (!m_vu0OwnerValid || !(key == m_vu0Owner))
-        {
-            flushVu0Owner();
-            loadGlobalVu0(context);
-            m_vu0Owner = key;
-            m_vu0OwnerValid = true;
-        }
-    };
-    // As run() after the function returned (where the unwind would have ended).
-    processPendingEvents();
-    if (m_rescheduleRequested && m_currentThreadId != 0)
-    {
-        enqueueReady(*currentThread(), !m_timeSliceExpired);
-        m_currentThreadId = 0;
-        m_rescheduleRequested = false;
-        m_timeSliceExpired = false;
-    }
-    for (;;)
-    {
-        if (m_stopRequested.load(std::memory_order_relaxed))
-        {
-            bail = 1;
-            break;
-        }
-        processPendingEvents();
-        if (m_stopRequested.load(std::memory_order_relaxed))
-        {
-            bail = 1;
-            break;
-        }
-        if (m_currentThreadId == 0)
-        {
-            const GuestThread *h = thread(homeId); // (looked up: a nested thread may terminate and delete it)
-            if (!h || h->status != EeThreadStatus::Ready)
-            {
-                bail = 0;
-                break;
-            }
-            GuestThread *next = selectReady();
-            if (!next)
-            {
-                bail = 2;
-                break;
-            }
-            if (next->id != homeId && (g_ps2xS17Parts & (4u | 8u)) != 0u)
-            {
-                // (parts 4 / 8: no thread run nested: put back where it was, run() takes it)
-                enqueueReady(*next, true);
-                bail = 3;
-                break;
-            }
-            makeRunning(*next);
-            if (next->id != homeId)
-                switched = true;
-        }
-        GuestThread *running = currentThread();
-        if (running->resumeCompletion)
-        {
-            auto completion = std::move(running->resumeCompletion);
-            running->resumeCompletion = {};
-            try
-            {
-                const ThrowScope noReturn(*this);
-                completion(running->activeContext());
-            }
-            catch (const EeDispatcherTransfer &)
-            {
-            }
-            m_clock.transferred = false;
-            if (m_currentThreadId == 0)
-            {
-                continue;
-            }
-            running = currentThread();
-        }
-        if (running->id == homeId && running->invocations.empty())
-        {
-            // run() would dispatch the home thread at its checkpoint's pc now (after the handlers queued for it).
-            if (!m_pendingInvocations.empty())
-            {
-                if ((g_ps2xS17Parts & 4u) != 0u)
-                {
-                    bail = 3; // (part 4: no handler run nested either)
-                    break;
-                }
-                pushInvocation(*running);
-                continue;
-            }
-            if (checkpointDue(kGuestDispatchCycles))
-                continue;
-            handOverVu0(*running, running->context);
-            m_profileContext.store(&running->context, std::memory_order_relaxed);
-            break;
-        }
-        R5900Context &context = running->activeContext();
-        m_profileContext.store(&context, std::memory_order_relaxed);
-        if (context.pc == 0u)
-        {
-            if (!running->invocations.empty())
-            {
-                if (m_vu0OwnerValid && m_vu0Owner.threadId == running->id && m_vu0Owner.depth == running->invocations.size())
-                    flushVu0Owner();
-                GuestInvocation completed = std::move(running->invocations.back());
-                running->invocations.pop_back();
-                if (completed.onComplete)
-                {
-                    try
-                    {
-                        const ThrowScope noReturn(*this);
-                        completed.onComplete(completed.context, running->activeContext());
-                    }
-                    catch (const EeDispatcherTransfer &)
-                    {
-                    }
-                    m_clock.transferred = false;
-                }
-                continue;
-            }
-            makeDormant(*running);
-            m_currentThreadId = 0;
-            continue;
-        }
-        if (!m_pendingInvocations.empty() && running->invocations.empty())
-        {
-            pushInvocation(*running);
-            continue;
-        }
-        if (!m_runtime.hasFunction(context.pc))
-        {
-            if (!running->invocations.empty())
-                context.pc = 0u;
-            else
-            {
-                m_runtime.reportMissingFunction(m_rdram, &context, context.pc, context.pc, PS2Runtime::GuestBranchKind::DirectJump, "EE scheduler (S17)");
-                makeDormant(*running);
-                m_currentThreadId = 0;
-            }
-            continue;
-        }
-        PS2Runtime::RecompiledFunction function = m_runtime.lookupFunction(context.pc);
-        if (checkpointDue(kGuestDispatchCycles))
-            continue;
-        handOverVu0(*running, context);
-        try
-        {
-            m_insideInterrupt = !running->invocations.empty() && running->invocations.back().kind == GuestInvocationKind::Interrupt;
-            m_unwinding = false;
-            m_clock.transferred = false;
-            updateGate();
-            if (__builtin_expect(g_ps2xN5Log != 0u, 0))
-            {
-                // Round N5: a nested thread's time, taken out of the home thread's run around it (run() above).
-                const uint64_t t0 = ps2_stats::nowUs(), n0 = n5stat::nestedUs;
-                const uint32_t tid = static_cast<uint32_t>(running->id) & 31u;
-                function(m_rdram, &context, &m_runtime);
-                const uint64_t d = ps2_stats::nowUs() - t0;
-                n5stat::us[tid] += d - (n5stat::nestedUs - n0);
-                ++n5stat::runs[tid];
-                n5stat::nestedUs = n0 + d;
-            }
-            else
-                function(m_rdram, &context, &m_runtime);
-        }
-        catch (const EeDispatcherTransfer &)
-        {
-        }
-        m_insideInterrupt = false;
-        m_clock.transferred = false;
-        processPendingEvents();
-        if (m_rescheduleRequested && m_currentThreadId != 0)
-        {
-            enqueueReady(*currentThread(), !m_timeSliceExpired);
-            m_currentThreadId = 0;
-            m_rescheduleRequested = false;
-            m_timeSliceExpired = false;
-        }
-    }
-    --m_s17Depth;
-    m_xferThrowDepth = saveThrow;
-    m_runtime.m_guestJumpSerial = saveSerial;
-    if (bail >= 0)
-    {
-        // run() takes over: the home thread's frames unwind now (its pc is the checkpoint's, set before the call).
-        ++g_eeS17.bailed[bail];
-        if (m_currentThreadId != 0 && m_currentThreadId != homeId)
-        {
-            enqueueReady(*currentThread(), true);
-            m_currentThreadId = 0;
-        }
-        m_unwinding = true;
-        return 1;
-    }
-    if (!switched)
-        ++g_eeS17.goOn;
-    if (m_s17Open && m_s17Home == homeId)
-        s17End();
-    m_unwinding = false;
-    m_clock.transferred = false;
-    m_insideInterrupt = false;
-    updateGate();
-    return 0;
-}

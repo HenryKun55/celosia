@@ -3799,7 +3799,7 @@ namespace decomp_light
         if (lc == 0u || !Mem::ok(id, 0x10u) || frame >= PS2_RAM_SIZE || frame < 0x10u || sotc_decomp::jalTarget(rdram, 0x010F4A60u) != kCopyMatrix ||
             sotc_decomp::jalTarget(rdram, 0x010F4A6Cu) != kInverse || sotc_decomp::jalTarget(rdram, 0x010F4B60u) != kBrightness ||
             sotc_decomp::jalTarget(rdram, 0x010F4C24u) != kCopyMatrix || sotc_decomp::jalTarget(rdram, 0x010F4C38u) != kTranspose ||
-            !(hook || plain) || !sotc_decomp::leavesOn() || runtime->transferPending() || sotc_decomp::onWorkerLane(runtime))
+            !(hook || plain) || !sotc_decomp::leavesOn() || sotc_decomp::onWorkerLane(runtime))
             return objectLight(rdram, ctx, runtime);
         ++c_d1ObjectLight.n;
         D3ObjLightRegs s;

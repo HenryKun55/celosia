@@ -162,7 +162,8 @@ def entry(m):
         return m.group(0)
     count['z3_kill.inc'] = count.get('z3_kill.inc', 0) + 1
     return ''
-texts[kill_p] = re.sub(r'^[\w:]+ \w+\(PS2Runtime \*rt[^\n]*\)\n\{\n.*?\n\}\n\n?', entry, texts[kill_p], flags=re.M | re.S)
+if os.path.exists(kill_p):  # (round CO1 deleted the file)
+    texts[kill_p] = re.sub(r'^[\w:]+ \w+\(PS2Runtime \*rt[^\n]*\)\n\{\n.*?\n\}\n\n?', entry, texts[kill_p], flags=re.M | re.S)
 if lost:
     count['z2_stubs.inc'] = len(lost)
 

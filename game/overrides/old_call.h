@@ -9,6 +9,7 @@
 #include "sotc_decomp.h"
 #include "runtime/ps2_memory.h"
 
+#include <cstdio>
 #include <cstring>
 #include <initializer_list>
 
@@ -75,6 +76,18 @@ public:
         static_assert(sizeof(V) == 16);
         write(at(k), v);
         return at(k);
+    }
+
+    // A unit's "call in progress" (cur) ends in the order it began, or two guest threads' calls crossed (with the coroutines a
+    // thread can park inside one, round MG1): said once, never seen so far.
+    static void ended(bool inOrder, const char *unit)
+    {
+        static bool said = false;
+        if (__builtin_expect(!inOrder && !said, 0))
+        {
+            said = true;
+            std::fprintf(stderr, "[remade] %s: two calls crossed (a guest thread parked inside one)\n", unit);
+        }
     }
 
     uint8_t *const rdram;

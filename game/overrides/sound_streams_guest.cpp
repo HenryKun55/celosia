@@ -22,9 +22,13 @@ namespace sound_streams
         OldCall *cur = nullptr; // (a chooser may call back: it nests)
         struct Moment
         {
-            OldCall *keep = cur;
-            explicit Moment(OldCall &c) { cur = &c; }
-            ~Moment() { cur = keep; }
+            OldCall *const keep = cur, *const mine;
+            explicit Moment(OldCall &c) : mine(&c) { cur = &c; }
+            ~Moment()
+            {
+                OldCall::ended(cur == mine, "streams");
+                cur = keep;
+            }
         };
         uint32_t recordAt(int i) { return kRecords + static_cast<uint32_t>(i) * kRecordSize; }
         uint32_t rowAt(int index)

@@ -343,31 +343,14 @@ namespace x2
     {
         const d1::Mem m{rdram};
         uint32_t sp = GPR_U32(ctx, 29);
-        uint32_t a = GPR_U32(ctx, 16); // the animal (s0) on a resume
+        const uint32_t a = GPR_U32(ctx, 4); // the animal
         auto sleepRunM = [&](uint32_t ra)
         {
             SET_GPR_U64(ctx, 4, 1u);
-            return sotc_decomp::callMaySleep(rdram, ctx, runtime, kScrRunM, ra, sp);
+            sotc_decomp::callGuest(rdram, ctx, runtime, kScrRunM, ra, sp);
         };
-        switch (ctx->pc)
-        {
-        case kBody:
-            a = GPR_U32(ctx, 4);
-            if (!plain(a, 0x900u) || !plain(sp - 0x60u, 0x60u))
-                return false;
-            break;
-        case 0x013E38B0u:
-        case 0x013E38F8u:
-        case 0x013E3908u:
-        case 0x013E3A7Cu:
-            if (!plain(a, 0x900u) || !plain(sp, 0x60u))
-                return false;
-            ++g_st.resumes;
-            break;
-        default:
+        if (!plain(a, 0x900u) || !plain(sp - 0x60u, 0x60u))
             return false;
-        }
-        // Where the body goes on: its entry (the prologue, then a frame's top) or the label after the sleep it resumes from.
         enum Phase
         {
             kTop,      // s1 = this sub-thread, then the layout object's wait
@@ -376,13 +359,7 @@ namespace x2
             kWait,     // 0x13e3908: the frame-step wait
             kAdvance,  // 0x13e3a7c: the frame ended: the timers, then the next frame's top
         } phase = kTop;
-        switch (ctx->pc)
         {
-        case 0x013E38B0u: phase = kFirstObj; break;
-        case 0x013E38F8u: phase = kGone; break;
-        case 0x013E3908u: phase = kWait; break;
-        case 0x013E3A7Cu: phase = kAdvance; break;
-        default:
             // The prologue: the frame's saves at the original's offsets, the body's constants in s3..s7 / fp / f20.
             sp -= 0x60u;
             m.set<uint64_t>(sp + 0x00u, GPR_U64(ctx, 16));
@@ -405,7 +382,6 @@ namespace x2
             SET_GPR_U32(ctx, 23, 0x01460000u);
             SET_GPR_U32(ctx, 30, a + Animal::kOpt);
             ctx->f[20] = 1.0f;
-            break;
         }
 
         for (;;)
@@ -426,8 +402,7 @@ namespace x2
                 if (layoutObj == 0u)
                 {
                     // No layout yet: end this frame (scrRun), then ask again.
-                    if (!sotc_decomp::callMaySleep(rdram, ctx, runtime, kScrRun, 0x013E38B0u, sp))
-                        return true;
+                    sotc_decomp::callGuest(rdram, ctx, runtime, kScrRun, 0x013E38B0u, sp);
                     continue;
                 }
                 // Gone below the world (y < -1000): the layout's access off, frame ends for good.
@@ -447,8 +422,7 @@ namespace x2
             }
 
             case kGone:
-                if (!sleepRunM(0x013E38F8u))
-                    return true;
+                sleepRunM(0x013E38F8u);
                 continue;
 
             case kWait:
@@ -457,8 +431,7 @@ namespace x2
                 const float step = m.f32(kFrameStep);
                 if ((ps2FpuCompareKey(1.0f) <= ps2FpuCompareKey(step)) || (ps2FpuCompareKey(step) == ps2FpuCompareKey(0.0f)))
                 {
-                    if (!sleepRunM(0x013E3908u))
-                        return true;
+                    sleepRunM(0x013E3908u);
                     continue;
                 }
                 break; // the AI frame below
@@ -535,8 +508,7 @@ namespace x2
                 WRITE128(a + Animal::kRot, READ128(m.u32(lay + 0x13Cu)));
             }
             (void)thisSubThreadAt(rdram, ctx, runtime, 0x013E3A6Cu, sp); // its result unused
-            if (!sleepRunM(0x013E3A7Cu))
-                return true;
+            sleepRunM(0x013E3A7Cu);
             phase = kAdvance;
         }
     }

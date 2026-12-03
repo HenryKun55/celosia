@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Round CO1 (docs/decomp_co1.md): what can still reach a generated body, or a lifted function away from its start. Used by
+co1_twins.py (which lines stay) and x1_dead_generated.py (which bodies stay); `--check` is run by CMake and fails the build when
+game/runner_dead.txt names a body that something can still reach.
+
+A body is reached in exactly these ways (the function table is the only way from guest code; nothing else holds its address):
+  entry slot      held by the lifted / typed / native function; a hook installed BEFORE sotc_decomp::install keeps the body it
+                  found there and calls it                                                     -> hooked(): it stays
+  label slots     (return addresses, loop heads) a jump, tail call or branch of another function, or a jump table the recompiler
+                  did not resolve; a return lands in its own caller, which is on the host stack -> cross(): it stays
+  recompiled(a)   for a hand native: the generated body, or the lifted copy behind it (SOTC_DECOMP_LIFT_FALLBACK), from pc:
+                  natives set pc on a label first                                              -> fallbacks(): body and label line stay
+  its symbol      a direct call in the hand code                                               -> x1_dead_generated.py's `refs`
+So a lifted function is entered away from its start only as a FALLBACK copy or as one left to a hook (sotc_decomp.cpp serves
+recompiled() of those from the lifted copy): both keep their label line. Every other label of a left-out body stops the run
+loudly (ps2xDeadGenerated).
+
+hooked() over-approximates: every function whose start address appears in a file that installs hooks before sotc_decomp, as a
+literal or through a constant of any header or file that the file names."""
+import collections
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OVR = os.path.join(ROOT, 'game', 'overrides')
+HOOK_FILES = ('sotc_native.cpp', 'sotc_overrides.cpp', 'sotc_vu1_world.cpp')
+# (round PS1 deleted sound_n2.cpp. The files rounds CW1, PS1 and HW1 added hook nothing before sotc_decomp::install: SOTC_REMADE
+# is a registrar, cw1::install runs inside sotc_decomp::install, after the natives.)
+DEAD_LIST = os.path.join(ROOT, 'game', 'runner_dead.txt')
+
+
+def remade():
+    """{start}: functions whose old copies rounds PS1 and CW1 deleted on purpose (an adapter or a native that never goes back
+    holds the slot, or nobody calls them: tools/ps1_check.py). No body to put back: their generated ones stay out."""
+    out = set()
+    for p in glob.glob(os.path.join(ROOT, 'docs', 'ps1_*.txt')) + [os.path.join(ROOT, 'docs', 'cw1_removed.txt')]:
+        for l in open(p):
+            w = l.split()
+            if len(w) >= 3 and w[0].startswith('0x') and w[2] in ('entry', 'gone'):
+                out.add(int(w[0], 16))
+    return out
+
+
+def nocom(t):
+    return re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', t, flags=re.S))
+
+
+def runner_dir(argv):
+    if '--runner' in argv:
+        return argv[argv.index('--runner') + 1]
+    m = re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
+    return os.path.join(m.group(1) if m else ROOT, 'build/agent-scratch/x1/runner')
+
+
+def slots(run):
+    reg = open(os.path.join(run, 'register_functions.cpp')).read()
+    return {int(a, 16): s for s, a in re.findall(r'\] = (\w+); // 0x([0-9a-f]+)', reg)}
+
+
+def entry(sym):
+    return int(sym.rsplit('_0x', 1)[1], 16)
+
+
+def cross(run, slot=None):
+    """{function: labels} entered in the middle through the table. A remade function's own jumps are not there any more."""
+    slot = slot or slots(run)
+    again = remade()
+    count = collections.Counter(slot.values())
+    pats = [re.compile(r'PS2_(?:JUMP_GUEST|TAIL_GUEST_KNOWN|CALL_GUEST(?:_\w+)?)\((0x[0-9A-Fa-f]+)u'),
+            re.compile(r'ctx->pc = (0x[0-9A-Fa-f]+)u;\s*\n\s*(?:runtime->jumpGuest|return;|PS2_JUMP)')]
+    out = collections.defaultdict(set)
+    for f in sorted(os.listdir(run)):
+        if '_0x' not in f or not f.endswith('.cpp'):
+            continue
+        s = f[:-4]
+        if entry(s) in again:
+            continue
+        t = open(os.path.join(run, f), errors='replace').read()
+        # an unresolved jump table (jr through a table the recompiler did not find): every instruction is a label
+        n = len(re.findall(r'^    // 0x[0-9a-f]+: 0x', t, re.M))
+        if n > 8 and count[s] >= 0.8 * n:
+            out[s].update(a for a, x in slot.items() if x == s and a != entry(s))
+        for p in pats:
+            for m in p.finditer(t):
+                a = int(m.group(1), 16)
+                if a in slot and slot[a] != s and a != entry(slot[a]):
+                    out[slot[a]].add(a)
+    return out
+
+
+def hooked(starts):
+    """{start: file}: the functions (start -> symbol in `starts`) a hook may have saved before the install."""
+    const = collections.defaultdict(set)
+    texts = {}
+    for p in glob.glob(OVR + '/*.h') + glob.glob(OVR + '/*.cpp'):
+        b = os.path.basename(p)
+        if re.match(r'decomp_lift|typed_a|lean_|z2_', b):
+            continue
+        t = nocom(open(p, errors='replace').read())
+        if b in HOOK_FILES:
+            texts[b] = t
+        for k, v in re.findall(r'\b(k[A-Z]\w*)\s*=\s*(0x[0-9A-Fa-f]{5,8})u?\b', t):
+            const[k].add(int(v, 16))
+    out = {}
+    for b, t in texts.items():
+        for x in re.findall(r'0x([0-9A-Fa-f]{5,8})', t):
+            if int(x, 16) in starts:
+                out[int(x, 16)] = b
+        for k in set(re.findall(r'\bk[A-Z]\w*', t)):
+            for v in const.get(k, ()):
+                if v in starts:
+                    out[v] = b
+    return out
+
+
+def fallbacks():
+    """The generated symbols whose lifted copy recompiled() gives."""
+    fb = re.compile(r'SOTC_DECOMP_LIFT_FALLBACK(?:_D\d+)?\(\s*0x[0-9A-Fa-f]+u?\s*,\s*\w+\s*,\s*[\w:]+\s*,\s*(\w+)\s*\)')
+    return {o for p in glob.glob(OVR + '/decomp_lift*.cpp') for o in fb.findall(open(p).read())}
+
+
+def keep(run):
+    """Everything that must keep its generated body (and a lifted function its label line): {symbol: why}."""
+    slot = slots(run)
+    starts = {a: s for a, s in slot.items() if a == entry(s)}
+    out = {}
+    for a, b in hooked(starts).items():
+        out[starts[a]] = 'named in a file that installs hooks: ' + b
+    again = remade()
+    for s in fallbacks():
+        if entry(s) not in again:  # (DeleteCollisionFinder: recompiled() gives round CW1's function)
+            out[s] = 'the lifted copy behind a native'
+    for s, l in cross(run, slot).items():
+        out[s] = 'labels entered through the table: ' + ' '.join('%x' % a for a in sorted(l)[:4])
+    return out
+
+
+def main():
+    run = runner_dir(sys.argv)
+    k = keep(run)
+    if '--list' in sys.argv:
+        for s in sorted(k):
+            print(s, '|', k[s])
+        return 0
+    dead = {x.strip() for x in open(DEAD_LIST) if re.match(r'^\w+_0x[0-9a-f]+$', x.strip())}
+    bad = sorted(dead & set(k))
+    # natives: recompiled() of one without a lifted copy gives the generated body
+    nat = re.compile(r'SOTC_DECOMP_(?:FUNCTION|AB_FUNCTION|FLOAT_FUNCTION|COROUTINE|UNCHECKED|SWITCH_FUNCTION|SWITCH_ONCE_FUNCTION)\(\s*([\w:]+)')
+    again = remade()  # recompiled() of one gives the stub, which runs the adapter / the native (ps2xDeadGenerated)
+    by = {entry(s): s for s in dead if entry(s) not in again}
+    for p in glob.glob(OVR + '/*.cpp'):
+        t = nocom(open(p, errors='replace').read())
+        local = dict(re.findall(r'\b(k[A-Z]\w*)\s*=\s*(0x[0-9A-Fa-f]{5,8})u?\b', t))
+        for a in nat.findall(t):
+            a = local.get(a.split('::')[-1], a).rstrip('u')
+            if a.startswith('0x') and int(a, 16) in by:
+                bad.append(by[int(a, 16)] + ' (a hand native: recompiled() gives it)')
+    for s in bad:
+        print('co1_reach: %s is left out (game/runner_dead.txt) but still reachable: %s' % (s, k.get(s, '')))
+    print('co1_reach: %d left out, %d must stay, %d wrong' % (len(dead), len(k), len(bad)))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

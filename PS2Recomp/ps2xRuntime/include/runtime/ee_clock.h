@@ -37,24 +37,13 @@ struct EeClock
     // Below 2^31: a charge can never wrap run past a limit.
     static constexpr uint64_t kMaxLimit = 0x7FFF0000ull;
 #endif
-    // Events posted from other threads, a stop, a preemption: return to the
-    // scheduler at the next checkpoint. Setting it also closes the gate
+    // Events posted from other threads, a stop, a preemption: the scheduler
+    // has work at the next checkpoint. Setting it also closes the gate
     // (EeScheduler::flagCheckpoint), so the checkpoint compares only the
     // cycle; the scheduler reads it relaxed, the work itself is taken under
     // its event mutex.
     std::atomic<bool> pending{false};
     static_assert(sizeof(std::atomic<bool>) == sizeof(bool), "read as a plain bool by PS2Runtime::eeCheckpointDue");
-    // Set when a checkpoint asks generated code to return to the scheduler.
-    // Until the scheduler re-dispatches, ctx->pc is the resume point of the
-    // deepest pending call, not a callee's return.
-    bool unwinding = false;
-    // Round 52: a thread switch made by returning (EeScheduler::leaveThread):
-    // the running thread blocked or yielded and every frame up to the
-    // dispatcher must return at once. Generated code does (it returns on
-    // `unwinding`); host code that called guest code and would go on after it
-    // (natives, hooks) rethrows the old exception instead
-    // (PS2Runtime::checkTransfer). Cleared by the dispatcher.
-    bool transferred = false;
 
     // The EE clock in cycles.
     [[nodiscard]] __attribute__((always_inline)) uint64_t now() const noexcept

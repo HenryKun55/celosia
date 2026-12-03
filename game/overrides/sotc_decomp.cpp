@@ -129,14 +129,12 @@ namespace sotc_decomp
         {
             const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
             fn(rdram, ctx, runtime);
-            runtime->checkTransfer(); // round 52: a thread switch below takes this frame off as before
             while (!(ctx->pc == ra && GPR_U32(ctx, 29) == sp))
             {
                 PS2Runtime::RecompiledFunction next = runtime->guestFunctionAt(ctx->pc);
                 if (!next)
                     break;
                 next(rdram, ctx, runtime);
-                runtime->checkTransfer();
             }
         }
     }
@@ -199,22 +197,6 @@ namespace sotc_decomp
     }
 #endif
 
-    bool callMaySleepRest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ra, uint32_t sp)
-    {
-        // finishGuestCall's loop, stopping when the sub-thread slept.
-        while (!(ctx->pc == ra && GPR_U32(ctx, 29) == sp))
-        {
-            if (onWakerContext(rdram, ctx))
-                return false;
-            PS2Runtime::RecompiledFunction next = runtime->guestFunctionAt(ctx->pc);
-            if (!next)
-                return false;
-            next(rdram, ctx, runtime);
-            runtime->checkTransfer();
-        }
-        return true;
-    }
-
     void finishGuestCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ra, uint32_t sp)
     {
         // runToReturn's loop, after the callee's first return.
@@ -224,7 +206,6 @@ namespace sotc_decomp
             if (!next)
                 break;
             next(rdram, ctx, runtime);
-            runtime->checkTransfer();
         }
     }
 
@@ -837,15 +818,22 @@ namespace z1fb
     }
 }
 
-// Round X1 (docs/decomp_x1_delete.md section 5): the generated bodies game/runner_dead.txt lists are not in the build;
-// CMake defines each of their symbols as a call here. Each is held by a lifted function that never gives the slot back
-// by default, so nothing reaches this in a default run; what can (a lift switch turned off, SOTC_DECOMP_SKIP, an A/B
-// window, recompiled() of the address) runs the lifted copy of the same function: the same MIPS,
-// lifted exactly. No lifted copy (a lift deleted since the list was written): the run stops here, loudly.
+// Rounds X1 and CO1 (docs/decomp_x1_delete.md section 5, docs/decomp_co1.md): the generated bodies game/runner_dead.txt lists
+// are not in the build; CMake makes each of their symbols this function. Each slot is held by the lifted or typed function
+// that replaced it, so nothing reaches this in a default run; what can (a lift switch turned off, SOTC_DECOMP_SKIP, an A/B
+// window, recompiled() of the address) runs the lifted copy of the function at pc. No such function, or pc on a label inside
+// one (a guest jump nobody made in any run): the run stops here, loudly.
 // Round Z3b: round Z2's retired generated bodies run their natives (z2_stubs.cpp) first.
 bool z2RunStub(uint32_t address, R5900Context *c);
-void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+#if defined(__ELF__)
+extern "C" void ps2xDeadBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // every left-out symbol (CMake)
+#else
+void ps2xDeadGenerated(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+#define ps2xDeadBody ps2xDeadGenerated
+#endif
+void ps2xDeadGenerated(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    const uint32_t address = ctx->pc;
     if (z2RunStub(address, ctx))
         return;
     static const std::unordered_map<uint32_t, PS2Runtime::RecompiledFunction> lifted = []
@@ -874,8 +862,18 @@ void ps2xDeadGenerated(uint32_t address, uint8_t *rdram, R5900Context *ctx, PS2R
                          (unsigned)address);
         return it->second(rdram, ctx, runtime);
     }
-    std::fprintf(stderr, "[x1dead] the generated body of 0x%08x is not built (game/runner_dead.txt) and has no lifted copy (pc %08x): stop\n",
-                 (unsigned)address, (unsigned)ctx->pc);
+    // A typed adapter's function (no lifted copy): what holds the slot. (A hook that calls back here would come round again.)
+    static int s_depth = 0;
+    const PS2Runtime::RecompiledFunction held = runtime->guestFunctionAt(address);
+    if (held && held != &ps2xDeadGenerated && held != &ps2xDeadBody && s_depth < 4)
+    {
+        ++s_depth;
+        held(rdram, ctx, runtime);
+        --s_depth;
+        return;
+    }
+    std::fprintf(stderr, "[x1dead] no function at %08x (ra %08x sp %08x): its generated body is not built (game/runner_dead.txt) and no lifted copy starts there: stop\n",
+                 (unsigned)address, (unsigned)GPR_U32(ctx, 31), (unsigned)GPR_U32(ctx, 29));
     std::fflush(stderr);
     std::abort();
 }

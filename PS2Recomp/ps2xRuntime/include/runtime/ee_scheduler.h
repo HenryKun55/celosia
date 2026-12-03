@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ps2_runtime.h"
+#include "runtime/host_co.h"
 
 #include <algorithm>
 #include <array>
@@ -9,7 +10,9 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <exception>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <thread>
@@ -17,10 +20,28 @@
 #include <variant>
 #include <vector>
 
-// This exception is the EE equivalent of a longjmp to the dispatcher.  It is
-// not an error and must only be caught at EeScheduler::run().
-struct EeDispatcherTransfer final
+// Round CO1 (docs/decomp_co1.md): every guest thread runs on a host coroutine of its own (EeHostCo), so a guest function
+// that blocks is a plain C++ call: the switch to another thread happens inside it and it returns when the thread runs again.
+
+// A guest thread's end (ExitThread) takes its frames off its coroutine's stack. It is not an error; only the coroutine's
+// first function catches it.
+struct EeThreadExit final
 {
+};
+
+class EeScheduler;
+
+// A guest thread's host stack. Kept for the next thread when its thread ends.
+struct EeHostCo
+{
+    EeScheduler *owner = nullptr;
+    host_co::Stack stack;
+    uintptr_t sp = 0;         // where it switched away (or its entry)
+    uintptr_t floor = 0;      // PS2Runtime::m_hostStackFloor while it runs (the script sub-threads' stack moves it)
+    uint32_t jumpSerial = 0;  // PS2Runtime::m_guestJumpSerial where it switched away
+    int threadId = 0;
+    int depth = 0, deepest = 0; // leaveThread on this stack now / at most (coReport)
+    bool insideInterrupt = false;
 };
 
 enum class EeThreadStatus : uint8_t
@@ -123,7 +144,10 @@ struct GuestThread
     uint32_t tlsBase = 0;
     EeWaitState wait{};
     std::function<void(R5900Context &)> resumeCompletion;
+    // Handlers and callbacks run on top of the thread. Never grows past its first capacity (a running one's context stays put).
     std::vector<GuestInvocation> invocations;
+    static constexpr size_t kMaxInvocations = 8;
+    EeHostCo *co = nullptr; // its coroutine, from its first turn to its end
 
     [[nodiscard]] R5900Context &activeContext()
     {
@@ -278,50 +302,21 @@ extern uint64_t g_ps2xIopBatchEeCycles;
 // cuts it back to the next plain slice boundary (EeScheduler::sliceStretchCut), so the round robin among equal priorities
 // keeps its turns. Read on the executor only; the game sets it per frame.
 extern uint32_t g_ps2xSliceStretch;
-// Round S17 (game: s17iop): a checkpoint that would unwind the running thread's host stack to the scheduler (the IOP's
-// replies waking a higher-priority thread, the interrupt handlers, the deadlines) runs the scheduler's dispatch loop
-// right there, nested on top of the running thread's frames: the events, the handlers, the woken threads until they
-// park again; when the dispatch would pick the interrupted thread again, its frames simply go on (no unwind, no rebuild
-// of its guest call chain through the dispatcher). g_ps2xS17Parts bit 1: on. g_ps2xS17Log: record episodes (threads run,
-// resume pcs, the kernel calls) for the log. Executor only.
-extern uint32_t g_ps2xS17Parts, g_ps2xS17Log;
 // Round B3: true on the host thread that runs guest code for the EE scheduler (the executor): the "game thread" for the
 // runtime's owner checks (PS2Memory::vif1AsyncJoin applies the asynchronous VIF1 walk only on the thread that started it).
 extern thread_local bool t_ps2xEeGuestRunner;
-extern int g_ps2xS17Home; // the game thread (the game sets it each frame): only its checkpoints nest (0: any thread)
-struct EeS17Stats
+// Round CO1: counts since the start (the "[co1]" line, EeScheduler::coReport).
+struct EeCoStats
 {
-    uint64_t hooks = 0;                 // checkpoints that came to the hook (would have unwound)
-    uint64_t nested = 0, goOn = 0;      // nested dispatches; of them, nothing switched (events / handlers only)
-    uint64_t notNested[10] = {};        // 0 stop, 1 interrupt / invocation / completion, 2 not the executor, 3 host stack,
-                                        // 4 a posted wake whose waiter has not parked, 5 (unused), 6 off, 7 inside a nested run,
-                                        // 8 not the game thread
-    uint64_t bailed[4] = {};            // nested dispatches that ended unwinding: 0 home not ready, 1 stop, 2 nothing ready, 3 a part left out
-    uint64_t episodes[2] = {};          // recorded episodes by path (0 the unwind, 1 nested): from the hook to the home thread's resume
-    uint64_t us[2] = {};                // their host time
-    uint64_t runs[2][16] = {};          // threads made running inside episodes, by path and id (15: >= 15)
-    uint64_t ops[2][8] = {};            // by path: 0 runs, 1 parks, 2 signals, 3 wakes, 4 readies, 5 irq handlers queued, 6 invocations run, 7 dormant
-    uint64_t homeDispatch = 0;          // the home thread's dispatches from run() (the rebuild after an unwind)
-    struct Pc
-    {
-        uint32_t key = 0; // thread id << 25 | the pc it resumed at (or the handler's pc, thread 127)
-        uint64_t n = 0;
-    } pcs[48];
-    struct Sig
-    {
-        uint64_t h = 0; // an episode's kernel calls in order (hashed)
-        uint64_t n[2] = {};
-    } sigs[96];
-    uint64_t sigOther[2] = {};
-    uint32_t homeId = 0;
-    // Round S18 (the [s18] lines, with g_ps2xS17Log): the home thread's pending checkpoints at its own context on the
-    // old path, by how many came between two of run()'s dispatches (hist: 1, 2-3, 4-15, 16-63, 64-255, 256+), how many
-    // ran with `unwinding` already set (a frame went on after its callee unwound), and their pcs (repeats: the 2nd+ of a
-    // run, key pc | ra's low bits not kept: the guest pc only).
-    uint64_t s18Pend = 0, s18PendUnw = 0, s18Hist[6] = {}, s18Runs = 0;
-    Pc s18First[32], s18Rep[32];
+    uint64_t switches = 0;     // turns given to a thread's coroutine
+    uint64_t checkpoints = 0;  // checkpoints that did the scheduler's work in place
+    uint64_t handlers = 0;     // handlers / callbacks run on top of a thread
+    uint64_t labels = 0;       // dispatches at a label inside a function (a guest jump out of a call: thread ends, jumps)
+    uint64_t floors = 0;       // calls / jumps below the host stack's floor
+    uint64_t dropped = 0;      // terminated threads whose frames were given up
+    uint64_t early = 0;        // external wakes that came before their waiter parked
 };
-extern EeS17Stats g_eeS17;
+extern EeCoStats g_eeCo;
 
 class EeScheduler
 {
@@ -345,9 +340,9 @@ public:
     void run();
     void requestStop();
     void postEvent(EeEvent event);
-    [[nodiscard]] bool checkpointDue(uint32_t cycles = kGeneratedCheckpointCycles) noexcept;
-    // The part of a checkpoint past the clock's gate (see EeClock).
-    [[nodiscard]] bool checkpointSlow() noexcept;
+    // The part of a checkpoint past the clock's gate (see EeClock): the events, the handlers, a higher-priority thread's
+    // turn, right there.
+    void checkpointSlow() noexcept;
     void flagCheckpoint(int site = 0) noexcept;
     void accountCycles(uint32_t cycles) noexcept;
     // Hand the cycles run since the last checkpoint that reached the
@@ -355,29 +350,11 @@ public:
     // from elsewhere it does nothing).
     void syncAccounting() noexcept;
     [[nodiscard]] bool isExecutingGuest() const noexcept;
-    [[nodiscard]] bool unwinding() const noexcept
-    {
-        return m_unwinding;
-    }
-    // Round 52: PS2X_XFER_RETURN, switchable while running (SOTC_AB_FLAG=xferreturn).
-    [[nodiscard]] bool xferReturn() const noexcept { return m_xferReturn; }
-    void setXferReturn(bool on) noexcept { m_xferReturn = on; }
     // Round 62: the kernel snapshot made only when a reader asked (default);
     // periodic: every 10 ms of EE time as before (PS2X_SNAPSHOT_EVERY_10MS=1,
     // SOTC_AB_FLAG `lazysnap`).
     [[nodiscard]] bool snapshotPeriodic() const noexcept { return m_snapshotPeriodic; }
     void setSnapshotPeriodic(bool on) noexcept { m_snapshotPeriodic = on; }
-    // Round 52: a frame that cannot return early (it goes on after the guest
-    // code it runs) holds this while it runs it: a thread switch below throws.
-    struct ThrowScope
-    {
-        EeScheduler &ee;
-        explicit ThrowScope(EeScheduler &s) noexcept : ee(s) { ++ee.m_xferThrowDepth; }
-        ~ThrowScope() { --ee.m_xferThrowDepth; }
-        ThrowScope(const ThrowScope &) = delete;
-        ThrowScope &operator=(const ThrowScope &) = delete;
-    };
-
     // Kernel object API. All calls except postEvent/requestStop execute on the
     // EE executor and therefore need no host synchronization.
     void setupCurrentThread(uint32_t stack, uint32_t stackSize, uint32_t gp);
@@ -388,7 +365,7 @@ public:
     int terminateThread(int id, uint32_t &ownedStack, bool interruptSafe);
     int suspendThread(int id, bool interruptSafe);
     int resumeThread(int id, bool interruptSafe);
-    void sleepCurrent();
+    bool sleepCurrent(); // true: it slept (the waker set v0), false: a wake-up was counted
     int wakeupThread(int id, bool interruptSafe);
     int cancelWakeup(int id);
     int changePriority(int id, int priority, bool interruptSafe, int &oldPriority);
@@ -485,8 +462,8 @@ public:
     int setAlarm(uint16_t ticks, uint32_t handler, uint32_t argument, uint32_t gp, uint32_t sp);
     int cancelAlarm(int id);
     void queueInvocation(GuestInvocation invocation);
-    [[noreturn]] void invokeCurrent(GuestInvocation invocation);
-    [[noreturn]] void invokeCurrentSequence(std::vector<GuestInvocation> invocations);
+    // Runs a guest function (a callback, a handler) on top of the running thread, to its end.
+    void invokeCurrent(GuestInvocation invocation);
     [[nodiscard]] bool hasInvocation(GuestInvocationKind kind, uint64_t tag) const;
     [[nodiscard]] uint32_t invocationStackTop();
 
@@ -512,6 +489,12 @@ public:
     // Block the current thread for a span of time (libkernel's DelayThread on
     // the host): woken by a deadline on the EE clock / host clock.
     void delayCurrent(uint32_t microseconds, std::function<void(R5900Context &)> completion = {});
+
+    // The game thread (the game tells it each frame); 0 before.
+    void setGameThread(int id) noexcept { m_gameThread = id; }
+    [[nodiscard]] int gameThread() const noexcept { return m_gameThread; }
+    // The coroutines' stacks: each thread's deepest use, "OVERFLOW" for one whose lowest words were written, the counts.
+    int coReport(char *out, size_t size) const;
 
     [[nodiscard]] GuestThread *thread(int id);
     [[nodiscard]] const GuestThread *thread(int id) const;
@@ -566,15 +549,23 @@ private:
     void makeRunning(GuestThread &thread);
     void makeDormant(GuestThread &thread);
     void removeFromWaitObject(GuestThread &thread);
-    [[noreturn]] void blockCurrent(EeWaitState wait);
-    // Round 52: blockCurrent's state change, then back to the dispatcher by
-    // returning when every frame on the way can (leaveThread).
-    void blockCurrentOrReturn(EeWaitState wait);
     void parkCurrent(EeWaitState wait);
-    // The thread switch itself: by returning (`unwinding` and `transferred`
-    // set) when PS2X_XFER_RETURN is on and no frame that cannot return is in
-    // the way (m_xferThrowDepth), else the EeDispatcherTransfer exception.
+    void blockCurrent(EeWaitState wait); // parkCurrent, then the others run until the wait ends
+    // The thread switch: the running thread's state is set already (waiting, ready, suspended); returns at its next turn.
     void leaveThread();
+    bool afterTurn();      // a thread's turn begins (again): its VU0 registers, its completion, the handlers queued
+    bool serviceCurrent(); // true: the turn is another thread's now
+    void n5Threads() const;
+    void notePoller(bool shared) const;
+    void reschedule();     // the checkpoint's work in place
+    void runInvocation(GuestThread &self); // the topmost one, to its end
+    void pushPending(GuestThread &self);
+    void vu0Acquire(GuestThread &self);
+    void runGuest(R5900Context &context); // until pc is 0
+    EeHostCo &coFor(GuestThread &thread);
+    void freeCo(EeHostCo *co);
+    static void coEntry(void *co);
+    [[noreturn]] void coMain(EeHostCo &co);
     void makeReady(GuestThread &thread, int result, bool interruptSafe);
     void requestPreemptionIfHigher(const GuestThread &readyThread, bool interruptSafe);
     void applyPendingPreemption();
@@ -591,26 +582,6 @@ private:
     [[nodiscard]] bool hasReadyAtOrAbovePriority(int priority) const;
     void renewTimeSlice();
     void sliceStretchCut(const GuestThread &readied);
-    // Round S17 (g_ps2xS17Parts): -1 not nested (the caller unwinds as before), 0 go on, 1 unwind (state set).
-    int s17Checkpoint() noexcept;
-    void s18NotePending() noexcept; // round S18: the [s18] counts
-    static uint32_t s18Since;        // round S18: the home thread's pending checkpoints since run()'s last dispatch
-    int s17Nest(GuestThread &home) noexcept;
-    void s17Begin(int home, int path) noexcept;
-    void s17End() noexcept;
-    void s17Note(int op, uint32_t value) noexcept
-    {
-        if (__builtin_expect(m_s17Open, 0))
-        {
-            ++g_eeS17.ops[m_s17Path][op & 7];
-            m_s17Hash = (m_s17Hash ^ (static_cast<uint64_t>(op) << 32 | value)) * 0x100000001b3ull;
-        }
-    }
-    void s17NotePc(uint32_t key) noexcept;
-    int m_s17Depth = 0;       // inside a nested dispatch
-    bool m_s17Open = false;   // an episode is being recorded
-    int m_s17Path = 0, m_s17Home = 0;
-    uint64_t m_s17Hash = 0, m_s17T0 = 0;
     void updateGate() noexcept;
     void copyMainContextToRuntime();
     void publishDebugContext(const R5900Context &context);
@@ -681,17 +652,16 @@ private:
     bool m_rescheduleRequested = false;
     bool m_timeSliceExpired = false;
     bool m_insideInterrupt = false;
-    // The clock lives in the runtime, where generated code reads it inline
-    // (EeClock: the cycle count, the gate, the pending and unwinding flags).
-    bool &m_unwinding;
-    // Round 52 (PS2X_XFER_RETURN=0: off): thread switches by returning
-    // instead of throwing. m_xferThrowDepth counts the frames on the host
-    // stack that cannot return early (a raw syscall in generated code, whose
-    // next instructions do not check; the dispatcher's completions).
-    bool m_xferReturn = true;
-    int m_xferThrowDepth = 0;
-    bool m_xferAudit = false; // PS2X_XFER_AUDIT=1 (Mac): see EeScheduler::checkpointSlow
+    // Round CO1: the coroutines.
+    std::vector<std::unique_ptr<EeHostCo>> m_co; // all made
+    std::vector<EeHostCo *> m_coFree;
+    EeHostCo *m_coRunning = nullptr; // null: the dispatcher's own stack
+    uintptr_t m_dispatcherSp = 0;
+    std::exception_ptr m_coError;    // an exception out of guest code: run() throws it on
+    int m_gameThread = 0;
+    std::vector<EeExternalWait> m_earlyWakes; // external wakes whose waiter had not parked yet
     uint32_t m_pendingEeTimerInterrupts = 0;
+    // The clock lives in the runtime, where generated code reads it inline (EeClock: the cycle count, the gate).
     EeClock &m_clock;
     [[nodiscard]] uint64_t eeNow() const noexcept { return m_clock.now(); }
     uint64_t m_accountedCycle = 0; // the EE timers and the IOP have seen the cycles up to here

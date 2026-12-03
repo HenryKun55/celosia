@@ -68,6 +68,7 @@
 #include "runtime/host_menu.h"
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_pad.h"
+uint32_t ps2SteerButtons(); // ps2_pad.cpp (SOTC_RIDE_LOG)
 
 #if defined(__vita__)
 #include <psp2/display.h>
@@ -586,8 +587,8 @@ namespace sotc_replay
                 return g_cdReadOriginal(rdram, ctx, runtime);
             const int thread = currentThread();
             ThreadReads &r = g_reads[thread];
-            if (g_mode == kReplay && !g_gateOff && r.issued < r.issueTick.size() && r.issueTick[r.issued] > frameKey() && g_tick > 1u)
-                runtime->eeWaitVSyncTicks(1u, kCdRead);
+            while (g_mode == kReplay && !g_gateOff && r.issued < r.issueTick.size() && r.issueTick[r.issued] > frameKey() && g_tick > 1u)
+                runtime->eeWaitVSyncTicks(1u);
             ++r.issued;
             if (g_mode == kRecord)
                 std::fprintf(g_out, "C %llu %d %llu %llu\n", (unsigned long long)running(), thread, (unsigned long long)r.issued, (unsigned long long)g_releasesInTick);
@@ -603,7 +604,7 @@ namespace sotc_replay
             if (g_mode == kReplay && !g_gateOff)
             {
                 const ThreadReads &r = g_reads[thread];
-                if (r.issued > r.observed && r.issued - 1u < r.observeTick.size() && r.observeTick[r.issued - 1u] > frameKey() && g_tick > 1u)
+                while (r.issued > r.observed && r.issued - 1u < r.observeTick.size() && r.observeTick[r.issued - 1u] > frameKey() && g_tick > 1u)
                 {
                     if (GPR_U32(ctx, 4) & 1u)
                     {
@@ -611,7 +612,7 @@ namespace sotc_replay
                         ctx->pc = GPR_U32(ctx, 31);
                         return;
                     }
-                    runtime->eeWaitVSyncTicks(1u, kCdSync);
+                    runtime->eeWaitVSyncTicks(1u);
                 }
             }
             g_cdSyncOriginal(rdram, ctx, runtime);
@@ -657,12 +658,6 @@ namespace sotc_replay
                 return g_flushOriginal(rdram, ctx, runtime); // a continuation (see tickHook)
             g_ram = rdram;
             g_flushOriginal(rdram, ctx, runtime);
-            if (runtime->transferPending())
-            {
-                std::fprintf(stderr, "[replay] flush %llu switched threads: the pad state of that frame is the run's own\n", (unsigned long long)g_flush);
-                ++g_flush;
-                return;
-            }
             if (g_mode == kRecord)
             {
                 std::fprintf(g_out, "P %llu %llu", (unsigned long long)g_flush, (unsigned long long)running());
@@ -1086,6 +1081,24 @@ namespace sotc_replay
                             beat = close ? beat + 1u : 0u;
                             PSPadBackend::setSteerButtons(close && (beat % 16u) < 6u ? 0x1000u : 0u);
                         }
+                    }
+                    // Round CO1: SOTC_RIDE_LOG=1 (debug): the mount tries: every step within 4 units of Agro on foot, what the route
+                    // asks of the pad and what the game's pad block has (0x118d680: +4 held, +8 newly pressed, +0x54 analog,
+                    // 0x118d63c the samples waiting), both places and turns (+0x180), the control modes (class +0x750) and motions.
+                    static const bool rideLog = ps2_diag::env("SOTC_RIDE_LOG") != nullptr;
+                    if (rideLog && pl && pl < 0x2000000u && g_horse && g_horse < 0x2000000u)
+                    {
+                        static uint32_t lines = 0, lastH = 0;
+                        const float dx = rf(g_horse + 0x170u) - rf(pl + 0x170u), dz = rf(g_horse + 0x178u) - rf(pl + 0x178u);
+                        const float dist = std::sqrt(dx * dx + dz * dz);
+                        const uint32_t m0 = rd(pl + 0x90u + 0x1C0u), m1 = rd(g_horse + 0x90u + 0x1C0u);
+                        if ((!h || h != lastH) && dist < 4.0f && lines++ < 6000u)
+                            std::fprintf(stderr, "[mt] %llu vb %llu d %.2f a %.2f | ask %x | held %x new %x an %08x n %u | W %.2f %.2f %.2f | A %.2f %.2f %.2f | mode %u %u mot %x %x h %x\n",
+                                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), (unsigned long long)runtime->eeScheduler().currentVSyncTick(), dist,
+                                         std::atan2(dx, dz), ps2SteerButtons(), rd(0x0118D684u), rd(0x0118D688u), rd(0x0118D6D4u), rd(0x0118D63Cu), rf(pl + 0x180u),
+                                         rf(pl + 0x184u), rf(pl + 0x18Cu), rf(g_horse + 0x180u), rf(g_horse + 0x184u), rf(g_horse + 0x18Cu), rd(pl + 0x90u + 0x750u),
+                                         rd(g_horse + 0x90u + 0x750u), m0 < 0x2000000u && m0 ? rd(m0 + 4u) : 0u, m1 < 0x2000000u && m1 ? rd(m1 + 4u) : 0u, h);
+                        lastH = h;
                     }
                     if (h != g_rideSeen)
                     {

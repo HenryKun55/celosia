@@ -8,6 +8,8 @@
 //  - celosia_hangux (64): the same text to ux0:data/celosia/hang.txt. Its own thread: when ux0: does not answer, only it stops,
 //    and the first one says so in ur0:'s file.
 //  - celosia_hangreg (64): the registers of every thread (suspended for the read, ...ForVM) and the code addresses on its stack.
+//    The guest threads run on coroutine stacks of their own (round CO1): the running one's is read where the game thread's sp is,
+//    the parked ones' where they switched away (host_co::g_known).
 //    Last and apart, because no port of ours has used these calls on a console yet.
 // No malloc, no stdio, no lock of the game's: static buffers, sceClibVsnprintf, sceIo directly.
 //
@@ -32,6 +34,7 @@
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/rtc.h>
 
+#include "runtime/host_co.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_thread_load.h"
@@ -79,7 +82,7 @@ namespace
 {
     using namespace ps2_hang;
 
-    const char *const kNames[kWhos] = {"game", "render", "hook", "dt1", "lane", "build", "tex", "ahead", "eeahead", "reader", "dma", "log", "framelog", "main", "audio", "display"};
+    const char *const kNames[kWhos] = {"game", "render", "hook", "dt1", "lane", "build", "tex", "ahead", "eeahead", "reader", "dma", "log", "framelog", "main", "audio", "display", "particles"};
 
     uint32_t nowMs() { return static_cast<uint32_t>(sceKernelGetProcessTimeWide() / 1000u); }
 
@@ -715,6 +718,24 @@ namespace
     // ---- the registers -----------------------------------------------------------------------------------------------------
     std::atomic<int> g_regBusy{0}; // the thread in hand (its index + 1)
     bool isCode(uint32_t v) { return (v & 1u) != 0u && v - g_textBase < g_textSize; }
+    // The code addresses on a stack from `sp` up to `hi`, 20 at most.
+    int codeOn(uint32_t sp, uint32_t hi, uint32_t *from)
+    {
+        int n = 0;
+        for (uint32_t a = sp & ~3u; a + 4u <= hi && n < 20 && a < sp + 16384u; a += 4u)
+            if (isCode(*reinterpret_cast<const volatile uint32_t *>(a)))
+                from[n++] = *reinterpret_cast<const volatile uint32_t *>(a);
+        return n;
+    }
+    // The coroutine stack `sp` lies on (null: none).
+    const host_co::Known *coOf(uint32_t sp)
+    {
+        for (const host_co::Known &k : host_co::g_known)
+            if (const uint8_t *base = k.base.load(std::memory_order_acquire))
+                if (sp - static_cast<uint32_t>(reinterpret_cast<uintptr_t>(base)) < k.size)
+                    return &k;
+        return nullptr;
+    }
     int regLoop(SceSize, void *)
     {
         for (;;)
@@ -741,10 +762,11 @@ namespace
                 uint32_t lo = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(y.stack)), hi = lo + static_cast<uint32_t>(y.stackSize);
                 if (g >= 0 && r.reg[13] < lo && r.reg[13] >= lo - static_cast<uint32_t>(y.stackSize))
                     hi = lo, lo -= static_cast<uint32_t>(y.stackSize); // (the kernel's `stack` may be its top)
+                const host_co::Known *const co = g >= 0 ? coOf(r.reg[13]) : nullptr;
+                if (co)
+                    lo = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(co->base.load(std::memory_order_acquire))), hi = lo + static_cast<uint32_t>(co->size);
                 if (g >= 0 && r.reg[13] >= lo && r.reg[13] < hi)
-                    for (uint32_t a = r.reg[13] & ~3u; a + 4u <= hi && n < 20 && a < r.reg[13] + 16384u; a += 4u)
-                        if (isCode(*reinterpret_cast<const volatile uint32_t *>(a)))
-                            from[n++] = *reinterpret_cast<const volatile uint32_t *>(a);
+                    n = codeOn(r.reg[13], hi, from);
                 if (s >= 0)
                     sceKernelResumeThreadForVM(id);
                 if (g < 0)
@@ -757,8 +779,25 @@ namespace
                     static_cast<unsigned>(r.reg[1]), static_cast<unsigned>(r.reg[2]), static_cast<unsigned>(r.reg[3]), static_cast<unsigned>(r.cpsr));
                 for (int k = 0; k < n; ++k)
                     t.f(" %08x", static_cast<unsigned>(from[k]));
+                if (co)
+                    t.f(" (the stack of guest thread %d's coroutine)", co->thread ? *co->thread : -1);
                 t.f("\n");
             }
+            t.f("[coroutines] the guest threads' stacks: where each last switched away (the running one: its line above), the code addresses there; -1: the scripts'\n");
+            for (const host_co::Known &k : host_co::g_known)
+                if (const uint8_t *base = k.base.load(std::memory_order_acquire))
+                {
+                    const uint32_t lo = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(base)), hi = lo + static_cast<uint32_t>(k.size), sp = static_cast<uint32_t>(*k.sp);
+                    if (k.thread && *k.thread == 0)
+                        continue; // (its thread ended)
+                    uint32_t from[20];
+                    const int n = sp >= lo && sp < hi ? codeOn(sp, hi, from) : 0;
+                    t.f("  guest thread %d: stack %08x+%x sp %08x stack", k.thread ? *k.thread : -1, static_cast<unsigned>(lo), static_cast<unsigned>(k.size),
+                        static_cast<unsigned>(sp));
+                    for (int j = 0; j < n; ++j)
+                        t.f(" %08x", static_cast<unsigned>(from[j]));
+                    t.f("\n");
+                }
             t.f("[registers] end\n");
             g_regBusy.store(0, std::memory_order_release);
             ur0(t.p, t.n);

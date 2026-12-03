@@ -2024,13 +2024,8 @@ bool PS2Runtime::dispatchGuestBranch(uint8_t *rdram,
         return false; // pc on the target: the worker's loops go on from there
     }
 
-    // Every inter-function transfer is also a deterministic EE safe point.
-    // Backward edges inside generated functions use eeCheckpointDue(), while
-    // this charge bounds straight-line call chains that have no local loop.
-    if (eeCheckpointDue(kEeDispatchCycles))
-    {
-        return false;
-    }
+    // Every inter-function transfer is also an EE safe point.
+    eeCheckpointDue(kEeDispatchCycles);
 
     if (!isCall)
     {
@@ -2083,9 +2078,10 @@ bool PS2Runtime::callGuestSlow(uint8_t *rdram, R5900Context *ctx, uint32_t targe
     // are off (PS2X_DIRECT_DISPATCH=0).
     if (!m_directDispatch || !guestFunctionAt(target))
         return dispatchGuestBranch(rdram, ctx, target, sourcePc, returnPc, kind, debugName);
-    // Too deep on the host stack: unwind like a checkpoint; the scheduler
-    // runs the callee (and its return comes back through the scheduler).
-    m_eeClock.unwinding = true;
+    // Too deep on the host stack: the callers return and the coroutine's base loop runs the callee from pc, its return
+    // and theirs at their labels (the generated bodies'). Not met in any run (counted: a "[co1]" line each time).
+    noteStackFloor(target);
+    ++m_guestJumpSerial; // (pc on a recursive callee's entry is not its return)
     return false;
 }
 
@@ -2098,16 +2094,13 @@ void PS2Runtime::jumpGuestSlow(RecompiledFunction fn, uint8_t *rdram, R5900Conte
     // scheduler), then the checkpoint, then the host stack's floor.
     if (!fn || !m_directDispatch)
         return;
-    if (eeCheckpointDue(kEeDispatchCycles))
-        return;
-    m_eeClock.unwinding = true;
+    eeCheckpointDue(kEeDispatchCycles);
+    noteStackFloor(ctx->pc); // pc is on the target: the coroutine's base loop runs it
 }
 
 bool PS2Runtime::finishGuestCall(R5900Context *ctx, uint32_t entryPc, uint32_t returnPc, uint32_t jumpSerial)
 {
-    // While unwinding to the scheduler, ctx->pc is where the deepest pending
-    // call resumes; it can equal this callee's entry in recursive code.
-    if (isStopRequested() || ctx->pc == 0u || m_eeClock.unwinding)
+    if (isStopRequested() || ctx->pc == 0u)
     {
         return false;
     }
@@ -2200,9 +2193,6 @@ void PS2Runtime::handleSyscallBody(uint8_t *rdram, R5900Context *ctx, uint32_t e
                                  "This breaks the atomic basic block model and is structurally unsupported by the emulator.");
     }
 
-    // Generated code goes on after a syscall instruction without a test: a
-    // thread switch inside throws (round 52, EeScheduler::leaveThread).
-    const EeScheduler::ThrowScope noReturn(*m_eeScheduler);
     const uint32_t syscallId = (encodedSyscallId != 0u)
                                    ? encodedSyscallId
                                    : getRegU32(ctx, 3); // $v1 / $3 is the EE kernel syscall number
@@ -2982,17 +2972,12 @@ void PS2Runtime::postEeEvent(EeEvent event)
     m_eeScheduler->postEvent(event);
 }
 
-bool PS2Runtime::eeCheckpointSlow() noexcept
-{
-    return eeCheckpointSlowBody();
-}
-
-bool PS2Runtime::eeCheckpointSlowBody() noexcept
+void PS2Runtime::eeCheckpointSlow() noexcept
 {
     if (ps2_worker::isShell(this)) // round 91: the worker's clock has no scheduler (its gate is not reached)
     {
         m_eeClock.run = 0;
-        return false;
+        return;
     }
 #if !PS2X_EE_CLOCK64
     // Round N6: how far past an open gate the clock was when a checkpoint saw it (NOCHK off / on).
@@ -3006,20 +2991,14 @@ bool PS2Runtime::eeCheckpointSlowBody() noexcept
             g_ps2NoCheckStats.overMax[on] = over;
     }
 #endif
-    return m_eeScheduler->checkpointSlow();
+    m_eeScheduler->checkpointSlow();
 }
 
-[[noreturn]] void PS2Runtime::eeWaitVSyncTicks(uint32_t ticks, uint32_t resumePc)
+void PS2Runtime::eeWaitVSyncTicks(uint32_t ticks)
 {
     const uint64_t currentTick = m_eeScheduler->currentVSyncTick();
     const uint64_t waitTicks = std::max<uint64_t>(1u, ticks);
-    m_eeScheduler->waitVSync(currentTick + waitTicks - 1u,
-                             0,
-                             [resumePc](R5900Context &context)
-                             {
-                                 context.pc = resumePc;
-                             });
-    __builtin_unreachable();
+    m_eeScheduler->waitVSync(currentTick + waitTicks - 1u, 0);
 }
 
 void PS2Runtime::addEeExitHandler(int threadId, uint32_t function, uint32_t argument)
@@ -3321,12 +3300,13 @@ void PS2Runtime::run()
     }
 
 #if defined(PLATFORM_VITA)
-    // std::thread takes the pthread default stack, 32 KB on the Vita: the
-    // game thread nests recompiled calls (EeScheduler::run budgets 384 KB of
-    // them), give it 1 MB. pthread_create reads the default when called.
+    // std::thread takes the pthread default stack, 32 KB on the Vita. Guest
+    // code runs on the guest threads' own stacks (EeScheduler's coroutines,
+    // round CO1); this one runs the dispatcher, the events and the start-up.
+    // pthread_create reads the default when called.
     extern unsigned int _pthread_stack_default_user;
     const unsigned int threadStackDefault = _pthread_stack_default_user;
-    _pthread_stack_default_user = 1024u * 1024u;
+    _pthread_stack_default_user = 256u * 1024u;
 #endif
 #if defined(__vita__)
     native_renderer::logCaptureStderr(); // round 34: stderr through the log ring (SOTC_LOG_STDERR)

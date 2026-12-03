@@ -78,7 +78,6 @@ namespace probe84
         const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
         ctx->pc = kWaterAround;
         sotc_decomp::recompiled(kWaterAround)(rdram, ctx, runtime);
-        runtime->checkTransfer();
         if (ctx->pc != ra || GPR_U32(ctx, 29) != sp)
             sotc_decomp::finishGuestCall(rdram, ctx, runtime, ra, sp);
     }

@@ -19,6 +19,10 @@
 #include "old_call.h"
 
 #include "runtime/native_renderer.h"
+#include "runtime/ps2_hang.h"
+#if defined(__vita__)
+#include <psp2/kernel/threadmgr.h>
+#endif
 
 #include <atomic>
 #include <cmath>
@@ -71,14 +75,15 @@ namespace particles
         bool s_cameraRead = false;
         struct Moment
         {
-            OldCall *keep = cur;
-            explicit Moment(OldCall &c)
+            OldCall *const keep = cur, *const mine;
+            explicit Moment(OldCall &c) : mine(&c)
             {
                 cur = &c;
                 s_cameraRead = false;
             }
             ~Moment()
             {
+                OldCall::ended(cur == mine, "particles");
                 cur = keep;
                 s_cameraRead = false;
             }
@@ -168,6 +173,7 @@ namespace particles
         void besideThread()
         {
             native_renderer::threads::place(native_renderer::threads::kOffload);
+            ps2_hang::iam(ps2_hang::kParticles); // round MG1
             ps2SetEeFloatingPointMode(); // the game thread's float mode
             for (;;)
             {
@@ -178,8 +184,10 @@ namespace particles
                 int expect = kPosted;
                 if (!s_beside.compare_exchange_strong(expect, kTaken, std::memory_order_acq_rel))
                     continue;
+                ps2_hang::mark(ps2_hang::kParticles, "moves particles");
                 s_besideJob();
                 s_beside.store(kDone, std::memory_order_release);
+                ps2_hang::mark(ps2_hang::kParticles, "waits for a job");
             }
         }
 
@@ -217,8 +225,18 @@ namespace particles
             if (s_beside.compare_exchange_strong(expect, kTaken, std::memory_order_acq_rel))
                 s_besideJob();
             else
-                while (s_beside.load(std::memory_order_acquire) != kDone)
-                    std::this_thread::yield();
+            {
+                // (round HW1's rule: std::this_thread::yield() is empty in the Vita's libstdc++; after 256 looks the wait sleeps)
+                ps2_hang::mark(ps2_hang::kGame, "waits for the particles' thread");
+                for (uint32_t look = 0; s_beside.load(std::memory_order_acquire) != kDone; ++look)
+                    if (look >= 256u)
+#if defined(__vita__)
+                        sceKernelDelayThread(50);
+#else
+                        std::this_thread::yield();
+#endif
+                ps2_hang::mark(ps2_hang::kGame, "a frame under way (the game's code, the hooks)");
+            }
             s_beside.store(kIdle, std::memory_order_release);
         }
         const Camera &camera()

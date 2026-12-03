@@ -280,7 +280,6 @@ namespace lift_d1
     LiftFn EnableCharacterObjMotionRootRotDynamics;
     LiftFn EndArrowWater;
     LiftFn EntryChildGroupManagerObj;
-    LiftFn EntryCollisionFinder;
     LiftFn EntryJudgeVolumeClassObjectGroup;
     LiftFn EntryObjectManagerCollisionGroup;
     LiftFn EntryPadHistory;

@@ -22,9 +22,13 @@ namespace sound_effects
         OldCall *cur = nullptr; // (an end callback may play: it nests)
         struct Moment
         {
-            OldCall *keep = cur;
-            explicit Moment(OldCall &c) { cur = &c; }
-            ~Moment() { cur = keep; }
+            OldCall *const keep = cur, *const mine;
+            explicit Moment(OldCall &c) : mine(&c) { cur = &c; }
+            ~Moment()
+            {
+                OldCall::ended(cur == mine, "sound effects");
+                cur = keep;
+            }
         };
         uint32_t s_placeAsked = 0; // the place of the play call in progress
         env::Ear s_ear;

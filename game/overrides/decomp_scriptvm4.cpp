@@ -26,12 +26,8 @@
 //     (+0x268 = +0x26c, +0x270 = +0x274, +0x278 = +0x27c, +0x264 = +0x260,
 //     +0x7d4 = +0x7d0) and the loop starts again (isysGetThisSubThread ...).
 //
-// Coroutine: scrRun (0x13e38a8) and scrRunM (0x13e38f0, 0x13e3900, 0x13e3a74)
-// end the frame and sleep: they go through callMaySleep (false: the
-// sub-thread slept, return at once) and the labels after them (0x13e38b0,
-// 0x13e38f8, 0x13e3908, 0x13e3a7c) are resume entries (SOTC_DECOMP_RESUME):
-// there the state is ctx's (sp = the frame, s0..s7, fp, f20 as the sleep
-// restored them). Everything is kept in ctx's registers exactly as the
+// scrRun (0x13e38a8) and scrRunM (0x13e38f0, 0x13e3900, 0x13e3a74) end the frame: they return a frame later (round CO1).
+// Everything is kept in ctx's registers exactly as the
 // original's (scratch ones included: v0 / v1 / a0 / a1 / at / f0..f7 and the
 // condition bit), so at each sleep the registers the sleep saves are the
 // original's. The other callees cannot sleep (sleepers.py) and go through
@@ -63,7 +59,6 @@ namespace x2 // round X2 (decomp_x2.cpp): the body as native C++ while SOTC_X2=1
 namespace decomp_scriptvm4
 {
     using sotc_decomp::callGuest;
-    using sotc_decomp::callMaySleep;
     using sotc_decomp::jalTarget;
 
     constexpr uint32_t kBody = 0x013E3840u;
@@ -90,7 +85,6 @@ namespace decomp_scriptvm4
         uint32_t sp = GPR_U32(ctx, 29);
         // A call that cannot sleep / can sleep from this frame (ra = the jal's + 8).
         auto call = [&](uint32_t target, uint32_t ra) { callGuest(rdram, ctx, runtime, target, ra, sp); };
-        auto sleepCall = [&](uint32_t target, uint32_t ra) { return callMaySleep(rdram, ctx, runtime, target, ra, sp); };
         // daddu $a0, $s0, $zero / $s1
         auto a0FromS0 = [&]() { SET_GPR_U64(ctx, 4, (uint64_t)GPR_U64(ctx, 16) + (uint64_t)GPR_U64(ctx, 0)); };
         auto a0FromS1 = [&]() { SET_GPR_U64(ctx, 4, (uint64_t)GPR_U64(ctx, 17) + (uint64_t)GPR_U64(ctx, 0)); };
@@ -131,18 +125,6 @@ namespace decomp_scriptvm4
                 call(target, site + 8u);
         };
 
-        switch (ctx->pc)
-        {
-        case kBody:
-            break;
-        case 0x013E38B0u: goto r8b0; // after scrRun
-        case 0x013E38F8u: goto r8f8; // after scrRunM (the gone-layout loop)
-        case 0x013E3908u: goto r908; // after scrRunM (the frame-step wait)
-        case 0x013E3A7Cu: goto ra7c; // after scrRunM (the AI frame)
-        default:
-            return fallback(kBody, rdram, ctx, runtime);
-        }
-
         // Prologue: the frame, the constants in s3..s7 / fp / f20.
         SET_GPR_S32(ctx, 29, (int32_t)ADD32(GPR_U32(ctx, 29), 4294967200u));
         sp = GPR_U32(ctx, 29);
@@ -172,8 +154,7 @@ namespace decomp_scriptvm4
         SET_GPR_U64(ctx, 17, (uint64_t)GPR_U64(ctx, 2) + (uint64_t)GPR_U64(ctx, 0));
         goto r8b0;
     c8a8: // no layout yet: end this frame
-        if (!sleepCall(kScrRun, 0x013E38B0u))
-            return;
+        call(kScrRun, 0x013E38B0u); // ends this frame
     r8b0: // SCRGetFirstObj(0x1465900) -> +0x24
         SET_GPR_S32(ctx, 4, (int32_t)ADD32(GPR_U32(ctx, 23), 22784));
         call(kSCRGetFirstObj, 0x013E38B8u);
@@ -201,16 +182,12 @@ namespace decomp_scriptvm4
         call(jalTarget(rdram, 0x013E38E8u), 0x013E38F0u);
     c8f0:
         SET_GPR_S32(ctx, 4, (int32_t)ADD32(GPR_U32(ctx, 0), 1));
-        if (!sleepCall(kScrRunM, 0x013E38F8u))
-            return;
-    r8f8:
+        call(kScrRunM, 0x013E38F8u); // ends this frame
         goto c8f0;
 
     c900: // wait a frame while the frame step is >= 1.0 or 0
         SET_GPR_S32(ctx, 4, (int32_t)ADD32(GPR_U32(ctx, 0), 1));
-        if (!sleepCall(kScrRunM, 0x013E3908u))
-            return;
-    r908:
+        call(kScrRunM, 0x013E3908u); // ends this frame
         lwc1(1, ADD32(GPR_U32(ctx, 19), 400));
     c90c:
         setCond(FPU_C_OLE_S(ctx->f[20], ctx->f[1]));
@@ -353,9 +330,8 @@ namespace decomp_scriptvm4
         thisSubThread(0x013E3A6Cu); // (its result unused)
         // End this frame.
         SET_GPR_S32(ctx, 4, (int32_t)ADD32(GPR_U32(ctx, 0), 1));
-        if (!sleepCall(kScrRunM, 0x013E3A7Cu))
-            return;
-    ra7c: // the timers advance by the frame step (s3 + 0x190); the previous state words
+        call(kScrRunM, 0x013E3A7Cu); // ends this frame
+        // the timers advance by the frame step (s3 + 0x190); the previous state words
         lwc1(1, ADD32(GPR_U32(ctx, 16), 656));
         lwc1(0, ADD32(GPR_U32(ctx, 19), 400));
         lwc1(2, ADD32(GPR_U32(ctx, 16), 664));
@@ -422,7 +398,3 @@ namespace decomp_scriptvm4
 }
 
 SOTC_DECOMP_COROUTINE(0x013E3840u, gamecore_sub_013E3840, decomp_scriptvm4::animalScript);
-SOTC_DECOMP_RESUME(0x013E38B0u, gamecore_sub_013E3840, r8b0, decomp_scriptvm4::animalScript);
-SOTC_DECOMP_RESUME(0x013E38F8u, gamecore_sub_013E3840, r8f8, decomp_scriptvm4::animalScript);
-SOTC_DECOMP_RESUME(0x013E3908u, gamecore_sub_013E3840, r908, decomp_scriptvm4::animalScript);
-SOTC_DECOMP_RESUME(0x013E3A7Cu, gamecore_sub_013E3840, ra7c, decomp_scriptvm4::animalScript);

@@ -99,8 +99,11 @@ extern "C" void ps2x_m1_pmu_tick(unsigned long long frame); // ps2_vita_runtime.
 #include <vector>
 #include "a9sweep.h"
 #include "s9rt.h"
+namespace decomp_subthread
+{
+    int report(char *out, size_t size); // round CO1: the script sub-threads' host stack (decomp_subthread.cpp)
+}
 #include "s11rt.h"
-#include "s17iop.h"
 // Round N5 (EeScheduler.cpp): n5sched's per-frame state and the [n5] log period (declared here, not in ee_scheduler.h,
 // so the recompiled code that includes the runtime headers is not rebuilt for them).
 extern uint32_t g_ps2xN5Sched;
@@ -3192,11 +3195,11 @@ namespace sotc_native
         constexpr size_t kTuningCount = sizeof(kTuningFlags) / sizeof(kTuningFlags[0]);
         static int tuningAt[kTuningCount];
         // The decomp rounds' subsystem switches (sotc_decomp.h's table).
-        static const char *const switchNames[sotc_decomp::kSwitchCount] = {"camcoll", "collprobe", "motion", "leaves", "hotlist", "hotlist44", "hotlist46", "hotlist47", "scriptvm", "isys", "hotlist48", "fastnative", "fastnative2", "fastnative3", "coll63", "tex64", "walk67", "pref69", "coll71", "seg80", "pose82", "walk83", "probe84", "join95", "draw95", "links97", "path97", "plan97", "walk101", "skin101", "leaf101", "obj101", "sw102", "solid103", "grp106", "ai106", "coll115", "glv117", "sym120", "heap120", "cloth122", "quat122", "keys122", "obj125", "scroll127", "geo126", "imm128", "pf134", "clip134", "key136", "euler136", "pf135", "sub139", "rnd139", "gc139", "sort140", "quad140", "pf141", "pfc141", "liftd1", "liftd2", "liftd3", "liftd4", "liftd5", "liftd6", "liftd7", "liftd8", "liftd9", "liftd10", "liftd11", "liftd12", "liftd13", "liftd14", "liftd15", "liftd16", "liftd17", "liftd18", "liftd20", "liftalt", "s2coll", "s3chara", "a9cmp", "s4disp", "a9sweep", "s6coll", "s9rt", "s10draw", "s11rt", "s17iop", "s21light", "n5sched", "n3direct", "r1sort", "n6nochk", "n4native", "dc1mot", "a1typed", "a2typed", "a3typed", "a4typed", "a5typed", "a6typed", "a7typed", "a8typed", "a9typed", "a10typed", "a11typed", "d1native", "w2"};
+        static const char *const switchNames[sotc_decomp::kSwitchCount] = {"camcoll", "collprobe", "motion", "leaves", "hotlist", "hotlist44", "hotlist46", "hotlist47", "scriptvm", "isys", "hotlist48", "fastnative", "fastnative2", "fastnative3", "coll63", "tex64", "walk67", "pref69", "coll71", "seg80", "pose82", "walk83", "probe84", "join95", "draw95", "links97", "path97", "plan97", "walk101", "skin101", "leaf101", "obj101", "sw102", "solid103", "grp106", "ai106", "coll115", "glv117", "sym120", "heap120", "cloth122", "quat122", "keys122", "obj125", "scroll127", "geo126", "imm128", "pf134", "clip134", "key136", "euler136", "pf135", "sub139", "rnd139", "gc139", "sort140", "quad140", "pf141", "pfc141", "liftd1", "liftd2", "liftd3", "liftd4", "liftd5", "liftd6", "liftd7", "liftd8", "liftd9", "liftd10", "liftd11", "liftd12", "liftd13", "liftd14", "liftd15", "liftd16", "liftd17", "liftd18", "liftd20", "liftalt", "s2coll", "s3chara", "a9cmp", "s4disp", "a9sweep", "s6coll", "s9rt", "s10draw", "s11rt", "s21light", "n5sched", "n3direct", "r1sort", "n6nochk", "n4native", "dc1mot", "a1typed", "a2typed", "a3typed", "a4typed", "a5typed", "a6typed", "a7typed", "a8typed", "a9typed", "a10typed", "a11typed", "d1native", "w2"};
         static int switchAt[sotc_decomp::kSwitchCount];
         static bool switchStart[sotc_decomp::kSwitchCount];
         static int layerAt[32];
-        static int xferAt = -1, sblurLazyAt = -1, dmaAsyncAt = -1, mdsLaneAt = -1, lazySnapAt = -1, sacAllAt = -1, laneHelpAt = -1, r74AllAt = -1, log76At = -1, r80AllAt = -1, r82AllAt = -1, r83AllAt = -1, r84AllAt = -1, r86AllAt = -1, r87AllAt = -1, newDirAt = -1, aud90vAt = -1, aud90cAt = -1, r90AllAt = -1, chunk90At = -1, flush90At = -1, r91AllAt = -1, r92AllAt = -1, r93AllAt = -1, r94AllAt = -1, r94OnAt = -1, r95AllAt = -1, r98AllAt = -1, keep99At = -1, r97AllAt = -1, sblur100At = -1, r100AllAt = -1, r101AllAt = -1, fmt102At = -1, r102AllAt = -1, r103AllAt = -1, char104At = -1, r104AllAt = -1, r106AllAt = -1, r120AllAt = -1, r117AllAt = -1;
+        static int sblurLazyAt = -1, dmaAsyncAt = -1, mdsLaneAt = -1, lazySnapAt = -1, sacAllAt = -1, laneHelpAt = -1, r74AllAt = -1, log76At = -1, r80AllAt = -1, r82AllAt = -1, r83AllAt = -1, r84AllAt = -1, r86AllAt = -1, r87AllAt = -1, newDirAt = -1, aud90vAt = -1, aud90cAt = -1, r90AllAt = -1, chunk90At = -1, flush90At = -1, r91AllAt = -1, r92AllAt = -1, r93AllAt = -1, r94AllAt = -1, r94OnAt = -1, r95AllAt = -1, r98AllAt = -1, keep99At = -1, r97AllAt = -1, sblur100At = -1, r100AllAt = -1, r101AllAt = -1, fmt102At = -1, r102AllAt = -1, r103AllAt = -1, char104At = -1, r104AllAt = -1, r106AllAt = -1, r120AllAt = -1, r117AllAt = -1;
         static int r119AllAt = -1; // round 119
         static int r122AllAt = -1; // round 122
         static int r125AllAt = -1; // round 125
@@ -3229,7 +3232,6 @@ namespace sotc_native
             }
             for (uint32_t layer = 0; layer < 32u; ++layer) // L<n>: display list layer n hidden
                 layerAt[layer] = indexOf("L" + std::to_string(layer));
-            xferAt = indexOf("xferreturn");
             sblurLazyAt = indexOf("sblurlazy");
             dmaAsyncAt = indexOf("dmaasync");
             mdsLaneAt = indexOf("mdslane");
@@ -3433,12 +3435,6 @@ namespace sotc_native
                 stat139::g_rpc139.set(off ? false : rpcStart);
             if (off || sem139At < 0)
                 stat139::g_sem139.set(off ? false : semStart);
-        }
-        // Round 52: the thread switch by returning (PS2X_XFER_RETURN).
-        if (g_runtimeForLog && xferAt >= 0)
-        {
-            static const bool xferStart = g_runtimeForLog->eeScheduler().xferReturn();
-            g_runtimeForLog->eeScheduler().setXferReturn(isOffAt(xferAt) ? false : xferStart);
         }
         if (sblurLazyAt >= 0) // round 59
             g_sblurLazyJoin = !isOffAt(sblurLazyAt);
@@ -3752,6 +3748,18 @@ namespace sotc_native
         applied = want;
         at = g_frame;
     }
+    // Round CO1 (SOTC_CO1_LOG=<frames>, a debug line): the guest threads' host stacks (the deepest use of each) and the scheduler's counts.
+    void coLog()
+    {
+        static const uint64_t every = [] { const char *e = ps2_diag::env("SOTC_CO1_LOG"); return e ? std::strtoull(e, nullptr, 0) : 0ull; }();
+        if (!every || !g_runtimeForLog || g_frame % every != 0u)
+            return;
+        char line[1400];
+        int n = g_runtimeForLog->eeScheduler().coReport(line, sizeof(line));
+        decomp_subthread::report(line + n, sizeof(line) - static_cast<size_t>(n));
+        std::fprintf(stderr, "%s\n", line);
+    }
+
     void endFrame()
     {
         if (g_frame == 0)
@@ -3773,8 +3781,10 @@ namespace sotc_native
         abSwitches();
         // Round S11 (s11rt kIop): the IOP's batch for the next frame, in the state abSwitches() just chose for it.
         g_ps2xIopBatchEeCycles = s11rt::on(s11rt::kIop) ? s11rt::g_iopBatch : 2048u;
-        // Round S17 (s17iop): the dispatch nested at the checkpoint for the next frame, likewise.
-        s17iop::apply(g_runtimeForLog ? g_runtimeForLog->eeScheduler().currentThreadId() : 0);
+        // Round CO1: the game thread (the frame release asks for the threads below it: sotc_overrides.cpp, h1turn).
+        if (g_runtimeForLog)
+            g_runtimeForLog->eeScheduler().setGameThread(g_runtimeForLog->eeScheduler().currentThreadId());
+        coLog();
         // Round N5 (n5sched): the EE kernel's equal-priority rule for the next frame, likewise. Round N5b: only once
         // GAMECORE runs: the boot before it keeps the time slice, since the order of its heap allocations (which the
         // slice's turns between the loader t6 and the main thread, both priority 45, decide) places the XFF modules,
@@ -3918,8 +3928,6 @@ namespace sotc_native
                          (unsigned long long)st.gateHits[1], st.gateHits[1] ? (double)st.overSum[1] / (double)st.gateHits[1] : 0.0, st.overMax[1],
                          (unsigned long long)st.unwound);
         }
-        if (s17iop::g_log && g_frame % s17iop::g_log == 0u)
-            s17iop::logLine(g_frame);
         if (s11rt::g_log && g_frame % s11rt::g_log == 0u)
         {
             static EeS11Stats last{};
@@ -4114,8 +4122,6 @@ namespace sotc_native
     void getCameraContextHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         g_getCameraContext(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         s4NoteCamera(GPR_U32(ctx, 2)); // round A10: the note's core, shared with the typed path (typed_a10_note.h)
     }
     // Round A10: the hook holds the slot over iosgluGetCameraContext's native (what the typed function was made from), so a typed
@@ -6920,8 +6926,6 @@ namespace sotc_native
         g_popLayer(rdram, ctx, runtime);
         if (mirror && word(kLayerDepth) != depth0 && !g_layers.empty())
             g_layers.pop_back();
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         if (shadow && (ra == kShadowPopRigid || native_renderer::tuning().bodyShadows))
         {
             syncFrame(rdram);
@@ -7023,8 +7027,6 @@ namespace sotc_native
         g_popLayer(rdram, ctx, runtime);
         if (word(kLayerDepth) != depth0 && !g_layers.empty())
             g_layers.pop_back();
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         if (shadow && (ra == kShadowPopRigid || native_renderer::tuning().bodyShadows))
         {
             syncFrame(rdram);
@@ -7056,8 +7058,6 @@ namespace sotc_native
         const uint32_t header = g_requested;
         const uint32_t layer = g_layers.empty() ? 2u : g_layers.back();
         g_meshDisp(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         HookTimer hookTimer;
         if (!g_cameraContext || g_ram[(object + 8u) & 0x1FFFFFFu] != '#')
             return;
@@ -7961,8 +7961,6 @@ namespace sotc_native
         const uint32_t a = GPR_U32(ctx, 4), count = GPR_U32(ctx, 5);
         const uint32_t header = g_requested, layer = g_layers.empty() ? 18u : g_layers.back();
         g_ptclVtx(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         ptclVtxTake(a, count, header, layer);
     }
 
@@ -11093,7 +11091,7 @@ namespace sotc_native
         // The lists are built while the GS draws (the emulated picture shown).
         const bool ps2Lists = !GS::skipRaster();
         if (ps2Lists)
-            { SOTC_PROF_SCOPE(kHookPs2List); g_modelDisp(rdram, ctx, runtime); runtime->checkTransfer(); } // the emulated drawing goes on as before
+            { SOTC_PROF_SCOPE(kHookPs2List); g_modelDisp(rdram, ctx, runtime); } // the emulated drawing goes on as before
         else
         {
             // iosgluGetCameraContext -> get_cur_camera_context, as modelDisp asks.
@@ -12805,8 +12803,6 @@ void installSotcNativeLate(PS2Runtime &runtime)
     s4disp::install(runtime);            // round S4: the screen passes' host-only variants (SOTC_S4DISP)
     s9rt::init();                        // round S9: the runtime costs' parts, check and log (SOTC_S9RT_*)
     s11rt::init(runtime);                // round S11: the PS2 machinery's parts and log (SOTC_S11RT_*)
-    s17iop::init();                      // round S17: the dispatch nested at the checkpoint (SOTC_S17IOP_*)
-    s17iop::apply(0);
     {
         // Round N5: n5sched (round N5b: on unless SOTC_N5SCHED=0; it takes effect once GAMECORE runs); SOTC_N5_LOG=<frames>.
         const char *e = std::getenv("SOTC_N5SCHED");

@@ -30,6 +30,7 @@ namespace ps2_hang
         kMain,
         kAudio,
         kDisplay, // vitaGL's display callback (the display queue's thread)
+        kParticles, // round PS1's thread beside the game's
         kWhos
     };
 #if defined(__vita__)
