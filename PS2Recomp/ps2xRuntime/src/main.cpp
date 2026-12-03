@@ -1,6 +1,7 @@
 #include <memory>
 #include "ps2_runtime.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hang.h"
 #include "games_database.h"
 #if defined(PS2X_ENABLE_DEBUG_UI) && !defined(PLATFORM_VITA)
 #include "ps2_debug_panel.h"
@@ -202,6 +203,9 @@ int main(int argc, char *argv[])
 
         // On the heap: the runtime is too large for small main-thread stacks (Vita).
         ps2_stats::bootMark("main");
+#if defined(__vita__)
+        ps2_hang::start(); // round HW1: the hang watchdog
+#endif
         std::cout << "[main] creating runtime (" << sizeof(PS2Runtime) << " bytes)" << std::endl;
         auto runtimeOwner = std::make_unique<PS2Runtime>();
         PS2Runtime &runtime = *runtimeOwner;

@@ -25,6 +25,7 @@
 #include "runtime/ee_scheduler.h"
 #include "ThreadNaming.h"
 #include "runtime/ps2_thread_load.h"
+#include "runtime/ps2_hang.h"
 #include "Kernel/Stubs/Audio.h"
 #include "Kernel/Stubs/GS.h"
 #include "Kernel/Stubs/MPEG.h"
@@ -1018,6 +1019,7 @@ namespace
             told = true;
             // Round 33: off the game thread's core (SOTC_THREADS=1).
             native_renderer::threads::place(native_renderer::threads::kAudio);
+            ps2_hang::iam(ps2_hang::kAudio); // round HW1
             SceKernelThreadInfo info{};
             info.size = sizeof(info);
             if (sceKernelGetThreadInfo(sceKernelGetThreadId(), &info) >= 0)
@@ -1025,6 +1027,7 @@ namespace
                              info.currentPriority, info.initPriority, static_cast<unsigned>(info.currentCpuAffinityMask), frames);
         }
 #endif
+        ps2_hang::mark(ps2_hang::kAudio, "in the sound callback");
         auto *out = static_cast<int16_t *>(buffer);
         size_t produced = 0;
         if (ps2x::iop::IopSubsystem *iop = g_spu2AudioSource.load(std::memory_order_acquire))
@@ -1040,6 +1043,7 @@ namespace
         if (volume < 10)
             for (size_t i = 0; i < produced * 2u; ++i)
                 out[i] = static_cast<int16_t>(out[i] * volume / 10);
+        ps2_hang::mark(ps2_hang::kAudio, "out of the sound callback (SDL's loop)");
     }
 }
 
@@ -3131,6 +3135,22 @@ void PS2Runtime::HandleIntegerOverflow(R5900Context *ctx)
     raiseCop0Exception(ctx, EXCEPTION_INTEGER_OVERFLOW);
 }
 
+#if defined(__vita__)
+// Round HW1: the guest thread running now, for the hang report (plain reads; 0: none).
+static std::atomic<const EeScheduler *> g_hangScheduler{nullptr};
+extern "C" int ps2x_hang_guest(uint32_t *pc, uint32_t *ra, uint32_t *sp)
+{
+    const EeScheduler *s = g_hangScheduler.load(std::memory_order_acquire);
+    const R5900Context *c = s ? s->profileContext() : nullptr;
+    if (!c)
+        return 0;
+    *pc = c->pc;
+    *ra = static_cast<uint32_t>(_mm_extract_epi32(c->r[31], 0));
+    *sp = static_cast<uint32_t>(_mm_extract_epi32(c->r[29], 0));
+    return 1;
+}
+#endif
+
 void PS2Runtime::run()
 {
     m_stopRequested.store(false, std::memory_order_relaxed);
@@ -3322,6 +3342,7 @@ void PS2Runtime::run()
         ps2_load::setThreadSlot(ps2_load::kGame);
 #if defined(__vita__)
         ps2_load::gameThreadUid.store(sceKernelGetThreadId(), std::memory_order_relaxed); // round 129's sampler
+        ps2_hang::iam(ps2_hang::kGame); // round HW1
 #endif
         // Guest float code runs like the EE: round toward zero, no denormals.
         ps2SetEeFloatingPointMode();
@@ -3357,6 +3378,11 @@ void PS2Runtime::run()
     uint64_t tick = 0;
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
     native_renderer::threads::place(native_renderer::threads::kMain); // off the game thread's core (SOTC_THREADS=1)
+    {
+        std::recursive_mutex &ps2xVitaGlMutex();
+        ps2_hang::noteMutex("GL", &ps2xVitaGlMutex()); // round HW1
+    }
+    g_hangScheduler.store(m_eeScheduler.get(), std::memory_order_release);
 #endif
     while (!isStopRequested() && !gameThreadFinished.load(std::memory_order_acquire))
     {
@@ -3561,6 +3587,7 @@ void PS2Runtime::run()
         if (statsEnabled && GetTime() >= nextStats)
         {
             nextStats += 5.0;
+            ps2_hang::mark(ps2_hang::kMain, "prints [stats]");
             {
                 // Busy share of each emulation thread over the window (wall time
                 // minus the time spent at its waits).
@@ -3950,9 +3977,13 @@ void PS2Runtime::run()
         // (it holds the one GL through every vsync and starves the GS).
         const double gsPresent = lastGsPresent.load(std::memory_order_relaxed);
         if (gsPresent < 0.0 || GetTime() - gsPresent > 3.0)
+        {
+            ps2_hang::mark(ps2_hang::kMain, "draws the window itself (no picture for 3 s): waits for the GL lock / the swap");
             drawHostFrame(g_directFrame.id ? g_directFrame : frameTex, presentWidth, presentHeight);
+        }
         else
         {
+            ps2_hang::mark(ps2_hang::kMain, "its loop (a look every 4 ms)");
             PollInputEvents();
             std::this_thread::sleep_for(std::chrono::milliseconds(4));
         }

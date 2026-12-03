@@ -1,6 +1,7 @@
 #include "ThreadNaming.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/ps2_thread_load.h"
+#include "runtime/ps2_hang.h"
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_stats.h"
 #include <cstdlib>
@@ -3753,6 +3754,7 @@ void PS2Memory::vif1AsyncLoop()
 {
     ThreadNaming::SetCurrentThreadName("DMA");
     native_renderer::threads::place(native_renderer::threads::kDma);
+    ps2_hang::iam(ps2_hang::kDma); // round HW1
     Vif1Async &a = *m_vif1A;
     std::unique_lock<std::mutex> lock(a.m);
     while (true)
@@ -3762,6 +3764,7 @@ void PS2Memory::vif1AsyncLoop()
         if (a.stop)
             return;
         lock.unlock();
+        ps2_hang::mark(ps2_hang::kDma, "walks a display list");
         const uint64_t t0 = ps2_stats::nowUs();
         Vif1Async::Result &r = a.res;
         {

@@ -40,6 +40,7 @@
 #include "runtime/ps2_fast_paths.h"
 #include "ps2x/iop/audio_stats.h"
 #include "runtime/ps2_thread_load.h"
+#include "runtime/ps2_hang.h"
 #include "runtime/ee_scheduler.h"
 #include "sotc_prof.h"
 #include "sotc_decomp.h"
@@ -4144,6 +4145,7 @@ namespace sotc_native
         z4Scene.token = 0u;
         {
             const sotc_p2::Scope z4b(z4sync::id(z4sync::bHandover));
+            ps2_hang::mark(ps2_hang::kGame, "hands the frame to the render thread");
             native_renderer::endFrame(static_cast<uint32_t>(512.0f * scale + 0.5f), static_cast<uint32_t>(448.0f * scale + 0.5f));
         }
         // SOTC_NATIVE=2: both drawn, the emulated picture shown unless F9
@@ -4368,6 +4370,7 @@ namespace sotc_native
         {
             ThreadNaming::SetCurrentThreadName("framelog");
             native_renderer::threads::place(native_renderer::threads::kLog);
+            ps2_hang::iam(ps2_hang::kFrameLog); // round HW1
             unsigned long long sampled = 0; // round 130: the frame the threads' run clocks were last read at
             native_renderer::threads::Snapshot perFrame;
             for (;;)
@@ -5313,6 +5316,7 @@ namespace sotc_native
         kJob2D,
         kJobKick // round 34: skinAtKick on the kick's palettes (SOTC_KICK_DEFER)
     };
+    const char *const kJobHangNames[6] = {"in a model job", "in a mesh job", "in a shadow job", "in a particle job", "in a 2D job", "in a kick job"}; // round HW1
     struct HookJob
     {
         uint8_t kind = kJobModel;
@@ -5402,12 +5406,15 @@ namespace sotc_native
             // thread's and the builds' priority (SOTC_THREADS,
             // SOTC_HOOK_WORKER_PRIO; [threads] line).
             native_renderer::threads::place(native_renderer::threads::kWorker);
+            ps2_hang::iam(ps2_hang::kHook); // round HW1
+            ps2_hang::noteMutex("hook jobs", &g_mutex);
             std::fprintf(stderr, "[hookjob] worker thread running\n");
             uint32_t tail = g_tail.load(std::memory_order_relaxed);
             for (;;)
             {
                 if (tail == g_head.load(std::memory_order_acquire))
                 {
+                    ps2_hang::mark(ps2_hang::kHook, "waits for a job");
                     // A few hundred looks before sleeping: the display walk
                     // hands a job over every few tens of microseconds.
                     bool more = false;
@@ -5447,7 +5454,10 @@ namespace sotc_native
                 // Round DT1: a model job the DT1 worker makes from its hook's record: that record made first (or made
                 // here when the DT1 worker is not inside one: dt1::waitDone runs the records up to it itself).
                 if (job.kind == kJobModel && job.model.dt1)
+                {
+                    ps2_hang::mark(ps2_hang::kHook, "a model job: its DT1 record first");
                     dt1::waitDone(job.model.dt1Seq);
+                }
                 // SOTC_HOOK_WORKER_DELAY_US=<us> (testing, round 32): each job
                 // that long later: the game thread's draws while jobs are
                 // still pending, as a slow worker (the console's) would have them.
@@ -5479,6 +5489,7 @@ namespace sotc_native
                 // Round P4: the job sees the garbage moves as they were at its hand-over.
                 sotc_decomp::t_moveViewSerial = job.moveSerial;
                 sotc_decomp::t_moveViewCount = job.moveCount;
+                ps2_hang::mark(ps2_hang::kHook, kJobHangNames[job.kind < 6u ? job.kind : 0u]);
                 runJob(job);
                 if (start)
                     g_jobUs += native_renderer::nowUs() - start;
@@ -5873,6 +5884,7 @@ namespace sotc_native
                 }
             } syncDone{sync, lap};
             z4Head.close();
+            ps2_hang::mark(ps2_hang::kGame, "frame's end: joins the jobs"); // round HW1
             {
                 const sotc_p2::Scope z4b(z4sync::id(z4sync::bJoin));
                 hookJoin(hookjobs::k_frame); // the frame's model jobs (round 23)
@@ -6023,6 +6035,8 @@ namespace sotc_native
             if (HookStats &hs = hookStats(); hs.on)
                 hs.headers.clear(), hs.surfaceSet.clear(), hs.textureSet.clear(); // distinct per frame: summed below as sizes
             g_frame = frame;
+            ps2_hang::mark(ps2_hang::kGame, "a frame under way (the game's code, the hooks)"); // round HW1
+            ps2_hang::test(ps2_hang::kGame);
             if (__builtin_expect(ps2_resume::testArmed(), 0)) // round V2: SOTC_TEST_SUSPEND
                 ps2_resume::testTick(frame);
             {
@@ -10127,6 +10141,7 @@ namespace sotc_native
         void loop()
         {
             native_renderer::threads::place(native_renderer::threads::kLane);
+            ps2_hang::iam(ps2_hang::kLane); // round HW1
             ThreadNaming::SetCurrentThreadName("mdslane");
             static const uint32_t delayUs = std::getenv("SOTC_MDS_LANE_DELAY_US") ? static_cast<uint32_t>(std::atoi(std::getenv("SOTC_MDS_LANE_DELAY_US"))) : 0u;
             for (;;)
@@ -10768,6 +10783,7 @@ namespace sotc_native
             }
 #endif
             ThreadNaming::SetCurrentThreadName("dt1");
+            ps2_hang::iam(ps2_hang::kDt1); // round HW1
             ::sotc_prof::t_offGameThread = true;
             uint32_t idle = 0; // polls in a row without a record (SOTC_DT1_WAKE=0)
             for (;;)
@@ -10805,10 +10821,12 @@ namespace sotc_native
                 }
                 idle = 0;
                 uint64_t made = 0;
+                ps2_hang::mark(ps2_hang::kDt1, "makes records");
                 if (runTo(pushed, &made))
                     g_workerMade.fetch_add(made, std::memory_order_relaxed);
                 else
                     giveWay();
+                ps2_hang::mark(ps2_hang::kDt1, "looks for records");
             }
         }
         void start()

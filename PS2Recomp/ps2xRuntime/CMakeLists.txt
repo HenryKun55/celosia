@@ -1104,8 +1104,14 @@ if(PS2X_IS_VITA)
         target_link_options(ps2EntryRunner PRIVATE
             "-Wl,--wrap=sceKernelGetProcessTimeWide,--wrap=sceKernelGetProcessTimeLow,--wrap=getenv,--wrap=sceKernelGetThreadInfo,--wrap=vsnprintf,--wrap=snprintf,--wrap=fprintf,--wrap=sceKernelSignalSema,--wrap=sceKernelLibcGettimeofday,--wrap=memcpy,--wrap=memmove,--wrap=memset,--wrap=malloc,--wrap=free")
     endif()
-    target_sources(ps2EntryRunner PRIVATE src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp) # P2: the PMU sampler's game side
-    set_source_files_properties(src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp PROPERTIES
+    # Round HW1: the hang watchdog (runtime/ps2_hang.h): the storage and GPU calls that can wait, the threads and the light mutexes
+    # made by any code linked in (newlib, SDL, vitaGL too) go past it.
+    target_link_options(ps2EntryRunner PRIVATE
+        "-Wl,--wrap=sceIoOpen,--wrap=sceIoClose,--wrap=sceIoRead,--wrap=sceIoWrite,--wrap=sceIoPread,--wrap=sceIoPwrite,--wrap=sceIoGetstat,--wrap=sceIoDopen,--wrap=sceIoMkdir,--wrap=sceIoRemove,--wrap=sceIoSyncByFd"
+        "-Wl,--wrap=sceGxmFinish,--wrap=sceGxmNotificationWait,--wrap=sceGxmDisplayQueueAddEntry,--wrap=sceGxmDisplayQueueFinish,--wrap=sceGxmCreateRenderTarget,--wrap=sceGxmDestroyRenderTarget,--wrap=sceGxmEndScene"
+        "-Wl,--wrap=sceKernelCreateThread,--wrap=sceKernelCreateLwMutex,--wrap=sceKernelDeleteLwMutex")
+    target_sources(ps2EntryRunner PRIVATE src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp src/lib/ps2_vita_hang.cpp) # P2: the PMU sampler's game side
+    set_source_files_properties(src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp src/lib/ps2_vita_hang.cpp PROPERTIES
         SKIP_UNITY_BUILD_INCLUSION TRUE
         COMPILE_OPTIONS "-fno-lto"
     )

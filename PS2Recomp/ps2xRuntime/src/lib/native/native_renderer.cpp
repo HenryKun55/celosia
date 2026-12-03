@@ -31,6 +31,7 @@
 #include <unistd.h>
 #endif
 #include "runtime/ps2_resume.h"
+#include "runtime/ps2_hang.h"
 #include <thread>
 #include <unordered_set>
 #if defined(__vita__)
@@ -1904,16 +1905,28 @@ namespace native_renderer
             {
                 ThreadNaming::SetCurrentThreadName("LogWriter");
                 threads::place(threads::kLog);
+                ps2_hang::iam(ps2_hang::kLog); // round HW1
                 for (;;)
                 {
+                    ps2_hang::mark(ps2_hang::kLog, "sleeps 50 ms");
                     std::this_thread::sleep_for(std::chrono::milliseconds(50));
+                    ps2_hang::mark(ps2_hang::kLog, "writes the ring to err.txt");
                     write();
                 }
             }
         };
         LogRing &logRing()
         {
-            static LogRing *r = new LogRing; // never destroyed (the writer runs to the end)
+            static LogRing *r = []
+            {
+                LogRing *ring = new LogRing; // never destroyed (the writer runs to the end)
+#if defined(__vita__)
+                ps2_hang::noteMutex("log ring", &ring->mutex); // round HW1
+                ps2_hang::noteMutex("log out", &ring->outMutex);
+                ps2_hang::noteLogRing([] { return ps2_hang::LogView{logRing().data.data(), logRing().used, logRing().dropped}; });
+#endif
+                return ring;
+            }();
             return *r;
         }
         bool logAsync()
@@ -2300,9 +2313,12 @@ namespace native_renderer
             ThreadNaming::SetCurrentThreadName("BuildWorker");
             // Off core 0 (the game thread's); the render thread has core 2.
             threads::place(threads::kBuild);
+            ps2_hang::iam(ps2_hang::kBuild); // round HW1
+            ps2_hang::noteMutex("builds", &mutex);
             for (;;)
             {
                 Job job;
+                ps2_hang::mark(ps2_hang::kBuild, "waits for a build");
                 {
                     std::unique_lock<std::mutex> lock(mutex);
                     while (todo.empty())
@@ -2332,6 +2348,7 @@ namespace native_renderer
                     job = std::move(todo.front());
                     todo.pop_front();
                 }
+                ps2_hang::mark(ps2_hang::kBuild, "in a build");
                 if (job.w)
                     job.w->work();
                 std::lock_guard<std::mutex> lock(mutex);

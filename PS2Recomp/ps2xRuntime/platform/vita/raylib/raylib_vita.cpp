@@ -30,6 +30,7 @@
 #include <chrono>
 
 #include "../../../include/runtime/ps2_resume.h"
+#include "../../../include/runtime/ps2_hang.h"
 
 // Round 107: how long each picture stayed on screen, in display refreshes.
 // vitaGL's display queue calls this as it hands a picture to the display
@@ -332,6 +333,15 @@ namespace pace110
     void show(void *)
     {
         g_shown.fetch_add(1u, std::memory_order_relaxed);
+        {
+            static bool told = false; // (the display queue's thread alone runs this)
+            if (!told)
+            {
+                told = true;
+                ps2_hang::iam(ps2_hang::kDisplay); // round HW1
+            }
+            ps2_hang::mark(ps2_hang::kDisplay, "holds a picture for its refresh");
+        }
         const int calmNeed = g_calmNeed;
         State &st = g_st;
         // Round V2: after a resume the chain starts again (its slots and the release times are from before).
@@ -457,6 +467,7 @@ namespace pace110
                 ++waited;
             }
         }
+        ps2_hang::mark(ps2_hang::kDisplay, "gave a picture to the display");
         const uint64_t S = vc64() + 1u; // shown from the next refresh
         late = pace && S > nominal;
         // A hitch (the same rule on and off: the release gap or the time on screen 12+ refreshes).
@@ -583,6 +594,14 @@ namespace pace110
 extern "C" int ps2x_vita_display_pending(void)
 {
     return static_cast<int>(g_swaps.load(std::memory_order_relaxed) - g_shown.load(std::memory_order_relaxed));
+}
+// Round HW1, the hang report: swaps, pictures the display callback took, the render thread in the swap, the game waiting for it.
+extern "C" void ps2x_vita_hang_display(uint32_t *out, int max)
+{
+    const uint32_t v[4] = {g_swaps.load(std::memory_order_relaxed), g_shown.load(std::memory_order_relaxed),
+                           static_cast<uint32_t>(pace110::g_inSwap.load(std::memory_order_relaxed)), static_cast<uint32_t>(pace110::g_gameWaits.load(std::memory_order_relaxed))};
+    for (int i = 0; i < max && i < 4; ++i)
+        out[i] = v[i];
 }
 extern "C" unsigned int ps2x_vita_vcount(void) { return static_cast<unsigned int>(sceDisplayGetVcount()); }
 // Round 110: a frame release (sotc_overrides.cpp cap20): its time, and the

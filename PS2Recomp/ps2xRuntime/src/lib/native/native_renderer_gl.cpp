@@ -18,6 +18,7 @@
 #include "runtime/native_tuning.h"
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_thread_load.h"
+#include "runtime/ps2_hang.h"
 
 #if defined(__APPLE__) || (defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
 
@@ -9853,6 +9854,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             ThreadNaming::SetCurrentThreadName("RenderThread");
             // Core 2 on the Vita (native_renderer::threads).
             native_renderer::threads::place(native_renderer::threads::kRender);
+            ps2_hang::iam(ps2_hang::kRender); // round HW1
+            ps2_hang::noteMutex("hand-over", &m_mutex);
+            ps2_hang::mark(ps2_hang::kRender, "builds the renderer");
 #if defined(__vita__)
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
@@ -9872,6 +9876,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return;
             for (;;)
             {
+                ps2_hang::mark(ps2_hang::kRender, "waits for a frame");
                 std::unique_lock<std::mutex> lock(m_mutex);
                 while (!m_queued && m_side.empty())
                 {
@@ -9915,7 +9920,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     m_busy = true;
                     lock.unlock();
                     {
+                        ps2_hang::mark(ps2_hang::kRender, "uploads (flushed): waits for the GL lock");
                         Lock gl;
+                        ps2_hang::mark(ps2_hang::kRender, "uploads (flushed)");
                         r->applyUploadList(m_sideApplying);
                     }
                     lock.lock();
@@ -9935,7 +9942,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 lock.unlock();
                 {
                     const uint64_t lockStart = native_renderer::nowUs();
+                    ps2_hang::mark(ps2_hang::kRender, "waits for the GL lock");
                     Lock gl;
+                    ps2_hang::mark(ps2_hang::kRender, "uploads");
+                    ps2_hang::test(ps2_hang::kRender);
                     const uint64_t start = native_renderer::nowUs(), present = r->stats.presentUs;
                     r->stats.lockUs += start - lockStart;
                     ++r->arenaFrame;
@@ -9947,8 +9957,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     r->buildMembers();
                     // Round 86: the present after the data is given back (below).
                     r->deferPresent = native_renderer::tuning().glPresent86 && native_renderer::tuning().renderThread;
+                    ps2_hang::mark(ps2_hang::kRender, "draws");
                     if (!r->hold) // held: the last picture stays on screen
                         r->render(width, height);
+                    ps2_hang::mark(ps2_hang::kRender, "drew; lets old objects go");
                     const uint64_t drawn = native_renderer::nowUs();
                     r->stats.drawUs += (drawn - uploaded) - (r->stats.presentUs - present);
                     if (r->spike.on)
@@ -9988,7 +10000,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         m_presenting = true;
                         m_idle.notify_all();
                         lock.unlock();
+                        ps2_hang::mark(ps2_hang::kRender, "presents (the window's scene, vglSwapBuffers)");
                         const uint64_t took = r->presentNow();
+                        ps2_hang::mark(ps2_hang::kRender, "presented");
                         lock.lock();
                         r->stats.presentUs += took;
                         ++m_w143.presents; // round 143
