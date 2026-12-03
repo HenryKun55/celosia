@@ -2083,6 +2083,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #endif
         IdMap<Mesh> meshes;
         IdMap<Texture> textures;
+        struct Upload
+        {
+            enum Kind : uint8_t
+            {
+                MeshKind,
+                SkinnedKind,
+                TextureKind
+            } kind = MeshKind;
+            uint64_t id = 0;
+            uint32_t count = 0, width = 0, height = 0, levels = 1;
+            std::vector<uint8_t> bytes; // vertices, or the texture's levels
+            std::vector<uint32_t> indices;
+        };
         // ---- Round WV1: the world's shapes ------------------------------------------------------------------------------
         // Models' geometry as their files arrive (native_renderer::uploadShapes): a package a vertex buffer and a list of 16-bit
         // indices of its own, until its last piece's model leaves (dropShapes). Never evicted by age, budget or pressure: the
@@ -2110,6 +2123,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         std::vector<native_renderer::ShapePackage> shapesNew; // handed over with the frame
         std::vector<uint64_t> shapesGone;                     // pieces whose model left
         std::vector<uint64_t> texturesGone;                   // textures whose file left
+        std::vector<Upload> texturesNew;                      // kept textures handed over with the frame
+        std::deque<Upload> texturesIn;                        // not on the GPU yet, oldest first
+        uint64_t texturesInBytes = 0;
+        static constexpr uint64_t kTexturesInMax = 8u << 20;
+        // The age of the picture: from one shown to the next DIFFERENT one shown (what the player sees standing still).
+        uint64_t pictureShownUs = 0, pictureHash = 0, pictures = 0, pictureLongest = 0, pictureOver[3] = {};
+        void pictureShown();
         uint64_t shapeBytes = 0;
         GLuint shapeJoin[3] = {};
         uint8_t *shapeJoinMap[3] = {};
@@ -2484,19 +2504,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Uploads and per-frame meshes of the frame being drawn, made by the
         // game thread (GlBackend) and applied by the render thread before it
         // draws (only that thread makes GL calls).
-        struct Upload
-        {
-            enum Kind : uint8_t
-            {
-                MeshKind,
-                SkinnedKind,
-                TextureKind
-            } kind = MeshKind;
-            uint64_t id = 0;
-            uint32_t count = 0, width = 0, height = 0, levels = 1;
-            std::vector<uint8_t> bytes; // vertices, or the texture's levels
-            std::vector<uint32_t> indices;
-        };
         struct FrameMesh // a per-frame mesh: a range of this frame's arena
         {
             uint64_t id;
@@ -2520,8 +2527,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             uint64_t lockUs = 0, uploadUs = 0, drawUs = 0, sweepUs = 0; // round 36: renderUs by part
             uint64_t planUs = 0, passUs = 0, callUs = 0, calls = 0; // round 74: drawUs by part (SOTC_GL_PHASE_LOG=1)
             // Round WV1 (native_renderer::FrameCounters::shape*).
-            uint32_t shapePackages = 0, shapeLate = 0, shapeDraws = 0, shapeMissing = 0, shapeJoinIndices = 0, shapeJoinFull = 0;
-            uint64_t shapeBytes = 0, shapeUs = 0, shapeLateUs = 0, shapeTriangles = 0;
+            uint32_t shapePackages = 0, shapeLate = 0, shapeDraws = 0, textureLate = 0, shapeJoinIndices = 0, shapeJoinFull = 0, keptTextures = 0;
+            uint64_t shapeBytes = 0, shapeUs = 0, shapeTriangles = 0, keptTextureBytes = 0, pictureAgeUs = 0;
             uint32_t targets = 0;
             uint32_t scenes = 0, depthKB = 0; // round 73: GPU scenes begun, depth / stencil KB loaded + stored (the Vita)
             uint32_t vertices = 0;            // round 73: vertices (indices) sent by the frame's 3D draws
@@ -2604,7 +2611,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         native_renderer::Bloom bloom;
         native_renderer::GlowComposite glow;
         native_renderer::DepthOfField dof;
-        bool hold = false; // holdFrame: uploads only, not drawn or shown
         uint32_t stageOrder = ~0u; // SOTC_BLOOM_DUMP's per-layer pictures
 
         std::mutex outputMutex;
@@ -4754,7 +4760,21 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             meshes.erase(id);
         }
         shapesGone.clear();
+        for (Upload &u : texturesNew)
+        {
+            texturesInBytes += u.bytes.size();
+            texturesIn.push_back(std::move(u));
+        }
+        texturesNew.clear();
         for (const uint64_t key : texturesGone)
+        {
+            for (size_t i = 0; i < texturesIn.size(); ++i)
+                if (texturesIn[i].id == key)
+                {
+                    texturesInBytes -= texturesIn[i].bytes.size();
+                    texturesIn.erase(texturesIn.begin() + static_cast<std::ptrdiff_t>(i));
+                    break;
+                }
             if (Texture *t = textures.find(key))
             {
                 if (t->name)
@@ -4764,43 +4784,72 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 forget(*t);
                 textures.erase(key);
             }
+        }
         texturesGone.clear();
     }
+    // What the frame names and is not on the GPU yet first, then what waits, in the order it came; up to a time a frame (at
+    // least one thing). The rest comes at the next frames: the draws that name it are left out until then (shapeLate /
+    // textureLate), the others are drawn.
     void Renderer::shapesFrame()
     {
         shapeJoinAt = 0;
-        if (shapeOrder.empty())
+        if (shapeOrder.empty() && texturesIn.empty())
             return;
         const uint64_t start = native_renderer::nowUs();
-        if (!hold)
+        const uint64_t limit = memberMesh.size() > 200u ? 5000u : 15000u; // the world on screen / a loading screen
+        bool any = false;
+        const auto time = [&] { return !any || native_renderer::nowUs() - start < limit; };
+        const auto texture = [&](size_t i)
+        {
+            Upload u = std::move(texturesIn[i]);
+            texturesIn.erase(texturesIn.begin() + static_cast<std::ptrdiff_t>(i));
+            texturesInBytes -= u.bytes.size();
+            uploadTexture(u.id, u.width, u.height, u.bytes.data(), u.levels);
+            ++stats.keptTextures;
+            stats.keptTextureBytes += u.bytes.size();
+            any = true;
+        };
+        if (!texturesIn.empty())
+            for (const Draw &d : draws)
+            {
+                if (!(d.state.texture & native_renderer::kKeptTexture) || textures.find(d.state.texture))
+                    continue;
+                for (size_t i = 0; i < texturesIn.size(); ++i)
+                    if (texturesIn[i].id == d.state.texture)
+                    {
+                        if (time())
+                            texture(i);
+                        break;
+                    }
+                if (!time() || texturesIn.empty())
+                    break;
+            }
+        if (!shapeOrder.empty())
             for (const uint64_t id : memberMesh)
             {
                 if (!isShape(id))
                     continue;
                 const Mesh *m = meshes.find(id);
-                if (m && m->waiting >= 0 && shapesIn[static_cast<size_t>(m->waiting)].live)
-                {
-                    const uint64_t t0 = native_renderer::nowUs();
-                    if (shapeCopy(m->waiting))
-                        ++stats.shapeLate;
-                    stats.shapeLateUs += native_renderer::nowUs() - t0;
-                }
+                if (!m || m->waiting < 0 || !shapesIn[static_cast<size_t>(m->waiting)].live)
+                    continue;
+                if (!time())
+                    break;
+                shapeCopy(m->waiting);
+                any = true;
             }
-        // Ahead of need: at most kSlice bytes of it a frame.
-        constexpr uint64_t kSlice = 384u * 1024u;
-        uint64_t copied = 0;
-        while (!shapeOrder.empty() && copied < kSlice)
+        while (!shapeOrder.empty() && time())
         {
             const int slot = shapeOrder.front();
             if (shapesIn[static_cast<size_t>(slot)].live)
             {
-                const uint64_t before = stats.shapeBytes;
                 if (!shapeCopy(slot))
                     break; // no room: at a later frame
-                copied += stats.shapeBytes - before;
+                any = true;
             }
             shapeOrder.pop_front();
         }
+        while (!texturesIn.empty() && (time() || texturesInBytes > kTexturesInMax)) // (a load's burst: main RAM has its limit too)
+            texture(0);
         stats.shapeUs += native_renderer::nowUs() - start;
     }
     // Pieces' lists side by side in this frame's join buffer.
@@ -4895,7 +4944,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const bool sameRecord = k > 0u && recAt(k) == recAt(k - 1u);
             Mesh *m = meshes.find(meshAt(k));
             if ((!m || m->waiting >= 0) && isShape(meshAt(k)))
-                ++stats.shapeMissing;
+                ++stats.shapeLate;
             if (m && m->count && m->waiting < 0)
             {
                 m->used = arenaFrame;
@@ -4931,6 +4980,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     t->used = arenaFrame;
                     p.tex = t;
                 }
+            if ((d.state.texture & native_renderer::kKeptTexture) && !p.tex && p.mesh) // not there yet: this draw at a later frame
+            {
+                p.mesh = nullptr;
+                ++stats.textureLate;
+            }
             // Round 45: a frame's own mesh drawn with the GS alpha test, whose
             // texture's least alpha cannot fail it (or untextured): its least
             // and greatest vertex alpha read from the frame's arena once (on
@@ -5288,6 +5342,45 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     // line every 300 frames (the console's log; elsewhere SOTC_GL_SCENE_LOG=1).
     // Round 86: the host's present of the picture render kept (the swap:
     // vitaGL's display queue, which waits while the GPU is two frames behind).
+    // Round WV1: a picture was shown. Different from the last one: its draws' meshes, textures and places, its own vertices.
+    void Renderer::pictureShown()
+    {
+        uint64_t h = 0x9E3779B97F4A7C15ull ^ draws.size();
+        const auto mix = [&h](uint64_t v) { h = (h ^ v) * 0xff51afd7ed558ccdull; h ^= h >> 29; };
+        for (const Draw &d : draws)
+        {
+            uint32_t w[4];
+            std::memcpy(w, d.clip + 12, 16);
+            mix(d.mesh ^ (d.state.texture << 1));
+            mix(w[0] | (static_cast<uint64_t>(w[1]) << 32));
+            mix(w[3]);
+        }
+        const size_t n = arena.size(), step = n / 256u + 1u;
+        const native_renderer::Vertex *v = arena.data();
+        for (size_t i = 0; i < n; i += step)
+        {
+            uint32_t w[3];
+            std::memcpy(w, &v[i].x, 8);
+            std::memcpy(w + 2, &v[i].r, 4);
+            mix(w[0] | (static_cast<uint64_t>(w[1]) << 32));
+            mix(w[2]);
+        }
+        if (h == pictureHash)
+            return;
+        pictureHash = h;
+        const uint64_t now = native_renderer::nowUs(), age = pictureShownUs ? now - pictureShownUs : 0u;
+        pictureShownUs = now;
+        ++pictures;
+        pictureLongest = std::max(pictureLongest, age);
+        pictureOver[0] += age > 100000u;
+        pictureOver[1] += age > 250000u;
+        pictureOver[2] += age > 500000u;
+        stats.pictureAgeUs = std::max(stats.pictureAgeUs, age);
+        if (age > 250000u || pictures % 600u == 0u)
+            std::fprintf(stderr, "[picture] %.1f ms old when the next came (arena %llu) | %llu shown, longest %.1f ms, over 100 / 250 / 500 ms: %llu / %llu / %llu\n", age / 1000.0,
+                         (unsigned long long)arenaFrame, (unsigned long long)pictures, pictureLongest / 1000.0, (unsigned long long)pictureOver[0],
+                         (unsigned long long)pictureOver[1], (unsigned long long)pictureOver[2]);
+    }
     uint64_t Renderer::presentNow()
     {
         if (!presentPending)
@@ -5304,6 +5397,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         ps2x_vita_pace_tag(paceSeq); // round 110: this picture's swap carries its frame's release
 #endif
         hook(pendingTexture, pendingWidth, pendingHeight);
+        pictureShown(); // round WV1
         const uint64_t took = native_renderer::nowUs() - start;
         gpu86::presented(took, backlog);
         // Round 86 (Vita3K testing): SOTC_PRESENT86_SIM_MS=<ms> waits until
@@ -8550,6 +8644,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Round WV1: handed to the render thread with the frame (endFrame's hand-over); known from now on.
         std::vector<native_renderer::ShapePackage> m_shapesNew;
         std::vector<uint64_t> m_shapesGone, m_texturesGone;
+        std::vector<Renderer::Upload> m_texturesNew;
+        void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels) override
+        {
+            Renderer::Upload u;
+            u.kind = Renderer::Upload::TextureKind;
+            u.id = key;
+            u.width = width;
+            u.height = height;
+            u.levels = levels;
+            u.bytes = std::move(rgba);
+            m_texturesNew.push_back(std::move(u));
+            m_knownTextures.insert(key);
+        }
         void dropTextures(const std::vector<uint64_t> &keys) override
         {
             for (const uint64_t key : keys)
@@ -8563,6 +8670,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             r->shapesGone.insert(r->shapesGone.end(), m_shapesGone.begin(), m_shapesGone.end());
             m_shapesNew.clear();
             m_shapesGone.clear();
+            for (Renderer::Upload &u : m_texturesNew)
+                r->texturesNew.push_back(std::move(u));
+            m_texturesNew.clear();
             r->texturesGone.insert(r->texturesGone.end(), m_texturesGone.begin(), m_texturesGone.end());
             m_texturesGone.clear();
         }
@@ -8741,13 +8851,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 c.vertices += r->stats.vertices;
                 c.shapePackages += r->stats.shapePackages;
                 c.shapeLate += r->stats.shapeLate;
+                c.textureLate += r->stats.textureLate;
                 c.shapeDraws += r->stats.shapeDraws;
-                c.shapeMissing += r->stats.shapeMissing;
                 c.shapeJoinKB += r->stats.shapeJoinIndices * 2u / 1024u;
                 c.shapeBytes += r->stats.shapeBytes;
                 c.shapeUs += r->stats.shapeUs;
-                c.shapeLateUs += r->stats.shapeLateUs;
                 c.shapeTriangles += r->stats.shapeTriangles;
+                c.keptTextures += r->stats.keptTextures;
+                c.keptTextureBytes += r->stats.keptTextureBytes;
+                c.pictureAgeUs = std::max(c.pictureAgeUs, r->stats.pictureAgeUs);
             }
             r->stats = {};
             // SOTC_GL_FREEZE=n[,d] (round 73, debugging): from the n-th frame
@@ -8764,7 +8876,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return std::pair<uint64_t, uint64_t>(n, d);
             }();
             ++m_handOvers;
-            if (freezeAt.first && !m_frozen && m_handOvers >= freezeAt.first && m_rec.draws.size() >= freezeAt.second && !m_rec.hold)
+            if (freezeAt.first && !m_frozen && m_handOvers >= freezeAt.first && m_rec.draws.size() >= freezeAt.second)
             {
                 m_frozen = true;
                 std::fprintf(stderr, "[gl:freeze] hand-over %llu: this frame (%u draws) drawn from now on\n", (unsigned long long)m_handOvers, static_cast<unsigned>(m_rec.draws.size()));
@@ -8773,8 +8885,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             {
                 r->uploads.swap(m_rec.uploads);
                 shapesHandOver(); // round WV1
-                r->hold = false;
-                m_rec.hold = false;
                 clearFrame();
                 m_rec.uploads.clear();
                 m_queued = true;
@@ -8798,8 +8908,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             r->bloomGameFrame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
             r->glow = m_rec.glow;
             r->dof = m_rec.dof;
-            r->hold = m_rec.hold;
-            m_rec.hold = false;
             clearFrame();
             m_rec.uploads.clear();
             m_uploadPeak = std::max(m_uploadPeak, m_frameUploadBytes + m_recUploadBytes);
@@ -8840,7 +8948,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             waitIdle(lock);
         }
         bool timesItself() override { return true; }
-        void holdFrame() override { m_rec.hold = true; }
         bool latestFrame(std::vector<uint8_t> &rgba, uint32_t &width, uint32_t &height) override
         {
             std::lock_guard<std::mutex> lock(r->outputMutex);
@@ -8880,7 +8987,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             native_renderer::Bloom bloom;
             native_renderer::GlowComposite glow;
             native_renderer::DepthOfField dof;
-            bool hold = false;
             std::vector<Renderer::Upload> uploads; // kept until handed over (uploads come between frames too)
             std::vector<Renderer::FrameMesh> frameMeshes;
         };
@@ -9515,8 +9621,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     // Round 86: the present after the data is given back (below).
                     r->deferPresent = native_renderer::tuning().glPresent86 && native_renderer::tuning().renderThread;
                     ps2_hang::mark(ps2_hang::kRender, "draws");
-                    if (!r->hold) // held: the last picture stays on screen
-                        r->render(width, height);
+                    r->render(width, height);
                     ps2_hang::mark(ps2_hang::kRender, "drew; lets old objects go");
                     const uint64_t drawn = native_renderer::nowUs();
                     r->stats.drawUs += (drawn - uploaded) - (r->stats.presentUs - present);

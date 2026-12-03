@@ -4,14 +4,12 @@
 #include "runtime/native_renderer.h"
 
 #include <algorithm>
-#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <deque>
 #include <mutex>
 #include <new>
-#include <thread>
 
 namespace world_shapes
 {
@@ -226,18 +224,7 @@ namespace world_shapes
         };
         uint32_t slot = 0, generation = 0;
         std::atomic<int> state{Queued};
-        // The parts: runs of packets of about kPackage corners' bytes; each taken by one thread, the last one done ends the build.
-        struct Part
-        {
-            size_t first, end;
-            std::vector<native_renderer::ShapePackage> packages;
-            uint32_t bad = 0;
-        };
-        std::vector<Part> parts;
-        std::atomic<uint32_t> nextPart{0}, partsDone{0};
-        std::atomic<uint64_t> partUs{0};
-        std::atomic<uint32_t> users{0};   // threads taking parts
-        std::atomic<bool> ending{false}; // the parts are done: none looks at them any more
+        uint64_t lateSince = 0; // the first frame a draw asked for it before it was made (under g_mutex; 0: none)
         bool handedOver = false; // (under g_mutex)
         std::vector<uint8_t> bytes;
         struct Source
@@ -271,37 +258,39 @@ namespace world_shapes
         std::deque<Gone> g_gone; // left, the frames in flight may still name their pieces
         uint64_t g_nowFrame = 0, g_nextId = 0;
         Stats g_stats;
-        uint32_t g_frameBuilds = 0, g_frameWaits = 0; // since the last frame() (under g_mutex), into its FrameCounters
-        uint64_t g_frameBuildUs = 0, g_frameWaitUs = 0;
+        uint32_t g_frameBuilds = 0; // since the last frame() (under g_mutex), into its FrameCounters
+        uint64_t g_frameBuildUs = 0;
 
         uint32_t numberOf(uint32_t slot, uint32_t generation) { return 0xA0000000u | ((generation & 0xFFFFu) << 12) | slot; }
 
-        void buildPart(Model &m, Model::Part &part)
+        void build(Model &m)
         {
+            const uint64_t start = native_renderer::nowUs();
             Packet d;
+            uint64_t bad = 0;
             const auto room = [&](uint32_t corners) -> native_renderer::ShapePackage &
             {
-                if (part.packages.empty() || (!part.packages.back().vertices.empty() && part.packages.back().vertices.size() + corners > kPackage))
+                if (m.packages.empty() || (!m.packages.back().vertices.empty() && m.packages.back().vertices.size() + corners > kPackage))
                 {
-                    part.packages.emplace_back();
-                    part.packages.back().vertices.reserve(std::max(corners, kPackage));
-                    part.packages.back().indices.reserve(std::max(corners, kPackage) * 3u);
+                    m.packages.emplace_back();
+                    m.packages.back().vertices.reserve(std::max(corners, kPackage));
+                    m.packages.back().indices.reserve(std::max(corners, kPackage) * 3u);
                 }
-                return part.packages.back();
+                return m.packages.back();
             };
-            for (size_t i = part.first; i < part.end; ++i)
+            for (size_t i = 0; i < m.packets.size(); ++i)
             {
                 const Model::Source &k = m.packets[i];
                 Piece &p = m.pieces[i];
                 read(m.bytes.data() + k.at, k.size, d);
-                part.bad += d.bad;
+                bad += d.bad;
                 p.skinned = d.skinned;
                 p.lit = d.lit;
                 // Corners at most: the strips' own, and three more a triangle of a lit piece.
                 const uint64_t most = static_cast<uint64_t>(d.corners) * (d.lit ? 4u : 1u);
                 if (d.skinned || !d.corners || most > 0xFFFFu)
                 {
-                    part.bad += most > 0xFFFFu;
+                    bad += most > 0xFFFFu;
                     continue;
                 }
                 const uint64_t id = m.ids[i];
@@ -313,80 +302,32 @@ namespace world_shapes
                     p.second = id ^ (1ull << 61);
                 }
             }
-        }
-        // Takes parts until none is left; true: this thread ended the build.
-        bool help(Model &m)
-        {
-            bool ended = false;
-            for (uint32_t k; (k = m.nextPart.fetch_add(1u, std::memory_order_acq_rel)) < m.parts.size();)
-            {
-                const uint64_t start = native_renderer::nowUs();
-                try
-                {
-                    buildPart(m, m.parts[k]);
-                }
-                catch (const std::bad_alloc &)
-                {
-                    m.parts[k].packages.clear(); // no room: these pieces are not drawn
-                }
-                m.partUs.fetch_add(native_renderer::nowUs() - start, std::memory_order_relaxed);
-                ended = m.partsDone.fetch_add(1u, std::memory_order_acq_rel) + 1u == m.parts.size();
-            }
-            return ended;
-        }
-        void endBuild(Model &m)
-        {
-            uint64_t bad = 0;
-            for (Model::Part &part : m.parts)
-            {
-                bad += part.bad;
-                for (native_renderer::ShapePackage &k : part.packages)
-                {
-                    m.gpuBytes += k.vertices.size() * sizeof(native_renderer::Vertex) + k.indices.size() * sizeof(uint16_t);
-                    m.packages.push_back(std::move(k));
-                }
-            }
-            std::vector<Model::Part>().swap(m.parts);
+            for (const native_renderer::ShapePackage &k : m.packages)
+                m.gpuBytes += k.vertices.size() * sizeof(native_renderer::Vertex) + k.indices.size() * sizeof(uint16_t);
             std::vector<uint8_t>().swap(m.bytes);
-            const uint64_t took = m.partUs.load(std::memory_order_relaxed);
+            const uint64_t took = native_renderer::nowUs() - start;
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_stats.badPackets += bad;
+            g_stats.buildUs += took;
+            g_stats.worstBuildUs = std::max(g_stats.worstBuildUs, took);
+            g_stats.waitingBytes += m.gpuBytes;
+            g_stats.waitingBytes -= m.copied;
+            g_stats.peakWaitingBytes = std::max(g_stats.peakWaitingBytes, g_stats.waitingBytes);
+            ++g_frameBuilds;
+            g_frameBuildUs += took;
+        }
+        void make(Model &m)
+        {
+            m.state.store(Model::Building, std::memory_order_release);
+            try
             {
-                std::lock_guard<std::mutex> lock(g_mutex);
-                g_stats.badPackets += bad;
-                g_stats.buildUs += took;
-                g_stats.worstBuildUs = std::max(g_stats.worstBuildUs, took);
-                g_stats.waitingBytes += m.gpuBytes;
-                g_stats.waitingBytes -= m.copied;
-                g_stats.peakWaitingBytes = std::max(g_stats.peakWaitingBytes, g_stats.waitingBytes);
-                ++g_frameBuilds;
-                g_frameBuildUs += took;
+                build(m);
+            }
+            catch (const std::bad_alloc &)
+            {
+                m.packages.clear(); // no room: this model is not drawn
             }
             m.state.store(Model::Built, std::memory_order_release);
-        }
-        // Built by now: by the build thread, by this one, or by both (a part each).
-        void ensure(Model &m)
-        {
-            m.users.fetch_add(1u, std::memory_order_seq_cst); // first: the one that ends the build waits for it
-            if (m.state.load(std::memory_order_seq_cst) == Model::Built || m.ending.load(std::memory_order_seq_cst))
-            {
-                m.users.fetch_sub(1u, std::memory_order_acq_rel);
-                while (m.state.load(std::memory_order_acquire) != Model::Built)
-                    std::this_thread::sleep_for(std::chrono::microseconds(100));
-                return;
-            }
-            int was = Model::Queued;
-            m.state.compare_exchange_strong(was, Model::Building, std::memory_order_acq_rel);
-            const bool ended = help(m);
-            if (ended)
-                m.ending.store(true, std::memory_order_seq_cst);
-            m.users.fetch_sub(1u, std::memory_order_seq_cst);
-            if (ended)
-            {
-                while (m.users.load(std::memory_order_acquire) != 0u) // (none may still look at the parts)
-                    std::this_thread::sleep_for(std::chrono::microseconds(50));
-                endBuild(m);
-            }
-            while (m.state.load(std::memory_order_acquire) != Model::Built)
-                std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
         // Its packages to the renderer (once).
         void handOver(const std::shared_ptr<Model> &m)
@@ -408,7 +349,7 @@ namespace world_shapes
         struct BuildWork final : native_renderer::AsyncWork
         {
             std::shared_ptr<Model> model;
-            void work() override { ensure(*model); }
+            void work() override { make(*model); }
             void finish() override
             {
                 {
@@ -444,18 +385,6 @@ namespace world_shapes
         m->frame = g_nowFrame;
         m->copied = m->bytes.size();
         m->pieces.resize(m->packets.size());
-        for (size_t i = 0, first = 0, bytes = 0; i < m->packets.size(); ++i)
-        {
-            bytes += m->packets[i].size;
-            if (bytes >= 24u * 1024u || i + 1u == m->packets.size())
-            {
-                m->parts.push_back(Model::Part{first, i + 1u, {}, 0u});
-                first = i + 1u;
-                bytes = 0;
-            }
-        }
-        if (m->parts.empty())
-            m->parts.push_back(Model::Part{0u, 0u, {}, 0u});
         {
             std::lock_guard<std::mutex> lock(g_mutex);
             uint32_t slot;
@@ -488,7 +417,7 @@ namespace world_shapes
         work->idCount = 1u;
         if (!native_renderer::buildAsync(work))
         {
-            ensure(*m);
+            make(*m);
             handOver(m);
         }
     }
@@ -514,18 +443,19 @@ namespace world_shapes
                 const uint64_t age = std::min<uint64_t>(g_nowFrame - m->frame, 7u);
                 ++g_stats.firstAsked[age];
             }
-        }
-        if (m->state.load(std::memory_order_acquire) != Model::Built)
-        {
-            const uint64_t start = native_renderer::nowUs();
-            ensure(*m);
-            const uint64_t took = native_renderer::nowUs() - start;
-            std::lock_guard<std::mutex> lock(g_mutex);
-            ++g_stats.waits;
-            g_stats.waitUs += took;
-            g_stats.worstWaitUs = std::max(g_stats.worstWaitUs, took);
-            ++g_frameWaits;
-            g_frameWaitUs += took;
+            if (m->state.load(std::memory_order_acquire) != Model::Built)
+            {
+                if (!m->lateSince)
+                    m->lateSince = g_nowFrame, ++g_stats.late;
+                return nullptr; // not made yet: the draw goes on without it
+            }
+            if (m->lateSince)
+            {
+                const uint64_t frames = g_nowFrame - m->lateSince;
+                g_stats.lateFrames += frames;
+                g_stats.worstLateFrames = std::max(g_stats.worstLateFrames, frames);
+                m->lateSince = 0;
+            }
         }
         handOver(m);
         return &m->pieces; // (the slot, then g_gone, keeps the model)
@@ -556,9 +486,8 @@ namespace world_shapes
             g_nowFrame = frame;
             native_renderer::FrameCounters &c = native_renderer::frameCounters();
             c.shapeBuilds += g_frameBuilds, c.shapeBuildUs += g_frameBuildUs;
-            c.shapeWaits += g_frameWaits, c.shapeWaitUs += g_frameWaitUs;
-            g_frameBuilds = g_frameWaits = 0;
-            g_frameBuildUs = g_frameWaitUs = 0;
+            g_frameBuilds = 0;
+            g_frameBuildUs = 0;
             while (!g_gone.empty() && g_gone.front().frame + 4u <= frame)
             {
                 const Model &m = *g_gone.front().model;

@@ -27,14 +27,14 @@ namespace world_shapes
     void leave(uint8_t *ram, uint32_t header);
     // The model's number as the header holds it (0: none, or a model that left).
     uint32_t number(const uint8_t *ram, uint32_t header);
-    // The pieces by the packet's place in the list, made by now (built here when nobody has yet: counted as a wait).
-    // nullptr: no model of that number. Valid until a few frames after it leaves.
+    // The pieces by the packet's place in the list. nullptr: not made yet (the caller goes on without them, nobody waits), or no
+    // model of that number. Valid until a few frames after it leaves.
     const std::vector<Piece> *pieces(uint32_t number);
     // The game's frame starts: models that left go.
     void frame(uint64_t frame);
     struct Stats
     {
-        uint64_t arrived = 0, left = 0, live = 0, pieces = 0, copyUs = 0, worstCopyUs = 0, buildUs = 0, worstBuildUs = 0, waits = 0, waitUs = 0, worstWaitUs = 0,
+        uint64_t arrived = 0, left = 0, live = 0, pieces = 0, copyUs = 0, worstCopyUs = 0, buildUs = 0, worstBuildUs = 0, late = 0, lateFrames = 0, worstLateFrames = 0,
                  gpuBytes = 0, peakGpuBytes = 0, waitingBytes = 0, peakWaitingBytes = 0, badPackets = 0;
         uint64_t firstAsked[8] = {}; // models by the frames from arrival to the first draw (the last: 7 or more)
     };

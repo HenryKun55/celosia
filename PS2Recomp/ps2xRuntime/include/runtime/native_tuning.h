@@ -130,8 +130,6 @@ namespace native_renderer
         // n + 1 (round 18). Always the old order where the picture is drawn
         // again for mid-frame effects (Vita3K).
         bool bloomSameFrame = true;
-        // With holdIncomplete: at most this many frames held in a row (SOTC_HOLD_FRAMES).
-        float holdFrames = 3.0f;
         // The counters behind the frame log and the overlay are collected.
         // Set by the scene recorder while it records (Debug "Record scene",
         // runtime/native_recorder.h): it keeps the frame log's counters.
@@ -195,11 +193,6 @@ namespace native_renderer
         // thread of its own while the game thread goes on (round 23); the
         // game sees nothing of it. On by default on the Vita (SOTC_HOOK_ASYNC=0/1).
         bool hookWorker = false;
-        // With asyncBuilds: a frame that had to leave out more than an eighth
-        // of its draws (their meshes or textures still on the worker, at a
-        // camera cut) is not shown; the last one stays up instead, at most 3
-        // frames in a row (SOTC_HOLD_INCOMPLETE=0/1; on by default on the Vita).
-        bool holdIncomplete = false;
         // OpenGL / Vita, the render thread's cost per draw:
         // kept meshes packed into a few shared vertex buffers (attributes set
         // once per buffer, not per mesh; SOTC_GL_POOLS=0/1, read when a mesh

@@ -217,6 +217,8 @@ namespace native_renderer
     void dropShapes(const std::vector<uint64_t> &ids);
     // Textures whose key has this bit are kept until dropTextures (their files own them): no age, budget or pressure.
     constexpr uint64_t kKeptTexture = 1ull << 60;
+    // A kept texture's pixels (every level) handed over without a copy.
+    void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels);
     void dropTextures(const std::vector<uint64_t> &keys);
 
     // Work off the game thread (tuning().asyncBuilds, Debug "Builds on a
@@ -509,16 +511,16 @@ namespace native_renderer
         // buildAsync: draws left out (their mesh or texture still on the
         // worker), jobs handed to it, and finished jobs taken up.
         uint32_t heldDraws = 0, asyncJobs = 0, asyncDone = 0;
-        uint32_t heldPicture = 0; // 1: endFrame kept the last picture up (holdIncomplete)
-        // Round WV1: the world's shapes. Packages / KB copied to the GPU for the last frame drawn and the render thread's
-        // time for it (slices: ahead of need; late: the frame drew a piece not copied yet, so it was copied first), indexed
-        // draws and triangles of them in that frame, pieces drawn whose package was not there at all (a hole: never),
-        // KB of index lists joined. Builds: models made on the build thread since the last frame, its time, and those
-        // a draw had to wait for.
-        uint32_t shapePackages = 0, shapeLate = 0, shapeDraws = 0, shapeMissing = 0, shapeJoinKB = 0;
-        uint64_t shapeBytes = 0, shapeUs = 0, shapeLateUs = 0, shapeTriangles = 0;
-        uint32_t shapeBuilds = 0, shapeWaits = 0;
-        uint64_t shapeBuildUs = 0, shapeWaitUs = 0;
+        // Round WV1: the world's shapes and textures. Copied to the GPU for the last frame drawn (packages, KB, textures, KB) and
+        // the render thread's time for it (a limit a frame, what the frame names first); list draws and their triangles; draws left
+        // out because their package / texture was not there yet (late: the rest of the picture is drawn), KB of lists joined.
+        // Models left out by the game's side because their shapes were not made yet; models made since the last frame.
+        uint32_t shapePackages = 0, shapeDraws = 0, shapeLate = 0, textureLate = 0, shapeJoinKB = 0, keptTextures = 0, modelsLate = 0;
+        uint64_t shapeBytes = 0, shapeUs = 0, shapeTriangles = 0, keptTextureBytes = 0;
+        uint32_t shapeBuilds = 0;
+        uint64_t shapeBuildUs = 0;
+        // Round WV1: the age of the picture when the next DIFFERENT one was shown (microseconds; the longest of the frame).
+        uint64_t pictureAgeUs = 0;
         // The model draws' jobs on a worker (round 23): its time on them, the
         // game thread's waits for it (in hookUs too), the jobs.
         uint64_t jobUs = 0, joinUs = 0;

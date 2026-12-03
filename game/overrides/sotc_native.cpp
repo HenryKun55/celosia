@@ -987,6 +987,7 @@ namespace sotc_native
             uint64_t key = 0, frame = 0;
             std::atomic<int> state{0}; // 0 queued, 1 being unpacked, 2 unpacked
             bool handedOver = false, asked = false;
+            uint64_t lateSince = 0;
             TexSource src;
             std::vector<uint8_t> rgba;
             uint32_t decoded = 0, width = 0, height = 0;
@@ -1003,7 +1004,7 @@ namespace sotc_native
         uint64_t g_next = 0;
         struct Stats
         {
-            uint64_t arrived = 0, left = 0, live = 0, bytes = 0, peak = 0, waits = 0, waitUs = 0, worstWaitUs = 0, late = 0, noNumber = 0, again = 0;
+            uint64_t arrived = 0, left = 0, live = 0, bytes = 0, peak = 0, late = 0, lateFrames = 0, worstLateFrames = 0, noNumber = 0, again = 0;
         } g_stats;
 
         uint32_t numberOf(uint32_t slot, uint32_t generation) { return 0xB0000000u | ((generation & 0xFFFFu) << 12) | slot; }
@@ -1014,19 +1015,13 @@ namespace sotc_native
                 return nullptr;
             return g_slots[slot].tex;
         }
-        // Unpacked by now: by the build thread, or here.
-        void ensure(Tex &t)
+        void unpack(Tex &t)
         {
-            int was = 0;
-            if (t.state.compare_exchange_strong(was, 1, std::memory_order_acq_rel))
-            {
-                if (!decodeTexture(t.src, t.rgba, t.decoded))
-                    t.decoded = 0; // no room: asked for again (made again)
-                std::vector<uint8_t>().swap(t.src.pixels);
-                t.state.store(2, std::memory_order_release);
-            }
-            while (t.state.load(std::memory_order_acquire) != 2)
-                std::this_thread::sleep_for(std::chrono::microseconds(100));
+            t.state.store(1, std::memory_order_release);
+            if (!decodeTexture(t.src, t.rgba, t.decoded))
+                t.decoded = 0; // no room: asked for again
+            std::vector<uint8_t>().swap(t.src.pixels);
+            t.state.store(2, std::memory_order_release);
         }
         void handOver(Tex &t)
         {
@@ -1037,13 +1032,13 @@ namespace sotc_native
                 t.handedOver = true;
             }
             if (t.decoded)
-                native_renderer::uploadTexture(t.key, t.width, t.height, t.rgba.data(), t.decoded);
+                native_renderer::keepTexture(t.key, t.width, t.height, std::move(t.rgba), t.decoded);
             std::vector<uint8_t>().swap(t.rgba);
         }
         struct Work final : native_renderer::AsyncWork
         {
             std::shared_ptr<Tex> tex;
-            void work() override { ensure(*tex); }
+            void work() override { unpack(*tex); }
             void finish() override
             {
                 {
@@ -1054,6 +1049,16 @@ namespace sotc_native
                 handOver(*tex);
             }
         };
+        // On the build thread; draws that name it are left out until it is there (native_renderer::buildAsync's ids).
+        void queue(const std::shared_ptr<Tex> &t)
+        {
+            auto *work = new Work();
+            work->tex = t;
+            work->ids[0] = t->key;
+            work->idCount = 1u;
+            if (!native_renderer::buildAsync(work))
+                unpack(*t), handOver(*t);
+        }
         bool known(uint32_t header, uint32_t &format)
         {
             if (!header || word(header) != 0x324F544Eu) // "NTO2"
@@ -1109,12 +1114,7 @@ namespace sotc_native
                 g_stats.bytes += static_cast<uint64_t>(t->width) * t->height * 4u;
                 g_stats.peak = std::max(g_stats.peak, g_stats.bytes);
             }
-            auto *work = new Work();
-            work->tex = t;
-            work->ids[0] = (1ull << 55) | t->key; // (names no texture: the queue's own)
-            work->idCount = 1u;
-            if (!native_renderer::buildAsync(work))
-                ensure(*t), handOver(*t);
+            queue(t);
         }
         void frame()
         {
@@ -1149,33 +1149,24 @@ namespace sotc_native
                 ++textures::g_stats.noNumber; // counted ([shapes]), drawn untextured
                 return 0;
             }
-            if (!t->asked)
+            if (!t->handedOver && !t->lateSince)
+                t->lateSince = g_frame, ++textures::g_stats.late; // the draws that name it come in a later frame
+            if (t->handedOver && t->lateSince)
             {
-                t->asked = true;
-                textures::g_stats.late += t->state.load(std::memory_order_acquire) != 2;
+                const uint64_t frames = g_frame - t->lateSince;
+                textures::g_stats.lateFrames += frames;
+                textures::g_stats.worstLateFrames = std::max(textures::g_stats.worstLateFrames, frames);
+                t->lateSince = 0;
             }
         }
-        if (t->state.load(std::memory_order_acquire) != 2)
+        if (t->handedOver && !native_renderer::hasTexture(t->key))
         {
-            const uint64_t start = native_renderer::nowUs();
-            textures::ensure(*t);
-            const uint64_t took = native_renderer::nowUs() - start;
-            std::lock_guard<std::mutex> lock(textures::g_lock);
-            ++textures::g_stats.waits;
-            textures::g_stats.waitUs += took;
-            textures::g_stats.worstWaitUs = std::max(textures::g_stats.worstWaitUs, took);
-        }
-        textures::handOver(*t);
-        if (!native_renderer::hasTexture(t->key))
-        {
-            // No room when it was unpacked or sent (or the scene recorder has not got it): made again.
+            // No room when it was unpacked or sent (or the scene recorder has not got it): made again on the build thread.
             ++textures::g_stats.again;
-            TexSource src;
-            static std::vector<uint8_t> rgba;
-            uint32_t decoded = 0;
-            if (!texSource(header, src) || !decodeTexture(src, rgba, decoded))
+            if (!texSource(header, t->src))
                 return 0;
-            native_renderer::uploadTexture(t->key, t->width, t->height, rgba.data(), decoded);
+            t->handedOver = false;
+            textures::queue(t);
         }
         return t->key;
     }
@@ -2781,6 +2772,8 @@ namespace sotc_native
         p.pk.clear();
         p.number = world_shapes::number(g_ram, header);
         const std::vector<world_shapes::Piece> *shapes = world_shapes::pieces(p.number);
+        if (!shapes)
+            p.number = ~0u; // its shapes are not made yet: worked out again when they are
         uint64_t h = 0xcbf29ce484222325ull;
         uint32_t count = 0;
         for (uint32_t pk = p.packets; count < 0x10000u; pk += 32u)
@@ -4274,7 +4267,7 @@ namespace sotc_native
             uint64_t frames = 0, period = 0, worst = 0, hooks = 0, decode = 0, tex = 0, mesh = 0, render = 0, present = 0, wait = 0, blocked = 0, threaded = 0;
             uint64_t draws = 0, targets = 0, texUploads = 0, texBytes = 0, meshUploads = 0, meshBytes = 0;
             uint64_t jobs = 0, join = 0, jobCount = 0, lag = 0, lagMax = 0;
-            uint64_t held = 0, heldPictures = 0;
+            uint64_t held = 0;
             uint64_t sync[kSyncParts] = {}, site[hookjobs::kSites] = {};
         };
         struct Line
@@ -4349,21 +4342,20 @@ namespace sotc_native
             at = static_cast<int>(std::strlen(split));
             native_renderer::threads::lineOf(L.cpu, split + at, sizeof(split) - at);
             at = static_cast<int>(std::strlen(split));
-            at += sfmt105(split + at, sizeof(split) - at, " | shapes draws %u tris %uk missing %u late %u (%.1f ms) copied %u (%.0f KB, %.1f ms) join %u KB built %u (%.1f ms) waits %u (%.1f ms)", c.shapeDraws, static_cast<uint32_t>((c.shapeTriangles + 500u) / 1000u), c.shapeMissing, c.shapeLate, c.shapeLateUs / 1000.0, c.shapePackages, c.shapeBytes / 1024.0, c.shapeUs / 1000.0, c.shapeJoinKB, c.shapeBuilds, c.shapeBuildUs / 1000.0, c.shapeWaits, c.shapeWaitUs / 1000.0); // round WV1
+            at += sfmt105(split + at, sizeof(split) - at, " | shapes draws %u tris %uk late %u (textures %u, models %u) copied %u (%.0f KB) and %u textures (%.0f KB), %.1f ms, join %u KB built %u (%.1f ms) | picture age %.0f ms", c.shapeDraws, static_cast<uint32_t>((c.shapeTriangles + 500u) / 1000u), c.shapeLate, c.textureLate, c.modelsLate, c.shapePackages, c.shapeBytes / 1024.0, c.keptTextures, c.keptTextureBytes / 1024.0, c.shapeUs / 1000.0, c.shapeJoinKB, c.shapeBuilds, c.shapeBuildUs / 1000.0, c.pictureAgeUs / 1000.0); // round WV1
             sfmt105(split + at, sizeof(split) - at, " | gfx %s", native_renderer::presetName(L.gfx)); // round 124
             if (L.slow)
-                logLine105()("[frame] slow %llu: %.1f ms: hooks %.1f (decode %.1f, %u textures %.0f KB, up %.1f; %u meshes %.0f KB, up %.1f) render %.1f (lock %.1f up %.1f draw %.1f [plan %.1f pass %.1f calls %.1f %u] sweep %.1f) present %.1f wait %.1f draws %u targets %u scenes %u (depth %u KB) verts %uk async %u/%u held %u%s"
+                logLine105()("[frame] slow %llu: %.1f ms: hooks %.1f (decode %.1f, %u textures %.0f KB, up %.1f; %u meshes %.0f KB, up %.1f) render %.1f (lock %.1f up %.1f draw %.1f [plan %.1f pass %.1f calls %.1f %u] sweep %.1f) present %.1f wait %.1f draws %u targets %u scenes %u (depth %u KB) verts %uk async %u/%u held %u"
                                      " | sched %.1f cd %.1f (%llu reads %.0f KB, game %.1f) vb %llu dt %.1f spr %.1f (%llu, %.0f KB) | jobs %.1f (%u) join %.1f%s\n",
                              L.frame, L.periodMs, c.hookUs / 1000.0, c.decodeUs / 1000.0, c.texUploads, c.texBytes / 1024.0, c.texUs / 1000.0,
                              c.meshUploads, c.meshBytes / 1024.0, c.meshUs / 1000.0, c.renderUs / 1000.0, c.renderLockUs / 1000.0, c.renderUploadUs / 1000.0,
                              c.renderDrawUs / 1000.0, c.renderPlanUs / 1000.0, c.renderPassUs / 1000.0, c.renderCallUs / 1000.0, c.renderCalls, c.renderSweepUs / 1000.0, c.presentUs / 1000.0, c.waitUs / 1000.0, c.draws, c.targets, c.scenes, c.depthKB, (c.vertices + 500u) / 1000u,
-                             c.asyncJobs, c.asyncDone, c.heldDraws, c.heldPicture ? " picture held" : "", L.schedMs, L.cdMs,
+                             c.asyncJobs, c.asyncDone, c.heldDraws, L.schedMs, L.cdMs,
                              L.cdReads, L.cdKB, L.cdGameMs, L.vblanks, L.dtMs, L.sprMs, L.sprs, L.sprKB, c.jobUs / 1000.0, c.jobs, c.joinUs / 1000.0, split);
             else
-                logLine105()("[frame] each %llu: %.1f ms: hooks %.1f (decode %.1f, %u textures, %u meshes, up %.1f) render %.1f present %.1f wait %.1f draws %u targets %u scenes %u verts %uk async %u/%u held %u%s | sched %.1f cd %.1f (%llu reads %.0f KB) vb %llu dt %.1f spr %.1f (%llu, %.0f KB) | jobs %.1f (%u) join %.1f%s\n",
+                logLine105()("[frame] each %llu: %.1f ms: hooks %.1f (decode %.1f, %u textures, %u meshes, up %.1f) render %.1f present %.1f wait %.1f draws %u targets %u scenes %u verts %uk async %u/%u held %u | sched %.1f cd %.1f (%llu reads %.0f KB) vb %llu dt %.1f spr %.1f (%llu, %.0f KB) | jobs %.1f (%u) join %.1f%s\n",
                              L.frame, L.periodMs, c.hookUs / 1000.0, c.decodeUs / 1000.0, c.texUploads, c.meshUploads,
-                             (c.texUs + c.meshUs) / 1000.0, c.renderUs / 1000.0, c.presentUs / 1000.0, c.waitUs / 1000.0, c.draws, c.targets, c.scenes, (c.vertices + 500u) / 1000u, c.asyncJobs, c.asyncDone, c.heldDraws, c.heldPicture ? " picture held" : "",
-                             L.schedMs, L.cdMs, L.cdReads, L.cdKB, L.vblanks, L.dtMs, L.sprMs, L.sprs, L.sprKB, c.jobUs / 1000.0, c.jobs, c.joinUs / 1000.0, split);
+                             (c.texUs + c.meshUs) / 1000.0, c.renderUs / 1000.0, c.presentUs / 1000.0, c.waitUs / 1000.0, c.draws, c.targets, c.scenes, (c.vertices + 500u) / 1000u, c.asyncJobs, c.asyncDone, c.heldDraws, L.schedMs, L.cdMs, L.cdReads, L.cdKB, L.vblanks, L.dtMs, L.sprMs, L.sprs, L.sprKB, c.jobUs / 1000.0, c.jobs, c.joinUs / 1000.0, split);
         }
         // Round 130: the 60-frame line as frameLog wrote it on the game thread (the same text).
         void writeSum(const Line &L)
@@ -4379,13 +4371,13 @@ namespace sotc_native
             at = static_cast<int>(std::strlen(avgSplit));
             sfmt105(avgSplit + at, sizeof(avgSplit) - at, " | gfx %s", native_renderer::presetName(L.gfx)); // round 124
             logLine105()("[frame] %llu: %.1f ms (%.1f fps, slowest %.1f) | game %.1f hooks %.1f (decode %.2f tex up %.2f mesh up %.2f) render %.1f present %.1f wait %.1f%s | "
-                         "draws %.0f targets %.1f textures %.2f (%.0f KB) meshes %.0f (%.0f KB) | jobs %.1f join %.1f | held %llu pictures held %llu%s\n",
+                         "draws %.0f targets %.1f textures %.2f (%.0f KB) meshes %.0f (%.0f KB) | jobs %.1f join %.1f | held %llu%s\n",
                          L.frame, sum.period / n / 1000.0, n * 1e6 / static_cast<double>(sum.period ? sum.period : 1u), sum.worst / 1000.0, game, sum.hooks / n / 1000.0,
                          sum.decode / n / 1000.0, sum.tex / n / 1000.0, sum.mesh / n / 1000.0, sum.render / n / 1000.0, sum.present / n / 1000.0,
                          sum.wait / n / 1000.0, sum.threaded ? " (render thread)" : "",
                          sum.draws / n, sum.targets / n, sum.texUploads / n, sum.texBytes / n / 1024.0, sum.meshUploads / n, sum.meshBytes / n / 1024.0,
                          sum.jobs / n / 1000.0, sum.join / n / 1000.0, (unsigned long long)sum.held,
-                         (unsigned long long)sum.heldPictures, avgSplit);
+                         avgSplit);
         }
         void run()
         {
@@ -4642,26 +4634,25 @@ namespace sotc_native
                 if (!offThread) // (round 130: a full ring with log76: the log thread owns the run clocks, no cpu column)
                     native_renderer::threads::line(split + at, sizeof(split) - at, 1.0, false, true); // this frame's alone
                 at = static_cast<int>(std::strlen(split));
-                at += std::snprintf(split + at, sizeof(split) - at, " | shapes draws %u tris %uk missing %u late %u (%.1f ms) copied %u (%.0f KB, %.1f ms) join %u KB built %u (%.1f ms) waits %u (%.1f ms)", c.shapeDraws, static_cast<uint32_t>((c.shapeTriangles + 500u) / 1000u), c.shapeMissing, c.shapeLate, c.shapeLateUs / 1000.0, c.shapePackages, c.shapeBytes / 1024.0, c.shapeUs / 1000.0, c.shapeJoinKB, c.shapeBuilds, c.shapeBuildUs / 1000.0, c.shapeWaits, c.shapeWaitUs / 1000.0); // round WV1
+                at += std::snprintf(split + at, sizeof(split) - at, " | shapes draws %u tris %uk late %u (textures %u, models %u) copied %u (%.0f KB) and %u textures (%.0f KB), %.1f ms, join %u KB built %u (%.1f ms) | picture age %.0f ms", c.shapeDraws, static_cast<uint32_t>((c.shapeTriangles + 500u) / 1000u), c.shapeLate, c.textureLate, c.modelsLate, c.shapePackages, c.shapeBytes / 1024.0, c.keptTextures, c.keptTextureBytes / 1024.0, c.shapeUs / 1000.0, c.shapeJoinKB, c.shapeBuilds, c.shapeBuildUs / 1000.0, c.pictureAgeUs / 1000.0); // round WV1
                 if (at > 0 && static_cast<size_t>(at) < sizeof(split))
                     std::snprintf(split + at, sizeof(split) - at, " | gfx %s", native_renderer::presetName(native_renderer::gfxPresetNow())); // round 124
             }
             if (!line76 && print && period > slowUs)
-                native_renderer::logf( "[frame] slow %llu: %.1f ms: hooks %.1f (decode %.1f, %u textures %.0f KB, up %.1f; %u meshes %.0f KB, up %.1f) render %.1f (lock %.1f up %.1f draw %.1f [plan %.1f pass %.1f calls %.1f %u] sweep %.1f) present %.1f wait %.1f draws %u targets %u scenes %u (depth %u KB) verts %uk async %u/%u held %u%s"
+                native_renderer::logf( "[frame] slow %llu: %.1f ms: hooks %.1f (decode %.1f, %u textures %.0f KB, up %.1f; %u meshes %.0f KB, up %.1f) render %.1f (lock %.1f up %.1f draw %.1f [plan %.1f pass %.1f calls %.1f %u] sweep %.1f) present %.1f wait %.1f draws %u targets %u scenes %u (depth %u KB) verts %uk async %u/%u held %u"
                                      " | sched %.1f cd %.1f (%llu reads %.0f KB, game %.1f) vb %llu dt %.1f spr %.1f (%llu, %.0f KB) | jobs %.1f (%u) join %.1f%s\n",
                              (unsigned long long)g_frame, period / 1000.0, c.hookUs / 1000.0, c.decodeUs / 1000.0, c.texUploads, c.texBytes / 1024.0, c.texUs / 1000.0,
                              c.meshUploads, c.meshBytes / 1024.0, c.meshUs / 1000.0, c.renderUs / 1000.0, c.renderLockUs / 1000.0, c.renderUploadUs / 1000.0,
                              c.renderDrawUs / 1000.0, c.renderPlanUs / 1000.0, c.renderPassUs / 1000.0, c.renderCallUs / 1000.0, c.renderCalls, c.renderSweepUs / 1000.0, c.presentUs / 1000.0, c.waitUs / 1000.0, c.draws, c.targets, c.scenes, c.depthKB, (c.vertices + 500u) / 1000u,
-                             c.asyncJobs, c.asyncDone, c.heldDraws, c.heldPicture ? " picture held" : "", (mark.wait - lastMark.wait) / 1000.0, (mark.cdUs - lastMark.cdUs) / 1000.0,
+                             c.asyncJobs, c.asyncDone, c.heldDraws, (mark.wait - lastMark.wait) / 1000.0, (mark.cdUs - lastMark.cdUs) / 1000.0,
                              (unsigned long long)(mark.cdReads - lastMark.cdReads), (mark.cdBytes - lastMark.cdBytes) / 1024.0, (mark.cdGameUs - lastMark.cdGameUs) / 1000.0,
                              (unsigned long long)(mark.vblanks - lastMark.vblanks), gameDt * 1000.0, (mark.sprUs - lastMark.sprUs) / 1000.0,
                              (unsigned long long)(mark.sprs - lastMark.sprs), (mark.sprBytes - lastMark.sprBytes) / 1024.0, c.jobUs / 1000.0, c.jobs, c.joinUs / 1000.0, split);
             // SOTC_FRAME_LOG_ALL=1: every frame on a line of its own (cuts, loads).
             if (!line76 && print && tune.frameLogAll && period <= slowUs)
-                native_renderer::logf( "[frame] each %llu: %.1f ms: hooks %.1f (decode %.1f, %u textures, %u meshes, up %.1f) render %.1f present %.1f wait %.1f draws %u targets %u scenes %u verts %uk async %u/%u held %u%s | sched %.1f cd %.1f (%llu reads %.0f KB) vb %llu dt %.1f spr %.1f (%llu, %.0f KB) | jobs %.1f (%u) join %.1f%s\n",
+                native_renderer::logf( "[frame] each %llu: %.1f ms: hooks %.1f (decode %.1f, %u textures, %u meshes, up %.1f) render %.1f present %.1f wait %.1f draws %u targets %u scenes %u verts %uk async %u/%u held %u | sched %.1f cd %.1f (%llu reads %.0f KB) vb %llu dt %.1f spr %.1f (%llu, %.0f KB) | jobs %.1f (%u) join %.1f%s\n",
                              (unsigned long long)g_frame, period / 1000.0, c.hookUs / 1000.0, c.decodeUs / 1000.0, c.texUploads, c.meshUploads,
-                             (c.texUs + c.meshUs) / 1000.0, c.renderUs / 1000.0, c.presentUs / 1000.0, c.waitUs / 1000.0, c.draws, c.targets, c.scenes, (c.vertices + 500u) / 1000u, c.asyncJobs, c.asyncDone, c.heldDraws, c.heldPicture ? " picture held" : "",
-                             (mark.wait - lastMark.wait) / 1000.0, (mark.cdUs - lastMark.cdUs) / 1000.0, (unsigned long long)(mark.cdReads - lastMark.cdReads),
+                             (c.texUs + c.meshUs) / 1000.0, c.renderUs / 1000.0, c.presentUs / 1000.0, c.waitUs / 1000.0, c.draws, c.targets, c.scenes, (c.vertices + 500u) / 1000u, c.asyncJobs, c.asyncDone, c.heldDraws, (mark.wait - lastMark.wait) / 1000.0, (mark.cdUs - lastMark.cdUs) / 1000.0, (unsigned long long)(mark.cdReads - lastMark.cdReads),
                              (mark.cdBytes - lastMark.cdBytes) / 1024.0, (unsigned long long)(mark.vblanks - lastMark.vblanks), gameDt * 1000.0,
                              (mark.sprUs - lastMark.sprUs) / 1000.0, (unsigned long long)(mark.sprs - lastMark.sprs), (mark.sprBytes - lastMark.sprBytes) / 1024.0,
                              c.jobUs / 1000.0, c.jobs, c.joinUs / 1000.0, split);
@@ -4692,7 +4683,6 @@ namespace sotc_native
             sum.meshUploads += c.meshUploads;
             sum.meshBytes += c.meshBytes;
             sum.held += c.heldDraws;
-            sum.heldPictures += c.heldPicture;
             for (int k = 0; k < kSyncParts; ++k)
                 sum.sync[k] += g_syncUs[k];
             for (int k = 0; k < hookjobs::kSites; ++k)
@@ -4754,13 +4744,13 @@ namespace sotc_native
                 std::snprintf(avgSplit + at, sizeof(avgSplit) - at, " | gfx %s", native_renderer::presetName(native_renderer::gfxPresetNow())); // round 124
                 cpuFrames = 0;
                 native_renderer::logf( "[frame] %llu: %.1f ms (%.1f fps, slowest %.1f) | game %.1f hooks %.1f (decode %.2f tex up %.2f mesh up %.2f) render %.1f present %.1f wait %.1f%s | "
-                             "draws %.0f targets %.1f textures %.2f (%.0f KB) meshes %.0f (%.0f KB) | jobs %.1f join %.1f | held %llu pictures held %llu%s\n",
+                             "draws %.0f targets %.1f textures %.2f (%.0f KB) meshes %.0f (%.0f KB) | jobs %.1f join %.1f | held %llu%s\n",
                              (unsigned long long)g_frame, sum.period / n / 1000.0, n * 1e6 / static_cast<double>(sum.period), sum.worst / 1000.0, game, sum.hooks / n / 1000.0,
                              sum.decode / n / 1000.0, sum.tex / n / 1000.0, sum.mesh / n / 1000.0, sum.render / n / 1000.0, sum.present / n / 1000.0,
                              sum.wait / n / 1000.0, sum.threaded ? " (render thread)" : "",
                              sum.draws / n, sum.targets / n, sum.texUploads / n, sum.texBytes / n / 1024.0, sum.meshUploads / n, sum.meshBytes / n / 1024.0,
                              sum.jobs / n / 1000.0, sum.join / n / 1000.0, (unsigned long long)sum.held,
-                             (unsigned long long)sum.heldPictures, avgSplit);
+                             avgSplit);
                 sum = Sum{};
             }
             else if (sum.frames >= 60u)
@@ -5971,16 +5961,16 @@ namespace sotc_native
             if (frame % 600u == 0u)
             {
                 const world_shapes::Stats S = world_shapes::stats();
-                std::fprintf(stderr, "[shapes] models in %llu out %llu now %llu, %llu pieces (%llu odd) | GPU %.1f MB (peak %.1f), not handed over %.1f MB (peak %.1f) | first drawn after frames 0-6 / more: %llu %llu %llu %llu %llu %llu %llu / %llu | copies %.1f ms (worst %.2f), builds %.1f ms (worst %.1f), waits %llu, %.1f ms (worst %.1f)\n",
+                std::fprintf(stderr, "[shapes] models in %llu out %llu now %llu, %llu pieces (%llu odd) | GPU %.1f MB (peak %.1f), not handed over %.1f MB (peak %.1f) | first drawn after frames 0-6 / more: %llu %llu %llu %llu %llu %llu %llu / %llu | copies %.1f ms (worst %.2f), builds %.1f ms (worst %.1f) | late models %llu, %llu frames (worst %llu)\n",
                              (unsigned long long)S.arrived, (unsigned long long)S.left, (unsigned long long)S.live, (unsigned long long)S.pieces, (unsigned long long)S.badPackets,
                              S.gpuBytes / 1048576.0, S.peakGpuBytes / 1048576.0, S.waitingBytes / 1048576.0, S.peakWaitingBytes / 1048576.0, (unsigned long long)S.firstAsked[0],
                              (unsigned long long)S.firstAsked[1], (unsigned long long)S.firstAsked[2], (unsigned long long)S.firstAsked[3], (unsigned long long)S.firstAsked[4],
                              (unsigned long long)S.firstAsked[5], (unsigned long long)S.firstAsked[6], (unsigned long long)S.firstAsked[7], S.copyUs / 1000.0, S.worstCopyUs / 1000.0,
-                             S.buildUs / 1000.0, S.worstBuildUs / 1000.0, (unsigned long long)S.waits, S.waitUs / 1000.0, S.worstWaitUs / 1000.0);
+                             S.buildUs / 1000.0, S.worstBuildUs / 1000.0, (unsigned long long)S.late, (unsigned long long)S.lateFrames, (unsigned long long)S.worstLateFrames);
                 const textures::Stats T = textures::g_stats;
-                std::fprintf(stderr, "[textures] in %llu out %llu now %llu, %.1f MB (peak %.1f, first levels) | not unpacked at the first draw %llu, waits %llu, %.1f ms (worst %.1f) | without a number %llu, made again %llu\n",
+                std::fprintf(stderr, "[textures] in %llu out %llu now %llu, %.1f MB (peak %.1f, first levels) | late %llu, %llu frames (worst %llu) | without a number %llu, made again %llu\n",
                              (unsigned long long)T.arrived, (unsigned long long)T.left, (unsigned long long)T.live, T.bytes / 1048576.0, T.peak / 1048576.0, (unsigned long long)T.late,
-                             (unsigned long long)T.waits, T.waitUs / 1000.0, T.worstWaitUs / 1000.0, (unsigned long long)T.noNumber, (unsigned long long)T.again);
+                             (unsigned long long)T.lateFrames, (unsigned long long)T.worstLateFrames, (unsigned long long)T.noNumber, (unsigned long long)T.again);
             }
             if (posEvery && frame % posEvery == 0u)
             {
@@ -9640,15 +9630,9 @@ namespace sotc_native
         {
             const uint32_t header = word(GPR_U32(ctx, 4) + 0x20u); // (a model's starts with "NMO")
             if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x324F544Eu)
-            {
-                hookJoin(hookjobs::k_move);
                 textures::leave(header);
-            }
             if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x004F4D4Eu)
-            {
-                hookJoin(hookjobs::k_move); // the jobs under way may name its pieces
-                world_shapes::leave(rdram, header);
-            }
+                world_shapes::leave(rdram, header); // (kept a few frames more: jobs under way may name its pieces)
         }
         g_moduleEnds(rdram, ctx, runtime);
     }
@@ -11849,6 +11833,14 @@ namespace sotc_native
         (void)matrix;
         // Its packet list ends at a packet of size 0 (32 bytes each), not at a count.
         const uint32_t packets = word(header + 0x60u), count = 0x10000u;
+        // Round WV1: its shapes are not made yet: this model comes in a later frame, the others are drawn.
+        const uint32_t number = world_shapes::number(g_ram, header);
+        const std::vector<world_shapes::Piece> *const walkShapes = world_shapes::pieces(number);
+        if (!walkShapes)
+        {
+            ++native_renderer::frameCounters().modelsLate;
+            return;
+        }
         static std::vector<native_renderer::Vertex> vertices;
         static std::vector<Strip> strips;
         static VuPalette palette;
@@ -12369,7 +12361,6 @@ namespace sotc_native
         // The packet list as the game has it (no plan).
         const auto walkPackets = [&]
         {
-            const std::vector<world_shapes::Piece> *walkShapes = world_shapes::pieces(world_shapes::number(g_ram, header));
             for (uint32_t k = 0; k < count; ++k)
             {
                 const uint32_t pk = packets + k * 32u;
@@ -12421,7 +12412,7 @@ namespace sotc_native
         // The plan's packets: the same tests, the id kept while packetId
         // would keep it without looking (drawn the frame before, not its
         // stagger frame, not rewritten in place).
-        ModelPlan *plan = job.plan;
+        ModelPlan *plan = job.plan && job.plan->number == number ? job.plan : nullptr; // (a plan made before the shapes: the walk)
         const auto planPackets = [&]
         {
             SOTC_READ_SITE(14);

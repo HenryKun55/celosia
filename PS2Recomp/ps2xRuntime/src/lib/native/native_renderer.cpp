@@ -83,7 +83,6 @@ namespace native_renderer
         // stalled ~80 ms on them at a camera cut, throttled).
         d.asyncBuilds = true;
         d.hookWorker = true;
-        d.holdIncomplete = true;
         d.warmShaders = true;
         // Round 36: the picture at most every other refresh (round 62: a menu
         // item on the Vita again, "30 fps cap"; round 64: off by default, as
@@ -189,8 +188,6 @@ namespace native_renderer
             d.audioLog = static_cast<float>(std::clamp(ps2x::iop::audio_stats::levelFromEnv(), 0, 2));
             if (on("SOTC_BLOOM_SAMEFRAME"))
                 d.bloomSameFrame = std::atoi(std::getenv("SOTC_BLOOM_SAMEFRAME")) != 0;
-            if (on("SOTC_HOLD_FRAMES"))
-                d.holdFrames = static_cast<float>(std::clamp(std::atoi(std::getenv("SOTC_HOLD_FRAMES")), 0, 8));
             d.subsysProf = on("SOTC_SUBSYS_PROF") && std::atoi(ps2_diag::env("SOTC_SUBSYS_PROF")) != 0;
             d.fastHooks = !on("SOTC_NATIVE_SLOWHOOKS");
             if (on("SOTC_PACKET_QUICK"))
@@ -205,8 +202,6 @@ namespace native_renderer
                 d.renderThread = std::atoi(std::getenv("SOTC_RENDER_THREAD")) != 0;
             if (on("SOTC_GL_WARM"))
                 d.warmShaders = std::atoi(std::getenv("SOTC_GL_WARM")) != 0;
-            if (on("SOTC_HOLD_INCOMPLETE"))
-                d.holdIncomplete = std::atoi(std::getenv("SOTC_HOLD_INCOMPLETE")) != 0;
             if (on("SOTC_ASYNC_BUILDS"))
                 d.asyncBuilds = std::atoi(std::getenv("SOTC_ASYNC_BUILDS")) != 0;
             if (on("SOTC_HOOK_ASYNC"))
@@ -317,8 +312,6 @@ namespace native_renderer
                                          {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_CD_AHEAD100", &Tuning::cdAhead100}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}})
             if (t.*flag != d.*flag)
                 add(std::string(name) + "=" + (t.*flag ? "1" : "0"));
-        if (t.holdIncomplete != d.holdIncomplete)
-            add(std::string("SOTC_HOLD_INCOMPLETE=") + (t.holdIncomplete ? "1" : "0"));
         if (t.asyncBuilds != d.asyncBuilds)
             add(std::string("SOTC_ASYNC_BUILDS=") + (t.asyncBuilds ? "1" : "0"));
         if (t.hookWorker != d.hookWorker)
@@ -337,8 +330,6 @@ namespace native_renderer
             add("SOTC_GLOW_VITA=" + number(t.glowVita));
         if (t.bloomSameFrame != d.bloomSameFrame)
             add(std::string("SOTC_BLOOM_SAMEFRAME=") + (t.bloomSameFrame ? "1" : "0"));
-        if (t.holdFrames != d.holdFrames)
-            add("SOTC_HOLD_FRAMES=" + number(t.holdFrames));
         if (t.subsysProf)
             add("SOTC_SUBSYS_PROF=1");
         if (!t.fastHooks)
@@ -696,18 +687,6 @@ namespace native_renderer
                     "The models' draws worked out (packets, palettes, skinning) on a thread of their own while the game goes on; the game sees nothing of it. Off: in the game's own time, as before round 23.",
                     "Os desenhos dos modelos (pacotes, paletas, skinning) calculados numa thread própria enquanto o jogo continua; o jogo não vê nada disso. Desligado: no tempo do próprio jogo, como antes da rodada 23.",
                     &Tuning::hookWorker, "SOTC_HOOK_ASYNC");
-        debugToggle("dbg_hold_incomplete", "Hold incomplete frames", "Segurar quadros incompletos",
-                    "With builds on a worker: a frame missing more than an eighth of its draws (still being built, at a camera cut) is not shown; the last one stays up (at most 3 frames).",
-                    "Com montagem em outra thread: um quadro sem mais de um oitavo dos desenhos (ainda montando, num corte de câmera) não é mostrado; o anterior fica na tela (no máximo 3 quadros).",
-                    &Tuning::holdIncomplete, "SOTC_HOLD_INCOMPLETE");
-        {
-            TuningItem item{"dbg_hold_frames", "Frames held at most", "Quadros segurados no máximo",
-                            "With hold incomplete frames: how many frames in a row the last picture may stay up (3).",
-                            "Com segurar quadros incompletos: quantos quadros seguidos a imagem anterior pode ficar na tela (3).",
-                            nullptr, &Tuning::holdFrames, 0.0f, 8.0f, 1.0f, "SOTC_HOLD_FRAMES"};
-            item.debug = true;
-            v.push_back(item);
-        }
         debugToggle("dbg_warm_shaders", "Warm shaders at start", "Preparar shaders no início",
                     "OpenGL / Vita: each shader drawn once with every blend state when the renderer starts, so their first use in the game does not stall (takes effect at the next start).",
                     "OpenGL / Vita: cada shader desenhado uma vez com cada modo de mistura quando o renderizador começa, pra que o primeiro uso no jogo não trave (vale a partir do próximo início).",
@@ -1197,6 +1176,12 @@ namespace
         }
         void dropShapes(const std::vector<uint64_t> &ids) override { a->dropShapes(ids), b->dropShapes(ids); }
         void dropTextures(const std::vector<uint64_t> &keys) override { a->dropTextures(keys), b->dropTextures(keys); }
+        void keepTexture(uint64_t key, uint32_t w, uint32_t h, std::vector<uint8_t> &&p, uint32_t l) override
+        {
+            std::vector<uint8_t> copy = p;
+            a->keepTexture(key, w, h, std::move(copy), l);
+            b->keepTexture(key, w, h, std::move(p), l);
+        }
         void draw(uint64_t m, const float c[16], const native_renderer::DrawState &s) override { a->draw(m, c, s), b->draw(m, c, s); }
         void setFog(const native_renderer::Fog &f) override { a->setFog(f), b->setFog(f); }
         void setBloom(const native_renderer::Bloom &x) override { a->setBloom(x), b->setBloom(x); }
@@ -2606,6 +2591,13 @@ namespace native_renderer
         if (backend())
             g_backend->dropShapes(ids);
     }
+    void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels)
+    {
+        if (native_recorder::active())
+            native_recorder::front::texture(key, width, height, rgba.data(), levels);
+        if (backend())
+            g_backend->keepTexture(key, width, height, std::move(rgba), levels);
+    }
     void dropTextures(const std::vector<uint64_t> &keys)
     {
         if (backend())
@@ -3024,22 +3016,8 @@ namespace native_renderer
             g_dumpFile = nullptr;
             g_dumpState = 0;
         }
-        // A cut whose meshes / textures are still on the worker: the last
-        // picture stays up rather than one with holes (holdIncomplete).
-        {
-            static uint32_t heldRun = 0;
-            FrameCounters &c = frameCounters();
-            // Up to SOTC_HOLD_FRAMES frames in a row (3) when an eighth of the draws are missing (characters' first packets:
-            // the world's shapes and textures are made when their files arrive, round WV1).
-            const uint32_t holdFrames = static_cast<uint32_t>(tuning().holdFrames + 0.5f);
-            const bool hold = tuning().asyncBuilds && tuning().holdIncomplete && c.heldDraws * 8u > c.draws + c.heldDraws && heldRun < holdFrames;
-            heldRun = hold ? heldRun + 1u : 0u;
-            frameCounters().heldPicture = hold ? 1u : 0u;
-            if (hold && backend())
-                g_backend->holdFrame();
-            if (native_recorder::active())
-                native_recorder::front::endFrame(width, height, hold);
-        }
+        if (native_recorder::active())
+            native_recorder::front::endFrame(width, height, false);
         z4Pre.close();
         if (backend())
         {
