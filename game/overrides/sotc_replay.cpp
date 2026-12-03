@@ -1165,6 +1165,58 @@ namespace sotc_replay
                             PSPadBackend::setSteerButtons(0);
                         }
                     }
+                    // SOTC_LD1_FOOT=<v>[:<back>] (debug): the same on foot, no mount needed: at frame 2500 Wander on the plain, then the variation v, then
+                    // Wander at x = -148, z = -318; his place (layout class +0x134) not changed for 240 steps: "FROZEN" (and the
+                    // variation <back> asked for); later changes: "moves". The stick is pushed, so a free Wander walks.
+                    static const int ld1Foot = ps2_diag::env("SOTC_LD1_FOOT") ? std::atoi(ps2_diag::env("SOTC_LD1_FOOT")) : -1;
+                    static const int ld1FootBack = ps2_diag::env("SOTC_LD1_FOOT") && std::strchr(ps2_diag::env("SOTC_LD1_FOOT"), ':') ? std::atoi(std::strchr(ps2_diag::env("SOTC_LD1_FOOT"), ':') + 1) : -1;
+                    if (ld1Foot >= 0 && !h && pl && pl < 0x2000000u)
+                    {
+                        static uint32_t step = 0, same = 0, frozenAt = 0;
+                        static float lx = 0.0f, lz = 0.0f, far = 0.0f;
+                        const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+                        const uint32_t at = rd(pl + 0x90u + 0x134u);
+                        if (fr >= 2500u && at && at < 0x2000000u)
+                        {
+                            ++step;
+                            const float x = rf(at), z = rf(at + 8u);
+                            if (step == 1u || step == 30u || step == 60u) // onto the plain, as the ride route (outside the shrine's ring)
+                            {
+                                const float q[4] = {182.26f, 0.0f, 333.6f, 0.0f};
+                                teleportCall(rdram, ctx, runtime, pl, q, 0.0f);
+                            }
+                            if (step == 160u)
+                                guestCall1(rdram, ctx, runtime, 0x01366AE0u, static_cast<uint32_t>(ld1Foot));
+                            if (step == 200u)
+                            {
+                                const float q[4] = {148.0f, 0.0f, 318.0f, 0.0f};
+                                teleportCall(rdram, ctx, runtime, pl, q, 0.0f);
+                                std::fprintf(stderr, "[foot] frame %llu: Wander put at -148 -318, variation %u\n", (unsigned long long)fr, rd(0x014663B4u));
+                            }
+                            if (step > 220u)
+                            {
+                                PSPadBackend::setSteerStick(true, 0.0f, -1.0f);
+                                same = x == lx && z == lz ? same + 1u : 0u;
+                                far = std::max(far, std::sqrt((x + 148.0f) * (x + 148.0f) + (z + 318.0f) * (z + 318.0f)));
+                                if (same == 240u && !frozenAt)
+                                {
+                                    frozenAt = step;
+                                    std::fprintf(stderr, "[foot] frame %llu: FROZEN at %.2f %.2f, variation %u%s\n", (unsigned long long)fr, x, z, rd(0x014663B4u), ld1FootBack >= 0 ? ", asked back" : "");
+                                    if (ld1FootBack >= 0)
+                                        guestCall1(rdram, ctx, runtime, 0x01366AE0u, static_cast<uint32_t>(ld1FootBack));
+                                }
+                                if (frozenAt && same == 0u && frozenAt != ~0u)
+                                {
+                                    std::fprintf(stderr, "[foot] frame %llu: moves again %u steps after FROZEN, at %.2f %.2f, variation %u\n", (unsigned long long)fr, step - frozenAt, x, z, rd(0x014663B4u));
+                                    frozenAt = ~0u;
+                                }
+                                if (step == 1500u)
+                                    std::fprintf(stderr, "[foot] frame %llu: end: at %.2f %.2f %.2f, farthest %.1f, variation %u\n", (unsigned long long)fr, x, rf(at + 4u), z, far, rd(0x014663B4u));
+                            }
+                            lx = x;
+                            lz = z;
+                        }
+                    }
                     // SOTC_LD1_UNFREEZE=<v>: a ride that has not moved for 300 steps gets the stage variation v back (once).
                     static const int ld1Back = ps2_diag::env("SOTC_LD1_UNFREEZE") ? std::atoi(ps2_diag::env("SOTC_LD1_UNFREEZE")) : -1;
                     if (ld1Back >= 0 && h)
