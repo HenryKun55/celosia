@@ -2191,6 +2191,7 @@ EeHostCo &EeScheduler::coFor(GuestThread &item)
     EeHostCo *co = m_coFree.back();
     m_coFree.pop_back();
     co->threadId = item.id;
+    co->depth = 0;
     co->sp = host_co::make(co->stack.top(), &EeScheduler::coEntry, co);
     item.co = co;
     item.invocations.reserve(GuestThread::kMaxInvocations);
@@ -2276,6 +2277,11 @@ void EeScheduler::leaveThread()
     if (__builtin_expect(!co->stack.intact(), 0))
         coStop("a host stack overflowed", co->threadId);
     // (a loop, not a call from afterTurn: the idle thread, interrupted at every turn's start, went one frame deeper each time)
+    // A leave inside a leave on one stack: only through a completion or a callback that waits itself (counted; never deep).
+    ++co->depth;
+    co->deepest = std::max(co->deepest, co->depth);
+    if (__builtin_expect(co->depth > 8, 0))
+        coStop("leaveThread nests", co->threadId);
     do
     {
         co->floor = m_runtime.m_hostStackFloor;
@@ -2288,6 +2294,7 @@ void EeScheduler::leaveThread()
         m_runtime.m_guestJumpSerial = co->jumpSerial;
         m_insideInterrupt = co->insideInterrupt;
     } while (afterTurn());
+    --co->depth;
 }
 
 // True: what it ran gave the turn to a higher-priority thread (the caller leaves).
@@ -2396,7 +2403,7 @@ void PS2Runtime::noteStackFloor(uint32_t target) noexcept
 
 int EeScheduler::coReport(char *out, size_t size) const
 {
-    int n = std::snprintf(out, size, "[co1] turns %llu checkpoints %llu handlers %llu | jumps out of calls %llu floor %llu dropped %llu early wakes %llu | stacks (KB used of)",
+    int n = std::snprintf(out, size, "[co1] turns %llu checkpoints %llu handlers %llu | jumps out of calls %llu floor %llu dropped %llu early wakes %llu | stacks (bytes used of KB, n the deepest nesting of leaveThread)",
                           (unsigned long long)g_eeCo.switches, (unsigned long long)g_eeCo.checkpoints, (unsigned long long)g_eeCo.handlers,
                           (unsigned long long)g_eeCo.labels, (unsigned long long)g_eeCo.floors, (unsigned long long)g_eeCo.dropped, (unsigned long long)g_eeCo.early);
     for (const auto &co : m_co)
@@ -2404,7 +2411,7 @@ int EeScheduler::coReport(char *out, size_t size) const
         if (n <= 0 || static_cast<size_t>(n) + 40u >= size)
             break;
         const GuestThread *t = co->threadId != 0 ? thread(co->threadId) : nullptr;
-        n += std::snprintf(out + n, size - n, " t%d(%x) %u/%u%s", co->threadId, t ? t->entry : 0u, static_cast<unsigned>((co->stack.deepest() + 1023u) / 1024u),
+        n += std::snprintf(out + n, size - n, " t%d(%x) %uB/%uK n%d%s", co->threadId, t ? t->entry : 0u, static_cast<unsigned>(co->stack.deepest()),
                            static_cast<unsigned>(co->stack.size / 1024u), co->stack.intact() ? "" : " OVERFLOW");
     }
     return n;

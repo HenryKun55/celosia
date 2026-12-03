@@ -40,6 +40,7 @@ struct EeHostCo
     uintptr_t floor = 0;      // PS2Runtime::m_hostStackFloor while it runs (the script sub-threads' stack moves it)
     uint32_t jumpSerial = 0;  // PS2Runtime::m_guestJumpSerial where it switched away
     int threadId = 0;
+    int depth = 0, deepest = 0; // leaveThread on this stack now / at most (coReport)
     bool insideInterrupt = false;
 };
 

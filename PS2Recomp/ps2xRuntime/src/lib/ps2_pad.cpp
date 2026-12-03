@@ -67,6 +67,7 @@ namespace
 void PSPadBackend::setScriptMemory(const uint8_t *rdram) { g_scriptRam = rdram; }
 void PSPadBackend::setScriptFlag(int k, uint32_t value) { g_scriptFlags[k & 7].store(value, std::memory_order_relaxed); }
 void PSPadBackend::setSteerButtons(uint16_t mask) { g_steerButtons.store(mask, std::memory_order_relaxed); }
+uint32_t ps2SteerButtons() { return g_steerButtons.load(std::memory_order_relaxed); }
 void PSPadBackend::setSteerStick(bool on, float x, float y)
 {
     auto byte = [](float v) { const float c = v < -1.0f ? -1.0f : (v > 1.0f ? 1.0f : v); return static_cast<uint32_t>(127.5f + 127.5f * c) & 0xFFu; };
