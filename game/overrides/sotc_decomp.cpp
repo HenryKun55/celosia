@@ -836,6 +836,12 @@ namespace z1fb
 // one (a guest jump nobody made in any run): the run stops here, loudly.
 // Round Z3b: round Z2's retired generated bodies run their natives (z2_stubs.cpp) first.
 bool z2RunStub(uint32_t address, R5900Context *c);
+#if defined(__ELF__)
+extern "C" void ps2xDeadBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // every left-out symbol (CMake)
+#else
+void ps2xDeadGenerated(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+#define ps2xDeadBody ps2xDeadGenerated
+#endif
 void ps2xDeadGenerated(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     const uint32_t address = ctx->pc;
@@ -859,6 +865,16 @@ void ps2xDeadGenerated(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
             std::fprintf(stderr, "[x1dead] %llu calls of left-out generated bodies ran their lifted copies (last 0x%08x)\n", (unsigned long long)n,
                          (unsigned)address);
         return it->second(rdram, ctx, runtime);
+    }
+    // A typed adapter's function (no lifted copy): what holds the slot. (A hook that calls back here would come round again.)
+    static int s_depth = 0;
+    const PS2Runtime::RecompiledFunction held = runtime->guestFunctionAt(address);
+    if (held && held != &ps2xDeadGenerated && held != &ps2xDeadBody && s_depth < 4)
+    {
+        ++s_depth;
+        held(rdram, ctx, runtime);
+        --s_depth;
+        return;
     }
     std::fprintf(stderr, "[x1dead] no function at %08x (ra %08x sp %08x): its generated body is not built (game/runner_dead.txt) and no lifted copy starts there: stop\n",
                  (unsigned)address, (unsigned)GPR_U32(ctx, 31), (unsigned)GPR_U32(ctx, 29));

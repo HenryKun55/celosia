@@ -92,6 +92,12 @@ def main():
         for s in sorted(keep):
             print(s, ' '.join('%x' % a for a in sorted(keep[s])))
         return
+    # A lifted copy behind a hand native (SOTC_DECOMP_LIFT_FALLBACK: what recompiled() gives): natives set pc on a label and go
+    # on there, which is the generated body's.
+    fb = re.compile(r'SOTC_DECOMP_LIFT_FALLBACK(?:_D\d+)?\(\s*0x[0-9A-Fa-f]+u?\s*,\s*\w+\s*,\s*[\w:]+\s*,\s*(\w+)\s*\)')
+    for p in glob.glob(OVR + '/decomp_lift*.cpp'):
+        for orig in fb.findall(open(p).read()):
+            keep.setdefault(orig, set())
     c = collections.Counter()
     for p in sorted(glob.glob(OVR + '/decomp_lift*.cpp') + glob.glob(OVR + '/typed_a*_adapters.cpp')):
         L = open(p).read().split('\n')

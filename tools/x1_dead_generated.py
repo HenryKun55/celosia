@@ -483,8 +483,8 @@ if __name__ == '__main__':
         kept = set()
         if os.path.exists(ARGS.write):
             kept = {x.strip() for x in open(ARGS.write) if re.match(r'^\w+_0x[0-9a-f]+$', x.strip()) and excluded(x.strip())}
-        dead = sorted(set(r[0] for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter', 'native') and 'BUSY' not in r[10] and not excluded(r[0])) | kept)
-        print('left out by --exclude:', sum(1 for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter', 'native') and excluded(r[0])))
+        dead = sorted(set(r[0] for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter') and 'BUSY' not in r[10] and not excluded(r[0])) | kept)
+        print('left out by --exclude:', sum(1 for r in rows if r[9] == 'DEAD-default' and r[2] in ('lifted', 'typed-adapter') and excluded(r[0])))
         with open(ARGS.write, 'w') as f:
             f.write('# Generated bodies left out of the build (tools/x1_dead_generated.py; docs/decomp_x1_delete.md section 5).\n')
             f.write('# Each is held by a lifted or typed function that never gives its slot back by default; CMake defines every one\n')
