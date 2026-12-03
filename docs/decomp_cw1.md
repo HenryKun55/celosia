@@ -58,7 +58,20 @@ r^2, the edge bevel's normal not of unit length): they decide which surfaces a w
 Estimates before the work (**estimates, not measured**): -14 000 to -20 000 markers; fill 1.0-1.4 -> 0.3-0.5 ms a call, keep
 pass 0.7-1.3 -> 0.1-0.2 ms in Vita3K.
 
-## 4. State (2026-12-02 23:00): work in progress, the final tree has NOT been built or run yet
+## 4. A bug found and fixed on the way (6b5475f)
+
+`groundFill` turns nine bits of a motion's flags into nine on / off switches. A bad text replacement made its loop run ten times, so it read
+one entry past its nine-entry table and wrote the result into the tenth word.
+
+- **Did the old code have it?** No. The original reads each of the nine bits on its own line; nothing is read past anything.
+- **What could a player have seen?** Most likely nothing. The tenth word is the slope limit for one kind of surface (kind 25), and the game
+  asks for it only when the fifth switch is on. For a climber it is then overwritten with the real limit, or the fifth switch is turned
+  off. For everyone else it should be 0 and became 0 or the smallest possible number, and every real slope compares the same with both.
+- **The real danger** was elsewhere: reading past an array lets the compiler do anything with that loop. Nothing showed up in the p1
+  runs.
+- **Where:** commits 43f0c0f to 92f6a96 and the build p1. Never on main, never on the console.
+
+## 5. State (2026-12-02 23:00): work in progress, the final tree has NOT been built or run yet
 
 Commits on branch cw1: 8b9e1fa, 43f0c0f, ad171ea (the new code beside the old, `SOTC_CW1=0/1`, the comparison), e34b7ec (the old code
 deleted, no kill switch), ec07ae4 (the skinned rule). Grand total, main 2 727 458 -> **2 700 991 (-26 467)**: lifted 1 098 206 ->
