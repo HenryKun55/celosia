@@ -2218,7 +2218,8 @@ void EeScheduler::coEntry(void *co)
     m_insideInterrupt = false;
     try
     {
-        afterTurn();
+        if (afterTurn())
+            leaveThread();
         if (id > 0)
             runGuest(thread(id)->context);
     }
@@ -2274,28 +2275,36 @@ void EeScheduler::leaveThread()
         throw std::logic_error("EE: a guest wait outside a guest thread");
     if (__builtin_expect(!co->stack.intact(), 0))
         coStop("a host stack overflowed", co->threadId);
-    co->floor = m_runtime.m_hostStackFloor;
-    co->jumpSerial = m_runtime.m_guestJumpSerial;
-    co->insideInterrupt = m_insideInterrupt;
-    m_coRunning = nullptr;
-    host_co::ps2HostCoSwitch(&co->sp, m_dispatcherSp);
-    m_coRunning = co;
-    m_runtime.setHostStackFloor(co->floor);
-    m_runtime.m_guestJumpSerial = co->jumpSerial;
-    m_insideInterrupt = co->insideInterrupt;
-    afterTurn();
+    // (a loop, not a call from afterTurn: the idle thread, interrupted at every turn's start, went one frame deeper each time)
+    do
+    {
+        co->floor = m_runtime.m_hostStackFloor;
+        co->jumpSerial = m_runtime.m_guestJumpSerial;
+        co->insideInterrupt = m_insideInterrupt;
+        m_coRunning = nullptr;
+        host_co::ps2HostCoSwitch(&co->sp, m_dispatcherSp);
+        m_coRunning = co;
+        m_runtime.setHostStackFloor(co->floor);
+        m_runtime.m_guestJumpSerial = co->jumpSerial;
+        m_insideInterrupt = co->insideInterrupt;
+    } while (afterTurn());
 }
 
-void EeScheduler::afterTurn()
+// True: what it ran gave the turn to a higher-priority thread (the caller leaves).
+bool EeScheduler::afterTurn()
 {
     GuestThread &self = *currentThread();
     vu0Acquire(self);
     m_profileContext.store(&self.activeContext(), std::memory_order_relaxed);
-    serviceCurrent();
+    if (serviceCurrent())
+        return true;
     updateGate();
+    return false;
 }
 
-void EeScheduler::serviceCurrent()
+// The running thread's completion and the handlers queued; true: a thread they woke takes the turn (the rest at the next one's
+// start).
+bool EeScheduler::serviceCurrent()
 {
     GuestThread &self = *currentThread();
     for (;;)
@@ -2308,12 +2317,12 @@ void EeScheduler::serviceCurrent()
             continue;
         }
         if (m_pendingInvocations.empty() || !self.invocations.empty())
-            return;
+            return false;
         pushPending(self);
         runInvocation(self);
         processPendingEvents(); // what the handler woke
         if (m_currentThreadId != self.id)
-            return leaveThread(); // (and the rest at the next turn's start)
+            return true;
     }
 }
 
@@ -2326,7 +2335,8 @@ void EeScheduler::reschedule()
     processPendingEvents();
     if (m_currentThreadId != id)
         return leaveThread();
-    serviceCurrent();
+    if (serviceCurrent())
+        return leaveThread();
     updateGate();
 }
 

@@ -552,8 +552,8 @@ private:
     void blockCurrent(EeWaitState wait); // parkCurrent, then the others run until the wait ends
     // The thread switch: the running thread's state is set already (waiting, ready, suspended); returns at its next turn.
     void leaveThread();
-    void afterTurn();      // a thread's turn begins (again): its VU0 registers, its completion, the handlers queued
-    void serviceCurrent();
+    bool afterTurn();      // a thread's turn begins (again): its VU0 registers, its completion, the handlers queued
+    bool serviceCurrent(); // true: the turn is another thread's now
     void n5Threads() const;
     void notePoller(bool shared) const;
     void reschedule();     // the checkpoint's work in place
