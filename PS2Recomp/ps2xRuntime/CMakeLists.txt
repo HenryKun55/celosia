@@ -198,7 +198,8 @@ if(PS2X_IS_VITA AND PS2X_VITA_SDL2_SHIM)
         ScePerf_stub_weak
         # Whole archive: libstdc++ checks for pthread through weak symbols;
         # without them std::call_once / std::thread throw "Unknown error".
-        -Wl,--whole-archive pthread -Wl,--no-whole-archive
+        # (One item: round UP1's libraries made CMake move pthread out from between the two flags.)
+        -Wl,--whole-archive,-lpthread,--no-whole-archive
         m c)
     target_compile_definitions(ps2_host_backend INTERFACE PLATFORM_VITA PS2X_VITA_SDL2_SHIM=1)
     target_link_libraries(ps2_host_backend INTERFACE ps2x_vita_raylib)

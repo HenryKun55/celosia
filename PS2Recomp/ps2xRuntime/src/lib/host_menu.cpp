@@ -189,7 +189,7 @@ namespace
             {"The game's certificate list (cacert.pem) is missing or damaged: reinstall the .vpk.",
              "A lista de certificados do jogo (cacert.pem) falta ou está danificada: reinstale o .vpk."},
             {"The secure connection to GitHub failed.", "A conexão segura com o GitHub falhou."},
-            {"The download was cut off. Try again.", "O download foi interrompido. Tente de novo."},
+            {"The connection dropped while downloading. Nothing was changed.", "A conexão caiu durante o download. Nada foi alterado."},
             {"Could not write the download to the memory card.", "Não foi possível gravar o download no cartão."},
             {"Download cancelled.", "Download cancelado."},
             {"The connection to GitHub failed.", "A conexão com o GitHub falhou."},
@@ -198,9 +198,10 @@ namespace
             {"GitHub answered with an error. Try again later.", "O GitHub respondeu com erro. Tente mais tarde."},
             {"GitHub's answer could not be read.", "A resposta do GitHub não pôde ser lida."},
             {"The latest release has no file for the Vita.", "A versão mais nova não tem arquivo para o Vita."},
-            {"The latest release has no SHA-256 to check the download against.", "A versão mais nova não tem SHA-256 para conferir o download."},
+            {"The new version cannot be checked for damage, so it was not downloaded.",
+             "Não dá para conferir se a versão nova está inteira, então ela não foi baixada."},
             {"There is not enough free space on the memory card.", "Não há espaço livre suficiente no cartão."},
-            {"The download is damaged (its SHA-256 does not match). Try again.", "O download está danificado (o SHA-256 não confere). Tente de novo."},
+            {"The download arrived damaged and was thrown away. Nothing was changed.", "O download chegou danificado e foi descartado. Nada foi alterado."},
             {"The installer could not start. Enable Unsafe Homebrew in Settings > HENkaku Settings and try again.",
              "O instalador não pôde iniciar. Ative o Unsafe Homebrew em Configurações > HENkaku Settings e tente de novo."},
             {"The installer found nothing to install.", "O instalador não achou nada para instalar."},
@@ -433,11 +434,7 @@ namespace
     {
 #if defined(__vita__)
         if (item.id == kUpdate && VitaUpdate_State() == VU_ERROR)
-        {
-            static std::string text;
-            text = std::string(T(VitaUpdate_Error())) + " (" + VitaUpdate_ErrorDetail() + ")";
-            return text.c_str();
-        }
+            return T(VitaUpdate_Error()); // (the technical part is in update.log)
         if (item.id == kUpdate && VitaUpdate_State() == VU_AVAILABLE && !VitaUpdate_CanInstall())
             return T("Updates need \"Enable Unsafe Homebrew\" in Settings > HENkaku Settings.");
 #endif

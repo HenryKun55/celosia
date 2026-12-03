@@ -122,11 +122,16 @@ static int VU_ArenaUp(arena_t *a, const char *name, SceSize size)
     return a->space != NULL;
 }
 
+static void VU_Log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void VU_ArenaDown(arena_t *a)
 {
     if (a->space) {
+        int res;
         sceClibMspaceDestroy(a->space);
-        sceKernelFreeMemBlock(a->block);
+        res = sceKernelFreeMemBlock(a->block);
+        if (res < 0) {
+            VU_Log("the work block could not be freed: 0x%08X", (unsigned)res);
+        }
         memset(a, 0, sizeof(*a));
     }
 }
@@ -190,6 +195,8 @@ void VitaUpdate_LockFree(void *p)
 //   url    the release's address (a local server), in place of GitHub's
 //   delay  seconds before the check at start
 //   auto   1: a newer version is downloaded and installed without asking (scripts cannot press the menu's buttons)
+//   loop   that many checks at start, one after the other (memory: the last must end where the first ended)
+//   blocks that many times a 3 MB block taken and given back before the first check, its address logged
 //   tab, item   the settings menu opened there at start (host_menu.cpp), for pictures
 int VitaUpdate_TestValue(const char *key, char *out, int outSize)
 {
@@ -354,7 +361,7 @@ static void VU_CurlFail(CURLcode code, const char *what, const char *errbuf)
     case CURLE_PARTIAL_FILE:
     case CURLE_RECV_ERROR:
     case CURLE_GOT_NOTHING:
-        error = "The download was cut off. Try again.";
+        error = "The connection dropped while downloading. Nothing was changed.";
         break;
     case CURLE_WRITE_ERROR:
         error = "Could not write the download to the memory card.";
@@ -749,7 +756,7 @@ static int VU_ParseRelease(const char *json)
         return 0;
     }
     if (strlen(g_vu.vpk.sha256) != 64) {
-        VU_Fail("The latest release has no SHA-256 to check the download against.", "release %s", tag);
+        VU_Fail("The new version cannot be checked for damage, so it was not downloaded.", "release %s", tag);
         return 0;
     }
     VU_Log("latest release %s: vpk %lld bytes", tag, g_vu.vpk.size);
@@ -768,6 +775,7 @@ static void VU_CheckWork(void)
     long        http = 0;
 
     VU_Log("checking for updates (this is %s)", CELOSIA_PORT_VERSION);
+    sceIoRemove(VPK_PATH ".part"); // left by a game closed in the middle of a download
     if (!VU_NetUp()) {
         return;
     }
@@ -904,7 +912,7 @@ static int VU_DownloadAsset(const asset_t *a, const char *path)
     if (res != CURLE_OK) {
         sceIoRemove(part);
         if (d.got > d.expected) {
-            VU_Fail("The download is damaged (its SHA-256 does not match). Try again.", "%s: longer than %lld bytes", a->name, a->size);
+            VU_Fail("The download arrived damaged and was thrown away. Nothing was changed.", "%s: longer than %lld bytes", a->name, a->size);
             return 0;
         }
         VU_CurlFail(res, a->name, errbuf);
@@ -917,7 +925,7 @@ static int VU_DownloadAsset(const asset_t *a, const char *path)
     }
     if (sceIoGetstat(part, &st) < 0 || st.st_size != a->size) {
         sceIoRemove(part);
-        VU_Fail("The download was cut off. Try again.", "%s: got %lld of %lld bytes", a->name,
+        VU_Fail("The connection dropped while downloading. Nothing was changed.", "%s: got %lld of %lld bytes", a->name,
                 (long long)st.st_size, a->size);
         return 0;
     }
@@ -927,7 +935,7 @@ static int VU_DownloadAsset(const asset_t *a, const char *path)
     }
     if (strcasecmp(hex, a->sha256)) {
         sceIoRemove(part);
-        VU_Fail("The download is damaged (its SHA-256 does not match). Try again.", "%s: sha256 %s, expected %s",
+        VU_Fail("The download arrived damaged and was thrown away. Nothing was changed.", "%s: sha256 %s, expected %s",
                 a->name, hex, a->sha256);
         return 0;
     }
@@ -948,6 +956,8 @@ static void VU_DownloadWork(void)
     int          res;
 
     sceIoMkdir(UPDATE_DIR, 0777);
+    sceIoRemove(PLAN_FILE); // nothing of an earlier try is used: a download always starts over
+    sceIoRemove(VPK_PATH);
     // the .vpk, then unpacked by updater.bin (about 2.5 times its size)
     need = g_vu.vpk.size * 3 + 8 * 1024 * 1024;
     memset(&info, 0, sizeof(info));
@@ -1017,6 +1027,7 @@ static void VU_MemLog(const char *when)
     memset(&work, 0, sizeof(work));
     if (s_ssl.space) sceClibMspaceMallocStats(s_ssl.space, &ssl);
     if (s_work.space) sceClibMspaceMallocStats(s_work.space, &work);
+    VU_Log("blocks at %p (OpenSSL) and %p (work)", s_ssl.base, s_work.base);
     VU_Log("memory %s: free user %d KB; own blocks: OpenSSL %d of %d KB (peak %d), work %d of %d KB (peak %d)", when, info.size_user / 1024,
            (int)ssl.current_in_use / 1024, s_ssl.size / 1024, (int)ssl.peak_in_use / 1024, (int)work.current_in_use / 1024, s_work.size / 1024,
            (int)work.peak_in_use / 1024);
@@ -1043,6 +1054,19 @@ static void *VU_Main(void *arg)
         VU_SetState(VU_CHECKING);
     }
     g_vu.wantCheck = 0;
+again:
+    {
+        char v[16];
+        if (VitaUpdate_TestValue("blocks", v, sizeof(v)) && !s_ssl.space) {
+            for (int i = 0; i < atoi(v); i++) {
+                void        *base = NULL;
+                const SceUID b    = sceKernelAllocMemBlock("celosia_test", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, ARENA_WORK_SIZE, NULL);
+                sceKernelGetMemBlockBase(b, &base);
+                VU_Log("test block %d: id 0x%08X at %p, freed: 0x%08X", i, (unsigned)b, base, (unsigned)sceKernelFreeMemBlock(b));
+            }
+            VU_MemLog("after the test blocks");
+        }
+    }
     VU_MemLog("before");
     if (VU_ArenaUp(&s_ssl, "celosia_update_ssl", ARENA_SSL_SIZE) && VU_ArenaUp(&s_work, "celosia_update", ARENA_WORK_SIZE)) {
         static int once;
@@ -1060,6 +1084,16 @@ static void *VU_Main(void *arg)
     VU_MemLog("in use");
     VU_FreeAll();
     VU_MemLog("after");
+    {
+        static int left = -1;
+        char       v[16];
+        if (left < 0) {
+            left = VitaUpdate_TestValue("loop", v, sizeof(v)) ? atoi(v) - 1 : 0;
+        }
+        if (left-- > 0) {
+            goto again;
+        }
+    }
     memset(&info, 0, sizeof(info));
     info.size = sizeof(info);
     if (sceKernelGetThreadInfo(self, &info) >= 0) {
@@ -1192,11 +1226,6 @@ void VitaUpdate_Progress(long long *done, long long *total)
 const char *VitaUpdate_Error(void)
 {
     return g_vu.error;
-}
-
-const char *VitaUpdate_ErrorDetail(void)
-{
-    return g_vu.detail;
 }
 
 int VitaUpdate_KnownNewer(char *out, int outSize)

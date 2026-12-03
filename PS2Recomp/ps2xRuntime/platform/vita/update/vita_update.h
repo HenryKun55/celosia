@@ -37,9 +37,9 @@ int VitaUpdate_CanInstall(void);
 vitaUpdateState_t VitaUpdate_State(void);
 const char *VitaUpdate_NewVersion(void);
 void VitaUpdate_Progress(long long *done, long long *total);
-/* What went wrong: an English sentence (a key of host_menu.cpp's translations) and the technical detail. */
+/* What went wrong, as the player reads it: an English sentence, a key of host_menu.cpp's translations. The technical
+ * part is only in update.log. */
 const char *VitaUpdate_Error(void);
-const char *VitaUpdate_ErrorDetail(void);
 /* A value of the test switch (dev builds: vita_update.c); 0 when there is none. */
 int VitaUpdate_TestValue(const char *key, char *out, int outSize);
 /* 1 when an earlier run's check found a newer version than this one (its number in `out`): known without the network. */
