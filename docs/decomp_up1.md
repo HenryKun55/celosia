@@ -77,7 +77,16 @@ Vita3K with a local server (the kit's fake/server.py, upt2.sh):
 | newer, installed | 21 of 22 files replaced (param.sfo stays, on purpose), the game restarts as 0.1.1 and says so; memory card and settings the same |
 | damaged package with a right SHA-256 | refused by the installer before any file changed (22 of 22 the same), leftovers deleted |
 
-@@FINAL@@
+Gates of the final build: 0 errors, 0 sp-based NEON accesses, `sotc_vita_elf_room` 0001e000, no "segment 1 overlaps". Shrine, ride7 and lake6:
+0 "Unhandled", pictures looked at, Agro mounted on ride7 (each route had the real check running in it, 25 s in).
+
+Load Game boots: **10 good** (5 + 5; the second five counted over the full 60 s: 1016 to 1299 frames). **Four more do not count and are not hidden**: boots 6 to 9
+(18:04-18:23) showed a moving frame counter, so the loop wrote OK, but three moved only 2 to 7 frames in 15 s and all four have hang reports. The Mac's load was
+46-81 then (5-19 in the good ones); another round's boot at 18:00 was slowed the same way; in boot 9 the check had ended 24 s before the stall
+and the game thread was running, waiting for nothing. They were done again when the load fell; the two extra hours changed nothing in the build.
+
+Frame time while checking (Vita3K, 222 MHz, shrine, eight secure checks in a row, the Mac's load 29-36): before 60.4 ms, during 59.0 ms, after 57.3 ms. No
+loss is visible, but the noise is larger than any loss would be, and Vita3K has no thread priorities: it does not prove the console.
 
 **Only the console can prove**: the check within the console's kernel objects (about 286 left; Vita3K has no limit); the thread priorities and cores (Vita3K
 has neither), so that a check takes no frame time; the memory really given back; "Enable Unsafe Homebrew" off; app0: unmounted and
