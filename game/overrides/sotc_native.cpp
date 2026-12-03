@@ -4114,7 +4114,13 @@ namespace sotc_native
         static const bool both = std::atoi(std::getenv("SOTC_NATIVE")) == 2;
         const native_renderer::Tuning &shownTune = native_renderer::tuning();
         const bool wantNative = both ? shownTune.bothShowNative : shownTune.showNative;
+#if defined(__vita__)
+        // Round LD2: a frame that draws nothing (a black screen) is the renderer's black picture, not the PS2's display copied
+        // by the main thread under the GL lock (the console: the render thread waited 58 to 141 ms for it at the start).
+        native_renderer::setShown(wantNative && !shownTune.forceEmulated);
+#else
         native_renderer::setShown(wantNative && !shownTune.forceEmulated && g_frameDraws != 0);
+#endif
     }
 
     void s4NoteCamera(uint32_t context);

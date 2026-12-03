@@ -3230,9 +3230,12 @@ void PS2Runtime::run()
     // The GS thread puts its frames on screen as soon as they are ready (one
     // GL for every thread: drawing here would hold it through every vsync).
     static std::atomic<double> lastGsPresent{-1.0};
+    // Round LD2: only the native renderer's pictures are shown (SOTC_NATIVE=1): the PS2's display is never read, and the
+    // main thread draws the window once (black, at the start) and then leaves the GL lock to the render thread.
+    static const bool nativeOnly = std::getenv("SOTC_NATIVE") && std::atoi(std::getenv("SOTC_NATIVE")) == 1;
     GSHwBackend::setPresentHook([&](uint32_t texture, uint32_t width, uint32_t height)
                                 {
-                                    if (native_renderer::shown())
+                                    if (nativeOnly || native_renderer::shown())
                                         return; // the native renderer's picture is the one on screen
                                     lastGsPresent.store(GetTime(), std::memory_order_relaxed);
                                     drawHostFrame(Texture2D{texture | 0x80000000u, static_cast<int>(width), static_cast<int>(height), 1,
@@ -3468,7 +3471,7 @@ void PS2Runtime::run()
         // present hook): the GS's display read out of local memory and
         // uploaded here every refresh went nowhere (round 19: ~12% of the
         // CPU during the boot, the GS thread and this one).
-        if (!native_renderer::shown())
+        if (!nativeOnly && !native_renderer::shown())
             UploadFrame(frameTex, this, presentWidth, presentHeight);
 #else
         UploadFrame(frameTex, this, presentWidth, presentHeight);
@@ -3954,8 +3957,10 @@ void PS2Runtime::run()
         // stopped presenting: a slow game frame must not bring the host back
         // (it holds the one GL through every vsync and starves the GS).
         const double gsPresent = lastGsPresent.load(std::memory_order_relaxed);
-        if (gsPresent < 0.0 || GetTime() - gsPresent > 3.0)
+        static bool drawnOnce = false;
+        if (nativeOnly ? !drawnOnce : gsPresent < 0.0 || GetTime() - gsPresent > 3.0)
         {
+            drawnOnce = true;
             ps2_hang::mark(ps2_hang::kMain, "draws the window itself (no picture for 3 s): waits for the GL lock / the swap");
             drawHostFrame(g_directFrame.id ? g_directFrame : frameTex, presentWidth, presentHeight);
         }
