@@ -195,6 +195,27 @@ namespace native_renderer
     // `levels` mip levels, each half the last, one after the other in `rgba`.
     void uploadTexture(uint64_t id, uint32_t width, uint32_t height, const uint8_t *rgba, uint32_t levels = 1);
 
+    // The world's shapes (round WV1): a model's geometry, made once when its file arrives and owned by the model until its
+    // file leaves. Each corner once, and triangles as three 16-bit numbers into the package's corners.
+    struct ShapePiece
+    {
+        uint64_t id = 0; // what draws name
+        uint32_t firstVertex = 0, vertexCount = 0, firstIndex = 0, indexCount = 0;
+        uint8_t minAlpha = 0, maxAlpha = 0xFF;
+        float lo[3] = {}, hi[3] = {};
+    };
+    struct ShapePackage
+    {
+        std::vector<Vertex> vertices;      // at most 0xFFFF
+        std::vector<uint16_t> indices;     // from the package's first vertex
+        std::vector<ShapePiece> pieces;
+    };
+    // Handed to the renderer (any one thread at a time: the game's); drawable from then on. The renderer copies packages to
+    // the GPU a slice a frame, and first any one the frame draws.
+    void uploadShapes(ShapePackage &&package);
+    // The pieces are gone with their model (their ids are never used again).
+    void dropShapes(const std::vector<uint64_t> &ids);
+
     // Work off the game thread (tuning().asyncBuilds, Debug "Builds on a
     // worker"): `work` runs on a worker thread (it holds copies of what it
     // reads: no game memory, no renderer calls), `finish` on the game thread
@@ -489,6 +510,15 @@ namespace native_renderer
         // 3D): a frame without some of them shows holes (round 27: held).
         uint32_t heldTerrain = 0;
         uint32_t heldPicture = 0; // 1: endFrame kept the last picture up (holdIncomplete)
+        // Round WV1: the world's shapes. Packages / KB copied to the GPU for the last frame drawn and the render thread's
+        // time for it (slices: ahead of need; late: the frame drew a piece not copied yet, so it was copied first), indexed
+        // draws and triangles of them in that frame, pieces drawn whose package was not there at all (a hole: never),
+        // KB of index lists joined. Builds: models made on the build thread since the last frame, its time, and those
+        // a draw had to wait for.
+        uint32_t shapePackages = 0, shapeLate = 0, shapeDraws = 0, shapeMissing = 0, shapeJoinKB = 0;
+        uint64_t shapeBytes = 0, shapeUs = 0, shapeLateUs = 0, shapeTriangles = 0;
+        uint32_t shapeBuilds = 0, shapeWaits = 0;
+        uint64_t shapeBuildUs = 0, shapeWaitUs = 0;
         // The model draws' jobs on a worker (round 23): its time on them, the
         // game thread's waits for it (in hookUs too), the jobs.
         uint64_t jobUs = 0, joinUs = 0;

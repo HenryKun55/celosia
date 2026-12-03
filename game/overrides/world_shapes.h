@@ -1,0 +1,41 @@
+// Round WV1: the world's models as the renderer's own shapes, made once when a model's file arrives (docs/decomp_wv1.md).
+//
+// A model has a number from its arrival (the game's modelInitialize) to its module object's destructor. The number is kept in
+// the model header's word +0x58, which no file and no game code uses, so it goes along when the heap moves the model. Every
+// unskinned packet of its list is a piece: a mesh the renderer keeps until the model leaves.
+#pragma once
+
+#include <atomic>
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+namespace world_shapes
+{
+    struct Piece
+    {
+        uint64_t id = 0;       // the renderer's mesh (0: skinned, or nothing to draw)
+        uint64_t second = 0;   // with the second texture's coordinates (0: none)
+        bool skinned = false;  // not a shape: the character path draws it
+        bool lit = false;
+    };
+    struct Model;
+
+    // The model at `header` arrived: its number is written there, its shapes are queued for the build thread.
+    void arrive(uint8_t *ram, uint32_t header, uint64_t frame);
+    // Its module object is being destroyed.
+    void leave(uint8_t *ram, uint32_t header);
+    // The model's number as the header holds it (0: none, or a model that left).
+    uint32_t number(const uint8_t *ram, uint32_t header);
+    // The pieces by the packet's place in the list, made by now (built here when nobody has yet: counted as a wait).
+    // nullptr: no model of that number. Valid until a few frames after it leaves.
+    const std::vector<Piece> *pieces(uint32_t number);
+    // The game's frame starts: models that left go.
+    void frame(uint64_t frame);
+    struct Stats
+    {
+        uint64_t arrived = 0, left = 0, live = 0, pieces = 0, copyUs = 0, worstCopyUs = 0, buildUs = 0, worstBuildUs = 0, waits = 0, waitUs = 0, worstWaitUs = 0,
+                 gpuBytes = 0, peakGpuBytes = 0, waitingBytes = 0, peakWaitingBytes = 0, badPackets = 0;
+    };
+    Stats stats();
+}

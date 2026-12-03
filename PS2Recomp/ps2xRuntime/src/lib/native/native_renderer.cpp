@@ -1189,6 +1189,13 @@ namespace
         bool hasTexture(uint64_t id) override { return a->hasTexture(id) && b->hasTexture(id); }
         void uploadTexture(uint64_t id, uint32_t w, uint32_t h, const uint8_t *p, uint32_t l) override { a->uploadTexture(id, w, h, p, l), b->uploadTexture(id, w, h, p, l); }
         void beginFrame() override { a->beginFrame(), b->beginFrame(); }
+        void uploadShapes(native_renderer::ShapePackage &&p) override
+        {
+            native_renderer::ShapePackage copy = p;
+            a->uploadShapes(std::move(copy));
+            b->uploadShapes(std::move(p));
+        }
+        void dropShapes(const std::vector<uint64_t> &ids) override { a->dropShapes(ids), b->dropShapes(ids); }
         void draw(uint64_t m, const float c[16], const native_renderer::DrawState &s) override { a->draw(m, c, s), b->draw(m, c, s); }
         void setFog(const native_renderer::Fog &f) override { a->setFog(f), b->setFog(f); }
         void setBloom(const native_renderer::Bloom &x) override { a->setBloom(x), b->setBloom(x); }
@@ -2576,6 +2583,27 @@ namespace native_renderer
         c.meshUs += nowUs() - start;
         ++c.meshUploads;
         c.meshBytes += static_cast<uint64_t>(count) * sizeof(Vertex);
+    }
+    void uploadShapes(ShapePackage &&package)
+    {
+        if (native_recorder::active())
+        {
+            static std::vector<Vertex> list;
+            for (const ShapePiece &p : package.pieces)
+            {
+                list.resize(p.indexCount);
+                for (uint32_t i = 0; i < p.indexCount; ++i)
+                    list[i] = package.vertices[package.indices[p.firstIndex + i]];
+                native_recorder::front::mesh(p.id, list.data(), p.indexCount, false);
+            }
+        }
+        if (backend())
+            g_backend->uploadShapes(std::move(package));
+    }
+    void dropShapes(const std::vector<uint64_t> &ids)
+    {
+        if (backend())
+            g_backend->dropShapes(ids);
     }
     Vertex *frameMesh(uint32_t count)
     {
