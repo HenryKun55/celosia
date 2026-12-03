@@ -154,3 +154,24 @@ Watchdog, `SOTC_HW1_TEST`, eight of eight on p5:
 What the tests found and changed: the report was empty in Vita3K (sceClibVsnprintf answers 0: own formatter now); a stuck storage call with the game
 running was not reported (now it is); the registers read at 6 s kept the game from coming back (now only at 30 s).
 Not testable in Vita3K: the text over the picture (it shows the GPU's picture) and the thread state / wait / CPU columns (stubs there).
+
+Runs (Vita3K, p5; pictures looked at):
+
+| run | result |
+|---|---|
+| Load Game boots | 10 of 10, frames still advance a minute after the load |
+| title / intro boots left running 2 minutes (they reach the 3D scenes, ~1 970 draws) | 10 of 10 |
+| shrine / ride7 / lake6 (the package's env.txt) | 0 Unhandled each; Agro mounted at frame 4503; pictures normal |
+| watchdog reports in those 23 runs | 0 (no false alarm) |
+| H1 (f1.vpk) with SOTC_DT1=0, Load Game boots | 10 of 10 (14 others were void: an old Vita3K of mine was still running) |
+
+Speed (shrine, 222 MHz, alone on the machine, A B B A, game thread ms over the frames with 400+ draws):
+
+| | A | B | B - A | A1 against A2 (noise) |
+|---|---:|---:|---:|---:|
+| H1: DT1 on (A), off (B) | 47.35 | 46.50 | -0.85 | 0.75 |
+| k4w (A), p5 (B) | 47.07 | 46.65 | -0.42 | 1.26 |
+
+Both within the noise: no cost seen. Not measured on the console. Grand total 2 727 460 -> 2 727 460 (nothing removed).
+
+Package: build/agent-scratch/console/install-hw1 (eboot.bin 41 951 185 B, env.txt, env-diag.txt).
