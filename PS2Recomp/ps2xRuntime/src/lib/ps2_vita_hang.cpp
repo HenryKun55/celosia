@@ -815,7 +815,8 @@ namespace
                 if (row < 8 && c.tid.load(std::memory_order_acquire) && c.op)
                     screenF(row++, "%s by %s for %u ms", c.op, roleOf(c.tid.load(std::memory_order_relaxed)), static_cast<unsigned>(nowMs() - c.ms));
         }
-        if (k != 1 && g_regBusy.load(std::memory_order_acquire) == 0)
+        // Only after 30 s: suspending a thread to read it kept a game that would have gone on from going on (the 9 s test).
+        if (k == 2 && g_regBusy.load(std::memory_order_acquire) == 0)
         {
             sceKernelSignalSema(g_regSema, 1);
             for (int i = 0; i < 20; ++i)
