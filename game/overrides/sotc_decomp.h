@@ -108,6 +108,7 @@ namespace sotc_decomp
     // Called before a garbage move (sotc_native: the model jobs on the worker
     // use the memos by address; round 23).
     inline void (*g_beforeGuestMove)() = nullptr;
+    inline bool (*g_moveWouldWait)() = nullptr; // round LD1: a heap move now would wait for a worker (t1_core.cpp gcSkip)
     // Called right after a garbage move (source / destination offsets in main RAM, bytes; a1_record's move tracking).
     inline void (*g_afterGuestMove)(uint32_t src, uint32_t dst, uint32_t bytes) = nullptr;
     // The game frame (sotc_native syncFrame), for in-run A/B switches.

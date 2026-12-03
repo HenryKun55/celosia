@@ -12725,6 +12725,7 @@ void installSotcNative(PS2Runtime &runtime)
     }
     g_modelDisp = runtime.lookupFunction(kModelDisp);
     runtime.registerFunction(kModelDisp, modelDispHook);
+    sotc_decomp::g_moveWouldWait = [] { return sotc_native::hookjobs::pending(); }; // round LD1
     sotc_decomp::g_beforeGuestMove = [] // the jobs' memos by address
     {
         sotc_native::hookJoin(hookjobs::k_move);

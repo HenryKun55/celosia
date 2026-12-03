@@ -68,7 +68,7 @@ namespace t1
         struct Stats
         {
             uint64_t frozenFrames = 0, thawedFrames = 0, freezes = 0, thawWrites = 0, thawBulk = 0, verifies = 0, verifyFails = 0;
-            uint64_t gcRun = 0, gcSkip = 0;
+            uint64_t gcRun = 0, gcSkip = 0, gcPutOff = 0;
         } g_stats;
 
         uint64_t g_retryAt = 0u;
@@ -217,7 +217,19 @@ namespace t1
             g_lastFails = g_allocFails;
             g_failFrame = frame;
         }
-        const bool run = forced != 0u || frame < g_cdFrame + kGcWindow || frame < g_failFrame + kGcWindow;
+        bool run = forced != 0u || frame < g_cdFrame + kGcWindow || frame < g_failFrame + kGcWindow;
+        // Round LD1: a move waits for the hook worker's jobs (the console: 190 waits in one run, up to 63 ms). With the worker
+        // busy and no memory asked for in vain just now, the pass waits for a later frame (at most 30 in a row).
+        static uint32_t put_off = 0;
+        if (run && forced == 0u && frame >= g_failFrame + 2u && put_off < 30u && sotc_decomp::g_moveWouldWait && sotc_decomp::g_moveWouldWait())
+        {
+            ++put_off;
+            ++g_stats.gcPutOff;
+            g_cdFrame = std::max(g_cdFrame, frame >= kGcWindow - 1u ? frame - (kGcWindow - 2u) : g_cdFrame); // still wanted next frame
+            run = false;
+        }
+        else
+            put_off = 0;
         ++(run ? g_stats.gcRun : g_stats.gcSkip);
         return !run;
     }
@@ -232,9 +244,9 @@ namespace t1
         {
             // T1 off: only the heap pass's counts (SOTC_T1GC, and the failed allocations, counted in every build).
             if (g_logEvery && frame % g_logEvery == 0u)
-                std::fprintf(stderr, "[t1] frame %llu: table not frozen (SOTC_T1=0) | gc %s: passes run %llu skipped %llu, alloc fails %u\n",
+                std::fprintf(stderr, "[t1] frame %llu: table not frozen (SOTC_T1=0) | gc %s: passes run %llu skipped %llu (put off %llu), alloc fails %u\n",
                              (unsigned long long)frame, g_gcOn ? "on" : "off", (unsigned long long)g_stats.gcRun,
-                             (unsigned long long)g_stats.gcSkip, g_allocFails);
+                             (unsigned long long)g_stats.gcSkip, (unsigned long long)g_stats.gcPutOff, g_allocFails);
             return;
         }
         if (!g_armed)
@@ -262,10 +274,10 @@ namespace t1
         if (g_logEvery && frame % g_logEvery == 0u)
             std::fprintf(stderr,
                          "[t1] frame %llu: frozen %llu / thawed %llu frames, freezes %llu, thaws %llu by slot writes %llu bulk, verifies %llu (%llu failed), "
-                         "gc %s: passes run %llu skipped %llu, alloc fails %u\n",
+                         "gc %s: passes run %llu skipped %llu (put off %llu), alloc fails %u\n",
                          (unsigned long long)frame, (unsigned long long)g_stats.frozenFrames, (unsigned long long)g_stats.thawedFrames,
                          (unsigned long long)g_stats.freezes, (unsigned long long)g_stats.thawWrites, (unsigned long long)g_stats.thawBulk,
                          (unsigned long long)g_stats.verifies, (unsigned long long)g_stats.verifyFails,
-                         g_gcOn ? "on" : "off", (unsigned long long)g_stats.gcRun, (unsigned long long)g_stats.gcSkip, g_allocFails);
+                         g_gcOn ? "on" : "off", (unsigned long long)g_stats.gcRun, (unsigned long long)g_stats.gcSkip, (unsigned long long)g_stats.gcPutOff, g_allocFails);
     }
 }
