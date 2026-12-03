@@ -616,6 +616,16 @@ if(NOT DEFINED PS2X_RUNNER_UNITY_SKIP AND NOT PS2X_IS_VITA)
     set(PS2X_RUNNER_UNITY_SKIP "decomp_gaze.cpp;decomp_hot44d.cpp;decomp_math.cpp;decomp_hot46h.cpp")
 endif()
 
+# Runner sources built as translation units of their own (names without .cpp; empty: none): a few generated bodies put back
+# after a build keep the other unity batches as they were, so only they are compiled.
+set(PS2X_RUNNER_ALONE "" CACHE STRING "Runner sources kept out of the unity batches")
+foreach(PS2X_SOURCE IN LISTS RUNNER_SRC_FILES)
+    get_filename_component(PS2X_SOURCE_NAME "${PS2X_SOURCE}" NAME_WE)
+    if(PS2X_SOURCE_NAME IN_LIST PS2X_RUNNER_ALONE)
+        set_source_files_properties("${PS2X_SOURCE}" PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+    endif()
+endforeach()
+
 # Lean copies of hot recompiled functions (game/overrides/lean_*.cpp): they
 # rename the functions they hold (lean/renames.inc), so each is a
 # translation unit of its own.
