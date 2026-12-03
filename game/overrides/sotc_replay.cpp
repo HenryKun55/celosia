@@ -1107,19 +1107,19 @@ namespace sotc_replay
                         if (full || near || (ld1N++ % 60u) == 0u)
                             ld1StageLine(rdram, full ? "STILL" : h ? "ride" : "foot", who, still, fr, full);
                     }
-                    // Round LD1 (debug): SOTC_LD1_FORCE=<v>: 200 steps after the mount the stage variation is set to v as the game's
-                    // script does (stagemanager_changeSegmentVariation 0x1366AE0); 120 steps later Agro is put at x = -148, z = -318.
+                    // Round LD1 (debug): SOTC_LD1_FORCE=<v>: 20 steps after the mount the stage variation is set to v as the game's
+                    // script does (stagemanager_changeSegmentVariation 0x1366AE0); 40 steps later (still outside the shrine's ring) Agro is put at x = -148, z = -318.
                     static const int ld1Force = ps2_diag::env("SOTC_LD1_FORCE") ? std::atoi(ps2_diag::env("SOTC_LD1_FORCE")) : -1;
                     if (ld1Force >= 0 && h && g_horse && g_horse < 0x2000000u)
                     {
                         static uint32_t ridden = 0;
                         ++ridden;
-                        if (ridden == 200u)
+                        if (ridden == 20u)
                         {
                             guestCall1(rdram, ctx, runtime, 0x01366AE0u, static_cast<uint32_t>(ld1Force));
                             std::fprintf(stderr, "[ld1] force: variation asked %d (is %u)\n", ld1Force, rd(0x014663B4u));
                         }
-                        if (ridden == 320u)
+                        if (ridden == 60u)
                         {
                             const float q[4] = {148.0f, 0.0f, 318.0f, 0.0f};
                             teleportCall(rdram, ctx, runtime, g_horse, q, 0.0f);
@@ -1133,7 +1133,7 @@ namespace sotc_replay
                         const uint32_t var = rd(0x014663B4u);
                         if (var != seenVar)
                         {
-                            std::fprintf(stderr, "[ld1] variation %d -> %u at frame %llu: Wander %.1f %.1f %.1f Agro %.1f %.1f %.1f %s\n", (int)seenVar, var,
+                            std::fprintf(stderr, "[ld1] variation %d -> %u (asked %u) at frame %llu: Wander %.1f %.1f %.1f Agro %.1f %.1f %.1f %s\n", (int)seenVar, var, rd(0x014663BCu),
                                          (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), rf(pl + 0x170u), rf(pl + 0x174u), rf(pl + 0x178u),
                                          rf(g_horse + 0x170u), rf(g_horse + 0x174u), rf(g_horse + 0x178u), h ? "riding" : "on foot");
                             seenVar = var;
