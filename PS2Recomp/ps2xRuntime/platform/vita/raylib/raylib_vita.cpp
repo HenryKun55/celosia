@@ -30,6 +30,7 @@
 #include <chrono>
 
 #include "../../../include/runtime/ps2_resume.h"
+#include "../update/boot_splash.h"
 #include "../../../include/runtime/ps2_hang.h"
 
 // Round 107: how long each picture stayed on screen, in display refreshes.
@@ -918,6 +919,7 @@ namespace resume_watch
 void InitWindow(int, int, const char *)
 {
     resume_watch::start(); // round V2
+    boot_splash::begin();  // round UP1: put together on its own thread while vitaGL starts
     // The Vita screen, whatever size the host asked for.
     const int width = 960, height = 544;
     g_width = width;
@@ -1089,6 +1091,8 @@ void InitWindow(int, int, const char *)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     sceCtrlSetSamplingModeExt(SCE_CTRL_MODE_ANALOG_WIDE);
     sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK, SCE_TOUCH_SAMPLING_STATE_START);
+    boot_splash::showFirst(); // round UP1 (only if it is ready)
+    bootMark("window: splash");
     g_startCounter = SDL_GetPerformanceCounter();
 }
 

@@ -24,6 +24,7 @@ namespace hostmenu
         std::atomic<int> volume{10};   // 0..10
         std::atomic<int> language{0};  // 0 auto, 1 Portuguese, 2 English
         std::atomic<bool> cpu500{false}; // round A3: the Vita's CPU at 500 MHz (K2 module), off by default
+        std::atomic<bool> updateCheck{true}; // round UP1: look for a newer version of the port once a start
     };
 
     Settings &settings();
@@ -45,6 +46,8 @@ namespace hostmenu
     bool inputBlocked();
     // The player chose "Quit game".
     bool quitRequested();
+    // The player chose to install a downloaded update: the game quits, and main() starts the installer last.
+    bool installRequested();
     // A short line drawn at the top of the screen for `seconds` (the input
     // recorder's "MARK 3"); any thread.
     void notice(const char *text, double seconds);

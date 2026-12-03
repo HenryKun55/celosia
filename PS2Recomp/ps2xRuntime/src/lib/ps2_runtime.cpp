@@ -38,6 +38,10 @@
 #include <psp2/kernel/sysmem.h>
 #endif
 #include "ps2x/iop/audio_stats.h"
+#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
+#include "../../platform/vita/update/boot_splash.h" // round UP1
+static constexpr uint32_t kSplashDraws = 2u;        // a frame with this many draws is the game's own picture
+#endif
 
 #include <iostream>
 #include <stdexcept>
@@ -3209,6 +3213,16 @@ void PS2Runtime::run()
                 dstWidth,
                 dstHeight};
             DrawTexturePro(shown, srcRect, dstRect, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
+            // Round UP1: the boot splash in place of the black pictures before the game draws anything.
+            if (boot_splash::active())
+            {
+                if (native_renderer::g_lastFrameDraws.load(std::memory_order_relaxed) >= kSplashDraws)
+                    boot_splash::end();
+                else
+                    boot_splash::draw(GetScreenWidth(), GetScreenHeight());
+            }
+#endif
             if (GetTime() < g_pictureLabelUntil) // F9 just flipped the picture: say which one shows
             {
                 const char *label = g_pictureLabelNative ? "NATIVE" : "GS (emulated)";

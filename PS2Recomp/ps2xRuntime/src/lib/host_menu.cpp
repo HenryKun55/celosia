@@ -2,6 +2,7 @@
 #include "runtime/ps2_diag.h"
 #include "runtime/native_recorder.h"
 #include "runtime/native_tuning.h"
+#include "runtime/port_version.h"
 
 #include "raylib.h"
 
@@ -19,6 +20,7 @@
 #endif
 
 #if defined(__vita__)
+#include "../../platform/vita/update/vita_update.h" // round UP1
 // Round A3 (ps2_vita_runtime.cpp): the CPU at 500 MHz through the K2 module.
 extern "C" int ps2x_cpu500_set(int on);
 extern "C" int ps2x_cpu500_state();
@@ -37,6 +39,7 @@ namespace
     bool g_help = false;
     bool g_quit = false;
     bool g_quitArmed = false; // "Quit game" needs a second Cross
+    bool g_install = false, g_installArmed = false; // round UP1: the downloaded update is installed as the game quits
     bool g_holdBlock = false; // a button pressed in the menu is still held
     int g_tab = 0, g_item = 0;
     double g_lastSelect = -1.0;
@@ -47,6 +50,7 @@ namespace
     const char *kSettingsPath = "celosia_settings.cfg";
 #endif
     constexpr double kDoubleTapSeconds = 0.35;
+    constexpr int kUpdateDelaySeconds = 25; // round UP1: the logos and the title menu loaded by then
 
     // An item set by its variable at start (env / env.txt) is not the
     // player's choice: save() keeps the file's own value for it (or leaves it
@@ -150,10 +154,58 @@ namespace
             {"Language of this menu. Automatic follows the system language.",
              "Idioma deste menu. Automático segue o idioma do sistema."},
             {"Closes the game. Unsaved progress is lost.", "Fecha o jogo. O progresso não salvo é perdido."},
-            {"Shadow of the Colossus, recompiled to run natively.", "Shadow of the Colossus, recompilado para rodar nativamente."},
-            {"celosia - port by HenryKun55", "celosia - port por HenryKun55"},
-            {"Shadow of the Colossus (c) Sony Interactive Entertainment.", "Shadow of the Colossus (c) Sony Interactive Entertainment."},
-            {"Built on PS2Recomp. Thanks to the sotc-pc project.", "Feito sobre o PS2Recomp. Obrigado ao projeto sotc-pc."},
+            // Round UP1: About, and the updater's texts (VitaUpdate_Error's sentences are keys here too).
+            {"port by HenryKun55, made with love", "port por HenryKun55, feito com carinho"},
+            {"Free software (GPL v3): github.com/HenryKun55/celosia", "Software livre (GPL v3): github.com/HenryKun55/celosia"},
+            {"Not affiliated with Sony. Needs your own copy of the game.", "Sem ligação com a Sony. Precisa da sua própria cópia do jogo."},
+            {"Uses code from PS2Recomp (GPL v3). Thanks to the sotc-pc project.", "Usa código do PS2Recomp (GPL v3). Obrigado ao projeto sotc-pc."},
+            {"Update", "Atualização"},
+            {"Look for updates", "Buscar atualizações"},
+            {"Looks for a newer version of the port on GitHub, once each time the game starts. The game never waits for it.",
+             "Procura uma versão nova do port no GitHub, uma vez a cada início. O jogo nunca espera por isso."},
+            {"X: looks for a newer version of the port. A new one is downloaded, checked and installed over this one; "
+             "your saves, settings and game files stay as they are.",
+             "X: procura uma versão nova do port. A versão nova é baixada, conferida e instalada por cima desta; "
+             "seus saves, ajustes e arquivos do jogo ficam como estão."},
+            {"X: check now", "X: buscar agora"},
+            {"Checking...", "Buscando..."},
+            {"This is the latest version", "Esta é a versão mais nova"},
+            {"No release yet", "Ainda não há versão publicada"},
+            {"X: install and restart", "X: instalar e reiniciar"},
+            {"Save first! X again: install", "Salve antes! X de novo: instalar"},
+            {"Failed. X: try again", "Falhou. X: tentar de novo"},
+            {"Needs Unsafe Homebrew", "Precisa de Unsafe Homebrew"},
+            {"Updates need \"Enable Unsafe Homebrew\" in Settings > HENkaku Settings.",
+             "Atualizar precisa de \"Enable Unsafe Homebrew\" em Configurações > HENkaku Settings."},
+            {"The Vita's network could not start.", "A rede do Vita não pôde iniciar."},
+            {"The Vita is not connected to Wi-Fi.", "O Vita não está conectado ao Wi-Fi."},
+            {"Out of memory.", "Memória insuficiente."},
+            {"Could not find GitHub: check that the Wi-Fi has internet access.", "GitHub não encontrado: veja se o Wi-Fi tem internet."},
+            {"Could not connect to GitHub.", "Não foi possível conectar ao GitHub."},
+            {"GitHub did not answer in time. Try again.", "O GitHub não respondeu a tempo. Tente de novo."},
+            {"The secure connection was refused. Check that the Vita's date and time are right.",
+             "A conexão segura foi recusada. Veja se a data e a hora do Vita estão certas."},
+            {"GitHub's certificate could not be verified.", "O certificado do GitHub não pôde ser verificado."},
+            {"The game's certificate list (cacert.pem) is missing or damaged: reinstall the .vpk.",
+             "A lista de certificados do jogo (cacert.pem) falta ou está danificada: reinstale o .vpk."},
+            {"The secure connection to GitHub failed.", "A conexão segura com o GitHub falhou."},
+            {"The download was cut off. Try again.", "O download foi interrompido. Tente de novo."},
+            {"Could not write the download to the memory card.", "Não foi possível gravar o download no cartão."},
+            {"Download cancelled.", "Download cancelado."},
+            {"The connection to GitHub failed.", "A conexão com o GitHub falhou."},
+            {"GitHub is limiting update checks from this network for a while. Try again later.",
+             "O GitHub está limitando buscas desta rede por um tempo. Tente mais tarde."},
+            {"GitHub answered with an error. Try again later.", "O GitHub respondeu com erro. Tente mais tarde."},
+            {"GitHub's answer could not be read.", "A resposta do GitHub não pôde ser lida."},
+            {"The latest release has no file for the Vita.", "A versão mais nova não tem arquivo para o Vita."},
+            {"The latest release has no SHA-256 to check the download against.", "A versão mais nova não tem SHA-256 para conferir o download."},
+            {"There is not enough free space on the memory card.", "Não há espaço livre suficiente no cartão."},
+            {"The download is damaged (its SHA-256 does not match). Try again.", "O download está danificado (o SHA-256 não confere). Tente de novo."},
+            {"The installer could not start. Enable Unsafe Homebrew in Settings > HENkaku Settings and try again.",
+             "O instalador não pôde iniciar. Ative o Unsafe Homebrew em Configurações > HENkaku Settings e tente de novo."},
+            {"The installer found nothing to install.", "O instalador não achou nada para instalar."},
+            {"The installer could not unpack the new version.", "O instalador não conseguiu descompactar a versão nova."},
+            {"The new version could not be installed.", "A versão nova não pôde ser instalada."},
         };
         for (const auto &t : kTexts)
             if (std::strcmp(t.en, en) == 0)
@@ -172,6 +224,8 @@ namespace
         kLanguage,
         kQuit,
         kCpu500,
+        kUpdateCheck, // round UP1
+        kUpdate,
     };
 
     struct Item
@@ -205,6 +259,13 @@ namespace
         {kCpu500, "CPU at 500 MHz",
          "Runs the Vita's CPU at 500 MHz instead of 444 (the game's own kernel module; needs HENkaku / taiHEN). "
          "A few more frames per second; more battery use and heat. If the console refuses, the CPU stays at 444 MHz."},
+#if defined(__vita__)
+        {kUpdateCheck, "Look for updates",
+         "Looks for a newer version of the port on GitHub, once each time the game starts. The game never waits for it."},
+        {kUpdate, "Update",
+         "X: looks for a newer version of the port. A new one is downloaded, checked and installed over this one; "
+         "your saves, settings and game files stay as they are."},
+#endif
         {kQuit, "Quit game", "Closes the game. Unsaved progress is lost."},
     };
     // The Graphics, Frame rate and Debug tabs list native_renderer::tuningItems()
@@ -219,7 +280,7 @@ namespace
         {"Frame rate", nullptr, -1},
         {"Debug", nullptr, -1},
         {"Sound", kSoundItems, 1},
-        {"System", kSystemItems, 3},
+        {"System", kSystemItems, static_cast<int>(sizeof(kSystemItems) / sizeof(kSystemItems[0]))},
         {"About", nullptr, 0},
     };
     constexpr int kTabCount = 7;
@@ -338,6 +399,51 @@ namespace
         return v;
     }
 
+    // Round UP1: the updater as the System tab shows it.
+    std::string updateText()
+    {
+#if defined(__vita__)
+        const bool pt = portuguese();
+        switch (VitaUpdate_State())
+        {
+        case VU_IDLE: return T("X: check now");
+        case VU_CHECKING: return T("Checking...");
+        case VU_UPTODATE: return T("This is the latest version");
+        case VU_NORELEASE: return T("No release yet");
+        case VU_AVAILABLE:
+            if (!VitaUpdate_CanInstall())
+                return T("Needs Unsafe Homebrew");
+            return std::string(pt ? "X: baixar a " : "X: download ") + VitaUpdate_NewVersion();
+        case VU_DOWNLOADING:
+        {
+            long long done = 0, total = 0;
+            VitaUpdate_Progress(&done, &total);
+            return std::string(pt ? "Baixando " : "Downloading ") + std::to_string(total > 0 ? static_cast<int>(done * 100 / total) : 0) +
+                   (pt ? "%  (X: cancelar)" : "%  (X: cancel)");
+        }
+        case VU_READY: return T(g_installArmed ? "Save first! X again: install" : "X: install and restart");
+        case VU_ERROR: return T("Failed. X: try again");
+        }
+#endif
+        return "";
+    }
+
+    // The update row's help: what went wrong, when something did.
+    const char *itemHelp(const Item &item)
+    {
+#if defined(__vita__)
+        if (item.id == kUpdate && VitaUpdate_State() == VU_ERROR)
+        {
+            static std::string text;
+            text = std::string(T(VitaUpdate_Error())) + " (" + VitaUpdate_ErrorDetail() + ")";
+            return text.c_str();
+        }
+        if (item.id == kUpdate && VitaUpdate_State() == VU_AVAILABLE && !VitaUpdate_CanInstall())
+            return T("Updates need \"Enable Unsafe Homebrew\" in Settings > HENkaku Settings.");
+#endif
+        return T(item.help);
+    }
+
     std::string valueText(ItemId id)
     {
         switch (id)
@@ -360,6 +466,8 @@ namespace
             return T(langs[std::clamp(g_settings.language.load(), 0, 2)]);
         }
         case kQuit: return g_quitArmed ? T("Press X again to quit") : "";
+        case kUpdateCheck: return T(g_settings.updateCheck ? "On" : "Off");
+        case kUpdate: return updateText();
         case kCpu500: return T(!g_settings.cpu500 ? "Off" : ps2x_cpu500_state() > 0 ? "On" : "On (refused: 444 MHz)");
         }
         return "";
@@ -387,6 +495,7 @@ namespace
         std::fprintf(f, "settings_version=39\n");
         std::fprintf(f, "exact_alpha=%d\nshow_fps=%d\nscreen=%d\nvolume=%d\nlanguage=%d\n", g_settings.exactAlpha ? 1 : 0,
                      g_settings.showFps ? 1 : 0, g_settings.screenMode.load(), g_settings.volume.load(), g_settings.language.load());
+        std::fprintf(f, "update_check=%d\n", g_settings.updateCheck ? 1 : 0); // round UP1
         if (!g_cpu500FromEnv || g_cpu500Changed) // round A3
             std::fprintf(f, "cpu500=%d\n", g_settings.cpu500 ? 1 : 0);
         else if (const KeptValue *file = findKept(g_fileValues, "cpu500"))
@@ -437,6 +546,36 @@ namespace
         case kScreen: g_settings.screenMode = (g_settings.screenMode + 3 + dir) % 3; break;
         case kVolume: g_settings.volume = std::clamp(g_settings.volume + dir, 0, 10); break;
         case kLanguage: g_settings.language = (g_settings.language + 3 + dir) % 3; break;
+        case kUpdateCheck: g_settings.updateCheck = !g_settings.updateCheck; break;
+        case kUpdate:
+#if defined(__vita__)
+            if (dir <= 0)
+                return;
+            switch (VitaUpdate_State())
+            {
+            case VU_IDLE:
+            case VU_UPTODATE:
+            case VU_NORELEASE: VitaUpdate_Check(); break;
+            case VU_AVAILABLE:
+                if (VitaUpdate_CanInstall())
+                    VitaUpdate_Download();
+                break;
+            case VU_DOWNLOADING: VitaUpdate_Cancel(); break;
+            case VU_READY:
+                if (g_installArmed)
+                    g_install = g_quit = true; // the same way out as "Quit game"; main() starts the installer last
+                g_installArmed = true;
+                break;
+            case VU_ERROR:
+                if (VitaUpdate_NewVersion()[0])
+                    VitaUpdate_Download(); // (does nothing without a release to download)
+                if (VitaUpdate_State() == VU_ERROR)
+                    VitaUpdate_Check();
+                break;
+            case VU_CHECKING: break;
+            }
+#endif
+            return;
         case kCpu500:
             g_settings.cpu500 = !g_settings.cpu500;
             g_cpu500Changed = true;
@@ -651,6 +790,7 @@ static void loadFile()
         else if (!std::strcmp(key, "volume")) g_settings.volume = std::clamp(value, 0, 10);
         else if (!std::strcmp(key, "language")) g_settings.language = std::clamp(value, 0, 2);
         else if (!std::strcmp(key, "cpu500")) g_settings.cpu500 = value != 0;
+        else if (!std::strcmp(key, "update_check")) g_settings.updateCheck = value != 0;
     }
     if (old) // (written as the file of this round on its next save)
         g_fileValues.erase(std::remove_if(g_fileValues.begin(), g_fileValues.end(), [](const KeptValue &k) { return k.key == "dbg_subsys_prof"; }),
@@ -684,11 +824,62 @@ void notice(const char *text, double seconds)
 
 bool isOpen() { return g_open; }
 bool quitRequested() { return g_quit; }
+bool installRequested() { return g_install; }
 bool inputBlocked() { return g_open || g_holdBlock; }
+
+namespace
+{
+    // Round UP1: the installer's report and a newer version found at start, each told once, in the notice line. The
+    // check itself is on its own thread (vita_update.c); this only reads its state.
+    void watchUpdates()
+    {
+#if defined(__vita__)
+        static bool started = false, told = false;
+        if (!started)
+        {
+            started = true;
+            char version[32], error[256], detail[400];
+            const int r = VitaUpdate_TakeInstallResult(version, sizeof(version), error, sizeof(error), detail, sizeof(detail));
+            if (r > 0)
+                notice((std::string(portuguese() ? "Atualizado para a versão " : "Updated to version ") + version).c_str(), 10.0);
+            else if (r < 0)
+                notice(T(error), 12.0);
+            if (g_settings.updateCheck)
+                VitaUpdate_CheckAtStart(kUpdateDelaySeconds);
+            char v[16];
+            if (VitaUpdate_TestValue("tab", v, sizeof(v))) // (tests, dev builds)
+            {
+                g_open = true;
+                g_tab = std::clamp(std::atoi(v), 0, kTabCount - 1);
+                g_item = VitaUpdate_TestValue("item", v, sizeof(v)) ? std::clamp(std::atoi(v), 0, std::max(itemCount(g_tab) - 1, 0)) : 0;
+            }
+        }
+        {
+            static char v[16];
+            static const bool testAuto = VitaUpdate_TestValue("auto", v, sizeof(v)) && std::atoi(v) != 0;
+            if (testAuto && VitaUpdate_State() == VU_AVAILABLE)
+                VitaUpdate_Download();
+            if (testAuto && VitaUpdate_State() == VU_READY)
+                g_install = g_quit = true;
+        }
+        if (!told && VitaUpdate_State() == VU_AVAILABLE)
+        {
+            told = true;
+            notice(((portuguese() ? "Versão " : "Version ") + std::string(VitaUpdate_NewVersion()) +
+                    (portuguese() ? " disponível: Select duas vezes, aba Sistema" : " is available: Select twice, System tab"))
+                       .c_str(),
+                   12.0);
+        }
+        if (!g_open)
+            g_installArmed = false;
+#endif
+    }
+}
 
 void update()
 {
     readButtons();
+    watchUpdates();
     if (g_holdBlock && !anyDown())
         g_holdBlock = false;
 
@@ -741,6 +932,7 @@ void update()
     {
         g_item = (g_item + (pressed(kDown) ? 1 : count - 1)) % count;
         g_quitArmed = false;
+        g_installArmed = false;
         // Round 124: over the Graphics tab's headings.
         g_tabNow = g_tab;
         for (int guard = 0; isTuningTab(g_tab) && isHeading(tuningIndex(g_item)) && guard < count; ++guard)
@@ -783,7 +975,7 @@ void update()
     const ItemId id = tab.items[g_item].id;
     if (pressed(kCross) || pressed(kRight))
         change(id, +1);
-    else if (pressed(kLeft) && id != kQuit)
+    else if (pressed(kLeft) && id != kQuit && id != kUpdate)
         change(id, -1);
     if (pressed(kTriangle))
         g_help = true;
@@ -922,20 +1114,27 @@ void draw(int screenWidth, int screenHeight)
     if (g_help && itemCount(g_tab) > 0)
     {
         DrawText(renderer ? rendererLabel(g_item) : T(tab.items[g_item].label), boxX + pad, listY, size, accent);
-        drawWrapped(renderer ? rendererHelp(g_item) : T(tab.items[g_item].help), boxX + pad, listY + size * 2, boxW - 2 * pad, small, text, small / 2);
+        drawWrapped(renderer ? rendererHelp(g_item) : itemHelp(tab.items[g_item]), boxX + pad, listY + size * 2, boxW - 2 * pad, small, text, small / 2);
         DrawText(T("Triangle / O: back"), boxX + pad, boxY + boxH - size * 3 / 2, small, dim);
         return;
     }
     if (itemCount(g_tab) == 0)
     {
         int y = listY;
-        for (const char *l : {"Shadow of the Colossus, recompiled to run natively.", "celosia - port by HenryKun55", "",
-                              "Shadow of the Colossus (c) Sony Interactive Entertainment.",
-                              "Built on PS2Recomp. Thanks to the sotc-pc project."})
+        // Round UP1: the port's name, version and author; what it is built with, small, at the end.
+        DrawText("Shadow of the Colossus", boxX + pad, y, size * 3 / 2, text);
+        y += size * 2;
+        DrawText((std::string(portuguese() ? "versão " : "version ") + ps2xPortVersionFull()).c_str(), boxX + pad, y, size, accent);
+        y += size * 3 / 2;
+        DrawText(T("port by HenryKun55, made with love"), boxX + pad, y, size, text);
+        y += size * 5 / 2;
+        for (const char *l : {"Shadow of the Colossus (c) Sony Interactive Entertainment.", "Not affiliated with Sony. Needs your own copy of the game.",
+                              "Free software (GPL v3): github.com/HenryKun55/celosia"})
         {
-            DrawText(T(l), boxX + pad, y, small, *l ? text : dim);
+            DrawText(T(l), boxX + pad, y, small, text);
             y += small * 3 / 2;
         }
+        DrawText(T("Uses code from PS2Recomp (GPL v3). Thanks to the sotc-pc project."), boxX + pad, y + small / 2, small, dim);
     }
     else
     {
@@ -965,7 +1164,7 @@ void draw(int screenWidth, int screenHeight)
             DrawText("v", boxX + boxW - pad, listY + (rows - 1) * size * 3 / 2, small, dim);
         DrawRectangle(boxX + pad, helpY - size / 2, boxW - 2 * pad, 1, line);
         // The help in the space above the controls line, smaller when long.
-        const char *help = renderer ? rendererHelp(g_item) : T(tab.items[g_item].help);
+        const char *help = renderer ? rendererHelp(g_item) : itemHelp(tab.items[g_item]);
         const int helpRoom = boxY + boxH - size * 3 / 2 - helpY;
         int helpSize = small;
         while (helpSize > 10 && drawWrapped(help, 0, 0, boxW - 2 * pad, helpSize, dim, helpSize / 3, false) * (helpSize + helpSize / 3) > helpRoom)
