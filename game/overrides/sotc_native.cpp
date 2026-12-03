@@ -976,11 +976,120 @@ namespace sotc_native
         return true;
     }
 
+#if defined(SOTC_WV1_CHECK) && SOTC_WV1_CHECK
+    // Round WV1 (debug, compiled out): textures: from texInitialize to the destructor, image and color table apart.
+    struct Wv1TexCheck
+    {
+        struct Tex
+        {
+            bool live = false, drawn = false, badImage = false, badTable = false;
+            uint32_t gen = 0, rgba = 0;
+            uint64_t image = 0, table = 0, checked = ~0ull, frame = 0;
+        };
+        std::mutex mutex;
+        std::vector<Tex> list;
+        std::vector<uint32_t> freeList;
+        uint64_t arrived = 0, left = 0, live = 0, liveBytes = 0, peakBytes = 0, noNumber = 0, numbered = 0, pieces = 0, checks = 0, image = 0, table = 0, firstLate = 0;
+        static void hashes(uint32_t h, uint64_t &image, uint64_t &table, uint32_t &rgba)
+        {
+            const uint32_t f = word(h + 0x1Cu), psm = f & 0x3Fu;
+            uint32_t w = 1u << ((f >> 16) & 15u), g = 1u << ((f >> 20) & 15u), bytes = 0;
+            rgba = 0;
+            for (uint32_t k = 0, n = std::clamp((f >> 12) & 15u, 1u, 7u); k < n && w && g; ++k, w /= 2u, g /= 2u)
+                bytes += psm == 0u ? w * g * 4u : psm == 0x13u ? w * g : w * g / 2u, rgba += w * g * 4u;
+            image = contentHash(h + word(h + 0x14u), bytes, 1u);
+            table = psm == 0u ? 0u : contentHash(h + word(h + 0x18u), psm == 0x14u ? 64u : 1024u, 2u);
+        }
+        Tex *find(uint32_t h)
+        {
+            const uint32_t v = word(h + 0x20u), i = v & 0xFFFu;
+            if ((v >> 28) != 0xBu || i >= list.size() || !list[i].live || (list[i].gen & 0xFFFFu) != ((v >> 12) & 0xFFFFu))
+                return nullptr;
+            return &list[i];
+        }
+        void arrive(uint32_t h)
+        {
+            if (!h || word(h) != 0x324F544Eu)
+                return;
+            std::lock_guard<std::mutex> lock(mutex);
+            uint32_t i;
+            if (!freeList.empty())
+                i = freeList.back(), freeList.pop_back();
+            else
+                i = static_cast<uint32_t>(list.size()), list.emplace_back();
+            Tex &t = list[i];
+            const uint32_t gen = t.gen + 1u;
+            t = Tex{};
+            t.gen = gen, t.live = true, t.frame = g_frame;
+            hashes(h, t.image, t.table, t.rgba);
+            const uint32_t v = 0xB0000000u | ((gen & 0xFFFFu) << 12) | i;
+            std::memcpy(const_cast<uint8_t *>(g_ram) + ((h + 0x20u) & 0x1FFFFFCu), &v, 4);
+            ++arrived, ++live, liveBytes += t.rgba;
+            peakBytes = std::max(peakBytes, liveBytes);
+        }
+        void leave(uint32_t h)
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            if (Tex *t = find(h))
+            {
+                t->live = false, --live, ++left, liveBytes -= t->rgba;
+                freeList.push_back(static_cast<uint32_t>(t - list.data()));
+            }
+        }
+        void draw(uint32_t h)
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            Tex *t = find(h);
+            if (!t)
+            {
+                if (noNumber++ < 20u)
+                    std::fprintf(stderr, "[wv1:texnonumber] frame %llu header %08x format %08x word20 %08x\n", (unsigned long long)g_frame, h, word(h + 0x1Cu), word(h + 0x20u));
+                return;
+            }
+            ++numbered;
+            if (t->checked != ~0ull && g_frame - t->checked < 64u)
+                return;
+            if (!t->drawn)
+                ++pieces, firstLate += g_frame - t->frame >= 60u;
+            t->drawn = true;
+            t->checked = g_frame;
+            uint64_t i, c;
+            uint32_t r;
+            hashes(h, i, c, r);
+            ++checks;
+            const bool bi = i != t->image, bc = c != t->table;
+            if ((bi && !t->badImage) || (bc && !t->badTable))
+                std::fprintf(stderr, "[wv1:texchanged] frame %llu (in at %llu) header %08x format %08x %s%s anim %08x %08x\n", (unsigned long long)g_frame, (unsigned long long)t->frame, h,
+                             word(h + 0x1Cu), bi ? "image " : "", bc ? "table" : "", word(h + 0x28u), word(h + 0x2Cu));
+            image += bi && !t->badImage, table += bc && !t->badTable;
+            t->badImage |= bi, t->badTable |= bc;
+        }
+        void summary()
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            std::fprintf(stderr, "[wv1:tex] frame %llu: arrived %llu left %llu live %llu (%.1f MB unpacked, peak %.1f) | asked for with a number %llu, without %llu | textures drawn %llu (first drawn 60 frames or more after arrival %llu), comparisons %llu, image changed %llu, color table changed %llu\n",
+                         (unsigned long long)g_frame, (unsigned long long)arrived, (unsigned long long)left, (unsigned long long)live, liveBytes / 1048576.0, peakBytes / 1048576.0,
+                         (unsigned long long)numbered, (unsigned long long)noNumber, (unsigned long long)pieces, (unsigned long long)firstLate, (unsigned long long)checks,
+                         (unsigned long long)image, (unsigned long long)table);
+        }
+    } g_wv1Tex;
+    PS2Runtime::RecompiledFunction g_wv1TexInit = nullptr;
+    void wv1TexInitHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        g_ram = rdram;
+        if (ctx->pc == 0x010AB0F8u)
+            g_wv1Tex.arrive(word(GPR_U32(ctx, 4) + 0x20u));
+        g_wv1TexInit(rdram, ctx, runtime);
+    }
+#endif
     uint64_t decodedTexture(uint32_t header)
     {
         SOTC_READ_SITE(6);
         if (!header || word(header) != 0x324F544Eu) // "NTO2"
             return 0;
+#if defined(SOTC_WV1_CHECK) && SOTC_WV1_CHECK
+        g_wv1Tex.draw(header);
+#endif
         const uint32_t format = word(header + 0x1Cu), psm = format & 0x3Fu;
         const uint32_t width = 1u << ((format >> 16) & 0xFu), height = 1u << ((format >> 20) & 0xFu);
         const uint32_t pixelBytes = psm == 0x14u ? width * height / 2u : width * height;
@@ -9631,7 +9740,11 @@ namespace sotc_native
                              (unsigned long long)kind[i].sizeChanged);
         }
     } g_wv1Check;
-    void wv1Summary() { g_wv1Check.summary(); }
+    void wv1Summary()
+    {
+        g_wv1Check.summary();
+        g_wv1Tex.summary();
+    }
 #endif
 
     // A model packet's mesh made on the async worker (native_renderer::buildAsync)
@@ -9746,6 +9859,10 @@ namespace sotc_native
         if (ctx->pc == 0x001B6CB0u)
         {
             const uint32_t header = word(GPR_U32(ctx, 4) + 0x20u); // (a model's starts with "NMO")
+#if defined(SOTC_WV1_CHECK) && SOTC_WV1_CHECK
+            if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x324F544Eu)
+                g_wv1Tex.leave(header);
+#endif
             if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x004F4D4Eu)
             {
                 hookJoin(hookjobs::k_move); // the jobs under way may name its pieces
@@ -13110,6 +13227,10 @@ void installSotcNative(PS2Runtime &runtime)
     }
     sotc_native::g_modelArrives = sotc_decomp::behindHook(runtime, 0x01099680u); // round WV1
     runtime.registerFunction(0x01099680u, sotc_native::modelArrivesHook);
+#if defined(SOTC_WV1_CHECK) && SOTC_WV1_CHECK
+    sotc_native::g_wv1TexInit = sotc_decomp::behindHook(runtime, 0x010AB0F8u);
+    runtime.registerFunction(0x010AB0F8u, sotc_native::wv1TexInitHook);
+#endif
     sotc_native::g_moduleEnds = sotc_decomp::behindHook(runtime, 0x001B6CB0u);
     runtime.registerFunction(0x001B6CB0u, sotc_native::moduleEndsHook);
     std::cerr << "[sotc:native] models drawn by the native renderer" << std::endl;

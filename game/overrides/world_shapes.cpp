@@ -30,61 +30,62 @@ namespace world_shapes
         // ---- A packet as the file has it: batches of one strip each ------------------------------------------------------
         // A batch is a run of arrays (a count, then the items: positions, texture coordinates, colours, normals, bone data),
         // told apart by what each array is made of, up to the mark that ends the batch.
-        struct Corner
+        struct Batch
         {
-            float x, y, z, u, v, u2, v2, nx, ny, nz;
-            uint8_t r, g, b, a;
+            const uint8_t *positions, *normals, *colours, *coords, *wide; // nullptr: none
+            uint32_t count;
         };
-        struct Decoded
+        struct Packet
         {
-            std::vector<Corner> corners;
-            std::vector<uint32_t> ends; // where each strip ends
+            std::vector<Batch> batches;
+            uint32_t corners = 0;
             bool skinned = false, lit = false, pairs = false, bad = false;
         };
-        struct Bytes
+        template <typename T>
+        T item(const uint8_t *p, uint32_t i)
         {
-            const uint8_t *p;
-            uint32_t size;
-            template <typename T>
-            T at(uint32_t off) const
-            {
-                T v{};
-                if (off <= size && size - off >= sizeof(T))
-                    std::memcpy(&v, p + off, sizeof(T));
-                return v;
-            }
-        };
-        void decode(const Bytes &file, uint32_t packet, Decoded &out)
+            T v;
+            std::memcpy(&v, p + i * sizeof(T), sizeof(T));
+            return v;
+        }
+        // The packet's batches; an array that runs past the packet's end: that batch is left out (bad).
+        void read(const uint8_t *p, uint32_t size, Packet &out)
         {
-            out.corners.clear();
-            out.ends.clear();
+            out.batches.clear();
+            out.corners = 0;
             out.skinned = out.lit = out.pairs = out.bad = false;
-            uint32_t at = 0, positions = 0, normals = 0, colours = 0, coords = 0, wide = 0, bones = 0, count = 0;
-            while (at + 4u <= packet)
+            Batch b{};
+            const uint8_t *bones = nullptr;
+            uint32_t at = 0, least = 0; // least: items in the shortest of the batch's arrays
+            bool cut = false;
+            while (at + 4u <= size)
             {
-                const uint32_t code = file.at<uint32_t>(at);
+                const uint32_t code = item<uint32_t>(p + at, 0);
                 at += 4u;
                 const uint32_t kind = (code >> 24) & 0x7Fu, n = (code >> 16) & 0xFFu ? (code >> 16) & 0xFFu : 256u, field = code & 0x3FFu;
                 uint32_t words = 0;
                 if ((kind & 0x60u) == 0x60u) // an array of n items
                 {
                     words = (n * (((kind >> 2) & 3u) + 1u) * (32u >> (kind & 3u)) + 31u) / 32u;
-                    switch (kind & 0x6Fu)
-                    {
-                    case 0x68u: // three floats: the positions (field 1), else normals
-                        if (field == 1u)
-                            positions = at, count = n;
-                        else
-                            normals = at;
-                        break;
-                    case 0x6Eu: colours = at; break;
-                    case 0x65u: coords = at; break; // two 16-bit coordinates, 4096 = 1
-                    case 0x6Du: wide = at; break;   // four 16-bit: a normal, or two pairs of coordinates
-                    case 0x6Cu:
-                        if (field != 0u)
-                            bones = at;
-                        break;
-                    }
+                    const uint8_t *array = p + at;
+                    const uint32_t sort = kind & 0x6Fu;
+                    const bool wanted = sort == 0x68u || sort == 0x6Eu || sort == 0x65u || sort == 0x6Du || (sort == 0x6Cu && field != 0u);
+                    if (wanted && (at > size || size - at < words * 4u))
+                        cut = true;
+                    else if (sort == 0x68u && field == 1u)
+                        b.positions = array, b.count = n; // three floats: the positions
+                    else if (sort == 0x68u)
+                        b.normals = array;
+                    else if (sort == 0x6Eu)
+                        b.colours = array;
+                    else if (sort == 0x65u)
+                        b.coords = array; // two 16-bit coordinates, 4096 = 1
+                    else if (sort == 0x6Du)
+                        b.wide = array; // four 16-bit: a normal, or two pairs of coordinates
+                    else if (sort == 0x6Cu && field != 0u)
+                        bones = array;
+                    if (wanted && sort != 0x6Cu)
+                        least = least ? std::min(least, n) : n;
                 }
                 else if (kind == 0x20u)
                     words = 1u;
@@ -96,118 +97,119 @@ namespace world_shapes
                     words = ((code & 0xFFFFu) ? (code & 0xFFFFu) : 65536u) * 4u;
                 else if (kind == 0x14u || kind == 0x15u || kind == 0x17u) // the batch ends
                 {
-                    if (positions)
+                    if (b.positions && (cut || least < b.count))
+                        out.bad = true;
+                    else if (b.positions)
                     {
-                        const size_t first = out.corners.size();
-                        for (uint32_t i = 0; i < count; ++i)
-                        {
-                            Corner c{};
-                            c.x = file.at<float>(positions + i * 12u);
-                            c.y = file.at<float>(positions + i * 12u + 4u);
-                            c.z = file.at<float>(positions + i * 12u + 8u);
-                            const uint32_t st = coords ? coords + i * 4u : wide ? wide + i * 8u : 0u;
-                            if (st)
-                            {
-                                c.u = file.at<int16_t>(st) / 4096.0f;
-                                c.v = file.at<int16_t>(st + 2u) / 4096.0f;
-                            }
-                            if (wide && !coords)
-                            {
-                                c.u2 = file.at<int16_t>(wide + i * 8u + 4u) / 4096.0f;
-                                c.v2 = file.at<int16_t>(wide + i * 8u + 6u) / 4096.0f;
-                                out.pairs = true;
-                            }
-                            if (normals)
-                            {
-                                c.nx = file.at<float>(normals + i * 12u);
-                                c.ny = file.at<float>(normals + i * 12u + 4u);
-                                c.nz = file.at<float>(normals + i * 12u + 8u);
-                            }
-                            else if (wide && coords)
-                            {
-                                c.nx = file.at<int16_t>(wide + i * 8u) / 4096.0f;
-                                c.ny = file.at<int16_t>(wide + i * 8u + 2u) / 4096.0f;
-                                c.nz = file.at<int16_t>(wide + i * 8u + 4u) / 4096.0f;
-                            }
-                            c.r = c.g = c.b = c.a = 128u;
-                            if (colours)
-                            {
-                                c.r = file.at<uint8_t>(colours + i * 4u);
-                                c.g = file.at<uint8_t>(colours + i * 4u + 1u);
-                                c.b = file.at<uint8_t>(colours + i * 4u + 2u);
-                                c.a = file.at<uint8_t>(colours + i * 4u + 3u);
-                            }
-                            out.corners.push_back(c);
-                        }
-                        if (bones && count && std::min(file.at<uint32_t>(bones + 12u), 3u) != 0u)
+                        if (bones && std::min(item<uint32_t>(bones, 3u), 3u) != 0u)
                             out.skinned = true;
-                        if (count && (out.corners[first].nx != 0.0f || out.corners[first].ny != 0.0f || out.corners[first].nz != 0.0f))
+                        if (b.normals ? item<float>(b.normals, 0) != 0.0f || item<float>(b.normals, 1) != 0.0f || item<float>(b.normals, 2) != 0.0f
+                                      : b.wide && b.coords && (item<int16_t>(b.wide, 0) || item<int16_t>(b.wide, 1) || item<int16_t>(b.wide, 2)))
                             out.lit = true;
-                        out.ends.push_back(static_cast<uint32_t>(out.corners.size()));
+                        out.pairs |= b.wide && !b.coords;
+                        out.corners += b.count;
+                        out.batches.push_back(b);
                     }
-                    positions = normals = colours = coords = wide = bones = count = 0;
+                    b = Batch{};
+                    bones = nullptr;
+                    least = 0;
+                    cut = false;
                 }
                 at += words * 4u;
             }
-            out.bad = at > packet + 3u;
+            out.bad |= at > size + 3u;
         }
 
-        // The decoded packet's triangles in `to`; nothing drawn: indexCount 0.
-        void addPiece(const Decoded &d, bool secondCoords, uint64_t id, native_renderer::ShapePackage &to)
+        // The packet's triangles in `to`; nothing drawn: indexCount 0.
+        void addPiece(const Packet &d, bool secondCoords, uint64_t id, native_renderer::ShapePackage &to)
         {
             native_renderer::ShapePiece piece;
             piece.id = id;
             piece.firstVertex = static_cast<uint32_t>(to.vertices.size());
             piece.firstIndex = static_cast<uint32_t>(to.indices.size());
-            const auto make = [&](const Corner &c)
+            to.vertices.resize(to.vertices.size() + d.corners);
+            uint32_t first = piece.firstVertex;
+            for (const Batch &b : d.batches)
             {
-                return native_renderer::Vertex{c.x, c.y, c.z, c.nx, c.ny, c.nz, secondCoords ? c.u2 : c.u, secondCoords ? c.v2 : c.v, c.r, c.g, c.b, c.a};
-            };
-            for (const Corner &c : d.corners)
-                to.vertices.push_back(make(c));
-            uint32_t first = 0;
-            for (const uint32_t end : d.ends)
-            {
-                for (uint32_t i = first + 2u; i < end; ++i)
+                native_renderer::Vertex *const v = &to.vertices[first];
+                for (uint32_t i = 0; i < b.count; ++i)
                 {
-                    const Corner &a = d.corners[i - 2u], &b = d.corners[i - 1u], &c = d.corners[i];
-                    const float ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+                    native_renderer::Vertex &o = v[i];
+                    std::memcpy(&o.x, b.positions + i * 12u, 12u);
+                    if (b.normals)
+                        std::memcpy(&o.nx, b.normals + i * 12u, 12u);
+                    else if (b.wide && b.coords)
+                    {
+                        o.nx = item<int16_t>(b.wide, i * 4u) / 4096.0f;
+                        o.ny = item<int16_t>(b.wide, i * 4u + 1u) / 4096.0f;
+                        o.nz = item<int16_t>(b.wide, i * 4u + 2u) / 4096.0f;
+                    }
+                    else
+                        o.nx = o.ny = o.nz = 0.0f;
+                    o.u = o.v = 0.0f;
+                    if (secondCoords)
+                    {
+                        if (b.wide && !b.coords)
+                            o.u = item<int16_t>(b.wide, i * 4u + 2u) / 4096.0f, o.v = item<int16_t>(b.wide, i * 4u + 3u) / 4096.0f;
+                    }
+                    else if (b.coords)
+                        o.u = item<int16_t>(b.coords, i * 2u) / 4096.0f, o.v = item<int16_t>(b.coords, i * 2u + 1u) / 4096.0f;
+                    else if (b.wide)
+                        o.u = item<int16_t>(b.wide, i * 4u) / 4096.0f, o.v = item<int16_t>(b.wide, i * 4u + 1u) / 4096.0f;
+                    if (b.colours)
+                        std::memcpy(&o.r, b.colours + i * 4u, 4u);
+                    else
+                        o.r = o.g = o.b = o.a = 128u;
+                }
+                first += b.count;
+            }
+            piece.minAlpha = 0xFFu;
+            piece.maxAlpha = 0u;
+            float lo[3] = {INFINITY, INFINITY, INFINITY}, hi[3] = {-INFINITY, -INFINITY, -INFINITY};
+            const auto seen = [&](const native_renderer::Vertex &v) // a corner a triangle uses
+            {
+                piece.minAlpha = std::min(piece.minAlpha, v.a);
+                piece.maxAlpha = std::max(piece.maxAlpha, v.a);
+                lo[0] = std::min(lo[0], v.x), lo[1] = std::min(lo[1], v.y), lo[2] = std::min(lo[2], v.z);
+                hi[0] = std::max(hi[0], v.x), hi[1] = std::max(hi[1], v.y), hi[2] = std::max(hi[2], v.z);
+            };
+            first = piece.firstVertex;
+            for (const Batch &b : d.batches)
+            {
+                uint32_t done = first; // corners up to here are in the bounds
+                for (uint32_t i = first + 2u; i < first + b.count; ++i)
+                {
+                    const native_renderer::Vertex &a = to.vertices[i - 2u], &c = to.vertices[i - 1u], &e = to.vertices[i];
+                    const float ux = c.x - a.x, uy = c.y - a.y, uz = c.z - a.z, vx = e.x - a.x, vy = e.y - a.y, vz = e.z - a.z;
                     const float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-                    const float length = std::sqrt(nx * nx + ny * ny + nz * nz);
-                    if (!(length > 0.0f))
+                    const float square = nx * nx + ny * ny + nz * nz;
+                    if (!(square > 0.0f))
                         continue; // no area (where strips are joined)
-                    uint32_t at[3] = {piece.firstVertex + i - 2u, piece.firstVertex + i - 1u, piece.firstVertex + i};
+                    for (uint32_t k = std::max(done, i - 2u); k <= i; ++k)
+                        seen(to.vertices[k]);
+                    done = i + 1u;
+                    uint32_t at[3] = {i - 2u, i - 1u, i};
                     if (d.lit)
-                        for (uint32_t &v : at)
+                        for (uint32_t &k : at)
                         {
-                            const native_renderer::Vertex &o = to.vertices[v];
+                            const native_renderer::Vertex o = to.vertices[k];
                             if (o.nx != 0.0f || o.ny != 0.0f || o.nz != 0.0f)
                                 continue;
+                            const float length = std::sqrt(square);
                             native_renderer::Vertex own = o; // a lit corner without a normal has its triangle's
                             own.nx = nx / length, own.ny = ny / length, own.nz = nz / length;
-                            v = static_cast<uint32_t>(to.vertices.size());
+                            k = static_cast<uint32_t>(to.vertices.size());
                             to.vertices.push_back(own);
                         }
-                    for (const uint32_t v : at)
-                        to.indices.push_back(static_cast<uint16_t>(v));
+                    const uint16_t three[3] = {static_cast<uint16_t>(at[0]), static_cast<uint16_t>(at[1]), static_cast<uint16_t>(at[2])};
+                    to.indices.insert(to.indices.end(), three, three + 3);
                 }
-                first = end;
+                first += b.count;
             }
             piece.vertexCount = static_cast<uint32_t>(to.vertices.size()) - piece.firstVertex;
             piece.indexCount = static_cast<uint32_t>(to.indices.size()) - piece.firstIndex;
-            piece.minAlpha = 0xFFu;
-            piece.maxAlpha = 0u;
-            std::fill(piece.lo, piece.lo + 3, INFINITY);
-            std::fill(piece.hi, piece.hi + 3, -INFINITY);
-            for (uint32_t i = piece.firstIndex; i < piece.firstIndex + piece.indexCount; ++i)
-            {
-                const native_renderer::Vertex &v = to.vertices[to.indices[i]];
-                piece.minAlpha = std::min(piece.minAlpha, v.a);
-                piece.maxAlpha = std::max(piece.maxAlpha, v.a);
-                const float p[3] = {v.x, v.y, v.z};
-                for (int k = 0; k < 3; ++k)
-                    piece.lo[k] = std::min(piece.lo[k], p[k]), piece.hi[k] = std::max(piece.hi[k], p[k]);
-            }
+            std::memcpy(piece.lo, lo, sizeof(lo));
+            std::memcpy(piece.hi, hi, sizeof(hi));
             if (!piece.indexCount)
                 piece.minAlpha = 0u, piece.maxAlpha = 0xFFu;
             to.pieces.push_back(piece);
@@ -224,14 +226,26 @@ namespace world_shapes
         };
         uint32_t slot = 0, generation = 0;
         std::atomic<int> state{Queued};
+        // The parts: runs of packets of about kPackage corners' bytes; each taken by one thread, the last one done ends the build.
+        struct Part
+        {
+            size_t first, end;
+            std::vector<native_renderer::ShapePackage> packages;
+            uint32_t bad = 0;
+        };
+        std::vector<Part> parts;
+        std::atomic<uint32_t> nextPart{0}, partsDone{0};
+        std::atomic<uint64_t> partUs{0};
+        std::atomic<uint32_t> users{0};   // threads taking parts
+        std::atomic<bool> ending{false}; // the parts are done: none looks at them any more
         bool handedOver = false; // (under g_mutex)
         std::vector<uint8_t> bytes;
-        struct Packet
+        struct Source
         {
             uint32_t at, size;
             bool two; // its surface has two textures
         };
-        std::vector<Packet> packets;
+        std::vector<Source> packets;
         std::vector<Piece> pieces;
         std::vector<native_renderer::ShapePackage> packages;
         std::vector<uint64_t> ids;
@@ -261,31 +275,32 @@ namespace world_shapes
 
         uint32_t numberOf(uint32_t slot, uint32_t generation) { return 0xA0000000u | ((generation & 0xFFFFu) << 12) | slot; }
 
-        void build(Model &m)
+        void buildPart(Model &m, Model::Part &part)
         {
-            const uint64_t start = native_renderer::nowUs();
-            Decoded d;
-            m.pieces.resize(m.packets.size());
-            uint64_t bad = 0;
+            Packet d;
             const auto room = [&](uint32_t corners) -> native_renderer::ShapePackage &
             {
-                if (m.packages.empty() || (!m.packages.back().vertices.empty() && m.packages.back().vertices.size() + corners > kPackage))
-                    m.packages.emplace_back();
-                return m.packages.back();
+                if (part.packages.empty() || (!part.packages.back().vertices.empty() && part.packages.back().vertices.size() + corners > kPackage))
+                {
+                    part.packages.emplace_back();
+                    part.packages.back().vertices.reserve(std::max(corners, kPackage));
+                    part.packages.back().indices.reserve(std::max(corners, kPackage) * 3u);
+                }
+                return part.packages.back();
             };
-            for (size_t i = 0; i < m.packets.size(); ++i)
+            for (size_t i = part.first; i < part.end; ++i)
             {
-                const Model::Packet &k = m.packets[i];
+                const Model::Source &k = m.packets[i];
                 Piece &p = m.pieces[i];
-                decode(Bytes{m.bytes.data() + k.at, k.size}, k.size, d);
-                bad += d.bad;
+                read(m.bytes.data() + k.at, k.size, d);
+                part.bad += d.bad;
                 p.skinned = d.skinned;
                 p.lit = d.lit;
                 // Corners at most: the strips' own, and three more a triangle of a lit piece.
-                const uint64_t most = d.corners.size() * (d.lit ? 4u : 1u);
-                if (d.skinned || d.corners.empty() || most > 0xFFFFu)
+                const uint64_t most = static_cast<uint64_t>(d.corners) * (d.lit ? 4u : 1u);
+                if (d.skinned || !d.corners || most > 0xFFFFu)
                 {
-                    bad += most > 0xFFFFu;
+                    part.bad += most > 0xFFFFu;
                     continue;
                 }
                 const uint64_t id = m.ids[i];
@@ -297,42 +312,80 @@ namespace world_shapes
                     p.second = id ^ (1ull << 61);
                 }
             }
-            for (native_renderer::ShapePackage &k : m.packages)
-            {
-                k.vertices.shrink_to_fit();
-                k.indices.shrink_to_fit();
-                m.gpuBytes += k.vertices.size() * sizeof(native_renderer::Vertex) + k.indices.size() * sizeof(uint16_t);
-            }
-            std::vector<uint8_t>().swap(m.bytes);
-            const uint64_t took = native_renderer::nowUs() - start;
-            std::lock_guard<std::mutex> lock(g_mutex);
-            g_stats.badPackets += bad;
-            g_stats.buildUs += took;
-            g_stats.worstBuildUs = std::max(g_stats.worstBuildUs, took);
-            g_stats.waitingBytes += m.gpuBytes;
-            g_stats.waitingBytes -= m.copied;
-            g_stats.peakWaitingBytes = std::max(g_stats.peakWaitingBytes, g_stats.waitingBytes);
-            ++g_frameBuilds;
-            g_frameBuildUs += took;
         }
-        // Built by now: by the build thread, or here.
-        void ensure(Model &m)
+        // Takes parts until none is left; true: this thread ended the build.
+        bool help(Model &m)
         {
-            int was = Model::Queued;
-            if (m.state.compare_exchange_strong(was, Model::Building, std::memory_order_acq_rel))
+            bool ended = false;
+            for (uint32_t k; (k = m.nextPart.fetch_add(1u, std::memory_order_acq_rel)) < m.parts.size();)
             {
+                const uint64_t start = native_renderer::nowUs();
                 try
                 {
-                    build(m);
+                    buildPart(m, m.parts[k]);
                 }
                 catch (const std::bad_alloc &)
                 {
-                    m.packages.clear(); // no room: this model is not drawn
+                    m.parts[k].packages.clear(); // no room: these pieces are not drawn
                 }
-                m.state.store(Model::Built, std::memory_order_release);
+                m.partUs.fetch_add(native_renderer::nowUs() - start, std::memory_order_relaxed);
+                ended = m.partsDone.fetch_add(1u, std::memory_order_acq_rel) + 1u == m.parts.size();
+            }
+            return ended;
+        }
+        void endBuild(Model &m)
+        {
+            uint64_t bad = 0;
+            for (Model::Part &part : m.parts)
+            {
+                bad += part.bad;
+                for (native_renderer::ShapePackage &k : part.packages)
+                {
+                    m.gpuBytes += k.vertices.size() * sizeof(native_renderer::Vertex) + k.indices.size() * sizeof(uint16_t);
+                    m.packages.push_back(std::move(k));
+                }
+            }
+            std::vector<Model::Part>().swap(m.parts);
+            std::vector<uint8_t>().swap(m.bytes);
+            const uint64_t took = m.partUs.load(std::memory_order_relaxed);
+            {
+                std::lock_guard<std::mutex> lock(g_mutex);
+                g_stats.badPackets += bad;
+                g_stats.buildUs += took;
+                g_stats.worstBuildUs = std::max(g_stats.worstBuildUs, took);
+                g_stats.waitingBytes += m.gpuBytes;
+                g_stats.waitingBytes -= m.copied;
+                g_stats.peakWaitingBytes = std::max(g_stats.peakWaitingBytes, g_stats.waitingBytes);
+                ++g_frameBuilds;
+                g_frameBuildUs += took;
+            }
+            m.state.store(Model::Built, std::memory_order_release);
+        }
+        // Built by now: by the build thread, by this one, or by both (a part each).
+        void ensure(Model &m)
+        {
+            m.users.fetch_add(1u, std::memory_order_seq_cst); // first: the one that ends the build waits for it
+            if (m.state.load(std::memory_order_seq_cst) == Model::Built || m.ending.load(std::memory_order_seq_cst))
+            {
+                m.users.fetch_sub(1u, std::memory_order_acq_rel);
+                while (m.state.load(std::memory_order_acquire) != Model::Built)
+                    std::this_thread::sleep_for(std::chrono::microseconds(100));
+                return;
+            }
+            int was = Model::Queued;
+            m.state.compare_exchange_strong(was, Model::Building, std::memory_order_acq_rel);
+            const bool ended = help(m);
+            if (ended)
+                m.ending.store(true, std::memory_order_seq_cst);
+            m.users.fetch_sub(1u, std::memory_order_seq_cst);
+            if (ended)
+            {
+                while (m.users.load(std::memory_order_acquire) != 0u) // (none may still look at the parts)
+                    std::this_thread::sleep_for(std::chrono::microseconds(50));
+                endBuild(m);
             }
             while (m.state.load(std::memory_order_acquire) != Model::Built)
-                std::this_thread::sleep_for(std::chrono::microseconds(200));
+                std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
         // Its packages to the renderer (once).
         void handOver(const std::shared_ptr<Model> &m)
@@ -381,6 +434,19 @@ namespace world_shapes
             m->bytes.insert(m->bytes.end(), ram + from, ram + from + size);
         }
         m->copied = m->bytes.size();
+        m->pieces.resize(m->packets.size());
+        for (size_t i = 0, first = 0, bytes = 0; i < m->packets.size(); ++i)
+        {
+            bytes += m->packets[i].size;
+            if (bytes >= 24u * 1024u || i + 1u == m->packets.size())
+            {
+                m->parts.push_back(Model::Part{first, i + 1u, {}, 0u});
+                first = i + 1u;
+                bytes = 0;
+            }
+        }
+        if (m->parts.empty())
+            m->parts.push_back(Model::Part{0u, 0u, {}, 0u});
         leave(ram, header); // (a header the game starts again: the number it had goes)
         {
             std::lock_guard<std::mutex> lock(g_mutex);
