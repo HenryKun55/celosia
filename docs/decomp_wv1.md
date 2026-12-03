@@ -141,3 +141,27 @@ Not explained: one frame of 1 043 ms on the ride (copies, builds and waits 0 in 
 over 120 ms against 232); one 81 ms frame of copying in p5; a pale slanted shape at the left edge of one ride picture.
 Faults of mine in the round: twice a run of mine was without its emulator slot (I stopped the script that held it).
 Known loss: the scene recorder, started after a load, has no shapes to record (their points are not kept in main memory).
+
+## 7. The world never holds the picture (q1)
+
+Order of 2026-12-03: no frozen picture while the world loads. Deleted: the freeze rule (held pictures, SOTC_HOLD_INCOMPLETE,
+SOTC_HOLD_FRAMES, SOTC_HOLD_TERRAIN_MS) and every wait for a build. A model whose shapes, or a draw whose texture, is not there is left out
+and pops in at a later frame (no fade); the rest is drawn. The render thread copies to the GPU for at most 5 ms a frame (15 ms when the
+frame has 200 draws or fewer), what the frame names first; past 8 MB of waiting textures the oldest go at once (a load's burst).
+New counter: the age of the picture (from one shown to the next DIFFERENT one, by the draws' meshes, textures, places and
+a sample of the frame's own vertices): [frame] "picture age", [picture] lines, age.py. It includes the Mac's own stalls.
+
+Texture check (c4), ride7: 561 drawn, 21 533 comparisons, 0 changed, 0 without a number.
+
+q1, Vita3K (while playing, from the last menu press on):
+
+| route | models late / of | worst late | textures late / of | longest still picture | over 100 / 250 / 500 ms |
+|---|---:|---:|---:|---:|---:|
+| shrine turns | 0 / 265 | - | 0 / 661 | 428 ms | 204 / 41 / 0 |
+| plain turns | 4 / 275 | 1 frame | 0 / 670 | 436 ms | 49 / 6 / 0 |
+| ride7 (Agro moved in 318 of 401 steps) | 92 / 770 | 3 frames | 6 / 1 184 | 1 606 ms | 227 / 25 / 2 |
+
+Frames with a late shape / texture / model on the ride: 5 / 3 / 51 of 10 984. No late piece held a picture. Mac load 5-19.5 on the shrine run.
+Not explained: ride frame 2968, 1 601 ms of game time with 0 ms in my copying. The same routes with base + counter (base2): to come, so
+nothing is compared yet. A model's copy at arrival took 174 ms once on the game's thread (11.9 ms at worst in the other runs): the
+room is now taken once (not run yet). Open: lake6, Load Game, area change, base2, boots.

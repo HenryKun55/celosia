@@ -374,6 +374,19 @@ namespace world_shapes
         const uint64_t start = native_renderer::nowUs();
         auto m = std::make_shared<Model>();
         const uint32_t count = word(ram, header + 0x64u), list = word(ram, header + 0x60u), surfaces = word(ram, header + 0x50u);
+        {
+            uint64_t all = 0; // the room once, not grown a packet at a time
+            uint32_t n = 0;
+            for (; n < count && n < 0x4000u; ++n)
+            {
+                const uint32_t size = word(ram, list + n * 32u);
+                if (!size || size > kRamSize)
+                    break;
+                all += size;
+            }
+            m->packets.reserve(n);
+            m->bytes.reserve(static_cast<size_t>(std::min<uint64_t>(all, kRamSize)));
+        }
         for (uint32_t i = 0; i < count && i < 0x4000u; ++i)
         {
             const uint32_t size = word(ram, list + i * 32u), from = word(ram, list + i * 32u + 16u) & (kRamSize - 1u);
