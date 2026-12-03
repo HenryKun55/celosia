@@ -2353,6 +2353,9 @@ def main():
             # Z1: the lifted functions' declarations once (lift_decls.h), over all batches
             subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lift_decls.py')]
                            + sorted(batches), check=True)
+            # CO1: no checkpoint leaves early, no entry at a label, the typed adapters unconditional (docs/decomp_co1.md)
+            for tool in ('co1_resume.py', 'co1_twins.py'):
+                subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), tool)], check=True)
     if args.inline_log:
         open(args.inline_log, 'w').write(''.join(x + '\n' for x in ilog))
     if args.inline:
