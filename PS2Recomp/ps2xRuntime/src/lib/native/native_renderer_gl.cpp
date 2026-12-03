@@ -1559,6 +1559,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         GLuint texture = 0, fbo = 0, depth = 0;
         GLuint stencil = 0; // the Vita: a depth-stencil renderbuffer asking vitaGL for a stencil (round 38)
         uint32_t width = 0, height = 0;
+        mutable bool begun = false; // round LD2: its first scene was made (the Vita: that takes the console about 22 ms)
     };
 
     struct Renderer
@@ -3485,6 +3486,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         std::vector<Target *> warmLeft;
         uint32_t warmCount = 0;
         uint64_t warmUs = 0, warmMaxUs = 0;
+        // Round LD2: every target by name (the log of a first scene in the middle of a picture).
+        std::vector<std::pair<const char *, const Target *>> namedTargets() const
+        {
+            return {{"color", &color}, {"colorPlain", &colorPlain}, {"colorAlt", &colorAlt}, {"colorAltPlain", &colorAltPlain}, {"background", &background},
+                    {"snapshot", &snapshot}, {"previous", &previous}, {"shown0", &shownFrame[0]}, {"shown1", &shownFrame[1]}, {"glowLayer", &glowLayer},
+                    {"glowLayerAlt", &glowLayerAlt}, {"glowSmall0", &glowSmall[0]}, {"glowSmall1", &glowSmall[1]}, {"glowSmall2", &glowSmall[2]},
+                    {"glowSmall3", &glowSmall[3]}, {"backgroundSmall", &backgroundSmall}, {"backgroundLow", &backgroundLow}, {"backgroundLow94", &backgroundLow94},
+                    {"reflection", &reflection}, {"reflectionLow", &reflectionLow}, {"refraction", &refraction}, {"refractionHalf", &refractionHalf},
+                    {"hazeSmall", &hazeSmall}, {"hazeSmall2", &hazeSmall2}, {"mirrorHalf", &mirrorHalf}, {"mirrorQuarter", &mirrorQuarter},
+                    {"mirrorBlurred", &mirrorBlurred}, {"bloom0", &bloomTex[0]}, {"bloom1", &bloomTex[1]}, {"bloom2", &bloomTex[2]}, {"gsBloom0", &gsBloom[0]},
+                    {"gsBloom1", &gsBloom[1]}, {"gsBloom2", &gsBloom[2]}, {"gsBloom3", &gsBloom[3]}, {"gsBloom4", &gsBloom[4]}, {"gsBloom5", &gsBloom[5]},
+                    {"gsBloom6", &gsBloom[6]}, {"fxAtlas0", &fxAtlas[0]}, {"fxAtlas1", &fxAtlas[1]}, {"bloomAtlas", &bloomAtlas}, {"blurOut", &blurOut},
+                    {"blurOutPlain", &blurOutPlain}, {"prefix0", &prefix[0]}, {"prefix1", &prefix[1]}, {"prefix2", &prefix[2]}, {"glowPrefix", &glowPrefix}};
+        }
         bool warmStep()
         {
             if (warmLeft.empty())
@@ -3499,6 +3514,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
             glClearDepthf(1.0f);
             glClearStencil(0);
+            t->begun = true;
+            if (t == &blurOut && !vglFramebufferShareDepth(blurOut.fbo, color.fbo)) // (it draws on the picture's depth, which was made first)
+                return true;
             glBindFramebuffer(GL_FRAMEBUFFER, t->fbo);
             glViewport(0, 0, static_cast<GLsizei>(t->width), static_cast<GLsizei>(t->height));
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -3657,11 +3675,33 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             static const bool warmTargets = !std::getenv("SOTC_GL_WARM_TARGETS") || std::atoi(std::getenv("SOTC_GL_WARM_TARGETS")) != 0;
             warmLeft.clear();
             if (warmTargets)
+            {
+                // Round LD2: the ones made at their first use so far (the pictures shown as a copy, the second picture of a
+                // screen blur, the small background and mirror). Waiting in the middle of a picture is what they cost.
+                for (Target &t : shownFrame)
+                    if (!t.fbo)
+                        makeTarget(t, w, h, false);
+                if (native_renderer::tuning().blurApart && !blurOut.texture)
+                    makeBlurOut(w, h);
+                const auto lowTarget = [&](bool wanted, Target &t)
+                {
+                    if (!wanted || t.texture)
+                        return;
+                    makeTarget(t, 256, 256, true);
+                    vglCeloDepthKeep(t.fbo, native_renderer::tuning().glDepthKeep ? 0 : -1);
+                };
+                lowTarget(native_renderer::tuning().glBgSmall87 != 0, backgroundLow);
+                lowTarget(native_renderer::tuning().glBgSmall87 && native_renderer::tuning().glBgCopy94, backgroundLow94);
+                lowTarget(native_renderer::tuning().glMirror88 != 0, reflectionLow);
+                for (Target *t : {&reflectionLow, &backgroundLow94, &backgroundLow, &blurOut})
+                    if (t->fbo)
+                        warmLeft.push_back(t);
                 for (Target *t : {&mirrorBlurred, &mirrorQuarter, &mirrorHalf, &bloomAtlas, &fxAtlas[1], &fxAtlas[0], &glowLayerAlt, &colorAltPlain, &colorAlt, &colorPlain,
                                   &bloomTex[2], &bloomTex[1], &bloomTex[0], &refractionHalf, &hazeSmall2, &hazeSmall, &refraction, &reflection, &backgroundSmall, &glowSmall[3],
                                   &glowSmall[2], &glowSmall[1], &glowSmall[0], &glowLayer, &shownFrame[1], &shownFrame[0], &previous, &shadowMask, &snapshot, &background, &color})
                     if (t->fbo)
                         warmLeft.push_back(t); // (the last first)
+            }
             warmCount = static_cast<uint32_t>(warmLeft.size());
             warmUs = warmMaxUs = 0;
             // Round 55 (SOTC_GL_LAYER_LOG): each target's colour memory.
@@ -3749,6 +3789,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (t.fbo == boundFbo)
                 return;
             glBindFramebuffer(GL_FRAMEBUFFER, t.fbo);
+#if defined(PS2X_NATIVE_VITA)
+            if (__builtin_expect(!t.begun, 0)) // round LD2: named, so that it can join the ones made at the start
+            {
+                t.begun = true;
+                const char *name = "?";
+                for (const auto &[what, known] : namedTargets())
+                    if (known == &t)
+                        name = what;
+                std::fprintf(stderr, "[native:gl] first scene of a target in the middle of a picture: %s %ux%u (picture %llu)\n", name, t.width, t.height,
+                             (unsigned long long)arenaFrame);
+            }
+#endif
             if (native_renderer::tuning().glDiag92Px) // round 92 diagnostic (picture wrong): an eighth each way
                 glViewport(0, 0, static_cast<GLsizei>(std::max(t.width / 8u, 1u)), static_cast<GLsizei>(std::max(t.height / 8u, 1u)));
             else
