@@ -9267,6 +9267,58 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             waitIdle(lock);
         }
         bool timesItself() override { return true; }
+        // Round LD1 (debug): SOTC_PIC_LOG=<ms>: how long the screen showed nothing new: every stretch over <ms> between two
+        // different pictures (a held one, or one drawn from the same data as the one before, counts as no new picture).
+        template <class R>
+        static void picAge(R &r)
+        {
+            static const uint64_t limitUs = ps2_diag::env("SOTC_PIC_LOG") ? std::strtoull(ps2_diag::env("SOTC_PIC_LOG"), nullptr, 10) * 1000u : 0u;
+            if (!limitUs)
+                return;
+            static uint64_t lastHash = 0, newAt = 0, held = 0, same = 0, frame0 = 0, total = 0, longest = 0, n = 0;
+            const uint64_t now = native_renderer::nowUs();
+            uint64_t h = 1469598103934665603ull;
+            const auto add = [&h](const void *p, size_t bytes, size_t step)
+            {
+                const unsigned char *c = static_cast<const unsigned char *>(p);
+                for (size_t i = 0; i + 8u <= bytes; i += step)
+                {
+                    uint64_t v;
+                    std::memcpy(&v, c + i, 8);
+                    h = (h ^ v) * 1099511628211ull;
+                }
+            };
+            if (!r.hold)
+            {
+                const size_t drawBytes = r.draws.size() * sizeof(r.draws[0]), arenaBytes = r.arena.size() * sizeof(*r.arena.data()), palBytes = r.palettes.size() * sizeof(r.palettes[0]);
+                if (drawBytes)
+                    add(r.draws.data(), drawBytes, 24);
+                if (arenaBytes)
+                    add(r.arena.data(), arenaBytes, 40);
+                if (palBytes)
+                    add(r.palettes.data(), palBytes, 40);
+                add(&drawBytes, 8, 8);
+            }
+            if (newAt && (r.hold || h == lastHash))
+            {
+                ++(r.hold ? held : same);
+                return;
+            }
+            const uint64_t gap = newAt ? now - newAt : 0u;
+            if (gap > limitUs)
+            {
+                ++n;
+                total += gap;
+                longest = std::max(longest, gap);
+                std::fprintf(stderr, "[pic] t %.1f s: nothing new for %.0f ms (game frames %llu -> %llu; held %llu, drawn the same %llu); %llu such, %.1f s in all, longest %.0f ms\n",
+                             now / 1e6, gap / 1000.0, (unsigned long long)frame0, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
+                             (unsigned long long)held, (unsigned long long)same, (unsigned long long)n, total / 1e6, longest / 1000.0);
+            }
+            lastHash = h;
+            newAt = now;
+            frame0 = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            held = same = 0;
+        }
         void holdFrame() override { m_rec.hold = true; }
         bool latestFrame(std::vector<uint8_t> &rgba, uint32_t &width, uint32_t &height) override
         {
@@ -9960,6 +10012,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     ps2_hang::mark(ps2_hang::kRender, "draws");
                     if (!r->hold) // held: the last picture stays on screen
                         r->render(width, height);
+                    picAge(*r); // round LD1 (debug, SOTC_PIC_LOG=<ms>)
                     ps2_hang::mark(ps2_hang::kRender, "drew; lets old objects go");
                     const uint64_t drawn = native_renderer::nowUs();
                     r->stats.drawUs += (drawn - uploaded) - (r->stats.presentUs - present);
