@@ -770,14 +770,17 @@ namespace
     // ---- the watchdog ------------------------------------------------------------------------------------------------------
     void report(int k, double still)
     {
-        static const char *const kWhat[3] = {"1 of 3 (6 s)", "2 of 3 (12 s)", "3 of 3 (30 s)"};
+        // k 3: the game goes on, but a storage call has not returned for 10 s (nothing over the picture).
+        static const char *const kWhat[4] = {"1 of 3 (6 s)", "2 of 3 (12 s)", "3 of 3 (30 s)", "A STORAGE CALL DOES NOT RETURN (10 s), the game goes on"};
         const uint32_t t0 = nowMs();
-        screenF(0, "CELOSIA: the game has stopped (%d s). Please wait for DONE, then close it.", static_cast<int>(still)); // (drawn by its own thread)
+        if (k < 3)
+            screenF(0, "CELOSIA: the game has stopped (%d s). Please wait for DONE, then close it.", static_cast<int>(still)); // (drawn by its own thread)
         Text t{g_text, sizeof(g_text)};
         partMarks(t, kWhat[k], still);
         size_t done = t.n;
         ur0(t.p, t.n);
-        screenF(1, "report %d: part 1 ur0 %s (%08x)", k + 1, g_ur0Rc > 0 ? "written" : "NOT written", static_cast<unsigned>(g_ur0Rc));
+        if (k < 3)
+            screenF(1, "report %d: part 1 ur0 %s (%08x)", k + 1, g_ur0Rc > 0 ? "written" : "NOT written", static_cast<unsigned>(g_ur0Rc));
         partThreads(t);
         ur0(t.p + done, t.n - done);
         done = t.n;
@@ -799,7 +802,9 @@ namespace
                    : (ux < 0 ? "refused the text" : "the same text written"),
             ux, static_cast<unsigned>(ux > 0 ? nowMs() - ux0 : g_uxTook.load(std::memory_order_relaxed)), static_cast<unsigned>(ux0 - t0), static_cast<unsigned>(nowMs()), d.year, d.month, d.day, d.hour, d.minute, d.second);
         ur0(s.p, s.n);
-        screenF(2, "report %d: threads ur0 %s, ux0 %s", k + 1, g_ur0Rc > 0 ? "written" : "NOT written", ux > 0 ? "DOES NOT ANSWER" : ux < 0 ? "refused" : "written");
+        if (k < 3)
+            screenF(2, "report %d: threads ur0 %s, ux0 %s", k + 1, g_ur0Rc > 0 ? "written" : "NOT written", ux > 0 ? "DOES NOT ANSWER" : ux < 0 ? "refused" : "written");
+        if (k < 3)
         {
             uint32_t gl[12] = {};
             vglCeloHangInfo(gl, 12);
@@ -825,6 +830,18 @@ namespace
         if (k == 2)
             screenF(8, "DONE: you can close the game now (files: ur0:data/celosia_hang.txt, ux0:data/celosia/hang.txt).");
     }
+    bool storageStuck()
+    {
+        const uint32_t now = nowMs();
+        for (const Call &c : g_calls)
+        {
+            const int tid = c.tid.load(std::memory_order_acquire);
+            const char *op = c.op;
+            if (tid && op && op[3] == 'I' && static_cast<int32_t>(now - c.ms) > 10000 && c.tid.load(std::memory_order_acquire) == tid && c.op == op)
+                return true; // "sceIo..."
+        }
+        return false;
+    }
     int loop(SceSize, void *)
     {
         // A file that grew over many sessions starts over (kept otherwise: the last session's report is what is wanted).
@@ -834,6 +851,7 @@ namespace
         uint64_t last = 0;
         uint32_t polls = 0;
         int made = 0, stops = 0;
+        bool ioTold = false;
         for (;;)
         {
             sceKernelDelayThread(250000);
@@ -844,6 +862,11 @@ namespace
                 g_seen[w] = n;
             }
             const uint64_t frame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            if (!ioTold && polls < 20u && storageStuck())
+            {
+                ioTold = true; // (once a session)
+                report(3, polls * 0.25);
+            }
             if (frame != last)
             {
                 if (made)
