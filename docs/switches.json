@@ -13985,6 +13985,16 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
+ "SOTC_RIDE_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_replay.cpp"
+  ],
+  "round": "CO1",
+  "evidence": "The ride route's mount tries, step by step ([mt] lines: what the route asks of the pad, what the game's pad block has, places, yaws, control modes; docs/decomp_co1.md section 8)."
+ },
  "SOTC_RIDE_PROBE": {
   "class": "D",
   "default_now": "unset (off)",

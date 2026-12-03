@@ -167,9 +167,109 @@ vitasdk's libstdc++, round HW1), a sleep or a spin; the dispatcher's idle waits 
 - **Joins to remove**: every same-frame join of the hook worker (`hookjobs`), the DT1 records, the skin / palette lanes, the
   mesh lanes (`g_offloadJoin`, `g_clipJoin`, `vif1AsyncJoin`) runs on t9's coroutine today; a heap garbage move joins them all
   (`sotc_decomp::g_beforeGuestMove`), which a packet that owns its data no longer needs.
-- **Stacks**: guest code runs on 512 KB stacks with the deepest use at 27 KB in 21 minutes; host code called from it (the hooks,
+- **Stacks**: guest code runs on 512 KB stacks with the deepest use at 9.2 KB in 21 minutes (section 8); host code called from it (the hooks,
   the packet builder) shares that stack, 96 KB of it below the calls' floor.
 - **Thread-local state** is the game host thread's, shared by all guest threads: scratch that must live across a guest wait
   belongs in the thread's own frame (it keeps it now) or in `EeHostCo`, not in a thread_local or a static.
 - A script body may hold host locals across its frame end now (its frames are copied out and back to the same addresses):
   pointers into its own stack stay right while it runs, but must not be handed to another thread or kept by another object.
+
+## 8. Validation
+
+Vita3K, 222 MHz, 3 cores, muted, own tree, 89 MB eaten, the console's card. Builds: p5 = 958663d; p7 / p8 = p5 + leaveThread as
+a loop + counters (the final code). Gates of every build: 0 errors, 0 sp-based NEON accesses (of 2 111), sotc_vita_elf_room
+0001e000, no overlap.
+
+| | build | result |
+|---|---|---|
+| 20 Load Game boots (bl2.sh: frames still moving 60 s after the load) | p5 | 20 of 20 OK (load 4 to 18) |
+| 21 Load Game boots | p8 | 21 of 21 OK: load 13 to 30, two above 40 (44, 60: OK, 2 boots repeated, @P8C@) |
+| ride7 1 250 s | p5 / p5 / p7 | mounted at 2 227 / 9 300 / 3 160; 40 038 / 31 458 / 40 038 frames; no freeze |
+| lake6 | p5 480 s, p8 400 s | 14 058 frames; 4 758 (load 53, 25 stalls over 1 s: not counted), repeated: @L9@ |
+| shrine 300 s | p5, p8 | 6 978, 5 358 frames, 0 stalls over 1 s |
+| attract 400 s (no input) | p5 | 17 178 frames |
+
+In every run: 0 Unhandled, 0 `[x1dead]` lines, 0 jumps out of a call, 0 stack-floor hits. Pictures looked at: shrine (Wander and
+Mono), ride (300, 600, 900, 1 200 s), lake (240, 360, 420 s), attract (360 s). leaveThread's nesting was 1 in all 924 readings.
+
+### The idle thread's stack (found in r5 / r6, fixed in p6)
+
+`leaveThread` called the next turn's handlers, and a handler that woke a higher-priority thread left again from inside that
+call. The idle thread, interrupted at every turn's start, went deeper with run time (r5 15 -> 27 KB, r6 14 -> 40 KB; it would
+have ended in the overflow stop). Now a loop; the nesting is counted per stack (a stop past 8). r7 (p7, 1 250 s), deepest use
+in bytes at 290 / 605 / 1 195 s: t1 9 172, t2 528, t3 6 360, t4 4 340, t5 5 872, t7 6 200, t8 9 244, t10 4 204, t11 7 096,
+t12 2 804 (the same at all three); t9 6 232 / 6 424 / 6 424; script stack 14 KB.
+
+### Stalls
+
+| run | build | frames | over 100 ms | over 1 s | host load | black shots |
+|---|---|---:|---:|---:|---|---|
+| r5 ride7 1 250 s | p5 | 40 038 | 303 | 10 (worst 4.28 s) | 5 to 28 | 1 |
+| r6 ride7 1 250 s | p5 | 31 458 | 60 | 0 | under 7.8 | 0 of 40 |
+| r7 ride7 1 250 s | p7 | 40 038 | 60 | 0 | 7 to 12 | 0 of 40 |
+| s5 shrine 300 s | p5 | 6 978 | 19 | 0 | 3 to 5 | 0 |
+| a5 attract 400 s | p5 | 17 178 | 64 | 0 | | 0 |
+
+r5's stalls came in two spells (frames 9 858-10 998 and 26 556-26 584), all threads slow at once, with the host load rising
+from 15 to 28 in the second; they did not repeat. The black shot is the host loop's own empty frame: it draws when the GS has
+shown no picture for 3 s (ps2_runtime.cpp), and frame 26 561 took 4.28 s. That the host caused them is the likely reading, not
+proven.
+
+### Game-thread time (solo, shrine, frames 1 300-3 900, 43 windows of 60 each)
+
+H1's f1: 48.3 and 49.8 ms; p5: 47.9 and 46.3 ms. The difference (-1.9 ms) is about the spread between two runs of one build
+(1.4 to 1.6): within noise. The ride7 pairs are not comparable (they mounted at different frames). No console number exists.
+
+### The mount tries of the ride route
+
+p5 to p8 mounted later than other builds' runs had (2 227, 4 938, not in 240 s, 9 300 ...), so the tries were logged step by step
+(`SOTC_RIDE_LOG=1`) on p8 and on main 05a700d with the same log (f2), 6 runs of 240 s each, in turn:
+
+| | p8 | main |
+|---|---:|---:|
+| presses / seen by the game's pad block the next frame | 72 / 63 | 64 / 57 |
+| presses not seen (the mount itself, or a gap in the log) | 4 | 4 |
+| held by the game for 5 frames (of all holds) | 48 of 78 | 44 of 61 (5 runs) |
+| answered with the leap | 53 | 37 of 54 (5 runs) |
+| leaps: start distance, facing error (medians) | 2.11, 1.08 rad | 2.11, 1.08 rad |
+| mounts per leap | 4 of 51 | 6 of 38 (5 runs) |
+| runs mounted in 240 s | 4 of 6 | 5 of 6 |
+
+The order of turns inside a frame (`patch_order.py` of the kit: guest threads, script wakes, Agro's step, the root motion /
+mount test 0x10D1100, the pose of Wander and Agro) is the same in both: Agro's step, Agro's script, Agro's pose, Wander's pose, in
+every one of 578 (p9 = p8 + log) and 1 266 (f3 = main + log) frames around the leaps and 300 riding frames of p9; the same script
+wake order (one list in 98 % and 92 % of the frames, the others differ by one `sd` object at the end); the same thread turns a
+frame (T4 2.0, T5 1.0, T8 2.1, T9 1.0, T10 2.0) and the same frame end (`T5 T8 T4 T8 T10 T4 T10 T9` in 96 % and 98 %). A
+VBlank's turns fall between Agro's and Wander's work in 1 to 3 frames of 578 and 1 to 5 of 1 266. f3 did not mount in its first 420 s; in a
+second run it did, and its 300 riding frames have p9's wake order (one list, 300 of 300 frames in both), Agro's pose before
+Wander's in 300 of 300, 3 interrupted frames in both and the same frame end (299 and 291 of 300). So a one-frame-old pose is
+ruled out, and the rest is the route's own scatter.
+
+## 9. Merging, and what is left
+
+Deleted switches: `SOTC_S17IOP`, `SOTC_S17IOP_LOG`, `SOTC_S17IOP_PARTS` (+ the dead `SOTC_S17IOP_CHECK` row), `SOTC_Z3B`,
+`SOTC_Z3B_CHECK`, `PS2X_XFER_RETURN`, `PS2X_XFER_AUDIT`, `PS2X_XFER_STATS`, the A/B names `s17iop` and `xferreturn`. Without
+effect now: `SOTC_A<n>TYPED=0` for the adapters made unconditional (A1-A11); they still act on the 356 adapters kept. New, debug:
+`SOTC_CO1_LOG`, `SOTC_RIDE_LOG`, `PS2X_POLL_LOG`. No kill switch.
+
+The passes on a merged tree, in this order (all idempotent; the runner is found from the worktree's main checkout, or
+`--runner DIR`):
+
+    python3 tools/co1_resume.py
+    python3 tools/co1_twins.py
+    python3 tools/x1_dead_generated.py --runner /Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/x1/runner --out /tmp/x1out --write game/runner_dead.txt
+    python3 tools/co1_reach.py            # 0 wrong; CMake runs it again
+    python3 tools/grand_total.py
+
+Never merge game/runner_dead.txt by hand. z3_kill.inc / z3_check.cpp stay deleted. A branch that adds a lifted or typed function
+needs nothing else; one that adds a pre-install hook in a file not in `co1_reach.HOOK_FILES` must add the file there.
+
+Left for later rounds:
+
+- 2 994 generated bodies: 1 955 with no other body (405 856 markers), 285 runtime stubs, 241 that something still reaches, the
+  natives' own fallbacks, and the 298 adapters whose tests never hold (t1_nofold.inc).
+- The guest context per thread and the R5900 register file in every body; the kernel objects are still EeScheduler's.
+- The `{ return; }` after every guest call (a jump out of a call: never taken in any run; the recover points still need it).
+- Interrupt handlers as guest code on top of threads; the VBlank as a fixed point of the frame (today: at checkpoints).
+- tools/z3b_rewrite.py still writes the z3x entries; a regeneration of Z3b's text must drop them (co1_twins does it after).
+- docs/n5_blocking.txt's meaning changed: BLOCK no longer decides whether a function can be a plain call.
