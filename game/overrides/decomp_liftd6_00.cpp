@@ -682,6 +682,7 @@ L_11ab00:
 // sub_0011B458 (0x11b458-0x11b670)
 void sub_0011B458(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x11B458u, 0)) { sub_0011B458_0x11b458(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), s0 = Ps2GprU32(ctx, 16), s1 = Ps2GprU32(ctx, 17), s2 = Ps2GprU32(ctx, 18), s3 = Ps2GprU32(ctx, 19), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     bool df_s1 = false, df_s2 = false, df_s3 = false, df_sp = false;
     sp = sp - 0x50u; df_sp = true;

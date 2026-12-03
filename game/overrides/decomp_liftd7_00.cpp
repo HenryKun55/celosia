@@ -4902,6 +4902,7 @@ L_110564:
 // StartTimerSystemTime (0x110670-0x110700)
 void StartTimerSystemTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x110670u, 0)) { StartTimerSystemTime_0x110670(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
     sp = sp - 0x20u;
@@ -5161,6 +5162,7 @@ L_11086c:
 // sub_001109D0 (0x1109d0-0x110c78)
 void sub_001109D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x1109D0u, 0)) { sub_001109D0_0x1109d0(rdram, ctx, runtime); return; }
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), s7 = Ps2GprU64(ctx, 23), gp = Ps2GprU64(ctx, 28), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967152))));
     (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)4096 << 16))));
@@ -10088,6 +10090,7 @@ void iosCreateSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // iosInitIntrSystem (0x1ad460-0x1ad510)
 void iosInitIntrSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x1AD460u, 0)) { iosInitIntrSystem_0x1ad460(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), s1 = Ps2GprU32(ctx, 17), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), sp = Ps2GprU64(ctx, 29);
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967232))));
@@ -10270,6 +10273,7 @@ L_1ad918:
 // kernel_sub_001AD958 (0x1ad958-0x1adbc0)
 void kernel_sub_001AD958(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x1AD958u, 0)) { kernel_sub_001AD958_0x1ad958(rdram, ctx, runtime); return; }
     { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); A3_IN(314); const uint64_t a2_r = typed::kernel_sub_001AD958(rdram, runtime, a2_4, a2_5, a2_6); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 

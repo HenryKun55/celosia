@@ -235,7 +235,6 @@ ClipCollisionVariableXZSurfaceNoBottomCheck_0x1127280
 ClipCollisionVariableXZSurface_0x1127088
 ClipEdgeLinkDBFinder_0x1123d90
 ClipJudgeVolumeInfo_0x10ee128
-ClipPoint_0x11333b8
 CloseTimeAttackMenu_0x1402420
 ColCont2_EventAttrReset_0x139a9f8
 ColCont2_Init_0x139a968
@@ -1726,7 +1725,6 @@ Sg2RemoteGetSlotReleaseLv_0x1d2198
 Sg2RemoteInit_0x1d23d8
 Sg2RemoteSendDmaCom_0x1d20a0
 Sg2RemoteSyncStatus_0x1d21c8
-Sg2RemoteTickProc_0x1d21e8
 Sg2SepCheckSndOn_0x1d2bc8
 Sg2SepInit_0x1d31a0
 Sg2SepMidiOut_0x1d2da0
@@ -1870,7 +1868,6 @@ SpriteSubMenuSetPadEventCallback_0x1111a08
 StabilizeToYRotQuaternion_0x1bca40
 StartAnimationSubObjInfinitePart_0x11035f8
 StartLwsDemoManager_0x1356828
-StartTimerSystemTime_0x110670
 SubCallDeleteFuncNonISysObjTypeRes_0x110b858
 SwitchPadAct_0x1345d70
 TaskExecLightColMan_0x10f6408
@@ -2054,7 +2051,6 @@ begin_pause_rise_game_camera_0x1424fa0
 begin_stream_lws_movie_playing_game_camera_0x14252d8
 begin_time_interp_camera_dist_to_look_at_0x1411460
 bgBegin_0x10853b8
-bgDraw_0x1085258
 bgEnd_0x1084de8
 bgInit_0x10853f8
 bgmAutoStart_0x136a758
@@ -2098,7 +2094,6 @@ bootprogressivecheck_0x13cf228
 bootscelogo_0x136fd78
 bootscelogoscript_0x136ff50
 bossCloudStart_0x13d0ab8
-bossDeathEffectBegin_0x1085640
 bossDemoPlayerBreakDownAccept_0x13d0bc0
 bossDemoPlayerBreakDownEnd_0x13d0bd0
 bossNormalHook_0x136a378
@@ -2233,8 +2228,6 @@ chkMoveAngle_0x14460a8
 chkPossessWeapon_0x1407520
 chkUpPointForLineYZ_0x14467a0
 chooseLangScript_0x137b798
-clipByMinMaxCube_0x1087300
-clipBySphere_0x1087260
 commonDataLoad_0x1356050
 compel_end_lws_movie_mode_game_camera_0x14252f0
 constructor_aim_angle_interp_cntrl_0x1084880
@@ -2371,7 +2364,6 @@ demoscrCheckDemoFinish_0x134c838
 depthOfField_0x10874e8
 difftime_0x14653a0
 dischargeInit_0x1384fb8
-dischargeMain_0x1385128
 dischargeTerm_0x1385610
 dispCollisionFinderFlag_0x10c2ea0
 dispCollisionKeepAreaFlag_0x10c2eb0
@@ -2402,7 +2394,6 @@ doit_nico_yaw_pitch_cntrl_0x1347410
 doit_wind_manager_0x11462a0
 dptoul_0x1258f8
 drawDemoBar_0x108a588
-drawFrontFog_0x108a288
 drop_camera_cutout_flag_game_camera_param_manager_0x142c270
 dsysFileInit_0x115a060
 dsysInit_0x11590b8
@@ -2465,7 +2456,6 @@ fadeTickProc_0x134da30
 fadeout_weakpoint_effect_0x13883b0
 fallenLeafInit_0x138d128
 fallenLeafMain_0x138dbf8
-feedbackBlur2_0x1089e50
 finishLoadMotList_0x1456280
 flushScriptObjImmediate_0x1102978
 flushScriptObj_0x11028c8
@@ -2544,7 +2534,6 @@ gamecore_sub_01345360_0x1345360
 gamecore_sub_01345390_0x1345390
 gamecore_sub_01345410_0x1345410
 gamecore_sub_013454B8_0x13454b8
-gamecore_sub_013455F8_0x13455f8
 gamecore_sub_013457F0_0x13457f0
 gamecore_sub_013458A0_0x13458a0
 gamecore_sub_01345980_0x1345980
@@ -2577,7 +2566,6 @@ gamecore_sub_0134A8B8_0x134a8b8
 gamecore_sub_0134AAE0_0x134aae0
 gamecore_sub_0134B278_0x134b278
 gamecore_sub_0134B3E8_0x134b3e8
-gamecore_sub_0134B6F8_0x134b6f8
 gamecore_sub_0134BFF8_0x134bff8
 gamecore_sub_0134C040_0x134c040
 gamecore_sub_0134C870_0x134c870
@@ -3017,7 +3005,6 @@ gamecore_sub_013F5980_0x13f5980
 gamecore_sub_013F6080_0x13f6080
 gamecore_sub_013F67B8_0x13f67b8
 gamecore_sub_013F68B0_0x13f68b0
-gamecore_sub_013F6B20_0x13f6b20
 gamecore_sub_013F7178_0x13f7178
 gamecore_sub_013F75D0_0x13f75d0
 gamecore_sub_013F78A8_0x13f78a8
@@ -3049,7 +3036,6 @@ gamecore_sub_01402C10_0x1402c10
 gamecore_sub_01402CF0_0x1402cf0
 gamecore_sub_01402DE0_0x1402de0
 gamecore_sub_01402EA8_0x1402ea8
-gamecore_sub_014033F0_0x14033f0
 gamecore_sub_01403A60_0x1403a60
 gamecore_sub_01403BD0_0x1403bd0
 gamecore_sub_01404820_0x1404820
@@ -4016,7 +4002,6 @@ getstagenumber_0x135ff08
 gexsFlagChk_0x134f938
 gexsFlagClr_0x134f8d8
 gexsFlagSet_0x134f880
-glBegin_0x108e530
 glBlendFuncParticle_0x108d290
 glBlendFunc_0x108d150
 glColor3f_0x108e7b0
@@ -4025,7 +4010,6 @@ glColor4f_0x108e8b8
 glColor4fv_0x108e938
 glDisable_0x108e448
 glEnable_0x108e358
-glEnd_0x108d060
 glGetColor_0x108ece8
 glGetCurrentMatrix_0x108f3f0
 glGetLineSmooth_0x108f848
@@ -4055,8 +4039,6 @@ glSetLightVector_0x108f458
 glSetReg_0x108f3c0
 glTexCoord2f_0x108e9c8
 glTexCoord2fv_0x108e9f0
-glVertex2f_0x108ea20
-glVertex3f_0x108eb28
 glVertex4fv_0x108eca0
 glZOffset_0x108f3b0
 globalLightCalcLightNum_0x10f8ff0
@@ -4080,13 +4062,11 @@ gstatBootMcSetExistNicoData_0x1353e00
 gstatBootMcSetLastSaveOmakeStat_0x1353e18
 iAllocTimerCounter_0x110d48
 iGetTimerBaseTime_0x111288
-iGetTimerSystemTime_0x110c78
 iGetTimerUsedUnusedCounters_0x110ef0
 iStart_0x1c3878
 iasmCalcCollisionMultiDepSurfBoundarySub_0x1129108
 imemprintf_0x104040
 inInNowLoadingEffect_0x139e988
-inWaterEffectInit_0x109cd28
 increment_letter_refcount_0x1c8500
 initAdpcmOrient_0x136a420
 initAdpcmPackage_0x1369c40
@@ -4198,15 +4178,12 @@ iosCdStSkip_0x1acf40
 iosCdStStart_0x1acdf8
 iosCdStStop_0x1ace28
 iosChangeThreadPriority_0x1b3140
-iosCheckDrawFinish_0x1c2a78
-iosChkGpDlTransExec_0x1c35e8
 iosClampSW_AddMvec_0x1b9de8
 iosClampUW_AddMvec_0x1b9e28
 iosClearTransCurrentMatrix_0x1b88a8
 iosConvertStringEUCtoID_0x1c8f98
 iosConvertStringEUCtoSJIS_0x1c8ec8
 iosConvertStringSJIStoEUC_0x1c8d88
-iosCopyFrameBuffer_0x1c19c0
 iosCreateDC_0x1bef28
 iosCreateIVArbitrationSema_0x1bfb50
 iosCreateIdleThread_0x1ad198
@@ -4235,7 +4212,6 @@ iosDlGetTransBufId_0x1c0150
 iosDlGetWorkBufId_0x1c0138
 iosDlSetLayer_0x1c01b0
 iosDlSwap_0x1bff50
-iosDmaSendSChainPath1_0x1c2570
 iosDumpDMAStatus_0x1c0508
 iosDumpFVector_0x1be8e0
 iosDumpGIFStatus_0x1c0be8
@@ -4267,7 +4243,6 @@ iosGetClockSecond_0x1ad200
 iosGetClock_0x1ad1f0
 iosGetCnt0Pc_0x1ad158
 iosGetCnt1Pc_0x1ad160
-iosGetCpuRapCountPar1Int_0x1ad658
 iosGetCurrentDC_0x1bf308
 iosGetCurrentMatrixTrans_0x1b8ca8
 iosGetCurrentMatrix_0x1b8c90
@@ -4301,8 +4276,6 @@ iosGetSinCos_0x1be168
 iosGetStabXYVector_0x1be9e0
 iosGetStabXZVector_0x1be790
 iosGetStabYZVector_0x1bea18
-iosGetTCountExtension_0x1ad528
-iosGetTCount_0x1ad510
 iosGetTableCos_0x1be570
 iosGetTableSin_0x1be520
 iosGetTan_0x1be228
@@ -4327,7 +4300,6 @@ iosITOF15Vector_0x1be730
 iosITOF4Vector_0x1be760
 iosInitDC_0x1bf400
 iosInitDebPc_0x1ad140
-iosInitIntrSystem_0x1ad460
 iosInitKPrintfContext_0x1091728
 iosInitMallocSystem_0x1b04c0
 iosInitMessageSystem_0x1b12b0
@@ -4353,7 +4325,6 @@ iosMcGetDir_0x1b0e38
 iosMcGetInfo_0x1b07f0
 iosMcInit_0x1b06f8
 iosMcReadFile_0x1b0bb8
-iosMemToSprDmaAdrCopy_0x1b2a18
 iosMmColToITOF15Mvec_0x1ba2b8
 iosMmColToSWMvec_0x1ba268
 iosMouseInit_0x1cbc48
@@ -4379,7 +4350,6 @@ iosPopVu0Registers_0x1b8ff0
 iosPushCurrentMatrix_0x1b8638
 iosPushVu0RegistersToWork_0x1b8668
 iosPushVu0Registers_0x1b8ed0
-iosResetCpuRapCounter_0x1ad628
 iosResetDC_0x1bf338
 iosRotCurrentMatrixX_0x1b8a08
 iosRotCurrentMatrixY_0x1b8ab0
@@ -4399,7 +4369,6 @@ iosScaleCurrentMatrix_0x1b8c00
 iosScaleMatrixV_0x1b92d0
 iosScaleMatrix_0x1b96a0
 iosScaleNormalLightMatrix_0x1b9560
-iosSendMsg_0x1b0fc0
 iosSetBGColor_0x1c2928
 iosSetCameraMatrix_0x1b9348
 iosSetCurrentMatrix_0x1b8cb8
@@ -4429,7 +4398,6 @@ iosSetTransCurrentMatrix_0x1b8898
 iosSetVSchedulerFunc_0x1c3778
 iosSignalIopSema_0x1cb680
 iosSleepThread_0x1b30b0
-iosSprToMemDmaAdrCopy_0x1b2a80
 iosSrpWaitDMA_0x1b2a00
 iosStartThread_0x1b3060
 iosStopPc_0x1ad148
@@ -4573,8 +4541,6 @@ kSetTex_0x10916f8
 kbInit_0x1147e88
 kernel_sub_001AC9C8_0x1ac9c8
 kernel_sub_001AD270_0x1ad270
-kernel_sub_001AD850_0x1ad850
-kernel_sub_001AD958_0x1ad958
 kernel_sub_001AE270_0x1ae270
 kernel_sub_001AE9B0_0x1ae9b0
 kernel_sub_001AEE40_0x1aee40
@@ -4743,11 +4709,8 @@ manager_sub_01095248_0x1095248
 manager_sub_01095420_0x1095420
 manager_sub_010965C8_0x10965c8
 manager_sub_010965D0_0x10965d0
-manager_sub_01098CC0_0x1098cc0
-manager_sub_01099A08_0x1099a08
 manager_sub_0109ACF8_0x109acf8
 manager_sub_0109AD00_0x109ad00
-manager_sub_0109FB08_0x109fb08
 manager_sub_010A1F10_0x10a1f10
 manager_sub_010A2040_0x10a2040
 manager_sub_010A21F8_0x10a21f8
@@ -4843,7 +4806,6 @@ manager_sub_010F3670_0x10f3670
 manager_sub_010F3780_0x10f3780
 manager_sub_010F3798_0x10f3798
 manager_sub_010F37B0_0x10f37b0
-manager_sub_010F37C8_0x10f37c8
 manager_sub_010F5BC0_0x10f5bc0
 manager_sub_010F6590_0x10f6590
 manager_sub_010F6B60_0x10f6b60
@@ -5130,7 +5092,6 @@ modelInitialize_0x1099680
 modelNameByHeader_0x1099430
 modelNameByObj_0x1099420
 modelResetLayer_0x10993e0
-modelResetSurface_0x10993c8
 modelSetEnviroment_0x10998b8
 modelSetMatrixTransTag_0x1099438
 motionBlurTestType_0x10f5b28
@@ -5433,12 +5394,7 @@ ps2___unpack_f_0x127048
 ptclCounterGet_0x109a4d0
 ptclCounterInit_0x109a4c8
 ptclDisplayListGet_0x109a1a8
-ptclDisplayListPut_0x109a170
 ptclmanBegin_0x109a1f8
-ptclmanBuildEnvPacket_0x109a280
-ptclmanBuildMatPacket_0x1099e00
-ptclmanBuildVtxPacket_0x1099f38
-ptclmanEnd_0x109a228
 ptclmanGet_0x109a3d8
 ptclmanPut_0x109a3f8
 push_back_letter_in_post_0x1c8960
@@ -5518,8 +5474,6 @@ scrFadeIn_0x134e330
 scrInit_0x13cfb60
 scrSetFadeColorBlack_0x134df50
 scrSetFadeColorWhite_0x134df68
-screenBlur_0x108a780
-screenBrightness_0x108a0e0
 scriptIntrAllDeleteJump_0x1102eb8
 scriptIntrEntryChildThread_0x1102ed8
 scriptIntrEntryJump_0x1102df0
@@ -5689,7 +5643,6 @@ setSearchRouteMaxAngle_0x1432850
 setSelectWeapon_0x1407358
 setSelfColAndNearMinDist_0x1431ee0
 setSelfEvasionUpWormCtrlWork_0x144cd58
-setShadowEffect_0x10871c8
 setShadowIntensity_0x109de98
 setSmallManagerSystemLock_0x13f0f90
 setSoundMode_0x1cb430
@@ -5739,7 +5692,6 @@ set_max_min_pitch_parameter_nico_yaw_pitch_cntrl_0x1347208
 set_max_min_yaw_parameter_extend_nico_yaw_pitch_cntrl_0x1347110
 set_max_min_yaw_parameter_nico_yaw_pitch_cntrl_0x1347068
 set_node_data_expression_0x138be30
-set_nowloadingflag_0x1c30d0
 set_npe_file_data_to_particle_effect_lod_0x11426a8
 set_object_interest_mode_target_game_camera_0x1425030
 set_offset_pitch_parameter_nico_yaw_pitch_cntrl_0x1346ed8
@@ -5769,8 +5721,6 @@ setgrip_0x13fa660
 setlocale_0x12e530
 setrollup_0x13f6a58
 setv3f_0x108f8a8
-shadowDisp_0x109e0e8
-shadowDraw_0x109d320
 shadowGetWorkSize_0x109deb0
 shadowInit_0x109e000
 shadowModelInit_0x109deb8
@@ -5861,11 +5811,7 @@ soundScriptTickProc_0x1369250
 soundSetRevMode_0x1cb3d0
 sprWeaponGetMarkerPos_0x14075a0
 sprWeaponSetMarker_0x1407568
-spriteCreateObject_0x10a5270
 spriteDeleteObject_0x10a52b8
-spriteDrawSpriteST2_0x10a4ed0
-spriteDrawSpriteUV2_0x10a4b38
-spriteDrawSprite_0x10a32b8
 spriteInitObject_0x10a1d50
 spriteMenuCheckSelectPushPad_0x1113b00
 spriteMenuObjPadChangeHorse_0x1113b48
@@ -5957,7 +5903,6 @@ sub_00110270_0x110270
 sub_00110780_0x110780
 sub_00110910_0x110910
 sub_00110998_0x110998
-sub_001109D0_0x1109d0
 sub_00112358_0x112358
 sub_00112380_0x112380
 sub_001123C0_0x1123c0
@@ -6028,7 +5973,6 @@ texScaleClutAlpha_0x10ab468
 texScaleClutByName_0x10ab528
 texScaleClut_0x10aaa20
 texSetModelName_0x10ab6c0
-texTransRequestMulti_0x10aae70
 tickProcSound_0x1cb2c0
 timeAttackTimeScriptEnd_0x13ff560
 time_attack_end_0x1367e78
@@ -6038,7 +5982,6 @@ time_attack_init_gstat_adrs_0x1367d18
 time_attack_set_best_time_0x1367e40
 title_loadfile_0x1403978
 title_newfile_0x1403908
-titlemenu_0x1403558
 toggleDebPcWinWindow_0x11601c0
 torchAttached_0x13b6538
 torchObjRelease_0x13b55f8
@@ -6121,10 +6064,8 @@ vramFree_0x10abee0
 vramInit_0x10abfe0
 vschedSetNextFrameForceGarbage_0x1c8058
 waitVscheduler_0x1c7e98
-waterRefractionBegin_0x109c108
 waterRefractionEnd_0x109d078
 widePathCollisionDirect_0x142fc88
-windowCheckCursorInRect_0x1155ed8
 windowCloseRequest_0x11561b0
 windowDeleteAllObjByGroup_0x11561c8
 windowDisplayMode_0x1155b60
@@ -6142,4 +6083,3 @@ windowSetMouseStatus_0x11532d0
 windowSetTex_0x1156338
 xzfit_0x10eb858
 zFogInit_0x10ac470
-zFog_0x10ac0a8

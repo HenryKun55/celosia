@@ -1864,6 +1864,7 @@ L_1c16d8:
 // iosCopyFrameBuffer (0x1c19c0-0x1c1ea8)
 void iosCopyFrameBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x1C19C0u, 0)) { iosCopyFrameBuffer_0x1c19c0(rdram, ctx, runtime); return; }
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), t2 = Ps2GprU64(ctx, 10), t3 = Ps2GprU64(ctx, 11), t4 = Ps2GprU64(ctx, 12), t5 = Ps2GprU64(ctx, 13), t6 = Ps2GprU64(ctx, 14), t7 = Ps2GprU64(ctx, 15), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), t8 = Ps2GprU64(ctx, 24), t9 = Ps2GprU64(ctx, 25), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
     uint64_t hi = ctx->hi;
     uint64_t lo = ctx->lo;
@@ -2400,6 +2401,7 @@ L_1c1fc8:
 // iosDmaSendSChainPath1 (0x1c2570-0x1c2648)
 void iosDmaSendSChainPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x1C2570u, 0)) { iosDmaSendSChainPath1_0x1c2570(rdram, ctx, runtime); return; }
     uint32_t a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a3 = Ps2GprU64(ctx, 7), t2 = Ps2GprU64(ctx, 10);
     bool df_a1 = false, df_a2 = false, df_t0 = false, df_t1 = false, df_sp = false;
@@ -2647,6 +2649,7 @@ void InitGp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // set_nowloadingflag (0x1c30d0-0x1c3340)
 void set_nowloadingflag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x1C30D0u, 0)) { set_nowloadingflag_0x1c30d0(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), s5 = Ps2GprU32(ctx, 21), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20);
     float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f12 = ctx->f[12], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22], f23 = ctx->f[23];
@@ -7371,6 +7374,7 @@ void Sg2RemoteSendDmaCom(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // Sg2RemoteTickProc (0x1d21e8-0x1d23d8)
 void Sg2RemoteTickProc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x1D21E8u, 0)) { Sg2RemoteTickProc_0x1d21e8(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t2 = Ps2GprU32(ctx, 10), s0 = Ps2GprU32(ctx, 16), s1 = Ps2GprU32(ctx, 17), s3 = Ps2GprU32(ctx, 19), s4 = Ps2GprU32(ctx, 20), s5 = Ps2GprU32(ctx, 21), s6 = Ps2GprU32(ctx, 22), s7 = Ps2GprU32(ctx, 23), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t t1 = Ps2GprU64(ctx, 9), t3 = Ps2GprU64(ctx, 11), s2 = Ps2GprU64(ctx, 18);
     bool df_v0 = false, df_v1 = false, df_a0 = false, df_a1 = false, df_a2 = false, df_a3 = false, df_t0 = false, df_s0 = false, df_s1 = false, df_s3 = false, df_s4 = false, df_s5 = false, df_s6 = false, df_s7 = false, df_sp = false;

@@ -16,7 +16,7 @@ A<n>_GO's floor was the checkpoints' business. So this pass, over the lifted bat
   - round Z3b's whole-call kill switch and check (SOTC_Z3B, SOTC_Z3B_CHECK: z3_check.cpp, z3_kill.inc) ran those generated
     bodies: its test in the typed forwarders goes with them (they call the native).
 
-Kept: the functions a guest jump enters in the middle (KEEP, from the generated code's own jumps: --cross lists them).
+Kept: what co1_reach.py says can still be entered away from its start or from a saved slot.
 Idempotent. usage: co1_twins.py [--dry] [--runner DIR]
 """
 import collections
@@ -25,45 +25,15 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import co1_reach  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OVR = os.path.join(ROOT, 'game', 'overrides')
 NOFOLD = {int(x, 16) for x in re.findall(r'0x([0-9A-Fa-f]{8})', open(os.path.join(OVR, 't1_nofold.inc')).read())}
 GUARD = re.compile(r'^(\s*)if \(PS2_EXPECT\((A\d+_(?:GO\w*\(\)|ON)[^;{}]*?), 1\)\) (\{.*\}) // a(\d+)\s*$')
 TERM = re.compile(r'A\d+_(?:GO\w*\(\)|ON|SPN\(\))$|A\d+_(?:HOLDSX?|SLOT)\(0x[0-9A-Fa-f]+u?, [\w:&]+\)$|A\d+_JAL\(0x[0-9A-Fa-f]+u, 0x[0-9A-Fa-f]+u\)$')
 LABEL = re.compile(r'^\s*if \(__builtin_expect\(ctx->pc != (0x[0-9A-Fa-f]+)u, 0\)\) \{ (\w+_0x[0-9a-f]+)\(rdram, ctx, runtime\); return; \}\s*$')
-
-
-def runner_dir(argv):
-    if '--runner' in argv:
-        return argv[argv.index('--runner') + 1]
-    m = re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
-    return os.path.join(m.group(1) if m else ROOT, 'build/agent-scratch/x1/runner')
-
-
-def cross_labels(run):
-    """The functions that a jump, tail call or branch through the table enters in the middle: {function: [labels]}."""
-    reg = open(os.path.join(run, 'register_functions.cpp')).read()
-    slot = {int(a, 16): s for s, a in re.findall(r'\] = (\w+); // 0x([0-9a-f]+)', reg)}
-    entry = {s: int(s.rsplit('_0x', 1)[1], 16) for s in set(slot.values())}
-    pats = [re.compile(r'PS2_(?:JUMP_GUEST|TAIL_GUEST_KNOWN|CALL_GUEST(?:_\w+)?)\((0x[0-9A-Fa-f]+)u'),
-            re.compile(r'ctx->pc = (0x[0-9A-Fa-f]+)u;\s*\n\s*(?:runtime->jumpGuest|return;|PS2_JUMP)')]
-    out = collections.defaultdict(set)
-    nslots = collections.Counter(slot.values())
-    for f in sorted(os.listdir(run)):
-        if '_0x' not in f or not f.endswith('.cpp'):
-            continue
-        t = open(os.path.join(run, f), errors='replace').read()
-        # A function with a jump table the recompiler could not resolve (jr through a table it did not find): every
-        # instruction is a label and the function's own jump goes there through the function table.
-        n = len(re.findall(r'^    // 0x[0-9a-f]+: 0x', t, re.M))
-        if n > 8 and nslots[f[:-4]] >= 0.8 * n:
-            out[f[:-4]].update(a for a, x in slot.items() if x == f[:-4] and a != entry[x])
-        for p in pats:
-            for m in p.finditer(t):
-                a = int(m.group(1), 16)
-                if a in slot and slot[a] != f[:-4] and a != entry[slot[a]]:
-                    out[slot[a]].add(a)
-    return out
 
 
 def one_group(s):
@@ -87,17 +57,7 @@ def function_end(L, i):
 
 def main():
     dry = '--dry' in sys.argv
-    keep = cross_labels(runner_dir(sys.argv))
-    if '--cross' in sys.argv:
-        for s in sorted(keep):
-            print(s, ' '.join('%x' % a for a in sorted(keep[s])))
-        return
-    # A lifted copy behind a hand native (SOTC_DECOMP_LIFT_FALLBACK: what recompiled() gives): natives set pc on a label and go
-    # on there, which is the generated body's.
-    fb = re.compile(r'SOTC_DECOMP_LIFT_FALLBACK(?:_D\d+)?\(\s*0x[0-9A-Fa-f]+u?\s*,\s*\w+\s*,\s*[\w:]+\s*,\s*(\w+)\s*\)')
-    for p in glob.glob(OVR + '/decomp_lift*.cpp'):
-        for orig in fb.findall(open(p).read()):
-            keep.setdefault(orig, set())
+    keep = co1_reach.keep(co1_reach.runner_dir(sys.argv))
     c = collections.Counter()
     for p in sorted(glob.glob(OVR + '/decomp_lift*.cpp') + glob.glob(OVR + '/typed_a*_adapters.cpp')):
         L = open(p).read().split('\n')

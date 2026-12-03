@@ -39,11 +39,12 @@ RT = [WT + '/PS2Recomp/ps2xRuntime/src', WT + '/PS2Recomp/ps2xRuntime/include']
 OUT = os.path.abspath(ARGS.out)
 sys.path.insert(0, WT + '/tools')
 from t2_markers import COLS, strip_comments  # noqa: E402
-from co1_twins import cross_labels  # noqa: E402
+import co1_reach  # noqa: E402
 
 # Round CO1: with the guest threads and the script sub-threads as coroutines nothing is resumed at a label; the labels that
 # still matter are the ones another function's own jump enters.
-CROSS = cross_labels(RUN)
+CROSS = co1_reach.cross(RUN)
+KEEP = co1_reach.keep(RUN)
 
 # Files another round is editing right now (flag holders there). Round Z3a emptied the list (X1's busy files are done).
 BUSY = re.compile(r'(?!)')
@@ -334,6 +335,9 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
     if AD_ and BUSY.match(AD_[3].split(':')[0]):
         busy.append(AD_[3])
     verdict = None
+    if s in KEEP and kind != 'none':
+        verdict = 'LIVE'
+        reasons.append('co1_reach: ' + KEEP[s])
     if verdict is None and kind == 'hook':
         ph = prehook[A]
         if ph[1]:

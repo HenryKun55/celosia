@@ -4832,6 +4832,7 @@ void SCRConditionLeoCheckArmorBroken(uint8_t *rdram, R5900Context *ctx, PS2Runti
 // gamecore_sub_0139E4B0 (0x139e4b0-0x139e5c8)
 void gamecore_sub_0139E4B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x139E4B0u, 0)) { gamecore_sub_0139E4B0_0x139e4b0(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), ra = Ps2GprU64(ctx, 31);
     float f12 = ctx->f[12], f13 = ctx->f[13];

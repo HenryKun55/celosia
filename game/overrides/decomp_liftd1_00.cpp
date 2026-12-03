@@ -951,6 +951,7 @@ void iosResetCpuRapCounter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 // iosGetCpuRapCountPar1Int (0x1ad658-0x1ad6d0)
 void iosGetCpuRapCountPar1Int(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
+    if (__builtin_expect(ctx->pc != 0x1AD658u, 0)) { iosGetCpuRapCountPar1Int_0x1ad658(rdram, ctx, runtime); return; }
     { const a1::RetVF a2_r = typed::iosGetCpuRapCountPar1Int(rdram, runtime); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
