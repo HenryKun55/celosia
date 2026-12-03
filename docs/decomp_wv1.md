@@ -165,3 +165,40 @@ Frames with a late shape / texture / model on the ride: 5 / 3 / 51 of 10 984. No
 Not explained: ride frame 2968, 1 601 ms of game time with 0 ms in my copying. The same routes with base + counter (base2): to come, so
 nothing is compared yet. A model's copy at arrival took 174 ms once on the game's thread (11.9 ms at worst in the other runs): the
 room is now taken once (not run yet). Open: lake6, Load Game, area change, base2, boots.
+
+## 8. On m3 (6904e0f): no copy on the game's thread
+
+**What changed.** When a file arrives, the game's thread now only writes down where the file is and how big its parts are. The
+build thread reads the bytes itself (`game/overrides/asset_reads.h`).
+
+**Why the read is safe.** The game's heap moves and frees files while the build thread reads. Three rules:
+1. The heap's move function reports when a move begins and when it ends. A read counts only if no move was going on and none
+   began meanwhile; otherwise it is done again.
+2. When a move ends, the noted place of every file not yet read is moved too.
+3. When a file is freed it is marked first; a read of a marked file is thrown away.
+
+**What stays on the game's thread:** the list of parts (a few dozen bytes a part) and, for a texture, its palette (1 KB at most).
+They are needed at once, to give the file its number.
+
+**Test on the Mac (host/moves.cpp, real game data).** One thread moves and frees models as the heap does while another builds
+them. 1 239 builds compared, 309 750 moves, 81 files freed half way: 0 different.
+
+**Rebased onto m3.** One conflict: m3 still had the old `modelInitialize`, which this branch deletes; the deletion stays.
+`tools/co1_reach.py` then refused two loader hooks, because they were put in place before the remade code. They are now put in
+place after it (`watchFiles`): 0 wrong. Neither function is on the list of direct call targets, so direct calls should stay on
+(to be confirmed by the `[n3]` line of a run).
+
+**Also in C++ now:** `texInitialize` (read against the original, instruction by instruction).
+**Deleted:** the packet memo's walk over the moves and its index, `glMeshPools`, and four entries of `docs/switches.json`.
+
+**Grand total:** m3 1 686 129, now 1 686 060 (69 lower). Before the rebase: 2 586 087 against 2 586 222 (135 lower). It is
+smaller now because the new hooks and the copy rules were added.
+
+**Runs left out of every timing.**
+- `base2_turns` (first try): the Mac's load was 20 / 41 / 59 (low / middle / high). No use as a timing; kept as `_overloaded`.
+- The 1 601 ms frame of `q1_ride7` (2968): the game, the tick counter and the render thread all stood still while the real clock
+  ran. That is the Mac stopping the emulator. The same rule drops such frames from both builds (`age.py`): over 150 ms with
+  fewer ticks than 60 % of the real time, and the two frames after.
+
+**Faults of mine.** Two builds of mine wrote to the same folder from 17:53 to 18:15 (I stopped a script but not its compiler, and
+took two heavy slots for it). The folder was wiped and built again; `b.sh` now refuses a second build.
