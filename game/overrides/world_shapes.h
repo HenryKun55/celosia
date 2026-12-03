@@ -10,8 +10,10 @@
 #include <memory>
 #include <vector>
 
+class PS2Runtime;
 namespace world_shapes
 {
+    void watchFiles(PS2Runtime &runtime); // (world_shapes_guest.cpp) called after sotc_decomp::install
     struct Piece
     {
         uint64_t id = 0;       // the renderer's mesh (0: skinned, or nothing to draw)

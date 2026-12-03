@@ -1463,46 +1463,6 @@ namespace sotc_native
             memo.quick = quickSample(data, size);
             return memo.id;
         }
-        // Moved here by a garbage move (round 13): the memo at its old address,
-        // sampled before that move and never seen rewritten, with the same 32
-        // words here, gives its id (the move copied the bytes as they were).
-        // With the memos carried by rekeyPacketMemo the walk back over the
-        // moves finds little more (moves the ring lost, chunked copies) and
-        // costs ~8 us a new packet (an area change's cut frame: ~1 600 new
-        // packets, 13 ms in calibrated Vita3K): only without the rekey (round F1 deleted SOTC_MOVE_WALK).
-        if (g_moveMemo && (!found || moved) && !g_moveRekey)
-        {
-            SOTC_PROF_SCOPE(kHookMoves);
-            PacketMemo *from = nullptr;
-            sotc_decomp::walkGuestMoves(data, [&](uint32_t old, uint32_t serial)
-            {
-                PacketMemo *o = g_packetMemo.peek(old);
-                if (!o || o == &memo || o->size != size || o->rewritten || static_cast<uint16_t>(serial - o->moveSerial) == 0u ||
-                    static_cast<uint16_t>(serial - o->moveSerial) > 0x8000u)
-                    return false;
-                if (sampleAt(data, old, size, 32u) != o->sample)
-                    return false;
-                from = o;
-                return true;
-            });
-            if (from)
-            {
-                hs.idMoved += hs.on;
-                const uint64_t id = from->id;
-                memo.address = data;
-                memo.size = size;
-                memo.frame = g_frame;
-                memo.id = id;
-                memo.sampledAt = static_cast<uint32_t>(g_frame);
-                memo.rewritten = false;
-                memo.moveSerial = moveSerial;
-                memo.sample = sampled;
-                memo.quick = quickSample(data, size);
-                g_packetChangedInPlace = false;
-                g_packetRewritten = false;
-                return id;
-            }
-        }
         // Drawn in the last two frames and changed: rewritten in place
         // (animated). Long unused: another packet loaded there (async is fine).
         // Not after a garbage move: then another packet was moved there.
@@ -9634,39 +9594,24 @@ namespace sotc_native
     }
 
     // Round WV1: a model's end: its module object's destructor (its arrival: world_shapes_guest.cpp).
-    PS2Runtime::RecompiledFunction g_moduleEnds = nullptr, g_textureArrives = nullptr;
-    void textureArrivesHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) // texInitialize
+    void textureArrives(uint8_t *rdram, uint32_t header)
     {
         g_ram = rdram;
-        if (ctx->pc == 0x010AB0F8u)
-            textures::arrive(word(GPR_U32(ctx, 4) + 0x20u));
-        g_textureArrives(rdram, ctx, runtime);
+        textures::arrive(header);
     }
-    // ... and the loader's last step with a file (isysResolveOneModuleObj; streamed land's own start comes a step later).
-    PS2Runtime::RecompiledFunction g_moduleReady = nullptr;
-    void moduleReadyHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void fileEnds(uint8_t *rdram, uint32_t header) // a file's module object is being destroyed
     {
         g_ram = rdram;
-        if (ctx->pc == 0x001B6310u)
-        {
-            const uint32_t header = word(GPR_U32(ctx, 4) + 0x20u);
-            if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x004F4D4Eu && word(header + 4u) == 3u)
-                world_shapes::arrive(rdram, header, g_frame);
-        }
-        g_moduleReady(rdram, ctx, runtime);
+        if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x324F544Eu) // "NTO2"
+            textures::leave(header);
+        if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x004F4D4Eu) // "NMO": kept a few frames more (jobs under way may name its pieces)
+            world_shapes::leave(rdram, header);
     }
-    void moduleEndsHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void fileReady(uint8_t *rdram, uint32_t header) // the loader's last step with a file
     {
         g_ram = rdram;
-        if (ctx->pc == 0x001B6CB0u)
-        {
-            const uint32_t header = word(GPR_U32(ctx, 4) + 0x20u); // (a model's starts with "NMO")
-            if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x324F544Eu)
-                textures::leave(header);
-            if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x004F4D4Eu)
-                world_shapes::leave(rdram, header); // (kept a few frames more: jobs under way may name its pieces)
-        }
-        g_moduleEnds(rdram, ctx, runtime);
+        if (header >= 0x100000u && header < 0x1FFFF00u && word(header) == 0x004F4D4Eu && word(header + 4u) == 3u)
+            world_shapes::arrive(rdram, header, g_frame);
     }
 
     // modelDispHook's debugging switches, read once: a function-local static
@@ -13036,12 +12981,6 @@ void installSotcNative(PS2Runtime &runtime)
         g_zFog = runtime.lookupFunction(kZFog);
         runtime.registerFunction(kZFog, zFogHook);
     }
-    sotc_native::g_textureArrives = sotc_decomp::behindHook(runtime, 0x010AB0F8u);
-    runtime.registerFunction(0x010AB0F8u, sotc_native::textureArrivesHook);
-    sotc_native::g_moduleReady = sotc_decomp::behindHook(runtime, 0x001B6310u);
-    runtime.registerFunction(0x001B6310u, sotc_native::moduleReadyHook);
-    sotc_native::g_moduleEnds = sotc_decomp::behindHook(runtime, 0x001B6CB0u);
-    runtime.registerFunction(0x001B6CB0u, sotc_native::moduleEndsHook);
     std::cerr << "[sotc:native] models drawn by the native renderer" << std::endl;
 }
 
