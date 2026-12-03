@@ -2,7 +2,7 @@
 """Make the Vita's LiveArea pictures (Shadow of the Colossus for PS Vita).
 
     tools/make_vita_livearea.py <scene> [art_src directory]   the game's pictures, into vita/art_local (git-ignored)
-    tools/make_vita_livearea.py --logo <texture.rgba>         logo.png and logo_stacked.png from the title texture
+    tools/make_vita_livearea.py --logo <texture.rgba>         logo.png from the title screen's texture
     tools/make_vita_livearea.py --generic                     the text-only ones, into vita/sce_sys (committed)
     tools/make_vita_livearea.py --sheet <out.jpg> [scene ...] one row a scene: icon (as the round bubble shows it),
                                                               bg.png with the start gate over it, pic0.png, startup.png
@@ -15,8 +15,8 @@ Out (all 8-bit palette PNGs, as the LiveArea wants them):
     livearea/contents/startup.png   280x158  start gate
 
 art_src (default vita/art_src, git-ignored) holds pictures of the game running, 960x544 or a multiple
-(scene_<scene>.png), and the game's own title logo: logo.png (one line, as on the title screen) and logo_stacked.png
-(the same letters on three lines, for the small start gate). docs/decomp_up1.md says how they were captured. They are Sony's: never committed, and neither is what this makes of them. No version on any of them: an
+(scene_<scene>.png), and the game's own title logo, logo.png. docs/decomp_up1.md says how they were captured.
+They are Sony's: never committed, and neither is what this makes of them. No version on any of them: an
 update made from the game replaces its files but not sce_sys, so it would go stale (the boot splash and About show it).
 
 Needs Pillow. The credits use Oswald (vita/fonts, SIL Open Font License).
@@ -46,7 +46,7 @@ CREDITS = [
 BASE = {
     'pic0': {'cut': (0, 0, 960), 'logo': (0.5, 0.24, 0.52)},
     'bg': {'cut': (0, 0, 960), 'logo': (0.5, 0.16, 0.56)},  # fills only BG_SCENE: the credits are under it, not over it
-    'startup': {'cut': (0, 0, 960), 'logo': (0.5, 0.26, 0.5), 'stacked': True},
+    'startup': {'cut': (0, 0, 960), 'logo': None},  # the start gate lies over bg.png, which has the logo: picture only
     'icon0': {'cut': (300, 100, 340)},
     'grade': (1.08, 1.06, 0.98),  # colour, contrast, brightness
 }
@@ -144,21 +144,9 @@ def logo_from_texture(path):
     box = big.getbbox()
     big = big.crop(box)
 
-    def coloured(a):
-        out = Image.new('RGBA', a.size, (238, 233, 220, 255))
-        out.putalpha(a)
-        return out
-    x = [round(v * k * 7 / 6) - box[0] for v in (0, 171, 205, 400)]
-    parts = [big.crop((max(0, x[i]), 0, min(big.width, x[i + 1]), big.height)) for i in range(3)]
-    parts = [p.crop(p.getbbox()) for p in parts]
-    gap = parts[1].height // 4
-    h = sum(p.height for p in parts) + 2 * gap
-    stack = Image.new('L', (max(p.width for p in parts), h), 0)
-    y = 0
-    for p in parts:
-        stack.paste(p, ((stack.width - p.width) // 2, y))
-        y += p.height + gap
-    return coloured(big), coloured(stack)
+    out = Image.new('RGBA', big.size, (238, 233, 220, 255))
+    out.putalpha(big)
+    return out
 
 
 def put_credits(img):
@@ -194,7 +182,8 @@ def make(scene, logo, conf, src=SRC):
                 whole = Image.new('RGB', size, (0, 0, 0))
                 whole.paste(img, (0, 0))
                 img = put_credits(whole)
-            img = put_logo(img, logo[1 if c.get('stacked') else 0], c['logo'])
+            if c['logo']:
+                img = put_logo(img, logo, c['logo'])
         out[name] = img
     return out
 
@@ -208,8 +197,8 @@ def make_generic():
         d.line([(0, y), (960, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip((34, 40, 44), (92, 88, 74))))
     logo = text_logo()
     conf = {k: (dict(v) if isinstance(v, dict) else v) for k, v in BASE.items()}
-    conf['pic0']['logo'], conf['bg']['logo'], conf['startup']['logo'] = (0.5, 0.45, 0.42), (0.5, 0.17, 0.26), (0.5, 0.5, 0.66)
-    out = make(g, (logo, logo), conf)
+    conf['pic0']['logo'], conf['bg']['logo'] = (0.5, 0.45, 0.42), (0.5, 0.17, 0.26)
+    out = make(g, logo, conf)
     icon = vignette(g.resize((128, 128)), 0.6)
     out['icon0'] = put_logo(icon, logo, (0.5, 0.5, 0.74))
     return out
@@ -232,8 +221,8 @@ def load_picture(name, src):
 
 def load(name, src):
     scene = load_picture(name, src)
-    return scene, [Image.open(p).convert('RGBA') if os.path.exists(p) else text_logo()
-                   for p in (os.path.join(src, 'logo.png'), os.path.join(src, 'logo_stacked.png'))]
+    path = os.path.join(src, 'logo.png')
+    return scene, (Image.open(path).convert('RGBA') if os.path.exists(path) else text_logo())
 
 
 def sheet(out, names, src):
@@ -273,9 +262,9 @@ def main():
     if a[0] == '--generic':
         return save(make_generic(), os.path.join(VITA, 'sce_sys'))
     if a[0] == '--logo':
-        for img, name in zip(logo_from_texture(a[1]), ('logo.png', 'logo_stacked.png')):
-            img.save(os.path.join(SRC, name))
-            print('wrote %s (%dx%d)' % (os.path.join(SRC, name), img.width, img.height))
+        img = logo_from_texture(a[1])
+        img.save(os.path.join(SRC, 'logo.png'))
+        print('wrote logo.png (%dx%d)' % img.size)
         return None
     if a[0] == '--sheet':
         names = a[2:] or sorted(f[6:-4] for f in os.listdir(SRC) if f.startswith('scene_') and f.endswith('.png'))
