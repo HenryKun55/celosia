@@ -728,6 +728,16 @@ namespace particles
     };
     static std::vector<Step> s_later; // the second halves that run beside the game's thread
     static bool needsEngine(const Emitter &e, const Step &step) { return step.c.l->collision != 0 || (e.sheet->damage && env::damageActive()); }
+    // An ending emitter is through when its last particle dies: can that be in this frame?
+    static bool mayFinish(const Emitter &e, const Step &step)
+    {
+        if (!e.done)
+            return false;
+        for (int i = 0; i < e.count; ++i)
+            if (!(e.list[i].life < e.list[i].age + step.c.clock->dt)) // (it lives on)
+                return false;
+        return true;
+    }
     // First what only the engine can say (where it is, the wind, what its probe meets): on the game's thread.
     static void ask(Emitter &e, Step &step)
     {
@@ -907,8 +917,8 @@ namespace particles
             advance(step);
         pickDrawn();
     }
-    // An emitter that is ending or can hit something is done whole, here; the others' second halves run beside the game until
-    // settle(). (One that is not ending cannot finish in its frame: nothing about the lists changes there.)
+    // An emitter that may finish or can hit something is done whole, here; the others' second halves run beside the game until
+    // settle() (nothing about the lists changes there).
     void update(float gameDt, float realDt)
     {
         s_later.clear();
@@ -926,7 +936,7 @@ namespace particles
                 Emitter *e = *link;
                 s_later.emplace_back();
                 ask(*e, s_later.back());
-                if (e->done || needsEngine(*e, s_later.back()))
+                if (mayFinish(*e, s_later.back()) || needsEngine(*e, s_later.back()))
                 {
                     Step step = s_later.back();
                     s_later.pop_back();
