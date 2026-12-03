@@ -19353,6 +19353,35 @@
   "f1": "on with no env; one kill switch (SOTC_Z3=0) kept as an escape hatch (never ran on the console)",
   "z3b": "round Z3b (2026-12-01) has its own switch since the merge: SOTC_Z3B=0 (z3_check.cpp)"
  },
+ "SOTC_HW1": {
+  "class": "R",
+  "default_now": "on (round HW1: getenv, the Vita, release too)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_hang.cpp"
+  ],
+  "round": "HW1",
+  "evidence": "=0 turns off the Vita's hang watchdog: after 6 / 12 / 30 s without a game frame a report of every thread, lock, call in flight and the GPU's counters in ur0:data/celosia_hang.txt and ux0:data/celosia/hang.txt, and a few lines over the picture. Debug: SOTC_HW1_TEST=<game|spin|render|log|io|ux0|celo|short>:<frame> stops that part on purpose.",
+  "role": "kill",
+  "docs": [
+   "docs/decomp_hw1.md",
+   "docs/rounds.json"
+  ]
+ },
+ "SOTC_HW1_TEST": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_hang.cpp"
+  ],
+  "round": "HW1",
+  "evidence": "Tests the hang watchdog: SOTC_HW1_TEST=<what>:<frame> stops the game thread (game, spin, short: 9 s), the render thread with the GL lock held (render), the next log write (log), the next disc read (io), every storage call on ux0: (ux0) or takes vitaGL's bookkeeping lock for good (celo). ps2_diag::env: dev builds only.",
+  "role": "debug",
+  "docs": [
+   "docs/decomp_hw1.md"
+  ]
+ },
  "SOTC_H1TURN": {
   "class": "R",
   "default_now": "on (round H1: ps2_diag::env, release too)",
