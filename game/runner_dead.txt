@@ -2787,7 +2787,6 @@ gamecore_sub_0139E490_0x139e490
 gamecore_sub_0139E498_0x139e498
 gamecore_sub_0139E4A0_0x139e4a0
 gamecore_sub_0139E4A8_0x139e4a8
-gamecore_sub_0139E4B0_0x139e4b0
 gamecore_sub_0139E5C8_0x139e5c8
 gamecore_sub_0139EB48_0x139eb48
 gamecore_sub_0139EF20_0x139ef20
@@ -5989,7 +5988,6 @@ sub_00118490_0x118490
 sub_001184E8_0x1184e8
 sub_00118578_0x118578
 sub_00119AA0_0x119aa0
-sub_0011B458_0x11b458
 sub_0011B670_0x11b670
 sub_0011BAE8_0x11bae8
 sub_0011BB48_0x11bb48

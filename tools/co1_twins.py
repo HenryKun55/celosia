@@ -41,17 +41,23 @@ def runner_dir(argv):
 
 
 def cross_labels(run):
-    """The functions that another function's jump, tail call or branch enters in the middle: {function: [labels]}."""
+    """The functions that a jump, tail call or branch through the table enters in the middle: {function: [labels]}."""
     reg = open(os.path.join(run, 'register_functions.cpp')).read()
     slot = {int(a, 16): s for s, a in re.findall(r'\] = (\w+); // 0x([0-9a-f]+)', reg)}
     entry = {s: int(s.rsplit('_0x', 1)[1], 16) for s in set(slot.values())}
     pats = [re.compile(r'PS2_(?:JUMP_GUEST|TAIL_GUEST_KNOWN|CALL_GUEST(?:_\w+)?)\((0x[0-9A-Fa-f]+)u'),
             re.compile(r'ctx->pc = (0x[0-9A-Fa-f]+)u;\s*\n\s*(?:runtime->jumpGuest|return;|PS2_JUMP)')]
     out = collections.defaultdict(set)
+    nslots = collections.Counter(slot.values())
     for f in sorted(os.listdir(run)):
         if '_0x' not in f or not f.endswith('.cpp'):
             continue
         t = open(os.path.join(run, f), errors='replace').read()
+        # A function with a jump table the recompiler could not resolve (jr through a table it did not find): every
+        # instruction is a label and the function's own jump goes there through the function table.
+        n = len(re.findall(r'^    // 0x[0-9a-f]+: 0x', t, re.M))
+        if n > 8 and nslots[f[:-4]] >= 0.8 * n:
+            out[f[:-4]].update(a for a, x in slot.items() if x == f[:-4] and a != entry[x])
         for p in pats:
             for m in p.finditer(t):
                 a = int(m.group(1), 16)

@@ -239,6 +239,29 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     publishSnapshot();
 }
 
+// The last turns, for a stop: t: a turn given to that thread, e: it ended, f: its stack given back while it waited, x: an exception.
+static struct
+{
+    char op[32];
+    int8_t thread[32];
+    uint32_t n;
+} g_coTrail;
+static inline void coTrail(char op, int thread) noexcept
+{
+    const uint32_t i = g_coTrail.n++ & 31u;
+    g_coTrail.op[i] = op;
+    g_coTrail.thread[i] = static_cast<int8_t>(thread);
+}
+[[noreturn]] static void coStop(const char *what, int thread)
+{
+    std::fprintf(stderr, "[co1] %s (thread %d): stop. The last turns:", what, thread);
+    for (uint32_t k = g_coTrail.n > 32u ? g_coTrail.n - 32u : 0u; k < g_coTrail.n; ++k)
+        std::fprintf(stderr, " %c%d", g_coTrail.op[k & 31u], g_coTrail.thread[k & 31u]);
+    std::fputc('\n', stderr);
+    std::fflush(stderr);
+    std::abort();
+}
+
 // Round N5b: each guest thread's priority, state (R running, r ready, W waiting + reason, w waiting suspended, S suspended,
 // D dormant) and pc / ra with the [n5] line.
 void EeScheduler::n5Threads() const
@@ -362,6 +385,7 @@ void EeScheduler::run()
         // The thread's turn, on its own stack, until it parks, is preempted or ends.
         EeHostCo &co = coFor(*running);
         ++g_eeCo.switches;
+        coTrail('t', running->id);
         if (g_eeDispatchProbe)
             g_eeDispatchProbe(&context, 0);
         if (ps2_load::zonesWanted() && ps2_load::t_slot == ps2_load::kGame) // round 134: prof129's zone 0x2040 (the dispatcher)
@@ -2081,6 +2105,7 @@ void EeScheduler::makeDormant(GuestThread &item)
     {
         // Another thread ended it (TerminateThread): its frames are given up where they are.
         ++g_eeCo.dropped;
+        coTrail('f', item.id);
         freeCo(item.co);
     }
     item.co = nullptr;
@@ -2203,6 +2228,7 @@ void EeScheduler::coEntry(void *co)
     catch (...)
     {
         m_coError = std::current_exception();
+        coTrail('x', id);
     }
     if (GuestThread *self = thread(id); self && self->co == &co) // (not after ExitThread: exitCurrent ended it)
     {
@@ -2211,8 +2237,9 @@ void EeScheduler::coEntry(void *co)
     }
     freeCo(&co); // (its stack is used again only from the dispatcher)
     m_coRunning = nullptr;
+    coTrail('e', id);
     host_co::ps2HostCoSwitch(&co.sp, m_dispatcherSp);
-    std::abort(); // an ended thread's stack is entered at its top
+    coStop("an ended thread's stack was switched to", id); // (a new thread enters it at its top)
 }
 
 // Guest code from pc until it returns out of its first function (pc 0). One turn of the loop in every run so far: a
@@ -2246,11 +2273,7 @@ void EeScheduler::leaveThread()
     if (__builtin_expect(co == nullptr, 0))
         throw std::logic_error("EE: a guest wait outside a guest thread");
     if (__builtin_expect(!co->stack.intact(), 0))
-    {
-        std::fprintf(stderr, "[co1] the host stack of thread %d overflowed (%u KB)\n", co->threadId, static_cast<unsigned>(co->stack.size / 1024u));
-        std::fflush(stderr);
-        std::abort();
-    }
+        coStop("a host stack overflowed", co->threadId);
     co->floor = m_runtime.m_hostStackFloor;
     co->jumpSerial = m_runtime.m_guestJumpSerial;
     co->insideInterrupt = m_insideInterrupt;
