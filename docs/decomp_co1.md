@@ -183,9 +183,9 @@ a loop + counters (the final code). Gates of every build: 0 errors, 0 sp-based N
 | | build | result |
 |---|---|---|
 | 20 Load Game boots (bl2.sh: frames still moving 60 s after the load) | p5 | 20 of 20 OK (load 4 to 18) |
-| 21 Load Game boots | p8 | 21 of 21 OK: load 13 to 30, two above 40 (44, 60: OK, 2 boots repeated, @P8C@) |
+| 21 Load Game boots | p8 | 21 of 21 OK: load 13 to 30, two above 40 (44, 60: OK, 2 boots repeated at 7 and 25: OK) |
 | ride7 1 250 s | p5 / p5 / p7 | mounted at 2 227 / 9 300 / 3 160; 40 038 / 31 458 / 40 038 frames; no freeze |
-| lake6 | p5 480 s, p8 400 s | 14 058 frames; 4 758 (load 53, 25 stalls over 1 s: not counted), repeated: @L9@ |
+| lake6 | p5 480 s, p8 400 s | 14 058 frames; 4 758 (load 53, 25 stalls over 1 s: not counted), repeated: 8 234 frames, 0 stalls over 1 s until frame 8 230, then 4 (worst 10.2 s) as the host load went from 28 to 66 (below) |
 | shrine 300 s | p5, p8 | 6 978, 5 358 frames, 0 stalls over 1 s |
 | attract 400 s (no input) | p5 | 17 178 frames |
 
@@ -213,7 +213,11 @@ t12 2 804 (the same at all three); t9 6 232 / 6 424 / 6 424; script stack 14 KB.
 r5's stalls came in two spells (frames 9 858-10 998 and 26 556-26 584), all threads slow at once, with the host load rising
 from 15 to 28 in the second; they did not repeat. The black shot is the host loop's own empty frame: it draws when the GS has
 shown no picture for 3 s (ps2_runtime.cpp), and frame 26 561 took 4.28 s. That the host caused them is the likely reading, not
-proven.
+proven. Two more stalls came in the p8 lake runs: l9 (4 frames, worst 10.2 s, then the run's end, two black shots) while the host
+load went from 28 to 66: in the same two minutes a run of another round on its own build without CO1 (nb1 nLf1_3) had frames of
+14.4, 15.4 and 15.7 s and recovered; and l10 (1 frame of 15.1 s at 13:08:20, load 19 -> 37 within 20 s; the game's own watch saw
+the whole process stopped for 4.7 s: `[resume] wall-clock gap`), 11 298 frames, no black shot of 16. No guest wait shows in any
+of these frames (the `waits` field is empty).
 
 ### Game-thread time (solo, shrine, frames 1 300-3 900, 43 windows of 60 each)
 
