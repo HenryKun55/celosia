@@ -2748,53 +2748,6 @@
   "compiled_out_by_release_build": true,
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
- "SOTC_CD_AHEAD100": {
-  "class": "A",
-  "default_now": "on (Tuning default)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "r100",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_CD_AHEAD100_KB": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/Kernel/Stubs/CD.cpp"
-  ],
-  "round": "r100",
-  "evidence": "tuning knob of SOTC_CD_AHEAD100 (class follows the parent)",
-  "parent": "SOTC_CD_AHEAD100",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_CD_AHEAD100_LOG": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/Kernel/Stubs/CD.cpp"
-  ],
-  "round": "r100",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_CD_AHEAD100",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
  "SOTC_CENSUS": {
   "class": "D",
   "default_now": "unset (off)",
