@@ -5855,35 +5855,6 @@ inline uint32_t Sg2StAdpcmIopReadAdr(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::Sg2StAdpcmIopReadAdr(a0);
 }
 
-// kernel_sub_001DA6F0 (0x1da6f0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a2; VU0 in h4, out h2, frame 16 bytes, 0 slot accesses)
-inline uint64_t kernel_sub_001DA6F0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h4, uint64_t *xo = nullptr)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint32_t fcr31 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    (a2 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a1, 2))));
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    a0 = A1_R32B(a0, 4);
-    { if (xo) { xo[0] = a1_sx64(a2); } const uint64_t a4_t = a6x::memset(ram, rt, a1_sx64(a0), (uint32_t)a1, a2, h2, h4); io_h2 = h2; return a4_t; }
-    __builtin_unreachable();
-}
-
-// Sg2StPcmIopTransOffset (0x1dcd48): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::Sg2StPcmIopTransOffset (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t Sg2StPcmIopTransOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::Sg2StPcmIopTransOffset(rt);
-    return z2::Sg2StPcmIopTransOffset();
-}
-
 // DEBUG_get_2d_font_disp_position (0x107c7c8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20 xo[1]=f21 xo[2]=f22; VU0 in -, out -, relocated calls 4, frame 64 bytes, 6 slot accesses) // z3: the body is z2::DEBUG_get_2d_font_disp_position (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF DEBUG_get_2d_font_disp_position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f20, float f21, float f22, uint64_t *xo = nullptr)
 {

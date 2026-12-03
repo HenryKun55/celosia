@@ -55,12 +55,12 @@ for i, v in enumerate(word):
     if v in kind and kind[v][1] == 'gone' and not of(i * 4):
         size = of(v)[1] - v
         n, info = word[i + 1:i + 3]
-        if n and abs(n - size) <= 16 and (info & 15) == 2 and (info & 255) < 0x30:
+        if n and (info & 255) in (0x12, 0x22) and (abs(n - size) <= 16 or word[i - 2] & 255 == 0x12):
             continue
-        # What a dump of a build with the old code holds: the old players' table, the stream library's callback word, the menus of
+        # What a dump of a build with the old code holds: the old players' table, the stream library's callback word, the MIDI file player's event table and its place in the tick's list, the menus of
         # the debug test createAdpcmTest (nothing reaches it); and three that are no pointers (a stack's leftover, a screen
         # position, a texture position).
-        if any(a <= i * 4 < b for a, b in ((0x270BD0, 0x2719D0), (0x273EC0, 0x273EC4), (0x118FB0C, 0x118FD60), (0x11F6000, 0x11F8000))) or word[i + 1] >> 24 in (0x0A,) or i * 4 & ~0xFFFF == 0x16F0000:
+        if any(a <= i * 4 < b for a, b in ((0x270BD0, 0x2719D0), (0x273EC0, 0x273EC4), (0x1E1A90, 0x1E1AD0), (0x273D40, 0x273D44), (0x118FB0C, 0x118FD60), (0x11F6000, 0x11F8000))) or word[i + 1] >> 24 in (0x0A,) or i * 4 & ~0xFFFF == 0x16F0000:
             continue
         print('data 0x%x holds %s (%s)' % (i * 4, kind[v][0], ' '.join('%x' % w for w in word[i - 2:i + 3])))
         found += 1

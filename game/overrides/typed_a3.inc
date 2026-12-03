@@ -924,31 +924,6 @@ inline uint32_t kernel_sub_001D9F08(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::kernel_sub_001D9F08(z2::S2431{a0}, a1, xo);
 }
 
-// kernel_sub_001DAAB0 (0x1daab0): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=f0 xo[1]=v0 xo[2]=a2 xo[3]=a3 xo[4]=t0) // z3: the body is z2::kernel_sub_001DAAB0 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline void kernel_sub_001DAAB0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::kernel_sub_001DAAB0(rt, a0, a1, xo);
-    z2::kernel_sub_001DAAB0(a0, a1, xo);
-}
-
-// kernel_sub_001DAC18 (0x1dac18): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=f0 xo[1]=f1 xo[2]=a2) // z3: the body is z2::kernel_sub_001DAC18 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint32_t kernel_sub_001DAC18(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::kernel_sub_001DAC18(rt, a0, a1, a2, xo);
-    return z2::kernel_sub_001DAC18(z2::S2463{a0}, z2::S2464{a1}, a2, xo);
-}
-
-// IirFilter (0x1dcb48): typed by tools/typed_lift2.py (round A3; loop frame leaf, frame 16 bytes, 8 slot accesses) // z3: the body is z2::IirFilter (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline a1::RetVF IirFilter(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::IirFilter(rt, a0, a1, a2);
-    const z2::RetVF r = z2::IirFilter(z2::S2512{a0}, a1, z2::S2513{a2});
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // ps2___ieee754_fmodf (0x1de720): typed by tools/typed_lift2.py (round A3; loop frame leaf, frame 16 bytes, 2 slot accesses) // z3: the body is z2::ps2___ieee754_fmodf (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline a1::RetVF ps2___ieee754_fmodf(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
 {

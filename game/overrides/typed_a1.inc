@@ -1221,12 +1221,6 @@ inline uint32_t Sg2RemoteGetAdpStmAdr(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::Sg2RemoteGetAdpStmAdr(a0);
 }
 
-// Sg2RemoteGetPcmStmTransOffset (0x1d2188): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2RemoteGetPcmStmTransOffset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Sg2RemoteGetPcmStmTransOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::Sg2RemoteGetPcmStmTransOffset();
-}
-
 // Sg2RemoteGetSlotReleaseLv (0x1d2198): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Sg2RemoteGetSlotReleaseLv (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t Sg2RemoteGetSlotReleaseLv(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -1333,24 +1327,6 @@ inline uint32_t Sg2SlotGetPan(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32
 inline uint32_t Sg2SlotSetOutputMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::Sg2SlotSetOutputMode(a0);
-}
-
-// kernel_sub_001D95C8 (0x1d95c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D95C8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001D95C8(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001D95C8();
-}
-
-// kernel_sub_001D95D0 (0x1d95d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D95D0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t kernel_sub_001D95D0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::kernel_sub_001D95D0(a0);
-}
-
-// kernel_sub_001D97F0 (0x1d97f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001D97F0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t kernel_sub_001D97F0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::kernel_sub_001D97F0(a0);
 }
 
 // vab_check_alive (0x1da0a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::vab_check_alive (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

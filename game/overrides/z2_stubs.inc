@@ -197,7 +197,6 @@ void t_kernel_sub_001D1698(const R &r) { sx(r, z2::kernel_sub_001D1698()); ret(r
 void t_kernel_sub_001D1810(const R &r) { z2::kernel_sub_001D1810(); ret(r); } // 0x1d1810
 void t_Sg2RemoteDmaTransStatus(const R &r) { sx(r, z2::Sg2RemoteDmaTransStatus(u32(r, 4))); ret(r); } // 0x1d2150
 void t_Sg2RemoteGetAdpStmAdr(const R &r) { sx(r, z2::Sg2RemoteGetAdpStmAdr(u32(r, 4))); ret(r); } // 0x1d2170
-void t_Sg2RemoteGetPcmStmTransOffset(const R &r) { sx(r, z2::Sg2RemoteGetPcmStmTransOffset()); ret(r); } // 0x1d2188
 void t_Sg2RemoteGetSlotReleaseLv(const R &r) { sx(r, z2::Sg2RemoteGetSlotReleaseLv(u32(r, 4))); ret(r); } // 0x1d2198
 void t_Sg2SepStatus(const R &r) { sx(r, z2::Sg2SepStatus(u64(r, 4))); ret(r); } // 0x1d2b98
 void t_kernel_sub_001D3428(const R &r) { z2::kernel_sub_001D3428(); ret(r); } // 0x1d3428
@@ -214,9 +213,6 @@ void t_Sg2SlotSetTimePanParam(const R &r) { sx(r, z2::Sg2SlotSetTimePanParam(u32
 void t_Sg2SlotGetVol(const R &r) { sx(r, z2::Sg2SlotGetVol(u32(r, 4))); ret(r); } // 0x1d6d50
 void t_Sg2SlotGetPan(const R &r) { sx(r, z2::Sg2SlotGetPan(u32(r, 4))); ret(r); } // 0x1d6d70
 void t_Sg2SlotSetOutputMode(const R &r) { sx(r, z2::Sg2SlotSetOutputMode(u32(r, 4))); ret(r); } // 0x1d7458
-void t_kernel_sub_001D95C8(const R &r) { z2::kernel_sub_001D95C8(); ret(r); } // 0x1d95c8
-void t_kernel_sub_001D95D0(const R &r) { sx(r, z2::kernel_sub_001D95D0(u32(r, 4))); ret(r); } // 0x1d95d0
-void t_kernel_sub_001D97F0(const R &r) { sx(r, z2::kernel_sub_001D97F0(u32(r, 4))); ret(r); } // 0x1d97f0
 void t_vab_check_alive(const R &r) { ru64(r, z2::vab_check_alive(u64(r, 4))); ret(r); } // 0x1da0a0
 void t_vab_get_info(const R &r) { ru64(r, z2::vab_get_info(u32(r, 4), u32(r, 5), z2::S2434{u32(r, 6)})); ret(r); } // 0x1da0e0
 void t_vab_get_veltbl(const R &r) { sx(r, z2::vab_get_veltbl(u32(r, 4), z2::S2435{u32(r, 5)})); ret(r); } // 0x1da348
@@ -1553,7 +1549,6 @@ const Stub kStubs[] = {
     {0x1d1810u, &t_kernel_sub_001D1810},
     {0x1d2150u, &t_Sg2RemoteDmaTransStatus},
     {0x1d2170u, &t_Sg2RemoteGetAdpStmAdr},
-    {0x1d2188u, &t_Sg2RemoteGetPcmStmTransOffset},
     {0x1d2198u, &t_Sg2RemoteGetSlotReleaseLv},
     {0x1d2b98u, &t_Sg2SepStatus},
     {0x1d3428u, &t_kernel_sub_001D3428},
@@ -1570,9 +1565,6 @@ const Stub kStubs[] = {
     {0x1d6d50u, &t_Sg2SlotGetVol},
     {0x1d6d70u, &t_Sg2SlotGetPan},
     {0x1d7458u, &t_Sg2SlotSetOutputMode},
-    {0x1d95c8u, &t_kernel_sub_001D95C8},
-    {0x1d95d0u, &t_kernel_sub_001D95D0},
-    {0x1d97f0u, &t_kernel_sub_001D97F0},
     {0x1da0a0u, &t_vab_check_alive},
     {0x1da0e0u, &t_vab_get_info},
     {0x1da348u, &t_vab_get_veltbl},
@@ -2713,4 +2705,4 @@ const Stub kStubs[] = {
     {0x1464820u, &t_setWormIKBankInterpSec},
     {0x1465308u, &t_getSScriptWork},
 };
-constexpr uint32_t kStubCount = 1354;
+constexpr uint32_t kStubCount = 1350;

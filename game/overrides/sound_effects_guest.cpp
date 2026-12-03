@@ -178,6 +178,23 @@ SOTC_REMADE(0x011587B0u, seStop, oldEntry<sound_effects::stopOne>);
 SOTC_REMADE(0x011587C8u, seStopLoopType, oldEntry<sound_effects::stopPlace>);
 SOTC_REMADE(0x01158830u, seSopStageTypeAll, oldEntry<sound_effects::stopStage>);
 
+// The library's MIDI file player and PCM streams: set up and turned every tick, but nobody opens one. What is left is the two
+// commands the sound processor gets at the start (PCM streams: set up, stop).
+namespace sound_effects
+{
+    static void pcmInit(OldCall &c)
+    {
+        constexpr uint32_t kCommand = 0x001D2010u;
+        c.call(kCommand, {30u, 0u, 0u, 0u});
+        c.call(kCommand, {33u, 0u, 0u, 0u});
+        c.result(0);
+    }
+}
+SOTC_REMADE(0x001DC2E0u, Sg2ExPcmInit, oldEntry<sound_effects::pcmInit>);
+SOTC_REMADE(0x001DC210u, Sg2ExPcmTickProc, oldEmpty);
+SOTC_REMADE(0x001D9178u, Sg2SmfpInit, oldEmpty);
+SOTC_REMADE(0x001D84F0u, Sg2SmfpVabStopSndOff, oldEmpty);
+
 // The sequencer's table of controller messages (0x1E18E8, Sg2ModTickProc): the messages it ignores.
 SOTC_REMADE(0x001D18D8u, kernel_sub_001D18D8, oldEmpty);
 SOTC_REMADE(0x001D1F08u, kernel_sub_001D1F08, oldEmpty);

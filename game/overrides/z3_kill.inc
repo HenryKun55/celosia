@@ -315,9 +315,6 @@ Z3_GEN(Sg2SlotSetLfoPitchDepth_0x1d68a8);
 Z3_GEN(Sg2SlotSetPoltamentParam_0x1d6cf0);
 Z3_GEN(get_vabid_0x1d9ec8);
 Z3_GEN(kernel_sub_001D9F08_0x1d9f08);
-Z3_GEN(kernel_sub_001DAAB0_0x1daab0);
-Z3_GEN(kernel_sub_001DAC18_0x1dac18);
-Z3_GEN(IirFilter_0x1dcb48);
 Z3_GEN(ps2___ieee754_fmodf_0x1de720);
 Z3_GEN(GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_0x107da28);
 Z3_GEN(GAMEUTIL_get_interp_pitch_0x107dd80);
@@ -1063,7 +1060,6 @@ Z3_GEN(iosGetFontDataWithEUC_0x1c9320);
 Z3_GEN(iosGetFontIDWithEUC_0x1c9550);
 Z3_GEN(iosGetIopTotalMemSize_0x1cb630);
 Z3_GEN(Sg2StAdpcmIopReadAdr_0x1d9e50);
-Z3_GEN(Sg2StPcmIopTransOffset_0x1dcd48);
 Z3_GEN(DEBUG_get_2d_font_disp_position_0x107c7c8);
 Z3_GEN(DEBUG_get_2d_font_default_height_offset_0x107c888);
 Z3_GEN(DEBUG_get_cntrl_mode_name_0x107c8c0);
@@ -1288,7 +1284,6 @@ Z3_GEN(kernel_sub_001CDDE8_0x1cdde8);
 Z3_GEN(Sg2SlotFindSlotClass_0x1d5f88);
 Z3_GEN(Sg2SlotSetMute_0x1d6270);
 Z3_GEN(Sg2SlotSetPause_0x1d65f0);
-Z3_GEN(IirFilter_0x1dcb48);
 Z3_GEN(GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_0x107da28);
 Z3_GEN(GAMEUTIL_get_interp_pitch_0x107dd80);
 Z3_GEN(GAMEUTIL_is_nearly_equal_zero3D_0x107ec70);
@@ -1400,7 +1395,6 @@ Z3_GEN(all_soundmute_0x1ce240);
 Z3_GEN(kernel_sub_001D0DB0_0x1d0db0);
 Z3_GEN(kernel_sub_001D18E0_0x1d18e0);
 Z3_GEN(Sg2SlotInit_0x1d7e50);
-Z3_GEN(kernel_sub_001DAB10_0x1dab10);
 Z3_GEN(GAMEUTIL_get_motion_kind_0x107ffb8);
 Z3_GEN(GAMEUTIL_increase_yaw_0x1080310);
 Z3_GEN(GAMEUTIL_near_to_aim_pitch_angle_0x10812d8);
@@ -9379,121 +9373,6 @@ uint32_t kernel_sub_001D9F08(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t 
     }
     k.verdict(z2f::sx64(n), 0.0f);
     return (uint32_t)k.v0();
-}
-
-void kernel_sub_001DAAB0(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo)
-{
-    static Fn s_fn{"kernel_sub_001DAAB0", &kernel_sub_001DAAB0_0x1daab0, kRetVoid, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-    {
-        z2::kernel_sub_001DAAB0(a0, a1, xo);
-        return;
-    }
-    uint64_t xn[5] = {};
-    if (xo)
-    {
-        xn[0] = xo[0];
-        k.f(0, z2f::flt((uint32_t)xo[0]));
-        xn[1] = xo[1];
-        k.g(2, xo[1]);
-        xn[2] = xo[2];
-        k.g(6, xo[2]);
-        xn[3] = xo[3];
-        k.g(7, xo[3]);
-        xn[4] = xo[4];
-        k.g(8, xo[4]);
-    }
-    k.g(4, a0);
-    k.g(5, a1);
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        z2c::kernel_sub_001DAAB0(a0, a1, xo ? xn : nullptr);
-        k.disarm();
-    }
-    k.run();
-    if (xo)
-    {
-        xo[0] = z2f::bits(k.rf(0));
-        k.xo(xn[0], xo[0], 0);
-        xo[1] = k.rg(2);
-        k.xo(xn[1], xo[1], 1);
-        xo[2] = k.rg(6);
-        k.xo(xn[2], xo[2], 2);
-        xo[3] = k.rg(7);
-        k.xo(xn[3], xo[3], 3);
-        xo[4] = k.rg(8);
-        k.xo(xn[4], xo[4], 4);
-    }
-    k.verdict(0u, 0.0f);
-}
-
-uint32_t kernel_sub_001DAC18(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t *xo)
-{
-    static Fn s_fn{"kernel_sub_001DAC18", &kernel_sub_001DAC18_0x1dac18, kRetSx, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::kernel_sub_001DAC18(z2::S2463{a0}, z2::S2464{a1}, a2, xo);
-    uint64_t xn[3] = {};
-    if (xo)
-    {
-        xn[0] = xo[0];
-        k.f(0, z2f::flt((uint32_t)xo[0]));
-        xn[1] = xo[1];
-        k.f(1, z2f::flt((uint32_t)xo[1]));
-        xn[2] = xo[2];
-        k.g(6, xo[2]);
-    }
-    k.g(4, z2f::sx64(a0));
-    k.g(5, z2f::sx64(a1));
-    k.g(6, a2);
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::kernel_sub_001DAC18(z2c::S2463{a0}, z2c::S2464{a1}, a2, xo ? xn : nullptr);
-        k.disarm();
-    }
-    k.run();
-    if (xo)
-    {
-        xo[0] = z2f::bits(k.rf(0));
-        k.xo(xn[0], xo[0], 0);
-        xo[1] = z2f::bits(k.rf(1));
-        k.xo(xn[1], xo[1], 1);
-        xo[2] = k.rg(6);
-        k.xo(xn[2], xo[2], 2);
-    }
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
-a1::RetVF IirFilter(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2)
-{
-    static Fn s_fn{"IirFilter", &IirFilter_0x1dcb48, kRetVF, &g_a3Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-    {
-        const z2::RetVF r = z2::IirFilter(z2::S2512{a0}, a1, z2::S2513{a2});
-        return a1::RetVF{r.v0, r.f0};
-    }
-    k.g(4, z2f::sx64(a0));
-    k.g(5, a1);
-    k.g(6, z2f::sx64(a2));
-    volatile uint64_t nv = 0;
-    volatile float nf = 0.0f;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        const z2c::RetVF n = z2c::IirFilter(z2c::S2512{a0}, a1, z2c::S2513{a2});
-        nv = n.v0;
-        nf = n.f0;
-        k.disarm();
-    }
-    k.run();
-    k.verdict(nv, nf);
-    return a1::RetVF{k.v0(), k.f0()};
 }
 
 a1::RetVF ps2___ieee754_fmodf(PS2Runtime *rt, float f12, float f13)
@@ -37477,24 +37356,6 @@ uint32_t Sg2StAdpcmIopReadAdr(PS2Runtime *rt, uint32_t a0)
     return (uint32_t)k.v0();
 }
 
-uint32_t Sg2StPcmIopTransOffset(PS2Runtime *rt)
-{
-    static Fn s_fn{"Sg2StPcmIopTransOffset", &Sg2StPcmIopTransOffset_0x1dcd48, kRetSx, &g_a6Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::Sg2StPcmIopTransOffset();
-    volatile uint32_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::Sg2StPcmIopTransOffset();
-        k.disarm();
-    }
-    k.run();
-    k.verdict(z2f::sx64(n), 0.0f);
-    return (uint32_t)k.v0();
-}
-
 a1::RetVF DEBUG_get_2d_font_disp_position(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f20, float f21, float f22, uint64_t *xo)
 {
     static Fn s_fn{"DEBUG_get_2d_font_disp_position", &DEBUG_get_2d_font_disp_position_0x107c7c8, kRetVF, &g_a6Typed, false};
@@ -44425,52 +44286,6 @@ uint64_t Sg2SlotSetPause_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *
     return k.v0();
 }
 
-a1::RetVF IirFilter_x7(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, uint64_t *xo)
-{
-    static Fn s_fn{"IirFilter_x7", &IirFilter_0x1dcb48, kRetVF, &g_a7Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-    {
-        const z2::RetVF r = z2::IirFilter_x7(z2::S2512{a0}, a1, z2::S2513{a2}, xo);
-        return a1::RetVF{r.v0, r.f0};
-    }
-    uint64_t xn[3] = {};
-    if (xo)
-    {
-        xn[0] = xo[0];
-        k.f(12, z2f::flt((uint32_t)xo[0]));
-        xn[1] = xo[1];
-        k.f(13, z2f::flt((uint32_t)xo[1]));
-        xn[2] = xo[2];
-        k.f(14, z2f::flt((uint32_t)xo[2]));
-    }
-    k.g(4, z2f::sx64(a0));
-    k.g(5, a1);
-    k.g(6, z2f::sx64(a2));
-    volatile uint64_t nv = 0;
-    volatile float nf = 0.0f;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        const z2c::RetVF n = z2c::IirFilter_x7(z2c::S2512{a0}, a1, z2c::S2513{a2}, xo ? xn : nullptr);
-        nv = n.v0;
-        nf = n.f0;
-        k.disarm();
-    }
-    k.run();
-    if (xo)
-    {
-        xo[0] = z2f::bits(k.rf(12));
-        k.xo(xn[0], xo[0], 0);
-        xo[1] = z2f::bits(k.rf(13));
-        k.xo(xn[1], xo[1], 1);
-        xo[2] = z2f::bits(k.rf(14));
-        k.xo(xn[2], xo[2], 2);
-    }
-    k.verdict(nv, nf);
-    return a1::RetVF{k.v0(), k.f0()};
-}
-
 uint64_t GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, uint64_t *xo)
 {
     static Fn s_fn{"GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_x7", &GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_0x107da28, kRetU64, &g_a7Typed, true};
@@ -49593,63 +49408,6 @@ a1::RetVF Sg2SlotInit(PS2Runtime *rt, uint64_t *xo)
     }
     k.verdict(nv, nf);
     return a1::RetVF{k.v0(), k.f0()};
-}
-
-uint64_t kernel_sub_001DAB10(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, uint64_t & io_h2, uint64_t  io_h3, uint64_t & io_h5, uint64_t *xo)
-{
-    static Fn s_fn{"kernel_sub_001DAB10", &kernel_sub_001DAB10_0x1dab10, kRetU64, &g_a7Typed, false};
-    Call k(rt, s_fn);
-    if (k.direct())
-        return z2::kernel_sub_001DAB10(a0, a1, sp, io_h2, io_h3, io_h5, xo);
-    uint64_t xn[5] = {};
-    if (xo)
-    {
-        xn[0] = xo[0];
-        k.f(0, z2f::flt((uint32_t)xo[0]));
-        xn[1] = xo[1];
-        k.f(12, z2f::flt((uint32_t)xo[1]));
-        xn[2] = xo[2];
-        k.f(13, z2f::flt((uint32_t)xo[2]));
-        xn[3] = xo[3];
-        k.f(14, z2f::flt((uint32_t)xo[3]));
-        xn[4] = xo[4];
-        k.g(6, xo[4]);
-    }
-    k.g(4, a0);
-    k.g(5, a1);
-    k.sp(sp);
-    k.h(2, io_h2);
-    k.h(3, io_h3);
-    k.h(5, io_h5);
-    uint64_t n_io_h2 = io_h2;
-    uint64_t n_io_h5 = io_h5;
-    volatile uint64_t n = 0;
-    if (k.check() && setjmp(k.jb) == 0)
-    {
-        k.arm();
-        n = z2c::kernel_sub_001DAB10(a0, a1, sp, n_io_h2, io_h3, n_io_h5, xo ? xn : nullptr);
-        k.disarm();
-    }
-    k.run();
-    if (xo)
-    {
-        xo[0] = z2f::bits(k.rf(0));
-        k.xo(xn[0], xo[0], 0);
-        xo[1] = z2f::bits(k.rf(12));
-        k.xo(xn[1], xo[1], 1);
-        xo[2] = z2f::bits(k.rf(13));
-        k.xo(xn[2], xo[2], 2);
-        xo[3] = z2f::bits(k.rf(14));
-        k.xo(xn[3], xo[3], 3);
-        xo[4] = k.rg(6);
-        k.xo(xn[4], xo[4], 4);
-    }
-    io_h2 = k.rh(2);
-    k.cmp(n_io_h2, io_h2);
-    io_h5 = k.rh(5);
-    k.cmp(n_io_h5, io_h5);
-    k.verdict(n, 0.0f);
-    return k.v0();
 }
 
 uint64_t GAMEUTIL_get_motion_kind(PS2Runtime *rt, uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)

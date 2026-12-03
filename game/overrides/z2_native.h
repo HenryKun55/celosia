@@ -346,9 +346,6 @@ namespace z3x
     uint32_t Sg2SlotSetPoltamentParam(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, uint64_t *xo);
     uint64_t get_vabid(PS2Runtime *rt, uint64_t *xo);
     uint32_t kernel_sub_001D9F08(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *xo);
-    void kernel_sub_001DAAB0(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo);
-    uint32_t kernel_sub_001DAC18(PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t *xo);
-    a1::RetVF IirFilter(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2);
     a1::RetVF ps2___ieee754_fmodf(PS2Runtime *rt, float f12, float f13);
     uint64_t GAMEUTIL_inc_or_dec_for_near_to_aim_pitch(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, uint64_t *xo);
     float GAMEUTIL_get_interp_pitch(PS2Runtime *rt, float f12, float f13, float f14, uint64_t *xo);
@@ -1094,7 +1091,6 @@ namespace z3x
     uint64_t iosGetFontIDWithEUC(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t sp, uint64_t  io_h4, uint64_t  io_h6, uint64_t & io_h7);
     uint64_t iosGetIopTotalMemSize(PS2Runtime *rt, uint64_t v0, uint64_t & io_h3, uint64_t  io_h4);
     uint32_t Sg2StAdpcmIopReadAdr(PS2Runtime *rt, uint32_t a0);
-    uint32_t Sg2StPcmIopTransOffset(PS2Runtime *rt);
     a1::RetVF DEBUG_get_2d_font_disp_position(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f20, float f21, float f22, uint64_t *xo);
     a1::RetVF DEBUG_get_2d_font_default_height_offset(PS2Runtime *rt, uint32_t v0);
     uint64_t DEBUG_get_cntrl_mode_name(PS2Runtime *rt, uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5);
@@ -1319,7 +1315,6 @@ namespace z3x
     uint64_t Sg2SlotFindSlotClass_x7(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *xo);
     uint64_t Sg2SlotSetMute_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo);
     uint64_t Sg2SlotSetPause_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo);
-    a1::RetVF IirFilter_x7(PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, uint64_t *xo);
     uint64_t GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_x7(PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, uint64_t *xo);
     float GAMEUTIL_get_interp_pitch_x7(PS2Runtime *rt, float f12, float f13, float f14, uint64_t *xo);
     a1::RetVF GAMEUTIL_is_nearly_equal_zero3D_x7(PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo);
@@ -1431,7 +1426,6 @@ namespace z3x
     uint64_t kernel_sub_001D0DB0(PS2Runtime *rt, uint32_t sp);
     uint64_t kernel_sub_001D18E0(PS2Runtime *rt, uint32_t sp);
     a1::RetVF Sg2SlotInit(PS2Runtime *rt, uint64_t *xo);
-    uint64_t kernel_sub_001DAB10(PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, uint64_t & io_h2, uint64_t  io_h3, uint64_t & io_h5, uint64_t *xo);
     uint64_t GAMEUTIL_get_motion_kind(PS2Runtime *rt, uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo);
     a1::RetVF GAMEUTIL_increase_yaw(PS2Runtime *rt, uint64_t a0, float f3, float f12, float f13, uint64_t *xo);
     uint64_t GAMEUTIL_near_to_aim_pitch_angle(PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f3, float f12, float f13, float f14, float f15, float f16, float f20, float f21, uint64_t *xo);

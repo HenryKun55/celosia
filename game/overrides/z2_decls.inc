@@ -202,7 +202,6 @@
     void kernel_sub_001D1810();
     uint32_t Sg2RemoteDmaTransStatus(uint32_t a0);
     uint32_t Sg2RemoteGetAdpStmAdr(uint32_t a0);
-    uint32_t Sg2RemoteGetPcmStmTransOffset();
     uint32_t Sg2RemoteGetSlotReleaseLv(uint32_t a0);
     uint32_t Sg2SepStatus(uint64_t a0);
     void kernel_sub_001D3428();
@@ -221,9 +220,6 @@
     uint32_t Sg2SlotGetVol(uint32_t a0);
     uint32_t Sg2SlotGetPan(uint32_t a0);
     uint32_t Sg2SlotSetOutputMode(uint32_t a0);
-    void kernel_sub_001D95C8();
-    uint32_t kernel_sub_001D95D0(uint32_t a0);
-    uint32_t kernel_sub_001D97F0(uint32_t a0);
     uint64_t vab_check_alive(uint64_t a0);
     uint64_t vab_get_info(uint32_t a0, uint32_t a1, S2434 a2);
     uint32_t vab_get_veltbl(uint32_t a0, S2435 a1);
@@ -1230,9 +1226,6 @@
     uint32_t Sg2SlotSetPoltamentParam(uint64_t a0, uint64_t a1, float f12, uint64_t *xo = nullptr);
     uint64_t get_vabid(uint64_t *xo = nullptr);
     uint32_t kernel_sub_001D9F08(S2431 a0, uint64_t a1, uint64_t *xo = nullptr);
-    void kernel_sub_001DAAB0(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
-    uint32_t kernel_sub_001DAC18(S2463 a0, S2464 a1, uint64_t a2, uint64_t *xo = nullptr);
-    RetVF IirFilter(S2512 a0, uint64_t a1, S2513 a2);
     RetVF ps2___ieee754_fmodf(float f12, float f13);
     uint64_t GAMEUTIL_inc_or_dec_for_near_to_aim_pitch(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, uint64_t *xo = nullptr);
     float GAMEUTIL_get_interp_pitch(float f12, float f13, float f14, uint64_t *xo = nullptr);
@@ -2483,7 +2476,6 @@
     uint64_t iosGetFontIDWithEUC(uint64_t v0, uint64_t a0, uint64_t sp, uint64_t  io_h4, uint64_t  io_h6, uint64_t & io_h7);
     uint64_t iosGetIopTotalMemSize(uint64_t v0, uint64_t & io_h3, uint64_t  io_h4);
     uint32_t Sg2StAdpcmIopReadAdr(uint32_t a0);
-    uint32_t Sg2StPcmIopTransOffset();
     RetVF DEBUG_get_2d_font_disp_position(uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f20, float f21, float f22, uint64_t *xo = nullptr);
     RetVF DEBUG_get_2d_font_default_height_offset(uint32_t v0);
     uint64_t DEBUG_get_cntrl_mode_name(uint64_t v0, uint64_t w64_a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5);
@@ -2708,7 +2700,6 @@
     uint64_t Sg2SlotFindSlotClass_x7(uint32_t a0, uint64_t a1, uint64_t *xo = nullptr);
     uint64_t Sg2SlotSetMute_x7(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
     uint64_t Sg2SlotSetPause_x7(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
-    RetVF IirFilter_x7(S2512 a0, uint64_t a1, S2513 a2, uint64_t *xo = nullptr);
     uint64_t GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_x7(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, uint64_t *xo = nullptr);
     float GAMEUTIL_get_interp_pitch_x7(float f12, float f13, float f14, uint64_t *xo = nullptr);
     RetVF GAMEUTIL_is_nearly_equal_zero3D_x7(S2629 a0, float f12, uint64_t *xo = nullptr);
@@ -2820,7 +2811,6 @@
     uint64_t kernel_sub_001D0DB0(uint32_t sp);
     uint64_t kernel_sub_001D18E0(uint32_t sp);
     RetVF Sg2SlotInit(uint64_t *xo = nullptr);
-    uint64_t kernel_sub_001DAB10(uint64_t a0, uint64_t a1, uint32_t sp, uint64_t & io_h2, uint64_t  io_h3, uint64_t & io_h5, uint64_t *xo = nullptr);
     uint64_t GAMEUTIL_get_motion_kind(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     RetVF GAMEUTIL_increase_yaw(uint64_t a0, float f3, float f12, float f13, uint64_t *xo = nullptr);
     uint64_t GAMEUTIL_near_to_aim_pitch_angle(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, float f3, float f12, float f13, float f14, float f15, float f16, float f20, float f21, uint64_t *xo = nullptr);

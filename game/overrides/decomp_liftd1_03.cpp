@@ -79,24 +79,6 @@ void Sg2SlotSetOutputMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::Sg2SlotSetOutputMode(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
-// kernel_sub_001D95C8 (0x1d95c8-0x1d95d0)
-void kernel_sub_001D95C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { typed::kernel_sub_001D95C8(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// kernel_sub_001D95D0 (0x1d95d0-0x1d9660)
-void kernel_sub_001D95D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::kernel_sub_001D95D0(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// kernel_sub_001D97F0 (0x1d97f0-0x1d9870)
-void kernel_sub_001D97F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::kernel_sub_001D97F0(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // get_vabid (0x1d9ec8-0x1d9f08)
 void get_vabid(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -159,30 +141,6 @@ void vab_get_lfotbl_param(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 void vab_get_semastervol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::vab_get_semastervol(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// kernel_sub_001DAAB0 (0x1daab0-0x1dab10)
-void kernel_sub_001DAAB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1DAAB0u, 0)) { kernel_sub_001DAAB0_0x1daab0(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); uint64_t a3_xo[5] = {(uint64_t)a1_bits(ctx->f[0]), Ps2GprU64(ctx, 2), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8)}; A3_IN(121); typed::kernel_sub_001DAAB0(rdram, runtime, a2_4, a2_5, a3_xo); A3_OUT(); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 2, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); Ps2SetGpr64(ctx, 7, a3_xo[3]); Ps2SetGpr64(ctx, 8, a3_xo[4]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); kernel_sub_001DAAB0_0x1daab0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// kernel_sub_001DAC18 (0x1dac18-0x1dac50)
-void kernel_sub_001DAC18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1DAC18u, 0)) { kernel_sub_001DAC18_0x1dac18(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); uint64_t a3_xo[3] = {(uint64_t)a1_bits(ctx->f[0]), (uint64_t)a1_bits(ctx->f[1]), Ps2GprU64(ctx, 6)}; A3_IN(122); const uint32_t a2_r = typed::kernel_sub_001DAC18(rdram, runtime, a2_4, a2_5, a2_6, a3_xo); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); ctx->f[1] = a1_flt((uint32_t)a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); kernel_sub_001DAC18_0x1dac18(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// IirFilter (0x1dcb48-0x1dcc88)
-void IirFilter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1DCB48u, 0)) { IirFilter_0x1dcb48(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A3_GO(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); A3_IN(124); const a1::RetVF a2_r = typed::IirFilter(rdram, runtime, a2_4, a2_5, a2_6); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    z1fb::note(runtime); IirFilter_0x1dcb48(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // fabsf (0x1dd8a0-0x1dd8c8)
@@ -3001,9 +2959,6 @@ void getValueInterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 SOTC_DECOMP_LIFT_FUNCTION(0x001D6D50u, Sg2SlotGetVol, lift_d1::Sg2SlotGetVol, Sg2SlotGetVol_0x1d6d50);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D6D70u, Sg2SlotGetPan, lift_d1::Sg2SlotGetPan, Sg2SlotGetPan_0x1d6d70);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D7458u, Sg2SlotSetOutputMode, lift_d1::Sg2SlotSetOutputMode, Sg2SlotSetOutputMode_0x1d7458);
-SOTC_DECOMP_LIFT_FUNCTION(0x001D95C8u, kernel_sub_001D95C8, lift_d1::kernel_sub_001D95C8, kernel_sub_001D95C8_0x1d95c8);
-SOTC_DECOMP_LIFT_FUNCTION(0x001D95D0u, kernel_sub_001D95D0, lift_d1::kernel_sub_001D95D0, kernel_sub_001D95D0_0x1d95d0);
-SOTC_DECOMP_LIFT_FUNCTION(0x001D97F0u, kernel_sub_001D97F0, lift_d1::kernel_sub_001D97F0, kernel_sub_001D97F0_0x1d97f0);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D9EC8u, get_vabid, lift_d1::get_vabid, get_vabid_0x1d9ec8);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D9F08u, kernel_sub_001D9F08, lift_d1::kernel_sub_001D9F08, kernel_sub_001D9F08_0x1d9f08);
 SOTC_DECOMP_LIFT_FUNCTION(0x001DA0A0u, vab_check_alive, lift_d1::vab_check_alive, vab_check_alive_0x1da0a0);
@@ -3012,9 +2967,6 @@ SOTC_DECOMP_LIFT_FUNCTION(0x001DA330u, vab_get_splitchunk, lift_d1::vab_get_spli
 SOTC_DECOMP_LIFT_FUNCTION(0x001DA348u, vab_get_veltbl, lift_d1::vab_get_veltbl, vab_get_veltbl_0x1da348);
 SOTC_DECOMP_LIFT_FUNCTION(0x001DA380u, vab_get_lfotbl_param, lift_d1::vab_get_lfotbl_param, vab_get_lfotbl_param_0x1da380);
 SOTC_DECOMP_LIFT_FUNCTION(0x001DA3F8u, vab_get_semastervol, lift_d1::vab_get_semastervol, vab_get_semastervol_0x1da3f8);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DAAB0u, kernel_sub_001DAAB0, lift_d1::kernel_sub_001DAAB0, kernel_sub_001DAAB0_0x1daab0);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DAC18u, kernel_sub_001DAC18, lift_d1::kernel_sub_001DAC18, kernel_sub_001DAC18_0x1dac18);
-SOTC_DECOMP_LIFT_FUNCTION(0x001DCB48u, IirFilter, lift_d1::IirFilter, IirFilter_0x1dcb48);
 SOTC_DECOMP_LIFT_FUNCTION(0x001DD8A0u, fabsf, lift_d1::fabsf, fabsf_0x1dd8a0);
 SOTC_DECOMP_LIFT_FUNCTION(0x001DE720u, ps2___ieee754_fmodf, lift_d1::ps2___ieee754_fmodf, ps2___ieee754_fmodf_0x1de720);
 SOTC_DECOMP_LIFT_FUNCTION(0x001E01B0u, copysignf, lift_d1::copysignf, copysignf_0x1e01b0);

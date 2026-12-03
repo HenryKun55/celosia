@@ -134,15 +134,6 @@ void kernel_sub_001D18E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
     ::kernel_sub_001D18E0_0x1d18e0(rdram, ctx, runtime);
 }
-// kernel_sub_001DAB10 (0x1dab10): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void kernel_sub_001DAB10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(ctx->pc == 0x1DAB10u, 1))
-    {
-        if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1DCB48u, lift_d1::IirFilter), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_29 = Ps2GprU32(ctx, 29); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); uint64_t a3_xo[5] = {(uint64_t)a1_bits(ctx->f[0]), (uint64_t)a1_bits(ctx->f[12]), (uint64_t)a1_bits(ctx->f[13]), (uint64_t)a1_bits(ctx->f[14]), Ps2GprU64(ctx, 6)}; A7_IN(38); const uint64_t a2_r = typed::kernel_sub_001DAB10(rdram, runtime, a2_4, a2_5, a2_29, a4_h2, a4_h3, a4_h5, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); ctx->f[12] = a1_flt((uint32_t)a3_xo[1]); ctx->f[13] = a1_flt((uint32_t)a3_xo[2]); ctx->f[14] = a1_flt((uint32_t)a3_xo[3]); Ps2SetGpr64(ctx, 6, a3_xo[4]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[5] = a4::mk128(a4_h5, Ps2GprU64(ctx, 5)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    }
-    ::kernel_sub_001DAB10_0x1dab10(rdram, ctx, runtime);
-}
 // glScalef (0x108eec8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void glScalef(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -2695,7 +2686,6 @@ namespace
         {0x1CE240u, &::all_soundmute_0x1ce240, &a7ad::all_soundmute},
         {0x1D0DB0u, &::kernel_sub_001D0DB0_0x1d0db0, &a7ad::kernel_sub_001D0DB0},
         {0x1D18E0u, &::kernel_sub_001D18E0_0x1d18e0, &a7ad::kernel_sub_001D18E0},
-        {0x1DAB10u, &::kernel_sub_001DAB10_0x1dab10, &a7ad::kernel_sub_001DAB10},
         {0x108EEC8u, &::glScalef_0x108eec8, &a7ad::glScalef},
         {0x10BA970u, &::GetAnimationClassCurrentInfoWithOutsideLimit_0x10ba970, &a7ad::GetAnimationClassCurrentInfoWithOutsideLimit},
         {0x10BAA80u, &::SetAnimationClassLastInfoDirectResource_0x10baa80, &a7ad::SetAnimationClassLastInfoDirectResource},

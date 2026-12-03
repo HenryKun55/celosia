@@ -709,7 +709,6 @@ namespace lift_d1
     LiftFn GexInitFunc;
     LiftFn GexWallInitFunc;
     LiftFn GlobalLightConsistencyWorkGrp;
-    LiftFn IirFilter;
     LiftFn InitAliasLayoutObj;
     LiftFn InitAnimationClass;
     LiftFn InitAnimationClassWithFrame;
@@ -1313,8 +1312,6 @@ namespace lift_d1
     LiftFn Sg2DspInit;
     LiftFn Sg2DspSetMasterVolume;
     LiftFn Sg2DspSetMasterVolumeMax;
-    LiftFn Sg2ExPcmInit;
-    LiftFn Sg2ExPcmOutputCtrl;
     LiftFn Sg2ModCheckSndOn;
     LiftFn Sg2ModClose;
     LiftFn Sg2ModInit;
@@ -1322,7 +1319,6 @@ namespace lift_d1
     LiftFn Sg2ModTickProc;
     LiftFn Sg2RemoteDmaTransStatus;
     LiftFn Sg2RemoteGetAdpStmAdr;
-    LiftFn Sg2RemoteGetPcmStmTransOffset;
     LiftFn Sg2RemoteGetSlotReleaseLv;
     LiftFn Sg2RemoteInit;
     LiftFn Sg2RemoteSendDmaCom;
@@ -1381,8 +1377,6 @@ namespace lift_d1
     LiftFn Sg2SlotSetVolPhase;
     LiftFn Sg2SlotVabKeyOff;
     LiftFn Sg2SlotVabKeyOffGroup;
-    LiftFn Sg2SmfpInit;
-    LiftFn Sg2SmfpVabStopSndOff;
     LiftFn Sg2StAdpcmClose;
     LiftFn Sg2StAdpcmInit;
     LiftFn Sg2StAdpcmOpen;
@@ -1390,8 +1384,6 @@ namespace lift_d1
     LiftFn Sg2StAdpcmSetPitch;
     LiftFn Sg2StAdpcmSetVolume;
     LiftFn Sg2StAdpcmStop;
-    LiftFn Sg2StPcmInit;
-    LiftFn Sg2StPcmStop;
     LiftFn Sg2VabBdOpen;
     LiftFn Sg2VabClose;
     LiftFn Sg2VabHdClose;
@@ -3724,13 +3716,7 @@ namespace lift_d1
     LiftFn kernel_sub_001D3430;
     LiftFn kernel_sub_001D34E0;
     LiftFn kernel_sub_001D3A48;
-    LiftFn kernel_sub_001D95C8;
-    LiftFn kernel_sub_001D95D0;
-    LiftFn kernel_sub_001D97F0;
     LiftFn kernel_sub_001D9F08;
-    LiftFn kernel_sub_001DAAB0;
-    LiftFn kernel_sub_001DAC18;
-    LiftFn kernel_sub_001DB440;
     LiftFn kickEffect;
     LiftFn kickLWS;
     LiftFn kickParticle;

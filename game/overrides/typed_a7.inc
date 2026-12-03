@@ -151,15 +151,6 @@ inline uint64_t Sg2SlotSetPause_x7(uint8_t *, [[maybe_unused]] PS2Runtime *rt, u
     return z2::Sg2SlotSetPause_x7(a0, a1, xo);
 }
 
-// IirFilter_x7 (0x1dcb48): typed by tools/typed_lift2.py (round A6; loop frame leaf, extra outputs xo[0]=f12 xo[1]=f13 xo[2]=f14; VU0 in -, out -, frame 16 bytes, 8 slot accesses) // z3: the body is z2::IirFilter_x7 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline a1::RetVF IirFilter_x7(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::IirFilter_x7(rt, a0, a1, a2, xo);
-    const z2::RetVF r = z2::IirFilter_x7(z2::S2512{a0}, a1, z2::S2513{a2}, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_x7 (0x107da28): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=f3 xo[1]=f14; VU0 in -, out -) // z3: the body is z2::GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_x7 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
 inline uint64_t GAMEUTIL_inc_or_dec_for_near_to_aim_pitch_x7(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, uint64_t *xo = nullptr)
 {
@@ -1986,53 +1977,6 @@ inline a1::RetVF Sg2SlotInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
         return z3x::Sg2SlotInit(rt, xo);
     const z2::RetVF r = z2::Sg2SlotInit(xo);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// Sg2SmfpInit (0x1d9178): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0; VU0 in h4, out h2, frame 32 bytes, 0 slot accesses)
-inline uint64_t Sg2SmfpInit(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h4, uint64_t *xo = nullptr)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a0 = 0;
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint32_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (s0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 4294963328))));
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 7))));
-L_1d9198:;
-    (a0 = (uint64_t)((uint64_t)a1_sx64(s0) + (uint64_t)0ULL));
-    a1 = 0xFFFFFFFFu;
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 128))));
-    { (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 4294967295)))); A3_CHARGE(); v0 = a6x::memset(ram, rt, a0, a1, (uint32_t)a2, h2, h4); }
-    A1_W32(s0, 0u);
-    { const bool c = (int32_t)s1 >= 0; s0 = s0 + 0x80u; if (c) { A3_BACK(); goto L_1d9198; } }
-    a1 = 0x1E0000u;
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    v1 = 0x290000u;
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)41 << 16))));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, 4294938248))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    A1_W32B((uint32_t)a3, -2940, (uint32_t)v0);
-    A1_W32B(v1, 1184, 0u);
-    { A1_W32B((uint32_t)a2, -2936, 0u); A3_CHARGE(); uint64_t a7c[3] = {0u, 0u, 0u}; v0 = Sg2CtrlEntryTickProcById_x7(ram, rt, a0, a1, a7c); a2 = a7c[0]; a3 = a7c[1]; t0 = a7c[2]; }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { if (xo) { xo[0] = a2; xo[1] = a3; xo[2] = t0; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
-}
-
-// kernel_sub_001DAB10 (0x1dab10): typed by tools/typed_lift2.py (round A6; loop guest frame calls, extra outputs xo[0]=f0 xo[1]=f12 xo[2]=f13 xo[3]=f14 xo[4]=a2; VU0 in h3, out h2 h5) // z3: the body is z2::kernel_sub_001DAB10 (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)
-inline uint64_t kernel_sub_001DAB10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, uint64_t &io_h2, uint64_t io_h3, uint64_t &io_h5, uint64_t *xo = nullptr)
-{
-    if (PS2_EXPECT(g_z3Mode != 0, 0))
-        return z3x::kernel_sub_001DAB10(rt, a0, a1, sp, io_h2, io_h3, io_h5, xo);
-    return z2::kernel_sub_001DAB10(a0, a1, sp, io_h2, io_h3, io_h5, xo);
 }
 
 // GAMEUTIL_get_motion_kind (0x107ffb8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1; VU0 in h5, out h2, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GAMEUTIL_get_motion_kind (tools/z3b_rewrite.py; z3x:: with SOTC_Z3B=0 / SOTC_Z3B_CHECK=1)

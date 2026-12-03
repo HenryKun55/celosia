@@ -852,12 +852,6 @@ void Sg2RemoteGetAdpStmAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::Sg2RemoteGetAdpStmAdr(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
-// Sg2RemoteGetPcmStmTransOffset (0x1d2188-0x1d2198)
-void Sg2RemoteGetPcmStmTransOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_r = typed::Sg2RemoteGetPcmStmTransOffset(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // Sg2RemoteGetSlotReleaseLv (0x1d2198-0x1d21b0)
 void Sg2RemoteGetSlotReleaseLv(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -1519,7 +1513,6 @@ SOTC_DECOMP_LIFT_FUNCTION(0x001D1698u, kernel_sub_001D1698, lift_d1::kernel_sub_
 SOTC_DECOMP_LIFT_FUNCTION(0x001D1810u, kernel_sub_001D1810, lift_d1::kernel_sub_001D1810, kernel_sub_001D1810_0x1d1810);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D2150u, Sg2RemoteDmaTransStatus, lift_d1::Sg2RemoteDmaTransStatus, Sg2RemoteDmaTransStatus_0x1d2150);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D2170u, Sg2RemoteGetAdpStmAdr, lift_d1::Sg2RemoteGetAdpStmAdr, Sg2RemoteGetAdpStmAdr_0x1d2170);
-SOTC_DECOMP_LIFT_FUNCTION(0x001D2188u, Sg2RemoteGetPcmStmTransOffset, lift_d1::Sg2RemoteGetPcmStmTransOffset, Sg2RemoteGetPcmStmTransOffset_0x1d2188);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D2198u, Sg2RemoteGetSlotReleaseLv, lift_d1::Sg2RemoteGetSlotReleaseLv, Sg2RemoteGetSlotReleaseLv_0x1d2198);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D2B98u, Sg2SepStatus, lift_d1::Sg2SepStatus, Sg2SepStatus_0x1d2b98);
 SOTC_DECOMP_LIFT_FUNCTION(0x001D3428u, kernel_sub_001D3428, lift_d1::kernel_sub_001D3428, kernel_sub_001D3428_0x1d3428);
