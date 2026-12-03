@@ -44,7 +44,7 @@ not an observation, but it accounts for each thing in them (section 2), and the 
 | | sessions | frozen |
 |---|---|---|
 | without the DT1 worker (the logs of 2026-11-24 to 11-27, 180 to 625 s each) | 15 | none known |
-| with it running (zm3, H1, S2, K4W) | 4 | 3 |
+| with it running (zm3, H1, S2, K4W, K4W again) | 5 | 4 |
 | S1: ended at frame 321, before the first 3D scene starts that worker | 1 | not this |
 
 **Why in the first moments of a 3D scene:** the records need memory only then (new models' plans; each of the 512 slots of the job ring
@@ -56,7 +56,7 @@ instructions, without priorities or affinities: the render thread always gets an
 
 (console-logs: run-20261202-k4w, run-20261202-s2-hang, run-20261201-zm3 against run-20261202-h1 and the November runs)
 
-- **There are three freezes, not two.** run-20261201-zm3 (the build before H1) ends exactly as S2 does: in the seventh frame of the
+- **There are four freezes.** (The fourth, run-20261202-k4w-hang2, is below.) run-20261201-zm3 (the build before H1) ends exactly as S2 does: in the seventh frame of the
   world's first pictures, "picture held", 1 014 draws, ~t = 48 s. It was taken for the "Loading data" hang that H1 fixed in Vita3K
   (docs/decomp_h1.md). It was not that one: the card was read and the world was running. H1's fix is right for its own hang and has
   nothing to do with this freeze; neither have S1, S2, K4 and W2.
@@ -69,7 +69,12 @@ instructions, without priorities or affinities: the render thread always gets an
   models are built); the render thread was uploading 50-78 ms a frame with the GL lock held. Its stop silences main as well: after 3 s
   without a picture main draws the window itself and waits for the GL lock, before the next 5 s `[stats]` line.
 - **The game thread alone stopping is excluded** (S2): main would have gone on drawing and printing.
-- Not the cause of these three: the memory card (read), running out of heap (85-92 MB of 160-176 used), GPU memory (36-50 MB free), the
+- **K4W's second freeze (run-20261202-k4w-hang2):** the same scene, not the first boot of the new shaders. The last lines are frame 453
+  (a 206 ms frame, the first 3D pictures) and a disc line; nothing more. Main's `[stats]` at 15 s is whole, the one at 20 s never began
+  (its first step builds a string, i.e. a heap allocation; the GL lock would silence it too: this log alone does not tell them apart).
+  The DT1 worker's `worker priority 140` line is there, glued behind a half-written line of main (a search for lines that begin with
+  `[dt1]` misses it): the worker was running as usual. It fits the model (first frames of a 3D scene) and proves nothing more.
+- Not the cause of these four: the memory card (read), running out of heap (85-92 MB of 160-176 used), GPU memory (36-50 MB free), the
   sound, the new core 3 placement (zm3 and S2 had none), CapUnlocker (installed after two of the three).
 - Not excluded by the logs alone: a ux0: write that never returns (every thread writes there). It does not explain why no session
   froze without the DT1 worker. The watchdog tells the two apart.
@@ -106,9 +111,10 @@ one (90 s while no frame has come yet; looks are counted, so a suspended console
    its **owner**), every light mutex that is taken (the heap's is `malloc mutex`), and the log lines not written yet.
 2. **ux0:data/celosia/hang.txt**: the same text, by a second thread, so that a dead ux0: stops only that one; ur0's report then says
    `[ux0] DOES NOT ANSWER`.
-3. After the first and the third report a third thread adds every thread's registers and the return addresses on its stack
+3. After the third report (30 s: not before, reading them can stop a game that would have gone on) a third thread adds every thread's registers and the return addresses on its stack
    (sceKernelSuspendThreadForVM / GetThreadContextForVM / ResumeThreadForVM, last and apart: these calls were never used on the console).
-4. A few lines over the shown picture (written straight into the shown buffer): report numbers, storage answers, where the game and
+4. One report a session, with the game still running, when a storage call has not returned for 10 s.
+5. A few lines over the shown picture (Vita3K does not show them: not tested) (written straight into the shown buffer): report numbers, storage answers, where the game and
    the render thread are, and DONE after the third. If no storage answers, a photo of the screen still has the main facts.
 
 A game that moves again gets a line with how long it stood. Cost: two relaxed stores at ~25 places a frame, one slot around each of
@@ -124,3 +130,27 @@ and `sceGxmFinish` / `sceGxmDisplayQueueAddEntry` in flight = the GPU. A thread 
 game, render and main threads included; S1 measured 64-81 ms hitches from it). Without it (the default since round 34) all of it goes
 through the ring and one writer thread. The package's `env.txt` leaves it out; `env-diag.txt` has the old setting, for a repeat of the
 frozen runs' conditions.
+
+## 6. Checks
+
+Vita3K cannot reproduce this freeze (its cores have no priorities and no affinities), so every boot below shows only that the round
+breaks nothing. Only the console can show that the freeze is gone.
+
+Build p5 (the fix, the hazards and the watchdog): 0 errors, 0 sp-based NEON alignment accesses, room 0001e000, no overlap;
+dt1::waitDone calls sceKernelDelayThread; 31 import libraries as k4w; 9 new functions, all in the 3.60 list.
+
+Watchdog, `SOTC_HW1_TEST`, eight of eight on p5:
+
+| test | stopped | what the report said |
+|---|---|---|
+| game | game thread sleeps | game: its mark; 3 reports on both storages |
+| spin | game thread runs for good | the registers' pc is the spinning function |
+| render | render thread sleeps with the GL lock | GL lock owner render, game and main wait for it |
+| celo | vitaGL's bookkeeping lock held | lock TAKEN, owner render |
+| ux0 | every ux0: call | three reports on ur0:, "ux0 DOES NOT ANSWER", nothing on ux0: |
+| log / io | one log write / one disc read (the game goes on) | the one report of the stuck call, with its thread and age |
+| short | game thread sleeps 9 s | one report, then "the game moves again" |
+
+What the tests found and changed: the report was empty in Vita3K (sceClibVsnprintf answers 0: own formatter now); a stuck storage call with the game
+running was not reported (now it is); the registers read at 6 s kept the game from coming back (now only at 30 s).
+Not testable in Vita3K: the text over the picture (it shows the GPU's picture) and the thread state / wait / CPU columns (stubs there).
