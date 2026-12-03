@@ -1,7 +1,8 @@
 # Round WV1: the world's shapes ready before they are seen
 
 Base d6f9f3b (branch m2). State: steps 1 and 2 done; shapes built at load (layers 1-3 and the other unskinned models) written and
-run on two routes; ride, lake, Load Game starts, textures and the grand total still open.
+run; textures the same way (p8); p9 is the current build. Open: lake, texture check on the ride, ten Load Game starts, Load Game
+repeated in one session, the rebase onto m3.
 
 ## 1. The freeze, reproduced
 
@@ -112,3 +113,31 @@ log whether list draws ran and whether any piece was missing; they cannot see a 
 
 The holds left are textures (28 at the shrine, 14 on the plain). The base plain run ran on a busier machine (299 frames over 120 ms
 against 12): no speed claim. Open: 4 waits for a model not built yet after the test's teleport, the longest 97 ms.
+
+## 6. Textures (p8) and the rest of the old path (p9)
+
+Check build c4 (compiled out, since removed), shrine: 661 textures arrived, 423 drawn, 369 of them first drawn 60 frames or more
+after they arrived; 13 293 comparisons of image and color table, 0 changed; 0 without a number. The ride's check is still to run.
+Textures now have a number too (header word +0x20), are unpacked on the build thread when their file arrives, and are kept until
+their file leaves. The content hash and samples of textures, the land part of the freeze rule and 14 dead switches are deleted.
+modelInitialize is remade in C++ (world_shapes_guest.cpp). Grand total: base 2 586 222; 2 586 087 at p8 (p9 not counted yet).
+
+| Vita3K, not the console | base | p9 (shrine: p8) |
+|---|---:|---:|
+| shrine, first turn: pictures held / draws left out | 42 / 3 924 | 0 / 0 |
+| plain, first turn: pictures held / draws left out | 23 / 2 095 | 0 / 0 |
+| shrine: highest GPU memory used | 93.5 MB | 69.7 MB |
+| shrine: free main memory | 62.8 MB | 92.0 MB |
+
+p9 has no land freeze rule, so its "0 held" alone proves nothing; "0 draws left out" does. p8 still had the rule and held 0.
+
+Ride (p9, 11 821 frames): 642 models built, 79 waits for a model not built yet in 45 frames, longest 24 ms (p4: 96, 155 ms;
+p5: 116, 48 ms; different paths each time). Land is often drawn 1-3 frames after its file arrives (143 models part way through
+the ride), so condition 3 (no wait while riding) is NOT met. The wait is on a helper thread; what it costs a picture is not measured.
+Arrival also copies the packets on the thread that loads: 11.8 ms at worst (a large model). Models in / out 620 / 483 late in the
+ride, 107-137 live, shapes 5.3-7.6 MB: flat. Textures 18-20 MB, peak 24.2 (first levels only). 0 missing, 0 Unhandled.
+
+Not explained: one frame of 1 043 ms on the ride (copies, builds and waits 0 in it; machine load 22; the base ride had 213 frames
+over 120 ms against 232); one 81 ms frame of copying in p5; a pale slanted shape at the left edge of one ride picture.
+Faults of mine in the round: twice a run of mine was without its emulator slot (I stopped the script that held it).
+Known loss: the scene recorder, started after a load, has no shapes to record (their points are not kept in main memory).
