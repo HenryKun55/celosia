@@ -1128,12 +1128,9 @@ namespace z1fb
 {
     extern uint32_t g_calls[2];
     void noteSlow(uint32_t n, int lane);
-    void census(const PS2Runtime *runtime);
     __attribute__((always_inline)) inline void note(const PS2Runtime *runtime)
     {
         const int lane = ps2_worker::isShell(runtime) ? 1 : 0;
-        if (lane == 0)
-            census(runtime);
         const uint32_t n = ++g_calls[lane]; // (one writer a lane: the worker thread, or the thread holding the scheduler's baton)
         if (__builtin_expect((n & (n - 1u)) == 0u, 0))
             noteSlow(n, lane);

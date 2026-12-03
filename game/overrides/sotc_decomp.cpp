@@ -1,6 +1,5 @@
 // The decompiled functions' registry (see sotc_decomp.h).
 #include "sotc_decomp.h"
-#include "runtime/ee_scheduler.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -806,23 +805,6 @@ namespace sotc_decomp
 namespace z1fb
 {
     uint32_t g_calls[2] = {0u, 0u};
-    // (census) the functions whose adapters declined, by address
-    uint32_t g_at[4096], g_n[4096];
-    void census(const PS2Runtime *runtime)
-    {
-        const R5900Context *const ctx = runtime->eeScheduler().profileContext();
-        const uint32_t pc = ctx ? ctx->pc : 0u;
-        if (pc == 0u)
-            return;
-        for (uint32_t i = (pc >> 2) & 4095u, k = 0; k < 64u; ++k, i = (i + 1u) & 4095u)
-            if (g_at[i] == pc || g_at[i] == 0u)
-            {
-                g_at[i] = pc;
-                if (++g_n[i] == 1u || g_n[i] == 1000u)
-                    std::fprintf(stderr, "[z1fbat] %08x %u frame %llu\n", (unsigned)pc, (unsigned)g_n[i], (unsigned long long)sotc_decomp::g_gameFrame);
-                return;
-            }
-    }
     void noteSlow(uint32_t n, int lane)
     {
         std::fprintf(stderr, "[z1fb] %u whole-call fallbacks to generated bodies on the %s\n", (unsigned)n, lane ? "worker shell" : "game threads");
