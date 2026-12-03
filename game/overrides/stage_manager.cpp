@@ -41,8 +41,8 @@ namespace stage_manager
 
     constexpr uint32_t kManager = 0x014663A8u, kCells = 0x014663ACu, kRunning = 0x014663B0u, kVariation = 0x014663B4u, kAllExist = 0x014663B8u,
                        kMarkedCount = 0x014663C0u, kMarked = 0x011E4018u, kWanted = 0x011E3F48u, kScripts = 0x011E4010u, kCameraPlace = 0x01465990u,
-                       kPlayer = 0x01465900u, kObjects = 0x0021B900u, kNoObject = 0x001E0ED4u, kStageTable = 0x001B7B60u, kChangeVariation = 0x01366AE0u,
-                       kSetPos = 0x013522A0u;
+                       kPlayer = 0x01465900u, kObjects = 0x0021B900u, kChangeVariation = 0x01366AE0u, kSetPos = 0x013522A0u;
+    uint32_t g_noObject = 0, g_stageTable = 0; // two of the kernel module's addresses: the game's linker patches them into the code
     constexpr int kSubBytes = 60, kCellBytes = 156, kVariations = 37;
 
     struct Field
@@ -74,7 +74,7 @@ namespace stage_manager
     uint32_t handleObject(uint32_t at)
     {
         const uint32_t back = word(at) & 0x3FFFFu, o = back ? word(at - back) : 0u;
-        return o && o < 0x2000000u && o != word(kNoObject) ? o : 0u;
+        return o && o < 0x2000000u && o != word(g_noObject) ? o : 0u;
     }
     uint32_t handleRow(uint32_t at)
     {
@@ -94,7 +94,7 @@ namespace stage_manager
         const uint32_t piece = rec ? handleRow(rec) : 0u;
         if (!piece)
             return -1;
-        const uint32_t base = word(kNoObject) != kStageTable ? word(kStageTable + 0x10u) : 0u;
+        const uint32_t base = word(g_noObject) != g_stageTable ? word(g_stageTable + 0x10u) : 0u;
         return static_cast<int>(piece - base) / 20;
     }
     // The code of the subcell (x, z) (clamped to the field), or < 0: no piece there in this variation (0x1361E88).
@@ -296,6 +296,8 @@ namespace stage_manager
     void wantedSubcells(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t out, uint32_t old)
     {
         g_mem = rdram;
+        g_noObject = sotc_decomp::relocated(rdram, 0x0135FF70u, 0x0135FF98u);   // the lui / lw of getstagenumber (0x135FF08)
+        g_stageTable = sotc_decomp::relocated(rdram, 0x01360020u, 0x0136002Cu); // its lui / addiu
         const Field f = field();
         const Window w = wantedWindow(rdram, ctx, runtime, f, old);
         const uint32_t variation = word(kVariation);

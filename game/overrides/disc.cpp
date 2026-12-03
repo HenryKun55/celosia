@@ -24,7 +24,11 @@
 #include <string>
 #include <thread>
 #include <vector>
-#if !defined(__vita__)
+#if defined(__vita__)
+#include <psp2/io/fcntl.h>
+#include <psp2/io/stat.h>
+#include <psp2/kernel/threadmgr.h>
+#else
 #include <fstream>
 #endif
 

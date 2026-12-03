@@ -1012,7 +1012,7 @@ namespace sotc_replay
                         return 0xFFFFFFFFu;
                     const uint32_t entry = grid + (uint32_t)(gz / subz * nx + gx / sub) * 156u + 8u, hw = rd(entry), off = hw & 0x3FFFFu;
                     const uint32_t obj = off ? rd(entry - off) : 0u;
-                    if (!obj || obj >= 0x2000000u || obj == rd(0x001E0ED4u))
+                    if (!obj || obj >= 0x2000000u || obj == rd(sotc_decomp::relocated(rdram, 0x0135FF70u, 0x0135FF98u)))
                         return 0xFFFFFFFEu;
                     const uint32_t rec = rd(obj + 0x10u) + ((hw >> 18) & 0xFFFu) * rd(rd(obj + 8u) + 0xCu) + (uint32_t)(gz % subz * sub + gx % sub) * 60u;
                     if (code)
