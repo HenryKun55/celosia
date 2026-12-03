@@ -604,6 +604,17 @@ namespace ps2_stubs
                     if (ok && toIop && aheadEnabled())
                         aheadQueue(key, offset + bytes, bytes);
                     {
+                        // Round LD1 (debug): SOTC_LD1_CDDELAY=<ms>[:<from frame>]: every read takes that much longer.
+                        static const std::pair<int, uint64_t> delay = []
+                        {
+                            const char *e = ps2_diag::env("SOTC_LD1_CDDELAY");
+                            const char *c = e ? std::strchr(e, ':') : nullptr;
+                            return std::pair<int, uint64_t>{e ? std::atoi(e) : 0, c ? std::strtoull(c + 1, nullptr, 10) : 0u};
+                        }();
+                        if (delay.first > 0 && ps2_stats::vif1Chains.load(std::memory_order_relaxed) >= delay.second)
+                            std::this_thread::sleep_for(std::chrono::milliseconds(delay.first));
+                    }
+                    {
                         // SOTC_CD_AHEAD100_LOG=1 (measuring): each EE read's file, place, size and outcome.
                         static const bool readLog = ps2_diag::env("SOTC_CD_AHEAD100_LOG") && std::atoi(ps2_diag::env("SOTC_CD_AHEAD100_LOG")) != 0;
                         if (readLog && !toIop)
