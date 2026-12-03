@@ -123,3 +123,45 @@ It is above 1 660 000 because both sides deleted some of the same code. If the t
 - minus 2 527: the stubs m2 added, which cost nothing under co1.
 
 Nothing is left of that overlap to delete. The total is a count of old-style code in the source; it is not a speed number.
+
+## 6. Checks (Vita3K, 222 MHz setting, muted, own tree; not the console)
+
+**The build.** m3a lost 5 files: macOS refused some files for a few minutes ("Operation not permitted"; another round's build had 1 083 of these in
+the same period). Nothing else failed. m3b built the missing files. Gates of m3b: 0 errors, 0 sp-based NEON accesses (of 1 952),
+room 0001e000, no overlap. Text 42.6 MB (co1's p5: 44.8), VPK 27.6 MB (28.9).
+
+**Routes** (SOTC_POS_LOG=30). In all six: 0 Unhandled, 0 left-out body reached, 0 calls crossed, 0 hang reports, 0 stalls over 1 s, 0 black pictures (of 92).
+
+| run | frames | Agro moved | camera | host load, mean / highest | worst frame |
+|---|---:|---|---|---|---:|
+| shrine 300 s | 5 298 | 240 m (no input here) | fixed, as m2 | 15 / 20 | 574 ms |
+| ride7 600 s, 1 | 11 969 | **stood still from frame 2 730** | | 13 / 17 | 413 ms |
+| ride7 600 s, 2 | 12 138 | 2 868 m, mounted at 5 118 | moves | 15 / 21 | 415 ms |
+| ride7 600 s, 3 | 11 728 | 3 774 m, mounted at 4 995 | moves | 13 / 19 | 426 ms |
+| lake6 420 s, 1 | 8 709 | 1 131 m | moves | 16 / 24 | 535 ms |
+| lake6 420 s, 2 | 7 804 | 1 151 m | moves | 15 / 23 | 581 ms |
+| m2: shrine / ride7 / lake6 | 6 219 / 11 935 / 7 965 | 1 020 / 2 470 / 1 145 m | | 14 / 12 / 17 (mean) | 417 / 415 / 585 ms |
+
+- **Ride 1 is LD1's known freeze**: Agro stopped at x = -149.02, just past the edge at -150 where LD1 found that nobody asks for the ground. m2 alone has it
+  too (rq_ride7, still for 8 670 frames). Not fixed here.
+- Judged by Agro, the camera and the pictures. The `player` value is measured from whatever carries Wander, so it says nothing on the ride or in the water.
+- Lake: the camera rests from frame 2 160 to 2 580 in run 1. In m2 it rests at the same spot (it drifts less than one unit): the test holds Wander there.
+- Shrine: more frames over 100 ms than m2 (384 against 138), in bursts, the largest while the host load rose to 20. The typical frame is the same (50.1 and 50.6 ms).
+  The busy machine is the likely cause, not proven. No timing was measured alone on the machine in this round.
+- Pictures looked at beside m2's: shrine 4 times, rides 5 times each, lakes 5 times each: Wander, Mono, Agro, shadows, ground, splashes and rings look as in m2.
+
+**The two odd boots of the old check** (it asked only for one more frame in the last 15 s):
+
+| boot | frames in the last 15 s | what it was |
+|---|---:|---|
+| m2a_4 | 15 | host load 41 to 69. Five frames of 1 to 7 s (render and jobs slow at once), then normal: it reached frame 3 386 at 20 fps |
+| co1 p8a_9 | 4 | host load 57 to 68. Frames of 0.1 to 0.4 s and more; still moving at frame 1 832 when the run ended |
+
+Neither had an error, a hang report or a guest wait that stayed. Both count as "not shown", not as OK.
+
+**Load Game boots, build m3b.** A boot counts with at least 100 frames in the last 15 s (45 to 60 s after the load starts) and host load below 40.
+**Only 4 of the 20 were run**; 4 of 4 count: 281, 386, 215, 304 frames, highest host load 7 to 11, 0 errors, 0 stalls over 1 s. The other 16
+were still waiting for a Vita3K slot when the round ended.
+
+**Not done:** 16 boots (`bl2.sh`), the watchdog tests of the new stack part (`hangtest.sh`, kinds game and spin: `chain2.sh`), a timing run alone on the
+machine, any run on the console. The watchdog's new part is compiled and has never made a report.
