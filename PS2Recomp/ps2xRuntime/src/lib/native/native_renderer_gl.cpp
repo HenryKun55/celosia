@@ -2109,6 +2109,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         std::vector<int> shapeSlots;           // slots free
         std::vector<native_renderer::ShapePackage> shapesNew; // handed over with the frame
         std::vector<uint64_t> shapesGone;                     // pieces whose model left
+        std::vector<uint64_t> texturesGone;                   // textures whose file left
         uint64_t shapeBytes = 0;
         GLuint shapeJoin[3] = {};
         uint8_t *shapeJoinMap[3] = {};
@@ -4753,6 +4754,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             meshes.erase(id);
         }
         shapesGone.clear();
+        for (const uint64_t key : texturesGone)
+            if (Texture *t = textures.find(key))
+            {
+                if (t->name)
+                    deadTextures.push_back(t->name);
+                if (t->swz)
+                    deadTextures.push_back(t->swz);
+                forget(*t);
+                textures.erase(key);
+            }
+        texturesGone.clear();
     }
     void Renderer::shapesFrame()
     {
@@ -8537,7 +8549,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
         // Round WV1: handed to the render thread with the frame (endFrame's hand-over); known from now on.
         std::vector<native_renderer::ShapePackage> m_shapesNew;
-        std::vector<uint64_t> m_shapesGone;
+        std::vector<uint64_t> m_shapesGone, m_texturesGone;
+        void dropTextures(const std::vector<uint64_t> &keys) override
+        {
+            for (const uint64_t key : keys)
+                m_knownTextures.erase(key);
+            m_texturesGone.insert(m_texturesGone.end(), keys.begin(), keys.end());
+        }
         void shapesHandOver() // (the render thread waits)
         {
             for (native_renderer::ShapePackage &k : m_shapesNew)
@@ -8545,6 +8563,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             r->shapesGone.insert(r->shapesGone.end(), m_shapesGone.begin(), m_shapesGone.end());
             m_shapesNew.clear();
             m_shapesGone.clear();
+            r->texturesGone.insert(r->texturesGone.end(), m_texturesGone.begin(), m_texturesGone.end());
+            m_texturesGone.clear();
         }
         void uploadShapes(native_renderer::ShapePackage &&package) override
         {
@@ -9278,7 +9298,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     buildKeep(false);
                     r->textures.forEach([&](uint64_t id, const Texture &t)
                     {
-                        if (t.used < oldest && t.inHeap && !m_keepTextures.count(id))
+                        if (t.used < oldest && t.inHeap && !(id & native_renderer::kKeptTexture) && !m_keepTextures.count(id))
                             m_candidates.push_back({t.used, id, t.bytes, true});
                     });
                 }
@@ -9304,7 +9324,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             });
             r->textures.forEach([&](uint64_t id, const Texture &t)
             {
-                if (t.used < oldest && !m_keepTextures.count(id))
+                if (t.used < oldest && !(id & native_renderer::kKeptTexture) && !m_keepTextures.count(id))
                     m_candidates.push_back({t.used, id, t.bytes, true});
             });
             }

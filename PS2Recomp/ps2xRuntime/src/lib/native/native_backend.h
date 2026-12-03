@@ -31,6 +31,7 @@ namespace native_renderer::detail
             }
         }
         virtual void dropShapes(const std::vector<uint64_t> &) {}
+        virtual void dropTextures(const std::vector<uint64_t> &) {}
         // native_renderer::frameMesh: by default a scratch buffer handed to
         // uploadMesh at the commit (the GL backend writes into its frame arena).
         virtual Vertex *frameMesh(uint32_t count)

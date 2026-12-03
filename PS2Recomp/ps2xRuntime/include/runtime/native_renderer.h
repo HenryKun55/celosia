@@ -215,6 +215,9 @@ namespace native_renderer
     void uploadShapes(ShapePackage &&package);
     // The pieces are gone with their model (their ids are never used again).
     void dropShapes(const std::vector<uint64_t> &ids);
+    // Textures whose key has this bit are kept until dropTextures (their files own them): no age, budget or pressure.
+    constexpr uint64_t kKeptTexture = 1ull << 60;
+    void dropTextures(const std::vector<uint64_t> &keys);
 
     // Work off the game thread (tuning().asyncBuilds, Debug "Builds on a
     // worker"): `work` runs on a worker thread (it holds copies of what it

@@ -1196,6 +1196,7 @@ namespace
             b->uploadShapes(std::move(p));
         }
         void dropShapes(const std::vector<uint64_t> &ids) override { a->dropShapes(ids), b->dropShapes(ids); }
+        void dropTextures(const std::vector<uint64_t> &keys) override { a->dropTextures(keys), b->dropTextures(keys); }
         void draw(uint64_t m, const float c[16], const native_renderer::DrawState &s) override { a->draw(m, c, s), b->draw(m, c, s); }
         void setFog(const native_renderer::Fog &f) override { a->setFog(f), b->setFog(f); }
         void setBloom(const native_renderer::Bloom &x) override { a->setBloom(x), b->setBloom(x); }
@@ -2604,6 +2605,11 @@ namespace native_renderer
     {
         if (backend())
             g_backend->dropShapes(ids);
+    }
+    void dropTextures(const std::vector<uint64_t> &keys)
+    {
+        if (backend())
+            g_backend->dropTextures(keys);
     }
     Vertex *frameMesh(uint32_t count)
     {
