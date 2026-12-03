@@ -1504,7 +1504,7 @@ namespace
     bool reserveRelease()
     {
         while (__atomic_exchange_n(&g_reserveLock, 1, __ATOMIC_ACQUIRE))
-            ;
+            sceKernelDelayThread(50); // (round HW1: a busy loop here could keep the holder off its core for good)
         void *r = g_reserve;
         g_reserve = nullptr;
         __atomic_store_n(&g_reserveLock, 0, __ATOMIC_RELEASE);

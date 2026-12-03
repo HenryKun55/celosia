@@ -1446,6 +1446,7 @@ index 8abf57b..b4a63aa 100644
  
  #endif
 diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
+index 61803f3..508579b 100644
 --- a/source/utils/gxm_utils.c
 +++ b/source/utils/gxm_utils.c
 @@ -1,3 +1,4 @@
@@ -1476,7 +1477,7 @@ diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
  
  void *vgl_def_frag_buf = NULL;
  void *vgl_def_vert_buf = NULL;
-@@ -224,8 +239,98 @@
+@@ -224,8 +239,98 @@ void vglSetupUniformCircularPool() {
  	}
  }
  
@@ -1575,7 +1576,7 @@ diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
  	if (unif_idx + size >= UNIFORM_CIRCULAR_POOL_SIZE) {
  #ifndef SKIP_ERROR_HANDLING
  		static uint32_t last_frame_swap = 0;
-@@ -236,9 +341,18 @@
+@@ -236,9 +341,18 @@ void *vglReserveUniformCircularPoolBuffer(uint32_t size) {
  #endif
  		r = unif_pool;
  		unif_idx = size;
@@ -1594,7 +1595,7 @@ diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
  	}
  	return r;
  }
-@@ -255,6 +369,17 @@
+@@ -255,6 +369,17 @@ void *vglReserveUniformCircularPoolBuffer(uint32_t size) {
  		dst += align_size; \
  	}
  
@@ -1612,7 +1613,7 @@ diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
  void vglSetUniformData(uint8_t *uniformBuffer, const SceGxmParameterType t, const int offset, const uint32_t count, const uint32_t componentCount, const void *sourceData, const SceGxmParameterType input_type) {
  	if (offset != 0) {
  		switch (t) {
-@@ -286,29 +411,29 @@
+@@ -286,29 +411,29 @@ void vglSetUniformData(uint8_t *uniformBuffer, const SceGxmParameterType t, cons
  			case SCE_GXM_PARAMETER_TYPE_F32:
  			case SCE_GXM_PARAMETER_TYPE_U32:
  			case SCE_GXM_PARAMETER_TYPE_S32:
@@ -1647,7 +1648,7 @@ diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
  						src += componentCount;
  						uniformBuffer += align_size;
  					}
-@@ -316,11 +441,11 @@
+@@ -316,11 +441,11 @@ void vglSetUniformData(uint8_t *uniformBuffer, const SceGxmParameterType t, cons
  				break;
  			case SCE_GXM_PARAMETER_TYPE_F16:
  				if (componentCount == 4) {
@@ -1661,7 +1662,7 @@ diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
  						src += componentCount;
  						uniformBuffer += 8;
  					}
-@@ -328,17 +453,17 @@
+@@ -328,17 +453,17 @@ void vglSetUniformData(uint8_t *uniformBuffer, const SceGxmParameterType t, cons
  				break;
  			case SCE_GXM_PARAMETER_TYPE_U32:
  			case SCE_GXM_PARAMETER_TYPE_S32:
@@ -1682,7 +1683,7 @@ diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
  						src += componentCount;
  						uniformBuffer += align_size;
  					}
-@@ -347,12 +472,12 @@
+@@ -347,12 +472,12 @@ void vglSetUniformData(uint8_t *uniformBuffer, const SceGxmParameterType t, cons
  			case SCE_GXM_PARAMETER_TYPE_U8:
  			case SCE_GXM_PARAMETER_TYPE_S8:
  				if (componentCount == 4) {
@@ -1698,7 +1699,7 @@ diff --git a/source/utils/gxm_utils.c b/source/utils/gxm_utils.c
  						uniformBuffer += 4;
  					}
 diff --git a/source/utils/mem_utils.c b/source/utils/mem_utils.c
-index 4b791b7..d8be23f 100644
+index 4b791b7..1f19b27 100644
 --- a/source/utils/mem_utils.c
 +++ b/source/utils/mem_utils.c
 @@ -23,6 +23,13 @@
@@ -1760,7 +1761,7 @@ index 4b791b7..d8be23f 100644
  	if (!ptr) {
  #ifdef HAVE_WRAPPED_ALLOCATORS
  		return __real_malloc(size);
-@@ -803,3 +810,224 @@ void *vgl_realloc(void *ptr, size_t size) {
+@@ -803,3 +810,272 @@ void *vgl_realloc(void *ptr, size_t size) {
  	return heap_realloc(type, ptr, size);
  #endif
  }
@@ -1778,9 +1779,27 @@ index 4b791b7..d8be23f 100644
 +void *vgl_celo_site = NULL; // set by gpu_alloc_mapped_aligned_for_* to their caller (outermost wins)
 +static size_t celo_used[VGL_MEM_ALL + 1] = {};
 +static size_t celo_objects = 0, celo_spill_count = 0, celo_spill_total = 0, celo_spill_peak = 0, celo_lost = 0;
++// celosia HW1: the waiter sleeps after 200 looks. It looked for ever without giving up its core: the collector thread (priority
++// 160, any core), moved onto the render thread's core (191, core 2 alone) while that one holds the lock, would never let it run
++// again (the Vita keeps the higher priority running), and the game stands still behind the render thread.
 +static volatile int celo_lock = 0;
-+static inline void celo_acquire(void) { while (__sync_lock_test_and_set(&celo_lock, 1)) {} }
-+static inline void celo_release(void) { __sync_lock_release(&celo_lock); }
++static volatile SceUID celo_lock_owner = 0; // (vglCeloHangInfo)
++static volatile uint32_t celo_lock_sleeps = 0;
++static inline void celo_acquire(void) {
++	int looks = 0;
++	while (__sync_lock_test_and_set(&celo_lock, 1)) {
++		if (++looks >= 200) {
++			celo_lock_sleeps++;
++			sceKernelDelayThread(50);
++			looks = 0;
++		}
++	}
++	celo_lock_owner = sceKernelGetThreadId();
++}
++static inline void celo_release(void) {
++	celo_lock_owner = 0;
++	__sync_lock_release(&celo_lock);
++}
 +static inline size_t celo_slot(uintptr_t p) { return (size_t)((p >> 4) * 2654435761u) & (CELO_SLOTS - 1); }
 +static void celo_note_at(void *ptr, size_t size, int type, void *site) {
 +	if (!ptr)
@@ -1985,6 +2004,36 @@ index 4b791b7..d8be23f 100644
 +			(unsigned)agg[k].n, agg[k].bytes / 1048576.0, sizes);
 +	}
 +}
++
++// celosia HW1: what the port's hang watchdog reports of vitaGL, read without a lock or a wait: the scenes given to the GPU and
++// finished by it (the fence every scene ends with), the bookkeeping lock, the swap's buffers, the collector. Returns the count.
++extern int frame_purge_idx, frame_elem_purge_idx;
++#ifndef HAVE_SINGLE_THREADED_GC
++extern SceUID gc_mutex[2];
++#endif
++int vglCeloHangInfo(uint32_t *out, int max) {
++	uint32_t v[12] = {0};
++	v[0] = query_fence.value;
++	v[1] = query_fence.address ? *(volatile uint32_t *)query_fence.address : 0;
++	v[2] = (uint32_t)celo_lock;
++	v[3] = (uint32_t)celo_lock_owner;
++	v[4] = celo_lock_sleeps;
++	v[5] = gxm_front_buffer_index;
++	v[6] = gxm_back_buffer_index;
++	v[7] = (uint32_t)vgl_framecount;
++	v[8] = (uint32_t)frame_purge_idx;
++	v[9] = (uint32_t)frame_elem_purge_idx;
++#ifndef HAVE_SINGLE_THREADED_GC
++	v[10] = (uint32_t)gc_mutex[0];
++	v[11] = (uint32_t)gc_mutex[1];
++#endif
++	int n = max < 12 ? max : 12;
++	for (int i = 0; i < n; i++)
++		out[i] = v[i];
++	return n;
++}
++// celosia HW1, testing (SOTC_HW1_TEST=celo): the calling thread takes the bookkeeping lock for good.
++void vglCeloHangTest(void) { celo_acquire(); }
 diff --git a/source/vgl.c b/source/vgl.c
 index 014e790..79bb11d 100644
 --- a/source/vgl.c
@@ -2099,9 +2148,10 @@ index 014e790..79bb11d 100644
 +	(void)path; // needs a newer vitaShaRK than the SDK has
  }
 diff --git a/source/vitaGL.h b/source/vitaGL.h
+index eeec610..3b23264 100644
 --- a/source/vitaGL.h
 +++ b/source/vitaGL.h
-@@ -1259,6 +1259,17 @@
+@@ -1259,6 +1259,19 @@ void vglSetShaderAssociationPath(const char *path);
  
  // Overloads the shader cache path when HAVE_SHADER_CACHE=1 is used. Must be called before vglInit*. Default value: ux0:data/shader_cache.
  void vglSetShaderCachePath(const char *path);
@@ -2110,6 +2160,8 @@ diff --git a/source/vitaGL.h b/source/vitaGL.h
 +GLboolean vglFramebufferShareDepth(GLuint dst, GLuint src);
 +void vglCollectGarbageNow(void); // celosia: after glFinish, frees what is marked for deletion at once
 +void vglCeloMemDump(const char *tag);
++int vglCeloHangInfo(uint32_t *out, int max); // celosia HW1: the hang watchdog's view (no lock, no wait): scenes issued, finished, bookkeeping lock, its owner, its sleeps, front, back, swaps, purge list, its length, the collector's semaphores
++void vglCeloHangTest(void); // celosia HW1, testing: takes the bookkeeping lock for good
 +void vglFramebufferScratchDepth(GLuint fbo, GLboolean on); // celosia r35: the framebuffer never tests depth / stencil: one scratch depth per size // celosia r35: [vgl:dump] lines, what the pools hold by site
 +GLboolean vglCeloTexImageSwizzled(GLsizei width, GLsizei height, GLint levels, const void *data); // celosia r73: the bound 2D texture from an RGBA8 chain in GXM's swizzled layout (powers of two)
 +void vglCeloDepthKeep(GLuint fbo, int keep); // celosia r45: its scenes load (1) / store (2) their depth and stencil; -1 as built; fbo 0 the display
@@ -2119,7 +2171,7 @@ diff --git a/source/vitaGL.h b/source/vitaGL.h
  
  // Change the lifetime for a texture to be considered cacheable. Requires HAVE_TEXTURE_CACHE.
  void vglSetTextureCacheFrequency(GLuint freq);
-@@ -1274,6 +1285,10 @@
+@@ -1274,6 +1287,10 @@ void vglSetVertexAttribPoolSize(uint32_t main_size, uint32_t aux_size);
  
  // Setup the vertex ring buffer size of sceGxm. Must be called before vglInit*. Default value: SCE_GXM_DEFAULT_VERTEX_RING_BUFFER_SIZE.
  void vglSetVertexBufferSize(uint32_t size);
