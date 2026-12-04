@@ -202,3 +202,26 @@ gain is smaller on m3 was not looked into.
 
 **Faults of mine.** Two builds of mine wrote to the same folder from 17:53 to 18:15 (I stopped a script but not its compiler, and
 took two heavy slots for it). The folder was wiped and built again; `b.sh` now refuses a second build.
+
+## 9. n1 (the rebased build), state when the round stopped (85 % weekly usage)
+
+Vita3K only; nothing was run on the console.
+
+| check | result |
+|---|---|
+| build gates | pass: 0 errors, 0 sp-based NEON, room 0001e000, no overlap |
+| direct calls (`[n3]`) | on, 0 of 1 012 targets held by another function |
+| Load Game boots | 4 of 4 OK (10 asked), 0 Unhandled, 0 hang reports |
+| late models / textures | 0 / 0 in boot 1 and the shrine turns run (late models 0 in all 4 boots) |
+| work for arriving models on the game's thread | worst 1.3-1.7 ms in the 4 boots, 1.0 ms in the turns run (q1: 11.9 ms, once 174 ms) |
+| shrine turns | 0 pictures held, 0 draws left out, 0 Unhandled |
+| pictures looked at | boot 1, three pictures: as m3 at the same place |
+
+**Picture age, shrine turns.** base2 has one valid run (load 5.1 / 5.6 / 6.1): longest 1 039 ms; over 100 / 250 / 500 ms: 6 / 3 / 2 of
+5 468. n1 has NO valid run: the Mac's load rose to 45 in its first one (middle over 20), which is set aside. So nothing is compared.
+That run's first turn had a frame of 1 547 ms; the load may be the cause, but that is not shown.
+
+**The dark rock (p9_lake6 t0210): open.** q1 and two m3 runs look right at that time, but the player is elsewhere in each.
+**Not measured:** base2 and n1 on plain turns, ride7, lake6; where late models are (near / far) and their picture pair; area changes;
+repeated loads in one session; 6 boots; the console.
+**Not explained:** the pale slanted shape in p9_ride7/t0420.
