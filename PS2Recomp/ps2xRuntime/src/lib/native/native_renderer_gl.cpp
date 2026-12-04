@@ -3693,7 +3693,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 lowTarget(native_renderer::tuning().glBgSmall87 != 0, backgroundLow);
                 lowTarget(native_renderer::tuning().glBgSmall87 && native_renderer::tuning().glBgCopy94, backgroundLow94);
                 lowTarget(native_renderer::tuning().glMirror88 != 0, reflectionLow);
-                for (Target *t : {&reflectionLow, &backgroundLow94, &backgroundLow, &blurOut})
+                for (Target *t : {&gsBloom[6], &gsBloom[5], &gsBloom[4], &gsBloom[3], &gsBloom[2], &gsBloom[1], &gsBloom[0], &reflectionLow, &backgroundLow94, &backgroundLow, &blurOut})
                     if (t->fbo)
                         warmLeft.push_back(t);
                 for (Target *t : {&mirrorBlurred, &mirrorQuarter, &mirrorHalf, &bloomAtlas, &fxAtlas[1], &fxAtlas[0], &glowLayerAlt, &colorAltPlain, &colorAlt, &colorPlain,
