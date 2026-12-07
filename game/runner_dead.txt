@@ -6300,3 +6300,6 @@ windowSetMouseStatus_0x11532d0
 windowSetTex_0x1156338
 xzfit_0x10eb858
 zFogInit_0x10ac470
+# remade (round PS1: wv1_models.txt)
+# remade (round PS1: wv1_models.txt)
+texInitialize_0x10ab0f8

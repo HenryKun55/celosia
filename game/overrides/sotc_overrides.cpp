@@ -1,4 +1,5 @@
 #include <cstring>
+#include "world_shapes.h"
 #include "runtime/ps2_diag.h"
 // Shadow of the Colossus (SCUS-97472) runtime overrides.
 #include <cstdio>
@@ -1077,6 +1078,7 @@ namespace
         installSotcNative(runtime);
         sysnative::install(runtime);
         sotc_decomp::install(runtime);
+        world_shapes::watchFiles(runtime); // round WV1
         installSotcNativeLate(runtime);
         if (ps2_diag::env("SOTC_MODEL_DUMP") && runtime.hasFunction(kModelDisp) && runtime.hasFunction(kGetCameraContext))
         {

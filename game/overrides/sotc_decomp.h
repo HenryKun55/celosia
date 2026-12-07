@@ -169,8 +169,8 @@ namespace sotc_decomp
     inline GcStats g_gcStats;
     // The last garbage moves made as one memmove (round 13): [src, src + len)
     // now at dst, each with the serial it took. A memo by address made before
-    // a move finds its packet or texture at the new address through these
-    // (packetId, decodedTexture), so an area change's moves (the same ~2 000
+    // a move finds its packet at the new address through these
+    // (packetId), so an area change's moves (the same ~2 000
     // packets moved every few frames, hundreds of moves a frame) are not
     // hashed again each time.
     struct GuestMove
@@ -184,101 +184,14 @@ namespace sotc_decomp
     {
         g_guestMoves[g_guestMoveCount++ & (kGuestMoves - 1u)] = {src, dst, len, g_guestMoveSerial};
     }
-    // The ring sorted by destination (made again when moves were added):
-    // move numbers (count - 1 - age), by dst.
-    struct GuestMoveIndex
-    {
-        std::vector<uint32_t> byDst; // move numbers
-        uint32_t builtAt = ~0u, maxLen = 0;
-        uint32_t first = 0; // the oldest move number the run of recorded serials reaches
-    };
-    inline GuestMoveIndex g_guestMoveIndex;
     // Round P4 (docs/perf_p4.md): the hook worker sees the garbage moves as they were when the job it runs was handed over (the
-    // serial, the count, its own index of the ring), so a move that went on while older jobs were still queued is not seen
+    // serial, the count), so a move that went on while older jobs were still queued is not seen
     // by them: exactly what they saw before P4, when every move joined the whole queue first. Defined in sotc_native.cpp;
     // t_moveView is set only on the hook worker. (Equal to the globals whenever no move went on beside queued jobs.)
     extern thread_local bool t_moveView;
     extern thread_local uint32_t t_moveViewSerial, t_moveViewCount;
-    inline GuestMoveIndex g_guestMoveIndexView; // the hook worker's index (only it builds it)
     inline uint32_t moveSerialSeen() { return t_moveView ? t_moveViewSerial : g_guestMoveSerial; }
     inline uint32_t moveCountSeen() { return t_moveView ? t_moveViewCount : g_guestMoveCount; }
-    inline GuestMoveIndex &moveIndexSeen() { return t_moveView ? g_guestMoveIndexView : g_guestMoveIndex; }
-    inline void buildGuestMoveIndex()
-    {
-        GuestMoveIndex &x = moveIndexSeen();
-        const uint32_t count = moveCountSeen();
-        if (x.builtAt == count)
-            return;
-        x.builtAt = count;
-        const uint32_t n = std::min(count, kGuestMoves);
-        // Only the newest moves with serials one after the other (a chunked
-        // copy in between was not recorded: what came before it is not used).
-        uint32_t expect = moveSerialSeen(), used = 0;
-        for (; used < n; ++used)
-        {
-            const GuestMove &m = g_guestMoves[(count - 1u - used) & (kGuestMoves - 1u)];
-            if (m.serial != expect)
-                break;
-            --expect;
-        }
-        x.first = count - used;
-        x.byDst.resize(used);
-        x.maxLen = 0;
-        for (uint32_t i = 0; i < used; ++i)
-        {
-            x.byDst[i] = x.first + i;
-            x.maxLen = std::max(x.maxLen, g_guestMoves[(x.first + i) & (kGuestMoves - 1u)].len);
-        }
-        std::sort(x.byDst.begin(), x.byDst.end(), [](uint32_t a, uint32_t b)
-        {
-            const GuestMove &ma = g_guestMoves[a & (kGuestMoves - 1u)], &mb = g_guestMoves[b & (kGuestMoves - 1u)];
-            return ma.dst != mb.dst ? ma.dst < mb.dst : a < b;
-        });
-    }
-    // The newest recorded move before move number `before` whose destination
-    // holds `addr` (false: none).
-    inline bool guestMoveInto(uint32_t addr, uint32_t before, uint32_t &number)
-    {
-        const GuestMoveIndex &x = moveIndexSeen();
-        // Moves with dst in (addr - maxLen, addr]: the last with dst <= addr, back.
-        auto it = std::upper_bound(x.byDst.begin(), x.byDst.end(), addr, [](uint32_t a, uint32_t n) { return a < g_guestMoves[n & (kGuestMoves - 1u)].dst; });
-        bool found = false;
-        // A few back only (round 13: a scan down to maxLen walked thousands
-        // a lookup once one move was MBs long, ~100 ms a frame on the Vita).
-        // A move missed here costs a hash, not a wrong id.
-        for (int left = 8; left > 0 && it != x.byDst.begin(); --left)
-        {
-            --it;
-            const GuestMove &m = g_guestMoves[*it & (kGuestMoves - 1u)];
-            if (addr - m.dst >= x.maxLen)
-                break; // dst too far below: no later one reaches
-            if (addr - m.dst < m.len && *it - x.first < before - x.first && (!found || *it - x.first > number - x.first))
-            {
-                number = *it;
-                found = true;
-            }
-        }
-        return found;
-    }
-    // Where `addr` was before each recorded move that brought it here, newest
-    // first: `f(oldAddress, moveSerial)` until it returns true (at most 8 moves back).
-    template <typename F>
-    inline bool walkGuestMoves(uint32_t addr, F &&f)
-    {
-        if (!moveCountSeen())
-            return false;
-        buildGuestMoveIndex();
-        uint32_t before = moveCountSeen(), at = addr, number = 0;
-        for (int step = 0; step < 8 && guestMoveInto(at, before, number); ++step)
-        {
-            const GuestMove &m = g_guestMoves[number & (kGuestMoves - 1u)];
-            at = m.src + (at - m.dst);
-            if (f(at, m.serial))
-                return true;
-            before = number;
-        }
-        return false;
-    }
 
     struct Registrar
     {

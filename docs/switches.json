@@ -6809,21 +6809,6 @@
    "docs/decomp.md"
   ]
  },
- "SOTC_GL_MERGE_MODE": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "",
-  "evidence": "tuning knob of SOTC_GL_MERGE (class follows the parent)",
-  "parent": "SOTC_GL_MERGE",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
  "SOTC_GL_MERGE_STATS": {
   "class": "D",
   "default_now": "unset (off)",
@@ -7008,47 +6993,6 @@
    "docs/decomp.md",
    "docs/rounds.json"
   ]
- },
- "SOTC_GL_POOLS": {
-  "class": "A",
-  "default_now": "on (Tuning default)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit"
- },
- "SOTC_GL_POOL_COMPACT": {
-  "class": "A",
-  "default_now": "on (from comment)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_GL_POOL_COMPACT_EVERY": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_GL_POOL_COMPACT",
-  "role": "sub-knob",
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_GL_POOL_LOW_MB": {
   "class": "A",
@@ -7252,21 +7196,6 @@
    "docs/decomp.md"
   ],
   "f1": "deleted: the code path and its switch"
- },
- "SOTC_GL_RUN_FRAMES": {
-  "class": "A",
-  "default_now": "value kRunFrames",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
  },
  "SOTC_GL_SCALE_GUARD_MB": {
   "class": "A",
@@ -7696,35 +7625,6 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
- "SOTC_GPUREAD118_US_PER_CALL": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "role": "switch",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_GPUREAD118_US_PER_MB": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "role": "switch",
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
  "SOTC_GPU_SKIN": {
   "class": "A",
   "default_now": "on (Tuning default)",
@@ -8104,48 +8004,6 @@
    "docs/decomp.md"
   ],
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
- },
- "SOTC_HOLD_FRAMES": {
-  "class": "A",
-  "default_now": "value 3 (Tuning)",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_HOLD_INCOMPLETE": {
-  "class": "A",
-  "default_now": "on (Vita defaultTuning)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit"
- },
- "SOTC_HOLD_TERRAIN_MS": {
-  "class": "A",
-  "default_now": "value 1500",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
  },
  "SOTC_HOOK_ASYNC": {
   "class": "A",
@@ -10524,21 +10382,6 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_MOVE_MEMO": {
-  "class": "A",
-  "default_now": "on (from comment)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "game/overrides/sotc_native.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
  },
  "SOTC_MOVE_MEMO_CHECK": {
   "class": "D",
@@ -14101,97 +13944,6 @@
    "docs/decomp.md"
   ]
  },
- "SOTC_RUNBUDGET118_KB": {
-  "class": "A",
-  "default_now": "value kRunBudget0",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_RUNCOPY112_KB": {
-  "class": "A",
-  "default_now": "value 1024",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r112",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_RUNDMA112": {
-  "class": "A",
-  "default_now": "on (default 1)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r112",
-  "evidence": "On by default per the read site / its comment; the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit"
- },
- "SOTC_RUNSRC118": {
-  "class": "A",
-  "default_now": "on (from comment)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md",
-   "docs/display_map.md"
-  ]
- },
- "SOTC_RUNSRC118_CHECK": {
-  "class": "D",
-  "default_now": "deleted (round Z1b)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_RUNSRC118",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
-  "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
- },
- "SOTC_RUNSRC118_MB": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "tuning knob of SOTC_RUNSRC118 (class follows the parent)",
-  "parent": "SOTC_RUNSRC118",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
  "SOTC_S10DRAW": {
   "class": "A",
   "default_now": "on (switch table)",
@@ -17401,21 +17153,6 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_TERRAIN_BUILD_US": {
-  "class": "A",
-  "default_now": "value 2500",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "game/overrides/sotc_native.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
  },
  "SOTC_TEST_SUSPEND": {
   "class": "D",
