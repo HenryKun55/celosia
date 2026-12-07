@@ -16,6 +16,10 @@
 #include <string>
 #include <filesystem>
 #include <exception>
+#if defined(__vita__)
+#include "runtime/host_menu.h"
+#include "../platform/vita/update/vita_update.h" // round UP1
+#endif
 #include <algorithm>
 #include <cstdlib>
 
@@ -253,6 +257,11 @@ int main(int argc, char *argv[])
 #endif
         std::cout.flush();
         std::cerr.flush();
+#if defined(__vita__)
+        // Round UP1: "install the update" quits the game the usual way and starts the installer as the last act.
+        if (hostmenu::installRequested())
+            VitaUpdate_Launch();
+#endif
         std::_Exit(0);
     }
     catch (const std::exception &e)

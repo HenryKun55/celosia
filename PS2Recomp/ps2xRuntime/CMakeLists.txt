@@ -67,7 +67,18 @@ endif()
 option(PS2X_VITA_CREATE_PACKAGE "Create Vita eboot/vpk targets" ON)
 set(PS2X_VITA_APP_NAME "PS2 Retro X" CACHE STRING "Display name for the Vita bubble")
 set(PS2X_VITA_TITLEID "RANJ00001" CACHE STRING "9-character Vita title id")
-set(PS2X_VITA_VERSION "01.00" CACHE STRING "Vita app version")
+# Round UP1: the port's version, its one definition (the update check installs a release only when its tag, v<this>, is
+# higher: raise it for every release). param.sfo's APP_VER is made from it: 0.1.0 -> 00.10.
+set(PS2X_PORT_VERSION "0.1.0" CACHE STRING "The port's version (GitHub tag v<this>)")
+string(REGEX MATCH "^([0-9]+)\\.([0-9])\\.([0-9])$" PS2X_PORT_VERSION_OK "${PS2X_PORT_VERSION}")
+if(NOT PS2X_PORT_VERSION_OK)
+    message(FATAL_ERROR "PS2X_PORT_VERSION '${PS2X_PORT_VERSION}': <major>.<digit>.<digit> wanted (param.sfo has two digits after the dot)")
+endif()
+set(PS2X_VITA_VERSION "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}${CMAKE_MATCH_3}")
+if(CMAKE_MATCH_1 LESS 10)
+    string(PREPEND PS2X_VITA_VERSION "0")
+endif()
+set(PS2X_PORT_DEV "" CACHE STRING "Git hash shown by a dev build (empty: asked from git; none in a PS2X_VITA_RELEASE build)")
 set(PS2X_DEFAULT_BOOT_ELF "" CACHE STRING "Guest ELF path passed directly to main() when argv is unavailable")
 
 if(PS2X_IS_VITA)
@@ -187,7 +198,8 @@ if(PS2X_IS_VITA AND PS2X_VITA_SDL2_SHIM)
         ScePerf_stub_weak
         # Whole archive: libstdc++ checks for pthread through weak symbols;
         # without them std::call_once / std::thread throw "Unknown error".
-        -Wl,--whole-archive pthread -Wl,--no-whole-archive
+        # (One item: round UP1's libraries made CMake move pthread out from between the two flags.)
+        -Wl,--whole-archive,-lpthread,--no-whole-archive
         m c)
     target_compile_definitions(ps2_host_backend INTERFACE PLATFORM_VITA PS2X_VITA_SDL2_SHIM=1)
     target_link_libraries(ps2_host_backend INTERFACE ps2x_vita_raylib)
@@ -452,6 +464,19 @@ add_library(ps2_runtime STATIC
     src/lib/vu/ps2_vu1_rec.cpp
     src/lib/games_database.cpp
 )
+
+# Round UP1: the only file that knows the port's version (PS2X_PORT_VERSION; a dev build adds the git hash).
+target_sources(ps2_runtime PRIVATE src/lib/port_version.cpp)
+set(PS2X_PORT_DEV_NOW "${PS2X_PORT_DEV}")
+if(NOT PS2X_PORT_DEV_NOW AND NOT PS2X_VITA_RELEASE)
+    execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" rev-parse --short=8 HEAD OUTPUT_VARIABLE PS2X_PORT_DEV_NOW
+        OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+set(PS2X_PORT_DEFS CELOSIA_PORT_VERSION="${PS2X_PORT_VERSION}")
+if(PS2X_PORT_DEV_NOW AND NOT PS2X_VITA_RELEASE)
+    list(APPEND PS2X_PORT_DEFS CELOSIA_PORT_DEV="${PS2X_PORT_DEV_NOW}")
+endif()
+set_source_files_properties(src/lib/port_version.cpp PROPERTIES COMPILE_DEFINITIONS "${PS2X_PORT_DEFS}" SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
 
 # Native renderer: the front picks Metal (macOS) or OpenGL (macOS with
 # SOTC_NATIVE_GL=1, the Vita through vitaGL).
@@ -847,6 +872,52 @@ if(PS2X_IS_VITA)
             COMMENT "Building the A3 bridge celosia_a3u.suprx"
             VERBATIM)
         list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_A3_OUT}.suprx" "module/celosia_a3u.suprx")
+
+        # Round UP1 (docs/decomp_up1.md): the LiveArea's pictures (vita/art_local when it has been made, git-ignored: the
+        # game's pictures; else vita/sce_sys, text only: tools/make_vita_livearea.py), the boot splash's font, the update
+        # check's certificates, and updater.bin, the program that installs a downloaded release (not a "safe" self:
+        # only unsafe homebrew may write to ux0:app).
+        set(PS2X_UP1 "${CMAKE_CURRENT_SOURCE_DIR}/vita")
+        set(PS2X_UP1_ART "${PS2X_UP1}/sce_sys")
+        if(EXISTS "${PS2X_UP1}/art_local/sce_sys/icon0.png")
+            set(PS2X_UP1_ART "${PS2X_UP1}/art_local/sce_sys")
+        endif()
+        message(STATUS "VPK: LiveArea pictures from ${PS2X_UP1_ART}")
+        list(APPEND PS2X_VITA_VPK_FILES
+            FILE "${PS2X_UP1}/sce_sys/livearea/contents/template.xml" sce_sys/livearea/contents/template.xml
+            FILE "${PS2X_UP1}/fonts/boot.font" font/boot.font
+            FILE "${PS2X_UP1}/fonts/OFL.txt" font/Oswald-OFL.txt
+            FILE "${PS2X_UP1}/updater/cacert.pem" cacert.pem
+            FILE "${CMAKE_CURRENT_BINARY_DIR}/updater.bin" updater.bin)
+        foreach(PS2X_UP1_PIC IN ITEMS icon0.png pic0.png livearea/contents/bg.png livearea/contents/startup.png)
+            list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_UP1_ART}/${PS2X_UP1_PIC}" "sce_sys/${PS2X_UP1_PIC}")
+        endforeach()
+        add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/updater.bin"
+            COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-gcc" -O2 -Wall -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb -Wl,-q
+                    "${PS2X_UP1}/updater/updater.c" "${PS2X_UP1}/updater/debugScreen.c" -o updater.elf -lpng -lz -lm
+                    -lSceDisplay_stub -lSceCtrl_stub -lSceAppMgr_stub -lScePower_stub
+            COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-strip" -g updater.elf
+            COMMAND "${PS2X_VITASDK}/bin/vita-elf-create" updater.elf updater.velf
+            COMMAND "${PS2X_VITASDK}/bin/vita-make-fself" -c updater.velf updater.bin
+            DEPENDS "${PS2X_UP1}/updater/updater.c" "${PS2X_UP1}/updater/debugScreen.c" "${PS2X_UP1}/updater/debugScreenFont.c"
+                    "${PS2X_UP1}/updater/debugScreen.h" "${PS2X_UP1}/updater/debugScreen_custom.h"
+            WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+            COMMENT "Building updater.bin"
+            VERBATIM)
+        # The check and the download (plain C, its own library), and the splash.
+        add_library(celosia_update STATIC platform/vita/update/vita_update.c platform/vita/update/vita_rwlock.c)
+        target_compile_options(celosia_update PRIVATE -O2 -Wall -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb)
+        target_compile_definitions(celosia_update PRIVATE CELOSIA_PORT_VERSION="${PS2X_PORT_VERSION}" SOTC_RELEASE=$<BOOL:${PS2X_VITA_RELEASE}>)
+        target_link_libraries(celosia_update PUBLIC curl ssl crypto zstd z SceNet_stub SceNetCtl_stub SceSysmodule_stub SceAppMgr_stub)
+        target_sources(ps2x_vita_raylib PRIVATE platform/vita/update/boot_splash.cpp)
+        target_link_libraries(ps2x_vita_raylib PUBLIC celosia_update png z SceAppUtil_stub)
+        target_link_libraries(ps2_runtime PUBLIC celosia_update)
+        # OpenSSL's locks without kernel objects (vita_rwlock.c), inet_pton as curl wants it (vita_update.c), and 16 KB left
+        # at the end of the code for vita-elf-create's SCE data (the "segment 1 overlaps" failure).
+        target_link_options(ps2EntryRunner PRIVATE
+            "-Wl,--wrap=pthread_rwlock_init,--wrap=pthread_rwlock_destroy,--wrap=pthread_rwlock_rdlock,--wrap=pthread_rwlock_wrlock"
+            "-Wl,--wrap=pthread_rwlock_tryrdlock,--wrap=pthread_rwlock_trywrlock,--wrap=pthread_rwlock_timedrdlock,--wrap=pthread_rwlock_timedwrlock"
+            "-Wl,--wrap=pthread_rwlock_unlock,--wrap=inet_pton,--defsym=__sce_headroom=0x4000")
 
         vita_create_self(eboot.bin ps2EntryRunner UNSAFE)
         vita_create_vpk(ps2EntryRunner.vpk ${PS2X_VITA_TITLEID} eboot.bin

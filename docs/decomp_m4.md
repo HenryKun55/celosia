@@ -20,6 +20,11 @@ not exist in this tree), never merged by hand.
   7 bodies back (the 5 disc ones wrap runtime stubs LD1 deleted). Now `co1_reach.remade()` also reads docs/wv1_models.txt and the new
   docs/ld1_removed.txt; the tools then write the same 6 304 names (sorted), twice in a row.
 
+**up1 (2a8fa30, on m2 d6f9f3b).**
+- `docs/rounds.json`: both sides' rows (HEAD's CO1, MG1, WV1 and up1's UP1).
+- up1's git-ignored art (vita/art_src, vita/art_local) copied from the up1 worktree into this one; art_local is scene E (checked against
+  up1's sheets/sheet_e.jpg by eye), which stays the default: the user has not chosen. The tools change nothing (up1 has no game code).
+
 ## 2. Grand total (tools/grand_total.py, runner build/agent-scratch/x1/runner)
 
 | step | grand total |
@@ -27,3 +32,4 @@ not exist in this tree), never merged by hand.
 | main 6904e0f | 1 686 129 |
 | + wv1 | 1 686 060 |
 | + ld2 (ld1) | 1 678 770 |
+| + up1 | 1 678 770 |

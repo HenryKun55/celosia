@@ -19325,5 +19325,22 @@
    "docs/decomp_cw1.md"
   ],
   "compiled_out_by_release_build": true
+ },
+ "SOTC_UP1_TEST": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/platform/vita/update/vita_update.c",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "UP1",
+  "evidence": "Updater tests: \"url=..;delay=..;auto=1;loop=..;blocks=..;tab=..;item=..\" (vita_update.c). Compiled out of a release build (SOTC_RELEASE).",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_up1.md",
+   "docs/release_config.md"
+  ],
+  "compiled_out_by_release_build": true
  }
 }
