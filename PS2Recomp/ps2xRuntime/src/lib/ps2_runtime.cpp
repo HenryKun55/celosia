@@ -26,6 +26,7 @@
 #include "ThreadNaming.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_hang.h"
+#include "runtime/host_co.h"
 #include "Kernel/Stubs/Audio.h"
 #include "Kernel/Stubs/GS.h"
 #include "ps2_host_backend.h"
@@ -3317,11 +3318,13 @@ void PS2Runtime::run()
 #if defined(PLATFORM_VITA)
     // std::thread takes the pthread default stack, 32 KB on the Vita. Guest
     // code runs on the guest threads' own stacks (EeScheduler's coroutines,
-    // round CO1); this one runs the dispatcher, the events and the start-up.
-    // pthread_create reads the default when called.
+    // round CO1); the top 256 KB run the dispatcher, the events and the
+    // start-up. Round CR1: the coroutine stacks are carved out of the rest
+    // (host_co.h: the console's kernel stops a thread whose sp leaves the
+    // stack it registered). pthread_create reads the default when called.
     extern unsigned int _pthread_stack_default_user;
     const unsigned int threadStackDefault = _pthread_stack_default_user;
-    _pthread_stack_default_user = 256u * 1024u;
+    _pthread_stack_default_user = static_cast<unsigned int>(host_co::kThreadStack);
 #endif
 #if defined(__vita__)
     native_renderer::logCaptureStderr(); // round 34: stderr through the log ring (SOTC_LOG_STDERR)
@@ -3338,6 +3341,7 @@ void PS2Runtime::run()
 #if defined(__vita__)
         ps2_load::gameThreadUid.store(sceKernelGetThreadId(), std::memory_order_relaxed); // round 129's sampler
         ps2_hang::iam(ps2_hang::kGame); // round HW1
+        host_co::arenaInit();             // round CR1: before any coroutine stack
 #endif
         // Guest float code runs like the EE: round toward zero, no denormals.
         ps2SetEeFloatingPointMode();

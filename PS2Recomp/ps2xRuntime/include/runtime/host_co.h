@@ -17,6 +17,17 @@ namespace host_co
     // floating-point control word is the caller's. entry must never return.
     uintptr_t make(void *top, void (*entry)(void *), void *arg);
 
+    // Round CR1 (docs/decomp_cr1.md): on the Vita the kernel stops a thread whose sp lies outside the stack it registered for
+    // that thread (stop reason 0x10006; the console's core dump of build m4a: sp in the newlib heap, game thread 0x40010335,
+    // registered stack 86541000+40000). Vita3K does not check. So on the Vita the coroutine stacks are carved out of the
+    // low end of the game thread's own kernel stack (an arena): the game thread is made with kThreadStack bytes, the top
+    // kOwnStack of it stays the thread's own (the dispatcher, the start-up), and Stack::allocate takes from the rest.
+    // arenaInit runs first on that thread; allocate / release only there. Other machines: the heap, as before.
+    constexpr size_t kOwnStack = 256u * 1024u;
+    constexpr size_t kArenaBytes = 8u * 1024u * 1024u; // 15 guest-thread stacks of 512 KB + the script stack (256 KB); 11 + 1 seen
+    constexpr size_t kThreadStack = kOwnStack + kArenaBytes;
+    bool arenaInit();
+
     // A stack block, painted so that its deepest use can be read back and its last words checked.
     struct Stack
     {
