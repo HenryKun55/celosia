@@ -41,3 +41,8 @@ not exist in this tree), never merged by hand.
   CMake: 230 profiles for this tree's overrides. Text 47.46 MB (m3b without PGO: 42.64), VPK 31.7 MB (m3b 27.6; up1's updater files and pictures in it).
 - m4n (the same tree, PS2X_VITA_PGO=OFF): building at hand-back.
 - Nothing measured yet: the validation chain and the PGO A/B were running (kit NEXT.md).
+- m4n (PS2X_VITA_PGO=OFF): gates pass: 0 errors, 0 sp-based NEON (of 2 053), room 0001e000, no overlap; 0 `-fprofile-use` lines; text 44.92 MB.
+  The profile adds 2.54 MB of text.
+- Kit fix: bl2.sh judged a boot from the old CD layer's `[cd100] EE reads` line, which LD1 deleted, so every boot on this tree came out
+  NOLOAD (bl2_m4aa_1_1). It now starts its clock at the disc reader's first read of 1 MB or more (`[disc] N pieces read (>= 1000 KB`),
+  the same moment in the title. LD1, LD2, UP1 and WV1's kits have the same old check; LD1 / LD2 never ran boots on disc.cpp builds.
