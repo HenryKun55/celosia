@@ -1,0 +1,29 @@
+# Round M4 (2026-12-07): wv1, ld2 (with ld1) and up1 merged onto main, the next console candidate
+
+Base: main 6904e0f (m3 = hw1 + cw1 + ps1 + co1). Branch m4, worktree .claude/worktrees/m4, kit build/agent-scratch/m4.
+Not merged: nb1 (round NB2 re-applies it), lc1, vm1, vx1.
+
+## 1. Merges and conflicts
+
+One merge commit each, in this order. One line per file git could not merge; generated / tool-written files were written again by the
+tools (co1_resume.py, co1_twins.py, x1_dead_generated.py --write game/runner_dead.txt, co1_reach.py --check: 0 wrong; nb_check.py does
+not exist in this tree), never merged by hand.
+
+**wv1 (d1afd66, on m3).** No conflict (wv1 already contains main). The tools, run again, write the same files.
+
+**ld2 (5f0c124, contains ld1 407cd3a and m3's code).**
+- `native_renderer_gl.cpp`: wv1 deleted the held picture (`hold`, `holdFrame`, the freeze rule); ld1 added `picAge` (SOTC_PIC_LOG) which
+  read `hold` and kept `if (!r->hold) render()`. Merged: picAge is in, without the held part (its line keeps the text "held 0" so old
+  readers of `[pic]` still parse it); render() is unconditional and holdFrame stays deleted. wv1's own always-on `[picture]` counter stays.
+- `game/runner_dead.txt` (git merged it, the tools then disagreed): wv1 (modelInitialize, texInitialize) and ld1 (sceCdRead, sceCdReadIOPm,
+  sceCdSync, sceCdSyncS, kernel_sub_001AC9C8) had added names by hand that the tools do not find: run as they were, the tools put those
+  7 bodies back (the 5 disc ones wrap runtime stubs LD1 deleted). Now `co1_reach.remade()` also reads docs/wv1_models.txt and the new
+  docs/ld1_removed.txt; the tools then write the same 6 304 names (sorted), twice in a row.
+
+## 2. Grand total (tools/grand_total.py, runner build/agent-scratch/x1/runner)
+
+| step | grand total |
+|---|---:|
+| main 6904e0f | 1 686 129 |
+| + wv1 | 1 686 060 |
+| + ld2 (ld1) | 1 678 770 |

@@ -5648,6 +5648,10 @@ rintf_0x116ad80
 rootscripttest_0x13d0b48
 rotLightVector_0x1092680
 sceCdPOffCallback_0x117138
+sceCdReadIOPm_0x1e07d8
+sceCdRead_0x1e05f8
+sceCdSyncS_0x117838
+sceCdSync_0x117798
 sceDbcInit_0x115a88
 sceDbcSendData2_0x116828
 sceDbcSetWorkAddr_0x115dd0
@@ -6181,6 +6185,7 @@ texGetTexTBPSize_0x10aacb8
 texGetTextureModuleGroup_0x10ab088
 texGetWorkSize_0x10ab098
 texInit_0x10aa748
+texInitialize_0x10ab0f8
 texNameResErrorCheck_0x10ab660
 texNameRes_0x10aac28
 texName_0x10aabd0
@@ -6300,6 +6305,3 @@ windowSetMouseStatus_0x11532d0
 windowSetTex_0x1156338
 xzfit_0x10eb858
 zFogInit_0x10ac470
-# remade (round PS1: wv1_models.txt)
-# remade (round PS1: wv1_models.txt)
-texInitialize_0x10ab0f8

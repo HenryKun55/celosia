@@ -32,10 +32,11 @@ DEAD_LIST = os.path.join(ROOT, 'game', 'runner_dead.txt')
 
 
 def remade():
-    """{start}: functions whose old copies rounds PS1 and CW1 deleted on purpose (an adapter or a native that never goes back
+    """{start}: functions whose old copies rounds PS1, CW1, WV1 and LD1 deleted on purpose (an adapter or a native that never goes back
     holds the slot, or nobody calls them: tools/ps1_check.py). No body to put back: their generated ones stay out."""
     out = set()
-    for p in glob.glob(os.path.join(ROOT, 'docs', 'ps1_*.txt')) + [os.path.join(ROOT, 'docs', 'cw1_removed.txt')]:
+    # (round M4: also WV1's remade model loader and LD1's deleted disc functions, which those rounds listed in runner_dead.txt by hand)
+    for p in glob.glob(os.path.join(ROOT, 'docs', 'ps1_*.txt')) + [os.path.join(ROOT, 'docs', f) for f in ('cw1_removed.txt', 'wv1_models.txt', 'ld1_removed.txt')]:
         for l in open(p):
             w = l.split()
             if len(w) >= 3 and w[0].startswith('0x') and w[2] in ('entry', 'gone'):

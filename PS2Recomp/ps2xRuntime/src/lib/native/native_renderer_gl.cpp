@@ -1563,6 +1563,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         GLuint texture = 0, fbo = 0, depth = 0;
         GLuint stencil = 0; // the Vita: a depth-stencil renderbuffer asking vitaGL for a stencil (round 38)
         uint32_t width = 0, height = 0;
+        mutable bool begun = false; // round LD2: its first scene was made (the Vita: that takes the console about 22 ms)
     };
 
     struct Renderer
@@ -3381,6 +3382,57 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #endif
         }
 
+#if defined(PS2X_NATIVE_VITA)
+        // Round LD1: the targets whose first scene is still to be made, one a call (the GL lock held). false: none left.
+        std::vector<Target *> warmLeft;
+        uint32_t warmCount = 0;
+        uint64_t warmUs = 0, warmMaxUs = 0;
+        // Round LD2: every target by name (the log of a first scene in the middle of a picture).
+        std::vector<std::pair<const char *, const Target *>> namedTargets() const
+        {
+            return {{"color", &color}, {"colorPlain", &colorPlain}, {"colorAlt", &colorAlt}, {"colorAltPlain", &colorAltPlain}, {"background", &background},
+                    {"snapshot", &snapshot}, {"previous", &previous}, {"shown0", &shownFrame[0]}, {"shown1", &shownFrame[1]}, {"glowLayer", &glowLayer},
+                    {"glowLayerAlt", &glowLayerAlt}, {"glowSmall0", &glowSmall[0]}, {"glowSmall1", &glowSmall[1]}, {"glowSmall2", &glowSmall[2]},
+                    {"glowSmall3", &glowSmall[3]}, {"backgroundSmall", &backgroundSmall}, {"backgroundLow", &backgroundLow}, {"backgroundLow94", &backgroundLow94},
+                    {"reflection", &reflection}, {"reflectionLow", &reflectionLow}, {"refraction", &refraction}, {"refractionHalf", &refractionHalf},
+                    {"hazeSmall", &hazeSmall}, {"hazeSmall2", &hazeSmall2}, {"mirrorHalf", &mirrorHalf}, {"mirrorQuarter", &mirrorQuarter},
+                    {"mirrorBlurred", &mirrorBlurred}, {"bloom0", &bloomTex[0]}, {"bloom1", &bloomTex[1]}, {"bloom2", &bloomTex[2]}, {"gsBloom0", &gsBloom[0]},
+                    {"gsBloom1", &gsBloom[1]}, {"gsBloom2", &gsBloom[2]}, {"gsBloom3", &gsBloom[3]}, {"gsBloom4", &gsBloom[4]}, {"gsBloom5", &gsBloom[5]},
+                    {"gsBloom6", &gsBloom[6]}, {"fxAtlas0", &fxAtlas[0]}, {"fxAtlas1", &fxAtlas[1]}, {"bloomAtlas", &bloomAtlas}, {"blurOut", &blurOut},
+                    {"blurOutPlain", &blurOutPlain}, {"prefix0", &prefix[0]}, {"prefix1", &prefix[1]}, {"prefix2", &prefix[2]}, {"glowPrefix", &glowPrefix}};
+        }
+        bool warmStep()
+        {
+            if (warmLeft.empty())
+                return false;
+            const uint64_t start = native_renderer::nowUs();
+            Target *t = warmLeft.back();
+            warmLeft.pop_back();
+            glDisable(GL_SCISSOR_TEST);
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glDepthMask(GL_TRUE);
+            glStencilMask(0xFF);
+            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+            glClearDepthf(1.0f);
+            glClearStencil(0);
+            t->begun = true;
+            if (t == &blurOut && !vglFramebufferShareDepth(blurOut.fbo, color.fbo)) // (it draws on the picture's depth, which was made first)
+                return true;
+            glBindFramebuffer(GL_FRAMEBUFFER, t->fbo);
+            glViewport(0, 0, static_cast<GLsizei>(t->width), static_cast<GLsizei>(t->height));
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+            glFinish();
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            boundFbo = boundProgram = ~0u;
+            const uint64_t us = native_renderer::nowUs() - start;
+            warmUs += us;
+            warmMaxUs = std::max(warmMaxUs, us);
+            if (warmLeft.empty())
+                std::fprintf(stderr, "[native:gl] %u targets made at %ux%u (their first scene) in %.1f ms, longest %.1f, at %.2f s\n", warmCount, width, height, warmUs / 1000.0,
+                             warmMaxUs / 1000.0, ps2_stats::sinceStart());
+            return true;
+        }
+#endif
         void ensureTargets(uint32_t w, uint32_t h)
         {
             if (color.texture && width == w && height == h)
@@ -3517,39 +3569,42 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             width = w;
             height = h;
 #if defined(PS2X_NATIVE_VITA)
-            // Round 45: each target's first scene made now, once (vitaGL makes a
-            // framebuffer's GXM render target and its depth at its first scene:
-            // in the middle of a frame the first time an effect is drawn; the
-            // console's two 155 ms draw spikes stood at an effect's layer after
-            // a load). Cleared to nothing, waited for. SOTC_GL_WARM_TARGETS=0: off.
+            // Round 45: each target's first scene made before its first use (vitaGL makes a framebuffer's GXM render target and
+            // its depth at its first scene: in the middle of a frame the first time an effect is drawn). Round LD1: one target a
+            // turn of the render thread without work (warmStep), not all at the first frame: the console showed 555 to 676 ms
+            // there, with the game waiting. SOTC_GL_WARM_TARGETS=0: off.
             static const bool warmTargets = !std::getenv("SOTC_GL_WARM_TARGETS") || std::atoi(std::getenv("SOTC_GL_WARM_TARGETS")) != 0;
+            warmLeft.clear();
             if (warmTargets)
             {
-                const uint64_t start = native_renderer::nowUs();
-                glDisable(GL_SCISSOR_TEST);
-                glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-                glDepthMask(GL_TRUE);
-                glStencilMask(0xFF);
-                glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-                glClearDepthf(1.0f);
-                glClearStencil(0);
-                uint32_t made = 0;
-                for (Target *t : {&color, &background, &snapshot, &shadowMask, &previous, &shownFrame[0], &shownFrame[1], &glowLayer, &glowSmall[0], &glowSmall[1],
-                                  &glowSmall[2], &glowSmall[3], &backgroundSmall, &reflection, &refraction, &hazeSmall, &hazeSmall2, &refractionHalf, &bloomTex[0], &bloomTex[1],
-                                  &bloomTex[2], &colorPlain, &colorAlt, &colorAltPlain, &glowLayerAlt, &fxAtlas[0], &fxAtlas[1], &bloomAtlas, &mirrorHalf,
-                                  &mirrorQuarter, &mirrorBlurred})
+                // Round LD2: the ones made at their first use so far (the pictures shown as a copy, the second picture of a
+                // screen blur, the small background and mirror). Waiting in the middle of a picture is what they cost.
+                for (Target &t : shownFrame)
+                    if (!t.fbo)
+                        makeTarget(t, w, h, false);
+                if (native_renderer::tuning().blurApart && !blurOut.texture)
+                    makeBlurOut(w, h);
+                const auto lowTarget = [&](bool wanted, Target &t)
+                {
+                    if (!wanted || t.texture)
+                        return;
+                    makeTarget(t, 256, 256, true);
+                    vglCeloDepthKeep(t.fbo, native_renderer::tuning().glDepthKeep ? 0 : -1);
+                };
+                lowTarget(native_renderer::tuning().glBgSmall87 != 0, backgroundLow);
+                lowTarget(native_renderer::tuning().glBgSmall87 && native_renderer::tuning().glBgCopy94, backgroundLow94);
+                lowTarget(native_renderer::tuning().glMirror88 != 0, reflectionLow);
+                for (Target *t : {&gsBloom[6], &gsBloom[5], &gsBloom[4], &gsBloom[3], &gsBloom[2], &gsBloom[1], &gsBloom[0], &reflectionLow, &backgroundLow94, &backgroundLow, &blurOut})
                     if (t->fbo)
-                    {
-                        glBindFramebuffer(GL_FRAMEBUFFER, t->fbo);
-                        glViewport(0, 0, static_cast<GLsizei>(t->width), static_cast<GLsizei>(t->height));
-                        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-                        ++made;
-                    }
-                glFinish();
-                glBindFramebuffer(GL_FRAMEBUFFER, 0);
-                boundFbo = boundProgram = ~0u;
-                std::fprintf(stderr, "[native:gl] %u targets made at %ux%u (their first scene) in %.1f ms\n", made, w, h, (native_renderer::nowUs() - start) / 1000.0);
+                        warmLeft.push_back(t);
+                for (Target *t : {&mirrorBlurred, &mirrorQuarter, &mirrorHalf, &bloomAtlas, &fxAtlas[1], &fxAtlas[0], &glowLayerAlt, &colorAltPlain, &colorAlt, &colorPlain,
+                                  &bloomTex[2], &bloomTex[1], &bloomTex[0], &refractionHalf, &hazeSmall2, &hazeSmall, &refraction, &reflection, &backgroundSmall, &glowSmall[3],
+                                  &glowSmall[2], &glowSmall[1], &glowSmall[0], &glowLayer, &shownFrame[1], &shownFrame[0], &previous, &shadowMask, &snapshot, &background, &color})
+                    if (t->fbo)
+                        warmLeft.push_back(t); // (the last first)
             }
+            warmCount = static_cast<uint32_t>(warmLeft.size());
+            warmUs = warmMaxUs = 0;
             // Round 55 (SOTC_GL_LAYER_LOG): each target's colour memory.
             if (ps2_diag::env("SOTC_GL_LAYER_LOG"))
             {
@@ -3635,6 +3690,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (t.fbo == boundFbo)
                 return;
             glBindFramebuffer(GL_FRAMEBUFFER, t.fbo);
+#if defined(PS2X_NATIVE_VITA)
+            if (__builtin_expect(!t.begun, 0)) // round LD2: named, so that it can join the ones made at the start
+            {
+                t.begun = true;
+                const char *name = "?";
+                for (const auto &[what, known] : namedTargets())
+                    if (known == &t)
+                        name = what;
+                std::fprintf(stderr, "[native:gl] first scene of a target in the middle of a picture: %s %ux%u (picture %llu)\n", name, t.width, t.height,
+                             (unsigned long long)arenaFrame);
+            }
+#endif
             if (native_renderer::tuning().glDiag92Px) // round 92 diagnostic (picture wrong): an eighth each way
                 glViewport(0, 0, static_cast<GLsizei>(std::max(t.width / 8u, 1u)), static_cast<GLsizei>(std::max(t.height / 8u, 1u)));
             else
@@ -5485,6 +5552,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // them slower, +3.7 and +1.0 ms a frame.)
         fitTargets(w, h);
         ensureTargets(w, h);
+#if defined(PS2X_NATIVE_VITA)
+        if (__builtin_expect(!warmLeft.empty(), 0)) // a frame before all were ready: the others are made at their first use (a late clear could wipe a drawn one)
+        {
+            std::fprintf(stderr, "[native:gl] first frame with %u of %u targets not made yet\n", static_cast<unsigned>(warmLeft.size()), warmCount);
+            warmLeft.clear();
+        }
+#endif
         {
             // Round 98 (Tuning glDiag98, a console diagnostic): at each window's
             // start the next class of SOTC_GL_DIAG98_CLASSES; 0 outside.
@@ -8948,6 +9022,58 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             waitIdle(lock);
         }
         bool timesItself() override { return true; }
+        // Round LD1 (debug): SOTC_PIC_LOG=<ms>: how long the screen showed nothing new: every stretch over <ms> between two
+        // different pictures (one drawn from the same data as the one before
+        // counts as no new picture; since WV1 nothing holds a picture, so 'held' is always 0).
+        template <class R>
+        static void picAge(R &r)
+        {
+            static const uint64_t limitUs = ps2_diag::env("SOTC_PIC_LOG") ? std::strtoull(ps2_diag::env("SOTC_PIC_LOG"), nullptr, 10) * 1000u : 0u;
+            if (!limitUs)
+                return;
+            static uint64_t lastHash = 0, newAt = 0, same = 0, frame0 = 0, total = 0, longest = 0, n = 0;
+            const uint64_t now = native_renderer::nowUs();
+            uint64_t h = 1469598103934665603ull;
+            const auto add = [&h](const void *p, size_t bytes, size_t step)
+            {
+                const unsigned char *c = static_cast<const unsigned char *>(p);
+                for (size_t i = 0; i + 8u <= bytes; i += step)
+                {
+                    uint64_t v;
+                    std::memcpy(&v, c + i, 8);
+                    h = (h ^ v) * 1099511628211ull;
+                }
+            };
+            {
+                const size_t drawBytes = r.draws.size() * sizeof(r.draws[0]), arenaBytes = r.arena.size() * sizeof(*r.arena.data()), palBytes = r.palettes.size() * sizeof(r.palettes[0]);
+                if (drawBytes)
+                    add(r.draws.data(), drawBytes, 24);
+                if (arenaBytes)
+                    add(r.arena.data(), arenaBytes, 40);
+                if (palBytes)
+                    add(r.palettes.data(), palBytes, 40);
+                add(&drawBytes, 8, 8);
+            }
+            if (newAt && h == lastHash)
+            {
+                ++same;
+                return;
+            }
+            const uint64_t gap = newAt ? now - newAt : 0u;
+            if (gap > limitUs)
+            {
+                ++n;
+                total += gap;
+                longest = std::max(longest, gap);
+                std::fprintf(stderr, "[pic] t %.1f s: nothing new for %.0f ms (game frames %llu -> %llu; held 0, drawn the same %llu); %llu such, %.1f s in all, longest %.0f ms\n",
+                             now / 1e6, gap / 1000.0, (unsigned long long)frame0, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
+                             (unsigned long long)same, (unsigned long long)n, total / 1e6, longest / 1000.0);
+            }
+            lastHash = h;
+            newAt = now;
+            frame0 = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            same = 0;
+        }
         bool latestFrame(std::vector<uint8_t> &rgba, uint32_t &width, uint32_t &height) override
         {
             std::lock_guard<std::mutex> lock(r->outputMutex);
@@ -9541,6 +9667,27 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::unique_lock<std::mutex> lock(m_mutex);
                 while (!m_queued && m_side.empty())
                 {
+#if defined(PS2X_NATIVE_VITA)
+                    // Round LD1: nothing to draw: the next thing the first frames will need is made now.
+                    if (!r->width || !r->warmLeft.empty())
+                    {
+                        lock.unlock();
+                        {
+                            Lock gl;
+                            const uint64_t t0 = native_renderer::nowUs();
+                            if (!r->width)
+                            {
+                                const float scale = std::clamp(native_renderer::tuning().renderScale, native_renderer::kMinRenderScale, native_renderer::kMaxRenderScale);
+                                r->ensureTargets(static_cast<uint32_t>(512.0f * scale + 0.5f), static_cast<uint32_t>(448.0f * scale + 0.5f));
+                                std::fprintf(stderr, "[native:gl] %u targets' memory in %.1f ms, before the first frame\n", r->warmCount, (native_renderer::nowUs() - t0) / 1000.0);
+                            }
+                            else
+                                r->warmStep();
+                        }
+                        lock.lock();
+                        continue;
+                    }
+#endif
 #if defined(__vita__)
                     // Round 105 (render105): idle on a kernel semaphore that
                     // the hand-overs signal when this side said it sleeps
@@ -9604,7 +9751,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     const uint64_t lockStart = native_renderer::nowUs();
                     ps2_hang::mark(ps2_hang::kRender, "waits for the GL lock");
+#if defined(__vita__)
+                    const char *const mainWas = ps2_hang::g_marks[ps2_hang::kMain].site.load(std::memory_order_relaxed); // round LD2: who has it
+                    const char *const gameWas = ps2_hang::g_marks[ps2_hang::kGame].site.load(std::memory_order_relaxed);
+#endif
                     Lock gl;
+#if defined(__vita__)
+                    if (const uint64_t waited = native_renderer::nowUs() - lockStart; __builtin_expect(waited > 30000u, 0))
+                        std::fprintf(stderr, "[gllock] picture %llu at %.2f s: the render thread waited %.1f ms for the GL lock; main was at \"%s\", game at \"%s\"\n",
+                                     (unsigned long long)r->arenaFrame, ps2_stats::sinceStart(), waited / 1000.0, mainWas ? mainWas : "?", gameWas ? gameWas : "?");
+#endif
                     ps2_hang::mark(ps2_hang::kRender, "uploads");
                     ps2_hang::test(ps2_hang::kRender);
                     const uint64_t start = native_renderer::nowUs(), present = r->stats.presentUs;
@@ -9622,6 +9778,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     r->deferPresent = native_renderer::tuning().glPresent86 && native_renderer::tuning().renderThread;
                     ps2_hang::mark(ps2_hang::kRender, "draws");
                     r->render(width, height);
+                    picAge(*r); // round LD1 (debug, SOTC_PIC_LOG=<ms>)
                     ps2_hang::mark(ps2_hang::kRender, "drew; lets old objects go");
                     const uint64_t drawn = native_renderer::nowUs();
                     r->stats.drawUs += (drawn - uploaded) - (r->stats.presentUs - present);

@@ -2928,7 +2928,15 @@ void EeScheduler::syncCyclesToHostClock()
     {
         return;
     }
-    const auto elapsed = std::chrono::steady_clock::now() - m_hostClockBase;
+    auto elapsed = std::chrono::steady_clock::now() - m_hostClockBase;
+    // Round LD1: the process did not run for 2 s or more (the console paused it): that time is not the game's.
+    if (__builtin_expect(elapsed - m_lastHostElapsed > std::chrono::seconds(2), 0))
+    {
+        const auto gap = elapsed - m_lastHostElapsed - std::chrono::milliseconds(50);
+        m_hostClockBase += gap;
+        elapsed -= gap;
+    }
+    m_lastHostElapsed = elapsed;
     // Round A9 sweep: the two 64-bit divisions (nanoseconds -> microseconds, then microsecondsToEeCycles' / 10^6) without
     // __aeabi_ldivmod / __aeabi_uldivmod (the A9 has no divide instruction; ps2_a9.h: the same quotients for every input,
     // the product's and the sum's 64-bit wrap kept).
@@ -2938,7 +2946,9 @@ void EeScheduler::syncCyclesToHostClock()
     {
         static_assert(std::is_same_v<std::remove_const_t<decltype(elapsed)>, std::chrono::nanoseconds>, "syncCyclesToHostClock: steady_clock in ns");
         const uint64_t us = static_cast<uint64_t>(ps2_a9::sdiv1000(static_cast<int64_t>(elapsed.count())));
-        hostCycles = ps2_a9::udiv1e6(us * EeScheduler::kEeClockHz + 999999ull);
+        // (whole seconds apart: us * the clock passed 64 bits after 17 hours)
+        const uint64_t seconds = ps2_a9::udiv1e6(us);
+        hostCycles = seconds * EeScheduler::kEeClockHz + ps2_a9::udiv1e6((us - seconds * 1000000ull) * EeScheduler::kEeClockHz + 999999ull);
     }
     else
         hostCycles = microsecondsToEeCycles(static_cast<uint64_t>(
@@ -3045,6 +3055,7 @@ void EeScheduler::enableHostClockSync()
     // Start counting real time from the current emulated time.
     m_hostClockBase = std::chrono::steady_clock::now() -
                       std::chrono::microseconds(eeNow() * 1000000ull / kEeClockHz);
+    m_lastHostElapsed = std::chrono::steady_clock::now() - m_hostClockBase;
     m_hostClockSync = true;
 }
 

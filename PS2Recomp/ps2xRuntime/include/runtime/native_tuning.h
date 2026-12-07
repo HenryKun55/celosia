@@ -589,13 +589,6 @@ namespace native_renderer
 #endif
         // Round 100 (stutter), each in `r100all` too:
         // (glInflight100, at most two frames on the GPU, deleted in round F1: the console measured it 1.0 ms slower.)
-        // cdAhead100: the disc's reads into EE memory read ahead as the sound
-        // streams' are (round 12): after two reads in a row on one file the
-        // next 256 KB are read by a thread of their own (64 KB pieces, each
-        // usable once in), and a request it covers is copied from memory. The console's frame logs: the game thread idle ('sched
-        // blocked', every guest thread waiting) 6-15 ms in the frames with
-        // disc reads, the reads 3-5 ms per 32 KB. The same bytes, sooner.
-        // SOTC_CD_AHEAD100=0/1; A/B `cdahead100`.
         // prio100: the disc reader threads (`loader`: the request worker and
         // the read-ahead) at priority 145, above the hook worker (150) and
         // the 191 of the render, lane, build and log threads they share cores
@@ -606,7 +599,6 @@ namespace native_renderer
 #else
         bool prio100 = false;
 #endif
-        bool cdAhead100 = true;
         // Round 116 (the render thread's CPU, the same GL calls in the same
         // order): a drawMulti's record (one state, one matrix, several meshes)
         // kept whole on the render thread instead of copied into one ~330-byte

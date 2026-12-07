@@ -1065,22 +1065,13 @@ inline uint64_t isnan(uint64_t a0)
 // iosCdStStop (0x1ace28): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline void iosCdStStop()
 {
-    return;
 }
 
 // iosCdStSkip (0x1acf40): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint64_t iosCdStSkip(uint64_t a0)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32 << 16))));
-    (a0 = (uint64_t)(a0 << (32 + 0)));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294953040))));
-    (a0 = (uint64_t)(a0 >> (32 + 0)));
-    (v0 = (uint64_t)(g::u64_001fc850()));
-    (v0 = (uint64_t)((uint64_t)v0 + (uint64_t)a0));
-    g::u64_001fc850(v0);
-    return v0;
+    disc::skip((uint32_t)a0);
+    return 0;
 }
 
 // iosCdSetErrorCallback (0x1acfb8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
@@ -16990,41 +16981,8 @@ L_127320:;
 // iosCdStSectorAlignSkip (0x1acf60): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t iosCdStSectorAlignSkip()
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a0 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32 << 16))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294953040))));
-    (a1 = (uint64_t)(g::u64_001fc850()));
-    (v1 = (uint64_t)(((int64_t)(int64_t)a1 < (int64_t)(int32_t)0) ? 1 : 0));
-    (a0 = (uint64_t)((int64_t)(int64_t)a1 + (int64_t)(int32_t)2047));
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if (Z2_SX64(v1) != 0)
-    {
-        v0 = (uint64_t)(a0);
-    }
-    (v0 = (uint64_t)((int64_t)v0 >> 11));
-    (v0 = (uint64_t)(v0 << 11));
-    (v0 = (uint64_t)(a1 - v0));
-    (v1 = (uint64_t)(v0 << (32 + 0)));
-    (v1 = (uint64_t)((int64_t)v1 >> (32 + 0)));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2048))));
-        if (c)
-        {
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)v0, (uint32_t)v1))));
-    (v0 = (uint64_t)(Z2_SX64(v0) << (32 + 0)));
-    (v0 = (uint64_t)(v0 >> (32 + 0)));
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)v0));
-    g::u64_001fc850(v0);
-    return v0;
-    __builtin_unreachable();
+    disc::skipToSector();
+    return 0;
 }
 
 // iosGetTCount (0x1ad510): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -24684,28 +24642,10 @@ L_12f37c:;
 // iosCdStStart (0x1acdf8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t iosCdStStart(uint64_t a0, uint64_t *xo)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)31 << 16))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)31 << 16))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_001f4814())));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)31 << 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_001f4810())));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)a1))));
-    (a0 = (uint64_t)(Z2_SX64(a0) << 11));
-    g::u32_001f480c((uint32_t)v0);
-    g::u64_001fc850(a0);
+    disc::startAt((uint64_t)(uint32_t)a0 * 2048u);
     if (xo)
-    {
-        xo[0] = a2;
-        xo[1] = a3;
-    }
-    return v0;
-    __builtin_unreachable();
+        xo[0] = xo[1] = 0;
+    return 0;
 }
 
 // iosGetTCountExtension (0x1ad528): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
