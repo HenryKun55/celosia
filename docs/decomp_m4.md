@@ -33,3 +33,11 @@ not exist in this tree), never merged by hand.
 | + wv1 | 1 686 060 |
 | + ld2 (ld1) | 1 678 770 |
 | + up1 | 1 678 770 |
+
+## 3. Builds (state at the early hand-back)
+
+- m4a (with the PGO profile game/pgo/vita-pgo.tar.xz, synced into the kit by sync.sh): 0 errors (LD2's load requests compiled as written),
+  0 sp-based NEON accesses (of 2 815), room 0001e000, no "segment 1 overlaps". `-fprofile-use` on 282 compile lines of build.ninja;
+  CMake: 230 profiles for this tree's overrides. Text 47.46 MB (m3b without PGO: 42.64), VPK 31.7 MB (m3b 27.6; up1's updater files and pictures in it).
+- m4n (the same tree, PS2X_VITA_PGO=OFF): building at hand-back.
+- Nothing measured yet: the validation chain and the PGO A/B were running (kit NEXT.md).
