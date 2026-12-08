@@ -595,6 +595,15 @@ namespace native_renderer
         // matrix bit for bit) without comparing them again. SOTC_GL_FAT116=0/1;
         // A/B name `fat116`.
         bool glFat116 = true;
+        // Round GP1 (docs/gp1_particles.md): the particles (DrawState::particle)
+        // drawn only where they can show: each particle's triangles cut to the
+        // part of its texture whose alpha, times the particle's own alpha, can
+        // reach the cut-out (0.02; a particle that cannot reach it anywhere is
+        // not drawn), and on the Vita through a fragment program of their own
+        // (the plain SOFT program's arithmetic without the uniform alpha test
+        // and the guard they never use). The same pixels. SOTC_GP1=0/1; A/B
+        // name `gp1`.
+        bool gp1Particles = true;
         // Round 74 (the console, an experiment): the render thread above the
         // hook worker in priority (149; 191 before) while a frame is drawn:
         // the console's render thread is ~13 ms a frame longer in the wall

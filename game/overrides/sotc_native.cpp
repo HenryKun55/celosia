@@ -984,6 +984,233 @@ namespace sotc_native
     // ---- Round WV1: textures made when their file arrives --------------------------------------------------------------
     // A texture has a number from its arrival (texInitialize) to its module object's destructor, kept in its header's unused
     // word +0x20. Unpacked on the build thread from a copy; a draw that needs one sooner unpacks it. Kept until it leaves.
+    // Round GP1 (docs/gp1_particles.md): a texture's level 0 as kGp1Cells x
+    // kGp1Cells cells (fewer along a side under that many texels), each the
+    // greatest alpha byte any bilinear read inside the cell can take: the
+    // texels in it and their neighbours (one texel around, the repeat's wrap
+    // too), so a read whose four texels lie under a value lies under it in
+    // every cell it can fall in. ptclVtxDraw cuts a particle to the cells its
+    // alpha can show.
+    constexpr uint32_t kGp1Cells = 16u;
+    // SOTC_GP1_CHECK 1 (a check build, src/ edited): every particle draw made
+    // both ways (DrawState::gp1Check: the renderer draws the one Tuning
+    // gp1Particles names, so SOTC_GL_FREEZE + the `gp1` A/B show one frame
+    // both ways), and each cut particle's left-out part sampled against the
+    // texture's own alpha ([gp1check] lines).
+#ifndef SOTC_GP1_CHECK
+#define SOTC_GP1_CHECK 0
+#endif
+    struct Gp1Grid
+    {
+        uint32_t cellsX = 0, cellsY = 0;
+        uint8_t most[kGp1Cells * kGp1Cells] = {};
+        uint8_t mostAll = 0; // the whole texture's
+#if SOTC_GP1_CHECK
+        uint32_t w = 0, h = 0;
+        std::vector<uint8_t> alpha; // level 0's
+#endif
+    };
+    std::shared_ptr<const Gp1Grid> gp1MakeGrid(const uint8_t *rgba, uint32_t w, uint32_t h)
+    {
+        if (!rgba || !w || !h)
+            return nullptr;
+        auto g = std::make_shared<Gp1Grid>();
+        g->cellsX = std::min(w, kGp1Cells);
+        g->cellsY = std::min(h, kGp1Cells);
+        // Each texel's alpha, then the greatest of each 3 x 3 (wrapped), then by cells.
+        std::vector<uint8_t> wide(static_cast<size_t>(w) * h);
+        for (uint32_t y = 0; y < h; ++y)
+        {
+            const uint8_t *src = rgba + static_cast<size_t>(y) * w * 4u;
+            for (uint32_t x = 0; x < w; ++x)
+            {
+                const uint8_t l = src[((x + w - 1u) % w) * 4u + 3u], c = src[x * 4u + 3u], r = src[((x + 1u) % w) * 4u + 3u];
+                wide[static_cast<size_t>(y) * w + x] = std::max({l, c, r});
+            }
+        }
+        for (uint32_t y = 0; y < h; ++y)
+        {
+            const uint8_t *up = &wide[static_cast<size_t>((y + h - 1u) % h) * w], *mid = &wide[static_cast<size_t>(y) * w], *down = &wide[static_cast<size_t>((y + 1u) % h) * w];
+            const uint32_t cy = y * g->cellsY / h;
+            for (uint32_t x = 0; x < w; ++x)
+            {
+                const uint8_t a = std::max({up[x], mid[x], down[x]});
+                uint8_t &cell = g->most[cy * kGp1Cells + x * g->cellsX / w];
+                cell = std::max(cell, a);
+                g->mostAll = std::max(g->mostAll, a);
+            }
+        }
+#if SOTC_GP1_CHECK
+        g->w = w, g->h = h;
+        g->alpha.resize(static_cast<size_t>(w) * h);
+        for (size_t i = 0; i < g->alpha.size(); ++i)
+            g->alpha[i] = rgba[i * 4u + 3u];
+#endif
+        return g;
+    }
+
+    // The cells x0..x1 x y0..y1 whose greatest alpha is `least` or more: their box (u0, u1, v0, v1) and the octagon
+    // around them (u + v in s0..s1, u - v in d0..d1), in the texture's own 0..1; false: none. A row's cells share its v
+    // range, so its leftmost and rightmost cells give its corners' extremes.
+    bool gp1Region(const Gp1Grid &g, uint32_t x0, uint32_t x1, uint32_t y0, uint32_t y1, uint32_t least, float r[8])
+    {
+        const float fx = 1.0f / static_cast<float>(g.cellsX), fy = 1.0f / static_cast<float>(g.cellsY);
+        int bx0 = 1 << 20, bx1 = -1, by0 = 1 << 20, by1 = -1;
+        float s0 = 1e30f, s1 = -1e30f, d0 = 1e30f, d1 = -1e30f;
+        for (uint32_t y = y0; y <= y1 && y < g.cellsY; ++y)
+        {
+            const uint8_t *row = &g.most[y * kGp1Cells];
+            int lo = -1, hi = -1;
+            for (uint32_t x = x0; x <= x1 && x < g.cellsX; ++x)
+                if (row[x] >= least)
+                {
+                    if (lo < 0)
+                        lo = static_cast<int>(x);
+                    hi = static_cast<int>(x);
+                }
+            if (lo < 0)
+                continue;
+            bx0 = std::min(bx0, lo), bx1 = std::max(bx1, hi);
+            by0 = std::min(by0, static_cast<int>(y)), by1 = static_cast<int>(y);
+            const float ul = static_cast<float>(lo) * fx, uh = static_cast<float>(hi + 1) * fx, vl = static_cast<float>(y) * fy, vh = vl + fy;
+            s0 = std::min(s0, ul + vl), s1 = std::max(s1, uh + vh);
+            d0 = std::min(d0, ul - vh), d1 = std::max(d1, uh - vl);
+        }
+        if (bx1 < 0)
+            return false;
+        r[0] = static_cast<float>(bx0) * fx, r[1] = static_cast<float>(bx1 + 1) * fx, r[2] = static_cast<float>(by0) * fy, r[3] = static_cast<float>(by1 + 1) * fy;
+        r[4] = s0, r[5] = s1, r[6] = d0, r[7] = d1;
+        return true;
+    }
+    // A particle's cut, made once for every particle of its shape (gp1Tmpls): the triangles of the region's part of
+    // the shape, each corner a weighted sum of three of the particle's own corners (K). Shapes (corners in K):
+    // 0 a quad (v16 v17 v18 v19; its fourth corner v17 + v18 - v16), 1 a fan (centre, 16 17 18 19; four triangles),
+    // 2 a streak (16 17 18 19; two triangles). Every corner's texture position is linear over each triangle, so a
+    // point of the region is the same sum of the corners for all particles whose corners carry the same texture
+    // positions (the same shape, vec and texture: types 1-5; type 7's cell offsets differ particle by particle).
+    struct Gp1TV
+    {
+        uint8_t k[3];
+        float w[3];
+    };
+    bool gp1BuildTmpl(int shape, const native_renderer::Vertex *K, const float *c, std::vector<Gp1TV> &out)
+    {
+        struct Node
+        {
+            float u, v;
+            float w[3];
+        };
+        const auto dist = [c](int plane, const Node &p)
+        {
+            switch (plane)
+            {
+            case 0: return p.u - c[0];
+            case 1: return c[1] - p.u;
+            case 2: return p.v - c[2];
+            case 3: return c[3] - p.v;
+            case 4: return (p.u + p.v) - c[4];
+            case 5: return c[5] - (p.u + p.v);
+            case 6: return (p.u - p.v) - c[6];
+            default: return c[7] - (p.u - p.v);
+            }
+        };
+        out.clear();
+        const auto polygon = [&](const uint8_t basis[3], const Node *corners, int n)
+        {
+            Node buffers[2][20];
+            Node *in = buffers[0], *nx = buffers[1];
+            for (int i = 0; i < n; ++i)
+                in[i] = corners[i];
+            for (int plane = 0; plane < 8 && n >= 3; ++plane)
+            {
+                int m = 0;
+                for (int i = 0; i < n && m < 19; ++i)
+                {
+                    const Node &p = in[i], &q = in[i + 1 == n ? 0 : i + 1];
+                    const float dp = dist(plane, p), dq = dist(plane, q);
+                    if (dp >= 0.0f)
+                        nx[m++] = p;
+                    if ((dp >= 0.0f) != (dq >= 0.0f) && m < 19)
+                    {
+                        const float t = dp / (dp - dq);
+                        Node o;
+                        o.u = p.u + (q.u - p.u) * t, o.v = p.v + (q.v - p.v) * t;
+                        for (int k = 0; k < 3; ++k)
+                            o.w[k] = p.w[k] + (q.w[k] - p.w[k]) * t;
+                        nx[m++] = o;
+                    }
+                }
+                std::swap(in, nx);
+                n = m;
+            }
+            for (int i = 1; i + 1 < n; ++i)
+                for (const Node *v : {&in[0], &in[i], &in[i + 1]})
+                    out.push_back(Gp1TV{{basis[0], basis[1], basis[2]}, {v->w[0], v->w[1], v->w[2]}});
+        };
+        const auto node = [&](int k, float w0, float w1, float w2) { return Node{K[k].u, K[k].v, {w0, w1, w2}}; };
+        if (shape == 0)
+        {
+            const uint8_t basis[3] = {0, 1, 2};
+            const Node corners[4] = {node(0, 1, 0, 0), node(1, 0, 1, 0), node(3, -1, 1, 1), node(2, 0, 0, 1)};
+            polygon(basis, corners, 4);
+        }
+        else
+        {
+            static const uint8_t fan[4][3] = {{0, 1, 2}, {0, 2, 4}, {0, 4, 3}, {0, 3, 1}}, streak[2][3] = {{0, 1, 2}, {1, 3, 2}};
+            const int n = shape == 1 ? 4 : 2;
+            for (int t = 0; t < n; ++t)
+            {
+                const uint8_t *b = shape == 1 ? fan[t] : streak[t];
+                const Node corners[3] = {node(b[0], 1, 0, 0), node(b[1], 0, 1, 0), node(b[2], 0, 0, 1)};
+                polygon(b, corners, 3);
+            }
+        }
+        return !out.empty();
+    }
+    // The cuts by least alpha of one shape (texture, type, vec), on the drawing thread, four shapes kept.
+    struct Gp1Tmpls
+    {
+        uint64_t key = 0;
+        uint32_t type = 0;
+        float vec[2] = {};
+        std::shared_ptr<const Gp1Grid> grid;
+        uint8_t state[256] = {}; // 0 not made, 1 nothing shows, 2 made
+        std::vector<Gp1TV> cut[256];
+    };
+    Gp1Tmpls &gp1Tmpls(uint64_t key, uint32_t type, const float vec[2], const std::shared_ptr<const Gp1Grid> &grid)
+    {
+        thread_local Gp1Tmpls cache[4];
+        thread_local unsigned next = 0;
+        for (Gp1Tmpls &t : cache)
+            if (t.key == key && t.type == type && t.vec[0] == vec[0] && t.vec[1] == vec[1] && t.grid == grid)
+                return t;
+        Gp1Tmpls &t = cache[next++ & 3u];
+        t.key = key, t.type = type, t.vec[0] = vec[0], t.vec[1] = vec[1], t.grid = grid;
+        std::memset(t.state, 0, sizeof t.state);
+        return t;
+    }
+    // The whole texture's regions by least alpha, made as particles ask for them (the drawing thread's own, four textures).
+    struct Gp1Full
+    {
+        uint64_t key = 0;
+        std::shared_ptr<const Gp1Grid> grid;
+        uint8_t done[256] = {}, ok[256] = {};
+        float r[256][8] = {};
+    };
+    Gp1Full &gp1Full(uint64_t key, const std::shared_ptr<const Gp1Grid> &grid)
+    {
+        thread_local Gp1Full cache[4];
+        thread_local unsigned next = 0;
+        for (Gp1Full &f : cache)
+            if (f.key == key && f.grid == grid)
+                return f;
+        Gp1Full &f = cache[next++ & 3u];
+        f.key = key;
+        f.grid = grid;
+        std::memset(f.done, 0, sizeof f.done);
+        return f;
+    }
+
     namespace textures
     {
         struct Tex
@@ -997,6 +1224,8 @@ namespace sotc_native
             TexSource src;
             std::vector<uint8_t> rgba;
             uint32_t decoded = 0, width = 0, height = 0;
+            // Round GP1: level 0's alpha by cells (see alphaGrid), made with the unpacking.
+            std::shared_ptr<const struct Gp1Grid> grid;
         };
         std::mutex g_lock;
         struct Slot
@@ -1040,6 +1269,12 @@ namespace sotc_native
                 });
                 if (there && !decodeTexture(t.src, t.rgba, t.decoded))
                     t.decoded = 0;
+                if (t.decoded && t.rgba.size() >= static_cast<size_t>(t.src.width) * t.src.height * 4u)
+                {
+                    std::shared_ptr<const Gp1Grid> grid = gp1MakeGrid(t.rgba.data(), t.src.width, t.src.height); // (round GP1)
+                    std::lock_guard<std::mutex> lock(g_lock);
+                    t.grid = std::move(grid);
+                }
             }
             catch (const std::bad_alloc &)
             {
@@ -1199,6 +1434,17 @@ namespace sotc_native
             textures::queue(t);
         }
         return t->key;
+    }
+
+    // Round GP1: the alpha cells of the texture a header names (null: not unpacked, or none).
+    std::shared_ptr<const Gp1Grid> gp1Grid(uint32_t header)
+    {
+        uint32_t format = 0;
+        if (!textures::known(header, format))
+            return nullptr;
+        std::lock_guard<std::mutex> lock(textures::g_lock);
+        const std::shared_ptr<textures::Tex> t = textures::find(header);
+        return t ? t->grid : nullptr;
     }
 
     // A model packet's id. Fast hooks: a hash of all its bytes, not of where
@@ -3172,6 +3418,7 @@ namespace sotc_native
             {"sblur", &native_renderer::Tuning::screenBlur},
             {"feedback", &native_renderer::Tuning::feedback},
             {"ptcl", &native_renderer::Tuning::particles},
+            {"gp1", &native_renderer::Tuning::gp1Particles},          // round GP1 (its windows turn it off)
             {"reflect", &native_renderer::Tuning::reflections},
             {"refract", &native_renderer::Tuning::refraction},
             {"subtract", &native_renderer::Tuning::subtract},
@@ -8149,7 +8396,36 @@ namespace sotc_native
         return g_modelDisp != nullptr && GS::skipRaster();
     }
 
+#if SOTC_GP1_CHECK
+    // The check's sums ([gp1check] every 300 frames): particles cut, points
+    // sampled in their left-out parts, the greatest alpha found there (the
+    // texture's bilinear read x 2 x the particle's alpha) and where.
+    struct
+    {
+        uint64_t particles = 0, samples = 0, over = 0, lastFrame = 0;
+        double most = 0.0;
+        uint64_t mostFrame = 0, mostTex = 0;
+        float mostU = 0.0f, mostV = 0.0f;
+    } g_gp1Check;
+    void ptclVtxDrawOne(const PtclVtxJob &job, const ParticleEnv &e, int mode);
     void ptclVtxDraw(const PtclVtxJob &job, const ParticleEnv &e)
+    {
+        ptclVtxDrawOne(job, e, 1);
+        ptclVtxDrawOne(job, e, 2);
+        if (g_frame >= g_gp1Check.lastFrame + 300u)
+        {
+            g_gp1Check.lastFrame = g_frame;
+            std::fprintf(stderr, "[gp1check] frame %llu: %llu particles cut, %llu points of their left-out parts sampled, %llu at alpha 0.02 or more; greatest %.5f "
+                                 "(frame %llu tex %016llx uv %.4f %.4f)\n",
+                         (unsigned long long)g_frame, (unsigned long long)g_gp1Check.particles, (unsigned long long)g_gp1Check.samples,
+                         (unsigned long long)g_gp1Check.over, g_gp1Check.most, (unsigned long long)g_gp1Check.mostFrame, (unsigned long long)g_gp1Check.mostTex,
+                         g_gp1Check.mostU, g_gp1Check.mostV);
+        }
+    }
+    void ptclVtxDrawOne(const PtclVtxJob &job, const ParticleEnv &e, int mode)
+#else
+    void ptclVtxDraw(const PtclVtxJob &job, const ParticleEnv &e)
+#endif
     {
         SOTC_READ_SITE(9);
         const uint32_t count = job.count, header = job.header, layer = job.layer;
@@ -8160,7 +8436,25 @@ namespace sotc_native
         // 24 with round W1's cut below, and 12 more for each of at most
         // kFrustumCuts triangles cut by round W2's).
         constexpr uint32_t kFrustumCuts = 24u;
-        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 24u + kFrustumCuts * 12u) : nullptr;
+        // Round GP1 (Tuning gp1Particles, docs/gp1_particles.md): the texture's
+        // alpha cells (gp1MakeGrid). With them each particle is cut to the
+        // cells where its texture's alpha times its own can reach the
+        // renderer's cut-out (alpha 0.02: the pixels outside are drawn as
+        // nothing, the SOFT programs' 0 x colour + the picture), with an eighth
+        // to spare for the GPU's rounding; a particle with no such cell is not
+        // drawn. Its triangles are cut where they cross the cells' box, the new
+        // corners' position, colour and texture position taken along the edges
+        // (a triangle's texture position and colour run linearly over it), so
+        // every pixel left is drawn as before. The vertices go through `tris`
+        // and are copied once (a particle can now take more than 24).
+        const uint64_t texKey = texture(header);
+#if SOTC_GP1_CHECK
+        const bool gp1 = mode == 1;
+#else
+        const bool gp1 = native_renderer::tuning().gp1Particles;
+#endif
+        const std::shared_ptr<const Gp1Grid> gp1g = gp1 && texKey ? gp1Grid(header) : nullptr;
+        native_renderer::Vertex *room = native_renderer::tuning().fastHooks && !gp1g ? native_renderer::frameMesh(count * 24u + kFrustumCuts * 12u) : nullptr;
         uint32_t written = 0;
         static std::vector<native_renderer::Vertex> tris;
         tris.clear();
@@ -8291,11 +8585,240 @@ namespace sotc_native
             if (n == 4)
                 emit(poly[0]), emit(poly[2]), emit(poly[3]);
         };
+        // Round GP1: the box (texture positions) a particle's triangles are cut
+        // to; null: drawn whole.
+        const float *gp1Box = nullptr;
+        uint32_t gp1Least = 0; // the particle's least alpha (gp1Cells; its cut's slot in Gp1Tmpls)
+        uint32_t gp1Gone = 0, gp1Boxed = 0, gp1Small = 0; // round GP1 (the [ptcldraw] line)
+        // A convex polygon (in[0..n), its texture position running linearly over
+        // it) cut to the particle's region (gp1Box: the cells' box u0, u1, v0, v1
+        // and the octagon's diagonals u + v in s0..s1, u - v in d0..d1), drawn as
+        // a fan of triangles.
+        const auto gp1Poly = [&](const native_renderer::Vertex *corners, int n)
+        {
+            native_renderer::Vertex buffers[2][20];
+            native_renderer::Vertex *in = buffers[0], *out = buffers[1];
+            for (int i = 0; i < n; ++i)
+                in[i] = corners[i];
+            const float *c = gp1Box;
+            const auto dist = [c](int plane, const native_renderer::Vertex &p)
+            {
+                switch (plane)
+                {
+                case 0: return p.u - c[0];
+                case 1: return c[1] - p.u;
+                case 2: return p.v - c[2];
+                case 3: return c[3] - p.v;
+                case 4: return (p.u + p.v) - c[4];
+                case 5: return c[5] - (p.u + p.v);
+                case 6: return (p.u - p.v) - c[6];
+                default: return c[7] - (p.u - p.v);
+                }
+            };
+            for (int plane = 0; plane < 8 && n >= 3; ++plane)
+            {
+                // A plane that leaves every corner inside cuts nothing (most do): no copy.
+                float dists[20];
+                bool allIn = true;
+                for (int i = 0; i < n; ++i)
+                    allIn = (dists[i] = dist(plane, in[i])) >= 0.0f && allIn;
+                if (allIn)
+                    continue;
+                int m = 0;
+                for (int i = 0; i < n && m < 19; ++i)
+                {
+                    const native_renderer::Vertex &p = in[i], &q = in[i + 1 == n ? 0 : i + 1];
+                    const float dp = dists[i], dq = dists[i + 1 == n ? 0 : i + 1];
+                    if (dp >= 0.0f)
+                        out[m++] = p;
+                    if ((dp >= 0.0f) != (dq >= 0.0f) && m < 19)
+                    {
+                        const float t = dp / (dp - dq);
+                        const auto mix = [t](float x, float y) { return x + (y - x) * t; };
+                        const auto mix8 = [t](uint8_t x, uint8_t y) { return static_cast<uint8_t>(x + (static_cast<float>(y) - x) * t + 0.5f); };
+                        native_renderer::Vertex o = p;
+                        o.x = mix(p.x, q.x), o.y = mix(p.y, q.y), o.z = mix(p.z, q.z);
+                        o.nx = mix(p.nx, q.nx), o.ny = mix(p.ny, q.ny), o.nz = mix(p.nz, q.nz);
+                        o.u = mix(p.u, q.u), o.v = mix(p.v, q.v);
+                        o.r = mix8(p.r, q.r), o.g = mix8(p.g, q.g), o.b = mix8(p.b, q.b), o.a = mix8(p.a, q.a);
+                        out[m++] = o;
+                    }
+                }
+                std::swap(in, out);
+                n = m;
+            }
+            for (int i = 1; i + 1 < n; ++i)
+                tri(in[0], in[i], in[i + 1]);
+        };
+        // Round GP1: a particle of types 1-5 cut through its shape's template (gp1BuildTmpl); false: no template (made
+        // here the first time a shape and least alpha ask for it; nothing shows: the particle is drawn as nothing).
+        const auto gp1Cut = [&](int shape, const native_renderer::Vertex *K) -> bool
+        {
+            if (!gp1Box || e.type == 7u)
+                return false;
+            if (shape == 1)
+            {
+                // A fan (types 4, 5): its four corners pulled towards the centre along the triangles' own edges, by the
+                // least scale whose rectangle (texture positions) still holds the region's box. Each new triangle lies
+                // in its old one (its colour runs over it as before) and the fan keeps its 12 vertices: the octagon
+                // and the box's off-centre slack are given up for the drawing thread's time (a cut fan: 36).
+                const float uc = K[0].u, vc = K[0].v, hu = std::fabs(K[4].u - uc), hv = std::fabs(K[4].v - vc);
+                if (!(hu > 0.0f && hv > 0.0f))
+                    return false;
+                const float su = std::max(std::fabs(gp1Box[0] - uc), std::fabs(gp1Box[1] - uc)) / hu;
+                const float sv = std::max(std::fabs(gp1Box[2] - vc), std::fabs(gp1Box[3] - vc)) / hv;
+                const float k = std::max(su, sv);
+                if (!(k < 0.999f))
+                    return false;
+                native_renderer::Vertex q[5];
+                q[0] = K[0];
+                for (int i = 1; i < 5; ++i)
+                {
+                    const native_renderer::Vertex &a = K[0], &b = K[i];
+                    native_renderer::Vertex &o = q[i];
+                    o = b;
+                    o.x = a.x + (b.x - a.x) * k, o.y = a.y + (b.y - a.y) * k, o.z = a.z + (b.z - a.z) * k;
+                    o.nx = a.nx + (b.nx - a.nx) * k, o.ny = a.ny + (b.ny - a.ny) * k, o.nz = a.nz + (b.nz - a.nz) * k;
+                    o.u = a.u + (b.u - a.u) * k, o.v = a.v + (b.v - a.v) * k;
+                    const auto mix8 = [k](uint8_t x, uint8_t y) { return static_cast<uint8_t>(x + (static_cast<float>(y) - x) * k + 0.5f); };
+                    o.r = mix8(a.r, b.r), o.g = mix8(a.g, b.g), o.b = mix8(a.b, b.b), o.a = mix8(a.a, b.a);
+                }
+                // (K: centre, 16, 17, 18, 19; the fan's order as drawn whole)
+                tri(q[0], q[1], q[2]), tri(q[0], q[2], q[4]), tri(q[0], q[4], q[3]), tri(q[0], q[3], q[1]);
+                return true;
+            }
+            Gp1Tmpls &t = gp1Tmpls(texKey, e.type, e.vec, gp1g);
+            const uint32_t slot = gp1Least & 255u;
+            if (!t.state[slot])
+                t.state[slot] = gp1BuildTmpl(shape, K, gp1Box, t.cut[slot]) ? 2 : 1;
+            const std::vector<Gp1TV> &cut = t.cut[slot];
+            if (t.state[slot] == 2)
+                for (size_t i = 0; i + 2 < cut.size(); i += 3)
+                {
+                    native_renderer::Vertex v3[3];
+                    for (int j = 0; j < 3; ++j)
+                    {
+                        const Gp1TV &tv = cut[i + j];
+                        const native_renderer::Vertex &a = K[tv.k[0]], &b = K[tv.k[1]], &c = K[tv.k[2]];
+                        const float wa = tv.w[0], wb = tv.w[1], wc = tv.w[2];
+                        native_renderer::Vertex &o = v3[j];
+                        o.x = a.x * wa + b.x * wb + c.x * wc, o.y = a.y * wa + b.y * wb + c.y * wc, o.z = a.z * wa + b.z * wb + c.z * wc;
+                        o.nx = a.nx * wa + b.nx * wb + c.nx * wc, o.ny = a.ny * wa + b.ny * wb + c.ny * wc, o.nz = a.nz * wa + b.nz * wb + c.nz * wc;
+                        o.u = a.u * wa + b.u * wb + c.u * wc, o.v = a.v * wa + b.v * wb + c.v * wc;
+                        const auto mix8 = [&](uint8_t x, uint8_t y, uint8_t z)
+                        {
+                            const float f = static_cast<float>(x) * wa + static_cast<float>(y) * wb + static_cast<float>(z) * wc + 0.5f;
+                            return static_cast<uint8_t>(f <= 0.0f ? 0.0f : (f >= 255.0f ? 255.0f : f));
+                        };
+                        o.r = mix8(a.r, b.r, c.r), o.g = mix8(a.g, b.g, c.g), o.b = mix8(a.b, b.b, c.b), o.a = mix8(a.a, b.a, c.a);
+                    }
+                    tri(v3[0], v3[1], v3[2]);
+                }
+            return true;
+        };
         const auto put = [&](const auto &...corners)
         {
             const native_renderer::Vertex vs[] = {corners...};
             for (size_t k = 0; k + 2 < sizeof...(corners); k += 3)
-                tri(vs[k], vs[k + 1], vs[k + 2]);
+                if (gp1Box)
+                    gp1Poly(&vs[k], 3);
+                else
+                    tri(vs[k], vs[k + 1], vs[k + 2]);
+        };
+        // Round GP1: a particle's region. ua..ub x va..vb: its texture positions
+        // (any order); alpha: its vertex alpha byte (0x80 = 1). 0: nothing of
+        // it can show (not drawn); 1: drawn whole; 2: cut to box[8] (u0, u1,
+        // v0, v1, the texture positions' own range, and the octagon around the
+        // cells that can show: u + v in s0..s1, u - v in d0..d1).
+#if SOTC_GP1_CHECK
+        // The check: a particle's left-out part (all of it when box is null) sampled against the texture's own alpha.
+        const auto gp1Sample = [&](float ua, float ub, float va, float vb, uint8_t alpha, const float *box)
+        {
+            // SOTC_GP1_CHECK_EVERY=<n> (check build): the frames sampled, one in n (0, unset: none; 12 x 12 points a particle).
+            static const uint64_t every = ps2_diag::env("SOTC_GP1_CHECK_EVERY") ? std::strtoull(ps2_diag::env("SOTC_GP1_CHECK_EVERY"), nullptr, 10) : 0u;
+            if (!gp1g || gp1g->alpha.empty() || !every || g_frame % every != 0u)
+                return;
+            const float ulo = std::min(ua, ub), uhi = std::max(ua, ub), vlo = std::min(va, vb), vhi = std::max(va, vb);
+            // 12 x 12 points over the rectangle; those outside the region read as the GPU reads (bilinear, repeat).
+            ++g_gp1Check.particles;
+            const uint32_t tw = gp1g->w, th = gp1g->h;
+            const auto texel = [&](int x, int y)
+            {
+                const uint32_t xx = static_cast<uint32_t>(((x % static_cast<int>(tw)) + static_cast<int>(tw)) % static_cast<int>(tw));
+                const uint32_t yy = static_cast<uint32_t>(((y % static_cast<int>(th)) + static_cast<int>(th)) % static_cast<int>(th));
+                return static_cast<double>(gp1g->alpha[static_cast<size_t>(yy) * tw + xx]);
+            };
+            for (int j = 0; j < 12; ++j)
+                for (int i = 0; i < 12; ++i)
+                {
+                    const float u = ulo + (uhi - ulo) * (static_cast<float>(i) + 0.5f) / 12.0f, v = vlo + (vhi - vlo) * (static_cast<float>(j) + 0.5f) / 12.0f;
+                    const bool inside = box && u >= box[0] && u <= box[1] && v >= box[2] && v <= box[3] && u + v >= box[4] && u + v <= box[5] && u - v >= box[6] &&
+                                        u - v <= box[7];
+                    if (inside)
+                        continue;
+                    const double X = static_cast<double>(u) * tw - 0.5, Y = static_cast<double>(v) * th - 0.5;
+                    const int x0 = static_cast<int>(std::floor(X)), y0 = static_cast<int>(std::floor(Y));
+                    const double fx = X - x0, fy = Y - y0;
+                    const double a = (texel(x0, y0) * (1 - fx) + texel(x0 + 1, y0) * fx) * (1 - fy) + (texel(x0, y0 + 1) * (1 - fx) + texel(x0 + 1, y0 + 1) * fx) * fy;
+                    const double shown = a / 255.0 * 2.0 * static_cast<double>(alpha) / 128.0;
+                    ++g_gp1Check.samples;
+                    g_gp1Check.over += shown >= 0.02 ? 1u : 0u;
+                    if (shown > g_gp1Check.most)
+                        g_gp1Check.most = shown, g_gp1Check.mostFrame = g_frame, g_gp1Check.mostTex = texKey, g_gp1Check.mostU = u, g_gp1Check.mostV = v;
+                }
+        };
+#endif
+        const auto gp1Cells = [&](float ua, float ub, float va, float vb, uint8_t alpha, float box[8]) -> int
+        {
+            if (!gp1g)
+                return 1;
+            // A pixel shows when texel alpha / 255 x 2 x alpha / 128 >= 0.02, i.e.
+            // texel x alpha >= 326.4; a cell counts from 285 (an eighth to spare).
+            constexpr uint32_t kShows = 285u;
+            if (!alpha || static_cast<uint32_t>(gp1g->mostAll) * alpha < kShows)
+                return 0;
+            const float ulo = std::min(ua, ub), uhi = std::max(ua, ub), vlo = std::min(va, vb), vhi = std::max(va, vb);
+            if (!(uhi - ulo > 0.0f && uhi - ulo <= 1.0f && vhi - vlo > 0.0f && vhi - vlo <= 1.0f))
+                return 1;
+            const float ku = std::floor(ulo), kv = std::floor(vlo);
+            if (uhi > ku + 1.0f || vhi > kv + 1.0f) // across the repeat's seam
+                return 1;
+            const float lu0 = ulo - ku, lu1 = uhi - ku, lv0 = vlo - kv, lv1 = vhi - kv;
+            const uint32_t cx = gp1g->cellsX, cy = gp1g->cellsY;
+            const uint32_t x0 = std::min(static_cast<uint32_t>(lu0 * static_cast<float>(cx)), cx - 1u);
+            const uint32_t x1 = std::min(static_cast<uint32_t>(std::ceil(lu1 * static_cast<float>(cx))), cx) - 1u;
+            const uint32_t y0 = std::min(static_cast<uint32_t>(lv0 * static_cast<float>(cy)), cy - 1u);
+            const uint32_t y1 = std::min(static_cast<uint32_t>(std::ceil(lv1 * static_cast<float>(cy))), cy) - 1u;
+            // A cell shows when its greatest alpha x the particle's >= kShows, i.e. its alpha >= least.
+            const uint32_t least = (kShows + alpha - 1u) / alpha;
+            if (least > 255u)
+                return 0;
+            gp1Least = least;
+            float r[8];
+            if (x0 == 0u && y0 == 0u && x1 + 1u == cx && y1 + 1u == cy)
+            {
+                // The whole texture (types 1-5): the region for this least alpha made once per texture (gp1Full).
+                Gp1Full &f = gp1Full(texKey, gp1g);
+                if (!f.done[least])
+                {
+                    f.done[least] = 1;
+                    f.ok[least] = gp1Region(*gp1g, 0u, cx - 1u, 0u, cy - 1u, least, f.r[least]) ? 1 : 0;
+                }
+                if (!f.ok[least])
+                    return 0;
+                std::memcpy(r, f.r[least], sizeof r);
+            }
+            else if (!gp1Region(*gp1g, x0, x1, y0, y1, least, r))
+                return 0;
+            box[0] = std::max(lu0, r[0]) + ku;
+            box[1] = std::min(lu1, r[1]) + ku;
+            box[2] = std::max(lv0, r[2]) + kv;
+            box[3] = std::min(lv1, r[3]) + kv;
+            box[4] = r[4] + ku + kv, box[5] = r[5] + ku + kv, box[6] = r[6] + ku - kv, box[7] = r[7] + ku - kv;
+            // Drawn whole when the region holds all four corners of the rectangle.
+            const bool whole = box[0] <= ulo && box[1] >= uhi && box[2] <= vlo && box[3] >= vhi && box[4] <= ulo + vlo && box[5] >= uhi + vhi && box[6] <= ulo - vhi &&
+                               box[7] >= uhi - vlo;
+            return whole ? 1 : 2;
         };
         auto mul3 = [&](const float *dir, float x, float y, float out[3])
         {
@@ -8355,6 +8878,41 @@ namespace sotc_native
                 o.a = ca;
             };
             col(v, 1.0f); // every corner's colour (the lit ones set their own)
+            // Round GP1: this particle's box (its texture positions: u0..u0 + vec
+            // x v0..v0 + vec, the cell offset of type 7 or 0), or nothing of it
+            // can show.
+            float gp1BoxNow[8];
+            gp1Box = nullptr;
+            {
+                const float bu = e.type == 7u ? rdq(q + 40u) : 0.0f, bv = e.type == 7u ? rdq(q + 44u) : 0.0f;
+                int kind = gp1Cells(bu, bu + e.vec[0], bv, bv + e.vec[1], ca, gp1BoxNow);
+                // A particle small on the screen is drawn whole (its cut costs the drawing thread more than it saves the
+                // GPU): its corners' parallelogram (half-diagonals A, B) projected, an upper bound of its pixels in
+                // the 512 x 448 picture, under 2 048. Streaks (3, 5) are always cut.
+                if (kind == 2 && e.type != 3u && e.type != 5u)
+                {
+                    const float w = cam[3] * p[0] + cam[7] * p[1] + cam[11] * p[2] + cam[15];
+                    if (w > 1.0f)
+                    {
+                        const float rx = std::sqrt(cam[0] * cam[0] + cam[4] * cam[4] + cam[8] * cam[8]), ry = std::sqrt(cam[1] * cam[1] + cam[5] * cam[5] + cam[9] * cam[9]);
+                        const float la = std::sqrt(A[0] * A[0] + A[1] * A[1] + A[2] * A[2]), lb = std::sqrt(B[0] * B[0] + B[1] * B[1] + B[2] * B[2]);
+                        const float px = 2.0f * la * lb * rx * ry * (256.0f * 224.0f) / (w * w);
+                        if (px < 2048.0f)
+                            kind = 1, ++gp1Small;
+                    }
+                }
+#if SOTC_GP1_CHECK
+                if (kind != 1)
+                    gp1Sample(bu, bu + e.vec[0], bv, bv + e.vec[1], ca, kind == 2 ? gp1BoxNow : nullptr);
+#endif
+                if (kind == 0)
+                {
+                    ++gp1Gone;
+                    continue;
+                }
+                if (kind == 2)
+                    gp1Box = gp1BoxNow, ++gp1Boxed;
+            }
             auto at = [&](const float *o, float sign, float u, float vv)
             {
                 native_renderer::Vertex c = v;
@@ -8390,7 +8948,9 @@ namespace sotc_native
                                         c19 = corner(p2, sb, -1, e.vec[0], e.vec[1]);
                 if (e.type == 3u)
                 {
-                    put(c16, c17, c18, c17, c19, c18);
+                    const native_renderer::Vertex K[4] = {c16, c17, c18, c19};
+                    if (!gp1Cut(2, K))
+                        put(c16, c17, c18, c17, c19, c18);
                     continue;
                 }
                 native_renderer::Vertex c = v;
@@ -8415,7 +8975,9 @@ namespace sotc_native
                         n[k] = len > 0.0f ? n[k] / len : 0.0f;
                     shade(*o, n);
                 }
-                put(c, c16, c17, c, c17, c19, c, c19, c18, c, c18, c16);
+                const native_renderer::Vertex K[5] = {c, c16, c17, c18, c19};
+                if (!gp1Cut(1, K))
+                    put(c, c16, c17, c, c17, c19, c, c19, c18, c, c18, c16);
                 continue;
             }
             // Type 7: each particle's own texture cell offset (q2 z / w).
@@ -8457,11 +9019,30 @@ namespace sotc_native
                     towardCentre(*o, n);
                     lit(*o, n);
                 }
-                put(c, f16, f17, c, f17, f19, c, f19, f18, c, f18, f16);
+                const native_renderer::Vertex K[5] = {c, f16, f17, f18, f19};
+                if (!gp1Cut(1, K))
+                    put(c, f16, f17, c, f17, f19, c, f19, f18, c, f18, f16);
+            }
+            else if (gp1Box)
+            {
+                // Round GP1: a parallelogram whose texture position runs linearly
+                // over it: the quad cut to the region as one polygon.
+                const native_renderer::Vertex K[4] = {v16, v17, v18, v19};
+                if (!gp1Cut(0, K))
+                {
+                    const native_renderer::Vertex quad[4] = {v16, v17, v19, v18};
+                    gp1Poly(quad, 4);
+                }
             }
             else
                 put(v16, v17, v18, v17, v19, v18);
         }
+        if (!room && gp1g && native_renderer::tuning().fastHooks && !tris.empty()) // round GP1: made in `tris`, copied once
+            if ((room = native_renderer::frameMesh(static_cast<uint32_t>(tris.size()))) != nullptr)
+            {
+                std::memcpy(room, tris.data(), tris.size() * sizeof(native_renderer::Vertex));
+                written = static_cast<uint32_t>(tris.size());
+            }
         if (room ? written == 0u : tris.empty())
         {
             if (room)
@@ -8475,13 +9056,27 @@ namespace sotc_native
         else
             native_renderer::uploadMesh(mesh, tris.data(), static_cast<uint32_t>(tris.size()), true);
         native_renderer::DrawState state;
-        state.texture = texture(header);
+        state.texture = texKey;
+        state.particle = true; // round GP1
+#if SOTC_GP1_CHECK
+        state.gp1Check = static_cast<uint8_t>(mode);
+#endif
         // SOTC_PTCL_DRAWLOG=1 (debugging, round 11's dust report): each type 7
         // draw's header, texture, blend and its particles' colour / size / cell
         // ranges; =2 every type.
         static const bool drawLog = ps2_diag::env("SOTC_PTCL_DRAWLOG") != nullptr;
         if (drawLog && (e.type == 7u || ps2_diag::env("SOTC_PTCL_DRAWLOG")[0] == '2'))
         {
+            // Round GP1: each texture's alpha cells once (gp1MakeGrid), rows from v = 0, in hex.
+            static std::set<uint64_t> gridShown;
+            if (gp1g && gridShown.insert(texKey).second)
+                for (uint32_t y = 0; y < gp1g->cellsY; ++y)
+                {
+                    char row[3 * kGp1Cells + 1] = {};
+                    for (uint32_t x = 0; x < gp1g->cellsX; ++x)
+                        std::snprintf(row + 3 * x, 4, "%02x ", gp1g->most[y * kGp1Cells + x]);
+                    std::fprintf(stderr, "[gp1grid] tex %016llx %ux%u row %2u: %s\n", (unsigned long long)texKey, gp1g->cellsX, gp1g->cellsY, y, row);
+                }
             float lo[7], hi[7];
             for (int k = 0; k < 7; ++k)
                 lo[k] = 1e30f, hi[k] = -1e30f;
@@ -8493,10 +9088,10 @@ namespace sotc_native
                     lo[k] = std::min(lo[k], vals[k]), hi[k] = std::max(hi[k], vals[k]);
             }
             std::fprintf(stderr, "[ptcldraw] f %llu type %u n %u blend %u hdr %08x layer %u tex %016llx vec %g %g r %g..%g g %g..%g b %g..%g a %g..%g sz %g..%g u %g..%g v %g..%g"
-                                 " light %g %g %g %g shade %g %g %g %g fade %g format %08x\n",
+                                 " light %g %g %g %g shade %g %g %g %g fade %g format %08x gp1 boxed %u gone %u small %u verts %u\n",
                          (unsigned long long)g_frame, e.type, count, g_ptclBlend, header, layer, (unsigned long long)state.texture, e.vec[0], e.vec[1], lo[0], hi[0],
                          lo[1], hi[1], lo[2], hi[2], lo[3], hi[3], lo[4], hi[4], lo[5], hi[5], lo[6], hi[6], e.light[0], e.light[1], e.light[2], e.light[3], e.shade[0],
-                         e.shade[1], e.shade[2], e.shade[3], e.fade, header ? word(header + 0x1Cu) : 0u);
+                         e.shade[1], e.shade[2], e.shade[3], e.fade, header ? word(header + 0x1Cu) : 0u, gp1Boxed, gp1Gone, gp1Small, room ? written : static_cast<uint32_t>(tris.size()));
         }
         state.blend = g_ptclBlend == 1u ? native_renderer::Blend::Additive : (g_ptclBlend == 2u ? native_renderer::Blend::Subtract : native_renderer::Blend::Normal);
         state.order = layer;

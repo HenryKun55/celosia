@@ -19258,5 +19258,39 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
   "evidence": "measuring knob: [gpu86s] / [scene93] every n presents instead of 600 (the console's GPU time per scene)",
   "parent": "SOTC_GPU86_LOG"
+ },
+ "SOTC_GP1": {
+  "class": "A",
+  "default_now": "on (Tuning gp1Particles default)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gp1)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GP1",
+  "evidence": "Particles cut to the texture cells their alpha can show (the renderer's 0.02 cut-out, an eighth to spare), invisible ones not drawn, and the Vita's own particle fragment program (the plain SOFT program's arithmetic without the guard / uniform alpha test). Same pixels; see docs/gp1_particles.md for the Vita3K pixel counts and the console measurement to make.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=...,gp1 (its windows turn it off)",
+  "docs": [
+   "docs/gp1_particles.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GP1_CHECK_EVERY": {
+  "class": "D",
+  "default_now": "unset (off); compiled only into a check build (SOTC_GP1_CHECK 1 in sotc_native.cpp)",
+  "proposed_default": "off / check build only",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "GP1",
+  "evidence": "=<n>: one frame in n, each cut particle's left-out part sampled (12 x 12 points, bilinear, repeat) against the texture's own alpha: [gp1check] lines (count, greatest alpha found, where).",
+  "role": "check",
+  "docs": [
+   "docs/gp1_particles.md"
+  ],
+  "compiled_out_by_release_build": true
  }
 }

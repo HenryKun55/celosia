@@ -19,6 +19,9 @@ classification is `docs/switches.md`.
   profilers (`SOTC_K2`, `SOTC_K2REMAP_DRY`, `SOTC_K2_PATH`, `SOTC_C1CORE3_EXPECT`) are behind `!ps2_diag::kRelease`.
 - **Core 3 when the player has CapUnlocker** (round K4, docs/decomp_k4.md): a test thread at boot decides; with it the audio, loader,
   log, main and watcher threads run on core 3, without it they keep cores 1-2. `SOTC_K3=0` turns it off. Not yet proven on the console.
+- **Particles drawn only where they can show** (round GP1, docs/gp1_particles.md): each particle cut to the texture cells its
+  alpha can show, the invisible ones not drawn, and on the Vita a fragment program of their own; the same pixels. On with no
+  env; `SOTC_GP1=0` turns it off (the console A/B's baseline; A/B name `gp1`).
 - **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / M1 / G1 and the rest, now
   including K1, SEG80's every-caller reuse and CHAR104 on the Vita) stays off with no env. Round F1 deleted the class-E
   paths (see `switches.md`); round Z3a (docs/decomp_z3a.md) deleted class C (`CHARLOD78`, `OBJ96`) and these class-F

@@ -1002,6 +1002,32 @@ float4 main() : COLOR
 }
 )";
 
+    // Round GP1: the particles' fragment program. The plain SOFT program
+    // (kWorldFragment with CUT, SOFT, NOLOD) as a particle draw runs it: no
+    // guard (vScreen.w, layer 1 only), no alpha test (uAlpha 0: a particle
+    // writes no depth, so the GS test's passes never apply), so the cut-out
+    // is the fixed 0.02 and the pixel's result is the same. PFOG 0 (a draw
+    // without vertex fog: the mix's factor is w / w) leaves the mix out.
+    const char *kParticleFragment = R"(
+#ifndef PFOG
+#define PFOG 1
+#endif
+float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, uniform sampler2D uTex
+#if PFOG
+            , uniform float4 uFogColour
+#endif
+            ) : COLOR
+{
+    float4 t = tex2D(uTex, vUV.xy);
+    float alpha = saturate(t.a * 2.0 * vColor.a);
+    float3 rgb = saturate(t.rgb * vColor.rgb);
+#if PFOG
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
+#endif
+    return alpha < 0.02 ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb, alpha);
+}
+)";
+
     const char *kQuadVertex = R"(
 void main(float2 aPos,
           float4 out oPosition : POSITION,
@@ -1623,6 +1649,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint64_t noScreen = 0, noScreenVerts = 0, halfCut = 0, px = 0, tex = 0, half = 0;
         } r92Stats;
+        // Round GP1 ([r92] line): particle draws / vertices through the particles' program (gp1Particles).
+        struct
+        {
+            uint64_t draws = 0, verts = 0;
+        } gp1Stats;
         // Round 93 ([r93] line with [shadow]): mirror passes skipped (mirror93);
         // draws / vertices drawn with blending off by atop93 (and why: the
         // alpha test's first pass at AREF >= 0x80, or a cut draw of least
@@ -1830,6 +1861,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             std::unordered_map<uint64_t, std::vector<float>> pos, skin;
             std::unordered_map<uint64_t, std::vector<uint32_t>> skinIdx;
         } px98;
+        // Round GP1: the particle programs' instructions (no fog mix, with it), from Vita3K's shader log of the
+        // libshacccg output (docs/gp1_particles.md).
+        static constexpr int kGp1Instr[2] = {12, 16};
         static int px98Instr(int slot)
         {
             // slots: 0 main / 1 skinned main (148); lean 2 + 4 sk + 2 BG + CUT (LOD: 28 / 50 / 53 / 76);
@@ -1858,16 +1892,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return 10;
             if (slot == 37 || slot == 38)
                 return 34;
+            if (slot == 39 || slot == 40) // round GP1 (Vita3K's shader log of the build: see docs/gp1_particles.md)
+                return slot == 39 ? kGp1Instr[0] : kGp1Instr[1];
             return 50;
         }
         static const char *px98SlotName(int slot)
         {
-            static const char *names[39] = {"main", "mainSk", "lean", "leanCut", "leanBG", "leanBGCut", "leanSk", "leanSkCut", "leanSkBG", "leanSkBGCut",
+            static const char *names[41] = {"main", "mainSk", "lean", "leanCut", "leanBG", "leanBGCut", "leanSk", "leanSkCut", "leanSkBG", "leanSkBGCut",
                                             "vol", "plain", "plainCut", "plainBG", "plainBGCut", "plainSk", "plainSkCut", "plainSkBG", "plainSkBGCut",
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
-                                            "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk"};
-            return slot >= 0 && slot < 39 ? names[slot] : "?";
+                                            "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog"};
+            return slot >= 0 && slot < 41 ? names[slot] : "?";
         }
         // One triangle's covered pixels in a w x h target: clipped in clip
         // space (the near plane at w 0.1: z = w - 0.2 against -w; the four
@@ -2364,7 +2400,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // glUntex98) at 25 + 4 x skinned + 2 x BG + CUT, 33-34 their SOFT
         // ones, 35-36 their no-screen ones (at + skinned).
         // 37-38 the plain (NOLOD) SOFT ones (Tuning glPlainSoft98).
-        static constexpr int kMainSlots = 39;
+        // Round GP1: 39-40 the particles' own (kParticleFragment, Tuning
+        // gp1Particles) through the vertex program without the screen
+        // varying, at 39 + the vertex fog's mix.
+        static constexpr int kMainSlots = 41;
+        static constexpr int kParticleSlot = 39;
         static constexpr int kPlainSoftSlot = 37;
         static constexpr int kUntexSlot = 25;
         static constexpr int kUntexSoftSlot = 33;
@@ -2972,6 +3012,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     const GLuint nsVertex = compile(GL_VERTEX_SHADER, ns.c_str());
                     const std::string nsSkin = skinProgram ? skinnedVertex(ns.c_str()) : std::string();
                     const GLuint nsSkinVertex = nsSkin.empty() ? 0 : compile(GL_VERTEX_SHADER, nsSkin.c_str());
+                    // Round GP1: the particles' programs (never skinned).
+                    for (int pfog = 0; pfog < 2; ++pfog)
+                    {
+                        const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + kParticleFragment;
+                        mains[kParticleSlot + pfog].program = program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                        if (!mains[kParticleSlot + pfog].program)
+                            std::cerr << "[native:gl] no particle program (round GP1): particles drawn with the plain SOFT one" << std::endl;
+                    }
                     for (int plain = 0; plain < 3; ++plain) // (2: round 98's untextured)
                         for (int skinned = 0; skinned < 2; ++skinned)
                         {
@@ -4735,7 +4783,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             x.background != y.background || x.backgroundFge != y.backgroundFge || x.noVertexFog != y.noVertexFog || x.fogged != y.fogged || x.writeDepth != y.writeDepth || x.noDepthWrite != y.noDepthWrite ||
             x.overlay != y.overlay || x.screen != y.screen || x.screenDepthTest != y.screenDepthTest || x.shadowVolume || y.shadowVolume ||
             x.reflectionSource != y.reflectionSource || x.reflectionSample != y.reflectionSample || x.refractionSample != y.refractionSample ||
-            x.fresnel != y.fresnel || x.mirrorBlur != y.mirrorBlur || x.screenCopy != y.screenCopy || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
+            x.fresnel != y.fresnel || x.mirrorBlur != y.mirrorBlur || x.screenCopy != y.screenCopy || x.particle != y.particle || x.gp1Check != y.gp1Check || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
             x.lit != y.lit || x.skinPalette || y.skinPalette)
             return false;
         if (!sameBits<sizeof(x.reflectionTint)>(x.reflectionTint, y.reflectionTint) || !sameBits<sizeof(x.mirrorRipple)>(x.mirrorRipple, y.mirrorRipple))
@@ -5198,6 +5246,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::fprintf(stderr, "[r92] per frame: noscreen92 %d: %.1f draws (%.0f vertices) without the screen varying | diag92 frames px %llu tex %llu half %llu (%.0f vertices a frame left out)\n",
                              native_renderer::tuning().glNoScreen92 ? 1 : 0, r92Stats.noScreen / fr, r92Stats.noScreenVerts / fr, (unsigned long long)r92Stats.px,
                              (unsigned long long)r92Stats.tex, (unsigned long long)r92Stats.half, r92Stats.halfCut / fr);
+                std::fprintf(stderr, "[gp1] per frame: gp1 %d: %.1f particle draws (%.0f vertices) through the particles' program\n", native_renderer::tuning().gp1Particles ? 1 : 0,
+                             gp1Stats.draws / fr, gp1Stats.verts / fr);
+                gp1Stats = {};
                 r92Stats = {};
                 std::fprintf(stderr, "[r93] per frame: mirror93 %d: mirrors skipped %.2f, drawn %.2f | atop93 %d: blending off %.1f draws (%.0f vertices; alpha test at AREF >= 0x80 %.1f, cut with least alpha 1 %.1f); "
                                      "alpha test first passes by AREF <0x40 %.1f <0x80 %.1f =0x80 %.1f >0x80 %.1f, kept blended %.1f (%.0f vertices) | post93 %d: %.2f | blur93 %d: %.2f | glow93 %d: %.2f\n",
@@ -6063,6 +6114,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     (skipKind == 7 && planned.mesh->dynamic) || (skipKind >= 100 && skipKind < 200 && d.state.screen && d.state.order == static_cast<uint32_t>(skipKind - 100)) ||
                     (skipKind >= 200 && planned.mesh->dynamic && !planned.mesh->indexed && d.state.order == static_cast<uint32_t>(skipKind - 200)) || (skipKind == 8 && planned.mesh->indexed) || (skipKind == 9 && !planned.mesh->skinned && d.state.order >= 2u && d.state.order <= 3u))
                     continue;
+                if (d.state.gp1Check && (d.state.gp1Check == 1u) != native_renderer::tuning().gp1Particles) // round GP1's check build
+                    continue;
                 Mesh &mesh = *planned.mesh;
                 if (bloomLog() && mesh.dynamic && !mesh.indexed && &target == &color) // (round 65e) the frame's non-indexed per-frame draws
                     std::fprintf(stderr, "[gl:dyn] f=%llu order %u screen %d blend %d tex %llx count %u skinned %d overlay %d mesh %016llx\n",
@@ -6294,6 +6347,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         }
                     }
                 }
+                // Round GP1 (Tuning gp1Particles): a particle draw that took the
+                // plain SOFT program (one-level read, the cut-out without
+                // discard, no background fog) takes the particles' own: the same
+                // arithmetic without the guard and the uniform alpha test, which
+                // a particle draw never uses (no guard, no alpha-test pass).
+                if (softUsed && d.state.particle && native_renderer::tuning().gp1Particles && program == mains[kPlainSoftSlot].program && !(guard[0] > 0.0f) &&
+                    !atSecond && !atAllUnder)
+                    if (const GLuint particleProgram = mains[kParticleSlot + (vertexFog ? 1 : 0)].program)
+                    {
+                        program = particleProgram;
+                        ++gp1Stats.draws;
+                        gp1Stats.verts += planned.run > 1 ? planned.mergedCount : mesh.count;
+                    }
                 useProgram(program);
                 auto sendPalette = [&]
                 {
