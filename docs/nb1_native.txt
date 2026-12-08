@@ -2387,12 +2387,12 @@
 01346028 setDefaultPlayerControlButton lift_d1::setDefaultPlayerControlButton setDefaultPlayerControlButton_0x1346028 | 10 | 0 | 1 | 5 | 10 | - | 0
 01346090 gamecore_sub_01346090 - gamecore_sub_01346090_0x1346090 | 8 | 0 | 0 | 7 | 0 | - | 1
 013461c0 setLayerFade a6ad::setLayerFade setLayerFade_0x13461c0 | 1 | 0 | 0 | 1 | 0 | - | 0
-013461d0 setFade lift_d1::setFade setFade_0x13461d0 | 1 | 0 | 0 | 1 | 0 | - | 1
+013461d0 setFade lift_d1::setFade setFade_0x13461d0 | 3 | 0 | 0 | 1 | 0 | - | 1
 013461f0 getFade lift_d1::getFade getFade_0x13461f0 | 2 | 0 | 0 | 1 | 0 | - | 1
 01346210 getFadeValue lift_d1::getFadeValue getFadeValue_0x1346210 | 1 | 0 | 0 | 1 | 0 | - | 0
 01346220 setFadeValue a6ad::setFadeValue setFadeValue_0x1346220 | 2 | 0 | 0 | 1 | 0 | - | 0
 01346230 getDemoBarSw a6ad::getDemoBarSw getDemoBarSw_0x1346230 | 1 | 0 | 0 | 1 | 0 | - | 0
-01346240 setDemoBar lift_d1::setDemoBar setDemoBar_0x1346240 | 13 | 0 | 0 | 1 | 0 | - | 5
+01346240 setDemoBar lift_d1::setDemoBar setDemoBar_0x1346240 | 15 | 0 | 0 | 1 | 0 | - | 5
 013462e0 getDemoBar a6ad::getDemoBar getDemoBar_0x13462e0 | 4 | 0 | 0 | 1 | 0 | - | 1
 01346300 getDemoBarFade lift_d1::getDemoBarFade getDemoBarFade_0x1346300 | 1 | 0 | 0 | 1 | 0 | - | 0
 013464c0 constructor_nico_yaw_pitch_cntrl lift_d1::constructor_nico_yaw_pitch_cntrl constructor_nico_yaw_pitch_cntrl_0x13464c0 | 42 | 0 | 39 | 0 | 0 | - | 2
@@ -2478,7 +2478,6 @@
 0134d920 gamecore_sub_0134D920 lift_d1::gamecore_sub_0134D920 gamecore_sub_0134D920_0x134d920 | 6 | 0 | 3 | 0 | 0 | - | 0
 0134da30 fadeTickProc lift_d1::fadeTickProc fadeTickProc_0x134da30 | 41 | 4 | 0 | 13 | 0 | - | 3
 0134db40 initFadeParam lift_d1::initFadeParam initFadeParam_0x134db40 | 6 | 0 | 5 | 2 | 0 | - | 0
-0134db68 setFadeParam lift_d1::setFadeParam setFadeParam_0x134db68 | 7 | 0 | 6 | 2 | 0 | - | 0
 0134db98 calcFadeParam lift_d1::calcFadeParam calcFadeParam_0x134db98 | 11 | 0 | 6 | 1 | 0 | - | 0
 0134dbe8 checkFadeParam lift_d1::checkFadeParam checkFadeParam_0x134dbe8 | 11 | 0 | 1 | 1 | 0 | - | 0
 0134dc10 fadeCheck a6ad::fadeCheck fadeCheck_0x134dc10 | 1 | 0 | 0 | 1 | 0 | - | 0

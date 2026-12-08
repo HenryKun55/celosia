@@ -3915,10 +3915,25 @@ inline RetVF initFadeParam(S6915 a0, float f12)
     nb::initFadeParam(a0.a, f12); return RetVF{0, 0.0f};
 }
 
-// setFadeParam (0x134db68): nb1: the native nb::setFadeParam with the typed text's signature
+// setFadeParam (0x134db68): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6916
 inline RetVF setFadeParam(S6916 a0, uint32_t a1, float f12, float f13)
 {
-    nb::setFadeParam(a0.a, (uint32_t)a1, f12, f13); return RetVF{0, 0.0f};
+    uint32_t v0 = 0;
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    v0 = g::a_01460000;
+    f2 = a0.f32_0010();
+    v0 = v0 + 0x5650u;
+    f0 = g::f32_014657b8();
+    a0.f32_0000(f0);
+    f1 = g::f32_014657b8();
+    a0.u32_0014(a1);
+    f1 = pf::add(f1, f13);
+    a0.f32_0008(f2);
+    a0.f32_000c(f12);
+    a0.f32_0004(f1);
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
 }
 
 // calcFadeParam (0x134db98): nb1: the native nb::calcFadeParam with the typed text's signature

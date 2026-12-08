@@ -1171,7 +1171,6 @@ struct S6809;
 struct S6907;
 struct S6911;
 struct S6915;
-struct S6916;
 struct S6917;
 struct S6918;
 struct S6938;
@@ -10436,15 +10435,6 @@ struct S6915
     float f32_0008;
     float f32_000c;
     float f32_0010;
-};
-struct S6916
-{
-    float f32_0000;
-    float f32_0004;
-    float f32_0008;
-    float f32_000c;
-    float f32_0010;
-    int32_t i32_0014;
 };
 struct S6917
 {
@@ -19795,12 +19785,6 @@ static_assert(offsetof(S6915, f32_0004) == 0x4);
 static_assert(offsetof(S6915, f32_0008) == 0x8);
 static_assert(offsetof(S6915, f32_000c) == 0xc);
 static_assert(offsetof(S6915, f32_0010) == 0x10);
-static_assert(offsetof(S6916, f32_0000) == 0x0);
-static_assert(offsetof(S6916, f32_0004) == 0x4);
-static_assert(offsetof(S6916, f32_0008) == 0x8);
-static_assert(offsetof(S6916, f32_000c) == 0xc);
-static_assert(offsetof(S6916, f32_0010) == 0x10);
-static_assert(offsetof(S6916, i32_0014) == 0x14);
 static_assert(offsetof(S6917, f32_0000) == 0x0);
 static_assert(offsetof(S6917, f32_0004) == 0x4);
 static_assert(offsetof(S6917, f32_0008) == 0x8);

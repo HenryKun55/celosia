@@ -725,6 +725,7 @@ uint32_t gamecore_sub_013455F8(uint64_t a2, uint32_t sp, float &r_f0, uint32_t &
 uint32_t update_base_yaw_nico_yaw_pitch_cntrl(uint32_t a0, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t bossStatSetActiveBoss(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t nico_GetGeometryPointerAttr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t setFadeParam(uint32_t a0, uint32_t a1, float f12, float f13, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _gameFlagSet(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _gameFlagChk(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getGameClearCnt(float &r_f0, uint32_t &r_v1, uint32_t ra);

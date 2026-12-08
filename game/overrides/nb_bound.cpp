@@ -724,6 +724,7 @@ uint32_t gamecore_sub_013455F8(uint64_t a2, uint32_t sp, float &r_f0, uint32_t &
 uint32_t update_base_yaw_nico_yaw_pitch_cntrl(uint32_t a0, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { Slot c; c.i(4, a0); c.f(12, f12); c.run(0x13475f0u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 uint32_t bossStatSetActiveBoss(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { Slot c; c.i(4, a0); c.run(0x13494d8u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 uint64_t nico_GetGeometryPointerAttr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { Slot c; c.i(4, a0); c.run(0x134c400u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.gl(2); }
+uint32_t setFadeParam(uint32_t a0, uint32_t a1, float f12, float f13, float &r_f0, uint32_t &r_v1, uint32_t ra) { Slot c; c.i(4, a0); c.i(5, a1); c.f(12, f12); c.f(13, f13); c.run(0x134db68u, (uint32_t)c.sp0, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 uint32_t _gameFlagSet(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra) { Slot c; c.i(4, a0); c.run(0x134efb0u, (uint32_t)c.sp0, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 uint32_t _gameFlagChk(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra) { Slot c; c.i(4, a0); c.run(0x134f030u, (uint32_t)c.sp0, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 uint32_t getGameClearCnt(float &r_f0, uint32_t &r_v1, uint32_t ra) { Slot c;  c.run(0x134f278u, (uint32_t)c.sp0, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }

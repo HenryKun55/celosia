@@ -4,65 +4,6 @@
 
 namespace nb
 {
-// calcProgRotRatio (0x1445ec8)
-float calcProgRotRatio(float x1, float x2, float x3, float x4, float x5)
-{
-    float x6, x7, x8, x9, x10, x11, x12, x13, x14, x15;
-    int32_t n1;
-    x6 = fin(x1);
-    x7 = fin(x2);
-    x8 = fin(x4);
-    x9 = fin(g::f32_0146c9e0);
-    x10 = fin(getRatioFromInterp(x5, 0.03333333f));
-    if (0.03333333f > fin(x5) || 0.017453292f >= fabs_(0.0f - x8))
-        x11 = 0.0f;
-    else
-    {
-        x11 = x8 * 0.03333333f + 0.0f;
-        if (fabs_(x11 + x9) > 0.017453292f)
-        {
-            x12 = x10 * 0.0f;
-            for (;;)
-            {
-                x13 = x12 + fin(x4) * (1.0f - x10);
-                if (0.017453292f >= fabs_(0.0f - x13))
-                    break;
-                x11 = x11 + x13 * 0.03333333f;
-                if (fabs_(x11 + x9) <= 0.017453292f)
-                    break;
-                x4 = x13;
-            }
-        }
-    }
-    if (0.0f >= x7)
-        x14 = 0.0f;
-    else
-    {
-        x15 = x11 + x6;
-        n1 = fabs_(x15) <= 0.017453292f ? 1 : 0;
-        if (n1 != 0)
-        {
-            x14 = 0.0f;
-            goto L_1446084;
-        }
-        x14 = fdiv(fabs_(x15), x7 * fin(x3)) * 0.9f;
-        if (1.0f < x14)
-            x14 = 1.0f;
-        if (0.0f >= x6 || x15 >= 0.0f)
-        {
-            if (x6 >= 0.0f)
-                goto L_1446084;
-            if (0.0f >= x15)
-                return x14;
-            x14 = -x14;
-        }
-        else
-            x14 = -x14;
-    }
-L_1446084:;
-    return x14;
-}
-
 // chkMoveAngle (0x14460a8)
 int32_t chkMoveAngle(float x1, float x2)
 {
@@ -2128,11 +2069,36 @@ int32_t SCRConditionNowPassagePointEventID(int32_t n1, int32_t n2, uint32_t sp)
     return 1;
 }
 
+// SCRConditionNowPassagePointEventIDRange (0x1456740)
+int32_t SCRConditionNowPassagePointEventIDRange(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd;
+    float xd;
+    const int32_t n4 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1456764u);
+    const int32_t n5 = getNowPassagePointIdx(n4);
+    const int32_t n6 = getNowPassageAreaIdx(n4);
+    const uint32_t p1 = slot::getPointDataByAreaIdx(n4, n5, n6, fr, xd, nd, 0x145678cu);
+    if (p1 != 0)
+    {
+        if (n3 < n2)
+            return 0;
+        const int32_t n8 = at<int16_t>(p1 + 28);
+        for (;;)
+        {
+            if (n2 == n8)
+                return 1;
+            if (n3 < n2 + 1)
+                break;
+            n2 += 1;
+        }
+    }
+    return 0;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::calcProgRotRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1445ec8u); e.sf(0, nb::calcProgRotRatio(e.f(12), e.f(13), e.f(14), e.f(15), e.f(16))); }
-void calcProgRotRatio_0x1445ec8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::calcProgRotRatio(m, c, r); }
 void lift_d1::chkMoveAngle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14460a8u); e.si(2, nb::chkMoveAngle(e.f(12), e.f(13))); }
 void chkMoveAngle_0x14460a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkMoveAngle(m, c, r); }
 void a6ad::chkMoveAngle2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1446120u); float r1; e.si(2, nb::chkMoveAngle2(e.f(12), e.f(13), r1)); e.sf(0, r1); }
@@ -2364,4 +2330,5 @@ void SCRConditionLastPassagePointEventID_0x14565e0(uint8_t *m, R5900Context *c, 
 void SCRConditionNextPointEventID_0x1456658(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1456658u); e.si(2, nb::SCRConditionNextPointEventID(e.i(4), e.i(5), e.i(29))); }
 void lift_d1::SCRConditionNowPassagePointEventID(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14566c8u); e.si(2, nb::SCRConditionNowPassagePointEventID(e.i(4), e.i(5), e.i(29))); }
 void SCRConditionNowPassagePointEventID_0x14566c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionNowPassagePointEventID(m, c, r); }
+void SCRConditionNowPassagePointEventIDRange_0x1456740(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1456740u); e.si(2, nb::SCRConditionNowPassagePointEventIDRange(e.i(4), e.i(5), e.i(6), e.i(29))); }
 #endif

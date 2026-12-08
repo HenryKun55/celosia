@@ -1129,7 +1129,9 @@ uint64_t gamecore_sub_01346090(uint64_t w1)
 // setFade (0x13461d0)
 void setFade(float x1, float x2)
 {
-    setFadeParam(g::a_01465a40, 27, x1, x2);
+    float xd;
+    uint32_t nd;
+    slot::setFadeParam(g::a_01465a40, 27, x1, x2, xd, nd, 0x0u);
 }
 
 // getFade (0x13461f0)
@@ -1154,7 +1156,9 @@ void setDemoBar(float x1, float x2)
         const float x4 = GetGameAnimeTimeScaleRatio();
         ChangeGameAnimeTimeScaleRatio(sx64(0), x4, 0.0f);
     }
-    setFadeParam(g::a_01465a58, 24, x1, x2);
+    float xd;
+    uint32_t nd;
+    slot::setFadeParam(g::a_01465a58, 24, x1, x2, xd, nd, 0x0u);
 }
 
 // getDemoBar (0x13462e0)

@@ -4968,18 +4968,6 @@ inline void initFadeParam(gptr<S6915> p1, float x1)
     p1->f32_0010 = x1;
 }
 
-// setFadeParam (0x134db68)
-inline void setFadeParam(gptr<S6916> p1, int32_t n1, float x1, float x2)
-{
-    const float x3 = p1->f32_0010;
-    p1->f32_0000 = g::f32_014657b8;
-    const float x4 = g::f32_014657b8;
-    p1->i32_0014 = n1;
-    p1->f32_0008 = x3;
-    p1->f32_000c = x1;
-    p1->f32_0004 = fin(x4) + fin(x2);
-}
-
 // fadeCheck (0x134dc10)
 inline int32_t fadeCheck()
 {

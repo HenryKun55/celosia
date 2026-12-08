@@ -1777,11 +1777,66 @@ int32_t nico_horseBodyExpression(int32_t n1, uint32_t sp, float &r_f0)
     return n6;
 }
 
+// gamecore_sub_01395EF0 (0x1395ef0)
+int32_t gamecore_sub_01395EF0(gptr<S7772> p1, gptr<S7773> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 128;
+    const int32_t n1 = p2->i32_0004;
+    const int32_t n2 = p2->i32_0000;
+    const gptr<S5281> p3 = p1->p_0024;
+    at<int32_t>(fr + 32) = p1->i16_0010;
+    int32_t n3 = (n1 < n2 ? n1 : n2) - 1;
+    const gptr<S5100> p4 = p2->p_000c;
+    if (n3 == -1)
+        return 0;
+    int32_t n5 = p4;
+    int32_t n6 = p3;
+    int32_t n4 = 0;
+    for (;;)
+    {
+        if (at<int32_t>(n5) != 0)
+        {
+            uint32_t nd;
+            float xd;
+            const int32_t n7 = slot::GetCollisionDBAttributeAdr(n5, fr, xd, nd, 0x1395f64u);
+            if ((at<uint64_t>(n7) & 0xf80000000ull) == 0x780000000ull)
+            {
+                GetCollisionDBNext3Direct(fr, n5, fr);
+                int32_t n8 = fr;
+                int32_t n9 = 0;
+                int32_t n10 = 2;
+                for (;;)
+                {
+                    if (at<int32_t>(n8) != 0)
+                    {
+                        const int32_t n11 = slot::GetCollisionDBAttributeAdr(n8, fr, xd, nd, 0x1395fbcu);
+                        if ((at<uint64_t>(n11) & 0xf80000000ull) != 0x780000000ull)
+                        {
+                            MakeCollisionEdgePointer(n6, n5, n9);
+                            if (!(n4 + 1 < at<int32_t>(fr + 32)))
+                                return n4 + 1;
+                            n6 += 20;
+                            n4 += 1;
+                        }
+                    }
+                    if (n10 - 1 == -1)
+                        break;
+                    n8 += 8;
+                    n9 += 1;
+                    n10 -= 1;
+                }
+            }
+        }
+        if (n3 - 1 == -1)
+            return n4;
+        n5 += 8;
+        n3 -= 1;
+    }
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a6ad::GetBossPartsDamage(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379220u); float r1; e.si(2, nb::GetBossPartsDamage(e.i(4), e.i(5), r1)); e.sf(0, r1); }
-void GetBossPartsDamage_0x1379220(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetBossPartsDamage(m, c, r); }
 void lift_d1::GetBossPartsDamagePerParts(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379270u); e.sf(0, nb::GetBossPartsDamagePerParts(e.i(4), e.i(5))); }
 void GetBossPartsDamagePerParts_0x1379270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetBossPartsDamagePerParts(m, c, r); }
 void a6ad::SCRBuddhaShoot(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379578u); e.si(2, nb::SCRBuddhaShoot(e.i(4))); }
@@ -2010,4 +2065,5 @@ void lift_d1::setHorseAIStopFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void setHorseAIStopFlag_0x1395e00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setHorseAIStopFlag(m, c, r); }
 void lift_d1::getHorseStandByMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1395e10u); e.si(2, nb::getHorseStandByMode()); }
 void getHorseStandByMode_0x1395e10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getHorseStandByMode(m, c, r); }
+void gamecore_sub_01395EF0_0x1395ef0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1395ef0u); e.si(2, nb::gamecore_sub_01395EF0(e.i(4), e.i(5), e.i(29))); }
 #endif

@@ -4,63 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_01395EF0 (0x1395ef0)
-int32_t gamecore_sub_01395EF0(gptr<S7772> p1, gptr<S7773> p2, uint32_t sp)
-{
-    const uint32_t fr = sp - 128;
-    const int32_t n1 = p2->i32_0004;
-    const int32_t n2 = p2->i32_0000;
-    const gptr<S5281> p3 = p1->p_0024;
-    at<int32_t>(fr + 32) = p1->i16_0010;
-    int32_t n3 = (n1 < n2 ? n1 : n2) - 1;
-    const gptr<S5100> p4 = p2->p_000c;
-    if (n3 == -1)
-        return 0;
-    int32_t n5 = p4;
-    int32_t n6 = p3;
-    int32_t n4 = 0;
-    for (;;)
-    {
-        if (at<int32_t>(n5) != 0)
-        {
-            uint32_t nd;
-            float xd;
-            const int32_t n7 = slot::GetCollisionDBAttributeAdr(n5, fr, xd, nd, 0x1395f64u);
-            if ((at<uint64_t>(n7) & 0xf80000000ull) == 0x780000000ull)
-            {
-                GetCollisionDBNext3Direct(fr, n5, fr);
-                int32_t n8 = fr;
-                int32_t n9 = 0;
-                int32_t n10 = 2;
-                for (;;)
-                {
-                    if (at<int32_t>(n8) != 0)
-                    {
-                        const int32_t n11 = slot::GetCollisionDBAttributeAdr(n8, fr, xd, nd, 0x1395fbcu);
-                        if ((at<uint64_t>(n11) & 0xf80000000ull) != 0x780000000ull)
-                        {
-                            MakeCollisionEdgePointer(n6, n5, n9);
-                            if (!(n4 + 1 < at<int32_t>(fr + 32)))
-                                return n4 + 1;
-                            n6 += 20;
-                            n4 += 1;
-                        }
-                    }
-                    if (n10 - 1 == -1)
-                        break;
-                    n8 += 8;
-                    n9 += 1;
-                    n10 -= 1;
-                }
-            }
-        }
-        if (n3 - 1 == -1)
-            return n4;
-        n5 += 8;
-        n3 -= 1;
-    }
-}
-
 // SCRConditionHorseRiddenOn (0x1396118)
 int32_t SCRConditionHorseRiddenOn(uint32_t n1)
 {
@@ -2611,10 +2554,20 @@ int32_t SCRFuncNargaFloatMain(int32_t n1, float x1, float x2, float x3, uint32_t
     return setOffsetParamWormCtrlWork(n1, p1 + 15632, n2, x1, x7, fr + 48);
 }
 
+// SCRFuncNargaSetPlayerDamage (0x13a8538)
+uint32_t SCRFuncNargaSetPlayerDamage(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd;
+    float xd;
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a854cu);
+    at<int32_t>(p1 + 23204) = n2;
+    return p1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void gamecore_sub_01395EF0_0x1395ef0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1395ef0u); e.si(2, nb::gamecore_sub_01395EF0(e.i(4), e.i(5), e.i(29))); }
 void lift_d1::SCRConditionHorseRiddenOn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1396118u); e.si(2, nb::SCRConditionHorseRiddenOn(e.i(4))); }
 void SCRConditionHorseRiddenOn_0x1396118(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionHorseRiddenOn(m, c, r); }
 void lift_d1::SCRFuncHorseInterestInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1396148u); e.si(2, nb::SCRFuncHorseInterestInit(e.i(4), e.i(29))); }
@@ -2846,4 +2799,6 @@ void lift_d1::gamecore_sub_013A7E58(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_013A7E58_0x13a7e58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013A7E58(m, c, r); }
 void a7ad::SCRFuncNargaFloatMain(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a84b0u); e.si(2, nb::SCRFuncNargaFloatMain(e.i(4), e.f(12), e.f(13), e.f(14), e.i(29))); }
 void SCRFuncNargaFloatMain_0x13a84b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncNargaFloatMain(m, c, r); }
+void a7ad::SCRFuncNargaSetPlayerDamage(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a8538u); e.si(2, nb::SCRFuncNargaSetPlayerDamage(e.i(4), e.i(5), e.i(29))); }
+void SCRFuncNargaSetPlayerDamage_0x13a8538(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncNargaSetPlayerDamage(m, c, r); }
 #endif

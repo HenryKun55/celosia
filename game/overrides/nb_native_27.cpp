@@ -4281,11 +4281,78 @@ void setrollup(float x1, uint32_t sp)
     }
 }
 
+// gamecore_sub_013F7178 (0x13f7178)
+void gamecore_sub_013F7178(gptr<S1778> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 176;
+    const float x1 = fin(g::f32_01466b30) * 2e+01f * fin(g::f32_01466b50);
+    int32_t n1 = 0;
+    uint32_t p2 = p1;
+    uint32_t nd;
+    float xd;
+    for (;;)
+    {
+        const float x2 = (float)n1;
+        const float x3 = (x2 + x2) * 3.1415925f * 0.022727272f + 0.0f;
+        float x4;
+        slot::iosGetCosf(x3, x4, nd, 0x13f725cu);
+        float x5;
+        slot::iosGetSinf(x3, x5, nd, 0x13f7268u);
+        at<int32_t>(fr + 8) = 0;
+        at<float>(fr + 12) = 1.0f;
+        at<float>(fr) = x1 * fin(x4) + 1.6e+02f;
+        at<float>(fr + 4) = x1 * 1.166667f * fin(x5) + 1.6e+02f;
+        const int32_t n2 = slot::getDrawScreenHeight(xd, nd, 0x13f7290u);
+        at<float>(fr + 4) = fin(at<float>(fr + 4)) - (float)(448 - n2 >> 1);
+        slot::iosFTOI4Vector(p2, fr, xd, nd, 0x13f72b8u);
+        const int32_t n3 = at<int32_t>(p2 + 4);
+        at<int32_t>(p2) = at<int32_t>(p2) + 32768;
+        at<int32_t>(p2 + 4) = n3 + 32768;
+        if (n1 + 1 >= 44)
+            break;
+        n1 += 1;
+        p2 += 16;
+    }
+    slot::gsReg(0ull, 0x4dull, xd, nd, 0x13f7300u);
+    slot::gsReg(1ull, sx64(toint(fin(g::f32_011f85b4) * fin(g::f32_01466b40) * 128.0f)) << 24 | 0x3f80000000a393b9ull, xd, nd, 0x13f7358u);
+    const int32_t n4 = slot::getDrawScreenHeight(xd, nd, 0x13f7360u);
+    slot::gsReg(4ull, sx64(2208 - (448 - n4 >> 1) << 4) << 16 | 0xfffe524f00008a00ull, xd, nd, 0x13f7398u);
+    const float x6 = 1.0f - fin(g::f32_01466b50);
+    slot::gsReg(1ull, sx64(toint(x6 * 46.0f + 139.0f)) | 0x3f80000000000000ull | (sx64(toint(x6 * 42.0f + 121.0f)) << 16 | sx64(toint(x6 * 38.0f + 109.0f)) << 8) | sx64(toint((x6 * 0.0f + 128.0f - 0.0f) * (fin(g::f32_011f85b4) * fin(g::f32_01466b40)))) << 24, xd, nd, 0x13f7460u);
+    int32_t n5 = 43;
+    uint32_t p3 = p1;
+    int32_t n6 = p1->i32_0004;
+    for (;;)
+    {
+        slot::gsReg(4ull, sx64(at<int32_t>(p3)) | sx64(n6) << 16 | 0xfffe524f00000000ull, xd, nd, 0x13f7488u);
+        if (n5 - 1 < 0)
+            break;
+        n5 -= 1;
+        n6 = at<int32_t>(p3 + 20);
+        p3 += 16;
+    }
+    slot::gsReg(4ull, sx64(p1->i32_0000) | sx64(p1->i32_0004) << 16 | 0xfffe524f00000000ull, xd, nd, 0x13f74b8u);
+    const uint32_t n7 = fin(g::f32_011f85b4) * fin(g::f32_01466b40) != 1.0f ? 74 : 10;
+    const int32_t n8 = fin(g::f32_011f85b4) * fin(g::f32_01466b40) != 1.0f ? int32_t(n7) : int32_t(n7 | 0x80u);
+    slot::gsReg(0ull, sx64(n8), xd, nd, 0x13f751cu);
+    int32_t n9 = 43;
+    uint32_t p4 = p1;
+    int32_t n10 = p1->i32_0004;
+    for (;;)
+    {
+        slot::gsReg(4ull, sx64(at<int32_t>(p4)) | sx64(n10) << 16 | 0xfffe524f00000000ull, xd, nd, 0x13f7548u);
+        if (n9 - 1 < 0)
+            break;
+        n9 -= 1;
+        n10 = at<int32_t>(p4 + 20);
+        p4 += 16;
+    }
+    slot::gsReg(4ull, sx64(p1->i32_0000) | sx64(p1->i32_0004) << 16 | 0xfffe524f00000000ull, xd, nd, 0x13f7578u);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::AI_InitSurpriseArrow(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d3a88u); nb::AI_InitSurpriseArrow(e.i(4)); }
-void AI_InitSurpriseArrow_0x13d3a88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_InitSurpriseArrow(m, c, r); }
 void lift_d1::AI_SetSurprisedArea(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d3a98u); nb::AI_SetSurprisedArea(e.i(4), e.f(12)); }
 void AI_SetSurprisedArea_0x13d3a98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_SetSurprisedArea(m, c, r); }
 void lift_d1::AI_CheckNearArrow(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d3aa0u); float r1; e.si(2, nb::AI_CheckNearArrow(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
@@ -4516,4 +4583,6 @@ void lift_d1::gamecore_sub_013F68B0(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_013F68B0_0x13f68b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013F68B0(m, c, r); }
 void lift_d1::setrollup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f6a58u); nb::setrollup(e.f(12), e.i(29)); }
 void setrollup_0x13f6a58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setrollup(m, c, r); }
+void lift_d1::gamecore_sub_013F7178(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f7178u); nb::gamecore_sub_013F7178(e.i(4), e.i(29)); }
+void gamecore_sub_013F7178_0x13f7178(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013F7178(m, c, r); }
 #endif

@@ -2824,6 +2824,7 @@ setBossDeathEffect_0x1087118
 setBossEffectTexture_0x1085400
 setDataHeaderFromAreaIdx_0x1431da0
 setDefaultFsEffect_0x134c858
+setFadeParam_0x134db68
 setFrameRateMode_0x1345ee0
 setIsWeapon_0x14070e8
 setLight_0x1091ca8

@@ -2484,7 +2484,6 @@ int32_t endingflowSetTimePlayerHpMax(float x1, uint32_t sp, float &r_f0);
 inline int32_t gamecore_sub_0134D920(gptr<S6907> p1);
 void fadeTickProc();
 inline void initFadeParam(gptr<S6915> p1, float x1);
-inline void setFadeParam(gptr<S6916> p1, int32_t n1, float x1, float x2);
 void calcFadeParam(gptr<S6917> p1);
 int32_t checkFadeParam(gptr<S6918> p1, float &r_f0);
 inline int32_t fadeCheck();

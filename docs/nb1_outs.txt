@@ -2479,7 +2479,6 @@
 0134d920 gamecore_sub_0134D920 | v0 | - | -
 0134da30 fadeTickProc | - | - | -
 0134db40 initFadeParam | - | - | -
-0134db68 setFadeParam | - | - | -
 0134db98 calcFadeParam | - | - | -
 0134dbe8 checkFadeParam | v0 f0 | v0 | -
 0134dc10 fadeCheck | v0 | v0 | -

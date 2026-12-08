@@ -4,16 +4,6 @@
 
 namespace nb
 {
-// chkAttainExecLayout (0x1432ee0)
-int32_t chkAttainExecLayout(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
-{
-    uint32_t nd;
-    float x1;
-    const int32_t n5 = slot::chkAttainExecOffsetData(n1, n2, n3, g::a_001e0f90, n4, 0.0f, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n5;
-}
-
 // chkAttainExecOffsetRadius (0x1432f08)
 int32_t chkAttainExecOffsetRadius(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp)
 {
@@ -1823,11 +1813,68 @@ L_1445e90:;
     return x10;
 }
 
+// calcProgRotRatio (0x1445ec8)
+float calcProgRotRatio(float x1, float x2, float x3, float x4, float x5)
+{
+    float x6, x7, x8, x9, x10, x11, x12, x13, x14, x15;
+    int32_t n1;
+    x6 = fin(x1);
+    x7 = fin(x2);
+    x8 = fin(x4);
+    x9 = fin(g::f32_0146c9e0);
+    x10 = fin(getRatioFromInterp(x5, 0.03333333f));
+    if (0.03333333f > fin(x5) || 0.017453292f >= fabs_(0.0f - x8))
+        x11 = 0.0f;
+    else
+    {
+        x11 = x8 * 0.03333333f + 0.0f;
+        if (fabs_(x11 + x9) > 0.017453292f)
+        {
+            x12 = x10 * 0.0f;
+            for (;;)
+            {
+                x13 = x12 + fin(x4) * (1.0f - x10);
+                if (0.017453292f >= fabs_(0.0f - x13))
+                    break;
+                x11 = x11 + x13 * 0.03333333f;
+                if (fabs_(x11 + x9) <= 0.017453292f)
+                    break;
+                x4 = x13;
+            }
+        }
+    }
+    if (0.0f >= x7)
+        x14 = 0.0f;
+    else
+    {
+        x15 = x11 + x6;
+        n1 = fabs_(x15) <= 0.017453292f ? 1 : 0;
+        if (n1 != 0)
+        {
+            x14 = 0.0f;
+            goto L_1446084;
+        }
+        x14 = fdiv(fabs_(x15), x7 * fin(x3)) * 0.9f;
+        if (1.0f < x14)
+            x14 = 1.0f;
+        if (0.0f >= x6 || x15 >= 0.0f)
+        {
+            if (x6 >= 0.0f)
+                goto L_1446084;
+            if (0.0f >= x15)
+                return x14;
+            x14 = -x14;
+        }
+        else
+            x14 = -x14;
+    }
+L_1446084:;
+    return x14;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::chkAttainExecLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432ee0u); float r1; e.si(2, nb::chkAttainExecLayout(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
-void chkAttainExecLayout_0x1432ee0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkAttainExecLayout(m, c, r); }
 void lift_d1::chkAttainExecOffsetRadius(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432f08u); e.si(2, nb::chkAttainExecOffsetRadius(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29))); }
 void chkAttainExecOffsetRadius_0x1432f08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkAttainExecOffsetRadius(m, c, r); }
 void a11ad::chkAttainExecOffsetPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432f28u); float r1; e.si(2, nb::chkAttainExecOffsetPos(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29), r1)); e.sf(0, r1); }
@@ -2057,4 +2104,6 @@ void lift_d1::calcMoveAngle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(
 void calcMoveAngle_0x1445c90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::calcMoveAngle(m, c, r); }
 void lift_d1::calcAngleTime(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1445dd0u); e.sf(0, nb::calcAngleTime(e.f(12), e.f(13), e.f(14), e.f(15), e.i(29))); }
 void calcAngleTime_0x1445dd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::calcAngleTime(m, c, r); }
+void lift_d1::calcProgRotRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1445ec8u); e.sf(0, nb::calcProgRotRatio(e.f(12), e.f(13), e.f(14), e.f(15), e.f(16))); }
+void calcProgRotRatio_0x1445ec8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::calcProgRotRatio(m, c, r); }
 #endif

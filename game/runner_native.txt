@@ -3687,7 +3687,6 @@ setExecRayChkPathWork_0x1431f58
 setExecRootQuatGazeIKWork_0x1461820
 setFadeColor_0x108b970
 setFadeLayer_0x108b9b8
-setFadeParam_0x134db68
 setFadeValue_0x1346220
 setFade_0x13461d0
 setFallGravCoffWormCtrlWork_0x144cd68
