@@ -43,6 +43,13 @@ namespace sotc_worker
     bool done();
     // On the worker thread.
     bool onWorker();
+    // Round NB3: the worker thread's host stack, [g_stackLo, g_stackLo + g_stackSize) (0 / 0 until it runs): a frame address inside it is
+    // the worker's, without a thread_local (on the Vita every thread_local read is a call into the emulated TLS)
+    extern uintptr_t g_stackLo, g_stackSize;
+    __attribute__((always_inline)) inline bool onWorkerByStack()
+    {
+        return reinterpret_cast<uintptr_t>(__builtin_frame_address(0)) - g_stackLo < g_stackSize;
+    }
     // Round 104: a hand-over with its own rule of what the worker may run
     // beside the game thread (admit: true = may run; the rest parks until the
     // join), `setup` called on the game thread after the previous job's join
