@@ -626,9 +626,6 @@ public:
     std::atomic<bool> m_vif1AsyncPending{false};
     std::function<void()> m_vif1AsyncApplied;
     void vif1AsyncKick(const Vif1ChainState &st, bool tie, uint32_t chcr);
-    // Round HX1 (the Vita): the display list's chain is not walked; its one GS event (the frame's FINISH) is raised at the
-    // same delivery points the walk's were (ps2_memory.cpp).
-    void vif1ChainKickNative(const Vif1ChainState &st, bool tie, uint32_t chcr, bool deferred);
     void vif1AsyncLoop();
     void vif1AsyncApply();
     void completeDmacChannel(uint32_t channelBase, uint32_t cause);
