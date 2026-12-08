@@ -2124,8 +2124,13 @@ class Decomp:
             # there, the boot's memory card script never opened the card (black screen; Mac bisect: bootmccheckscript and at least one more in
             # 0x137b810-0x1387db8; the cause is not found: docs/decomp_nb3.md). NB3_SKIP=lo-hi,... (hex; empty: none) overrides it.
             skip = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB3_SKIP', '1150000-ffffffff').split(',') if x]
+            # round NB4 (a bisect's knob): NB4_SKIP=lo-hi,... (hex) leaves every function of those ranges out, BLOCK or not; NB4_KEEP=lo-hi,...
+            # converts only the functions of those ranges (empty: all)
+            skipall = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB4_SKIP', '').split(',') if x]
+            keep = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB4_KEEP', '').split(',') if x]
             return {a for a, f in D.P.fns.items() if a in D.blocking and a not in hosts and a not in D.P.hosts and D.excluded.get(a) not in D.open and not f.vu
-                    and not (D.blocking.get(a) == 'BLOCK' and any(lo <= a < hi for lo, hi in skip))}
+                    and not (D.blocking.get(a) == 'BLOCK' and any(lo <= a < hi for lo, hi in skip))
+                    and not any(lo <= a < hi for lo, hi in skipall) and (not keep or any(lo <= a < hi for lo, hi in keep))}
         return {a for a, f in D.P.fns.items() if D.blocking.get(a) == 'NOBLOCK' and a not in hosts and a not in D.P.hosts and a not in D.excluded and not f.vu}
 
     def isaddr(D, x):
