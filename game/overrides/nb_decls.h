@@ -17,7 +17,6 @@ namespace a11ad
 }
 namespace a6ad
 {
-    lift_d1::LiftFn AIDebug_AdvertisePauseKey;
     lift_d1::LiftFn AIDebug_CheckPlayerParent;
     lift_d1::LiftFn AIDebug_GetAdvertiseLoopFlag;
     lift_d1::LiftFn AIDebug_GetAdvertisePauseFlag;
@@ -25,11 +24,7 @@ namespace a6ad
     lift_d1::LiftFn AIDebug_GetAnimalDispType;
     lift_d1::LiftFn AIDebug_GetAnimalMode;
     lift_d1::LiftFn AIDebug_GetFirstObjOfMyGroup;
-    lift_d1::LiftFn AIDebug_SetAdvertisePauseFlag;
     lift_d1::LiftFn AIDebug_SetID;
-    lift_d1::LiftFn AI_DebugArrow;
-    lift_d1::LiftFn AI_DebugCylinder;
-    lift_d1::LiftFn AI_DebugDir;
     lift_d1::LiftFn AI_GetBaseWorkSize;
     lift_d1::LiftFn AI_GetDeathTentWorkSize;
     lift_d1::LiftFn AI_GetVelocity2;
@@ -41,7 +36,6 @@ namespace a6ad
     lift_d1::LiftFn AddObjectManagerSeamlessWorkSize;
     lift_d1::LiftFn AnimeTableInfoDebugMode;
     lift_d1::LiftFn CancelCharacterClassMotionChange;
-    lift_d1::LiftFn CancelRequestCollisionWideAreaSearch;
     lift_d1::LiftFn ChangeCharacterObjCollisionResourceAttribute;
     lift_d1::LiftFn ChangeLayoutObjCollisionResourceAttribute;
     lift_d1::LiftFn CheckStageManagerLoadArea;
@@ -52,23 +46,19 @@ namespace a6ad
     lift_d1::LiftFn CopyCollisionEdgePointer;
     lift_d1::LiftFn CopyMultiQuatPos;
     lift_d1::LiftFn CopyQuatPos;
-    lift_d1::LiftFn CreateEndAutoModFile;
     lift_d1::LiftFn DEBUG_get_2d_font_default_height_offset;
     lift_d1::LiftFn DEBUG_get_2d_font_disp_position;
     lift_d1::LiftFn DEBUG_get_cntrl_mode_name;
     lift_d1::LiftFn DEBUG_get_latest_motion_name;
     lift_d1::LiftFn DEBUG_set_update_position_method_pointer;
-    lift_d1::LiftFn DebugDumpMotion;
     lift_d1::LiftFn DebugGetMutekiMode;
     lift_d1::LiftFn DebugSetCollisionWideAreaSearchGroup;
-    lift_d1::LiftFn DeleteModifiedManager;
     lift_d1::LiftFn DeleteSeamlessStageObject;
     lift_d1::LiftFn DeleteSubLinkObjLink;
     lift_d1::LiftFn DisableCharacterObjAddParentVelocity;
     lift_d1::LiftFn DisableCharacterObjAdditionMotion;
     lift_d1::LiftFn EnableCharacterObjAddParentVelocity;
     lift_d1::LiftFn EnableCharacterObjAdditionMotion;
-    lift_d1::LiftFn ExecScriptSpriteObj;
     lift_d1::LiftFn FlushSpriteObj;
     lift_d1::LiftFn ForceFogColFlagEnvelope;
     lift_d1::LiftFn GAMEUTIL_add_data_record_info;
@@ -140,9 +130,7 @@ namespace a6ad
     lift_d1::LiftFn GetWindowClass;
     lift_d1::LiftFn GetYDifferenceOfPlaneXZProjection;
     lift_d1::LiftFn InitAmbientLightObj;
-    lift_d1::LiftFn InitAnimationData;
     lift_d1::LiftFn InitCollisionWideAreaSearchInfo;
-    lift_d1::LiftFn InitGameLightClass;
     lift_d1::LiftFn InitSecureParentInfo;
     lift_d1::LiftFn Init_TimeFloatInter;
     lift_d1::LiftFn Init_TimeFloatSpeed;
@@ -152,7 +140,6 @@ namespace a6ad
     lift_d1::LiftFn MakeGeometryPointerGlobalInfo;
     lift_d1::LiftFn MotSpdCtrl_SetSpeed;
     lift_d1::LiftFn PauseAI;
-    lift_d1::LiftFn PushQuaternion;
     lift_d1::LiftFn PushQuaternionWithNoCopy;
     lift_d1::LiftFn ReleaseAI;
     lift_d1::LiftFn RequestCharacterClassMotionChange;
@@ -180,7 +167,6 @@ namespace a6ad
     lift_d1::LiftFn SCRFoodTakeEnd;
     lift_d1::LiftFn SCRFuncActiveDemoCancel;
     lift_d1::LiftFn SCRFuncClsGameFlag;
-    lift_d1::LiftFn SCRFuncNargaPlayerStop;
     lift_d1::LiftFn SCRFuncSegmentLoadWait;
     lift_d1::LiftFn SCRFuncSetAutoBossGazePos;
     lift_d1::LiftFn SCRFuncSetGameFlagByGameObj;
@@ -235,7 +221,6 @@ namespace a6ad
     lift_d1::LiftFn SetAndLockBgColor;
     lift_d1::LiftFn SetCaptionPauseFlag;
     lift_d1::LiftFn SetCharacterClassMotionAddSyncMode;
-    lift_d1::LiftFn SetCharacterObjColSphereOverrideFunc;
     lift_d1::LiftFn SetCharacterObjScriptKeyEnableFlagOnDemoOrient;
     lift_d1::LiftFn SetColDebug;
     lift_d1::LiftFn SetColorParamAmbientLight;
@@ -267,7 +252,6 @@ namespace a6ad
     lift_d1::LiftFn SpriteMenuSetSelectMenuMode;
     lift_d1::LiftFn SpriteMenuSetSliderValueByHash;
     lift_d1::LiftFn SpriteSetStatus;
-    lift_d1::LiftFn SwitchPadAct;
     lift_d1::LiftFn UnlockBgColor;
     lift_d1::LiftFn UpdateSeamlessStageLoad;
     lift_d1::LiftFn Update_TimeFloatInter;
@@ -289,7 +273,6 @@ namespace a6ad
     lift_d1::LiftFn addPlayerO2;
     lift_d1::LiftFn add_element_expression_change;
     lift_d1::LiftFn begin_neck_turn;
-    lift_d1::LiftFn bgInit;
     lift_d1::LiftFn bgmDemoPackagePlay;
     lift_d1::LiftFn bootmccheckscriptNoBoot;
     lift_d1::LiftFn bossStatChkDeadBoss;
@@ -308,23 +291,12 @@ namespace a6ad
     lift_d1::LiftFn convert_from_slide_bar_value_to_ratio;
     lift_d1::LiftFn createHumanCtrlWork;
     lift_d1::LiftFn cursorLockParamMenu;
-    lift_d1::LiftFn deleteAmbientLightObj;
-    lift_d1::LiftFn deleteBirdCtrlWork;
-    lift_d1::LiftFn deleteFastLegCtrlWork;
-    lift_d1::LiftFn deleteGameLightObj;
-    lift_d1::LiftFn deleteGlobalLightObj;
-    lift_d1::LiftFn deleteHorseCtrlWork;
-    lift_d1::LiftFn deleteHumanCtrlWork;
-    lift_d1::LiftFn deleteSavePoint;
-    lift_d1::LiftFn deleteSlowLegCtrlWork;
     lift_d1::LiftFn deleteUserPathWorkEx;
     lift_d1::LiftFn deleteWorldLayout;
-    lift_d1::LiftFn deleteWormCtrlWork;
     lift_d1::LiftFn demoNormalHook;
     lift_d1::LiftFn dispCollisionFinderFlag;
     lift_d1::LiftFn dispCollisionKeepAreaFlag;
     lift_d1::LiftFn doit_debug_utility;
-    lift_d1::LiftFn dynamicstest;
     lift_d1::LiftFn endingflowDemoEnd;
     lift_d1::LiftFn fadeCheck;
     lift_d1::LiftFn forceAddPassageWork;
@@ -345,10 +317,6 @@ namespace a6ad
     lift_d1::LiftFn gamecore_sub_013527A0;
     lift_d1::LiftFn gamecore_sub_01352878;
     lift_d1::LiftFn gamecore_sub_0136A3A8;
-    lift_d1::LiftFn gamecore_sub_0136A408;
-    lift_d1::LiftFn gamecore_sub_0136AB80;
-    lift_d1::LiftFn gamecore_sub_0136F298;
-    lift_d1::LiftFn gamecore_sub_0137B790;
     lift_d1::LiftFn gamecore_sub_01388628;
     lift_d1::LiftFn gamecore_sub_01388638;
     lift_d1::LiftFn gamecore_sub_01388648;
@@ -360,23 +328,16 @@ namespace a6ad
     lift_d1::LiftFn gamecore_sub_0138F180;
     lift_d1::LiftFn gamecore_sub_0138F978;
     lift_d1::LiftFn gamecore_sub_0139BB70;
-    lift_d1::LiftFn gamecore_sub_0139E490;
-    lift_d1::LiftFn gamecore_sub_0139E498;
-    lift_d1::LiftFn gamecore_sub_0139E4A0;
-    lift_d1::LiftFn gamecore_sub_0139E4A8;
     lift_d1::LiftFn gamecore_sub_013A5CC8;
     lift_d1::LiftFn gamecore_sub_013A6FB0;
     lift_d1::LiftFn gamecore_sub_013B7990;
     lift_d1::LiftFn gamecore_sub_013B79B0;
-    lift_d1::LiftFn gamecore_sub_013B7AE0;
     lift_d1::LiftFn gamecore_sub_013BB470;
     lift_d1::LiftFn gamecore_sub_013F3EC8;
     lift_d1::LiftFn gamecore_sub_013FF398;
     lift_d1::LiftFn gamecore_sub_013FF3A0;
-    lift_d1::LiftFn gamecore_sub_0140DAD8;
     lift_d1::LiftFn gamecore_sub_0142C8B0;
     lift_d1::LiftFn gamecore_sub_014454B0;
-    lift_d1::LiftFn gamecore_sub_014454E0;
     lift_d1::LiftFn gamecore_sub_01464E90;
     lift_d1::LiftFn gameflowMpegCancelChk;
     lift_d1::LiftFn gameflowSetCaptionPause;
@@ -597,7 +558,6 @@ namespace a6ad
     lift_d1::LiftFn glGetZWrite;
     lift_d1::LiftFn glLightVector;
     lift_d1::LiftFn glLoadIdentity;
-    lift_d1::LiftFn glMatrixMode;
     lift_d1::LiftFn glPopMatrix;
     lift_d1::LiftFn glPushMatrix;
     lift_d1::LiftFn graphFrameBufferReInitializeRequest;
@@ -635,20 +595,13 @@ namespace a6ad
     lift_d1::LiftFn lightsw1;
     lift_d1::LiftFn lightsw2;
     lift_d1::LiftFn lightsw3;
-    lift_d1::LiftFn lizard_berry;
-    lift_d1::LiftFn lizard_head;
-    lift_d1::LiftFn lizard_waist;
     lift_d1::LiftFn localeconv;
-    lift_d1::LiftFn manager_sub_010965C8;
     lift_d1::LiftFn manager_sub_010BA1F0;
     lift_d1::LiftFn manager_sub_010BA688;
     lift_d1::LiftFn manager_sub_010E0010;
-    lift_d1::LiftFn manager_sub_010ED5D8;
-    lift_d1::LiftFn manager_sub_010F5BC0;
     lift_d1::LiftFn manager_sub_011030A8;
     lift_d1::LiftFn manager_sub_01129400;
     lift_d1::LiftFn manager_sub_01131D70;
-    lift_d1::LiftFn manager_sub_0114F990;
     lift_d1::LiftFn manager_sub_0114F998;
     lift_d1::LiftFn manager_sub_0114FB10;
     lift_d1::LiftFn manager_sub_01150C78;
@@ -671,12 +624,9 @@ namespace a6ad
     lift_d1::LiftFn modelResetLayer;
     lift_d1::LiftFn motionBlurTestType;
     lift_d1::LiftFn mouseClearStatus;
-    lift_d1::LiftFn nico_BeardTest;
     lift_d1::LiftFn nico_CheckCharacterGPColPlaneAttribute;
     lift_d1::LiftFn nico_CheckCharacterVColPlaneAttribute;
     lift_d1::LiftFn nico_GetCharacterParentGPAttr;
-    lift_d1::LiftFn nico_IK_leafSetWithMotion;
-    lift_d1::LiftFn nico_InitScriptCharObjDefaultValue;
     lift_d1::LiftFn nico_deleteMyself;
     lift_d1::LiftFn nico_playeGripDamage;
     lift_d1::LiftFn nico_setPlayerDemoAdditionClothCollisionEvisFloor;
@@ -691,12 +641,10 @@ namespace a6ad
     lift_d1::LiftFn pauseEventDemoManger;
     lift_d1::LiftFn player_AutoHorseCtrlOff;
     lift_d1::LiftFn player_IsHorseCtrlOff;
-    lift_d1::LiftFn printPrimReg;
     lift_d1::LiftFn ps2__SetLetterKindVariable;
     lift_d1::LiftFn ps2__SetMultiCastLetterReceiverInfo;
     lift_d1::LiftFn ps2___make_fp;
     lift_d1::LiftFn ps2___sccl;
-    lift_d1::LiftFn reflectionInit;
     lift_d1::LiftFn reloadStageWithPlayerPos;
     lift_d1::LiftFn request_end_neck_turn;
     lift_d1::LiftFn resetOutsideScriptCtrlStatus;
@@ -735,7 +683,6 @@ namespace a6ad
     lift_d1::LiftFn set_root_node_data_expression;
     lift_d1::LiftFn setbar;
     lift_d1::LiftFn setlocale;
-    lift_d1::LiftFn setv3f;
     lift_d1::LiftFn sheetIdToName;
     lift_d1::LiftFn skipBlur;
     lift_d1::LiftFn spriteMenuCheckSelectPushPad;
@@ -749,7 +696,6 @@ namespace a6ad
     lift_d1::LiftFn sub_00118578;
     lift_d1::LiftFn tailsFlagClr;
     lift_d1::LiftFn tailsFlagSet;
-    lift_d1::LiftFn texDelete;
     lift_d1::LiftFn texGetCSM1Idx;
     lift_d1::LiftFn texGetSize;
     lift_d1::LiftFn texGetTexByteSize;
@@ -764,12 +710,10 @@ namespace a6ad
     lift_d1::LiftFn time_attack_end;
     lift_d1::LiftFn time_attack_get_best_time;
     lift_d1::LiftFn time_attack_get_boss_status;
-    lift_d1::LiftFn toggleDebPcWinWindow;
     lift_d1::LiftFn unlink;
     lift_d1::LiftFn update_offset_yaw_pitch_another_factor_nico_yaw_pitch_cntrl;
     lift_d1::LiftFn usbdevKeybdGetStatus;
     lift_d1::LiftFn useTempAttain;
-    lift_d1::LiftFn windowCheckCursorInRect;
     lift_d1::LiftFn windowCloseRequest;
     lift_d1::LiftFn windowDisplayMode;
     lift_d1::LiftFn windowFontColor;
@@ -1057,8 +1001,6 @@ namespace a9ad
 }
 namespace lift_d1
 {
-    lift_d1::LiftFn copysignf;
-    lift_d1::LiftFn fabsf;
     lift_d1::LiftFn isinf;
     lift_d1::LiftFn isnan;
 }

@@ -3705,6 +3705,18 @@ L_1366cc8:
     }
 }
 
+// initStageLayout (0x1366cf0-0x1366cf8)
+void initStageLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::initStageLayout(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// deleteStageLayout (0x1366cf8-0x1366d00)
+void deleteStageLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::deleteStageLayout(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // gamecore_sub_01366EC0 (0x1366ec0-0x1366fc8)
 void gamecore_sub_01366EC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -5025,6 +5037,12 @@ void bgmStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void bgmChangeVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const uint32_t a1_r = typed::bgmChangeVol(rdram, runtime, a1_4, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
+// bgmStageInit (0x136aaf8-0x136ab00)
+void bgmStageInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::bgmStageInit(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // CreateBgmThread (0x136ab00-0x136ab40)

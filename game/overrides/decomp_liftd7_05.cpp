@@ -4121,6 +4121,48 @@ L_11642e0:
     }
 }
 
+// get_clip_matrix (0x1164c70-0x1164c78)
+void get_clip_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_clip_matrix(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// get_clip_matrix128 (0x1164c78-0x1164c80)
+void get_clip_matrix128(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_clip_matrix128(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// get_clip_matrix256 (0x1164c80-0x1164c88)
+void get_clip_matrix256(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_clip_matrix256(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// get_clip_matrix_fovignore (0x1164c88-0x1164c90)
+void get_clip_matrix_fovignore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_clip_matrix_fovignore(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// get_screen_matrix (0x1164c90-0x1164c98)
+void get_screen_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_screen_matrix(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// get_screen_matrix128 (0x1164c98-0x1164ca0)
+void get_screen_matrix128(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_screen_matrix128(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// get_screen_matrix256 (0x1164ca0-0x1164ca8)
+void get_screen_matrix256(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_screen_matrix256(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // manager_sub_01165DD0 (0x1165dd0-0x1166168)
 void manager_sub_01165DD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

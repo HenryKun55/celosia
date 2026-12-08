@@ -77,11 +77,29 @@ inline void kernel_sub_001B06C8(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     z2::kernel_sub_001B06C8();
 }
 
+// GetCurrentQuaternion (0x1bb868): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetCurrentQuaternion (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t GetCurrentQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::GetCurrentQuaternion();
+}
+
+// iosGetACos (0x1be2e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetACos (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline float iosGetACos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::iosGetACos(a0);
+}
+
 // iosGetTableSin (0x1be520): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetTableSin (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF iosGetTableSin(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     const z2::RetVF r = z2::iosGetTableSin(a0);
     return a1::RetVF{r.v0, r.f0};
+}
+
+// iosDumpFVector (0x1be8e0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDumpFVector (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline void iosDumpFVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    z2::iosDumpFVector();
 }
 
 // iosGetScaleInverseVector (0x1be980): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetScaleInverseVector (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -108,6 +126,30 @@ inline uint32_t iosDlGetWorkBufId(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::iosDlGetWorkBufId();
 }
 
+// getDispScreenWidth (0x1c2018): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDispScreenWidth (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t getDispScreenWidth(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::getDispScreenWidth();
+}
+
+// getDispScreenHeight (0x1c2028): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDispScreenHeight (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t getDispScreenHeight(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::getDispScreenHeight();
+}
+
+// getDrawScreenWidth (0x1c2038): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDrawScreenWidth (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t getDrawScreenWidth(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::getDrawScreenWidth();
+}
+
+// getDrawScreenHeight (0x1c2048): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDrawScreenHeight (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t getDrawScreenHeight(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::getDrawScreenHeight();
+}
+
 // iosGetField (0x1c28b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetField (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t iosGetField(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -130,6 +172,18 @@ inline uint64_t getIntrGpCount(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 inline uint32_t ischedRestart(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::ischedRestart();
+}
+
+// get_reference_letter_type (0x1c85a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_reference_letter_type (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t get_reference_letter_type(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::get_reference_letter_type(z2::S2094{a0});
+}
+
+// get_letter_receiver_obj_group (0x1c85a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_letter_receiver_obj_group (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t get_letter_receiver_obj_group(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::get_letter_receiver_obj_group(z2::S2095{a0});
 }
 
 // sndVabDelete (0x1caf88): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sndVabDelete (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -268,6 +322,12 @@ inline uint32_t getBossEffectOutLine(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 inline uint32_t fsEffectSetParamSheetSeg(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::fsEffectSetParamSheetSeg(a0);
+}
+
+// getFogMode (0x10898f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getFogMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t getFogMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::getFogMode();
 }
 
 // getFogNearDist (0x1089908): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getFogNearDist (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -541,6 +601,12 @@ inline uint32_t IsEnvelopeFogType(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     return z2::IsEnvelopeFogType(z2::S4330{a0});
 }
 
+// GetJudgeVolumeClassWorkSize (0x10ee768): typed by tools/typed_lift.py (round A1) // z3: the body is z2::GetJudgeVolumeClassWorkSize (tools/z3b_rewrite.py)
+inline uint32_t GetJudgeVolumeClassWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
+{
+    return z2::GetJudgeVolumeClassWorkSize(a0);
+}
+
 // SetCameraResetSw (0x10f5810): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetCameraResetSw (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t SetCameraResetSw(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -587,6 +653,12 @@ inline uint32_t ForceGlobalLightFlagEnvelope(uint8_t *, [[maybe_unused]] PS2Runt
 inline uint32_t IsEnvelopeGlobalLightType(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::IsEnvelopeGlobalLightType(z2::S4581{a0});
+}
+
+// GetLayoutObjGroup (0x11008a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetLayoutObjGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t GetLayoutObjGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::GetLayoutObjGroup();
 }
 
 // GetLayoutDispObjGroup (0x11008b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetLayoutDispObjGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

@@ -112,6 +112,12 @@ inline uint32_t iosMemToSprDmaAdrCopy(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::iosMemToSprDmaAdrCopy(a0, a1, a2, xo);
 }
 
+// kernel_sub_001BA690 (0x1ba690): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=v0) // z3: the body is z2::kernel_sub_001BA690 (tools/z3b_rewrite.py)
+inline float kernel_sub_001BA690(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo = nullptr)
+{
+    return z2::kernel_sub_001BA690(a0, a1, xo);
+}
+
 // iosGetTableCos (0x1be570): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::iosGetTableCos (tools/z3b_rewrite.py)
 inline a1::RetVF iosGetTableCos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
 {
@@ -131,6 +137,20 @@ inline uint64_t iosChkGpDlTransExec(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::iosChkGpDlTransExec(xo);
 }
 
+// getVIntrDiffTime (0x1c7dc8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::getVIntrDiffTime (tools/z3b_rewrite.py)
+inline a1::RetVF getVIntrDiffTime(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
+{
+    const z2::RetVF r = z2::getVIntrDiffTime(z2::S2031{a0}, xo);
+    return a1::RetVF{r.v0, r.f0};
+}
+
+// addVIntrTime (0x1c7e30): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=f12 xo[1]=a1) // z3: the body is z2::addVIntrTime (tools/z3b_rewrite.py)
+inline a1::RetVF addVIntrTime(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, uint64_t *xo = nullptr)
+{
+    const z2::RetVF r = z2::addVIntrTime(z2::S2032{a0}, f12, xo);
+    return a1::RetVF{r.v0, r.f0};
+}
+
 // ischedStop (0x1c7fb0): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::ischedStop (tools/z3b_rewrite.py)
 inline uint32_t ischedStop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
 {
@@ -147,6 +167,13 @@ inline uint64_t sndVabCreate(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
 inline uint32_t sndVabInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::sndVabInit();
+}
+
+// ps2___ieee754_fmodf (0x1de720): typed by tools/typed_lift2.py (round A3; loop frame leaf, frame 16 bytes, 2 slot accesses) // z3: the body is z2::ps2___ieee754_fmodf (tools/z3b_rewrite.py)
+inline a1::RetVF ps2___ieee754_fmodf(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
+{
+    const z2::RetVF r = z2::ps2___ieee754_fmodf(f12, f13);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor (0x107eec8): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=t1 xo[1]=t2) // z3: the body is z2::GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor (tools/z3b_rewrite.py)

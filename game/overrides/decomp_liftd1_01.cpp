@@ -648,6 +648,18 @@ void iosSwClipMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
 }
 
+// kernel_sub_001BA690 (0x1ba690-0x1ba880)
+void kernel_sub_001BA690(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 2)}; const float a2_r = typed::kernel_sub_001BA690(rdram, runtime, a2_4, a2_5, a3_xo); ctx->f[0] = a2_r; Ps2SetGpr64(ctx, 2, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// GetCurrentQuaternion (0x1bb868-0x1bb888)
+void GetCurrentQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a1_r = typed::GetCurrentQuaternion(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
 // MultiCurrentQuaternion (0x1bb8a8-0x1bb900)
 void MultiCurrentQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -664,6 +676,18 @@ void MultiCurrentQuaternionL(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
 void InvertCurrentQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf11 = ctx->vu0_vf[11]; const uint32_t a2_r = typed::InvertCurrentQuaternion(rdram, runtime, a4_vf0, a4_vf5, a4_vf11); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[11] = a4_vf11; ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// SetCurrentQuaternion (0x1bb988-0x1bb9b0)
+void SetCurrentQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); uint64_t a4_h5 = a4::hi64(ctx->r[5]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; const uint32_t a2_r = typed::SetCurrentQuaternion(rdram, runtime, a2_4, a4_h5, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->r[5] = a4::mk128(a4_h5, Ps2GprU64(ctx, 5)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// PopQuaternion (0x1bbc08-0x1bbc28)
+void PopQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::PopQuaternion(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // InitQuaternionDrive (0x1bbc28-0x1bbc48)
@@ -730,6 +754,18 @@ void SetQuaternionByCosineAxisRotateV(uint8_t *rdram, R5900Context *ctx, PS2Runt
     { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h3 = a4::hi64(ctx->r[3]); const a1::RetVF a2_r = typed::SetQuaternionByCosineAxisRotateV(rdram, runtime, a2_4, a2_5, a2_29, a2_f12, a4_vf0, a4_vf5, a4_vf6, a4_vf7, a4_vacc, a4_vq, a4_vstat, a4_h3); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
+// iosGetACosf (0x1be260-0x1be2e8)
+void iosGetACosf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const float a2_f12 = ctx->f[12]; const float a2_r = typed::iosGetACosf(rdram, runtime, a2_f12); ctx->f[0] = a2_r; ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// iosGetACos (0x1be2e8-0x1be388)
+void iosGetACos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_r = typed::iosGetACos(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
 // iosGetTableSin (0x1be520-0x1be570)
 void iosGetTableSin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -794,6 +830,12 @@ void iosGetStabXZVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void iosGetReflectVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf4 = ctx->vu0_vf[4]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; typed::iosGetReflectVector(rdram, runtime, a2_4, a2_5, a2_6, a4_vf0, a4_vf4, a4_vf5, a4_vf6, a4_vf7); ctx->vu0_vf[4] = a4_vf4; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// iosDumpFVector (0x1be8e0-0x1be8e8)
+void iosDumpFVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::iosDumpFVector(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // iosGetScaleInverseVector (0x1be980-0x1be9e0)
@@ -982,6 +1024,18 @@ void kernel_sub_001C1538(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     { uint64_t a3_xo[6] = {Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11), Ps2GprU64(ctx, 12), Ps2GprU64(ctx, 13), Ps2GprU64(ctx, 14), Ps2GprU64(ctx, 15)}; const uint64_t a2_r = typed::kernel_sub_001C1538(rdram, runtime, a3_xo); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 10, a3_xo[0]); Ps2SetGpr64(ctx, 11, a3_xo[1]); Ps2SetGpr64(ctx, 12, a3_xo[2]); Ps2SetGpr64(ctx, 13, a3_xo[3]); Ps2SetGpr64(ctx, 14, a3_xo[4]); Ps2SetGpr64(ctx, 15, a3_xo[5]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
+// getDrawScreenWidth (0x1c2038-0x1c2048)
+void getDrawScreenWidth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a1_r = typed::getDrawScreenWidth(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
+// getDrawScreenHeight (0x1c2048-0x1c2058)
+void getDrawScreenHeight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a1_r = typed::getDrawScreenHeight(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
 // iosGetField (0x1c28b0-0x1c28d8)
 void iosGetField(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -992,6 +1046,30 @@ void iosGetField(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void iosChkGpDlTransExec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { uint64_t a3_xo[1] = {Ps2GprU64(ctx, 4)}; const uint64_t a2_r = typed::iosChkGpDlTransExec(rdram, runtime, a3_xo); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 4, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// getVIntrCnt (0x1c7d98-0x1c7db0)
+void getVIntrCnt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::getVIntrCnt(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// setVIntrBaseTime (0x1c7db0-0x1c7dc8)
+void setVIntrBaseTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::setVIntrBaseTime(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// getVIntrDiffTime (0x1c7dc8-0x1c7e30)
+void getVIntrDiffTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; const a1::RetVF a2_r = typed::getVIntrDiffTime(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// addVIntrTime (0x1c7e30-0x1c7e98)
+void addVIntrTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const float a2_f12 = ctx->f[12]; uint64_t a3_xo[2] = {(uint64_t)a1_bits(ctx->f[12]), Ps2GprU64(ctx, 5)}; const a1::RetVF a2_r = typed::addVIntrTime(rdram, runtime, a2_4, a2_f12, a3_xo); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 }

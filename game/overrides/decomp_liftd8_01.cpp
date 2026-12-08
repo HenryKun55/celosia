@@ -8786,6 +8786,12 @@ L_1378800:
     }
 }
 
+// SCRExecBossPostProcess (0x13790a0-0x13790a8)
+void SCRExecBossPostProcess(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::SCRExecBossPostProcess(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // gamecore_sub_0137BEE8 (0x137bee8-0x137c028)
 void gamecore_sub_0137BEE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

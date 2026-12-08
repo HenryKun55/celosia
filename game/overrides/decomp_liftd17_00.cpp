@@ -3556,6 +3556,12 @@ L_145d600:
     }
 }
 
+// getSizeAimIKWork (0x145d688-0x145d690)
+void getSizeAimIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::getSizeAimIKWork(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // initAimIKWork (0x145d690-0x145d6b8)
 void initAimIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

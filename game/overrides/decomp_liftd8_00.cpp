@@ -3937,6 +3937,61 @@ void manager_sub_0108D358(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
     { const uint64_t a2_4 = Ps2GprU64(ctx, 4); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf23 = ctx->vu0_vf[23]; a4::vec4 a4_vf24 = ctx->vu0_vf[24]; a4::vec4 a4_vf25 = ctx->vu0_vf[25]; a4::vec4 a4_vf26 = ctx->vu0_vf[26]; a4::vec4 a4_vf27 = ctx->vu0_vf[27]; a4::vec4 a4_vf28 = ctx->vu0_vf[28]; a4::vec4 a4_vf29 = ctx->vu0_vf[29]; a4::vec4 a4_vf30 = ctx->vu0_vf[30]; a4::vec4 a4_vacc = ctx->vu0_acc; uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a4_h7 = a4::hi64(ctx->r[7]); uint64_t a3_xo[8] = {(uint64_t)a1_bits(ctx->f[0]), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10), Ps2GprU64(ctx, 11)}; const uint64_t a2_r = typed::manager_sub_0108D358(rdram, runtime, a2_4, a4_vf0, a4_vf23, a4_vf24, a4_vf25, a4_vf26, a4_vf27, a4_vf28, a4_vf29, a4_vf30, a4_vacc, a4_h3, a4_h7, a3_xo); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); Ps2SetGpr64(ctx, 7, a3_xo[3]); Ps2SetGpr64(ctx, 8, a3_xo[4]); Ps2SetGpr64(ctx, 9, a3_xo[5]); Ps2SetGpr64(ctx, 10, a3_xo[6]); Ps2SetGpr64(ctx, 11, a3_xo[7]); ctx->vu0_vf[23] = a4_vf23; ctx->vu0_vf[24] = a4_vf24; ctx->vu0_vf[25] = a4_vf25; ctx->vu0_vf[26] = a4_vf26; ctx->vu0_vf[27] = a4_vf27; ctx->vu0_vf[28] = a4_vf28; ctx->vu0_vf[29] = a4_vf29; ctx->vu0_vf[30] = a4_vf30; ctx->vu0_acc = a4_vacc; ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
+// glVertex3f (0x108eb28-0x108ebc0)
+void glVertex3f(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    if (__builtin_expect(ctx->pc != 0x108EB28u, 0)) { glVertex3f_0x108eb28(rdram, ctx, runtime); return; }
+    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
+    float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22];
+    sp = sp - 0x20u;
+    a0 = 1u;
+    WRITE64(sp, Ps2GprU64(ctx, 31));
+    WRITE32_B(sp, 24, lift_d1::bits(f22));
+    f22 = FPU_MOV_S(f14);
+    WRITE32_B(sp, 16, lift_d1::bits(f21));
+    f21 = FPU_MOV_S(f13);
+    WRITE32_B(sp, 8, lift_d1::bits(f20));
+    {
+        ra = 0x108EB50u;
+        f20 = FPU_MOV_S(f12);
+        ctx->f[20] = f20; ctx->f[21] = f21; ctx->f[22] = f22; Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, sx64(a0));
+        ctx->pc = 0x108D358u;
+        if (!PS2_CALL_GUEST_NOCHK(0x108D358u, lift_d1::manager_sub_0108D358, 0x108EB50u, 0x108EB48u, DirectCall, "JAL")) { return; }
+    }
+    f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    a1 = 0x1180000u;
+    a1 = a1 + 0x6390u;
+    at = 0x3F800000u;
+    f0 = lift_d1::flt(at);
+    v0 = READ32_B(a1, 16880);
+    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
+    v0 = v0 << 6;
+    v0 = v0 + a1;
+    WRITE32_B(v0, 512, lift_d1::bits(f20));
+    f20 = lift_d1::flt(READ32_B(sp, 8));
+    v1 = READ32_B(a1, 16880);
+    v1 = v1 << 6;
+    v1 = v1 + a1;
+    WRITE32_B(v1, 516, lift_d1::bits(f21));
+    f21 = lift_d1::flt(READ32_B(sp, 16));
+    v0 = READ32_B(a1, 16880);
+    v0 = v0 << 6;
+    v0 = v0 + a1;
+    WRITE32_B(v0, 520, lift_d1::bits(f22));
+    f22 = lift_d1::flt(READ32_B(sp, 24));
+    v1 = READ32_B(a1, 16880);
+    v1 = v1 << 6;
+    v1 = v1 + a1;
+    WRITE32_B(v1, 524, lift_d1::bits(f0));
+    a0 = READ32_B(a1, 16880);
+    {
+        sp = sp + 0x20u;
+        ctx->f[0] = f0; ctx->f[20] = f20; ctx->f[21] = f21; ctx->f[22] = f22; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1));
+        ctx->pc = 0x108D730u;
+        PS2_TAIL_GUEST_KNOWN(0x108D730u, manager_sub_0108D730_0x108d730); return;
+    }
+}
+
 // manager_sub_010AFDC0 (0x10afdc0-0x10b00a8)
 void manager_sub_010AFDC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

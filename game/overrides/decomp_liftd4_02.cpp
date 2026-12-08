@@ -770,6 +770,100 @@ L_iu_1138e6c:
     goto L_1138e74;
 }
 
+// ResetClothDynamics (0x11398f8-0x11399a0)
+void ResetClothDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), t2 = Ps2GprU32(ctx, 10), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
+    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), t3 = Ps2GprU64(ctx, 11);
+    bool df_a0 = false, df_a1 = false, df_a2 = false, df_a3 = false, df_t0 = false, df_t1 = false, df_t2 = false;
+    sp = sp - 0x10u;
+    WRITE64(sp, Ps2GprU64(ctx, 31));
+    {
+        ra = 0x1139908u;
+        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
+        ctx->pc = 0x10F1A20u;
+        if (!PS2_CALL_GUEST_KNOWN(0x10F1A20u, GetLayoutClass_0x10f1a20, 0x1139908u, 0x1139900u, DirectCall, "JAL")) { return; }
+    }
+    t2 = Ps2GprU32(ctx, 10); t3 = Ps2GprU64(ctx, 11); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_a0 = false; df_a1 = false; df_a2 = false; df_a3 = false; df_t0 = false; df_t1 = false; df_t2 = false;
+    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 384))));
+    {
+        const bool c = (int64_t)v0 == 0;
+        { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
+        if (!c) {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 376))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int16_t)READ16_B((uint32_t)v0, 4))));
+            {
+                const bool c = (int32_t)v1 <= 0;
+                (t1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 0)))); df_t1 = true;
+                if (!c) {
+                    (t3 = (uint64_t)((uint64_t)RC_U64X(v1) + (uint64_t)0ULL));
+L_1139930:
+                    a3 = READ32(t1); df_a3 = true;
+                    t2 = 0u; df_t2 = true;
+                    a1 = READ32_B(a3, 4); df_a1 = true;
+                    {
+                        const bool c = (int32_t)a1 <= 0;
+                        t0 = READ32_B(t1, 12); df_t0 = true;
+                        if (!c) {
+                            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(a3, 8))));
+L_1139948:
+                            a0 = READ32_B(t0, 8); df_a0 = true;
+                            {
+                                const bool c = (int32_t)v1 <= 0;
+                                a2 = 0u; df_a2 = true;
+                                if (!c) {
+L_1139958:
+                                    WRITE128(ADD32(a0, 0), _mm_setzero_si128());
+                                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(a3, 8))));
+                                    a2 = a2 + 1u; df_a2 = true;
+                                    (v0 = (uint64_t)(((int64_t)(int64_t)sx64(a2) < (int64_t)(int64_t)RC_U64X(v1)) ? 1 : 0));
+                                    {
+                                        const bool c = (int64_t)v0 != 0;
+                                        a0 = a0 + 0x10u; df_a0 = true;
+                                        if (c) {
+                                            runtime->eeCheckpointDue();
+                                            goto L_1139958;
+                                        }
+                                    }
+                                    a1 = READ32_B(a3, 4); df_a1 = true;
+                                }
+                            }
+                            t2 = t2 + 1u; df_t2 = true;
+                            (v0 = (uint64_t)(((int64_t)(int64_t)sx64(t2) < (int64_t)(int64_t)sx64(a1)) ? 1 : 0));
+                            {
+                                const bool c = (int64_t)v0 != 0;
+                                t0 = t0 + 0x18u; df_t0 = true;
+                                if (c) {
+                                    runtime->eeCheckpointDue();
+                                    goto L_1139948;
+                                }
+                            }
+                        }
+                    }
+                    (t3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t3, 4294967295))));
+                    {
+                        const bool c = (int64_t)t3 != 0;
+                        t1 = t1 + 0x90u; df_t1 = true;
+                        if (c) {
+                            runtime->eeCheckpointDue();
+                            goto L_1139930;
+                        }
+                    }
+                    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
+                }
+            }
+        }
+    }
+    {
+        const uint32_t target = ra;
+        sp = sp + 0x10u;
+        if (df_t2) Ps2SetGpr64(ctx, 10, sx64(t2)); Ps2SetGpr64(ctx, 11, t3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); if (df_a1) Ps2SetGpr64(ctx, 5, sx64(a1)); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2)); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); if (df_t0) Ps2SetGpr64(ctx, 8, sx64(t0)); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1));
+        ctx->pc = target;
+        return;
+    }
+}
+
 // sheetFsLoadSegmentIndex (0x115bc98-0x115be38)
 void sheetFsLoadSegmentIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

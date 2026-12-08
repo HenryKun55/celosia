@@ -563,10 +563,17 @@ inline uint32_t iosIColToMvecSl(S1609 a0, uint32_t a1)
     const uint32_t r0 = nb::iosIColToMvecSl(a0.a, (uint32_t)a1); return (uint32_t)(r0);
 }
 
-// GetCurrentQuaternion (0x1bb868): nb1: the native nb::GetCurrentQuaternion with the typed text's signature
+// GetCurrentQuaternion (0x1bb868): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t GetCurrentQuaternion()
 {
-    const uint32_t r0 = nb::GetCurrentQuaternion(); return (uint32_t)(r0);
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    v0 = g::u32_001e0f60();
+    v0 = v0 << 4;
+    at = 0x200000u;
+    at = at + 0x2AC0u;
+    v0 = at + v0;
+    return v0;
 }
 
 // GetLastQuaternion (0x1bb888): nb1: the native nb::GetLastQuaternion with the typed text's signature
@@ -575,10 +582,61 @@ inline uint32_t GetLastQuaternion()
     const uint32_t r0 = nb::GetLastQuaternion(); return (uint32_t)(r0);
 }
 
-// iosGetACos (0x1be2e8): nb1: the native nb::iosGetACos with the typed text's signature
+// iosGetACos (0x1be2e8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline float iosGetACos(uint32_t a0)
 {
-    const float r0 = nb::iosGetACos((uint32_t)a0); return r0;
+    uint32_t at = 0;
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    float f5 = 0.0f;
+    float f6 = 0.0f;
+    float f7 = 0.0f;
+    f3 = z2f::flt(a0);
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f3, sizeof(tmp));
+        f3 = ((float)(int32_t)(tmp));
+    }
+    at = 0x2FFF0000u;
+    at = at | 0xFFF5u;
+    f0 = z2f::flt(at);
+    at = 0x3E2A0000u;
+    at = at | 0xAAAAu;
+    f2 = z2f::flt(at);
+    at = 0x3FC90000u;
+    at = at | 0xFDAu;
+    f4 = z2f::flt(at);
+    at = 0x3D990000u;
+    at = at | 0x9999u;
+    f5 = z2f::flt(at);
+    f3 = pf::mul(f3, f0);
+    at = 0x3D360000u;
+    at = at | 0xDB6Du;
+    f6 = z2f::flt(at);
+    at = 0x3CF80000u;
+    at = at | 0xE38Du;
+    f7 = z2f::flt(at);
+    f0 = ((float)(f3) * (float)(f3));
+    f4 = pf::sub(f4, f3);
+    f0 = ((float)(f0) * (float)(f3));
+    f1 = ((float)(f0) * (float)(f3));
+    f0 = pf::mul(f0, f2);
+    f1 = ((float)(f1) * (float)(f3));
+    f4 = pf::subFinite(f4, f0);
+    f2 = ((float)(f1) * (float)(f3));
+    f1 = pf::mul(f1, f5);
+    f2 = ((float)(f2) * (float)(f3));
+    f4 = pf::subFinite(f4, f1);
+    f0 = ((float)(f2) * (float)(f3));
+    f2 = pf::mul(f2, f6);
+    f0 = ((float)(f0) * (float)(f3));
+    f4 = pf::subFinite(f4, f2);
+    f0 = pf::mul(f0, f7);
+    f0 = pf::sub(f4, f0);
+    return f0;
 }
 
 // iosGetASin (0x1be4d8): nb1: the native nb::iosGetASin with the typed text's signature
@@ -636,10 +694,10 @@ inline RetVF iosGetTableSin(uint32_t a0)
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
 }
 
-// iosDumpFVector (0x1be8e0): nb1: the native nb::iosDumpFVector with the typed text's signature
+// iosDumpFVector (0x1be8e0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline void iosDumpFVector()
 {
-    nb::iosDumpFVector();
+    return;
 }
 
 // iosDumpIVector (0x1be8e8): nb1: the native nb::iosDumpIVector with the typed text's signature
@@ -802,16 +860,20 @@ inline uint32_t getDispScreenHeight()
     const uint32_t r0 = nb::getDispScreenHeight(); return (uint32_t)(r0);
 }
 
-// getDrawScreenWidth (0x1c2038): nb1: the native nb::getDrawScreenWidth with the typed text's signature
+// getDrawScreenWidth (0x1c2038): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t getDrawScreenWidth()
 {
-    const uint32_t r0 = nb::getDrawScreenWidth(); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = g::u32_00213818();
+    return v0;
 }
 
-// getDrawScreenHeight (0x1c2048): nb1: the native nb::getDrawScreenHeight with the typed text's signature
+// getDrawScreenHeight (0x1c2048): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint32_t getDrawScreenHeight()
 {
-    const uint32_t r0 = nb::getDrawScreenHeight(); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = g::u32_0021381c();
+    return v0;
 }
 
 // getDispBufferAddressTBP (0x1c20e8): nb1: the native nb::getDispBufferAddressTBP with the typed text's signature
@@ -2589,6 +2651,12 @@ inline uint32_t IsEnvelopeFogType(S4330 a0)
     v0 = v0 & 0x800u;
     v0 = 0u < v0 ? 1u : 0u;
     return v0;
+}
+
+// GetJudgeVolumeClassWorkSize (0x10ee768): nb1: the native nb::GetJudgeVolumeClassWorkSize with the typed text's signature
+inline uint32_t GetJudgeVolumeClassWorkSize(uint64_t a0)
+{
+    const uint32_t r0 = nb::GetJudgeVolumeClassWorkSize((uint32_t)a0); return (uint32_t)(r0);
 }
 
 // GetJudgeVolumeClassObjectGroup (0x10ee808): nb1: the native nb::GetJudgeVolumeClassObjectGroup with the typed text's signature
@@ -6896,6 +6964,106 @@ inline uint32_t iosSprToMemDmaAdrCopy(uint32_t a0, uint32_t a1, uint32_t a2)
     __builtin_unreachable();
 }
 
+// PopQuaternion (0x1bbc08): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t PopQuaternion()
+{
+    uint32_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t a0 = 0;
+    v0 = 0x1E0000u;
+    v0 = v0 + 0xF60u;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_001e0f60())));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294967295))));
+    (a0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v1) < (int64_t)(int32_t)0) ? 1 : 0));
+    if (Z2_SX64(a0) != 0)
+    {
+        v1 = (uint64_t)0;
+    }
+    g::u32_001e0f60((uint32_t)v1);
+    return v0;
+    __builtin_unreachable();
+}
+
+// iosGetACosf (0x1be260): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline float iosGetACosf(float f12)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    float f5 = 0.0f;
+    float f6 = 0.0f;
+    uint32_t at = 0;
+    f3 = pf::mul(f12, f12);
+    at = 0x3E2A0000u;
+    at = at | 0xAAAAu;
+    f1 = z2f::flt(at);
+    at = 0x3FC90000u;
+    at = at | 0xFDAu;
+    f2 = z2f::flt(at);
+    at = 0x3D990000u;
+    at = at | 0x9999u;
+    f4 = z2f::flt(at);
+    f2 = pf::sub(f2, f12);
+    at = 0x3D360000u;
+    at = at | 0xDB6Du;
+    f5 = z2f::flt(at);
+    f3 = pf::mul(f3, f12);
+    at = 0x3CF80000u;
+    at = at | 0xE38Du;
+    f6 = z2f::flt(at);
+    f0 = pf::mul(f3, f12);
+    f3 = pf::mul(f3, f1);
+    f0 = pf::mul(f0, f12);
+    f2 = pf::subFinite(f2, f3);
+    f1 = pf::mul(f0, f12);
+    f0 = pf::mul(f0, f4);
+    f1 = pf::mul(f1, f12);
+    f2 = pf::subFinite(f2, f0);
+    f0 = pf::mul(f1, f12);
+    f1 = pf::mul(f1, f5);
+    f0 = pf::mul(f0, f12);
+    f2 = pf::subFinite(f2, f1);
+    f0 = pf::mul(f0, f6);
+    f0 = pf::sub(f2, f0);
+    return f0;
+    __builtin_unreachable();
+}
+
+// getVIntrCnt (0x1c7d98): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getVIntrCnt()
+{
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    v1 = 0x1E0000u;
+    v1 = v1 + 0x1314u;
+    v0 = g::u32_001e1314();
+    return v0;
+    __builtin_unreachable();
+}
+
+// setVIntrBaseTime (0x1c7db0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S2029
+inline uint32_t setVIntrBaseTime(S2029 a0)
+{
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    v0 = 0x1E0000u;
+    v0 = v0 + 0x1314u;
+    v1 = g::u32_001e1314();
+    a0.u32_0004(0u);
+    a0.u32_0000(v1);
+    return v0;
+    __builtin_unreachable();
+}
+
+// entrymanager (0x1082ed0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void entrymanager()
+{
+    return;
+    __builtin_unreachable();
+}
+
 // reset_double_spring_interp_cntrl (0x1084590): nb1: the native nb::reset_double_spring_interp_cntrl with the typed text's signature
 inline RetVF reset_double_spring_interp_cntrl(S2874 a0, float f12)
 {
@@ -7014,8 +7182,63 @@ inline RetVF getFogFactor0()
     const float r0 = nb::getFogFactor0(); return RetVF{0, r0};
 }
 
+// ModelDispGetWorkSize (0x1099a00): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t ModelDispGetWorkSize()
+{
+    uint32_t v0 = 0;
+    v0 = 0x2C3u;
+    return v0;
+    __builtin_unreachable();
+}
+
 // ptclCounterInit (0x109a4c8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void ptclCounterInit()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// manager_sub_0109ACF8 (0x109acf8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void manager_sub_0109ACF8()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// manager_sub_0109AD00 (0x109ad00): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void manager_sub_0109AD00()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// shadowGetWorkSize (0x109deb0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t shadowGetWorkSize()
+{
+    uint32_t v0 = 0;
+    v0 = 0x53u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// zFogInit (0x10ac470): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void zFogInit()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// getSizeGazeIKWork (0x10ba7a0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getSizeGazeIKWork()
+{
+    uint32_t v0 = 0;
+    v0 = 0xC0u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// manager_sub_010BB208 (0x10bb208): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void manager_sub_010BB208()
 {
     return;
     __builtin_unreachable();
@@ -7025,6 +7248,20 @@ inline void ptclCounterInit()
 inline uint32_t RequestCharacterMotionShiftFunc(uint64_t a0, uint32_t a1)
 {
     const uint32_t r0 = nb::RequestCharacterMotionShiftFunc((uint32_t)a0, (uint32_t)a1); return (uint32_t)(r0);
+}
+
+// manager_sub_010ED778 (0x10ed778): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void manager_sub_010ED778()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// FlushJudgeVolumeClass (0x10ee6f8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void FlushJudgeVolumeClass()
+{
+    return;
+    __builtin_unreachable();
 }
 
 // GetAmbientLightClass (0x10f9508): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -7045,6 +7282,62 @@ inline uint64_t GetAmbientLightClass(uint64_t a0)
     __builtin_unreachable();
 }
 
+// manager_sub_010F9528 (0x10f9528): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void manager_sub_010F9528()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// createBinaryMemoryInfoWindow (0x1101688): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void createBinaryMemoryInfoWindow()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// skelSegDel (0x11017e0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void skelSegDel()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// debugCreateAnimObjSegmentDisp (0x11017e8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void debugCreateAnimObjSegmentDisp()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// debugDeleteAnimObjSegmentDisp (0x11017f0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void debugDeleteAnimObjSegmentDisp()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// debugCreateAnimObjSegmentDefDisp (0x11017f8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void debugCreateAnimObjSegmentDefDisp()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// debugDeleteAnimObjSegmentDefDisp (0x1101800): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void debugDeleteAnimObjSegmentDefDisp()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// scriptIntrSegInit (0x1102fd8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void scriptIntrSegInit()
+{
+    return;
+    __builtin_unreachable();
+}
+
 // GetScriptAnimationClass (0x110a838): nb1: the native nb::GetScriptAnimationClass with the typed text's signature
 inline uint64_t GetScriptAnimationClass(uint64_t a0)
 {
@@ -7055,6 +7348,13 @@ inline uint64_t GetScriptAnimationClass(uint64_t a0)
 inline uint64_t GetScrLwsOriClass(uint64_t a0)
 {
     const uint32_t r0 = nb::GetScrLwsOriClass((uint32_t)a0); return z2f::sx64(r0);
+}
+
+// manager_sub_0110DC18 (0x110dc18): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void manager_sub_0110DC18()
+{
+    return;
+    __builtin_unreachable();
 }
 
 // GetSubLinkClass (0x1114490): nb1: the native nb::GetSubLinkClass with the typed text's signature
@@ -7131,10 +7431,13 @@ inline uint32_t get_camera_obj_layout_class(uint32_t a0)
     __builtin_unreachable();
 }
 
-// get_view_matrix (0x1162fd0): nb1: the native nb::get_view_matrix with the typed text's signature
+// get_view_matrix (0x1162fd0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_view_matrix(uint32_t a0)
 {
-    const uint32_t r0 = nb::get_view_matrix((uint32_t)a0); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = a0 + 0x210u;
+    return v0;
+    __builtin_unreachable();
 }
 
 // get_manage_object_id_camera_region (0x1163750): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -7275,46 +7578,130 @@ inline uint32_t get_region_type_camera_region(uint64_t a0)
     __builtin_unreachable();
 }
 
-// get_clip_matrix (0x1164c70): nb1: the native nb::get_clip_matrix with the typed text's signature
+// get_clip_matrix (0x1164c70): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_clip_matrix(uint32_t a0)
 {
-    const uint32_t r0 = nb::get_clip_matrix((uint32_t)a0); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = a0 + 0x10u;
+    return v0;
+    __builtin_unreachable();
 }
 
-// get_clip_matrix128 (0x1164c78): nb1: the native nb::get_clip_matrix128 with the typed text's signature
+// get_clip_matrix128 (0x1164c78): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_clip_matrix128(uint32_t a0)
 {
-    const uint32_t r0 = nb::get_clip_matrix128((uint32_t)a0); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = a0 + 0x50u;
+    return v0;
+    __builtin_unreachable();
 }
 
-// get_clip_matrix256 (0x1164c80): nb1: the native nb::get_clip_matrix256 with the typed text's signature
+// get_clip_matrix256 (0x1164c80): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_clip_matrix256(uint32_t a0)
 {
-    const uint32_t r0 = nb::get_clip_matrix256((uint32_t)a0); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = a0 + 0x90u;
+    return v0;
+    __builtin_unreachable();
 }
 
-// get_clip_matrix_fovignore (0x1164c88): nb1: the native nb::get_clip_matrix_fovignore with the typed text's signature
+// get_clip_matrix_fovignore (0x1164c88): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_clip_matrix_fovignore(uint32_t a0)
 {
-    const uint32_t r0 = nb::get_clip_matrix_fovignore((uint32_t)a0); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = a0 + 0xD0u;
+    return v0;
+    __builtin_unreachable();
 }
 
-// get_screen_matrix (0x1164c90): nb1: the native nb::get_screen_matrix with the typed text's signature
+// get_screen_matrix (0x1164c90): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_screen_matrix(uint32_t a0)
 {
-    const uint32_t r0 = nb::get_screen_matrix((uint32_t)a0); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = a0 + 0x110u;
+    return v0;
+    __builtin_unreachable();
 }
 
-// get_screen_matrix128 (0x1164c98): nb1: the native nb::get_screen_matrix128 with the typed text's signature
+// get_screen_matrix128 (0x1164c98): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_screen_matrix128(uint32_t a0)
 {
-    const uint32_t r0 = nb::get_screen_matrix128((uint32_t)a0); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = a0 + 0x150u;
+    return v0;
+    __builtin_unreachable();
 }
 
-// get_screen_matrix256 (0x1164ca0): nb1: the native nb::get_screen_matrix256 with the typed text's signature
+// get_screen_matrix256 (0x1164ca0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_screen_matrix256(uint32_t a0)
 {
-    const uint32_t r0 = nb::get_screen_matrix256((uint32_t)a0); return (uint32_t)(r0);
+    uint32_t v0 = 0;
+    v0 = a0 + 0x190u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// get_VC_matrix (0x1164cc0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t get_VC_matrix(uint32_t a0)
+{
+    uint32_t v0 = 0;
+    v0 = a0 + 0x40u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// get_CS_matrix (0x1164cc8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t get_CS_matrix(uint32_t a0)
+{
+    uint32_t v0 = 0;
+    v0 = a0 + 0x80u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// get_WVC_matrix (0x1164cd0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t get_WVC_matrix(uint32_t a0)
+{
+    uint32_t v0 = 0;
+    v0 = a0 + 0xC0u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// get_VCS_matrix (0x1164cd8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t get_VCS_matrix(uint32_t a0)
+{
+    uint32_t v0 = 0;
+    v0 = a0 + 0x100u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// get_WVCS_matrix (0x1164ce0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t get_WVCS_matrix(uint32_t a0)
+{
+    uint32_t v0 = 0;
+    v0 = a0 + 0x1C0u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// get_scissor_VC_matrix (0x1164ce8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t get_scissor_VC_matrix(uint32_t a0)
+{
+    uint32_t v0 = 0;
+    v0 = a0 + 0x200u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// get_scissor_WVC_matrix (0x1164cf0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t get_scissor_WVC_matrix(uint32_t a0)
+{
+    uint32_t v0 = 0;
+    v0 = a0 + 0x240u;
+    return v0;
+    __builtin_unreachable();
 }
 
 // GAMEUTIL_is_push_or_down_1p_button (0x1342ef8): nb1: the native nb::GAMEUTIL_is_push_or_down_1p_button with the typed text's signature
@@ -7338,6 +7725,20 @@ inline uint32_t gStatGetGObjAdrs(S7104 a0)
     __builtin_unreachable();
 }
 
+// initStageLayout (0x1366cf0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void initStageLayout()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// deleteStageLayout (0x1366cf8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void deleteStageLayout()
+{
+    return;
+    __builtin_unreachable();
+}
+
 // initAdpcmOrient (0x136a420): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void initAdpcmOrient()
 {
@@ -7352,10 +7753,70 @@ inline void bgmStartGameOver()
     __builtin_unreachable();
 }
 
+// bgmStageInit (0x136aaf8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void bgmStageInit()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// SCRExecBossPostProcess (0x13790a0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void SCRExecBossPostProcess()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// SCRPlayerReset (0x13b6198): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void SCRPlayerReset()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_013B6530 (0x13b6530): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void gamecore_sub_013B6530()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// scrInit (0x13cfb60): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void scrInit()
+{
+    return;
+    __builtin_unreachable();
+}
+
 // AI_CheckNormZero (0x13d4df8): nb1: the native nb::AI_CheckNormZero with the typed text's signature
 inline RetVF AI_CheckNormZero(S8140 a0)
 {
     float r1; const uint32_t r0 = nb::AI_CheckNormZero(a0.a, r1); return RetVF{z2f::sx64(r0), r1};
+}
+
+// initSavePoint (0x140ae18): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void initSavePoint()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// getSprLogWorkSize (0x140ae38): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getSprLogWorkSize()
+{
+    uint32_t v0 = 0;
+    v0 = 0x2D00u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// getSprLogStatusSize (0x140ae50): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getSprLogStatusSize()
+{
+    uint32_t v0 = 0;
+    v0 = 0xCu;
+    return v0;
+    __builtin_unreachable();
 }
 
 // get_camera_move_collision_group (0x141ce38): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1105
@@ -7385,10 +7846,25 @@ inline uint32_t get_cur_camera_target(S1105 a0)
     __builtin_unreachable();
 }
 
-// gamecore_sub_0141D4F0 (0x141d4f0): nb1: the native nb::gamecore_sub_0141D4F0 with the typed text's signature
+// gamecore_sub_0141D178 (0x141d178): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void gamecore_sub_0141D178()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_0141D180 (0x141d180): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void gamecore_sub_0141D180()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_0141D4F0 (0x141d4f0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void gamecore_sub_0141D4F0()
 {
-    nb::gamecore_sub_0141D4F0();
+    return;
+    __builtin_unreachable();
 }
 
 // end_object_interest_game_camera (0x1425050): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -7400,6 +7876,34 @@ inline void end_object_interest_game_camera()
 
 // free_camera_mode_manager_segment (0x1425660): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void free_camera_mode_manager_segment()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_01426250 (0x1426250): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void gamecore_sub_01426250()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_014262B0 (0x14262b0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void gamecore_sub_014262B0()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_014262B8 (0x14262b8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void gamecore_sub_014262B8()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// gamecore_sub_01426368 (0x1426368): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void gamecore_sub_01426368()
 {
     return;
     __builtin_unreachable();
@@ -7422,6 +7926,67 @@ inline RetVF get_mode_common_data_filter_base_dist_to_look_at(S1105 a0)
     v0 = a0.u32_0000();
     f0 = S1105{(uint32_t)v0}.f32_0150();
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
+// delISysPathObj (0x1431c30): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void delISysPathObj()
+{
+    return;
+    __builtin_unreachable();
+}
+
+// setDataHeaderFromAreaIdx (0x1431da0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t setDataHeaderFromAreaIdx()
+{
+    uint32_t v0 = 0;
+    v0 = 1u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SCRConditionTrue (0x14563b8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SCRConditionTrue()
+{
+    uint32_t v0 = 0;
+    v0 = 1u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// getSizeAimIKWork (0x145d688): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getSizeAimIKWork()
+{
+    uint32_t v0 = 0;
+    v0 = 0x30u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// getSizeAttackIKWork (0x145dfc8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getSizeAttackIKWork()
+{
+    uint32_t v0 = 0;
+    v0 = 0x30u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// getSizeBeardIKWork (0x145f0e0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getSizeBeardIKWork()
+{
+    uint32_t v0 = 0;
+    v0 = 0x3D0u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// getSizeTailIKWork (0x14621b0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t getSizeTailIKWork()
+{
+    uint32_t v0 = 0;
+    v0 = 0x3D0u;
+    return v0;
     __builtin_unreachable();
 }
 
@@ -7806,6 +8371,184 @@ inline uint32_t iosMemToSprDmaAdrCopy(uint32_t a0, uint32_t a1, uint32_t a2, uin
     __builtin_unreachable();
 }
 
+// kernel_sub_001BA690 (0x1ba690): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
+inline float kernel_sub_001BA690(uint64_t a0, uint64_t a1, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    float f5 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a2 = 0;
+    uint32_t a3 = 0;
+    uint64_t t0 = 0;
+    uint32_t t1 = 0;
+    uint64_t t2 = 0;
+    uint32_t t3 = 0;
+    uint64_t t4 = 0;
+    bool fcc = false;
+    (t0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    f5 = 0.0f;
+    f3 = S1621{(uint32_t)t0}.f32_0000();
+    f2 = S1621{(uint32_t)t0}.f32_0014();
+    f4 = S1621{(uint32_t)t0}.f32_0028();
+    f0 = pf::add(f3, f2);
+    f1 = pf::add(f0, f4);
+    fcc = pf::lt(f5, f1);
+    {
+        const bool c = !fcc;
+        (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+        if (!c)
+        {
+            at = 0x3F800000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            f0 = pf::addFinite(f1, f0);
+            f3 = pf::sqrtq(f0);
+            at = 0x3F000000u;
+            {
+                uint32_t bits = at;
+                std::memcpy(&f1, &bits, sizeof(bits));
+            }
+            f2 = ((float)(f3) * (float)(f1));
+            f4 = pf::divq(f1, f3);
+            S1620{(uint32_t)t2}.f32_000c(f2);
+            f1 = S1621{(uint32_t)t0}.f32_0024();
+            f0 = S1621{(uint32_t)t0}.f32_0018();
+            f0 = pf::sub(f0, f1);
+            f0 = ((float)(f0) * (float)(f4));
+            S1620{(uint32_t)t2}.f32_0000(f0);
+            f0 = S1621{(uint32_t)t0}.f32_0008();
+            f1 = S1621{(uint32_t)t0}.f32_0020();
+            f1 = pf::sub(f1, f0);
+            f1 = ((float)(f1) * (float)(f4));
+            S1620{(uint32_t)t2}.f32_0004(f1);
+            f2 = S1621{(uint32_t)t0}.f32_0010();
+            f0 = S1621{(uint32_t)t0}.f32_0004();
+            f0 = pf::sub(f0, f2);
+            f0 = ((float)(f0) * (float)(f4));
+            S1620{(uint32_t)t2}.f32_0008(f0);
+            return f0;
+        }
+    }
+    fcc = pf::lt(f3, f2);
+    {
+        const bool c = !fcc;
+        (t4 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+        if (!c)
+        {
+            (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        }
+    }
+    (t1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)t4, 2))));
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(t1, (uint32_t)t4))));
+    v0 = v0 << 2;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t0))));
+    f0 = z2f::flt(arena::lda<uint32_t>(v0));
+    fcc = pf::lt(f0, f4);
+    {
+        const bool c = !fcc;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
+        if (!c)
+        {
+            (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
+            t1 = 8u;
+        }
+    }
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(t1, (uint32_t)t4))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 3944))));
+    v0 = v0 << 2;
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(t1, (uint32_t)a0))));
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t0))));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 0))));
+    f2 = z2f::flt(arena::lda<uint32_t>(v0));
+    (a3 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a1, 2))));
+    at = 0x3F800000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f3, &bits, sizeof(bits));
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a3, (uint32_t)a0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a3, (uint32_t)a1))));
+    (t3 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
+    v1 = v1 << 2;
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)t0))));
+    a2 = t3 << 2;
+    f1 = z2f::flt(arena::lda<uint32_t>(v1));
+    v0 = a2 + t3;
+    v0 = v0 << 2;
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t0))));
+    f0 = z2f::flt(arena::lda<uint32_t>(v0));
+    f1 = pf::add(f1, f0);
+    f2 = pf::sub(f2, f1);
+    f2 = pf::addFinite(f2, f3);
+    f3 = pf::sqrtq(f2);
+    at = 0x3F000000u;
+    {
+        uint32_t bits = at;
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    f4 = ((float)(f5));
+    fcc = pf::eq(f3, f4);
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(t1, (uint32_t)t2))));
+    f0 = ((float)(f3) * (float)(f1));
+    {
+        const bool c = fcc;
+        arena::sta<uint32_t>(v0, z2f::bits(f0));
+        if (!c)
+        {
+            f4 = pf::divq(f1, f3);
+        }
+    }
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, (uint32_t)a1))));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t1, (uint32_t)a1))));
+    v0 = a3 + t3;
+    v1 = v1 << 2;
+    v0 = v0 << 2;
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)t0))));
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t0))));
+    f0 = z2f::flt(arena::lda<uint32_t>(v1));
+    f1 = z2f::flt(arena::lda<uint32_t>(v0));
+    v0 = t1 + t3;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a3, (uint32_t)t4))));
+    (a3 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a3, (uint32_t)t2))));
+    f1 = pf::sub(f1, f0);
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a1, 2))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 2))));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, (uint32_t)t0))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)t0))));
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, (uint32_t)t4))));
+    v0 = v0 << 2;
+    v1 = v1 << 2;
+    f1 = pf::mul(f1, f4);
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)t0))));
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)t0))));
+    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, (uint32_t)t2))));
+    S1620{(uint32_t)t2}.f32_000c(f1);
+    f1 = S1620{(uint32_t)a0}.f32_0000();
+    f0 = S1621{(uint32_t)a1}.f32_0000();
+    f0 = pf::add(f0, f1);
+    f0 = pf::mul(f0, f4);
+    arena::sta<uint32_t>(a3, z2f::bits(f0));
+    f1 = z2f::flt(arena::lda<uint32_t>(v0));
+    f0 = z2f::flt(arena::lda<uint32_t>(v1));
+    f1 = pf::add(f1, f0);
+    f1 = pf::mul(f1, f4);
+    arena::sta<uint32_t>(a2, z2f::bits(f1));
+    if (xo)
+    {
+        xo[0] = z2f::sx64(v0);
+    }
+    return f0;
+    __builtin_unreachable();
+}
+
 // iosGetTableCos (0x1be570): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF iosGetTableCos(uint32_t a0, uint64_t *xo)
 {
@@ -7974,6 +8717,118 @@ inline uint64_t iosChkGpDlTransExec(uint64_t *xo)
     __builtin_unreachable();
 }
 
+// getVIntrDiffTime (0x1c7dc8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S2031
+inline RetVF getVIntrDiffTime(S2031 a0, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    float f5 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    v0 = 0x1E0000u;
+    a1 = a0.u32_0000();
+    v0 = v0 + 0x1314u;
+    at = 0x3C880000u;
+    at = at | 0xAB85u;
+    f3 = z2f::flt(at);
+    v1 = g::u32_001e1314();
+    at = 0x426F0000u;
+    at = at | 0xC28Fu;
+    f2 = z2f::flt(at);
+    v1 = v1 - a1;
+    f4 = a0.f32_0004();
+    f1 = z2f::flt(v1);
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f1, sizeof(tmp));
+        f1 = ((float)(int32_t)(tmp));
+    }
+    f0 = pf::mul(f1, f3);
+    {
+        int32_t tmp = pf::cvtw(f0);
+        std::memcpy(&f5, &tmp, sizeof(tmp));
+    }
+    v0 = z2f::bits(f5);
+    f0 = z2f::flt(v0);
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    f2 = pf::mul(f0, f2);
+    f1 = pf::sub(f1, f2);
+    f1 = pf::mul(f1, f3);
+    f0 = pf::add(f0, f1);
+    f0 = pf::add(f0, f4);
+    if (xo)
+    {
+        xo[0] = z2f::sx64(a1);
+    }
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
+// addVIntrTime (0x1c7e30): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S2032
+inline RetVF addVIntrTime(S2032 a0, float f12, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    v0 = 0x1E0000u;
+    a1 = a0.u32_0000();
+    v0 = v0 + 0x1314u;
+    at = 0x3C880000u;
+    at = at | 0xAB85u;
+    f4 = z2f::flt(at);
+    v1 = g::u32_001e1314();
+    at = 0x426F0000u;
+    at = at | 0xC28Fu;
+    f3 = z2f::flt(at);
+    v1 = v1 - a1;
+    f0 = z2f::flt(v1);
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f0, sizeof(tmp));
+        f0 = ((float)(int32_t)(tmp));
+    }
+    f1 = pf::mul(f0, f4);
+    {
+        int32_t tmp = pf::cvtw(f1);
+        std::memcpy(&f2, &tmp, sizeof(tmp));
+    }
+    v0 = z2f::bits(f2);
+    f2 = z2f::flt(v0);
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f2, sizeof(tmp));
+        f2 = ((float)(int32_t)(tmp));
+    }
+    f3 = pf::mul(f2, f3);
+    f0 = pf::sub(f0, f3);
+    f0 = pf::mul(f0, f4);
+    f2 = pf::add(f2, f0);
+    f12 = pf::sub(f12, f2);
+    a0.f32_0004(f12);
+    if (xo)
+    {
+        xo[0] = z2f::bits(f12);
+        xo[1] = z2f::sx64(a1);
+    }
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
 // ischedStop (0x1c7fb0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t ischedStop(uint64_t *xo)
 {
@@ -8105,6 +8960,202 @@ inline uint32_t sndVabInit()
         }
     }
     return v0;
+    __builtin_unreachable();
+}
+
+// ps2___ieee754_fmodf (0x1de720): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF ps2___ieee754_fmodf(float f12, float f13)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint32_t a0 = 0;
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    uint32_t a3 = 0;
+    uint32_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    bool fcc = false;
+    uint8_t a2fr[16];
+    f0 = ((float)(f12));
+    {
+        uint32_t bits;
+        std::memcpy(&bits, &f0, sizeof(bits));
+        (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+    }
+    (a1 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
+    f1 = ((float)(f13));
+    z2f::frSt<uint32_t>(a2fr, 0, z2f::bits(f1));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32768 << 16))));
+    a3 = z2f::frLd<uint32_t>(a2fr, 0);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32767 << 16))));
+    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+    a0 = 0x7F0000u;
+    (a2 = (uint64_t)(z2f::sx64(a3) & Z2_SX64(v0)));
+    a0 = a0 | 0xFFFFu;
+    (t2 = (uint64_t)(Z2_SX64(a1) & Z2_SX64(v1)));
+    (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(a0) < (int64_t)(int64_t)Z2_SX64(a2)) ? 1 : 0));
+    {
+        const bool c = (int64_t)v0 != 0;
+        (a1 = (uint64_t)(Z2_SX64(a1) ^ Z2_SX64(t2)));
+        if (c)
+        {
+            (v0 = (uint64_t)(((int64_t)(int64_t)a1 < (int64_t)(int64_t)a2) ? 1 : 0));
+            if ((int64_t)v0 != 0)
+            {
+                return RetVF{(uint64_t)v0, f0};
+            }
+            {
+                const bool c = (int64_t)a1 == (int64_t)a2;
+                (v0 = (uint64_t)((int64_t)(int32_t)(Z2_SRA32((int32_t)a1, 23))));
+                if (c)
+                {
+                    goto L_1de850;
+                }
+            }
+            (t0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967169))));
+            (v1 = (uint64_t)((int64_t)(int32_t)(Z2_SRA32((int32_t)a2, 23))));
+            (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(t0) < (int64_t)(int32_t)4294967170) ? 1 : 0));
+            {
+                const bool c = (int64_t)v0 != 0;
+                (a3 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294967169))));
+                if (c)
+                {
+                    goto L_1de7b8;
+                }
+            }
+            (v1 = (uint64_t)(a1 & z2f::sx64(a0)));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)128 << 16))));
+            (a1 = (uint64_t)(v1 | Z2_SX64(v0)));
+            goto L_1de7c4;
+        }
+    }
+    f0 = pf::mul(f0, f13);
+    f0 = pf::divq(f0, f0);
+    return RetVF{(uint64_t)v0, f0};
+L_1de7b8:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967170))));
+    (a0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)v0, t0))));
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a1, a0 & 0x1F))));
+L_1de7c4:;
+    (t1 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(a3) < (int64_t)(int32_t)4294967170) ? 1 : 0));
+    {
+        const bool c = (int64_t)t1 != 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967170))));
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)127 << 16))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)128 << 16))));
+            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
+            (v0 = (uint64_t)(a2 & Z2_SX64(v0)));
+            (a2 = (uint64_t)(v0 | Z2_SX64(v1)));
+        }
+        else
+        {
+            (a0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)v0, a3))));
+            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, a0 & 0x1F))));
+        }
+    }
+    a0 = t0 - a3;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
+    for (;;)
+    {
+        a0 = a0 - 1u;
+        {
+            const bool c = (int64_t)(int32_t)a0 == (int64_t)v0;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a1, (uint32_t)a2))));
+            if (c)
+            {
+                break;
+            }
+        }
+        {
+            const bool c = (int32_t)v1 < 0;
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a1, 1))));
+            if (c)
+            {
+                continue;
+            }
+        }
+        if ((int64_t)v1 == 0)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)t2, 31))));
+            goto L_1de854;
+        }
+        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 1))));
+    }
+    (v0 = (uint64_t)(((int64_t)(int64_t)v1 < (int64_t)(int32_t)0) ? 1 : 0));
+    if (Z2_SX64(v0) == 0)
+    {
+        a1 = (uint64_t)(v1);
+    }
+    {
+        const bool c = (int64_t)a1 != 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)127 << 16))));
+        if (c)
+        {
+            goto L_1de870;
+        }
+    }
+L_1de850:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)t2, 31))));
+L_1de854:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    at = 0x1E0000u;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v0))));
+    f0 = z2f::flt(arena::ldb<uint32_t>(at, 19304));
+    return RetVF{(uint64_t)v0, f0};
+L_1de870:;
+    (v0 = (uint64_t)(v0 | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)(((int64_t)(int64_t)v0 < (int64_t)(int64_t)a1) ? 1 : 0));
+    if (!((int64_t)v0 != 0))
+    {
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)127 << 16))));
+        (v1 = (uint64_t)(Z2_SX64(v1) | (uint64_t)(uint16_t)65535));
+        for (;;)
+        {
+            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a1, 1))));
+            (v0 = (uint64_t)(((int64_t)(int64_t)v1 < (int64_t)(int64_t)Z2_SX64(a1)) ? 1 : 0));
+            {
+                const bool c = (int64_t)v0 == 0;
+                a3 = a3 - 1u;
+                if (!c)
+                {
+                    break;
+                }
+            }
+        }
+        (t1 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(a3) < (int64_t)(int32_t)4294967170) ? 1 : 0));
+    }
+    {
+        const bool c = (int64_t)t1 != 0;
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967170))));
+        if (!c)
+        {
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a3, 127))));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65408 << 16))));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, (uint32_t)v0))));
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v1, 23))));
+            (a1 = (uint64_t)(Z2_SX64(v0) | Z2_SX64(v1)));
+            (a1 = (uint64_t)(Z2_SX64(a1) | t2));
+            {
+                uint32_t bits = (uint32_t)a1;
+                std::memcpy(&f0, &bits, sizeof(bits));
+            }
+            return RetVF{(uint64_t)v0, f0};
+        }
+    }
+    (a0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)v0, a3))));
+    (a1 = (uint64_t)((int64_t)(int32_t)(Z2_SRA32((int32_t)a1, a0 & 0x1F))));
+    (a1 = (uint64_t)(Z2_SX64(a1) | t2));
+    {
+        uint32_t bits = (uint32_t)a1;
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -15721,6 +16772,31 @@ inline uint32_t InvertCurrentQuaternion(const a4::vec4 & io_vf0, a4::vec4 & io_v
     arena::stq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu, a4v::castps_si128(vf11));
     io_vf5 = vf5;
     io_vf11 = vf11;
+    return v0;
+    __builtin_unreachable();
+}
+
+// SetCurrentQuaternion (0x1bb988): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SetCurrentQuaternion(uint32_t a0, uint64_t & io_h5, uint64_t *xo)
+{
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint64_t a1 = 0;
+    uint64_t h5 = io_h5;
+    v0 = 0x1E0000u;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu)); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
+    v1 = g::u32_001e0f60();
+    v1 = v1 << 4;
+    at = 0x200000u;
+    (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, 10944))));
+    v1 = at + v1;
+    arena::stq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu, a4::mk128(h5, a1));
+    if (xo)
+    {
+        xo[0] = a1;
+    }
+    io_h5 = h5;
     return v0;
     __builtin_unreachable();
 }
@@ -38634,6 +39710,42 @@ inline uint32_t GetCharacterClassControlDirection(uint32_t a0, S3769 a1, uint32_
     __builtin_unreachable();
 }
 
+// SetCharacterObjColSphereOverrideFunc (0x10c2970): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t SetCharacterObjColSphereOverrideFunc(uint64_t a0, uint32_t a1, uint32_t a2, uint64_t & io_h4, uint64_t  io_h7, uint64_t *xo)
+{
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a3 = 0;
+    uint64_t h4 = io_h4;
+    uint64_t h7 = io_h7;
+    (v1 = (uint32_t)((uint8_t)S1105{(uint32_t)a0}.u8_0008()));
+    (a3 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 144))));
+    v0 = 9u;
+    {
+        const bool c = v1 == v0;
+        (a0 = (uint64_t)((uint64_t)z2f::sx64(a3) + (uint64_t)0ULL));
+        if (!c)
+        {
+            v0 = 0x16u;
+            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            v0 = v1 ^ v0;
+            if (z2f::sx64(v0) == 0)
+            {
+                do { const a4::q128 _v = (a4::mk128(h7, z2f::sx64(a3))); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
+            }
+        }
+    }
+    S1105{(uint32_t)a0}.u32_0580(a2);
+    arena::stb<uint32_t>((uint32_t)a0, 1412, a1);
+    if (xo)
+    {
+        xo[0] = z2f::sx64(a3);
+    }
+    io_h4 = h4;
+    return v0;
+    __builtin_unreachable();
+}
+
 // getMotionDebugPrintMode (0x10c2e60): nb1: the native nb::getMotionDebugPrintMode with the typed text's signature
 inline uint32_t getMotionDebugPrintMode()
 {
@@ -46157,6 +47269,53 @@ inline uint32_t SCRConditionResultHorse()
 inline uint64_t setWormIKAttainXVector(S9458 a0, uint32_t a1, uint64_t & io_h2)
 {
     const uint64_t r0 = nb::setWormIKAttainXVector(a0.a, (uint32_t)a1); return r0;
+}
+
+// PushQuaternion (0x1bbb48): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t PushQuaternion(const a4::vec4 & io_vf0, uint64_t & io_h2, uint64_t *xo)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint32_t a0 = 0;
+    uint32_t a1 = 0;
+    uint32_t s0 = 0;
+    a4::vec4 vf0 = io_vf0;
+    uint64_t h2 = io_h2;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
+    (s0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 3936))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_001e0f60())));
+    if (!((int32_t)v0 >= 0))
+    {
+        v0 = z2f::sx64(InitQuaternionDrive(vf0));
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_001e0f60())));
+    }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 1))));
+    (v1 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v0) < (int64_t)(int32_t)64) ? 1 : 0));
+    {
+        const bool c = (int64_t)v1 != 0;
+        arena::stb<uint32_t>(s0, 0, (uint32_t)v0);
+        if (!c)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 63))));
+            arena::stb<uint32_t>(s0, 0, (uint32_t)v0);
+        }
+    }
+    a0 = arena::lda<uint32_t>(s0);
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)32 << 16))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 10944))));
+    a0 = a0 << 4;
+    (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v1, a0))));
+    (a0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a0, (uint32_t)v1))));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 4294967280)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4::mk128(h2, v0));
+    if (xo)
+    {
+        xo[0] = z2f::sx64(a0);
+        xo[1] = z2f::sx64(a1);
+    }
+    io_h2 = h2;
+    return v0;
+    __builtin_unreachable();
 }
 
 // MultiMatrixByQuaternion (0x1bbef8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -65131,6 +66290,196 @@ L_1080368:;
     __builtin_unreachable();
 }
 
+// manager_sub_01164AC0_x9 (0x1164ac0): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF manager_sub_01164AC0_x9(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint64_t s0 = 0;
+    bool fcc = false;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    uint8_t a2fr[48];
+    at = 0x3F000000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f20));
+    v0 = g::a_01190000;
+    f20 = pf::mul(f13, f0);
+    z2f::frSt<uint32_t>(a2fr, 40, z2f::bits(f23));
+    f23 = ((float)(f14));
+    f1 = g::f32_0118fe64();
+    at = 0x3F680000u;
+    at = at | 0xBA1Fu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+    f12 = pf::mul(f12, f0);
+    v0 = g::a_01190000;
+    z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f22));
+    f20 = pf::divq(f23, f20);
+    f0 = g::f32_0118fe68();
+    f22 = ((float)(f15));
+    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f21));
+    f21 = ((float)(f16));
+    f23 = pf::divq(f23, f12);
+    f20 = pf::mul(f20, f1);
+    f20 = pf::divq(f20, f2);
+    f20 = pf::divq(f20, f0);
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
+    f0 = pf::mul(f21, f22);
+    at = 0xC0000000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+    f3 = pf::sub(f21, f22);
+    at = 0x3F800000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    f21 = pf::add(f21, f22);
+    f22 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 32));
+    S1456{(uint32_t)s0}.f32_0000(f23);
+    f0 = ((float)(f0) * (float)(f2));
+    S1456{(uint32_t)s0}.f32_002c(f1);
+    S1456{(uint32_t)s0}.u32_003c(0u);
+    f21 = pf::divq(f21, f3);
+    S1456{(uint32_t)s0}.f32_0014(f20);
+    f23 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 40));
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
+    f0 = pf::divq(f0, f3);
+    S1456{(uint32_t)s0}.f32_0028(f21);
+    f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
+    S1456{(uint32_t)s0}.f32_0038(f0);
+    if (xo)
+    {
+        xo[0] = z2f::bits(f1);
+        xo[1] = z2f::bits(f2);
+        xo[2] = z2f::bits(f3);
+        xo[3] = z2f::bits(f12);
+        xo[4] = z2f::bits(f20);
+        xo[5] = z2f::bits(f21);
+        xo[6] = z2f::bits(f22);
+        xo[7] = z2f::bits(f23);
+    }
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vf17 = vf17;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
+// manager_sub_01164BC0_x9 (0x1164bc0): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF manager_sub_01164BC0_x9(uint64_t a0, uint32_t a1, uint32_t a2, float f20, float f21, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint64_t s0 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    uint8_t a2fr[32];
+    at = 0x3F000000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f20));
+    {
+        uint32_t bits = z2f::opq(a2);
+        std::memcpy(&f20, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f20, sizeof(tmp));
+        f20 = ((float)(int32_t)(tmp));
+    }
+    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f21));
+    {
+        uint32_t bits = z2f::opq(a1);
+        std::memcpy(&f21, &bits, sizeof(bits));
+    }
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f21, sizeof(tmp));
+        f21 = ((float)(int32_t)(tmp));
+    }
+    v0 = g::a_01190000;
+    f0 = g::f32_0118fe6c();
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    f20 = pf::mul(f20, f1);
+    f21 = pf::mul(f21, f1);
+    f20 = pf::mul(f20, f0);
+    f21 = pf::mul(f21, f0);
+    iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
+    at = 0x45000000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f3, &bits, sizeof(bits));
+    }
+    at = 0xCAFE0000u;
+    at = at | 0xD161u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f2, &bits, sizeof(bits));
+    }
+    f20 = (-(float)(f20));
+    at = 0x4AFE0000u;
+    at = at | 0xD35Fu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f1, &bits, sizeof(bits));
+    }
+    at = 0x3F800000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f0, &bits, sizeof(bits));
+    }
+    S1456{(uint32_t)s0}.f32_0000(f21);
+    S1456{(uint32_t)s0}.f32_003c(f0);
+    S1456{(uint32_t)s0}.f32_0014(f20);
+    S1456{(uint32_t)s0}.f32_0028(f2);
+    S1456{(uint32_t)s0}.f32_0038(f1);
+    S1456{(uint32_t)s0}.f32_0034(f3);
+    S1456{(uint32_t)s0}.f32_0030(f3);
+    f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f1);
+        xo[1] = z2f::bits(f2);
+        xo[2] = z2f::bits(f3);
+        xo[3] = z2f::bits(f20);
+        xo[4] = z2f::bits(f21);
+    }
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vf17 = vf17;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
 // AI_GetYRotQuaternion_x9 (0x13d3c68): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF AI_GetYRotQuaternion_x9(uint64_t a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
@@ -65530,6 +66879,354 @@ inline void set_camera_parameter_cameraman_x9(uint64_t v0, uint64_t a0, uint64_t
     io_vstat = vstat;
     io_h2 = h2;
     return;
+    __builtin_unreachable();
+}
+
+// manager_sub_011648D0_x9 (0x11648d0): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF manager_sub_011648D0_x9(uint64_t a0, float f12, float f20, float f21, float f22, float f23, float f24, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f13 = 0.0f;
+    float f14 = 0.0f;
+    float f15 = 0.0f;
+    float f16 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint64_t s0 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    uint8_t a2fr[64];
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 16))));
+    z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f22));
+    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f21));
+    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f20));
+    f20 = ((float)(f12));
+    z2f::frSt<uint32_t>(a2fr, 48, z2f::bits(f24));
+    f14 = ((float)(f20));
+    z2f::frSt<uint32_t>(a2fr, 40, z2f::bits(f23));
+    at = 0x3D4C0000u;
+    at = at | 0xCCCCu;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f22, &bits, sizeof(bits));
+    }
+    f24 = S1456{(uint32_t)s0}.f32_0000();
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f24, sizeof(tmp));
+        f24 = ((float)(int32_t)(tmp));
+    }
+    at = 0x477F0000u;
+    at = at | 0xFF00u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f21, &bits, sizeof(bits));
+    }
+    f23 = S1456{(uint32_t)s0}.f32_0004();
+    {
+        int32_t tmp;
+        std::memcpy(&tmp, &f23, sizeof(tmp));
+        f23 = ((float)(int32_t)(tmp));
+    }
+    f15 = ((float)(f22));
+    f16 = ((float)(f21));
+    f12 = ((float)(f24));
+    {
+        f13 = ((float)(f23));
+        uint64_t a7c[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = manager_sub_01164AC0_x9(a0, f12, f13, f14, f15, f16, f20, f21, f22, f23, vf0, vf14, vf15, vf16, vf17, a7c);
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f20 = z2f::flt((uint32_t)a7c[4]);
+        f21 = z2f::flt((uint32_t)a7c[5]);
+        f22 = z2f::flt((uint32_t)a7c[6]);
+        f23 = z2f::flt((uint32_t)a7c[7]);
+    }
+    at = 0x43000000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f12, &bits, sizeof(bits));
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 80))));
+    f14 = ((float)(f20));
+    f15 = ((float)(f22));
+    f13 = ((float)(f12));
+    {
+        f16 = ((float)(f21));
+        uint64_t a7c[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = manager_sub_01164AC0_x9(a0, f12, f13, f14, f15, f16, f20, f21, f22, f23, vf0, vf14, vf15, vf16, vf17, a7c);
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f20 = z2f::flt((uint32_t)a7c[4]);
+        f21 = z2f::flt((uint32_t)a7c[5]);
+        f22 = z2f::flt((uint32_t)a7c[6]);
+        f23 = z2f::flt((uint32_t)a7c[7]);
+    }
+    at = 0x43800000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f12, &bits, sizeof(bits));
+    }
+    f14 = ((float)(f20));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 144))));
+    f15 = ((float)(f22));
+    f13 = ((float)(f12));
+    {
+        f16 = ((float)(f21));
+        uint64_t a7c[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = manager_sub_01164AC0_x9(a0, f12, f13, f14, f15, f16, f20, f21, f22, f23, vf0, vf14, vf15, vf16, vf17, a7c);
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f21 = z2f::flt((uint32_t)a7c[5]);
+        f22 = z2f::flt((uint32_t)a7c[6]);
+        f23 = z2f::flt((uint32_t)a7c[7]);
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 208))));
+    f12 = ((float)(f24));
+    f24 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 48));
+    f13 = ((float)(f23));
+    f23 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 40));
+    f15 = ((float)(f22));
+    f22 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 32));
+    f16 = ((float)(f21));
+    f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
+    at = 0x43FA0000u;
+    {
+        uint32_t bits = z2f::opq(at);
+        std::memcpy(&f14, &bits, sizeof(bits));
+    }
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
+    {
+        uint64_t a7c[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        const RetVF a7_t = manager_sub_01164AC0_x9(a0, f12, f13, f14, f15, f16, f20, f21, f22, f23, vf0, vf14, vf15, vf16, vf17, a7c);
+        f1 = z2f::flt((uint32_t)a7c[0]);
+        f2 = z2f::flt((uint32_t)a7c[1]);
+        f3 = z2f::flt((uint32_t)a7c[2]);
+        f20 = z2f::flt((uint32_t)a7c[4]);
+        f21 = z2f::flt((uint32_t)a7c[5]);
+        f22 = z2f::flt((uint32_t)a7c[6]);
+        f23 = z2f::flt((uint32_t)a7c[7]);
+        if (xo)
+        {
+            xo[0] = z2f::bits(f1);
+            xo[1] = z2f::bits(f2);
+            xo[2] = z2f::bits(f3);
+            xo[3] = z2f::bits(f13);
+            xo[4] = z2f::bits(f14);
+            xo[5] = z2f::bits(f15);
+            xo[6] = z2f::bits(f16);
+            xo[7] = z2f::bits(f20);
+            xo[8] = z2f::bits(f21);
+            xo[9] = z2f::bits(f22);
+            xo[10] = z2f::bits(f23);
+            xo[11] = z2f::bits(f24);
+        }
+        io_vf14 = vf14;
+        io_vf15 = vf15;
+        io_vf16 = vf16;
+        io_vf17 = vf17;
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
+// manager_sub_011649C0_x9 (0x11649c0): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF manager_sub_011649C0_x9(uint64_t a0, uint32_t a2, float f20, float f21, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    uint32_t v0 = 0;
+    uint32_t a1 = 0;
+    uint64_t s0 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 272))));
+    (a1 = (uint32_t)((int32_t)((int32_t)S1456{(uint32_t)s0}.u32_0000())));
+    {
+        (a2 = (uint32_t)((int32_t)((int32_t)S1456{(uint32_t)s0}.u32_0004())));
+        uint64_t a7c[5] = {0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = manager_sub_01164BC0_x9(a0, a1, a2, f20, f21, vf0, vf14, vf15, vf16, vf17, a7c);
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f20 = z2f::flt((uint32_t)a7c[3]);
+        f21 = z2f::flt((uint32_t)a7c[4]);
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 336))));
+    a1 = 0x80u;
+    {
+        a2 = 0x80u;
+        uint64_t a7c[5] = {0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = manager_sub_01164BC0_x9(a0, a1, a2, f20, f21, vf0, vf14, vf15, vf16, vf17, a7c);
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f20 = z2f::flt((uint32_t)a7c[3]);
+        f21 = z2f::flt((uint32_t)a7c[4]);
+    }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 400))));
+    a1 = 0x100u;
+    a2 = 0x100u;
+    {
+        uint64_t a7c[5] = {0u, 0u, 0u, 0u, 0u};
+        const RetVF a7_t = manager_sub_01164BC0_x9(a0, a1, a2, f20, f21, vf0, vf14, vf15, vf16, vf17, a7c);
+        f1 = z2f::flt((uint32_t)a7c[0]);
+        f2 = z2f::flt((uint32_t)a7c[1]);
+        f3 = z2f::flt((uint32_t)a7c[2]);
+        f20 = z2f::flt((uint32_t)a7c[3]);
+        f21 = z2f::flt((uint32_t)a7c[4]);
+        if (xo)
+        {
+            xo[0] = z2f::bits(f1);
+            xo[1] = z2f::bits(f2);
+            xo[2] = z2f::bits(f3);
+            xo[3] = z2f::bits(f20);
+            xo[4] = z2f::bits(f21);
+            xo[5] = z2f::sx64(a1);
+            xo[6] = z2f::sx64(a2);
+        }
+        io_vf14 = vf14;
+        io_vf15 = vf15;
+        io_vf16 = vf16;
+        io_vf17 = vf17;
+        return a7_t;
+    }
+    __builtin_unreachable();
+}
+
+// manager_sub_01164A10_x9 (0x1164a10): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF manager_sub_01164A10_x9(uint64_t a0, float f12, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f13 = 0.0f;
+    float f14 = 0.0f;
+    float f15 = 0.0f;
+    float f16 = 0.0f;
+    uint32_t at = 0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t s0 = 0;
+    uint32_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t s3 = 0;
+    uint32_t s4 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    uint8_t a2fr[64];
+    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (s0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s2, 480))));
+    s1 = 0x1D0u;
+    (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    (s4 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s2, 8))));
+    z2f::frSt<uint32_t>(a2fr, 48, z2f::bits(f20));
+    f20 = ((float)(f12));
+    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s2, s1))));
+    for (;;)
+    {
+        v1 = s4 + s1;
+        f12 = z2f::flt(arena::lda<uint32_t>(v0));
+        {
+            int32_t tmp;
+            std::memcpy(&tmp, &f12, sizeof(tmp));
+            f12 = ((float)(int32_t)(tmp));
+        }
+        at = 0x3D4C0000u;
+        at = at | 0xCCCCu;
+        {
+            uint32_t bits = z2f::opq(at);
+            std::memcpy(&f15, &bits, sizeof(bits));
+        }
+        f13 = z2f::flt(arena::lda<uint32_t>(v1));
+        {
+            int32_t tmp;
+            std::memcpy(&tmp, &f13, sizeof(tmp));
+            f13 = ((float)(int32_t)(tmp));
+        }
+        at = 0x477F0000u;
+        at = at | 0xFF00u;
+        {
+            uint32_t bits = z2f::opq(at);
+            std::memcpy(&f16, &bits, sizeof(bits));
+        }
+        (a0 = (uint64_t)((uint64_t)z2f::sx64(s0) + (uint64_t)0ULL));
+        s0 = s0 + 0x40u;
+        (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s3, 4294967295))));
+        f14 = ((float)(f20));
+        {
+            s1 = s1 + 4u;
+            uint64_t a7c[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+            {
+                const RetVF a2_r = manager_sub_01164AC0_x9(a0, f12, f13, f14, f15, f16, f20, f21, f22, f23, vf0, vf14, vf15, vf16, vf17, a7c);
+                v0 = (uint32_t)a2_r.v0;
+                f0 = a2_r.f0;
+            }
+            f1 = z2f::flt((uint32_t)a7c[0]);
+            f2 = z2f::flt((uint32_t)a7c[1]);
+            f3 = z2f::flt((uint32_t)a7c[2]);
+            f12 = z2f::flt((uint32_t)a7c[3]);
+            f20 = z2f::flt((uint32_t)a7c[4]);
+            f21 = z2f::flt((uint32_t)a7c[5]);
+            f22 = z2f::flt((uint32_t)a7c[6]);
+            f23 = z2f::flt((uint32_t)a7c[7]);
+        }
+        {
+            const bool c = (int32_t)s3 >= 0;
+            (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s2, s1))));
+            if (!c)
+            {
+                break;
+            }
+        }
+    }
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 48));
+    if (xo)
+    {
+        xo[0] = z2f::bits(f1);
+        xo[1] = z2f::bits(f2);
+        xo[2] = z2f::bits(f3);
+        xo[3] = z2f::bits(f12);
+        xo[4] = z2f::bits(f13);
+        xo[5] = z2f::bits(f14);
+        xo[6] = z2f::bits(f15);
+        xo[7] = z2f::bits(f16);
+        xo[8] = z2f::bits(f20);
+        xo[9] = z2f::bits(f21);
+        xo[10] = z2f::bits(f22);
+        xo[11] = z2f::bits(f23);
+        xo[12] = a0;
+    }
+    io_vf14 = vf14;
+    io_vf15 = vf15;
+    io_vf16 = vf16;
+    io_vf17 = vf17;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
 
@@ -69273,10 +70970,25 @@ inline RetVF GetQuaternionAxisRotInfo(uint32_t a0, S1748 a1, float f13, float f1
     __builtin_unreachable();
 }
 
-// iosGetTanf (0x1be138): nb1: the native nb::iosGetTanf with the typed text's signature
+// iosGetTanf (0x1be138): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
 inline float iosGetTanf(uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo)
 {
-    float r1; const uint32_t r0 = nb::iosGetTanf(f12, (uint32_t)sp, r1); /* xo: 0=a0 */ if (xo) { xo[0] = a0; } return r1;
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    bool fcc = false;
+    sp = sp - 0x20u;
+    (a0 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
+    lib::sinCos((uint32_t)a0, f12);
+    f1 = z2f::flt(arena::ldb<uint32_t>(sp, 4));
+    f0 = z2f::flt(arena::lda<uint32_t>(sp));
+    f0 = pf::divq(f1, f0);
+    sp = sp + 0x20u;
+    if (xo)
+    {
+        xo[0] = a0;
+    }
+    return f0;
+    __builtin_unreachable();
 }
 
 // GAMEUTIL_convert_from_cos_to_linear_ratio (0x1080090): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -78609,6 +80321,12 @@ inline float GetQuaternionAxisRot(uint32_t a0, uint64_t a1, uint64_t a2, uint32_
     __builtin_unreachable();
 }
 
+// manager_sub_01164858 (0x1164858): nb1: the native nb::manager_sub_01164858 with the typed text's signature
+inline RetVF manager_sub_01164858(uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t *xo)
+{
+    float r1; const uint32_t r0 = nb::manager_sub_01164858((uint32_t)a0, f12, (uint32_t)sp, r1); /* xo: 0=f1 1=f2 */ if (xo) { xo[0] = 0u; xo[1] = 0u; } return RetVF{z2f::sx64(r0), r1};
+}
+
 // nico_IK_legSetLower (0x1374950): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF nico_IK_legSetLower(uint64_t a0, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t & io_h4, uint64_t  io_h5)
 {
@@ -84971,6 +86689,107 @@ inline float iosRotMatrixAxis(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp
 inline RetVF get_dist_from_eye_to_screen(uint64_t a0, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20)
 {
     float r1; const uint32_t r0 = nb::get_dist_from_eye_to_screen((uint32_t)a0, (uint32_t)sp, r1); return RetVF{z2f::sx64(r0), r1};
+}
+
+// update_clip_screen (0x1164710): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF update_clip_screen(uint64_t a0, uint64_t a2, uint32_t sp, float f0, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, uint64_t *xo)
+{
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f12 = 0.0f;
+    uint32_t v0 = 0;
+    uint64_t a1 = 0;
+    uint64_t s0 = 0;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf14 = io_vf14;
+    a4::vec4 vf15 = io_vf15;
+    a4::vec4 vf16 = io_vf16;
+    a4::vec4 vf17 = io_vf17;
+    uint8_t a2fr[32];
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f20));
+    f12 = S1456{(uint32_t)s0}.f32_000c();
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1456{(uint32_t)s0}.u32_0004())));
+    {
+        const RetVF a2_r = manager_sub_01164858(a0, (uint32_t)(sp + 0xFFFFFFE0u), f12, f13, f14, f15, f16, f17, f18, f19, f20);
+        v0 = (uint32_t)a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+    f20 = ((float)(f0));
+    {
+        f12 = ((float)(f20));
+        uint64_t a7c[12] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = manager_sub_011648D0_x9(a0, f12, f20, f21, f22, f23, f24, vf0, vf14, vf15, vf16, vf17, a7c);
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f20 = z2f::flt((uint32_t)a7c[7]);
+        f21 = z2f::flt((uint32_t)a7c[8]);
+        f22 = z2f::flt((uint32_t)a7c[9]);
+        f23 = z2f::flt((uint32_t)a7c[10]);
+        f24 = z2f::flt((uint32_t)a7c[11]);
+    }
+    {
+        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        uint64_t a7c[7] = {0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        {
+            const RetVF a2_r = manager_sub_011649C0_x9(a0, (uint32_t)a2, f20, f21, vf0, vf14, vf15, vf16, vf17, a7c);
+            v0 = (uint32_t)a2_r.v0;
+            f0 = a2_r.f0;
+        }
+        f20 = z2f::flt((uint32_t)a7c[3]);
+        f21 = z2f::flt((uint32_t)a7c[4]);
+        a1 = a7c[5];
+        a2 = a7c[6];
+    }
+    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+    f12 = ((float)(f20));
+    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
+    {
+        uint64_t a7c[13] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        const RetVF a7_t = manager_sub_01164A10_x9(a0, f12, f20, f21, f22, f23, vf0, vf14, vf15, vf16, vf17, a7c);
+        f1 = z2f::flt((uint32_t)a7c[0]);
+        f2 = z2f::flt((uint32_t)a7c[1]);
+        f3 = z2f::flt((uint32_t)a7c[2]);
+        f12 = z2f::flt((uint32_t)a7c[3]);
+        f13 = z2f::flt((uint32_t)a7c[4]);
+        f14 = z2f::flt((uint32_t)a7c[5]);
+        f15 = z2f::flt((uint32_t)a7c[6]);
+        f16 = z2f::flt((uint32_t)a7c[7]);
+        f20 = z2f::flt((uint32_t)a7c[8]);
+        f21 = z2f::flt((uint32_t)a7c[9]);
+        f22 = z2f::flt((uint32_t)a7c[10]);
+        f23 = z2f::flt((uint32_t)a7c[11]);
+        a0 = a7c[12];
+        if (xo)
+        {
+            xo[0] = z2f::bits(f1);
+            xo[1] = z2f::bits(f2);
+            xo[2] = z2f::bits(f3);
+            xo[3] = z2f::bits(f12);
+            xo[4] = z2f::bits(f13);
+            xo[5] = z2f::bits(f14);
+            xo[6] = z2f::bits(f15);
+            xo[7] = z2f::bits(f16);
+            xo[8] = z2f::bits(f20);
+            xo[9] = z2f::bits(f21);
+            xo[10] = z2f::bits(f22);
+            xo[11] = z2f::bits(f23);
+            xo[12] = z2f::bits(f24);
+            xo[13] = a0;
+            xo[14] = a1;
+            xo[15] = a2;
+        }
+        io_vf14 = vf14;
+        io_vf15 = vf15;
+        io_vf16 = vf16;
+        io_vf17 = vf17;
+        return a7_t;
+    }
+    __builtin_unreachable();
 }
 
 // AI_GetQuaternionNodeDirTargetExt (0x13d56f0): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)

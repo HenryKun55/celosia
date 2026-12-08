@@ -12199,6 +12199,12 @@ L_145ef2c:
     }
 }
 
+// getSizeBeardIKWork (0x145f0e0-0x145f0e8)
+void getSizeBeardIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::getSizeBeardIKWork(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // nico_Meet2Main (0x145f120-0x145f960)
 void nico_Meet2Main(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

@@ -6312,6 +6312,12 @@ L_145625c:
     }
 }
 
+// SCRConditionTrue (0x14563b8-0x14563c0)
+void SCRConditionTrue(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::SCRConditionTrue(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // SCRConditionCheckAngleToNextPoint (0x1456860-0x1456a38)
 void SCRConditionCheckAngleToNextPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -7645,6 +7651,12 @@ L_145b1b0:
         ctx->pc = target;
         return;
     }
+}
+
+// getSizeTailIKWork (0x14621b0-0x14621b8)
+void getSizeTailIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::getSizeTailIKWork(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // SCREventConditionLessDistanceToPlayerWorldXZ (0x1465100-0x14651f0)

@@ -576,6 +576,61 @@ void glBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
 }
 
+// glVertex2f (0x108ea20-0x108eab0)
+void glVertex2f(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    if (__builtin_expect(ctx->pc != 0x108EA20u, 0)) { glVertex2f_0x108ea20(rdram, ctx, runtime); return; }
+    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
+    uint64_t a0 = Ps2GprU64(ctx, 4);
+    float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f13 = ctx->f[13], f20 = ctx->f[20], f21 = ctx->f[21];
+    sp = sp - 0x20u;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    WRITE64(sp, Ps2GprU64(ctx, 31));
+    WRITE32_B(sp, 16, lift_d1::bits(f21));
+    f21 = FPU_MOV_S(f13);
+    WRITE32_B(sp, 8, lift_d1::bits(f20));
+    {
+        ra = 0x108EA40u;
+        f20 = FPU_MOV_S(f12);
+        ctx->f[20] = f20; ctx->f[21] = f21; Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+        ctx->pc = 0x108D358u;
+        if (!PS2_CALL_GUEST_NOCHK(0x108D358u, lift_d1::manager_sub_0108D358, 0x108EA40u, 0x108EA38u, DirectCall, "JAL")) { return; }
+    }
+    f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    a1 = 0x1180000u;
+    a1 = a1 + 0x6390u;
+    v0 = 0x1190000u;
+    v1 = READ32_B(a1, 16880);
+    f0 = lift_d1::flt(READ32_B(v0, 6148));
+    v1 = v1 << 6;
+    at = 0x3F800000u;
+    { uint32_t bits = at; std::memcpy(&f1, &bits, sizeof(bits)); }
+    v1 = v1 + a1;
+    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
+    WRITE32_B(v1, 512, lift_d1::bits(f20));
+    f20 = lift_d1::flt(READ32_B(sp, 8));
+    v0 = READ32_B(a1, 16880);
+    v0 = v0 << 6;
+    v0 = v0 + a1;
+    WRITE32_B(v0, 516, lift_d1::bits(f21));
+    f21 = lift_d1::flt(READ32_B(sp, 16));
+    v1 = READ32_B(a1, 16880);
+    v1 = v1 << 6;
+    v1 = v1 + a1;
+    WRITE32_B(v1, 520, lift_d1::bits(f0));
+    v0 = READ32_B(a1, 16880);
+    v0 = v0 << 6;
+    v0 = v0 + a1;
+    WRITE32_B(v0, 524, lift_d1::bits(f1));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(a1, 16880))));
+    {
+        sp = sp + 0x20u;
+        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[20] = f20; ctx->f[21] = f21; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, sx64(a1));
+        ctx->pc = 0x108D730u;
+        PS2_TAIL_GUEST_KNOWN(0x108D730u, manager_sub_0108D730_0x108d730); return;
+    }
+}
+
 // glSetLightColor (0x108f478-0x108f498)
 void glSetLightColor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

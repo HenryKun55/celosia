@@ -386,6 +386,30 @@ void gamecore_sub_01425CD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
     }
 }
 
+// gamecore_sub_01426250 (0x1426250-0x1426258)
+void gamecore_sub_01426250(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::gamecore_sub_01426250(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// gamecore_sub_014262B0 (0x14262b0-0x14262b8)
+void gamecore_sub_014262B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::gamecore_sub_014262B0(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// gamecore_sub_014262B8 (0x14262b8-0x14262c0)
+void gamecore_sub_014262B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::gamecore_sub_014262B8(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// gamecore_sub_01426368 (0x1426368-0x1426370)
+void gamecore_sub_01426368(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::gamecore_sub_01426368(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // gamecore_sub_01426960 (0x1426960-0x14269a8)
 void gamecore_sub_01426960(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -3575,6 +3599,18 @@ L_1431720:
         ctx->pc = target;
         return;
     }
+}
+
+// delISysPathObj (0x1431c30-0x1431c38)
+void delISysPathObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::delISysPathObj(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// setDataHeaderFromAreaIdx (0x1431da0-0x1431da8)
+void setDataHeaderFromAreaIdx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::setDataHeaderFromAreaIdx(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // setAttainmentObj (0x1432148-0x14321d8)

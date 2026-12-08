@@ -193,6 +193,12 @@ inline a1::RetVF GetQuaternionAxisRotInfo(uint8_t *, [[maybe_unused]] PS2Runtime
     return a1::RetVF{r.v0, r.f0};
 }
 
+// iosGetTanf (0x1be138): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a0; VU0 in -, out -) // z3: the body is z2::iosGetTanf (tools/z3b_rewrite.py)
+inline float iosGetTanf(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo = nullptr)
+{
+    return z2::iosGetTanf(a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, xo);
+}
+
 // GAMEUTIL_get_pitch_matrix (0x10813f8): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf5 vf6 vf7 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc, relocated calls 1) // z3: the body is z2::GAMEUTIL_get_pitch_matrix (tools/z3b_rewrite.py)
 inline a1::RetVF GAMEUTIL_get_pitch_matrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
 {
@@ -2472,6 +2478,13 @@ L_1138ff0:;
     { uint32_t bits = A1_R32B((uint32_t)sp, 104); float f; std::memcpy(&f, &bits, sizeof(f)); f20 = f; }
     { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 112)))); if (xo) { xo[0] = a1_bits(f20); } io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf11 = vf11; io_vf12 = vf12; io_vf13 = vf13; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
     __builtin_unreachable();
+}
+
+// update_clip_screen (0x1164710): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f1 xo[1]=f2 xo[2]=f3 xo[3]=f12 xo[4]=f13 xo[5]=f14 xo[6]=f15 xo[7]=f16 xo[8]=f20 xo[9]=f21 xo[10]=f22 xo[11]=f23 xo[12]=f24 xo[13]=a0 xo[14]=a1 xo[15]=a2; VU0 in vf0 vf14 vf15 vf16 vf17, out vf14 vf15 vf16 vf17, guest sp, frame 32 bytes, 2 slot accesses) // z3: the body is z2::update_clip_screen (tools/z3b_rewrite.py)
+inline a1::RetVF update_clip_screen(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a2, uint32_t sp, float f0, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, const a4::vec4 &io_vf0, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, uint64_t *xo = nullptr)
+{
+    const z2::RetVF r = z2::update_clip_screen(a0, a2, sp, f0, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, io_vf0, io_vf14, io_vf15, io_vf16, io_vf17, xo);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // gamecore_sub_0136E508 (0x136e508): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a1 xo[1]=a2; VU0 in vf0 vf7 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc vstat, out vf4 vf5 vf7 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc vq vstat h2, relocated calls 2, 64-bit inputs a0)

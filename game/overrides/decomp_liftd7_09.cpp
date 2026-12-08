@@ -2924,6 +2924,24 @@ L_140ade8:
     }
 }
 
+// initSavePoint (0x140ae18-0x140ae20)
+void initSavePoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::initSavePoint(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// getSprLogWorkSize (0x140ae38-0x140ae40)
+void getSprLogWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::getSprLogWorkSize(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// getSprLogStatusSize (0x140ae50-0x140ae58)
+void getSprLogStatusSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_r = typed::getSprLogStatusSize(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // mapLogReset (0x140aea8-0x140aef8)
 void mapLogReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -11097,6 +11115,18 @@ void is_camera_target_debug_move(uint8_t *rdram, R5900Context *ctx, PS2Runtime *
     { const uint64_t a1_r = typed::is_camera_target_debug_move(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
+// gamecore_sub_0141D178 (0x141d178-0x141d180)
+void gamecore_sub_0141D178(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::gamecore_sub_0141D178(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// gamecore_sub_0141D180 (0x141d180-0x141d188)
+void gamecore_sub_0141D180(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::gamecore_sub_0141D180(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // init_cameraman_manager (0x141d208-0x141d280)
 void init_cameraman_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -11179,6 +11209,12 @@ void employ_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void change_main_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A5_IN(189); const uint32_t a2_r = typed::change_main_cameraman(rdram, runtime, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A5_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// gamecore_sub_0141D4F0 (0x141d4f0-0x141d4f8)
+void gamecore_sub_0141D4F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { typed::gamecore_sub_0141D4F0(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // constructor_game_camera (0x141e9a8-0x141ea78)

@@ -210,6 +210,12 @@ inline uint32_t InvertCurrentQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::InvertCurrentQuaternion(io_vf0, io_vf5, io_vf11);
 }
 
+// SetCurrentQuaternion (0x1bb988): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a1; VU0 in -, out h5) // z3: the body is z2::SetCurrentQuaternion (tools/z3b_rewrite.py)
+inline uint32_t SetCurrentQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h5, uint64_t *xo = nullptr)
+{
+    return z2::SetCurrentQuaternion(a0, io_h5, xo);
+}
+
 // InitQuaternionDrive (0x1bbc28): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0, out -) // z3: the body is z2::InitQuaternionDrive (tools/z3b_rewrite.py)
 inline uint32_t InitQuaternionDrive(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0)
 {
