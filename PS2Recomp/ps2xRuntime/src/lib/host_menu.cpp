@@ -116,7 +116,6 @@ namespace
             {"Renderer", "Gráficos"},
             {"Quality", "Qualidade"},
             {"Graphics", "Gráficos"},
-            {"Frame rate", "Quadros"},
             {"Debug", "Depuração"},
             {"Exact transparency", "Transparências precisas"},
             {"Show FPS", "Mostrar FPS"},
@@ -269,22 +268,22 @@ namespace
 #endif
         {kQuit, "Quit game", "Closes the game. Unsaved progress is lost."},
     };
-    // The Graphics, Frame rate and Debug tabs list native_renderer::tuningItems()
+    // The Graphics and Debug tabs list native_renderer::tuningItems()
     // (the same list as the Mac's F10 panel), each with a last "Defaults" row:
     // Graphics (round 124; the Quality tab before) the preset, then every
     // item it sets in its group (TuningItem::group) under a heading row;
-    // Debug what to draw at all, the layers; Frame rate the rest.
-    constexpr int kQualityTab = 1, kRendererTab = 2, kDebugTab = 3;
+    // Debug what to draw at all, the layers. (Round IN1: the Frame rate tab is
+    // gone with its two items, Steady 20 and the 30 fps cap: no cap of any kind.)
+    constexpr int kQualityTab = 1, kDebugTab = 2;
     const Tab kTabs[] = {
         {"Video", kVideoItems, 3},
         {"Graphics", nullptr, -1},
-        {"Frame rate", nullptr, -1},
         {"Debug", nullptr, -1},
         {"Sound", kSoundItems, 1},
         {"System", kSystemItems, static_cast<int>(sizeof(kSystemItems) / sizeof(kSystemItems[0]))},
         {"About", nullptr, 0},
     };
-    constexpr int kTabCount = 7;
+    constexpr int kTabCount = 6;
     int g_tabNow = 0; // the tab the renderer helpers below list
 
     // Round 124: a heading row of the Graphics tab is -kHeading - group.
@@ -338,7 +337,7 @@ namespace
         return tab == kDebugTab ? dbg : (tab == kQualityTab ? quality : normal);
     }
 
-    bool isTuningTab(int tab) { return tab == kQualityTab || tab == kRendererTab || tab == kDebugTab; }
+    bool isTuningTab(int tab) { return tab == kQualityTab || tab == kDebugTab; }
 
     int itemCount(int tab)
     {

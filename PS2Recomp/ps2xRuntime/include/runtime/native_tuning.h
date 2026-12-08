@@ -87,21 +87,8 @@ namespace native_renderer
         bool skyImage = true;       // the sky image laid behind the scene (bgEnd's copy)
         bool mipmaps = true;        // SOTC_NATIVE_NOMIPS
         bool textureScroll = true;  // VIF ROW scrolling (SOTC_NATIVE_NOROW)
-        // The picture shown at most 30 times a second, evenly (SOTC_CAP30).
-        // Off by default: above 30 fps (logos, menus, loading) the game
-        // thread is held back, and with it every guest thread (in Vita3K's
-        // speed mode the boot's loading screen took ~170 s instead of ~5).
-        // With the render thread the swap is that thread's, but the game
-        // still waits for it when a whole frame ahead.
-        bool frameCap30 = false;
-        // Round 107, the player menu's "Frame rate" (frame_rate, SOTC_CAP20
-        // over it): 0 Auto (as before: each frame shown as soon as it is
-        // ready), 1 Steady 20: in frames with a scene the game starts a frame
-        // only every third VBlank (its own clock, so its time step is 50 ms)
-        // and the display holds each picture three refreshes (a frame that
-        // runs over shows at the next refresh, the cadence goes on from
-        // there). Over the 30 fps cap when both are on.
-        float frameRate = 0.0f;
+        // (Round IN1: the frame rate caps are gone: the 30 fps cap (SOTC_CAP30) and "Steady 20" (frame_rate, SOTC_CAP20).
+        // Every picture is shown at the first display refresh after it is ready.)
         // OpenGL / Vita: drawing and showing a frame on a thread of its own
         // while the game makes the next (at most one frame ahead); off: the
         // game waits for each frame to be drawn (SOTC_RENDER_THREAD=0/1; on
@@ -701,15 +688,10 @@ namespace native_renderer
     // each game frame's end by the game's frame log code, read by the host's
     // overlay (another thread: perfSnapshot copies under a lock).
     // Round 36: the draws the native renderer got for the last frame (the
-    // host loop turns the Vita's 30 fps cap on only in frames with a scene:
-    // not on loading screens, logos and black frames).
+    // boot splash's end reads it: the first frame with a scene).
     inline std::atomic<uint32_t> g_frameDraws{0}, g_lastFrameDraws{0};
-    // Round 107: Steady 20 in effect now (Tuning::frameRate and a scene on
-    // screen), set by the game's frame release (sotc_overrides.cpp cap20),
-    // read by the host loop, which sets the display's interval from it.
-    inline std::atomic<bool> g_cap20Active{false};
     // Round 110 (SOTC_PACE110): the game's frame releases counted (sotc_overrides.cpp
-    // cap20, every release); the native renderer's hand-over tags each picture with the
+    // gpReleaseFrameHook, every release); the native renderer's hand-over tags each picture with the
     // count of the release its frame started at, carried through the render thread to the
     // present (the Vita's display queue shows it on the refresh its game time asks for).
     inline std::atomic<uint32_t> g_paceSeq{0};

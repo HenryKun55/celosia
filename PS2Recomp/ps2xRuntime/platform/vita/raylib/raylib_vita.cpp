@@ -33,20 +33,15 @@
 #include "../update/boot_splash.h"
 #include "../../../include/runtime/ps2_hang.h"
 
-// Round 107: how long each picture stayed on screen, in display refreshes.
-// vitaGL's display queue calls this as it hands a picture to the display
-// (sceDisplaySetFrameBuf, shown from the next vblank), one at a time, after
-// the previous one's vsync wait: the vblank count between two calls is the
-// earlier picture's time on screen. Counted 1..7 (7: 7 or more); read and
-// reset by ps2x_vita_present_hist (the [cap20] line, sotc_overrides.cpp).
+// The pictures handed to vitaGL and to the display (vitaGL's display queue calls pace110::show as it hands one to the
+// display, after the previous one's vsync wait).
 namespace
 {
-    std::atomic<uint32_t> g_shownHist[8];
     std::atomic<uint32_t> g_swaps{0}, g_shown{0}; // pictures handed to vitaGL / to the display
 }
 
 // Round 110 (SOTC_PACE110): each picture shown on the refresh its game time
-// asks for. The game's frame release (sotc_overrides.cpp cap20) is counted and
+// asks for. The game's frame release (sotc_overrides.cpp gpReleaseFrameHook) is counted and
 // timed here (ps2x_vita_pace_release); the native renderer's hand-over tags the
 // frame's picture with that count, the render thread passes it on with the
 // present (ps2x_vita_pace_tag; EndDrawing puts it in a queue beside vitaGL's
@@ -54,7 +49,7 @@ namespace
 // (on the display queue's thread, before sceDisplaySetFrameBuf) takes it back.
 // On: the picture is set on the refresh before its slot, T = the previous
 // picture's slot + its frame's release interval (the game's step, in VBlanks;
-// at least the display's minimum hold: 3 in Steady 20, 2 with the 30 fps cap),
+// at least the display's minimum hold, one refresh),
 // so it stays on screen as long as the game's time moved. A picture that comes
 // after its slot is shown at the next refresh and the slots go on from it (one
 // interval longer, none shorter after it). Latency: the slots aim at the floor
@@ -121,7 +116,7 @@ namespace pace110
     std::atomic<uint32_t> g_fifoHead{0}, g_fifoTail{0};
     thread_local uint32_t t_tag = 0;
 
-    std::atomic<int> g_minHold{1}; // SetTargetFPS: 1, 2 (30 fps cap), 3 (Steady 20)
+    std::atomic<int> g_minHold{1}; // the display's minimum hold in refreshes: 1 (round IN1: the caps' 2 and 3 are gone)
     std::atomic<int> g_ab{1};      // SOTC_AB_FLAG pace110: off in its windows
     // Round 132 (SOTC_PACE132, default on; A/B `pace132`): a slot held here
     // while the game thread waits for the render thread (its hand-over) and
@@ -478,8 +473,6 @@ namespace pace110
         if (pace && tagged && (hitch || (late && S >= nominal + 6u)))
             st.catchUp = true;
         // Statistics (on and off alike).
-        if (st.haveS)
-            g_shownHist[std::min<uint64_t>(S - st.S, 7u)].fetch_add(1u, std::memory_order_relaxed); // the [cap20] line's
         if (tagged)
         {
             ++w.pics;
@@ -590,12 +583,6 @@ namespace pace110
     }
 }
 
-// Pictures swapped that the display has not taken yet (waiting for the GPU or
-// for the previous picture's vsync wait).
-extern "C" int ps2x_vita_display_pending(void)
-{
-    return static_cast<int>(g_swaps.load(std::memory_order_relaxed) - g_shown.load(std::memory_order_relaxed));
-}
 // Round HW1, the hang report: swaps, pictures the display callback took, the render thread in the swap, the game waiting for it.
 extern "C" void ps2x_vita_hang_display(uint32_t *out, int max)
 {
@@ -605,7 +592,7 @@ extern "C" void ps2x_vita_hang_display(uint32_t *out, int max)
         out[i] = v[i];
 }
 extern "C" unsigned int ps2x_vita_vcount(void) { return static_cast<unsigned int>(sceDisplayGetVcount()); }
-// Round 110: a frame release (sotc_overrides.cpp cap20): its time, and the
+// Round 110: a frame release (sotc_overrides.cpp gpReleaseFrameHook): its time, and the
 // game's dt of the frame before it (that frame's step).
 extern "C" void ps2x_vita_pace_release(uint32_t seq, uint32_t prevDtUs)
 {
@@ -629,11 +616,6 @@ extern "C" void ps2x_vita_pace132_ab(int on) { pace110::g_ab132.store(on ? 1 : 0
 extern "C" void ps2x_vita_render_wait(int on) { pace110::g_gameWaits.store(on, std::memory_order_relaxed); }
 // Round 143: SOTC_AB_FLAG pace143 (sotc_native.cpp).
 extern "C" void ps2x_vita_pace143_ab(int on) { pace110::g_ab143.store(on ? 1 : 0, std::memory_order_relaxed); }
-extern "C" void ps2x_vita_present_hist(uint32_t *out8)
-{
-    for (int i = 0; i < 8; ++i)
-        out8[i] = g_shownHist[i].exchange(0u, std::memory_order_relaxed);
-}
 
 
 extern "C" void vglCeloSetUniformPoolSize(uint32_t size); // celosia.patch (round 65c)
@@ -1073,7 +1055,7 @@ void InitWindow(int, int, const char *)
                                    SCE_GXM_MULTISAMPLE_NONE);
     bootMark("window: vitaGL up");
     pace110::init();
-    vglSetDisplayCallback(pace110::show); // round 107: the shown pictures' intervals ([cap20]); round 110: the pacing
+    vglSetDisplayCallback(pace110::show); // round 110: the pacing
     std::fprintf(stderr, "[pace110] per-picture display timing %s (SOTC_PACE110)\n", pace110::setting() ? "on" : "off");
     if (!std::getenv("SOTC_SHADER_FAST") || std::atoi(std::getenv("SOTC_SHADER_FAST")) != 0)
         seedShaderCache(); // vitaGL made the cache's folders (the seed holds the fast binaries)
@@ -1109,12 +1091,10 @@ void CloseWindow(void)
 bool WindowShouldClose(void) { return g_quit; }
 bool IsWindowReady(void) { return g_glReady; }
 void SetConfigFlags(unsigned int) {}
-// Presentation follows the display's vsync: 30 or less shows each picture
-// for at least two vblanks (interval 2), 20 or less three (round 107's
-// Steady 20), else every vblank.
-// Round 110: the display callback (pace110::show) sets vitaGL's interval: 1
-// with the pacing on (the slots are held there), else this minimum.
-void SetTargetFPS(int fps) { pace110::g_minHold.store(fps > 0 && fps <= 20 ? 3 : fps > 0 && fps <= 30 ? 2 : 1, std::memory_order_relaxed); }
+// Presentation follows the display's vsync: each picture at the first refresh after it is ready (at most 60 a second).
+// Round IN1: no frame rate cap of any kind (round 107's Steady 20 and the 30 fps cap are gone): the display's minimum hold
+// stays one refresh, whatever is asked.
+void SetTargetFPS(int) {}
 int GetFPS(void) { return g_fps; }
 
 double GetTime(void)

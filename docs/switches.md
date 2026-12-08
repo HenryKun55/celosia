@@ -64,7 +64,7 @@ built-in values. `SOTC_NATIVE` is set to 1 by `ps2_vita_runtime.cpp` at start.
 
 **Player settings (B)**: what `settings.cfg` holds, else the menu default. Preset High (3), render scale 1.0, bloom on, all
 effects on, body shadows on (Tuning default true: `SOTC_BODY_SHADOWS=1` in the console env files is redundant), alpha test on,
-frame rate Auto, 30 fps cap off, the four performance cuts off, CPU at 500 MHz off. MSAA and effect detail act on Metal only.
+the four performance cuts off, CPU at 500 MHz off. MSAA and effect detail act on Metal only.
 
 **Off**: every C, D and F switch; the E paths are deleted. D is compiled out of a release build (round F1 routed every D
 read through `ps2_diag::env`). The release env.txt is empty or absent.
@@ -151,8 +151,6 @@ in debug builds and ignore it in release.
 | BLOOM_SCALE | feature: bloom on, strength 1.0 | Graphics page bloom on/strength (native_renderer.cpp tuning items, saved in settings). |  |
 | BLOOM_SPREAD | feature: 1 | Graphics page (native_renderer.cpp tuning items, saved in settings). |  |
 | BODY_SHADOWS | feature: on | Graphics page "body shadows"; Tuning default true, so SOTC_BODY_SHADOWS=1 in the console env files is redundant (native_renderer.cpp tuning items, saved in settings). |  |
-| CAP20 | feature: Auto (off) | Graphics page "Frame rate" (Auto / Steady 20); default Auto (native_renderer.cpp tuning items, saved in settings). | knobs: QUEUE; debug: LOG, TRACE |
-| CAP30 | feature: off | Graphics page "30 fps cap"; default off (round 64, user) (native_renderer.cpp tuning items, saved in settings). | knobs: ALWAYS |
 | CPU500 | feature: off | Already a saved System-tab item (host_menu.cpp); SOTC_CPU500 only overrides it for one run. Vita3K: CPU500 REFUSED fallback only; console A/B pending (decomp_a3cpu.md). |  |
 | EFFECT_DETAIL | feature: 0 (Metal only) | Graphics page; Metal only (native_renderer.cpp tuning items, saved in settings). |  |
 | FOG_AMOUNT | feature: 1.0 | Graphics page (native_renderer.cpp tuning items, saved in settings). |  |
@@ -265,7 +263,6 @@ The table below is F0's record.
 | C1CORE3 | off | C1 | Core 3 for the game alone through K2 (isIllegalAffinity hook). Vita3K fallback only; console runs pending (decomp_c1.md). K3 reuses its hook. Missing: console run. | debug: EXPECT |
 | C1MAP | off (unset: today's map) | C1 | Helper threads re-mapped over cores 1-3; Vita3K fallback only; console pending. | debug: FORCE3 |
 | EE_TRUST | off (Tuning trustFinite false) | r26 | Plain host floats for the lean code: not exact (1 ulp), off by default; no speed verdict recorded. Debug menu item. | debug: AB |
-| FRAME_INTERVAL | unset |  | Releases a frame only n VBlanks after the last; recorder test knob? no doc verdict. |  |
 | GL_G1 | off | G1 | Same GL calls (pixel-identical over 15 toggles); Vita3K speed unchanged; "console decides, expected within noise" (decomp_g1.md). |  |
 | GL_GLOW93 | off (Tuning default) | r73 / r93 | Tuning default false on the Vita; no recorded verdict found. |  |
 | GL_GLOW_HOIST | off (Tuning default) | r73 / r93 | Tuning default false on the Vita; no recorded verdict found. |  |
@@ -314,8 +311,6 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | A9TYPED | A | A9AD |
 | BG_DEPTH | A | BG_DEPTH_RESET |
 | C2SCENE | E | C2SCENE_PF |
-| CAP20 | B | CAP20_QUEUE |
-| CAP30 | B | CAP30_ALWAYS |
 | CD_AHEAD100 | A | CD_AHEAD100_KB |
 | CHAR104 | E | ANIME108, ANIME109, CHAR104_CALLS, CHAR104_JOIN, CHAR104_NEAR, CHAR104_RECOMP, CHAR111_MIN, CUR109, DELTA111, GAIN114, HOLD111, NAT108, NET114, OBJ109, OPEN109, SNAP108, SPR111 |
 | COLL115 | A | COLL115_MB |
@@ -357,7 +352,7 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | MIX90_REVFLUSH | A | MIX90_REVFLUSH_MAX |
 | NET114 | E | NET114_US, NET114_WIN |
 | OBJ109 | E | OBJ109_R |
-| PACE110 | A | PACE110_CALM, PACE110_HYST |
+| PACE110 | A | PACE110_CALM |
 | PF141 | A | PF141_AHEAD |
 | PLAN | A | PLAN_BUDGET, PLAN_RUNS |
 | PRIO100 | A | PRIO100_VALUE |

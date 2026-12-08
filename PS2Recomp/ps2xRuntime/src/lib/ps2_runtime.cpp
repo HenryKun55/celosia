@@ -3385,41 +3385,8 @@ void PS2Runtime::run()
 #endif
     while (!isStopRequested() && !gameThreadFinished.load(std::memory_order_acquire))
     {
-        {
-            // Renderer setting 'Cap at 30 fps': the picture shown every other
-            // vblank at most (the Vita: vsync interval 2), so a game frame
-            // that takes a little over 33 ms does not alternate 60/30 shows.
-            static int presentedFps = 60;
-            // Round 36: only in frames with a scene (the native renderer's
-            // draws: 150 or more turns it on, under 40 off). On loading
-            // screens, logos and black frames the game runs at 60 and the cap
-            // held the game thread back at each hand-over, and with it the
-            // loader, which steps once a frame (calibrated Vita3K: the title
-            // menu 27-229 s after boot with the cap against 15-18 s without;
-            // turning it off when frames took under 1.25 VBlanks did not work:
-            // capped, every frame takes 2). SOTC_CAP30_ALWAYS=1: as set.
-            static bool slowGame = false;
-            {
-                static const bool always = ps2_diag::env("SOTC_CAP30_ALWAYS") && std::atoi(ps2_diag::env("SOTC_CAP30_ALWAYS")) != 0;
-                const uint32_t draws = native_renderer::g_lastFrameDraws.load(std::memory_order_relaxed);
-                const bool was = slowGame;
-                slowGame = always || (draws >= 150u ? true : (draws < 40u ? false : slowGame));
-                if (was != slowGame && native_renderer::tuning().frameCap30)
-                    std::fprintf(stderr, "[cap30] %s at vblank %llu (%u draws)\n", slowGame ? "on" : "off",
-                                 (unsigned long long)ps2_stats::vblanks.load(std::memory_order_relaxed), draws);
-            }
-            // Round 107, Frame rate "Steady 20": the game's frame release
-            // holds a third VBlank (sotc_overrides.cpp cap20) and the display
-            // shows each picture three refreshes at least (the Vita: vsync
-            // interval 3; a late one shows at the next refresh).
-            const bool steady20 = native_renderer::g_cap20Active.load(std::memory_order_relaxed);
-            const int wantFps = steady20 ? 20 : (native_renderer::tuning().frameCap30 && slowGame) ? 30 : 60;
-            if (wantFps != presentedFps)
-            {
-                presentedFps = wantFps;
-                SetTargetFPS(wantFps);
-            }
-        }
+        // (Round IN1: the 30 fps cap and Steady 20 are gone: the display shows each picture at the first refresh after it
+        // is ready, as set once at the start, SetTargetFPS(60).)
         PS2_IF_AGRESSIVE_LOGS({
             tick++;
             if ((tick % 120) == 0)

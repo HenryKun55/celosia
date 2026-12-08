@@ -2648,107 +2648,6 @@
    "docs/characters_map.md"
   ]
  },
- "SOTC_CAP20": {
-  "class": "B",
-  "default_now": "feature: Auto (off)",
-  "proposed_default": "player setting (menu; keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "r20",
-  "evidence": "Graphics page \"Frame rate\" (Auto / Steady 20); default Auto (native_renderer.cpp tuning items, saved in settings).",
-  "role": "switch",
-  "console": "yes (menu)",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
- },
- "SOTC_CAP20_LOG": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "r20",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_CAP20",
-  "role": "sub-knob",
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_CAP20_QUEUE": {
-  "class": "B",
-  "default_now": "unset (off)",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "r20",
-  "evidence": "tuning knob of SOTC_CAP20 (class follows the parent)",
-  "parent": "SOTC_CAP20",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
- },
- "SOTC_CAP20_TRACE": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "r20",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_CAP20",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_CAP30": {
-  "class": "B",
-  "default_now": "feature: off",
-  "proposed_default": "player setting (menu; keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "r30",
-  "evidence": "Graphics page \"30 fps cap\"; default off (round 64, user) (native_renderer.cpp tuning items, saved in settings).",
-  "role": "switch",
-  "console": "yes (menu)",
-  "docs": [
-   "docs/decomp.md",
-   "docs/STATUS.md",
-   "docs/worklist.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
- },
- "SOTC_CAP30_ALWAYS": {
-  "class": "B",
-  "default_now": "unset (off)",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/ps2_runtime.cpp"
-  ],
-  "round": "r30",
-  "evidence": "tuning knob of SOTC_CAP30 (class follows the parent)",
-  "parent": "SOTC_CAP30",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
- },
  "SOTC_CENSUS": {
   "class": "D",
   "default_now": "unset (off)",
@@ -5544,24 +5443,6 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_FRAME_INTERVAL": {
-  "class": "F",
-  "default_now": "unset",
-  "proposed_default": "unset",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_recorder.cpp",
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "",
-  "evidence": "Releases a frame only n VBlanks after the last; recorder test knob? no doc verdict.",
-  "role": "switch",
-  "docs": [
-   "docs/decomp.md",
-   "docs/native_port_log.md",
-   "docs/native_port_plan.md"
-  ],
-  "f1": "untouched: off with no env"
  },
  "SOTC_FRAME_LOG": {
   "class": "D",
@@ -11899,21 +11780,6 @@
   "proposed_default": "constant (keep current built-in default)",
   "files": [
    "PS2Recomp/ps2xRuntime/platform/vita/raylib/raylib_vita.cpp"
-  ],
-  "round": "r110",
-  "evidence": "tuning knob of SOTC_PACE110 (class follows the parent)",
-  "parent": "SOTC_PACE110",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_PACE110_HYST": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
   ],
   "round": "r110",
   "evidence": "tuning knob of SOTC_PACE110 (class follows the parent)",

@@ -42,11 +42,10 @@ with no `settings.cfg`:
 | Depth fog | on | `SOTC_NATIVE_ZFOG` |
 | Fog amount | 1.0 | `SOTC_FOG_AMOUNT` |
 | Body shadows | on | `SOTC_BODY_SHADOWS` |
+| Frame rate | no cap of any kind (round IN1 deleted Steady 20 and the 30 fps cap): each picture at the first display refresh after it is ready (60 Hz vsync); a `settings.cfg` with `frame_rate` / `cap30` loads without them | none |
 | Alpha test | on | `SOTC_ALPHA_TEST` |
 | Texture filter | 2 (trilinear) | `SOTC_TEXTURE_FILTER` |
 | Model detail | 0 | `SOTC_MODEL_DETAIL` |
-| Frame rate | Auto (`Steady 20` the other choice) | `SOTC_CAP20` |
-| 30 fps cap | off | `SOTC_CAP30` |
 | Performance cuts (camera collision, draw distance, far characters, effects, LOD, particles) and "Max performance" | off | `SOTC_SAC_*`, `SOTC_SACRIFICES` |
 | CPU at 500 MHz (System tab) | off | `SOTC_CPU500` |
 | MSAA, effect detail | 0 (Metal only, nothing on the Vita) | `SOTC_MSAA`, `SOTC_EFFECT_DETAIL` |
