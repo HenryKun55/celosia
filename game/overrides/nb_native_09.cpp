@@ -4,108 +4,6 @@
 
 namespace nb
 {
-// doit_aim_angle_interp_cntrl (0x10848b8)
-void doit_aim_angle_interp_cntrl(gptr<S2955> p1, int32_t n1, float x1, float x2, float x3, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    float x4, x5, x6, x7;
-    uint32_t n2;
-    if (n1 != 1)
-    {
-        x4 = p1->f32_0004;
-        if (fin(x4) < 0.0f)
-        {
-            p1->f32_000c = x1;
-            goto L_1084950;
-        }
-        x5 = p1->f32_0008;
-        if (fin(x5) < 0.0f)
-        {
-            p1->f32_000c = x1;
-            goto L_1084950;
-        }
-        n2 = p1->i32_0000;
-        if (n2 < 2u)
-        {
-            x6 = manager_sub_01084A70(n2, p1->f32_000c, x1, x2, x4, x5, x3, fr);
-            p1->f32_000c = x6;
-            goto L_1084950;
-        }
-        if (n2 != 2)
-            return;
-        x7 = p1->f32_000c;
-        x1 = manager_sub_01084C30(x7, x1, x4, x5, x3, fr);
-    }
-    p1->f32_000c = x1;
-L_1084950:;
-}
-
-// manager_sub_01084A70 (0x1084a70)
-float manager_sub_01084A70(uint32_t n1, float x1, float x2, float x3, float x4, float x5, float x6, uint32_t sp)
-{
-    const uint32_t fr = sp - 80;
-    float x7, x8, x9, x10, x11, x12, x13, xd, x14, x15, x16, x17, x18, x19, x20;
-    uint32_t nd;
-    int32_t n2;
-    x7 = fin(x5);
-    x8 = fin(x6);
-    x9 = fin(x4);
-    at<float>(fr) = x1;
-    x10 = GAMEUTIL_get_move_radi_from_yaw1_to_yaw2_extend(0, (int32_t)((n1 ^ 1) == 0), x1, x2, x3, fr);
-    x11 = 0.0f - fin(x10);
-    x12 = -0.0f;
-    if (0.0f >= x11)
-        x13 = x11 < x12 ? x11 - x12 : 0.0f;
-    else
-        x13 = x11 - 0.0f;
-    n2 = slot::GAMEUTIL_is_nearly_equal_zero(x13, 0.0001f, xd, nd, 0x1084b00u);
-    if (n2 != 0)
-        x14 = 0.0f;
-    else
-    {
-        x15 = -x13;
-        x16 = 0.0f > x9 ? x15 : x15 * (x9 * x8);
-        x17 = x16 >= 0.0f ? x16 : -x16;
-        if (x13 >= 0.0f)
-        {
-            if (x13 >= x17)
-            {
-                x14 = 0.0f + x16;
-                goto L_1084b98;
-            }
-        }
-        else if (x15 >= x17)
-        {
-            x14 = 0.0f + x16;
-            goto L_1084b98;
-        }
-        if (x16 == 0.0f)
-            x14 = 0.0f + x16;
-        else
-        {
-            x18 = fdiv(x13, x16);
-            if (x18 < 0.0f)
-                x18 = -x18;
-            x14 = 0.0f + x16 * x18;
-        }
-    }
-L_1084b98:;
-    if (0.0f < x7)
-    {
-        x19 = x7 * x8;
-        if (0.0f > x14)
-            x19 = x19 < -x14 ? -x19 : x14;
-        else if (x19 >= x14)
-            goto L_1084be0;
-        x14 = x19;
-    }
-L_1084be0:;
-    z2c::GAMEUTIL_increase_yaw(0, x1, x14, x20);
-    at<float>(fr) = x20;
-    GAMEUTIL_is_reach_aim_yaw_angle(fr, x1, x20, x2);
-    return at<float>(fr);
-}
-
 // manager_sub_01084C30 (0x1084c30)
 float manager_sub_01084C30(float x1, float x2, float x3, float x4, float x5, uint32_t sp)
 {
@@ -2660,15 +2558,79 @@ int32_t kprintfContextSJIS(gptr<S3114> p1, int32_t n1, uint64_t w1, uint64_t w2,
     return slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x10912acu);
 }
 
+// iosInitKPrintfContext (0x1091728)
+float iosInitKPrintfContext(gptr<S1105> p1, int32_t n1, int32_t n2, float x1, float x2, float x3, float x4, float x5, float x6)
+{
+    p1->f32_0000 = x1;
+    p1->f32_0020 = x3;
+    p1->f32_0024 = x4;
+    p1->f32_0028 = x5;
+    p1->f32_002c = x6;
+    p1->i32_0030 = n1;
+    p1->i32_0034 = n2;
+    p1->f32_0004 = x2;
+    p1->f32_0008 = x1;
+    p1->f32_000c = x2;
+    uint32_t nd;
+    float xd;
+    const int32_t n3 = slot::iosDlGetLayer(xd, nd, 0x1091764u);
+    p1->p_0038 = n3;
+    const int32_t n4 = getDrawScreenWidth();
+    p1->f32_0010 = (float)(0 - n4 - 16);
+    const int32_t n5 = getDrawScreenHeight();
+    p1->f32_0014 = (float)(0 - n5 - 16);
+    const int32_t n6 = getDrawScreenWidth();
+    p1->f32_0018 = (float)n6;
+    const int32_t n7 = getDrawScreenHeight();
+    p1->f32_003c = 1.0f;
+    p1->f32_001c = (float)n7;
+    return 1.0f;
+}
+
+// iosInitKPrintfContext3D (0x10917d8)
+int32_t iosInitKPrintfContext3D(gptr<S3130> p1, int32_t n1, int32_t n2, int32_t n3, float x1, float x2, float x3, float x4, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 96;
+    uint32_t nd;
+    float xd;
+    slot::glLoadMatrixf(g::a_001e0f00, fr, xd, nd, 0x109182cu);
+    slot::iosgluGetViewCoordPosition(fr, n1, xd, nd, 0x1091838u);
+    p1->f32_0020 = x1;
+    const float x5 = at<float>(fr);
+    const float x6 = at<float>(fr + 4);
+    p1->f32_0000 = x5;
+    p1->f32_0004 = x6;
+    p1->f32_000c = x6;
+    p1->f32_0008 = x5;
+    p1->f32_0024 = x2;
+    p1->f32_0028 = x3;
+    p1->f32_002c = x4;
+    p1->i32_0030 = n2;
+    p1->i32_0034 = n3;
+    const int32_t n4 = slot::iosDlGetLayer(xd, nd, 0x109186cu);
+    p1->i32_0038 = n4;
+    const int32_t n5 = getDrawScreenWidth();
+    p1->f32_0010 = (float)(0 - n5 - 16);
+    const int32_t n6 = getDrawScreenHeight();
+    p1->f32_0014 = (float)(0 - n6 - 16);
+    const int32_t n7 = getDrawScreenWidth();
+    p1->f32_0018 = (float)n7;
+    const int32_t n8 = getDrawScreenHeight();
+    const float x7 = at<float>(fr + 8);
+    p1->f32_003c = 1.0f;
+    p1->f32_001c = (float)n8;
+    if (0.0f < fin(x7))
+    {
+        r_f0 = 0.0f;
+        return 1;
+    }
+    r_f0 = 0.0f;
+    return 0;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::doit_aim_angle_interp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10848b8u); nb::doit_aim_angle_interp_cntrl(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.i(29)); }
-void doit_aim_angle_interp_cntrl_0x10848b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::doit_aim_angle_interp_cntrl(m, c, r); }
-void lift_d1::set_interp_param_aim_angle_interp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084968u); nb::set_interp_param_aim_angle_interp_cntrl(e.i(4), e.f(12), e.f(13)); }
-void set_interp_param_aim_angle_interp_cntrl_0x1084968(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_interp_param_aim_angle_interp_cntrl(m, c, r); }
-void lift_d1::manager_sub_01084A70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084a70u); e.sf(0, nb::manager_sub_01084A70(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.i(29))); }
-void manager_sub_01084A70_0x1084a70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01084A70(m, c, r); }
 void lift_d1::manager_sub_01084C30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084c30u); e.sf(0, nb::manager_sub_01084C30(e.f(12), e.f(13), e.f(15), e.f(16), e.f(17), e.i(29))); }
 void manager_sub_01084C30_0x1084c30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01084C30(m, c, r); }
 void lift_d1::bgEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084de8u); e.sf(0, nb::bgEnd(e.i(29))); }
@@ -2886,4 +2848,9 @@ void lift_d1::kSetTex(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1
 void kSetTex_0x10916f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kSetTex(m, c, r); }
 void a6ad::kColor(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091708u); nb::kColor(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15)); }
 void kColor_0x1091708(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::kColor(m, c, r); }
+void lift_d1::iosInitKPrintfContext(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091728u); e.sf(0, nb::iosInitKPrintfContext(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17))); }
+void iosInitKPrintfContext_0x1091728(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosInitKPrintfContext(m, c, r); }
+void iosInitKPrintfContext3D_0x10917d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10917d8u); float r1; e.si(2, nb::iosInitKPrintfContext3D(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29), r1)); e.sf(0, r1); }
+void a6ad::iosSetKPrintfColorContext(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091910u); nb::iosSetKPrintfColorContext(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15)); }
+void iosSetKPrintfColorContext_0x1091910(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::iosSetKPrintfColorContext(m, c, r); }
 #endif

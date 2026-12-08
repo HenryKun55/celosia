@@ -2099,12 +2099,6 @@ int32_t gamecore_sub_0136A3A8(int32_t n1)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::opflowTitleDmoeEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13576c0u); e.si(2, nb::opflowTitleDmoeEnd()); }
-void opflowTitleDmoeEnd_0x13576c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::opflowTitleDmoeEnd(m, c, r); }
-void lift_d1::opflowSetDemoFrame(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13576d8u); e.sf(0, nb::opflowSetDemoFrame(e.f(12))); }
-void opflowSetDemoFrame_0x13576d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::opflowSetDemoFrame(m, c, r); }
-void lift_d1::opflowChkAbort(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13576f8u); e.si(2, nb::opflowChkAbort()); }
-void opflowChkAbort_0x13576f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::opflowChkAbort(m, c, r); }
 void lift_d1::opflowChkLoadStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1357708u); e.si(2, nb::opflowChkLoadStart()); }
 void opflowChkLoadStart_0x1357708(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::opflowChkLoadStart(m, c, r); }
 void lift_d1::opflowCompareOptionData(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1357718u); e.si(2, nb::opflowCompareOptionData(e.i(29))); }
@@ -2324,4 +2318,10 @@ void a6ad::scriptNormalHook(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(
 void scriptNormalHook_0x136a3f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::scriptNormalHook(m, c, r); }
 void a6ad::gamecore_sub_0136A408(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136a408u); nb::gamecore_sub_0136A408(); }
 void gamecore_sub_0136A408_0x136a408(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_0136A408(m, c, r); }
+void a6ad::demoNormalHook(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136a410u); e.si(2, nb::demoNormalHook(e.i(8))); }
+void demoNormalHook_0x136a410(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::demoNormalHook(m, c, r); }
+void lift_d1::bgmStageInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aaf8u); nb::bgmStageInit(); }
+void bgmStageInit_0x136aaf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmStageInit(m, c, r); }
+void a6ad::gamecore_sub_0136AB80(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ab80u); nb::gamecore_sub_0136AB80(); }
+void gamecore_sub_0136AB80_0x136ab80(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_0136AB80(m, c, r); }
 #endif

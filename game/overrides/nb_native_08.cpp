@@ -4,43 +4,6 @@
 
 namespace nb
 {
-// DEBUG_disp_center_collision_attribute_info (0x107c558)
-int32_t DEBUG_disp_center_collision_attribute_info(uint64_t w1, int32_t n1, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    kprintfContextCentering(n1, g::a_01191448, w1 & 1ull, (w1 & 2ull) >> 1, (w1 & 4ull) >> 2, w1 >> 21 & 0xfull, (w1 & 8ull) >> 3, w1 >> 61 & 1ull, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    const uint32_t p1 = ((uint32_t)(w1 >> 47) & 0x7fu) << 2;
-    tick(8);
-    kprintfContextCentering(n1, g::a_01191480, sx64(at<int32_t>(((uint32_t)((uint64_t)((int64_t)((w1 & 0x3f0ull) << 28) >> 32)) << 2) + 18373896)), sx64(at<int32_t>(((uint32_t)((uint64_t)((int64_t)((w1 & 0x7c00ull) << 22) >> 32)) << 2) + 18374136)), sx64(at<int32_t>((((uint32_t)(w1 >> 26) & 0x1fu) << 2) + 18374264)), sx64(at<int32_t>((((uint32_t)(w1 >> 31) & 0x1fu) << 2) + 18374608)), sx64(at<int32_t>(p1 + 18374736)), sx64(p1), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-    const int32_t n2 = at<int32_t>((((uint32_t)(w1 >> 36) & 0x3fu) << 2) + 18374392);
-    const int32_t n3 = at<int32_t>((((uint32_t)(w1 >> 42) & 0xfu) << 2) + 18374560);
-    return kprintfContextCentering(n1, g::a_011914b0, w1 >> 15 & 0x3full, sx64(n2), sx64(n3), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, sp);
-}
-
-// doit_debug_utility (0x107c6c0)
-void doit_debug_utility(float x1)
-{
-    const uint32_t n1 = g::i32_0118e620;
-    g::f32_01185cf0 = x1;
-    if ((n1 & 0x800u) == 0)
-    {
-        g::f32_01185cf8 = fin(g::f32_01185cf8) - fin(x1);
-        return;
-    }
-    const uint32_t n2 = g::i32_01185cf4;
-    g::f32_01185cf8 = 2.0f;
-    g::i32_01185cf4 = (int32_t)(n2 == 0);
-}
-
-// disp_debug_utility (0x107c718)
-void disp_debug_utility(uint32_t sp)
-{
-    if (0.0f >= fin(g::f32_01185cf8))
-        return;
-    manager_sub_0107B2C8(sp);
-}
-
 // DEBUG_update_position (0x107c770)
 float DEBUG_update_position(int32_t n1, gptr<S2575> p1, float x1, uint32_t sp)
 {
@@ -3271,13 +3234,111 @@ int32_t is_reach_src_value_double_spring_interp_cntrl3D(gptr<S2952> p1, gptr<S27
     return n5;
 }
 
+// doit_aim_angle_interp_cntrl (0x10848b8)
+void doit_aim_angle_interp_cntrl(gptr<S2955> p1, int32_t n1, float x1, float x2, float x3, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    float x4, x5, x6, x7;
+    uint32_t n2;
+    if (n1 != 1)
+    {
+        x4 = p1->f32_0004;
+        if (fin(x4) < 0.0f)
+        {
+            p1->f32_000c = x1;
+            goto L_1084950;
+        }
+        x5 = p1->f32_0008;
+        if (fin(x5) < 0.0f)
+        {
+            p1->f32_000c = x1;
+            goto L_1084950;
+        }
+        n2 = p1->i32_0000;
+        if (n2 < 2u)
+        {
+            x6 = manager_sub_01084A70(n2, p1->f32_000c, x1, x2, x4, x5, x3, fr);
+            p1->f32_000c = x6;
+            goto L_1084950;
+        }
+        if (n2 != 2)
+            return;
+        x7 = p1->f32_000c;
+        x1 = manager_sub_01084C30(x7, x1, x4, x5, x3, fr);
+    }
+    p1->f32_000c = x1;
+L_1084950:;
+}
+
+// manager_sub_01084A70 (0x1084a70)
+float manager_sub_01084A70(uint32_t n1, float x1, float x2, float x3, float x4, float x5, float x6, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    float x7, x8, x9, x10, x11, x12, x13, xd, x14, x15, x16, x17, x18, x19, x20;
+    uint32_t nd;
+    int32_t n2;
+    x7 = fin(x5);
+    x8 = fin(x6);
+    x9 = fin(x4);
+    at<float>(fr) = x1;
+    x10 = GAMEUTIL_get_move_radi_from_yaw1_to_yaw2_extend(0, (int32_t)((n1 ^ 1) == 0), x1, x2, x3, fr);
+    x11 = 0.0f - fin(x10);
+    x12 = -0.0f;
+    if (0.0f >= x11)
+        x13 = x11 < x12 ? x11 - x12 : 0.0f;
+    else
+        x13 = x11 - 0.0f;
+    n2 = slot::GAMEUTIL_is_nearly_equal_zero(x13, 0.0001f, xd, nd, 0x1084b00u);
+    if (n2 != 0)
+        x14 = 0.0f;
+    else
+    {
+        x15 = -x13;
+        x16 = 0.0f > x9 ? x15 : x15 * (x9 * x8);
+        x17 = x16 >= 0.0f ? x16 : -x16;
+        if (x13 >= 0.0f)
+        {
+            if (x13 >= x17)
+            {
+                x14 = 0.0f + x16;
+                goto L_1084b98;
+            }
+        }
+        else if (x15 >= x17)
+        {
+            x14 = 0.0f + x16;
+            goto L_1084b98;
+        }
+        if (x16 == 0.0f)
+            x14 = 0.0f + x16;
+        else
+        {
+            x18 = fdiv(x13, x16);
+            if (x18 < 0.0f)
+                x18 = -x18;
+            x14 = 0.0f + x16 * x18;
+        }
+    }
+L_1084b98:;
+    if (0.0f < x7)
+    {
+        x19 = x7 * x8;
+        if (0.0f > x14)
+            x19 = x19 < -x14 ? -x19 : x14;
+        else if (x19 >= x14)
+            goto L_1084be0;
+        x14 = x19;
+    }
+L_1084be0:;
+    z2c::GAMEUTIL_increase_yaw(0, x1, x14, x20);
+    at<float>(fr) = x20;
+    GAMEUTIL_is_reach_aim_yaw_angle(fr, x1, x20, x2);
+    return at<float>(fr);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void DEBUG_disp_center_collision_attribute_info_0x107c558(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c558u); e.si(2, nb::DEBUG_disp_center_collision_attribute_info(e.l(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void a6ad::doit_debug_utility(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c6c0u); nb::doit_debug_utility(e.f(12)); }
-void doit_debug_utility_0x107c6c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::doit_debug_utility(m, c, r); }
-void disp_debug_utility_0x107c718(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c718u); nb::disp_debug_utility(e.i(29)); }
 void a6ad::DEBUG_set_update_position_method_pointer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c750u); e.si(2, nb::DEBUG_set_update_position_method_pointer(e.i(4))); }
 void DEBUG_set_update_position_method_pointer_0x107c750(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::DEBUG_set_update_position_method_pointer(m, c, r); }
 void DEBUG_update_position_0x107c770(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c770u); e.sf(0, nb::DEBUG_update_position(e.i(4), e.i(5), e.f(0), e.i(29))); }
@@ -3500,4 +3561,10 @@ void lift_d1::constructor_aim_angle_interp_cntrl(uint8_t *, R5900Context *c, PS2
 void constructor_aim_angle_interp_cntrl_0x1084880(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::constructor_aim_angle_interp_cntrl(m, c, r); }
 void lift_d1::reset_aim_angle_interp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10848a8u); nb::reset_aim_angle_interp_cntrl(e.i(4), e.f(12)); }
 void reset_aim_angle_interp_cntrl_0x10848a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::reset_aim_angle_interp_cntrl(m, c, r); }
+void lift_d1::doit_aim_angle_interp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10848b8u); nb::doit_aim_angle_interp_cntrl(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.i(29)); }
+void doit_aim_angle_interp_cntrl_0x10848b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::doit_aim_angle_interp_cntrl(m, c, r); }
+void lift_d1::set_interp_param_aim_angle_interp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084968u); nb::set_interp_param_aim_angle_interp_cntrl(e.i(4), e.f(12), e.f(13)); }
+void set_interp_param_aim_angle_interp_cntrl_0x1084968(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_interp_param_aim_angle_interp_cntrl(m, c, r); }
+void lift_d1::manager_sub_01084A70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084a70u); e.sf(0, nb::manager_sub_01084A70(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.i(29))); }
+void manager_sub_01084A70_0x1084a70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01084A70(m, c, r); }
 #endif

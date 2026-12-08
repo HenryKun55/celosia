@@ -4,38 +4,6 @@
 
 namespace nb
 {
-// SCRConditionPPFinish (0x14578f8)
-int32_t SCRConditionPPFinish(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd;
-    float xd;
-    const int32_t n2 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1457908u);
-    return getPathExFinish(n2, 9);
-}
-
-// SCRConditionPPPassageNum (0x1457920)
-int32_t SCRConditionPPPassageNum(int32_t n1, uint32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd;
-    float xd;
-    const int32_t n3 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1457934u);
-    const uint32_t n4 = getPPointPasasgeNum(n3);
-    return (int32_t)((n2 ^ n4) == 0);
-}
-
-// SCRConditionGPChanged (0x1457958)
-int32_t SCRConditionGPChanged(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd;
-    float xd;
-    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x145796cu);
-    const int32_t n2 = at<int32_t>(p1 + 16504);
-    return changedGPIndex(n1, p1, n2, sp, xd);
-}
-
 // SCRConditionAPChanged (0x1457988)
 int32_t SCRConditionAPChanged(int32_t n1, uint32_t sp)
 {
@@ -1800,14 +1768,17 @@ int32_t SCREventConditionPlayerRidingHorse()
     return (int32_t)(n4 != 0);
 }
 
+// difftime (0x14653a0)
+uint64_t difftime(uint64_t w1, uint64_t w2)
+{
+    const uint64_t w3 = __floatdidf(w1);
+    const uint64_t w4 = __floatdidf(w2);
+    return asbits(asdouble(w3) - asdouble(w4));
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a7ad::SCRConditionPPFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14578f8u); e.si(2, nb::SCRConditionPPFinish(e.i(4), e.i(29))); }
-void SCRConditionPPFinish_0x14578f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionPPFinish(m, c, r); }
-void a7ad::SCRConditionPPPassageNum(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1457920u); e.si(2, nb::SCRConditionPPPassageNum(e.i(4), e.i(5), e.i(29))); }
-void SCRConditionPPPassageNum_0x1457920(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionPPPassageNum(m, c, r); }
-void SCRConditionGPChanged_0x1457958(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1457958u); e.si(2, nb::SCRConditionGPChanged(e.i(4), e.i(29))); }
 void SCRConditionAPChanged_0x1457988(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1457988u); e.si(2, nb::SCRConditionAPChanged(e.i(4), e.i(29))); }
 void lift_d1::SCRConditionWayFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1457aa8u); e.si(2, nb::SCRConditionWayFinish(e.i(4), e.i(29))); }
 void SCRConditionWayFinish_0x1457aa8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionWayFinish(m, c, r); }
@@ -2037,4 +2008,6 @@ void SCRFuncActiveDemoCancel_0x1464d28(uint8_t *m, R5900Context *c, PS2Runtime *
 void a6ad::gamecore_sub_01464E90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1464e90u); e.si(2, nb::gamecore_sub_01464E90(e.i(8))); }
 void gamecore_sub_01464E90_0x1464e90(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_01464E90(m, c, r); }
 void SCREventConditionPlayerRidingHorse_0x1464fe8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1464fe8u); e.si(2, nb::SCREventConditionPlayerRidingHorse()); }
+void lift_d1::difftime(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14653a0u); e.sl(2, nb::difftime(e.l(4), e.l(5))); }
+void difftime_0x14653a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::difftime(m, c, r); }
 #endif

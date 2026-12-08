@@ -128,6 +128,24 @@ void sub_0012D7F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); const uint32_t a1_6 = Ps2GprU32(ctx, 6); const uint32_t a1_7 = Ps2GprU32(ctx, 7); const uint32_t a1_r = typed::sub_0012D7F0(rdram, runtime, a1_4, a1_5, a1_6, a1_7); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
+// iosCdStStart (0x1acdf8-0x1ace28)
+void iosCdStStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); uint64_t a3_xo[2] = {Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7)}; const uint64_t a2_r = typed::iosCdStStart(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// iosCdStSkip (0x1acf40-0x1acf60)
+void iosCdStSkip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::iosCdStSkip(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
+// iosCdStSectorAlignSkip (0x1acf60-0x1acfb8)
+void iosCdStSectorAlignSkip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint64_t a2_r = typed::iosCdStSectorAlignSkip(rdram, runtime); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // iosGetTCount (0x1ad510-0x1ad528)
 void iosGetTCount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

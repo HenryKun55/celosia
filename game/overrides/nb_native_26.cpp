@@ -4,24 +4,6 @@
 
 namespace nb
 {
-// SCRLeoTorch0_Disp (0x139e058)
-int32_t SCRLeoTorch0_Disp(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0139e1a0);
-}
-
-// SCRLeoTorch1_Disp (0x139e078)
-int32_t SCRLeoTorch1_Disp(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0139e240);
-}
-
-// SCRLeoTorch2_Disp (0x139e098)
-int32_t SCRLeoTorch2_Disp(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0139e2e0);
-}
-
 // SCRLeoTorch3_Disp (0x139e0b8)
 int32_t SCRLeoTorch3_Disp(int32_t n1)
 {
@@ -2631,15 +2613,59 @@ int32_t nico_playerGetSightOn(int32_t n1, uint32_t sp)
     return n4 + 400;
 }
 
+// nico_playerIsActingSightOn (0x13b4cc8)
+int32_t nico_playerIsActingSightOn(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const int32_t n2 = GAMEUTIL_is_player_obj(n1);
+    if (n2 != 1)
+        return 0;
+    uint32_t nd;
+    float xd;
+    const int32_t n3 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b4cf0u);
+    return is_doing_nico_sight_on(n3 + 400);
+}
+
+// nico_playerSightOnDirection (0x13b4d20)
+float nico_playerSightOnDirection(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    const int32_t n3 = GAMEUTIL_is_player_obj(n2);
+    if (n3 != 1)
+    {
+        SCRGetLocalDirZ(n1, n2, sp);
+        return 0.0f;
+    }
+    uint32_t nd;
+    float xd;
+    const int32_t n4 = slot::GetSCRCharaAIWorkPtr(n2, fr, xd, nd, 0x13b4d64u);
+    const int32_t n5 = is_doing_nico_sight_on(n4 + 400);
+    if (n5 != n3)
+    {
+        SCRGetLocalDirZ(n1, n2, sp);
+        return 0.0f;
+    }
+    float x1;
+    slot::get_hope_camera_direction_nico_sight_on(n1, n4 + 400, sp, x1, nd, 0x0u);
+    return x1;
+}
+
+// nico_playerSetAttentionHeadActFlag (0x13b4dd8)
+void nico_playerSetAttentionHeadActFlag(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    const int32_t n3 = GAMEUTIL_is_player_obj(n1);
+    if (n3 != 1)
+        return;
+    uint32_t nd;
+    float xd;
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b4e08u);
+    at<int32_t>(p1 + 1200) = n2;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a6ad::SCRLeoTorch0_Disp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139e058u); e.si(2, nb::SCRLeoTorch0_Disp(e.i(4))); }
-void SCRLeoTorch0_Disp_0x139e058(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRLeoTorch0_Disp(m, c, r); }
-void a6ad::SCRLeoTorch1_Disp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139e078u); e.si(2, nb::SCRLeoTorch1_Disp(e.i(4))); }
-void SCRLeoTorch1_Disp_0x139e078(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRLeoTorch1_Disp(m, c, r); }
-void a6ad::SCRLeoTorch2_Disp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139e098u); e.si(2, nb::SCRLeoTorch2_Disp(e.i(4))); }
-void SCRLeoTorch2_Disp_0x139e098(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRLeoTorch2_Disp(m, c, r); }
 void a6ad::SCRLeoTorch3_Disp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139e0b8u); e.si(2, nb::SCRLeoTorch3_Disp(e.i(4))); }
 void SCRLeoTorch3_Disp_0x139e0b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRLeoTorch3_Disp(m, c, r); }
 void lift_d1::SCRConditionLeoCheckArmorBroken(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139e0d8u); e.si(2, nb::SCRConditionLeoCheckArmorBroken(e.i(4), e.i(29))); }
@@ -2860,4 +2886,10 @@ void lift_d1::gamecore_sub_013B3050(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_013B3050_0x13b3050(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013B3050(m, c, r); }
 void lift_d1::nico_playerGetSightOn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b4c80u); e.si(2, nb::nico_playerGetSightOn(e.i(4), e.i(29))); }
 void nico_playerGetSightOn_0x13b4c80(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_playerGetSightOn(m, c, r); }
+void lift_d1::nico_playerIsActingSightOn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b4cc8u); e.si(2, nb::nico_playerIsActingSightOn(e.i(4), e.i(29))); }
+void nico_playerIsActingSightOn_0x13b4cc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_playerIsActingSightOn(m, c, r); }
+void lift_d1::nico_playerSightOnDirection(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b4d20u); e.sf(0, nb::nico_playerSightOnDirection(e.i(4), e.i(5), e.i(29))); }
+void nico_playerSightOnDirection_0x13b4d20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_playerSightOnDirection(m, c, r); }
+void lift_d1::nico_playerSetAttentionHeadActFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b4dd8u); nb::nico_playerSetAttentionHeadActFlag(e.i(4), e.i(5), e.i(29)); }
+void nico_playerSetAttentionHeadActFlag_0x13b4dd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_playerSetAttentionHeadActFlag(m, c, r); }
 #endif

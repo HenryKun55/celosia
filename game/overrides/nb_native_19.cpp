@@ -4,38 +4,6 @@
 
 namespace nb
 {
-// dsysInit (0x11590b8)
-void dsysInit(uint32_t sp)
-{
-    dsysFileInit();
-    uint32_t nd;
-    float xd;
-    slot::nicosysdInit(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, sp, xd, nd, 0x0u);
-}
-
-// manager_sub_011590D8 (0x11590d8)
-int32_t manager_sub_011590D8(gptr<S6027> p1, uint64_t w1, int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 80;
-    const int32_t n2 = lib::strlen((uint32_t)w1);
-    const int32_t n3 = fr - (((uint32_t)(n2 + 22) >> 4) << 4);
-    float xd;
-    iosSPrintf(n3, g::a_01196318, w1, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), n3, xd);
-    float x1;
-    const int32_t n4 = LoaderSysFOpen(n3, n1, n3, x1);
-    p1->i32_0000 = n4;
-    int32_t n5;
-    if (n4 >= 0)
-    {
-        n5 = 0;
-        r_f0 = x1;
-        return n5;
-    }
-    n5 = -1;
-    r_f0 = x1;
-    return n5;
-}
-
 // manager_sub_01159188 (0x1159188)
 int32_t manager_sub_01159188(uint64_t w1, uint32_t sp, float &r_f0)
 {
@@ -212,13 +180,17 @@ int32_t manager_sub_0115AD28(int32_t n1, gptr<S6068> p1, int32_t n2, int32_t n3,
 // sheetFsSkipRead (0x115bbe8)
 void sheetFsSkipRead(int32_t n1)
 {
-    iosCdStSkip(n1);
+    uint32_t nd;
+    float xd;
+    slot::iosCdStSkip(n1, xd, nd, 0x0u);
 }
 
 // sheetFsSectorAlignSkip (0x115bc00)
 uint64_t sheetFsSectorAlignSkip()
 {
-    return iosCdStSectorAlignSkip();
+    uint32_t nd;
+    float xd;
+    return slot::iosCdStSectorAlignSkip(xd, nd, 0x0u);
 }
 
 // sheetFsSetSpecialFs (0x115c298)
@@ -1275,11 +1247,6 @@ int32_t getBootParent(int32_t n1, uint32_t sp)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::seDelayPlay3DTest(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590b0u); nb::seDelayPlay3DTest(); }
-void seDelayPlay3DTest_0x11590b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::seDelayPlay3DTest(m, c, r); }
-void lift_d1::dsysInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590b8u); nb::dsysInit(e.i(29)); }
-void dsysInit_0x11590b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::dsysInit(m, c, r); }
-void manager_sub_011590D8_0x11590d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590d8u); float r1; e.si(2, nb::manager_sub_011590D8(e.i(4), e.l(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void manager_sub_01159188_0x1159188(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1159188u); float r1; e.si(2, nb::manager_sub_01159188(e.l(4), e.i(29), r1)); e.sf(0, r1); }
 void dsysExistFileOpen_0x1159200(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1159200u); e.si(2, nb::dsysExistFileOpen(e.i(4), e.l(5), e.i(29))); }
 void OpenCsvModChkTempFile_0x1159490(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1159490u); float r1; e.si(2, nb::OpenCsvModChkTempFile(e.l(4), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.i(29), r1)); e.sf(0, r1); }
@@ -1508,4 +1475,10 @@ void a6ad::getEditWorkDebugData(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void getEditWorkDebugData_0x1169c70(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getEditWorkDebugData(m, c, r); }
 void lift_d1::getPointDataHeader(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1169d18u); e.si(2, nb::getPointDataHeader(e.i(4))); }
 void getPointDataHeader_0x1169d18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getPointDataHeader(m, c, r); }
+void lift_d1::getLineDataHeader(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1169d30u); e.si(2, nb::getLineDataHeader(e.i(4))); }
+void getLineDataHeader_0x1169d30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getLineDataHeader(m, c, r); }
+void lift_d1::getPointData(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1169d48u); e.si(2, nb::getPointData(e.i(4), e.i(5))); }
+void getPointData_0x1169d48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getPointData(m, c, r); }
+void lift_d1::getConnectLineArray(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1169d88u); e.si(2, nb::getConnectLineArray(e.i(4), e.i(5))); }
+void getConnectLineArray_0x1169d88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getConnectLineArray(m, c, r); }
 #endif

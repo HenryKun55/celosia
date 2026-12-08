@@ -4,47 +4,6 @@
 
 namespace nb
 {
-// kernel_sub_001BA690 (0x1ba690)
-float kernel_sub_001BA690(gptr<S1620> p1, gptr<S1621> p2)
-{
-    const float x1 = fin(p2->f32_0000);
-    const float x2 = fin(p2->f32_0014);
-    const float x3 = fin(p2->f32_0028);
-    const float x4 = x1 + x2 + x3;
-    if (0.0f >= x4)
-    {
-        int32_t n1 = x1 >= x2 ? 0 : 1;
-        uint32_t n2;
-        if (fin(at<float>(n1 * 20 + (uint32_t)p2)) >= x3)
-            n2 = n1 << 2;
-        else
-        {
-            n2 = 8;
-            n1 = 2;
-        }
-        const int32_t n3 = at<int32_t>(n2 + g::a_001e0f68);
-        const uint32_t n4 = n3 << 2;
-        const int32_t n5 = at<int32_t>(n4 + g::a_001e0f68);
-        const uint32_t n6 = n5 << 2;
-        const float x5 = fsqrt(fin(at<float>((n2 + n1 << 2) + (uint32_t)p2)) - (fin(at<float>(n3 * 20 + (uint32_t)p2)) + fin(at<float>(n5 * 20 + (uint32_t)p2))) + 1.0f);
-        at<float>(n2 + (uint32_t)p1) = x5 * 0.5f;
-        const float x6 = x5 == 0.0f ? 0.0f : fdiv(0.5f, x5);
-        p1->f32_000c = (fin(at<float>((n4 + n5 << 2) + (uint32_t)p2)) - fin(at<float>((n6 + n3 << 2) + (uint32_t)p2))) * x6;
-        at<float>(n4 + (uint32_t)p1) = (fin(at<float>((n2 + n3 << 2) + (uint32_t)p2)) + fin(at<float>((n4 + n1 << 2) + (uint32_t)p2))) * x6;
-        const float x7 = at<float>((n6 + n1 << 2) + (uint32_t)p2);
-        at<float>(n6 + (uint32_t)p1) = (fin(at<float>((n2 + n5 << 2) + (uint32_t)p2)) + fin(x7)) * x6;
-        return x7;
-    }
-    const float x8 = fsqrt(x4 + 1.0f);
-    const float x9 = fdiv(0.5f, x8);
-    p1->f32_000c = x8 * 0.5f;
-    p1->f32_0000 = (fin(p2->f32_0018) - fin(p2->f32_0024)) * x9;
-    p1->f32_0004 = (fin(p2->f32_0020) - fin(p2->f32_0008)) * x9;
-    const float x10 = (fin(p2->f32_0004) - fin(p2->f32_0010)) * x9;
-    p1->f32_0008 = x10;
-    return x10;
-}
-
 // PushQuaternion (0x1bbb48)
 uint64_t PushQuaternion()
 {
@@ -2042,15 +2001,162 @@ int32_t getTWH(int32_t n1)
     return 0 < n2 ? n2 : 1;
 }
 
+// isysDeleteAllGroup (0x1c6f50)
+int32_t isysDeleteAllGroup(uint32_t p1, int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 64;
+    uint32_t nd, p2;
+    int32_t n2, n3, n4, n5, n6, n10, n7, n8, n11, n12, n13, n9, n14, n15, n16, n17, n18;
+    float x1, x4, x3, x9, x7, x2, x5, x8, x6, x10;
+    n2 = slot::GetThreadId(fr, x1, nd, 0x1c6f84u);
+    if (n2 != g::i32_001e130c)
+    {
+        slot::WaitSema(g::i32_0026d98c, fr, x1, nd, 0x1c6fbcu);
+        g::i32_001e130c = n2;
+        g::i32_001e1310 = 1;
+    }
+    else
+        g::i32_001e1310 = g::i32_001e1310 + 1;
+    n3 = at<uint16_t>(p1 + 12);
+    n4 = n3 == 0 ? int32_t(0) : int32_t(n3 * 24 + 2210048);
+    if (n4 != 0)
+    {
+        p2 = n4;
+        for (;;)
+        {
+            tick(32);
+            if (n1 == 0)
+                n5 = at<uint8_t>(p2 + 12);
+            else
+            {
+                n13 = slot::dyn(n1, at<int32_t>(p2 + 8), n6, n7, n8, n9, n10, n11, n12, x2, x3, x4, x5, x6, x7, x8, x9, fr, x1, 0x1c7020u);
+                if (n13 == 0)
+                {
+                    n14 = at<uint16_t>(p2 + 18);
+                    goto L_1c7070;
+                }
+                n5 = at<uint8_t>(p2 + 12);
+            }
+            if (n5 == 1)
+                n14 = at<uint16_t>(p2 + 18);
+            else
+            {
+                at<int8_t>(p2 + 12) = 1;
+                n15 = g::i32_0026d984;
+                if (n15 == 0)
+                    at<int16_t>(p2 + 22) = 0;
+                else
+                    at<int16_t>(p2 + 22) = (n15 - 2210048 >> 3) * -1431655765;
+                g::i32_0026d984 = p2;
+                n14 = at<uint16_t>(p2 + 18);
+            }
+L_1c7070:;
+            n16 = n14 == 0 ? int32_t(0) : int32_t(n14 * 24 + 2210048);
+            if (n16 == 0)
+                break;
+            p2 = n16;
+        }
+    }
+    n17 = g::i32_001e1310;
+    g::i32_001e1310 = n17 - 1;
+    if (n17 - 1 != 0)
+    {
+        r_f0 = x1;
+        return n17 - 1;
+    }
+    g::i32_001e130c = -1;
+    n18 = slot::SignalSema(g::i32_0026d98c, fr + 64, x10, nd, 0x0u);
+    r_f0 = x10;
+    return n18;
+}
+
+// isysGroupGetObjNumForce (0x1c7360)
+int32_t isysGroupGetObjNumForce(int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd;
+    float x1;
+    const int32_t n2 = slot::GetThreadId(fr, x1, nd, 0x1c7388u);
+    if (n2 != g::i32_001e130c)
+    {
+        slot::WaitSema(g::i32_0026d98c, fr, x1, nd, 0x1c73b8u);
+        g::i32_001e130c = n2;
+        g::i32_001e1310 = 1;
+    }
+    else
+        g::i32_001e1310 = g::i32_001e1310 + 1;
+    const int32_t n3 = at<uint16_t>(n1);
+    const int32_t n4 = n3 == 0 ? int32_t(0) : int32_t(n3 * 24 + 2210048);
+    int32_t n5;
+    if (n4 == 0)
+        n5 = 0;
+    else
+    {
+        uint32_t p1 = n4;
+        int32_t n6 = 0;
+        for (;;)
+        {
+            tick(32);
+            const int32_t n7 = at<uint16_t>(p1 + 14);
+            const int32_t n8 = n7 == 0 ? int32_t(0) : int32_t(n7 * 24 + 2210048);
+            if (n8 == 0)
+            {
+                n5 = n6 + 1;
+                break;
+            }
+            p1 = n8;
+            n6 += 1;
+        }
+    }
+    const int32_t n9 = g::i32_001e1310;
+    g::i32_001e1310 = n9 - 1;
+    if (n9 - 1 != 0)
+    {
+        r_f0 = x1;
+        return n5;
+    }
+    const int32_t n10 = g::i32_0026d98c;
+    g::i32_001e130c = -1;
+    slot::SignalSema(n10, fr, x1, nd, 0x1c7468u);
+    r_f0 = x1;
+    return n5;
+}
+
+// _isysCreateObj (0x1c7488)
+int32_t _isysCreateObj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 64;
+    tick(8);
+    float x1;
+    int32_t n8 = iosCreatePartitionWithPc(n1, n3 + n4 + 36, n7, fr, x1);
+    if (n8 != 0)
+    {
+        uint32_t nd;
+        const uint32_t p1 = slot::iosMallocAlign(n8, n3, n6, 0, 0, 0, 0, 0, fr, x1, nd, 0x1c74e8u);
+        if (p1 == 0)
+        {
+            r_f0 = x1;
+            return p1;
+        }
+        at<int8_t>(p1 + 8) = n2;
+        at<int8_t>(p1 + 9) = 0;
+        at<int32_t>(p1) = n8;
+        const int32_t n9 = at<uint16_t>(p1 + 8);
+        at<int32_t>(p1 + 4) = n7;
+        at<int32_t>(p1 + 20) = n5;
+        at<int32_t>(p1 + 24) = 0;
+        at<int32_t>(p1 + 8) = n9;
+        at<int16_t>(p1 + 14) = 0;
+        at<int16_t>(p1 + 12) = 0;
+        n8 = p1;
+    }
+    r_f0 = x1;
+    return n8;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::kernel_sub_001BA690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba690u); e.sf(0, nb::kernel_sub_001BA690(e.i(4), e.i(5))); }
-void kernel_sub_001BA690_0x1ba690(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001BA690(m, c, r); }
-void lift_d1::GetCurrentQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb868u); e.si(2, nb::GetCurrentQuaternion()); }
-void GetCurrentQuaternion_0x1bb868(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCurrentQuaternion(m, c, r); }
-void lift_d1::GetLastQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb888u); e.si(2, nb::GetLastQuaternion()); }
-void GetLastQuaternion_0x1bb888(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetLastQuaternion(m, c, r); }
 void lift_d1::SetCurrentQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb988u); e.si(2, nb::SetCurrentQuaternion(e.i(4))); }
 void SetCurrentQuaternion_0x1bb988(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetCurrentQuaternion(m, c, r); }
 void a6ad::PushQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bbb48u); e.sl(2, nb::PushQuaternion()); }
@@ -2261,4 +2367,8 @@ void lift_d1::gsReglist(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0
 void gsReglist_0x1c5b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gsReglist(m, c, r); }
 void lift_d1::getTWH(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c5e00u); e.si(2, nb::getTWH(e.i(4))); }
 void getTWH_0x1c5e00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getTWH(m, c, r); }
+void lift_d1::isysDeleteAllGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c6f50u); float r1; e.si(2, nb::isysDeleteAllGroup(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void isysDeleteAllGroup_0x1c6f50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysDeleteAllGroup(m, c, r); }
+void isysGroupGetObjNumForce_0x1c7360(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7360u); float r1; e.si(2, nb::isysGroupGetObjNumForce(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void _isysCreateObj_0x1c7488(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7488u); float r1; e.si(2, nb::_isysCreateObj(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(31), e.i(29), r1)); e.sf(0, r1); }
 #endif

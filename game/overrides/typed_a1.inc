@@ -47,6 +47,12 @@ inline uint32_t sub_0012D7F0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_
     return z2::sub_0012D7F0(z2::S0994{a0}, a1, a2, a3);
 }
 
+// iosCdStSkip (0x1acf40): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCdStSkip (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint64_t iosCdStSkip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
+{
+    return z2::iosCdStSkip(a0);
+}
+
 // iosCdSetErrorCallback (0x1acfb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCdSetErrorCallback (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t iosCdSetErrorCallback(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {

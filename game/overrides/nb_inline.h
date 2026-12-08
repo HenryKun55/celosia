@@ -267,34 +267,8 @@ inline int32_t isnan_(uint64_t w1)
     return 2146435072 - ((uint32_t)((uint64_t)((int64_t)w1 >> 32)) & 0x7fffffffu | (uint32_t)((int32_t)w1 | 0 - (int32_t)w1) >> 31) >> 31;
 }
 
-// iosCdStStart (0x1acdf8)
-inline void iosCdStStart(int32_t n1)
-{
-    const int32_t n2 = g::i32_001f4814;
-    g::i32_001f480c = g::i32_001f4810;
-    g::u64_001fc850 = sx64(n1 + n2) << 11;
-}
-
 // iosCdStStop (0x1ace28)
 inline void iosCdStStop() {}
-
-// iosCdStSkip (0x1acf40)
-inline void iosCdStSkip(int32_t n1)
-{
-    g::u64_001fc850 = g::u64_001fc850 + (uint64_t)(uint32_t)n1;
-}
-
-// iosCdStSectorAlignSkip (0x1acf60)
-inline uint64_t iosCdStSectorAlignSkip()
-{
-    const uint64_t w1 = g::u64_001fc850;
-    const int32_t n1 = (uint32_t)w1 - ((uint32_t)((uint64_t)((int64_t)((int64_t)w1 < (int64_t)0ull ? w1 + 0x7ffull : w1) >> 11)) << 11);
-    if (n1 == 0)
-        return 0x800ull;
-    const uint64_t w2 = w1 + (uint64_t)(uint32_t)(2048 - n1);
-    g::u64_001fc850 = w2;
-    return w2;
-}
 
 // iosCdSetErrorCallback (0x1acfb8)
 inline void iosCdSetErrorCallback(int32_t n1, int32_t n2)

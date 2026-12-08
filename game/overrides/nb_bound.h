@@ -314,6 +314,8 @@ uint32_t _calloc_r(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_
 uint32_t _close_r(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _realloc_r(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _sceIDC(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint64_t iosCdStSkip(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint64_t iosCdStSectorAlignSkip(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosAddIntcHandler(uint32_t a0, uint32_t a1, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosInitIntrSystem(uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t iosGetTCount(float &r_f0, uint32_t &r_v1, uint32_t ra);

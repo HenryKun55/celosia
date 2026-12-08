@@ -4,159 +4,6 @@
 
 namespace nb
 {
-// isysDeleteAllGroup (0x1c6f50)
-int32_t isysDeleteAllGroup(uint32_t p1, int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 64;
-    uint32_t nd, p2;
-    int32_t n2, n3, n4, n5, n6, n10, n7, n8, n11, n12, n13, n9, n14, n15, n16, n17, n18;
-    float x1, x4, x3, x9, x7, x2, x5, x8, x6, x10;
-    n2 = slot::GetThreadId(fr, x1, nd, 0x1c6f84u);
-    if (n2 != g::i32_001e130c)
-    {
-        slot::WaitSema(g::i32_0026d98c, fr, x1, nd, 0x1c6fbcu);
-        g::i32_001e130c = n2;
-        g::i32_001e1310 = 1;
-    }
-    else
-        g::i32_001e1310 = g::i32_001e1310 + 1;
-    n3 = at<uint16_t>(p1 + 12);
-    n4 = n3 == 0 ? int32_t(0) : int32_t(n3 * 24 + 2210048);
-    if (n4 != 0)
-    {
-        p2 = n4;
-        for (;;)
-        {
-            tick(32);
-            if (n1 == 0)
-                n5 = at<uint8_t>(p2 + 12);
-            else
-            {
-                n13 = slot::dyn(n1, at<int32_t>(p2 + 8), n6, n7, n8, n9, n10, n11, n12, x2, x3, x4, x5, x6, x7, x8, x9, fr, x1, 0x1c7020u);
-                if (n13 == 0)
-                {
-                    n14 = at<uint16_t>(p2 + 18);
-                    goto L_1c7070;
-                }
-                n5 = at<uint8_t>(p2 + 12);
-            }
-            if (n5 == 1)
-                n14 = at<uint16_t>(p2 + 18);
-            else
-            {
-                at<int8_t>(p2 + 12) = 1;
-                n15 = g::i32_0026d984;
-                if (n15 == 0)
-                    at<int16_t>(p2 + 22) = 0;
-                else
-                    at<int16_t>(p2 + 22) = (n15 - 2210048 >> 3) * -1431655765;
-                g::i32_0026d984 = p2;
-                n14 = at<uint16_t>(p2 + 18);
-            }
-L_1c7070:;
-            n16 = n14 == 0 ? int32_t(0) : int32_t(n14 * 24 + 2210048);
-            if (n16 == 0)
-                break;
-            p2 = n16;
-        }
-    }
-    n17 = g::i32_001e1310;
-    g::i32_001e1310 = n17 - 1;
-    if (n17 - 1 != 0)
-    {
-        r_f0 = x1;
-        return n17 - 1;
-    }
-    g::i32_001e130c = -1;
-    n18 = slot::SignalSema(g::i32_0026d98c, fr + 64, x10, nd, 0x0u);
-    r_f0 = x10;
-    return n18;
-}
-
-// isysGroupGetObjNumForce (0x1c7360)
-int32_t isysGroupGetObjNumForce(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd;
-    float x1;
-    const int32_t n2 = slot::GetThreadId(fr, x1, nd, 0x1c7388u);
-    if (n2 != g::i32_001e130c)
-    {
-        slot::WaitSema(g::i32_0026d98c, fr, x1, nd, 0x1c73b8u);
-        g::i32_001e130c = n2;
-        g::i32_001e1310 = 1;
-    }
-    else
-        g::i32_001e1310 = g::i32_001e1310 + 1;
-    const int32_t n3 = at<uint16_t>(n1);
-    const int32_t n4 = n3 == 0 ? int32_t(0) : int32_t(n3 * 24 + 2210048);
-    int32_t n5;
-    if (n4 == 0)
-        n5 = 0;
-    else
-    {
-        uint32_t p1 = n4;
-        int32_t n6 = 0;
-        for (;;)
-        {
-            tick(32);
-            const int32_t n7 = at<uint16_t>(p1 + 14);
-            const int32_t n8 = n7 == 0 ? int32_t(0) : int32_t(n7 * 24 + 2210048);
-            if (n8 == 0)
-            {
-                n5 = n6 + 1;
-                break;
-            }
-            p1 = n8;
-            n6 += 1;
-        }
-    }
-    const int32_t n9 = g::i32_001e1310;
-    g::i32_001e1310 = n9 - 1;
-    if (n9 - 1 != 0)
-    {
-        r_f0 = x1;
-        return n5;
-    }
-    const int32_t n10 = g::i32_0026d98c;
-    g::i32_001e130c = -1;
-    slot::SignalSema(n10, fr, x1, nd, 0x1c7468u);
-    r_f0 = x1;
-    return n5;
-}
-
-// _isysCreateObj (0x1c7488)
-int32_t _isysCreateObj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 64;
-    tick(8);
-    float x1;
-    int32_t n8 = iosCreatePartitionWithPc(n1, n3 + n4 + 36, n7, fr, x1);
-    if (n8 != 0)
-    {
-        uint32_t nd;
-        const uint32_t p1 = slot::iosMallocAlign(n8, n3, n6, 0, 0, 0, 0, 0, fr, x1, nd, 0x1c74e8u);
-        if (p1 == 0)
-        {
-            r_f0 = x1;
-            return p1;
-        }
-        at<int8_t>(p1 + 8) = n2;
-        at<int8_t>(p1 + 9) = 0;
-        at<int32_t>(p1) = n8;
-        const int32_t n9 = at<uint16_t>(p1 + 8);
-        at<int32_t>(p1 + 4) = n7;
-        at<int32_t>(p1 + 20) = n5;
-        at<int32_t>(p1 + 24) = 0;
-        at<int32_t>(p1 + 8) = n9;
-        at<int16_t>(p1 + 14) = 0;
-        at<int16_t>(p1 + 12) = 0;
-        n8 = p1;
-    }
-    r_f0 = x1;
-    return n8;
-}
-
 // isysInitObjSystem (0x1c7890)
 void isysInitObjSystem(uint32_t sp)
 {
@@ -3349,13 +3196,46 @@ float DEBUG_disp_collision_attribute_info(uint64_t w1, int32_t n1, float x1, flo
     return x14 + x4;
 }
 
+// DEBUG_disp_center_collision_attribute_info (0x107c558)
+int32_t DEBUG_disp_center_collision_attribute_info(uint64_t w1, int32_t n1, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    kprintfContextCentering(n1, g::a_01191448, w1 & 1ull, (w1 & 2ull) >> 1, (w1 & 4ull) >> 2, w1 >> 21 & 0xfull, (w1 & 8ull) >> 3, w1 >> 61 & 1ull, x1, x2, x3, x4, x5, x6, x7, x8, fr);
+    const uint32_t p1 = ((uint32_t)(w1 >> 47) & 0x7fu) << 2;
+    tick(8);
+    kprintfContextCentering(n1, g::a_01191480, sx64(at<int32_t>(((uint32_t)((uint64_t)((int64_t)((w1 & 0x3f0ull) << 28) >> 32)) << 2) + 18373896)), sx64(at<int32_t>(((uint32_t)((uint64_t)((int64_t)((w1 & 0x7c00ull) << 22) >> 32)) << 2) + 18374136)), sx64(at<int32_t>((((uint32_t)(w1 >> 26) & 0x1fu) << 2) + 18374264)), sx64(at<int32_t>((((uint32_t)(w1 >> 31) & 0x1fu) << 2) + 18374608)), sx64(at<int32_t>(p1 + 18374736)), sx64(p1), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    const int32_t n2 = at<int32_t>((((uint32_t)(w1 >> 36) & 0x3fu) << 2) + 18374392);
+    const int32_t n3 = at<int32_t>((((uint32_t)(w1 >> 42) & 0xfu) << 2) + 18374560);
+    return kprintfContextCentering(n1, g::a_011914b0, w1 >> 15 & 0x3full, sx64(n2), sx64(n3), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, sp);
+}
+
+// doit_debug_utility (0x107c6c0)
+void doit_debug_utility(float x1)
+{
+    const uint32_t n1 = g::i32_0118e620;
+    g::f32_01185cf0 = x1;
+    if ((n1 & 0x800u) == 0)
+    {
+        g::f32_01185cf8 = fin(g::f32_01185cf8) - fin(x1);
+        return;
+    }
+    const uint32_t n2 = g::i32_01185cf4;
+    g::f32_01185cf8 = 2.0f;
+    g::i32_01185cf4 = (int32_t)(n2 == 0);
+}
+
+// disp_debug_utility (0x107c718)
+void disp_debug_utility(uint32_t sp)
+{
+    if (0.0f >= fin(g::f32_01185cf8))
+        return;
+    manager_sub_0107B2C8(sp);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::isysDeleteAllGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c6f50u); float r1; e.si(2, nb::isysDeleteAllGroup(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
-void isysDeleteAllGroup_0x1c6f50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysDeleteAllGroup(m, c, r); }
-void isysGroupGetObjNumForce_0x1c7360(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7360u); float r1; e.si(2, nb::isysGroupGetObjNumForce(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void _isysCreateObj_0x1c7488(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7488u); float r1; e.si(2, nb::_isysCreateObj(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(31), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::isysSetObjImmediateDeleteFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7540u); nb::isysSetObjImmediateDeleteFunc(e.i(4), e.i(5)); }
 void isysSetObjImmediateDeleteFunc_0x1c7540(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysSetObjImmediateDeleteFunc(m, c, r); }
 void lift_d1::isysInitGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7658u); nb::isysInitGroup(e.i(4)); }
@@ -3571,4 +3451,8 @@ void a7ad::DEBUG_get_cur_using_anb_file_name(uint8_t *, R5900Context *c, PS2Runt
 void DEBUG_get_cur_using_anb_file_name_0x107b8d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::DEBUG_get_cur_using_anb_file_name(m, c, r); }
 void DEBUG_disp_ray_0x107bd38(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107bd38u); float r1; e.si(2, nb::DEBUG_disp_ray(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(31), e.f(12), e.i(29), r1)); e.sf(0, r1); }
 void DEBUG_disp_collision_attribute_info_0x107c260(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c260u); e.sf(0, nb::DEBUG_disp_collision_attribute_info(e.l(4), e.i(5), e.f(12), e.f(13), e.f(14), e.i(29))); }
+void DEBUG_disp_center_collision_attribute_info_0x107c558(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c558u); e.si(2, nb::DEBUG_disp_center_collision_attribute_info(e.l(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void a6ad::doit_debug_utility(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c6c0u); nb::doit_debug_utility(e.f(12)); }
+void doit_debug_utility_0x107c6c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::doit_debug_utility(m, c, r); }
+void disp_debug_utility_0x107c718(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c718u); nb::disp_debug_utility(e.i(29)); }
 #endif

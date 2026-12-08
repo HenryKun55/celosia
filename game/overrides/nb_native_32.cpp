@@ -4,45 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_01426B28 (0x1426b28)
-void gamecore_sub_01426B28(gptr<S8832> p1, gptr<S1105> p2)
-{
-    int32_t n1, n2, n3, n4, n5, n6;
-    n1 = p2->p_1360;
-    n2 = n1 == 0 || n1 == 8 ? 1 : 0;
-    if (n2 != 1)
-    {
-        n3 = z2c::act_camera_cutout_game_camera_param_manager((uint32_t)p2 + 80, p2);
-        if (n3 != 1)
-        {
-            n4 = 0;
-            goto L_1426b7c;
-        }
-    }
-    n4 = 1;
-L_1426b7c:;
-    if (n4 == 1)
-        p1->i32_182c = 0;
-    else
-    {
-        n5 = p1->i32_1838;
-        if (n5 != 1)
-        {
-            n6 = p1->i32_182c;
-            if (n5 != 2)
-                goto L_1426bb4;
-            p1->i32_182c = n6 + 1;
-        }
-        else
-            p1->i32_182c = 0;
-    }
-    n6 = p1->i32_182c;
-L_1426bb4:;
-    if (n6 < 10)
-        return;
-    p2->i32_2c40 = 5;
-}
-
 // gamecore_sub_01426BE0 (0x1426be0)
 void gamecore_sub_01426BE0(int32_t n1, gptr<S8923> p1, int32_t n2, float x1)
 {
@@ -3168,15 +3129,32 @@ int32_t deleteUserPathWorkEx(int32_t n1)
     return deleteUserPathWork(n1);
 }
 
+// getPathExFinish (0x14359e8)
+int32_t getPathExFinish(gptr<S9117> p1, int32_t n1)
+{
+    if ((uint32_t)(n1 - 2) >= 8u)
+        return 0;
+    switch (n1 - 2)
+    {
+    case 0: case 1: case 2:
+    {
+        return p1->i32_3ca8;
+    }
+    case 3: case 4: case 5: case 6:
+    {
+        return p1->i32_3ca4;
+    }
+    case 7:
+    {
+        return p1->i32_3cac;
+    }
+    default: __builtin_unreachable();
+    }
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_01426B18(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b18u); e.sf(0, nb::gamecore_sub_01426B18(e.i(4))); }
-void gamecore_sub_01426B18_0x1426b18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B18(m, c, r); }
-void lift_d1::gamecore_sub_01426B20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b20u); e.sf(0, nb::gamecore_sub_01426B20(e.i(4))); }
-void gamecore_sub_01426B20_0x1426b20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B20(m, c, r); }
-void lift_d1::gamecore_sub_01426B28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b28u); nb::gamecore_sub_01426B28(e.i(4), e.i(5)); }
-void gamecore_sub_01426B28_0x1426b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B28(m, c, r); }
 void lift_d1::gamecore_sub_01426BE0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426be0u); nb::gamecore_sub_01426BE0(e.i(4), e.i(5), e.i(6), e.f(12)); }
 void gamecore_sub_01426BE0_0x1426be0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426BE0(m, c, r); }
 void lift_d1::gamecore_sub_01426C58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426c58u); e.si(2, nb::gamecore_sub_01426C58(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12))); }
@@ -3401,4 +3379,10 @@ void a6ad::deleteUserPathWorkEx(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void deleteUserPathWorkEx_0x14359b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::deleteUserPathWorkEx(m, c, r); }
 void lift_d1::setUserPathExMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14359c8u); nb::setUserPathExMode(e.i(4), e.i(5)); }
 void setUserPathExMode_0x14359c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setUserPathExMode(m, c, r); }
+void lift_d1::setUserPathGroupID(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14359d0u); nb::setUserPathGroupID(e.i(4), e.i(5), e.i(6)); }
+void setUserPathGroupID_0x14359d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setUserPathGroupID(m, c, r); }
+void a6ad::getUserPathExMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14359e0u); e.si(2, nb::getUserPathExMode(e.i(4))); }
+void getUserPathExMode_0x14359e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getUserPathExMode(m, c, r); }
+void lift_d1::getPathExFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14359e8u); e.si(2, nb::getPathExFinish(e.i(4), e.i(5))); }
+void getPathExFinish_0x14359e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getPathExFinish(m, c, r); }
 #endif

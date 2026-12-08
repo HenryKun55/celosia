@@ -4,141 +4,6 @@
 
 namespace nb
 {
-// SetClothAccessSwitch (0x11394c0)
-float SetClothAccessSwitch(gptr<S5578> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 80;
-    p1->i8_0008 = n1;
-    const int32_t n8 = p1->i16_0004;
-    const uint32_t n9 = p1->i8_0007;
-    const gptr<S9807> p2 = p1->p_0000;
-    if (n8 - 1 == -1)
-        return x1;
-    uint32_t p3 = p2;
-    int32_t n10 = n8 - 1;
-    for (;;)
-    {
-        tick(32);
-        int32_t n11;
-        if (n1 == 0)
-            n11 = 0;
-        else
-            n11 = at<int8_t>(p3 + 130) != 0 ? (int32_t)(n9 != 0) : 0;
-        uint32_t nd;
-        int32_t n12 = slot::isysGroupForFirst(p3 + 8, 0, n2, n3, n4, n5, n6, n7, fr, x1, nd, 0x1139530u);
-        int32_t n13;
-        if (n12 == 0)
-            n13 = 0;
-        else
-        {
-            n13 = at<int32_t>(n12);
-            for (;;)
-            {
-                tick(32);
-                float xd;
-                slot::SetLayoutObjAccessSwitch(n13, n11, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x113954cu);
-                const int32_t n14 = slot::isysGroupForNext(n12, x1, nd, 0x1139558u);
-                if (n14 == 0)
-                    break;
-                n13 = at<int32_t>(n14);
-                n12 = n14;
-            }
-        }
-        if (n13 != 0)
-            slot::isysGroupForExit(n13, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1139574u);
-        if (n10 - 1 == -1)
-            return x1;
-        p3 += 144;
-        n10 -= 1;
-    }
-}
-
-// SetClothAccessSwitch_SystemSetting (0x11395b0)
-float SetClothAccessSwitch_SystemSetting(gptr<S5579> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 80;
-    const int32_t n8 = (int8_t)n1;
-    p1->i8_0007 = n1;
-    const int32_t n9 = p1->i16_0004;
-    const int32_t n10 = p1->i8_0008;
-    const gptr<S9808> p2 = p1->p_0000;
-    p1->i8_0008 = n10;
-    if (n9 - 1 == -1)
-        return x1;
-    uint32_t p3 = p2;
-    int32_t n11 = n9 - 1;
-    for (;;)
-    {
-        tick(32);
-        int32_t n12;
-        if (n10 == 0)
-            n12 = 0;
-        else
-            n12 = at<int8_t>(p3 + 130) != 0 ? (int32_t)(n8 != 0) : 0;
-        uint32_t nd;
-        int32_t n13 = slot::isysGroupForFirst(p3 + 8, 0, n2, n3, n4, n5, n6, n7, fr, x1, nd, 0x1139628u);
-        int32_t n14;
-        if (n13 == 0)
-            n14 = 0;
-        else
-        {
-            n14 = at<int32_t>(n13);
-            for (;;)
-            {
-                tick(32);
-                float xd;
-                slot::SetLayoutObjAccessSwitch(n14, n12, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1139644u);
-                const int32_t n15 = slot::isysGroupForNext(n13, x1, nd, 0x1139650u);
-                if (n15 == 0)
-                    break;
-                n14 = at<int32_t>(n15);
-                n13 = n15;
-            }
-        }
-        if (n14 != 0)
-            slot::isysGroupForExit(n14, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x113966cu);
-        if (n11 - 1 == -1)
-            return x1;
-        p3 += 144;
-        n11 -= 1;
-    }
-}
-
-// SetClothWorkDispFlag (0x11396a8)
-float SetClothWorkDispFlag(gptr<S5580> p1, int32_t n1, uint32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const uint32_t p2 = p1->i32_0000 + n1 * 144;
-    at<int8_t>(p2 + 130) = n2;
-    const int32_t n7 = p1->i8_0008 != 0 ? (int32_t)(n2 != 0) : 0;
-    uint32_t nd;
-    float x1;
-    int32_t n8 = slot::isysGroupForFirst(p2 + 8, 0, n2, p1, n3, n4, n5, n6, fr, x1, nd, 0x11396f8u);
-    int32_t n9;
-    if (n8 == 0)
-        n9 = 0;
-    else
-    {
-        n9 = at<int32_t>(n8);
-        for (;;)
-        {
-            tick(32);
-            float xd;
-            slot::SetLayoutObjAccessSwitch(n9, n7, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1139714u);
-            const int32_t n10 = slot::isysGroupForNext(n8, x1, nd, 0x1139720u);
-            if (n10 == 0)
-                break;
-            n9 = at<int32_t>(n10);
-            n8 = n10;
-        }
-    }
-    if (n9 == 0)
-        return x1;
-    float x2;
-    slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x2, nd, 0x0u);
-    return x2;
-}
-
 // ResetClothDynamics (0x11398f8)
 int32_t ResetClothDynamics(int32_t n1, uint32_t sp)
 {
@@ -5505,15 +5370,41 @@ void windowInit()
     }
 }
 
+// dsysInit (0x11590b8)
+void dsysInit(uint32_t sp)
+{
+    dsysFileInit();
+    uint32_t nd;
+    float xd;
+    slot::nicosysdInit(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, sp, xd, nd, 0x0u);
+}
+
+// manager_sub_011590D8 (0x11590d8)
+int32_t manager_sub_011590D8(gptr<S6027> p1, uint64_t w1, int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 80;
+    const int32_t n2 = lib::strlen((uint32_t)w1);
+    const int32_t n3 = fr - (((uint32_t)(n2 + 22) >> 4) << 4);
+    float xd;
+    iosSPrintf(n3, g::a_01196318, w1, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), n3, xd);
+    float x1;
+    const int32_t n4 = LoaderSysFOpen(n3, n1, n3, x1);
+    p1->i32_0000 = n4;
+    int32_t n5;
+    if (n4 >= 0)
+    {
+        n5 = 0;
+        r_f0 = x1;
+        return n5;
+    }
+    n5 = -1;
+    r_f0 = x1;
+    return n5;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::SetClothAccessSwitch(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11394c0u); e.sf(0, nb::SetClothAccessSwitch(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
-void SetClothAccessSwitch_0x11394c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetClothAccessSwitch(m, c, r); }
-void lift_d1::SetClothAccessSwitch_SystemSetting(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11395b0u); e.sf(0, nb::SetClothAccessSwitch_SystemSetting(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
-void SetClothAccessSwitch_SystemSetting_0x11395b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetClothAccessSwitch_SystemSetting(m, c, r); }
-void lift_d1::SetClothWorkDispFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11396a8u); e.sf(0, nb::SetClothWorkDispFlag(e.i(4), e.i(5), e.i(6), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void SetClothWorkDispFlag_0x11396a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetClothWorkDispFlag(m, c, r); }
 void lift_d1::CheckClothChainExist(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11398f0u); e.si(2, nb::CheckClothChainExist(e.i(4))); }
 void CheckClothChainExist_0x11398f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CheckClothChainExist(m, c, r); }
 void lift_d1::ResetClothDynamics(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11398f8u); e.si(2, nb::ResetClothDynamics(e.i(4), e.i(29))); }
@@ -5703,4 +5594,9 @@ void a6ad::GetWindowClass(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c,
 void GetWindowClass_0x1156628(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetWindowClass(m, c, r); }
 void a6ad::seSetDebugTrigFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1158848u); e.si(2, nb::seSetDebugTrigFunc(e.i(4))); }
 void seSetDebugTrigFunc_0x1158848(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::seSetDebugTrigFunc(m, c, r); }
+void lift_d1::seDelayPlay3DTest(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590b0u); nb::seDelayPlay3DTest(); }
+void seDelayPlay3DTest_0x11590b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::seDelayPlay3DTest(m, c, r); }
+void lift_d1::dsysInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590b8u); nb::dsysInit(e.i(29)); }
+void dsysInit_0x11590b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::dsysInit(m, c, r); }
+void manager_sub_011590D8_0x11590d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590d8u); float r1; e.si(2, nb::manager_sub_011590D8(e.i(4), e.l(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 #endif

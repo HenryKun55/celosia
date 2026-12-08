@@ -23112,8 +23112,6 @@ inline constexpr gvar<int8_t> i8_001f4808{0x1f4808u};
 inline constexpr gvar<int8_t> i8_001f480a{0x1f480au};
 inline constexpr gvar<int32_t> i32_001f480c{0x1f480cu};
 inline constexpr gvar<int32_t> i32_001f4810{0x1f4810u};
-inline constexpr gvar<int32_t> i32_001f4814{0x1f4814u};
-inline constexpr gvar<uint64_t> u64_001fc850{0x1fc850u};
 inline constexpr gvar<int32_t> i32_001fd890{0x1fd890u};
 inline constexpr gvar<uint64_t> u64_001fd898{0x1fd898u};
 inline constexpr gvar<int32_t> i32_001fd8b0{0x1fd8b0u};

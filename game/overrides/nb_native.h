@@ -558,10 +558,7 @@ int32_t _lseek_r(gptr<S1039> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp
 int32_t _read_r(gptr<S1040> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0);
 int32_t iInvalidDCache(uint32_t n1, uint32_t n2, uint32_t sp, float &r_f0);
 uint64_t __fixdfdi(uint64_t w1, uint32_t sp);
-inline void iosCdStStart(int32_t n1);
 inline void iosCdStStop();
-inline void iosCdStSkip(int32_t n1);
-inline uint64_t iosCdStSectorAlignSkip();
 inline void iosCdSetErrorCallback(int32_t n1, int32_t n2);
 void iosCdSetMode(int32_t n1);
 void iosCdInit(uint32_t sp);

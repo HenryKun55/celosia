@@ -553,10 +553,7 @@
 00131218 _read_r | v0 f0 | v0 | -
 00131a80 iInvalidDCache | v0 f0 | - | -
 00131a98 __fixdfdi | v0 | v0 | -
-001acdf8 iosCdStStart | - | - | -
 001ace28 iosCdStStop | - | - | -
-001acf40 iosCdStSkip | - | - | -
-001acf60 iosCdStSectorAlignSkip | v0 | - | -
 001acfb8 iosCdSetErrorCallback | - | - | -
 001acfd0 iosCdSetMode | - | - | -
 001ad0e0 iosCdInit | - | - | -

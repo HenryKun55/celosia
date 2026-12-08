@@ -1,4 +1,10 @@
 // typed_a2.inc: round A2's typed functions (tools/typed_lift2.py). Generated: do not edit. Included inside a namespace (typed_a2.h: namespace typed), after typed_a1.inc.
+// iosCdStSectorAlignSkip (0x1acf60): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::iosCdStSectorAlignSkip (tools/z3b_rewrite.py)
+inline uint64_t iosCdStSectorAlignSkip(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::iosCdStSectorAlignSkip();
+}
+
 // iosGetTCount (0x1ad510): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::iosGetTCount (tools/z3b_rewrite.py)
 inline uint64_t iosGetTCount(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {

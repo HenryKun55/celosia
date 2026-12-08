@@ -4,81 +4,6 @@
 
 namespace nb
 {
-// ResetCharacterClassPositionMemoryInfo (0x10dbef8)
-void ResetCharacterClassPositionMemoryInfo(int32_t n1, uint32_t sp)
-{
-    uint32_t nd;
-    float xd;
-    slot::UnlinkSecureParentInfo(n1 + 4128, sp, xd, nd, 0x0u);
-}
-
-// ResetCharacterClassDynamicsElement (0x10dbf10)
-void ResetCharacterClassDynamicsElement(gptr<S3776> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    p1->i8_0531 = 0;
-    p1->i8_10c0 = 0;
-    p1->i8_035d = 0;
-    p1->i8_035c = 0;
-    p1->i8_035e = 0;
-    p1->i8_035f = 0;
-    p1->i32_0fc0 = 0;
-    p1->i8_0530 = 0;
-    p1->i8_0535 = 0;
-    p1->i8_10a4 = 0;
-    p1->i8_10a3 = 0;
-    p1->i8_10a1 = 0;
-    p1->i8_10a6 = 0;
-    uint32_t nd;
-    float xd;
-    slot::ResetCharacterClassWaterStatus(p1, xd, nd, 0x10dbf58u);
-    slot::UnlinkSecureParentInfo((uint32_t)p1 + 3952, fr, xd, nd, 0x10dbf60u);
-    if (p1->i32_0f3c != 0)
-    {
-        p1->i32_0f3c = 0;
-        slot::DeleteTwoWayLink((uint32_t)p1 + 3888, xd, nd, 0x10dbf74u);
-    }
-    if (p1->i32_0e70 != 0)
-    {
-        p1->i32_0e70 = 0;
-        slot::DeleteTwoWayLink((uint32_t)p1 + 3936, xd, nd, 0x10dbf8cu);
-    }
-    slot::UnlinkSecureParentInfo((uint32_t)p1 + 3488, fr, xd, nd, 0x10dbf94u);
-    p1->i32_0fd0 = 0;
-    p1->i32_0610 = 0;
-    p1->i32_0670 = 0;
-    p1->u64_0690 = 0ull;
-    p1->i32_06b4 = 0;
-    p1->i32_0ee8 = 0;
-    p1->i32_06b8 = 0;
-    p1->i32_06c0 = 0;
-    const int32_t n1 = p1->i32_0ff0;
-    q128 q1 = g::q_001e0fb0;
-    p1->i8_0a24 = 1;
-    p1->q_06a0 = q1;
-    p1->i8_10a7 = 0;
-    p1->i8_0a95 = 0;
-    p1->i8_0a94 = 0;
-    if (n1 == 0)
-    {
-        p1->i32_0ff4 = 0;
-        return;
-    }
-    p1->i32_0ff0 = 0;
-    slot::DeleteTwoWayLink((uint32_t)p1 + 4112, xd, nd, 0x10dbfecu);
-    p1->i32_0ff4 = 0;
-}
-
-// charrootdyn_clipNoStopCollisionFinder (0x10dc000)
-int32_t charrootdyn_clipNoStopCollisionFinder(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp, float &r_f0)
-{
-    float x9;
-    uint32_t nd;
-    const int32_t n7 = slot::ClipCollisionFinderCallBack(n1, n2, n3, n4, g::a_010df8f0, 0, n5, n6, x1, x2, x3, x4, x5, x6, x7, x8, sp, x9, nd, 0x0u);
-    r_f0 = x9;
-    return n7;
-}
-
 // charrootdyn_slidecollision (0x10dc020)
 int32_t charrootdyn_slidecollision(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, gptr<S4115> p1, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
@@ -3178,15 +3103,114 @@ L_10f1b38:;
     return p4;
 }
 
+// InitLayoutObj (0x10f1b50)
+float InitLayoutObj(gptr<S1105> p1, gptr<S1114> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd, p3, p4, p5;
+    float xd, x1;
+    int32_t n1, n2, n3, n4, n5, n6;
+    slot::manager_sub_010F0860(p1, p2, fr, xd, nd, 0x10f1b70u);
+    tick(8);
+    CreateClothChildLayoutObj(p1, p2->p_000c, 0, fr);
+    n1 = p1->u8_0008;
+    if ((uint32_t)(n1 - 9) >= 14u)
+        p3 = 0;
+    else
+    {
+        switch (n1 - 9)
+        {
+        case 0: case 4: case 13:
+        {
+            p3 = (uint32_t)p1 + 144;
+            goto L_10f1bfc;
+        }
+        case 1:
+        {
+            p3 = (uint32_t)p1 + 32;
+            goto L_10f1bfc;
+        }
+        case 2:
+        {
+            n2 = slot::GetScriptLayoutClass(p1, fr, xd, nd, 0x10f1bc0u);
+            p3 = n2 + 112;
+            goto L_10f1bfc;
+        }
+        case 3: case 5: case 6: case 7: case 9: case 11: case 12:
+        {
+            p3 = 0;
+            goto L_10f1bfc;
+        }
+        case 8:
+        {
+            tick(8);
+            n3 = z2c::dynamic_cast_to_camera_obj(p1);
+            tick(8);
+            p4 = z2c::get_camera_obj_layout_class(n3);
+            n4 = at<int32_t>(p4 + 324);
+            goto L_10f1c00;
+        }
+        case 10:
+        {
+            tick(8);
+            p5 = GetLightClass(p1);
+            n4 = at<int32_t>(p5 + 324);
+            goto L_10f1c00;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_10f1bfc:;
+    n4 = at<int32_t>(p3 + 324);
+L_10f1c00:;
+    if (n4 != 0)
+    {
+        n5 = slot::GetLayoutDispObjGroup(xd, nd, 0x10f1c10u);
+        slot::isysAddGroupWithLinkParam(p1, n5, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10f1c24u);
+    }
+    tick(8);
+    n6 = GetLayoutObjGroup();
+    slot::isysAddGroupWithLinkParam(p1, n6, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x10f1c40u);
+    return x1;
+}
+
+// CreateAliasLayoutObj (0x10f1c60)
+int32_t CreateAliasLayoutObj(int32_t n1, int32_t n2, gptr<S1114> p1, gptr<S1105> p2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    const gptr<S5574> p3 = p1->p_000c;
+    int32_t n4;
+    if (p3 == 0)
+        n4 = 0;
+    else
+    {
+        const int32_t n5 = at<int32_t>(p3->i32_0008 + 32);
+        n4 = GetClothWorkSize(n5);
+    }
+    tick(8);
+    float x1;
+    const int32_t n6 = _isysCreateObj(n1, 10, 480, n2 + n4, g::a_010f37b0, 16, n3, fr, x1);
+    if (n6 == 0)
+        return n6;
+    tick(8);
+    InitAliasLayoutObj(n6, p1, p2, x1, fr);
+    tick(8);
+    isysSetObjImmediateDeleteFunc(n6, g::a_010f3798);
+    return n6;
+}
+
+// GetLayoutObjWorkSize (0x10f1d10)
+int32_t GetLayoutObjWorkSize(gptr<S1114> p1)
+{
+    const gptr<S5574> p2 = p1->p_000c;
+    const int32_t n1 = p2 == 0 ? int32_t(0) : int32_t(GetClothWorkSize(at<int32_t>(p2->i32_0008 + 32)));
+    const int32_t n2 = manager_sub_010EF500(p1);
+    return n1 + n2;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::ResetCharacterClassPositionMemoryInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dbef8u); nb::ResetCharacterClassPositionMemoryInfo(e.i(4), e.i(29)); }
-void ResetCharacterClassPositionMemoryInfo_0x10dbef8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ResetCharacterClassPositionMemoryInfo(m, c, r); }
-void lift_d1::ResetCharacterClassDynamicsElement(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dbf10u); nb::ResetCharacterClassDynamicsElement(e.i(4), e.i(29)); }
-void ResetCharacterClassDynamicsElement_0x10dbf10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ResetCharacterClassDynamicsElement(m, c, r); }
-void lift_d1::charrootdyn_clipNoStopCollisionFinder(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dc000u); float r1; e.si(2, nb::charrootdyn_clipNoStopCollisionFinder(e.i(4), e.i(5), e.i(6), e.i(7), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
-void charrootdyn_clipNoStopCollisionFinder_0x10dc000(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::charrootdyn_clipNoStopCollisionFinder(m, c, r); }
 void lift_d1::charrootdyn_slidecollision(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dc020u); e.si(2, nb::charrootdyn_slidecollision(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void charrootdyn_slidecollision_0x10dc020(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::charrootdyn_slidecollision(m, c, r); }
 void charrootdyn_getCollisionDBwithFunc_0x10dc080(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dc080u); float r1; e.si(2, nb::charrootdyn_getCollisionDBwithFunc(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.f(12), e.i(29), r1)); e.sf(0, r1); }
@@ -3403,4 +3427,9 @@ void GetLayoutObjNum_0x10f1940(uint8_t *, R5900Context *c, PS2Runtime *) { Entry
 void GetLayoutDispObjNum_0x10f19b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f19b0u); float r1; e.si(2, nb::GetLayoutDispObjNum(e.i(29), r1)); e.sf(0, r1); }
 void a6ad::SetLayoutUserClipFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f1ab0u); e.si(2, nb::SetLayoutUserClipFunc(e.i(4), e.i(5), e.i(29))); }
 void SetLayoutUserClipFunc_0x10f1ab0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SetLayoutUserClipFunc(m, c, r); }
+void lift_d1::InitLayoutObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f1b50u); e.sf(0, nb::InitLayoutObj(e.i(4), e.i(5), e.i(29))); }
+void InitLayoutObj_0x10f1b50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitLayoutObj(m, c, r); }
+void CreateAliasLayoutObj_0x10f1c60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f1c60u); e.si(2, nb::CreateAliasLayoutObj(e.i(4), e.i(5), e.i(6), e.i(7), e.i(31), e.i(29))); }
+void lift_d1::GetLayoutObjWorkSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f1d10u); e.si(2, nb::GetLayoutObjWorkSize(e.i(4))); }
+void GetLayoutObjWorkSize_0x10f1d10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetLayoutObjWorkSize(m, c, r); }
 #endif

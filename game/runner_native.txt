@@ -2852,9 +2852,6 @@ iosCallBackThreadMgr_0x1b3240
 iosCdInit_0x1ad0e0
 iosCdSetErrorCallback_0x1acfb8
 iosCdSetMode_0x1acfd0
-iosCdStSectorAlignSkip_0x1acf60
-iosCdStSkip_0x1acf40
-iosCdStStart_0x1acdf8
 iosCdStStop_0x1ace28
 iosChangeThreadPriority_0x1b3140
 iosConvertStringEUCtoID_0x1c8f98

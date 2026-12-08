@@ -4,17 +4,6 @@
 
 namespace nb
 {
-// is_must_reach_normal_default_angle (0x1410a38)
-int32_t is_must_reach_normal_default_angle(gptr<S1105> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const int32_t n1 = z2c::CAM_get_ground_contact_obj((uint32_t)p1 + 572);
-    const int32_t n2 = GAMEUTIL_is_boss_obj(n1, 1, fr);
-    if (n2 == 1 || (uint32_t)p1->p_0000->p_0004 == 2)
-        return 1;
-    return 0;
-}
-
 // gamecore_sub_01410A90 (0x1410a90)
 void gamecore_sub_01410A90(gptr<S1105> p1)
 {
@@ -1974,15 +1963,48 @@ L_1426a88:;
     z2c::CAM_get_camera_position_by_look_at((uint32_t)p1 + 160, (uint32_t)p1 + 192, (uint32_t)p1 + 176, x1);
 }
 
+// gamecore_sub_01426B28 (0x1426b28)
+void gamecore_sub_01426B28(gptr<S8832> p1, gptr<S1105> p2)
+{
+    int32_t n1, n2, n3, n4, n5, n6;
+    n1 = p2->p_1360;
+    n2 = n1 == 0 || n1 == 8 ? 1 : 0;
+    if (n2 != 1)
+    {
+        n3 = z2c::act_camera_cutout_game_camera_param_manager((uint32_t)p2 + 80, p2);
+        if (n3 != 1)
+        {
+            n4 = 0;
+            goto L_1426b7c;
+        }
+    }
+    n4 = 1;
+L_1426b7c:;
+    if (n4 == 1)
+        p1->i32_182c = 0;
+    else
+    {
+        n5 = p1->i32_1838;
+        if (n5 != 1)
+        {
+            n6 = p1->i32_182c;
+            if (n5 != 2)
+                goto L_1426bb4;
+            p1->i32_182c = n6 + 1;
+        }
+        else
+            p1->i32_182c = 0;
+    }
+    n6 = p1->i32_182c;
+L_1426bb4:;
+    if (n6 < 10)
+        return;
+    p2->i32_2c40 = 5;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_0140FE50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fe50u); e.sf(0, nb::gamecore_sub_0140FE50(e.i(4), e.i(5), e.i(6))); }
-void gamecore_sub_0140FE50_0x140fe50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FE50(m, c, r); }
-void lift_d1::gamecore_sub_0140FE70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fe70u); e.si(2, nb::gamecore_sub_0140FE70(e.f(12))); }
-void gamecore_sub_0140FE70_0x140fe70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FE70(m, c, r); }
-void lift_d1::is_must_reach_normal_default_angle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1410a38u); e.si(2, nb::is_must_reach_normal_default_angle(e.i(4), e.i(29))); }
-void is_must_reach_normal_default_angle_0x1410a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_must_reach_normal_default_angle(m, c, r); }
 void lift_d1::gamecore_sub_01410A90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1410a90u); nb::gamecore_sub_01410A90(e.i(4)); }
 void gamecore_sub_01410A90_0x1410a90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01410A90(m, c, r); }
 void lift_d1::gamecore_sub_01410AB8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1410ab8u); e.sf(0, nb::gamecore_sub_01410AB8(e.i(4))); }
@@ -2216,4 +2238,10 @@ void lift_d1::gamecore_sub_01426A08(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_01426A08_0x1426a08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426A08(m, c, r); }
 void lift_d1::gamecore_sub_01426A30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426a30u); nb::gamecore_sub_01426A30(e.i(4), e.i(5)); }
 void gamecore_sub_01426A30_0x1426a30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426A30(m, c, r); }
+void lift_d1::gamecore_sub_01426B18(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b18u); e.sf(0, nb::gamecore_sub_01426B18(e.i(4))); }
+void gamecore_sub_01426B18_0x1426b18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B18(m, c, r); }
+void lift_d1::gamecore_sub_01426B20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b20u); e.sf(0, nb::gamecore_sub_01426B20(e.i(4))); }
+void gamecore_sub_01426B20_0x1426b20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B20(m, c, r); }
+void lift_d1::gamecore_sub_01426B28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b28u); nb::gamecore_sub_01426B28(e.i(4), e.i(5)); }
+void gamecore_sub_01426B28_0x1426b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B28(m, c, r); }
 #endif

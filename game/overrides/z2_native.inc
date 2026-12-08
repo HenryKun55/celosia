@@ -340,10 +340,11 @@ inline void iosCdStStop()
     nb::iosCdStStop();
 }
 
-// iosCdStSkip (0x1acf40): nb1: the native nb::iosCdStSkip with the typed text's signature
+// iosCdStSkip (0x1acf40): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint64_t iosCdStSkip(uint64_t a0)
 {
-    nb::iosCdStSkip((uint32_t)a0); return 0;
+    disc::skip((uint32_t)a0);
+    return 0;
 }
 
 // iosCdSetErrorCallback (0x1acfb8): nb1: the native nb::iosCdSetErrorCallback with the typed text's signature
@@ -6787,6 +6788,13 @@ inline void PutString(float f12, float f13, float f14, float f15, float f16, flo
     nb::PutString();
 }
 
+// iosCdStSectorAlignSkip (0x1acf60): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t iosCdStSectorAlignSkip()
+{
+    disc::skipToSector();
+    return 0;
+}
+
 // iosGetTCount (0x1ad510): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t iosGetTCount()
 {
@@ -7694,6 +7702,15 @@ inline uint64_t sceGsSetHalfOffset(uint64_t a0, uint64_t a1, uint64_t a2, uint64
     }
     return v0;
     __builtin_unreachable();
+}
+
+// iosCdStStart (0x1acdf8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t iosCdStStart(uint64_t a0, uint64_t *xo)
+{
+    disc::startAt((uint64_t)(uint32_t)a0 * 2048u);
+    if (xo)
+        xo[0] = xo[1] = 0;
+    return 0;
 }
 
 // iosGetTCountExtension (0x1ad528): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)

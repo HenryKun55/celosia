@@ -88,6 +88,12 @@ inline uint64_t sceGsSetHalfOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, u
     return z2::sceGsSetHalfOffset(a0, a1, a2, a3, xo);
 }
 
+// iosCdStStart (0x1acdf8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2 xo[1]=a3) // z3: the body is z2::iosCdStStart (tools/z3b_rewrite.py)
+inline uint64_t iosCdStStart(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
+{
+    return z2::iosCdStStart(a0, xo);
+}
+
 // iosGetTCountExtension (0x1ad528): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::iosGetTCountExtension (tools/z3b_rewrite.py)
 inline uint64_t iosGetTCountExtension(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
 {

@@ -844,6 +844,7 @@
     void setWormIKBankInterpSec(S9457 a0, float f12);
     uint32_t getSScriptWork();
     void PutString(float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
+    uint64_t iosCdStSectorAlignSkip();
     uint64_t iosGetTCount();
     RetVF iosGetCpuRapCountPar1Int();
     uint32_t iosSprToMemDmaAdrCopy(uint32_t a0, uint32_t a1, uint32_t a2);
@@ -904,6 +905,7 @@
     uint64_t sceVif1PkAddGsData(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
     uint64_t sceGsSetDefAlphaEnv(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
     uint64_t sceGsSetHalfOffset(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t *xo = nullptr);
+    uint64_t iosCdStStart(uint64_t a0, uint64_t *xo = nullptr);
     uint64_t iosGetTCountExtension(uint64_t *xo = nullptr);
     uint32_t iosResetCpuRapCounter(uint64_t a0, uint64_t *xo = nullptr);
     uint32_t iosMemToSprDmaAdrCopy(uint32_t a0, uint32_t a1, uint32_t a2, uint64_t *xo = nullptr);

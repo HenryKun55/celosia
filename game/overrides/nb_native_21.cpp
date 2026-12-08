@@ -4,20 +4,6 @@
 
 namespace nb
 {
-// PauseGame (0x1345cb8)
-uint64_t PauseGame(uint32_t n1, uint64_t w1)
-{
-    g::i32_014657fc = g::i32_014657fc | n1;
-    return gamecore_sub_01345980(w1);
-}
-
-// ChangeGameTimeScale (0x1345d00)
-uint64_t ChangeGameTimeScale(int32_t n1, uint64_t w1)
-{
-    g::i32_014657e8 = n1;
-    return gamecore_sub_01345980(w1);
-}
-
 // ChangeGameTimeScaleRatio (0x1345d20)
 void ChangeGameTimeScaleRatio(uint64_t w1, float x1)
 {
@@ -2150,14 +2136,21 @@ int32_t checkFadeParam(gptr<S6918> p1, float &r_f0)
     return n1;
 }
 
+// scrSetFadeColorBlack (0x134df50)
+int32_t scrSetFadeColorBlack()
+{
+    return setFadeColor(0);
+}
+
+// scrSetFadeColorWhite (0x134df68)
+int32_t scrSetFadeColorWhite()
+{
+    return setFadeColor(1);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::PauseGame(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345cb8u); e.sl(2, nb::PauseGame(e.i(4), e.l(9))); }
-void PauseGame_0x1345cb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::PauseGame(m, c, r); }
-void lift_d1::ReleaseGame(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345ce0u); e.si(2, nb::ReleaseGame(e.i(4))); }
-void ReleaseGame_0x1345ce0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ReleaseGame(m, c, r); }
-void ChangeGameTimeScale_0x1345d00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d00u); e.sl(2, nb::ChangeGameTimeScale(e.i(4), e.l(9))); }
 void lift_d1::ChangeGameTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d20u); nb::ChangeGameTimeScaleRatio(e.l(9), e.f(12)); }
 void ChangeGameTimeScaleRatio_0x1345d20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ChangeGameTimeScaleRatio(m, c, r); }
 void lift_d1::GetGameTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d40u); e.sf(0, nb::GetGameTimeScaleRatio()); }
@@ -2383,4 +2376,10 @@ void lift_d1::checkFadeParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e
 void checkFadeParam_0x134dbe8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::checkFadeParam(m, c, r); }
 void a6ad::fadeCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134dc10u); e.si(2, nb::fadeCheck()); }
 void fadeCheck_0x134dc10(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::fadeCheck(m, c, r); }
+void lift_d1::fadeChkStat(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134dc20u); e.si(2, nb::fadeChkStat(e.i(4))); }
+void fadeChkStat_0x134dc20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fadeChkStat(m, c, r); }
+void a6ad::scrSetFadeColorBlack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134df50u); e.si(2, nb::scrSetFadeColorBlack()); }
+void scrSetFadeColorBlack_0x134df50(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::scrSetFadeColorBlack(m, c, r); }
+void a6ad::scrSetFadeColorWhite(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134df68u); e.si(2, nb::scrSetFadeColorWhite()); }
+void scrSetFadeColorWhite_0x134df68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::scrSetFadeColorWhite(m, c, r); }
 #endif

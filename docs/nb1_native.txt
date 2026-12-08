@@ -552,10 +552,7 @@
 00131218 _read_r - _read_r_0x131218 | 19 | 0 | 1 | 2 | 0 | sp | 1
 00131a80 iInvalidDCache - iInvalidDCache_0x131a80 | 5 | 0 | 0 | 0 | 0 | sp | 1
 00131a98 __fixdfdi - ps2___fixdfdi_0x131a98 | 5 | 0 | 0 | 0 | 0 | sp | 3
-001acdf8 iosCdStStart lift_d1::iosCdStStart iosCdStStart_0x1acdf8 | 3 | 0 | 0 | 4 | 0 | - | 0
 001ace28 iosCdStStop lift_d1::iosCdStStop iosCdStStop_0x1ace28 | 0 | 0 | 0 | 0 | 0 | - | 0
-001acf40 iosCdStSkip lift_d1::iosCdStSkip iosCdStSkip_0x1acf40 | 1 | 0 | 0 | 2 | 0 | - | 0
-001acf60 iosCdStSectorAlignSkip lift_d1::iosCdStSectorAlignSkip iosCdStSectorAlignSkip_0x1acf60 | 7 | 0 | 0 | 2 | 0 | - | 0
 001acfb8 iosCdSetErrorCallback lift_d1::iosCdSetErrorCallback iosCdSetErrorCallback_0x1acfb8 | 2 | 0 | 0 | 2 | 0 | - | 0
 001acfd0 iosCdSetMode lift_d1::iosCdSetMode iosCdSetMode_0x1acfd0 | 9 | 0 | 0 | 0 | 2 | - | 0
 001ad0e0 iosCdInit lift_d1::iosCdInit iosCdInit_0x1ad0e0 | 12 | 0 | 0 | 7 | 0 | sp | 2
@@ -2295,8 +2292,8 @@
 0115bad8 sheetFsDecStageTexSegIndex lift_d1::sheetFsDecStageTexSegIndex sheetFsDecStageTexSegIndex_0x115bad8 | 4 | 0 | 0 | 1 | 2 | - | 0
 0115bb98 sheetFsSetStageTexSegTexSegDef lift_d1::sheetFsSetStageTexSegTexSegDef sheetFsSetStageTexSegTexSegDef_0x115bb98 | 2 | 0 | 0 | 1 | 1 | - | 0
 0115bbb0 sheetFsGetStageTexSegTexSegDef lift_d1::sheetFsGetStageTexSegTexSegDef sheetFsGetStageTexSegTexSegDef_0x115bbb0 | 1 | 0 | 0 | 1 | 1 | - | 0
-0115bbe8 sheetFsSkipRead lift_d1::sheetFsSkipRead sheetFsSkipRead_0x115bbe8 | 1 | 0 | 0 | 0 | 0 | - | 1
-0115bc00 sheetFsSectorAlignSkip lift_d1::sheetFsSectorAlignSkip sheetFsSectorAlignSkip_0x115bc00 | 1 | 0 | 0 | 0 | 0 | - | 1
+0115bbe8 sheetFsSkipRead lift_d1::sheetFsSkipRead sheetFsSkipRead_0x115bbe8 | 3 | 0 | 0 | 0 | 0 | - | 1
+0115bc00 sheetFsSectorAlignSkip lift_d1::sheetFsSectorAlignSkip sheetFsSectorAlignSkip_0x115bc00 | 3 | 0 | 0 | 0 | 0 | - | 1
 0115c1e0 sheetFsGetDirectFileSize lift_d1::sheetFsGetDirectFileSize sheetFsGetDirectFileSize_0x115c1e0 | 1 | 0 | 0 | 1 | 1 | - | 0
 0115c298 sheetFsSetSpecialFs lift_d1::sheetFsSetSpecialFs sheetFsSetSpecialFs_0x115c298 | 2 | 0 | 0 | 1 | 0 | - | 1
 0115c2c0 manager_sub_0115C2C0 lift_d1::manager_sub_0115C2C0 manager_sub_0115C2C0_0x115c2c0 | 49 | 5 | 7 | 1 | 6 | - | 1
