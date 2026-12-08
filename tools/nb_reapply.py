@@ -213,6 +213,9 @@ def main():
                 body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
                 if any(m.group(1) not in gen_ns for m in re.finditer(r'(?<![\w:])([a-z_]\w*)::', body)):
                     slots.add(int(h.group(2), 16))
+        # round NB4: docs/nb4_keepout.txt, functions a round found wrong as natives (each line: address, name, evidence)
+        if os.path.exists(T + '/docs/nb4_keepout.txt'):
+            slots |= {int(l.split()[0], 16) for l in open(T + '/docs/nb4_keepout.txt') if l.strip() and l[0] != '#'}
         extra = sorted(x for x in slots if x in starts and x not in known)
         with open(T + '/docs/nb1_hostslots.txt', 'w') as f:
             f.write("# nb1_hostslots.txt (tools/nb_reapply.py): slots this tree's text gives to hand-written code and docs/n5_hosts.txt does not know. Not converted, not called.\n")
