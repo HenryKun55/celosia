@@ -2,7 +2,9 @@
 #include "GLFW/glfw3.h"
 #endif
 #include "runtime/ps2_diag.h"
+#if !defined(__vita__)
 #include "runtime/gs/gs_hw_backend.h"
+#endif
 #include <set>
 #include <map>
 #include "runtime/ps2_stats.h"
@@ -464,6 +466,7 @@ static void waitDirectFrame(uint64_t fence)
 #endif
 }
 
+#if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)) // (the Vita has no GS display, round HX1)
 static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint32_t &outHeight)
 {
 
@@ -618,6 +621,7 @@ static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint
     outHeight = height;
     s_hasUploadedFrame = true;
 }
+#endif
 
 PS2Runtime::PS2Runtime()
 {
@@ -864,7 +868,11 @@ bool PS2Runtime::syncCoreSubsystems()
 {
     uint8_t *const rdram = m_memory.getRDRAM();
     uint8_t *const gsVram = m_memory.getGSVRAM();
+#if defined(__vita__)
+    if (!rdram) // (round HX1: no GS local memory on the Vita)
+#else
     if (!rdram || !gsVram)
+#endif
     {
         return false;
     }
@@ -874,11 +882,15 @@ bool PS2Runtime::syncCoreSubsystems()
         return true;
     }
 
-    m_gs.init(gsVram, static_cast<uint32_t>(PS2_GS_VRAM_SIZE), &m_memory.gs());
+    m_gs.init(gsVram, gsVram ? static_cast<uint32_t>(PS2_GS_VRAM_SIZE) : 0u, &m_memory.gs());
     m_gifArbiter.setProcessPacketFn([this](const uint8_t *data, uint32_t size)
                                     { m_gs.processGIFPacket(data, size); });
     // PS2X_GIF_THREAD=0: process GIF packets on the VU1 worker itself.
+#if defined(__vita__)
+    constexpr bool gifThread = false; // round HX1: no GS on the Vita, no GIF thread in front of it
+#else
     static const bool gifThread = !std::getenv("PS2X_GIF_THREAD") || std::atoi(std::getenv("PS2X_GIF_THREAD")) != 0;
+#endif
     if (gifThread && m_memory.mtvuEnabled())
         m_gs.enableGifWorker([this]
                              { m_memory.mtvuWorkAdded(); },
@@ -1145,8 +1157,7 @@ bool PS2Runtime::initialize(const char *title)
 #endif
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
         // vitaGL is one GL for every thread (the shim's lock takes turns):
-        // nothing to make current, the GPU GS renderer can start.
-        GSHwBackend::setContextProvider([] {});
+        // nothing to make current. (Round HX1: no GS renderer on the Vita.)
         native_renderer::setGlContext([] {});
 #endif
         ps2_stats::bootMark("window and renderers up");
@@ -3251,27 +3262,13 @@ void PS2Runtime::run()
 #endif
     };
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-    // The GS thread puts its frames on screen as soon as they are ready (one
-    // GL for every thread: drawing here would hold it through every vsync).
-    static std::atomic<double> lastGsPresent{-1.0};
-    // Round LD2: only the native renderer's pictures are shown (SOTC_NATIVE=1): the PS2's display is never read, and the
-    // main thread draws the window once (black, at the start) and then leaves the GL lock to the render thread.
-    static const bool nativeOnly = std::getenv("SOTC_NATIVE") && std::atoi(std::getenv("SOTC_NATIVE")) == 1;
-    GSHwBackend::setPresentHook([&](uint32_t texture, uint32_t width, uint32_t height)
-                                {
-                                    if (nativeOnly || native_renderer::shown())
-                                        return; // the native renderer's picture is the one on screen
-                                    lastGsPresent.store(GetTime(), std::memory_order_relaxed);
-                                    drawHostFrame(Texture2D{texture | 0x80000000u, static_cast<int>(width), static_cast<int>(height), 1,
-                                                            PIXELFORMAT_UNCOMPRESSED_R8G8B8A8},
-                                                  width, height); });
-    // The native renderer's pictures go on screen the same way, from its
-    // render thread (the FPS overlay and the player menu drawn with them).
+    // The render thread puts the native renderer's pictures on screen as soon as they are ready (one GL for every thread:
+    // drawing here would hold it through every vsync). Round HX1: the Vita has no GS picture any more.
+    // From its render thread (the FPS overlay and the player menu drawn with them).
     native_renderer::setPresentHook([&](uint32_t texture, uint32_t width, uint32_t height)
                                     {
                                         if (!native_renderer::shown())
                                             return;
-                                        lastGsPresent.store(GetTime(), std::memory_order_relaxed);
                                         hostFrameFlipY = true; // a GL render target: y-up
                                         drawHostFrame(Texture2D{texture | 0x80000000u, static_cast<int>(width), static_cast<int>(height), 1,
                                                                 PIXELFORMAT_UNCOMPRESSED_R8G8B8A8},
@@ -3460,14 +3457,8 @@ void PS2Runtime::run()
         });
         uint32_t presentWidth = FB_WIDTH;
         uint32_t presentHeight = DEFAULT_DISPLAY_HEIGHT;
-#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-        // The Vita shows the native picture from the render thread (its
-        // present hook): the GS's display read out of local memory and
-        // uploaded here every refresh went nowhere (round 19: ~12% of the
-        // CPU during the boot, the GS thread and this one).
-        if (!nativeOnly && !native_renderer::shown())
-            UploadFrame(frameTex, this, presentWidth, presentHeight);
-#else
+#if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
+        // (The Vita shows the native picture from the render thread, its present hook; it has no GS display to upload.)
         UploadFrame(frameTex, this, presentWidth, presentHeight);
 #endif
 #if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
@@ -3751,7 +3742,8 @@ void PS2Runtime::run()
             {
                 if (FILE *dump = std::fopen(vramPath, "wb"))
                 {
-                    std::fwrite(m_memory.getGSVRAM(), 1, PS2_GS_VRAM_SIZE, dump);
+                    if (m_memory.getGSVRAM())
+                        std::fwrite(m_memory.getGSVRAM(), 1, PS2_GS_VRAM_SIZE, dump);
                     std::fclose(dump);
                 }
             }
@@ -3949,12 +3941,10 @@ void PS2Runtime::run()
         }
 
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-        // Draw here only before the GS thread's first frame, or when it has
-        // stopped presenting: a slow game frame must not bring the host back
-        // (it holds the one GL through every vsync and starves the GS).
-        const double gsPresent = lastGsPresent.load(std::memory_order_relaxed);
+        // Draw here once (black, at the start): then the render thread has the GL lock to itself (round LD2; round HX1:
+        // the Vita has no GS picture).
         static bool drawnOnce = false;
-        if (nativeOnly ? !drawnOnce : gsPresent < 0.0 || GetTime() - gsPresent > 3.0)
+        if (!drawnOnce)
         {
             drawnOnce = true;
             ps2_hang::mark(ps2_hang::kMain, "draws the window itself (no picture for 3 s): waits for the GL lock / the swap");
@@ -3980,8 +3970,7 @@ void PS2Runtime::run()
     }
 
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-    GSHwBackend::setPresentHook(nullptr); // drawHostFrame goes out of scope
-    native_renderer::setPresentHook(nullptr);
+    native_renderer::setPresentHook(nullptr); // drawHostFrame goes out of scope
 #endif
     requestStop();
     if (gameThread.joinable())

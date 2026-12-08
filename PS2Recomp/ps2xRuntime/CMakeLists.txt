@@ -446,9 +446,6 @@ add_library(ps2_runtime STATIC
     src/lib/ps2_audio_vag.cpp
     src/lib/gs/ps2_gs_memory.cpp
     src/lib/gs/gs_frontend.cpp
-    src/lib/gs/gs_cpu_backend.cpp
-    src/lib/gs/gs_async_backend.cpp
-    src/lib/gs/gs_hw_backend.cpp
     src/lib/ps2_iop_host.cpp
     src/lib/ps2_memory.cpp
     src/lib/ps2_pad.cpp
@@ -464,6 +461,12 @@ add_library(ps2_runtime STATIC
     src/lib/vu/ps2_vu1_rec.cpp
     src/lib/games_database.cpp
 )
+
+# The GS rasterizers (CPU, OpenGL, the raster thread in front of them): the Mac only. Round HX1: the Vita draws with the
+# native renderer alone and has no GS picture.
+if(NOT PS2X_IS_VITA)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp)
+endif()
 
 # Round UP1: the only file that knows the port's version (PS2X_PORT_VERSION; a dev build adds the git hash).
 target_sources(ps2_runtime PRIVATE src/lib/port_version.cpp)
@@ -485,7 +488,7 @@ target_sources(ps2_runtime PRIVATE src/lib/native/native_renderer.cpp src/lib/na
 target_link_libraries(ps2_runtime PUBLIC z)
 
 # GPU GS rasterizer (Metal) on macOS, the default there (PS2X_GS_GPU=0 = CPU).
-if(NOT APPLE)
+if(NOT APPLE AND NOT PS2X_IS_VITA)
     target_sources(ps2_runtime PRIVATE src/lib/gs/gs_metal_raster_stub.cpp)
 endif()
 if(APPLE)

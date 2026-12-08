@@ -11,7 +11,9 @@
 #include "runtime/ps2_fast_paths.h"
 #include "runtime/ps2_address.h"
 #include "runtime/gs/gs_frontend.h"
+#if !defined(__vita__)
 #include "runtime/gs/gs_async_backend.h"
+#endif
 #include "ps2_log.h"
 #include <atomic>
 #include <map>
@@ -328,7 +330,9 @@ void PS2Memory::mtvuWorkerLoop()
     // VU1 float math rounds toward zero, like the game thread's.
     ps2SetEeFloatingPointMode();
     // GS draws from VIF1/GIF reach the GS worker in bulk, once per job.
+#if !defined(__vita__)
     GSAsyncBackend::SetThreadStaging(true);
+#endif
     std::unique_lock<std::mutex> lock(m_mtvuMutex);
     for (;;)
     {
@@ -354,7 +358,9 @@ void PS2Memory::mtvuWorkerLoop()
             processVIF1Data(job.data.data(), static_cast<uint32_t>(job.data.size()));
         if (m_gifArbiter)
             m_gifArbiter->drain();
+#if !defined(__vita__)
         GSAsyncBackend::PublishThreadStaged();
+#endif
         ps2_stats::tlVu1DoneUs.store(ps2_stats::nowUs(), std::memory_order_relaxed);
         ps2_stats::tlDoneVu1IdleUs.store(ps2_load::waitUs[ps2_load::kVu1].load(std::memory_order_relaxed), std::memory_order_relaxed);
         if (m_mtvuJobEndHook)
@@ -622,9 +628,11 @@ bool PS2Memory::initialize(size_t ramSize)
         gs_regs.dispfb2 = gs_regs.dispfb1;
         gs_regs.display2 = gs_regs.display1;
 
-        // Allocate GS VRAM (4MB), page aligned so a GPU rasterizer can share it.
+#if !defined(__vita__)
+        // Allocate GS VRAM (4MB), page aligned so a GPU rasterizer can share it. (Round HX1: none on the Vita: no GS.)
         m_gsVRAM = static_cast<uint8_t *>(::operator new[](PS2_GS_VRAM_SIZE, kGsVramAlignment));
         std::memset(m_gsVRAM, 0, PS2_GS_VRAM_SIZE);
+#endif
 
         m_vu0Code = new uint8_t[PS2_VU0_CODE_SIZE];
         m_vu0Data = new uint8_t[PS2_VU0_DATA_SIZE];
@@ -1846,7 +1854,13 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                 return true;
             }
 
-            if ((channelBase == 0x1000A000u || channelBase == 0x10009000u || channelBase == 0x10008000u) && (m_gsVRAM || channelBase == 0x10008000u))
+#if defined(__vita__)
+            constexpr bool kNoGsLocalMemory = true; // round HX1: the Vita has no GS local memory; the paths are read for their events
+#else
+            constexpr bool kNoGsLocalMemory = false;
+#endif
+            if ((channelBase == 0x1000A000u || channelBase == 0x10009000u || channelBase == 0x10008000u) &&
+                (kNoGsLocalMemory || m_gsVRAM || channelBase == 0x10008000u))
             {
                 auto enqueueTransfer = [&](uint32_t srcAddr, uint32_t qwCount)
                 {
