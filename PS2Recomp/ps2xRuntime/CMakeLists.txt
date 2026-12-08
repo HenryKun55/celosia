@@ -468,6 +468,12 @@ if(NOT PS2X_IS_VITA)
     target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp)
 endif()
 
+# Round HX1's check build (debug, never a release): the old VIF1 chain walk runs beside the native kick and the two are compared.
+option(PS2X_HX1_DMA_CHECK "Check build: the VIF1 chain walk beside the native kick, compared ([hx1chk])" OFF)
+if(PS2X_HX1_DMA_CHECK)
+    target_compile_definitions(ps2_runtime PRIVATE PS2X_HX1_DMA_CHECK=1)
+endif()
+
 # Round UP1: the only file that knows the port's version (PS2X_PORT_VERSION; a dev build adds the git hash).
 target_sources(ps2_runtime PRIVATE src/lib/port_version.cpp)
 set(PS2X_PORT_DEV_NOW "${PS2X_PORT_DEV}")
