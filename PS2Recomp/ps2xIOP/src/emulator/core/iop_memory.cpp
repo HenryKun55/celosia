@@ -391,6 +391,7 @@ namespace ps2x::iop::detail
         return *block;
     }
 
+#if !defined(__vita__) // (round HX1: the IOP processor's reads; none on the Vita)
     std::string IopMemory::readString(uint32_t address, size_t limit) const
     {
         std::string result;
@@ -404,4 +405,5 @@ namespace ps2x::iop::detail
         }
         return result;
     }
+#endif
 }
