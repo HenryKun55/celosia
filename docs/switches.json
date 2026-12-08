@@ -19209,6 +19209,22 @@
   ],
   "compiled_out_by_release_build": true
  },
+ "SOTC_AS1_HOLD": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/platform/vita/update/boot_splash.cpp"
+  ],
+  "round": "AS1",
+  "evidence": "=<ms>: the boot splash's clock stands at 0 that long, so that a recording holds its first frame (compared with the system's pic0: 0 pixels differ in Vita3K). Compiled out of a release build (SOTC_RELEASE).",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_as1.md",
+   "docs/release_config.md"
+  ],
+  "compiled_out_by_release_build": true
+ },
  "SOTC_GL_PX98_MIN": {
   "class": "D",
   "default_now": "unset (off)",
