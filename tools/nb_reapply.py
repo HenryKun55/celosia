@@ -196,6 +196,17 @@ def main():
                 for m in re.finditer(r'^\s*[A-Z][A-Z0-9_]*\((\w+),', t, re.M):
                     if m.group(1) in lifted and not re.match(r'\s*SOTC_DECOMP_LIFT_', t[m.start():m.start() + 40]):
                         slots.add(lifted[m.group(1)])
+        # round NB4: a z2 native a later round rewrote by hand to call host code (LD1: iosCdStStart / Skip / SectorAlignSkip call disc::):
+        # nb_decomp.py converts the MIPS and nb_apply.py deletes the z2 text, so converting it would bring the old body back (build n2:
+        # the stream's seeks never reached the disc reader, GAMECORE's modules were read from the wrong place, the boot hung)
+        gen_ns = set('a4v a4 a4m a4n arena z2 z2c z2f pf g std lib typed'.split())
+        for p in sorted(glob.glob(T + '/game/overrides/z2_*.inc')):
+            t = open(p, errors='replace').read()
+            heads = list(re.finditer(r'^// (\w+) \(0x([0-9a-f]+)\): ', t, re.M))
+            for i, h in enumerate(heads):
+                body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
+                if any(m.group(1) not in gen_ns for m in re.finditer(r'(?<![\w:])([a-z_]\w*)::', body)):
+                    slots.add(int(h.group(2), 16))
         extra = sorted(x for x in slots if x in starts and x not in known)
         with open(T + '/docs/nb1_hostslots.txt', 'w') as f:
             f.write("# nb1_hostslots.txt (tools/nb_reapply.py): slots this tree's text gives to hand-written code and docs/n5_hosts.txt does not know. Not converted, not called.\n")
