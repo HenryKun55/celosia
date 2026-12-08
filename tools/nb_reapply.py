@@ -188,6 +188,12 @@ def main():
                 for d in re.finditer(r'\bconstexpr uint32_t ([^;]*);', t):  # (a hook's address constant; NB4: every one of a "kA = .., kB = .." line)
                     for m in re.finditer(r'\bk\w+ = (0x[0-9A-Fa-f]{6,8})u', d.group(1)):
                         slots.add(int(m.group(1), 16))
+                # round NB4: an address in a table of hand code (`kFns[] = {{0x..u, ..}}`: sotc_overrides.cpp's draw hooks, s4_disp.cpp's passes,
+                # sotc_worker.cpp, decomp_char104.cpp, the profiler's brackets): installed as a wrapper around the slot, which a native's
+                # direct call skips (build n3: the opening's mask drawn unlit)
+                for d in re.finditer(r'\[\s*\w*\s*\]\s*=\s*\{(.*?)\};', re.sub(r'//[^\n]*', '', t), re.S):
+                    for m in re.finditer(r'\b0x0*([0-9A-Fa-f]{6,8})u?\b', d.group(1)):
+                        slots.add(int(m.group(1), 16))
                 # round NB4: a hand-written body under a lifted function's name (round LD1's disc.cpp iosCdStRead, stage_manager.cpp, a
                 # macro that writes one), which its lift registration puts in the slot: a native calling the old body directly skips it
                 for m in re.finditer(r'\b(\w+)\s*\(\s*uint8_t\s*\*\s*\w*\s*,\s*R5900Context\s*\*\s*\w*\s*,\s*PS2Runtime\s*\*\s*\w*\s*\)\s*(?://[^\n]*\s*)?\{', t):
