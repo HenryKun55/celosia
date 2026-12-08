@@ -36,6 +36,7 @@
 
 #include "runtime/host_co.h"
 #include "runtime/ps2_diag.h"
+#include <mutex>
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_thread_load.h"
 
@@ -1041,6 +1042,38 @@ namespace ps2_hang
 }
 
 // ---- --wrap ----------------------------------------------------------------------------------------------------------------
+// Round CR1 (docs/decomp_cr1.md): the console's SceGxm makes 48 render targets at most; the 49th fails with
+// SCE_GXM_ERROR_OUT_OF_RENDER_TARGETS, vitaGL goes on without one and the thread stops in SceGxm (cr1a's second start). A GXM
+// render target is the tiling of a size (width, height, scenes a frame, multisampling); the colour and depth surfaces come
+// with each scene. So when the driver has none left, a framebuffer of a size that has one gets that one (counted), and the
+// driver's is destroyed with its last user. Only then: below the limit every framebuffer keeps its own, as before.
+namespace rtshare
+{
+    struct Entry
+    {
+        SceGxmRenderTarget *rt = nullptr;
+        uint32_t width = 0, height = 0, scenes = 0, msaa = 0;
+        int users = 0;
+    };
+    constexpr int kEntries = 128;
+    Entry g_entries[kEntries];
+    std::mutex g_lock; // (vitaGL makes them under the GL lock; its garbage collector thread destroys them)
+    uint32_t g_shared = 0;
+    // Debugging (Vita3K has no limit): SOTC_CR1_RT_LIMIT=<n> refuses a new one past n alive, as the console does past 48.
+    int limit()
+    {
+        static const int n = ps2_diag::env("SOTC_CR1_RT_LIMIT") ? std::atoi(ps2_diag::env("SOTC_CR1_RT_LIMIT")) : 0;
+        return n;
+    }
+    int alive()
+    {
+        int n = 0;
+        for (const Entry &e : g_entries)
+            n += e.rt != nullptr;
+        return n;
+    }
+}
+
 extern "C"
 {
     SceUID __wrap_sceIoOpen(const char *file, int flags, SceMode mode)
@@ -1138,23 +1171,50 @@ extern "C"
     int __wrap_sceGxmCreateRenderTarget(const SceGxmRenderTargetParams *params, SceGxmRenderTarget **renderTarget)
     {
         InCall c("sceGxmCreateRenderTarget", params ? params->width : 0u, params ? params->height : 0u);
-        const int r = __real_sceGxmCreateRenderTarget(params, renderTarget);
-        if (__builtin_expect(r < 0, 0)) // round CR1: 0x805b0027 = out of render targets (48 at most on the console); vitaGL goes on without one
+        std::lock_guard<std::mutex> guard(rtshare::g_lock);
+        constexpr int kOutOfTargets = static_cast<int>(0x805B0027); // SCE_GXM_ERROR_OUT_OF_RENDER_TARGETS
+        int r = rtshare::limit() > 0 && rtshare::alive() >= rtshare::limit() ? kOutOfTargets : __real_sceGxmCreateRenderTarget(params, renderTarget);
+        if (r == 0 && params)
         {
-            static int told = 0;
-            if (told++ < 8)
-            {
-                extern uint32_t vgl_celo_rt_count;
-                std::fprintf(stderr, "[cr1] sceGxmCreateRenderTarget %ux%u failed: %08x (%u render targets alive)\n", params ? params->width : 0u,
-                             params ? params->height : 0u, static_cast<unsigned>(r), static_cast<unsigned>(vgl_celo_rt_count));
-            }
+            for (rtshare::Entry &e : rtshare::g_entries)
+                if (!e.rt)
+                {
+                    e = {*renderTarget, params->width, params->height, params->scenesPerFrame, static_cast<uint32_t>(params->multisampleMode), 1};
+                    break;
+                }
+            return r;
         }
+        if (r == kOutOfTargets && params && renderTarget) // round CR1 (rtshare above)
+            for (rtshare::Entry &e : rtshare::g_entries)
+                if (e.rt && e.width == params->width && e.height == params->height && e.scenes == params->scenesPerFrame &&
+                    e.msaa == static_cast<uint32_t>(params->multisampleMode))
+                {
+                    ++e.users;
+                    *renderTarget = e.rt;
+                    if (rtshare::g_shared++ < 16)
+                        std::fprintf(stderr, "[cr1] out of GXM render targets (%d alive): a %ux%u framebuffer shares one (%d users)\n", rtshare::alive(),
+                                     params->width, params->height, e.users);
+                    return 0;
+                }
+        static int told = 0;
+        if (told++ < 8)
+            std::fprintf(stderr, "[cr1] sceGxmCreateRenderTarget %ux%u failed: %08x (%d render targets alive, none of that size to share)\n",
+                         params ? params->width : 0u, params ? params->height : 0u, static_cast<unsigned>(r), rtshare::alive());
         return r;
     }
     int __real_sceGxmDestroyRenderTarget(SceGxmRenderTarget *renderTarget);
     int __wrap_sceGxmDestroyRenderTarget(SceGxmRenderTarget *renderTarget)
     {
         InCall c("sceGxmDestroyRenderTarget", 0u, 0u);
+        std::lock_guard<std::mutex> guard(rtshare::g_lock);
+        for (rtshare::Entry &e : rtshare::g_entries)
+            if (e.rt && e.rt == renderTarget)
+            {
+                if (--e.users > 0)
+                    return 0; // (round CR1: another framebuffer still uses it)
+                e = rtshare::Entry{};
+                break;
+            }
         return __real_sceGxmDestroyRenderTarget(renderTarget);
     }
     int __real_sceGxmEndScene(SceGxmContext *context, const SceGxmNotification *vertex, const SceGxmNotification *fragment);
