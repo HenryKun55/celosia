@@ -21,6 +21,9 @@
 
 #if defined(__vita__)
 #include "../../platform/vita/update/vita_update.h" // round UP1
+#if defined(PS2X_VITA_SDL2_SHIM)
+#include "../../platform/vita/update/boot_splash.h" // round AS1: the update notes hold the controls
+#endif
 // Round A3 (ps2_vita_runtime.cpp): the CPU at 500 MHz through the K2 module.
 extern "C" int ps2x_cpu500_set(int on);
 extern "C" int ps2x_cpu500_state();
@@ -821,7 +824,14 @@ void notice(const char *text, double seconds)
 bool isOpen() { return g_open; }
 bool quitRequested() { return g_quit; }
 bool installRequested() { return g_install; }
-bool inputBlocked() { return g_open || g_holdBlock; }
+bool inputBlocked()
+{
+#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
+    if (boot_splash::blocksInput())
+        return true;
+#endif
+    return g_open || g_holdBlock;
+}
 
 namespace
 {

@@ -1,0 +1,9 @@
+# What's new in this version: shown once, on the first start of a new version (platform/vita/update/boot_splash.cpp, round
+# AS1). UTF-8; one paragraph a line (wrapped on screen); [en] and [pt] sections; lines starting with # are skipped.
+# Rewrite it for every release (PS2X_PORT_VERSION in CMakeLists.txt).
+[en]
+An animated opening: the poster and the logo fade in, then out.
+These notes now have a screen of their own, shown only when there is something new.
+[pt]
+Abertura animada: o pôster e o logo aparecem e somem suavemente.
+Estas notas agora têm uma tela própria, mostrada só quando há novidade.

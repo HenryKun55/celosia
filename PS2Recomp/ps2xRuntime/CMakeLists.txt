@@ -887,11 +887,22 @@ if(PS2X_IS_VITA)
             FILE "${PS2X_UP1}/sce_sys/livearea/contents/template.xml" sce_sys/livearea/contents/template.xml
             FILE "${PS2X_UP1}/fonts/boot.font" font/boot.font
             FILE "${PS2X_UP1}/fonts/OFL.txt" font/Oswald-OFL.txt
+            FILE "${PS2X_UP1}/notes/whatsnew.txt" notes/whatsnew.txt # round AS1: the notes screen's "what's new"
             FILE "${PS2X_UP1}/updater/cacert.pem" cacert.pem
             FILE "${CMAKE_CURRENT_BINARY_DIR}/updater.bin" updater.bin)
         foreach(PS2X_UP1_PIC IN ITEMS icon0.png pic0.png livearea/contents/bg.png livearea/contents/startup.png)
             list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_UP1_ART}/${PS2X_UP1_PIC}" "sce_sys/${PS2X_UP1_PIC}")
         endforeach()
+        # Round AS1 (docs/decomp_as1.md): the animated boot splash's pictures (tools/make_vita_splash.py, git-ignored as
+        # the rest of art_local); without them the still pic0.png fades in and out.
+        if(EXISTS "${PS2X_UP1}/art_local/splash/bg.png" AND EXISTS "${PS2X_UP1}/art_local/splash/logo.png")
+            message(STATUS "VPK: animated boot splash from ${PS2X_UP1}/art_local/splash")
+            list(APPEND PS2X_VITA_VPK_FILES
+                FILE "${PS2X_UP1}/art_local/splash/bg.png" splash/bg.png
+                FILE "${PS2X_UP1}/art_local/splash/logo.png" splash/logo.png)
+        else()
+            message(STATUS "VPK: no art_local/splash: the boot splash is the still pic0.png, faded in and out")
+        endif()
         add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/updater.bin"
             COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-gcc" -O2 -Wall -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb -Wl,-q
                     "${PS2X_UP1}/updater/updater.c" "${PS2X_UP1}/updater/debugScreen.c" -o updater.elf -lpng -lz -lm

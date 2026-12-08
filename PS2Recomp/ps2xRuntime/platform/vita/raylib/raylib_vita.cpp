@@ -1073,7 +1073,7 @@ void InitWindow(int, int, const char *)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     sceCtrlSetSamplingModeExt(SCE_CTRL_MODE_ANALOG_WIDE);
     sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK, SCE_TOUCH_SAMPLING_STATE_START);
-    boot_splash::showFirst(); // round UP1 (only if it is ready)
+    // (Round AS1: the splash's first picture is the system's pic0.png, on screen until the main thread's loop draws.)
     bootMark("window: splash");
     g_startCounter = SDL_GetPerformanceCounter();
 }

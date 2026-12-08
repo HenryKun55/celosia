@@ -3192,14 +3192,10 @@ void PS2Runtime::run()
                 dstHeight};
             DrawTexturePro(shown, srcRect, dstRect, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-            // Round UP1: the boot splash in place of the black pictures before the game draws anything.
+            // Round UP1: the boot splash in place of the black pictures before the game draws anything. Round AS1: over the
+            // game's first pictures too, until its fade-out (and the update notes, when there are some) are over.
             if (boot_splash::active())
-            {
-                if (native_renderer::g_lastFrameDraws.load(std::memory_order_relaxed) >= kSplashDraws)
-                    boot_splash::end();
-                else
-                    boot_splash::draw(GetScreenWidth(), GetScreenHeight());
-            }
+                boot_splash::draw(GetScreenWidth(), GetScreenHeight(), native_renderer::g_lastFrameDraws.load(std::memory_order_relaxed) >= kSplashDraws);
 #endif
             if (GetTime() < g_pictureLabelUntil) // F9 just flipped the picture: say which one shows
             {
@@ -3943,7 +3939,9 @@ void PS2Runtime::run()
         // (it holds the one GL through every vsync and starves the GS).
         const double gsPresent = lastGsPresent.load(std::memory_order_relaxed);
         static bool drawnOnce = false;
-        if (nativeOnly ? !drawnOnce : gsPresent < 0.0 || GetTime() - gsPresent > 3.0)
+        // (Round AS1: not while the boot splash is up: it draws its own frames, and a black one here would show between the
+        // system's picture and the splash's first.)
+        if (nativeOnly ? !drawnOnce && !boot_splash::active() : gsPresent < 0.0 || GetTime() - gsPresent > 3.0)
         {
             drawnOnce = true;
             ps2_hang::mark(ps2_hang::kMain, "draws the window itself (no picture for 3 s): waits for the GL lock / the swap");
@@ -3951,6 +3949,11 @@ void PS2Runtime::run()
         }
         else
         {
+            if (boot_splash::frameDue()) // round AS1: the animated boot splash, a picture every other refresh while the boot goes on
+            {
+                ps2_hang::mark(ps2_hang::kMain, "draws the boot splash: waits for the GL lock / the swap");
+                boot_splash::present();
+            }
             ps2_hang::mark(ps2_hang::kMain, "its loop (a look every 4 ms)");
             PollInputEvents();
             std::this_thread::sleep_for(std::chrono::milliseconds(4));
