@@ -1,0 +1,627 @@
+#!/usr/bin/env python3
+"""nb_unittest.py: round NB1's host test (docs/decomp_nb1.md section "Checks"): every native of tools/nb_decomp.py against the recompiler's
+body of the same MIPS, on the Mac.
+
+Each call runs twice from the same memory and registers: once the generated body (its callees the generated bodies), once the native
+(its callees: the natives; a callee outside the set, nb_bound.h, is the generated body on both sides; a runtime stub is the same
+stand-in on both sides). Compared: the result, and the whole 32 MB except the dead stack below the entry sp. Integers and
+pointers must be equal; a float word may differ by the tolerance (plain C float against the PS2's rules): the largest relative
+difference is reported per run. The thread runs round toward zero with denormals flushed, as the game's threads do.
+
+Inputs: the calls recorded in the running game (--rec DIR: nb1rec.bin, nb1ram<N>.bin, written by a debug build: registers at
+the entry, RAM at that moment of the run), a native without a record gets synthetic arguments on the same RAM. Every function
+runs in a child process with a time limit.
+"""
+import argparse
+import os
+import pickle
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(TOOLS)
+sys.path.insert(0, TOOLS)
+import nb_abi as A  # noqa: E402
+import nb_ssa as S  # noqa: E402
+from grand_total import main_repo  # noqa: E402
+
+MAIN = main_repo()
+RUN = MAIN + '/build/agent-scratch/x1/runner'
+FLAGS = ['-std=c++20', '-DUSE_SSE2NEON', '-DNB_UNITTEST', '-Wno-everything', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-I' + MAIN + '/build/cmake/_deps/sse2neon-src', '-I' + REPO + '/game/overrides',
+         '-I' + REPO + '/PS2Recomp/ps2xRuntime/include', '-I' + REPO + '/PS2Recomp/ps2xRuntime/include/runtime', '-I' + REPO + '/PS2Recomp/ps2xIOP/include', '-I' + RUN]
+
+PRE = r'''
+#include <stdexcept>
+#include "ps2_runtime_macros.h"
+#include "ps2_runtime.h"
+#include <ps2_recompiled_functions.h>
+bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret);
+#undef PS2_CALL_GUEST
+#undef PS2_CALL_GUEST_KNOWN
+#undef PS2_CALL_GUEST_DIRECT
+#undef PS2_CALL_GUEST_NOCHK
+#undef PS2_CALL_GUEST_DIRECT_NOCHK
+#undef PS2_TAIL_GUEST_KNOWN
+#undef PS2_TAIL_GUEST_DIRECT
+#undef PS2_JUMP_GUEST
+#undef PS2_CHECKPOINT_DUE_AT
+#define PS2_CALL_GUEST(target, ret, src, kind, name) utCall(nullptr, target, rdram, ctx, runtime, ret)
+#define PS2_CALL_GUEST_KNOWN(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)
+#define PS2_CALL_GUEST_NOCHK(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)
+#define PS2_CALL_GUEST_DIRECT(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)
+#define PS2_CALL_GUEST_DIRECT_NOCHK(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)
+#define PS2_TAIL_GUEST_KNOWN(target, fn) (ctx->pc = (target), (void)fn(rdram, ctx, runtime))
+#define PS2_JUMP_GUEST(target) (void)utCall(nullptr, target, rdram, ctx, runtime, 0)
+#define PS2_CHECKPOINT_DUE_AT(pc) false
+extern uint64_t g_unaligned;
+uint8_t *utWhere(uint8_t *rdram, uint32_t a, uint32_t n);
+template <class T> static inline T utRead(uint8_t *rdram, uint32_t a) { if (a & (sizeof(T) - 1u)) ++g_unaligned; if (sizeof(T) == 16) a &= ~15u; T v; std::memcpy(&v, utWhere(rdram, a, sizeof v), sizeof v); return v; }
+template <class T> static inline void utWrite(uint8_t *rdram, uint32_t a, T v) { if (a & (sizeof(T) - 1u)) ++g_unaligned; if (sizeof(T) == 16) a &= ~15u; std::memcpy(utWhere(rdram, a, sizeof v), &v, sizeof v); }
+#undef PS2_GUEST_READ
+#undef PS2_GUEST_WRITE
+#undef PS2_GUEST_READ_B
+#undef PS2_GUEST_WRITE_B
+#undef READ128
+#undef WRITE128
+#define PS2_GUEST_READ(T, slow, addr) utRead<T>(rdram, (uint32_t)(addr))
+#define PS2_GUEST_WRITE(T, slow, name, addr, val) utWrite<T>(rdram, (uint32_t)(addr), (T)(val))
+#define PS2_GUEST_READ_B(T, slow, base, off) utRead<T>(rdram, (uint32_t)(base) + (uint32_t)(int32_t)(off))
+#define PS2_GUEST_WRITE_B(T, slow, name, base, off, val) utWrite<T>(rdram, (uint32_t)(base) + (uint32_t)(int32_t)(off), (T)(val))
+#define READ128(addr) utRead<__m128i>(rdram, (uint32_t)(addr))
+#define WRITE128(addr, val) utWrite<__m128i>(rdram, (uint32_t)(addr), (val))
+'''
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--nb', required=True, help='the pickle of nb_decomp.py --write')
+    ap.add_argument('--cache', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--rec', action='append', default=[])
+    ap.add_argument('--only', default='')
+    ap.add_argument('--iters', type=int, default=12, help='synthetic calls of a function without a record')
+    ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--secs', type=int, default=20)
+    ap.add_argument('--build-only', action='store_true')
+    a = ap.parse_args()
+    inc = os.path.join(a.out, 'inc')
+    os.makedirs(inc, exist_ok=True)
+    for n in ('ps2_stubs.h', 'ps2_syscalls.h', 'ps2_recompiled_stubs.h'):
+        open(os.path.join(inc, n), 'w').write('#pragma once\n')
+    FLAGS.insert(0, '-I' + inc)
+    P = A.load(a.cache)
+    nb = pickle.load(open(a.nb, 'rb'))
+    bnd = pickle.load(open(a.nb + '.b', 'rb'))
+    z2, host = bnd[:2]
+    slots = bnd[2] if len(bnd) > 2 else []  # round NB3: the calls through slots
+    gen = {}
+    for n in os.listdir(RUN):
+        m = re.match(r'(\w+_0x([0-9a-f]+))\.cpp$', n)
+        if m and (not n.startswith('entry_') or int(m.group(2), 16) not in gen):
+            gen[int(m.group(2), 16)] = n[:-4]
+    # the closure of generated bodies: the functions their text names
+    need, stubs, work = set(), set(), list(nb) + [x[0] for x in z2 + host + slots]
+    while work:
+        x = work.pop()
+        if x in need or x in stubs or x not in gen:
+            continue
+        txt = open(os.path.join(RUN, gen[x] + '.cpp')).read()
+        if '// Address: 0x' not in txt or P.names.get(x) in S.SOFT:
+            stubs.add(x)
+            continue
+        need.add(x)
+        work.extend(int(m, 16) for m in set(re.findall(r'\b[A-Za-z_]\w*_0x([0-9a-f]+)\b', txt.split('// Address: 0x', 1)[-1])))
+    bodies, stubs = sorted(need), sorted(stubs)
+    # symbols the bodies name besides: link-time stand-ins
+    tus = []
+    chunk = 80
+    for i in range(0, len(bodies), chunk):
+        p = os.path.join(a.out, 'gen_%02d.cpp' % (i // chunk))
+        t = PRE + '\n'.join('#include "%s.cpp"' % gen[x] for x in bodies[i:i + chunk]) + '\n'
+        # the members of PS2Runtime the bodies call: ours
+        t = t.replace('#include "', '#include "', 1)
+        if not os.path.exists(p) or open(p).read() != t:
+            open(p, 'w').write(t)
+        tus.append((p, '-O1'))
+    for n in os.listdir(a.out):
+        if re.match(r'(gen|nb_native)_\d+\.(cpp|o)$', n) and not any(os.path.basename(x)[:-4] == n.rsplit('.', 1)[0] for x, o in tus) and n.startswith('gen'):
+            os.remove(os.path.join(a.out, n))
+    # wrappers
+    h = [PRE, '#include "nb_native.h"', '#include "nb_entry.h"', '#include <csetjmp>', '#include <cstdio>', '#include <cstdlib>', '#include <cmath>', '#include <unistd.h>',
+         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <vector>', '#include <string>', '#include <map>', HARNESS]
+    h.append('// runtime stubs: the same stand-in for both sides')
+    for x in stubs:
+        n = (P.names.get(x) or gen[x].rsplit('_0x', 1)[0]).replace('ps2_', '')
+        h.append('void %s(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { utStub("%s", 0x%x, rdram, ctx, %d); }' % (gen[x], n, x, A.stubargs(n) or 0))
+
+    def bound(ns, L):
+        h.append('namespace nb::%s\n{' % ns)
+        for x, n, r, ps, ins, outs in L:
+            s = ['UtCall u;']
+            for p, loc in zip(ps, ins):
+                v = p.rsplit(' ', 1)[1]
+                s.append(('u.f(%d, %s);' % (loc - A.F, v)) if loc >= A.F else ('u.l(%d, %s);' % (loc, v)) if p.startswith('uint64') else 'u.i(%d, %s);' % (loc, v))
+            s.append('u.run(&::%s, 0x%x);' % (gen[x], x))
+            for i in range(1, len(outs)):
+                v = ps[len(ins) + i - 1].split('&')[1]
+                s.append('%s = u.c.f[%d];' % (v, outs[i] - A.F))
+            if outs:
+                s.append('return u.c.f[0];' if outs[0] == A.F else 'return GPR_U64(&u.c, 2);')
+            h.append('%s %s(%s) { %s }' % (r, n, ', '.join(ps), ' '.join(s)))
+        h.append('}')
+    bound('z2c', z2)
+    bound('host', host)
+    # round NB3: slot::<name>(arguments, sp, ra): what the slot holds (the generated body or the stub's stand-in) on the native's own entry
+    # context (g_utCtx, as the game's Slot takes the running thread's), sp and ra put back after it
+    h.append('namespace nb::slot\n{')
+    for x, n, r, ps, ins, outs in slots:
+        s = ['UtSlot u;']
+        for p, loc in zip(ps, ins):
+            v = p.rsplit(' ', 1)[1]
+            if loc == 29:
+                continue
+            s.append(('u.f(%d, %s);' % (loc - A.F, v)) if loc >= A.F else ('u.l(%d, %s);' % (loc, v)) if p.startswith('uint64') else 'u.i(%d, %s);' % (loc, v))
+        s.append('u.run(&::%s, 0x%x, %s, ra);' % (gen[x], x, 'sp' if 29 in ins else '(uint32_t)u.sp0'))
+        for i in range(1, len(outs)):
+            v = ps[len(ins) + i - 1].split('&')[1]
+            s.append('%s = %s;' % (v, 'u.c->f[%d]' % (outs[i] - A.F) if outs[i] >= A.F else 'GPR_U64(u.c, %d)' % outs[i]))
+        if outs:
+            s.append('return u.c->f[%d];' % (outs[0] - A.F) if outs[0] >= A.F else 'return GPR_U64(u.c, %d);' % outs[0])
+        h.append('%s %s(%s) { %s }' % (r, n, ', '.join(ps + ['uint32_t ra']), ' '.join(s)))
+    h.append('uint32_t reg(int r) { return GPR_U32(g_utCtx, r); } float freg(int r) { return g_utCtx->f[r]; }')
+    # an indirect call stops the run on both sides (the generated body's jalr has no function in the harness either)
+    h.append('uint32_t dyn(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float, '
+             'uint32_t, float &, uint32_t) { ::_Exit(9); }')
+    h.append('}')
+    h.append('namespace nb\n{\nvoid tick(uint32_t) {}\n}')
+    only = {int(x, 16) for x in a.only.split(',') if x}
+    h.append('static const UtFn kFns[] = {')
+    nat = []
+    for k, x in enumerate(sorted(nb)):
+        name, ins, pt, outs, rt, decl, hold, part = nb[x][:8]
+        if only and x not in only:
+            continue
+        args = ['e.f(%d)' % (l - A.F) if l >= A.F else ('e.l(%d)' if pt[i] == 'l' else 'e.i(%d)') % l for i, l in enumerate(ins)]
+        pre = post = ''
+        for i in range(1, len(outs)):
+            pre += '%s r%d; ' % ({'f': 'float', 'i': 'uint32_t', 'l': 'uint64_t'}[rt[i]], i)
+            args.append('r%d' % i)
+            post += ' e.sf(%d, r%d);' % (outs[i] - A.F, i)
+        c = 'nb::%s(%s)' % (name, ', '.join(args))
+        c = c + ';' if not outs else ('e.sf(0, %s);' if outs[0] == A.F else 'e.sl(2, %s);' if rt[0] == 'l' else 'e.si(2, %s);') % c
+        nat.append('static void n_%x(R5900Context *cx) { g_utCtx = cx; Entry e(cx, cx->pc); %s%s%s }' % (x, pre, c, post))
+        m = 0
+        for i, l in enumerate(outs):
+            m |= 1 if l == 2 else 2
+            if part[i]:
+                m |= 4 if l == 2 else 8  # some path leaves the result unset: there the native answers 0
+        mask = 0
+        for l in ins:
+            if l < 32:
+                mask |= 1 << l
+        h.append('    {0x%xu, "%s", &::%s, &n_%x, %d, 0x%xu},' % (x, P.names[x], gen[x], x, m, mask))
+    h.append('};\n' + MAINC)
+    i = h.index('static const UtFn kFns[] = {')
+    h[i:i] = nat
+    p = os.path.join(a.out, 'ut_main.cpp')
+    open(p, 'w').write('\n'.join(h))
+    tus.append((p, '-O1'))
+    for n in sorted(os.listdir(os.path.join(REPO, 'game/overrides'))):
+        if re.fullmatch(r'nb_native_\d+\.cpp', n):
+            tus.append((os.path.join(REPO, 'game/overrides', n), '-O1'))
+    objs = []
+
+    def cc(x):
+        src, o = x
+        obj = os.path.join(a.out, os.path.basename(src)[:-4] + '.o')
+        objs.append(obj)
+        dep = [src] + ([os.path.join(REPO, 'game/overrides', n) for n in os.listdir(os.path.join(REPO, 'game/overrides')) if n.startswith('nb_') and n.endswith('.h')] if 'gen_' not in src else [])
+        if os.path.exists(obj) and all(os.path.getmtime(obj) > os.path.getmtime(d) for d in dep):
+            return None
+        r = subprocess.run(['nice', 'clang++'] + FLAGS + [o, '-c', src, '-o', obj] + (['-Druntime=((UtRt*)runtime_)'] if False else []), capture_output=True, text=True)
+        return '%s\n%s' % (src, '\n'.join([l for l in r.stderr.split('\n') if 'error' in l][:8])) if r.returncode else None
+    with ThreadPoolExecutor(a.jobs) as ex:
+        bad = [x for x in ex.map(cc, tus) if x]
+    if bad:
+        print('\n'.join(bad[:8]))
+        return 1
+    exe = os.path.join(a.out, 'ut')
+    r = subprocess.run(['clang++', '-o', exe] + objs, capture_output=True, text=True)
+    if r.returncode:
+        print(r.stderr[-6000:])
+        return 1
+    print('built: %d natives, %d generated bodies, %d stubs' % (len(nat), len(bodies), len(stubs)))
+    if a.build_only:
+        return 0
+    elf = MAIN + '/build/recomp/game/SOTC.elf'
+    r = subprocess.run([exe, elf, str(a.iters), str(a.secs), str(a.jobs)] + a.rec, capture_output=True, text=True)
+    open(os.path.join(a.out, 'ut.log'), 'w').write(r.stdout + r.stderr)
+    print(r.stdout[-5000:] + r.stderr[-2000:])
+    return r.returncode
+
+
+HARNESS = r'''
+extern "C" uint8_t *g_ps2gmRdram;
+extern "C" PS2Runtime *g_ps2gmRuntime;
+uint8_t *g_ps2gmRdram = nullptr;
+PS2Runtime *g_ps2gmRuntime = nullptr;
+bool g_ps2FpuSetcsrNearest = false, g_ps2xFpuZeroFast = false;
+static const uint32_t kRam = 0x2000000u, kGuard = 0x10000u;
+static uint8_t *g_bufA, *g_bufB, *g_spr;
+static uint32_t g_sp = 0x1F00000u; // the native side's stack for callees that get none (inside the part not compared)
+static uint64_t g_outside = 0;
+static uint32_t g_outAddr = 0;
+uint64_t g_unaligned = 0;
+static uint8_t *where(uint8_t *rdram, uint32_t a, uint32_t n)
+{
+    if (a - 0x70000000u < 0x4000u && a - 0x70000000u + n <= 0x4000u)
+        return g_outAddr = g_outside++ ? g_outAddr : a, g_spr + (a - 0x70000000u);
+    if (a - 0x10000000u < 0x3000000u)
+        g_outAddr = g_outside++ ? g_outAddr : a;
+    return rdram + (a & (kRam - 1u));
+}
+uint8_t *utWhere(uint8_t *rdram, uint32_t a, uint32_t n) { return where(rdram, a, n); }
+namespace ps2_guest_mem
+{
+    uint8_t read8(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a) { return *where(rdram, a, 1); }
+    uint16_t read16(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a) { uint16_t v; std::memcpy(&v, where(rdram, a, 2), 2); return v; }
+    uint32_t read32(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a) { uint32_t v; std::memcpy(&v, where(rdram, a, 4), 4); return v; }
+    uint64_t read64(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a) { uint64_t v; std::memcpy(&v, where(rdram, a, 8), 8); return v; }
+    __m128i read128(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a) { __m128i v; std::memcpy(&v, where(rdram, a & ~15u, 16), 16); return v; }
+    void write8(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a, uint8_t v) { *where(rdram, a, 1) = v; }
+    void write16(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a, uint16_t v) { std::memcpy(where(rdram, a, 2), &v, 2); }
+    void write32(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a, uint32_t v) { std::memcpy(where(rdram, a, 4), &v, 4); }
+    void write64(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a, uint64_t v) { std::memcpy(where(rdram, a, 8), &v, 8); }
+    void write128(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a, __m128i v) { std::memcpy(where(rdram, a & ~15u, 16), &v, 16); }
+}
+bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret)
+{
+    if (!f)
+        _Exit(9);
+    ctx->pc = target;
+    f(rdram, ctx, runtime);
+    ctx->pc = ret;
+    return true;
+}
+// the members of the runtime the generated bodies call
+void PS2Runtime::handleBreak(uint8_t *, R5900Context *) {}
+void PS2Runtime::handleTrap(uint8_t *, R5900Context *) {}
+void PS2Runtime::clearLLBit(R5900Context *) {}
+void PS2Runtime::handleSyscall(uint8_t *, R5900Context *) { _Exit(9); }
+// round NB3: what the generated bodies of the callees through slots name besides: a kernel call answers 0 on both sides (the wait is not made),
+// a jump out of the body stops the run, the checkpoints and the table are nothing
+void PS2Runtime::handleSyscall(uint8_t *, R5900Context *ctx, uint32_t) { SET_GPR_U64(ctx, 2, 0); }
+void PS2Runtime::jumpGuestSlow(PS2Runtime::RecompiledFunction, uint8_t *, R5900Context *) { _Exit(9); }
+void PS2Runtime::eeCheckpointSlow() noexcept {}
+const uint32_t g_ps2RecompiledFunctionTableBase = 0, g_ps2RecompiledFunctionTableEnd = 0, g_ps2RecompiledFunctionTableSlotCount = 0;
+PS2Runtime::RecompiledFunction g_ps2RecompiledFunctionTable[1] = {nullptr};
+struct UtFn
+{
+    uint32_t addr;
+    const char *name;
+    PS2Runtime::RecompiledFunction gen;
+    void (*nat)(R5900Context *);
+    int outs; // 1 v0, 2 f0
+    uint32_t ins;
+};
+struct UtCall
+{
+    R5900Context c;
+    UtCall() { std::memset(&c, 0, sizeof c); i(28, 0x141d70u); i(29, g_sp - 0x1000u); i(31, 4); c.vu0_vf[0] = _mm_set_ps(1, 0, 0, 0); }
+    void i(int r, uint32_t v) { SET_GPR_S32(&c, r, (int32_t)v); }
+    void l(int r, uint64_t v) { SET_GPR_U64(&c, r, v); }
+    void f(int r, float v) { c.f[r] = v; }
+    void run(PS2Runtime::RecompiledFunction fn, uint32_t a)
+    {
+        const uint32_t old = g_sp;
+        g_sp -= 0x1000u;
+        c.pc = a;
+        fn(g_ps2gmRdram, &c, nullptr);
+        g_sp = old;
+    }
+};
+// round NB3: the game's nb_host.h Slot on the harness: the native's entry context stands for the running thread's register file
+static R5900Context *g_utCtx = nullptr;
+struct UtSlot
+{
+    R5900Context *c;
+    uint64_t sp0, ra0;
+    UtSlot() : c(g_utCtx) { sp0 = GPR_U64(c, 29); ra0 = GPR_U64(c, 31); }
+    void i(int r, uint32_t v) { SET_GPR_S32(c, r, (int32_t)v); }
+    void l(int r, uint64_t v) { SET_GPR_U64(c, r, v); }
+    void f(int r, float v) { c->f[r] = v; }
+    void run(PS2Runtime::RecompiledFunction fn, uint32_t a, uint32_t sp, uint32_t ra)
+    {
+        SET_GPR_S32(c, 29, (int32_t)sp);
+        SET_GPR_S32(c, 31, (int32_t)(ra ? ra : (uint32_t)ra0));
+        c->pc = a;
+        fn(g_ps2gmRdram, c, nullptr);
+        SET_GPR_U64(c, 29, sp0);
+        SET_GPR_U64(c, 31, ra0);
+    }
+};
+static void utStub(const char *name, uint32_t addr, uint8_t *rdram, R5900Context *ctx, int args)
+{
+    const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6);
+    uint8_t *save = g_ps2gmRdram;
+    g_ps2gmRdram = rdram;
+    uint32_t v = 0;
+    const std::string n = name;
+    auto cap = [](uint32_t x) { return x > 0x100000u ? 0x100000u : x; };
+    if (n == "memset") v = nb::lib::memset(a0, (int)a1, cap(a2));
+    else if (n == "memcpy") v = nb::lib::memcpy(a0, a1, cap(a2));
+    else if (n == "memmove") v = nb::lib::memmove(a0, a1, cap(a2));
+    else if (n == "memcmp") v = (uint32_t)nb::lib::memcmp(a0, a1, cap(a2));
+    else if (n == "strlen") v = nb::lib::strlen(a0);
+    else if (n == "strcmp") v = (uint32_t)nb::lib::strcmp(a0, a1);
+    else if (n == "strncmp") v = (uint32_t)nb::lib::strncmp(a0, a1, a2);
+    else if (n == "strcpy") v = nb::lib::strcpy(a0, a1);
+    else if (n == "strncpy") v = nb::lib::strncpy(a0, a1, cap(a2));
+    else if (n == "strcat") v = nb::lib::strcat(a0, a1);
+    else if (n == "strchr") v = nb::lib::strchr(a0, (int)a1);
+    else if (n == "strrchr") v = nb::lib::strrchr(a0, (int)a1);
+    else if (n == "strstr") v = nb::lib::strstr(a0, a1);
+    else if (n == "__kernel_sinf") { ctx->f[0] = sinf(ctx->f[12] + (a0 ? ctx->f[13] : 0.0f)); g_ps2gmRdram = save; return; }
+    else if (n == "__kernel_cosf") { ctx->f[0] = cosf(ctx->f[12] + ctx->f[13]); g_ps2gmRdram = save; return; }
+    // the SDK's soft-float doubles truncate: the host's double in this rounding mode (game/overrides/decomp_softfloat.cpp has the exact copy the
+    // game runs; the recompiler's bodies of these are not a reference: they get opposite signs wrong)
+    else if (n == "fptodp") { SET_GPR_U64(ctx, 2, nb::asbits((double)ctx->f[12])); g_ps2gmRdram = save; return; }
+    else if (n == "dptofp") { ctx->f[0] = (float)nb::asdouble(GPR_U64(ctx, 4)); g_ps2gmRdram = save; return; }
+    else if (n == "__floatdisf") { ctx->f[0] = (float)(int64_t)GPR_U64(ctx, 4); g_ps2gmRdram = save; return; }
+    else if (n == "litodp") { SET_GPR_U64(ctx, 2, nb::asbits((double)(int32_t)a0)); g_ps2gmRdram = save; return; }
+    else if (n == "dptoli") v = (uint32_t)nb::toint(nb::asdouble(GPR_U64(ctx, 4)));
+    else if (n == "dpcmp") v = (uint32_t)nb::cmp(nb::asdouble(GPR_U64(ctx, 4)), nb::asdouble(GPR_U64(ctx, 5)));
+    else if (n == "dpadd" || n == "dpsub" || n == "dpmul" || n == "dpdiv")
+    {
+        const double x = nb::asdouble(GPR_U64(ctx, 4)), y = nb::asdouble(GPR_U64(ctx, 5));
+        SET_GPR_U64(ctx, 2, nb::asbits(n == "dpadd" ? x + y : n == "dpsub" ? x - y : n == "dpmul" ? x * y : x / y));
+        g_ps2gmRdram = save;
+        return;
+    }
+    else
+    {
+        // a stand-in whose answer depends on every argument the stub reads: a native that passes a wrong one gets another answer
+        v = addr * 2654435761u;
+        for (int i = 0; i < (args < 4 ? args : 4); ++i)
+            v = (v ^ GPR_U32(ctx, 4 + i)) * 16777619u;
+        v = v >> 7 & 0xFFFFu;
+    }
+    g_ps2gmRdram = save;
+    SET_GPR_S32(ctx, 2, (int32_t)v);
+    ctx->pc = GPR_U32(ctx, 31);
+}
+namespace nb
+{
+    void trapped(uint32_t) {}
+    void badEntry(const R5900Context *, uint32_t) {}
+}
+'''
+
+MAINC = r'''
+static uint64_t g_seed = 88172645463325252ull;
+static uint32_t rnd() { g_seed ^= g_seed << 13; g_seed ^= g_seed >> 7; g_seed ^= g_seed << 17; return (uint32_t)(g_seed >> 16); }
+struct Rec { uint32_t phase; R5900Context c; };
+static std::map<uint32_t, std::vector<std::pair<int, Rec>>> g_recs; // by address: (memory image, registers)
+static std::vector<std::string> g_images; // file names
+static std::vector<uint8_t *> g_mem;
+static void loadElf(const char *path, uint8_t *ram)
+{
+    FILE *f = std::fopen(path, "rb");
+    uint8_t h[52];
+    std::fread(h, 1, 52, f);
+    uint32_t ph; uint16_t n;
+    std::memcpy(&ph, h + 28, 4); std::memcpy(&n, h + 44, 2);
+    for (int i = 0; i < n; ++i)
+    {
+        uint32_t p[8];
+        std::fseek(f, ph + 32 * i, SEEK_SET); std::fread(p, 4, 8, f);
+        if (p[0] == 1) { std::fseek(f, p[1], SEEK_SET); std::fread(ram + p[2], 1, p[4], f); }
+    }
+    std::fclose(f);
+}
+static void fpmode()
+{
+#if defined(__aarch64__)
+    uint64_t x;
+    __asm__ volatile("mrs %0, fpcr" : "=r"(x));
+    x |= (3ull << 22) | (1ull << 24);
+    __asm__ volatile("msr fpcr, %0" : : "r"(x));
+#endif
+}
+struct Stat { uint64_t calls, bad, fdiff; double maxrel; int side; };
+static bool closeF(uint32_t a, uint32_t b, double &rel)
+{
+    float x, y; std::memcpy(&x, &a, 4); std::memcpy(&y, &b, 4);
+    const uint32_t ea = a >> 23 & 255, eb = b >> 23 & 255;
+    if (ea == 255 || eb == 255) return false;
+    const double d = std::fabs((double)x - (double)y), m = std::fmax(std::fabs((double)x), std::fabs((double)y));
+    if (d < 1e-30) return true;
+    const double r = d / m;
+    if (r <= 1e-4 || (d < 1e-6 && m < 1e6 && ea > 64)) { if (r <= 1e-4 && r > rel) rel = r; return true; }
+    return false;
+}
+static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat &st, int it, const char *src, bool verbose)
+{
+    uint8_t *A = g_bufA + kGuard, *B = g_bufB + kGuard;
+    std::memcpy(A, img, kRam); std::memcpy(B, img, kRam);
+    const uint32_t sp = GPR_U32(&c0, 29) & (kRam - 1u);
+    R5900Context a = c0, b = c0;
+    a.pc = b.pc = fn.addr;
+    g_sp = 0x000F0000u; // (the kernel's own memory: nothing of the game's is there; left out of the comparison)
+    fpmode();
+    g_outside = 0;
+    g_unaligned = 0;
+    st.side = 1;
+    fn.gen(A, &a, nullptr);
+    st.side = 2;
+    const bool hw = g_outside != 0 || g_unaligned != 0;
+    const bool g_outsideGen = g_outside != 0;
+    const uint32_t hwAddr = g_outAddr;
+    g_ps2gmRdram = B;
+    fn.nat(&b);
+    st.side = 3;
+    ++st.calls;
+    if (g_outsideGen) { g_outAddr = hwAddr; return 4; }
+    if (hw) return 2; // scratchpad / hardware registers, unaligned addresses (stale or random memory): not this test's
+    const char *why = nullptr; uint32_t w = 0, x = 0, y = 0;
+    if ((fn.outs & 1) && GPR_U64(&a, 2) != GPR_U64(&b, 2) && !((fn.outs & 4) && GPR_U64(&b, 2) == 0))
+        why = "v0", x = GPR_U32(&a, 2), y = GPR_U32(&b, 2);
+    if (!why && (fn.outs & 2))
+    {
+        uint32_t p, q; std::memcpy(&p, &a.f[0], 4); std::memcpy(&q, &b.f[0], 4);
+        if (p != q && !((fn.outs & 8) && q == 0)) { if (closeF(p, q, st.maxrel)) ++st.fdiff; else why = "f0", x = p, y = q; }
+    }
+    const uint32_t lo = sp > 0x40000u ? sp - 0x8000u : 0u;
+    const uint64_t *pa = (const uint64_t *)A, *pb = (const uint64_t *)B;
+    for (uint32_t i = 0; i < kRam / 8 && !why; ++i)
+        if (pa[i] != pb[i])
+            for (int h = 0; h < 2 && !why; ++h)
+            {
+                const uint32_t ad = i * 8 + 4 * h, p = ((const uint32_t *)A)[ad / 4], q = ((const uint32_t *)B)[ad / 4];
+                if (p == q || (ad >= lo && ad < sp) || (ad >= 0xD0000u && ad < 0xF0000u)) continue;
+                if (closeF(p, q, st.maxrel)) { ++st.fdiff; continue; }
+                why = "memory", w = ad, x = p, y = q;
+            }
+    if (why)
+    {
+        ++st.bad;
+        if (verbose && st.bad <= 2)
+            std::printf("BAD %08x %s call %d (%s): %s at %08x: generated %08x native %08x sp %08x\n", fn.addr, fn.name, it, src, why, w, x, y, sp);
+        return 1;
+    }
+    return 0;
+}
+int main(int argc, char **argv)
+{
+    const int iters = std::atoi(argv[2]), secs = std::atoi(argv[3]), jobs = std::atoi(argv[4]);
+    uint8_t *img0 = (uint8_t *)mmap(nullptr, kRam, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    loadElf(argv[1], img0);
+    std::vector<uint8_t *> imgs{img0};
+    for (int i = 5; i < argc; ++i)
+    {
+        int base[8] = {};
+        for (int p = 1; p < 6; ++p)
+        {
+            char n[512];
+            std::snprintf(n, sizeof n, "%s/nb1ram%d.bin", argv[i], p);
+            if (FILE *f = std::fopen(n, "rb"))
+            {
+                uint8_t *m = (uint8_t *)mmap(nullptr, kRam, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+                std::fread(m, 1, kRam, f); std::fclose(f);
+                imgs.push_back(m);
+                base[p] = (int)imgs.size() - 1;
+            }
+        }
+        char n[512];
+        std::snprintf(n, sizeof n, "%s/nb1rec.bin", argv[i]);
+        FILE *f = std::fopen(n, "rb");
+        if (!f) { std::printf("no %s\n", n); continue; }
+        uint32_t h[4];
+        while (std::fread(h, 4, 4, f) == 4 && h[0] == 0x4e423131u)
+        {
+            Rec r; std::memset(&r.c, 0, sizeof r.c); r.phase = h[2];
+            uint32_t m[4]; float q[4];
+            std::fread(r.c.r, 1, 512, f); std::fread(r.c.f, 1, 128, f); std::fread(m, 4, 4, f);
+            std::fread(r.c.vu0_vf, 1, 512, f); std::fread(&r.c.vu0_acc, 1, 16, f); std::fread(q, 4, 4, f);
+            r.c.fcr31 = m[0]; r.c.hi = m[1]; r.c.lo = m[2]; r.c.vu0_q = q[0]; r.c.vu0_i = q[1]; r.c.f_acc = q[2];
+            // before the first dump: the first image of the run; after dump p: that image
+            const int im = h[2] && base[h[2]] ? base[h[2]] : base[1];
+            if (im) g_recs[h[1]].push_back({im, r});
+        }
+        std::fclose(f);
+    }
+    const int N = sizeof(kFns) / sizeof(kFns[0]);
+    struct Res { int state; Stat st; int recs, synth, hw, pid, sig; };
+    Res *res = (Res *)mmap(nullptr, sizeof(Res) * N, PROT_READ | PROT_WRITE, MAP_ANON | MAP_SHARED, -1, 0);
+    int running = 0, next = 0;
+    std::fflush(stdout);
+    while (next < N || running)
+    {
+        if (next < N && running < jobs)
+        {
+            const int k = next++;
+            if (fork() == 0)
+            {
+                alarm(secs);
+                g_bufA = (uint8_t *)mmap(nullptr, kRam + 2 * kGuard, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+                g_bufB = (uint8_t *)mmap(nullptr, kRam + 2 * kGuard, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+                g_spr = (uint8_t *)std::calloc(1, 0x4000);
+                const UtFn &fn = kFns[k];
+                Res &r = res[k];
+                r.state = 1;
+                r.pid = (int)getpid();
+                g_seed += fn.addr * 7919ull;
+                auto it = g_recs.find(fn.addr);
+                int i = 0;
+                if (it != g_recs.end())
+                    for (auto &e : it->second)
+                    {
+                        const int t = test(fn, e.second.c, imgs[e.first], r.st, i++, "recorded", true);
+                        ++r.recs;
+                        if (t == 2 || t == 4) ++r.hw;
+                        if (t == 4 && !r.synth++) std::printf("HARDWARE %08x %s: recorded call %d (phase %u) first address %08x\n", fn.addr, fn.name, i - 1, (unsigned)e.second.phase, g_outAddr);
+                        std::fflush(stdout);
+                    }
+                if (it == g_recs.end())
+                    for (int j = 0; j < iters; ++j)
+                    {
+                        R5900Context c; std::memset(&c, 0, sizeof c);
+                        const uint8_t *im = imgs[imgs.size() > 1 ? 1 + rnd() % (imgs.size() - 1) : 0];
+                        auto word = [&]() -> uint32_t {
+                            switch (rnd() % 8)
+                            {
+                            case 0: return rnd() % 4 ? (rnd() % 64u) * 16u : rnd() % 8;
+                            case 1: return (rnd() % 1024u) * 16u;
+                            case 2: { float v = (float)((int)(rnd() % 4000) - 2000) / 16.0f; uint32_t b; std::memcpy(&b, &v, 4); return b; }
+                            case 3: return 0x1466000u + (rnd() % 0x1000u) * 16u;
+                            default:
+                                // a word of the image that looks like a pointer
+                                for (int t = 0; t < 4000; ++t)
+                                {
+                                    uint32_t v; std::memcpy(&v, im + 0x150000u + (rnd() % 0x600000u) * 4u, 4);
+                                    if (v >= 0x1100000u && v < 0x1F00000u && (v & 3u) == 0u) return v & ~15u;
+                                }
+                                return 0x1480000u + (rnd() % 0x10000u) * 16u;
+                            }
+                        };
+                        for (int g = 1; g < 32; ++g) SET_GPR_S32(&c, g, (int32_t)word());
+                        for (int g = 0; g < 32; ++g) c.f[g] = (float)((int)(rnd() % 4000) - 2000) / 64.0f;
+                        SET_GPR_U32(&c, 28, 0x141d70u); SET_GPR_U32(&c, 29, 0x1FE0000u); SET_GPR_U32(&c, 31, 4u);
+                        c.vu0_vf[0] = _mm_set_ps(1, 0, 0, 0);
+                        const int t = test(fn, c, im, r.st, j, "synthetic", true);
+                        ++r.synth;
+                        if (t == 2 || t == 4) ++r.hw;
+                        std::fflush(stdout);
+                    }
+                r.state = 2;
+                _Exit(0);
+            }
+            ++running;
+            continue;
+        }
+        int s;
+        const int p = wait(&s);
+        --running;
+        for (int k = 0; k < next; ++k)
+            if (res[k].pid == p) res[k].sig = WIFSIGNALED(s) ? WTERMSIG(s) : 0;
+    }
+    uint64_t calls = 0, rc = 0, bad = 0, fb = 0, dead = 0, hw = 0, fd = 0, recfn = 0, recbad = 0; double mr = 0;
+    for (int k = 0; k < N; ++k)
+    {
+        Res &r = res[k];
+        calls += r.st.calls; rc += r.recs; bad += r.st.bad; fd += r.st.fdiff; hw += r.hw; recfn += r.recs > 0;
+        if (r.st.maxrel > mr) mr = r.st.maxrel;
+        if (r.st.bad) { ++fb; recbad += r.recs > 0; }
+        if (r.state != 2) { ++dead; std::printf("STOPPED %08x %s after %llu calls (%s): %s, signal %d\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.recs ? "recorded" : "synthetic", r.st.side == 1 ? "in the generated body" : r.st.side == 2 ? "IN THE NATIVE" : "between", r.sig); }
+        if (r.st.maxrel > 1e-6) std::printf("FLOAT %08x %s max rel %.2e\n", kFns[k].addr, kFns[k].name, r.st.maxrel);
+    }
+    std::printf("[nbut] functions %d (%llu with recorded calls), calls %llu (%llu recorded, %llu on hardware or unaligned addresses left out), bad %llu in %llu functions (%llu recorded), stopped %llu, float words that differ %llu, max rel %.2e\n", N,
+                (unsigned long long)recfn, (unsigned long long)calls, (unsigned long long)rc, (unsigned long long)hw, (unsigned long long)bad, (unsigned long long)fb, (unsigned long long)recbad, (unsigned long long)dead, (unsigned long long)fd, mr);
+    return bad ? 1 : 0;
+}
+'''
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -4,6 +4,7 @@
 // switch a10typed is on and every slot it reaches holds what its typed callee stands for (A10_GO / A10_HOLDS), else the
 // recompiled function as before.
 #include "sotc_decomp.h"
+#include "nb_decls.h"
 #include "typed_a10.h"
 
 #include "ps2_runtime_macros.h"
@@ -17,11 +18,6 @@ inline uint64_t sx64(uint32_t v) { return a1_sx64(v); } // the adapters' v0 (as 
 
 namespace a10ad
 {
-// SelectOmakeItem (0x1400a20): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void SelectOmakeItem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A10_IN(2); const uint64_t a2_r = typed::SelectOmakeItem(rdram, runtime, a2_4, a2_5, a2_7, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h3, a4_h4, a4_h5); A10_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->r[4] = a4::mk128(a4_h4, Ps2GprU64(ctx, 4)); ctx->pc = Ps2GprU32(ctx, 31);
-}
 }
 
 namespace

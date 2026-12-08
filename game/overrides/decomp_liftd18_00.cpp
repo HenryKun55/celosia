@@ -195,11 +195,6 @@ void end_rewind_camera_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Run
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); typed::end_rewind_camera_dist_to_look_at(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
-// SCRFuncChangedColDamageOn (0x1452f90-0x1453040)
-void SCRFuncChangedColDamageOn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_8 = Ps2GprU64(ctx, 8); const uint32_t a2_10 = Ps2GprU32(ctx, 10); A5_IN(209); const uint64_t a2_r = typed::SCRFuncChangedColDamageOn(rdram, runtime, a2_7, a2_8, a2_10); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
 }
 
 #pragma GCC diagnostic pop

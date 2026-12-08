@@ -12,37 +12,16 @@ inline uint64_t GetMeshClass_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uin
     return z2::GetMeshClass_u10(a0, io_h2);
 }
 
-// GetLightClass_x10 (0x10f93f0): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=v1 xo[1]=a0; VU0 in -, out h2)
+// GetLightClass_x10 (0x10f93f0): typed signature of nb::GetLightClass (round NB1)
 inline uint64_t GetLightClass_x10(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 19))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 32))));
-    (v1 = (uint64_t)(RC_U64X(v1) ^ RC_U64X(a0)));
-    { if (RC_U64X(v1) != 0) do { const a4::q128 _v = (a4v::setzero_si128()); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0); if (xo) { xo[0] = v1; xo[1] = a0; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
-}
-
-// GetScriptAnimationClass_x10 (0x110a838): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=v1 xo[1]=a0; VU0 in -, out h2) // z3: the body is z2::GetScriptAnimationClass_x10 (tools/z3b_rewrite.py)
-inline uint64_t GetScriptAnimationClass_x10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    return z2::GetScriptAnimationClass_x10(a0, io_h2, xo);
+    const uint32_t r0 = nb::GetLightClass((uint32_t)a0); /* xo: 0=v1 1=a0 */ if (xo) { xo[0] = 0u; xo[1] = a0; } return z2f::sx64(r0);
 }
 
 // GetScrLwsOriClass_u10 (0x110d868): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetScrLwsOriClass_u10 (tools/z3b_rewrite.py)
 inline uint64_t GetScrLwsOriClass_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
 {
     return z2::GetScrLwsOriClass_u10(a0, io_h2);
-}
-
-// SpriteMenuGetMenuIdByHash_u10 (0x1112c88): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out h4) // z3: the body is z2::SpriteMenuGetMenuIdByHash_u10 (tools/z3b_rewrite.py)
-inline uint64_t SpriteMenuGetMenuIdByHash_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t &io_h4)
-{
-    return z2::SpriteMenuGetMenuIdByHash_u10(a0, a1, a2, io_h4);
 }
 
 // GetSubLinkClass_u10 (0x1114490): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::GetSubLinkClass_u10 (tools/z3b_rewrite.py)
@@ -65,12 +44,6 @@ inline uint64_t dynamic_cast_to_camera_obj_x10(uint8_t *ram, [[maybe_unused]] PS
 L_1162e24:;
     { if (xo) { xo[0] = a1_sx64(v1); } return v0; }
     __builtin_unreachable();
-}
-
-// _omakeSelectFlagChk_u10 (0x134fb28): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h3) // z3: the body is z2::_omakeSelectFlagChk_u10 (tools/z3b_rewrite.py)
-inline uint64_t _omakeSelectFlagChk_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h3, uint64_t io_h5)
-{
-    return z2::_omakeSelectFlagChk_u10(a0, io_h3, io_h5);
 }
 
 // GetScriptLayoutClass_x10 (0x110d058): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=v1 xo[1]=a0 xo[2]=a1; VU0 in -, out h2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetScriptLayoutClass_x10 (tools/z3b_rewrite.py)
@@ -659,12 +632,6 @@ L_1382f50:;
     { uint32_t bits = A1_R32B(sp, 304); float f; std::memcpy(&f, &bits, sizeof(f)); f20 = f; }
     { sp = sp + 0x150u; if (xo) { xo[0] = a1_bits(f20); xo[1] = a1_bits(f21); xo[2] = a1_bits(f22); xo[3] = a1_bits(f23); xo[4] = a1; xo[5] = a3; xo[6] = t0; xo[7] = t1; } io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; io_h3 = h3; io_h6 = h6; io_h7 = h7; io_h8 = h8; io_h9 = h9; return a1::RetVF{(uint64_t)v0, f0}; }
     __builtin_unreachable();
-}
-
-// SelectOmakeItem (0x1400a20): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in h5, out h2 h3 h4, relocated calls 6, guest sp, frame 80 bytes, 0 slot accesses) // z3: the body is z2::SelectOmakeItem (tools/z3b_rewrite.py)
-inline uint64_t SelectOmakeItem(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4, uint64_t io_h5)
-{
-    return z2::SelectOmakeItem(a0, a1, a3, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, io_h4, io_h5);
 }
 
 // IsParentCharOrLwsOrient (0x10cc628): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3; VU0 in -, out h2 h7, frame 16 bytes, 0 slot accesses)

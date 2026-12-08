@@ -1,38 +1,8 @@
 // typed_a1.inc: round A1's typed functions (tools/typed_lift.py). Generated: do not edit. Included inside a namespace (typed_a1.h: namespace typed).
-// SetHeapStartPoint (0x101a30): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetHeapStartPoint (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t SetHeapStartPoint(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t gp)
-{
-    return z2::SetHeapStartPoint(a0);
-}
-
-// GetHeapCurrentPoint (0x101a48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetHeapCurrentPoint (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetHeapCurrentPoint(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t gp)
-{
-    return z2::GetHeapCurrentPoint();
-}
-
 // LoaderSysCheckCDBootMode (0x102fe0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::LoaderSysCheckCDBootMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t LoaderSysCheckCDBootMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::LoaderSysCheckCDBootMode();
-}
-
-// LoaderSysSendAbort (0x1032f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::LoaderSysSendAbort (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void LoaderSysSendAbort(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::LoaderSysSendAbort();
-}
-
-// LoaderSysFlushPrint (0x1032f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::LoaderSysFlushPrint (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void LoaderSysFlushPrint(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::LoaderSysFlushPrint();
-}
-
-// LoaderSysGetBootArg (0x103ca8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::LoaderSysGetBootArg (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t LoaderSysGetBootArg(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::LoaderSysGetBootArg();
 }
 
 // LoaderSysHookPoint (0x103e90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::LoaderSysHookPoint (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -53,40 +23,10 @@ inline uint32_t padSysGet(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a
     return z2::padSysGet(a0);
 }
 
-// LoaderSysSetPowerOffCallBackFunc (0x104f58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::LoaderSysSetPowerOffCallBackFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void LoaderSysSetPowerOffCallBackFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t gp)
-{
-    z2::LoaderSysSetPowerOffCallBackFunc(a0);
-}
-
-// SetLocate (0x106380): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetLocate (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void SetLocate(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t gp)
-{
-    z2::SetLocate(a0, a1);
-}
-
-// PutChar (0x106b58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::PutChar (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t PutChar(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t gp)
-{
-    return z2::PutChar(a0, a1);
-}
-
 // sub_00107D90 (0x107d90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_00107D90 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t sub_00107D90(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::sub_00107D90(a0);
-}
-
-// sub_00109268 (0x109268): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_00109268 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sub_00109268(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sub_00109268(z2::S0368{a0});
-}
-
-// ps2___sceKernlGetEhSemaId (0x10fbe8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ps2___sceKernlGetEhSemaId (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t ps2___sceKernlGetEhSemaId(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::ps2___sceKernlGetEhSemaId();
 }
 
 // GetTimerPreScaleFactor (0x110640): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetTimerPreScaleFactor (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -101,161 +41,10 @@ inline uint32_t sub_00110998(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_
     return z2::sub_00110998(z2::S0513{a0});
 }
 
-// iGetTimerUsedUnusedCounters (0x110ef0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iGetTimerUsedUnusedCounters (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iGetTimerUsedUnusedCounters(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::iGetTimerUsedUnusedCounters(a0, a1);
-}
-
-// sceSifRemoveRebootNotifyHandler (0x111c50): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sceSifRemoveRebootNotifyHandler (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sceSifRemoveRebootNotifyHandler(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::sceSifRemoveRebootNotifyHandler(a0);
-}
-
-// ioctl (0x111fc0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ioctl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t ioctl(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::ioctl();
-}
-
-// isatty (0x112080): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isatty (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t isatty(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::isatty();
-}
-
-// sub_00112358 (0x112358): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_00112358 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sub_00112358(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sub_00112358(a0);
-}
-
-// sub_00112380 (0x112380): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_00112380 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sub_00112380(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::sub_00112380(a0);
-}
-
-// sub_001123C0 (0x1123c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_001123C0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sub_001123C0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::sub_001123C0(a0);
-}
-
-// sub_001128A0 (0x1128a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_001128A0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sub_001128A0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::sub_001128A0(z2::S0612{a0}, z2::S0613{a1});
-}
-
-// sub_001128C0 (0x1128c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_001128C0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sub_001128C0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::sub_001128C0(z2::S0614{a0}, z2::S0615{a1});
-}
-
-// sub_001148B8 (0x1148b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_001148B8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t sub_001148B8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::sub_001148B8(a0);
-}
-
-// _sceCdSC (0x117a00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::_sceCdSC (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t _sceCdSC(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint64_t a0)
-{
-    return z2::_sceCdSC(z2::S0711{a1}, a0);
-}
-
-// sub_00119AA0 (0x119aa0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_00119AA0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sub_00119AA0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sub_00119AA0(z2::S0757{a0});
-}
-
-// ps2__SceMcComGetSysInfo (0x120f18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ps2__SceMcComGetSysInfo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t ps2__SceMcComGetSysInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::ps2__SceMcComGetSysInfo(a0);
-}
-
-// sceNetcnfifSetFNoDecode (0x122448): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sceNetcnfifSetFNoDecode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t sceNetcnfifSetFNoDecode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sceNetcnfifSetFNoDecode(a0);
-}
-
-// ps2___unpack_f (0x127048): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ps2___unpack_f (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t ps2___unpack_f(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    return z2::ps2___unpack_f(a0, a1);
-}
-
-// ps2___pack_d (0x1270d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ps2___pack_d (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t ps2___pack_d(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a2)
-{
-    return z2::ps2___pack_d(a0, a2);
-}
-
-// ps2___pack_f (0x127390): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ps2___pack_f (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF ps2___pack_f(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a2)
-{
-    const z2::RetVF r = z2::ps2___pack_f(a0, a2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// ps2___errno (0x127528): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ps2___errno (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t ps2___errno(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::ps2___errno();
-}
-
-// sub_00128B00 (0x128b00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_00128B00 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t sub_00128B00(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::sub_00128B00();
-}
-
 // sub_0012D7F0 (0x12d7f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sub_0012D7F0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t sub_0012D7F0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
 {
     return z2::sub_0012D7F0(z2::S0994{a0}, a1, a2, a3);
-}
-
-// _localeconv_r (0x12e520): typed by tools/typed_lift.py (round A1) // z2: the body is z2::_localeconv_r (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t _localeconv_r(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::_localeconv_r();
-}
-
-// _hi0bits (0x12eaf8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::_hi0bits (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t _hi0bits(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::_hi0bits(a0);
-}
-
-// _lo0bits (0x12eb78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::_lo0bits (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t _lo0bits(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::_lo0bits(z2::S1024{a0});
-}
-
-// isnan (0x12fa00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isnan (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t isnan(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::isnan(a0);
-}
-
-// iosCdStStop (0x1ace28): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCdStStop (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void iosCdStStop(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::iosCdStStop();
-}
-
-// iosCdStSkip (0x1acf40): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCdStSkip (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t iosCdStSkip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::iosCdStSkip(a0);
 }
 
 // iosCdSetErrorCallback (0x1acfb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCdSetErrorCallback (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -264,52 +53,10 @@ inline uint32_t iosCdSetErrorCallback(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::iosCdSetErrorCallback(a0, a1);
 }
 
-// iosCdSetMode (0x1acfd0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCdSetMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosCdSetMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::iosCdSetMode(a0);
-}
-
-// iosInitDebPc (0x1ad140): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosInitDebPc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void iosInitDebPc(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::iosInitDebPc();
-}
-
-// iosStopPc (0x1ad148): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosStopPc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void iosStopPc(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::iosStopPc();
-}
-
 // iosDebPcVsyncCounterCheck (0x1ad150): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDebPcVsyncCounterCheck (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void iosDebPcVsyncCounterCheck(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     z2::iosDebPcVsyncCounterCheck();
-}
-
-// iosGetCnt0Pc (0x1ad158): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetCnt0Pc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t iosGetCnt0Pc(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetCnt0Pc();
-}
-
-// iosGetCnt1Pc (0x1ad160): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetCnt1Pc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t iosGetCnt1Pc(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetCnt1Pc();
-}
-
-// InitDebPc (0x1ad168): typed by tools/typed_lift.py (round A1) // z2: the body is z2::InitDebPc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void InitDebPc(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::InitDebPc();
-}
-
-// iosGetClock (0x1ad1f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetClock (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetClock(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosGetClock(z2::S1076{a0});
 }
 
 // iosEE2IopEndChk (0x1ad948): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosEE2IopEndChk (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -318,215 +65,10 @@ inline uint32_t iosEE2IopEndChk(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::iosEE2IopEndChk();
 }
 
-// iosCreateIopMgr (0x1ad950): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCreateIopMgr (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void iosCreateIopMgr(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::iosCreateIopMgr();
-}
-
-// iosGetMallocPtn (0x1b0530): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetMallocPtn (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetMallocPtn(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosGetMallocPtn(a0);
-}
-
-// iosGetMallocRootPtnRemainSize (0x1b0558): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetMallocRootPtnRemainSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetMallocRootPtnRemainSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetMallocRootPtnRemainSize();
-}
-
-// addMemoryDebugCallback (0x1b06a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::addMemoryDebugCallback (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t addMemoryDebugCallback(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::addMemoryDebugCallback(a0);
-}
-
-// getMemorySafetyLockFlag (0x1b06b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getMemorySafetyLockFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getMemorySafetyLockFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getMemorySafetyLockFlag();
-}
-
 // kernel_sub_001B06C8 (0x1b06c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001B06C8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void kernel_sub_001B06C8(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     z2::kernel_sub_001B06C8();
-}
-
-// iosInitMessageSystem (0x1b12b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosInitMessageSystem (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void iosInitMessageSystem(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::iosInitMessageSystem();
-}
-
-// iosPadGetXZInputLwithThresholdIndepAxis (0x1b2438): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosPadGetXZInputLwithThresholdIndepAxis (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF iosPadGetXZInputLwithThresholdIndepAxis(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12)
-{
-    const z2::RetVF r = z2::iosPadGetXZInputLwithThresholdIndepAxis(z2::S1250{a0}, z2::S1251{a1}, f12);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// iosPadEntryTickFunc (0x1b27a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosPadEntryTickFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosPadEntryTickFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosPadEntryTickFunc(a0);
-}
-
-// iosCreatePrintMgr (0x1b29e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCreatePrintMgr (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void iosCreatePrintMgr(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::iosCreatePrintMgr();
-}
-
-// iosGetPrintfMode (0x1b29f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetPrintfMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetPrintfMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetPrintfMode();
-}
-
-// endSCEDemo (0x1b34f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::endSCEDemo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void endSCEDemo(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::endSCEDemo();
-}
-
-// Init_ShockVoiceSet (0x1b3c18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Init_ShockVoiceSet (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Init_ShockVoiceSet(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::Init_ShockVoiceSet(z2::S1308{a0}, a1);
-}
-
-// Shock_SetShockVoiceSet (0x1b3d10): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Shock_SetShockVoiceSet (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t Shock_SetShockVoiceSet(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint64_t a0)
-{
-    return z2::Shock_SetShockVoiceSet(a1, a0);
-}
-
-// Init_Player (0x1b3d48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Init_Player (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Init_Player(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Init_Player(z2::S1311{a0});
-}
-
-// Init_Controler (0x1b3d88): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Init_Controler (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void Init_Controler(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::Init_Controler(z2::S1312{a0});
-}
-
-// kernel_sub_001B40C8 (0x1b40c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001B40C8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t kernel_sub_001B40C8(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::kernel_sub_001B40C8();
-}
-
-// kernel_sub_001B4118 (0x1b4118): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001B4118 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001B4118(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::kernel_sub_001B4118(z2::S1317{a0});
-}
-
-// IosGetMergeDataFileName (0x1b5f18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IosGetMergeDataFileName (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t IosGetMergeDataFileName(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::IosGetMergeDataFileName();
-}
-
-// GetSymbolByIndex (0x1b6798): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetSymbolByIndex (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetSymbolByIndex(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::GetSymbolByIndex(a0, a1);
-}
-
-// isysGetXffWorkSize (0x1b6828): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysGetXffWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t isysGetXffWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::isysGetXffWorkSize(a0);
-}
-
-// isysGetModuleObjMallocSize (0x1b6880): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysGetModuleObjMallocSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t isysGetModuleObjMallocSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::isysGetModuleObjMallocSize(a0);
-}
-
-// GetExecModuleSize (0x1b69b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetExecModuleSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetExecModuleSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetExecModuleSize();
-}
-
-// getModuleSize (0x1b69c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getModuleSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getModuleSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::getModuleSize(z2::S1379{a0});
-}
-
-// isysCreateExceptionThread (0x1b7b58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysCreateExceptionThread (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void isysCreateExceptionThread(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::isysCreateExceptionThread();
-}
-
-// iosCubicBezier (0x1b7b78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosCubicBezier (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float iosCubicBezier(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    return z2::iosCubicBezier(z2::S1395{a0}, f12);
-}
-
-// iosFourthBezier (0x1b7c20): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosFourthBezier (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float iosFourthBezier(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    return z2::iosFourthBezier(z2::S1400{a0}, f12);
-}
-
-// iosFloatModulo (0x1b9308): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosFloatModulo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float iosFloatModulo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
-{
-    return z2::iosFloatModulo(f12, f13);
-}
-
-// iosIColToMvecSl (0x1ba428): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosIColToMvecSl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosIColToMvecSl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::iosIColToMvecSl(z2::S1609{a0}, a1);
-}
-
-// GetCurrentQuaternion (0x1bb868): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetCurrentQuaternion (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetCurrentQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetCurrentQuaternion();
-}
-
-// GetLastQuaternion (0x1bb888): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetLastQuaternion (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetLastQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetLastQuaternion();
-}
-
-// iosGetACos (0x1be2e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetACos (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float iosGetACos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosGetACos(a0);
-}
-
-// iosGetASin (0x1be4d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetASin (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float iosGetASin(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetASin();
-}
-
-// iosGetATan2 (0x1be4e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetATan2 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float iosGetATan2(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetATan2();
-}
-
-// resetArcFuncCall (0x1be4f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::resetArcFuncCall (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t resetArcFuncCall(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::resetArcFuncCall();
 }
 
 // iosGetTableSin (0x1be520): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetTableSin (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -534,66 +76,6 @@ inline a1::RetVF iosGetTableSin(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint
 {
     const z2::RetVF r = z2::iosGetTableSin(a0);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// iosDumpFVector (0x1be8e0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDumpFVector (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void iosDumpFVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::iosDumpFVector();
-}
-
-// iosDumpIVector (0x1be8e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDumpIVector (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void iosDumpIVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::iosDumpIVector();
-}
-
-// iosGetScaleInverseVector (0x1be980): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetScaleInverseVector (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float iosGetScaleInverseVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::iosGetScaleInverseVector(z2::S1828{a0}, z2::S1829{a1});
-}
-
-// iosSetDCViewPort (0x1bf0b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetDCViewPort (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t iosSetDCViewPort(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0)
-{
-    return z2::iosSetDCViewPort(a0, a1, a2, a3, t0);
-}
-
-// iosGetRootDC (0x1bf2d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetRootDC (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetRootDC(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetRootDC();
-}
-
-// iosGetCurrentDC (0x1bf308): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetCurrentDC (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetCurrentDC(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetCurrentDC();
-}
-
-// iosGetDCGroup (0x1bf420): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetDCGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetDCGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetDCGroup();
-}
-
-// kernel_sub_001BF430 (0x1bf430): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001BF430 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001BF430(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001BF430();
-}
-
-// kernel_sub_001BF438 (0x1bf438): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001BF438 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001BF438(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::kernel_sub_001BF438();
-}
-
-// iosDlGetTransAdrs (0x1bfb80): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlGetTransAdrs (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosDlGetTransAdrs(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosDlGetTransAdrs();
 }
 
 // iosGetPacketPtrPath1 (0x1bfba8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetPacketPtrPath1 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -608,130 +90,10 @@ inline uint32_t iosSetPacketPtrPath1(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::iosSetPacketPtrPath1(a0);
 }
 
-// iosDlChainHead (0x1bfc30): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlChainHead (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t iosDlChainHead(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::iosDlChainHead(a0, a1);
-}
-
-// iosDlChainHeadCurrent (0x1bfdc0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlChainHeadCurrent (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t iosDlChainHeadCurrent(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::iosDlChainHeadCurrent(a0);
-}
-
 // iosDlGetWorkBufId (0x1c0138): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlGetWorkBufId (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t iosDlGetWorkBufId(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::iosDlGetWorkBufId();
-}
-
-// iosDlGetTransBufId (0x1c0150): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlGetTransBufId (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosDlGetTransBufId(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosDlGetTransBufId();
-}
-
-// iosDlGetEndAdrs (0x1c0168): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlGetEndAdrs (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosDlGetEndAdrs(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosDlGetEndAdrs();
-}
-
-// iosDlGetLayerNum (0x1c02c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlGetLayerNum (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosDlGetLayerNum(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosDlGetLayerNum();
-}
-
-// iosDlCheckAdrs (0x1c03b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlCheckAdrs (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosDlCheckAdrs(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::iosDlCheckAdrs(a0);
-}
-
-// iosDlCheckSize (0x1c03f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosDlCheckSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosDlCheckSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosDlCheckSize();
-}
-
-// iosAllocPacketPtrPath1UnCachedA (0x1c0480): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosAllocPacketPtrPath1UnCachedA (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosAllocPacketPtrPath1UnCachedA(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosAllocPacketPtrPath1UnCachedA(a0);
-}
-
-// getDispScreenWidth (0x1c2018): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDispScreenWidth (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getDispScreenWidth(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDispScreenWidth();
-}
-
-// getDispScreenHeight (0x1c2028): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDispScreenHeight (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getDispScreenHeight(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDispScreenHeight();
-}
-
-// getDrawScreenWidth (0x1c2038): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDrawScreenWidth (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getDrawScreenWidth(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDrawScreenWidth();
-}
-
-// getDrawScreenHeight (0x1c2048): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDrawScreenHeight (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getDrawScreenHeight(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDrawScreenHeight();
-}
-
-// getDispBufferAddressTBP (0x1c20e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDispBufferAddressTBP (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getDispBufferAddressTBP(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDispBufferAddressTBP();
-}
-
-// getDispBufferAddressFBP (0x1c20f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDispBufferAddressFBP (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getDispBufferAddressFBP(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDispBufferAddressFBP();
-}
-
-// getZBufferAddressTBP (0x1c2158): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getZBufferAddressTBP (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getZBufferAddressTBP(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getZBufferAddressTBP();
-}
-
-// getZBufferAddressFBP (0x1c2178): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getZBufferAddressFBP (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getZBufferAddressFBP(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getZBufferAddressFBP();
-}
-
-// getScreenOffsetX (0x1c2208): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getScreenOffsetX (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getScreenOffsetX(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getScreenOffsetX();
-}
-
-// getScreenOffsetY (0x1c2218): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getScreenOffsetY (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getScreenOffsetY(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getScreenOffsetY();
-}
-
-// getAntiAlias (0x1c2228): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getAntiAlias (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getAntiAlias(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getAntiAlias();
-}
-
-// getProgressiveMode (0x1c2238): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getProgressiveMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getProgressiveMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getProgressiveMode();
 }
 
 // iosGetField (0x1c28b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetField (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -740,46 +102,10 @@ inline uint64_t iosGetField(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::iosGetField();
 }
 
-// iosSetSyncNoReturnFunc (0x1c2a68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetSyncNoReturnFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosSetSyncNoReturnFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosSetSyncNoReturnFunc(a0);
-}
-
 // iosWaitDMA (0x1c2b98): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosWaitDMA (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t iosWaitDMA(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::iosWaitDMA();
-}
-
-// getCRTCoffsetU (0x1c2be8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getCRTCoffsetU (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getCRTCoffsetU(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getCRTCoffsetU();
-}
-
-// getCRTCoffsetV (0x1c2bf8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getCRTCoffsetV (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getCRTCoffsetV(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getCRTCoffsetV();
-}
-
-// iosSetIStartFunc (0x1c3720): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetIStartFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosSetIStartFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosSetIStartFunc(a0);
-}
-
-// iosSetGpFinishFunc (0x1c3730): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetGpFinishFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosSetGpFinishFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosSetGpFinishFunc(a0);
-}
-
-// iosSetIFinishFunc (0x1c3740): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetIFinishFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosSetIFinishFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosSetIFinishFunc(a0);
 }
 
 // getIntrGpCount (0x1c3750): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getIntrGpCount (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -788,233 +114,10 @@ inline uint64_t getIntrGpCount(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getIntrGpCount();
 }
 
-// iosSetDlTransFunc (0x1c3768): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetDlTransFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosSetDlTransFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosSetDlTransFunc(a0);
-}
-
-// iosSetVSchedulerFunc (0x1c3778): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetVSchedulerFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosSetVSchedulerFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosSetVSchedulerFunc(a0);
-}
-
-// getSpriteDrawFirst (0x1c5b48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSpriteDrawFirst (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSpriteDrawFirst(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSpriteDrawFirst();
-}
-
-// gsReglist (0x1c5b58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gsReglist (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void gsReglist(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::gsReglist();
-}
-
-// isysSetObjImmediateDeleteFunc (0x1c7540): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysSetObjImmediateDeleteFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void isysSetObjImmediateDeleteFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::isysSetObjImmediateDeleteFunc(z2::S1999{a0}, a1);
-}
-
-// isysInitGroup (0x1c7658): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysInitGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void isysInitGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::isysInitGroup(z2::S2007{a0});
-}
-
-// isysObjDeleteLock (0x1c7680): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysObjDeleteLock (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t isysObjDeleteLock(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::isysObjDeleteLock(z2::S1447{a0});
-}
-
-// isysGetLinkMax (0x1c79a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysGetLinkMax (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t isysGetLinkMax(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::isysGetLinkMax();
-}
-
-// isysGetObjIdentifierByObj (0x1c79b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysGetObjIdentifierByObj (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t isysGetObjIdentifierByObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::isysGetObjIdentifierByObj(z2::S2019{a0});
-}
-
-// iosGetISchedulerExecCnt (0x1c7fa0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetISchedulerExecCnt (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetISchedulerExecCnt(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetISchedulerExecCnt();
-}
-
 // ischedRestart (0x1c7ff0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ischedRestart (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t ischedRestart(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::ischedRestart();
-}
-
-// iosSetISchedulerSubthreadTask (0x1c8028): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetISchedulerSubthreadTask (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosSetISchedulerSubthreadTask(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosSetISchedulerSubthreadTask(a0);
-}
-
-// iosSetIVSyncMode (0x1c8038): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosSetIVSyncMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosSetIVSyncMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosSetIVSyncMode(a0);
-}
-
-// iosGetIVSyncMode (0x1c8048): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetIVSyncMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetIVSyncMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetIVSyncMode();
-}
-
-// vschedSetNextFrameForceGarbage (0x1c8058): typed by tools/typed_lift.py (round A1) // z2: the body is z2::vschedSetNextFrameForceGarbage (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t vschedSetNextFrameForceGarbage(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::vschedSetNextFrameForceGarbage();
-}
-
-// GetGarbageTime (0x1c8068): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetGarbageTime (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t GetGarbageTime(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetGarbageTime();
-}
-
-// init_letter (0x1c84c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::init_letter (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t init_letter(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2)
-{
-    return z2::init_letter(z2::S2076{a0}, z2::S2077{a1}, z2::S2078{a2});
-}
-
-// is_hope_letter_type (0x1c84d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::is_hope_letter_type (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t is_hope_letter_type(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    return z2::is_hope_letter_type(z2::S2079{a0}, a1);
-}
-
-// get_letter_contents_data (0x1c84e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_letter_contents_data (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_letter_contents_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_letter_contents_data(z2::S2080{a0});
-}
-
-// increment_letter_refcount (0x1c8500): typed by tools/typed_lift.py (round A1) // z2: the body is z2::increment_letter_refcount (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t increment_letter_refcount(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::increment_letter_refcount(z2::S2083{a0});
-}
-
-// is_letter_reach_time (0x1c8570): typed by tools/typed_lift.py (round A1) // z2: the body is z2::is_letter_reach_time (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF is_letter_reach_time(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    const z2::RetVF r = z2::is_letter_reach_time(z2::S2092{a0}, f12);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// is_init_letter_called (0x1c8598): typed by tools/typed_lift.py (round A1) // z2: the body is z2::is_init_letter_called (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t is_init_letter_called(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::is_init_letter_called(z2::S2093{a0});
-}
-
-// get_reference_letter_type (0x1c85a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_reference_letter_type (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_reference_letter_type(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_reference_letter_type(z2::S2094{a0});
-}
-
-// get_letter_receiver_obj_group (0x1c85a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_letter_receiver_obj_group (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_letter_receiver_obj_group(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_letter_receiver_obj_group(z2::S2095{a0});
-}
-
-// get_letter_receiver_data (0x1c85b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_letter_receiver_data (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_letter_receiver_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_letter_receiver_data(z2::S2083{a0});
-}
-
-// get_total_letter_in_post (0x1c88f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_total_letter_in_post (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_total_letter_in_post(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_total_letter_in_post(z2::S2120{a0});
-}
-
-// kernel_sub_001C8948 (0x1c8948): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kernel_sub_001C8948 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void kernel_sub_001C8948(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::kernel_sub_001C8948(z2::S2122{a0});
-}
-
-// constructor_letter_type (0x1c8ad0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::constructor_letter_type (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t constructor_letter_type(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::constructor_letter_type(z2::S2125{a0});
-}
-
-// get_letter_type (0x1c8b68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_letter_type (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_letter_type(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::get_letter_type(a0);
-}
-
-// iosGetDataSizeOfFont (0x1c90d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetDataSizeOfFont (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetDataSizeOfFont(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosGetDataSizeOfFont(a0);
-}
-
-// iosGetFontDataWithJIS (0x1c9160): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetFontDataWithJIS (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t iosGetFontDataWithJIS(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2)
-{
-    return z2::iosGetFontDataWithJIS(a0, a1, a2);
-}
-
-// iosGetFontIDWithJIS (0x1c9470): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetFontIDWithJIS (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGetFontIDWithJIS(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosGetFontIDWithJIS(a0);
-}
-
-// iosEntryLocaleFontNoLoad (0x1c9620): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosEntryLocaleFontNoLoad (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t iosEntryLocaleFontNoLoad(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::iosEntryLocaleFontNoLoad(a0, a1);
-}
-
-// iosGet2ByteCharCode (0x1c9708): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGet2ByteCharCode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosGet2ByteCharCode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosGet2ByteCharCode(z2::S2159{a0});
-}
-
-// _isysCreateSubMsgQueue (0x1c9720): typed by tools/typed_lift.py (round A1) // z2: the body is z2::_isysCreateSubMsgQueue (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void _isysCreateSubMsgQueue(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
-{
-    z2::_isysCreateSubMsgQueue(z2::S2160{a0}, a1, a2, a3);
-}
-
-// isysGetSubThreadWorkSize (0x1ca4a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysGetSubThreadWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t isysGetSubThreadWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::isysGetSubThreadWorkSize(a0);
-}
-
-// isysDumpSubThreadPC (0x1ca5a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysDumpSubThreadPC (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void isysDumpSubThreadPC(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    z2::isysDumpSubThreadPC();
-}
-
-// isysDebugSetSubThreadSleepProtection (0x1ca5a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isysDebugSetSubThreadSleepProtection (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t isysDebugSetSubThreadSleepProtection(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::isysDebugSetSubThreadSleepProtection(a0);
 }
 
 // sndVabDelete (0x1caf88): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sndVabDelete (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1041,80 +144,11 @@ inline uint32_t soundGetRevMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::soundGetRevMode();
 }
 
-// iosKeybdSetCallBackFunc (0x1cb920): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosKeybdSetCallBackFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosKeybdSetCallBackFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosKeybdSetCallBackFunc(a0);
-}
-
-// iosMouseSetCallBackFunc (0x1cbc70): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosMouseSetCallBackFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t iosMouseSetCallBackFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::iosMouseSetCallBackFunc(a0);
-}
-
-// GetStrHashWorkBuffer (0x1cbcb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetStrHashWorkBuffer (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetStrHashWorkBuffer(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::GetStrHashWorkBuffer(a0, a1);
-}
-
-// GAMEUTIL_is_inside_of_region_pitch (0x107d5c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_inside_of_region_pitch (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GAMEUTIL_is_inside_of_region_pitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_inside_of_region_pitch(a0, a1, f12, f13, f14);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // GAMEUTIL_is_nearly_equal_zero (0x107ec28): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_nearly_equal_zero (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF GAMEUTIL_is_nearly_equal_zero(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
 {
     const z2::RetVF r = z2::GAMEUTIL_is_nearly_equal_zero(f12, f13);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_is_nearly_equal_zero3D (0x107ec70): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_nearly_equal_zero3D (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GAMEUTIL_is_nearly_equal_zero3D(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_nearly_equal_zero3D(z2::S2629{a0}, f12);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_get_answer_of_2jihouteishiki (0x107ee48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_answer_of_2jihouteishiki (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GAMEUTIL_get_answer_of_2jihouteishiki(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, float f14)
-{
-    const z2::RetVF r = z2::GAMEUTIL_get_answer_of_2jihouteishiki(z2::S2635{a0}, z2::S2636{a1}, f12, f13, f14);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_get_new_velocity_by_brake_abs (0x107fb30): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_new_velocity_by_brake_abs (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_get_new_velocity_by_brake_abs(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15)
-{
-    return z2::GAMEUTIL_get_new_velocity_by_brake_abs(f12, f13, f14, f15);
-}
-
-// GAMEUTIL_get_velocity_by_diff_move (0x107fb60): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_velocity_by_diff_move (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_get_velocity_by_diff_move(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15)
-{
-    return z2::GAMEUTIL_get_velocity_by_diff_move(a0, f12, f13, f14, f15);
-}
-
-// GAMEUTIL_mul_ratio (0x107fed0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_mul_ratio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_mul_ratio(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13)
-{
-    return z2::GAMEUTIL_mul_ratio(a0, f12, f13);
-}
-
-// GAMEUTIL_convert_from_lw_to_game_coord (0x10802f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_convert_from_lw_to_game_coord (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_convert_from_lw_to_game_coord(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GAMEUTIL_convert_from_lw_to_game_coord(z2::S2746{a0});
-}
-
-// GAMEUTIL_get_difference_pitch_and_pitch (0x1080b08): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_difference_pitch_and_pitch (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_get_difference_pitch_and_pitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
-{
-    return z2::GAMEUTIL_get_difference_pitch_and_pitch(f12, f13);
 }
 
 // GAMEUTIL_get_move_radi_from_yaw1_to_yaw2 (0x1080b28): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_move_radi_from_yaw1_to_yaw2 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1124,64 +158,11 @@ inline a1::RetVF GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(uint8_t *, [[maybe_unu
     return a1::RetVF{r.v0, r.f0};
 }
 
-// GAMEUTIL_get_move_radi_from_pitch1_to_pitch2 (0x1080b90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_move_radi_from_pitch1_to_pitch2 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
-{
-    return z2::GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(f12, f13);
-}
-
 // GAMEUTIL_is_between_yaw_and_yaw (0x1080b98): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_between_yaw_and_yaw (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF GAMEUTIL_is_between_yaw_and_yaw(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14)
 {
     const z2::RetVF r = z2::GAMEUTIL_is_between_yaw_and_yaw(f12, f13, f14);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_is_between_pitch_and_pitch (0x1080d58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_between_pitch_and_pitch (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t GAMEUTIL_is_between_pitch_and_pitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14)
-{
-    return z2::GAMEUTIL_is_between_pitch_and_pitch(f12, f13, f14);
-}
-
-// GAMEUTIL_is_reach_aim_yaw_angle (0x1080f50): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_reach_aim_yaw_angle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GAMEUTIL_is_reach_aim_yaw_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_reach_aim_yaw_angle(a0, f12, f13, f14);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_is_nearly_equal_yaw (0x10829f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_nearly_equal_yaw (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GAMEUTIL_is_nearly_equal_yaw(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_nearly_equal_yaw(f12, f13, f14);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_is_nearly_equal_pitch (0x1082a50): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_nearly_equal_pitch (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GAMEUTIL_is_nearly_equal_pitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_nearly_equal_pitch(f12, f13, f14);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// manager_sub_01082C78 (0x1082c78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_01082C78 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF manager_sub_01082C78(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12)
-{
-    const z2::RetVF r = z2::manager_sub_01082C78(f12);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// manager_sub_01082CD8 (0x1082cd8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_01082CD8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF manager_sub_01082CD8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14)
-{
-    const z2::RetVF r = z2::manager_sub_01082CD8(f12, f13, f14);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// get_fast_get_malloc_partition (0x1082da0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_fast_get_malloc_partition (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_fast_get_malloc_partition(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::get_fast_get_malloc_partition();
 }
 
 // GAMEUTIL_doit_interp_ratio_cntrl (0x10832a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_doit_interp_ratio_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1203,82 +184,16 @@ inline float GAMEUTIL_get_interp_value(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return z2::GAMEUTIL_get_interp_value(f12, f13, f14);
 }
 
-// GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl (0x10842d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl(z2::S2893{a0});
-}
-
 // GAMEUTIL_get_interp_ratio_interp_ratio_cntrl (0x10842e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_interp_ratio_interp_ratio_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline float GAMEUTIL_get_interp_ratio_interp_ratio_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::GAMEUTIL_get_interp_ratio_interp_ratio_cntrl(z2::S2894{a0});
 }
 
-// GAMEUTIL_get_interp_timer_interp_ratio_cntrl (0x10842f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_interp_timer_interp_ratio_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_get_interp_timer_interp_ratio_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GAMEUTIL_get_interp_timer_interp_ratio_cntrl(z2::S2900{a0});
-}
-
-// GAMEUTIL_set_act_interp_flag_interp_ratio_cntrl (0x10842f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_set_act_interp_flag_interp_ratio_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void GAMEUTIL_set_act_interp_flag_interp_ratio_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::GAMEUTIL_set_act_interp_flag_interp_ratio_cntrl(z2::S2901{a0}, a1);
-}
-
-// GAMEUTIL_set_act_max_zero_clip_flag_interp_ratio_cntrl (0x1084300): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_set_act_max_zero_clip_flag_interp_ratio_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void GAMEUTIL_set_act_max_zero_clip_flag_interp_ratio_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::GAMEUTIL_set_act_max_zero_clip_flag_interp_ratio_cntrl(z2::S2867{a0}, a1);
-}
-
-// GAMEUTIL_get_interp_value_interp_value_cntrl (0x1084500): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_interp_value_interp_value_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_get_interp_value_interp_value_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GAMEUTIL_get_interp_value_interp_value_cntrl(z2::S2916{a0});
-}
-
-// GAMEUTIL_get_hope_value_interp_value_cntrl (0x1084508): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_hope_value_interp_value_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_get_hope_value_interp_value_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GAMEUTIL_get_hope_value_interp_value_cntrl(z2::S2924{a0});
-}
-
 // set_param_double_spring_interp_common (0x1084510): typed by tools/typed_lift.py (round A1) // z2: the body is z2::set_param_double_spring_interp_common (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void set_param_double_spring_interp_common(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15)
 {
     z2::set_param_double_spring_interp_common(z2::S2874{a0}, f12, f13, f14, f15);
-}
-
-// set_rot_radi_value_flag_double_spring_interp_cntrl (0x1084588): typed by tools/typed_lift.py (round A1) // z2: the body is z2::set_rot_radi_value_flag_double_spring_interp_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void set_rot_radi_value_flag_double_spring_interp_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::set_rot_radi_value_flag_double_spring_interp_cntrl(z2::S2937{a0}, a1);
-}
-
-// set_rot_radi_value_flag_double_spring_interp_cntrl3D (0x1084698): typed by tools/typed_lift.py (round A1) // z2: the body is z2::set_rot_radi_value_flag_double_spring_interp_cntrl3D (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void set_rot_radi_value_flag_double_spring_interp_cntrl3D(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
-{
-    z2::set_rot_radi_value_flag_double_spring_interp_cntrl3D(z2::S2950{a0}, a1, a2, a3);
-}
-
-// constructor_aim_angle_interp_cntrl (0x1084880): typed by tools/typed_lift.py (round A1) // z2: the body is z2::constructor_aim_angle_interp_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float constructor_aim_angle_interp_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::constructor_aim_angle_interp_cntrl(z2::S2953{a0}, a1);
-}
-
-// reset_aim_angle_interp_cntrl (0x10848a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::reset_aim_angle_interp_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float reset_aim_angle_interp_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    return z2::reset_aim_angle_interp_cntrl(z2::S2954{a0}, f12);
-}
-
-// set_interp_param_aim_angle_interp_cntrl (0x1084968): typed by tools/typed_lift.py (round A1) // z2: the body is z2::set_interp_param_aim_angle_interp_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void set_interp_param_aim_angle_interp_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
-{
-    z2::set_interp_param_aim_angle_interp_cntrl(z2::S2956{a0}, f12, f13);
 }
 
 // manager_sub_01084978 (0x1084978): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_01084978 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1337,40 +252,10 @@ inline uint32_t getBossEffectOutLine(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getBossEffectOutLine();
 }
 
-// getDepthOfFieldSw (0x1088190): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDepthOfFieldSw (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getDepthOfFieldSw(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDepthOfFieldSw();
-}
-
-// getDepthOfFieldLevel (0x10881a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDepthOfFieldLevel (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getDepthOfFieldLevel(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDepthOfFieldLevel();
-}
-
-// getDepthOfFieldPlanes (0x10881b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDepthOfFieldPlanes (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getDepthOfFieldPlanes(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDepthOfFieldPlanes();
-}
-
-// getDepthOfFieldNearZ (0x10881c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDepthOfFieldNearZ (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getDepthOfFieldNearZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getDepthOfFieldNearZ();
-}
-
 // fsEffectSetParamSheetSeg (0x1088a78): typed by tools/typed_lift.py (round A1) // z3: the body is z2::fsEffectSetParamSheetSeg (tools/z3b_rewrite.py)
 inline uint32_t fsEffectSetParamSheetSeg(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::fsEffectSetParamSheetSeg(a0);
-}
-
-// getFogMode (0x10898f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getFogMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getFogMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getFogMode();
 }
 
 // getFogNearDist (0x1089908): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getFogNearDist (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1427,176 +312,16 @@ inline uint32_t getFogColorB(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getFogColorB();
 }
 
-// SeemlessInitFogTargetParamWorldLayout (0x1089a38): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SeemlessInitFogTargetParamWorldLayout (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF SeemlessInitFogTargetParamWorldLayout(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::SeemlessInitFogTargetParamWorldLayout(z2::S3026{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// fogSetFogColorMulRatio (0x1089b60): typed by tools/typed_lift.py (round A1) // z2: the body is z2::fogSetFogColorMulRatio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t fogSetFogColorMulRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12)
-{
-    return z2::fogSetFogColorMulRatio(f12);
-}
-
-// getFogFactor1 (0x1089bb0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getFogFactor1 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF getFogFactor1(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::getFogFactor1();
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// setFadeColor (0x108b970): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setFadeColor (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t setFadeColor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::setFadeColor(a0);
-}
-
-// setFadeLayer (0x108b9b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setFadeLayer (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t setFadeLayer(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::setFadeLayer(a0);
-}
-
-// getCameraBlurSw (0x108ba28): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getCameraBlurSw (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getCameraBlurSw(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getCameraBlurSw();
-}
-
-// getBlurAlsoChara (0x108ba38): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurAlsoChara (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurAlsoChara(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurAlsoChara();
-}
-
-// getBlurWorkSize (0x108ba48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurWorkSize();
-}
-
-// getNBlurPlanes (0x108ba58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getNBlurPlanes (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getNBlurPlanes(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getNBlurPlanes();
-}
-
-// getBlurIntensity (0x108ba68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurIntensity (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurIntensity(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurIntensity();
-}
-
-// getBlurZBase (0x108ba78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurZBase (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurZBase(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurZBase();
-}
-
-// getBlurMinThreshold (0x108ba88): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurMinThreshold (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurMinThreshold(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurMinThreshold();
-}
-
-// getBlurMaxThreshold (0x108ba98): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurMaxThreshold (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurMaxThreshold(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurMaxThreshold();
-}
-
-// getBlurShutterSpeed (0x108baa8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurShutterSpeed (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurShutterSpeed(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurShutterSpeed();
-}
-
-// getBlurXYZRatio (0x108bab8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurXYZRatio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurXYZRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurXYZRatio();
-}
-
-// getBlurCamMoveThreshold (0x108bac8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBlurCamMoveThreshold (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBlurCamMoveThreshold(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBlurCamMoveThreshold();
-}
-
-// glTexCoord2f (0x108e9c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::glTexCoord2f (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF glTexCoord2f(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
-{
-    const z2::RetVF r = z2::glTexCoord2f(f12, f13);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// glTexCoord2fv (0x108e9f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::glTexCoord2fv (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF glTexCoord2fv(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::glTexCoord2fv(z2::S3079{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// glZOffset (0x108f3b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::glZOffset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t glZOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12)
-{
-    return z2::glZOffset(f12);
-}
-
-// glSetFogFactorDirect (0x108f608): typed by tools/typed_lift.py (round A1) // z2: the body is z2::glSetFogFactorDirect (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t glSetFogFactorDirect(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::glSetFogFactorDirect(a0);
-}
-
-// gluGetBrightness (0x108f7e0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gluGetBrightness (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gluGetBrightness(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::gluGetBrightness(z2::S3093{a0});
-}
-
-// getMBlur (0x108fba8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getMBlur (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getMBlur(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getMBlur();
-}
-
-// getBrightness (0x108fbc8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBrightness (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getBrightness(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getBrightness();
-}
-
-// kSetTex (0x10916f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::kSetTex (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t kSetTex(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::kSetTex(a0);
-}
-
 // getSpecularity (0x1092470): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSpecularity (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getSpecularity(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::getSpecularity();
 }
 
-// modelDeleteDispModelClass (0x1099590): typed by tools/typed_lift.py (round A1) // z2: the body is z2::modelDeleteDispModelClass (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t modelDeleteDispModelClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::modelDeleteDispModelClass(a0);
-}
-
 // modelGetWorkSize (0x1099658): typed by tools/typed_lift.py (round A1) // z2: the body is z2::modelGetWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t modelGetWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::modelGetWorkSize(z2::S3195{a0});
-}
-
-// SetDisplayModelNearClippingSwitch (0x1099758): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetDisplayModelNearClippingSwitch (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t SetDisplayModelNearClippingSwitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::SetDisplayModelNearClippingSwitch(a0);
 }
 
 // ptclmanGet (0x109a3d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ptclmanGet (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1617,144 +342,10 @@ inline uint64_t ptclCounterGet(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::ptclCounterGet();
 }
 
-// getRefBlurLevel (0x109be88): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRefBlurLevel (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getRefBlurLevel(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getRefBlurLevel();
-}
-
 // getIsInWater (0x109d0d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getIsInWater (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getIsInWater(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::getIsInWater();
-}
-
-// getRefractBlurSpeed (0x109d0e8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRefractBlurSpeed (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getRefractBlurSpeed(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getRefractBlurSpeed();
-}
-
-// getRefractBlurSpeedRand (0x109d0f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRefractBlurSpeedRand (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getRefractBlurSpeedRand(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getRefractBlurSpeedRand();
-}
-
-// getRefractBlurLevel (0x109d108): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRefractBlurLevel (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getRefractBlurLevel(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getRefractBlurLevel();
-}
-
-// getRefractBlurLevelRand (0x109d118): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRefractBlurLevelRand (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getRefractBlurLevelRand(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getRefractBlurLevelRand();
-}
-
-// getRefractLengthRatio (0x109d128): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRefractLengthRatio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getRefractLengthRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getRefractLengthRatio();
-}
-
-// getRefractBlendRatio (0x109d138): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRefractBlendRatio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getRefractBlendRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getRefractBlendRatio();
-}
-
-// getRefractBrightness (0x109d148): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRefractBrightness (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getRefractBrightness(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getRefractBrightness();
-}
-
-// getShadowIntensity (0x109de78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getShadowIntensity (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getShadowIntensity(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getShadowIntensity();
-}
-
-// GetShadowLength (0x109dea8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetShadowLength (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GetShadowLength(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GetShadowLength(z2::S3242{a0});
-}
-
-// shadowModelReInit (0x109df30): typed by tools/typed_lift.py (round A1) // z2: the body is z2::shadowModelReInit (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t shadowModelReInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::shadowModelReInit(a0);
-}
-
-// getSolarFlareSw (0x10a1728): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSolarFlareSw (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSolarFlareSw(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSolarFlareSw();
-}
-
-// getSolarFlareBlur (0x10a1738): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSolarFlareBlur (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSolarFlareBlur(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSolarFlareBlur();
-}
-
-// getSolarFlareColorR (0x10a1748): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSolarFlareColorR (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSolarFlareColorR(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSolarFlareColorR();
-}
-
-// getSolarFlareColorG (0x10a1758): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSolarFlareColorG (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSolarFlareColorG(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSolarFlareColorG();
-}
-
-// getSolarFlareColorB (0x10a1768): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSolarFlareColorB (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSolarFlareColorB(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSolarFlareColorB();
-}
-
-// getSolarFlareSolarLevel (0x10a1778): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSolarFlareSolarLevel (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSolarFlareSolarLevel(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSolarFlareSolarLevel();
-}
-
-// getSolarGlowLevel (0x10a1788): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSolarGlowLevel (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSolarGlowLevel(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSolarGlowLevel();
-}
-
-// getSolarFlareSamplePix (0x10a1798): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSolarFlareSamplePix (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSolarFlareSamplePix(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSolarFlareSamplePix();
-}
-
-// manager_sub_010A2040 (0x10a2040): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_010A2040 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF manager_sub_010A2040(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::manager_sub_010A2040(z2::S3271{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// spriteSetPosition (0x10a52d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetPosition (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void spriteSetPosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
-{
-    z2::spriteSetPosition(z2::S3257{a0}, f12, f13);
-}
-
-// spriteSetTextureCoordinateSTFromUV (0x10a5310): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetTextureCoordinateSTFromUV (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF spriteSetTextureCoordinateSTFromUV(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15)
-{
-    const z2::RetVF r = z2::spriteSetTextureCoordinateSTFromUV(a0, f12, f13, f14, f15);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // spriteSetTextureCoordinateUV (0x10a53b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetTextureCoordinateUV (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1762,12 +353,6 @@ inline a1::RetVF spriteSetTextureCoordinateUV(uint8_t *, [[maybe_unused]] PS2Run
 {
     const z2::RetVF r = z2::spriteSetTextureCoordinateUV(a0, f12, f13, f14, f15);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// spriteSetColor (0x10a5410): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetColor (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void spriteSetColor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0)
-{
-    z2::spriteSetColor(z2::S3257{a0}, a1, a2, a3, t0);
 }
 
 // spriteSetScale (0x10a5428): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetScale (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1782,55 +367,6 @@ inline void spriteSetRotation(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32
     z2::spriteSetRotation(z2::S3257{a0}, f12);
 }
 
-// spriteSetFade (0x10a54d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetFade (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void spriteSetFade(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    z2::spriteSetFade(z2::S3257{a0}, f12);
-}
-
-// spriteSetPriority (0x10a54d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetPriority (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void spriteSetPriority(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::spriteSetPriority(z2::S3257{a0}, a1);
-}
-
-// manager_sub_010ABC48 (0x10abc48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_010ABC48 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t manager_sub_010ABC48(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::manager_sub_010ABC48(a0);
-}
-
-// getZFogDivide (0x10ac400): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getZFogDivide (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getZFogDivide(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getZFogDivide();
-}
-
-// getZFogScissorMargin (0x10ac440): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getZFogScissorMargin (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getZFogScissorMargin(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getZFogScissorMargin();
-}
-
-// setZFogFar (0x10ac460): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setZFogFar (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t setZFogFar(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12)
-{
-    return z2::setZFogFar(f12);
-}
-
-// getZFogNear (0x10ac478): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getZFogNear (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF getZFogNear(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::getZFogNear();
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GetObjectAnimationParentNodeId (0x10b6788): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetObjectAnimationParentNodeId (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetObjectAnimationParentNodeId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::GetObjectAnimationParentNodeId(z2::S3556{a0}, a1);
-}
-
 // IsFullFixFormat (0x10b74c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsFullFixFormat (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t IsFullFixFormat(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
@@ -1843,28 +379,10 @@ inline uint64_t GetMotionResourceRotAngle(uint8_t *, [[maybe_unused]] PS2Runtime
     return z2::GetMotionResourceRotAngle(a0);
 }
 
-// constructor_motion_ik_base (0x10b92a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::constructor_motion_ik_base (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void constructor_motion_ik_base(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::constructor_motion_ik_base(z2::S3624{a0});
-}
-
-// init_motion_ik_base (0x10b92b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::init_motion_ik_base (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void init_motion_ik_base(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::init_motion_ik_base(z2::S3624{a0});
-}
-
 // doit_motion_ik_base (0x10b92b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::doit_motion_ik_base (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void doit_motion_ik_base(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::doit_motion_ik_base(z2::S3621{a0}, a1);
-}
-
-// manager_sub_010BA140 (0x10ba140): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_010BA140 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void manager_sub_010BA140(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::manager_sub_010BA140(z2::S3624{a0});
 }
 
 // UpdateAnimationClassPastSimpleInfo (0x10ba9d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::UpdateAnimationClassPastSimpleInfo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1885,113 +403,10 @@ inline void ResetCharacterClassWaterStatus(uint8_t *, [[maybe_unused]] PS2Runtim
     z2::ResetCharacterClassWaterStatus(z2::S3776{a0});
 }
 
-// ResetCharacterClassMotInterpInfo (0x10c17b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ResetCharacterClassMotInterpInfo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF ResetCharacterClassMotInterpInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::ResetCharacterClassMotInterpInfo(z2::S3807{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GetCharacterClassCurAnimationFrameRate (0x10c1a08): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetCharacterClassCurAnimationFrameRate (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t GetCharacterClassCurAnimationFrameRate(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GetCharacterClassCurAnimationFrameRate(z2::S3811{a0});
-}
-
-// SetCharacterClassGazeAdditionChannelInfo (0x10c66f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetCharacterClassGazeAdditionChannelInfo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t SetCharacterClassGazeAdditionChannelInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13)
-{
-    return z2::SetCharacterClassGazeAdditionChannelInfo(z2::S3930{a0}, z2::S3931{a1}, f12, f13);
-}
-
 // ForceAcceptMotionControlChange (0x10cc6c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ForceAcceptMotionControlChange (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t ForceAcceptMotionControlChange(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
 {
     return z2::ForceAcceptMotionControlChange(z2::S3990{a0}, a1);
-}
-
-// YattsukeSetPlayerR1ON (0x10cc778): typed by tools/typed_lift.py (round A1) // z2: the body is z2::YattsukeSetPlayerR1ON (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t YattsukeSetPlayerR1ON(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::YattsukeSetPlayerR1ON(a0);
-}
-
-// RequestCharacterClassSlip (0x10d2a88): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassSlip (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassSlip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RequestCharacterClassSlip(z2::S3946{a0});
-}
-
-// RequestCharacterClassNoClimbableSlip (0x10d2aa0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassNoClimbableSlip (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassNoClimbableSlip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RequestCharacterClassNoClimbableSlip(z2::S3946{a0});
-}
-
-// RequestCharacterClassAdditionMotionChange (0x10d2ae0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassAdditionMotionChange (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassAdditionMotionChange(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::RequestCharacterClassAdditionMotionChange(z2::S3946{a0}, a1);
-}
-
-// RequestCharacterClassMotionDirectionByGPTop (0x10d2b60): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionDirectionByGPTop (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassMotionDirectionByGPTop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RequestCharacterClassMotionDirectionByGPTop(z2::S3946{a0});
-}
-
-// RequestCharacterClassMotionDirectionByGPTail (0x10d2b70): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionDirectionByGPTail (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassMotionDirectionByGPTail(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RequestCharacterClassMotionDirectionByGPTail(z2::S3946{a0});
-}
-
-// RequestCharacterClassMotionTurnLevel (0x10d2b90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionTurnLevel (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassMotionTurnLevel(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    return z2::RequestCharacterClassMotionTurnLevel(z2::S3946{a0}, f12);
-}
-
-// RequestCharacterClassMotionPlaySpeedUp (0x10d2bb0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionPlaySpeedUp (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassMotionPlaySpeedUp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RequestCharacterClassMotionPlaySpeedUp(z2::S3946{a0});
-}
-
-// RequestCharacterClassMotionPlaySpeedDown (0x10d2bc0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionPlaySpeedDown (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassMotionPlaySpeedDown(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RequestCharacterClassMotionPlaySpeedDown(z2::S3946{a0});
-}
-
-// RequestCharacterClassMotionPlaySpeedDown2 (0x10d2bd0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionPlaySpeedDown2 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassMotionPlaySpeedDown2(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RequestCharacterClassMotionPlaySpeedDown2(z2::S3946{a0});
-}
-
-// RequestCharacterClassWindForceMove (0x10d2be0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassWindForceMove (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RequestCharacterClassWindForceMove(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RequestCharacterClassWindForceMove(z2::S3946{a0});
-}
-
-// getTurnLimitInterp (0x10d2ce8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getTurnLimitInterp (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float getTurnLimitInterp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15)
-{
-    return z2::getTurnLimitInterp(f12, f13, f14, f15);
-}
-
-// getRatioFromInterp (0x10d2d48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRatioFromInterp (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float getRatioFromInterp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
-{
-    return z2::getRatioFromInterp(f12, f13);
-}
-
-// SetCharacterObjMotionJumpSpeedLimit (0x10d37a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetCharacterObjMotionJumpSpeedLimit (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t SetCharacterObjMotionJumpSpeedLimit(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1)
-{
-    return z2::SetCharacterObjMotionJumpSpeedLimit(a1);
 }
 
 // charrootdyn_getUpperEdgeEffectiveHeight (0x10dc3f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::charrootdyn_getUpperEdgeEffectiveHeight (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2018,65 +433,10 @@ inline uint64_t charrootdyn_isParentToEdge(uint8_t *, [[maybe_unused]] PS2Runtim
     return z2::charrootdyn_isParentToEdge(z2::S1623{a0});
 }
 
-// manager_sub_010DFD18 (0x10dfd18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_010DFD18 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t manager_sub_010DFD18(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a2, uint64_t a1)
-{
-    return z2::manager_sub_010DFD18(z2::S4221{a2}, a1);
-}
-
-// SetInitFogColClassFromStageData (0x10ed358): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetInitFogColClassFromStageData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF SetInitFogColClassFromStageData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::SetInitFogColClassFromStageData(z2::S4323{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // SetFogColAvailableFlag (0x10ed520): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetFogColAvailableFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void SetFogColAvailableFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::SetFogColAvailableFlag(z2::S4328{a0}, a1);
-}
-
-// IsEnvelopeFogType (0x10ed528): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsEnvelopeFogType (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t IsEnvelopeFogType(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::IsEnvelopeFogType(z2::S4330{a0});
-}
-
-// GetJudgeVolumeClassWorkSize (0x10ee768): typed by tools/typed_lift.py (round A1) // z3: the body is z2::GetJudgeVolumeClassWorkSize (tools/z3b_rewrite.py)
-inline uint32_t GetJudgeVolumeClassWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::GetJudgeVolumeClassWorkSize(a0);
-}
-
-// GetJudgeVolumeClassObjectGroup (0x10ee808): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetJudgeVolumeClassObjectGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetJudgeVolumeClassObjectGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::GetJudgeVolumeClassObjectGroup(z2::S4382{a0}, z2::S4363{a1});
-}
-
-// GetJudgeVolumeClassObjectGroupById (0x10ee830): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetJudgeVolumeClassObjectGroupById (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t GetJudgeVolumeClassObjectGroupById(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
-{
-    return z2::GetJudgeVolumeClassObjectGroupById(z2::S4383{a0}, a1);
-}
-
-// SetLayoutClassCollisionWorkAdr (0x10f31b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetLayoutClassCollisionWorkAdr (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void SetLayoutClassCollisionWorkAdr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::SetLayoutClassCollisionWorkAdr(z2::S4474{a0}, a1);
-}
-
-// manager_sub_010F3470 (0x10f3470): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_010F3470 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t manager_sub_010F3470(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::manager_sub_010F3470(z2::S1114{a0});
-}
-
-// manager_sub_010F3668 (0x10f3668): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_010F3668 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void manager_sub_010F3668(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::manager_sub_010F3668(z2::S4488{a0});
 }
 
 // SetCameraResetSw (0x10f5810): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetCameraResetSw (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2085,22 +445,10 @@ inline uint32_t SetCameraResetSw(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uin
     return z2::SetCameraResetSw(a0);
 }
 
-// GetResetCameraFlagForDisplay (0x10f5af8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetResetCameraFlagForDisplay (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetResetCameraFlagForDisplay(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetResetCameraFlagForDisplay();
-}
-
 // GetLightColMan (0x10f6358): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetLightColMan (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t GetLightColMan(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::GetLightColMan();
-}
-
-// TaskExecLightColMan (0x10f6408): typed by tools/typed_lift.py (round A1) // z2: the body is z2::TaskExecLightColMan (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t TaskExecLightColMan(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::TaskExecLightColMan();
 }
 
 // SetGameLightAvailable (0x10f7508): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetGameLightAvailable (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2121,18 +469,6 @@ inline uint32_t IsEnvelopeGameLightType(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::IsEnvelopeGameLightType(z2::S4558{a0});
 }
 
-// SetGameLightUserParam (0x10f78a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetGameLightUserParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void SetGameLightUserParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::SetGameLightUserParam(z2::S4569{a0}, a1);
-}
-
-// SetGameLightUserFunc (0x10f78b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetGameLightUserFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void SetGameLightUserFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::SetGameLightUserFunc(z2::S4571{a0}, a1);
-}
-
 // SetGlobalLightAvailable (0x10f8b40): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetGlobalLightAvailable (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void SetGlobalLightAvailable(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1, uint64_t a0)
 {
@@ -2151,28 +487,10 @@ inline uint32_t IsEnvelopeGlobalLightType(uint8_t *, [[maybe_unused]] PS2Runtime
     return z2::IsEnvelopeGlobalLightType(z2::S4581{a0});
 }
 
-// SetLwoDemoOrientManagerObjCutFinishFlag (0x10f9b58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetLwoDemoOrientManagerObjCutFinishFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void SetLwoDemoOrientManagerObjCutFinishFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::SetLwoDemoOrientManagerObjCutFinishFlag(z2::S4628{a0}, a1);
-}
-
-// GetLayoutObjGroup (0x11008a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetLayoutObjGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetLayoutObjGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetLayoutObjGroup();
-}
-
 // GetLayoutDispObjGroup (0x11008b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetLayoutDispObjGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t GetLayoutDispObjGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::GetLayoutDispObjGroup();
-}
-
-// GetSkeletonFocusNodeDirect (0x1100c48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetSkeletonFocusNodeDirect (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetSkeletonFocusNodeDirect(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::GetSkeletonFocusNodeDirect(a0);
 }
 
 // AddObjectManagerSheetWorkSize (0x11016c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AddObjectManagerSheetWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2181,58 +499,16 @@ inline uint32_t AddObjectManagerSheetWorkSize(uint8_t *, [[maybe_unused]] PS2Run
     return z2::AddObjectManagerSheetWorkSize(a0);
 }
 
-// GetAmbientLightObjGroup (0x1101718): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetAmbientLightObjGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetAmbientLightObjGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetAmbientLightObjGroup();
-}
-
-// GetScriptPriorityGroup (0x1102b00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetScriptPriorityGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetScriptPriorityGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GetScriptPriorityGroup(a0);
-}
-
-// manager_sub_01103080 (0x1103080): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_01103080 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t manager_sub_01103080(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::manager_sub_01103080(a0);
-}
-
-// GetScriptAnimationGlobalBaseInfo (0x110a6d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetScriptAnimationGlobalBaseInfo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetScriptAnimationGlobalBaseInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetScriptAnimationGlobalBaseInfo();
-}
-
-// CopyScriptAnimationWindParam (0x110a790): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CopyScriptAnimationWindParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t CopyScriptAnimationWindParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::CopyScriptAnimationWindParam(z2::S4813{a0}, z2::S4814{a1});
-}
-
 // IsNonISysObjTypeRes (0x110b818): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsNonISysObjTypeRes (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t IsNonISysObjTypeRes(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::IsNonISysObjTypeRes(a0);
 }
 
-// SetScriptCharDefaultScriptFunc (0x110cc68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetScriptCharDefaultScriptFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t SetScriptCharDefaultScriptFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::SetScriptCharDefaultScriptFunc(a0);
-}
-
 // InitSortObj (0x110de28): typed by tools/typed_lift.py (round A1) // z2: the body is z2::InitSortObj (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void InitSortObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::InitSortObj(z2::S4862{a0}, a1);
-}
-
-// setDefaultMenuControlButton (0x1113ae8): typed by tools/typed_lift.py (round A1) // z3: the body is z2::setDefaultMenuControlButton (tools/z3b_rewrite.py)
-inline uint32_t setDefaultMenuControlButton(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::setDefaultMenuControlButton();
 }
 
 // InitViewIntervalClip (0x1114af0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::InitViewIntervalClip (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2247,65 +523,10 @@ inline uint32_t CopyCollisionEdge(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     return z2::CopyCollisionEdge(z2::S5280{a0}, z2::S1105{a1});
 }
 
-// MakeCollisionEdgePointer (0x1128270): typed by tools/typed_lift.py (round A1) // z2: the body is z2::MakeCollisionEdgePointer (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t MakeCollisionEdgePointer(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2)
-{
-    return z2::MakeCollisionEdgePointer(z2::S5281{a0}, z2::S5100{a1}, a2);
-}
-
-// IsClusterCollision (0x11282f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsClusterCollision (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t IsClusterCollision(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::IsClusterCollision(z2::S1139{a0});
-}
-
-// MakeGeometryPointerCollisionEdgeInfo (0x11283d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::MakeGeometryPointerCollisionEdgeInfo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t MakeGeometryPointerCollisionEdgeInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12)
-{
-    return z2::MakeGeometryPointerCollisionEdgeInfo(z2::S5285{a0}, z2::S5286{a1}, a2, f12);
-}
-
-// GetCollisionResource (0x11287d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetCollisionResource (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetCollisionResource(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GetCollisionResource(z2::S5290{a0});
-}
-
-// CollisionObjectJudgeCallbackExceptOneObj (0x1128818): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CollisionObjectJudgeCallbackExceptOneObj (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t CollisionObjectJudgeCallbackExceptOneObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::CollisionObjectJudgeCallbackExceptOneObj(a0, a1);
-}
-
-// manager_sub_011293E0 (0x11293e0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_011293E0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF manager_sub_011293E0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a3, float f12)
-{
-    const z2::RetVF r = z2::manager_sub_011293E0(z2::S5326{a3}, f12);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// manager_sub_01129AE8 (0x1129ae8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_01129AE8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void manager_sub_01129AE8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::manager_sub_01129AE8(z2::S5346{a0});
-}
-
 // FlushCollisionEdgeLinkDBVWallFinder (0x1129b00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::FlushCollisionEdgeLinkDBVWallFinder (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void FlushCollisionEdgeLinkDBVWallFinder(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     z2::FlushCollisionEdgeLinkDBVWallFinder(z2::S5347{a0});
-}
-
-// GetCollisionEdgeLinkDBWorkSize (0x1129b08): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetCollisionEdgeLinkDBWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetCollisionEdgeLinkDBWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::GetCollisionEdgeLinkDBWorkSize(a0);
-}
-
-// GetCollisionFinderWorkSize (0x112a330): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetCollisionFinderWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetCollisionFinderWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GetCollisionFinderWorkSize(a0);
 }
 
 // InitGeometryPointer (0x11328a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::InitGeometryPointer (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2332,28 +553,10 @@ inline float GetYHeightOfPlaneXZProjection(uint8_t *, [[maybe_unused]] PS2Runtim
     return z2::GetYHeightOfPlaneXZProjection(z2::S4063{a0}, z2::S1105{a1});
 }
 
-// CheckClothChainExist (0x11398f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CheckClothChainExist (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t CheckClothChainExist(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::CheckClothChainExist(z2::S5581{a0});
-}
-
-// SetClothSingleFixedChainLeafFixNodeOffset (0x11399d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetClothSingleFixedChainLeafFixNodeOffset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void SetClothSingleFixedChainLeafFixNodeOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::SetClothSingleFixedChainLeafFixNodeOffset(z2::S5583{a0}, a1);
-}
-
 // GetTwoWayLinkNext (0x1147ba8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetTwoWayLinkNext (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t GetTwoWayLinkNext(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::GetTwoWayLinkNext(z2::S5790{a0});
-}
-
-// RelocateTwoWayLinkHeader (0x1147bb0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RelocateTwoWayLinkHeader (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t RelocateTwoWayLinkHeader(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::RelocateTwoWayLinkHeader(z2::S5797{a0});
 }
 
 // GetTwoWayLinkData (0x1147bc8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetTwoWayLinkData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2362,90 +565,16 @@ inline uint32_t GetTwoWayLinkData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     return z2::GetTwoWayLinkData(z2::S5798{a0});
 }
 
-// mcReqSetWaitFunc (0x1149460): typed by tools/typed_lift.py (round A1) // z2: the body is z2::mcReqSetWaitFunc (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t mcReqSetWaitFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::mcReqSetWaitFunc(a0);
-}
-
-// mcGetProcessPer (0x1149cf8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::mcGetProcessPer (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF mcGetProcessPer(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::mcGetProcessPer();
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// mcGetGameClearFlag (0x114a300): typed by tools/typed_lift.py (round A1) // z2: the body is z2::mcGetGameClearFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t mcGetGameClearFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::mcGetGameClearFlag();
-}
-
-// mcGetCompleteTimeAttack (0x114a320): typed by tools/typed_lift.py (round A1) // z2: the body is z2::mcGetCompleteTimeAttack (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t mcGetCompleteTimeAttack(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::mcGetCompleteTimeAttack(z2::S5830{a0}, z2::S4983{a1});
-}
-
 // mouseSetCursorPosition (0x114ad38): typed by tools/typed_lift.py (round A1) // z2: the body is z2::mouseSetCursorPosition (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t mouseSetCursorPosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
 {
     return z2::mouseSetCursorPosition(f12, f13);
 }
 
-// mouseMoveCursorPosition (0x114ae78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::mouseMoveCursorPosition (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF mouseMoveCursorPosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
-{
-    const z2::RetVF r = z2::mouseMoveCursorPosition(f12, f13);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// setVibrationEnableWorkAdrs (0x114b580): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setVibrationEnableWorkAdrs (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t setVibrationEnableWorkAdrs(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::setVibrationEnableWorkAdrs(a0);
-}
-
 // usbdevMouseGetStatus (0x114b6e0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::usbdevMouseGetStatus (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t usbdevMouseGetStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::usbdevMouseGetStatus();
-}
-
-// windowSemiTransRate (0x1155b50): typed by tools/typed_lift.py (round A1) // z2: the body is z2::windowSemiTransRate (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t windowSemiTransRate(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::windowSemiTransRate();
-}
-
-// windowGetCurrentWindowHandle (0x11560f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::windowGetCurrentWindowHandle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t windowGetCurrentWindowHandle(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::windowGetCurrentWindowHandle();
-}
-
-// windowSetTex (0x1156338): typed by tools/typed_lift.py (round A1) // z2: the body is z2::windowSetTex (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t windowSetTex(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::windowSetTex(a0);
-}
-
-// seDelayPlay3DTest (0x11590b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::seDelayPlay3DTest (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t seDelayPlay3DTest(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::seDelayPlay3DTest();
-}
-
-// sheetFsAddStageTexSegIndex (0x115bab8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sheetFsAddStageTexSegIndex (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sheetFsAddStageTexSegIndex(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sheetFsAddStageTexSegIndex(a0);
-}
-
-// sheetFsDecStageTexSegIndex (0x115bad8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sheetFsDecStageTexSegIndex (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sheetFsDecStageTexSegIndex(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sheetFsDecStageTexSegIndex(a0);
 }
 
 // sheetFsSetStageTexSegTexSegDef (0x115bb98): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sheetFsSetStageTexSegTexSegDef (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2458,18 +587,6 @@ inline uint32_t sheetFsSetStageTexSegTexSegDef(uint8_t *, [[maybe_unused]] PS2Ru
 inline uint32_t sheetFsGetStageTexSegTexSegDef(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::sheetFsGetStageTexSegTexSegDef(a0);
-}
-
-// sheetFsGetDirectFileSize (0x115c1e0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sheetFsGetDirectFileSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sheetFsGetDirectFileSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sheetFsGetDirectFileSize(a0);
-}
-
-// sheetFileGetSize (0x115cfc0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sheetFileGetSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sheetFileGetSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sheetFileGetSize(z2::S1139{a0});
 }
 
 // sheetHeaderObjSearchSheetId (0x115ec48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sheetHeaderObjSearchSheetId (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2500,12 +617,6 @@ inline uint32_t sheetMgrAddSegInitList(uint8_t *, [[maybe_unused]] PS2Runtime *r
 inline uint32_t sheetMgrGetSegInitHeader(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::sheetMgrGetSegInitHeader();
-}
-
-// sheetMgrSetNoWaitMode (0x115fa20): typed by tools/typed_lift.py (round A1) // z2: the body is z2::sheetMgrSetNoWaitMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t sheetMgrSetNoWaitMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::sheetMgrSetNoWaitMode(a0);
 }
 
 // get_camera_lws_animation_param (0x1161c80): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_camera_lws_animation_param (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2562,12 +673,6 @@ inline uint32_t manager_sub_011629B8(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::manager_sub_011629B8(z2::S1105{a0});
 }
 
-// get_clip_screen (0x1162f10): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_clip_screen (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_clip_screen(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_clip_screen(z2::S1105{a0});
-}
-
 // get_transform_matrix_set (0x1162f18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_transform_matrix_set (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t get_transform_matrix_set(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -2580,78 +685,10 @@ inline float get_change_grace_time_camera_region(uint8_t *, [[maybe_unused]] PS2
     return z2::get_change_grace_time_camera_region(a0);
 }
 
-// manager_sub_01164260 (0x1164260): typed by tools/typed_lift.py (round A1) // z2: the body is z2::manager_sub_01164260 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t manager_sub_01164260(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::manager_sub_01164260(a0);
-}
-
-// set_screen_wide_and_progressive (0x1164468): typed by tools/typed_lift.py (round A1) // z2: the body is z2::set_screen_wide_and_progressive (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF set_screen_wide_and_progressive(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    const z2::RetVF r = z2::set_screen_wide_and_progressive(a0, a1);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // set_view_angle (0x11644c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::set_view_angle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void set_view_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
 {
     z2::set_view_angle(z2::S6332{a0}, f12);
-}
-
-// get_screen_width (0x11644f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_screen_width (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_screen_width(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_screen_width(z2::S6333{a0});
-}
-
-// get_screen_height (0x11644f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_screen_height (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_screen_height(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_screen_height(z2::S6334{a0});
-}
-
-// get_aspect_ratio (0x1164500): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_aspect_ratio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF get_aspect_ratio(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::get_aspect_ratio(z2::S6335{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// get_view_angle (0x1164530): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_view_angle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float get_view_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::get_view_angle(z2::S6336{a0});
-}
-
-// get_near_clip_z_clip_screen (0x1164558): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_near_clip_z_clip_screen (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float get_near_clip_z_clip_screen(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::get_near_clip_z_clip_screen();
-}
-
-// get_far_clip_z_clip_screen (0x1164570): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_far_clip_z_clip_screen (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float get_far_clip_z_clip_screen(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::get_far_clip_z_clip_screen();
-}
-
-// get_z_buf_min_clip_screen (0x1164588): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_z_buf_min_clip_screen (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float get_z_buf_min_clip_screen(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::get_z_buf_min_clip_screen();
-}
-
-// get_z_buf_max_clip_screen (0x1164598): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_z_buf_max_clip_screen (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float get_z_buf_max_clip_screen(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::get_z_buf_max_clip_screen();
-}
-
-// get_scissor_clip_matrix (0x1164ca8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_scissor_clip_matrix (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t get_scissor_clip_matrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::get_scissor_clip_matrix(a0, a1);
 }
 
 // get_WV_matrix (0x1164cb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_WV_matrix (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2660,76 +697,10 @@ inline uint64_t get_WV_matrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64
     return z2::get_WV_matrix(a0);
 }
 
-// ResetDamageClass (0x1166de8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ResetDamageClass (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t ResetDamageClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::ResetDamageClass(z2::S6362{a0});
-}
-
 // SetDamageClassDamageTableType (0x1166eb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetDamageClassDamageTableType (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t SetDamageClassDamageTableType(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::SetDamageClassDamageTableType(a0);
-}
-
-// getEditWorkInitData (0x1169c30): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getEditWorkInitData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getEditWorkInitData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::getEditWorkInitData(a0);
-}
-
-// getPointData (0x1169d48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getPointData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getPointData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::getPointData(a0, a1);
-}
-
-// getLineData (0x1169de0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getLineData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getLineData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::getLineData(a0, a1);
-}
-
-// getRootPointData (0x1169e68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getRootPointData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getRootPointData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::getRootPointData(a0, a1);
-}
-
-// getGoalPointData (0x1169ea8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getGoalPointData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getGoalPointData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::getGoalPointData(a0, a1);
-}
-
-// getSubPointData (0x1169ee8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSubPointData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getSubPointData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::getSubPointData(a0, a1);
-}
-
-// getInterestPointData (0x1169ff0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getInterestPointData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getInterestPointData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::getInterestPointData(a0, a1);
-}
-
-// getDeadPointData (0x116a040): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getDeadPointData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getDeadPointData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::getDeadPointData(a0, a1);
-}
-
-// getLayoutPointData (0x116a098): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getLayoutPointData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t getLayoutPointData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::getLayoutPointData(a0, a1);
-}
-
-// getSnapShotFormat (0x1341920): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSnapShotFormat (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSnapShotFormat(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSnapShotFormat();
 }
 
 // GAMEUTIL_get_sight_on_reverse_cntrlLR_bool (0x1342b40): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_sight_on_reverse_cntrlLR_bool (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2760,30 +731,6 @@ inline uint32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool(uint8_t 
 inline uint32_t GAMEUTIL_set_auto_get_flag_boss_interest_position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::GAMEUTIL_set_auto_get_flag_boss_interest_position(a0);
-}
-
-// GAMEUTIL_reset_move_angle (0x1343cd0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_reset_move_angle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void GAMEUTIL_reset_move_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::GAMEUTIL_reset_move_angle(z2::S6536{a0});
-}
-
-// GAMEUTIL_set_parameter_move_angle (0x1343cd8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_set_parameter_move_angle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_set_parameter_move_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17)
-{
-    return z2::GAMEUTIL_set_parameter_move_angle(z2::S6544{a0}, f12, f13, f14, f15, f16, f17);
-}
-
-// GAMEUTIL_begin_move_angle (0x1343d18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_begin_move_angle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void GAMEUTIL_begin_move_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::GAMEUTIL_begin_move_angle(z2::S6545{a0});
-}
-
-// GAMEUTIL_get_cur_velocity_move_angle (0x1343e10): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_cur_velocity_move_angle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float GAMEUTIL_get_cur_velocity_move_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GAMEUTIL_get_cur_velocity_move_angle(z2::S6546{a0});
 }
 
 // GAMEUTIL_set_need_dir_ratio_flag_look_at_vs_offset (0x1343ee8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_set_need_dir_ratio_flag_look_at_vs_offset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2835,18 +782,6 @@ inline uint32_t GAMEUTIL_get_cur_status_status_manager(uint8_t *, [[maybe_unused
     return z2::GAMEUTIL_get_cur_status_status_manager(z2::S1105{a0});
 }
 
-// GAMEUTIL_get_pre_status_status_manager (0x1344658): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_pre_status_status_manager (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GAMEUTIL_get_pre_status_status_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GAMEUTIL_get_pre_status_status_manager(z2::S6599{a0});
-}
-
-// GAMEUTIL_get_pre_changed_status_status_manager (0x1344660): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_get_pre_changed_status_status_manager (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GAMEUTIL_get_pre_changed_status_status_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::GAMEUTIL_get_pre_changed_status_status_manager(z2::S6604{a0});
-}
-
 // getSightOnRevCntrlLR (0x1344668): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSightOnRevCntrlLR (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getSightOnRevCntrlLR(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -2884,49 +819,10 @@ inline a1::RetVF GetGameTimeScaleRatio(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return a1::RetVF{r.v0, r.f0};
 }
 
-// GetCurrentGameAnimeTimeScaleRatio (0x1345e38): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetCurrentGameAnimeTimeScaleRatio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GetCurrentGameAnimeTimeScaleRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::GetCurrentGameAnimeTimeScaleRatio();
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GetGameAnimeTimeScaleRatio (0x1345e48): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetGameAnimeTimeScaleRatio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GetGameAnimeTimeScaleRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::GetGameAnimeTimeScaleRatio();
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // GetPlayerControlButtonContext (0x1345e58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetPlayerControlButtonContext (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t GetPlayerControlButtonContext(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::GetPlayerControlButtonContext();
-}
-
-// RestoreDefaultGameAnimeTimeScaleRatio (0x1345e78): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RestoreDefaultGameAnimeTimeScaleRatio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF RestoreDefaultGameAnimeTimeScaleRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::RestoreDefaultGameAnimeTimeScaleRatio();
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// SetDefaultGameAnimeTimeScaleRatio (0x1345e90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetDefaultGameAnimeTimeScaleRatio (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t SetDefaultGameAnimeTimeScaleRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12)
-{
-    return z2::SetDefaultGameAnimeTimeScaleRatio(f12);
-}
-
-// getFrameRateMode (0x1345ed0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getFrameRateMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getFrameRateMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getFrameRateMode();
-}
-
-// setDefaultPlayerControlButton (0x1346028): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setDefaultPlayerControlButton (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t setDefaultPlayerControlButton(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::setDefaultPlayerControlButton(a0);
 }
 
 // getFadeValue (0x1346210): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getFadeValue (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -2934,12 +830,6 @@ inline a1::RetVF getFadeValue(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     const z2::RetVF r = z2::getFadeValue();
     return a1::RetVF{r.v0, r.f0};
-}
-
-// set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl (0x1346df0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15)
-{
-    z2::set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(z2::S6671{a0}, f12, f13, f14, f15);
 }
 
 // set_base_yaw_parameter_nico_yaw_pitch_cntrl (0x1346fe8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::set_base_yaw_parameter_nico_yaw_pitch_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3014,12 +904,6 @@ inline uint32_t backStageGetBossSaveArea(uint8_t *, [[maybe_unused]] PS2Runtime 
     return z2::backStageGetBossSaveArea();
 }
 
-// backStageInit (0x13494b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::backStageInit (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t backStageInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::backStageInit();
-}
-
 // bossStatGetDeadBoss (0x134a358): typed by tools/typed_lift.py (round A1) // z2: the body is z2::bossStatGetDeadBoss (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t bossStatGetDeadBoss(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -3074,12 +958,6 @@ inline uint32_t endingflowTickAdpcmSeq(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return z2::endingflowTickAdpcmSeq(a0);
 }
 
-// gamecore_sub_0134D920 (0x134d920): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0134D920 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gamecore_sub_0134D920(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t t0)
-{
-    return z2::gamecore_sub_0134D920(z2::S6907{t0});
-}
-
 // initFadeParam (0x134db40): typed by tools/typed_lift.py (round A1) // z2: the body is z2::initFadeParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF initFadeParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
 {
@@ -3087,24 +965,10 @@ inline a1::RetVF initFadeParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint3
     return a1::RetVF{r.v0, r.f0};
 }
 
-// setFadeParam (0x134db68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setFadeParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF setFadeParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13)
-{
-    const z2::RetVF r = z2::setFadeParam(z2::S6916{a0}, a1, f12, f13);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // calcFadeParam (0x134db98): typed by tools/typed_lift.py (round A1) // z2: the body is z2::calcFadeParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF calcFadeParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     const z2::RetVF r = z2::calcFadeParam(z2::S6917{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// checkFadeParam (0x134dbe8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::checkFadeParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF checkFadeParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::checkFadeParam(z2::S6918{a0});
     return a1::RetVF{r.v0, r.f0};
 }
 
@@ -3124,12 +988,6 @@ inline uint32_t setTreeId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a
 inline uint32_t _optionWorkChk(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::_optionWorkChk(a0);
-}
-
-// _optionWorkPtr (0x134ef98): typed by tools/typed_lift.py (round A1) // z2: the body is z2::_optionWorkPtr (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t _optionWorkPtr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::_optionWorkPtr(a0);
 }
 
 // _gameIWorkSet (0x134f0d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::_gameIWorkSet (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3204,22 +1062,10 @@ inline uint32_t gameflowGameOver(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::gameflowGameOver();
 }
 
-// gameflowGetJumpSekiban (0x13524b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gameflowGetJumpSekiban (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gameflowGetJumpSekiban(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::gameflowGetJumpSekiban();
-}
-
 // gameflowSetJumpSekiban (0x13524c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gameflowSetJumpSekiban (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t gameflowSetJumpSekiban(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::gameflowSetJumpSekiban(a0);
-}
-
-// gamecore_sub_01352770 (0x1352770): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01352770 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gamecore_sub_01352770(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::gamecore_sub_01352770();
 }
 
 // gStatGetOmakeStatAdrs (0x1353570): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gStatGetOmakeStatAdrs (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3238,20 +1084,6 @@ inline uint32_t gStatGObjDispChk(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uin
 inline void gStatSetGObjAdrs(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::gStatSetGObjAdrs(z2::S7097{a0}, a1);
-}
-
-// gStatGetPlayerAccessoriesDamgeRaitoToPlayer (0x1353730): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gStatGetPlayerAccessoriesDamgeRaitoToPlayer (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF gStatGetPlayerAccessoriesDamgeRaitoToPlayer(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::gStatGetPlayerAccessoriesDamgeRaitoToPlayer();
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// gStatGetPlayerAccessoriesDamgeRaitoToBoss (0x1353768): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gStatGetPlayerAccessoriesDamgeRaitoToBoss (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF gStatGetPlayerAccessoriesDamgeRaitoToBoss(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::gStatGetPlayerAccessoriesDamgeRaitoToBoss();
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // gstatBootMcSetExistNicoData (0x1353e00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gstatBootMcSetExistNicoData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3276,12 +1108,6 @@ inline uint32_t gstatBootMcChkExistIcoData(uint8_t *, [[maybe_unused]] PS2Runtim
 inline uint32_t jumphokoraflowDemoStart(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::jumphokoraflowDemoStart();
-}
-
-// jumphokoraflowDemoEnd (0x13549b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::jumphokoraflowDemoEnd (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t jumphokoraflowDemoEnd(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::jumphokoraflowDemoEnd(a0);
 }
 
 // jumphokoraGetDemoInfo (0x13549d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::jumphokoraGetDemoInfo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3318,12 +1144,6 @@ inline uint32_t opflowOp2End(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_
 inline uint32_t opflowChkTitleDemoStart(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::opflowChkTitleDemoStart();
-}
-
-// opflowTitleDmoeEnd (0x13576c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::opflowTitleDmoeEnd (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t opflowTitleDmoeEnd(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::opflowTitleDmoeEnd();
 }
 
 // opflowChkAbort (0x13576f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::opflowChkAbort (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3369,19 +1189,6 @@ inline a1::RetVF getAttackPowerRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     const z2::RetVF r = z2::getAttackPowerRatio();
     return a1::RetVF{r.v0, r.f0};
-}
-
-// setFullPower (0x1358840): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setFullPower (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF setFullPower(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    const z2::RetVF r = z2::setFullPower();
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// gamecore_sub_01358878 (0x1358878): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01358878 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gamecore_sub_01358878(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::gamecore_sub_01358878();
 }
 
 // getAreaSize (0x135d740): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getAreaSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3434,13 +1241,6 @@ inline uint32_t PauseSeamlessStageManager(uint8_t *, [[maybe_unused]] PS2Runtime
     return z2::PauseSeamlessStageManager(a0);
 }
 
-// getStageIDWithOffset (0x135e280): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getStageIDWithOffset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF getStageIDWithOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0)
-{
-    const z2::RetVF r = z2::getStageIDWithOffset(z2::S7242{a0}, z2::S7243{a1}, z2::S7244{a2}, z2::S7245{a3}, z2::S7246{t0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // isSeamlessStage (0x135e608): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isSeamlessStage (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t isSeamlessStage(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -3453,40 +1253,16 @@ inline uint32_t getSpecialEffectObjWork(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::getSpecialEffectObjWork(z2::S7257{a0});
 }
 
-// GetWorldLayoutSheetSegHeader (0x1365d08): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetWorldLayoutSheetSegHeader (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t GetWorldLayoutSheetSegHeader(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetWorldLayoutSheetSegHeader();
-}
-
 // stagemanager_getSegmentVariation (0x1366b60): typed by tools/typed_lift.py (round A1) // z2: the body is z2::stagemanager_getSegmentVariation (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t stagemanager_getSegmentVariation(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::stagemanager_getSegmentVariation();
 }
 
-// initWorldLayout (0x1366d00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::initWorldLayout (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t initWorldLayout(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::initWorldLayout(a0);
-}
-
 // bgmEnvTickProckMask (0x136a2d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::bgmEnvTickProckMask (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t bgmEnvTickProckMask(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::bgmEnvTickProckMask(a0);
-}
-
-// bossNormalHook (0x136a378): typed by tools/typed_lift.py (round A1) // z2: the body is z2::bossNormalHook (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t bossNormalHook(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t t0)
-{
-    return z2::bossNormalHook(z2::S7374{t0});
-}
-
-// gamecore_sub_0136A388 (0x136a388): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0136A388 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gamecore_sub_0136A388(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::gamecore_sub_0136A388(a0);
 }
 
 // bgmPlay (0x136aa38): typed by tools/typed_lift.py (round A1) // z2: the body is z2::bgmPlay (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3519,24 +1295,6 @@ inline uint32_t gamecore_sub_0136E4F8(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::gamecore_sub_0136E4F8(z2::S7409{a0});
 }
 
-// gamecore_sub_0136E7A0 (0x136e7a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0136E7A0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void gamecore_sub_0136E7A0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1)
-{
-    z2::gamecore_sub_0136E7A0(z2::S7411{a1});
-}
-
-// nico_IK_idDetect (0x13757f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::nico_IK_idDetect (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t nico_IK_idDetect(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::nico_IK_idDetect(a0);
-}
-
-// gamecore_sub_0137B738 (0x137b738): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0137B738 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t gamecore_sub_0137B738(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
-{
-    return z2::gamecore_sub_0137B738(a0, a1);
-}
-
 // menuSelected (0x137b800): typed by tools/typed_lift.py (round A1) // z2: the body is z2::menuSelected (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t menuSelected(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -3547,12 +1305,6 @@ inline uint32_t menuSelected(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 inline uint64_t GetDebugDispType(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::GetDebugDispType();
-}
-
-// is_LwsOrientObj (0x137e9f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::is_LwsOrientObj (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t is_LwsOrientObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::is_LwsOrientObj(z2::S7577{a0});
 }
 
 // CheckDeathTentacle (0x1384de0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CheckDeathTentacle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3593,47 +1345,16 @@ inline uint32_t effectGetDamageWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::effectGetDamageWork(z2::S7696{a0});
 }
 
-// gamecore_sub_013886B8 (0x13886b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_013886B8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF gamecore_sub_013886B8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::gamecore_sub_013886B8(z2::S7697{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// getFallenLeafSize (0x138ea10): typed by tools/typed_lift.py (round A1) // z3: the body is z2::getFallenLeafSize (tools/z3b_rewrite.py)
-inline uint32_t getFallenLeafSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::getFallenLeafSize(a0);
-}
-
 // getArrowWaterSize (0x138eb48): typed by tools/typed_lift.py (round A1) // z3: the body is z2::getArrowWaterSize (tools/z3b_rewrite.py)
 inline uint32_t getArrowWaterSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::getArrowWaterSize(a0);
 }
 
-// gamecore_sub_0138F138 (0x138f138): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0138F138 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void gamecore_sub_0138F138(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a2, uint64_t a3)
-{
-    z2::gamecore_sub_0138F138(a2, a3);
-}
-
 // setHorseAIStopFlag (0x1395e00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setHorseAIStopFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t setHorseAIStopFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::setHorseAIStopFlag(a0);
-}
-
-// getHorseStandByMode (0x1395e10): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getHorseStandByMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getHorseStandByMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getHorseStandByMode();
-}
-
-// SCRFuncHorseStandByFlag (0x1396328): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SCRFuncHorseStandByFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t SCRFuncHorseStandByFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1)
-{
-    return z2::SCRFuncHorseStandByFlag(a1);
 }
 
 // ColCont_Reset (0x139a878): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ColCont_Reset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3652,12 +1373,6 @@ inline uint64_t ColCont2_IsColStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
 inline uint64_t ColCont2_IsEventColStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t a2)
 {
     return z2::ColCont2_IsEventColStatus(z2::S7811{a0}, a1, a2);
-}
-
-// MotSpdCtrl_Reset (0x139ac08): typed by tools/typed_lift.py (round A1) // z2: the body is z2::MotSpdCtrl_Reset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void MotSpdCtrl_Reset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::MotSpdCtrl_Reset(z2::S7814{a0});
 }
 
 // MotSpdCtrl_SetParam (0x139ac60): typed by tools/typed_lift.py (round A1) // z2: the body is z2::MotSpdCtrl_SetParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3690,45 +1405,6 @@ inline uint64_t getPlayerLastAttrStatus(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::getPlayerLastAttrStatus();
 }
 
-// getPlayerLastParentObj (0x13b53c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getPlayerLastParentObj (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getPlayerLastParentObj(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getPlayerLastParentObj();
-}
-
-// nico_setPlayerDemoAdditionClothCollisionFloorTable1 (0x13ba418): typed by tools/typed_lift.py (round A1) // z2: the body is z2::nico_setPlayerDemoAdditionClothCollisionFloorTable1 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t nico_setPlayerDemoAdditionClothCollisionFloorTable1(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::nico_setPlayerDemoAdditionClothCollisionFloorTable1();
-}
-
-// nico_setPlayerDemoAdditionClothCollisionRightArm (0x13ba458): typed by tools/typed_lift.py (round A1) // z2: the body is z2::nico_setPlayerDemoAdditionClothCollisionRightArm (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF nico_setPlayerDemoAdditionClothCollisionRightArm(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::nico_setPlayerDemoAdditionClothCollisionRightArm(a0);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// nico_setPlayerDemoAdditionClothCollisionRightHandAndSwordDeep (0x13ba4b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::nico_setPlayerDemoAdditionClothCollisionRightHandAndSwordDeep (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF nico_setPlayerDemoAdditionClothCollisionRightHandAndSwordDeep(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::nico_setPlayerDemoAdditionClothCollisionRightHandAndSwordDeep(a0);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// nico_setPlayerDemoAdditionClothCollisionRightHandAndSword (0x13ba508): typed by tools/typed_lift.py (round A1) // z2: the body is z2::nico_setPlayerDemoAdditionClothCollisionRightHandAndSword (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF nico_setPlayerDemoAdditionClothCollisionRightHandAndSword(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::nico_setPlayerDemoAdditionClothCollisionRightHandAndSword(a0);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// nico_resetPlayerDemoAdditionClothCollision (0x13ba768): typed by tools/typed_lift.py (round A1) // z2: the body is z2::nico_resetPlayerDemoAdditionClothCollision (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t nico_resetPlayerDemoAdditionClothCollision(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::nico_resetPlayerDemoAdditionClothCollision();
-}
-
 // player_initSlipEffect (0x13cd5f8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::player_initSlipEffect (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t player_initSlipEffect(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1)
 {
@@ -3739,18 +1415,6 @@ inline uint32_t player_initSlipEffect(uint8_t *, [[maybe_unused]] PS2Runtime *rt
 inline uint32_t bossCloudStart(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::bossCloudStart();
-}
-
-// bossDemoPlayerBreakDownAccept (0x13d0bc0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::bossDemoPlayerBreakDownAccept (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t bossDemoPlayerBreakDownAccept(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::bossDemoPlayerBreakDownAccept();
-}
-
-// bossDemoPlayerBreakDownEnd (0x13d0bd0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::bossDemoPlayerBreakDownEnd (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t bossDemoPlayerBreakDownEnd(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::bossDemoPlayerBreakDownEnd();
 }
 
 // AI_InitAnimalOptimize (0x13d38a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AI_InitAnimalOptimize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3784,12 +1448,6 @@ inline void AI_InitSurpriseArrow(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uin
     z2::AI_InitSurpriseArrow(z2::S8071{a0});
 }
 
-// AI_SetSurprisedArea (0x13d3a98): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AI_SetSurprisedArea (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void AI_SetSurprisedArea(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
-{
-    z2::AI_SetSurprisedArea(z2::S8072{a0}, f12);
-}
-
 // AI_UpdateVelocity (0x13d3da0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AI_UpdateVelocity (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF AI_UpdateVelocity(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
 {
@@ -3819,24 +1477,6 @@ inline float AI_GetAccelA_at0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float 
 inline float AI_GetAccelB_at0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14)
 {
     return z2::AI_GetAccelB_at0(f12, f13, f14);
-}
-
-// AI_GetAccelA3 (0x13d4128): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AI_GetAccelA3 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float AI_GetAccelA3(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17)
-{
-    return z2::AI_GetAccelA3(f12, f13, f14, f15, f16, f17);
-}
-
-// AI_GetAccelB3 (0x13d4298): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AI_GetAccelB3 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float AI_GetAccelB3(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17)
-{
-    return z2::AI_GetAccelB3(f12, f13, f14, f15, f16, f17);
-}
-
-// AI_GetAccelC3 (0x13d43f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AI_GetAccelC3 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float AI_GetAccelC3(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17)
-{
-    return z2::AI_GetAccelC3(f12, f13, f14, f15, f16, f17);
 }
 
 // AI_GetTimeFromAccelC3 (0x13d4540): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AI_GetTimeFromAccelC3 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3893,18 +1533,6 @@ inline void Kite_ResetEventFrameCheck(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     z2::Kite_ResetEventFrameCheck(z2::S8262{a0});
 }
 
-// Kite_StartEventCheck (0x13e7c50): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Kite_StartEventCheck (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Kite_StartEventCheck(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::Kite_StartEventCheck(z2::S8263{a0}, a1);
-}
-
-// Kite_EndEventCheck (0x13e7c68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Kite_EndEventCheck (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t Kite_EndEventCheck(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::Kite_EndEventCheck(z2::S8264{a0});
-}
-
 // Kite_SucceedKitePathWork (0x13e7cf8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::Kite_SucceedKitePathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t Kite_SucceedKitePathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
@@ -3921,13 +1549,6 @@ inline uint32_t setSmallManagerSystemLock(uint8_t *, [[maybe_unused]] PS2Runtime
 inline uint32_t gamecore_sub_013F1190(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::gamecore_sub_013F1190(z2::S7132{a0});
-}
-
-// gamecore_sub_013F1938 (0x13f1938): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_013F1938 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF gamecore_sub_013F1938(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    const z2::RetVF r = z2::gamecore_sub_013F1938(z2::S8315{a0}, z2::S8316{a1});
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // getNowExecEventScriptObj (0x13f62c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getNowExecEventScriptObj (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -3975,18 +1596,6 @@ inline uint32_t PlayerSprStatusEnd(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::PlayerSprStatusEnd();
 }
 
-// BossSprStatusEnd (0x13fab68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::BossSprStatusEnd (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t BossSprStatusEnd(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::BossSprStatusEnd();
-}
-
-// GetSwordFlareHitPlaneAttribute (0x13ff148): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetSwordFlareHitPlaneAttribute (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t GetSwordFlareHitPlaneAttribute(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetSwordFlareHitPlaneAttribute();
-}
-
 // getSelectWeapon (0x1407310): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSelectWeapon (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getSelectWeapon(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -4011,12 +1620,6 @@ inline uint32_t initPauseMenuMap(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::initPauseMenuMap();
 }
 
-// setLoadMapOffset (0x140afb0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setLoadMapOffset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t setLoadMapOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13)
-{
-    return z2::setLoadMapOffset(a0, a1, f12, f13);
-}
-
 // isInLoadWait (0x140b0c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::isInLoadWait (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t isInLoadWait(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -4033,31 +1636,6 @@ inline uint32_t LoadWaitCancel(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint3
 inline uint64_t acted_camera_warp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::acted_camera_warp(a0);
-}
-
-// gamecore_sub_0140FE00 (0x140fe00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0140FE00 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gamecore_sub_0140FE00(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2)
-{
-    return z2::gamecore_sub_0140FE00(a0, a1, a2);
-}
-
-// gamecore_sub_0140FE20 (0x140fe20): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0140FE20 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gamecore_sub_0140FE20(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
-{
-    return z2::gamecore_sub_0140FE20(a0, a1, a2, a3);
-}
-
-// gamecore_sub_0140FE50 (0x140fe50): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0140FE50 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gamecore_sub_0140FE50(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2)
-{
-    return z2::gamecore_sub_0140FE50(a0, a1, a2);
-}
-
-// gamecore_sub_0140FE70 (0x140fe70): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0140FE70 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF gamecore_sub_0140FE70(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12)
-{
-    const z2::RetVF r = z2::gamecore_sub_0140FE70(f12);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // reset_time_interp_param_camera_dist_to_look_at (0x1411448): typed by tools/typed_lift.py (round A1) // z2: the body is z2::reset_time_interp_param_camera_dist_to_look_at (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -4158,22 +1736,10 @@ inline uint64_t act_look_at_ofst_cut_camera_place_status(uint8_t *, [[maybe_unus
     return z2::act_look_at_ofst_cut_camera_place_status(a0);
 }
 
-// gamecore_sub_01413708 (0x1413708): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01413708 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gamecore_sub_01413708(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::gamecore_sub_01413708(z2::S8528{a0});
-}
-
 // CAM_get_interp_slope_pitch_ofst (0x1414200): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CAM_get_interp_slope_pitch_ofst (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline float CAM_get_interp_slope_pitch_ofst(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::CAM_get_interp_slope_pitch_ofst(z2::S8575{a0});
-}
-
-// gamecore_sub_014144D0 (0x14144d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_014144D0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gamecore_sub_014144D0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14)
-{
-    return z2::gamecore_sub_014144D0(f12, f13, f14);
 }
 
 // get_attr_camera_target_lost_angle (0x1414e60): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_attr_camera_target_lost_angle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -4193,13 +1759,6 @@ inline a1::RetVF set_parameter_camera_target_visible_angle_manager(uint8_t *, [[
 inline void end_get_yaw_pitch_camera_target_visible_angle_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     z2::end_get_yaw_pitch_camera_target_visible_angle_manager(z2::S8628{a0});
-}
-
-// gamecore_sub_01415CA0 (0x1415ca0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01415CA0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF gamecore_sub_01415CA0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    const z2::RetVF r = z2::gamecore_sub_01415CA0(z2::S8631{a0}, z2::S8632{a1});
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // CAM_copy_camera_base_data (0x141a108): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CAM_copy_camera_base_data (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -4324,18 +1883,6 @@ inline a1::RetVF gamecore_sub_0141BB20(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return a1::RetVF{r.v0, r.f0};
 }
 
-// gamecore_sub_0141BCF8 (0x141bcf8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0141BCF8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gamecore_sub_0141BCF8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1)
-{
-    return z2::gamecore_sub_0141BCF8(z2::S1105{a1});
-}
-
-// gamecore_sub_0141C0A8 (0x141c0a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0141C0A8 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gamecore_sub_0141C0A8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14)
-{
-    return z2::gamecore_sub_0141C0A8(f12, f13, f14);
-}
-
 // get_view_angle_camera_view_angle_cntrl (0x141c9b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_view_angle_camera_view_angle_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline float get_view_angle_camera_view_angle_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -4433,13 +1980,6 @@ inline a1::RetVF is_view_angle_exist_lws_anime_mode_base(uint8_t *, [[maybe_unus
     return a1::RetVF{r.v0, r.f0};
 }
 
-// get_view_angle_lws_anime_mode_base (0x1425568): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_view_angle_lws_anime_mode_base (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF get_view_angle_lws_anime_mode_base(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::get_view_angle_lws_anime_mode_base(z2::S8876{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // getBossInterestKey (0x14256a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getBossInterestKey (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getBossInterestKey(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -4495,34 +2035,10 @@ inline void gamecore_sub_014257A8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     z2::gamecore_sub_014257A8(z2::S8881{a0});
 }
 
-// gamecore_sub_01425AC0 (0x1425ac0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01425AC0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gamecore_sub_01425AC0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::gamecore_sub_01425AC0(z2::S8888{a0}, a1);
-}
-
 // gamecore_sub_014262A0 (0x14262a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_014262A0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void gamecore_sub_014262A0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1)
 {
     z2::gamecore_sub_014262A0(z2::S8915{a1});
-}
-
-// gamecore_sub_01426B18 (0x1426b18): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01426B18 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gamecore_sub_01426B18(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::gamecore_sub_01426B18(z2::S8921{a0});
-}
-
-// gamecore_sub_01426B20 (0x1426b20): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01426B20 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gamecore_sub_01426B20(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::gamecore_sub_01426B20(z2::S8922{a0});
-}
-
-// gamecore_sub_01427230 (0x1427230): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01427230 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t gamecore_sub_01427230(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::gamecore_sub_01427230(a0);
 }
 
 // gamecore_sub_01428CD0 (0x1428cd0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01428CD0 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -4593,12 +2109,6 @@ inline float constructor_game_camera_mode_local_parameter(uint8_t *, [[maybe_unu
     return z2::constructor_game_camera_mode_local_parameter(z2::S8980{a0});
 }
 
-// gamecore_sub_0142C440 (0x142c440): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0142C440 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline float gamecore_sub_0142C440(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13)
-{
-    return z2::gamecore_sub_0142C440(z2::S8981{a0}, z2::S8982{a1}, z2::S8983{a2}, f12, f13);
-}
-
 // gamecore_sub_0142C530 (0x142c530): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0142C530 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint64_t gamecore_sub_0142C530(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
 {
@@ -4647,12 +2157,6 @@ inline uint32_t getRealColJudgeFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::getRealColJudgeFunc(z2::S1105{a0});
 }
 
-// setSelfColAndNearMinDist (0x1431ee0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setSelfColAndNearMinDist (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setSelfColAndNearMinDist(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12)
-{
-    z2::setSelfColAndNearMinDist(z2::S1105{a0}, a1, f12);
-}
-
 // setStabilizeYPathWork (0x1431f38): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setStabilizeYPathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void setStabilizeYPathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
@@ -4677,58 +2181,16 @@ inline void setPassageWideRayPathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     z2::setPassageWideRayPathWork(z2::S1105{a0}, a1);
 }
 
-// setExecRayChkPathWork (0x1431f58): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setExecRayChkPathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setExecRayChkPathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::setExecRayChkPathWork(z2::S1105{a0}, a1);
-}
-
-// setForceRouteAttrPathWork (0x1431fa8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setForceRouteAttrPathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setForceRouteAttrPathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::setForceRouteAttrPathWork(z2::S1105{a0}, a1);
-}
-
-// setRouteColCheckPathWork (0x1431fb0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setRouteColCheckPathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setRouteColCheckPathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::setRouteColCheckPathWork(z2::S1105{a0}, a1);
-}
-
-// setRouteLockPathWork (0x1431fb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setRouteLockPathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setRouteLockPathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::setRouteLockPathWork(z2::S1105{a0}, a1);
-}
-
 // setPlayerWayColCheckPathWork (0x1431fc0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setPlayerWayColCheckPathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void setPlayerWayColCheckPathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::setPlayerWayColCheckPathWork(z2::S1105{a0}, a1);
 }
 
-// setFollowModePathWork (0x1431fc8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setFollowModePathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setFollowModePathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::setFollowModePathWork(z2::S1105{a0}, a1);
-}
-
 // setUserPathMode (0x1432018): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setUserPathMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void setUserPathMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::setUserPathMode(z2::S1105{a0}, a1);
-}
-
-// setPassageRangeData (0x1432020): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setPassageRangeData (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setPassageRangeData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
-{
-    z2::setPassageRangeData(z2::S1105{a0}, f12, f13);
-}
-
-// setAttainRangeStruct (0x1432050): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setAttainRangeStruct (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t setAttainRangeStruct(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::setAttainRangeStruct(z2::S9031{a0}, z2::S9032{a1});
 }
 
 // setCreateTempAttain (0x14320b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setCreateTempAttain (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -4761,36 +2223,6 @@ inline uint64_t getWayFinish(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_
     return z2::getWayFinish(z2::S1105{a0});
 }
 
-// getPathStatus (0x1432760): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getPathStatus (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getPathStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::getPathStatus(z2::S9060{a0});
-}
-
-// getLastPassagePointIdx (0x1432808): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getLastPassagePointIdx (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getLastPassagePointIdx(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::getLastPassagePointIdx(z2::S9064{a0});
-}
-
-// getLastPassageAreaIdx (0x1432810): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getLastPassageAreaIdx (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getLastPassageAreaIdx(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::getLastPassageAreaIdx(z2::S9065{a0});
-}
-
-// getNowPassagePointIdx (0x1432818): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getNowPassagePointIdx (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getNowPassagePointIdx(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::getNowPassagePointIdx(z2::S9066{a0});
-}
-
-// getNowPassageAreaIdx (0x1432820): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getNowPassageAreaIdx (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getNowPassageAreaIdx(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::getNowPassageAreaIdx(z2::S9067{a0});
-}
-
 // setSearchRadius (0x14328a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setSearchRadius (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF setSearchRadius(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
 {
@@ -4808,12 +2240,6 @@ inline uint32_t setSearchPointMax(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
 inline void setPathRayWideParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12)
 {
     z2::setPathRayWideParam(z2::S1105{a0}, a1, f12);
-}
-
-// resetPassageWork (0x1433120): typed by tools/typed_lift.py (round A1) // z2: the body is z2::resetPassageWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void resetPassageWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    z2::resetPassageWork(z2::S1105{a0});
 }
 
 // getColiGroupByUserPathWork (0x1433f60): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getColiGroupByUserPathWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -4905,13 +2331,6 @@ inline void _setSlideVolumeBaseMoveWork(uint8_t *, [[maybe_unused]] PS2Runtime *
 inline void _setAttainFlagBaseMoveWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::_setAttainFlagBaseMoveWork(z2::S8240{a0}, a1);
-}
-
-// gamecore_sub_01438448 (0x1438448): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_01438448 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF gamecore_sub_01438448(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::gamecore_sub_01438448(z2::S9165{a0});
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // resetRouteAttackBirdCtrlWork (0x143d5c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::resetRouteAttackBirdCtrlWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -5035,12 +2454,6 @@ inline void setDashHorseCtrlWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uin
     z2::setDashHorseCtrlWork(z2::S9244{a0}, a1);
 }
 
-// setWallStopHorseCtrlWork (0x14444d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setWallStopHorseCtrlWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setWallStopHorseCtrlWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::setWallStopHorseCtrlWork(z2::S9245{a0}, a1);
-}
-
 // setLimitModeHorseCtrlWork (0x14444e0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setLimitModeHorseCtrlWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void setLimitModeHorseCtrlWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
@@ -5058,12 +2471,6 @@ inline a1::RetVF setAllowMaxSpeedHorseCtrlWork(uint8_t *, [[maybe_unused]] PS2Ru
 {
     const z2::RetVF r = z2::setAllowMaxSpeedHorseCtrlWork(z2::S9248{a0}, f12);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// setFreezeHorseCtrlWork (0x1444510): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setFreezeHorseCtrlWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void setFreezeHorseCtrlWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::setFreezeHorseCtrlWork(z2::S9249{a0}, a1);
 }
 
 // chkMoveAngle (0x14460a8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::chkMoveAngle (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -5213,28 +2620,10 @@ inline void createArrowThrustWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     z2::createArrowThrustWork(z2::S9344{a1}, a2);
 }
 
-// SCRConditionChkDisplayOmakeCompleteAlert (0x1459a50): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SCRConditionChkDisplayOmakeCompleteAlert (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t SCRConditionChkDisplayOmakeCompleteAlert(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a1)
-{
-    return z2::SCRConditionChkDisplayOmakeCompleteAlert(a1);
-}
-
 // setScrDemoMangerFinishCallback (0x145ae68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setScrDemoMangerFinishCallback (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t setScrDemoMangerFinishCallback(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     return z2::setScrDemoMangerFinishCallback(a0, a1);
-}
-
-// initInterestWork (0x145c100): typed by tools/typed_lift.py (round A1) // z2: the body is z2::initInterestWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t initInterestWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a1)
-{
-    return z2::initInterestWork(z2::S9394{a1});
-}
-
-// getInterestExec (0x145c118): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getInterestExec (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getInterestExec(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::getInterestExec(z2::S9395{a0});
 }
 
 // setPerceptionParam (0x145c990): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setPerceptionParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -5271,12 +2660,6 @@ inline uint32_t setExecRootQuatGazeIKWork(uint8_t *, [[maybe_unused]] PS2Runtime
 inline uint32_t setExecGazeIKWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     return z2::setExecGazeIKWork(z2::S9426{a0}, a1);
-}
-
-// initTailIKWork (0x14621b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::initTailIKWork (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void initTailIKWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a2)
-{
-    z2::initTailIKWork(z2::S9431{a2});
 }
 
 // setWormIKBoundDynamics (0x14647e0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setWormIKBoundDynamics (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

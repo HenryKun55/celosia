@@ -1,0 +1,987 @@
+#!/usr/bin/env python3
+"""nb_abi.py: round NB1, the register interface of every function, from the MIPS alone (docs/decomp_nb1.md).
+
+The natives of tools/nb_decomp.py have C++ parameters and results. Which registers those are is a whole-program question: an
+input is a register some path reads before writing it, an output is a register the function may change AND some caller reads
+after the call (or hands on to its own caller that reads it). This module computes both with one backward liveness over the
+boot ELF's 9 024 functions, interprocedurally, to a fixed point:
+
+  IN(F)    registers live at the entry, its callees' inputs included (the prologue saves of callee-saved registers do not count)
+  MUST(F)  registers written on every path to a return
+  MAY(F)   registers that may have changed at a return (the ones saved in the prologue and restored before every return have not)
+  OUT(F)   registers live after some call of F (through tail calls and returns upward); for a function whose address is taken (a data
+           word, a lui / addiu pair) or that host code calls: v0, v1, f0 as well, the results the EE ABI gives an unknown caller
+  indirect calls read the argument registers and write every scratch register.
+
+Locations (bit numbers): 0-31 a GPR's low 64 bits, 32-63 its upper 64 bits, 64-95 an FPU register, 96 the FP condition, 97 the FP
+accumulator, 98 / 99 hi / lo, 100 / 101 hi1 / lo1, 102 sa, 103-134 a VU0 vf register, 135 vf ACC, 136 Q, 137-152 vi, 153 the VU0 flags,
+154 I, 155 R.
+"""
+import bisect
+import os
+import pickle
+import re
+import sys
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(TOOLS)
+sys.path.insert(0, TOOLS)
+from elfmini import Elf  # noqa: E402
+from grand_total import main_repo  # noqa: E402
+
+G, H, F, FCC, FACC, HI, LO, HI1, LO1, SA, VF, VACC, VQ, VI, VST, VII, VR = 0, 32, 64, 96, 97, 98, 99, 100, 101, 102, 103, 135, 136, 137, 153, 154, 155
+VFL = 160  # 160 + 4 * n + lane: the lanes of vf n (n 32: ACC); VF + n / VACC name a whole register in this file's tables only
+NLOC = VFL + 4 * 33
+REGN = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',
+        's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra']
+
+
+def bit(*ls):
+    m = 0
+    for x in ls:
+        m |= 1 << x
+    return m
+
+
+ARGS = bit(*range(4, 12), *range(F + 12, F + 20), 28, 29)
+BASE = bit(28, 29)
+RESULTS = bit(2, F)
+SAVEDG = set(range(16, 24)) | {28, 30, 31}
+SAVEDF = set(range(F + 20, F + 32))
+SCRATCH = bit(1, *range(2, 16), 24, 25, 31, *range(F, F + 20), FCC, FACC, HI, LO, HI1, LO1, SA) | bit(*range(H, H + 16), H + 24, H + 25) | bit(*range(VQ, VR + 1), *range(VFL + 4, NLOC))
+# the compiler keeps no value in a scratch register over a call (checked: the uses after a call without a write in between are all
+# partial writes, lwl / movz / mtc2's unused upper half); the VU0 registers do live over calls (inline assembly: the current matrix)
+KILL = SCRATCH & ~RESULTS & ~bit(*range(VQ, VR + 1), *range(VFL, NLOC))
+ALL = (1 << NLOC) - 1
+
+
+def s16(x):
+    return x - 0x10000 if x & 0x8000 else x
+
+
+def locname(x):
+    if x < 32:
+        return REGN[x]
+    if x < 64:
+        return 'h_' + REGN[x - 32]
+    if x < 96:
+        return 'f%d' % (x - 64)
+    if VF <= x < VACC:
+        return 'vf%d' % (x - VF)
+    if VI <= x < VST:
+        return 'vi%d' % (x - VI)
+    if x >= VFL:
+        n, l = divmod(x - VFL, 4)
+        return ('vf%d' % n if n < 32 else 'vacc') + '.' + 'xyzw'[l]
+    return {FCC: 'fcc', FACC: 'facc', HI: 'hi', LO: 'lo', HI1: 'hi1', LO1: 'lo1', SA: 'sa', VACC: 'vacc', VQ: 'vq', VST: 'vst', VII: 'vi_i', VR: 'vr'}.get(x, '?')
+
+
+# registers saved and put back as a whole, in two functions: the sub-thread switch, the VU0 register file's push / pop
+CONTEXT_SWITCH = (0x1C9A40, 0x1B8668, 0x1B8770)
+
+
+class Unknown(Exception):
+    pass
+
+
+def creg(fs):
+    """a COP2 control register's location (16 status, 17 MAC, 18 clip, 20 R, 21 I, 22 Q)"""
+    return VI + fs if fs < 16 else {20: VR, 21: VII, 22: VQ}.get(fs, VST)
+
+
+def lanes(reg, mask=15):
+    """the lanes of vf `reg` (32: ACC) in a dest mask (bit 3 x ... bit 0 w)"""
+    m = 0
+    for i in range(4):
+        if mask >> (3 - i) & 1:
+            m |= 1 << (VFL + 4 * reg + i)
+    return m
+
+
+def vu_usedef(w):
+    """COP2 macro instruction: (use, def) masks, by lane"""
+    rs = w >> 21 & 31
+    ft, fs, fd = w >> 16 & 31, w >> 11 & 31, w >> 6 & 31
+    dest = w >> 21 & 15
+    if rs < 16:
+        if rs == 1:  # qmfc2 rt, fs
+            return lanes(fs), bit(ft, H + ft)
+        if rs == 5:  # qmtc2 rt, fs
+            return bit(ft, H + ft), lanes(fs) if fs else 0
+        if rs == 2:  # cfc2
+            return bit(creg(fs)), bit(ft)
+        if rs == 6:  # ctc2
+            return bit(ft), bit(creg(fs))
+        if rs == 8:
+            return bit(VST), 0
+        raise Unknown('cop2 rs %x' % rs)
+    fn = w & 63
+
+    def src(reg):
+        return lanes(reg, dest)
+
+    def bc(reg, l):
+        return 1 << (VFL + 4 * reg + l)
+    if fn < 0x3C:
+        ddef = (lanes(fd, dest) if fd else 0) | bit(VST)
+        if fn < 0x1C:  # broadcast forms: add sub madd msub max mini mul
+            use = src(fs) | bc(ft, fn & 3)
+            if 8 <= fn <= 15:
+                use |= src(32)
+            return use, ddef
+        if fn in (0x1C, 0x1D, 0x1E, 0x1F):  # mulq maxi muli minii
+            return src(fs) | (bit(VQ) if fn == 0x1C else bit(VII)), ddef
+        if fn < 0x28:
+            use = src(fs) | (bit(VQ) if fn in (0x20, 0x21, 0x24, 0x25) else bit(VII))
+            if fn in (0x21, 0x23, 0x25, 0x27):
+                use |= src(32)
+            return use, ddef
+        if fn < 0x30:
+            if fn == 0x2E:  # opmsub
+                return lanes(fs, 14) | lanes(ft, 14) | lanes(32, 14), (lanes(fd, 14) if fd else 0) | bit(VST)
+            use = src(fs) | src(ft)
+            if fn in (0x29, 0x2D):
+                use |= src(32)
+            return use, ddef
+        if fn == 0x32:  # iaddi
+            return bit(VI + (fs & 15)), bit(VI + (ft & 15))
+        if fn in (0x30, 0x31, 0x34, 0x35):
+            return bit(VI + (fs & 15), VI + (ft & 15)), bit(VI + (fd & 15))
+        raise Unknown('vu fn %x' % fn)
+    x = (w & 3) | (w >> 4 & 0x7C)
+    adef = lanes(32, dest) | bit(VST)
+    if x < 0x10 or 0x18 <= x <= 0x1B:
+        use = src(fs) | bc(ft, x & 3)
+        if 8 <= x <= 15:
+            use |= src(32)
+        return use, adef
+    if 0x10 <= x <= 0x17 or x == 0x1D:  # itof / ftoi / abs
+        return src(fs), lanes(ft, dest) if ft else 0
+    if x in (0x1C, 0x1E):
+        return src(fs) | (bit(VQ) if x == 0x1C else bit(VII)), adef
+    if x == 0x1F:  # clip
+        return lanes(fs, 14) | bc(ft, 3) | bit(VST), bit(VST)
+    if 0x20 <= x <= 0x27:
+        use = src(fs) | (bit(VQ) if x in (0x20, 0x21, 0x24, 0x25) else bit(VII))
+        if x & 1:
+            use |= src(32)
+        return use, adef
+    if x in (0x28, 0x29, 0x2A, 0x2C, 0x2D):
+        use = src(fs) | src(ft)
+        if x in (0x29, 0x2D):
+            use |= src(32)
+        return use, adef
+    if x == 0x2E:  # opmula
+        return lanes(fs, 14) | lanes(ft, 14), lanes(32, 14) | bit(VST)
+    if x in (0x2F, 0x3B):  # nop / waitq
+        return 0, 0
+    if x == 0x30:  # move
+        return src(fs), lanes(ft, dest) if ft else 0
+    if x == 0x31:  # mr32: lane i takes lane i + 1
+        u = 0
+        for i in range(4):
+            if dest >> (3 - i) & 1:
+                u |= bc(fs, (i + 1) & 3)
+        return u, lanes(ft, dest) if ft else 0
+    if x in (0x38, 0x39, 0x3A):  # div / sqrt / rsqrt
+        fsf, ftf = w >> 21 & 3, w >> 23 & 3
+        return bc(ft, ftf) | (bc(fs, fsf) if x != 0x39 else 0), bit(VQ, VST)
+    if x == 0x3C:  # mtir
+        return bc(fs, w >> 21 & 3), bit(VI + (ft & 15))
+    if x == 0x3D:  # mfir
+        return bit(VI + (fs & 15)), lanes(ft, dest) if ft else 0
+    if 0x40 <= x <= 0x43:  # rnext rget rinit rxor
+        if x in (0x40, 0x41):
+            return bit(VR), (lanes(ft, dest) if ft else 0) | bit(VR)
+        return bit(VR) * (x == 0x43) | bc(fs, w >> 21 & 3), bit(VR)
+    if x in (0x34, 0x35, 0x36, 0x37, 0x3E, 0x3F):  # lqi sqi lqd sqd ilwr iswr: VU0 memory
+        return lanes(fs) | bit(VI + (ft & 15), VI + (fs & 15)), (lanes(ft) if ft else 0) | bit(VI + (ft & 15), VI + (fs & 15)) & ~bit(VI)
+    raise Unknown('vu x %x' % x)
+
+
+def usedef(w):
+    """(use, def) of one instruction (no branch delay, calls handled by the caller)"""
+    op, rs, rt, rd, sa, fn = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31, w >> 6 & 31, w & 63
+    if w == 0:
+        return 0, 0
+    if op == 0:
+        if fn in (0, 2, 3, 0x38, 0x3A, 0x3B, 0x3C, 0x3E, 0x3F):
+            return bit(rt), bit(rd)
+        if fn in (0x0A, 0x0B):
+            return bit(rs, rt, rd), bit(rd)
+        if fn == 0x08:
+            return bit(rs), 0
+        if fn == 0x09:
+            return bit(rs), bit(rd)
+        if fn == 0x0C:  # syscall (round NB3): the EE kernel reads the call's number in v1 and its arguments in a0-a3, and answers in v0
+            return bit(3, 4, 5, 6, 7), bit(2)
+        if fn in (0x0D, 0x0F):
+            return 0, 0
+        if fn == 0x10:
+            return bit(HI), bit(rd)
+        if fn == 0x12:
+            return bit(LO), bit(rd)
+        if fn == 0x11:
+            return bit(rs), bit(HI)
+        if fn == 0x13:
+            return bit(rs), bit(LO)
+        if fn in (0x18, 0x19):
+            return bit(rs, rt), bit(HI, LO, rd)
+        if fn in (0x1A, 0x1B):
+            return bit(rs, rt), bit(HI, LO)
+        if fn == 0x28:
+            return bit(SA), bit(rd)
+        if fn == 0x29:
+            return bit(rs), bit(SA)
+        return bit(rs, rt), bit(rd)
+    if op == 1:
+        if rt in (0x18, 0x19):
+            return bit(rs), bit(SA)
+        return bit(rs), bit(31) if rt & 0x10 else 0
+    if op in (2, 3):
+        return 0, bit(31) if op == 3 else 0
+    if op in (4, 5, 0x14, 0x15):
+        return bit(rs, rt), 0
+    if op in (6, 7, 0x16, 0x17):
+        return bit(rs), 0
+    if op in (8, 9, 0xA, 0xB, 0xC, 0xD, 0xE, 0x18, 0x19):
+        return bit(rs), bit(rt)
+    if op == 0xF:
+        return 0, bit(rt)
+    if op in (0x20, 0x21, 0x23, 0x24, 0x25, 0x27, 0x37):
+        return bit(rs), bit(rt)
+    if op in (0x22, 0x26, 0x1A, 0x1B):
+        return bit(rs, rt), bit(rt)
+    if op == 0x1E:
+        return bit(rs), bit(rt, H + rt)
+    if op == 0x1F:
+        return bit(rs, rt, H + rt), 0
+    if op in (0x28, 0x29, 0x2B, 0x3F, 0x2A, 0x2E, 0x2C, 0x2D):
+        return bit(rs, rt), 0
+    if op == 0x31:
+        return bit(rs), bit(F + rt)
+    if op == 0x39:
+        return bit(rs, F + rt), 0
+    if op == 0x36:
+        return bit(rs), lanes(rt) if rt else 0
+    if op == 0x3E:
+        return bit(rs) | lanes(rt), 0
+    if op in (0x2F, 0x33):
+        return 0, 0
+    if op == 0x10:
+        return (bit(rt), 0) if rs == 4 else (0, bit(rt)) if rs == 0 else (0, 0)
+    if op == 0x11:
+        if rs == 0:
+            return bit(F + rd), bit(rt)
+        if rs == 4:
+            return bit(rt), bit(F + rd)
+        if rs == 2:
+            return bit(FCC), bit(rt)
+        if rs == 6:
+            return bit(rt), bit(FCC)
+        if rs == 8:
+            return bit(FCC), 0
+        if rs == 20:
+            return bit(F + rd), bit(F + sa)
+        if fn in (0x30, 0x32, 0x34, 0x36):
+            return bit(F + rd, F + rt), bit(FCC)
+        if fn in (4,):
+            return bit(F + rt), bit(F + sa)
+        if fn in (5, 6, 7, 0x24):
+            return bit(F + rd), bit(F + sa)
+        if fn in (0x18, 0x19, 0x1A):
+            return bit(F + rd, F + rt), bit(FACC)
+        if fn in (0x1C, 0x1D):
+            return bit(F + rd, F + rt, FACC), bit(F + sa)
+        if fn in (0x1E, 0x1F):
+            return bit(F + rd, F + rt, FACC), bit(FACC)
+        return bit(F + rd, F + rt), bit(F + sa)
+    if op == 0x12:
+        return vu_usedef(w)
+    if op == 0x1C:
+        q = bit(rs, rt, H + rs, H + rt)
+        if fn in (0, 1, 4, 0x20, 0x21):
+            return bit(rs, rt, HI, LO, HI1, LO1), bit(rd, HI, LO) if fn < 0x20 else bit(rd, HI1, LO1)
+        if fn == 0x10:
+            return bit(HI1), bit(rd)
+        if fn == 0x12:
+            return bit(LO1), bit(rd)
+        if fn == 0x11:
+            return bit(rs), bit(HI1)
+        if fn == 0x13:
+            return bit(rs), bit(LO1)
+        if fn in (0x18, 0x19):
+            return bit(rs, rt), bit(HI1, LO1, rd)
+        if fn in (0x1A, 0x1B):
+            return bit(rs, rt), bit(HI1, LO1)
+        ex = bit(HI, LO, HI1, LO1) if (fn == 9 and sa in (0, 4, 8, 9, 0x0C, 0x0D, 0x10, 0x11, 0x14, 0x15, 0x1C, 0x1D)) or (fn == 0x29 and sa in (0, 3, 8, 9, 0x0C, 0x0D, 0x1C)) \
+            or fn in (0x30, 0x31) else 0
+        return q | ex, bit(rd, H + rd) | ex
+    raise Unknown('op %x at word %08x' % (op, w))
+
+
+class Fn:
+    """one function: instructions, blocks, interface sets"""
+    known = False  # a runtime stub whose arguments are listed (STUBARGS)
+
+
+class Program:
+    def __init__(self, elf=None, functions=None):
+        mr = main_repo()
+        self.elf = Elf(elf or mr + '/build/recomp/game/SOTC.elf')
+        self.fns = {}
+        self.names = {}
+        for line in open(functions or mr + '/build/recomp/game/functions.csv'):
+            p = line.strip().split(',')
+            if len(p) == 4 and p[1].startswith('0x'):
+                a, e = int(p[1], 16), int(p[2], 16)
+                self.names[a] = p[0]
+                f = Fn()
+                f.addr, f.end, f.name = a, e, p[0]
+                self.fns[a] = f
+        self.starts = sorted(self.fns)
+        # the words the game's linker patches when it loads the modules (docs/nb1_linked.txt)
+        L = [l.split() for l in open(os.path.join(REPO, 'docs/nb1_linked.txt')) if l[0] != '#']
+        self.linked = {int(a, 16): int(w, 16) for a, w in L if w != '*'}
+        self.dynlink = {int(a, 16) for a, w in L if w == '*'}  # the target is not the same in every boot: read at run time
+
+    def owner(self, p):
+        i = bisect.bisect_right(self.starts, p) - 1
+        return self.starts[i] if i >= 0 and p < self.fns[self.starts[i]].end else None
+
+    def word(self, a):
+        w = self.linked.get(a)
+        return self.elf.read32(a) if w is None else w
+
+
+def jump_table(P, f, pc):
+    """the targets of `jr reg` at pc when it is a switch: bounds from `sltiu`, the table from the lui / addiu pair before"""
+    W = f.words
+    reg = W[pc] >> 21 & 31
+    lw = None
+    lo = max(f.addr, pc - 4 * 16)
+    q = pc - 4
+    while q >= lo:
+        w = W[q]
+        if w >> 26 == 0x23 and w >> 16 & 31 == reg:
+            lw = q
+            break
+        q -= 4
+    if lw is None:
+        return None
+    base = W[lw] >> 21 & 31
+    off = s16(W[lw] & 0xFFFF)
+    # base = table + idx * 4: an addu of the table register and the scaled index
+    tabreg = idxreg = None
+    q = lw - 4
+    while q >= lo:
+        w = W[q]
+        if w >> 26 == 0 and w & 63 == 0x21 and w >> 11 & 31 == base:
+            tabreg, idxreg = (w >> 21 & 31, w >> 16 & 31)
+            break
+        q -= 4
+    if tabreg is None:
+        return None
+    val = {}
+    n = None
+    scaled = {}
+    for q in range(lo, lw + 4, 4):
+        w = W[q]
+        op, rs, rt, rd = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31
+        if op == 0x0F:
+            val[rt] = (w & 0xFFFF) << 16
+        elif op == 9 and rs in val:
+            val[rt] = (val[rs] + s16(w & 0xFFFF)) & 0xFFFFFFFF
+        elif op == 0 and w & 63 == 0 and w >> 6 & 31 == 2:
+            scaled[rd] = rt
+        elif op == 0x0B:
+            n = (w & 0xFFFF, rs)
+    for t, i in ((tabreg, idxreg), (idxreg, tabreg)):
+        if t in val and i in scaled and n:
+            tab = (val[t] + off) & 0xFFFFFFFF
+            out = [P.word(tab + 4 * k) for k in range(n[0])]
+            if all(x is not None and f.addr <= x < f.end for x in out):
+                return out
+    return None
+
+
+def build(P, f):
+    """blocks: start -> (pcs, succ, term) ; term: ('ret',) ('tail', addr) ('jr', targets) ('br',) ('call',)...
+    Every block's pcs are in execution order with the delay slot moved before the transfer (likely branches: only on the taken edge,
+    the slot is a block of its own there)."""
+    f.words = {a: P.word(a) for a in range(f.addr, f.end, 4)}
+    f.bad = None
+    f.calls, f.indirect, f.vu = set(), False, False
+    W = f.words
+    if any(w is None for w in W.values()) or not W:
+        f.bad = 'no text'
+        return
+    leaders = {f.addr}
+    info = {}
+    work = [f.addr]
+    seen = set()
+    # instruction-level CFG
+    while work:
+        p = work.pop()
+        while p not in seen:
+            seen.add(p)
+            if p not in W:
+                f.bad = 'runs off its end'
+                return
+            w = W[p]
+            op, fn = w >> 26, w & 63
+            t = None
+            if op in (1, 4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17) or (op in (0x11, 0x12) and w >> 21 & 31 == 8):
+                if op == 1 and w >> 16 & 31 >= 0 and (w >> 16 & 31) in (0x18, 0x19):
+                    p += 4
+                    continue
+                t = p + 4 + (s16(w & 0xFFFF) << 2)
+                likely = op >= 0x14 or (op == 1 and w >> 16 & 2) or (op in (0x11, 0x12) and w >> 17 & 1)
+                link = op == 1 and (w >> 16) & 0x10
+                if link:
+                    f.bad = 'bal'
+                    return
+                if p + 4 not in W:
+                    f.bad = 'runs off its end'
+                    return
+                always = op == 4 and (w >> 21 & 31) == (w >> 16 & 31)
+                info[p] = ('br', t, bool(likely), always)
+                if t in W:
+                    leaders.add(t)
+                    work.append(t)
+                else:
+                    o = P.owner(t)
+                    if o != t:
+                        f.bad = 'branch into another function'
+                        return
+                    f.calls.add(t)
+                seen.add(p + 4)
+                if always:
+                    break
+                leaders.add(p + 8)
+                p += 8
+                continue
+            if op in (2, 3):
+                t = (p & 0xF0000000) | (w & 0x3FFFFFF) << 2
+                if p + 4 not in W:
+                    f.bad = 'runs off its end'
+                    return
+                seen.add(p + 4)
+                if op == 3:
+                    info[p] = ('call', t)
+                    f.calls.add(t)
+                    leaders.add(p + 8)
+                    p += 8
+                    continue
+                if t in W and t != f.addr:
+                    info[p] = ('jump', t)
+                    leaders.add(t)
+                    work.append(t)
+                elif t == f.addr:
+                    info[p] = ('jump', t)
+                else:
+                    info[p] = ('tail', t)
+                    f.calls.add(t)
+                break
+            if op == 0 and fn == 8:
+                if p + 4 not in W:
+                    f.bad = 'runs off its end'
+                    return
+                seen.add(p + 4)
+                if w >> 21 & 31 == 31:
+                    info[p] = ('ret',)
+                    break
+                tt = jump_table(P, f, p)
+                if tt is None:
+                    f.bad = 'indirect jump'
+                    f.indirect = True
+                    return
+                info[p] = ('switch', tt)
+                for x in tt:
+                    leaders.add(x)
+                    work.append(x)
+                break
+            if op == 0 and fn == 9:
+                info[p] = ('icall', w >> 21 & 31)
+                f.indirect = True
+                seen.add(p + 4)
+                leaders.add(p + 8)
+                p += 8
+                continue
+            if op == 0 and fn == 0x0C:
+                info[p] = ('syscall',)
+            if op in (0x12, 0x36, 0x3E):
+                f.vu = True
+            p += 4
+    # blocks
+    blocks = {}
+    for L in sorted(leaders):
+        if L not in seen and L != f.addr:
+            continue
+        pcs = []
+        p = L
+        while True:
+            k = info.get(p)
+            if k and k[0] != 'syscall':
+                kind = k[0]
+                slot = p + 4
+                if kind == 'br':
+                    likely = k[2]
+                    tgt = k[1] if k[1] in W else ('tail', k[1])
+                    if k[3]:
+                        blocks[L] = (pcs + [slot], [tgt], ('jump', p))
+                    elif likely:
+                        # the slot runs on the taken edge only: a block of its own, keyed by the slot's address + 1
+                        blocks[L] = (pcs, [slot + 1, p + 8], ('br', p))
+                        blocks[slot + 1] = ([slot], [tgt], ('jump', None))
+                    else:
+                        blocks[L] = (pcs, [tgt, p + 8], ('brd', p, slot))
+                elif kind == 'jump':
+                    blocks[L] = (pcs + [slot], [k[1]], ('jump', p))
+                elif kind == 'call':
+                    blocks[L] = (pcs + [slot], [p + 8], ('call', p, k[1]))
+                elif kind == 'icall':
+                    blocks[L] = (pcs + [slot], [p + 8], ('icall', p, k[1]))
+                elif kind == 'tail':
+                    blocks[L] = (pcs + [slot], [], ('tail', p, k[1]))
+                elif kind == 'ret':
+                    blocks[L] = (pcs + [slot], [], ('ret', p))
+                elif kind == 'switch':
+                    blocks[L] = (pcs, list(dict.fromkeys(k[1])), ('switch', p, k[1], slot))
+                break
+            pcs.append(p)
+            p += 4
+            if p in leaders:
+                blocks[L] = (pcs, [p], ('jump', None))
+                break
+            if p not in W:
+                f.bad = 'runs off its end'
+                return
+    # tail branches (a conditional branch to another function's entry): a block that only tail calls
+    for L in list(blocks):
+        pcs, succ, term = blocks[L]
+        ns = []
+        for s in succ:
+            if isinstance(s, tuple):
+                key = s[1] | 2
+                blocks[key] = ([], [], ('tail', None, s[1]))
+                ns.append(key)
+            else:
+                ns.append(s)
+        blocks[L] = (pcs, ns, term)
+    f.blocks = blocks
+    # reverse post order
+    order, st = [], set()
+
+    stack = [(f.addr, iter(blocks[f.addr][1]))]
+    st.add(f.addr)
+    while stack:
+        b, it = stack[-1]
+        for s in it:
+            if s not in st:
+                st.add(s)
+                stack.append((s, iter(blocks[s][1])))
+                break
+        else:
+            order.append(b)
+            stack.pop()
+    f.order = order[::-1]
+    for b in list(blocks):
+        if b not in st:
+            del blocks[b]
+    find_saves(f)
+
+
+def find_saves(f):
+    """the saves of callee-saved registers into the frame (wherever the compiler put them: shrink-wrapped prologues too) whose
+    every return path restores them, and the frame size; f.spoff: sp - entry sp at each block's start"""
+    W = f.words
+    f.saves, f.restores, f.frame = {}, set(), 0
+    cand, loads = {}, {}  # slot -> {register}, ...
+    regs = SAVEDG | SAVEDF
+
+    def run(rest):
+        """forward: (sp offset, registers that may differ from their entry value) per block; the saves seen while unchanged"""
+        st = {f.addr: (0, 0)}
+        work = [f.addr]
+        saves, ld, ends = {}, {}, []
+        low = 0
+        while work:
+            b = work.pop()
+            sp, c = st[b]
+            pcs, succ, term = f.blocks[b]
+            for p, ctl in seq_of(f, b):
+                if ctl:
+                    continue
+                w = W[p]
+                op, rs, rt = w >> 26, w >> 21 & 31, w >> 16 & 31
+                if op == 9 and rs == 29 and rt == 29:
+                    sp += s16(w & 0xFFFF)
+                    low = min(low, sp)
+                    continue
+                if rs == 29 and op in (0x3F, 0x1F, 0x2B, 0x39):
+                    r = F + rt if op == 0x39 else rt
+                    if r in regs:
+                        saves.setdefault(p, (r, sp + s16(w & 0xFFFF), True))
+                        if c >> r & 1:
+                            saves[p] = (r, sp + s16(w & 0xFFFF), False)
+                elif rs == 29 and op in (0x37, 0x1E, 0x23, 0x31):
+                    r = F + rt if op == 0x31 else rt
+                    if r in regs:
+                        ld[p] = (r, sp + s16(w & 0xFFFF))
+                        if p in rest:
+                            c &= ~(1 << r)
+                            continue
+                try:
+                    u, d = usedef(w)
+                except Unknown:
+                    d = 0
+                c |= d
+            if term[0] in ('call', 'icall'):
+                c |= 1 << 31
+            if term[0] in ('ret', 'tail'):
+                ends.append((sp, c))
+            for s in succ:
+                o = st.get(s)
+                if o is None:
+                    st[s] = (sp, c)
+                    work.append(s)
+                elif o[0] != sp:
+                    return None
+                elif o[1] | c != o[1]:
+                    st[s] = (sp, o[1] | c)
+                    work.append(s)
+        return st, saves, ld, ends, low
+    r = run(set())
+    if r is None:
+        f.spoff = None
+        return
+    st, saves, ld, ends, low = r
+    f.frame = -low
+    slot = {}
+    for p, (reg, o, ok) in saves.items():
+        slot.setdefault(o, []).append((p, reg, ok))
+    rest = {p for p, (reg, o) in ld.items() if o in slot and all(x[1] == reg for x in slot[o])}
+    for _ in range(3):
+        r = run(rest)
+        st, saves, ld, ends, low = r
+        bad = {reg for p, (reg, o, ok) in saves.items() if not ok and p in saves and any(ld[q][1] == o for q in rest)}
+        good = set()
+        for reg in regs:
+            if all(not c >> reg & 1 for sp, c in ends) and reg not in bad:
+                good.add(reg)
+        rest = {p for p in rest if ld[p][0] in good}
+    f.spoff = {b: s[0] for b, s in st.items()}
+    f.restores = rest
+    rr = {ld[p][0] for p in rest}
+    f.saves = {p: reg for p, (reg, o, ok) in saves.items() if ok and (not ends or reg in rr and any(ld[q] == (reg, o) for q in rest))}
+
+
+def seq_of(f, b):
+    pcs, succ, term = f.blocks[b]
+    if term[0] == 'brd':
+        # the branch reads its operands before the slot runs
+        return [(p, False) for p in pcs] + [(term[1], True), (term[2], False)]
+    if term[0] == 'br':
+        return [(p, False) for p in pcs] + [(term[1], True)]
+    if term[0] == 'switch':
+        return [(p, False) for p in pcs] + [(term[1], True), (term[3], False)]
+    if term[0] == 'icall':
+        return [(p, False) for p in pcs[:-1]] + [(term[1], True), (pcs[-1], False)]
+    return [(p, False) for p in pcs]
+
+
+# The argument registers each runtime stub reads (PS2Recomp/ps2xRuntime/src/lib: read from the host code, docs/decomp_nb1.md). Never guessed from
+# the callers: a caller that hands its own argument on sets nothing before the call. A stub that is not here: what calls it is not converted.
+STUBARGS = {n: k for k, s in {
+    0: 'getpid rand sceGsResetPath sceCdInit _sceMcCoreSetCardSpec',
+    1: 'sceClose close sceSifRemoveCmdHandler sceGsSyncPath scePad2Init scePad2CreateSocket scePad2GetState sceCdMmode _sceMcCoreCheckNewCard '
+       '_sceMcCoreAuthentication _sceMcCoreWriteBack _sceMcCoreGetConnection _sceMcCoreCreateSocket _sceMcCoreDeleteSocket '
+       '_sceMcCoreChangeSocketTypeDbc2Mc _sceMcCoreChangeSocketTypeMc2Dbc malloc fflush LoaderSysJumpRecoverPoint iosJumpRecoverPoint',
+    2: 'fstat sceSifSetSreg scePad2Read scePad2GetButtonProfile _sceMcCoreGetCardSpec _sceMcCoreReadClock _sceMcCoreBlockErase _malloc_r _free_r _sceSDC _sceIDC',
+    3: 'sceLseek lseek sceWrite write sceSifAddCmdHandler vfprintf vsprintf _calloc_r _realloc_r',
+    4: '_sceMcCoreReadPage _sceMcCoreReadPage2 _sceMcCoreWritePage',
+    8: 'printf scePrintf'}.items() for n in s.split()}
+
+
+def stubargs(name):
+    return STUBARGS.get(name.replace('ps2_', ''))
+
+
+def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
+    fns = P.fns
+    for f in fns.values():
+        build(P, f)
+        f.DOUT = 0  # what direct callers read
+        f.IN = f.MAY = f.OUT = 0
+        f.MUST = ALL
+    good = [f for f in fns.values() if not f.bad]
+    for a in hosts:  # a runtime stub in the slot: an EE ABI call (the guest's own body never runs)
+        if a in fns:
+            fns[a].bad = 'host stub'
+    good = [f for f in fns.values() if not f.bad]
+    GARGS = bit(*range(4, 12), 28, 29)
+    for f in fns.values():
+        if f.bad:
+            sc = SCRATCH & ~bit(*range(VQ, VR + 1), *range(VFL, NLOC)) if f.bad == 'host stub' else SCRATCH  # (a host stub leaves the VU0 alone)
+            f.IN, f.MUST, f.MAY = GARGS if f.bad == 'host stub' else ARGS, sc, sc
+            f.known = f.bad == 'host stub' and stubargs(f.name) is not None
+            if f.known:
+                f.IN = bit(*range(4, 4 + stubargs(f.name)), 28, 29)
+    # taken addresses
+    taken = set(extra_results)
+    import struct
+    tx = P.elf.exec_ranges()
+    for vaddr, off, filesz, memsz, flags in P.elf.segments:
+        ws = struct.unpack_from('<%dI' % (filesz // 4), P.elf.data, off)
+        for i, w in enumerate(ws):
+            p = vaddr + 4 * i
+            if not any(lo <= p < hi for lo, hi in tx):
+                if w in fns:
+                    taken.add(w)
+            elif w >> 26 in (9, 0x0D) and w >> 21 & 31:
+                for j in range(1, 12):
+                    v = ws[i - j] if i >= j else 0
+                    if v >> 26 == 0x0F and v >> 16 & 31 == w >> 21 & 31:
+                        lo16 = w & 0xFFFF
+                        x = ((v & 0xFFFF) << 16) + (s16(lo16) if w >> 26 == 9 else lo16)
+                        if x in fns:
+                            taken.add(x)
+                        break
+    for a in taken if seeds else ():
+        fns[a].OUT |= RESULTS
+    # a function no code calls directly is reached by its address (a script table, a symbol looked up by name)
+    called = {P.owner(t) for f in good for t in f.calls}
+    for f in good:
+        if f.addr not in called or re.match(r'SCR|nico_SCR', f.name):
+            taken.add(f.addr)
+            f.OUT |= RESULTS if seeds else 0
+    P.taken = taken
+
+    # per-block static use/def steps
+    steps = {}
+    for f in good:
+        W = f.words
+        sb = {}
+        for b in f.order:
+            L = []
+            for p, isctl in seq_of(f, b):
+                if p in f.saves or p in f.restores:
+                    continue
+                u, d = usedef(W[p])
+                if isctl:
+                    d = 0
+                L.append((u & ~bit(0, H, VI, *range(VFL, VFL + 4)), d & ~bit(0, H, VI, *range(VFL, VFL + 4))))
+            # compress
+            U = D = 0
+            for u, d in L:
+                U |= u & ~D
+                D |= d
+            sb[b] = (U, D)
+        steps[f.addr] = sb
+
+    def callee(t):
+        o = P.owner(t)
+        return fns[o] if o is not None else None
+    savedmask = {f.addr: bit(*f.saves.values()) if f.saves else 0 for f in good}
+    # MUST / MAY (forward), then IN / OUT (backward), to a fixed point
+    users = {}
+    for f in good:
+        for t in f.calls:
+            o = P.owner(t)
+            if o is not None:
+                users.setdefault(o, set()).add(f.addr)
+    work = {f.addr for f in good}
+    rounds = 0
+    while work:  # MAY grows, MUST shrinks
+        rounds += 1
+        nxt = set()
+        for a in work:
+            f = fns[a]
+            may = {f.addr: 0}
+            must = {f.addr: 0}
+            wl = [f.addr]
+            rmay, rmust = 0, ALL
+            while wl:
+                b = wl.pop()
+                U, D = steps[a][b]
+                m, n = may[b] | D, must[b] | D
+                term = f.blocks[b][2]
+                if term[0] in ('call', 'tail'):
+                    c = callee(term[2])
+                    if c is None:
+                        m |= SCRATCH
+                    else:
+                        m |= c.MAY | bit(31)
+                        n |= c.MUST | bit(31)
+                elif term[0] == 'icall':
+                    m |= SCRATCH
+                if term[0] in ('ret', 'tail'):
+                    rmay |= m
+                    rmust &= n
+                for s in f.blocks[b][1]:
+                    om, on = may.get(s), must.get(s)
+                    nm = m | (om or 0)
+                    nn = n if on is None else n & on
+                    if nm != om or nn != on:
+                        may[s], must[s] = nm, nn
+                        wl.append(s)
+            sv = savedmask[a] | bit(29)
+            rmay &= ~sv
+            if rmust == ALL:  # never returns
+                pass
+            rmust &= ~sv | 0
+            if (rmay, rmust) != (f.MAY, f.MUST):
+                f.MAY, f.MUST = rmay, rmust
+                nxt |= users.get(a, set())
+        work = nxt
+    for f in fns.values():
+        f.WIN = 0  # weak inputs: an unknown callee's possible arguments (they do not outlive an earlier call)
+    for f in good:
+        f.IN = 0
+    # the sub-thread switch (isysWakeupSubThread) saves and restores every register: to its callers, an ordinary call
+    for a in CONTEXT_SWITCH:
+        fns[a].bad = 'context switch'
+        fns[a].IN, fns[a].MAY, fns[a].MUST = ARGS, SCRATCH if a == 0x1C9A40 else bit(*range(1, 32), *range(H, H + 32)) & SCRATCH, SCRATCH if a == 0x1C9A40 else 0
+    good = [f for f in good if not f.bad]
+    # two phases (a caller's needs must not flow back through a shared callee into its other callers): first IN, the uses of the
+    # function and its callees alone; then OUT, from the callers down, with IN fixed
+    for phase in (1, 2):
+      work = {f.addr for f in good}
+      outchg = set()
+      while work or outchg:
+        rounds += 1
+        cur = work | outchg
+        work, outchg = set(), set()
+        for a in cur:
+            f = fns[a]
+            if f.bad:
+                continue
+            live = {b: 0 for b in f.order}
+            weak = {b: 0 for b in f.order}
+            chg = True
+            while chg:
+                chg = False
+                for b in reversed(f.order):
+                    U, D = steps[a][b]
+                    term = f.blocks[b][2]
+                    x = wk = 0
+                    for s in f.blocks[b][1]:
+                        x |= live[s]
+                        wk |= weak[s]
+                    if term[0] == 'ret':
+                        x = (f.OUT if phase == 2 else 0) | bit(31)
+                    if term[0] in ('call', 'tail'):
+                        c = callee(term[2])
+                        if term[0] == 'tail':
+                            x = (f.OUT if phase == 2 else 0) | bit(31)
+                        if c is not None:
+                            if term[0] == 'call':
+                                x &= ~KILL
+                            if phase == 2:
+                                c.DOUT |= x
+                            if phase == 2 and c.OUT | x != c.OUT:
+                                c.OUT |= x
+                                outchg.add(c.addr)
+                            x = (x & ~(c.MUST | (bit(31) if term[0] == 'call' else 0))) | (bit(31) if term[0] == 'tail' else 0)
+                            if c.bad and not c.known:
+                                wk = c.IN & ~BASE
+                                x |= BASE
+                            else:
+                                x |= c.IN & ~bit(31)
+                                wk = 0 if c.bad else c.WIN
+                        else:
+                            wk = ARGS & ~BASE
+                            x |= BASE
+                    elif term[0] == 'icall':
+                        x = (x & ~SCRATCH) | BASE
+                        wk = ARGS & ~BASE
+                    n = U | (x & ~D)
+                    wn = wk & ~D & ~n
+                    if n != live[b] or wn != weak[b]:
+                        live[b], weak[b] = n, wn
+                        chg = True
+            if phase == 2:
+                continue
+            i = live[f.addr] & ~1
+            # a saved register's entry value is not an input by itself
+            i &= ~savedmask[a]
+            wi = weak[f.addr] & ~savedmask[a] & ~i
+            if i != f.IN or wi != f.WIN:
+                f.IN, f.WIN = i, wi
+                work |= users.get(a, set())
+    # the results of the functions unknown callers reach: what the known callers read, or else whatever it always sets
+    for f in good:
+        both = f.OUT & f.MAY & RESULTS
+        if both == RESULTS:
+            d = f.DOUT & RESULTS
+            if d and d != RESULTS:
+                f.OUT &= ~(RESULTS & ~d)
+            elif not d:
+                m = f.MUST & RESULTS
+                if m and m != RESULTS:
+                    f.OUT &= ~(RESULTS & ~m)
+    if log:
+        log('nb_abi: %d functions, %d not analysed, %d rounds, %d taken addresses' % (len(fns), len(fns) - len(good), rounds, len(taken)))
+    return P
+
+
+def load(cache=None):
+    """the analysed program, cached (the cache is keyed by this file's text)"""
+    import hashlib
+    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read()).hexdigest()
+    if cache and os.path.exists(cache):
+        k, P = pickle.load(open(cache, 'rb'))
+        if k == key:
+            return P
+    P = Program()
+    # guest functions the hand-written code names (it may call them): the EE ABI's results are wanted
+    ext = set()
+    od = os.path.join(REPO, 'game/overrides')
+    for n in os.listdir(od):
+        if n.endswith(('.cpp', '.h', '.inc')) and not re.match(r'(decomp_liftd|typed_a|lift_decls|t1_|z2_|nb_)', n):
+            for m in re.finditer(r'0x([0-9A-Fa-f]{5,8})', open(os.path.join(od, n), errors='replace').read()):
+                v = int(m.group(1), 16)
+                if v in P.fns:
+                    ext.add(v)
+    runner = main_repo() + '/build/agent-scratch/x1/runner'
+    hosts = set()
+    for n in os.listdir(runner):
+        m = re.match(r'\w+_0x([0-9a-f]+)\.cpp$', n)
+        if m and '// Address: 0x' not in open(os.path.join(runner, n)).read():
+            hosts.add(int(m.group(1), 16))
+    P.hosts = hosts
+    analyse(P, ext, hosts, log=lambda s: print(s, file=sys.stderr))
+    # what callers' own instructions read of each function's results: the same analysis without the assumed readers of functions whose address
+    # is taken (tools/nb_check.py: a result only handed on and on is not read)
+    Q = Program()
+    analyse(Q, (), hosts, seeds=False)
+    P.reads = {a: f.OUT & f.MAY for a, f in Q.fns.items()}
+    if cache:
+        pickle.dump((key, P), open(cache, 'wb'))
+    return P
+
+
+def names(m):
+    return ' '.join(locname(x) for x in range(NLOC) if m >> x & 1)
+
+
+if __name__ == '__main__':
+    import time
+    t = time.time()
+    import nb_abi
+    P = nb_abi.load(sys.argv[1] if len(sys.argv) > 1 else None)
+    print('%.1f s' % (time.time() - t))
+    import collections
+    bad = collections.Counter(f.bad for f in P.fns.values() if f.bad)
+    print(bad)
+    ci, co = collections.Counter(), collections.Counter()
+    for f in P.fns.values():
+        if not f.bad:
+            for x in range(NLOC):
+                if f.IN >> x & 1:
+                    ci[locname(x)] += 1
+                if (f.OUT & f.MAY) >> x & 1:
+                    co[locname(x)] += 1
+    print('inputs', ci.most_common(40))
+    print('outputs', co.most_common(60))

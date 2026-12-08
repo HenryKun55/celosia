@@ -1,0 +1,197 @@
+// nb_rt.h: round NB1 (docs/decomp_nb1.md): what the natives of tools/nb_decomp.py (nb_native_*.cpp) are written against.
+//
+// The game's data is still one memory block at the PS2's addresses (docs/zero_ps2_plan.md section 2, data model (a)): a pointer
+// is a 32-bit address in that block. gptr<T> is such a pointer, gvar<T> a global, at<T>(a) a word at an address. Each costs one
+// mask and one add: every access lands inside the block (the PS2's uncached mirrors are the same bytes), there is no range test and
+// no slow path. Functions that work on the scratchpad or on hardware registers are not converted to this form (nb_decomp.py refuses
+// them, docs/decomp_nb1.md).
+//
+// Float: plain C. The game's threads run round toward zero with denormals flushed, as the PS2 rounds; what is left of its rules are a
+// division by zero and the square root of a negative number, which have a defined result there (fdiv, fsqrt, frsqrt) and the
+// saturating float to int conversion (toint).
+#pragma once
+#include <cstdint>
+#include <cstring>
+
+extern "C" uint8_t *g_ps2gmRdram; // the game's memory block (ps2_memory.cpp; set before any game code runs)
+
+namespace nb
+{
+    constexpr uint32_t kBlockMask = 0x1FFFFFFu; // 32 MB
+
+    template <class T>
+    __attribute__((always_inline)) inline T &at(uint32_t a)
+    {
+        return *reinterpret_cast<T *>(g_ps2gmRdram + (a & kBlockMask));
+    }
+    template <class T>
+    struct fptr // a pointer member of a struct (plain data: it may sit in a union)
+    {
+        uint32_t a;
+        operator uint32_t() const { return a; }
+        void operator=(uint32_t v) { a = v; }
+        __attribute__((always_inline)) T *operator->() const { return &at<T>(a); }
+    };
+    template <class T>
+    struct gptr
+    {
+        uint32_t a;
+        gptr() = default;
+        constexpr gptr(uint32_t v) : a(v) {}
+        template <class U>
+        constexpr gptr(gptr<U> o) : a(o.a) {}
+        template <class U>
+        constexpr gptr(fptr<U> o) : a(o.a) {}
+        constexpr operator uint32_t() const { return a; }
+        __attribute__((always_inline)) T *operator->() const { return &at<T>(a); }
+    };
+    template <class T>
+    struct gvar
+    {
+        uint32_t a;
+        __attribute__((always_inline)) operator T &() const { return at<T>(a); }
+        __attribute__((always_inline)) T operator=(T v) const { return at<T>(a) = v; }
+    };
+    struct __attribute__((packed, aligned(8))) q128 // 16 bytes copied as they are
+    {
+        uint64_t lo, hi;
+    };
+    struct __attribute__((packed)) un32 // an unaligned word
+    {
+        uint32_t v;
+        operator uint32_t() const { return v; }
+        void operator=(uint32_t x) { v = x; }
+    };
+    struct __attribute__((packed)) un64
+    {
+        uint64_t v;
+        operator uint64_t() const { return v; }
+        void operator=(uint64_t x) { v = x; }
+    };
+
+    inline float asfloat(uint32_t v) { float f; std::memcpy(&f, &v, 4); return f; }
+    inline int32_t asint(float f) { int32_t v; std::memcpy(&v, &f, 4); return v; }
+    inline uint64_t sx64(uint32_t v) { return (uint64_t)(int64_t)(int32_t)v; }
+    inline double asdouble(uint64_t v) { double f; std::memcpy(&f, &v, 8); return f; }
+    inline uint64_t asbits(double f) { uint64_t v; std::memcpy(&v, &f, 8); return v; }
+    inline int32_t cmp(double a, double b) { return a < b ? -1 : a > b ? 1 : 0; }
+    constexpr float kFltMax = 3.40282347e+38f;
+    // The bit patterns with an exponent of 255 are numbers on the PS2, its largest (0x7fffffff: the game's "no limit"), not NaN or infinity:
+    // the largest host float, for arithmetic and comparisons.
+    inline float fin(float a)
+    {
+        const uint32_t b = (uint32_t)asint(a);
+        return __builtin_expect((b & 0x7F800000u) == 0x7F800000u, 0) ? asfloat((b & 0x80000000u) | 0x7F7FFFFFu) : a;
+    }
+    // The game thread truncates, but the game's divide and square root round to nearest: half a float step added to the (truncated) double
+    // result's bits, then truncated. Exact: a quotient or a root of floats is never half way between two floats.
+    inline float nearest(double q) { return (float)asdouble(asbits(q) + 0x10000000u); }
+    inline float fdiv(float a, float b)
+    {
+        if (__builtin_expect(b == 0.0f, 0))
+            return (asint(a) ^ asint(b)) < 0 ? -kFltMax : kFltMax;
+        return nearest((double)a / (double)b);
+    }
+    inline float fabs_(float a) { return __builtin_fabsf(a); }
+    inline float fsqrt(float a) { return nearest(__builtin_sqrt((double)__builtin_fabsf(a))); }
+    inline float frsqrt(float a, float b) { return fdiv(a, fsqrt(b)); }
+    inline float fmax_(float a, float b) { return a < b ? b : a; }
+    inline float fmin_(float a, float b) { return b < a ? b : a; }
+    inline int32_t toint(float a)
+    {
+        if (__builtin_expect(__builtin_fabsf(a) < 2147483648.0f, 1))
+            return (int32_t)a;
+        return asint(a) < 0 ? INT32_MIN : INT32_MAX;
+    }
+    inline int32_t toint(double a) { return a >= 2147483647.0 ? INT32_MAX : a <= -2147483648.0 ? INT32_MIN : (int32_t)a; }
+    inline int32_t idiv(int32_t a, int32_t b) { return b == 0 ? (a < 0 ? 1 : -1) : b == -1 ? (int32_t)(0u - (uint32_t)a) : a / b; }
+    inline int32_t irem(int32_t a, int32_t b) { return b == 0 ? a : b == -1 ? 0 : a % b; }
+    inline uint32_t udiv(uint32_t a, uint32_t b) { return b == 0 ? 0xFFFFFFFFu : a / b; }
+    inline uint32_t urem(uint32_t a, uint32_t b) { return b == 0 ? a : a % b; }
+    inline int32_t mulhi(int32_t a, int32_t b) { return (int32_t)(((int64_t)a * b) >> 32); }
+    inline uint32_t umulhi(uint32_t a, uint32_t b) { return (uint32_t)(((uint64_t)a * b) >> 32); }
+    void trapped(uint32_t site); // nb_rt.cpp: a `break` the compiler put before a division by zero: counted, the run goes on
+    void tick(uint32_t cycles); // nb_rt.cpp, round NB3: a BLOCK native charges the EE clock as its recompiled body did (the game thread only)
+    inline void trap(uint32_t site) { trapped(site); }
+
+    // The address of something the game's loader puts in memory it allocates (not the same in every boot): the game's own linker writes it
+    // into the two halves of the instructions at HI and LO (docs/nb1_linked.txt), read from there.
+    template <uint32_t HI> inline uint32_t linkhi() { return (uint32_t)at<uint16_t>(HI) << 16; }
+    template <uint32_t LO> inline uint32_t linklo() { return (uint32_t)(int32_t)at<int16_t>(LO); }
+    template <uint32_t HI, uint32_t LO> inline uint32_t linked() { return linkhi<HI>() + linklo<LO>(); }
+
+    // The C library on game strings / buffers
+    namespace lib
+    {
+        inline uint8_t *host(uint32_t a) { return g_ps2gmRdram + (a & kBlockMask); }
+        inline uint32_t memset(uint32_t d, int v, uint32_t n) { if (n) std::memset(host(d), v, n); return d; }
+        inline uint32_t memcpy(uint32_t d, uint32_t s, uint32_t n) { if (n) std::memmove(host(d), host(s), n); return d; }
+        inline uint32_t memmove(uint32_t d, uint32_t s, uint32_t n) { if (n) std::memmove(host(d), host(s), n); return d; }
+        inline int32_t memcmp(uint32_t a, uint32_t b, uint32_t n)
+        {
+            const uint8_t *p = host(a), *q = host(b);
+            for (uint32_t i = 0; i < n; ++i)
+                if (p[i] != q[i])
+                    return (int32_t)p[i] - (int32_t)q[i];
+            return 0;
+        }
+        inline uint32_t strlen(uint32_t a) { return (uint32_t)std::strlen((const char *)host(a)); }
+        inline int32_t strcmp(uint32_t a, uint32_t b)
+        {
+            const uint8_t *p = host(a), *q = host(b);
+            while (*p && *p == *q)
+                ++p, ++q;
+            return (int32_t)*p - (int32_t)*q;
+        }
+        inline int32_t strncmp(uint32_t a, uint32_t b, uint32_t n)
+        {
+            const uint8_t *p = host(a), *q = host(b);
+            for (; n; --n, ++p, ++q)
+                if (*p != *q || !*p)
+                    return (int32_t)*p - (int32_t)*q;
+            return 0;
+        }
+        inline uint32_t strcpy(uint32_t d, uint32_t s) { std::memmove(host(d), host(s), std::strlen((const char *)host(s)) + 1); return d; }
+        inline uint32_t strncpy(uint32_t d, uint32_t s, uint32_t n)
+        {
+            uint8_t *p = host(d);
+            const uint8_t *q = host(s);
+            uint32_t i = 0;
+            for (; i < n && q[i]; ++i)
+                p[i] = q[i];
+            for (; i < n; ++i)
+                p[i] = 0;
+            return d;
+        }
+        inline uint32_t strcat(uint32_t d, uint32_t s) { strcpy(d + strlen(d), s); return d; }
+        inline uint32_t strchr(uint32_t a, int c)
+        {
+            for (const uint8_t *p = host(a);; ++p, ++a)
+            {
+                if (*p == (uint8_t)c)
+                    return a;
+                if (!*p)
+                    return 0;
+            }
+        }
+        inline uint32_t strrchr(uint32_t a, int c)
+        {
+            uint32_t r = 0;
+            for (const uint8_t *p = host(a);; ++p, ++a)
+            {
+                if (*p == (uint8_t)c)
+                    r = a;
+                if (!*p)
+                    return r;
+            }
+        }
+        inline uint32_t strstr(uint32_t a, uint32_t b)
+        {
+            const char *p = std::strstr((const char *)host(a), (const char *)host(b));
+            return p ? a + (uint32_t)(p - (const char *)host(a)) : 0u;
+        }
+        inline int32_t DIntr() { return 1; }
+        inline int32_t EIntr() { return 0; }
+        inline int32_t SyncDCache() { return 0; }
+    }
+}
