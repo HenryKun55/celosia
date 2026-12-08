@@ -171,15 +171,31 @@ def main():
         known = {int(l.split()[0], 16) for l in open(T + '/docs/n5_hosts.txt') if l[0] != '#'}
         starts = {int(l.split()[0], 16) for l in open(T + '/docs/n5_blocking.txt') if l[0] != '#'}
         slots = set()
-        for p in sorted(glob.glob(T + '/game/overrides/*.cpp') + glob.glob(T + '/game/overrides/*.inc')):
+        files = sorted(glob.glob(T + '/game/overrides/*.cpp') + glob.glob(T + '/game/overrides/*.inc'))
+        # round NB4: the lifted functions' names (their registrations), for hand code that takes a lifted function's lift_d1 name
+        lifted = {}
+        for p in files:
+            for m in re.finditer(r'\bSOTC_DECOMP_LIFT_\w+\((0x[0-9A-Fa-f]+)u?,\s*(\w+),', open(p, errors='replace').read()):
+                lifted.setdefault(m.group(2), int(m.group(1), 16))
+        for p in files:
             t = open(p, errors='replace').read()
-            for m in re.finditer(r'\b(SOTC_DECOMP_(?!LIFT_FUNCTION)\w+|D1_ALIAS)\((0x[0-9A-Fa-f]+)u?,', t):
+            for m in re.finditer(r'\b(SOTC_DECOMP_(?!LIFT_FUNCTION)\w+|D1_ALIAS|SOTC_REMADE)\((0x[0-9A-Fa-f]+)u?,', t):  # (NB4: SOTC_REMADE, round PS1 / WV1)
                 slots.add(int(m.group(2), 16))
             for m in re.finditer(r'\bregisterFunction\((0x[0-9A-Fa-f]{6,8})u?,', t):
                 slots.add(int(m.group(1), 16))
-            if not re.match(r'(decomp_liftd|typed_a|nb_|z2_)', os.path.basename(p)):
-                for m in re.finditer(r'\bconstexpr uint32_t k\w+ = (0x[0-9A-Fa-f]{6,8})u', t):  # (a hook's address constant)
-                    slots.add(int(m.group(1), 16))
+            b = os.path.basename(p)
+            if not re.match(r'(decomp_liftd|typed_a|nb_|z2_|t1_holds_list)', b):
+                for d in re.finditer(r'\bconstexpr uint32_t ([^;]*);', t):  # (a hook's address constant; NB4: every one of a "kA = .., kB = .." line)
+                    for m in re.finditer(r'\bk\w+ = (0x[0-9A-Fa-f]{6,8})u', d.group(1)):
+                        slots.add(int(m.group(1), 16))
+                # round NB4: a hand-written body under a lifted function's name (round LD1's disc.cpp iosCdStRead, stage_manager.cpp, a
+                # macro that writes one), which its lift registration puts in the slot: a native calling the old body directly skips it
+                for m in re.finditer(r'\b(\w+)\s*\(\s*uint8_t\s*\*\s*\w*\s*,\s*R5900Context\s*\*\s*\w*\s*,\s*PS2Runtime\s*\*\s*\w*\s*\)\s*(?://[^\n]*\s*)?\{', t):
+                    if m.group(1) in lifted:
+                        slots.add(lifted[m.group(1)])
+                for m in re.finditer(r'^\s*[A-Z][A-Z0-9_]*\((\w+),', t, re.M):
+                    if m.group(1) in lifted and not re.match(r'\s*SOTC_DECOMP_LIFT_', t[m.start():m.start() + 40]):
+                        slots.add(lifted[m.group(1)])
         extra = sorted(x for x in slots if x in starts and x not in known)
         with open(T + '/docs/nb1_hostslots.txt', 'w') as f:
             f.write("# nb1_hostslots.txt (tools/nb_reapply.py): slots this tree's text gives to hand-written code and docs/n5_hosts.txt does not know. Not converted, not called.\n")
