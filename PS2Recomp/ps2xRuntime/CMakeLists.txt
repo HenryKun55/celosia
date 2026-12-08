@@ -455,10 +455,6 @@ add_library(ps2_runtime STATIC
     src/lib/ps2_runtime.cpp
     src/lib/ps2_macro_selftest.cpp
     src/lib/ps2_vif1_interpreter.cpp
-    src/lib/vu/ps2_vu1_core.cpp
-    src/lib/vu/ps2_vu1_upper.cpp
-    src/lib/vu/ps2_vu1_lower.cpp
-    src/lib/vu/ps2_vu1_rec.cpp
     src/lib/games_database.cpp
 )
 
@@ -466,6 +462,8 @@ add_library(ps2_runtime STATIC
 # native renderer alone and has no GS picture.
 if(NOT PS2X_IS_VITA)
     target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp)
+    # Round HX1: the VU0 / VU1 interpreter and its recompiled microcode: the Mac only (nothing runs on a VU on the Vita).
+    target_sources(ps2_runtime PRIVATE src/lib/vu/ps2_vu1_core.cpp src/lib/vu/ps2_vu1_upper.cpp src/lib/vu/ps2_vu1_lower.cpp src/lib/vu/ps2_vu1_rec.cpp)
 endif()
 
 # Round HX1's check build (debug, never a release): the old VIF1 chain walk runs beside the native kick and the two are compared.
@@ -558,6 +556,11 @@ endforeach()
 # (only some modules recompiled yet) leave out the lifted batches (game/overrides/decomp_lift*_NN.cpp): they
 # call recompiled functions of every module by name, which exist only once the whole game is recompiled.
 set(PS2X_RUNNER_EXCLUDE_REGEX "" CACHE STRING "Regex of ps2EntryRunner sources to leave out (empty: none)")
+# Round HX1: no VU on the Vita: the recompiled VU1 microcode (vu1rec_* / vu1fast_*) and the native VU1 world loop
+# (game/overrides/sotc_vu1_world.cpp) are the Mac build's only.
+if(PS2X_IS_VITA)
+    list(FILTER RUNNER_SRC_FILES EXCLUDE REGEX "/(vu1rec_[0-9a-f]+|vu1fast_[0-9a-f]+|sotc_vu1_world)\\.cpp$")
+endif()
 if(PS2X_RUNNER_EXCLUDE_REGEX)
     list(FILTER RUNNER_SRC_FILES EXCLUDE REGEX "${PS2X_RUNNER_EXCLUDE_REGEX}")
 endif()

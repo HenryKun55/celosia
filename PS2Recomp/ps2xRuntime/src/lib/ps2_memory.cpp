@@ -354,8 +354,10 @@ void PS2Memory::mtvuWorkerLoop()
             job.marker();
         else if (job.gif)
             submitGifPacket(GifPathId::Path3, job.data.data(), static_cast<uint32_t>(job.data.size()), false);
+#if !defined(__vita__) // (round HX1: the Vita's jobs carry no VIF1 data: the paths are read for their events)
         else
             processVIF1Data(job.data.data(), static_cast<uint32_t>(job.data.size()));
+#endif
         if (m_gifArbiter)
             m_gifArbiter->drain();
 #if !defined(__vita__)
@@ -1395,7 +1397,9 @@ void PS2Memory::write128(uint32_t address, __m128i value)
     {
         alignas(16) uint8_t fifoData[16];
         _mm_storeu_si128(reinterpret_cast<__m128i *>(fifoData), value);
+#if !defined(__vita__) // (round HX1: no VIF interpreter on the Vita)
         processVIF0Data(fifoData, sizeof(fifoData));
+#endif
         return;
     }
     if (!scratch && physAddr == 0x10005000u) // VIF1_FIFO
@@ -1403,7 +1407,9 @@ void PS2Memory::write128(uint32_t address, __m128i value)
         syncVu1();
         alignas(16) uint8_t fifoData[16];
         _mm_storeu_si128(reinterpret_cast<__m128i *>(fifoData), value);
+#if !defined(__vita__)
         processVIF1Data(fifoData, sizeof(fifoData));
+#endif
         return;
     }
 
@@ -2716,6 +2722,7 @@ void PS2Memory::processPendingTransfers()
     m_pendingGifTransfers.clear();
 
     const bool hadVif0 = !m_pendingVif0Transfers.empty();
+#if !defined(__vita__) // (round HX1: no VIF interpreter and no VU on the Vita)
     for (auto &p : m_pendingVif0Transfers)
     {
         if (!p.chainData.empty())
@@ -2771,9 +2778,11 @@ void PS2Memory::processPendingTransfers()
             }
         }
     }
+#endif
     m_pendingVif0Transfers.clear();
 
     const bool hadVif1 = !m_pendingVif1Transfers.empty() || m_mtvuDeferredVif1;
+#if !defined(__vita__) // (round HX1: no VIF interpreter and no VU on the Vita)
     for (auto &p : m_pendingVif1Transfers)
     {
         if (!p.chainData.empty())
@@ -2829,6 +2838,7 @@ void PS2Memory::processPendingTransfers()
             }
         }
     }
+#endif
     m_pendingVif1Transfers.clear();
 
     // With MTVU the arbiter belongs to the worker thread.

@@ -10,7 +10,9 @@
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_hx1.h"
 #include "runtime/ps2_resume.h"
+#if !defined(__vita__)
 #include "runtime/ps2_vu1_native.h"
+#endif
 #include "ps2_runtime.h"
 #include "runtime/native_renderer.h"
 #include <filesystem>
@@ -271,6 +273,7 @@ namespace
         return tlbRefill ? EXCEPTION_VECTOR_TLB_REFILL : EXCEPTION_VECTOR_GENERAL;
     }
 
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
     void seedVu0IdleSuccess(R5900Context *ctx)
     {
         if (!ctx)
@@ -352,6 +355,7 @@ namespace
         ctx->vu0_vf[0] = _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f);
         ctx->vi[0] = 0;
     }
+#endif
 
     void raiseCop0Exception(R5900Context *ctx, uint32_t exceptionCode, bool tlbRefill = false)
     {
@@ -923,8 +927,11 @@ bool PS2Runtime::syncCoreSubsystems()
                                  {
                                      const R5900Context *context = m_eeScheduler ? m_eeScheduler->currentContext() : nullptr;
                                      return (context ? context : &m_cpuContext)->vu0_fbrst; });
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
     vu1native::setBatchTarget(&m_vu1, &m_memory, &m_gs);
+#endif
     PSPadBackend::setScriptMemory(m_memory.getRDRAM());
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
     m_memory.setVu1MscalCallback([this](uint32_t startPC, uint32_t top, uint32_t itop)
                                  {
                                      // On the MTVU worker the EE context belongs to another
@@ -997,9 +1004,12 @@ bool PS2Runtime::syncCoreSubsystems()
                                          (cpuContext->vu0_vpu_stat & ~0x0600u) |
                                          (m_vu1.state().stoppedByD ? 0x0200u : 0u) |
                                          (m_vu1.state().stoppedByT ? 0x0400u : 0u); });
+#endif
     resetIop();
+#if !defined(__vita__)
     m_vu0.reset();
     m_vu1.reset();
+#endif
 
     m_boundRdram = rdram;
     m_boundGSVram = gsVram;
@@ -1074,6 +1084,7 @@ bool PS2Runtime::initialize(const char *title)
     {
         // PS2X_VU1_GEN=<dump dir>:<output dir> writes recompiled VU1 microcode
         // for every image saved with PS2X_VU1_DUMP, then exits.
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
         if (const char *gen = std::getenv("PS2X_VU1_GEN"))
         {
             const std::string spec(gen);
@@ -1086,6 +1097,7 @@ bool PS2Runtime::initialize(const char *title)
             std::exit(VU1Interpreter::generateRecompiled(spec.substr(0, colon).c_str(),
                                                          spec.substr(colon + 1).c_str()));
         }
+#endif
         if (!m_memory.initialize())
         {
             std::cerr << "Failed to initialize PS2 memory" << std::endl;
@@ -2149,6 +2161,7 @@ void PS2Runtime::SignalException(R5900Context *ctx, PS2Exception exception)
                        exception == EXCEPTION_TLB_REFILL);
 }
 
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
 void PS2Runtime::executeVU0Microprogram(uint8_t *rdram, R5900Context *ctx, uint32_t address)
 {
     const hx1::Time hx1Time(hx1::kVu0Micro);
@@ -2188,6 +2201,7 @@ void PS2Runtime::vu0StartMicroProgram(uint8_t *rdram, R5900Context *ctx, uint32_
     // VCALLMS and VCALLMSR both route here.
     executeVU0Microprogram(rdram, ctx, address);
 }
+#endif
 
 void PS2Runtime::handleSyscall(uint8_t *rdram, R5900Context *ctx)
 {
