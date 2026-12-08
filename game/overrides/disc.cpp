@@ -38,8 +38,10 @@ namespace disc
     namespace
     {
         constexpr size_t kPiece = 64u * 1024u;
-        constexpr unsigned kPieces = 24;     // 1.5 MB
-        constexpr unsigned kAhead = 4;       // pieces asked for past the stream's place (256 KB)
+        constexpr unsigned kPieces = 40;     // 2.5 MB (round LD3: 24)
+        constexpr unsigned kAhead = 16;      // pieces asked for past the stream's place, 1 MB (round LD3: 4, 256 KB: the console's
+                                             // card could not keep up: 306 parks, 4.4 s, by the New Game opening)
+        constexpr unsigned kRun = 8;         // round LD3: queued pieces that follow each other are read in one call (512 KB)
         constexpr uint64_t kPerTick = 256u * 1024u; // bytes given to the game in one screen refresh: its loader thread goes before the game thread, which must get its turn
         constexpr uint32_t kWake = 0x4C445231u; // 'LDR1' (EeScheduler::waitExternal)
 
@@ -69,6 +71,9 @@ namespace disc
         bool g_started = false;
         // [disc] lines
         uint64_t g_reads = 0, g_readBytes = 0, g_asked = 0, g_waits = 0, g_waitUs = 0, g_waitMax = 0, g_logAt = 0;
+        // Round LD3: what a park waited for (the piece not asked before / queued / being read) and who parked (game t9, loader
+        // t11, other); the calls to the file.
+        uint64_t g_parkNew = 0, g_parkQueued = 0, g_parkReading = 0, g_parkGame = 0, g_parkLoader = 0, g_parkOther = 0, g_calls = 0;
 
         uint64_t nowUs()
         {
@@ -107,18 +112,34 @@ namespace disc
             for (;;)
             {
                 g_work.wait(lock, [] { return !g_queue.empty(); });
-                const unsigned slot = g_queue.front();
+                // The front piece and the queued ones right after it in the file, up to kRun: one call for all.
+                unsigned run[kRun];
+                unsigned count = 0;
+                run[count++] = g_queue.front();
                 g_queue.erase(g_queue.begin());
+                for (bool more = true; more && count < kRun;)
+                {
+                    more = false;
+                    for (size_t q = 0; q < g_queue.size(); ++q)
+                        if (g_pieces[g_queue[q]].at == g_pieces[run[count - 1]].at + 1u)
+                        {
+                            run[count++] = g_queue[q];
+                            g_queue.erase(g_queue.begin() + static_cast<std::ptrdiff_t>(q));
+                            more = true;
+                            break;
+                        }
+                }
+                for (unsigned k = 0; k < count; ++k)
+                    g_pieces[run[k]].state = kReading;
+                const unsigned slot = run[0];
                 Piece &p = g_pieces[slot];
-                p.state = kReading;
                 const uint64_t offset = p.at * kPiece;
-                if (p.data.size() != kPiece)
-                    p.data.resize(kPiece);
-                uint8_t *to = p.data.data();
+                static std::vector<uint8_t> s_run(kPiece * kRun);
+                uint8_t *to = s_run.data();
                 lock.unlock();
                 ps2_resume::testWait(); // (SOTC_TEST_SUSPEND)
                 const uint64_t t0 = nowUs();
-                const size_t got = readFile(offset, to, kPiece);
+                const size_t gotAll = readFile(offset, to, kPiece * count), got = gotAll;
                 static const int delayMs = ps2_diag::env("SOTC_LD1_CDDELAY") ? std::atoi(ps2_diag::env("SOTC_LD1_CDDELAY")) : 0; // (debug: slow reads)
                 if (delayMs > 0)
                     std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
@@ -127,20 +148,32 @@ namespace disc
                 ps2_stats::cdReadBytes.fetch_add(got, std::memory_order_relaxed);
                 ps2_stats::cdReadUs.fetch_add(t1 - t0, std::memory_order_relaxed);
                 lock.lock();
-                p.bytes = static_cast<uint32_t>(got);
-                p.state = kReady;
-                ++g_reads;
-                g_readBytes += got;
-                if (p.at == g_waitPiece && g_runtime)
+                ++g_calls;
+                for (unsigned k = 0; k < count; ++k)
                 {
-                    g_waitPiece = ~0ull;
-                    g_runtime->postEeEvent(EeEvent{EeEventType::ExternalWake, kWake, g_waitToken});
+                    Piece &q = g_pieces[run[k]];
+                    const size_t from = static_cast<size_t>(k) * kPiece;
+                    const size_t have = gotAll > from ? std::min<size_t>(kPiece, gotAll - from) : 0u;
+                    if (q.data.size() != kPiece)
+                        q.data.resize(kPiece);
+                    std::memcpy(q.data.data(), to + from, have);
+                    q.bytes = static_cast<uint32_t>(have);
+                    q.state = kReady;
+                    ++g_reads;
+                    if (q.at == g_waitPiece && g_runtime)
+                    {
+                        g_waitPiece = ~0ull;
+                        g_runtime->postEeEvent(EeEvent{EeEventType::ExternalWake, kWake, g_waitToken});
+                    }
                 }
+                g_readBytes += got;
                 if (t1 >= g_logAt)
                 {
                     g_logAt = t1 + 10000000u;
-                    std::fprintf(stderr, "[disc] %llu pieces read (%llu KB), %llu asked by the game, %llu parks (%.1f ms in all, longest %.1f)\n", (unsigned long long)g_reads,
-                                 (unsigned long long)(g_readBytes / 1024u), (unsigned long long)g_asked, (unsigned long long)g_waits, g_waitUs / 1000.0, g_waitMax / 1000.0);
+                    std::fprintf(stderr, "[disc] %llu pieces read (%llu KB) in %llu calls, %llu asked by the game, %llu parks (%.1f ms in all, longest %.1f; for a piece not asked before %llu, queued %llu, being read %llu; by the game thread %llu, the loader %llu, others %llu)\n",
+                                 (unsigned long long)g_reads, (unsigned long long)(g_readBytes / 1024u), (unsigned long long)g_calls, (unsigned long long)g_asked,
+                                 (unsigned long long)g_waits, g_waitUs / 1000.0, g_waitMax / 1000.0, (unsigned long long)g_parkNew, (unsigned long long)g_parkQueued,
+                                 (unsigned long long)g_parkReading, (unsigned long long)g_parkGame, (unsigned long long)g_parkLoader, (unsigned long long)g_parkOther);
                 }
             }
         }
@@ -198,6 +231,8 @@ namespace disc
                 {
                     std::unique_lock lock(g_mutex);
                     ++g_asked;
+                    Piece *const had = find(at);
+                    const State before = had ? had->state : kEmpty;
                     Piece *p = ask(at, true);
                     if (!p)
                     {
@@ -211,6 +246,9 @@ namespace disc
                     }
                     else
                     {
+                        ++(before == kReading ? g_parkReading : before == kAsked ? g_parkQueued : g_parkNew);
+                        const int thread = runtime->eeScheduler().currentThreadId();
+                        ++(thread == 9 ? g_parkGame : thread == 11 ? g_parkLoader : g_parkOther);
                         g_runtime = runtime;
                         token = ++g_token;
                         g_waitToken = token;
