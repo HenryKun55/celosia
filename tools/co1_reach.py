@@ -88,7 +88,46 @@ def cross(run, slot=None):
                 a = int(m.group(1), 16)
                 if a in slot and slot[a] != s and a != entry(slot[a]):
                     out[slot[a]].add(a)
+        far = outside(t, s, slot)
+        if far:
+            out[s].update(far)
     return out
+
+
+def returns_here(word):
+    """True: the instruction word is a call (jal, jalr, bgezal / bltzal and their likely forms), so the word 8 bytes later is a
+    return address."""
+    op = word >> 26
+    if op == 3:
+        return True
+    if op == 0 and (word & 0x3F) == 9:
+        return True
+    return op == 1 and ((word >> 16) & 0x1F) in (0x10, 0x11, 0x12, 0x13)
+
+
+def outside(t, s, slot):
+    """Round NG1: the labels of s that only something outside s can enter: a computed jump of another function (a jump table
+    in data whose targets lie past that function's end: gamecore_sub_0134B2C8's state switch jumps to 0x134b420 / 0x134b458 of
+    gamecore_sub_0134B3E8, the New Game crash) or a code pointer kept in data. A label is one of them when s's own code never
+    goes there (no goto besides the dispatch of its entry switch) and it is not a return address (the word 8 bytes before it is
+    no call, nor a syscall before it): a loop head or a case of s's own jump table has its goto, a return lands on the host
+    stack's caller. Over-approximates (a label of dead code counts): a body kept for nothing costs only its size."""
+    words = {int(a, 16): int(w, 16) for a, w in re.findall(r'^\s*// 0x([0-9a-f]+): 0x([0-9a-f]+)\s', t, re.M)}
+    found = set()
+    for a, x in slot.items():
+        if x != s or a == entry(s):
+            continue
+        name = 'label_%x' % a
+        gotos = len(re.findall(r'\bgoto %s;' % name, t))
+        dispatch = len(re.findall(r'case 0x%xu: goto %s;' % (a, name), t))
+        if gotos - dispatch > 0:
+            continue
+        if returns_here(words.get(a - 8, 0)):
+            continue
+        if (words.get(a - 4, 1) & 0xFC00003F) == 0x0C:  # after a syscall: the call returns in place
+            continue
+        found.add(a)
+    return found
 
 
 def hooked(starts):
