@@ -33,7 +33,9 @@
 #include "runtime/ee_clock.h"
 #include "runtime/ps2_difftrace.h"
 #include "runtime/gs/gs_frontend.h"
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
 #include "runtime/ps2_vu1.h"
+#endif
 #include "runtime/ps2_audio.h"
 #include "runtime/ps2_pad.h"
 #include "runtime/ps2_rom_device.h"
@@ -405,8 +407,10 @@ public:
 
     void SignalException(R5900Context *ctx, PS2Exception exception);
 
+#if !defined(__vita__)
     void executeVU0Microprogram(uint8_t *rdram, R5900Context *ctx, uint32_t address);
     void vu0StartMicroProgram(uint8_t *rdram, R5900Context *ctx, uint32_t address);
+#endif
 
 public:
     void handleSyscall(uint8_t *rdram, R5900Context *ctx);
@@ -567,10 +571,12 @@ public:
     inline const GS &gs() const { return m_gs; }
     inline GifArbiter &gifArbiter() { return m_gifArbiter; }
     inline const GifArbiter &gifArbiter() const { return m_gifArbiter; }
+#if !defined(__vita__)
     inline VU1Interpreter &vu0() { return m_vu0; }
     inline const VU1Interpreter &vu0() const { return m_vu0; }
     inline VU1Interpreter &vu1() { return m_vu1; }
     inline const VU1Interpreter &vu1() const { return m_vu1; }
+#endif
 
     inline PS2AudioBackend &audioBackend() { return m_audioBackend; }
     inline const PS2AudioBackend &audioBackend() const { return m_audioBackend; }
@@ -627,8 +633,10 @@ private:
     PSPadBackend m_padBackend;
     PS2RomDevice m_romDevice;
     PS2Vfs m_vfs;
+#if !defined(__vita__)
     VU1Interpreter m_vu0{VU1Interpreter::Unit::VU0};
     VU1Interpreter m_vu1{VU1Interpreter::Unit::VU1};
+#endif
     R5900Context m_cpuContext;
     std::unique_ptr<EeScheduler> m_eeScheduler;
     mutable std::mutex m_eeKernelStateMutex;

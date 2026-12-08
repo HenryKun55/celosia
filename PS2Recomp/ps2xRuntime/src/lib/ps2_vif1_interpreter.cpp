@@ -6,7 +6,9 @@
 #include "runtime/ps2_fast_paths.h"
 // Based on Blackline Interactive implementation
 #include "runtime/ps2_memory.h"
+#if !defined(__vita__)
 #include "runtime/ps2_vu1_native.h"
+#endif
 #include <algorithm>
 #include <cstring>
 
@@ -89,6 +91,7 @@ namespace
     }
 }
 
+#if !defined(__vita__) // (round HX1: no VIF interpreter and no VU on the Vita)
 void PS2Memory::processVIF0Data(uint32_t srcPhys, uint32_t sizeBytes)
 {
     if (sizeBytes == 0u || srcPhys >= PS2_RAM_SIZE)
@@ -302,6 +305,7 @@ void PS2Memory::processVIF1Data(uint32_t srcPhys, uint32_t sizeBytes)
 
     processVIF1Data(m_rdram + srcPhys, sizeBytes);
 }
+#endif
 
 namespace
 {
@@ -830,6 +834,7 @@ void Vif1Walker::finish()
     m_mscal = m_mscnt = m_unpack = 0;
 }
 
+#if !defined(__vita__) // (round HX1: no VIF interpreter and no VU on the Vita)
 void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
 {
     ps2_stats::vif1Bytes.fetch_add(sizeBytes, std::memory_order_relaxed);
@@ -1384,3 +1389,4 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
         }
     }
 }
+#endif

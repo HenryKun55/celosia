@@ -37,7 +37,9 @@ namespace ps2x::iop::detail
         m_interruptMask = 0;
         m_interruptControl = 1;
         m_dmaStart.reset();
+#if !defined(__vita__)
         m_spu2.reset();
+#endif
     }
 
     uint32_t IopMemory::physicalAddress(uint32_t address) noexcept
@@ -45,6 +47,7 @@ namespace ps2x::iop::detail
         return address & 0x1FFFFFFFu;
     }
 
+#if !defined(__vita__) // (round HX1: the IOP processor's side of memory; the Vita has no IOP processor)
     uint8_t IopMemory::read8(uint32_t address) const
     {
         const uint32_t phys = physicalAddress(address);
@@ -177,6 +180,7 @@ namespace ps2x::iop::detail
         write8(address + 3u, static_cast<uint8_t>(value >> 24u));
     }
 
+#endif
     bool IopMemory::readRam(uint32_t address, void *destination, size_t size) const
     {
         const uint32_t phys = physicalAddress(address);
@@ -230,6 +234,7 @@ namespace ps2x::iop::detail
         std::fill(m_owned.begin() + address, m_owned.begin() + address + size, uint8_t{1});
     }
 
+#if !defined(__vita__) // (round HX1: the IOP processor's side of memory; the Vita has no IOP processor)
     bool IopMemory::isHardwareAddress(uint32_t address) const
     {
         const uint32_t phys = physicalAddress(address);
@@ -311,6 +316,7 @@ namespace ps2x::iop::detail
         return result;
     }
 
+#endif
     uint32_t IopMemory::allocate(uint32_t size, uint32_t alignment, std::optional<uint32_t> fixed)
     {
         size = alignUp(std::max(size, 1u), 16u);
@@ -385,6 +391,7 @@ namespace ps2x::iop::detail
         return *block;
     }
 
+#if !defined(__vita__) // (round HX1: the IOP processor's reads; none on the Vita)
     std::string IopMemory::readString(uint32_t address, size_t limit) const
     {
         std::string result;
@@ -398,4 +405,5 @@ namespace ps2x::iop::detail
         }
         return result;
     }
+#endif
 }

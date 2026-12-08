@@ -11,6 +11,7 @@
 // Vita (vitaGL) differences: CG shaders; every framebuffer gets its own depth
 // and stencil (nothing to attach); no depth textures, so the passes that read
 // depth (bloom mask, depth of field) are left out there for now.
+#include "runtime/ps2_hx1.h"
 #include "runtime/z4_bracket.h"
 #include "native_backend.h"
 #include "runtime/ps2_diag.h"
@@ -9790,6 +9791,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     const char *const gameWas = ps2_hang::g_marks[ps2_hang::kGame].site.load(std::memory_order_relaxed);
 #endif
                     Lock gl;
+                    if (hx1::g_on) // round HX1's census: the render thread's GL-lock waits
+                    {
+                        const uint64_t w = native_renderer::nowUs() - lockStart;
+                        hx1::g_renderGlWaitUs.fetch_add(w, std::memory_order_relaxed);
+                        if (w >= 1000u)
+                            hx1::g_renderGlWaits.fetch_add(1, std::memory_order_relaxed);
+                        uint64_t m = hx1::g_renderGlWaitMaxUs.load(std::memory_order_relaxed);
+                        while (w > m && !hx1::g_renderGlWaitMaxUs.compare_exchange_weak(m, w, std::memory_order_relaxed))
+                        {
+                        }
+                    }
 #if defined(__vita__)
                     if (const uint64_t waited = native_renderer::nowUs() - lockStart; __builtin_expect(waited > 30000u, 0))
                         std::fprintf(stderr, "[gllock] picture %llu at %.2f s: the render thread waited %.1f ms for the GL lock; main was at \"%s\", game at \"%s\"\n",

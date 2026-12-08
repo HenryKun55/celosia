@@ -11069,6 +11069,9 @@ namespace sotc_native
 
     void modelDispHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        // Round HX1: "3D drawn" (the input script's "@3d", ps2_pad.cpp) is a model drawn: the VU1 programs the DMA walk
+        // counted are gone on the Vita (no walk there).
+        ps2_stats::vu1Programs.fetch_add(1, std::memory_order_relaxed);
         const bool a9s = ::a9sweep::on();
         // Round 132: the hook's phases as prof129 zones (0x2000 | phase; a
         // relaxed store each on the game thread, put back at the way out).

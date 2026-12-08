@@ -4,13 +4,16 @@
 #include "runtime/ps2_hang.h"
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hx1.h"
 #include <cstdlib>
 #include <cstdio>
 #include "runtime/ps2_memory.h"
 #include "runtime/ps2_fast_paths.h"
 #include "runtime/ps2_address.h"
 #include "runtime/gs/gs_frontend.h"
+#if !defined(__vita__)
 #include "runtime/gs/gs_async_backend.h"
+#endif
 #include "ps2_log.h"
 #include <atomic>
 #include <map>
@@ -327,7 +330,9 @@ void PS2Memory::mtvuWorkerLoop()
     // VU1 float math rounds toward zero, like the game thread's.
     ps2SetEeFloatingPointMode();
     // GS draws from VIF1/GIF reach the GS worker in bulk, once per job.
+#if !defined(__vita__)
     GSAsyncBackend::SetThreadStaging(true);
+#endif
     std::unique_lock<std::mutex> lock(m_mtvuMutex);
     for (;;)
     {
@@ -349,11 +354,15 @@ void PS2Memory::mtvuWorkerLoop()
             job.marker();
         else if (job.gif)
             submitGifPacket(GifPathId::Path3, job.data.data(), static_cast<uint32_t>(job.data.size()), false);
+#if !defined(__vita__) // (round HX1: the Vita's jobs carry no VIF1 data: the paths are read for their events)
         else
             processVIF1Data(job.data.data(), static_cast<uint32_t>(job.data.size()));
+#endif
         if (m_gifArbiter)
             m_gifArbiter->drain();
+#if !defined(__vita__)
         GSAsyncBackend::PublishThreadStaged();
+#endif
         ps2_stats::tlVu1DoneUs.store(ps2_stats::nowUs(), std::memory_order_relaxed);
         ps2_stats::tlDoneVu1IdleUs.store(ps2_load::waitUs[ps2_load::kVu1].load(std::memory_order_relaxed), std::memory_order_relaxed);
         if (m_mtvuJobEndHook)
@@ -621,9 +630,11 @@ bool PS2Memory::initialize(size_t ramSize)
         gs_regs.dispfb2 = gs_regs.dispfb1;
         gs_regs.display2 = gs_regs.display1;
 
-        // Allocate GS VRAM (4MB), page aligned so a GPU rasterizer can share it.
+#if !defined(__vita__)
+        // Allocate GS VRAM (4MB), page aligned so a GPU rasterizer can share it. (Round HX1: none on the Vita: no GS.)
         m_gsVRAM = static_cast<uint8_t *>(::operator new[](PS2_GS_VRAM_SIZE, kGsVramAlignment));
         std::memset(m_gsVRAM, 0, PS2_GS_VRAM_SIZE);
+#endif
 
         m_vu0Code = new uint8_t[PS2_VU0_CODE_SIZE];
         m_vu0Data = new uint8_t[PS2_VU0_DATA_SIZE];
@@ -1044,6 +1055,8 @@ uint32_t PS2Memory::read32(uint32_t address)
 
     if (isGsPrivReg(address))
     {
+        if (hx1::g_on)
+            hx1::mmio(address, false);
         syncVu1();
         uint32_t off = address & 7;
         const uint32_t regOff = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
@@ -1093,6 +1106,8 @@ uint64_t PS2Memory::read64(uint32_t address)
 
     if (isGsPrivReg(address))
     {
+        if (hx1::g_on)
+            hx1::mmio(address, false);
         syncVu1();
         const uint32_t regOff = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
         if (regOff == kGsCsrRegOffset)
@@ -1255,6 +1270,8 @@ void PS2Memory::write32(uint32_t address, uint32_t value)
 
     if (isGsPrivReg(address))
     {
+        if (hx1::g_on)
+            hx1::mmio(address, true);
         syncVu1();
         uint32_t off = address & 7;
         const uint32_t regOff = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
@@ -1316,6 +1333,8 @@ void PS2Memory::write64(uint32_t address, uint64_t value)
 
     if (isGsPrivReg(address))
     {
+        if (hx1::g_on)
+            hx1::mmio(address, true);
         syncVu1();
         const uint32_t regOff = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
         if (regOff == kGsCsrRegOffset)
@@ -1378,7 +1397,9 @@ void PS2Memory::write128(uint32_t address, __m128i value)
     {
         alignas(16) uint8_t fifoData[16];
         _mm_storeu_si128(reinterpret_cast<__m128i *>(fifoData), value);
+#if !defined(__vita__) // (round HX1: no VIF interpreter on the Vita)
         processVIF0Data(fifoData, sizeof(fifoData));
+#endif
         return;
     }
     if (!scratch && physAddr == 0x10005000u) // VIF1_FIFO
@@ -1386,7 +1407,9 @@ void PS2Memory::write128(uint32_t address, __m128i value)
         syncVu1();
         alignas(16) uint8_t fifoData[16];
         _mm_storeu_si128(reinterpret_cast<__m128i *>(fifoData), value);
+#if !defined(__vita__)
         processVIF1Data(fifoData, sizeof(fifoData));
+#endif
         return;
     }
 
@@ -1489,6 +1512,7 @@ namespace
     }
 }
 
+#if !defined(__vita__) || defined(PS2X_HX1_DMA_CHECK) // (round HX1: no VIF1 chain walk on the Vita)
 namespace
 {
     // Round 31's packet cache: what one CALL target's packet did, by the
@@ -1606,10 +1630,40 @@ namespace
         return on;
     }
 }
+#endif
+
+// ---- Round HX1: the display list's chain without the walk (the Vita) ----
+// On the Vita nothing draws from the VIF1 chain (the native renderer draws from the game's model data) and there is no GS:
+// the walk only looked for GS events, and the game's chains carry one, the frame's FINISH in the chain's last DIRECT
+// (docs/decomp.md round 23; docs/decomp_hx1.md, the check below over the routes). So the kick records that event and the
+// channel's completion, and they are applied where the walk's result was: at once for the guest's own kick, at the next
+// join (the game's poll, a register access, the VBlank) for the host's kick (iosDmaSendSChainPath1). The channel's
+// registers stay as the kick left them (TADR at the chain's start): the game never reads them (the [hx1] mmio census).
+// PS2X_HX1_DMA_CHECK (a check build, CMake -DPS2X_HX1_DMA_CHECK=ON): the old walk runs too, on this thread, and its result
+// is the one applied; every chain's events and PATH3 masks are compared with the native ones ([hx1chk] lines).
+#if defined(__vita__)
+namespace
+{
+#if defined(PS2X_HX1_DMA_CHECK)
+    struct Hx1DmaCheck
+    {
+        uint64_t chains = 0, bad = 0, oldEvents[4] = {}, newEvents[4] = {}, masks = 0, regsDiffer = 0;
+    } g_hx1Check;
+#endif
+}
+#endif
 
 bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
 {
     g_mmioCensus.count(address, true);
+    // Round HX1's census: register writes, and a DMA channel started (CHCR with STR) timed to the write's end.
+    const bool hx1Kick = hx1::g_on && (address & 0xFFFF03FFu) == 0x10000000u && ((address >> 12) & 0xFu) >= 8u &&
+                         ((address >> 12) & 0xFu) <= 0xDu && (value & 0x100u) != 0u;
+    if (hx1::g_on && !t_hostIo)
+        hx1::mmio(address, true);
+    if (hx1Kick)
+        hx1::g_dma[(address >> 10) & 63u].fetch_add(1, std::memory_order_relaxed);
+    const hx1::Time hx1Time(hx1Kick ? hx1::kDmaKick : hx1::kLayers);
     // Round 60: a display list in flight is applied before the guest (or the
     // host for it) writes a GIF / VIF / DMA register.
     if (m_vif1AsyncPending.load(std::memory_order_relaxed) && address >= 0x10003000u && address < 0x1000F600u) [[unlikely]]
@@ -1829,7 +1883,13 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                 return true;
             }
 
-            if ((channelBase == 0x1000A000u || channelBase == 0x10009000u || channelBase == 0x10008000u) && (m_gsVRAM || channelBase == 0x10008000u))
+#if defined(__vita__)
+            constexpr bool kNoGsLocalMemory = true; // round HX1: the Vita has no GS local memory; the paths are read for their events
+#else
+            constexpr bool kNoGsLocalMemory = false;
+#endif
+            if ((channelBase == 0x1000A000u || channelBase == 0x10009000u || channelBase == 0x10008000u) &&
+                (kNoGsLocalMemory || m_gsVRAM || channelBase == 0x10008000u))
             {
                 auto enqueueTransfer = [&](uint32_t srcAddr, uint32_t qwCount)
                 {
@@ -1924,6 +1984,122 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                     // VIF1 chain is gathered without the UNPACK/MPG data.
                     static const bool runVu1 = std::getenv("PS2X_VU1_RUN") && std::atoi(std::getenv("PS2X_VU1_RUN")) != 0;
                     const bool eventsOnly = GS::skipRaster() && m_gsEventWrite;
+#if defined(__vita__)
+                    if (channelBase == 0x10009000u && eventsOnly && (chcr & 0x40u) != 0u)
+                    {
+                        // Round HX1: no chain walk on the Vita (vif1ChainKickNative). The guest's own kick applies at once, the host's
+                        // (iosDmaSendSChainPath1) at the next join, as the walk on the DMA worker did.
+                        static const bool asyncEnv = []
+                        {
+                            if (const char *env = std::getenv("SOTC_DMA_ASYNC"))
+                                ps2_fast_paths::g_dmaAsync = std::atoi(env) != 0;
+                            return true;
+                        }();
+                        (void)asyncEnv;
+                        const Vif1ChainState st{tagAddr, asr0, asr1, asp, (chcr >> 16) & 0xFFFFu, 0};
+                        const bool tie = tieEnabled, deferred = t_hostIo && ps2_fast_paths::g_dmaAsync;
+                        [&]
+                        {
+                            if (!m_vif1A)
+                            {
+                                m_vif1A = new Vif1Async;
+                                m_vif1A->owner = std::this_thread::get_id();
+                            }
+                            Vif1Async &a = *m_vif1A;
+                            if (m_vif1AsyncPending.load(std::memory_order_relaxed))
+                                vif1AsyncJoin(kJoinOther); // (the previous chain's result first: never two in flight)
+                            Vif1Async::Result &r = a.res;
+                            r.regs = vif1_regs;
+                            r.st = st;
+                            r.ops.clear();
+                            r.ops.push_back({0u, 0x61u, 0u}); // FINISH (the GS takes no value from it)
+#if defined(PS2X_HX1_DMA_CHECK)
+                            {
+                                Vif1Async::Result old;
+                                old.regs = vif1_regs;
+                                old.st = st;
+                                {
+                                    const GifEventScanner::WriteFn write = [&old](uint8_t reg, uint64_t v)
+                                    { old.ops.push_back({0u, reg, v}); };
+                                    const Vif1Walker::Path3Mask mask = [&old](bool m)
+                                    { old.ops.push_back({1u, 0u, m ? 1u : 0u}); };
+                                    GifEventScanner scan(write);
+                                    Vif1Walker walker(old.regs, scan, mask);
+                                    walkVif1Chain(walker, scan, old.st, tie, false);
+                                    walker.finish();
+                                }
+                                Hx1DmaCheck &k = g_hx1Check;
+                                ++k.chains;
+                                std::vector<Vif1Async::Op> oldEvents, newEvents;
+                                for (const Vif1Async::Op &op : old.ops)
+                                {
+                                    if (op.mask)
+                                        ++k.masks;
+                                    else
+                                    {
+                                        ++k.oldEvents[op.reg >= 0x60u && op.reg <= 0x62u ? op.reg - 0x60u : 3u];
+                                        oldEvents.push_back(op);
+                                    }
+                                }
+                                for (const Vif1Async::Op &op : r.ops)
+                                {
+                                    ++k.newEvents[op.reg >= 0x60u && op.reg <= 0x62u ? op.reg - 0x60u : 3u];
+                                    newEvents.push_back(op);
+                                }
+                                bool same = oldEvents.size() == newEvents.size();
+                                for (size_t i = 0; same && i < oldEvents.size(); ++i)
+                                    same = oldEvents[i].reg == newEvents[i].reg && (oldEvents[i].reg == 0x61u || oldEvents[i].value == newEvents[i].value);
+                                if (!same)
+                                {
+                                    if (++k.bad <= 20u)
+                                    {
+                                        std::string list;
+                                        for (const Vif1Async::Op &op : old.ops)
+                                        {
+                                            char part[40];
+                                            std::snprintf(part, sizeof(part), " %s%02x=%llx", op.mask ? "mask" : "reg", op.reg, (unsigned long long)op.value);
+                                            list += part;
+                                        }
+                                        std::fprintf(stderr, "[hx1chk] chain %llu (TADR %08x, frame %llu): the walk raised%s; the native path raises one FINISH\n",
+                                                     (unsigned long long)k.chains, st.tagAddr, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
+                                                     list.empty() ? " nothing" : list.c_str());
+                                    }
+                                }
+                                if (std::memcmp(&old.regs.stat, &vif1_regs.stat, sizeof(vif1_regs.stat)) != 0)
+                                    ++k.regsDiffer;
+                                if (k.chains % 600u == 0u)
+                                    std::fprintf(stderr, "[hx1chk] %llu chains: %llu differ; the walk's events signal %llu finish %llu label %llu other %llu, PATH3 masks %llu; "
+                                                         "the native path's finish %llu; VIF1_STAT changed by the walk in %llu\n",
+                                                 (unsigned long long)k.chains, (unsigned long long)k.bad, (unsigned long long)k.oldEvents[0], (unsigned long long)k.oldEvents[1],
+                                                 (unsigned long long)k.oldEvents[2], (unsigned long long)k.oldEvents[3], (unsigned long long)k.masks,
+                                                 (unsigned long long)k.newEvents[1], (unsigned long long)k.regsDiffer);
+                                r = std::move(old); // the old result is the one applied: the check build plays as before
+                            }
+#endif
+                            a.tie = tie;
+                            a.chcr = chcr;
+                            a.job = true;
+                            a.done = true;
+                            ++a.kicks;
+                            a.kickUs = ps2_stats::nowUs();
+                            // As after the walk: the frame's kick (the frame log's clock).
+                            if (ps2_stats::kickHook)
+                                ps2_stats::kickHook();
+                            ps2_stats::vif1Chains.fetch_add(1, std::memory_order_relaxed);
+                            ps2_stats::frameKicked(ps2_stats::nowUs(), ps2_load::waitUs[ps2_load::kVu1].load(std::memory_order_relaxed));
+                            if (deferred)
+                            {
+                                m_vif1AsyncPending.store(true, std::memory_order_relaxed);
+                                return;
+                            }
+                            // The guest's own kick: applied now, as its walk was (the channel's completion goes through processPendingTransfers).
+                            a.job = false;
+                            vif1AsyncApply();
+
+                        }();
+                        return true;
+                    }
+#endif
                     GifEventScanner gifEvents(m_gsEventWrite);
                     std::optional<Vif1Compactor> compactor;
                     // By default the chain is not even gathered: its VIFcodes are
@@ -2037,6 +2213,7 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                         return true;
                     }();
                     (void)asyncEnvRead;
+#if !defined(__vita__) || defined(PS2X_HX1_DMA_CHECK) // (round HX1: the Vita walks no VIF1 chain)
                     if (walk2 && t_hostIo && ps2_fast_paths::g_dmaAsync)
                     {
                         // Round 60: the walk on the DMA worker; CHCR.STR stays
@@ -2069,6 +2246,7 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                         }
                     }
                     else
+#endif
                     while (tagsProcessed < kMaxChainTags)
                     {
                         const uint32_t currentTagAddr = tagAddr;
@@ -2544,6 +2722,7 @@ void PS2Memory::processPendingTransfers()
     m_pendingGifTransfers.clear();
 
     const bool hadVif0 = !m_pendingVif0Transfers.empty();
+#if !defined(__vita__) // (round HX1: no VIF interpreter and no VU on the Vita)
     for (auto &p : m_pendingVif0Transfers)
     {
         if (!p.chainData.empty())
@@ -2599,9 +2778,11 @@ void PS2Memory::processPendingTransfers()
             }
         }
     }
+#endif
     m_pendingVif0Transfers.clear();
 
     const bool hadVif1 = !m_pendingVif1Transfers.empty() || m_mtvuDeferredVif1;
+#if !defined(__vita__) // (round HX1: no VIF interpreter and no VU on the Vita)
     for (auto &p : m_pendingVif1Transfers)
     {
         if (!p.chainData.empty())
@@ -2657,6 +2838,7 @@ void PS2Memory::processPendingTransfers()
             }
         }
     }
+#endif
     m_pendingVif1Transfers.clear();
 
     // With MTVU the arbiter belongs to the worker thread.
@@ -3092,6 +3274,8 @@ int PS2Memory::pollDmaRegisters()
 uint32_t PS2Memory::readIORegister(uint32_t address)
 {
     g_mmioCensus.count(address, false);
+    if (hx1::g_on && !t_hostIo)
+        hx1::mmio(address, false);
     if (m_vif1AsyncPending.load(std::memory_order_relaxed) && ((address >= 0x10003000u && address < 0x1000F600u) || isGsPrivReg(address))) [[unlikely]]
         vif1AsyncJoin(kJoinRegRead); // round 60
     // VIF1_STAT / GIF_STAT while the VU1 worker still has work: report the
@@ -3400,6 +3584,7 @@ void PS2Memory::clearModifiedFlag(uint32_t address, uint32_t size)
 //   it ends clean. Those codes' effects depend on CYCLE (kept) and on BASE /
 //   OFST / ITOPS / TOPS / DBF, which no kept code changes but MSCAL, which
 //   replay() runs in order: the result is the walk's.
+#if !defined(__vita__) || defined(PS2X_HX1_DMA_CHECK) // (round HX1: no VIF1 chain walk on the Vita)
 void PS2Memory::walkVif1Chain(Vif1Walker &walker, GifEventScanner &gif, Vif1ChainState &st, bool tie, bool useCache, void *)
 {
     const int kMaxChainTags = 1 << 20;
@@ -3708,6 +3893,7 @@ void PS2Memory::walkVif1Chain(Vif1Walker &walker, GifEventScanner &gif, Vif1Chai
         stopRecording();
     g_vif1PacketStats.tags += static_cast<uint64_t>(st.tags);
 }
+#endif
 
 // ---- Round 60: the display list's VIF1 chain walked on a worker ----
 // (SOTC_DMA_ASYNC; ps2_memory.h, vif1AsyncJoin.) The walk only reads guest
@@ -3720,6 +3906,8 @@ namespace
     const char *const kJoinNames[PS2Memory::kJoinReasons] = {"vblank", "poll", "regread", "regwrite", "gs", "gif", "other"};
 }
 
+
+#if !defined(__vita__) || defined(PS2X_HX1_DMA_CHECK) // (round HX1: no DMA walk thread on the Vita)
 void PS2Memory::vif1AsyncKick(const Vif1ChainState &st, bool tie, uint32_t chcr)
 {
     if (!m_vif1A)
@@ -3778,12 +3966,15 @@ void PS2Memory::vif1AsyncLoop()
             walker.finish();
         }
         const uint64_t t1 = ps2_stats::nowUs();
+        if (hx1::g_on)
+            hx1::g_threadUs[hx1::kThDmaWalk].fetch_add(t1 - t0, std::memory_order_relaxed);
         lock.lock();
         a.workUs = t1 - t0;
         a.done = true;
         a.doneCv.notify_all();
     }
 }
+#endif
 
 bool PS2Memory::vif1AsyncJoin(int reason)
 {
