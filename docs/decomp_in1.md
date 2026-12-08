@@ -145,7 +145,8 @@ frame rate cap, commit 500e48e6, art from art-final)**. All built WITH the PGO p
 | ab_d4_2 | 19.5 | 25.5 ms (39.2 fps) | 0 | 259.1 ms | 21 | 23.4 ms |
 
 Within noise for the game column (22.6-23.9 against 23.4); d4's run with the lower load has no window under 25 fps. A third pair
-started only with the load under 14 was queued (chain10); see the hand-back for whether it ran.
+started only with the load under 14 (chain10): ab_d4_3's load rose to 23-27 right after its start (25.5 fps, 223 frames over 100 ms:
+void); cr1c's third run was not made (the machine stayed above 14). No valid quiet A/B beyond pair 2 this round.
 
 The stage rule's decisions, old (cr1c) against new (d3 / d4), on the same routes (from each run's `[stage]` lines; no separate check
 build: the rule's decision is in every run's log): shrine 0 / 0, lake6 0 / 0, ride7 1 (variation 0 asked) / 1 (d3) and 0 (d4's
