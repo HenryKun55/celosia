@@ -272,8 +272,14 @@ namespace
                     g_gpuFrameUs += static_cast<double>(tb - ta);
                     ++g_gpuFrames;
                 }
-                // Every 600 presents: frame b's scenes, the slowest first.
-                if ((g_checked + 1u) % 600u == 0u && b.last - a.last < 128u)
+                // Every 600 presents: frame b's scenes, the slowest first. Round IN1: SOTC_GPU86S_EVERY=<n> presents instead
+                // (the intro's scenes on the console change every few seconds).
+                static const uint64_t sEvery = []
+                {
+                    const char *e = ps2_diag::env("SOTC_GPU86S_EVERY");
+                    return static_cast<uint64_t>(std::clamp(e ? std::atoi(e) : 600, 10, 6000));
+                }();
+                if ((g_checked + 1u) % sEvery == 0u && b.last - a.last < 128u)
                 {
                     struct Row
                     {
@@ -4347,7 +4353,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             double px = 0.0, cost = 0.0;
             for (const auto &e : v)
                 px += e.second.px, cost += e.second.cost;
-            std::fprintf(stderr, "[px98] frame %llu %s: %zu entries, px %.0f, cost %.0f (Mpx-instr %.1f)\n", (unsigned long long)arenaFrame, table, v.size(), px, cost, cost / 1e6);
+            std::fprintf(stderr, "[px98] frame %llu %s: %u entries, px %.0f, cost %.0f (Mpx-instr %.1f)\n", (unsigned long long)arenaFrame, table, static_cast<unsigned>(v.size()), px, cost, cost / 1e6);
             for (size_t i = 0; i < v.size() && i < top; ++i)
                 std::fprintf(stderr, "[px98]   %-48s draws %5u px %9.0f cost %11.0f (%4.1f%%)\n", v[i].first.c_str(), v[i].second.draws, v[i].second.px, v[i].second.cost,
                              cost > 0.0 ? 100.0 * v[i].second.cost / cost : 0.0);
@@ -4767,6 +4773,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             b.bytes = k.vertices.size() * sizeof(native_renderer::Vertex) + k.indices.size() * sizeof(uint16_t);
             shapeMake(GL_ARRAY_BUFFER, b.vertexBuffer, k.vertices.data(), k.vertices.size() * sizeof(native_renderer::Vertex));
             shapeMake(GL_ELEMENT_ARRAY_BUFFER, b.indexBuffer, k.indices.data(), k.indices.size() * sizeof(uint16_t));
+            if (px98.every) // round IN1: the world's shapes (WV1) in the pixel estimate too (each piece's triangles, unindexed)
+                for (const native_renderer::ShapePiece &p : k.pieces)
+                {
+                    std::vector<float> &out = px98.pos[p.id];
+                    out.clear();
+                    for (uint32_t i = 0; i < p.indexCount && static_cast<size_t>(p.firstIndex) + i < k.indices.size(); ++i)
+                    {
+                        const uint32_t v = k.indices[static_cast<size_t>(p.firstIndex) + i];
+                        if (v >= k.vertices.size())
+                            break;
+                        out.push_back(k.vertices[v].x), out.push_back(k.vertices[v].y), out.push_back(k.vertices[v].z);
+                    }
+                }
             b.list = std::move(k.indices);
             shapeBytes += b.bytes;
             stats.shapeBytes += b.bytes;
@@ -5606,7 +5625,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             diag98Was = on;
         }
         px98Flush(); // round 98: the frame measured before (SOTC_GL_PX98)
-        px98.frame = px98.every > 0 && arenaFrame % static_cast<uint64_t>(px98.every) == 0u && memberMesh.size() >= 300u;
+        // Round IN1: SOTC_GL_PX98_MIN=<draws> (default 300): the least draws of a measured frame (the intro's frames have ~240).
+        static const size_t px98Min = ps2_diag::env("SOTC_GL_PX98_MIN") ? static_cast<size_t>(std::max(std::atoi(ps2_diag::env("SOTC_GL_PX98_MIN")), 0)) : 300u;
+        px98.frame = px98.every > 0 && arenaFrame % static_cast<uint64_t>(px98.every) == 0u && memberMesh.size() >= px98Min;
         r92Stats.px += native_renderer::tuning().glDiag92Px ? 1u : 0u;
         r92Stats.tex += native_renderer::tuning().glDiag92Tex ? 1u : 0u;
         r92Stats.half += native_renderer::tuning().glDiag92Half ? 1u : 0u;

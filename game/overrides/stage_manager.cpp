@@ -158,12 +158,14 @@ namespace stage_manager
         float good[3] = {};
         bool haveGood = false, around = false;
         uint64_t actions = 0;
+        float heldAt[2] = {}; // round IN1: where the walker was at its first held turn
     } g_watch;
+    float g_camDist = 0.0f; // round IN1: the camera's distance from the walker, for the [stage] lines
     void note(const char *what, uint32_t who, float x, float z, int a)
     {
         if (++g_watch.actions <= 40u)
-            std::fprintf(stderr, "[stage] frame %llu: a walker held with nothing on its way (%s %08x at %.2f %.2f, variation %u): %s %d\n",
-                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), "object", who, x, z, word(kVariation), what, a);
+            std::fprintf(stderr, "[stage] frame %llu: a walker held with nothing on its way (%s %08x at %.2f %.2f, variation %u, camera %.0f away): %s %d\n",
+                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), "object", who, x, z, word(kVariation), g_camDist, what, a);
     }
     void guestCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t fn, uint32_t a0, const float *p)
     {
@@ -252,10 +254,11 @@ namespace stage_manager
                 g_watch.good[i] = real(at + i * 4u);
         }
         const int piece = inside ? pieceNumber(f, code, word(kVariation)) : -1;
+        const float dx = cx - wx, dz = cz - wz;
+        const bool near = dx * dx + dz * dz <= 250.0f * 250.0f; // (farther: a scene with the camera elsewhere)
+        g_camDist = std::sqrt(dx * dx + dz * dz);
         if (piece >= 0)
         {
-            const float dx = cx - wx, dz = cz - wz;
-            const bool near = dx * dx + dz * dz <= 250.0f * 250.0f; // (farther: a scene with the camera elsewhere)
             const bool around = near && !w.has(code);
             if (around)
             {
@@ -270,7 +273,21 @@ namespace stage_manager
         }
         g_watch.around = false;
         // Its subcell has no piece in this variation: nothing can ever come.
-        if (!held || word(kScripts) != 0u || ++g_watch.held < 4u)
+        // Round IN1: only for a walker that really stands still. The New Game opening walks the ridden horse down the
+        // corridor (x -300, z -478 to -466) in variation 1, the scene's own: the game does not stop a scripted walk for
+        // missing ground. Asking for variation 0 there (cr1c in Vita3K: "variation asked for: 0" at frame 848) put
+        // the whole opening in the outside's pieces: the corridor lit as outdoors, the shrine's ring and floor as flat
+        // far pieces. The ride freeze this rule is for (round LD1) is a walker that does not move at all, for good.
+        if (!held || word(kScripts) != 0u)
+            return w;
+        if (g_watch.held == 0u)
+            g_watch.heldAt[0] = wx, g_watch.heldAt[1] = wz;
+        else if (std::fabs(wx - g_watch.heldAt[0]) + std::fabs(wz - g_watch.heldAt[1]) > 0.01f)
+        {
+            g_watch.held = 0; // it moves: not held, whatever the flags say
+            return w;
+        }
+        if (++g_watch.held < 60u) // (~1-2 s still: a scene's own pause, e.g. the opening's first frames, is not a freeze)
             return w;
         if (inside)
             for (uint32_t v = 0; v < 4u; ++v)

@@ -19342,5 +19342,39 @@
    "docs/release_config.md"
   ],
   "compiled_out_by_release_build": true
+ },
+ "SOTC_GL_PX98_MIN": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "in1",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_in1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "evidence": "measuring knob: the least draws of a frame SOTC_GL_PX98 measures (default 300; the intro's frames have ~240)",
+  "parent": "SOTC_GL_PX98"
+ },
+ "SOTC_GPU86S_EVERY": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "in1",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_in1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "evidence": "measuring knob: [gpu86s] / [scene93] every n presents instead of 600 (the console's GPU time per scene)",
+  "parent": "SOTC_GPU86_LOG"
  }
 }
