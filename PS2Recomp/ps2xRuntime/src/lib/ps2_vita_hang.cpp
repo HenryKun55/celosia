@@ -1138,7 +1138,18 @@ extern "C"
     int __wrap_sceGxmCreateRenderTarget(const SceGxmRenderTargetParams *params, SceGxmRenderTarget **renderTarget)
     {
         InCall c("sceGxmCreateRenderTarget", params ? params->width : 0u, params ? params->height : 0u);
-        return __real_sceGxmCreateRenderTarget(params, renderTarget);
+        const int r = __real_sceGxmCreateRenderTarget(params, renderTarget);
+        if (__builtin_expect(r < 0, 0)) // round CR1: 0x805b0027 = out of render targets (48 at most on the console); vitaGL goes on without one
+        {
+            static int told = 0;
+            if (told++ < 8)
+            {
+                extern uint32_t vgl_celo_rt_count;
+                std::fprintf(stderr, "[cr1] sceGxmCreateRenderTarget %ux%u failed: %08x (%u render targets alive)\n", params ? params->width : 0u,
+                             params ? params->height : 0u, static_cast<unsigned>(r), static_cast<unsigned>(vgl_celo_rt_count));
+            }
+        }
+        return r;
     }
     int __real_sceGxmDestroyRenderTarget(SceGxmRenderTarget *renderTarget);
     int __wrap_sceGxmDestroyRenderTarget(SceGxmRenderTarget *renderTarget)

@@ -40,6 +40,7 @@ extern "C" unsigned int _pthread_stack_default_user; // ps2_vita_runtime.cpp
 extern "C" unsigned int _newlib_heap_size_user;      // ps2_vita_runtime.cpp
 extern "C" void vglCeloMemStats(size_t *used, size_t *spillBytes, size_t *spillCount, size_t *spillTotal, size_t *spillPeak); // celosia.patch (round 34)
 extern "C" uint32_t vgl_celo_scenes; // celosia.patch (round 45): scenes begun (vglCeloSceneStats)
+extern "C" uint32_t vgl_celo_rt_count; // celosia.patch (round 35): GXM render targets alive (round CR1: the warm-up's budget)
 extern "C" void vglCeloOwnMips(int on); // celosia.patch (round 55): glTexImage2D levels >= 1 taken as given
 extern "C" GLboolean vglCeloTexImageSwizzled(GLsizei width, GLsizei height, GLint levels, const void *data); // celosia.patch (round 73)
 extern "C" void vglCeloLeanDraw(int bits); // celosia.patch (round 56): bit 0 uniform copies by memcpy, bit 1 one vertex stream
@@ -3401,10 +3402,22 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     {"gsBloom6", &gsBloom[6]}, {"fxAtlas0", &fxAtlas[0]}, {"fxAtlas1", &fxAtlas[1]}, {"bloomAtlas", &bloomAtlas}, {"blurOut", &blurOut},
                     {"blurOutPlain", &blurOutPlain}, {"prefix0", &prefix[0]}, {"prefix1", &prefix[1]}, {"prefix2", &prefix[2]}, {"glowPrefix", &glowPrefix}};
         }
+        // Round CR1 (docs/decomp_cr1.md): the console's SceGxm makes 48 render targets at most (the 49th:
+        // SCE_GXM_ERROR_OUT_OF_RENDER_TARGETS, and vitaGL then stops the thread in SceGxm). vitaGL makes one a framebuffer at its
+        // first scene and keeps it; the GS backend's and the targets left to their first use need some too. The warm-up stops
+        // when this many are alive (the display's included): HW1, the console's last good build, warmed 27 (28 with the display).
+        static constexpr uint32_t kWarmRenderTargets = 30;
         bool warmStep()
         {
             if (warmLeft.empty())
                 return false;
+            if (vgl_celo_rt_count >= kWarmRenderTargets)
+            {
+                std::fprintf(stderr, "[native:gl] target warm-up stopped: %u GXM render targets alive (the console makes 48 at most); %u of %u targets left to their first use\n",
+                             static_cast<unsigned>(vgl_celo_rt_count), static_cast<unsigned>(warmLeft.size()), warmCount);
+                warmLeft.clear();
+                return false;
+            }
             const uint64_t start = native_renderer::nowUs();
             Target *t = warmLeft.back();
             warmLeft.pop_back();
