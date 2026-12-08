@@ -1,3 +1,4 @@
+#include "runtime/ps2_hx1.h"
 #include "runtime/gs/gs_direct_frame.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/native_renderer.h"
@@ -565,6 +566,8 @@ GSPresentationRequest GS::buildPresentationRequestUnlocked() const
 
 void GS::queuePresentation()
 {
+    if (hx1::g_on)
+        hx1::count(hx1::kPresent);
     GSPresentationRequest request{};
     {
         std::lock_guard<std::recursive_mutex> lock(m_stateMutex);
@@ -775,6 +778,7 @@ void GS::gifWorkerLoop()
         std::deque<GifWork> batch;
         batch.swap(m_gifQueue);
         lock.unlock();
+        const hx1::Busy hx1Busy(hx1::kThGif);
         for (size_t i = 0; i < batch.size(); ++i)
         {
             GifWork &work = batch[i];
@@ -861,6 +865,8 @@ void GS::processGIFPacket(const uint8_t *data, uint32_t sizeBytes)
 
 void GS::processGIFPacketNow(const uint8_t *data, uint32_t sizeBytes)
 {
+    hx1::Time hx1Time(hx1::kGifPacket);
+    hx1Time.bytes = sizeBytes;
     std::lock_guard<std::recursive_mutex> lock(m_stateMutex);
     if (!data || sizeBytes < 16 || !m_backend)
         return;
@@ -1636,6 +1642,8 @@ void GS::writeRegisterUnlocked(uint8_t regAddr, uint64_t value)
     case GS_REG_TRXDIR:
     {
         m_trxdir = static_cast<uint32_t>(value & 0x3);
+        if (hx1::g_on) // round HX1's census: host -> local (0), local -> host (1), local -> local (2)
+            hx1::count(m_trxdir == 1u ? hx1::kGsRead : hx1::kGsImage, static_cast<uint64_t>(m_trxreg.rrw) * m_trxreg.rrh);
 
         static const bool traceTrx = std::getenv("PS2X_TRACE_TEX") != nullptr;
         if (traceTrx)

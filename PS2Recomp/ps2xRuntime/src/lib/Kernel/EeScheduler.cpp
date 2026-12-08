@@ -6,6 +6,7 @@
 #include "ps2_log.h"
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hx1.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_a9.h"
 #include "ps2x/iop/audio_stats.h"
@@ -1583,6 +1584,8 @@ void EeScheduler::dispatchIrq(bool dmac, uint32_t cause)
     {
         return;
     }
+    if (hx1::g_on)
+        hx1::g_intc[dmac ? 1 : 0][cause & 15u].fetch_add(1, std::memory_order_relaxed);
     {
         static uint64_t counts[2][64] = {};
         const uint64_t n = ++counts[dmac ? 1 : 0][cause & 63u];
@@ -2362,8 +2365,11 @@ void EeScheduler::runInvocation(GuestThread &self)
 {
     ++g_eeCo.handlers;
     const bool wasInside = m_insideInterrupt;
+    const hx1::Time hx1Time(hx1::kIntc, &g_eeCo.switches);
     {
         GuestInvocation &invocation = self.invocations.back();
+        if (hx1::g_on)
+            hx1::g_kind[static_cast<int>(invocation.kind) & 7].fetch_add(1, std::memory_order_relaxed);
         m_insideInterrupt = invocation.kind == GuestInvocationKind::Interrupt;
         vu0Acquire(self);
         runGuest(invocation.context);

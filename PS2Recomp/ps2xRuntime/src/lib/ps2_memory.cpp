@@ -4,6 +4,7 @@
 #include "runtime/ps2_hang.h"
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hx1.h"
 #include <cstdlib>
 #include <cstdio>
 #include "runtime/ps2_memory.h"
@@ -1044,6 +1045,8 @@ uint32_t PS2Memory::read32(uint32_t address)
 
     if (isGsPrivReg(address))
     {
+        if (hx1::g_on)
+            hx1::mmio(address, false);
         syncVu1();
         uint32_t off = address & 7;
         const uint32_t regOff = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
@@ -1093,6 +1096,8 @@ uint64_t PS2Memory::read64(uint32_t address)
 
     if (isGsPrivReg(address))
     {
+        if (hx1::g_on)
+            hx1::mmio(address, false);
         syncVu1();
         const uint32_t regOff = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
         if (regOff == kGsCsrRegOffset)
@@ -1255,6 +1260,8 @@ void PS2Memory::write32(uint32_t address, uint32_t value)
 
     if (isGsPrivReg(address))
     {
+        if (hx1::g_on)
+            hx1::mmio(address, true);
         syncVu1();
         uint32_t off = address & 7;
         const uint32_t regOff = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
@@ -1316,6 +1323,8 @@ void PS2Memory::write64(uint32_t address, uint64_t value)
 
     if (isGsPrivReg(address))
     {
+        if (hx1::g_on)
+            hx1::mmio(address, true);
         syncVu1();
         const uint32_t regOff = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
         if (regOff == kGsCsrRegOffset)
@@ -1610,6 +1619,14 @@ namespace
 bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
 {
     g_mmioCensus.count(address, true);
+    // Round HX1's census: register writes, and a DMA channel started (CHCR with STR) timed to the write's end.
+    const bool hx1Kick = hx1::g_on && (address & 0xFFFF03FFu) == 0x10000000u && ((address >> 12) & 0xFu) >= 8u &&
+                         ((address >> 12) & 0xFu) <= 0xDu && (value & 0x100u) != 0u;
+    if (hx1::g_on && !t_hostIo)
+        hx1::mmio(address, true);
+    if (hx1Kick)
+        hx1::g_dma[(address >> 10) & 63u].fetch_add(1, std::memory_order_relaxed);
+    const hx1::Time hx1Time(hx1Kick ? hx1::kDmaKick : hx1::kLayers);
     // Round 60: a display list in flight is applied before the guest (or the
     // host for it) writes a GIF / VIF / DMA register.
     if (m_vif1AsyncPending.load(std::memory_order_relaxed) && address >= 0x10003000u && address < 0x1000F600u) [[unlikely]]
@@ -3092,6 +3109,8 @@ int PS2Memory::pollDmaRegisters()
 uint32_t PS2Memory::readIORegister(uint32_t address)
 {
     g_mmioCensus.count(address, false);
+    if (hx1::g_on && !t_hostIo)
+        hx1::mmio(address, false);
     if (m_vif1AsyncPending.load(std::memory_order_relaxed) && ((address >= 0x10003000u && address < 0x1000F600u) || isGsPrivReg(address))) [[unlikely]]
         vif1AsyncJoin(kJoinRegRead); // round 60
     // VIF1_STAT / GIF_STAT while the VU1 worker still has work: report the
@@ -3778,6 +3797,8 @@ void PS2Memory::vif1AsyncLoop()
             walker.finish();
         }
         const uint64_t t1 = ps2_stats::nowUs();
+        if (hx1::g_on)
+            hx1::g_threadUs[hx1::kThDmaWalk].fetch_add(t1 - t0, std::memory_order_relaxed);
         lock.lock();
         a.workUs = t1 - t0;
         a.done = true;

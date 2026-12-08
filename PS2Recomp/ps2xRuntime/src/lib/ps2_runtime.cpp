@@ -6,6 +6,7 @@
 #include <set>
 #include <map>
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hx1.h"
 #include "runtime/ps2_resume.h"
 #include "runtime/ps2_vu1_native.h"
 #include "ps2_runtime.h"
@@ -888,7 +889,10 @@ bool PS2Runtime::syncCoreSubsystems()
                                    { m_gs.flushGifWork(); });
     m_memory.setGifArbiter(&m_gifArbiter);
     m_memory.setGsEventWriter([this](uint8_t reg, uint64_t value)
-                              { m_gs.writeRegister(reg, value); });
+                              {
+                                  if (hx1::g_on)
+                                      hx1::g_gsEvent[reg >= 0x60u && reg <= 0x62u ? reg - 0x60u : 3u].fetch_add(1, std::memory_order_relaxed);
+                                  m_gs.writeRegister(reg, value); });
     // Round 60: a display list walked on the DMA worker, once applied: its
     // completion and the GS interrupt go to their handlers as the kick's
     // drain would have sent them (sotc_overrides dmaSendPath1).
@@ -999,6 +1003,7 @@ namespace
     void spu2AudioCallback(void *buffer, unsigned int frames)
     {
         ps2_resume::testWait(); // (SOTC_TEST_SUSPEND: the audio output held as long as the suspend)
+        const hx1::Busy hx1Busy(hx1::kThSpu2);
         namespace as = ps2x::iop::audio_stats;
         // audio_stats: the gap since the last call (the device's period is
         // frames / 48 kHz), late calls, the mix's own time.
@@ -2135,6 +2140,7 @@ void PS2Runtime::SignalException(R5900Context *ctx, PS2Exception exception)
 
 void PS2Runtime::executeVU0Microprogram(uint8_t *rdram, R5900Context *ctx, uint32_t address)
 {
+    const hx1::Time hx1Time(hx1::kVu0Micro);
     if (ps2_worker::isShell(this)) // round 91: the VU0 interpreter is the game thread's
         return ps2_worker::g_hooks.fault(this, rdram, ctx, "VU0 microprogram");
     (void)rdram;
@@ -2201,6 +2207,9 @@ void PS2Runtime::handleSyscallBody(uint8_t *rdram, R5900Context *ctx, uint32_t e
                                    ? encodedSyscallId
                                    : getRegU32(ctx, 3); // $v1 / $3 is the EE kernel syscall number
     const ps2_load::GameZone zone(0x1000u | (syscallId & 0xFFFu)); // round 129's sampler: the game thread in a syscall
+    const hx1::Time hx1Time(hx1::kSyscall, &g_eeCo.switches);
+    if (hx1::g_on)
+        hx1::g_sys[hx1::sysIndex(syscallId)].fetch_add(1, std::memory_order_relaxed);
 
     static const bool traceSyscalls = std::getenv("PS2X_TRACE_SYSCALLS") != nullptr;
     if (traceSyscalls)
@@ -3655,6 +3664,8 @@ void PS2Runtime::run()
                       << " prims(pt,ln,lstrip,tri,tstrip,tfan,sprite)=";
             for (int i = 0; i < 7; ++i)
                 std::cerr << ps2_stats::gsPrims[i].exchange(0) << (i < 6 ? "," : "");
+            if (hx1::g_on)
+                hx1::report(statChains - lastStatChains, 5.0);
             lastStatChains = statChains;
             lastHostFrames = hostFrames;
             dumpDispatchProfile();
@@ -3987,4 +3998,71 @@ void PS2Runtime::run()
     CloseWindow();
 
     RUNTIME_LOG("[run] exiting loop");
+}
+
+// Round HX1: the census line (runtime/ps2_hx1.h).
+void hx1::report(uint64_t frames, double seconds)
+{
+    const double f = frames ? static_cast<double>(frames) : 1.0;
+    char line[2048];
+    int n = std::snprintf(line, sizeof(line), "[hx1] frames %llu in %.0f s |", static_cast<unsigned long long>(frames), seconds);
+    for (int l = 0; l < kLayers && n < 1900; ++l)
+    {
+        const uint64_t c = g_n[l].exchange(0), u = g_us[l].exchange(0), b = g_bytes[l].exchange(0);
+        const uint64_t k = g_blocked[l].exchange(0);
+        if (c)
+            n += std::snprintf(line + n, sizeof(line) - n, " %s %.1f/f %.3f ms/f%s%s", kNames[l], c / f, u / 1000.0 / f,
+                               b ? (" " + std::to_string(static_cast<unsigned long long>(b / f / 1024.0)) + " KB/f").c_str() : "",
+                               k ? (" (" + std::to_string(k / f).substr(0, 5) + "/f waited, untimed)").c_str() : "");
+    }
+    {
+        static uint64_t lastN = 0, lastUs = 0, lastGameUs = 0, lastBytes = 0;
+        const uint64_t cn = ps2_stats::cdReads.load(), cu = ps2_stats::cdReadUs.load(), cg = ps2_stats::cdReadGameUs.load(), cb = ps2_stats::cdReadBytes.load();
+        if (cn != lastN)
+            n += std::snprintf(line + n, sizeof(line) - n, " cd %.2f/f %.3f ms/f (game thread %.3f) %.1f KB/f", (cn - lastN) / f, (cu - lastUs) / 1000.0 / f,
+                               (cg - lastGameUs) / 1000.0 / f, (cb - lastBytes) / 1024.0 / f);
+        lastN = cn, lastUs = cu, lastGameUs = cg, lastBytes = cb;
+    }
+    n += std::snprintf(line + n, sizeof(line) - n, " | render GL-lock wait %.3f ms/f (%.2f/f over 1 ms, max %.1f ms)", g_renderGlWaitUs.exchange(0) / 1000.0 / f,
+                       g_renderGlWaits.exchange(0) / f, g_renderGlWaitMaxUs.exchange(0) / 1000.0);
+    n += std::snprintf(line + n, sizeof(line) - n, " | threads");
+    {
+        static uint64_t lastGs = 0;
+        const uint64_t gsNow = ps2_stats::gsWorkerBusyUs.load(std::memory_order_relaxed);
+        g_threadUs[kThGsRaster].fetch_add(gsNow - lastGs, std::memory_order_relaxed);
+        lastGs = gsNow;
+    }
+    for (int t = 0; t < kThreads && n < 1950; ++t)
+        if (const uint64_t u = g_threadUs[t].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %s %.2f ms/f", kThreadNames[t], u / 1000.0 / f);
+    std::fprintf(stderr, "%s\n", line);
+    n = std::snprintf(line, sizeof(line), "[hx1] syscalls/f");
+    for (int i = 0; i < 512 && n < 1950; ++i)
+        if (const uint64_t c = g_sys[i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %s%x=%.2f", i >= 256 ? "-" : "", i >= 256 ? i - 256 : i, c / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | intc/f");
+    for (int i = 0; i < 16 && n < 1950; ++i)
+        if (const uint64_t c = g_intc[0][i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %d=%.2f", i, c / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " dmac/f");
+    for (int i = 0; i < 16 && n < 1950; ++i)
+        if (const uint64_t c = g_intc[1][i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %d=%.2f", i, c / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | runs/f");
+    for (int i = 0; i < 8 && n < 1950; ++i)
+        if (const uint64_t c = g_kind[i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " k%d=%.2f", i, c / f);
+    std::fprintf(stderr, "%s\n", line);
+    n = std::snprintf(line, sizeof(line), "[hx1] mmio/f");
+    for (int w = 0; w < 2; ++w)
+        for (int i = 0; i < 32 && n < 1950; ++i)
+            if (const uint64_t c = g_mmio[w][i].exchange(0))
+                n += std::snprintf(line + n, sizeof(line) - n, " %s%s%x=%.1f", w ? "W" : "R", i >= 16 ? "gs" : "", i & 15, c / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | gs events/f signal %.2f finish %.2f label %.2f other %.2f", g_gsEvent[0].exchange(0) / f,
+                       g_gsEvent[1].exchange(0) / f, g_gsEvent[2].exchange(0) / f, g_gsEvent[3].exchange(0) / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | dma kicks/f");
+    for (int i = 0; i < 64 && n < 1950; ++i)
+        if (const uint64_t c = g_dma[i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %08x=%.2f", 0x10000000u + (static_cast<uint32_t>(i) << 10), c / f);
+    std::fprintf(stderr, "%s\n", line);
 }
