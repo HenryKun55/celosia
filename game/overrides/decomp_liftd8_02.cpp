@@ -1014,6 +1014,12 @@ L_13eecec:
     }
 }
 
+// gamecore_sub_013F13E0 (0x13f13e0-0x13f1430)
+void gamecore_sub_013F13E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); A3_IN(284); const uint32_t a2_r = typed::gamecore_sub_013F13E0(rdram, runtime, a2_4, a2_5); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // bosslifebar_script (0x13fa370-0x13fa530)
 void bosslifebar_script(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

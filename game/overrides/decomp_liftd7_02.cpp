@@ -10259,6 +10259,23 @@ L_10c0efc:
     }
 }
 
+// ResetCharacterClassCtrlRelationInfos (0x10c1120-0x10c1138)
+void ResetCharacterClassCtrlRelationInfos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    uint32_t a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
+    sp = sp - 0x10u;
+    a0 = a0 + 0x10E4u;
+    WRITE64(sp, Ps2GprU64(ctx, 31));
+    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
+    {
+        const uint32_t jumpTarget = 0x0u | ((READ32(0x10C1130u) & 0x3FFFFFFu) << 2);
+        sp = sp + 0x10u;
+        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, sx64(a0));
+        ctx->pc = jumpTarget;
+        PS2_JUMP_GUEST(jumpTarget); return;
+    }
+}
+
 // SetCharacterClassRootQuaternionWithInterpolationGeometry (0x10c2760-0x10c27f8)
 void SetCharacterClassRootQuaternionWithInterpolationGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -10614,6 +10631,13 @@ L_10c38b8:
         ctx->pc = target;
         return;
     }
+}
+
+// RecvCharacterObjMail (0x10cc7a0-0x10cc8c0)
+void RecvCharacterObjMail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x12821Cu, ::memcpy_0x12821c) && A7_HOLDS(0x1C9738u, ::a6ad::_isysRecvSubMsg) && A7_HOLDS(0x10BC1D0u, ::a6ad::SetCharacterClassMotionAddSyncMode) && A7_HOLDS(0x10C0A70u, ::decomp_characlass::getCharacterClass) && A7_HOLDS(0x10C16E0u, lift_d1::SetCharacterClassMotionNormalSyncMode) && A7_HOLDS(0x10CBBB8u, lift_d1::ChangeCharacterObjControlTarget) && A7_HOLDS(0x10CBBE0u, lift_d1::ChangeCharacterObjControlledTarget) && A7_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A7_HOLDS(0x10F20C0u, lift_d1::ForceParentLayoutObj) && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x11327B0u, lift_d1::CopyGeometryPointer) && A7_HOLDS(0x11329C0u, lift_d1::GetGeometryPointerObject) && A7_HOLDS(0x1147A88u, lift_d1::AddTwoWayLinkNext) && A7_HOLDS(0x1147AB0u, lift_d1::DeleteTwoWayLink) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class) && A5_JAL(0x10CC894u, 0x1C9738u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); uint64_t a3_xo[3] = {Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8)}; A7_IN(705); const uint64_t a2_r = typed::RecvCharacterObjMail(rdram, runtime, a2_2, a2_4, a2_6, a2_7, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h3, a4_h4, a4_h5, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); Ps2SetGpr64(ctx, 8, a3_xo[2]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->r[4] = a4::mk128(a4_h4, Ps2GprU64(ctx, 4)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
+    z1fb::note(runtime); RecvCharacterObjMail_0x10cc7a0(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // manager_sub_010CCCF0 (0x10cccf0-0x10ccf30)
@@ -12541,10 +12565,28 @@ L_10d27ec:
     }
 }
 
+// RequestCharacterClassSlip (0x10d2a88-0x10d2aa0)
+void RequestCharacterClassSlip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::RequestCharacterClassSlip(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
 // RequestCharacterClassMotionDirection (0x10d2b48-0x10d2b60)
 void RequestCharacterClassMotionDirection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); uint64_t a4_h2 = a4::hi64(ctx->r[2]); const uint64_t a2_r = typed::RequestCharacterClassMotionDirection(rdram, runtime, a2_4, a2_5, a4_h2); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// RequestCharacterClassRootOffset (0x10d2ba0-0x10d2bb0)
+void RequestCharacterClassRootOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); uint64_t a4_h2 = a4::hi64(ctx->r[2]); const uint64_t a2_r = typed::RequestCharacterClassRootOffset(rdram, runtime, a2_4, a2_5, a4_h2); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
+// RequestCharacterClassWindForceMove (0x10d2be0-0x10d2bf0)
+void RequestCharacterClassWindForceMove(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::RequestCharacterClassWindForceMove(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // entrySyncAnim (0x10d3068-0x10d3240)

@@ -1491,6 +1491,459 @@ L_1ad82c:;
     __builtin_unreachable();
 }
 
+// manager_sub_010D01A8 (0x10d01a8): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=f0 xo[1]=f20; VU0 in h30, out h2, guest sp, frame 96 bytes, 2 slot accesses)
+inline uint64_t manager_sub_010D01A8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint32_t t3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t &io_h2, uint64_t io_h30, uint64_t *xo = nullptr)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    float f5 = 0.0f;
+    float f6 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint32_t t2 = 0;
+    uint64_t s0 = 0;
+    uint64_t s1 = 0;
+    uint32_t s2 = 0;
+    uint64_t s3 = 0;
+    uint32_t s4 = 0;
+    uint64_t s5 = 0;
+    uint64_t s6 = 0;
+    uint32_t s7 = 0;
+    uint32_t fp = 0;
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+    uint32_t fcr31 = 0;
+    uint64_t h2 = io_h2;
+    uint64_t h30 = io_h30;
+    uint8_t a2fr[96];
+    bool a3xw0 = false;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (s3 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    { const bool c = (int64_t)a3 == 0; a2::frSt<uint32_t>(a2fr, 80, a1_bits(f20)); if (c) goto L_10d0864; }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a3, 212))));
+    if ((int64_t)v1 == 0) { (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s5, 4336)))); goto L_10d0218; }
+    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a3, 216))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)t0, 3))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)v0, (uint32_t)t0))));
+    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
+    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967268))));
+    goto L_10d02a8;
+L_10d0218:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
+    (v1 = (uint64_t)(RC_U64X(v1) & RC_U64X(v0)));
+    { const bool c = (int64_t)v1 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a1, (uint32_t)v1)))); if (c) goto L_10d0238; }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d023c;
+L_10d0238:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d023c:;
+    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10D0240u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10d0258; }
+    { const uint32_t _dynInsn = A1_R32(0x10D0244u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
+    if ((int64_t)a0 == (int64_t)v1) { (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_10d025c; }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 12))));
+    goto L_10d025c;
+L_10d0258:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d025c:;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 0))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
+    (v0 = (uint64_t)(RC_U64X(v1) & RC_U64X(v0)));
+    { const bool c = (int64_t)v0 == 0; (t0 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) goto L_10d0280; }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a1, (uint32_t)v0))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d0284;
+L_10d0280:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d0284:;
+    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10D0288u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_10d02a0; }
+    { const uint32_t _dynInsn = A1_R32(0x10D028Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
+    if ((int64_t)a0 == (int64_t)v1) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_10d02a4; }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
+    goto L_10d02a4;
+L_10d02a0:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d02a4:;
+    (s1 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
+L_10d02a8:;
+    { const uint32_t _dynInsn = A1_R32(0x10D02A8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
+    (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    { const bool c = (int32_t)t0 <= 0; { const uint32_t _dynInsn = A1_R32(0x10D02B4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (t2 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); } if (c) goto L_10d0864; }
+    (s6 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
+    { uint32_t bits = a7_opq(at); std::memcpy(&f20, &bits, sizeof(bits)); }
+    (s6 = (uint64_t)(RC_U64X(s6) | (uint64_t)(uint16_t)65535));
+    { const uint32_t _dynInsn = A1_R32(0x10D02C8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (s7 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
+    fp = 1u;
+L_10d02d0:;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 0))));
+    (v0 = (uint64_t)(RC_U64X(v1) & s6));
+    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0)))); if (c) goto L_10d02e8; }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d02ec;
+L_10d02e8:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d02ec:;
+    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10D02F0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); } if (c) goto L_10d0318; }
+    { const bool c = (int64_t)a0 == (int64_t)v0; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v1, 18)))); if (c) goto L_10d0318; }
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
+    (v1 = (uint64_t)(RC_U64X(v1) & (uint64_t)(uint16_t)4095));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
+    { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v1))));
+    goto L_10d031c;
+L_10d0318:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d031c:;
+    if ((int64_t)v0 != (int64_t)a3) { (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t1, 1)))); goto L_10d0858; }
+    (s2 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)s1, 4))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s2, 0))));
+    (v0 = (uint64_t)(RC_U64X(v0) & s6));
+    { const bool c = (int64_t)v0 == 0; (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10d0348; }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32(s2, (uint32_t)v0))));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d034c;
+L_10d0348:;
+    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d034c:;
+    { const bool c = (int64_t)v1 == 0; { const uint32_t _dynInsn = A1_R32(0x10D0350u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); } if (c) goto L_10d035c; }
+    { const bool c = (int64_t)v1 != (int64_t)v0; (a0 = (uint64_t)((uint64_t)RC_U64X(v1) + (uint64_t)0ULL)); if (c) goto L_10d0360; }
+L_10d035c:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d0360:;
+    { const uint32_t _dynInsn = A1_R32(0x10D0360u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
+    { const uint32_t _dynInsn = A1_R32(0x10D0368u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, _dynSimm)))); }
+    { const bool c = (int64_t)v1 != (int64_t)v0; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s2, 0)))); if (c) goto L_10d0418; }
+    (v0 = (uint64_t)(RC_U64X(v1) & s6));
+    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32(s2, (uint32_t)v0)))); if (c) goto L_10d0388; }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d038c;
+L_10d0388:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d038c:;
+    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10D0390u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); } if (c) goto L_10d03b8; }
+    { const bool c = (int64_t)a0 == (int64_t)v0; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v1, 18)))); if (c) goto L_10d03b8; }
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
+    (v1 = (uint64_t)(RC_U64X(v1) & (uint64_t)(uint16_t)4095));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
+    { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v1))));
+    goto L_10d03bc;
+L_10d03b8:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d03bc:;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4))));
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 0))));
+    (v0 = (uint64_t)(RC_U64X(a2) & s6));
+    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)v1, (uint32_t)v0)))); if (c) goto L_10d03d8; }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d03dc;
+L_10d03d8:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d03dc:;
+    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10D03E0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); } if (c) goto L_10d0408; }
+    { const bool c = (int64_t)a0 == (int64_t)v0; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)a2, 18)))); if (c) goto L_10d0408; }
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
+    (v1 = (uint64_t)(RC_U64X(v1) & (uint64_t)(uint16_t)4095));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
+    { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v1))));
+    goto L_10d040c;
+L_10d0408:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d040c:;
+    A1_W32B((uint32_t)s0, 4, (uint32_t)v0);
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
+    goto L_10d0478;
+L_10d0418:;
+    (v0 = (uint64_t)(RC_U64X(v1) & s6));
+    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32(s2, (uint32_t)v0)))); if (c) goto L_10d0430; }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d0434;
+L_10d0430:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d0434:;
+    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x10D0438u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); } if (c) goto L_10d0460; }
+    { const bool c = (int64_t)a0 == (int64_t)v0; (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v1, 18)))); if (c) goto L_10d0460; }
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 8))));
+    (v1 = (uint64_t)(RC_U64X(v1) & (uint64_t)(uint16_t)4095));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
+    { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v1))));
+    goto L_10d0464;
+L_10d0460:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d0464:;
+    if ((int64_t)v0 != (int64_t)(int32_t)t2) goto L_10d0478;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s5, 1872))));
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
+    A1_W32B((uint32_t)s0, 4, (uint32_t)v0);
+L_10d0478:;
+    if ((int64_t)a2 == 0) { (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t1, 1)))); goto L_10d0858; }
+    (s4 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s3, 0))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(s4, 80))));
+    if ((int64_t)a0 == 0) { A1_W32B((uint32_t)s0, 8, fp); goto L_10d0770; }
+    { A3_CHARGE(); v0 = GetMotionResourceFrames(ram, rt, v0, a0, t0, t1, t2, t3, (uint32_t)(sp + 0xFFFFFFA0u), f12, f13, f14, f15, f16, f17, f18, f19, h2); }
+    { uint32_t bits = A1_R32B((uint32_t)s1, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
+    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)18371 << 16))));
+    at = at | 0x5000u;
+    { uint32_t bits = a7_opq(at); std::memcpy(&f0, &bits, sizeof(bits)); } a3xw0 = true;
+    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    { const bool c = (fcr31 & 0x800000u) == 0u; (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); if (c) goto L_10d06d0; }
+    { uint32_t bits = 0u; std::memcpy(&f1, &bits, sizeof(bits)); }
+    fcr31 = (a1f::lt(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    if ((fcr31 & 0x800000u) != 0u) goto L_10d04d0;
+    { uint32_t bits = A1_R32B((uint32_t)s3, 40); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
+    f3 = a1f::mul(f3, f0);
+    fcr31 = (a1f::lt(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+L_10d04d0:;
+    if ((fcr31 & 0x800000u) == 0u) { { uint32_t bits = A1_R32B((uint32_t)s3, 24); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; } goto L_10d0600; }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s3, 32))));
+    { const bool c = (int64_t)v0 == 0; f4 = ((float)(f1)); if (c) goto L_10d0848; }
+    f0 = a1_flt(A1_R32B(s4, 92)); a3xw0 = true;
+    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); } a3xw0 = true;
+    { uint32_t bits = A1_R32B((uint32_t)s5, 884); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
+    { uint32_t bits = A1_R32B((uint32_t)s3, 28); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
+    { uint32_t bits = A1_R32B((uint32_t)s5, 1316); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
+    f0 = a1f::mul(f0, f2); a3xw0 = true;
+    f0 = a1f::mul(f0, f3); a3xw0 = true;
+    f0 = a1f::mul(f0, f1); a3xw0 = true;
+    fcr31 = (a1f::eq(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    { const bool c = (fcr31 & 0x800000u) != 0u; A1_W32B((uint32_t)s0, 8, fp); if (c) goto L_10d051c; }
+    f4 = a1f::div(fcr31, f20, f0);
+L_10d051c:;
+    { uint32_t bits = (uint32_t)v1; std::memcpy(&f1, &bits, sizeof(bits)); }
+    { int32_t tmp; std::memcpy(&tmp, &f1, sizeof(tmp)); f1 = ((float)(int32_t)(tmp)); }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 8))));
+    { uint32_t bits = A1_R32B((uint32_t)s3, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
+    f0 = a1f::mul(f0, f4); a3xw0 = true;
+    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 16, bits); }
+    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 12, bits); }
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 0))));
+    (v0 = (uint64_t)(RC_U64X(a0) & s6));
+    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)v1, (uint32_t)v0)))); if (c) goto L_10d0550; }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d0554;
+L_10d0550:;
+    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d0554:;
+    { const bool c = (int64_t)v1 == 0; { const uint32_t _dynInsn = A1_R32(0x10D0558u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); } if (c) goto L_10d0580; }
+    { const bool c = (int64_t)v1 == (int64_t)v0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)a0, 18)))); if (c) goto L_10d0580; }
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 8))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 16))));
+    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
+    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
+    goto L_10d0584;
+L_10d0580:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d0584:;
+    A1_W32B((uint32_t)s0, 20, (uint32_t)v0);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s2, 0))));
+    (v0 = (uint64_t)(RC_U64X(a0) & s6));
+    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32(s2, (uint32_t)v0)))); if (c) goto L_10d05a0; }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d05a4;
+L_10d05a0:;
+    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d05a4:;
+    { const bool c = (int64_t)v1 == 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10d05d4; }
+    { const uint32_t _dynInsn = A1_R32(0x10D05ACu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); }
+    if ((int64_t)v1 == (int64_t)v0) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_10d05d4; }
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 8))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)a0, 18))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 16))));
+    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
+    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
+L_10d05d4:;
+    A1_W32B((uint32_t)s0, 24, (uint32_t)v0);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 24))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
+    { uint32_t bits = A1_R32B((uint32_t)s1, 16); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
+    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 28, bits); }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 20))));
+    A1_W32B((uint32_t)s0, 36, (uint32_t)v0);
+    A1_W32B((uint32_t)s0, 32, (uint32_t)v1);
+    A1_W32B((uint32_t)s0, 40, 0u);
+    goto L_10d084c;
+L_10d0600:;
+    fcr31 = (a1f::le(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10d084c; }
+    fcr31 = (a1f::eq(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    if ((fcr31 & 0x800000u) == 0u) { { uint32_t bits = A1_R32B((uint32_t)s3, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; } goto L_10d06a8; }
+    f0 = a1_flt(A1_R32B(s4, 92)); a3xw0 = true;
+    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); } a3xw0 = true;
+    { uint32_t bits = A1_R32B((uint32_t)s5, 884); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
+    { uint32_t bits = A1_R32B((uint32_t)s3, 28); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
+    f4 = ((float)(f1));
+    { uint32_t bits = A1_R32B((uint32_t)s5, 1316); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
+    f0 = a1f::mul(f0, f2); a3xw0 = true;
+    f0 = a1f::mul(f0, f3); a3xw0 = true;
+    f0 = a1f::mul(f0, f1); a3xw0 = true;
+    fcr31 = (a1f::eq(f0, f4)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    { const bool c = (fcr31 & 0x800000u) != 0u; { uint32_t bits = A1_R32B((uint32_t)s3, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; } if (c) goto L_10d0654; }
+    f4 = a1f::div(fcr31, f20, f0);
+L_10d0654:;
+    { uint32_t bits = A1_R32B((uint32_t)s3, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
+    { uint32_t bits = 0u; std::memcpy(&f2, &bits, sizeof(bits)); }
+    f1 = a1f::sub(f1, f0);
+    fcr31 = (a1f::lt(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    if ((fcr31 & 0x800000u) == 0u) { f1 = a1f::add(f1, f2); goto L_10d0678; }
+    { uint32_t bits = (uint32_t)v1; std::memcpy(&f0, &bits, sizeof(bits)); } a3xw0 = true;
+    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); } a3xw0 = true;
+    f1 = a1f::add(f1, f0);
+L_10d0678:;
+    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); } a3xw0 = true;
+    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    if ((fcr31 & 0x800000u) == 0u) { f0 = ((float)(f1)); a3xw0 = true; goto L_10d0688; }
+L_10d0688:;
+    f1 = a1f::mul(f0, f4);
+    A1_W32B((uint32_t)s0, 8, fp);
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 8))));
+    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 12, bits); }
+    { uint32_t bits = A1_R32B((uint32_t)s3, 12); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
+    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 16, bits); }
+    goto L_10d077c;
+L_10d06a8:;
+    f0 = a1f::sub(f2, f1); a3xw0 = true;
+    f0 = a1f::sub(f2, f0); a3xw0 = true;
+    fcr31 = (a1f::lt(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    if ((fcr31 & 0x800000u) == 0u) { f1 = ((float)(f3)); goto L_10d06bc; }
+L_10d06bc:;
+    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 16, bits); }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 8))));
+    A1_W32B((uint32_t)s0, 8, fp);
+    A1_W32B((uint32_t)s0, 12, 0u);
+    goto L_10d077c;
+L_10d06d0:;
+    f3 = a1f::sub(f3, f0);
+    { uint32_t bits = A1_R32B((uint32_t)s5, 1076); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
+    { uint32_t bits = A1_R32B((uint32_t)s3, 40); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
+    { uint32_t bits = A1_R32B((uint32_t)s3, 24); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
+    { uint32_t bits = A1_R32B((uint32_t)s3, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
+    f3 = a1f::mul(f3, f1);
+    f2 = a1f::sub(f2, f0);
+    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); } a3xw0 = true;
+    f6 = a1f::subFinite(f2, f3);
+    f1 = a1f::sub(f4, f6);
+    fcr31 = (a1f::lt(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    if ((fcr31 & 0x800000u) == 0u) { f5 = a1f::add(f1, f0); goto L_10d0710; }
+    { uint32_t bits = (uint32_t)v1; std::memcpy(&f0, &bits, sizeof(bits)); } a3xw0 = true;
+    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); } a3xw0 = true;
+    f5 = a1f::add(f1, f0);
+L_10d0710:;
+    fcr31 = (a1f::le(f3, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    { const bool c = (fcr31 & 0x800000u) == 0u; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2)))); if (c) goto L_10d084c; }
+    f0 = a1_flt(A1_R32B(s4, 92)); a3xw0 = true;
+    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); } a3xw0 = true;
+    { uint32_t bits = A1_R32B((uint32_t)s5, 884); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
+    { uint32_t bits = A1_R32B((uint32_t)s3, 28); float f; std::memcpy(&f, &bits, sizeof(f)); f3 = f; }
+    { uint32_t bits = A1_R32B((uint32_t)s5, 1316); float f; std::memcpy(&f, &bits, sizeof(f)); f4 = f; }
+    { uint32_t bits = 0u; std::memcpy(&f1, &bits, sizeof(bits)); }
+    f0 = a1f::mul(f0, f2); a3xw0 = true;
+    f0 = a1f::mul(f0, f3); a3xw0 = true;
+    f0 = a1f::mul(f0, f4); a3xw0 = true;
+    fcr31 = (a1f::eq(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
+    if ((fcr31 & 0x800000u) != 0u) { f0 = a1f::mul(f6, f1); a3xw0 = true; goto L_10d075c; }
+    f1 = a1f::div(fcr31, f20, f0);
+    f0 = ((float)(f6) * (float)(f1)); a3xw0 = true;
+L_10d075c:;
+    { float f = f5; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 16, bits); }
+    A1_W32B((uint32_t)s0, 8, fp);
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 8))));
+    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 12, bits); }
+    goto L_10d077c;
+L_10d0770:;
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 8))));
+    A1_W32B((uint32_t)s0, 12, 0u);
+    A1_W32B((uint32_t)s0, 16, 0u);
+L_10d077c:;
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 0))));
+    (v0 = (uint64_t)(RC_U64X(a0) & s6));
+    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)v1, (uint32_t)v0)))); if (c) goto L_10d0798; }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d079c;
+L_10d0798:;
+    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d079c:;
+    { const bool c = (int64_t)v1 == 0; { const uint32_t _dynInsn = A1_R32(0x10D07A0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); } if (c) goto L_10d07c8; }
+    { const bool c = (int64_t)v1 == (int64_t)v0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)a0, 18)))); if (c) goto L_10d07c8; }
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 8))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 16))));
+    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
+    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
+    goto L_10d07cc;
+L_10d07c8:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d07cc:;
+    A1_W32B((uint32_t)s0, 20, (uint32_t)v0);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(s2, 0))));
+    (v0 = (uint64_t)(RC_U64X(a0) & s6));
+    { const bool c = (int64_t)v0 == 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32(s2, (uint32_t)v0)))); if (c) goto L_10d07e8; }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 0))));
+    goto L_10d07ec;
+L_10d07e8:;
+    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d07ec:;
+    { const bool c = (int64_t)v1 == 0; (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10d081c; }
+    { const uint32_t _dynInsn = A1_R32(0x10D07F4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32(ADD32(s7, _dynSimm))))); }
+    if ((int64_t)v1 == (int64_t)v0) { (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); goto L_10d081c; }
+    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 8))));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)a0, 18))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v1, 16))));
+    (v0 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)4095));
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 12))));
+    { int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result))); }
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
+L_10d081c:;
+    A1_W32B((uint32_t)s0, 24, (uint32_t)v0);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 24))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
+    { uint32_t bits = A1_R32B((uint32_t)s1, 16); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; } a3xw0 = true;
+    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)s0, 28, bits); }
+    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)s1, 20))));
+    A1_W32B((uint32_t)s0, 36, (uint32_t)v0);
+    A1_W32B((uint32_t)s0, 32, (uint32_t)v1);
+    A1_W32B((uint32_t)s0, 40, fp);
+    goto L_10d084c;
+L_10d0848:;
+    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d084c:;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
+    if (RC_U64X(a0) == 0) do { const a4::q128 _v = (a4::mk128(h30, a1_sx64(fp))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    goto L_10d0868;
+L_10d0858:;
+    (v0 = (uint64_t)(((int64_t)(int64_t)t1 < (int64_t)(int64_t)t0) ? 1 : 0));
+    { const bool c = (int64_t)v0 != 0; (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 28)))); if (c) { A3_BACK(); goto L_10d02d0; } }
+L_10d0864:;
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_10d0868:;
+    f20 = a1_flt(a2::frLd<uint32_t>(a2fr, 80));
+    { if (xo) { if (a3xw0) xo[0] = a1_bits(f0); xo[1] = a1_bits(f20); } io_h2 = h2; return v0; }
+    __builtin_unreachable();
+}
+
 // ViewIntervalClip (0x1114858): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f2 xo[1]=f3 xo[2]=f12 xo[3]=f20 xo[4]=f21 xo[5]=a0 xo[6]=a1 xo[7]=a2; VU0 in vf0 vf6 vf7 vf8 vf10 vacc h5, out vf4 vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc h2)
 inline a1::RetVF ViewIntervalClip(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
 {

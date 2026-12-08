@@ -48,6 +48,12 @@ inline void ptclCounterInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     z2::ptclCounterInit();
 }
 
+// GetAmbientLightClass (0x10f9508): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::GetAmbientLightClass (tools/z3b_rewrite.py)
+inline uint64_t GetAmbientLightClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
+{
+    return z2::GetAmbientLightClass(a0);
+}
+
 // CopyGeometryPointer (0x11327b0): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::CopyGeometryPointer (tools/z3b_rewrite.py)
 inline uint64_t CopyGeometryPointer(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
@@ -106,6 +112,12 @@ inline uint32_t get_priority_camera_region(uint8_t *, [[maybe_unused]] PS2Runtim
 inline uint32_t get_region_type_camera_region(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::get_region_type_camera_region(a0);
+}
+
+// gStatGetGObjAdrs (0x13536d8): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::gStatGetGObjAdrs (tools/z3b_rewrite.py)
+inline uint32_t gStatGetGObjAdrs(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::gStatGetGObjAdrs(z2::S7104{a0});
 }
 
 // initAdpcmOrient (0x136a420): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::initAdpcmOrient (tools/z3b_rewrite.py)

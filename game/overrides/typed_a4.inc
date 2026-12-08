@@ -156,6 +156,12 @@ inline void iosScaleNormalLightMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     z2::iosScaleNormalLightMatrix(a0, a1, a2, io_vf24, io_vf25, io_vf26, io_vf27, io_vf28);
 }
 
+// iosMakeLightColorMatrix (0x1b9598): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h6 h7 h8 h9) // z3: the body is z2::iosMakeLightColorMatrix (tools/z3b_rewrite.py)
+inline uint64_t iosMakeLightColorMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+{
+    return z2::iosMakeLightColorMatrix(a0, a1, a2, a3, t0, io_h6, io_h7, io_h8, io_h9);
+}
+
 // iosTransMatrix (0x1b95d0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf10 vacc, out vf8 vf10 vf14 vf15 vf16 vf17 vacc h6 h7 h8 h9) // z3: the body is z2::iosTransMatrix (tools/z3b_rewrite.py)
 inline uint64_t iosTransMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
 {
@@ -533,6 +539,12 @@ inline a1::RetVF manager_sub_010C6D30(uint8_t *, [[maybe_unused]] PS2Runtime *rt
 inline uint64_t RequestCharacterClassMotionDirection(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
 {
     return z2::RequestCharacterClassMotionDirection(z2::S3946{a0}, a1, io_h2);
+}
+
+// RequestCharacterClassRootOffset (0x10d2ba0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2) // z3: the body is z2::RequestCharacterClassRootOffset (tools/z3b_rewrite.py)
+inline uint64_t RequestCharacterClassRootOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
+{
+    return z2::RequestCharacterClassRootOffset(a0, a1, io_h2);
 }
 
 // charrootdyn_getInterpVector (0x10dc1d8): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=v0 xo[1]=t0; VU0 in vf0 vf8 vf9 vacc h8, out vf5 vf6 vf7 vf8 vf9 vacc h2) // z3: the body is z2::charrootdyn_getInterpVector (tools/z3b_rewrite.py)

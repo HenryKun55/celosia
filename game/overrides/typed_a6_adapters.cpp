@@ -177,6 +177,11 @@ void getLWSDebugMode2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(228); const uint32_t a2_r = typed::getLWSDebugMode2(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
 }
+// resetMicroCodeManager (0x1114c30): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
+void resetMicroCodeManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    A6_IN(249); const uint32_t a2_r = typed::resetMicroCodeManager(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
+}
 // iasmCalcCollisionMultiDepSurfBoundarySub (0x1129108): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void iasmCalcCollisionMultiDepSurfBoundarySub(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -379,6 +384,11 @@ void bgmEndGameOver(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void getBloodEffectEnableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(540); const uint32_t a2_r = typed::getBloodEffectEnableFlag(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
+}
+// gamecore_sub_01394F18 (0x1394f18): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
+void gamecore_sub_01394F18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { uint64_t a3_xo[3] = {(uint64_t)a1_bits(ctx->f[12]), Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 6)}; A6_IN(556); const a1::RetVF a2_r = typed::gamecore_sub_01394F18(rdram, runtime, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 4, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 // gamecore_sub_01398678 (0x1398678): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void gamecore_sub_01398678(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -750,6 +760,11 @@ void demo_PlayerDeathEffectStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *
 void demo_PlayerDeathEffectEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(919); const uint32_t a2_r = typed::demo_PlayerDeathEffectEnd(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
+}
+// nico_horseClothOverSurfDetectFunc (0x13970a0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
+void nico_horseClothOverSurfDetectFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A6_IN(928); const uint64_t a2_r = typed::nico_horseClothOverSurfDetectFunc(rdram, runtime, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h5); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // SCRMinotourCResetWeaponCameraFlag (0x13a5c68): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void SCRMinotourCResetWeaponCameraFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

@@ -5325,6 +5325,74 @@ void sheetFsLoadAdpcmInt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
 }
 
+// sheetFsSrhSpecialFs (0x115c1f8-0x115c298)
+void sheetFsSrhSpecialFs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    uint32_t v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
+    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20);
+    bool df_v1 = false, df_sp = false;
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)290 << 16))));
+    sp = sp - 0x30u; df_sp = true;
+    (v1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 4294962240)))); df_v1 = true;
+    WRITE64_B(sp, 16, s2);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(v1, 0))));
+    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    WRITE64_B(sp, 32, s4);
+    (s4 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    WRITE64_B(sp, 0, s0);
+    WRITE64_B(sp, 8, s1);
+    WRITE64_B(sp, 24, s3);
+    {
+        const bool c = (int32_t)v0 <= 0;
+        WRITE64_B(sp, 40, Ps2GprU64(ctx, 31));
+        if (!c) {
+            (s3 = (uint64_t)((uint64_t)sx64(v1) + (uint64_t)0ULL));
+            (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s3, 4))));
+L_115c238:
+            (a1 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
+            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)s1))));
+            (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 12))));
+            {
+                const uint32_t jumpTarget = 0x0u | ((READ32(0x115C244u) & 0x3FFFFFFu) << 2);
+                ra = 0x115C24Cu;
+                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
+                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, s4); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
+                ctx->pc = jumpTarget;
+                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, strcmp_0x128e6c, 0x115C24Cu, 0x115C244u, IndirectCall, "JALR")) { return; }
+            }
+            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false; df_sp = false;
+            if ((int64_t)v0 != 0) {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s3, 0))));
+            } else {
+                (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+                goto L_115c274;
+            }
+            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 1))));
+            (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s2) < (int64_t)(int64_t)v0) ? 1 : 0));
+            if ((int64_t)v0 != 0) {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s3, 4))));
+                runtime->eeCheckpointDue();
+                goto L_115c238;
+            }
+        }
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+L_115c274:
+    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
+    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
+    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
+    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint64_t)v; } // restore s3
+    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 20, v); s4 = (uint64_t)v; } // restore s4
+    { const uint64_t v = READ64_B(sp, 40); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
+    {
+        const uint32_t target = ra;
+        sp = sp + 0x30u; df_sp = true;
+        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1));
+        ctx->pc = target;
+        return;
+    }
+}
 }
 
 #pragma GCC diagnostic pop

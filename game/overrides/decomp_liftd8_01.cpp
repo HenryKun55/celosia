@@ -2257,6 +2257,12 @@ void setScriptAnimationObjChildStatus(uint8_t *rdram, R5900Context *ctx, PS2Runt
     }
 }
 
+// tailsFlagChk (0x134f820-0x134f880)
+void tailsFlagChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_7 = Ps2GprU32(ctx, 7); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 8)}; const uint32_t a2_r = typed::tailsFlagChk(rdram, runtime, a2_4, a2_5, a2_7, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 8, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // gameflowJumpOp2DemoNoSkip (0x13527f8-0x1352878)
 void gameflowJumpOp2DemoNoSkip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

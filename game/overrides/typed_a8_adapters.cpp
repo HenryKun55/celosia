@@ -66,6 +66,11 @@ void gamecore_sub_01441AD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
     }
     ::gamecore_sub_01441AD0_0x1441ad0(rdram, ctx, runtime);
 }
+// manager_sub_010D01A8 (0x10d01a8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
+void manager_sub_010D01A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint32_t a2_11 = Ps2GprU32(ctx, 11); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h30 = a4::hi64(ctx->r[30]); uint64_t a3_xo[2] = {(uint64_t)a1_bits(ctx->f[0]), (uint64_t)a1_bits(ctx->f[20])}; A8_IN(45); const uint64_t a2_r = typed::manager_sub_010D01A8(rdram, runtime, a2_4, a2_5, a2_6, a2_7, a2_11, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a4_h2, a4_h30, a3_xo); A8_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); ctx->f[20] = a1_flt((uint32_t)a3_xo[1]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
 // GetCollisionEdgeHangQuaternion (0x1119c08): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void GetCollisionEdgeHangQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

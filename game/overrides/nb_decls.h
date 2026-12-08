@@ -359,7 +359,6 @@ namespace a6ad
     lift_d1::LiftFn gamecore_sub_0138B8E8;
     lift_d1::LiftFn gamecore_sub_0138F180;
     lift_d1::LiftFn gamecore_sub_0138F978;
-    lift_d1::LiftFn gamecore_sub_01394F18;
     lift_d1::LiftFn gamecore_sub_0139BB70;
     lift_d1::LiftFn gamecore_sub_0139E490;
     lift_d1::LiftFn gamecore_sub_0139E498;
@@ -679,7 +678,6 @@ namespace a6ad
     lift_d1::LiftFn nico_IK_leafSetWithMotion;
     lift_d1::LiftFn nico_InitScriptCharObjDefaultValue;
     lift_d1::LiftFn nico_deleteMyself;
-    lift_d1::LiftFn nico_horseClothOverSurfDetectFunc;
     lift_d1::LiftFn nico_playeGripDamage;
     lift_d1::LiftFn nico_setPlayerDemoAdditionClothCollisionEvisFloor;
     lift_d1::LiftFn nico_setPlayerDemoAdditionClothCollisionFloorTable;
@@ -701,7 +699,6 @@ namespace a6ad
     lift_d1::LiftFn reflectionInit;
     lift_d1::LiftFn reloadStageWithPlayerPos;
     lift_d1::LiftFn request_end_neck_turn;
-    lift_d1::LiftFn resetMicroCodeManager;
     lift_d1::LiftFn resetOutsideScriptCtrlStatus;
     lift_d1::LiftFn scePad2StateIntToStr;
     lift_d1::LiftFn scrSetFadeColorBlack;
@@ -1042,7 +1039,6 @@ namespace a8ad
     lift_d1::LiftFn iosDlSetLayer;
     lift_d1::LiftFn manager_sub_010B2318;
     lift_d1::LiftFn manager_sub_010B8D28;
-    lift_d1::LiftFn manager_sub_010D01A8;
     lift_d1::LiftFn ps2___make_dp;
 }
 namespace a9ad

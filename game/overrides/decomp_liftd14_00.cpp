@@ -427,6 +427,18 @@ L_10af91c:
     }
 }
 
+// RequestCharacterClassMotionDirectionByGPTop (0x10d2b60-0x10d2b70)
+void RequestCharacterClassMotionDirectionByGPTop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::RequestCharacterClassMotionDirectionByGPTop(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
+// RequestCharacterClassMotionDirectionByGPTail (0x10d2b70-0x10d2b80)
+void RequestCharacterClassMotionDirectionByGPTail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::RequestCharacterClassMotionDirectionByGPTail(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
 // charrootdyn_updateParentPointGPInfo (0x10d5750-0x10d5a40)
 void charrootdyn_updateParentPointGPInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -6468,6 +6480,78 @@ L_10eb554:
     }
 }
 
+// manager_sub_0110C400 (0x110c400-0x110c420)
+void manager_sub_0110C400(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
+    uint64_t a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7);
+    sp = sp - 0x10u;
+    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    WRITE64(sp, Ps2GprU64(ctx, 31));
+    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
+    {
+        const uint32_t jumpTarget = 0x0u | ((READ32(0x110C414u) & 0x3FFFFFFu) << 2);
+        sp = sp + 0x10u;
+        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3);
+        ctx->pc = jumpTarget;
+        PS2_JUMP_GUEST(jumpTarget); return;
+    }
+}
+
+// ReparentChildObjects (0x110c978-0x110c9c0)
+void ReparentChildObjects(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
+    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
+    sp = sp - 0x10u;
+    WRITE64_B(sp, 0, s0);
+    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
+    {
+        ra = 0x110C98Cu;
+        (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
+        ctx->pc = 0x10F1A20u;
+        if (!PS2_CALL_GUEST_KNOWN(0x10F1A20u, GetLayoutClass_0x10f1a20, 0x110C98Cu, 0x110C984u, DirectCall, "JAL")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
+    {
+        const bool c = (int64_t)v0 == 0;
+        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        if (!c) {
+            {
+                ra = 0x110C99Cu;
+                Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+                ctx->pc = 0x10C0A70u;
+                if (!PS2_CALL_GUEST_KNOWN(0x10C0A70u, GetCharacterClass_0x10c0a70, 0x110C99Cu, 0x110C994u, DirectCall, "JAL")) { return; }
+            }
+            s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
+            {
+                const bool c = (int64_t)v0 == 0;
+                (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+                if (!c) {
+                    {
+                        ra = 0x110C9ACu;
+                        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+                        ctx->pc = 0x10DB610u;
+                        if (!PS2_CALL_GUEST_KNOWN(0x10DB610u, lift_d1::ReparentCharacterObj, 0x110C9ACu, 0x110C9A4u, DirectCall, "JAL")) { return; }
+                    }
+                    s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
+                }
+            }
+        }
+    }
+    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
+    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
+    {
+        const uint32_t target = ra;
+        sp = sp + 0x10u;
+        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, a0);
+        ctx->pc = target;
+        return;
+    }
+}
+
 // GetGeometryPointerVirtualSurfacePlane (0x1132650-0x11327b0)
 void GetGeometryPointerVirtualSurfacePlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -6696,6 +6780,12 @@ void nico_StabCharacterRootRotationToXZ(uint8_t *rdram, R5900Context *ctx, PS2Ru
         ctx->pc = jumpTarget;
         PS2_JUMP_GUEST(jumpTarget); return;
     }
+}
+
+// getAttackPowerRatio (0x1358798-0x13587b8)
+void getAttackPowerRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const a1::RetVF a1_r = typed::getAttackPowerRatio(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // SCRFuncBirdSetLandingPos (0x136eb78-0x136ec38)

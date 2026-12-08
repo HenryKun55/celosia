@@ -4,34 +4,6 @@
 
 namespace nb
 {
-// iosIColToFvec (0x1ba458)
-void iosIColToFvec(int32_t n1, uint32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    at<int32_t>(fr) = (uint8_t)n2;
-    at<int32_t>(fr + 4) = (uint8_t)(n2 >> 8);
-    at<int32_t>(fr + 8) = (uint8_t)(n2 >> 16);
-    at<int32_t>(fr + 12) = n2 >> 24;
-    z2c::iosITOF0Vector(n1, fr);
-}
-
-// iosPowf (0x1ba4a0)
-int32_t iosPowf(float x1, float x2, uint32_t sp, float &r_f0)
-{
-    float x3;
-    const int32_t n1 = powf_(x1, x2, sp, x3);
-    r_f0 = x3;
-    return n1;
-}
-
-// iosFastPowf (0x1ba4b8)
-float iosFastPowf(float x1, float x2, uint32_t sp)
-{
-    float x3;
-    powf_(x1, x2, sp, x3);
-    return x3;
-}
-
 // kernel_sub_001BA690 (0x1ba690)
 float kernel_sub_001BA690(gptr<S1620> p1, gptr<S1621> p2)
 {
@@ -194,7 +166,9 @@ L_1bc048:;
 float GetQuaternionFromMatrix(gptr<S1620> p1, int32_t n1, uint32_t sp)
 {
     const uint32_t fr = sp - 80;
-    z2c::iosTransposeMatrix(fr, n1);
+    uint32_t nd;
+    float xd;
+    slot::iosTransposeMatrix(fr, n1, xd, nd, 0x1bc2b0u);
     const float x1 = kernel_sub_001BA690(p1, fr);
     return x1;
 }
@@ -319,32 +293,6 @@ float iosGetATan2fExact2(float x1, float x2, uint32_t sp)
     float x3;
     slot::atan2f_(x1, x2, sp, x3, nd, 0x0u);
     return x3;
-}
-
-// iosGetTableCos (0x1be570)
-uint32_t iosGetTableCos(int32_t n1, float &r_f0)
-{
-    int32_t n2 = (int16_t)n1;
-    if (n2 < 0)
-        n2 = 0 - n2;
-    int32_t n3;
-    if (n2 < 16384)
-        n3 = 0;
-    else
-    {
-        n2 = 32768 - n2;
-        n3 = 1;
-    }
-    const uint32_t p1 = n2 << 2;
-    float x1 = at<float>(p1 + 2109120);
-    if (n3 != 0)
-    {
-        x1 = -x1;
-        r_f0 = x1;
-        return p1;
-    }
-    r_f0 = x1;
-    return p1;
 }
 
 // InitTableSinCos (0x1be5b8)
@@ -1527,16 +1475,576 @@ int32_t gsReglistEnd(uint64_t w1)
     return p17;
 }
 
+// gsBox (0x1c4210)
+int32_t gsBox(int32_t n1, gptr<S1892> p1, gptr<S1893> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    gsRegBegin();
+    uint32_t nd;
+    float xd;
+    slot::iosFTOI4Vector(fr, n1, xd, nd, 0x1c4240u);
+    uint32_t p3 = g::i32_001e11a4;
+    int32_t n2;
+    if (at<int32_t>(p3 + 28) != 0)
+        n2 = p1->i32_0008;
+    else
+    {
+        const uint32_t p4 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p4) = 0x4eull;
+        at<int32_t>(p3 + 12) = p4 + 8;
+        const uint32_t p5 = g::i32_001e11a4;
+        const uint32_t p6 = at<int32_t>(p5 + 12);
+        at<uint64_t>(p6) = 0ull;
+        at<int32_t>(p5 + 12) = p6 + 8;
+        n2 = p1->i32_0008;
+        p3 = g::i32_001e11a4;
+    }
+    const int32_t n3 = p1->i32_0004;
+    const uint32_t n4 = p1->i32_0000;
+    const int32_t n5 = p1->i32_000c;
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p7 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p7) = sx64(n4) | 0x3f80000000000000ull | (sx64(n2) << 16 | sx64(n3) << 8) | sx64(n5) << 24;
+        at<int32_t>(p3 + 12) = p7 + 8;
+        const uint32_t p8 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p9 = at<int32_t>(p8 + 12);
+        at<uint64_t>(p9) = 1ull;
+        at<int32_t>(p8 + 12) = p9 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n6 = at<int32_t>(fr + 4);
+    const int32_t n7 = at<int32_t>(fr);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p10 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p10) = sx64(n7 + 32768) | sx64(n6 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p10 + 8;
+        const uint32_t p11 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p12 = at<int32_t>(p11 + 12);
+        at<uint64_t>(p12) = 4ull;
+        at<int32_t>(p11 + 12) = p12 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n8 = at<int32_t>(fr + 12);
+    const int32_t n9 = at<int32_t>(fr + 8);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p13 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p13) = sx64(n9 + 32768) | sx64(n8 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p13 + 8;
+        const uint32_t p14 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p15 = at<int32_t>(p14 + 12);
+        at<uint64_t>(p15) = 4ull;
+        at<int32_t>(p14 + 12) = p15 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n10 = p2->i32_000c;
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p16 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p16) = sx64(n10 != 128 ? 74 : 202);
+        at<int32_t>(p3 + 12) = p16 + 8;
+        const uint32_t p17 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p18 = at<int32_t>(p17 + 12);
+        at<uint64_t>(p18) = 0ull;
+        at<int32_t>(p17 + 12) = p18 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n11 = p2->i32_0008;
+    const int32_t n12 = p2->i32_0004;
+    const uint32_t n13 = p2->i32_0000;
+    const int32_t n14 = p2->i32_000c;
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p19 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p19) = sx64(n13) | 0x3f80000000000000ull | (sx64(n11) << 16 | sx64(n12) << 8) | sx64(n14) << 24;
+        at<int32_t>(p3 + 12) = p19 + 8;
+        const uint32_t p20 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p21 = at<int32_t>(p20 + 12);
+        at<uint64_t>(p21) = 1ull;
+        at<int32_t>(p20 + 12) = p21 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n15 = at<int32_t>(fr + 4);
+    int32_t n16 = at<int32_t>(fr);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p22 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p22) = sx64(n16 + 32768) | sx64(n15 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p22 + 8;
+        const uint32_t p23 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p24 = at<int32_t>(p23 + 12);
+        at<uint64_t>(p24) = 4ull;
+        at<int32_t>(p23 + 12) = p24 + 8;
+        n16 = at<int32_t>(fr);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n17 = at<int32_t>(fr + 12);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p25 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p25) = sx64(n16 + 32768) | sx64(n17 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p25 + 8;
+        const uint32_t p26 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p27 = at<int32_t>(p26 + 12);
+        at<uint64_t>(p27) = 4ull;
+        at<int32_t>(p26 + 12) = p27 + 8;
+        n17 = at<int32_t>(fr + 12);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n18 = at<int32_t>(fr + 8);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p28 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p28) = sx64(n18 + 32768) | sx64(n17 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p28 + 8;
+        const uint32_t p29 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p30 = at<int32_t>(p29 + 12);
+        at<uint64_t>(p30) = 4ull;
+        at<int32_t>(p29 + 12) = p30 + 8;
+        n18 = at<int32_t>(fr + 8);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n19 = at<int32_t>(fr + 4);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p31 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p31) = sx64(n18 + 32768) | sx64(n19 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p31 + 8;
+        const uint32_t p32 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p33 = at<int32_t>(p32 + 12);
+        at<uint64_t>(p33) = 4ull;
+        at<int32_t>(p32 + 12) = p33 + 8;
+        n19 = at<int32_t>(fr + 4);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n20 = at<int32_t>(fr);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p34 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p34) = sx64(n20 + 32768) | sx64(n19 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p34 + 8;
+        const uint32_t p35 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p36 = at<int32_t>(p35 + 12);
+        at<uint64_t>(p36) = 4ull;
+        at<int32_t>(p35 + 12) = p36 + 8;
+    }
+    const int32_t n21 = slot::gsRegEnd(fr, xd, nd, 0x1c463cu);
+    return n21;
+}
+
+// gsBox2 (0x1c4658)
+int32_t gsBox2(int32_t n1, gptr<S1892> p1, gptr<S1893> p2, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    gsRegBegin();
+    uint32_t nd;
+    float xd;
+    slot::iosFTOI4Vector(fr, n1, xd, nd, 0x1c4690u);
+    uint32_t p3 = g::i32_001e11a4;
+    int32_t n3;
+    if (at<int32_t>(p3 + 28) != 0)
+        n3 = p1->i32_0008;
+    else
+    {
+        const uint32_t p4 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p4) = 0x4eull;
+        at<int32_t>(p3 + 12) = p4 + 8;
+        const uint32_t p5 = g::i32_001e11a4;
+        const uint32_t p6 = at<int32_t>(p5 + 12);
+        at<uint64_t>(p6) = 0ull;
+        at<int32_t>(p5 + 12) = p6 + 8;
+        n3 = p1->i32_0008;
+        p3 = g::i32_001e11a4;
+    }
+    const int32_t n4 = p1->i32_0004;
+    const uint32_t n5 = p1->i32_0000;
+    const int32_t n6 = p1->i32_000c;
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p7 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p7) = sx64(n5) | 0x3f80000000000000ull | (sx64(n3) << 16 | sx64(n4) << 8) | sx64(n6) << 24;
+        at<int32_t>(p3 + 12) = p7 + 8;
+        const uint32_t p8 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p9 = at<int32_t>(p8 + 12);
+        at<uint64_t>(p9) = 1ull;
+        at<int32_t>(p8 + 12) = p9 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n7 = at<int32_t>(fr + 4);
+    const int32_t n8 = at<int32_t>(fr);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p10 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p10) = sx64(n8 + 32768) | sx64(n7 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p10 + 8;
+        const uint32_t p11 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p12 = at<int32_t>(p11 + 12);
+        at<uint64_t>(p12) = 4ull;
+        at<int32_t>(p11 + 12) = p12 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n9 = at<int32_t>(fr + 12);
+    const int32_t n10 = at<int32_t>(fr + 8);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p13 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p13) = sx64(n10 + 32768) | sx64(n9 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p13 + 8;
+        const uint32_t p14 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p15 = at<int32_t>(p14 + 12);
+        at<uint64_t>(p15) = 4ull;
+        at<int32_t>(p14 + 12) = p15 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n11 = p2->i32_000c;
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p16 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p16) = sx64(n11 != 128 ? 73 : 201);
+        at<int32_t>(p3 + 12) = p16 + 8;
+        const uint32_t p17 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p18 = at<int32_t>(p17 + 12);
+        at<uint64_t>(p18) = 0ull;
+        at<int32_t>(p17 + 12) = p18 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n12 = p2->i32_0008;
+    const int32_t n13 = p2->i32_0004;
+    const uint32_t n14 = p2->i32_0000;
+    const int32_t n15 = p2->i32_000c;
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p19 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p19) = sx64(n14) | 0x3f80000000000000ull | (sx64(n12) << 16 | sx64(n13) << 8) | sx64(n15) << 24;
+        at<int32_t>(p3 + 12) = p19 + 8;
+        const uint32_t p20 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p21 = at<int32_t>(p20 + 12);
+        at<uint64_t>(p21) = 1ull;
+        at<int32_t>(p20 + 12) = p21 + 8;
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n16 = at<int32_t>(fr + 4);
+    int32_t n17 = at<int32_t>(fr);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p22 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p22) = sx64(n17 + 32768) | sx64(n16 - n2 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p22 + 8;
+        const uint32_t p23 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p24 = at<int32_t>(p23 + 12);
+        at<uint64_t>(p24) = 4ull;
+        at<int32_t>(p23 + 12) = p24 + 8;
+        n17 = at<int32_t>(fr);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n18 = at<int32_t>(fr + 12);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p25 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p25) = sx64(n17 + 32768) | sx64(n18 + n2 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p25 + 8;
+        const uint32_t p26 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p27 = at<int32_t>(p26 + 12);
+        at<uint64_t>(p27) = 4ull;
+        at<int32_t>(p26 + 12) = p27 + 8;
+        n18 = at<int32_t>(fr + 12);
+        n17 = at<int32_t>(fr);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p28 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p28) = sx64(n17 - n2 + 32768) | sx64(n18 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p28 + 8;
+        const uint32_t p29 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p30 = at<int32_t>(p29 + 12);
+        at<uint64_t>(p30) = 4ull;
+        at<int32_t>(p29 + 12) = p30 + 8;
+        n18 = at<int32_t>(fr + 12);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n19 = at<int32_t>(fr + 8);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p31 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p31) = sx64(n19 + n2 + 32768) | sx64(n18 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p31 + 8;
+        const uint32_t p32 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p33 = at<int32_t>(p32 + 12);
+        at<uint64_t>(p33) = 4ull;
+        at<int32_t>(p32 + 12) = p33 + 8;
+        n18 = at<int32_t>(fr + 12);
+        n19 = at<int32_t>(fr + 8);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p34 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p34) = sx64(n19 + 32768) | sx64(n18 + n2 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p34 + 8;
+        const uint32_t p35 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p36 = at<int32_t>(p35 + 12);
+        at<uint64_t>(p36) = 4ull;
+        at<int32_t>(p35 + 12) = p36 + 8;
+        n19 = at<int32_t>(fr + 8);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n20 = at<int32_t>(fr + 4);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p37 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p37) = sx64(n19 + 32768) | sx64(n20 - n2 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p37 + 8;
+        const uint32_t p38 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p39 = at<int32_t>(p38 + 12);
+        at<uint64_t>(p39) = 4ull;
+        at<int32_t>(p38 + 12) = p39 + 8;
+        n20 = at<int32_t>(fr + 4);
+        n19 = at<int32_t>(fr + 8);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p40 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p40) = sx64(n19 + n2 + 32768) | sx64(n20 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p40 + 8;
+        const uint32_t p41 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p42 = at<int32_t>(p41 + 12);
+        at<uint64_t>(p42) = 4ull;
+        at<int32_t>(p41 + 12) = p42 + 8;
+        n20 = at<int32_t>(fr + 4);
+        p3 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n21 = at<int32_t>(fr);
+    if (at<int32_t>(p3 + 28) == 0)
+    {
+        const uint32_t p43 = at<int32_t>(p3 + 12);
+        at<uint64_t>(p43) = sx64(n21 - n2 + 32768) | sx64(n20 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p3 + 12) = p43 + 8;
+        const uint32_t p44 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p45 = at<int32_t>(p44 + 12);
+        at<uint64_t>(p45) = 4ull;
+        at<int32_t>(p44 + 12) = p45 + 8;
+    }
+    const int32_t n22 = slot::gsRegEnd(fr, xd, nd, 0x1c4bd8u);
+    return n22;
+}
+
+// gsBoxLine (0x1c4bf8)
+int32_t gsBoxLine(int32_t n1, gptr<S1892> p1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    gsRegBegin();
+    uint32_t nd;
+    float xd;
+    slot::iosFTOI4Vector(fr, n1, xd, nd, 0x1c4c28u);
+    const uint32_t p2 = g::i32_001e11a4;
+    int32_t n3;
+    if (at<int32_t>(p2 + 28) != 0)
+        n3 = p1->i32_000c;
+    else
+    {
+        const uint32_t p3 = at<int32_t>(p2 + 12);
+        at<uint64_t>(p3) = 0x8000000044ull;
+        at<int32_t>(p2 + 12) = p3 + 8;
+        const uint32_t p4 = g::i32_001e11a4;
+        const uint32_t p5 = at<int32_t>(p4 + 12);
+        at<uint64_t>(p5) = 0x42ull;
+        at<int32_t>(p4 + 12) = p5 + 8;
+        const uint32_t p6 = g::i32_001e11a4;
+        if (at<int32_t>(p6 + 28) != 0)
+            n3 = p1->i32_000c;
+        else
+        {
+            const uint32_t p7 = at<int32_t>(p6 + 12);
+            at<uint64_t>(p7) = 0x31001ull;
+            at<int32_t>(p6 + 12) = p7 + 8;
+            const uint32_t p8 = g::i32_001e11a4;
+            const uint32_t p9 = at<int32_t>(p8 + 12);
+            at<uint64_t>(p9) = 0x47ull;
+            at<int32_t>(p8 + 12) = p9 + 8;
+            n3 = p1->i32_000c;
+        }
+    }
+    const uint32_t n4 = n3 == 128 ? 9 : 73;
+    const int32_t n5 = n3 != 128 ? int32_t(n4) : int32_t(n4 | 0x80u);
+    uint32_t p10 = g::i32_001e11a4;
+    int32_t n6;
+    if (at<int32_t>(p10 + 28) != 0)
+        n6 = p1->i32_0008;
+    else
+    {
+        const uint32_t p11 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p11) = sx64(n5);
+        at<int32_t>(p10 + 12) = p11 + 8;
+        const uint32_t p12 = g::i32_001e11a4;
+        const uint32_t p13 = at<int32_t>(p12 + 12);
+        at<uint64_t>(p13) = 0ull;
+        at<int32_t>(p12 + 12) = p13 + 8;
+        n6 = p1->i32_0008;
+        p10 = g::i32_001e11a4;
+    }
+    const int32_t n7 = p1->i32_0004;
+    const uint32_t n8 = p1->i32_0000;
+    const int32_t n9 = p1->i32_000c;
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p14 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p14) = sx64(n8) | 0x3f80000000000000ull | (sx64(n6) << 16 | sx64(n7) << 8) | sx64(n9) << 24;
+        at<int32_t>(p10 + 12) = p14 + 8;
+        const uint32_t p15 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p16 = at<int32_t>(p15 + 12);
+        at<uint64_t>(p16) = 1ull;
+        at<int32_t>(p15 + 12) = p16 + 8;
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n10 = at<int32_t>(fr + 4);
+    int32_t n11 = at<int32_t>(fr);
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p17 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p17) = sx64(n11 + 32768) | sx64(n10 - n2 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p10 + 12) = p17 + 8;
+        const uint32_t p18 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p19 = at<int32_t>(p18 + 12);
+        at<uint64_t>(p19) = 4ull;
+        at<int32_t>(p18 + 12) = p19 + 8;
+        n11 = at<int32_t>(fr);
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n12 = at<int32_t>(fr + 12);
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p20 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p20) = sx64(n11 + 32768) | sx64(n12 + n2 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p10 + 12) = p20 + 8;
+        const uint32_t p21 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p22 = at<int32_t>(p21 + 12);
+        at<uint64_t>(p22) = 4ull;
+        at<int32_t>(p21 + 12) = p22 + 8;
+        n12 = at<int32_t>(fr + 12);
+        n11 = at<int32_t>(fr);
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p23 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p23) = sx64(n11 - n2 + 32768) | sx64(n12 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p10 + 12) = p23 + 8;
+        const uint32_t p24 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p25 = at<int32_t>(p24 + 12);
+        at<uint64_t>(p25) = 4ull;
+        at<int32_t>(p24 + 12) = p25 + 8;
+        n12 = at<int32_t>(fr + 12);
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n13 = at<int32_t>(fr + 8);
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p26 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p26) = sx64(n13 + n2 + 32768) | sx64(n12 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p10 + 12) = p26 + 8;
+        const uint32_t p27 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p28 = at<int32_t>(p27 + 12);
+        at<uint64_t>(p28) = 4ull;
+        at<int32_t>(p27 + 12) = p28 + 8;
+        n12 = at<int32_t>(fr + 12);
+        n13 = at<int32_t>(fr + 8);
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p29 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p29) = sx64(n13 + 32768) | sx64(n12 + n2 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p10 + 12) = p29 + 8;
+        const uint32_t p30 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p31 = at<int32_t>(p30 + 12);
+        at<uint64_t>(p31) = 4ull;
+        at<int32_t>(p30 + 12) = p31 + 8;
+        n13 = at<int32_t>(fr + 8);
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    int32_t n14 = at<int32_t>(fr + 4);
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p32 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p32) = sx64(n13 + 32768) | sx64(n14 - n2 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p10 + 12) = p32 + 8;
+        const uint32_t p33 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p34 = at<int32_t>(p33 + 12);
+        at<uint64_t>(p34) = 4ull;
+        at<int32_t>(p33 + 12) = p34 + 8;
+        n14 = at<int32_t>(fr + 4);
+        n13 = at<int32_t>(fr + 8);
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p35 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p35) = sx64(n13 + n2 + 32768) | sx64(n14 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p10 + 12) = p35 + 8;
+        const uint32_t p36 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p37 = at<int32_t>(p36 + 12);
+        at<uint64_t>(p37) = 4ull;
+        at<int32_t>(p36 + 12) = p37 + 8;
+        n14 = at<int32_t>(fr + 4);
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    const int32_t n15 = at<int32_t>(fr);
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p38 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p38) = sx64(n15 - n2 + 32768) | sx64(n14 + 32768) << 16 | 0xffffffff00000000ull;
+        at<int32_t>(p10 + 12) = p38 + 8;
+        const uint32_t p39 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p40 = at<int32_t>(p39 + 12);
+        at<uint64_t>(p40) = 4ull;
+        at<int32_t>(p39 + 12) = p40 + 8;
+        p10 = at<int32_t>(g::a_001e11a4);
+    }
+    if (at<int32_t>(p10 + 28) == 0)
+    {
+        const uint32_t p41 = at<int32_t>(p10 + 12);
+        at<uint64_t>(p41) = 0x5164dull;
+        at<int32_t>(p10 + 12) = p41 + 8;
+        const uint32_t p42 = at<int32_t>(g::a_001e11a4);
+        const uint32_t p43 = at<int32_t>(p42 + 12);
+        at<uint64_t>(p43) = 0x47ull;
+        at<int32_t>(p42 + 12) = p43 + 8;
+    }
+    const int32_t n16 = slot::gsRegEnd(fr, xd, nd, 0x1c50f8u);
+    return n16;
+}
+
+// getTWH (0x1c5e00)
+int32_t getTWH(int32_t n1)
+{
+    int32_t n2;
+    if (1 < n1)
+    {
+        n2 = 1;
+        for (;;)
+        {
+            if (n2 >= 11)
+            {
+                n2 = -1;
+                return 0 < n2 ? n2 : 1;
+            }
+            if (1 << (n2 & 0x1fu) >= n1)
+                break;
+            n2 += 1;
+        }
+    }
+    else
+        n2 = 0;
+    return 0 < n2 ? n2 : 1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::iosIColToMvecSl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba428u); e.si(2, nb::iosIColToMvecSl(e.i(4), e.i(5))); }
-void iosIColToMvecSl_0x1ba428(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosIColToMvecSl(m, c, r); }
-void lift_d1::iosIColToFvec(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba458u); nb::iosIColToFvec(e.i(4), e.i(5), e.i(29)); }
-void iosIColToFvec_0x1ba458(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosIColToFvec(m, c, r); }
-void iosPowf_0x1ba4a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba4a0u); float r1; e.si(2, nb::iosPowf(e.f(12), e.f(13), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::iosFastPowf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba4b8u); e.sf(0, nb::iosFastPowf(e.f(12), e.f(13), e.i(29))); }
-void iosFastPowf_0x1ba4b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosFastPowf(m, c, r); }
 void lift_d1::kernel_sub_001BA690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba690u); e.sf(0, nb::kernel_sub_001BA690(e.i(4), e.i(5))); }
 void kernel_sub_001BA690_0x1ba690(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001BA690(m, c, r); }
 void lift_d1::GetCurrentQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb868u); e.si(2, nb::GetCurrentQuaternion()); }
@@ -1582,15 +2090,11 @@ void lift_d1::iosGetATan2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c,
 void iosGetATan2_0x1be4e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetATan2(m, c, r); }
 void lift_d1::resetArcFuncCall(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be4f8u); e.si(2, nb::resetArcFuncCall()); }
 void resetArcFuncCall_0x1be4f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::resetArcFuncCall(m, c, r); }
-void lift_d1::iosGetTableCos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be570u); float r1; e.si(2, nb::iosGetTableCos(e.i(4), r1)); e.sf(0, r1); }
-void iosGetTableCos_0x1be570(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetTableCos(m, c, r); }
 void InitTableSinCos_0x1be5b8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be5b8u); e.si(2, nb::InitTableSinCos(e.i(29))); }
 void lift_d1::iosDumpFVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be8e0u); nb::iosDumpFVector(); }
 void iosDumpFVector_0x1be8e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosDumpFVector(m, c, r); }
 void lift_d1::iosDumpIVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be8e8u); nb::iosDumpIVector(); }
 void iosDumpIVector_0x1be8e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosDumpIVector(m, c, r); }
-void lift_d1::iosGetScaleInverseVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be980u); e.sf(0, nb::iosGetScaleInverseVector(e.i(4), e.i(5))); }
-void iosGetScaleInverseVector_0x1be980(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetScaleInverseVector(m, c, r); }
 void lift_d1::kernel_sub_001BEC18(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bec18u); nb::kernel_sub_001BEC18(e.i(4)); }
 void kernel_sub_001BEC18_0x1bec18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001BEC18(m, c, r); }
 void lift_d1::iosCreateDC(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bef28u); e.si(2, nb::iosCreateDC(e.i(4), e.i(5), e.i(31), e.i(29))); }
@@ -1748,4 +2252,13 @@ void gsRegBegin_0x1c39e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::gsR
 void gsRegEndWithPtr_0x1c3cc0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3cc0u); e.si(2, nb::gsRegEndWithPtr()); }
 void gsReglistBegin_0x1c3ec0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3ec0u); e.si(2, nb::gsReglistBegin()); }
 void gsReglistEnd_0x1c3fa8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3fa8u); e.si(2, nb::gsReglistEnd(e.l(4))); }
+void gsBox_0x1c4210(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c4210u); e.si(2, nb::gsBox(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void gsBox2_0x1c4658(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c4658u); e.si(2, nb::gsBox2(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
+void gsBoxLine_0x1c4bf8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c4bf8u); e.si(2, nb::gsBoxLine(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void lift_d1::getSpriteDrawFirst(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c5b48u); e.si(2, nb::getSpriteDrawFirst()); }
+void getSpriteDrawFirst_0x1c5b48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSpriteDrawFirst(m, c, r); }
+void lift_d1::gsReglist(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c5b58u); nb::gsReglist(); }
+void gsReglist_0x1c5b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gsReglist(m, c, r); }
+void lift_d1::getTWH(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c5e00u); e.si(2, nb::getTWH(e.i(4))); }
+void getTWH_0x1c5e00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getTWH(m, c, r); }
 #endif

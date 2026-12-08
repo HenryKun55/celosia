@@ -3225,6 +3225,12 @@ void SetupStageManagerWithVariationId(uint8_t *rdram, R5900Context *ctx, PS2Runt
     }
 }
 
+// stagemanager_getStageNumberWithStageDataStrptr (0x13663d0-0x1366478)
+void stagemanager_getStageNumberWithStageDataStrptr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); uint64_t a3_xo[3] = {Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6)}; const uint32_t a2_r = typed::stagemanager_getStageNumberWithStageDataStrptr(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 4, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // stagemanager_loadstagecore (0x1366478-0x1366598)
 void stagemanager_loadstagecore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

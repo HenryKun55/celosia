@@ -106,6 +106,13 @@ inline uint32_t iosMemToSprDmaAdrCopy(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::iosMemToSprDmaAdrCopy(a0, a1, a2, xo);
 }
 
+// iosGetTableCos (0x1be570): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::iosGetTableCos (tools/z3b_rewrite.py)
+inline a1::RetVF iosGetTableCos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
+{
+    const z2::RetVF r = z2::iosGetTableCos(a0, xo);
+    return a1::RetVF{r.v0, r.f0};
+}
+
 // kernel_sub_001C1538 (0x1c1538): typed by tools/typed_lift2.py (round A3; frame leaf, extra outputs xo[0]=t2 xo[1]=t3 xo[2]=t4 xo[3]=t5 xo[4]=t6 xo[5]=t7, frame 16 bytes, 0 slot accesses) // z3: the body is z2::kernel_sub_001C1538 (tools/z3b_rewrite.py)
 inline uint64_t kernel_sub_001C1538(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
 {
@@ -192,6 +199,12 @@ inline uint64_t glBlendFuncParticle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::glBlendFuncParticle(a0, xo);
 }
 
+// modelResetSurface (0x10993c8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::modelResetSurface (tools/z3b_rewrite.py)
+inline uint32_t modelResetSurface(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
+{
+    return z2::modelResetSurface(a0, xo);
+}
+
 // ptclmanBuildMatPacket (0x1099e00): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1 xo[6]=t2 xo[7]=t3) // z3: the body is z2::ptclmanBuildMatPacket (tools/z3b_rewrite.py)
 inline a1::RetVF ptclmanBuildMatPacket(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, uint64_t *xo = nullptr)
 {
@@ -205,10 +218,40 @@ inline uint64_t GetMeshClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
     return z2::GetMeshClass(a0, xo);
 }
 
+// meshFlip (0x109abc8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::meshFlip (tools/z3b_rewrite.py)
+inline uint32_t meshFlip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
+{
+    return z2::meshFlip(a0, xo);
+}
+
+// spriteSetBlendMode (0x10a5440): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0) // z3: the body is z2::spriteSetBlendMode (tools/z3b_rewrite.py)
+inline uint64_t spriteSetBlendMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t *xo = nullptr)
+{
+    return z2::spriteSetBlendMode(a0, a1, a2, a3, xo);
+}
+
+// manager_sub_010AE658 (0x10ae658): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=f0 xo[1]=t1 xo[2]=t2) // z3: the body is z2::manager_sub_010AE658 (tools/z3b_rewrite.py)
+inline uint64_t manager_sub_010AE658(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, float f12, float f13, uint64_t *xo = nullptr)
+{
+    return z2::manager_sub_010AE658(z2::S3402{a0}, a1, a2, f12, f13, xo);
+}
+
 // GetMotionOptionNodeParentId (0x10b63c0): typed by tools/typed_lift2.py (round A3; leaf) // z3: the body is z2::GetMotionOptionNodeParentId (tools/z3b_rewrite.py)
 inline uint32_t GetMotionOptionNodeParentId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     return z2::GetMotionOptionNodeParentId(z2::S1409{a0}, a1);
+}
+
+// RequestCharacterClassMotionChangeWithParam (0x10d2b18): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::RequestCharacterClassMotionChangeWithParam (tools/z3b_rewrite.py)
+inline uint32_t RequestCharacterClassMotionChangeWithParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint64_t *xo = nullptr)
+{
+    return z2::RequestCharacterClassMotionChangeWithParam(z2::S3946{a0}, a1, a2, f12, xo);
+}
+
+// UpdateFogCol (0x10ed440): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=v0) // z3: the body is z2::UpdateFogCol (tools/z3b_rewrite.py)
+inline float UpdateFogCol(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo = nullptr)
+{
+    return z2::UpdateFogCol(z2::S4326{a0}, z2::S4327{a1}, xo);
 }
 
 // IsEnvelopeDistantLightType (0x10f8f90): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::IsEnvelopeDistantLightType (tools/z3b_rewrite.py)
@@ -317,10 +360,34 @@ inline uint64_t _gameFlagSet(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
     return z2::_gameFlagSet(a0, xo);
 }
 
+// _gameFlagChk (0x134f030): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0 xo[1]=a1) // z3: the body is z2::_gameFlagChk (tools/z3b_rewrite.py)
+inline uint64_t _gameFlagChk(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
+{
+    return z2::_gameFlagChk(a0, xo);
+}
+
+// tailsFlagChk (0x134f820): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=t0) // z3: the body is z2::tailsFlagChk (tools/z3b_rewrite.py)
+inline uint32_t tailsFlagChk(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a3, uint64_t *xo = nullptr)
+{
+    return z2::tailsFlagChk(a0, a1, a3, xo);
+}
+
+// gexsFlagChk (0x134f938): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0) // z3: the body is z2::gexsFlagChk (tools/z3b_rewrite.py)
+inline uint32_t gexsFlagChk(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a3, uint64_t *xo = nullptr)
+{
+    return z2::gexsFlagChk(a0, a1, a3, xo);
+}
+
 // gamecore_sub_01358A68 (0x1358a68): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0) // z3: the body is z2::gamecore_sub_01358A68 (tools/z3b_rewrite.py)
 inline uint32_t gamecore_sub_01358A68(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
 {
     return z2::gamecore_sub_01358A68(a0, xo);
+}
+
+// stagemanager_getStageNumberWithStageDataStrptr (0x13663d0): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2) // z3: the body is z2::stagemanager_getStageNumberWithStageDataStrptr (tools/z3b_rewrite.py)
+inline uint32_t stagemanager_getStageNumberWithStageDataStrptr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
+{
+    return z2::stagemanager_getStageNumberWithStageDataStrptr(a0, xo);
 }
 
 // fadeout_weakpoint_effect (0x13883b0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::fadeout_weakpoint_effect (tools/z3b_rewrite.py)
@@ -347,6 +414,13 @@ inline uint32_t EndArrowWater(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64
     return z2::EndArrowWater(a0, xo);
 }
 
+// gamecore_sub_01393E58 (0x1393e58): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2) // z3: the body is z2::gamecore_sub_01393E58 (tools/z3b_rewrite.py)
+inline a1::RetVF gamecore_sub_01393E58(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, uint64_t *xo = nullptr)
+{
+    const z2::RetVF r = z2::gamecore_sub_01393E58(a0, a1, a2, a3, f12, xo);
+    return a1::RetVF{r.v0, r.f0};
+}
+
 // AI_GetInterRatio (0x13d4a28): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=f14) // z3: the body is z2::AI_GetInterRatio (tools/z3b_rewrite.py)
 inline float AI_GetInterRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, uint64_t *xo = nullptr)
 {
@@ -365,10 +439,34 @@ inline uint32_t gamecore_sub_013F1290(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::gamecore_sub_013F1290(z2::S8309{a0}, xo);
 }
 
+// gamecore_sub_013F12F0 (0x13f12f0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::gamecore_sub_013F12F0 (tools/z3b_rewrite.py)
+inline uint64_t gamecore_sub_013F12F0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
+{
+    return z2::gamecore_sub_013F12F0(a0, a1);
+}
+
 // gamecore_sub_013F1330 (0x13f1330): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a1) // z3: the body is z2::gamecore_sub_013F1330 (tools/z3b_rewrite.py)
 inline uint64_t gamecore_sub_013F1330(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
 {
     return z2::gamecore_sub_013F1330(a0, xo);
+}
+
+// gamecore_sub_013F1370 (0x13f1370): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a1 xo[1]=t0 xo[2]=t1 xo[3]=t2 xo[4]=t3) // z3: the body is z2::gamecore_sub_013F1370 (tools/z3b_rewrite.py)
+inline uint64_t gamecore_sub_013F1370(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
+{
+    return z2::gamecore_sub_013F1370(a0, xo);
+}
+
+// gamecore_sub_013F13E0 (0x13f13e0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::gamecore_sub_013F13E0 (tools/z3b_rewrite.py)
+inline uint32_t gamecore_sub_013F13E0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1)
+{
+    return z2::gamecore_sub_013F13E0(a0, a1);
+}
+
+// gamecore_sub_013F1430 (0x13f1430): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a3) // z3: the body is z2::gamecore_sub_013F1430 (tools/z3b_rewrite.py)
+inline uint64_t gamecore_sub_013F1430(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t *xo = nullptr)
+{
+    return z2::gamecore_sub_013F1430(a0, a1, a2, xo);
 }
 
 // get_camera_collision_data_base_filter_radius (0x140f418): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=f13) // z3: the body is z2::get_camera_collision_data_base_filter_radius (tools/z3b_rewrite.py)
@@ -417,6 +515,12 @@ inline float adjustAnglePI(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12
 inline uint64_t kernel_sub_001AD958(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2)
 {
     return z2::kernel_sub_001AD958(a0, a1, a2);
+}
+
+// manager_sub_010DF5D0 (0x10df5d0): typed by tools/typed_lift2.py (round A3; loop frame calls, frame 32 bytes, 0 slot accesses) // z3: the body is z2::manager_sub_010DF5D0 (tools/z3b_rewrite.py)
+inline uint64_t manager_sub_010DF5D0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1)
+{
+    return z2::manager_sub_010DF5D0(a0, a1);
 }
 
 // getPlayerMaxGripRatio (0x13586d0): typed by tools/typed_lift2.py (round A3; frame calls, frame 16 bytes, 0 slot accesses) // z3: the body is z2::getPlayerMaxGripRatio (tools/z3b_rewrite.py)

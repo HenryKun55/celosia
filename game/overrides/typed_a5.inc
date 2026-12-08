@@ -40,6 +40,18 @@ inline a1::RetVF GetBlurRadius(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint3
     return a1::RetVF{r.v0, r.f0};
 }
 
+// glEnable (0x108e358): typed by tools/typed_lift2.py (round A5; leaf, extra outputs xo[0]=a0 xo[1]=a1; VU0 in -, out -, jump tables 1) // z3: the body is z2::glEnable (tools/z3b_rewrite.py)
+inline uint64_t glEnable(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
+{
+    return z2::glEnable(a0, xo);
+}
+
+// glDisable (0x108e448): typed by tools/typed_lift2.py (round A5; leaf, extra outputs xo[0]=a0; VU0 in -, out -, jump tables 1) // z3: the body is z2::glDisable (tools/z3b_rewrite.py)
+inline uint64_t glDisable(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
+{
+    return z2::glDisable(a0, xo);
+}
+
 // ptclmanBuildVtxPacket (0x1099f38): typed by tools/typed_lift2.py (round A5; loop guest frame leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1 xo[6]=t2 xo[7]=t3; VU0 in h24, out h14, jump tables 1) // z3: the body is z2::ptclmanBuildVtxPacket (tools/z3b_rewrite.py)
 inline uint64_t ptclmanBuildVtxPacket(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, uint64_t &io_h14, uint64_t io_h24, uint64_t *xo = nullptr)
 {
@@ -233,6 +245,12 @@ inline float manager_sub_010B5738(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     return z2::manager_sub_010B5738(a0, a1, a2, a3, sp, f12, f13, f20, f21, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vacc, io_h8, xo);
 }
 
+// SetCharacterClassMotionNormalSyncMode (0x10c16e0): typed signature of nb::SetCharacterClassMotionNormalSyncMode (round NB1)
+inline uint64_t SetCharacterClassMotionNormalSyncMode(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h3, uint64_t &io_h4)
+{
+    nb::SetCharacterClassMotionNormalSyncMode((uint32_t)a0, (uint32_t)a1); return 0;
+}
+
 // UnlinkSecureParentInfo (0x10c2be8): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses)
 inline uint32_t UnlinkSecureParentInfo(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
 {
@@ -270,6 +288,13 @@ inline uint32_t LoopExecAfterLightColMan(uint8_t *, [[maybe_unused]] PS2Runtime 
 inline uint64_t manager_sub_010F7900(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2, uint64_t &io_h3, uint64_t *xo = nullptr)
 {
     return z2::manager_sub_010F7900(a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_h2, io_h3, xo);
+}
+
+// UpdateGlobalLightAmbient (0x10f8e40): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out vf5 vf6 h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::UpdateGlobalLightAmbient (tools/z3b_rewrite.py)
+inline a1::RetVF UpdateGlobalLightAmbient(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2)
+{
+    const z2::RetVF r = z2::UpdateGlobalLightAmbient(a0, a1, io_vf5, io_vf6, io_h2);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // DeleteCollisionFinder (0x112a2f0): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=a2; VU0 in -, out -, frame 16 bytes, 0 slot accesses)
@@ -470,6 +495,12 @@ inline a1::RetVF calcMoveQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
 {
     const z2::RetVF r = z2::calcMoveQuaternion(a0, a1, a2, sp, f0, f12, f20, f21, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat, io_h2, io_h3, io_h8, io_h10, xo);
     return a1::RetVF{r.v0, r.f0};
+}
+
+// getValueInterp (0x1447178): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=f12 xo[1]=f13 xo[2]=f20 xo[3]=f21; VU0 in -, out -, relocated calls 1, frame 32 bytes, 4 slot accesses) // z3: the body is z2::getValueInterp (tools/z3b_rewrite.py)
+inline float getValueInterp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f0, float f12, float f13, float f14, float f15, float f20, float f21, uint64_t *xo = nullptr)
+{
+    return z2::getValueInterp(f0, f12, f13, f14, f15, f20, f21, xo);
 }
 
 // gamecore_sub_01462340 (0x1462340): typed by tools/typed_lift2.py (round A5; loop guest frame calls, extra outputs xo[0]=f13; VU0 in vf0 vf7 vf8 vacc vstat h3 h4 h6 h8, out vf5 vf6 vf7 vf8 vacc vq vstat h2, relocated calls 1) // z3: the body is z2::gamecore_sub_01462340 (tools/z3b_rewrite.py)

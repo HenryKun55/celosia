@@ -78,6 +78,12 @@ inline a1::RetVF iosGetTableSin(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint
     return a1::RetVF{r.v0, r.f0};
 }
 
+// iosGetScaleInverseVector (0x1be980): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetScaleInverseVector (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline float iosGetScaleInverseVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
+{
+    return z2::iosGetScaleInverseVector(z2::S1828{a0}, z2::S1829{a1});
+}
+
 // iosGetPacketPtrPath1 (0x1bfba8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::iosGetPacketPtrPath1 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t iosGetPacketPtrPath1(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -312,16 +318,16 @@ inline uint32_t getFogColorB(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getFogColorB();
 }
 
+// glZOffset (0x108f3b0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::glZOffset (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t glZOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12)
+{
+    return z2::glZOffset(f12);
+}
+
 // getSpecularity (0x1092470): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSpecularity (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getSpecularity(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::getSpecularity();
-}
-
-// modelGetWorkSize (0x1099658): typed by tools/typed_lift.py (round A1) // z2: the body is z2::modelGetWorkSize (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t modelGetWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::modelGetWorkSize(z2::S3195{a0});
 }
 
 // ptclmanGet (0x109a3d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ptclmanGet (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -348,11 +354,23 @@ inline uint32_t getIsInWater(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getIsInWater();
 }
 
+// spriteSetPosition (0x10a52d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetPosition (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline void spriteSetPosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
+{
+    z2::spriteSetPosition(z2::S3257{a0}, f12, f13);
+}
+
 // spriteSetTextureCoordinateUV (0x10a53b8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetTextureCoordinateUV (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF spriteSetTextureCoordinateUV(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15)
 {
     const z2::RetVF r = z2::spriteSetTextureCoordinateUV(a0, f12, f13, f14, f15);
     return a1::RetVF{r.v0, r.f0};
+}
+
+// spriteSetColor (0x10a5410): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetColor (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline void spriteSetColor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0)
+{
+    z2::spriteSetColor(z2::S3257{a0}, a1, a2, a3, t0);
 }
 
 // spriteSetScale (0x10a5428): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetScale (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -365,6 +383,18 @@ inline void spriteSetScale(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t 
 inline void spriteSetRotation(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
 {
     z2::spriteSetRotation(z2::S3257{a0}, f12);
+}
+
+// spriteSetFade (0x10a54d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetFade (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline void spriteSetFade(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
+{
+    z2::spriteSetFade(z2::S3257{a0}, f12);
+}
+
+// spriteSetPriority (0x10a54d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetPriority (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline void spriteSetPriority(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
+{
+    z2::spriteSetPriority(z2::S3257{a0}, a1);
 }
 
 // IsFullFixFormat (0x10b74c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsFullFixFormat (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -409,6 +439,66 @@ inline uint32_t ForceAcceptMotionControlChange(uint8_t *, [[maybe_unused]] PS2Ru
     return z2::ForceAcceptMotionControlChange(z2::S3990{a0}, a1);
 }
 
+// RequestCharacterClassSlip (0x10d2a88): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassSlip (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassSlip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::RequestCharacterClassSlip(z2::S3946{a0});
+}
+
+// RequestCharacterClassNoClimbableSlip (0x10d2aa0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassNoClimbableSlip (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassNoClimbableSlip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::RequestCharacterClassNoClimbableSlip(z2::S3946{a0});
+}
+
+// RequestCharacterClassAdditionMotionChange (0x10d2ae0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassAdditionMotionChange (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassAdditionMotionChange(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
+{
+    return z2::RequestCharacterClassAdditionMotionChange(z2::S3946{a0}, a1);
+}
+
+// RequestCharacterClassMotionDirectionByGPTop (0x10d2b60): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionDirectionByGPTop (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassMotionDirectionByGPTop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::RequestCharacterClassMotionDirectionByGPTop(z2::S3946{a0});
+}
+
+// RequestCharacterClassMotionDirectionByGPTail (0x10d2b70): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionDirectionByGPTail (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassMotionDirectionByGPTail(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::RequestCharacterClassMotionDirectionByGPTail(z2::S3946{a0});
+}
+
+// RequestCharacterClassMotionTurnLevel (0x10d2b90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionTurnLevel (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassMotionTurnLevel(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12)
+{
+    return z2::RequestCharacterClassMotionTurnLevel(z2::S3946{a0}, f12);
+}
+
+// RequestCharacterClassMotionPlaySpeedUp (0x10d2bb0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionPlaySpeedUp (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassMotionPlaySpeedUp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::RequestCharacterClassMotionPlaySpeedUp(z2::S3946{a0});
+}
+
+// RequestCharacterClassMotionPlaySpeedDown (0x10d2bc0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionPlaySpeedDown (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassMotionPlaySpeedDown(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::RequestCharacterClassMotionPlaySpeedDown(z2::S3946{a0});
+}
+
+// RequestCharacterClassMotionPlaySpeedDown2 (0x10d2bd0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassMotionPlaySpeedDown2 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassMotionPlaySpeedDown2(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::RequestCharacterClassMotionPlaySpeedDown2(z2::S3946{a0});
+}
+
+// RequestCharacterClassWindForceMove (0x10d2be0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::RequestCharacterClassWindForceMove (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t RequestCharacterClassWindForceMove(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::RequestCharacterClassWindForceMove(z2::S3946{a0});
+}
+
 // charrootdyn_getUpperEdgeEffectiveHeight (0x10dc3f0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::charrootdyn_getUpperEdgeEffectiveHeight (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void charrootdyn_getUpperEdgeEffectiveHeight(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -437,6 +527,12 @@ inline uint64_t charrootdyn_isParentToEdge(uint8_t *, [[maybe_unused]] PS2Runtim
 inline void SetFogColAvailableFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::SetFogColAvailableFlag(z2::S4328{a0}, a1);
+}
+
+// IsEnvelopeFogType (0x10ed528): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsEnvelopeFogType (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t IsEnvelopeFogType(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::IsEnvelopeFogType(z2::S4330{a0});
 }
 
 // SetCameraResetSw (0x10f5810): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetCameraResetSw (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -497,6 +593,12 @@ inline uint32_t GetLayoutDispObjGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt
 inline uint32_t AddObjectManagerSheetWorkSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::AddObjectManagerSheetWorkSize(a0);
+}
+
+// GetAmbientLightObjGroup (0x1101718): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetAmbientLightObjGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t GetAmbientLightObjGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::GetAmbientLightObjGroup();
 }
 
 // IsNonISysObjTypeRes (0x110b818): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsNonISysObjTypeRes (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -695,6 +797,12 @@ inline void set_view_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t 
 inline uint64_t get_WV_matrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
 {
     return z2::get_WV_matrix(a0);
+}
+
+// ResetDamageClass (0x1166de8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ResetDamageClass (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint32_t ResetDamageClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::ResetDamageClass(z2::S6362{a0});
 }
 
 // SetDamageClassDamageTableType (0x1166eb8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetDamageClassDamageTableType (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

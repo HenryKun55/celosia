@@ -276,6 +276,12 @@ inline uint32_t getLWSDebugMode2(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getLWSDebugMode2();
 }
 
+// resetMicroCodeManager (0x1114c30): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out -) // z3: the body is z2::resetMicroCodeManager (tools/z3b_rewrite.py)
+inline uint32_t resetMicroCodeManager(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
+{
+    return z2::resetMicroCodeManager();
+}
+
 // iasmCalcCollisionMultiDepSurfBoundarySub (0x1129108): typed by tools/typed_lift2.py (round A6; leaf; VU0 in vf0 vf7 h8, out vf4 vf5 vf6 vf7 vf8) // z3: the body is z2::iasmCalcCollisionMultiDepSurfBoundarySub (tools/z3b_rewrite.py)
 inline void iasmCalcCollisionMultiDepSurfBoundarySub(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, uint64_t io_h8)
 {
@@ -719,6 +725,13 @@ inline void bgmEndGameOver(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 inline uint32_t getBloodEffectEnableFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::getBloodEffectEnableFlag();
+}
+
+// gamecore_sub_01394F18 (0x1394f18): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=f12 xo[1]=a0 xo[2]=a2; VU0 in -, out -) // z3: the body is z2::gamecore_sub_01394F18 (tools/z3b_rewrite.py)
+inline a1::RetVF gamecore_sub_01394F18(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
+{
+    const z2::RetVF r = z2::gamecore_sub_01394F18(xo);
+    return a1::RetVF{r.v0, r.f0};
 }
 
 // gamecore_sub_01398678 (0x1398678): typed by tools/typed_lift2.py (round A6; loop guest frame leaf; VU0 in vf0 vf7 vf8 vf10 vacc vstat h8, out vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc vq vstat h2) // z3: the body is z2::gamecore_sub_01398678 (tools/z3b_rewrite.py)
@@ -1226,6 +1239,18 @@ inline uint64_t glNormal4fv(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t
     return z2::glNormal4fv(a0, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat);
 }
 
+// glSetLightVector (0x108f458): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glSetLightVector (tools/z3b_rewrite.py)
+inline void glSetLightVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+{
+    z2::glSetLightVector(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
+}
+
+// glSetLightColor (0x108f478): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glSetLightColor (tools/z3b_rewrite.py)
+inline void glSetLightColor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
+{
+    z2::glSetLightColor(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
+}
+
 // debugLineObjectCreateAttributre (0x1095998): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h2, out h5, relocated calls 1) // z3: the body is z2::debugLineObjectCreateAttributre (tools/z3b_rewrite.py)
 inline a1::RetVF debugLineObjectCreateAttributre(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, uint64_t io_h2, uint64_t &io_h5)
 {
@@ -1233,10 +1258,22 @@ inline a1::RetVF debugLineObjectCreateAttributre(uint8_t *, [[maybe_unused]] PS2
     return a1::RetVF{r.v0, r.f0};
 }
 
+// SetCharacterClassMotionAddSyncMode (0x10bc1d0): typed signature of nb::SetCharacterClassMotionAddSyncMode (round NB1)
+inline uint64_t SetCharacterClassMotionAddSyncMode(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4)
+{
+    nb::SetCharacterClassMotionAddSyncMode((uint32_t)a0, (uint32_t)a1); return 0;
+}
+
 // GetCharacterClassMotionInterpNodePosition (0x10c23d8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf18 vacc h2 h4, frame 32 bytes, 0 slot accesses) // z3: the body is z2::GetCharacterClassMotionInterpNodePosition (tools/z3b_rewrite.py)
 inline uint64_t GetCharacterClassMotionInterpNodePosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf18, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h4)
 {
     return z2::GetCharacterClassMotionInterpNodePosition(a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf18, io_vacc, io_h2, io_h4);
+}
+
+// ChangeCharacterObjControlledTarget (0x10cbbe0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1; VU0 in h5, out h2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::ChangeCharacterObjControlledTarget (tools/z3b_rewrite.py)
+inline uint64_t ChangeCharacterObjControlledTarget(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
+{
+    return z2::ChangeCharacterObjControlledTarget(v0, a0, a1, a2, a3, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5, xo);
 }
 
 // GetPleneFittingPointWithNormal (0x10e3f60): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 64 bytes, 4 slot accesses) // z3: the body is z2::GetPleneFittingPointWithNormal (tools/z3b_rewrite.py)
@@ -1408,6 +1445,12 @@ inline a1::RetVF demo_PlayerDeathEffectStart(uint8_t *, [[maybe_unused]] PS2Runt
 inline uint32_t demo_PlayerDeathEffectEnd(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::demo_PlayerDeathEffectEnd();
+}
+
+// nico_horseClothOverSurfDetectFunc (0x13970a0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::nico_horseClothOverSurfDetectFunc (tools/z3b_rewrite.py)
+inline uint64_t nico_horseClothOverSurfDetectFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5)
+{
+    return z2::nico_horseClothOverSurfDetectFunc(v0, w64_a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h5);
 }
 
 // SCRMinotourCResetWeaponCameraFlag (0x13a5c68): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRMinotourCResetWeaponCameraFlag (tools/z3b_rewrite.py)

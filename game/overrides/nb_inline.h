@@ -510,19 +510,6 @@ inline float iosFloatModulo(float x1, float x2)
     return x3 - x4 * (float)toint(fdiv(x3, x4));
 }
 
-// iosMakeLightColorMatrix (0x1b9598)
-inline gptr<S1499> iosMakeLightColorMatrix(gptr<S1495> p1, gptr<S1496> p2, gptr<S1497> p3, gptr<S1498> p4, gptr<S1499> p5)
-{
-    q128 q1 = p3->q_0000;
-    q128 q2 = p4->q_0000;
-    q128 q3 = p5->q_0000;
-    p1->q_0000 = p2->q_0000;
-    p1->q_0010 = q1;
-    p1->q_0020 = q2;
-    p1->q_0030 = q3;
-    return p5;
-}
-
 // iosMvecZero (0x1b9d78)
 inline int32_t iosMvecZero(gptr<S1537> p1, uint64_t w1)
 {
@@ -615,17 +602,6 @@ inline void iosDumpFVector() {}
 
 // iosDumpIVector (0x1be8e8)
 inline void iosDumpIVector() {}
-
-// iosGetScaleInverseVector (0x1be980)
-inline float iosGetScaleInverseVector(gptr<S1828> p1, gptr<S1829> p2)
-{
-    p1->f32_0000 = fdiv(1.0f, fin(p2->f32_0000));
-    p1->f32_0004 = fdiv(1.0f, fin(p2->f32_0004));
-    p1->f32_0008 = fdiv(1.0f, fin(p2->f32_0008));
-    const float x1 = p2->f32_000c;
-    p1->f32_000c = fdiv(1.0f, fin(x1));
-    return x1;
-}
 
 // iosGetRootDC (0x1bf2d8)
 inline int32_t iosGetRootDC()
@@ -1718,13 +1694,6 @@ inline int32_t glPopMatrix()
     return 18962144;
 }
 
-// glZOffset (0x108f3b0)
-inline int32_t glZOffset(float x1)
-{
-    g::f32_0118a584 = x1;
-    return 18415616;
-}
-
 // glSetReg (0x108f3c0)
 inline int32_t glSetReg(uint64_t w1, uint64_t w2)
 {
@@ -2072,13 +2041,6 @@ inline int32_t CopyAmbFromAmbdef()
 // manager_sub_010965C8 (0x10965c8)
 inline void manager_sub_010965C8() {}
 
-// modelResetSurface (0x10993c8)
-inline int32_t modelResetSurface(int32_t n1)
-{
-    at<int32_t>((n1 << 2) + g::i32_0118bfc8) = 0;
-    return 18415616;
-}
-
 // modelNameByObj (0x1099420)
 inline int32_t modelNameByObj(gptr<S3186> p1)
 {
@@ -2157,15 +2119,6 @@ inline void SetDisplayModelNearClippingSwitch(int32_t n1)
 inline int32_t ModelDispGetWorkSize()
 {
     return 707;
-}
-
-// meshFlip (0x109abc8)
-inline int32_t meshFlip(gptr<S1447> p1)
-{
-    const uint32_t p2 = p1->u8_0008 != 35 ? (uint32_t)0 : (uint32_t)p1 + 32;
-    const int32_t n1 = (int32_t)(at<int32_t>(p2 + 16) == 0);
-    at<int32_t>(p2 + 16) = n1;
-    return n1;
 }
 
 // meshGetWorkSize (0x109acc8)
@@ -2354,13 +2307,6 @@ inline int32_t getSolarFlareZoomOfsV()
     return g::a_0118b75c;
 }
 
-// spriteSetPosition (0x10a52d0)
-inline void spriteSetPosition(gptr<S3257> p1, float x1, float x2)
-{
-    p1->f32_0034 = x2;
-    p1->f32_0030 = x1;
-}
-
 // spriteSetTextureCoordinateST (0x10a52e0)
 inline void spriteSetTextureCoordinateST(gptr<S3296> p1, float x1, float x2, float x3, float x4)
 {
@@ -2370,42 +2316,6 @@ inline void spriteSetTextureCoordinateST(gptr<S3296> p1, float x1, float x2, flo
     p1->u64_0048 = w1 | 0x1000000000000ull;
     p1->f32_002c = fin(x2) + fin(x4);
     p1->f32_0028 = fin(x1) + fin(x3);
-}
-
-// spriteSetColor (0x10a5410)
-inline void spriteSetColor(gptr<S3257> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4)
-{
-    p1->i8_0007 = n4;
-    p1->i8_0004 = n1;
-    p1->i8_0005 = n2;
-    p1->i8_0006 = n3;
-}
-
-// spriteSetScale (0x10a5428)
-inline void spriteSetScale(gptr<S3257> p1, float x1, float x2)
-{
-    p1->f32_0044 = x2;
-    p1->f32_0040 = x1;
-}
-
-// spriteSetBlendMode (0x10a5440)
-inline uint64_t spriteSetBlendMode(gptr<S3299> p1, uint64_t w1, int32_t n1, int32_t n2)
-{
-    const uint64_t w2 = ((p1->u64_0048 & 0xfffff0ffffffffffull | (w1 & 0xfull) << 40) & 0xffffcfffffffffffull | ((uint64_t)(uint32_t)n1 & 3ull) << 44) & 0xffff3fffffffffffull | ((uint64_t)(uint32_t)n2 & 3ull) << 46;
-    p1->u64_0048 = w2;
-    return w2;
-}
-
-// spriteSetFade (0x10a54d0)
-inline void spriteSetFade(gptr<S3257> p1, float x1)
-{
-    p1->f32_0008 = x1;
-}
-
-// spriteSetPriority (0x10a54d8)
-inline void spriteSetPriority(gptr<S3257> p1, int32_t n1)
-{
-    p1->i8_004c = n1;
 }
 
 // getSpriteDispFlag (0x10a54e0)
@@ -2841,111 +2751,11 @@ inline void YattsukeSetPlayerR1ON(int32_t n1)
     g::i32_0118c9f0 = n1;
 }
 
-// RequestCharacterClassSlip (0x10d2a88)
-inline int32_t RequestCharacterClassSlip(gptr<S3946> p1)
-{
-    if (p1->i8_0c96 != 0)
-        return 1;
-    p1->i8_0c96 = 1;
-    return 1;
-}
-
-// RequestCharacterClassNoClimbableSlip (0x10d2aa0)
-inline int32_t RequestCharacterClassNoClimbableSlip(gptr<S3946> p1)
-{
-    p1->i8_0c96 = 2;
-    return 2;
-}
-
-// RequestCharacterClassAdditionMotionChange (0x10d2ae0)
-inline int32_t RequestCharacterClassAdditionMotionChange(gptr<S3946> p1, int32_t n1)
-{
-    const int32_t n2 = p1->i8_0c94;
-    const bool b1 = n2 < p1->i32_03fc;
-    if (!b1)
-        return (int32_t)(b1);
-    const uint32_t p2 = (n2 << 2) + p1->i32_0308;
-    at<int32_t>(p2) = n1;
-    p1->i8_0c94 = p1->u8_0c94 + 1;
-    return p2;
-}
-
-// RequestCharacterClassMotionChangeWithParam (0x10d2b18)
-inline int32_t RequestCharacterClassMotionChangeWithParam(gptr<S3946> p1, int32_t n1, int32_t n2, float x1)
-{
-    p1->i32_0c44 = n1;
-    p1->i32_0c48 = n2;
-    const int32_t n3 = p1->u8_0c40;
-    if (p1->i8_0c40 <= 0)
-        p1->i8_0c40 = n3 + 1;
-    p1->f32_0c50 = x1;
-    p1->i8_0c4c = 1;
-    return 1;
-}
-
-// RequestCharacterClassMotionDirectionByGPTop (0x10d2b60)
-inline int32_t RequestCharacterClassMotionDirectionByGPTop(gptr<S3946> p1)
-{
-    p1->i32_0c54 = 3;
-    return 3;
-}
-
-// RequestCharacterClassMotionDirectionByGPTail (0x10d2b70)
-inline int32_t RequestCharacterClassMotionDirectionByGPTail(gptr<S3946> p1)
-{
-    p1->i32_0c54 = 4;
-    return 4;
-}
-
 // RequestCharacterClassMotionDirectionByGPAirBalanceDir (0x10d2b80)
 inline int32_t RequestCharacterClassMotionDirectionByGPAirBalanceDir(gptr<S4032> p1)
 {
     p1->i32_0c54 = 5;
     return 5;
-}
-
-// RequestCharacterClassMotionTurnLevel (0x10d2b90)
-inline int32_t RequestCharacterClassMotionTurnLevel(gptr<S3946> p1, float x1)
-{
-    p1->f32_0c60 = x1;
-    p1->i32_0c54 = 2;
-    return 2;
-}
-
-// RequestCharacterClassRootOffset (0x10d2ba0)
-inline uint64_t RequestCharacterClassRootOffset(gptr<S3946> p1, gptr<S4033> p2)
-{
-    q128 q1 = p2->q_0000;
-    p1->q_0c80 = q1;
-    return q1.lo;
-}
-
-// RequestCharacterClassMotionPlaySpeedUp (0x10d2bb0)
-inline int32_t RequestCharacterClassMotionPlaySpeedUp(gptr<S3946> p1)
-{
-    p1->i32_0c90 = 1;
-    return 1;
-}
-
-// RequestCharacterClassMotionPlaySpeedDown (0x10d2bc0)
-inline int32_t RequestCharacterClassMotionPlaySpeedDown(gptr<S3946> p1)
-{
-    p1->i32_0c90 = -1;
-    return -1;
-}
-
-// RequestCharacterClassMotionPlaySpeedDown2 (0x10d2bd0)
-inline int32_t RequestCharacterClassMotionPlaySpeedDown2(gptr<S3946> p1)
-{
-    p1->i32_0c90 = -2;
-    return -2;
-}
-
-// RequestCharacterClassWindForceMove (0x10d2be0)
-inline int32_t RequestCharacterClassWindForceMove(gptr<S3946> p1)
-{
-    p1->i8_0c95 = 1;
-    return 1;
 }
 
 // CancelCharacterClassMotionChange (0x10d2cd8)
@@ -3127,12 +2937,6 @@ inline void SetFogColAvailableFlag(gptr<S4328> p1, int32_t n1)
     p1->i32_0080 = n1;
 }
 
-// IsEnvelopeFogType (0x10ed528)
-inline int32_t IsEnvelopeFogType(gptr<S4330> p1)
-{
-    return (int32_t)((p1->i32_0040 & 0x800u) != 0);
-}
-
 // GetFogColMan (0x10ed538)
 inline int32_t GetFogColMan()
 {
@@ -3273,12 +3077,6 @@ inline void ForceGameLightFlagEnvelope(gptr<S4557> p1)
     p1->i32_002c = (p1->i32_002c | 0x20000u) & 0xfffeffffu;
 }
 
-// IsEnvelopeGameLightType (0x10f7678)
-inline int32_t IsEnvelopeGameLightType(gptr<S4558> p1)
-{
-    return (int32_t)((p1->i32_002c & 0x20000u) != 0);
-}
-
 // GameLightCalcOutSideParam (0x10f7830)
 inline float GameLightCalcOutSideParam(gptr<S4568> p1)
 {
@@ -3353,12 +3151,6 @@ inline int32_t GetNextWorkLightClass(gptr<S4596> p1)
 inline int32_t GetLightClass(gptr<S1105> p1)
 {
     return p1->u8_0008 != 19 ? (uint32_t)0 : (uint32_t)p1 + 32;
-}
-
-// GetAmbientLightClass (0x10f9508)
-inline int32_t GetAmbientLightClass(gptr<S4612> p1)
-{
-    return p1->u8_0008 != 20 ? (uint32_t)0 : (uint32_t)p1 + 28;
 }
 
 // manager_sub_010F9528 (0x10f9528)
@@ -3439,12 +3231,6 @@ inline int32_t AddObjectManagerSeamlessWorkSize(int32_t n1)
 inline int32_t getObjInitMessageDebugSw()
 {
     return g::a_0118cb24;
-}
-
-// GetAmbientLightObjGroup (0x1101718)
-inline int32_t GetAmbientLightObjGroup()
-{
-    return g::i32_0118cb20 + 20;
 }
 
 // GetModelObjGroup (0x1101728)
@@ -4716,19 +4502,6 @@ inline int32_t get_scissor_WVC_matrix(int32_t n1)
     return n1 + 576;
 }
 
-// ResetDamageClass (0x1166de8)
-inline int32_t ResetDamageClass(gptr<S6362> p1)
-{
-    p1->i32_0068 = 0;
-    p1->i32_0060 = -1;
-    p1->i32_0054 = -1;
-    p1->i32_0058 = 0;
-    p1->i32_0000 = 0;
-    p1->i32_005c = 0;
-    p1->i32_0064 = 0;
-    return -1;
-}
-
 // SetDamageClassJudgeExternalFunc (0x1166e40)
 inline int32_t SetDamageClassJudgeExternalFunc(gptr<S6365> p1, int32_t n1)
 {
@@ -5618,12 +5391,6 @@ inline int32_t _gameFlagCls(int32_t n1)
     return n2;
 }
 
-// _gameFlagChk (0x134f030)
-inline int32_t _gameFlagChk(int32_t n1)
-{
-    return at<uint8_t>(((n1 < 0 ? n1 + 7 : n1) >> 3) + 18741200) >> (n1 & 7 & 0x1fu) & 1;
-}
-
 // _gameFlagXor (0x134f060)
 inline int32_t _gameFlagXor(int32_t n1)
 {
@@ -5718,12 +5485,6 @@ inline int32_t getGameClearCntAdrs()
 inline void setGmaeClearCnt(int32_t n1)
 {
     g::i32_011e0074 = n1;
-}
-
-// getGameHardMode (0x134f2a8)
-inline int32_t getGameHardMode()
-{
-    return (int32_t)(g::i32_011e007c != 0);
 }
 
 // getGameHardModeAdrs (0x134f2b8)
@@ -5931,12 +5692,6 @@ inline void gStatSetGObjAdrs(gptr<S7097> p1, int32_t n1)
     p1->i32_000c = n1;
 }
 
-// gStatGetGObjAdrs (0x13536d8)
-inline int32_t gStatGetGObjAdrs(gptr<S7104> p1)
-{
-    return p1->i32_000c;
-}
-
 // gStatGetPlayerAccessoriesDamgeRaitoToPlayer (0x1353730)
 inline float gStatGetPlayerAccessoriesDamgeRaitoToPlayer()
 {
@@ -6109,12 +5864,6 @@ inline int32_t getPlayerO2(float &r_f0)
 inline void initPowerWork()
 {
     g::i32_011e3ee8 = 0;
-}
-
-// getAttackPowerRatio (0x1358798)
-inline float getAttackPowerRatio()
-{
-    return fin(g::f32_011e3ee8) * 0.01f;
 }
 
 // setFullPower (0x1358840)
@@ -8168,14 +7917,6 @@ inline int32_t getPathColiGroupByType(int32_t n1)
         return g::i32_011fbcc4;
     }
     return g::i32_011fbcc0;
-}
-
-// getPassageWork (0x1431ce0)
-inline int32_t getPassageWork(gptr<S1105> p1, int32_t n1)
-{
-    if (n1 >= 20 || !((uint32_t)n1 < (uint32_t)p1->p_0380))
-        return 0;
-    return (uint32_t)p1 + (n1 << 5) + 256;
 }
 
 // getPassageNum (0x1431d18)

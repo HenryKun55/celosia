@@ -677,6 +677,12 @@ void fsEffectManagerSetDemoParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *
     { const uint32_t a2_4 = Ps2GprU32(ctx, 4); uint64_t a3_xo[4] = {Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7)}; const uint32_t a2_r = typed::fsEffectManagerSetDemoParam(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 4, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); Ps2SetGpr64(ctx, 7, a3_xo[3]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
+// glZOffset (0x108f3b0-0x108f3c0)
+void glZOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const float a1_f12 = ctx->f[12]; const uint32_t a1_r = typed::glZOffset(rdram, runtime, a1_f12); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
+}
+
 // manager_sub_01097F88 (0x1097f88-0x1098450)
 void manager_sub_01097F88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
