@@ -149,6 +149,33 @@ So the differences are moving objects (the old answers from the game's caches, w
 from where the object is now, both directions about equally) and ties between faces crossed at the same point. Nothing in
 the static world differed. **Not exact on purpose**, recorded here; no picture showed a difference (section 4).
 
+### 3.2 Time
+
+Profiled again with c5 (`SOTC_SUBSYS_PROF=2`, two routes side by side, Vita3K): the segment test is **0.84 ms a frame over 11.8
+calls (ride7, 2.3% of the wall) and 0.83 ms over 14.6 calls (lake6, 2.6%)**, against 2.35 / 2.37 ms (4.4% / 4.6% of the wall)
+in c1. The two profiles ran at different host loads (wall 36 / 32 ms against 54 / 51 ms a frame), so only the shares and the
+ratio to an untouched bracket compare: against the display walk's self (DispDispObjGroupModel) the test went from 0.44 to
+0.23 (ride7) and from 0.61 to 0.35 (lake6): **about half its time, ~55-70 us a call in Vita3K**. What is left in it: the
+object loop (~18 objects a test), ~11 leaves and ~17 triangles made or looked up per test, and the skinned triangles made
+once a frame. The solo frame comparison is in section 3.3. A console estimate (not measured): P3's console run had this
+function at ~1 ms a frame inclusive; half of it would be ~0.5 ms of the 47.
+
+### 3.3 Solo frame comparison (base = install-ld4's VPK, new = c5a)
+
+lake6, 270 s each, alone on the emulator slots (`pairs.sh`: base then new, three times), no profiler; `[frame]` 60-frame lines
+from frame 1 800 (133-141 lines each), Vita3K 240 MHz:
+
+| pair | base game / period ms | new game / period ms | new - base (game) |
+|---|---|---|---:|
+| 1 | 25.95 / 28.86 (host load max 17.9) | 25.40 / 27.73 (16.5) | -0.55 |
+| 2 | 25.58 / 28.29 (6.3) | 25.20 / 27.21 (8.4) | -0.38 |
+| 3 | 25.13 / 27.71 (9.5) | 25.40 / 27.84 (3.8) | +0.27 |
+| mean | 25.55 / 28.29 | 25.33 / 27.59 | **-0.22 (-0.9%)** |
+
+**Within noise**: the pairs spread over 0.8 ms and one pair goes the other way. Expected from 3.2: the test was ~4.6% of
+lake6's game time, half of it gone is ~0.6 ms of 25.5 here; the solo pairs neither show nor contradict that. Only the
+console's `[sub]` lines (the env-medir test of install-ct1) can say what it is there.
+
 ## 4. Validation
 
 Gates of every build (c0 .. c5): 0 errors, 0 sp-based NEON accesses (of 2 788-2 793 with a hint), `sotc_vita_elf_room`
@@ -166,6 +193,48 @@ Gates of every build (c0 .. c5): 0 errors, 0 sp-based NEON accesses (of 2 788-2 
 Pictures compared with ld4's sheets (`.claude/worktrees/ld4/build/agent-scratch/ld4/sheets`): the same scenes, the camera at
 the same kind of distance, nothing through walls or the ground.
 
-## 5. Package
+## 5. grand_total (tools/grand_total.py)
 
-(filled below)
+| tree | GRAND TOTAL |
+|---|---:|
+| ld4 (3d1787ac, the base) | 1 706 647 |
+| 89d3291b (the profiler rewritten) | 1 706 387 (-260: diagnostic code, bookkeeping rather than conversion) |
+| d9dbcd82 (the segment test on the host, the old one deleted) | 1 706 281 (-106 more) |
+
+Small: the old segment test's guest frame was written through decomp_collision's `G` helpers (g.put / g.u32), which the
+marker tool does not count, so its 478 deleted lines show as ~100 markers. The honest measure of this round's conversion is
+the function table: ClipCollisionDirectCallBack's slot now runs host code on CW1's host data (triangles, blocks, instances;
+the hit record and the judges' words are the only guest memory it writes), where it ran a guest-frame transcription. What
+is still PS2-shaped in it, said plainly: it reads the objects, classes, the isys group links and the models' records where the
+game keeps them (CW1's masked-pointer views, as CW1's own queries do), and an unknown judge is a guest call.
+
+## 6. Package
+
+`build/agent-scratch/console/install-ct1/` from c5 (commit d9dbcd82), `package.sh` of the kit:
+
+| file | md5 |
+|---|---|
+| celosia-ct1.vpk | 9e14c6bb86f2b443dec5da1b24d52bd3 |
+| eboot.bin | 02b477eed732a4431d8d32c0ce7b53f5 |
+| ct1.elf | dab83a32445808363493be7774e3c8e5 |
+| env.txt (install-ld4's) | af1bf0beb6d60b5211fac345a0a07cd8 |
+| env-medir.txt (install-ld4's + `SOTC_SUBSYS_PROF=1`) | 71d8744cfe7e0fd30b3c7c5485d68ffb |
+| README.txt (pt-BR) | c7f6fe7529f198365c953538be441c5b |
+
+Every sce_sys picture, param.sfo, template.xml and splash/bg.png / logo.png byte-equal to install-ld4's VPK (checked file by
+file); eboot.bin and the four modules are this build's. Not sent to the Vita. The console test that matters is README's
+TESTE 3 (env-medir): its `[sub]` lines are the console's own breakdown of the 47 ms, which Vita3K cannot give (its memory
+and call costs differ), and `tools/sub_report.py err.txt --min-wall 30` reads them.
+
+## 7. Next
+
+- Read the console's `[sub]` lines first; the next conversion follows them, not Vita3K's order.
+- In Vita3K's order: the display walk's own loop (DispDispObjGroupModel, 3.9-5.4 ms self) and character geometry / motion
+  (ExecCharaGeometry + GetMotionMatrix, ~4-5 ms) are the largest pieces; both are natives on objects kept in guest RAM, so
+  their conversion is a data-ownership job (who writes the layout object / the character class) like CW1's census.
+- The segment test's other two entries (ObjAry 0x112e180, DoubleSide 0x1130490) onto `cw1::segment`; its remaining cost
+  (the object loop and the per-test triangle lookups) can go down with a per-frame list of the group's near objects.
+
+Kit: `build/agent-scratch/ct1` (build.sh / b.sh / gates.sh / v3k.sh / run.sh / one.sh / bl2.sh / chain5.sh / pairs.sh /
+pack.sh / package.sh, gms.py, sheets/, decomp_collision.c4c.cpp = the c4c check source). Vita3K trees
+`../vita3k-celosia-ct1`, `-ct1b`, `-ct1c`, `-ct1d` (to delete).
