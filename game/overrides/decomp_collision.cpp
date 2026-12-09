@@ -60,7 +60,6 @@
 #include "a9sweep.h"
 #include "cw1_coll.h" // round CW1: told of every flush
 #include "coll_types.h" // round CT1: the hit record
-#include "sotc_prof.h" // round CT1: the segment query's parts as brackets (SOTC_SUBSYS_PROF)
 #include "s6_coll.h" // round S6: the water probes over a host index
 
 namespace decomp_collision
@@ -3248,13 +3247,6 @@ namespace decomp_collision
         s.fn = fn;
         (void)ra;
     }
-    // transform(g, m, v) through the kept rows (obj101 on).
-    inline __attribute__((always_inline)) __m128 transform40(const G g, Kept40 &k, bool on, uint32_t m, __m128 v)
-    {
-        if (!on)
-            return transform(g, m, v);
-        return transformKept(g, k, m, v);
-    }
 
     bool coll115Side(const G g, const Seg &s, uint32_t a1, uint32_t a2, uint32_t t0, uint32_t sp, int first, uint64_t &out)
     {
@@ -3264,7 +3256,7 @@ namespace decomp_collision
     }
 
     // ---- Round 125 (SOTC_OBJ125): ClipCollisionDirectCallBack's object / part loop in host locals ----
-    // The original's loop (directCallBackBody below, guest-exact) keeps its state in its guest frame: the
+    // The original's loop (the old directCallBackBody, deleted in round CT1) keeps its state in its guest frame: the
     // segment, the filters, the current object, its class, DB and part, the three per-part matrix pointers,
     // the ends, the hit flags, about thirty words written and read again per object and per part, and
     // every compare and product the PS2's way (FPU_* / clamps). Here the same loop with that state in host
@@ -3385,7 +3377,6 @@ namespace decomp_collision
         const uint32_t objFilter = Array ? GPR_U32(ctx, 9) : GPR_U32(ctx, 8), partFilter = Array ? GPR_U32(ctx, 10) : GPR_U32(ctx, 9),
                        surfFilter = Array ? GPR_U32(ctx, 11) : GPR_U32(ctx, 10), idFilt = Array ? g.u32(spIn) : GPR_U32(ctx, 11);
         const uint32_t user = Array ? g.u32(spIn + 8u) : g.u32(spIn);
-        SOTC_PROF_NAMED(segAll, "segment:query");
         call(g, 0x01133548u, Array ? 0x0112E1ECu : 0x0112D5FCu, sp, {sp + 0x40u, sp, start, end}); // GetArbitraryDirectionInverseMatrix
         const float length = ctx->f[0];
         auto finish = [&](uint64_t v0)
@@ -3406,10 +3397,8 @@ namespace decomp_collision
             bool tested = true;
             ++g_obj125.objects;
             ++coll115::g_st.objects;
-            SOTC_PROF_NAMED(segObject, "segment:object");
             if (objFilter != 0u)
             {
-                SOTC_PROF_NAMED(segObjFilter, "segment:objectFilter");
                 uint64_t pass;
                 if (objectFilter(g, objFilter, object, user, pass))
                     tested = pass != 0u;
@@ -3503,7 +3492,6 @@ namespace decomp_collision
                                 }
                                 if (go && tree != 0u)
                                 {
-                                    SOTC_PROF_NAMED(segWalk, "segment:treeWalk");
                                     ++g_obj125.walks;
                                     g.put32(sp + 0xD0u, object);
                                     g.put32(sp + 0xD4u, cls);
@@ -3556,7 +3544,6 @@ namespace decomp_collision
                                 }
                                 else if (go)
                                 {
-                                    SOTC_PROF_NAMED(segOneByOne, "segment:oneByOne");
                                     // one surface at a time: the original's code on the spilled words
                                     spill();
                                     uint64_t hit = 0u;
@@ -3598,7 +3585,6 @@ namespace decomp_collision
                             }
                             if (nSkin != 0u)
                             {
-                                SOTC_PROF_NAMED(segSkin, "segment:skinned");
                                 // the skinned surfaces: the original's code (its frame words written here)
                                 const float zero = 0.0f, one = 1.0f;
                                 const float r = FPU_MUL_S(g.f32(s7 + 0x5Cu), scale);
@@ -3747,7 +3733,6 @@ namespace decomp_collision
             call(g, 0x001C77B8u, 0x0112E140u, sp, {last, 0u}); // isysGroupForExit
         finish(anyHit ? 1u : 0u);
     }
-    void directCallBack125(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { obj125Run<false>(rdram, ctx, runtime); }
     // decomp_hot46g's objAry: true when it ran here (obj125 on).
     bool objAry125(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, void (* /*self*/)(uint8_t *, R5900Context *, PS2Runtime *))
     {
@@ -3757,67 +3742,6 @@ namespace decomp_collision
         return true;
     }
 
-    void directCallBackBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    // Round CT1 (debug, SOTC_CT1_SEGLOG=1): the segment test's callers and filters, every 600 frames.
-    namespace ct1census
-    {
-        struct Row
-        {
-            uint32_t ra, f[4], userZero;
-            uint64_t n;
-        };
-        inline std::vector<Row> g_rows;
-        inline uint64_t g_from = 0;
-        inline void note(R5900Context *ctx, const uint8_t *rdram)
-        {
-            static const bool on = ps2_diag::env("SOTC_CT1_SEGLOG") != nullptr;
-            if (!on)
-                return;
-            uint32_t user;
-            std::memcpy(&user, rdram + (GPR_U32(ctx, 29) & PS2_RAM_MASK), 4);
-            const Row k{GPR_U32(ctx, 31), {GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 10), GPR_U32(ctx, 11)}, user == 0u ? 1u : 0u, 0u};
-            bool found = false;
-            for (Row &r : g_rows)
-                if (r.ra == k.ra && std::memcmp(r.f, k.f, sizeof k.f) == 0 && r.userZero == k.userZero)
-                {
-                    ++r.n;
-                    found = true;
-                    break;
-                }
-            if (!found && g_rows.size() < 64u)
-                g_rows.push_back({k.ra, {k.f[0], k.f[1], k.f[2], k.f[3]}, k.userZero, 1u});
-            const uint64_t frame = sotc_decomp::g_gameFrame;
-            if (frame >= g_from + 600u)
-            {
-                for (const Row &r : g_rows)
-                    std::fprintf(stderr, "[ct1seg] frames %llu-%llu: ra %08x filters %08x %08x %08x %08x user%s: %llu calls\n", (unsigned long long)g_from,
-                                 (unsigned long long)frame, r.ra, r.f[0], r.f[1], r.f[2], r.f[3], r.userZero ? " 0" : "", (unsigned long long)r.n);
-                g_rows.clear();
-                g_from = frame;
-            }
-        }
-    }
-    void directCallBack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        coll115::tick();
-        ++coll115::g_st.queries;
-        obj125Log();
-        if (__builtin_expect(coll115::params().log, 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            // the query's host time by state (the memo's answers included)
-            const int st = coll115::on(runtime) ? 1 : 0;
-            const uint64_t t0 = coll115::nowUs();
-            segMemo(rdram, ctx, runtime, 0u, [&] { directCallBackBody(rdram, ctx, runtime); });
-            const uint64_t dt = coll115::nowUs() - t0;
-            coll115::g_st.usQ[st] += dt;
-            ++coll115::g_st.nQ[st];
-            const int o125 = obj125On(runtime) ? 1 : 0; // round 125
-            g_obj125Us[o125] += dt;
-            ++g_obj125N[o125];
-            return;
-        }
-        segMemo(rdram, ctx, runtime, 0u, [&] { directCallBackBody(rdram, ctx, runtime); });
-    }
     // ClipCollisionDirectCallBackDoubleSide (0x1130490, the recompiled code):
     // the same arguments and result, the same memo.
     constexpr uint32_t kDirectDoubleSide = 0x01130490u;
@@ -3832,484 +3756,6 @@ namespace decomp_collision
                     if (ctx->pc != ra || GPR_U32(ctx, 29) != sp)
                         sotc_decomp::finishGuestCall(rdram, ctx, runtime, ra, sp);
                 });
-    }
-    void directCallBackBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        lines67::callAs(lines67::kColl);
-        // Round 65 (Tuning::sacCamColl): the camera's "leave" attribute test
-        // (is_hit_cam_opt_leave_collision_attribute) in even frames only.
-        static bool memoInner = false;
-        if (__builtin_expect(native_renderer::tuning().sacCamColl, 0) && !memoInner && GPR_U32(ctx, 31) == 0x0140F2ACu && !sotc_decomp::onWorkerLane(runtime))
-        {
-            const G g{rdram, ctx, runtime};
-            const uint32_t out = GPR_U32(ctx, 4);
-            uint32_t nth = 0u;
-            if (cammemo::replay(g, 0x0140F2ACu, out, nth))
-                return returnTo(ctx);
-            memoInner = true;
-            directCallBack(rdram, ctx, runtime);
-            memoInner = false;
-            cammemo::keep(g, 0x0140F2ACu, nth, out);
-            return;
-        }
-        // Round 125 (SOTC_OBJ125): the object / part loop in host locals (directCallBack125 above).
-        if (obj125On(runtime) && g_queryNote == nullptr && sotc_decomp::fastNativeOn())
-            return directCallBack125(rdram, ctx, runtime);
-        g_countDirect.hit();
-        const G g{rdram, ctx, runtime};
-        COLL_STAT(direct);
-        Kept40 k40;
-        const bool obj101 = sotc_decomp::obj101On();
-#if PS2X_VU_NEON_A32
-        const bool skin101 = sotc_decomp::skin101On();
-#endif
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0x270u;
-        const uint32_t s5 = GPR_U32(ctx, 4), start = GPR_U32(ctx, 5), end = GPR_U32(ctx, 6), group = GPR_U32(ctx, 7);
-        const uint32_t user = g.u32(spIn);
-        if (__builtin_expect(g_queryNote != nullptr, 0))
-        {
-            uint64_t h = hashQ(rdram, start, hashQ(rdram, end, 1469598103934665603ull));
-            for (uint32_t v : {group, GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 10), GPR_U32(ctx, 11), user})
-                h = mixHash(h, v);
-            g_queryNote(0, h);
-        }
-        g.put32(sp + 0x1A0u, start);
-        g.put32(sp + 0x1A4u, GPR_U32(ctx, 8));
-        g.put32(sp + 0x1A8u, GPR_U32(ctx, 9));
-        g.put32(sp + 0x1ACu, GPR_U32(ctx, 10));
-        g.put32(sp + 0x1B0u, GPR_U32(ctx, 11));
-        call(g, 0x01133548u, 0x0112D5FCu, sp, {sp + 0x40u, sp, start, end}); // GetArbitraryDirectionInverseMatrix
-        const float length = ctx->f[0], zero = 0.0f, one = 1.0f;
-        g.f0(zero);
-        g.put32(sp + 0x1B4u, 0u);
-        auto finish = [&](uint64_t v0)
-        {
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, spIn);
-            SET_GPR_U64(ctx, 2, v0);
-            returnTo(ctx);
-        };
-        if (FPU_C_OLT_S(length, zero))
-            return finish(0u);
-        g.put(sp + 0x80u, g.q(end));
-        g.put32(sp + 0x1B8u, 0u);
-        call(g, 0x001C7110u, 0x0112D628u, sp, {group, 0u}); // isysGroupForFirst
-        g.put32(sp + 0x1BCu, GPR_U32(ctx, 2));
-        while (g.u32(sp + 0x1BCu) != 0u)
-        {
-            const uint32_t object = g.u32(g.u32(sp + 0x1BCu));
-            g.put32(sp + 0x1B8u, object);
-            bool objectHit = false;
-            bool tested = true;
-            COLL_STAT(directObjects);
-            ++coll115::g_st.objects;
-            if (const uint32_t filter = g.u32(sp + 0x1A4u); filter != 0u)
-            {
-                uint64_t pass;
-                if (objectFilter(g, filter, object, user, pass))
-                    tested = pass != 0u;
-                else
-                {
-                    if (g_statsOn)
-                        countGuestFilter(filter | 2u);
-                    call(g, filter, 0x0112D654u, sp, {object, user});
-                    tested = GPR_U64(ctx, 2) != 0u;
-                }
-            }
-            if (!tested)
-                ++coll115::g_st.objFiltered;
-            if (tested)
-            {
-                const uint32_t cls = layoutClassAny(g, object, 0x0112D668u, sp);
-                g.put32(sp + 0x1C0u, cls);
-                if (static_cast<int8_t>(g.u8(cls + 0x1B8u)) != 0 && static_cast<int8_t>(g.u8(cls + 0x1BBu)) != 0)
-                {
-                    const uint32_t db = g.u32(g.u32(cls + 0x184u) + 0x20u);
-                    g.put32(sp + 0x1C4u, db);
-                    g.f0(zero);
-                    const float radius = g.f32(db + 0x2Cu), scale = g.f32(cls + 0x90u);
-                    bool near = true;
-                    if (!FPU_C_EQ_S(radius, zero))
-                    {
-                        const float r = FPU_MUL_S(radius, scale);
-                        const __m128 c = transform40(g, k40, obj101, sp + 0x40u, g.q(g.u32(cls + 0x134u)));
-                        g.put(sp + 0x90u, c);
-                        near = cylinder(g, c, r, length, false);
-                    }
-                    if (near)
-                    {
-                        ++coll115::g_st.objNear;
-                        const uint32_t base = g.u32(cls + 0x174u);
-                        g.put32(sp + 0x1DCu, 0u);
-                        g.put32(sp + 0x1E0u, 0u);
-                        g.put32(sp + 0x1CCu, base + 0x28u);
-                        g.put32(sp + 0x1C8u, g.u32(base + 0x24u));
-                        g.put32(sp + 0x1D0u, g.u32(cls + 0x158u));
-                        uint32_t s7 = g.u32(db + 8u);
-                        g.put32(sp + 0x1D4u, g.u32(cls + 0x15Cu));
-                        g.put(sp + 0xA0u, g.q(sp + 0x80u));
-                        g.put32(sp + 0x1D8u, g.u32(cls + 0x164u));
-                        const bool fastParts = sotc_decomp::fastNativeOn();
-                        for (int32_t part = 0; part < static_cast<int32_t>(g.u32(db + 4u));)
-                        {
-                            if (fastParts)
-                            {
-                                // Round 49: a run of parts with nothing to test
-                                // (s7 + 4 == 0) in one loop, the frame's part
-                                // index and three matrix pointers written once
-                                // after it with the values the per-part steps
-                                // leave (nothing runs or reads them in between;
-                                // the part records and the count are outside
-                                // those four words).
-                                const uint32_t frame = sp + 0x1D0u;
-                                int32_t end = part;
-                                uint32_t at = s7;
-                                const int32_t n = static_cast<int32_t>(g.u32(db + 4u));
-                                const bool apart = db + 8u <= frame || db + 4u >= frame + 0x10u;
-                                while (apart && end < n && (at + 8u <= frame || at + 4u >= frame + 0x10u) && g.u32(at + 4u) == 0u)
-                                {
-                                    at += 0x90u;
-                                    ++end;
-                                }
-                                if (end != part)
-                                {
-                                    const uint32_t k = static_cast<uint32_t>(end - part) * 0x40u;
-                                    s7 = at;
-                                    part = end;
-                                    g.put32(sp + 0x1DCu, static_cast<uint32_t>(part));
-                                    g.put32(sp + 0x1D4u, g.u32(sp + 0x1D4u) + k);
-                                    g.put32(sp + 0x1D8u, g.u32(sp + 0x1D8u) + k);
-                                    g.put32(sp + 0x1D0u, g.u32(sp + 0x1D0u) + k);
-                                    continue;
-                                }
-                            }
-                            if (g.u32(s7 + 4u) != 0u)
-                            {
-                                g.put32(sp + 0x1E4u, 0u);
-                                bool skipToEnd = false; // the skinned part's filter said no: straight to the part's end
-                                if (g.u32(s7 + 0x10u) != 0u)
-                                {
-                                    const float r = FPU_MUL_S(g.f32(s7 + 0x1Cu), scale);
-                                    ctx->f[12] = r;
-                                    g.put(sp + 0xB0u, transform(g, g.u32(sp + 0x1D4u), g.q(s7 + 0x20u)));
-                                    const __m128 c = transform40(g, k40, obj101, sp + 0x40u, g.q(sp + 0xB0u));
-                                    g.put(sp + 0xC0u, c);
-                                    bool go = cylinder(g, c, r, length, false);
-                                    if (go)
-                                        ++coll115::g_st.partsNear;
-                                    if (go)
-                                        if (const uint32_t filter = g.u32(sp + 0x1A8u); filter != 0u)
-                                        {
-                                            call(g, filter, 0x0112D880u, sp, {sp + 0xB0u, sp, sp + 0x40u, user});
-                                            go = GPR_U64(ctx, 2) != 0u;
-                                        }
-                                    if (go && g.u32(db + 0x1Cu) != 0u)
-                                    {
-                                        // the collision tree
-                                        const uint32_t s1 = layoutClassAny(g, object, 0x0112D8A0u, sp);
-                                        g.put32(sp + 0xDCu, g.u32(sp + 0x1D0u));
-                                        g.put32(sp + 0xD0u, object);
-                                        g.put32(sp + 0xE0u, sp + 0x40u);
-                                        g.put32(sp + 0xECu, g.u32(sp + 0x1ACu));
-                                        g.put32(sp + 0xF0u, g.u32(sp + 0x1B0u));
-                                        g.put32(sp + 0xF4u, user);
-                                        g.put32(sp + 0xD4u, s1);
-                                        putf(g, sp + 0xD8u, length);
-                                        putf(g, sp + 0xE4u, scale);
-                                        g.put32(sp + 0xE8u, 0u);
-                                        const uint32_t tree = g.u32(g.u32(sp + 0x1C4u) + 0x1Cu);
-                                        const uint32_t m = g.u32(sp + 0x1D8u);
-                                        const uint32_t s3 = sp + 0x130u, s2 = sp + 0x140u;
-                                        g.put(s3, transform(g, m, g.q(g.u32(sp + 0x1A0u))));
-                                        g.put(s2, transform(g, m, g.q(sp + 0xA0u)));
-                                        g.put(sp + 0x100u, g.q(sp + 0x130u));
-                                        g.put(sp + 0x120u, PS2_VSUB(g.q(s2), g.q(s3)));
-                                        call(g, 0x001BE898u, 0x0112D974u, sp, {sp + 0x110u, sp + 0x120u}); // iosAbsVector
-                                        uint64_t r2;
-                                        if (g.u32(tree + 0x10u) != 0u)
-                                        {
-                                            call(g, 0x0112ACD0u, 0x0112D9A4u, sp, {s5, s3, s2, tree, g.u32(tree + 8u) + g.u32(tree + 0xCu) * 16u, sp + 0xD0u});
-                                            r2 = GPR_U64(ctx, 2);
-                                        }
-                                        else if (static_cast<int32_t>(g.u32(g.u32(g.u32(s1 + 0x184u) + 0x20u))) < 3)
-                                        {
-                                            call(g, 0x0112B890u, 0x0112DACCu, sp, {s5, s3, s2, tree, g.u32(tree + 8u) + g.u32(tree + 0xCu) * 8u, sp + 0xD0u});
-                                            r2 = GPR_U64(ctx, 2);
-                                        }
-                                        else
-                                        {
-                                            COLL_STAT(directTree);
-                                            const uint32_t root = g.u32(tree + 8u) + g.u32(tree + 0xCu) * 8u;
-                                            const uint32_t axis = (g.u32(root + 4u) & 3u) * 4u;
-                                            const float f1 = g.f32(s3 + axis), f0 = g.f32(s2 + axis);
-                                            g.f0(f0);
-                                            const Seg seg{s5, tree, sp + 0xD0u};
-                                            const bool log115 = coll115::params().log;
-                                            const uint64_t tw = log115 ? coll115::nowUs() : 0u;
-                                            const int st115 = coll115::active(runtime) ? 1 : 0;
-                                            if (st115 && coll115::run(g, seg, s3, s2, root, sp, -1, r2))
-                                                ; // round 115
-                                            else if (sotc_decomp::fastNativeOn())
-                                                r2 = rootF(g, seg, s3, s2, root, sp); // round 49
-                                            else if (FPU_C_OLE_S(f0, f1))
-                                                r2 = (highOld(g, seg, s3, s2, root, sp) != 0u || lowOld(g, seg, s3, s2, root, sp) != 0u) ? 1u : 0u;
-                                            else
-                                                r2 = (lowOld(g, seg, s3, s2, root, sp) != 0u || highOld(g, seg, s3, s2, root, sp) != 0u) ? 1u : 0u;
-                                            if (log115)
-                                            {
-                                                coll115::g_st.usW[st115] += coll115::nowUs() - tw;
-                                                ++coll115::g_st.nW[st115];
-                                            }
-                                        }
-                                        if (r2 != 0u)
-                                            g.put32(sp + 0x1E4u, 1u);
-                                    }
-                                    else if (go)
-                                    {
-                                        // one surface at a time
-                                        uint64_t hit = 0u;
-                                        const uint32_t s4 = layoutClassAny(g, object, 0x0112DAECu, sp);
-                                        g.put(sp + 0xD0u, g.q(sp + 0xA0u));
-                                        for (int32_t surface = 0; surface < static_cast<int32_t>(g.u32(s7 + 0x10u)); ++surface)
-                                        {
-                                            ++coll115::g_st.surfLoop;
-                                            const uint32_t b = boundary(g, s4, g.u32(sp + 0x1DCu), static_cast<uint32_t>(surface), 0x0112DB1Cu, sp);
-                                            g.f0(one);
-                                            g.put(sp + 0xE0u, g.q(b));
-                                            putf(g, sp + 0xECu, one);
-                                            const float rb = g.f32(b + 0xCu);
-                                            const __m128 cb = transform40(g, k40, obj101, sp + 0x40u, g.q(sp + 0xE0u));
-                                            g.put(sp + 0xF0u, cb);
-                                            if (!cylinder(g, cb, rb, length, false))
-                                                continue;
-                                            if (const uint32_t filter = g.u32(sp + 0x1ACu); filter != 0u)
-                                            {
-                                                call(g, filter, 0x0112DBC8u, sp, {sp + 0xE0u, sp + 0x40u, user});
-                                                if (GPR_U64(ctx, 2) == 0u)
-                                                    continue;
-                                            }
-                                            g.put32(sp + 0x104u, (g.u32(sp + 0x1DCu) << 24) | static_cast<uint32_t>(surface) | 0x80000000u);
-                                            g.put32(sp + 0x100u, g.u32(sp + 0x1B8u));
-                                            if (const uint32_t filter = g.u32(sp + 0x1B0u); filter != 0u)
-                                                if (!directFilter(g, filter, sp + 0x100u, user, 0x0112DC08u, sp))
-                                                    continue;
-                                            if (clipDB(g, s5, g.u32(sp + 0x1A0u), sp + 0xD0u, sp + 0x100u, 0x0112DC24u, sp) != 0u)
-                                            {
-                                                hit = 1u;
-                                                const uint32_t lo = g.u32(sp + 0x100u), hi = g.u32(sp + 0x104u);
-                                                const __m128 point = g.q(s5 + 0x40u);
-                                                g.put32(s5, lo);
-                                                g.put32(s5 + 4u, hi);
-                                                g.put(sp + 0xD0u, point);
-                                            }
-                                        }
-                                        g.put32(sp + 0x1E4u, hit != 0u ? 1u : 0u);
-                                    }
-                                }
-                                // the skinned surfaces
-                                if (g.u32(s7 + 0x50u) != 0u)
-                                {
-                                    const float r = FPU_MUL_S(g.f32(s7 + 0x5Cu), scale);
-                                    ctx->f[12] = r;
-                                    g.put(sp + 0xC0u, transform(g, g.u32(sp + 0x1D4u), g.q(s7 + 0x60u)));
-                                    const __m128 c = transform40(g, k40, obj101, sp + 0x40u, g.q(sp + 0xC0u));
-                                    g.put(sp + 0xD0u, c);
-                                    if (cylinder(g, c, r, length, true))
-                                    {
-                                        bool go = true;
-                                        if (const uint32_t filter = g.u32(sp + 0x1A8u); filter != 0u)
-                                        {
-                                            call(g, filter, 0x0112DD3Cu, sp, {sp + 0xC0u, sp, sp + 0x40u, user});
-                                            go = GPR_U64(ctx, 2) != 0u;
-                                            skipToEnd = !go;
-                                        }
-                                        if (go)
-                                        {
-                                            COLL_STAT(directSkinned);
-                                            ++coll115::g_st.skinParts;
-                                            coll115::g_st.skinSurf += g.u32(s7 + 0x50u);
-                                            matrixProduct(g, sp + 0xE0u, sp + 0x40u, g.u32(sp + 0x1D4u));
-                                            const uint32_t count = g.u32(s7 + 0x50u);
-                                            g.put32(sp + 0x1F4u, count);
-                                            g.put32(sp + 0x1F8u, g.u32(g.u32(sp + 0x1C0u) + 0x15Cu));
-                                            const uint32_t s3 = g.u32(sp + 0x1CCu) + 0x48u;
-                                            g.put(sp + 0x150u, g.q(sp + 0xA0u));
-                                            uint32_t s2 = g.u32(s7 + 0x58u);
-                                            g.put32(sp + 0x1E8u, 0u);
-                                            g.put32(sp + 0x1ECu, g.u32(g.u32(sp + 0x1C4u) + 8u));
-                                            uint32_t s4 = g.u32(s7 + 0x54u);
-                                            g.put32(sp + 0x1F0u, g.u32(g.u32(sp + 0x1C4u) + 0x14u));
-#if PS2X_VU_NEON_A32
-                                            // Round 101 (skin101): a cached surface the plain
-                                            // rejection throws out (x^2 + y^2 above r2 (1 + 2^-19)
-                                            // in NEON, every lane small: then the exact test's sum
-                                            // is not below r2 either, as round 28's leaf test) is
-                                            // left there: its frame words (sp + 0x170: the record
-                                            // with w = 1, sp + 0x180: that through the segment's
-                                            // matrix) and f0 (y^2) are written once, as the last
-                                            // such surface left them, before anything else runs
-                                            // or is written (the next surface's exact path, the
-                                            // loop's end). The segment's matrix: k40's rows.
-                                            bool skinPending = false;
-                                            float32x4_t skinB = vdupq_n_f32(0.0f), skinC = vdupq_n_f32(0.0f);
-                                            float skinY = 0.0f;
-                                            auto skinFlush = [&]()
-                                            {
-                                                if (!skinPending)
-                                                    return;
-                                                skinPending = false;
-                                                g.put(sp + 0x170u, fast::m(skinB));
-                                                g.put(sp + 0x180u, fast::m(skinC));
-                                                g.f0(FPU_MUL_S(skinY, skinY));
-                                            };
-#endif
-                                            for (int32_t s8 = 0; s8 < static_cast<int32_t>(g.u32(sp + 0x1F4u)); ++s8, s2 += 0x10u, s4 += 4u)
-                                            {
-                                                const uint32_t s0 = g.u32(s4);
-                                                const uint32_t t3 = g.u32(g.u32(sp + 0x1C4u) + 0x18u) + s0 * 64u;
-                                                const uint32_t s1 = g.u32(s3 + 0x14u) + s0 * 16u;
-#if PS2X_VU_NEON_A32
-                                                if (skin101 && (s1 & 0xFu) == 0u && G::plain(s1, 16u) && g.u8(g.u32(s3 + 8u) + s0) != 0u)
-                                                {
-                                                    keepRows(g, k40, sp + 0x40u);
-                                                    if (k40.small)
-                                                    {
-                                                        const float32x4_t bq = vld1q_f32(reinterpret_cast<const float *>(g.rdram + s1));
-                                                        const float32x4_t b = vsetq_lane_f32(1.0f, bq, 3);
-                                                        uint32x2_t sm;
-                                                        const __m128 c = fast::applySmall(k40.rows, fast::m(b), sm);
-                                                        const float32x2_t lo = vget_low_f32(fast::f(c));
-                                                        const float32x2_t sq = vmul_f32(lo, lo);
-                                                        const uint32x2_t sb = vreinterpret_u32_f32(vpadd_f32(sq, sq));
-                                                        const uint32x2_t r2k = vreinterpret_u32_f32(vmul_f32(vdup_lane_f32(vget_high_f32(bq), 1), vdup_n_f32(1.0000019f)));
-                                                        uint32x2_t out = vand_u32(vcgt_u32(sb, r2k), vclt_u32(sb, vdup_n_u32(0x7F800000u)));
-                                                        out = vand_u32(out, sm);
-                                                        if (vget_lane_u32(out, 0) != 0u)
-                                                        {
-                                                            const float y = vgetq_lane_f32(fast::f(c), 1);
-                                                            skinB = b;
-                                                            skinC = fast::f(c);
-                                                            skinY = y;
-                                                            skinPending = true;
-                                                            continue;
-                                                        }
-                                                    }
-                                                }
-                                                skinFlush();
-#endif
-                                                if (g.u8(g.u32(s3 + 8u) + s0) == 0u)
-                                                {
-                                                    g.put(sp + 0x160u, g.q(s2));
-                                                    putf(g, sp + 0x16Cu, one);
-                                                    const float rs = FPU_MUL_S(g.f32(s2 + 0xCu), scale);
-                                                    const __m128 cs = transform(g, sp + 0xE0u, g.q(sp + 0x160u));
-                                                    g.put(sp + 0x170u, cs);
-                                                    if (!cylinder(g, cs, rs, length, false))
-                                                        continue;
-                                                    ++coll115::g_st.skinMade;
-                                                    call(g, 0x01124368u, 0x0112DF00u, sp,
-                                                         {s1, s3, g.u32(sp + 0x1CCu), g.u32(sp + 0x1C8u), g.u32(sp + 0x1F8u), g.u32(sp + 0x1ECu), g.u32(sp + 0x1F0u), t3});
-                                                    entryModified(g, s3, s0, 0x0112DF0Cu, sp);
-                                                }
-                                                g.put(sp + 0x170u, g.q(s1));
-                                                putf(g, sp + 0x17Cu, one);
-                                                const float r2 = g.f32(s1 + 0xCu);
-                                                const __m128 cs = transform40(g, k40, obj101, sp + 0x40u, g.q(sp + 0x170u));
-                                                g.put(sp + 0x180u, cs);
-                                                float v[4];
-                                                std::memcpy(v, &cs, 16);
-                                                const float x2 = FPU_MUL_S(v[0], v[0]), y2 = FPU_MUL_S(v[1], v[1]);
-                                                const float sum = FPU_ADD_S(x2, y2);
-                                                g.f0(y2);
-                                                if (!FPU_C_OLT_S(sum, r2))
-                                                    continue;
-                                                g.f0(zero);
-                                                if (!FPU_C_OLE_S(zero, v[2]))
-                                                {
-                                                    const float z2 = FPU_MUL_S(v[2], v[2]);
-                                                    g.f0(z2);
-                                                    if (!FPU_C_OLT_S(z2, r2))
-                                                        continue;
-                                                }
-                                                if (!FPU_C_OLE_S(v[2], length))
-                                                {
-                                                    float d = FPU_SUB_S(v[2], length);
-                                                    d = FPU_MUL_S(d, d);
-                                                    g.f0(d);
-                                                    if (!FPU_C_OLT_S(d, r2))
-                                                        continue;
-                                                }
-                                                if (const uint32_t filter = g.u32(sp + 0x1ACu); filter != 0u)
-                                                {
-                                                    call(g, filter, 0x0112DFCCu, sp, {s1, 0u, user});
-                                                    if (GPR_U64(ctx, 2) == 0u)
-                                                        continue;
-                                                }
-                                                g.put32(sp + 0x190u, g.u32(sp + 0x1B8u));
-                                                g.put32(sp + 0x194u, (g.u32(sp + 0x1DCu) << 24) | static_cast<uint32_t>(s8));
-                                                if (const uint32_t filter = g.u32(sp + 0x1B0u); filter != 0u)
-                                                    if (!directFilter(g, filter, sp + 0x190u, user, 0x0112E004u, sp))
-                                                        continue;
-                                                if (clipDB(g, s5, g.u32(sp + 0x1A0u), sp + 0x150u, sp + 0x190u, 0x0112E020u, sp) != 0u)
-                                                {
-                                                    g.put32(sp + 0x1E8u, 1u);
-                                                    const uint32_t lo = g.u32(sp + 0x190u), hi = g.u32(sp + 0x194u);
-                                                    const __m128 point = g.q(s5 + 0x40u);
-                                                    g.put32(s5, lo);
-                                                    g.put32(s5 + 4u, hi);
-                                                    g.put(sp + 0x150u, point);
-                                                }
-                                            }
-#if PS2X_VU_NEON_A32
-                                            skinFlush();
-#endif
-                                            if (g.u32(sp + 0x1E8u) != 0u)
-                                                g.put32(sp + 0x1E4u, 1u);
-                                        }
-                                    }
-                                }
-                                (void)skipToEnd;
-                                if (g.u32(sp + 0x1E4u) != 0u)
-                                {
-                                    g.put32(sp + 0x1E0u, 1u);
-                                    g.put(sp + 0xA0u, g.q(s5 + 0x40u));
-                                }
-                            }
-                            s7 += 0x90u;
-                            ++part;
-                            g.put32(sp + 0x1DCu, static_cast<uint32_t>(part));
-                            g.put32(sp + 0x1D4u, g.u32(sp + 0x1D4u) + 0x40u);
-                            g.put32(sp + 0x1D8u, g.u32(sp + 0x1D8u) + 0x40u);
-                            g.put32(sp + 0x1D0u, g.u32(sp + 0x1D0u) + 0x40u);
-                        }
-                        if (g.u32(sp + 0x1E0u) != 0u)
-                        {
-                            g.put(s5 + 0x40u, g.q(sp + 0xA0u));
-                            objectHit = true;
-                        }
-                    }
-                }
-            }
-            if (objectHit)
-            {
-                g.put32(sp + 0x1B4u, 1u);
-                g.put(sp + 0x80u, g.q(s5 + 0x40u));
-            }
-            // isysGroupForNext (decomp_group.cpp), inline as in decomp_walk.cpp:
-            // only v0 and memory are seen after it (round 22).
-            uint32_t nextEntry;
-            if (groupNext(g, g.u32(sp + 0x1BCu), nextEntry))
-                SET_GPR_S32(ctx, 2, static_cast<int32_t>(nextEntry));
-            else
-            {
-                call(g, 0x001C76D0u, 0x0112E11Cu, sp, {g.u32(sp + 0x1BCu), 0u}); // isysGroupForNext
-                nextEntry = GPR_U32(ctx, 2);
-            }
-            g.put32(sp + 0x1BCu, nextEntry);
-        }
-        if (const uint32_t last = g.u32(sp + 0x1B8u); last != 0u)
-            call(g, 0x001C77B8u, 0x0112E140u, sp, {last, 0u}); // isysGroupForExit
-        finish(static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(g.u32(sp + 0x1B4u)))));
     }
 
     // manager_sub_01114C70 from guest code (round 39).
@@ -5218,7 +4664,6 @@ namespace decomp_collision
     void flushCollisionWorkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_FUNCTION(0x0112D590u, ClipCollisionDirectCallBack, decomp_collision::directCallBackSw);
-D1_ALIAS(0x0112D590u, ClipCollisionDirectCallBack, decomp_collision::directCallBackSw, decomp_collision::directCallBack);
 SOTC_DECOMP_FUNCTION(0x0111B9F0u, ClipCollisionDB, decomp_collision::clipCollisionDBSw);
 D1_ALIAS(0x0111B9F0u, ClipCollisionDB, decomp_collision::clipCollisionDBSw, decomp_collision::clipCollisionDB);
 SOTC_DECOMP_FUNCTION(0x01119248u, getLayoutClassCollisionIndepSurfBoundary, decomp_collision::indepBoundarySw);
@@ -5289,7 +4734,6 @@ D1_ALIAS(0x010F1D60u, FlushCollisionWork, decomp_collision::flushCollisionWorkSw
 namespace decomp_collision
 {
     D1_COUNTER(c_d1ClipDB, "collision.clipDB");
-    D1_COUNTER(c_d1Direct, "collision.directCallBack");
     D1_COUNTER(c_d1ObjAry, "collision.objAry");
     D1_COUNTER(c_d1Water, "collision.waterSurface");
 
@@ -5920,38 +5364,15 @@ namespace decomp_collision
     }
 
 
-    // SOTC_SEG80 set to 1-9 (segMemo's seg80Asked): read once, as switchOn reads its variables (idempotent).
-    inline signed char g_d1Seg80Asked = -1;
-    inline bool d1Seg80Asked()
-    {
-        if (__builtin_expect(g_d1Seg80Asked < 0, 0))
-        {
-            const char *e = std::getenv("SOTC_SEG80");
-            g_d1Seg80Asked = (e && e[0] >= '1' && e[0] <= '9') ? 1 : 0;
-        }
-        return g_d1Seg80Asked != 0;
-    }
-    // directCallBack's default path is segMemo -> directCallBackBody -> obj125Run<false>; anything else (a log
-    // mode, seg123, seg80's memo for this caller, the camera's tuning memo, the census, obj125 or fastnative off, the
-    // worker lane) goes to the old body.
-    void directCallBackD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31);
-        if (coll115::params().log ||
-            g_queryNote != nullptr || !sotc_decomp::fastNativeOn() || !obj125On(runtime) || (native_renderer::tuning().sacCamColl && ra == 0x0140F2ACu) ||
-            (sotc_decomp::seg80On() && (d1Seg80Asked() || !coll115::on(runtime) || (sotc_decomp::probe84On() && seg80::pathCaller(ra)))))
-            return directCallBack(rdram, ctx, runtime);
-        ++c_d1Direct.n;
-        obj125RunD1<false>(rdram, ctx, runtime);
-    }
     // ---- Round CT1 (docs/ct1_gamethread.md): ClipCollisionDirectCallBack on the host collision world ------------------
     // The segment test the camera runs ~10-17 times a frame (its line of sight, the obstacle and view-cut checks) and the
     // scripts' / AI's segments: cw1::segment (the group's objects, bounds, the tree's leaves front to back, rigid and
     // skinned triangles as host data, ClipCollisionDB's crossing), the answer written into the caller's hit record as
     // ClipCollisionDB writes it. The judges the caller passes are the game's: the known ones natively (objectFilter,
     // idFilter), any other asked by call with the words the game gives it. No guest frame, no VU0 / FPU forms, no memo.
-    // SOTC_CT1_CHECK=1 (debug build): the old body first (its record kept), then this one; compared every call, a line
-    // every 600 frames; the game goes on from the NEW answer.
+    // On the guest worker too: collision is not among what the worker runs beside the game thread (it parks there and
+    // runs the rest of its job alone), so the host world is never asked from two threads at once.
+    // (Round CT1's check build c4 / c4b ran the old D1 body beside it on every call: docs/ct1_gamethread.md section 4.)
     namespace ct1seg
     {
         struct Host
@@ -6069,97 +5490,8 @@ namespace decomp_collision
             returnTo(ctx);
         }
 
-        // ---- SOTC_CT1_CHECK=1 (debug): the old body and the new one on every call -----------------------------------
-        struct Check
-        {
-            uint64_t calls = 0, same = 0, hitDiffers = 0, nameDiffers = 0, far = 0, newNearer = 0, oldNearer = 0, sameDistance = 0;
-            float worst = 0.0f;
-            uint32_t worstRa = 0u;
-            uint64_t from = 0;
-        };
-        Check g_check;
-        std::atomic<uint64_t> g_workerCalls{0};
-        void checked(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), record = GPR_U32(ctx, 4);
-            uint32_t args[8];
-            for (int i = 0; i < 8; ++i)
-                args[i] = GPR_U32(ctx, 4 + i);
-            uint8_t before[0x50], old[0x50];
-            std::memcpy(before, rdram + (record & PS2_RAM_MASK), 0x50);
-            directCallBackD1(rdram, ctx, runtime);
-            const uint64_t v0Old = GPR_U64(ctx, 2);
-            std::memcpy(old, rdram + (record & PS2_RAM_MASK), 0x50);
-            std::memcpy(rdram + (record & PS2_RAM_MASK), before, 0x50);
-            for (int i = 0; i < 8; ++i)
-                SET_GPR_U32(ctx, 4 + i, args[i]);
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, spIn);
-            run(rdram, ctx, runtime);
-            const uint64_t v0New = GPR_U64(ctx, 2);
-            const coll::Hit &o = *reinterpret_cast<const coll::Hit *>(old), &n = *reinterpret_cast<const coll::Hit *>(rdram + (record & PS2_RAM_MASK));
-            Check &c = g_check;
-            ++c.calls;
-            if ((v0Old != 0u) != (v0New != 0u))
-            {
-                ++c.hitDiffers;
-                std::fprintf(stderr, "[ct1chk] frame %llu: hit / no hit: old %d new %d (caller %08x)\n", (unsigned long long)sotc_decomp::g_gameFrame, v0Old != 0u ? 1 : 0,
-                             v0New != 0u ? 1 : 0, ra);
-            }
-            else if (v0New != 0u)
-            {
-                const float dx = o.point.x - n.point.x, dy = o.point.y - n.point.y, dz = o.point.z - n.point.z, d = std::sqrt(dx * dx + dy * dy + dz * dz);
-                if (o.id.object != n.id.object || o.id.word != n.id.word)
-                {
-                    ++c.nameDiffers;
-                    // which answer is nearer the segment's start
-                    const coll::Vec4 &a = *reinterpret_cast<const coll::Vec4 *>(rdram + (args[1] & PS2_RAM_MASK));
-                    auto dist = [&](const coll::Vec4 &p) { return std::sqrt((p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y) + (p.z - a.z) * (p.z - a.z)); };
-                    const float dOld = dist(o.point), dNew = dist(n.point);
-                    ++(dNew < dOld - 0.001f ? c.newNearer : dOld < dNew - 0.001f ? c.oldNearer : c.sameDistance);
-                    std::fprintf(stderr, "[ct1chk] frame %llu: other surface: old %08x %08x at %.3f, new %08x %08x at %.3f (caller %08x)\n",
-                                 (unsigned long long)sotc_decomp::g_gameFrame, (uint32_t)o.id.object, (uint32_t)o.id.word, dOld, (uint32_t)n.id.object,
-                                 (uint32_t)n.id.word, dNew, ra);
-                }
-                if (d > 0.005f)
-                    ++c.far;
-                if (d > c.worst)
-                {
-                    c.worst = d;
-                    c.worstRa = ra;
-                }
-                if (o.id.object == n.id.object && o.id.word == n.id.word && d <= 0.005f)
-                    ++c.same;
-            }
-            else
-                ++c.same;
-            const uint64_t frame = sotc_decomp::g_gameFrame;
-            if (frame >= c.from + 600u)
-            {
-                std::fprintf(stderr, "[ct1chk] frame %llu: segment tests %llu, same %llu, hit / no hit differs %llu, other surface %llu (new nearer %llu, old nearer %llu), point over 5 mm %llu, "
-                                     "largest gap %.4f (caller %08x), on the worker %llu | cw1 segments %llu objects %llu parts %llu leaves %llu tested %llu hits %llu\n",
-                             (unsigned long long)frame, (unsigned long long)c.calls, (unsigned long long)c.same, (unsigned long long)c.hitDiffers,
-                             (unsigned long long)c.nameDiffers, (unsigned long long)c.newNearer, (unsigned long long)c.oldNearer, (unsigned long long)c.far, c.worst, c.worstRa, (unsigned long long)g_workerCalls.load(),
-                             (unsigned long long)cw1::g_stats.segments,
-                             (unsigned long long)cw1::g_stats.segObjects, (unsigned long long)cw1::g_stats.segParts, (unsigned long long)cw1::g_stats.segLeaves,
-                             (unsigned long long)cw1::g_stats.segTested, (unsigned long long)cw1::g_stats.segHits);
-                c.from = frame;
-            }
-        }
     }
-    void directCallBackSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        static const bool check = ps2_diag::env("SOTC_CT1_CHECK") != nullptr && std::atoi(ps2_diag::env("SOTC_CT1_CHECK")) != 0;
-        ct1census::note(ctx, rdram);
-        if (__builtin_expect(sotc_decomp::onWorkerLane(runtime), 0))
-        {
-            ++ct1seg::g_workerCalls; // (the host world is the game thread's; counted by the check build)
-            return directCallBackD1(rdram, ctx, runtime);
-        }
-        if (__builtin_expect(check, 0))
-            return ct1seg::checked(rdram, ctx, runtime);
-        ct1seg::run(rdram, ctx, runtime);
-    }
+    void directCallBackSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { ct1seg::run(rdram, ctx, runtime); }
     // decomp_hot46g's objAry D1 body: true when obj125's loop ran here (objAry125's own conditions).
     bool objAry125D1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
