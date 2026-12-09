@@ -2862,12 +2862,6 @@ inline void SetGameLightAvailable(gptr<S4556> p1, int32_t n1)
     p1->i8_0039 = n1;
 }
 
-// ForceGameLightFlagEnvelope (0x10f7658)
-inline void ForceGameLightFlagEnvelope(gptr<S4557> p1)
-{
-    p1->i32_002c = (p1->i32_002c | 0x20000u) & 0xfffeffffu;
-}
-
 // GameLightCalcOutSideParam (0x10f7830)
 inline float GameLightCalcOutSideParam(gptr<S4568> p1)
 {
@@ -2918,18 +2912,6 @@ inline void SetGlobalLightAvailable(gptr<S4578> p1, int32_t n1)
 inline void ForceGlobalLightFlagEnvelope(gptr<S4580> p1)
 {
     p1->i32_0110 = (p1->i32_0110 | 0x20000u) & 0xfffeffffu;
-}
-
-// GetNextWorkLightClass (0x10f9270)
-inline int32_t GetNextWorkLightClass(gptr<S4596> p1)
-{
-    const int32_t n1 = p1->i32_0530;
-    if (n1 >= 3)
-        return 0;
-    const int32_t n2 = (uint32_t)p1 + (n1 << 6) + 1104;
-    at<int32_t>((n1 << 2) + (uint32_t)p1 + 1332) = n2;
-    p1->i32_0530 = p1->i32_0530 + 1;
-    return n2;
 }
 
 // GetLightClass (0x10f93f0)

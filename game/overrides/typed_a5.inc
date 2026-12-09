@@ -297,6 +297,20 @@ inline a1::RetVF UpdateGlobalLightAmbient(uint8_t *, [[maybe_unused]] PS2Runtime
     return a1::RetVF{r.v0, r.f0};
 }
 
+// CalcColorParamDistantLight (0x10f90c8): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out vf5 vf6, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::CalcColorParamDistantLight (tools/z3b_rewrite.py)
+inline a1::RetVF CalcColorParamDistantLight(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f0, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
+{
+    const z2::RetVF r = z2::CalcColorParamDistantLight(a0, f0, io_vf5, io_vf6);
+    return a1::RetVF{r.v0, r.f0};
+}
+
+// CalcColorParamAmbientLight (0x10f9110): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out vf5 vf6, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::CalcColorParamAmbientLight (tools/z3b_rewrite.py)
+inline a1::RetVF CalcColorParamAmbientLight(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f0, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
+{
+    const z2::RetVF r = z2::CalcColorParamAmbientLight(a0, f0, io_vf5, io_vf6);
+    return a1::RetVF{r.v0, r.f0};
+}
+
 // DeleteCollisionFinder (0x112a2f0): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=a2; VU0 in -, out -, frame 16 bytes, 0 slot accesses)
 inline uint32_t DeleteCollisionFinder(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo = nullptr)
 {
