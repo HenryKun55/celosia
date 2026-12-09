@@ -1708,7 +1708,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         float gp2SentZ[2] = {-1.0f, -1.0f};
         // SOTC_GP2_DEBUG (debugging): 1 the half-size picture left empty (the
         // composite alone), 3 no composite (the layer's particles not shown),
-        // 6 / 7 the picture replaced by the half-size picture's alpha / colour.
+        // 6 / 7 the picture replaced by the half-size picture's alpha / colour,
+        // 8 the frames that drew a layer at half size marked (a black square
+        // at the top-left corner), 9 the layer drawn into the picture itself
+        // through the half-size program (its depth test from the texture
+        // alone, the GPU's off): the depth texture checked against the GPU's.
         static int gp2Debug()
         {
             static const int d = ps2_diag::env("SOTC_GP2_DEBUG") ? std::atoi(ps2_diag::env("SOTC_GP2_DEBUG")) : 0;
@@ -1764,7 +1768,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
         struct
         {
-            uint64_t layers = 0, draws = 0, verts = 0, mixed = 0, few = 0, fogged = 0, noTex = 0;
+            uint64_t layers = 0, draws = 0, verts = 0, mixed = 0, few = 0, fogged = 0, noTex = 0, additive = 0;
+            double pictures = 0.0, fewPictures = 0.0; // the layers' screen area (pictures), taken / under the least
         } gp2Stats;
         // Round 93 ([r93] line with [shadow]): mirror passes skipped (mirror93);
         // draws / vertices drawn with blending off by atop93 (and why: the
@@ -5389,10 +5394,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::fprintf(stderr, "[gp1] per frame: gp1 %d: %.1f particle draws (%.0f vertices) through the particles' program\n", native_renderer::tuning().gp1Particles ? 1 : 0,
                              gp1Stats.draws / fr, gp1Stats.verts / fr);
                 gp1Stats = {};
-                std::fprintf(stderr, "[gp2] per frame: gp2 %d: %.2f particle layers at half size (%.1f draws, %.0f vertices); left in the picture: %.2f with other draws, %.2f under %.2f pictures, "
-                                     "%.2f fogged by depth; %.1f draws without their texture left out\n",
-                             native_renderer::tuning().gp2HalfParticles ? 1 : 0, gp2Stats.layers / fr, gp2Stats.draws / fr, gp2Stats.verts / fr, gp2Stats.mixed / fr, gp2Stats.few / fr,
-                             gp2MinPictures(), gp2Stats.fogged / fr, gp2Stats.noTex / fr);
+                std::fprintf(stderr, "[gp2] per frame: gp2 %d: %.2f particle layers at half size (%.1f draws, %.0f vertices; %.1f pictures of area each); left in the picture: %.2f with other draws, "
+                                     "%.2f under %.2f pictures (%.1f each), %.2f fogged by depth, %.2f mostly Additive; %.1f draws without their texture left out\n",
+                             native_renderer::tuning().gp2HalfParticles ? 1 : 0, gp2Stats.layers / fr, gp2Stats.draws / fr, gp2Stats.verts / fr,
+                             gp2Stats.layers ? gp2Stats.pictures / static_cast<double>(gp2Stats.layers) : 0.0, gp2Stats.mixed / fr, gp2Stats.few / fr, gp2MinPictures(),
+                             gp2Stats.few ? gp2Stats.fewPictures / static_cast<double>(gp2Stats.few) : 0.0, gp2Stats.fogged / fr, gp2Stats.additive / fr, gp2Stats.noTex / fr);
                 gp2Stats = {};
                 r92Stats = {};
                 std::fprintf(stderr, "[r93] per frame: mirror93 %d: mirrors skipped %.2f, drawn %.2f | atop93 %d: blending off %.1f draws (%.0f vertices; alpha test at AREF >= 0x80 %.1f, cut with least alpha 1 %.1f); "
@@ -6100,7 +6106,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             // (stored by the scene that ended at this bind) as a texture on
             // unit 4, taken up every frame (the picture's depth buffer is made
             // again with the picture).
-            if (&target == &ptclHalf)
+            if (&target == &ptclHalf || (gp2Debug() == 9 && &target == &color && ptclHalfLayers))
             {
                 if (!sceneDepthTexture)
                     glGenTextures(1, &sceneDepthTexture);
@@ -6108,7 +6114,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glBindTexture(GL_TEXTURE_2D, sceneDepthTexture);
                 glBindFramebuffer(GL_READ_FRAMEBUFFER, color.fbo);
                 vglTexImageDepthBuffer(GL_TEXTURE_2D);
-                glBindFramebuffer(GL_READ_FRAMEBUFFER, ptclHalf.fbo);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, target.fbo);
                 glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
                 glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
                 glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -6242,10 +6248,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     // Round GP2: a layer of particles drawn into ptclHalf (only there;
                     // its small particles, particleFine, in the picture after it).
                     const bool halfLayer = d.state.order < 32u && ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine;
-                    if (&target == &ptclHalf ? !halfLayer : (halfLayer && &target == &color))
+                    if (&target == &ptclHalf ? !halfLayer : (halfLayer && &target == &color && gp2Debug() != 9))
                         continue;
                 }
-                const bool gp2Here = &target == &ptclHalf;
+                // (SOTC_GP2_DEBUG 9: the layer drawn into the picture itself through the half-size program, its depth test
+                // the texture's alone: the GPU's off)
+                const bool gp2Here = &target == &ptclHalf || (gp2Debug() == 9 && &target == &color && d.state.order < 32u &&
+                                                              ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine);
 #if !defined(PS2X_NATIVE_VITA)
                 if (&target == &color && !mirror && !backgroundOnly && d.state.order != stageOrder) // SOTC_BLOOM_DUMP: the picture before each layer
                 {
@@ -8585,6 +8594,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint8_t layerState[32] = {}; // 1 drawn, 2 a draw that is not such a particle, 4 a particle fogged by depth
             float layerPx[32] = {};
+            uint16_t layerAdditive[32] = {}, layerNormal[32] = {};
             const float tw = static_cast<float>(w), th = static_cast<float>(h);
             for (size_t k = 0; k < drawOrder.size(); ++k)
             {
@@ -8604,6 +8614,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
                 if (d.state.fogged || (fogOn && fog.steps > 0 && layer < fog.order)) // (the background fog's read: not in the half-size program)
                     layerState[layer] |= 4u;
+                ++(d.state.blend == native_renderer::Blend::Additive ? layerAdditive[layer] : layerNormal[layer]);
                 if (layerState[layer] == 1u && plan[k].mesh)
                     layerPx[layer] += gp2Pixels(d, *plan[k].mesh, tw, th);
             }
@@ -8612,14 +8623,26 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             {
                 if (!(layerState[layer] & 1u))
                     continue;
-                if (layerState[layer] == 1u && layerPx[layer] >= least)
+                // A layer mostly of Additive draws stays in the picture: the lake's
+                // underwater glow (layer 11, 12 Additive draws to 1 Normal) came
+                // out different over the swimmer's body in Vita3K's frozen frames,
+                // the cause not found (docs/gp2_title_gpu.md, section 0); the
+                // title's mist is Normal draws (an Additive one at times).
+                const bool mostlyNormal = layerAdditive[layer] <= layerNormal[layer];
+                if (layerState[layer] == 1u && !mostlyNormal)
+                    ++gp2Stats.additive;
+                else if (layerState[layer] == 1u && layerPx[layer] >= least)
                 {
                     ptclHalfLayers |= 1u << layer;
                     events.push_back({layer, -9});
                     ++gp2Stats.layers;
+                    gp2Stats.pictures += layerPx[layer] / (tw * th);
                 }
                 else if (layerState[layer] == 1u)
+                {
                     ++gp2Stats.few;
+                    gp2Stats.fewPictures += layerPx[layer] / (tw * th);
+                }
                 else if (layerState[layer] & 4u)
                     ++gp2Stats.fogged;
                 else if (layerPx[layer] > 0.0f)
@@ -8801,12 +8824,25 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const float nothing[4] = {5.0f, 0, 0, 0};
                 quad(ptclHalf, 29, QuadBlend::None, nothing);
             }
+            if (gp2Debug() == 9)
+            {
+                pass(color, false, layer, layer + 1u, true);
+                return;
+            }
             pass(ptclHalf, false, layer, layer + 1u, true);
             if (gp2Debug() == 3)
                 return;
             bindTexture(0, ptclHalf.texture);
             const float show[4] = {gp2Debug() == 6 ? 1.0f : gp2Debug() == 7 ? 2.0f : 0.0f, 0, 0, 0};
             quad(color, 29, show[0] > 0.0f ? QuadBlend::None : QuadBlend::Premul, show);
+            if (gp2Debug() == 8) // the frames drawn this way marked: a black 16 x 16 square at the picture's top-left corner
+            {
+                const float black[4] = {5.0f, 0, 0, 0};
+                glEnable(GL_SCISSOR_TEST);
+                glScissor(8, static_cast<GLint>(color.height) - 24, 16, 16);
+                quad(color, 29, QuadBlend::None, black);
+                glDisable(GL_SCISSOR_TEST);
+            }
 #else
             (void)layer;
 #endif
