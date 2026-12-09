@@ -3975,7 +3975,7 @@ inline uint32_t _optionWorkPtr(uint32_t a0)
 // _gameIWorkSet (0x134f0d8): nb1: the native nb::_gameIWorkSet with the typed text's signature
 inline uint32_t _gameIWorkSet(uint32_t a0, uint32_t a1)
 {
-    nb::_gameIWorkSet((uint32_t)a0, (uint32_t)a1); return (uint32_t)0;
+    const uint32_t r0 = nb::_gameIWorkSet((uint32_t)a0, (uint32_t)a1); return (uint32_t)(r0);
 }
 
 // _gameWorkChk (0x134f108): nb1: the native nb::_gameWorkChk with the typed text's signature
@@ -6035,12 +6035,6 @@ inline RetVF gamecore_sub_014296F8(S8959 a0, S8960 a1, S8961 a2, float f12, floa
     nb::gamecore_sub_014296F8(a0.a, a1.a, a2.a, f12, f13); return RetVF{0, 0.0f};
 }
 
-// gamecore_sub_01429BC0 (0x1429bc0): nb1: the native nb::gamecore_sub_01429BC0 with the typed text's signature
-inline float gamecore_sub_01429BC0(S8962 a0, S8963 a1, S8964 a2, float f12, float f13)
-{
-    nb::gamecore_sub_01429BC0(a0.a, a1.a, a2.a, f12, f13); return 0.0f;
-}
-
 // gamecore_sub_0142B968 (0x142b968): nb1: the native nb::gamecore_sub_0142B968 with the typed text's signature
 inline float gamecore_sub_0142B968(S8968 a0, S8969 a1, S8970 a2, float f12, float f13)
 {
@@ -6517,7 +6511,7 @@ inline void setHoverAttackBirdCtrlWork(S9195 a0, uint32_t a1)
 // gamecore_sub_0143D660 (0x143d660): nb1: the native nb::gamecore_sub_0143D660 with the typed text's signature
 inline RetVF gamecore_sub_0143D660(S9196 a0)
 {
-    nb::gamecore_sub_0143D660(a0.a); return RetVF{0, 0.0f};
+    const float r0 = nb::gamecore_sub_0143D660(a0.a); return RetVF{0, r0};
 }
 
 // setDashFastLegCtrlWork (0x1440ef0): nb1: the native nb::setDashFastLegCtrlWork with the typed text's signature
@@ -6535,7 +6529,7 @@ inline void setFinalAttainWalkFastLegCtrlWork(S9211 a0, uint32_t a1)
 // setAllowMaxSpeedFastLegCtrlWork (0x1440f00): nb1: the native nb::setAllowMaxSpeedFastLegCtrlWork with the typed text's signature
 inline float setAllowMaxSpeedFastLegCtrlWork(S9212 a0, float f12)
 {
-    nb::setAllowMaxSpeedFastLegCtrlWork(a0.a, f12); return 0.0f;
+    const float r0 = nb::setAllowMaxSpeedFastLegCtrlWork(a0.a, f12); return r0;
 }
 
 // setBackFastLegCtrlWork (0x1440f18): nb1: the native nb::setBackFastLegCtrlWork with the typed text's signature
@@ -6631,7 +6625,7 @@ inline void setFinalAttainWalkHorseCtrlWork(S9247 a0, uint32_t a1)
 // setAllowMaxSpeedHorseCtrlWork (0x14444f0): nb1: the native nb::setAllowMaxSpeedHorseCtrlWork with the typed text's signature
 inline RetVF setAllowMaxSpeedHorseCtrlWork(S9248 a0, float f12)
 {
-    nb::setAllowMaxSpeedHorseCtrlWork(a0.a, f12); return RetVF{0, 0.0f};
+    float r1; const uint32_t r0 = nb::setAllowMaxSpeedHorseCtrlWork(a0.a, f12, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
 // setFreezeHorseCtrlWork (0x1444510): nb1: the native nb::setFreezeHorseCtrlWork with the typed text's signature
@@ -6703,7 +6697,7 @@ inline void setAttackParamWormCtrlWork(S9325 a0, float f12)
 // setRotParamWormCtrlWork (0x144cd18): nb1: the native nb::setRotParamWormCtrlWork with the typed text's signature
 inline float setRotParamWormCtrlWork(S9327 a0, float f12, float f13)
 {
-    nb::setRotParamWormCtrlWork(a0.a, f12, f13); return 0.0f;
+    const float r0 = nb::setRotParamWormCtrlWork(a0.a, f12, f13); return r0;
 }
 
 // setChkKeepHitWormCtrlWork (0x144cd38): nb1: the native nb::setChkKeepHitWormCtrlWork with the typed text's signature
@@ -6763,7 +6757,7 @@ inline void setUnderFrictionCoffWormCtrlWork(S9337 a0, float f12)
 // setWorldPitchLimitWormCtrlWork (0x144cd88): nb1: the native nb::setWorldPitchLimitWormCtrlWork with the typed text's signature
 inline float setWorldPitchLimitWormCtrlWork(S9338 a0, float f12, float f13)
 {
-    nb::setWorldPitchLimitWormCtrlWork(a0.a, f12, f13); return 0.0f;
+    const float r0 = nb::setWorldPitchLimitWormCtrlWork(a0.a, f12, f13); return r0;
 }
 
 // setColOffsetJudgeFunc (0x144cde8): nb1: the native nb::setColOffsetJudgeFunc with the typed text's signature
@@ -6775,7 +6769,7 @@ inline void setColOffsetJudgeFunc(S9340 a0, uint32_t a1)
 // gamecore_sub_0144CEA8 (0x144cea8): nb1: the native nb::gamecore_sub_0144CEA8 with the typed text's signature
 inline RetVF gamecore_sub_0144CEA8(S8240 a0)
 {
-    nb::gamecore_sub_0144CEA8(a0.a); return RetVF{0, 0.0f};
+    float r1; const uint32_t r0 = nb::gamecore_sub_0144CEA8(a0.a, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
 // createArrowThrustWork (0x144d3a0): nb1: the native nb::createArrowThrustWork with the typed text's signature
@@ -6823,7 +6817,7 @@ inline uint32_t setSubParamGazeIKWork(S9423 a0, uint32_t a1)
 // setGazeModeGazeIKWork (0x1461808): nb1: the native nb::setGazeModeGazeIKWork with the typed text's signature
 inline uint32_t setGazeModeGazeIKWork(S9424 a0, uint32_t a1)
 {
-    nb::setGazeModeGazeIKWork(a0.a, (uint32_t)a1); return (uint32_t)0;
+    const uint32_t r0 = nb::setGazeModeGazeIKWork(a0.a, (uint32_t)a1); return (uint32_t)(r0);
 }
 
 // setExecRootQuatGazeIKWork (0x1461820): nb1: the native nb::setExecRootQuatGazeIKWork with the typed text's signature
@@ -6835,7 +6829,7 @@ inline uint32_t setExecRootQuatGazeIKWork(S9425 a0, uint32_t a1)
 // setExecGazeIKWork (0x1461838): nb1: the native nb::setExecGazeIKWork with the typed text's signature
 inline uint32_t setExecGazeIKWork(S9426 a0, uint32_t a1)
 {
-    nb::setExecGazeIKWork(a0.a, (uint32_t)a1); return (uint32_t)0;
+    const uint32_t r0 = nb::setExecGazeIKWork(a0.a, (uint32_t)a1); return (uint32_t)(r0);
 }
 
 // initTailIKWork (0x14621b8): nb1: the native nb::initTailIKWork with the typed text's signature
@@ -23601,7 +23595,7 @@ inline uint32_t gamecore_sub_0143D718(uint32_t a0, const a4::vec4 & io_vf0)
 // gamecore_sub_01440FE0 (0x1440fe0): nb1: the native nb::gamecore_sub_01440FE0 with the typed text's signature
 inline RetVF gamecore_sub_01440FE0(S8240 a0, uint64_t & io_h2)
 {
-    nb::gamecore_sub_01440FE0(a0.a); return RetVF{0, 0.0f};
+    float r1; const uint64_t r0 = nb::gamecore_sub_01440FE0(a0.a, r1); return RetVF{r0, r1};
 }
 
 // setPosGazeCtrlWork (0x14418f0): nb1: the native nb::setPosGazeCtrlWork with the typed text's signature
@@ -38232,7 +38226,7 @@ inline void iosSetKPrintfLocateContext(S3132 a0, float f12, float f13)
 // iosSetKPrintfLocateContextRelativePosition (0x1091940): nb1: the native nb::iosSetKPrintfLocateContextRelativePosition with the typed text's signature
 inline float iosSetKPrintfLocateContextRelativePosition(S3133 a0, float f12, float f13)
 {
-    nb::iosSetKPrintfLocateContextRelativePosition(a0.a, f12, f13); return 0.0f;
+    const float r0 = nb::iosSetKPrintfLocateContextRelativePosition(a0.a, f12, f13); return r0;
 }
 
 // iosSetKPrintfDynamicsContext (0x1091978): nb1: the native nb::iosSetKPrintfDynamicsContext with the typed text's signature
@@ -46876,7 +46870,7 @@ inline uint32_t _getExecBaseMoveWork(S9153 a0)
 // setRouteAttackBirdCtrlWork (0x143d5b8): nb1: the native nb::setRouteAttackBirdCtrlWork with the typed text's signature
 inline uint32_t setRouteAttackBirdCtrlWork(S9191 a0)
 {
-    nb::setRouteAttackBirdCtrlWork(a0.a); return (uint32_t)0;
+    const uint32_t r0 = nb::setRouteAttackBirdCtrlWork(a0.a); return (uint32_t)(r0);
 }
 
 // gamecore_sub_0143D690 (0x143d690): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)

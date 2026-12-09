@@ -2440,7 +2440,7 @@ inline float GetCharacterClassCurAnimationCurFrame(gptr<S3813> p1)
 inline void SetCharacterObjParentPointXZFitGpChangeJudgeFunc(gptr<S3872> p1, int32_t n1, int32_t n2)
 {
     const int32_t n3 = p1->u8_0008;
-    uint32_t p2;
+    uint32_t p2{};
     if (n3 == 9)
         p2 = (uint32_t)p1 + 144;
     else
@@ -3683,7 +3683,7 @@ inline int32_t GetSizeOfModifiedManagerWork(int32_t n1)
 {
     if (n1 == 0)
         return 0;
-    int32_t n3;
+    int32_t n3{};
     if (65535 < n1)
         n3 = 4;
     else
@@ -4232,7 +4232,7 @@ inline int32_t getPointData(gptr<S6406> p1, int32_t n1)
 // getConnectLineArray (0x1169d88)
 inline int32_t getConnectLineArray(gptr<S6411> p1, int32_t n1)
 {
-    uint32_t p2;
+    uint32_t p2{};
     if (p1 == 0 || n1 < 0)
         p2 = 0;
     else
@@ -4306,7 +4306,7 @@ inline int32_t getSubPointData(gptr<S6421> p1, int32_t n1)
 // getChildGoalPointIdxArray (0x1169f28)
 inline int32_t getChildGoalPointIdxArray(gptr<S6422> p1, int32_t n1)
 {
-    uint32_t p2;
+    uint32_t p2{};
     if (p1 == 0 || n1 < 0)
         p2 = 0;
     else
@@ -4319,7 +4319,7 @@ inline int32_t getChildGoalPointIdxArray(gptr<S6422> p1, int32_t n1)
 // getChildSubPointIdxArray (0x1169f80)
 inline int32_t getChildSubPointIdxArray(gptr<S6423> p1, int32_t n1)
 {
-    uint32_t p2;
+    uint32_t p2{};
     if (p1 == 0 || n1 < 0)
         p2 = 0;
     else
@@ -4539,9 +4539,10 @@ inline int32_t GAMEUTIL_set_auto_get_flag_boss_interest_position(int32_t n1)
 }
 
 // GAMEUTIL_set_custom_boss_interest_position (0x1343b38)
-inline void GAMEUTIL_set_custom_boss_interest_position(gptr<S6535> p1)
+inline int32_t GAMEUTIL_set_custom_boss_interest_position(gptr<S6535> p1)
 {
     g::q_01465630 = p1->q_0000;
+    return g::a_01465630;
 }
 
 // GAMEUTIL_reset_move_angle (0x1343cd0)
@@ -5043,9 +5044,10 @@ inline void _gameFWorkSet(int32_t n1, float x1)
 }
 
 // _gameIWorkSet (0x134f0d8)
-inline void _gameIWorkSet(int32_t n1, int32_t n2)
+inline int32_t _gameIWorkSet(int32_t n1, int32_t n2)
 {
     at<int32_t>((n1 << 2) + g::i32_01465b74) = n2;
+    return 21364736;
 }
 
 // _gameWorkCls (0x134f0f0)
@@ -5849,10 +5851,12 @@ inline uint32_t GetBossPartsDamage(gptr<S7508> p1, int32_t n1, float &r_f0)
 }
 
 // GetBossPartsDamagePerParts (0x1379270)
-inline float GetBossPartsDamagePerParts(gptr<S7509> p1, int32_t n1)
+inline uint32_t GetBossPartsDamagePerParts(gptr<S7509> p1, int32_t n1, float &r_f0)
 {
-    const float x1 = fin(at<float>(n1 * 88 + p1->i32_0010 + 28));
-    return fdiv(x1 - fin(at<float>((n1 << 3) + p1->i32_00e8 + 36)), x1);
+    const uint32_t p2 = n1 * 88 + p1->i32_0010;
+    const float x1 = fin(at<float>(p2 + 28));
+    r_f0 = fdiv(x1 - fin(at<float>((n1 << 3) + p1->i32_00e8 + 36)), x1);
+    return p2;
 }
 
 // gamecore_sub_0137B738 (0x137b738)
@@ -7812,10 +7816,11 @@ inline uint64_t getLandMotionOffset(gptr<S9188> p1, gptr<S9189> p2)
 }
 
 // setRouteAttackBirdCtrlWork (0x143d5b8)
-inline void setRouteAttackBirdCtrlWork(gptr<S9191> p1)
+inline int32_t setRouteAttackBirdCtrlWork(gptr<S9191> p1)
 {
     p1->i32_0154 = 1;
     p1->i32_0030 = 1;
+    return 1;
 }
 
 // resetRouteAttackBirdCtrlWork (0x143d5c8)
@@ -7843,19 +7848,6 @@ inline void setHoverAttackBirdCtrlWork(gptr<S9195> p1, int32_t n1)
     p1->i32_003c = n1;
 }
 
-// gamecore_sub_0143D660 (0x143d660)
-inline void gamecore_sub_0143D660(gptr<S9196> p1)
-{
-    const float x1 = g::f32_0146c864;
-    p1->f32_005c = 1.0f;
-    p1->f32_0058 = x1;
-    p1->i32_0040 = 0;
-    p1->i32_0060 = 0;
-    p1->i32_0044 = 0;
-    p1->f32_0050 = x1;
-    p1->f32_0054 = x1;
-}
-
 // gamecore_sub_0143D6F8 (0x143d6f8)
 inline int32_t gamecore_sub_0143D6F8(gptr<S9022> p1)
 {
@@ -7875,13 +7867,15 @@ inline void setFinalAttainWalkFastLegCtrlWork(gptr<S9211> p1, int32_t n1)
 }
 
 // setAllowMaxSpeedFastLegCtrlWork (0x1440f00)
-inline void setAllowMaxSpeedFastLegCtrlWork(gptr<S9212> p1, float x1)
+inline float setAllowMaxSpeedFastLegCtrlWork(gptr<S9212> p1, float x1)
 {
-    if (fin(p1->f32_007c) < fin(x1))
+    const float x2 = p1->f32_007c;
+    if (fin(x2) < fin(x1))
     {
         p1->f32_0050 = x1;
-        return;
+        return x2;
     }
+    return x2;
 }
 
 // setBackFastLegCtrlWork (0x1440f18)
@@ -7921,9 +7915,10 @@ inline float getChkColWidth(gptr<S9218> p1)
 }
 
 // setRunStopTurnAngleFastLegCtrlWork (0x1440f48)
-inline void setRunStopTurnAngleFastLegCtrlWork(gptr<S9219> p1, float x1)
+inline float setRunStopTurnAngleFastLegCtrlWork(gptr<S9219> p1, float x1)
 {
     p1->f32_004c = fin(x1) * 0.017453292f;
+    return 0.017453292f;
 }
 
 // gamecore_sub_01441020 (0x1441020)
@@ -8019,16 +8014,6 @@ inline void setFinalAttainWalkHorseCtrlWork(gptr<S9247> p1, int32_t n1)
     p1->i32_0030 = n1;
 }
 
-// setAllowMaxSpeedHorseCtrlWork (0x14444f0)
-inline void setAllowMaxSpeedHorseCtrlWork(gptr<S9248> p1, float x1)
-{
-    if (fin(p1->p_0078->f32_0000) < fin(x1))
-    {
-        p1->f32_0040 = x1;
-        return;
-    }
-}
-
 // setFreezeHorseCtrlWork (0x1444510)
 inline void setFreezeHorseCtrlWork(gptr<S9249> p1, int32_t n1)
 {
@@ -8114,10 +8099,11 @@ inline void setAttackParamWormCtrlWork(gptr<S9325> p1, float x1)
 }
 
 // setRotParamWormCtrlWork (0x144cd18)
-inline void setRotParamWormCtrlWork(gptr<S9327> p1, float x1, float x2)
+inline float setRotParamWormCtrlWork(gptr<S9327> p1, float x1, float x2)
 {
     p1->f32_006c = x1;
     p1->f32_0070 = fin(x2) * 0.017453292f;
+    return 0.017453292f;
 }
 
 // setChkKeepHitWormCtrlWork (0x144cd38)
@@ -8181,10 +8167,11 @@ inline void setUnderFrictionCoffWormCtrlWork(gptr<S9337> p1, float x1)
 }
 
 // setWorldPitchLimitWormCtrlWork (0x144cd88)
-inline void setWorldPitchLimitWormCtrlWork(gptr<S9338> p1, float x1, float x2)
+inline float setWorldPitchLimitWormCtrlWork(gptr<S9338> p1, float x1, float x2)
 {
     p1->f32_0078 = fabs_(fin(x2) * 0.017453292f);
     p1->f32_0074 = -fabs_(fin(x1) * 0.017453292f);
+    return 0.017453292f;
 }
 
 // setAcceleParamWormCtrlWork (0x144cdd8)
@@ -8204,19 +8191,6 @@ inline void setColOffsetJudgeFunc(gptr<S9340> p1, int32_t n1)
 inline int32_t getBuryingWormCtrlWork(gptr<S9341> p1)
 {
     return p1->i32_00e8;
-}
-
-// gamecore_sub_0144CEA8 (0x144cea8)
-inline void gamecore_sub_0144CEA8(gptr<S8240> p1)
-{
-    const float x1 = g::f32_0146ca58;
-    p1->f32_004c = 1.0f;
-    p1->f32_0048 = x1;
-    p1->i32_0030 = 0;
-    p1->i32_0050 = 0;
-    p1->i32_0034 = 0;
-    p1->f32_0040 = x1;
-    p1->f32_0044 = x1;
 }
 
 // createArrowThrustWork (0x144d3a0)
@@ -8311,12 +8285,14 @@ inline void setGoingAngleGazeIKWork(gptr<S9420> p1, float x1)
 }
 
 // setGazeDirGazeIKWork (0x14617d0)
-inline void setGazeDirGazeIKWork(gptr<S9421> p1, gptr<S9422> p2)
+inline uint64_t setGazeDirGazeIKWork(int32_t n1, gptr<S9421> p1, gptr<S9422> p2)
 {
     const gptr<S10159> p3 = p1->p_110c;
     if (p3 == 0)
-        return;
-    p3->q_0050 = p2->q_0000;
+        return sx64(n1);
+    q128 q1 = p2->q_0000;
+    p3->q_0050 = q1;
+    return q1.lo;
 }
 
 // setSubParamGazeIKWork (0x14617f0)
@@ -8331,14 +8307,15 @@ inline void setSubParamGazeIKWork(gptr<S9423> p1, int32_t n1)
 }
 
 // setGazeModeGazeIKWork (0x1461808)
-inline void setGazeModeGazeIKWork(gptr<S9424> p1, int32_t n1)
+inline gptr<S10161> setGazeModeGazeIKWork(gptr<S9424> p1, int32_t n1)
 {
     const gptr<S10161> p2 = p1->p_110c;
     if (p2 != 0)
     {
         p2->i32_0060 = n1;
-        return;
+        return p2;
     }
+    return p2;
 }
 
 // setExecRootQuatGazeIKWork (0x1461820)
@@ -8353,24 +8330,15 @@ inline void setExecRootQuatGazeIKWork(gptr<S9425> p1, int32_t n1)
 }
 
 // setExecGazeIKWork (0x1461838)
-inline void setExecGazeIKWork(gptr<S9426> p1, int32_t n1)
+inline gptr<S10163> setExecGazeIKWork(gptr<S9426> p1, int32_t n1)
 {
     const gptr<S10163> p2 = p1->p_110c;
     if (p2 != 0)
     {
         p2->i32_0030 = n1;
-        return;
+        return p2;
     }
-}
-
-// updateGazeIKWork (0x1461850)
-inline void updateGazeIKWork(gptr<S9427> p1, gptr<S8303> p2)
-{
-    const gptr<S10164> p3 = p1->p_110c;
-    if (p3 == 0)
-        return;
-    p3->q_0000 = p2->q_0000;
-    p3->f32_000c = 1.0f;
+    return p2;
 }
 
 // initTailIKWork (0x14621b8)

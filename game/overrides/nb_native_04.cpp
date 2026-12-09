@@ -10,8 +10,8 @@ int32_t _init_signal_r(gptr<S0931> p1, uint32_t sp)
     const uint32_t fr = sp - 16;
     if (p1->i32_01d4 != 0)
         return 0;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     const int32_t n2 = slot::_malloc_r(p1, 128, fr, xd, nd, 0x1286acu);
     p1->i32_01d4 = n2;
     if (n2 == 0)
@@ -36,7 +36,7 @@ int32_t _signal_r(gptr<S0931> p1, uint32_t n1, int32_t n2, uint32_t sp)
     if (n1 < 32u)
     {
         const int32_t n3 = p1->i32_01d4;
-        uint32_t n4, n5;
+        uint32_t n4{}, n5{};
         if (n3 != 0)
         {
             n4 = n1 << 2;
@@ -66,7 +66,7 @@ int32_t _raise_r(gptr<S0931> p1, uint32_t n1, uint32_t sp)
     if (n1 < 32u)
     {
         const int32_t n2 = p1->i32_01d4;
-        uint32_t n3, n4;
+        uint32_t n3{}, n4{};
         if (n2 != 0)
         {
             n3 = n1 << 2;
@@ -83,7 +83,7 @@ int32_t _raise_r(gptr<S0931> p1, uint32_t n1, uint32_t sp)
         }
         const uint32_t p2 = n3 + n4;
         const int32_t n7 = at<int32_t>(p2);
-        float xd;
+        float xd{};
         if (n7 != 0)
         {
             if (n7 == 1)
@@ -112,7 +112,7 @@ int32_t __sigtramp_r(gptr<S0931> p1, uint32_t n1, uint32_t sp)
     if (n1 >= 32u)
         return -1;
     const int32_t n3 = p1->i32_01d4;
-    uint32_t n4, n5;
+    uint32_t n4{}, n5{};
     if (n3 != 0)
     {
         n4 = n1 << 2;
@@ -137,7 +137,7 @@ int32_t __sigtramp_r(gptr<S0931> p1, uint32_t n1, uint32_t sp)
     if (n8 == 1)
         return 3;
     at<int32_t>(p2) = 0;
-    float xd;
+    float xd{};
     slot::dyn(n8, n1, n8, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1288d0u);
     return 0;
 }
@@ -187,8 +187,8 @@ int32_t _kill_r(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 // _getpid_r (0x1289d0)
 int32_t _getpid_r(uint32_t sp, float &r_f0)
 {
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     const int32_t n1 = slot::getpid(sp, x1, nd, 0x0u);
     r_f0 = x1;
     return n1;
@@ -217,8 +217,8 @@ int32_t _sprintf_r(int32_t n1, int32_t n2, int32_t n3, uint64_t w1, uint64_t w2,
     at<int16_t>(fr + 12) = 520;
     at<int32_t>(fr + 20) = 2147483647;
     at<int32_t>(fr + 8) = 2147483647;
-    uint32_t nd;
-    float x9;
+    uint32_t nd{};
+    float x9{};
     const int32_t n4 = slot::vfprintf(fr, n3, fr + 152, fr, x9, nd, 0x128a5cu);
     at<int8_t>(at<int32_t>(fr)) = 0;
     r_f0 = x9;
@@ -255,8 +255,8 @@ void sscanf_(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint64_t w3, uint
     at<int32_t>(fr + 4) = n3;
     at<int32_t>(fr + 48) = 0;
     at<int32_t>(fr + 68) = 0;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     slot::__svfscanf(fr, n2, fr + 144, n4, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x128ba0u);
 }
 
@@ -264,9 +264,9 @@ void sscanf_(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint64_t w3, uint
 uint64_t _strtol_r(int32_t n1, gptr<S0952> p1, gptr<S0824> p2, uint64_t w1, uint64_t w2, uint32_t sp)
 {
     const uint32_t fr = sp - 96;
-    uint32_t p3, p4, p5, p6, n8;
-    int32_t n2, n3, n4, n5, n6, n7, n9, n10;
-    uint64_t w3, w4, w5, w6, w7;
+    uint32_t p3{}, p4{}, p5{}, p6{}, n8{};
+    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n9{}, n10{};
+    uint64_t w3{}, w4{}, w5{}, w6{}, w7{};
     at<int32_t>(fr) = n1;
     p3 = p1;
     for (;;)
@@ -406,8 +406,8 @@ int32_t sub_00129878(gptr<S0961> p1, int32_t n1, int32_t n2, uint32_t sp, float 
     at<int32_t>(fr) = fr + 96;
     at<int32_t>(fr + 8) = 1024;
     at<int32_t>(fr + 24) = 0;
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     int32_t n7 = slot::vfprintf(fr, n1, n2, fr, x1, nd, 0x1298dcu);
     if (n7 >= 0)
     {
@@ -429,7 +429,7 @@ int32_t sub_0012B1D8(gptr<S0972> p1, int32_t n1, int32_t n2, uint32_t sp)
 {
     const uint32_t fr = sp - 320;
     p1->i8_0000 = n2;
-    int32_t n3;
+    int32_t n3{};
     if (n1 >= 0)
         n3 = 43;
     else
@@ -439,7 +439,7 @@ int32_t sub_0012B1D8(gptr<S0972> p1, int32_t n1, int32_t n2, uint32_t sp)
     }
     at<int8_t>((uint32_t)p1 + 1) = n3;
     const uint32_t n4 = fr + 308;
-    int32_t n5;
+    int32_t n5{};
     if (n1 < 10)
     {
         p1->i8_0002 = 48;
@@ -486,8 +486,8 @@ int32_t sub_0012B1D8(gptr<S0972> p1, int32_t n1, int32_t n2, uint32_t sp)
 // __sccl (0x12bf48)
 int32_t __sccl(uint32_t n1, gptr<S0979> p1)
 {
-    int32_t n2, n3, n4, n5, n6, n8, n9, n10, n11;
-    uint32_t p2;
+    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n8{}, n9{}, n10{}, n11{};
+    uint32_t p2{};
     n2 = p1->i8_0000;
     if (n2 != 94)
     {
@@ -572,8 +572,8 @@ int32_t vsprintf_r(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, 
     at<int16_t>(fr + 12) = 520;
     at<int32_t>(fr + 16) = n2;
     at<int32_t>(fr) = n2;
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     const int32_t n5 = slot::vfprintf(fr, n3, n4, fr, x1, nd, 0x12c0e0u);
     at<int8_t>(at<int32_t>(fr)) = 0;
     r_f0 = x1;
@@ -585,7 +585,7 @@ int32_t __swsetup(gptr<S0953> p1, float x1, uint32_t sp)
 {
     const uint32_t fr = sp - 16;
     const gptr<S0594> p2 = p1->p_0054;
-    int32_t n1, n2;
+    int32_t n1{}, n2{};
     if (p2 != 0)
     {
         n1 = p2->i32_0038;
@@ -598,7 +598,7 @@ int32_t __swsetup(gptr<S0953> p1, float x1, uint32_t sp)
         n1 = at<int32_t>(p3 + 56);
         n2 = p3;
     }
-    uint32_t n3;
+    uint32_t n3{};
     if (n1 != 0)
         n3 = p1->u16_000c;
     else
@@ -606,7 +606,7 @@ int32_t __swsetup(gptr<S0953> p1, float x1, uint32_t sp)
         __sinit(n2);
         n3 = p1->u16_000c;
     }
-    int32_t n4;
+    int32_t n4{};
     if ((n3 & 8) != 0)
         n4 = p1->i32_0010;
     else
@@ -624,7 +624,7 @@ int32_t __swsetup(gptr<S0953> p1, float x1, uint32_t sp)
                     p1->i32_0030 = 0;
                 else
                 {
-                    uint32_t nd;
+                    uint32_t nd{};
                     slot::_free_r(p1->p_0054, n6, fr, x1, nd, 0x12c17cu);
                     const int32_t n7 = p1->u16_000c;
                     p1->i32_0030 = 0;
@@ -640,7 +640,7 @@ int32_t __swsetup(gptr<S0953> p1, float x1, uint32_t sp)
         }
         p1->i16_000c = n3 | 8;
     }
-    uint32_t n9;
+    uint32_t n9{};
     if (n4 != 0)
         n9 = p1->u16_000c;
     else
@@ -677,8 +677,8 @@ uint64_t atol_(int32_t n1, uint64_t w1, uint32_t sp)
 // sub_0012C240 (0x12c240)
 int32_t sub_0012C240(gptr<S0987> p1, gptr<S0988> p2)
 {
-    int32_t n1, n4, n2, n6, n7, n8, n9, n14, n15, n16, n17, n18, n19, n24, n25;
-    uint32_t n3, p3, p4, n5, p5, n10, n11, n12, n13, p6, p7, n20, n21, n22, n23, p8, p9;
+    int32_t n1{}, n4{}, n2{}, n6{}, n7{}, n8{}, n9{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n24{}, n25{};
+    uint32_t n3{}, p3{}, p4{}, n5{}, p5{}, n10{}, n11{}, n12{}, n13{}, p6{}, p7{}, n20{}, n21{}, n22{}, n23{}, p8{}, p9{};
     n1 = p2->i32_0010;
     if (p1->i32_0010 < n1)
         return 0;
@@ -786,8 +786,8 @@ uint32_t __sfmoreglue(int32_t n1, int32_t n2, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
     const int32_t n3 = n2 * 88;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     const uint32_t p1 = slot::_malloc_r(n1, n3 + 12, fr, xd, nd, 0x12d884u);
     if (p1 == 0)
         return p1;
@@ -802,8 +802,8 @@ uint32_t __sfmoreglue(int32_t n1, int32_t n2, uint32_t sp)
 int32_t __sfp(gptr<S1000> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    uint32_t p2, p3;
-    int32_t n1, n2, n4, n3;
+    uint32_t p2{}, p3{};
+    int32_t n1{}, n2{}, n4{}, n3{};
     if (p1->i32_0038 == 0)
         __sinit(p1);
     p2 = (uint32_t)p1 + 472;
@@ -884,10 +884,10 @@ void __sinit(gptr<S0995> p1)
 int32_t __sfvwrite(gptr<S0953> p1, gptr<S0954> p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp)
 {
     const uint32_t fr = sp - 80;
-    uint32_t n9, n15, p4, n17, n18, nd, n25, n33, p5, n35, n36, n37, n45, p6, n49;
-    int32_t n10, n11, n12, n13, n14, n16, n19, n20, n21, n22, n23, n24, n26, n27, n28, n29, n30, n31, n32, n34, n38, n39, n40, n41, n42, n43, n44, n46, n47, n48, n50, n51;
-    gptr<S9520> p3;
-    float xd;
+    uint32_t n9{}, n15{}, p4{}, n17{}, n18{}, nd{}, n25{}, n33{}, p5{}, n35{}, n36{}, n37{}, n45{}, p6{}, n49{};
+    int32_t n10{}, n11{}, n12{}, n13{}, n14{}, n16{}, n19{}, n20{}, n21{}, n22{}, n23{}, n24{}, n26{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n34{}, n38{}, n39{}, n40{}, n41{}, n42{}, n43{}, n44{}, n46{}, n47{}, n48{}, n50{}, n51{};
+    gptr<S9520> p3{};
+    float xd{};
     if (p2->i32_0008 == 0)
         return 0;
     n9 = p1->u16_000c;
@@ -1164,7 +1164,7 @@ int32_t _fwalk(gptr<S0594> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
                     n8 = n12;
                 else
                 {
-                    float xd;
+                    float xd{};
                     const uint32_t n14 = slot::dyn(n1, p3, n10, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x12e44cu);
                     n8 = n12 | n14;
                 }
@@ -1217,9 +1217,9 @@ int32_t localeconv()
 float __smakebuf(gptr<S0953> p1, float x1, uint32_t sp)
 {
     const uint32_t fr = sp - 144;
-    uint32_t n1, n5, n6, n7, nd, n11;
-    int32_t n2, n3, n4, n8, n9, n10, n12;
-    gptr<S0594> p2;
+    uint32_t n1{}, n5{}, n6{}, n7{}, nd{}, n11{};
+    int32_t n2{}, n3{}, n4{}, n8{}, n9{}, n10{}, n12{};
+    gptr<S0594> p2{};
     n1 = p1->u16_000c;
     if ((n1 & 2) == 0)
     {
@@ -1295,9 +1295,9 @@ L_12e634:;
 int32_t _Balloc(gptr<S0971> p1, uint32_t n1, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    int32_t n2, n4, n5;
-    uint32_t n3, nd, p2, p3;
-    float xd;
+    int32_t n2{}, n4{}, n5{};
+    uint32_t n3{}, nd{}, p2{}, p3{};
+    float xd{};
     n2 = p1->i32_004c;
     if (n2 != 0)
         n3 = n2;
@@ -1336,7 +1336,7 @@ int32_t _multadd(gptr<S0971> p1, gptr<S1013> p2, int32_t n1, int32_t n2, uint32_
     const int32_t n3 = p2->i32_0010;
     int32_t n4 = (uint32_t)p2 + 20;
     int32_t n5 = 0;
-    int32_t n9;
+    int32_t n9{};
     for (;;)
     {
         const uint32_t n6 = at<int32_t>(n4);
@@ -1352,7 +1352,7 @@ int32_t _multadd(gptr<S0971> p1, gptr<S1013> p2, int32_t n1, int32_t n2, uint32_
     }
     if (n9 == 0)
         return p2;
-    uint32_t n11, p3;
+    uint32_t n11{}, p3{};
     if (n3 < p2->i32_0008)
     {
         n11 = n3 << 2;
@@ -1378,7 +1378,7 @@ int32_t _s2b(gptr<S0971> p1, gptr<S1016> p2, int32_t n1, int32_t n2, int32_t n3,
     const int32_t n4 = (n2 + 8) / 9;
     if (9 == 0)
         trap(0x12ea08u);
-    int32_t n5;
+    int32_t n5{};
     if (1 >= n4)
         n5 = 0;
     else
@@ -1400,7 +1400,7 @@ int32_t _s2b(gptr<S0971> p1, gptr<S1016> p2, int32_t n1, int32_t n2, int32_t n3,
     const uint32_t p3 = _Balloc(p1, n5, fr);
     at<int32_t>(p3 + 20) = n3;
     at<int32_t>(p3 + 16) = 1;
-    int32_t n9, n10, n11;
+    int32_t n9{}, n10{}, n11{};
     if (n1 < 10)
     {
         n9 = 9;
@@ -1429,7 +1429,7 @@ int32_t _s2b(gptr<S0971> p1, gptr<S1016> p2, int32_t n1, int32_t n2, int32_t n3,
     if (n9 >= n2)
         return n11;
     int32_t n16 = n2 - n9;
-    int32_t n15;
+    int32_t n15{};
     for (;;)
     {
         n15 = _multadd(p1, n11, 10, at<int8_t>(n10) - 48, fr);
@@ -1445,7 +1445,7 @@ int32_t _s2b(gptr<S0971> p1, gptr<S1016> p2, int32_t n1, int32_t n2, int32_t n3,
 // _hi0bits (0x12eaf8)
 int32_t _hi0bits(uint32_t n1)
 {
-    int32_t n2;
+    int32_t n2{};
     if ((n1 & 0xffff0000u) != 0)
         n2 = 0;
     else
@@ -1463,7 +1463,7 @@ int32_t _hi0bits(uint32_t n1)
         n1 = n1 << 4;
         n2 += 4;
     }
-    int32_t n3;
+    int32_t n3{};
     if ((n1 & 0xc0000000u) != 0)
         n3 = n1;
     else
@@ -1484,7 +1484,7 @@ int32_t _lo0bits(gptr<S1024> p1)
     uint32_t n1 = p1->i32_0000;
     if ((n1 & 7) == 0)
     {
-        int32_t n2;
+        int32_t n2{};
         if ((uint16_t)n1 != 0)
             n2 = 0;
         else
@@ -1492,7 +1492,7 @@ int32_t _lo0bits(gptr<S1024> p1)
             n1 = n1 >> 16;
             n2 = 16;
         }
-        int32_t n3;
+        int32_t n3{};
         if ((uint8_t)n1 != 0)
             n3 = n1 & 0xfu;
         else
@@ -1501,7 +1501,7 @@ int32_t _lo0bits(gptr<S1024> p1)
             n3 = n1 & 0xfu;
             n2 += 8;
         }
-        int32_t n4;
+        int32_t n4{};
         if (n3 != 0)
             n4 = n1 & 3;
         else
@@ -1510,7 +1510,7 @@ int32_t _lo0bits(gptr<S1024> p1)
             n4 = n1 & 3;
             n2 += 4;
         }
-        int32_t n5;
+        int32_t n5{};
         if (n4 != 0)
             n5 = n1 & 1;
         else
@@ -1558,8 +1558,8 @@ uint32_t _multiply(gptr<S0971> p1, gptr<S1025> p2, gptr<S1008> p3, uint32_t sp)
     const uint32_t fr = sp - 48;
     const int32_t n1 = p2->i32_0010;
     int32_t n2 = p3->i32_0010;
-    int32_t n3, n4, n5;
-    uint32_t p4;
+    int32_t n3{}, n4{}, n5{};
+    uint32_t p4{};
     if (n1 >= n2)
     {
         n3 = n2;
@@ -1599,7 +1599,7 @@ uint32_t _multiply(gptr<S0971> p1, gptr<S1025> p2, gptr<S1008> p3, uint32_t sp)
         {
             const int32_t n13 = at<int32_t>(n11);
             const int32_t n14 = (uint16_t)n13;
-            uint32_t n15;
+            uint32_t n15{};
             if (n14 == 0)
                 n15 = n13;
             else
@@ -1607,7 +1607,7 @@ uint32_t _multiply(gptr<S0971> p1, gptr<S1025> p2, gptr<S1008> p3, uint32_t sp)
                 int32_t n16 = p4 + 20;
                 uint32_t p7 = n12;
                 int32_t n17 = 0;
-                int32_t n22;
+                int32_t n22{};
                 for (;;)
                 {
                     const uint32_t n18 = at<int32_t>(n16);
@@ -1634,7 +1634,7 @@ uint32_t _multiply(gptr<S0971> p1, gptr<S1025> p2, gptr<S1008> p3, uint32_t sp)
                 uint32_t p8 = n12;
                 uint32_t n26 = n24;
                 int32_t n27 = 0;
-                uint32_t n31;
+                uint32_t n31{};
                 for (;;)
                 {
                     const uint32_t n28 = at<int32_t>(n25);
@@ -1700,7 +1700,7 @@ uint32_t _lshift(gptr<S0971> p1, gptr<S1013> p2, int32_t n1, uint32_t sp)
         }
     }
     const uint32_t p3 = _Balloc(p1, n5, fr);
-    int32_t n7;
+    int32_t n7{};
     if (n2 <= 0)
         n7 = p3 + 20;
     else
@@ -1738,7 +1738,7 @@ uint32_t _lshift(gptr<S0971> p1, gptr<S1013> p2, int32_t n1, uint32_t sp)
         int32_t n13 = (uint32_t)p2 + 20;
         uint32_t n14 = 0;
         uint32_t p4 = n7;
-        int32_t n15;
+        int32_t n15{};
         for (;;)
         {
             at<int32_t>(p4) = at<int32_t>(n13) << (n9 & 0x1fu) | n14;
@@ -1789,8 +1789,8 @@ int32_t __mdiff(gptr<S0971> p1, gptr<S0987> p2, gptr<S0988> p3, uint32_t sp)
     const int32_t n1 = __mcmp(p2, p3);
     if (n1 != 0)
     {
-        uint32_t p4, p5;
-        int32_t n2;
+        uint32_t p4{}, p5{};
+        int32_t n2{};
         if (n1 >= 0)
         {
             p4 = p2;
@@ -1812,7 +1812,7 @@ int32_t __mdiff(gptr<S0971> p1, gptr<S0987> p2, gptr<S0988> p3, uint32_t sp)
         int32_t n7 = p5 + 20;
         int32_t n8 = 0;
         uint32_t p7 = p6 + 20;
-        int32_t n13;
+        int32_t n13{};
         for (;;)
         {
             const uint32_t n9 = at<int32_t>(n6);
@@ -1829,7 +1829,7 @@ int32_t __mdiff(gptr<S0971> p1, gptr<S0987> p2, gptr<S0988> p3, uint32_t sp)
             n8 = n13;
             p7 += 4;
         }
-        int32_t n14;
+        int32_t n14{};
         if ((uint32_t)(n6 + 4) >= n4)
             n14 = p7;
         else
@@ -1897,10 +1897,10 @@ uint64_t _b2d(gptr<S1031> p1, gptr<S1017> p2, uint64_t w1)
     const uint32_t n1 = at<int32_t>(p3 - 4);
     const int32_t n2 = _hi0bits(n1);
     p2->i32_0000 = 32 - n2;
-    uint64_t w2, w3;
+    uint64_t w2{}, w3{};
     if (n2 >= 11)
     {
-        uint32_t n3;
+        uint32_t n3{};
         if ((uint32_t)p1 + 20 >= p4)
             n3 = 0;
         else
@@ -1938,7 +1938,7 @@ uint32_t _d2b(gptr<S0971> p1, uint64_t w1, gptr<S1008> p2, int32_t n1, uint32_t 
     if (w4 != 0ull)
         at<int32_t>(fr + 4) = n2 | 0x100000u;
     const int32_t n3 = (int32_t)w3;
-    int32_t n5, n6;
+    int32_t n5{}, n6{};
     if (n3 == 0)
     {
         const int32_t n4 = _lo0bits(fr + 4);
@@ -1965,7 +1965,7 @@ uint32_t _d2b(gptr<S0971> p1, uint64_t w1, gptr<S1008> p2, int32_t n1, uint32_t 
         at<int32_t>(p3 + 16) = n6;
         n5 = n7;
     }
-    int32_t n11;
+    int32_t n11{};
     if (w4 == 0ull)
     {
         p2->i32_0000 = n5 - 1074;
@@ -2000,7 +2000,7 @@ uint64_t _mprec_log10(int32_t n1)
 {
     if (n1 >= 24)
     {
-        uint64_t w1;
+        uint64_t w1{};
         if (n1 <= 0)
             w1 = 0x3ff0000000000000ull;
         else
@@ -2025,8 +2025,8 @@ int32_t sub_0012F800(gptr<S1032> p1, uint32_t sp)
 {
     if ((p1->u16_000c & 9) != 9)
         return 0;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     return slot::fflush(p1, sp, xd, nd, 0x0u);
 }
 
@@ -2035,7 +2035,7 @@ int32_t __srefill(gptr<S0953> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4
 {
     const uint32_t fr = sp - 16;
     const gptr<S0594> p2 = p1->p_0054;
-    int32_t n7, n8;
+    int32_t n7{}, n8{};
     if (p2 != 0)
     {
         n7 = p2->i32_0038;
@@ -2048,7 +2048,7 @@ int32_t __srefill(gptr<S0953> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4
         n7 = at<int32_t>(p3 + 56);
         n8 = p3;
     }
-    uint32_t n9;
+    uint32_t n9{};
     if (n7 != 0)
         n9 = p1->u16_000c;
     else
@@ -2060,13 +2060,13 @@ int32_t __srefill(gptr<S0953> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4
     p1->i32_0004 = 0;
     if ((n9 & 0x20u) != 0)
         return -1;
-    uint32_t nd;
+    uint32_t nd{};
     if ((n9 & 4) != 0)
     {
         const int32_t n11 = p1->i32_0030;
         if (n11 != 0)
         {
-            int32_t n12;
+            int32_t n12{};
             if (n11 == (uint32_t)p1 + 64)
                 n12 = p1->i32_003c;
             else
@@ -2087,7 +2087,7 @@ int32_t __srefill(gptr<S0953> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4
     {
         if ((n9 & 0x10u) == 0)
             return -1;
-        int32_t n13;
+        int32_t n13{};
         if ((n9 & 8) == 0)
             n13 = n9 | 4;
         else
@@ -2104,7 +2104,7 @@ int32_t __srefill(gptr<S0953> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4
         }
         p1->i16_000c = n13;
     }
-    uint32_t n17;
+    uint32_t n17{};
     if (p1->i32_0010 != 0)
         n17 = p1->u16_000c;
     else
@@ -2122,14 +2122,14 @@ int32_t __srefill(gptr<S0953> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4
     const int32_t n19 = p1->i32_001c;
     const int32_t n20 = p1->i32_0020;
     p1->p_0000 = n18;
-    float xd;
+    float xd{};
     const int32_t n21 = slot::dyn(n20, n19, n18, p1->i32_0014, n2, n3, n4, n5, n6, x2, x3, x4, x5, x6, x7, x8, x9, fr, xd, 0x12f968u);
     const uint32_t n22 = p1->u16_000c & 0xdfffu;
     p1->i32_0004 = n21;
     p1->i16_000c = n22;
     if (n21 > 0)
         return 0;
-    int32_t n23;
+    int32_t n23{};
     if (n21 != 0)
     {
         p1->i32_0004 = 0;
@@ -2145,7 +2145,7 @@ int32_t __srefill(gptr<S0953> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4
 int32_t __sread(gptr<S1033> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 16;
-    float x1;
+    float x1{};
     const int32_t n3 = _read_r(p1->p_0054, p1->i16_000e, n1, n2, fr, x1);
     if (n3 < 0)
     {
@@ -2164,13 +2164,13 @@ int32_t __swrite(gptr<S1034> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f
     const uint32_t fr = sp - 32;
     if ((p1->u16_000c & 0x100u) != 0)
     {
-        float xd;
+        float xd{};
         _lseek_r(p1->p_0054, p1->i16_000e, 0, 2, fr, xd);
     }
     const int32_t n3 = p1->i16_000e;
     const gptr<S1039> p2 = p1->p_0054;
     p1->i16_000c = p1->u16_000c & 0xefffu;
-    float x1;
+    float x1{};
     const int32_t n4 = _write_r(p2, n3, n1, n2, fr, x1);
     r_f0 = x1;
     return n4;
@@ -2180,10 +2180,10 @@ int32_t __swrite(gptr<S1034> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f
 int32_t __sseek(gptr<S1035> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 16;
-    float x1;
+    float x1{};
     const int32_t n3 = _lseek_r(p1->p_0054, p1->i16_000e, n1, n2, fr, x1);
     const uint32_t n4 = p1->u16_000c;
-    int32_t n5;
+    int32_t n5{};
     if (n3 != -1)
     {
         p1->i32_0050 = n3;
@@ -2201,8 +2201,8 @@ int32_t __sseek(gptr<S1035> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0
 // __sclose (0x12fb90)
 int32_t __sclose(gptr<S1036> p1, uint32_t sp, float &r_f0)
 {
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     const int32_t n1 = slot::_close_r(p1->i32_0054, p1->i16_000e, sp, x1, nd, 0x0u);
     r_f0 = x1;
     return n1;
@@ -2212,8 +2212,8 @@ int32_t __sclose(gptr<S1036> p1, uint32_t sp, float &r_f0)
 uint64_t strtod_(int32_t n1, uint64_t w1, uint32_t sp)
 {
     const int32_t n2 = g::i32_00135c60;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     return slot::_strtod_r(n2, n1, w1, sp, xd, nd, 0x0u);
 }
 
@@ -2229,9 +2229,9 @@ float strtodf(int32_t n1, uint64_t w1, uint32_t sp)
 uint64_t _strtoul_r(int32_t n1, gptr<S1038> p1, gptr<S0538> p2, uint64_t w1, uint64_t w2, uint32_t sp)
 {
     const uint32_t fr = sp - 96;
-    uint32_t p3, p4, p5, p6, n8;
-    int32_t n2, n3, n4, n5, n6, n7, n9, n10, n11;
-    uint64_t w3, w4, w5, w6, w7;
+    uint32_t p3{}, p4{}, p5{}, p6{}, n8{};
+    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n9{}, n10{}, n11{};
+    uint64_t w3{}, w4{}, w5{}, w6{}, w7{};
     at<int32_t>(fr) = n1;
     at<int32_t>(fr + 4) = 0;
     p3 = p1;
@@ -2347,8 +2347,8 @@ int32_t __submore(gptr<S0953> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
     const int32_t n1 = p1->i32_0030;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     if (n1 != (uint32_t)p1 + 64)
     {
         const int32_t n2 = p1->i32_0034;
@@ -2386,11 +2386,11 @@ int32_t __submore(gptr<S0953> p1, uint32_t sp)
 void ungetc(int32_t n1, gptr<S0953> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    gptr<S0594> p2;
-    int32_t n2, n3, n7, n9, n11, n12;
-    uint32_t p3, n4, n5, n6, nd, n8, n10;
-    float xd;
-    gptr<S0939> p4, p5;
+    gptr<S0594> p2{};
+    int32_t n2{}, n3{}, n7{}, n9{}, n11{}, n12{};
+    uint32_t p3{}, n4{}, n5{}, n6{}, nd{}, n8{}, n10{};
+    float xd{};
+    gptr<S0939> p4{}, p5{};
     if (n1 == -1)
         return;
     p2 = p1->p_0054;
@@ -2480,8 +2480,8 @@ int32_t _write_r(gptr<S1039> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp
 {
     const uint32_t fr = sp - 32;
     g::i32_0013a18c = 0;
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     const int32_t n4 = slot::write_(n1, n2, n3, fr, x1, nd, 0x131018u);
     if (n4 != -1)
     {
@@ -2504,8 +2504,8 @@ int32_t _fstat_r(gptr<S0594> p1, int32_t n1, int32_t n2, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
     g::i32_0013a18c = 0;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     const int32_t n3 = slot::fstat(n1, n2, fr, xd, nd, 0x131184u);
     if (n3 != -1)
         return n3;
@@ -2520,8 +2520,8 @@ int32_t _lseek_r(gptr<S1039> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp
 {
     const uint32_t fr = sp - 32;
     g::i32_0013a18c = 0;
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     const int32_t n4 = slot::lseek(n1, n2, n3, fr, x1, nd, 0x1311e8u);
     if (n4 != -1)
     {
@@ -2540,8 +2540,8 @@ int32_t _read_r(gptr<S1040> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp,
 {
     const uint32_t fr = sp - 32;
     g::i32_0013a18c = 0;
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     const int32_t n4 = slot::read_(n1, n2, n3, fr, x1, nd, 0x131248u);
     if (n4 != -1)
     {
@@ -2562,8 +2562,8 @@ int32_t _read_r(gptr<S1040> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp,
 // iInvalidDCache (0x131a80)
 int32_t iInvalidDCache(uint32_t n1, uint32_t n2, uint32_t sp, float &r_f0)
 {
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     const int32_t n3 = slot::_sceIDC(n1 & 0xffffffc0u, n2 & 0xffffffc0u, sp, x1, nd, 0x0u);
     r_f0 = x1;
     return n3;
@@ -2582,7 +2582,7 @@ uint64_t __fixdfdi(uint64_t w1, uint32_t sp)
 // iosCdSetMode (0x1acfd0)
 void iosCdSetMode(int32_t n1)
 {
-    int32_t n2;
+    int32_t n2{};
     if (n1 != 1)
     {
         n2 = 2050056;
@@ -2597,8 +2597,8 @@ void iosCdSetMode(int32_t n1)
 void iosCdInit(uint32_t sp)
 {
     const uint32_t fr = sp - 16;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     slot::sceCdInit(fr, xd, nd, 0x1ad0f0u);
     slot::sceCdMmode(2, fr, xd, nd, 0x1ad0f8u);
     g::i32_001f480c = 2050048;
@@ -2613,8 +2613,8 @@ void iosCdInit(uint32_t sp)
 // iosWaitIdleThread (0x1ad170)
 void iosWaitIdleThread(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
 {
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     slot::iosSendMsg(2082928, 0, 1, n1, n2, n3, n4, n5, sp, xd, nd, 0x0u);
 }
 
@@ -2624,8 +2624,8 @@ void iosCreateIdleThread(uint32_t sp)
     const uint32_t fr = sp - 16;
     tick(8);
     iosCreateMsgQueue(2082928, 0, 0);
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     const int32_t n1 = slot::iosCreateThread(g::a_001ad270, 2082960, 4096, 125, 0, 0, 0, 0, fr, xd, nd, 0x1ad1d4u);
     g::i32_001fd890 = n1;
     iosStartThread(n1, 0, sp);
@@ -2651,8 +2651,8 @@ uint64_t iosGetClockSecond(gptr<S1084> p1, uint32_t sp)
     at<int32_t>(fr + 24) = 0;
     at<int32_t>(fr + 28) = 0;
     at<int32_t>(fr + 32) = 0;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     return slot::mktime(fr, fr, xd, nd, 0x1ad264u);
 }
 
@@ -2663,8 +2663,8 @@ void kernel_sub_001AD270(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t
     for (;;)
     {
         tick(32);
-        uint32_t nd;
-        float xd;
+        uint32_t nd{};
+        float xd{};
         slot::iosRecvMsg(2082928, 0, 0, n1, n2, n3, n4, n5, fr, xd, nd, 0x1ad2c0u);
         const int32_t n6 = at<int32_t>(g::a_001e0b48);
         at<int32_t>(g::a_001e0b48) = n6 - 1;
@@ -2705,8 +2705,8 @@ int32_t iosCreateSema(int32_t n1, int32_t n2, uint32_t sp)
     const uint32_t fr = sp - 48;
     at<int32_t>(fr + 8) = n1;
     at<int32_t>(fr + 4) = n2;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     const int32_t n3 = slot::CreateSema(fr, fr, xd, nd, 0x1ad414u);
     LoaderSysEntryExternalSemaList(n3);
     return n3;
@@ -2717,8 +2717,8 @@ int32_t iosDeleteSema(int32_t n1, uint32_t sp, float &r_f0)
 {
     tick(8);
     LoaderSysDeleteExternalSemaList(n1);
-    uint32_t nd;
-    float x1;
+    uint32_t nd{};
+    float x1{};
     const int32_t n2 = slot::DeleteSema(n1, sp, x1, nd, 0x0u);
     r_f0 = x1;
     return n2;
@@ -2732,7 +2732,7 @@ float iosGetSecondFromTCount(uint64_t w1, uint64_t w2)
     const uint64_t w5 = ((w4 << 6) - w4 << 3) + w3;
     const uint64_t w6 = w5 + (w5 << 2);
     const uint64_t w7 = w1 - ((w6 << 4) - w6 << 7);
-    float x2;
+    float x2{};
     if ((int64_t)w3 < 0)
     {
         const float x1 = fin((float)(int64_t)(w3 & 1ull | w3 >> 1));
@@ -2740,7 +2740,7 @@ float iosGetSecondFromTCount(uint64_t w1, uint64_t w2)
     }
     else
         x2 = (float)(int64_t)w3;
-    float x4;
+    float x4{};
     if ((int64_t)w7 < 0)
     {
         const float x3 = fin((float)(int64_t)(w7 & 1ull | w7 >> 1));
@@ -2763,7 +2763,7 @@ int32_t kernel_sub_001AD888(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int3
         tick(32);
         if (n9 != 0)
         {
-            float xd;
+            float xd{};
             n9 = slot::dyn(n9, n1, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x1ad8b8u);
         }
         if (n11 - 1 < 0)
@@ -2786,10 +2786,10 @@ void iosEE2IopRequest(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
     lib::SyncDCache();
     tick(8);
     iosWaitIopSema(fr);
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     const int32_t n4 = slot::sceSifSetDma(fr, 1, fr, xd, nd, 0x1ad910u);
-    int32_t n5;
+    int32_t n5{};
     do
     {
         tick(32);
@@ -2805,10 +2805,10 @@ void iosEE2IopRequest(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 uint32_t kernel_sub_001AE270(gptr<S1143> p1, gptr<S1144> p2, gptr<S0013> p3, uint32_t sp)
 {
     const uint32_t fr = sp - 80;
-    int32_t n1, n3, n4, n5, n6, n7, n8, n9, n10, n23, n25, n27, n31, n32, n34, n37, n38, n39, n40, n41, n42, n43, n44, n45;
-    uint32_t n2, n11, p4, p5, n12, n13, n14, p7, n15, n16, n17, n18, n19, n20, n21, n22, n24, n26, n28, p8, n29, nd, p9, n30, n33, p10, n35, n36, n46, p11, p12, p13, n47, p14, n48, n49, n50;
-    gptr<S9523> p6;
-    float xd;
+    int32_t n1{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n23{}, n25{}, n27{}, n31{}, n32{}, n34{}, n37{}, n38{}, n39{}, n40{}, n41{}, n42{}, n43{}, n44{}, n45{};
+    uint32_t n2{}, n11{}, p4{}, p5{}, n12{}, n13{}, n14{}, p7{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{}, n22{}, n24{}, n26{}, n28{}, p8{}, n29{}, nd{}, p9{}, n30{}, n33{}, p10{}, n35{}, n36{}, n46{}, p11{}, p12{}, p13{}, n47{}, p14{}, n48{}, n49{}, n50{};
+    gptr<S9523> p6{};
+    float xd{};
     n1 = (p1->i32_0000 & 0xffffffu) << 2;
     n2 = (p3->i32_0000 & 0xffffffu) << 2;
     if ((uint32_t)p3 != g::a_001e0c88)
@@ -3058,9 +3058,9 @@ L_1ae81c:;
 // kernel_sub_001AE9B0 (0x1ae9b0)
 void kernel_sub_001AE9B0(uint32_t p1)
 {
-    uint32_t p2, p3, p4, p5, n1, n11, p6, p7, p8, n12, n13, p9, n24, p10, p11, p12, nd;
-    int32_t n2, n3, n4, n5, n6, n7, n8, n9, n10, n14, n15, n16, n17, n18, n19, n20, n21, n22, n23;
-    float xd;
+    uint32_t p2{}, p3{}, p4{}, p5{}, n1{}, n11{}, p6{}, p7{}, p8{}, n12{}, n13{}, p9{}, n24{}, p10{}, p11{}, p12{}, nd{};
+    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{}, n22{}, n23{};
+    float xd{};
     p2 = at<int32_t>(p1 - 4);
     p3 = (at<uint8_t>(p2 + 11) << 16 | at<uint8_t>(p2 + 7) << 8 | at<uint8_t>(p2 + 3)) << 2;
     p4 = (at<int32_t>(p2 + 8) & 0xffffffu) << 2;
@@ -3252,7 +3252,7 @@ int32_t kernel_sub_001AEE40(uint32_t p1, gptr<S1146> p2, int32_t n1)
     const uint32_t n2 = at<int32_t>(p3 + 4);
     const int32_t n3 = n1 < 4 ? 4 : n1;
     const uint32_t n4 = at<int32_t>(p3);
-    uint32_t p4, p5;
+    uint32_t p4{}, p5{};
     if (n1 != 0)
     {
         p4 = (uint32_t)p2 - 36;
@@ -3263,7 +3263,7 @@ int32_t kernel_sub_001AEE40(uint32_t p1, gptr<S1146> p2, int32_t n1)
         p4 = p2;
         p5 = (uint32_t)p2 + 36;
     }
-    int32_t n5;
+    int32_t n5{};
     if (p4 < p3 + 36)
         n5 = 0;
     else
@@ -3289,7 +3289,7 @@ int32_t kernel_sub_001AEE40(uint32_t p1, gptr<S1146> p2, int32_t n1)
         const int32_t n10 = at<uint8_t>(p3 + 11);
         const int32_t n11 = at<uint8_t>(p3 + 7);
         at<int32_t>(p3) = at<int32_t>(p3) & 0xff000000u | (int32_t)(p4 - p3 - 32) >> 2 & 0xffffffu;
-        uint32_t n12;
+        uint32_t n12{};
         if ((n10 << 16 | n11 << 8 | at<uint8_t>(p3 + 3)) << 2 != g::a_001e0c88)
             n12 = at<int32_t>(p3 + 12);
         else
@@ -3317,7 +3317,7 @@ int32_t kernel_sub_001AEE40(uint32_t p1, gptr<S1146> p2, int32_t n1)
         }
         else
         {
-            uint32_t n17;
+            uint32_t n17{};
             if (n3 >> 3 == 0)
                 n17 = 0;
             else
@@ -3354,9 +3354,9 @@ int32_t kernel_sub_001AEE40(uint32_t p1, gptr<S1146> p2, int32_t n1)
 int32_t kernel_sub_001AF1C8(int32_t n1, uint32_t p1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
-    uint32_t n5, nd, p2, n8, n9, n10, n11, n12, n13, p3, p4, n15;
-    int32_t n6, n7, n14, n16;
-    float xd;
+    uint32_t n5{}, nd{}, p2{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, p3{}, p4{}, n15{};
+    int32_t n6{}, n7{}, n14{}, n16{};
+    float xd{};
     n5 = n2 + 3 & 0xfffffffcu;
     n6 = n3 < 4 ? 4 : n3;
     if (p1 == 0)
@@ -3415,9 +3415,9 @@ L_1af340:;
 uint32_t kernel_sub_001AF418(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
-    uint32_t p1, n13, nd, p2, p3, p4, n14, n15, n16, n17;
-    int32_t n4, n5, n6, n7, n8, n9, n10, n11, n12;
-    float xd;
+    uint32_t p1{}, n13{}, nd{}, p2{}, p3{}, p4{}, n14{}, n15{}, n16{}, n17{};
+    int32_t n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{};
+    float xd{};
     p1 = n2 + 3 & 0xfffffffcu;
     n4 = p1 + 4;
     if (g::a_001e0c88 != 0)
@@ -3512,8 +3512,8 @@ L_1af544:;
 void kernel_sub_001AF988(uint64_t w1, int32_t n1, int32_t n2, int32_t n3, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 112;
-    int32_t n4, n5, n6, n8, n9, n10, n11, n12, n14, n16, n18, n20, n21, n22, n23, n25, n26, n27;
-    uint32_t p1, n7, p2, n13, p3, n15, n17, n19, n24, n28, p4;
+    int32_t n4{}, n5{}, n6{}, n8{}, n9{}, n10{}, n11{}, n12{}, n14{}, n16{}, n18{}, n20{}, n21{}, n22{}, n23{}, n25{}, n26{}, n27{};
+    uint32_t p1{}, n7{}, p2{}, n13{}, p3{}, n15{}, n17{}, n19{}, n24{}, n28{}, p4{};
     at<int32_t>(fr + 24) = fr;
     n4 = fr - (((uint32_t)(n1 + 16) >> 4) << 4);
     n5 = n4 + 16;
@@ -3628,8 +3628,8 @@ L_1afc40:;
 void kernel_sub_001AFC90(uint64_t w1, uint64_t w2, gptr<S1156> p1, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 80;
-    uint32_t p2, p3;
-    int32_t n1, n2;
+    uint32_t p2{}, p3{};
+    int32_t n1{}, n2{};
     p2 = (at<int32_t>((uint32_t)w1 + 8) & 0xffffffu) << 2;
     if (p2 == 0)
         return;
@@ -3679,16 +3679,16 @@ L_1afe34:;
 // iosWaitMalloc (0x1afe70)
 void iosWaitMalloc(uint32_t sp)
 {
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     slot::WaitSema(g::i32_001fd8b8, sp, xd, nd, 0x0u);
 }
 
 // iosSignalMalloc (0x1afe90)
 void iosSignalMalloc(uint32_t sp)
 {
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     slot::SignalSema(g::i32_001fd8b8, sp, xd, nd, 0x0u);
 }
 
@@ -3696,14 +3696,14 @@ void iosSignalMalloc(uint32_t sp)
 int32_t iosMallocSetExecGarbageCallback(uint32_t p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 48;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     slot::WaitSema(g::i32_001fd8b8, fr, xd, nd, 0x1b024cu);
     const uint32_t p2 = at<int32_t>(p1 - 4);
     const uint32_t n3 = at<int32_t>(p2 + 16);
     at<int32_t>(p2 + 20) = at<int32_t>(p2 + 20) & 0xff000000u | n2 >> 2 & 0xffffffu;
     at<int32_t>(p2 + 16) = n3 & 0xff000000u | n1 >> 2 & 0xffffffu;
-    float x1;
+    float x1{};
     const int32_t n4 = slot::SignalSema(g::i32_001fd8b8, sp, x1, nd, 0x0u);
     r_f0 = x1;
     return n4;
@@ -3717,8 +3717,8 @@ void iosInitMallocSystem(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
     const int32_t n4 = iosCreateSema(1, 1, fr);
     g::i32_001e0c94 = n1;
     g::i32_001fd8b8 = n4;
-    uint32_t nd;
-    float xd;
+    uint32_t nd{};
+    float xd{};
     slot::kernel_sub_001AF658(g::a_001e0c88, n1, n2, n3, 2097152, 0, 0, 0, sp, xd, nd, 0x0u);
 }
 
@@ -3779,8 +3779,8 @@ void iosMcInit(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, 
 int32_t iosMcGetInfo(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 80;
-    uint32_t p1, n2, p2;
-    int32_t n3, n4, n5, n6, n7, n8, n9;
+    uint32_t p1{}, n2{}, p2{};
+    int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{};
     if (w1 != 0ull)
     {
         tick(8);
@@ -3958,7 +3958,7 @@ int32_t iosMcReadFile(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_
         int32_t n4 = g::a_001e0c98;
         int32_t n5 = 0;
         uint32_t n6 = 0;
-        int32_t n7;
+        int32_t n7{};
         for (;;)
         {
             tick(32);
@@ -3998,7 +3998,7 @@ int32_t iosMcWriteFile(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64
         int32_t n4 = g::a_001e0c98;
         int32_t n5 = 0;
         uint32_t n6 = 0;
-        int32_t n7;
+        int32_t n7{};
         for (;;)
         {
             tick(32);
@@ -4025,7 +4025,7 @@ int32_t iosMcWriteFile(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64
 int32_t iosMcFormat(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 16;
-    int32_t n2;
+    int32_t n2{};
     if (w1 == 0ull)
         n2 = (uint32_t)w1;
     else
