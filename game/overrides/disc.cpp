@@ -41,14 +41,15 @@ namespace disc
         // - the stream's ring (iosCdSt*: the game's loader thread): piece n lives in slot n % kStreamSlots, so pieces that follow
         //   each other in the file follow each other in memory and are read in one call (up to kRun);
         // - the other reads' (readAt: the sound streams), least recently used.
-        // The stream's read-ahead grows while the game reads straight on (1, 2, 4 ... kAheadMax pieces) and drops back to one
-        // piece after a jump (startAt, a place past the window, a park for a piece not asked before); the queued pieces the jump
-        // left behind are taken out of the queue unread.
+        // The stream's read-ahead grows while the game reads straight on (1, 2, 4 pieces) and drops back to one piece after a
+        // jump (startAt, a place past the window, a park for a piece not asked before); the queued pieces the jump left behind
+        // are taken out of the queue unread. (l3 grew it to 16 pieces, 1 MB: Vita3K New Game read 96 MB, 39 MB of it never
+        // used, 65 jumps, against the 74 MB of LD1's fixed 4 pieces: the game's straight runs are short, ~14 pieces a jump.)
         constexpr size_t kPiece = 64u * 1024u;
         constexpr unsigned kStreamSlots = 24;  // 1.5 MB (more than kAheadMax + 1: the window never meets itself in the ring)
         constexpr unsigned kOtherSlots = 8;    // 512 KB
         constexpr unsigned kSlots = kStreamSlots + kOtherSlots;
-        constexpr unsigned kAheadMax = 16;     // 1 MB past the stream's place, while it reads straight on
+        constexpr unsigned kAheadMax = 4;      // 256 KB past the stream's place, while it reads straight on (LD1's fixed read-ahead)
         constexpr unsigned kRun = 8;           // pieces read in one call at most (512 KB)
         constexpr uint64_t kPerTick = 256u * 1024u; // bytes given to the game in one screen refresh: its loader thread goes before the game thread, which must get its turn
         constexpr uint32_t kWake = 0x4C445231u; // 'LDR1' (EeScheduler::waitExternal)
@@ -88,7 +89,7 @@ namespace disc
         // [disc] lines
         uint64_t g_reads = 0, g_readBytes = 0, g_asked = 0, g_waits = 0, g_waitUs = 0, g_waitMax = 0, g_logAt = 0, g_calls = 0;
         uint64_t g_parkNew = 0, g_parkQueued = 0, g_parkReading = 0, g_parkGame = 0, g_parkLoader = 0, g_parkOther = 0;
-        uint64_t g_unusedBytes = 0, g_dropped = 0, g_jumps = 0, g_waitersMax = 0;
+        uint64_t g_unusedBytes = 0, g_dropped = 0, g_jumps = 0, g_waitersMax = 0, g_logged = 0;
 
         uint64_t nowUs()
         {
@@ -133,6 +134,18 @@ namespace disc
                 else
                     ++w;
         }
+        // The [disc] line (g_mutex held): every 10 s while reading, and once 2 s after the reads stop (the totals).
+        void logLine(uint64_t now)
+        {
+            g_logAt = now + 10000000u;
+            g_logged = g_reads + g_waits;
+            std::fprintf(stderr, "[disc] %llu pieces read (%llu KB) in %llu calls, %llu asked by the game, %llu parks (%.1f ms in all, longest %.1f; for a piece not asked before %llu, queued %llu, being read %llu; by the game thread %llu, the loader %llu, others %llu); read and never used %llu KB, %llu queued pieces dropped, %llu jumps, window %u, waiters at once %llu\n",
+                         (unsigned long long)g_reads, (unsigned long long)(g_readBytes / 1024u), (unsigned long long)g_calls, (unsigned long long)g_asked,
+                         (unsigned long long)g_waits, g_waitUs / 1000.0, g_waitMax / 1000.0, (unsigned long long)g_parkNew, (unsigned long long)g_parkQueued,
+                         (unsigned long long)g_parkReading, (unsigned long long)g_parkGame, (unsigned long long)g_parkLoader, (unsigned long long)g_parkOther,
+                         (unsigned long long)(g_unusedBytes / 1024u), (unsigned long long)g_dropped, (unsigned long long)g_jumps, g_window,
+                         (unsigned long long)g_waitersMax);
+        }
         void loop()
         {
             native_renderer::threads::place(native_renderer::threads::kLoader);
@@ -140,7 +153,12 @@ namespace disc
             std::unique_lock lock(g_mutex);
             for (;;)
             {
-                g_work.wait(lock, [] { return !g_queue.empty(); });
+                if (!g_work.wait_for(lock, std::chrono::seconds(2), [] { return !g_queue.empty(); }))
+                {
+                    if (g_reads + g_waits != g_logged)
+                        logLine(nowUs()); // the reads stopped: their totals now, not at the next read
+                    continue;
+                }
                 // The front piece and the queued ones right after it, in the file and in the pool: one call for all.
                 const unsigned first = g_queue.front();
                 g_queue.erase(g_queue.begin());
@@ -183,15 +201,7 @@ namespace disc
                     wake(q.at);
                 }
                 if (t1 >= g_logAt)
-                {
-                    g_logAt = t1 + 10000000u;
-                    std::fprintf(stderr, "[disc] %llu pieces read (%llu KB) in %llu calls, %llu asked by the game, %llu parks (%.1f ms in all, longest %.1f; for a piece not asked before %llu, queued %llu, being read %llu; by the game thread %llu, the loader %llu, others %llu); read and never used %llu KB, %llu queued pieces dropped, %llu jumps, window %u, waiters at once %llu\n",
-                                 (unsigned long long)g_reads, (unsigned long long)(g_readBytes / 1024u), (unsigned long long)g_calls, (unsigned long long)g_asked,
-                                 (unsigned long long)g_waits, g_waitUs / 1000.0, g_waitMax / 1000.0, (unsigned long long)g_parkNew, (unsigned long long)g_parkQueued,
-                                 (unsigned long long)g_parkReading, (unsigned long long)g_parkGame, (unsigned long long)g_parkLoader, (unsigned long long)g_parkOther,
-                                 (unsigned long long)(g_unusedBytes / 1024u), (unsigned long long)g_dropped, (unsigned long long)g_jumps, g_window,
-                                 (unsigned long long)g_waitersMax);
-                }
+                    logLine(t1);
             }
         }
         Piece *find(uint64_t at)
