@@ -4,6 +4,381 @@
 
 namespace nb
 {
+// sub_001098F0 (0x1098f0)
+int32_t sub_001098F0(gptr<S0386> p1, uint32_t sp)
+{
+    const gptr<S9483> p2 = p1->p_0034;
+    const uint32_t p3 = p2->i32_0040;
+    if (at<int32_t>(p3 + 12) != 0)
+    {
+        const uint32_t p4 = at<int32_t>(p3 + 16);
+        at<int32_t>(p4 + 60) = p2;
+    }
+    else
+        at<int32_t>(p3 + 12) = p2;
+    at<int32_t>(p3 + 16) = p2;
+    const int32_t n1 = p1->i32_001c;
+    p2->i32_0020 = p1->i32_0014;
+    p2->i32_001c = n1;
+    p2->i32_0024 = p1->i32_0020;
+    p2->i32_000c = p1->i32_0024;
+    p2->i32_0028 = p1->i32_0028;
+    p2->i32_002c = p1->i32_002c;
+    int32_t n2 = p1->i32_0030;
+    p2->i32_0030 = n2;
+    p2->i32_0034 = p1->i32_0010;
+    const int32_t n3 = at<int32_t>(p3);
+    if (n3 < 0)
+        return n2;
+    n2 = at<int32_t>(p3 + 4);
+    if (n2 != 0)
+        return n2;
+    uint32_t nd{};
+    float xd{};
+    return slot::iWakeupThread(n3, sp, xd, nd, 0x0u);
+}
+
+// sub_0010A120 (0x10a120)
+int32_t sub_0010A120(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    slot::sub_0010A0B0(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x10a13cu);
+    slot::WaitSema(g::i32_00132320, fr, xd, nd, 0x10a144u);
+    int32_t n8{};
+    if (1 == 0)
+        n8 = 0;
+    else
+    {
+        uint32_t p1 = 1339072;
+        int32_t n9 = 0;
+        for (;;)
+        {
+            tick(32);
+            n8 = at<int32_t>(p1 + 4) != 0 ? n9 + 1 : n9;
+            if (p1 + 16 >= 1339584u)
+                break;
+            p1 += 16;
+            n9 = n8;
+        }
+    }
+    slot::SignalSema(g::i32_00132320, fr, xd, nd, 0x10a184u);
+    return n8;
+}
+
+// sub_0010A1A0 (0x10a1a0)
+int32_t sub_0010A1A0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{}, p1{};
+    float xd{}, x1{};
+    int32_t n8{}, n9{};
+    slot::sub_0010A0B0(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x10a1b8u);
+    slot::WaitSema(g::i32_00132320, fr, xd, nd, 0x10a1c0u);
+    if (1 != 0)
+    {
+        n8 = g::i32_00146ec4;
+        p1 = 1339072;
+        while (n8 != 0)
+        {
+            tick(32);
+            if (p1 + 16 >= 1339584u)
+                goto L_10a208;
+            n8 = at<int32_t>(p1 + 20);
+            p1 += 16;
+        }
+        n9 = g::i32_00132320;
+        at<int32_t>(p1 + 4) = 268435456;
+        slot::SignalSema(n9, fr, x1, nd, 0x10a1f4u);
+        r_f0 = x1;
+        return p1;
+    }
+L_10a208:;
+    slot::SignalSema(g::i32_00132320, fr, x1, nd, 0x10a210u);
+    r_f0 = x1;
+    return 0;
+}
+
+// sub_0010A228 (0x10a228)
+int32_t sub_0010A228(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
+{
+    const uint32_t fr = sp - 192;
+    at<int32_t>(fr + 16) = n1;
+    at<int32_t>(fr + 20) = n2;
+    int32_t n9 = at<int32_t>(sp);
+    int32_t n10 = 1;
+    int32_t n11 = 0;
+    for (;;)
+    {
+        tick(32);
+        const int32_t n12 = at<int32_t>(fr + 16);
+        const int32_t n13 = at<int32_t>(fr + 20);
+        at<int32_t>(fr) = n9;
+        uint32_t nd{};
+        float xd{};
+        const uint32_t n14 = slot::sceSifCallRpc(n12, n13, n3, n4, n5, n6, n7, n8, fr, xd, nd, 0x10a2a8u);
+        const int32_t n15 = n14 >> 31;
+        const int32_t n16 = at<int32_t>(sp + 8);
+        if (n15 == 0 || n16 != 0)
+            return n15;
+        slot::DelayThread(n10 * 1000, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10a2c4u);
+        if (n10 < 127)
+            n10 = n10 << 1;
+        if (n11 + 1 >= 101)
+            return n15;
+        n9 = at<int32_t>(sp);
+        n11 += 1;
+    }
+}
+
+// sub_0010A318 (0x10a318)
+int32_t sub_0010A318(uint32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    slot::sub_0010A0B0(n2, n3, n4, n5, n6, n7, n8, fr, xd, nd, 0x10a334u);
+    slot::WaitSema(g::i32_00132320, fr, xd, nd, 0x10a33cu);
+    if (n1 < 32u)
+    {
+        slot::SignalSema(g::i32_00132320, fr, xd, nd, 0x10a36cu);
+        return (n1 << 4) + 1339072;
+    }
+    slot::SignalSema(g::i32_00132320, fr, xd, nd, 0x10a350u);
+    return 0;
+}
+
+// sub_0010A388 (0x10a388)
+int32_t sub_0010A388(gptr<S0396> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    int32_t n1{}, n2{}, n3{}, n4{}, n7{}, n9{}, n10{}, n11{}, n14{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{}, n23{}, n24{}, n26{}, n27{}, n28{}, n25{};
+    uint32_t p2{}, p3{}, n5{}, n6{}, n8{}, n12{}, n13{}, n15{}, p4{}, p5{}, p6{}, n22{}, p7{}, nd{};
+    uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{};
+    float xd{};
+    n1 = g::i32_00132318 == 0 ? int32_t(0) : int32_t(p1->i32_000c);
+    g::i32_00132310 = n1;
+    p2 = n1 * 1088 + 1336896 | 0x20000000u;
+    at<un32>(fr) = at<un32>(p2);
+    at<un32>(fr + 4) = at<un32>(p2 + 4);
+    at<un32>(fr + 8) = at<un32>(p2 + 8);
+    at<un32>(fr + 12) = at<un32>(p2 + 12);
+    n2 = at<int32_t>(fr + 8);
+    if (at<int32_t>(fr) >= 0)
+    {
+        tick(8);
+        lib::memcpy(n2, p2 + 16, at<int32_t>(fr + 12));
+    }
+    n3 = at<int32_t>(fr + 4);
+    if ((uint32_t)(n3 - 2) < 25u)
+    {
+        switch (n3 - 2)
+        {
+        case 0:
+        {
+            n4 = at<int32_t>(p2 + 20);
+            p3 = p2 + 20;
+            if (n4 > 0)
+            {
+                n5 = at<int32_t>(p2 + 28);
+                n6 = n5 | 0x20000000u;
+                if (n4 > 0)
+                {
+                    n7 = p2 + 36;
+                    n8 = 0;
+                    n9 = n7;
+                    for (;;)
+                    {
+                        tick(32);
+                        n10 = at<uint8_t>(n9);
+                        at<int8_t>(n6 + n8) = n10;
+                        at<int8_t>(n5 + n8) = n10;
+                        if (!((int32_t)(n8 + 1) < at<int32_t>(p3)))
+                            break;
+                        n9 = n7 + (n8 + 1);
+                        n8 += 1;
+                    }
+                }
+            }
+            n11 = at<int32_t>(p3 + 4);
+            if (n11 <= 0)
+                goto L_10a6b8;
+            n12 = at<int32_t>(p3 + 12);
+            n13 = n12 | 0x20000000u;
+            if (n11 <= 0)
+                goto L_10a6b8;
+            n14 = p3 + 80;
+            n15 = 0;
+            n16 = n14;
+            for (;;)
+            {
+                tick(32);
+                n17 = at<uint8_t>(n16);
+                at<int8_t>(n13 + n15) = n17;
+                at<int8_t>(n12 + n15) = n17;
+                if (!((int32_t)(n15 + 1) < at<int32_t>(p3 + 4)))
+                    break;
+                n16 = n14 + (n15 + 1);
+                n15 += 1;
+            }
+            n18 = at<int32_t>(fr);
+            goto L_10a6bc;
+        }
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 22:
+        {
+            goto L_10a6b8;
+        }
+        case 9:
+        {
+            if (at<int32_t>(at<int32_t>(fr + 8)) <= 0)
+            {
+                n18 = at<int32_t>(fr);
+                goto L_10a6bc;
+            }
+            at<un32>(fr + 16) = at<un32>(p2 + 20);
+            p4 = p2 + 24;
+            p5 = at<int32_t>(fr + 16);
+            n19 = p2 + 344;
+            if (((p4 | p5) & 7) == 0)
+            {
+                for (;;)
+                {
+                    tick(32);
+                    w1 = at<uint64_t>(p4 + 8);
+                    w2 = at<uint64_t>(p4 + 16);
+                    w3 = at<uint64_t>(p4 + 24);
+                    at<uint64_t>(p5) = at<uint64_t>(p4);
+                    at<uint64_t>(p5 + 8) = w1;
+                    at<uint64_t>(p5 + 16) = w2;
+                    at<uint64_t>(p5 + 24) = w3;
+                    if (p4 + 32 == n19)
+                    {
+                        n20 = p4 + 32;
+                        n21 = p5 + 32;
+                        break;
+                    }
+                    p4 += 32;
+                    p5 += 32;
+                }
+            }
+            else
+            {
+                for (;;)
+                {
+                    tick(32);
+                    w4 = at<un64>(p4 + 8);
+                    w5 = at<un64>(p4 + 16);
+                    w6 = at<un64>(p4 + 24);
+                    at<un64>(p5) = at<un64>(p4);
+                    at<un64>(p5 + 8) = w4;
+                    at<un64>(p5 + 16) = w5;
+                    at<un64>(p5 + 24) = w6;
+                    if (p4 + 32 == n19)
+                        break;
+                    p4 += 32;
+                    p5 += 32;
+                }
+                n20 = p4 + 32;
+                n21 = p5 + 32;
+            }
+            at<un32>(n21) = at<un32>(n20);
+            goto L_10a6b8;
+        }
+        case 10:
+        {
+            at<un32>(fr + 16) = at<un32>(p2 + 20);
+            p6 = at<int32_t>(fr + 16);
+            w7 = at<un64>(p2 + 32);
+            w8 = at<un64>(p2 + 40);
+            w9 = at<un64>(p2 + 48);
+            at<un64>(p6) = at<un64>(p2 + 24);
+            at<un64>(p6 + 8) = w7;
+            at<un64>(p6 + 16) = w8;
+            at<un64>(p6 + 24) = w9;
+            w10 = at<un64>(p2 + 64);
+            w11 = at<un64>(p2 + 72);
+            w12 = at<un64>(p2 + 80);
+            at<un64>(p6 + 32) = at<un64>(p2 + 56);
+            at<un64>(p6 + 40) = w10;
+            at<un64>(p6 + 48) = w11;
+            at<un64>(p6 + 56) = w12;
+            n18 = at<int32_t>(fr);
+            goto L_10a6bc;
+        }
+        case 21: case 23: case 24:
+        {
+            at<un32>(fr + 16) = at<un32>(p2 + 20);
+            at<un32>(fr + 20) = at<un32>(p2 + 24);
+            n22 = at<int32_t>(fr + 20);
+            if (n22 < 1025u)
+            {
+                n23 = at<int32_t>(fr + 16);
+                n24 = n22;
+            }
+            else
+            {
+                at<int32_t>(fr + 20) = 1024;
+                n23 = at<int32_t>(fr + 16);
+                n24 = 1024;
+            }
+            tick(8);
+            lib::memcpy(n23, p2 + 28, n24);
+            goto L_10a6b8;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_10a6b8:;
+    n18 = at<int32_t>(fr);
+L_10a6bc:;
+    if (n18 < 0)
+    {
+        n26 = 0 - n18;
+        n27 = g::i32_00132290;
+        at<int32_t>(fr) = n26;
+        if (n27 != n26)
+        {
+            n28 = 1;
+            for (;;)
+            {
+                tick(32);
+                if (n28 >= 32)
+                {
+                    n25 = g::a_00132290;
+                    goto L_10a72c;
+                }
+                p7 = (n28 << 2) + g::a_00132290;
+                if (at<int32_t>(p7) == n26)
+                    break;
+                n28 += 1;
+            }
+            at<int32_t>(p7) = -1;
+            return -1;
+        }
+        g::i32_00132290 = -1;
+        return -1;
+    }
+    n25 = slot::iSignalSema(n18, fr, xd, nd, 0x10a72cu);
+L_10a72c:;
+    return n25;
+}
+
+// sub_0010A740 (0x10a740)
+void sub_0010A740(uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    if (g::i32_0013231c != -1)
+        return;
+    at<int32_t>(fr + 4) = 1;
+    at<int32_t>(fr + 20) = g::a_00137f68;
+    at<int32_t>(fr + 8) = 1;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::CreateSema(fr, fr, xd, nd, 0x10a780u);
+    g::i32_0013231c = n1;
+}
+
 // sub_0010A798 (0x10a798)
 void sub_0010A798(uint32_t sp)
 {
@@ -3062,6 +3437,32 @@ int32_t isceSifSendCmd(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r
     return n4;
 }
 
+// sub_00114108 (0x114108)
+int32_t sub_00114108(uint32_t sp)
+{
+    const uint32_t fr = sp - 320;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::sceOpen(g::a_001384a8, 1, fr, xd, nd, 0x11412cu);
+    if (n1 >= 0)
+    {
+        uint32_t n2 = 0;
+        int32_t n3 = fr;
+        while (n2 < 256u)
+        {
+            slot::sceRead(n1, n3, 1, fr, xd, nd, 0x114164u);
+            if (at<int8_t>(n3) == 0)
+                break;
+            n2 += 1;
+            n3 += 1;
+        }
+        slot::sceClose(n1, fr, xd, nd, 0x114178u);
+        const int32_t n4 = atoi_(fr + (n2 - 9), slot::reg(11), fr);
+        return (int32_t)(20010608 < n4);
+    }
+    return -1;
+}
+
 // scePad2GetButtonInfo (0x1154f8)
 int32_t scePad2GetButtonInfo(int32_t n1, uint32_t n2, int32_t n3, uint32_t sp)
 {
@@ -3116,162 +3517,16 @@ int32_t sub_001155D8(int32_t n1)
     }
 }
 
-// sub_00115650 (0x115650)
-int32_t sub_00115650(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    const int32_t n2 = sceDbcGetDepNumber(n1, fr);
-    if (n2 < 0)
-        return n2;
-    const uint32_t p1 = n1 * 820;
-    at<int32_t>(p1 + 1357220) = n2;
-    at<int32_t>(p1 + 1357212) = 1;
-    return n2;
-}
-
-// sub_001156A8 (0x1156a8)
-int32_t sub_001156A8(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const int32_t n2 = at<int32_t>(n1 * 820 + 1357224);
-    at<int32_t>(fr + 4) = n2 + 128;
-    at<int32_t>(fr) = n2;
-    lib::SyncDCache();
-    return at<int32_t>(fr + ((int32_t)(at<int32_t>(at<int32_t>(fr) + 124) < at<int32_t>(at<int32_t>(fr + 4) + 124)) << 2));
-}
-
-// sub_00115710 (0x115710)
-int32_t sub_00115710(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const int32_t n2 = at<int32_t>(n1 * 820 + 1357224);
-    at<int32_t>(fr + 4) = n2 + 128;
-    at<int32_t>(fr) = n2;
-    lib::SyncDCache();
-    return at<int32_t>(fr + ((int32_t)(at<int32_t>(at<int32_t>(fr) + 124) < at<int32_t>(at<int32_t>(fr + 4) + 124)) << 2));
-}
-
-// sub_00115778 (0x115778)
-int32_t sub_00115778(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const uint32_t p1 = sub_001156A8(n1, fr);
-    const int32_t n2 = at<int32_t>(p1 + 124);
-    if (n2 != 0)
-    {
-        const uint32_t p2 = n1 * 820;
-        if (n2 != at<int32_t>(p2 + 1357216))
-        {
-            at<int32_t>(p2 + 1357216) = n2;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// sub_001157D8 (0x1157d8)
-int32_t sub_001157D8(gptr<S0685> p1, gptr<S0686> p2)
-{
-    int32_t n1 = p1;
-    uint32_t n2 = 0;
-    int32_t n3 = 0;
-    uint32_t p3 = p2;
-    int32_t n4 = 0;
-    int32_t n5 = 0;
-    for (;;)
-    {
-        if ((at<uint8_t>(n1) >> (n2 & 0x1fu) & 1) == 0)
-        {
-            at<int32_t>(p3) = 0;
-            at<int32_t>(p3 + 8) = 0;
-            at<int32_t>(p3 + 12) = 0;
-        }
-        else
-        {
-            at<int32_t>(p3) = 1;
-            at<int32_t>(p3 + 8) = n4;
-            at<int32_t>(p3 + 12) = n5;
-            if ((uint32_t)(n3 - 16) < 16u || (uint32_t)(n3 - 35) < 4u)
-            {
-                at<int32_t>(p3 + 4) = 8;
-                n4 += 1;
-            }
-            else
-            {
-                at<int32_t>(p3 + 4) = 1;
-                if ((n5 + 1 & 7) != 0)
-                    n5 += 1;
-                else
-                {
-                    n4 += 1;
-                    n5 = 0;
-                }
-            }
-        }
-        int32_t n6{};
-        if ((n2 + 1 & 7) != 0)
-            n6 = n2 + 1;
-        else
-        {
-            n1 += 1;
-            n6 = 0;
-        }
-        if (n3 + 1 >= 40)
-            return 1;
-        n2 = n6;
-        n3 += 1;
-        p3 += 16;
-    }
-}
-
-// scePad2StateIntToStr (0x115888)
-int32_t scePad2StateIntToStr(uint32_t n1, int32_t n2)
-{
-    if (n1 >= 4u)
-    {
-        at<int8_t>(n2) = g::u8_001385b8;
-        return 1310720;
-    }
-    const int32_t n3 = at<int32_t>((n1 << 2) + 1260024);
-    return lib::strcpy(n2, n3);
-}
-
-// sceVibGetProfile (0x1158c0)
-int32_t sceVibGetProfile(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    float x1{};
-    int32_t n3 = sceDbcReceiveData(n1, (uint32_t)0xffffffff01038002ull, fr, n2, fr, x1);
-    if (n3 >= 0)
-    {
-        n3 = at<int32_t>(fr);
-        r_f0 = x1;
-        return n3;
-    }
-    r_f0 = x1;
-    return n3;
-}
-
-// sceVibSetActParam (0x115940)
-void sceVibSetActParam(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t n6, uint32_t sp)
-{
-    const uint32_t fr = sp - 160;
-    at<int32_t>(fr + 4) = n4;
-    at<int32_t>(fr + 48) = 40;
-    tick(8);
-    lib::memcpy(fr | 8, n5, n4);
-    at<int32_t>(fr) = n2;
-    tick(8);
-    lib::memcpy(n4 + fr + 8, n3, n2);
-    tick(8);
-    sceDbcSendData2(n1, (((n6 & 0xffffc000u | 0xbu) & 0xffff3fffu | 0x4000u) & 0xff00ffffu | 0x30000u) & 0xffffffu | 0x1000000u, fr + 48, fr, fr);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void sub_001098F0_0x1098f0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1098f0u); e.si(2, nb::sub_001098F0(e.i(4), e.i(29))); }
+void sub_0010A120_0x10a120(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a120u); e.si(2, nb::sub_0010A120(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void sub_0010A1A0_0x10a1a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a1a0u); float r1; e.si(2, nb::sub_0010A1A0(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void sub_0010A228_0x10a228(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a228u); e.si(2, nb::sub_0010A228(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void sub_0010A318_0x10a318(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a318u); e.si(2, nb::sub_0010A318(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void sub_0010A388_0x10a388(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a388u); e.si(2, nb::sub_0010A388(e.i(4), e.i(29))); }
+void sub_0010A740_0x10a740(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a740u); nb::sub_0010A740(e.i(29)); }
 void sub_0010A798_0x10a798(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a798u); nb::sub_0010A798(e.i(29)); }
 void sub_0010A7C8_0x10a7c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a7c8u); e.sf(0, nb::sub_0010A7C8(e.i(29))); }
 void scePowerOffHandler_0x10a7d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a7d8u); float r1; e.si(2, nb::scePowerOffHandler(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
@@ -3413,21 +3668,11 @@ void sub_001128A0_0x1128a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1
 void lift_d1::sub_001128C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1128c0u); e.si(2, nb::sub_001128C0(e.i(4), e.i(5))); }
 void sub_001128C0_0x1128c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001128C0(m, c, r); }
 void isceSifSendCmd_0x112e40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112e40u); float r1; e.si(2, nb::isceSifSendCmd(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void sub_00114108_0x114108(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114108u); e.si(2, nb::sub_00114108(e.i(29))); }
 void lift_d1::sub_001148B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1148b8u); e.si(2, nb::sub_001148B8(e.i(4))); }
 void sub_001148B8_0x1148b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001148B8(m, c, r); }
 void lift_d1::scePad2GetButtonInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1154f8u); e.si(2, nb::scePad2GetButtonInfo(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void scePad2GetButtonInfo_0x1154f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::scePad2GetButtonInfo(m, c, r); }
 void a7ad::sub_001155D8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1155d8u); e.si(2, nb::sub_001155D8(e.i(4))); }
 void sub_001155D8_0x1155d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::sub_001155D8(m, c, r); }
-void sub_00115650_0x115650(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115650u); e.si(2, nb::sub_00115650(e.i(4), e.i(29))); }
-void sub_001156A8_0x1156a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1156a8u); e.si(2, nb::sub_001156A8(e.i(4), e.i(29))); }
-void sub_00115710_0x115710(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115710u); e.si(2, nb::sub_00115710(e.i(4), e.i(29))); }
-void sub_00115778_0x115778(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115778u); e.si(2, nb::sub_00115778(e.i(4), e.i(29))); }
-void lift_d1::sub_001157D8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1157d8u); e.si(2, nb::sub_001157D8(e.i(4), e.i(5))); }
-void sub_001157D8_0x1157d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001157D8(m, c, r); }
-void a6ad::scePad2StateIntToStr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115888u); e.si(2, nb::scePad2StateIntToStr(e.i(4), e.i(5))); }
-void scePad2StateIntToStr_0x115888(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::scePad2StateIntToStr(m, c, r); }
-void sceVibGetProfile_0x1158c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1158c0u); float r1; e.si(2, nb::sceVibGetProfile(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::sceVibSetActParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115940u); nb::sceVibSetActParam(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(20), e.i(29)); }
-void sceVibSetActParam_0x115940(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceVibSetActParam(m, c, r); }
 #endif

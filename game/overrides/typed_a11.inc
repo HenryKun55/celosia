@@ -507,63 +507,10 @@ L_116394c:;
     __builtin_unreachable();
 }
 
-// GetGeometryPointerSurfacePlane_u11 (0x1132850): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f0 xo[1]=f20 xo[2]=a0 xo[3]=a1 xo[4]=a2 xo[5]=a3 xo[6]=t0 xo[7]=t1 xo[8]=t2 xo[9]=t3; VU0 in vf0 vf6 vf7 vf10 vf18 vf29 vf31 vacc vstat h9 h11 h29, out vf4 vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vf18 vf29 vf30 vf31 vacc vq vstat h2 h5 h9 h11, jump tables 1, guest sp, frame 16 bytes, 0 slot accesses)
+// GetGeometryPointerSurfacePlane_u11 (0x1132850): typed signature of nb::GetGeometryPointerSurfacePlane (round NB1)
 inline uint64_t GetGeometryPointerSurfacePlane_u11(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a2, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, uint32_t sp, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, float f26, float f27, float f28, float f29, float f30, float f31, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf18, a4::vec4 &io_vf29, a4::vec4 &io_vf30, a4::vec4 &io_vf31, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h5, uint64_t &io_h9, uint64_t &io_h11, uint64_t io_h29, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a3 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vf18 = io_vf18;
-    a4::vec4 vf29 = io_vf29;
-    a4::vec4 vf30 = io_vf30;
-    a4::vec4 vf31 = io_vf31;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    uint64_t h9 = io_h9;
-    uint64_t h11 = io_h11;
-    uint64_t h29 = io_h29;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    bool a3xw3 = false;
-    bool a3xw4 = false;
-    bool a3xw5 = false;
-    bool a3xw6 = false;
-    bool a3xw7 = false;
-    bool a3xw8 = false;
-    bool a3xw9 = false;
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)a0, 48))));
-    (v0 = (uint64_t)(((uint64_t)a1_sx64(v1) < (uint64_t)(int64_t)(int32_t)9) ? 1 : 0));
-    if ((int64_t)v0 == 0) { (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw2 = true; goto L_1132884; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(v1, 2))));
-    v1 = 0x1190000u;
-    (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)v0))));
-    (v1 = (uint32_t)((int32_t)((int32_t)A1_R32B(v1, 22224))));
-    { const uint32_t a5_jt = v1; switch (a5_jt) { case 0x1132880u: goto L_1132880; case 0x1132884u: goto L_1132884; default: A5_BADJUMP(0x1132878u, a5_jt); } }
-L_1132880:;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); a3xw2 = true;
-L_1132884:;
-    { const uint32_t _dynInsn = A1_R32(0x1132884u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x113288Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, _dynSimm)))); } if (c) goto L_1132898; }
-    { A3_CHARGE(); uint64_t a7c[10] = {(uint64_t)a1_bits(f0), (uint64_t)a1_bits(f20), 0u, 0u, a2, 0u, t0, t1, t2, t3}; v0 = GetCollisionDBPlane_u11(ram, rt, a0, t0, a1_sx64((uint32_t)(sp + 0xFFFFFFF0u)), f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30, f31, vf0, vf4, vf5, vf6, vf7, vf8, vf10, vf14, vf15, vf16, vf17, vf18, vf29, vf30, vf31, vacc, vq, vstat, h2, h5, h9, h11, h29, a7c); f0 = a1_flt((uint32_t)a7c[0]); f20 = a1_flt((uint32_t)a7c[1]); a0 = a7c[2]; a1 = a7c[3]; a2 = a7c[4]; a3 = a7c[5]; t0 = a7c[6]; t1 = a7c[7]; t2 = a7c[8]; t3 = a7c[9]; a3xw0 = true; a3xw1 = true; a3xw2 = true; a3xw3 = true; a3xw4 = true; a3xw5 = true; a3xw6 = true; a3xw7 = true; a3xw8 = true; a3xw9 = true; }
-L_1132898:;
-    { if (xo) { if (a3xw0) xo[0] = a1_bits(f0); if (a3xw1) xo[1] = a1_bits(f20); if (a3xw2) xo[2] = a0; if (a3xw3) xo[3] = a1; if (a3xw4) xo[4] = a2; if (a3xw5) xo[5] = a3; if (a3xw6) xo[6] = t0; if (a3xw7) xo[7] = t1; if (a3xw8) xo[8] = t2; if (a3xw9) xo[9] = t3; } io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf10 = vf10; io_vf14 = vf14; io_vf15 = vf15; io_vf16 = vf16; io_vf17 = vf17; io_vf18 = vf18; io_vf29 = vf29; io_vf30 = vf30; io_vf31 = vf31; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; io_h5 = h5; io_h9 = h9; io_h11 = h11; return v0; }
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GetGeometryPointerSurfacePlane((uint32_t)a0, (uint32_t)sp); /* xo: 0=f0 1=f20 2=a0 3=a1 4=a2 5=a3 6=t0 7=t1 8=t2 9=t3 */ if (xo) { xo[0] = z2f::bits(f0); xo[1] = z2f::bits(f20); xo[2] = a0; xo[3] = 0u; xo[4] = a2; xo[5] = 0u; xo[6] = t0; xo[7] = t1; xo[8] = t2; xo[9] = t3; } return z2f::sx64(r0);
 }
 
 // CompareString16 (0x1b85d0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in -, out h8 h9 h10) // z3: the body is z2::CompareString16 (tools/z3b_rewrite.py)
@@ -645,12 +592,6 @@ inline a1::RetVF GetTargetLocalDir(uint8_t *, [[maybe_unused]] PS2Runtime *rt, u
 {
     const z2::RetVF r = z2::GetTargetLocalDir(a0, a1, a2, sp, io_vf0, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf28, io_vf29, io_vacc, io_h8, io_h9, io_h10, io_h11, io_h12, io_h13, io_h14, io_h15, xo);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// sub_00101EC0 (0x101ec0): typed by tools/typed_lift2.py (round A6; loop guest frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2 xo[6]=t3; VU0 in h3, out h2) // z3: the body is z2::sub_00101EC0 (tools/z3b_rewrite.py)
-inline uint64_t sub_00101EC0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h3, uint64_t *xo = nullptr)
-{
-    return z2::sub_00101EC0(a0, a1, a2, a3, t0, t1, t2, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h3, xo);
 }
 
 // manager_sub_010B8798 (0x10b8798): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0; VU0 in vf0 vf1 vf2 vf3 vf4 vf10 vf13 vf14 vf15 vf16 vf17 vi15 vacc vstat, out vf1 vf2 vf3 vf4 vf5 vf6 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vi15 vacc vq vstat, relocated calls 6)
@@ -1193,13 +1134,6 @@ inline a1::RetVF GetTurnYLimitAngleFromGlobalDir(uint8_t *, [[maybe_unused]] PS2
 inline a1::RetVF CheckCubeVolume(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h8, uint64_t &io_h9, uint64_t &io_h10, uint64_t &io_h11, uint64_t &io_h12, uint64_t &io_h13, uint64_t &io_h14, uint64_t &io_h15, uint64_t *xo = nullptr)
 {
     const z2::RetVF r = z2::CheckCubeVolume(a0, a1, a2, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf8, io_vf9, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h8, io_h9, io_h10, io_h11, io_h12, io_h13, io_h14, io_h15, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// CheckEllipticalSphereVolume (0x1136450): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf2 vf9 vf10 vacc, out vf1 vf2 vf3 vf4 vf5 vf6 vf7 vf8 vf9 vf10 vf14 vf15 vf16 vf17 vacc h2 h8 h9 h10 h11 h12 h13 h14 h15, relocated calls 1) // z3: the body is z2::CheckEllipticalSphereVolume (tools/z3b_rewrite.py)
-inline a1::RetVF CheckEllipticalSphereVolume(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h8, uint64_t &io_h9, uint64_t &io_h10, uint64_t &io_h11, uint64_t &io_h12, uint64_t &io_h13, uint64_t &io_h14, uint64_t &io_h15)
-{
-    const z2::RetVF r = z2::CheckEllipticalSphereVolume(a0, a1, a2, sp, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2, io_h8, io_h9, io_h10, io_h11, io_h12, io_h13, io_h14, io_h15);
     return a1::RetVF{r.v0, r.f0};
 }
 

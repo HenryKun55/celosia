@@ -4,6 +4,289 @@
 
 namespace nb
 {
+// __unpack_f (0x127048)
+int32_t __unpack_f(gptr<S0910> p1, gptr<S0911> p2)
+{
+    const uint32_t n1 = p1->i32_0000;
+    const int32_t n2 = (uint8_t)(n1 >> 23);
+    p2->i32_0004 = n1 >> 31;
+    if (n2 != 0)
+    {
+        const int32_t n3 = (n1 & 0x7fffffu) << 7 | 0x40000000u;
+        p2->i32_0008 = n2 - 127;
+        p2->i32_0000 = 3;
+        p2->i32_000c = n3;
+        return n3;
+    }
+    p2->i32_0000 = 2;
+    return 2;
+}
+
+// __make_fp (0x1270a8)
+int32_t __make_fp(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    at<int32_t>(fr) = n1;
+    at<int32_t>(fr + 4) = n2;
+    at<int32_t>(fr + 8) = n3;
+    at<int32_t>(fr + 12) = n4;
+    float x1{};
+    const int32_t n5 = __pack_f(fr, n3, x1);
+    r_f0 = x1;
+    return n5;
+}
+
+// __pack_d (0x1270d8)
+uint64_t __pack_d(gptr<S0919> p1, uint64_t w1)
+{
+    const uint32_t n1 = p1->i32_0000;
+    uint64_t w2 = p1->u64_0010;
+    const int32_t n2 = p1->i32_0004;
+    uint32_t n3{};
+    if (n1 >= 2u)
+    {
+        if (n1 != 4)
+        {
+            if (n1 == 2)
+            {
+                w2 = 0ull;
+                n3 = 0;
+                return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
+            }
+            if (w2 == 0ull)
+            {
+                n3 = 0;
+                return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
+            }
+            const int32_t n4 = p1->i32_0008;
+            if (n4 < -1022)
+            {
+                w2 = 0ull;
+                n3 = 0;
+                return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
+            }
+            if (n4 < 1024)
+            {
+                w2 = w2 >> 8;
+                n3 = n4 + 1023;
+                return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
+            }
+        }
+        w2 = 0ull;
+        n3 = 2047;
+        return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
+    }
+    w2 = w2 | 0x8000000000000ull;
+    n3 = 2047;
+    return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
+}
+
+// __unpack_d (0x1271b0)
+uint64_t __unpack_d(gptr<S0920> p1, gptr<S0921> p2)
+{
+    const uint64_t w1 = p1->u64_0000;
+    const uint64_t w2 = w1 >> 52 & 0x7ffull;
+    const uint64_t w3 = w1 & 0xfffffffffffffull;
+    p2->i32_0004 = (uint32_t)(w1 >> 63);
+    if (w2 != 0ull)
+    {
+        if (w2 != 0x7ffull)
+        {
+            p2->u64_0010 = w3 << 8 | 0x1000000000000000ull;
+            p2->i32_0008 = (uint32_t)w2 - 1023;
+            p2->i32_0000 = 3;
+            return 3ull;
+        }
+        p2->i32_0008 = 1023;
+        if (w3 != 0ull)
+        {
+            if ((w3 & 0x8000000000000ull) == 0ull)
+            {
+                p2->i32_0000 = 0;
+                p2->u64_0010 = w3;
+                return 1ull;
+            }
+            p2->i32_0000 = 1;
+            p2->u64_0010 = w3;
+            return 1ull;
+        }
+        p2->u64_0010 = 0x1000000000000000ull;
+        p2->i32_0000 = 4;
+        return 0x1000000000000000ull;
+    }
+    p2->i32_0000 = 2;
+    return 2ull;
+}
+
+// __fpcmp_parts_d (0x127270)
+int32_t __fpcmp_parts_d(gptr<S0922> p1, gptr<S0923> p2)
+{
+    const uint32_t n1 = p1->i32_0000;
+    if (n1 < 2u)
+        return 1;
+    const uint32_t n2 = p2->i32_0000;
+    if (n2 >= 2u)
+    {
+        int32_t n6{};
+        if (n1 != 4)
+        {
+            if (n2 != 4)
+            {
+                if (n1 != 2)
+                {
+                    if (n2 != 2)
+                    {
+                        const int32_t n3 = p1->p_0004;
+                        if (n3 != (uint32_t)p2->p_0004)
+                            return n3 == 0 ? 1 : -1;
+                        const int32_t n4 = p1->i32_0008;
+                        const int32_t n5 = p2->i32_0008;
+                        if (n5 < n4)
+                            return n3 == 0 ? 1 : -1;
+                        if (n4 < n5)
+                            return n3 == 0 ? -1 : 1;
+                        const uint64_t w1 = p1->u64_0010;
+                        const uint64_t w2 = p2->u64_0010;
+                        if (w2 >= w1)
+                        {
+                            if (w1 >= w2)
+                                return 0;
+                            return n3 == 0 ? -1 : 1;
+                        }
+                        return n3 == 0 ? 1 : -1;
+                    }
+                    n6 = p1->p_0004;
+                    return n6 == 0 ? 1 : -1;
+                }
+                if (n2 == 2)
+                    return 0;
+                return p2->p_0004 != 0 ? 1 : -1;
+            }
+            return p2->p_0004 == 0 ? -1 : 1;
+        }
+        if (n2 != 4)
+        {
+            n6 = p1->p_0004;
+            return n6 == 0 ? 1 : -1;
+        }
+        return (uint32_t)p2->p_0004 - (uint32_t)p1->p_0004;
+    }
+    return 1;
+}
+
+// __pack_f (0x127390)
+int32_t __pack_f(gptr<S0924> p1, uint32_t n1, float &r_f0)
+{
+    uint32_t n2{};
+    int32_t n3{}, n4{}, n5{}, n6{};
+    n2 = p1->i32_000c;
+    n3 = p1->i32_0004;
+    if (p1->i32_0000 == 2)
+        n4 = 0;
+    else
+    {
+        if (n2 == 0)
+        {
+            n4 = 0;
+            r_f0 = asfloat(((n1 & 0xff800000u | n2 & 0x7fffffu) & 0x807fffffu | (uint8_t)n4 << 23) & 0x7fffffffu | n3 << 31);
+            return 2147483647;
+        }
+        n5 = p1->i32_0008;
+        if (n5 < -126)
+        {
+            n6 = 0;
+            n4 = 0;
+            goto L_1273f4;
+        }
+        if (n5 >= 129)
+            n4 = 255;
+        else
+        {
+            if (n5 != 128)
+            {
+                n6 = n2 >> 7;
+                n4 = n5 + 127;
+                goto L_1273f4;
+            }
+            if ((int32_t)n2 >= 0)
+            {
+                n6 = n2 >> 7;
+                n4 = n5 + 127;
+                goto L_1273f4;
+            }
+            n4 = 255;
+        }
+    }
+    n6 = 0;
+L_1273f4:;
+    n2 = n6;
+    r_f0 = asfloat(((n1 & 0xff800000u | n2 & 0x7fffffu) & 0x807fffffu | (uint8_t)n4 << 23) & 0x7fffffffu | n3 << 31);
+    return 2147483647;
+}
+
+// atexit (0x127460)
+void atexit(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    const uint32_t p1 = g::i32_00135c60;
+    const int32_t n2 = at<int32_t>(p1 + 328);
+    uint32_t n3{};
+    if (n2 != 0)
+        n3 = n2;
+    else
+    {
+        at<int32_t>(p1 + 328) = p1 + 332;
+        n3 = p1 + 332;
+    }
+    int32_t n4{};
+    if (at<int32_t>(n3 + 4) < 32)
+        n4 = n3 + 4;
+    else
+    {
+        uint32_t nd{};
+        float xd{};
+        n3 = slot::malloc_(136, fr, xd, nd, 0x1274acu);
+        if (n3 == 0)
+            return;
+        const uint32_t p2 = at<int32_t>(g::a_00135c60);
+        at<int32_t>(n3 + 4) = 0;
+        at<int32_t>(n3) = at<int32_t>(p2 + 328);
+        at<int32_t>(p2 + 328) = n3;
+        n4 = n3 + 4;
+    }
+    const int32_t n5 = at<int32_t>(n4);
+    at<int32_t>(n4) = n5 + 1;
+    at<int32_t>(n3 + (n5 << 2) + 8) = n1;
+}
+
+// atoi (0x127500)
+int32_t atoi_(int32_t n1, uint64_t w1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const int32_t n2 = strtol_(n1, 0, 0xaull, w1, fr);
+    return n2;
+}
+
+// _sbrk_r (0x128630)
+int32_t _sbrk_r(gptr<S0925> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    g::i32_0013a18c = 0;
+    uint32_t nd{};
+    float x1{};
+    const int32_t n8 = slot::sbrk(n1, n1, n2, n3, n4, n5, n6, n7, fr, x1, nd, 0x128658u);
+    if (n8 != -1)
+    {
+        r_f0 = x1;
+        return n8;
+    }
+    const int32_t n9 = g::i32_0013a18c;
+    if (n9 != 0)
+        p1->i32_0000 = n9;
+    r_f0 = x1;
+    return n8;
+}
+
 // _init_signal_r (0x128688)
 int32_t _init_signal_r(gptr<S0931> p1, uint32_t sp)
 {
@@ -424,6 +707,1693 @@ int32_t sub_00129878(gptr<S0961> p1, int32_t n1, int32_t n2, uint32_t sp, float 
     return n7;
 }
 
+// _vfprintf_r (0x1299a8)
+int32_t _vfprintf_r(int32_t n1, int32_t n2, int32_t n3, gptr<S0963> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 656;
+    int32_t n4{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n24{}, n25{}, n26{}, n28{}, n30{}, n31{}, n32{}, n33{}, n34{}, n35{}, n36{}, n37{}, n38{}, n39{}, n40{}, n41{}, n42{}, n43{}, n44{}, n16{}, n45{}, n46{}, n47{}, n48{}, n49{}, n50{}, n51{}, n52{}, n17{}, n18{}, n53{}, n22{}, n54{}, n55{}, n56{}, n57{}, n58{}, n19{}, n20{}, n21{}, n59{}, n60{}, n61{}, n62{}, n63{}, n64{}, n65{}, n66{}, n67{}, n68{}, n69{}, n70{}, n71{}, n72{}, n73{}, n74{}, n75{}, n76{}, n77{}, n78{}, n79{}, n80{}, n81{}, n82{}, n83{}, n84{}, n85{}, n86{}, n111{}, n112{}, n113{}, n114{}, n115{}, n116{}, n117{}, n118{}, n119{}, n120{}, n121{}, n122{}, n123{}, n124{}, n125{}, n126{}, n127{}, n128{}, n129{}, n130{}, n131{}, n132{}, n133{}, n134{}, n135{}, n136{}, n137{}, n138{}, n139{}, n110{}, n140{}, n141{}, n142{}, n143{}, n144{}, n145{}, n146{}, n147{}, n148{}, n149{}, n150{}, n151{}, n152{}, n153{}, n154{}, n155{}, n156{}, n157{}, n158{}, n159{}, n160{}, n161{}, n162{}, n163{}, n164{}, n165{}, n166{}, n167{}, n168{}, n169{}, n170{}, n171{}, n172{}, n87{}, n88{}, n89{}, n90{}, n91{}, n92{}, n93{}, n94{}, n95{}, n96{}, n97{}, n98{}, n99{}, n100{}, n101{}, n102{}, n103{}, n104{}, n105{}, n106{}, n107{}, n108{}, n109{}, n173{}, n174{}, n175{}, n176{}, n177{}, n178{}, n179{}, n180{}, n181{}, n182{}, n183{}, n184{}, n185{}, n186{}, n187{}, n188{}, n189{}, n190{}, n191{}, n192{}, n23{}, n193{}, n194{};
+    uint32_t p2{}, n5{}, p3{}, p4{}, nd{}, p5{}, n27{}, n29{}, p6{}, p7{}, p8{}, p9{}, p10{}, p11{}, p14{}, p15{}, p16{}, p17{}, p18{}, p19{}, p20{}, p21{}, p12{}, p13{}, p22{};
+    float xd{}, x1{}, x4{}, x3{}, x9{}, x7{}, x2{}, x5{}, x8{}, x6{};
+    uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{}, w15{}, w16{}, w17{}, w18{}, w13{}, w14{}, w19{}, w20{};
+    q128 q1{}, q2{}, q3{}, q4{}, q5{}, q6{}, q8{}, q9{}, q10{}, q7{}, q11{};
+    at<int32_t>(fr + 484) = n1;
+    at<int32_t>(fr + 488) = n2;
+    tick(8);
+    n4 = localeconv();
+    p2 = at<int32_t>(fr + 488);
+    n5 = at<uint16_t>(p2 + 12);
+    at<int32_t>(fr + 500) = at<int32_t>(n4);
+    at<int32_t>(fr + 472) = 0;
+    if ((n5 & 8) == 0 || at<int32_t>(p2 + 16) == 0)
+    {
+        tick(8);
+        n6 = __swsetup(at<int32_t>(fr + 488), 0.0f, fr);
+        if (n6 != 0)
+        {
+            n7 = -1;
+            goto L_12afe8;
+        }
+        n8 = at<uint16_t>(at<int32_t>(fr + 488) + 12) & 0x1au;
+    }
+    else
+        n8 = n5 & 0x1au;
+    if (n8 == 10)
+    {
+        p3 = at<int32_t>(fr + 488);
+        if (at<int16_t>(p3 + 14) >= 0)
+        {
+            tick(8);
+            n7 = sub_00129878(p3, n3, p1, fr, xd);
+            return n7;
+        }
+    }
+    at<int32_t>(fr + 24) = 0;
+    at<int32_t>(fr + 16) = fr + 32;
+    at<int32_t>(fr + 20) = 0;
+    at<int32_t>(fr + 492) = 0;
+    p4 = fr + 32;
+    n9 = p1;
+L_129a78:;
+    for (;;)
+    {
+        tick(32);
+        n10 = n3;
+        for (;;)
+        {
+            tick(32);
+            n11 = slot::_mbtowc_r(g::i32_00135c60, fr + 468, n10, g::i32_001360c8, fr, x1, nd, 0x129aa0u);
+            if (n11 <= 0)
+                break;
+            n10 += n11;
+            if (at<int32_t>(fr + 468) != 37)
+                continue;
+            n10 -= 1;
+            n12 = n10 - n3;
+L_129ac0:;
+            if (n12 != 0)
+            {
+                at<int32_t>(p4 + 4) = n12;
+                at<int32_t>(p4) = n3;
+                n13 = at<int32_t>(fr + 20);
+                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n12;
+                at<int32_t>(fr + 20) = n13 + 1;
+                if (n13 + 1 < 8)
+                    n14 = p4 + 8;
+                else
+                {
+                    tick(8);
+                    n15 = sub_00129830(at<int32_t>(fr + 488), fr + 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), p4 + 8, n3, x1, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+                    if (n15 != 0)
+                    {
+                        p5 = at<int32_t>(fr + 488);
+                        goto L_12afd4;
+                    }
+                    n14 = fr + 32;
+                }
+                at<int32_t>(fr + 492) = at<int32_t>(fr + 492) + n12;
+                p4 = n14;
+            }
+            if (n11 > 0)
+            {
+                at<int8_t>(fr + 465) = 0;
+                at<int32_t>(fr + 516) = 0;
+                at<int32_t>(fr + 496) = 0;
+                n3 = n10 + 1;
+                n24 = -1;
+                n25 = 0;
+L_129b3c:;
+                for (;;)
+                {
+                    tick(32);
+                    n26 = at<uint8_t>(n3);
+                    n27 = n25;
+L_129b40:;
+                    for (;;)
+                    {
+                        tick(32);
+                        n28 = (int8_t)n26;
+                        n3 += 1;
+L_129b4c:;
+                        for (;;)
+                        {
+                            tick(32);
+                            n29 = n28 - 32;
+L_129b50:;
+                            for (;;)
+                            {
+                                tick(32);
+                                if (n29 >= 89u)
+                                    break;
+                                switch (n29)
+                                {
+                                case 0:
+                                {
+                                    if (at<int8_t>(fr + 465) != 0)
+                                    {
+                                        n26 = at<uint8_t>(n3);
+                                        goto L_129b40;
+                                    }
+                                    n30 = 32;
+                                    goto L_129bbc;
+                                }
+                                case 1: case 2: case 4: case 5: case 6: case 7: case 8: case 9: case 12: case 15: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33: case 34: case 35: case 38: case 40: case 41: case 42: case 43: case 45: case 46: case 48: case 49: case 50: case 51: case 52: case 54: case 55: case 57: case 58: case 59: case 60: case 61: case 62: case 63: case 64: case 65: case 66: case 74: case 75: case 77: case 82: case 84: case 86: case 87:
+                                {
+                                    goto L_12a220;
+                                }
+                                case 3:
+                                {
+                                    n25 = n27 | 1;
+                                    goto L_129b3c;
+                                }
+                                case 10:
+                                {
+                                    n31 = at<int32_t>(n9);
+                                    at<int32_t>(fr + 496) = n31;
+                                    if (n31 >= 0)
+                                    {
+                                        n9 += 8;
+                                        n25 = n27;
+                                        goto L_129b3c;
+                                    }
+                                    at<int32_t>(fr + 496) = 0 - n31;
+                                    n9 += 8;
+                                    goto L_129bac;
+                                }
+                                case 11:
+                                {
+                                    n30 = 43;
+                                    goto L_129bbc;
+                                }
+                                case 13:
+                                {
+                                    goto L_129bac;
+                                }
+                                case 14:
+                                {
+                                    n28 = at<int8_t>(n3);
+                                    if (n28 != 42)
+                                    {
+                                        if ((uint32_t)(n28 - 48) >= 10u)
+                                        {
+                                            n24 = 0;
+                                            n3 += 1;
+                                        }
+                                        else
+                                        {
+                                            n32 = 0;
+                                            n33 = n3 + 1;
+                                            for (;;)
+                                            {
+                                                tick(32);
+                                                n34 = at<int8_t>(n33);
+                                                n24 = n32 * 10 + n28 - 48;
+                                                if ((uint32_t)(n34 - 48) >= 10u)
+                                                {
+                                                    n28 = n34;
+                                                    n3 = n33 + 1;
+                                                    break;
+                                                }
+                                                n32 = n24;
+                                                n28 = n34;
+                                                n33 += 1;
+                                            }
+                                        }
+                                        if (n24 < -1)
+                                        {
+                                            n24 = -1;
+                                            goto L_129b4c;
+                                        }
+                                        n29 = n28 - 32;
+                                        goto L_129b50;
+                                    }
+                                    n24 = at<int32_t>(n9);
+                                    if (n24 >= -1)
+                                    {
+                                        n3 += 1;
+                                        n9 += 8;
+                                        n25 = n27;
+                                        goto L_129b3c;
+                                    }
+                                    n3 += 1;
+                                    n9 += 8;
+                                    n24 = -1;
+                                    n25 = n27;
+                                    goto L_129b3c;
+                                }
+                                case 16:
+                                {
+                                    n25 = n27 | 0x80u;
+                                    goto L_129b3c;
+                                }
+                                case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25:
+                                {
+                                    n35 = 0;
+                                    n36 = n28;
+                                    for (;;)
+                                    {
+                                        tick(32);
+                                        n28 = at<int8_t>(n3);
+                                        n37 = n35 * 10 + n36 - 48;
+                                        if ((uint32_t)(n28 - 48) >= 10u)
+                                            break;
+                                        n35 = n37;
+                                        n36 = n28;
+                                        n3 += 1;
+                                    }
+                                    at<int32_t>(fr + 496) = n37;
+                                    n3 += 1;
+                                    goto L_129b4c;
+                                }
+                                case 36:
+                                {
+                                    n27 = n27 | 0x10u;
+                                    goto L_129ce4;
+                                }
+                                case 37: case 39: case 69: case 70: case 71:
+                                {
+                                    goto L_129d38;
+                                }
+                                case 44:
+                                {
+                                    n25 = n27 | 8;
+                                    goto L_129b3c;
+                                }
+                                case 47:
+                                {
+                                    n27 = n27 | 0x10u;
+                                    goto L_129f7c;
+                                }
+                                case 53:
+                                {
+                                    n27 = n27 | 0x10u;
+                                    goto L_12a04c;
+                                }
+                                case 56:
+                                {
+                                    n38 = g::a_00139480;
+                                    goto L_12a0a8;
+                                }
+                                case 67:
+                                {
+                                    at<int8_t>(fr + 96) = at<uint8_t>(n9);
+                                    n24 = 1;
+                                    n39 = fr + 96;
+                                    n9 += 8;
+                                    goto L_12a230;
+                                }
+                                case 68: case 73:
+                                {
+                                    goto L_129ce4;
+                                }
+                                case 72:
+                                {
+                                    n25 = n27 | 0x40u;
+                                    goto L_129b3c;
+                                }
+                                case 76:
+                                {
+                                    n26 = at<uint8_t>(n3);
+                                    if (at<int8_t>(n3) != 108)
+                                    {
+                                        n27 = n27 | 0x10u;
+                                        goto L_129b40;
+                                    }
+                                    n3 += 1;
+                                    goto L_129cac;
+                                }
+                                case 78:
+                                {
+                                    goto L_129f18;
+                                }
+                                case 79:
+                                {
+                                    goto L_129f7c;
+                                }
+                                case 80:
+                                {
+                                    n40 = at<int32_t>(n9);
+                                    at<int32_t>(fr + 524) = g::a_00139460;
+                                    n41 = n27 | 2;
+                                    w1 = sx64(n40);
+                                    n42 = 2;
+                                    n28 = 120;
+                                    goto L_12a0fc;
+                                }
+                                case 81:
+                                {
+                                    goto L_129cac;
+                                }
+                                case 83:
+                                {
+                                    goto L_129fe8;
+                                }
+                                case 85:
+                                {
+                                    goto L_12a04c;
+                                }
+                                case 88:
+                                {
+                                    n38 = g::a_00139460;
+                                    goto L_12a0a8;
+                                }
+                                default: __builtin_unreachable();
+                                }
+L_129cac:;
+                                n25 = n27 | 0x20u;
+                                goto L_129b3c;
+L_12a0a8:;
+                                at<int32_t>(fr + 524) = n38;
+                                if ((n27 & 0x10u) == 0)
+                                    w1 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
+                                else
+                                    w1 = at<uint64_t>(n9);
+                                if ((n27 & 1) == 0)
+                                {
+                                    n41 = n27;
+                                    n42 = 2;
+                                    goto L_12a0fc;
+                                }
+                                n41 = w1 != 0ull ? n27 | 2 : n27;
+                                n42 = 2;
+                                goto L_12a0fc;
+L_12a04c:;
+                                if ((n27 & 0x10u) == 0)
+                                    w1 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
+                                else
+                                    w1 = at<uint64_t>(n9);
+                                n41 = n27;
+                                n42 = 1;
+                                goto L_12a0fc;
+L_129f7c:;
+                                if ((n27 & 0x10u) == 0)
+                                    w1 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
+                                else
+                                    w1 = at<uint64_t>(n9);
+                                n41 = n27;
+                                n42 = 0;
+L_12a0fc:;
+                                at<int8_t>(fr + 465) = 0;
+                                n27 = n41;
+                                goto L_12a100;
+L_129ce4:;
+                                if ((n27 & 0x10u) == 0)
+                                    w1 = (n27 & 0x40u) == 0 ? sx64(at<int32_t>(n9)) : sx64(at<int16_t>(n9));
+                                else
+                                    w1 = at<uint64_t>(n9);
+                                if ((int64_t)w1 >= 0)
+                                    n42 = 1;
+                                else
+                                {
+                                    at<int8_t>(fr + 465) = 45;
+                                    w1 = 0ull - w1;
+                                    n42 = 1;
+                                }
+L_12a100:;
+                                at<int32_t>(fr + 516) = n24;
+                                if (n24 >= 0)
+                                    n27 = n27 & 0xffffff7fu;
+                                if (w1 != 0ull || at<int32_t>(fr + 516) != 0)
+                                {
+                                    if (n42 == 1)
+                                    {
+                                        n43 = (int32_t)(w1 < 0xaull);
+                                        p6 = fr + 444;
+                                        while (n43 == 0)
+                                        {
+                                            tick(32);
+                                            tick(8);
+                                            n44 = __umoddi3(w1, 0xaull, sx64(n16), fr);
+                                            at<int8_t>(p6 - 1) = n44 + 48;
+                                            tick(8);
+                                            w2 = __udivdi3(w1, 0xaull, sx64(0));
+                                            n43 = (int32_t)(w2 < 0xaull);
+                                            w1 = w2;
+                                            p6 -= 1;
+                                        }
+                                        at<int8_t>(p6 - 1) = (uint32_t)w1 + 48;
+                                        n39 = p6 - 1;
+                                    }
+                                    else if (n42 == 0)
+                                    {
+                                        p7 = fr + 444;
+                                        for (;;)
+                                        {
+                                            tick(32);
+                                            w3 = w1 >> 3;
+                                            n45 = ((uint32_t)w1 & 7) + 48;
+                                            at<int8_t>(p7 - 1) = n45;
+                                            if (w3 == 0ull)
+                                                break;
+                                            w1 = w3;
+                                            p7 -= 1;
+                                        }
+                                        if ((n27 & 1) == 0)
+                                            n39 = p7 - 1;
+                                        else
+                                        {
+                                            if ((uint8_t)n45 == 48)
+                                            {
+                                                n46 = fr - (p7 - 1);
+                                                n39 = p7 - 1;
+                                                goto L_12a214;
+                                            }
+                                            at<int8_t>(p7 - 2) = 48;
+                                            n39 = p7 - 2;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (n42 != 2)
+                                        {
+                                            tick(8);
+                                            n47 = lib::strlen(g::a_00139498);
+                                            n39 = g::a_00139498;
+                                            n9 += 8;
+                                            goto L_12a234;
+                                        }
+                                        p8 = fr + 444;
+                                        for (;;)
+                                        {
+                                            tick(32);
+                                            w4 = w1 >> 4;
+                                            at<int8_t>(p8 - 1) = at<uint8_t>(at<int32_t>(fr + 524) + ((uint32_t)w1 & 0xfu));
+                                            if (w4 == 0ull)
+                                            {
+                                                n39 = p8 - 1;
+                                                break;
+                                            }
+                                            w1 = w4;
+                                            p8 -= 1;
+                                        }
+                                    }
+                                    n46 = fr - n39;
+                                }
+                                else
+                                {
+                                    n46 = fr - (fr + 444);
+                                    n39 = fr + 444;
+                                }
+L_12a214:;
+                                n47 = n46 + 444;
+                                n9 += 8;
+                                goto L_12a234;
+L_129bac:;
+                                n25 = n27 | 4;
+                                goto L_129b3c;
+L_129bbc:;
+                                n26 = at<uint8_t>(n3);
+                                at<int8_t>(fr + 465) = n30;
+                                goto L_129b40;
+                            }
+L_12a220:;
+                            if (n28 == 0)
+                                goto L_12afb0;
+                            at<int8_t>(fr + 96) = n28;
+                            n24 = 1;
+                            n39 = fr + 96;
+L_12a230:;
+                            at<int8_t>(fr + 465) = 0;
+                            n47 = n24;
+L_12a234:;
+                            n48 = at<int32_t>(fr + 516);
+                            n49 = at<int8_t>(fr + 465);
+                            n50 = at<uint8_t>(fr + 465);
+                            n51 = n47 >= n48 ? n47 : n48;
+                            at<int32_t>(fr + 520) = n47;
+                            at<int32_t>(fr + 520) = n51;
+                            if (n49 == 0)
+                                at<int32_t>(fr + 520) = (n27 & 2) + at<int32_t>(fr + 520);
+                            else
+                                at<int32_t>(fr + 520) = n51 + 1;
+                            n52 = n27 & 0x84u;
+                            at<int32_t>(fr + 528) = n52;
+                            if (n52 != 0)
+                            {
+                                w5 = sx64(n17);
+                                w6 = sx64(n18);
+                            }
+                            else
+                            {
+                                n53 = at<int32_t>(fr + 496) - at<int32_t>(fr + 520);
+                                if (n53 <= 0)
+                                {
+                                    w5 = sx64(n17);
+                                    w6 = sx64(n18);
+                                }
+                                else
+                                {
+                                    if (n53 < 17)
+                                    {
+                                        at<int32_t>(p4 + 4) = n53;
+                                        n22 = 1310720;
+                                        n54 = p4;
+                                        w5 = sx64(n17);
+                                        w6 = sx64(n18);
+                                    }
+                                    else
+                                    {
+                                        at<int32_t>(p4 + 4) = 16;
+                                        n55 = p4;
+                                        w7 = 0x10ull;
+                                        w5 = sx64(n17);
+                                        w8 = 0x140000ull;
+                                        w6 = sx64(n18);
+                                        for (;;)
+                                        {
+                                            tick(32);
+                                            at<int32_t>(n55) = g::a_00139430;
+                                            n56 = at<int32_t>(fr + 20);
+                                            at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
+                                            at<int32_t>(fr + 20) = n56 + 1;
+                                            if (n56 + 1 < 8)
+                                                p9 = n55 + 8;
+                                            else
+                                            {
+                                                n57 = at<int32_t>(fr + 488);
+                                                at<q128>(fr + 544) = q128{w7, w5};
+                                                at<q128>(fr + 560) = q128{w8, w6};
+                                                tick(8);
+                                                n58 = sub_00129830(n57, fr + 16, (uint32_t)w8, n19, n20, n21, n16, n55 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                q1 = at<q128>(fr + 544);
+                                                q2 = at<q128>(fr + 560);
+                                                if (n58 != 0)
+                                                    goto L_12afd0;
+                                                p9 = fr + 32;
+                                                w7 = q1.lo;
+                                                w5 = q1.hi;
+                                                w8 = q2.lo;
+                                                w6 = q2.hi;
+                                            }
+                                            if (n53 - 16 < 17)
+                                                break;
+                                            at<int32_t>(p9 + 4) = (uint32_t)w7;
+                                            n55 = p9;
+                                            n53 -= 16;
+                                        }
+                                        at<int32_t>(p9 + 4) = n53 - 16;
+                                        n22 = (uint32_t)w8;
+                                        n54 = p9;
+                                        n53 -= 16;
+                                    }
+                                    at<int32_t>(n54) = n22 - 27600;
+                                    n59 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n53;
+                                    at<int32_t>(fr + 20) = n59 + 1;
+                                    if (n59 + 1 < 8)
+                                        n60 = n54 + 8;
+                                    else
+                                    {
+                                        tick(8);
+                                        n61 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n54 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        if (n61 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        n60 = fr + 32;
+                                    }
+                                    n50 = at<uint8_t>(fr + 465);
+                                    p4 = n60;
+                                }
+                            }
+                            if (n50 == 0)
+                            {
+                                if ((n27 & 2) != 0)
+                                {
+                                    at<int8_t>(fr + 448) = 48;
+                                    at<int8_t>(fr + 449) = n28;
+                                    at<int32_t>(p4 + 4) = 2;
+                                    at<int32_t>(p4) = fr + 448;
+                                    n62 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 2;
+                                    at<int32_t>(fr + 20) = n62 + 1;
+                                    if (n62 + 1 < 8)
+                                        p4 += 8;
+                                    else
+                                    {
+                                        tick(8);
+                                        n63 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        if (n63 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        p4 = fr + 32;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                at<int32_t>(p4 + 4) = 1;
+                                at<int32_t>(p4) = fr + 465;
+                                n64 = at<int32_t>(fr + 20);
+                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
+                                at<int32_t>(fr + 20) = n64 + 1;
+                                if (n64 + 1 < 8)
+                                    p4 += 8;
+                                else
+                                {
+                                    tick(8);
+                                    n65 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    if (n65 != 0)
+                                    {
+                                        p5 = at<int32_t>(fr + 488);
+                                        goto L_12afd4;
+                                    }
+                                    p4 = fr + 32;
+                                }
+                            }
+                            if (at<int32_t>(fr + 528) != 128)
+                                n66 = at<int32_t>(fr + 516);
+                            else
+                            {
+                                n67 = at<int32_t>(fr + 496) - at<int32_t>(fr + 520);
+                                if (n67 <= 0)
+                                    n66 = at<int32_t>(fr + 516);
+                                else
+                                {
+                                    if (n67 < 17)
+                                    {
+                                        at<int32_t>(p4 + 4) = n67;
+                                        n22 = 1310720;
+                                        n68 = p4;
+                                    }
+                                    else
+                                    {
+                                        at<int32_t>(p4 + 4) = 16;
+                                        n69 = p4;
+                                        w9 = 0x10ull;
+                                        w10 = 0x140000ull;
+                                        for (;;)
+                                        {
+                                            tick(32);
+                                            at<int32_t>(n69) = g::a_00139440;
+                                            n70 = at<int32_t>(fr + 20);
+                                            at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
+                                            at<int32_t>(fr + 20) = n70 + 1;
+                                            if (n70 + 1 < 8)
+                                                p10 = n69 + 8;
+                                            else
+                                            {
+                                                n71 = at<int32_t>(fr + 488);
+                                                at<q128>(fr + 544) = q128{w9, w5};
+                                                at<q128>(fr + 560) = q128{w10, w6};
+                                                tick(8);
+                                                n72 = sub_00129830(n71, fr + 16, (uint32_t)w10, n19, n20, n21, n16, n69 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                q3 = at<q128>(fr + 544);
+                                                q4 = at<q128>(fr + 560);
+                                                if (n72 != 0)
+                                                    goto L_12afd0;
+                                                p10 = fr + 32;
+                                                w9 = q3.lo;
+                                                w5 = q3.hi;
+                                                w10 = q4.lo;
+                                                w6 = q4.hi;
+                                            }
+                                            if (n67 - 16 < 17)
+                                                break;
+                                            at<int32_t>(p10 + 4) = (uint32_t)w9;
+                                            n69 = p10;
+                                            n67 -= 16;
+                                        }
+                                        at<int32_t>(p10 + 4) = n67 - 16;
+                                        n22 = (uint32_t)w10;
+                                        n68 = p10;
+                                        n67 -= 16;
+                                    }
+                                    at<int32_t>(n68) = n22 - 27584;
+                                    n73 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n67;
+                                    at<int32_t>(fr + 20) = n73 + 1;
+                                    if (n73 + 1 < 8)
+                                        n74 = n68 + 8;
+                                    else
+                                    {
+                                        tick(8);
+                                        n75 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n68 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        if (n75 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        n74 = fr + 32;
+                                    }
+                                    n66 = at<int32_t>(fr + 516);
+                                    p4 = n74;
+                                }
+                            }
+                            n76 = n66 - n47;
+                            if (n76 <= 0)
+                                n77 = n27 & 0x100u;
+                            else
+                            {
+                                if (n76 < 17)
+                                {
+                                    at<int32_t>(p4 + 4) = n76;
+                                    n22 = 1310720;
+                                    n78 = p4;
+                                }
+                                else
+                                {
+                                    at<int32_t>(p4 + 4) = 16;
+                                    n79 = p4;
+                                    w11 = 0x10ull;
+                                    w12 = 0x140000ull;
+                                    for (;;)
+                                    {
+                                        tick(32);
+                                        at<int32_t>(n79) = g::a_00139440;
+                                        n80 = at<int32_t>(fr + 20);
+                                        at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
+                                        at<int32_t>(fr + 20) = n80 + 1;
+                                        if (n80 + 1 < 8)
+                                            p11 = n79 + 8;
+                                        else
+                                        {
+                                            n81 = at<int32_t>(fr + 488);
+                                            at<q128>(fr + 544) = q128{w11, w5};
+                                            at<q128>(fr + 560) = q128{w12, w6};
+                                            tick(8);
+                                            n82 = sub_00129830(n81, fr + 16, (uint32_t)w12, n19, n20, n21, n16, n79 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                            q5 = at<q128>(fr + 544);
+                                            q6 = at<q128>(fr + 560);
+                                            if (n82 != 0)
+                                                goto L_12afd0;
+                                            p11 = fr + 32;
+                                            w11 = q5.lo;
+                                            w5 = q5.hi;
+                                            w12 = q6.lo;
+                                            w6 = q6.hi;
+                                        }
+                                        if (n76 - 16 < 17)
+                                            break;
+                                        at<int32_t>(p11 + 4) = (uint32_t)w11;
+                                        n79 = p11;
+                                        n76 -= 16;
+                                    }
+                                    at<int32_t>(p11 + 4) = n76 - 16;
+                                    n22 = (uint32_t)w12;
+                                    n78 = p11;
+                                    n76 -= 16;
+                                }
+                                at<int32_t>(n78) = n22 - 27584;
+                                n83 = at<int32_t>(fr + 20);
+                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n76;
+                                at<int32_t>(fr + 20) = n83 + 1;
+                                if (n83 + 1 < 8)
+                                    n84 = n78 + 8;
+                                else
+                                {
+                                    tick(8);
+                                    n85 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n78 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    if (n85 != 0)
+                                    {
+                                        p5 = at<int32_t>(fr + 488);
+                                        goto L_12afd4;
+                                    }
+                                    n84 = fr + 32;
+                                }
+                                n77 = n27 & 0x100u;
+                                p4 = n84;
+                            }
+                            if (n77 != 0)
+                            {
+                                n86 = at<int32_t>(fr + 480);
+                                if (n28 >= 102)
+                                {
+                                    w15 = at<uint64_t>(fr + 504);
+                                    n111 = at<int32_t>(fr + 476);
+                                    if (cmp(asdouble(w15), 0.0) != 0)
+                                    {
+                                        n112 = at<int32_t>(fr + 480);
+                                        if (n111 > 0)
+                                        {
+                                            at<int32_t>(p4) = n39;
+                                            if (n111 < n112)
+                                            {
+                                                at<int32_t>(p4 + 4) = at<int32_t>(fr + 476);
+                                                n113 = at<int32_t>(fr + 20);
+                                                n114 = at<int32_t>(fr + 24);
+                                                n22 = at<int32_t>(fr + 476);
+                                                at<int32_t>(fr + 20) = n113 + 1;
+                                                at<int32_t>(fr + 24) = n114 + n22;
+                                                if (n113 + 1 < 8)
+                                                    p14 = p4 + 8;
+                                                else
+                                                {
+                                                    tick(8);
+                                                    n115 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                    if (n115 != 0)
+                                                    {
+                                                        p5 = at<int32_t>(fr + 488);
+                                                        goto L_12afd4;
+                                                    }
+                                                    p14 = fr + 32;
+                                                    n22 = at<int32_t>(fr + 476);
+                                                }
+                                                at<int32_t>(p14 + 4) = 1;
+                                                at<int32_t>(p14) = g::a_001394c0;
+                                                n116 = at<int32_t>(fr + 20);
+                                                n39 += n22;
+                                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
+                                                at<int32_t>(fr + 20) = n116 + 1;
+                                                if (n116 + 1 < 8)
+                                                    p15 = p14 + 8;
+                                                else
+                                                {
+                                                    tick(8);
+                                                    n117 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, 0, 0, 0, 0, p14 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                    if (n117 != 0)
+                                                    {
+                                                        p5 = at<int32_t>(fr + 488);
+                                                        goto L_12afd4;
+                                                    }
+                                                    p15 = fr + 32;
+                                                }
+                                                at<int32_t>(p15) = n39;
+                                                at<int32_t>(p15 + 4) = at<int32_t>(fr + 480) - at<int32_t>(fr + 476);
+                                                n118 = at<int32_t>(fr + 20);
+                                                n119 = at<int32_t>(fr + 480);
+                                                n120 = at<int32_t>(fr + 476);
+                                                n121 = at<int32_t>(fr + 24);
+                                                at<int32_t>(fr + 20) = n118 + 1;
+                                                at<int32_t>(fr + 24) = n121 + (n119 - n120);
+                                                if (n118 + 1 < 8)
+                                                {
+                                                    n122 = p15 + 8;
+                                                    goto L_12ae88;
+                                                }
+                                                tick(8);
+                                                n123 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, 0, 0, 0, 0, p15 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                if (n123 != 0)
+                                                {
+                                                    p5 = at<int32_t>(fr + 488);
+                                                    goto L_12afd4;
+                                                }
+                                                n122 = fr + 32;
+                                                goto L_12ae88;
+                                            }
+                                            at<int32_t>(p4 + 4) = at<int32_t>(fr + 480);
+                                            n124 = at<int32_t>(fr + 20);
+                                            n125 = at<int32_t>(fr + 24);
+                                            n126 = at<int32_t>(fr + 480);
+                                            at<int32_t>(fr + 20) = n124 + 1;
+                                            at<int32_t>(fr + 24) = n125 + n126;
+                                            if (n124 + 1 < 8)
+                                                p16 = p4 + 8;
+                                            else
+                                            {
+                                                tick(8);
+                                                n127 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                if (n127 != 0)
+                                                {
+                                                    p5 = at<int32_t>(fr + 488);
+                                                    goto L_12afd4;
+                                                }
+                                                n126 = at<int32_t>(fr + 480);
+                                                p16 = fr + 32;
+                                            }
+                                            n128 = at<int32_t>(fr + 476) - n126;
+                                            if (n128 <= 0)
+                                                n129 = n27 & 1;
+                                            else
+                                            {
+                                                if (n128 < 17)
+                                                {
+                                                    at<int32_t>(p16 + 4) = n128;
+                                                    n22 = 1310720;
+                                                    n130 = p16;
+                                                }
+                                                else
+                                                {
+                                                    at<int32_t>(p16 + 4) = 16;
+                                                    n131 = p16;
+                                                    w16 = 0x140000ull;
+                                                    for (;;)
+                                                    {
+                                                        tick(32);
+                                                        at<int32_t>(n131) = g::a_00139440;
+                                                        n132 = at<int32_t>(fr + 20);
+                                                        at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
+                                                        at<int32_t>(fr + 20) = n132 + 1;
+                                                        if (n132 + 1 < 8)
+                                                            p17 = n131 + 8;
+                                                        else
+                                                        {
+                                                            n133 = at<int32_t>(fr + 488);
+                                                            at<q128>(fr + 560) = q128{w16, w6};
+                                                            tick(8);
+                                                            n134 = sub_00129830(n133, fr + 16, (uint32_t)w16, n19, n20, n21, n16, n131 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                            q8 = at<q128>(fr + 560);
+                                                            if (n134 != 0)
+                                                                goto L_12afd0;
+                                                            p17 = fr + 32;
+                                                            w16 = q8.lo;
+                                                            w6 = q8.hi;
+                                                        }
+                                                        if (n128 - 16 < 17)
+                                                            break;
+                                                        at<int32_t>(p17 + 4) = 16;
+                                                        n131 = p17;
+                                                        n128 -= 16;
+                                                    }
+                                                    at<int32_t>(p17 + 4) = n128 - 16;
+                                                    n22 = (uint32_t)w16;
+                                                    n130 = p17;
+                                                    n128 -= 16;
+                                                }
+                                                at<int32_t>(n130) = n22 - 27584;
+                                                n135 = at<int32_t>(fr + 20);
+                                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n128;
+                                                at<int32_t>(fr + 20) = n135 + 1;
+                                                if (n135 + 1 < 8)
+                                                    n136 = n130 + 8;
+                                                else
+                                                {
+                                                    tick(8);
+                                                    n137 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n130 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                    if (n137 != 0)
+                                                    {
+                                                        p5 = at<int32_t>(fr + 488);
+                                                        goto L_12afd4;
+                                                    }
+                                                    n136 = fr + 32;
+                                                }
+                                                n129 = n27 & 1;
+                                                p16 = n136;
+                                            }
+                                            if (n129 == 0)
+                                            {
+                                                n122 = p16;
+                                                goto L_12ae88;
+                                            }
+                                            at<int32_t>(p16 + 4) = 1;
+                                            at<int32_t>(p16) = g::a_001394c0;
+                                            n138 = at<int32_t>(fr + 20);
+                                            at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
+                                            at<int32_t>(fr + 20) = n138 + 1;
+                                            n139 = (int32_t)(n138 + 1 < 8);
+                                            n110 = p16 + 8;
+                                            goto L_12ae64;
+                                        }
+                                        at<int32_t>(p4 + 4) = 1;
+                                        at<int32_t>(p4) = g::a_001394b8;
+                                        n140 = at<int32_t>(fr + 20);
+                                        at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
+                                        at<int32_t>(fr + 20) = n140 + 1;
+                                        if (n140 + 1 < 8)
+                                            p18 = p4 + 8;
+                                        else
+                                        {
+                                            tick(8);
+                                            n141 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                            if (n141 != 0)
+                                            {
+                                                p5 = at<int32_t>(fr + 488);
+                                                goto L_12afd4;
+                                            }
+                                            p18 = fr + 32;
+                                        }
+                                        if (at<int32_t>(fr + 476) != 0)
+                                            at<int32_t>(p18 + 4) = 1;
+                                        else
+                                        {
+                                            if (at<int32_t>(fr + 480) == 0)
+                                            {
+                                                n142 = n27 & 4;
+                                                goto L_12ae8c;
+                                            }
+                                            at<int32_t>(p18 + 4) = 1;
+                                        }
+                                        n143 = at<int32_t>(fr + 20);
+                                        n144 = at<int32_t>(fr + 24);
+                                        at<int32_t>(p18) = at<int32_t>(fr + 500);
+                                        at<int32_t>(fr + 24) = n144 + 1;
+                                        at<int32_t>(fr + 20) = n143 + 1;
+                                        if (n143 + 1 < 8)
+                                            p19 = p18 + 8;
+                                        else
+                                        {
+                                            tick(8);
+                                            n145 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                            if (n145 != 0)
+                                            {
+                                                p5 = at<int32_t>(fr + 488);
+                                                goto L_12afd4;
+                                            }
+                                            p19 = fr + 32;
+                                        }
+                                        n146 = 0 - at<int32_t>(fr + 476);
+                                        if (n146 <= 0)
+                                            at<int32_t>(p19) = n39;
+                                        else
+                                        {
+                                            if (n146 < 17)
+                                            {
+                                                at<int32_t>(p19 + 4) = n146;
+                                                n22 = 1310720;
+                                                n147 = p19;
+                                            }
+                                            else
+                                            {
+                                                at<int32_t>(p19 + 4) = 16;
+                                                n148 = p19;
+                                                w17 = 0x140000ull;
+                                                for (;;)
+                                                {
+                                                    tick(32);
+                                                    at<int32_t>(n148) = g::a_00139440;
+                                                    n149 = at<int32_t>(fr + 20);
+                                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
+                                                    at<int32_t>(fr + 20) = n149 + 1;
+                                                    if (n149 + 1 < 8)
+                                                        p20 = n148 + 8;
+                                                    else
+                                                    {
+                                                        n150 = at<int32_t>(fr + 488);
+                                                        at<q128>(fr + 560) = q128{w17, w6};
+                                                        tick(8);
+                                                        n151 = sub_00129830(n150, fr + 16, (uint32_t)w17, n19, n20, n21, n16, n148 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                        q9 = at<q128>(fr + 560);
+                                                        if (n151 != 0)
+                                                            goto L_12afd0;
+                                                        p20 = fr + 32;
+                                                        w17 = q9.lo;
+                                                        w6 = q9.hi;
+                                                    }
+                                                    if (n146 - 16 < 17)
+                                                        break;
+                                                    at<int32_t>(p20 + 4) = 16;
+                                                    n148 = p20;
+                                                    n146 -= 16;
+                                                }
+                                                at<int32_t>(p20 + 4) = n146 - 16;
+                                                n22 = (uint32_t)w17;
+                                                n147 = p20;
+                                                n146 -= 16;
+                                            }
+                                            at<int32_t>(n147) = n22 - 27584;
+                                            n152 = at<int32_t>(fr + 20);
+                                            at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n146;
+                                            at<int32_t>(fr + 20) = n152 + 1;
+                                            if (n152 + 1 < 8)
+                                                n153 = n147 + 8;
+                                            else
+                                            {
+                                                tick(8);
+                                                n154 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n147 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                if (n154 != 0)
+                                                {
+                                                    p5 = at<int32_t>(fr + 488);
+                                                    goto L_12afd4;
+                                                }
+                                                n153 = fr + 32;
+                                            }
+                                            at<int32_t>(n153) = n39;
+                                            p19 = n153;
+                                        }
+                                        at<int32_t>(p19 + 4) = at<int32_t>(fr + 480);
+                                        n155 = at<int32_t>(fr + 20);
+                                        n156 = at<int32_t>(fr + 24);
+                                        n157 = at<int32_t>(fr + 480);
+                                        at<int32_t>(fr + 20) = n155 + 1;
+                                        at<int32_t>(fr + 24) = n156 + n157;
+                                        if (n155 + 1 < 8)
+                                        {
+                                            n122 = p19 + 8;
+                                            goto L_12ae88;
+                                        }
+                                        tick(8);
+                                        n158 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p19 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        if (n158 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        n122 = fr + 32;
+                                        goto L_12ae88;
+                                    }
+                                    at<int32_t>(p4 + 4) = 1;
+                                    at<int32_t>(p4) = g::a_001394b8;
+                                    n159 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
+                                    at<int32_t>(fr + 20) = n159 + 1;
+                                    if (n159 + 1 < 8)
+                                        p18 = p4 + 8;
+                                    else
+                                    {
+                                        tick(8);
+                                        n160 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        if (n160 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        p18 = fr + 32;
+                                    }
+                                    if (at<int32_t>(fr + 476) < at<int32_t>(fr + 480))
+                                        at<int32_t>(p18 + 4) = 1;
+                                    else
+                                    {
+                                        if ((n27 & 1) == 0)
+                                        {
+                                            n142 = n27 & 4;
+                                            goto L_12ae8c;
+                                        }
+                                        at<int32_t>(p18 + 4) = 1;
+                                    }
+                                    n161 = at<int32_t>(fr + 20);
+                                    n162 = at<int32_t>(fr + 24);
+                                    at<int32_t>(p18) = at<int32_t>(fr + 500);
+                                    at<int32_t>(fr + 24) = n162 + 1;
+                                    at<int32_t>(fr + 20) = n161 + 1;
+                                    if (n161 + 1 < 8)
+                                        p18 += 8;
+                                    else
+                                    {
+                                        tick(8);
+                                        n163 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        if (n163 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        p18 = fr + 32;
+                                    }
+                                    n164 = at<int32_t>(fr + 480);
+                                    if (n164 - 1 <= 0)
+                                    {
+                                        n142 = n27 & 4;
+                                        goto L_12ae8c;
+                                    }
+                                    if (n164 - 1 < 17)
+                                    {
+                                        at<int32_t>(p18 + 4) = n164 - 1;
+                                        n22 = 1310720;
+                                        n165 = p18;
+                                        n166 = n164 - 1;
+                                    }
+                                    else
+                                    {
+                                        at<int32_t>(p18 + 4) = 16;
+                                        n167 = p18;
+                                        w18 = 0x140000ull;
+                                        n168 = n164 - 1;
+                                        for (;;)
+                                        {
+                                            tick(32);
+                                            at<int32_t>(n167) = g::a_00139440;
+                                            n169 = at<int32_t>(fr + 20);
+                                            at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
+                                            at<int32_t>(fr + 20) = n169 + 1;
+                                            if (n169 + 1 < 8)
+                                                p21 = n167 + 8;
+                                            else
+                                            {
+                                                n170 = at<int32_t>(fr + 488);
+                                                at<q128>(fr + 560) = q128{w18, w6};
+                                                tick(8);
+                                                n171 = sub_00129830(n170, fr + 16, (uint32_t)w18, n19, n20, n21, n16, n167 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                q10 = at<q128>(fr + 560);
+                                                if (n171 != 0)
+                                                    goto L_12afd0;
+                                                p21 = fr + 32;
+                                                w18 = q10.lo;
+                                                w6 = q10.hi;
+                                            }
+                                            if (n168 - 16 < 17)
+                                                break;
+                                            at<int32_t>(p21 + 4) = 16;
+                                            n167 = p21;
+                                            n168 -= 16;
+                                        }
+                                        at<int32_t>(p21 + 4) = n168 - 16;
+                                        n22 = (uint32_t)w18;
+                                        n165 = p21;
+                                        n166 = n168 - 16;
+                                    }
+                                    at<int32_t>(n165) = n22 - 27584;
+                                    n172 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n166;
+                                    at<int32_t>(fr + 20) = n172 + 1;
+                                    n139 = (int32_t)(n172 + 1 < 8);
+                                    n110 = n165 + 8;
+                                    goto L_12ae64;
+                                }
+                                if (n86 >= 2)
+                                    n87 = at<uint8_t>(n39);
+                                else
+                                {
+                                    if ((n27 & 1) == 0)
+                                    {
+                                        at<int32_t>(p4) = n39;
+                                        at<int32_t>(p4 + 4) = 1;
+                                        n88 = at<int32_t>(fr + 20);
+                                        at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
+                                        at<int32_t>(fr + 20) = n88 + 1;
+                                        if (n88 + 1 < 8)
+                                        {
+                                            n89 = p4 + 8;
+                                            goto L_12ae38;
+                                        }
+                                        tick(8);
+                                        n90 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        if (n90 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        n89 = fr + 32;
+                                        goto L_12ae38;
+                                    }
+                                    n87 = at<uint8_t>(n39);
+                                }
+                                at<int8_t>(fr + 448) = n87;
+                                at<int8_t>(fr + 449) = 46;
+                                at<int32_t>(p4 + 4) = 2;
+                                at<int32_t>(p4) = fr + 448;
+                                n91 = at<int32_t>(fr + 20);
+                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 2;
+                                at<int32_t>(fr + 20) = n91 + 1;
+                                if (n91 + 1 < 8)
+                                    p12 = p4 + 8;
+                                else
+                                {
+                                    tick(8);
+                                    n92 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p4 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    if (n92 != 0)
+                                    {
+                                        p5 = at<int32_t>(fr + 488);
+                                        goto L_12afd4;
+                                    }
+                                    p12 = fr + 32;
+                                }
+                                w13 = at<uint64_t>(fr + 504);
+                                n93 = at<int32_t>(fr + 480);
+                                if (cmp(asdouble(w13), 0.0) == 0)
+                                {
+                                    if (n93 - 1 <= 0)
+                                    {
+                                        n94 = at<int32_t>(fr + 512);
+                                        n39 += 1;
+                                        goto L_12ae3c;
+                                    }
+                                    if (n93 - 1 < 17)
+                                    {
+                                        at<int32_t>(p12 + 4) = n93 - 1;
+                                        n22 = 1310720;
+                                        n95 = p12;
+                                        n96 = n93 - 1;
+                                    }
+                                    else
+                                    {
+                                        at<int32_t>(p12 + 4) = 16;
+                                        n97 = p12;
+                                        w14 = 0x140000ull;
+                                        n98 = n93 - 1;
+                                        for (;;)
+                                        {
+                                            tick(32);
+                                            at<int32_t>(n97) = g::a_00139440;
+                                            n99 = at<int32_t>(fr + 20);
+                                            at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
+                                            at<int32_t>(fr + 20) = n99 + 1;
+                                            if (n99 + 1 < 8)
+                                                p13 = n97 + 8;
+                                            else
+                                            {
+                                                n100 = at<int32_t>(fr + 488);
+                                                at<q128>(fr + 560) = q128{w14, w6};
+                                                tick(8);
+                                                n101 = sub_00129830(n100, fr + 16, (uint32_t)w14, n19, n20, n21, n16, n97 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                q7 = at<q128>(fr + 560);
+                                                if (n101 != 0)
+                                                    goto L_12afd0;
+                                                p13 = fr + 32;
+                                                w14 = q7.lo;
+                                                w6 = q7.hi;
+                                            }
+                                            if (n98 - 16 < 17)
+                                                break;
+                                            at<int32_t>(p13 + 4) = 16;
+                                            n97 = p13;
+                                            n98 -= 16;
+                                        }
+                                        at<int32_t>(p13 + 4) = n98 - 16;
+                                        n22 = (uint32_t)w14;
+                                        n95 = p13;
+                                        n96 = n98 - 16;
+                                    }
+                                    at<int32_t>(n95) = n22 - 27584;
+                                    n102 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n96;
+                                    at<int32_t>(fr + 20) = n102 + 1;
+                                    if (n102 + 1 < 8)
+                                    {
+                                        n89 = n95 + 8;
+                                        n39 += 1;
+                                    }
+                                    else
+                                    {
+                                        tick(8);
+                                        n103 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n95 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        if (n103 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        n89 = fr + 32;
+                                        n39 += 1;
+                                    }
+                                }
+                                else
+                                {
+                                    at<int32_t>(p12) = n39 + 1;
+                                    at<int32_t>(p12 + 4) = at<int32_t>(fr + 480) - 1;
+                                    n104 = at<int32_t>(fr + 24);
+                                    n105 = at<int32_t>(fr + 20);
+                                    n106 = at<int32_t>(fr + 480);
+                                    at<int32_t>(fr + 20) = n105 + 1;
+                                    at<int32_t>(fr + 24) = n104 + n106 - 1;
+                                    if (n105 + 1 < 8)
+                                    {
+                                        n89 = p12 + 8;
+                                        n39 += 1;
+                                    }
+                                    else
+                                    {
+                                        tick(8);
+                                        n107 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p12 + 8, n39 + 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        if (n107 != 0)
+                                        {
+                                            p5 = at<int32_t>(fr + 488);
+                                            goto L_12afd4;
+                                        }
+                                        n89 = fr + 32;
+                                        n39 += 1;
+                                    }
+                                }
+L_12ae38:;
+                                p12 = n89;
+                                n94 = at<int32_t>(fr + 512);
+L_12ae3c:;
+                                at<int32_t>(p12) = fr;
+                                at<int32_t>(p12 + 4) = n94;
+                                n108 = at<int32_t>(fr + 20) + 1;
+                                n109 = at<int32_t>(fr + 24) + n94;
+                                n110 = p12 + 8;
+                            }
+                            else
+                            {
+                                at<int32_t>(p4 + 4) = n47;
+                                at<int32_t>(p4) = n39;
+                                n108 = at<int32_t>(fr + 20) + 1;
+                                n109 = at<int32_t>(fr + 24) + n47;
+                                n110 = p4 + 8;
+                            }
+                            at<int32_t>(fr + 24) = n109;
+                            at<int32_t>(fr + 20) = n108;
+                            n139 = (int32_t)(n108 < 8);
+L_12ae64:;
+                            if (n139 != 0)
+                            {
+                                n142 = n27 & 4;
+                                p18 = n110;
+                                goto L_12ae8c;
+                            }
+                            tick(8);
+                            n173 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n110, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                            if (n173 != 0)
+                            {
+                                p5 = at<int32_t>(fr + 488);
+                                goto L_12afd4;
+                            }
+                            n122 = fr + 32;
+L_12ae88:;
+                            n142 = n27 & 4;
+                            p18 = n122;
+L_12ae8c:;
+                            n174 = at<int32_t>(fr + 496);
+                            if (n142 == 0)
+                                n175 = p18;
+                            else
+                            {
+                                n176 = n174 - at<int32_t>(fr + 520);
+                                if (n176 <= 0)
+                                {
+                                    n177 = at<int32_t>(fr + 520);
+                                    n175 = p18;
+                                    goto L_12af68;
+                                }
+                                if (n176 < 17)
+                                {
+                                    at<int32_t>(p18 + 4) = n176;
+                                    n22 = 1310720;
+                                    n175 = p18;
+                                }
+                                else
+                                {
+                                    at<int32_t>(p18 + 4) = 16;
+                                    n178 = p18;
+                                    w19 = 0x140000ull;
+                                    for (;;)
+                                    {
+                                        tick(32);
+                                        at<int32_t>(n178) = g::a_00139430;
+                                        n179 = at<int32_t>(fr + 20);
+                                        at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
+                                        at<int32_t>(fr + 20) = n179 + 1;
+                                        if (n179 + 1 < 8)
+                                            p22 = n178 + 8;
+                                        else
+                                        {
+                                            n180 = at<int32_t>(fr + 488);
+                                            at<q128>(fr + 560) = q128{w19, w6};
+                                            tick(8);
+                                            n181 = sub_00129830(n180, fr + 16, (uint32_t)w19, n19, n20, n21, n16, n178 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                            q11 = at<q128>(fr + 560);
+                                            if (n181 != 0)
+                                                goto L_12afd0;
+                                            p22 = fr + 32;
+                                            w19 = q11.lo;
+                                            w6 = q11.hi;
+                                        }
+                                        if (n176 - 16 < 17)
+                                            break;
+                                        at<int32_t>(p22 + 4) = 16;
+                                        n178 = p22;
+                                        n176 -= 16;
+                                    }
+                                    at<int32_t>(p22 + 4) = n176 - 16;
+                                    n22 = (uint32_t)w19;
+                                    n175 = p22;
+                                    n176 -= 16;
+                                }
+                                at<int32_t>(n175) = n22 - 27600;
+                                n182 = at<int32_t>(fr + 20);
+                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n176;
+                                at<int32_t>(fr + 20) = n182 + 1;
+                                if (n182 + 1 >= 8)
+                                {
+                                    tick(8);
+                                    n183 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n175, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    if (n183 != 0)
+                                    {
+                                        p5 = at<int32_t>(fr + 488);
+                                        goto L_12afd4;
+                                    }
+                                }
+                            }
+                            n177 = at<int32_t>(fr + 520);
+                            n174 = at<int32_t>(fr + 496);
+L_12af68:;
+                            n184 = at<int32_t>(fr + 24);
+                            at<int32_t>(fr + 492) = at<int32_t>(fr + 492) + (n177 >= n174 ? n177 : at<int32_t>(fr + 496));
+                            if (n184 != 0)
+                            {
+                                tick(8);
+                                n185 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n175, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                if (n185 != 0)
+                                {
+                                    p5 = at<int32_t>(fr + 488);
+                                    goto L_12afd4;
+                                }
+                            }
+                            at<int32_t>(fr + 20) = 0;
+                            p4 = fr + 32;
+                            goto L_129a78;
+                        }
+L_129d38:;
+                        if (n24 != -1)
+                        {
+                            if (n28 != 103 && n28 != 71)
+                                goto L_129d6c;
+                            n24 = n24 == 0 ? 1 : n24;
+                        }
+                        else
+                            n24 = 6;
+L_129d6c:;
+                        at<uint64_t>(fr + 504) = at<uint64_t>(n9);
+                        tick(8);
+                        n186 = isinf_(at<uint64_t>(fr + 504));
+                        if (n186 == 0)
+                        {
+                            tick(8);
+                            n187 = isnan_(at<uint64_t>(fr + 504));
+                            if (n187 == 0)
+                            {
+                                n27 = n27 | 0x100u;
+                                n39 = slot::sub_0012B018(at<int32_t>(fr + 484), at<uint64_t>(fr + 504), n24, n27, fr + 464, fr + 476, n28, fr + 480, fr, x1, nd, 0x129e08u);
+                                if (n28 == 103 || n28 == 71)
+                                {
+                                    n47 = at<int32_t>(fr + 476);
+                                    if (n47 >= -3 && n24 >= n47)
+                                    {
+                                        n28 = 103;
+                                        goto L_129e50;
+                                    }
+                                    n28 = n28 != 103 ? 69 : 101;
+                                }
+                                else
+                                    n47 = at<int32_t>(fr + 476);
+L_129e50:;
+                                if (n28 >= 102)
+                                {
+                                    n188 = at<int32_t>(fr + 480);
+                                    if (n28 != 102)
+                                    {
+                                        if (n47 < n188)
+                                        {
+                                            if (n47 > 0)
+                                            {
+                                                n22 = n47;
+                                                n47 = n188 + 1;
+                                            }
+                                            else
+                                            {
+                                                n22 = n47;
+                                                n47 = n188 - n47 + 2;
+                                            }
+                                        }
+                                        else if ((n27 & 1) == 0)
+                                            n22 = n47;
+                                        else
+                                        {
+                                            n22 = n47;
+                                            n47 += 1;
+                                        }
+                                    }
+                                    else if (n47 <= 0)
+                                    {
+                                        n22 = n47;
+                                        n47 = n24 + 2;
+                                    }
+                                    else
+                                    {
+                                        if (n24 == 0 && (n27 & 1) == 0)
+                                        {
+                                            n189 = at<int8_t>(fr + 464);
+                                            n22 = n47;
+                                            goto L_129f04;
+                                        }
+                                        n22 = n47;
+                                        n47 = n47 + n24 + 1;
+                                    }
+                                }
+                                else
+                                {
+                                    at<int32_t>(fr + 476) = n47 - 1;
+                                    tick(8);
+                                    n190 = sub_0012B1D8(fr, n47 - 1, n28, fr);
+                                    at<int32_t>(fr + 512) = n190;
+                                    n191 = at<int32_t>(fr + 480);
+                                    n47 = at<int32_t>(fr + 512) + n191;
+                                    if (n191 < 2 && (n27 & 1) == 0)
+                                    {
+                                        n189 = at<int8_t>(fr + 464);
+                                        goto L_129f04;
+                                    }
+                                    n47 += 1;
+                                }
+                                n189 = at<int8_t>(fr + 464);
+L_129f04:;
+                                if (n189 == 0)
+                                {
+                                    n9 += 8;
+                                    goto L_12a234;
+                                }
+                                at<int8_t>(fr + 465) = 45;
+                                n9 += 8;
+                                goto L_12a234;
+                            }
+                            n47 = 3;
+                            n39 = g::a_00139458;
+                            n9 += 8;
+                            goto L_12a234;
+                        }
+                        w20 = at<uint64_t>(fr + 504);
+                        if (cmp(asdouble(w20), 0.0) < 0)
+                            at<int8_t>(fr + 465) = 45;
+                        n47 = 3;
+                        n39 = g::a_00139450;
+                        n9 += 8;
+                        goto L_12a234;
+                    }
+L_129fe8:;
+                    n39 = at<int32_t>(n9);
+                    if (n39 == 0)
+                        n39 = g::a_00139478;
+                    if (n24 < 0)
+                    {
+                        tick(8);
+                        n24 = lib::strlen(n39);
+                        n9 += 8;
+                        goto L_12a230;
+                    }
+                    n192 = slot::memchr_(n39, 0, n24, fr, x1, nd, 0x12a014u);
+                    if (n192 == 0)
+                    {
+                        n9 += 8;
+                        goto L_12a230;
+                    }
+                    n47 = n192 - n39;
+                    if (n24 >= n47)
+                    {
+                        at<int8_t>(fr + 465) = 0;
+                        n9 += 8;
+                        goto L_12a234;
+                    }
+                    n9 += 8;
+                    goto L_12a230;
+                }
+L_129f18:;
+                if ((n27 & 0x10u) == 0)
+                {
+                    if ((n27 & 0x40u) == 0)
+                    {
+                        at<int32_t>(at<int32_t>(n9)) = at<int32_t>(fr + 492);
+                        n9 += 8;
+                        goto L_129a78;
+                    }
+                    at<int16_t>(at<int32_t>(n9)) = at<int32_t>(fr + 492);
+                    n9 += 8;
+                    goto L_129a78;
+                }
+                at<uint64_t>(at<int32_t>(n9)) = sx64(at<int32_t>(fr + 492));
+                n9 += 8;
+                goto L_129a78;
+            }
+            n23 = at<int32_t>(fr + 24);
+L_12afb4:;
+            n193 = at<int32_t>(fr + 488);
+            if (n23 != 0)
+            {
+                tick(8);
+                n194 = sub_00129830(n193, fr + 16, n22, n19, n20, n21, n16, p4, n3, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                if (n194 != 0)
+                {
+                    p5 = at<int32_t>(fr + 488);
+                    goto L_12afd4;
+                }
+            }
+            at<int32_t>(fr + 20) = 0;
+L_12afd0:;
+            p5 = at<int32_t>(fr + 488);
+L_12afd4:;
+            n7 = (at<uint16_t>(p5 + 12) & 0x40u) == 0 ? at<int32_t>(fr + 492) : -1;
+            goto L_12afe8;
+        }
+        n12 = n10 - n3;
+        goto L_129ac0;
+    }
+L_12afb0:;
+    n23 = at<int32_t>(fr + 24);
+    n3 = fr + 96;
+    goto L_12afb4;
+L_12afe8:;
+    return n7;
+}
+
 // sub_0012B1D8 (0x12b1d8)
 int32_t sub_0012B1D8(gptr<S0972> p1, int32_t n1, int32_t n2, uint32_t sp)
 {
@@ -438,49 +2408,48 @@ int32_t sub_0012B1D8(gptr<S0972> p1, int32_t n1, int32_t n2, uint32_t sp)
         n1 = 0 - n1;
     }
     at<int8_t>((uint32_t)p1 + 1) = n3;
-    const uint32_t n4 = fr + 308;
-    int32_t n5{};
+    int32_t n4{};
     if (n1 < 10)
     {
         p1->i8_0002 = 48;
         p1->i8_0003 = n1 + 48;
-        n5 = (uint32_t)p1 + 4;
+        n4 = (uint32_t)p1 + 4;
     }
     else
     {
-        int32_t n6 = n4;
-        int32_t n7 = n1 / 10;
-        int32_t n8 = n1 % 10;
+        int32_t n5 = fr + 308;
+        int32_t n6 = n1 / 10;
+        int32_t n7 = n1 % 10;
         for (;;)
         {
             if (10 == 0)
                 trap(0x12b228u);
-            at<int8_t>(n6 - 1) = n8 + 48;
-            if (n7 < 10)
+            at<int8_t>(n5 - 1) = n7 + 48;
+            if (n6 < 10)
                 break;
-            n6 -= 1;
-            n8 = n7 % 10;
-            n7 = n7 / 10;
+            n5 -= 1;
+            n7 = n6 % 10;
+            n6 = n6 / 10;
         }
-        const uint32_t p2 = n6 - 1 - 1;
-        at<int8_t>(n6 - 1 - 1) = n7 + 48;
-        if (p2 < n4)
+        const uint32_t p2 = n5 - 1 - 1;
+        at<int8_t>(n5 - 1 - 1) = n6 + 48;
+        if (p2 < fr + 308)
         {
-            int32_t n9 = p2;
-            int32_t n10 = (uint32_t)p1 + 2;
+            int32_t n8 = p2;
+            int32_t n9 = (uint32_t)p1 + 2;
             for (;;)
             {
-                at<int8_t>(n10) = at<uint8_t>(n9);
-                if ((uint32_t)(n9 + 1) >= n4)
+                at<int8_t>(n9) = at<uint8_t>(n8);
+                if ((uint32_t)(n8 + 1) >= fr + 308)
                     break;
+                n8 += 1;
                 n9 += 1;
-                n10 += 1;
             }
-            return n10 + 1 - (uint32_t)p1;
+            return n9 + 1 - (uint32_t)p1;
         }
-        n5 = (uint32_t)p1 + 2;
+        n4 = (uint32_t)p1 + 2;
     }
-    return n5 - (uint32_t)p1;
+    return n4 - (uint32_t)p1;
 }
 
 // __sccl (0x12bf48)
@@ -2201,9 +4170,8 @@ int32_t __sseek(gptr<S1035> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0
 // __sclose (0x12fb90)
 int32_t __sclose(gptr<S1036> p1, uint32_t sp, float &r_f0)
 {
-    uint32_t nd{};
     float x1{};
-    const int32_t n1 = slot::_close_r(p1->i32_0054, p1->i16_000e, sp, x1, nd, 0x0u);
+    const int32_t n1 = _close_r(p1->i32_0054, p1->i16_000e, sp, x1);
     r_f0 = x1;
     return n1;
 }
@@ -2497,6 +4465,26 @@ int32_t _write_r(gptr<S1039> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp
     }
     r_f0 = x1;
     return n4;
+}
+
+// _close_r (0x131100)
+int32_t _close_r(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    g::i32_0013a18c = 0;
+    uint32_t nd{};
+    float x1{};
+    const int32_t n3 = slot::close_(n2, fr, x1, nd, 0x131128u);
+    if (n3 != -1)
+    {
+        r_f0 = x1;
+        return n3;
+    }
+    const int32_t n4 = g::i32_0013a18c;
+    if (n4 != 0)
+        at<int32_t>(n1) = n4;
+    r_f0 = x1;
+    return n3;
 }
 
 // _fstat_r (0x131158)
@@ -3508,12 +5496,43 @@ L_1af544:;
     return p2;
 }
 
+// kernel_sub_001AF8E0 (0x1af8e0)
+void kernel_sub_001AF8E0(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 352;
+    at<uint64_t>(fr + 304) = w1;
+    at<uint64_t>(fr + 312) = w2;
+    at<uint64_t>(fr + 320) = w3;
+    at<uint64_t>(fr + 328) = w4;
+    at<uint64_t>(fr + 336) = w5;
+    at<uint64_t>(fr + 344) = w6;
+    at<float>(fr + 272) = x1;
+    at<float>(fr + 276) = x2;
+    at<float>(fr + 280) = x3;
+    at<float>(fr + 284) = x4;
+    at<float>(fr + 288) = x5;
+    at<float>(fr + 292) = x6;
+    at<float>(fr + 296) = x7;
+    at<float>(fr + 300) = x8;
+    float xd{};
+    uint32_t nd{};
+    slot::vsprintf(fr, n2, fr + 304, fr, xd, nd, 0x1af934u);
+    if (n1 >= 0)
+    {
+        const int32_t n3 = lib::strlen(fr);
+        LoaderSysFWrite(n1, fr, n3, fr);
+    }
+    else
+        LoaderSysPrintf(g::a_001e1d50, sx64(fr), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+    lib::strlen(fr);
+}
+
 // kernel_sub_001AF988 (0x1af988)
 void kernel_sub_001AF988(uint64_t w1, int32_t n1, int32_t n2, int32_t n3, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 112;
-    int32_t n4{}, n5{}, n6{}, n8{}, n9{}, n10{}, n11{}, n12{}, n14{}, n16{}, n18{}, n20{}, n21{}, n22{}, n23{}, n25{}, n26{}, n27{};
-    uint32_t p1{}, n7{}, p2{}, n13{}, p3{}, n15{}, n17{}, n19{}, n24{}, n28{}, p4{};
+    int32_t n4{}, n5{}, n7{}, n8{}, n9{}, n10{}, n13{}, n16{}, n17{}, n19{}, n20{}, n21{};
+    uint32_t n6{}, p1{}, n11{}, p2{}, n12{}, n14{}, n15{}, n18{}, n22{}, p3{};
     at<int32_t>(fr + 24) = fr;
     n4 = fr - (((uint32_t)(n1 + 16) >> 4) << 4);
     n5 = n4 + 16;
@@ -3522,105 +5541,95 @@ void kernel_sub_001AF988(uint64_t w1, int32_t n1, int32_t n2, int32_t n3, uint64
     at<int32_t>(fr + 28) = n5;
     if (n1 != 0)
         lib::memset(n5, 32, at<int32_t>(fr + 16));
-    p1 = at<int32_t>(fr + 28) + at<int32_t>(fr + 16);
-    at<int8_t>(p1) = 0;
-    n6 = z2c::kernel_sub_001AF8E0(p1, n3, g::a_001e1d58, sx64(at<int32_t>(fr + 28)), w1, w2, w3, w4, w5, n4, x1, x2, x3, x4, x5, x6, x7, x8);
-    z2c::kernel_sub_001AF8E0(n6, n3, g::a_001e1d70, sx64(at<uint16_t>((uint32_t)w1 + 4)), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), n4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-    n7 = at<int32_t>((int32_t)w1);
+    at<int8_t>(at<int32_t>(fr + 28) + at<int32_t>(fr + 16)) = 0;
+    kernel_sub_001AF8E0(n3, g::a_001e1d58, sx64(at<int32_t>(fr + 28)), w1, w2, w3, w4, w5, x1, x2, x3, x4, x5, x6, x7, x8, n4);
+    kernel_sub_001AF8E0(n3, g::a_001e1d70, sx64(at<uint16_t>((uint32_t)w1 + 4)), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, n4);
+    n6 = at<int32_t>((int32_t)w1);
     if (at<uint16_t>((uint32_t)w1 + 4) != 0)
     {
-        n8 = (n7 & 0xffffffu) << 2;
-        n9 = 16777215;
-        n10 = 0;
+        n7 = (n6 & 0xffffffu) << 2;
+        n8 = 0;
         for (;;)
         {
-            p2 = at<int32_t>(n8);
-            if (p2 == 0)
-                n11 = 0;
+            p1 = at<int32_t>(n7);
+            if (p1 == 0)
+                n9 = 0;
             else
             {
-                n12 = 0;
-                n13 = at<int32_t>(p2);
+                n10 = 0;
+                n11 = at<int32_t>(p1);
                 for (;;)
                 {
-                    n14 = z2c::kernel_sub_001AF8E0(n9, n3, g::a_001e1d80, sx64(n12), sx64((n13 & 0xffffffu) << 2), sx64(0), sx64(0), sx64(0), sx64(0), n4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                    p2 = at<int32_t>(p2 + 28);
-                    if (p2 == 0)
+                    kernel_sub_001AF8E0(n3, g::a_001e1d80, sx64(n10), sx64((n11 & 0xffffffu) << 2), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, n4);
+                    p1 = at<int32_t>(p1 + 28);
+                    if (p1 == 0)
                     {
-                        n11 = n12 + 1;
+                        n9 = n10 + 1;
                         break;
                     }
-                    n12 += 1;
-                    n13 = at<int32_t>(p2);
-                    n9 = n14;
+                    n10 += 1;
+                    n11 = at<int32_t>(p1);
                 }
             }
-            n9 = z2c::kernel_sub_001AF8E0(1966080, n3, g::a_001e1d90, sx64(n10), sx64(n11), sx64(0), sx64(0), sx64(0), sx64(0), n4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-            if (!(n10 + 1 < at<uint16_t>((uint32_t)w1 + 4)))
+            kernel_sub_001AF8E0(n3, g::a_001e1d90, sx64(n8), sx64(n9), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, n4);
+            if (!(n8 + 1 < at<uint16_t>((uint32_t)w1 + 4)))
                 break;
-            n8 += 8;
-            n10 += 1;
+            n7 += 8;
+            n8 += 1;
         }
     }
-    p3 = (at<int32_t>((uint32_t)w1 + 8) & 0xffffffu) << 2;
-    if (p3 == 0 || p3 == 0)
+    p2 = (at<int32_t>((uint32_t)w1 + 8) & 0xffffffu) << 2;
+    if (p2 == 0 || p2 == 0)
         return;
-    n15 = at<int32_t>(p3 + 8);
+    n12 = at<int32_t>(p2 + 8);
     for (;;)
     {
-        n16 = n15 & 0xffffffu;
-        if (n16 != 0)
+        n13 = n12 & 0xffffffu;
+        if (n13 != 0)
         {
-            n17 = at<int32_t>(p3);
-            n18 = p3 + ((n17 & 0xffffffu) << 2) + 32;
-            if (n18 == n16 << 2)
+            n14 = at<int32_t>(p2);
+            if (p2 + ((n14 & 0xffffffu) << 2) + 32 == n13 << 2)
                 goto L_1afb40;
-            z2c::kernel_sub_001AF8E0(n18, n3, g::a_001e1e08, sx64(0), sx64(0), sx64(0), sx64(0), sx64(n17), sx64(0), n4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            kernel_sub_001AF8E0(n3, g::a_001e1e08, sx64(0), sx64(0), sx64(0), sx64(0), sx64(n14), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, n4);
         }
-        n17 = at<int32_t>(p3);
+        n14 = at<int32_t>(p2);
 L_1afb40:;
-        n19 = at<int32_t>(p3 + 12);
-        n20 = n19 >> 24 & 1;
-        if (n20 == 0)
+        n15 = at<int32_t>(p2 + 12);
+        if ((n15 >> 24 & 1) == 0)
         {
-            n21 = (n17 & 0xffffffu) << 2;
-            z2c::kernel_sub_001AF8E0(n20, n3, g::a_001e1e48, sx64(at<int32_t>(fr + 28)), sx64(p3), sx64(p3 + n21 + 32), sx64((n19 & 0xffffffu) << 2), sx64(n21), sx64(0), n4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            n16 = (n14 & 0xffffffu) << 2;
+            kernel_sub_001AF8E0(n3, g::a_001e1e48, sx64(at<int32_t>(fr + 28)), sx64(p2), sx64(p2 + n16 + 32), sx64((n15 & 0xffffffu) << 2), sx64(n16), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, n4);
         }
         else
         {
-            n22 = at<uint8_t>(p3 + 27) << 18 | n19 >> 29 & 3 | (at<uint8_t>(p3 + 19) << 2 | at<uint8_t>(p3 + 23) << 10);
-            if (n22 != 0)
-                n23 = n22;
-            else
+            n17 = at<uint8_t>(p2 + 27) << 18 | n15 >> 29 & 3 | (at<uint8_t>(p2 + 19) << 2 | at<uint8_t>(p2 + 23) << 10);
+            if (n17 == 0)
+                n17 = g::a_001e1e10;
+            n18 = at<int32_t>(p2 + 24);
+            at<int32_t>(n4) = n17;
+            n19 = (n14 & 0xffffffu) << 2;
+            kernel_sub_001AF8E0(n3, g::a_001e1e18, sx64(at<int32_t>(fr + 28)), sx64(p2), sx64(p2 + n19 + 32), sx64((n15 & 0xffffffu) << 2), sx64(n19), sx64((n18 & 0xffffffu) << 2), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, n4);
+            n20 = g::i32_001e0bf4;
+            if (((uint32_t)at<int32_t>(p2 + 12) >> 25 & 1) != 0)
             {
-                n22 = g::a_001e1e10;
-                n23 = 1966080;
-            }
-            n24 = at<int32_t>(p3 + 24);
-            at<int32_t>(n4) = n22;
-            n25 = (n17 & 0xffffffu) << 2;
-            z2c::kernel_sub_001AF8E0(n23, n3, g::a_001e1e18, sx64(at<int32_t>(fr + 28)), sx64(p3), sx64(p3 + n25 + 32), sx64((n19 & 0xffffffu) << 2), sx64(n25), sx64((n24 & 0xffffffu) << 2), n4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-            n26 = g::i32_001e0bf4;
-            if (((uint32_t)at<int32_t>(p3 + 12) >> 25 & 1) != 0)
-            {
-                n27 = at<int32_t>(fr + 20);
-                if (p3 + 36 == n26 || n27 == 0)
+                n21 = at<int32_t>(fr + 20);
+                if (p2 + 36 == n20 || n21 == 0)
                 {
-                    kernel_sub_001AF988(sx64(p3 + 36), at<int32_t>(fr + 16) + 1, at<int32_t>(fr + 20), n3, sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, n4);
-                    n28 = at<int32_t>(p3 + 8);
+                    kernel_sub_001AF988(sx64(p2 + 36), at<int32_t>(fr + 16) + 1, at<int32_t>(fr + 20), n3, sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, n4);
+                    n22 = at<int32_t>(p2 + 8);
                     goto L_1afc40;
                 }
-                n28 = at<int32_t>(p3 + 8);
+                n22 = at<int32_t>(p2 + 8);
                 goto L_1afc40;
             }
         }
-        n28 = at<int32_t>(p3 + 8);
+        n22 = at<int32_t>(p2 + 8);
 L_1afc40:;
-        p4 = (n28 & 0xffffffu) << 2;
-        if (p4 == 0 || p3 >= p4)
+        p3 = (n22 & 0xffffffu) << 2;
+        if (p3 == 0 || p2 >= p3)
             break;
-        n15 = at<int32_t>(p4 + 8);
-        p3 = p4;
+        n12 = at<int32_t>(p3 + 8);
+        p2 = p3;
     }
 }
 
@@ -3709,6 +5718,21 @@ int32_t iosMallocSetExecGarbageCallback(uint32_t p1, int32_t n1, int32_t n2, uin
     return n4;
 }
 
+// iosReallocAlign (0x1b02a8)
+int32_t iosReallocAlign(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    slot::WaitSema(g::i32_001fd8b8, fr, xd, nd, 0x1b02e4u);
+    tick(8);
+    const int32_t n5 = kernel_sub_001AF1C8(n1, n2, n3, n4, slot::reg(31), fr);
+    float x1{};
+    slot::SignalSema(g::i32_001fd8b8, fr, x1, nd, 0x1b0304u);
+    r_f0 = x1;
+    return n5;
+}
+
 // iosInitMallocSystem (0x1b04c0)
 void iosInitMallocSystem(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 {
@@ -3722,324 +5746,27 @@ void iosInitMallocSystem(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
     slot::kernel_sub_001AF658(g::a_001e0c88, n1, n2, n3, 2097152, 0, 0, 0, sp, xd, nd, 0x0u);
 }
 
-// kernel_sub_001B0688 (0x1b0688)
-void kernel_sub_001B0688(uint64_t w1, int32_t n1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    kernel_sub_001AF988(w1, 0, n1, -1, w2, w3, w4, w5, x1, x2, x3, x4, x5, x6, x7, x8, sp);
-}
-
-// iosMcInit (0x1b06f8)
-void iosMcInit(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    int32_t n1 = 1;
-    int32_t n2 = 2087660;
-    for (;;)
-    {
-        tick(32);
-        at<int32_t>(n2) = -1;
-        if (n1 - 1 < 0)
-            break;
-        n1 -= 1;
-        n2 -= 40;
-    }
-    tick(8);
-    z2c::iosLoaderResetEntry(g::a_001b0f20, w1, w2, w3, w4, w5, w6, w7, fr, x1, x2, x3, x4, x5, x6, x7, x8);
-    tick(8);
-    const int32_t n3 = sceMc2Init(0, 0, 0, 0, 0, 0, 0, fr);
-    if (n3 != 0)
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2238, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-    }
-    uint32_t p1 = 2087616;
-    int32_t n4 = 0;
-    int32_t n5 = 2087104;
-    for (;;)
-    {
-        tick(32);
-        at<int32_t>(p1) = n5;
-        at<int32_t>(p1 + 12) = n4 != 0 ? 3 : 2;
-        at<int32_t>(p1 + 8) = 2;
-        at<int32_t>(p1 + 16) = 0;
-        tick(8);
-        const int32_t n6 = sceMc2CreateSocket(p1 + 8, fr);
-        at<int32_t>(p1 + 4) = n6;
-        tick(8);
-        sceMc2Sync(0, 0, fr);
-        if (n4 + 1 >= 2)
-            return;
-        p1 += 40;
-        n4 += 1;
-        n5 += 256;
-    }
-}
-
-// iosMcGetInfo (0x1b07f0)
-int32_t iosMcGetInfo(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 80;
-    uint32_t p1{}, n2{}, p2{};
-    int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{};
-    if (w1 != 0ull)
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2150, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    }
-    p1 = n1 * 40 + 2087616;
-    n2 = 0;
-    n3 = 0;
-    for (;;)
-    {
-        tick(32);
-        tick(8);
-        n4 = sceMc2GetInfo(at<int32_t>(p1 + 4), fr, fr);
-        n5 = (uint16_t)n4;
-        at<int32_t>((int32_t)w2) = at<int32_t>(fr + 8);
-        if (n5 != 19)
-        {
-            if (n5 >= 20)
-            {
-                if (n5 == 36867)
-                    goto L_1b0890;
-                n6 = n5 ^ n2;
-            }
-            else
-            {
-                if (n5 == 0)
-                    goto L_1b0890;
-                n6 = n5 ^ n2;
-            }
-            n7 = n6 != 0 ? 8 : n3;
-            n8 = n5;
-            goto L_1b08a4;
-        }
-L_1b0890:;
-        n7 = 0;
-        n8 = n2;
-L_1b08a4:;
-        if (n7 - 1 <= 0)
-            break;
-        n2 = n8;
-        n3 = n7 - 1;
-    }
-    p2 = g::a_001e0c98;
-    n9 = 0;
-    for (;;)
-    {
-        tick(32);
-        if (!(n5 != at<int32_t>(p2)))
-            return at<int32_t>(p2 + 4);
-        if ((uint32_t)(n9 + 1) >= 22u)
-            return 8;
-        p2 += 12;
-        n9 += 1;
-    }
-}
-
-// iosMcChDir (0x1b0918)
-int32_t iosMcChDir(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    if (w1 != 0ull)
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2150, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    }
-    tick(8);
-    const int32_t n2 = sceMc2Chdir(at<int32_t>(n1 * 40 + 2087620), (uint32_t)w2, 0, fr);
-    const int32_t n3 = (uint16_t)n2;
-    uint32_t p1 = g::a_001e0c98;
-    int32_t n4 = 0;
-    for (;;)
-    {
-        tick(32);
-        if (!(n3 != at<int32_t>(p1)))
-            return at<int32_t>(p1 + 4);
-        if ((uint32_t)(n4 + 1) >= 22u)
-            return 8;
-        p1 += 12;
-        n4 += 1;
-    }
-}
-
-// iosMcMkDir (0x1b09c0)
-int32_t iosMcMkDir(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    if (w1 != 0ull)
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2150, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    }
-    tick(8);
-    const int32_t n2 = sceMc2Mkdir(at<int32_t>(n1 * 40 + 2087620), (uint32_t)w2, fr);
-    const int32_t n3 = (uint16_t)n2;
-    uint32_t p1 = g::a_001e0c98;
-    int32_t n4 = 0;
-    for (;;)
-    {
-        tick(32);
-        if (!(n3 != at<int32_t>(p1)))
-            return at<int32_t>(p1 + 4);
-        if ((uint32_t)(n4 + 1) >= 22u)
-            return 8;
-        p1 += 12;
-        n4 += 1;
-    }
-}
-
-// iosMcCreateFile (0x1b0a68)
-int32_t iosMcCreateFile(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    if (w1 != 0ull)
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2150, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    }
-    tick(8);
-    const int32_t n2 = sceMc2CreateFile(at<int32_t>(n1 * 40 + 2087620), (uint32_t)w2, fr);
-    const int32_t n3 = (uint16_t)n2;
-    uint32_t p1 = g::a_001e0c98;
-    int32_t n4 = 0;
-    for (;;)
-    {
-        tick(32);
-        if (!(n3 != at<int32_t>(p1)))
-            return at<int32_t>(p1 + 4);
-        if ((uint32_t)(n4 + 1) >= 22u)
-            return 8;
-        p1 += 12;
-        n4 += 1;
-    }
-}
-
-// iosMcDeleteFile (0x1b0b10)
-int32_t iosMcDeleteFile(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    if (w1 != 0ull)
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2150, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    }
-    tick(8);
-    const int32_t n2 = sceMc2Delete(at<int32_t>(n1 * 40 + 2087620), (uint32_t)w2, fr);
-    const int32_t n3 = (uint16_t)n2;
-    uint32_t p1 = g::a_001e0c98;
-    int32_t n4 = 0;
-    for (;;)
-    {
-        tick(32);
-        if (!(n3 != at<int32_t>(p1)))
-            return at<int32_t>(p1 + 4);
-        if ((uint32_t)(n4 + 1) >= 22u)
-            return 8;
-        p1 += 12;
-        n4 += 1;
-    }
-}
-
-// iosMcReadFile (0x1b0bb8)
-int32_t iosMcReadFile(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    if (w1 != 0ull)
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2150, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    }
-    tick(8);
-    const int32_t n2 = sceMc2ReadFile(at<int32_t>(n1 * 40 + 2087620), (uint32_t)w2, (uint32_t)w3, (uint32_t)w4, (uint32_t)w5, fr);
-    if (n2 < 0)
-    {
-        const int32_t n3 = (uint16_t)n2;
-        int32_t n4 = g::a_001e0c98;
-        int32_t n5 = 0;
-        uint32_t n6 = 0;
-        int32_t n7{};
-        for (;;)
-        {
-            tick(32);
-            if (n3 == at<int32_t>(n4))
-            {
-                n7 = at<int32_t>(g::a_001e0c98 + n6 + 4);
-                break;
-            }
-            if ((uint32_t)(n5 + 1) >= 22u)
-            {
-                n7 = 8;
-                break;
-            }
-            n4 += 12;
-            n5 += 1;
-            n6 += 12;
-        }
-        return n7;
-    }
-    return 0;
-}
-
-// iosMcWriteFile (0x1b0cb0)
-int32_t iosMcWriteFile(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    if (w1 != 0ull)
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2150, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    }
-    tick(8);
-    const int32_t n2 = sceMc2WriteFile(at<int32_t>(n1 * 40 + 2087620), (uint32_t)w2, (uint32_t)w3, (uint32_t)w4, (uint32_t)w5, fr);
-    if (n2 < 0)
-    {
-        const int32_t n3 = (uint16_t)n2;
-        int32_t n4 = g::a_001e0c98;
-        int32_t n5 = 0;
-        uint32_t n6 = 0;
-        int32_t n7{};
-        for (;;)
-        {
-            tick(32);
-            if (n3 == at<int32_t>(n4))
-            {
-                n7 = at<int32_t>(g::a_001e0c98 + n6 + 4);
-                break;
-            }
-            if ((uint32_t)(n5 + 1) >= 22u)
-            {
-                n7 = 8;
-                break;
-            }
-            n4 += 12;
-            n5 += 1;
-            n6 += 12;
-        }
-        return n7;
-    }
-    return 0;
-}
-
-// iosMcFormat (0x1b0da8)
-int32_t iosMcFormat(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint64_t w7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    int32_t n2{};
-    if (w1 == 0ull)
-        n2 = (uint32_t)w1;
-    else
-    {
-        tick(8);
-        LoaderSysPrintf(g::a_001e2150, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    }
-    const int32_t n3 = at<int32_t>(n1 * 40 + 2087620);
-    return sceMc2Format(n3, n2, fr + 16);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::ps2___unpack_f(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127048u); e.si(2, nb::__unpack_f(e.i(4), e.i(5))); }
+void ps2___unpack_f_0x127048(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___unpack_f(m, c, r); }
+void a6ad::ps2___make_fp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1270a8u); float r1; e.si(2, nb::__make_fp(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
+void ps2___make_fp_0x1270a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ps2___make_fp(m, c, r); }
+void lift_d1::ps2___pack_d(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1270d8u); e.sl(2, nb::__pack_d(e.i(4), e.l(6))); }
+void ps2___pack_d_0x1270d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___pack_d(m, c, r); }
+void lift_d1::ps2___unpack_d(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1271b0u); e.sl(2, nb::__unpack_d(e.i(4), e.i(5))); }
+void ps2___unpack_d_0x1271b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___unpack_d(m, c, r); }
+void lift_d1::ps2___fpcmp_parts_d(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127270u); e.si(2, nb::__fpcmp_parts_d(e.i(4), e.i(5))); }
+void ps2___fpcmp_parts_d_0x127270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___fpcmp_parts_d(m, c, r); }
+void lift_d1::ps2___pack_f(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127390u); float r1; e.si(2, nb::__pack_f(e.i(4), e.i(6), r1)); e.sf(0, r1); }
+void ps2___pack_f_0x127390(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___pack_f(m, c, r); }
+void lift_d1::atexit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127460u); nb::atexit(e.i(4), e.i(29)); }
+void atexit_0x127460(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::atexit(m, c, r); }
+void atoi_0x127500(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127500u); e.si(2, nb::atoi_(e.i(4), e.l(11), e.i(29))); }
+void lift_d1::ps2___errno(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127528u); e.si(2, nb::__errno()); }
+void ps2___errno_0x127528(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___errno(m, c, r); }
+void _sbrk_r_0x128630(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x128630u); float r1; e.si(2, nb::_sbrk_r(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void _init_signal_r_0x128688(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x128688u); e.si(2, nb::_init_signal_r(e.i(4), e.i(29))); }
 void _signal_r_0x1286f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1286f8u); e.si(2, nb::_signal_r(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void _raise_r_0x128778(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x128778u); e.si(2, nb::_raise_r(e.i(4), e.i(5), e.i(29))); }
@@ -4059,6 +5786,7 @@ void _strtol_r_0x1295c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0
 void strtol_0x129800(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x129800u); e.sl(2, nb::strtol_(e.i(4), e.i(5), e.l(6), e.l(11), e.i(29))); }
 void sub_00129830_0x129830(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x129830u); e.si(2, nb::sub_00129830(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(19), e.i(21), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void sub_00129878_0x129878(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x129878u); float r1; e.si(2, nb::sub_00129878(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void _vfprintf_r_0x1299a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1299a8u); e.si(2, nb::_vfprintf_r(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
 void sub_0012B1D8_0x12b1d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12b1d8u); e.si(2, nb::sub_0012B1D8(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void a6ad::ps2___sccl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12bf48u); e.si(2, nb::__sccl(e.i(4), e.i(5))); }
 void ps2___sccl_0x12bf48(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ps2___sccl(m, c, r); }
@@ -4134,6 +5862,7 @@ void strtoul_0x130d48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::str
 void ps2___submore_0x130d78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x130d78u); e.si(2, nb::__submore(e.i(4), e.i(29))); }
 void ungetc_0x130e60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x130e60u); nb::ungetc(e.i(4), e.i(5), e.i(29)); }
 void _write_r_0x130fe8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x130fe8u); float r1; e.si(2, nb::_write_r(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
+void _close_r_0x131100(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x131100u); float r1; e.si(2, nb::_close_r(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void _fstat_r_0x131158(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x131158u); e.si(2, nb::_fstat_r(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void _lseek_r_0x1311b8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1311b8u); float r1; e.si(2, nb::_lseek_r(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void _read_r_0x131218(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x131218u); float r1; e.si(2, nb::_read_r(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
@@ -4192,34 +5921,15 @@ void kernel_sub_001AEE40_0x1aee40(uint8_t *m, R5900Context *c, PS2Runtime *r) { 
 void kernel_sub_001AF1C8_0x1af1c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1af1c8u); e.si(2, nb::kernel_sub_001AF1C8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(31), e.i(29))); }
 void lift_d1::kernel_sub_001AF418(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1af418u); e.si(2, nb::kernel_sub_001AF418(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void kernel_sub_001AF418_0x1af418(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001AF418(m, c, r); }
+void a8ad::kernel_sub_001AF8E0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1af8e0u); nb::kernel_sub_001AF8E0(e.i(4), e.i(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
+void kernel_sub_001AF8E0_0x1af8e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a8ad::kernel_sub_001AF8E0(m, c, r); }
 void kernel_sub_001AF988_0x1af988(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1af988u); nb::kernel_sub_001AF988(e.l(4), e.i(5), e.i(6), e.i(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
 void kernel_sub_001AFC90_0x1afc90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1afc90u); nb::kernel_sub_001AFC90(e.l(4), e.l(5), e.i(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
 void iosWaitMalloc_0x1afe70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1afe70u); nb::iosWaitMalloc(e.i(29)); }
 void iosSignalMalloc_0x1afe90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1afe90u); nb::iosSignalMalloc(e.i(29)); }
 void lift_d1::iosMallocSetExecGarbageCallback(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0210u); float r1; e.si(2, nb::iosMallocSetExecGarbageCallback(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void iosMallocSetExecGarbageCallback_0x1b0210(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMallocSetExecGarbageCallback(m, c, r); }
+void iosReallocAlign_0x1b02a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b02a8u); float r1; e.si(2, nb::iosReallocAlign(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::iosInitMallocSystem(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b04c0u); nb::iosInitMallocSystem(e.i(4), e.i(5), e.i(6), e.i(29)); }
 void iosInitMallocSystem_0x1b04c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosInitMallocSystem(m, c, r); }
-void lift_d1::iosGetMallocPtn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0530u); e.si(2, nb::iosGetMallocPtn(e.i(4))); }
-void iosGetMallocPtn_0x1b0530(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetMallocPtn(m, c, r); }
-void lift_d1::iosGetMallocRootPtnRemainSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0558u); e.si(2, nb::iosGetMallocRootPtnRemainSize()); }
-void iosGetMallocRootPtnRemainSize_0x1b0558(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetMallocRootPtnRemainSize(m, c, r); }
-void kernel_sub_001B0688_0x1b0688(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0688u); nb::kernel_sub_001B0688(e.l(4), e.i(5), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
-void lift_d1::addMemoryDebugCallback(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b06a8u); e.si(2, nb::addMemoryDebugCallback(e.i(4))); }
-void addMemoryDebugCallback_0x1b06a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::addMemoryDebugCallback(m, c, r); }
-void lift_d1::getMemorySafetyLockFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b06b8u); e.si(2, nb::getMemorySafetyLockFlag()); }
-void getMemorySafetyLockFlag_0x1b06b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getMemorySafetyLockFlag(m, c, r); }
-void lift_d1::iosMcInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b06f8u); nb::iosMcInit(e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
-void iosMcInit_0x1b06f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMcInit(m, c, r); }
-void lift_d1::iosMcGetInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b07f0u); e.si(2, nb::iosMcGetInfo(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void iosMcGetInfo_0x1b07f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMcGetInfo(m, c, r); }
-void lift_d1::iosMcChDir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0918u); e.si(2, nb::iosMcChDir(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void iosMcChDir_0x1b0918(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMcChDir(m, c, r); }
-void iosMcMkDir_0x1b09c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b09c0u); e.si(2, nb::iosMcMkDir(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void iosMcCreateFile_0x1b0a68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0a68u); e.si(2, nb::iosMcCreateFile(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void iosMcDeleteFile_0x1b0b10(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0b10u); e.si(2, nb::iosMcDeleteFile(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void lift_d1::iosMcReadFile(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0bb8u); e.si(2, nb::iosMcReadFile(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void iosMcReadFile_0x1b0bb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMcReadFile(m, c, r); }
-void iosMcWriteFile_0x1b0cb0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0cb0u); e.si(2, nb::iosMcWriteFile(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void iosMcFormat_0x1b0da8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b0da8u); e.si(2, nb::iosMcFormat(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 #endif

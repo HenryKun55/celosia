@@ -8,6 +8,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 namespace nb
 {
@@ -82,6 +83,12 @@ namespace nb
     {
         uint32_t reg(int r) { return Ps2GprU32(slotcall::where().c, r); }
         float freg(int r) { return slotcall::where().c->f[r]; }
+        // round NB6: the running thread's VU0 registers as floats (nb_rt.h Vu): vf0-vf31 (32 x 4 lanes in a row), ACC, Q
+        Vu vufile()
+        {
+            R5900Context *c = slotcall::where().c;
+            return {reinterpret_cast<float *>(&c->vu0_vf[0]), reinterpret_cast<float *>(&c->vu0_acc), &c->vu0_q};
+        }
         // round NB3: an indirect call (jalr) of a native: the address its register held, every argument register of the EE ABI
         uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12,
                      float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra)
