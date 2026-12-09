@@ -37,11 +37,23 @@ namespace disc
 {
     namespace
     {
+        // Round LD4: two pools of 64 KB pieces in one block, read straight into (no copy):
+        // - the stream's ring (iosCdSt*: the game's loader thread): piece n lives in slot n % kStreamSlots, so pieces that follow
+        //   each other in the file follow each other in memory and are read in one call (up to kRun);
+        // - the other reads' (readAt: the sound streams), least recently used.
+        // The stream's read-ahead grows while the game reads straight on (1, 2, 4 pieces) and drops back to one piece after a
+        // jump (startAt, a place past the window, a park for a piece not asked before); the queued pieces the jump left behind
+        // are taken out of the queue unread. (l3 grew it to 16 pieces, 1 MB: Vita3K New Game read 96 MB, 39 MB of it never
+        // used, 65 jumps, against the 74 MB of LD1's fixed 4 pieces: the game's straight runs are short, ~14 pieces a jump.)
         constexpr size_t kPiece = 64u * 1024u;
-        constexpr unsigned kPieces = 24;     // 1.5 MB
-        constexpr unsigned kAhead = 4;       // pieces asked for past the stream's place (256 KB)
+        constexpr unsigned kStreamSlots = 24;  // 1.5 MB (more than kAheadMax + 1: the window never meets itself in the ring)
+        constexpr unsigned kOtherSlots = 8;    // 512 KB
+        constexpr unsigned kSlots = kStreamSlots + kOtherSlots;
+        constexpr unsigned kAheadMax = 4;      // 256 KB past the stream's place, while it reads straight on (LD1's fixed read-ahead)
+        constexpr unsigned kRun = 8;           // pieces read in one call at most (512 KB)
         constexpr uint64_t kPerTick = 256u * 1024u; // bytes given to the game in one screen refresh: its loader thread goes before the game thread, which must get its turn
         constexpr uint32_t kWake = 0x4C445231u; // 'LDR1' (EeScheduler::waitExternal)
+        constexpr uint64_t kNone = ~0ull;
 
         enum State : uint8_t
         {
@@ -52,23 +64,32 @@ namespace disc
         };
         struct Piece
         {
-            uint64_t at = ~0ull; // the piece's number in the file
+            uint64_t at = kNone; // the piece's number in the file
             uint64_t used = 0;
+            uint32_t bytes = 0;  // valid ones (the file's end)
             State state = kEmpty;
-            uint32_t bytes = 0; // valid ones (the file's end)
-            std::vector<uint8_t> data;
+            bool taken = false;  // the game took bytes from it
+        };
+        struct Waiter
+        {
+            uint64_t at, token; // a parked guest thread: the piece it waits for, its wake-up's token
         };
         std::mutex g_mutex;
         std::condition_variable g_work;
-        std::array<Piece, kPieces> g_pieces;
-        std::vector<unsigned> g_queue; // piece slots, first first
+        std::array<Piece, kSlots> g_pieces;
+        std::vector<uint8_t> g_arena;  // kSlots pieces
+        std::vector<unsigned> g_queue; // slots, first first
+        std::vector<Waiter> g_waiters;
         uint64_t g_clock = 0, g_size = 0, g_place = 0, g_token = 0;
-        uint64_t g_waitToken = 0, g_waitPiece = ~0ull; // the parked reader's
+        uint64_t g_streamAt = kNone; // the stream's piece last taken
+        unsigned g_window = 1;       // its read-ahead, in pieces
         PS2Runtime *g_runtime = nullptr;
         std::string g_path;
         bool g_started = false;
         // [disc] lines
-        uint64_t g_reads = 0, g_readBytes = 0, g_asked = 0, g_waits = 0, g_waitUs = 0, g_waitMax = 0, g_logAt = 0;
+        uint64_t g_reads = 0, g_readBytes = 0, g_asked = 0, g_waits = 0, g_waitUs = 0, g_waitMax = 0, g_logAt = 0, g_calls = 0;
+        uint64_t g_parkNew = 0, g_parkQueued = 0, g_parkReading = 0, g_parkGame = 0, g_parkLoader = 0, g_parkOther = 0;
+        uint64_t g_unusedBytes = 0, g_dropped = 0, g_jumps = 0, g_waitersMax = 0, g_logged = 0;
 
         uint64_t nowUs()
         {
@@ -99,6 +120,32 @@ namespace disc
             return static_cast<size_t>(std::max<std::streamsize>(0, f.gcount()));
 #endif
         }
+        uint8_t *dataOf(unsigned slot) { return g_arena.data() + static_cast<size_t>(slot) * kPiece; }
+        // Wakes every guest thread parked on piece `at` (g_mutex held).
+        void wake(uint64_t at)
+        {
+            for (size_t w = 0; w < g_waiters.size();)
+                if (g_waiters[w].at == at)
+                {
+                    if (g_runtime)
+                        g_runtime->postEeEvent(EeEvent{EeEventType::ExternalWake, kWake, g_waiters[w].token});
+                    g_waiters.erase(g_waiters.begin() + static_cast<std::ptrdiff_t>(w));
+                }
+                else
+                    ++w;
+        }
+        // The [disc] line (g_mutex held): every 10 s while reading, and once 2 s after the reads stop (the totals).
+        void logLine(uint64_t now)
+        {
+            g_logAt = now + 10000000u;
+            g_logged = g_reads + g_waits;
+            std::fprintf(stderr, "[disc] %llu pieces read (%llu KB) in %llu calls, %llu asked by the game, %llu parks (%.1f ms in all, longest %.1f; for a piece not asked before %llu, queued %llu, being read %llu; by the game thread %llu, the loader %llu, others %llu); read and never used %llu KB, %llu queued pieces dropped, %llu jumps, window %u, waiters at once %llu\n",
+                         (unsigned long long)g_reads, (unsigned long long)(g_readBytes / 1024u), (unsigned long long)g_calls, (unsigned long long)g_asked,
+                         (unsigned long long)g_waits, g_waitUs / 1000.0, g_waitMax / 1000.0, (unsigned long long)g_parkNew, (unsigned long long)g_parkQueued,
+                         (unsigned long long)g_parkReading, (unsigned long long)g_parkGame, (unsigned long long)g_parkLoader, (unsigned long long)g_parkOther,
+                         (unsigned long long)(g_unusedBytes / 1024u), (unsigned long long)g_dropped, (unsigned long long)g_jumps, g_window,
+                         (unsigned long long)g_waitersMax);
+        }
         void loop()
         {
             native_renderer::threads::place(native_renderer::threads::kLoader);
@@ -106,19 +153,33 @@ namespace disc
             std::unique_lock lock(g_mutex);
             for (;;)
             {
-                g_work.wait(lock, [] { return !g_queue.empty(); });
-                const unsigned slot = g_queue.front();
+                if (!g_work.wait_for(lock, std::chrono::seconds(2), [] { return !g_queue.empty(); }))
+                {
+                    if (g_reads + g_waits != g_logged)
+                        logLine(nowUs()); // the reads stopped: their totals now, not at the next read
+                    continue;
+                }
+                // The front piece and the queued ones right after it, in the file and in the pool: one call for all.
+                const unsigned first = g_queue.front();
                 g_queue.erase(g_queue.begin());
-                Piece &p = g_pieces[slot];
-                p.state = kReading;
-                const uint64_t offset = p.at * kPiece;
-                if (p.data.size() != kPiece)
-                    p.data.resize(kPiece);
-                uint8_t *to = p.data.data();
+                const uint64_t at = g_pieces[first].at;
+                const unsigned end = first < kStreamSlots ? kStreamSlots : kSlots;
+                unsigned count = 1;
+                while (count < kRun && first + count < end)
+                {
+                    const Piece &q = g_pieces[first + count];
+                    if (q.state != kAsked || q.at != at + count)
+                        break;
+                    g_queue.erase(std::find(g_queue.begin(), g_queue.end(), first + count));
+                    ++count;
+                }
+                for (unsigned k = 0; k < count; ++k)
+                    g_pieces[first + k].state = kReading;
+                uint8_t *const to = dataOf(first);
                 lock.unlock();
                 ps2_resume::testWait(); // (SOTC_TEST_SUSPEND)
                 const uint64_t t0 = nowUs();
-                const size_t got = readFile(offset, to, kPiece);
+                const size_t got = readFile(at * kPiece, to, kPiece * count);
                 static const int delayMs = ps2_diag::env("SOTC_LD1_CDDELAY") ? std::atoi(ps2_diag::env("SOTC_LD1_CDDELAY")) : 0; // (debug: slow reads)
                 if (delayMs > 0)
                     std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
@@ -127,21 +188,20 @@ namespace disc
                 ps2_stats::cdReadBytes.fetch_add(got, std::memory_order_relaxed);
                 ps2_stats::cdReadUs.fetch_add(t1 - t0, std::memory_order_relaxed);
                 lock.lock();
-                p.bytes = static_cast<uint32_t>(got);
-                p.state = kReady;
-                ++g_reads;
+                ++g_calls;
                 g_readBytes += got;
-                if (p.at == g_waitPiece && g_runtime)
+                for (unsigned k = 0; k < count; ++k)
                 {
-                    g_waitPiece = ~0ull;
-                    g_runtime->postEeEvent(EeEvent{EeEventType::ExternalWake, kWake, g_waitToken});
+                    Piece &q = g_pieces[first + k];
+                    const size_t from = static_cast<size_t>(k) * kPiece;
+                    q.bytes = static_cast<uint32_t>(got > from ? std::min<size_t>(kPiece, got - from) : 0u);
+                    q.state = kReady;
+                    q.taken = false;
+                    ++g_reads;
+                    wake(q.at);
                 }
                 if (t1 >= g_logAt)
-                {
-                    g_logAt = t1 + 10000000u;
-                    std::fprintf(stderr, "[disc] %llu pieces read (%llu KB), %llu asked by the game, %llu parks (%.1f ms in all, longest %.1f)\n", (unsigned long long)g_reads,
-                                 (unsigned long long)(g_readBytes / 1024u), (unsigned long long)g_asked, (unsigned long long)g_waits, g_waitUs / 1000.0, g_waitMax / 1000.0);
-                }
+                    logLine(t1);
             }
         }
         Piece *find(uint64_t at)
@@ -151,11 +211,41 @@ namespace disc
                     return &p;
             return nullptr;
         }
-        // Asks for a piece (g_mutex held). first: before the ones asked for ahead.
-        Piece *ask(uint64_t at, bool first)
+        // Empties a slot that is not being read (g_mutex held): out of the queue, or counted as read and never used.
+        void drop(unsigned slot)
         {
-            if (at * kPiece >= g_size)
-                return nullptr;
+            Piece &p = g_pieces[slot];
+            if (p.state == kAsked)
+            {
+                g_queue.erase(std::find(g_queue.begin(), g_queue.end(), slot));
+                ++g_dropped;
+            }
+            else if (p.state == kReady && !p.taken)
+                g_unusedBytes += p.bytes;
+            if (p.state == kAsked)
+                wake(p.at); // a reader parked on it asks again (spurious wake-ups are fine: take() looks again)
+            p.state = kEmpty;
+            p.at = kNone;
+        }
+        Piece *claim(unsigned slot, uint64_t at, bool first)
+        {
+            drop(slot);
+            Piece &p = g_pieces[slot];
+            p.at = at;
+            p.state = kAsked;
+            p.used = ++g_clock;
+            p.taken = false;
+            if (first)
+                g_queue.insert(g_queue.begin(), slot);
+            else
+                g_queue.push_back(slot);
+            g_work.notify_one();
+            return &p;
+        }
+        // Asks for a piece (g_mutex held; `at` inside the file). first: before the ones asked for ahead. nullptr: its slot is
+        // being read for another piece (*busy: that piece).
+        Piece *ask(uint64_t at, bool first, bool stream, uint64_t *busy)
+        {
             if (Piece *p = find(at))
             {
                 p->used = ++g_clock;
@@ -167,27 +257,47 @@ namespace disc
                 }
                 return p;
             }
-            Piece *oldest = nullptr; // an empty one, else the longest unused (one asked for ahead and not wanted any more counts)
-            for (Piece &p : g_pieces)
-                if (p.state != kReading && (!oldest || p.used < oldest->used))
-                    oldest = &p;
-            if (!oldest)
+            if (stream)
+            {
+                const unsigned slot = static_cast<unsigned>(at % kStreamSlots);
+                if (g_pieces[slot].state == kReading)
+                {
+                    *busy = g_pieces[slot].at;
+                    return nullptr;
+                }
+                return claim(slot, at, first);
+            }
+            unsigned oldest = kSlots; // the least recently used one that is not being read
+            for (unsigned s = kStreamSlots; s < kSlots; ++s)
+                if (g_pieces[s].state != kReading && (oldest == kSlots || g_pieces[s].used < g_pieces[oldest].used))
+                    oldest = s;
+            if (oldest == kSlots)
+            {
+                *busy = g_pieces[kStreamSlots].at;
                 return nullptr;
-            const unsigned slot = static_cast<unsigned>(oldest - g_pieces.data());
-            if (oldest->state == kAsked)
-                g_queue.erase(std::find(g_queue.begin(), g_queue.end(), slot));
-            oldest->at = at;
-            oldest->state = kAsked;
-            oldest->used = ++g_clock;
-            if (first)
-                g_queue.insert(g_queue.begin(), slot);
-            else
-                g_queue.push_back(slot);
-            g_work.notify_one();
-            return oldest;
+            }
+            return claim(oldest, at, first);
         }
-        // The bytes [offset, offset + bytes) of the file, parking while a piece is not there.
-        void take(PS2Runtime *runtime, uint64_t offset, uint8_t *to, size_t bytes, bool ahead)
+        bool inFile(uint64_t at) { return at * kPiece < g_size; }
+        // The stream jumped to piece `at` (g_mutex held): its read-ahead back to one piece, the queued pieces outside it dropped.
+        void jump(uint64_t at)
+        {
+            ++g_jumps;
+            g_window = 1;
+            for (unsigned s = 0; s < kStreamSlots; ++s)
+                if (g_pieces[s].state == kAsked && (g_pieces[s].at < at || g_pieces[s].at > at + g_window))
+                    drop(s);
+        }
+        // The stream's read-ahead past piece `at` (g_mutex held).
+        void askAhead(uint64_t at)
+        {
+            uint64_t busy = 0;
+            for (unsigned k = 1; k <= g_window && inFile(at + k); ++k)
+                ask(at + k, false, true, &busy);
+        }
+        // The bytes [offset, offset + bytes) of the file, parking while a piece is not there. stream: the game's stream (its
+        // read-ahead follows it), else another reader's.
+        void take(PS2Runtime *runtime, uint64_t offset, uint8_t *to, size_t bytes, bool stream)
         {
             while (bytes > 0)
             {
@@ -198,28 +308,46 @@ namespace disc
                 {
                     std::unique_lock lock(g_mutex);
                     ++g_asked;
-                    Piece *p = ask(at, true);
-                    if (!p)
+                    if (!inFile(at))
                     {
                         std::memset(to, 0, n); // past the file's end
+                        offset += n, to += n, bytes -= n;
+                        continue;
                     }
-                    else if (p->state == kReady)
+                    Piece *const had = find(at);
+                    const State before = had ? had->state : kEmpty;
+                    if (stream && at != g_streamAt)
+                    {
+                        // Straight on (the next piece, or a skip inside what was asked for ahead): the read-ahead grows.
+                        // Anywhere else, or a piece nobody asked for: a jump.
+                        if (g_streamAt != kNone && at > g_streamAt && at <= g_streamAt + g_window && before != kEmpty)
+                            g_window = std::min(kAheadMax, g_window * 2u);
+                        else
+                            jump(at);
+                        g_streamAt = at;
+                    }
+                    uint64_t busy = kNone;
+                    Piece *p = ask(at, true, stream, &busy);
+                    if (p && p->state == kReady)
                     {
                         const size_t have = in < p->bytes ? std::min<size_t>(n, p->bytes - in) : 0u;
-                        std::memcpy(to, p->data.data() + in, have);
+                        std::memcpy(to, dataOf(static_cast<unsigned>(p - g_pieces.data())) + in, have);
                         std::memset(to + have, 0, n - have);
+                        p->taken = true;
                     }
                     else
                     {
+                        ++(before == kReading ? g_parkReading : before == kAsked ? g_parkQueued : g_parkNew);
+                        const int thread = runtime->eeScheduler().currentThreadId();
+                        ++(thread == 9 ? g_parkGame : thread == 11 ? g_parkLoader : g_parkOther);
                         g_runtime = runtime;
                         token = ++g_token;
-                        g_waitToken = token;
-                        g_waitPiece = at;
+                        g_waiters.push_back(Waiter{p ? at : busy, token});
+                        g_waitersMax = std::max<uint64_t>(g_waitersMax, g_waiters.size());
                         t0 = nowUs();
                     }
-                    if (ahead)
-                        for (unsigned k = 1; k <= kAhead; ++k)
-                            ask(at + k, false);
+                    if (stream)
+                        askAhead(at);
                 }
                 if (token)
                 {
@@ -260,6 +388,7 @@ namespace disc
         if (g_size && !g_started)
         {
             g_started = true;
+            g_arena.resize(static_cast<size_t>(kSlots) * kPiece);
             std::thread(loop).detach();
         }
         return g_size != 0u;
@@ -268,8 +397,16 @@ namespace disc
     {
         g_place = byteOffset;
         std::lock_guard lock(g_mutex);
-        for (unsigned k = 0; k <= kAhead; ++k)
-            ask(byteOffset / kPiece + k, false);
+        if (!g_started)
+            return;
+        const uint64_t at = byteOffset / kPiece;
+        if (at != g_streamAt)
+            jump(at);
+        g_streamAt = at;
+        uint64_t busy = 0;
+        if (inFile(at))
+            ask(at, false, true, &busy);
+        askAhead(at);
     }
     void skip(uint64_t bytes) { g_place += bytes; }
     void skipToSector() { g_place = (g_place + 2047u) & ~2047ull; }
@@ -293,11 +430,13 @@ namespace disc
     {
         take(runtime, byteOffset, to, bytes, false);
         std::lock_guard lock(g_mutex);
-        for (uint64_t k = (byteOffset + bytes) / kPiece; k <= (byteOffset + 2u * bytes) / kPiece; ++k)
-            ask(k, false); // the stream's next piece
+        uint64_t busy = 0;
+        for (uint64_t k = (byteOffset + bytes) / kPiece; k <= (byteOffset + 2u * bytes) / kPiece && inFile(k); ++k)
+            ask(k, false, false, &busy); // the stream's next piece
         return byteOffset + bytes <= g_size;
     }
 }
+
 
 // The game's own entries whose callers are still lifted MIPS: the arguments come from its registers. (iosCdStStart, Skip,
 // SectorAlignSkip, Stop: z2_native.inc calls disc:: directly.)
