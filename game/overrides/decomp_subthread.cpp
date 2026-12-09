@@ -295,8 +295,15 @@ namespace decomp_subthread
     namespace host
     {
         constexpr size_t kStack = 256u * 1024u, kReserve = 64u * 1024u; // the stack; below the floor, the host code under the deepest guest call
-        struct Jump final // isysJumpSubThread: the sub-thread's frames come off its stack, then it starts again
+        // isysJumpSubThread: the sub-thread's frames come off its stack, then it starts again at pc (the resume address).
+        // Round NB5: the pc travels with the exception. A native on the way (nb_entry.h Entry, the table's entry of a natively
+        // converted function) sets ctx->pc to its return address when its frame is left, also when an exception leaves it: that
+        // would write ra (0x1c9e28, the end) over the jump's pc and end the sub-thread instead of starting it again. With
+        // GAMECORE's BLOCK functions native a script body can be such an entry; the report line counts the jumps it repaired
+        // ("pc kept"; 0 in the round's runs, docs/decomp_nb5.md).
+        struct Jump final
         {
+            uint32_t pc;
         };
         // A sleeping sub-thread: its host frames, and the resume address and stack its record has.
         struct Frames
@@ -313,7 +320,7 @@ namespace decomp_subthread
         uint8_t *g_rdram = nullptr;
         R5900Context *g_ctx = nullptr;
         PS2Runtime *g_runtime = nullptr;
-        uint64_t g_starts = 0, g_wakes = 0, g_jumps = 0, g_labels = 0;
+        uint64_t g_starts = 0, g_wakes = 0, g_jumps = 0, g_labels = 0, g_jumpsLost = 0;
         size_t g_bytesMax = 0;
 
         [[noreturn]] void stop(const char *what, uint32_t a, uint32_t b)
@@ -343,9 +350,13 @@ namespace decomp_subthread
                     }
                     break;
                 }
-                catch (const Jump &)
+                catch (const Jump &j)
                 {
                     ++g_jumps;
+                    if (g_ctx->pc != j.pc) // (written over while a native's frame was left; the count is on the report line)
+                        ++g_jumpsLost;
+                    g_ctx->pc = j.pc;
+                    SET_GPR_U32(g_ctx, 31, kEnd);
                 }
                 catch (const std::exception &e)
                 {
@@ -434,8 +445,9 @@ namespace decomp_subthread
 
     int report(char *out, size_t size)
     {
-        return std::snprintf(out, size, " | sub-threads: asleep %u (largest %u bytes) starts %llu wakes %llu jumps %llu labels %llu, stack %u/%u KB", (unsigned)host::g_sleeping.size(),
-                             (unsigned)host::g_bytesMax, (unsigned long long)host::g_starts, (unsigned long long)host::g_wakes, (unsigned long long)host::g_jumps,
+        return std::snprintf(out, size, " | sub-threads: asleep %u (largest %u bytes) starts %llu wakes %llu jumps %llu (pc kept %llu) labels %llu, stack %u/%u KB",
+                             (unsigned)host::g_sleeping.size(), (unsigned)host::g_bytesMax, (unsigned long long)host::g_starts, (unsigned long long)host::g_wakes,
+                             (unsigned long long)host::g_jumps, (unsigned long long)host::g_jumpsLost,
                              (unsigned long long)host::g_labels, host::g_stack.base ? (unsigned)((host::g_stack.deepest() + 1023u) / 1024u) : 0u,
                              (unsigned)(host::g_stack.size / 1024u));
     }
@@ -597,7 +609,7 @@ namespace decomp_subthread
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(Ram{rdram}.u32(kResume)));
         ctx->pc = GPR_U32(ctx, 2);
         SET_GPR_U32(ctx, 31, kEnd);
-        throw host::Jump{};
+        throw host::Jump{ctx->pc};
     }
 }
 

@@ -9012,7 +9012,7 @@ L_1434cf0:;
 // gamecore_sub_01444760 (0x1444760): typed signature of nb::gamecore_sub_01444760 (round NB1)
 inline uint64_t gamecore_sub_01444760(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
 {
-    nb::gamecore_sub_01444760((uint32_t)a0, (uint32_t)a1, (uint32_t)sp); /* xo: 0=f0 1=a2 */ if (xo) { xo[0] = z2f::bits(f0); xo[1] = 0u; } return 0;
+    float r1; const uint64_t r0 = nb::gamecore_sub_01444760((uint32_t)a0, (uint32_t)a1, (uint32_t)sp, r1); /* xo: 0=f0 1=a2 */ if (xo) { xo[0] = z2f::bits(r1); xo[1] = 0u; } return r0;
 }
 
 // SCRFuncSetAttainPlayer (0x144fa90): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0, out h2)

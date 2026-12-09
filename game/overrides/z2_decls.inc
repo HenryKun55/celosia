@@ -722,7 +722,6 @@
     float gamecore_sub_01426B20(S8922 a0);
     RetVF gamecore_sub_01428CD0(S8956 a0, S8957 a1, S8958 a2, float f12, float f13);
     RetVF gamecore_sub_014296F8(S8959 a0, S8960 a1, S8961 a2, float f12, float f13);
-    float gamecore_sub_01429BC0(S8962 a0, S8963 a1, S8964 a2, float f12, float f13);
     float gamecore_sub_0142B968(S8968 a0, S8969 a1, S8970 a2, float f12, float f13);
     uint32_t is_base_mode_manager_update_game_camera_param_manager(S8974 a0);
     float get_interp_time_game_camera_param_manager(S8945 a0);

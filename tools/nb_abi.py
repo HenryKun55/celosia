@@ -325,6 +325,35 @@ class Fn:
     known = False  # a runtime stub whose arguments are listed (STUBARGS)
 
 
+PLACEHOLDER = 0x1B7B60  # what the recompiler's ELF holds where a module refers to a symbol the game's linker resolves (tools/nb_linked.py)
+
+
+def placeholder_sites(elf, dyn):
+    """round NB5 (docs/decomp_nb5.md): the relocation sites (build/recomp/game/dynamic_imm.txt) whose word in the recompiler's ELF still
+    holds the placeholder: a lui 0x1b and the instructions that add 0x7b60 to it, a jal / j to 0x1b7b60. The game's linker writes them
+    when it loads the module that defines the symbol and writes the placeholder back when it unloads it (a boot menu module: the live
+    words of bootmccheckscript read lui 0x18a / lw -0x4630 at 5 s, lui 0x1b / lw 0x7b60 later), so no set of RAM dumps can call one a
+    constant: a native reads each one at run time, as the recompiled code does. The rest are fixed (the ELF resolved them)."""
+    ds = set(dyn)
+    out = set()
+    for a in dyn:
+        i = elf.read32(a)
+        if i is None:
+            continue
+        op = i >> 26
+        if op in (2, 3):
+            if (a & 0xF0000000) | (i & 0x3FFFFFF) << 2 == PLACEHOLDER:
+                out.add(a)
+            continue
+        if op == 0x0F or (i & 0xFFFF) != PLACEHOLDER & 0xFFFF:
+            continue
+        # the lui this immediate adds to: the nearest relocated lui of its base register before it (as tools/nb_linked.py pairs them)
+        h = next((b for b in range(a - 4, a - 400, -4) if b in ds and elf.read32(b) >> 26 == 0x0F and elf.read32(b) >> 16 & 31 == i >> 21 & 31), None)
+        if h is not None and elf.read32(h) & 0xFFFF == PLACEHOLDER >> 16:
+            out |= {a, h}
+    return out
+
+
 class Program:
     def __init__(self, elf=None, functions=None):
         mr = main_repo()
@@ -344,6 +373,11 @@ class Program:
         L = [l.split() for l in open(os.path.join(REPO, 'docs/nb1_linked.txt')) if l[0] != '#']
         self.linked = {int(a, 16): int(w, 16) for a, w in L if w != '*'}
         self.dynlink = {int(a, 16) for a, w in L if w == '*'}  # the target is not the same in every boot: read at run time
+        # round NB5: and every site still holding the placeholder, which the dumps of nb1_linked.txt saw unlinked (1 299 more sites; 144 of
+        # them in 18 natives of PG1's 67c57afc, the colossi's *BodyExpression among them; with GAMECORE's BLOCK functions bootChooseLangScript
+        # and bootmccheckscript read the boot menu's class at 0x1b7b60: the boot's black screen)
+        dyn = [int(x, 16) for x in open(mr + '/build/recomp/game/dynamic_imm.txt') if x[0] != '#' and x.strip()]
+        self.dynlink |= placeholder_sites(self.elf, dyn) - set(self.linked)
 
     def owner(self, p):
         i = bisect.bisect_right(self.starts, p) - 1
@@ -463,6 +497,10 @@ def build(P, f):
                 continue
             if op in (2, 3):
                 t = (p & 0xF0000000) | (w & 0x3FFFFFF) << 2
+                if p in P.dynlink:  # round NB5: a jal / j the game's linker writes: the callee is not known here
+                    f.bad = 'linked call'
+                    f.indirect = True
+                    return
                 if p + 4 not in W:
                     f.bad = 'runs off its end'
                     return
