@@ -15599,7 +15599,7 @@
  },
  "SOTC_SCRSAMP102": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round CT1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -15611,7 +15611,8 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "deleted (round CT1: the subsystem profiler rewritten as lean per-thread brackets; docs/ct1_gamethread.md)"
  },
  "SOTC_SEG123": {
   "class": "E",
@@ -16394,7 +16395,7 @@
    "game/overrides/sotc_prof.cpp",
    "game/overrides/sotc_worker.cpp"
   ],
-  "round": "",
+  "round": "ct1",
   "evidence": "name marks a log / check / profiler / test knob",
   "role": "switch",
   "docs": [
@@ -16403,11 +16404,12 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "rewritten (round CT1): 1 = level-1 brackets, 2 = + level 2; [sub] lines every SOTC_SUBSYS_PROF_EVERY frames; tools/sub_report.py; docs/ct1_gamethread.md. The old one stopped at boot (its machine probe called left-out functions)."
  },
  "SOTC_SUBSYS_PROF_EXTRA": {
   "class": "D",
-  "default_now": "on (from comment)",
+  "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16418,6 +16420,24 @@
   "role": "sub-knob",
   "docs": [
    "docs/decomp.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "0xaddr:group:name,... (round CT1)"
+ },
+ "SOTC_SUBSYS_PROF_EVERY": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_prof.cpp"
+  ],
+  "round": "ct1",
+  "evidence": "game frames between two [sub] reports (300, at least 30)",
+  "parent": "SOTC_SUBSYS_PROF",
+  "role": "sub-knob",
+  "docs": [
+   "docs/ct1_gamethread.md"
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
@@ -16439,9 +16459,26 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
- "SOTC_SUBSYS_PROF_ONLY": {
+ "SOTC_SUBSYS_PROF_MAXCALLS": {
   "class": "D",
   "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_prof.cpp"
+  ],
+  "round": "ct1",
+  "evidence": "a bracket above this many calls a frame in a window is switched off (400)",
+  "parent": "SOTC_SUBSYS_PROF",
+  "role": "sub-knob",
+  "docs": [
+   "docs/ct1_gamethread.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_SUBSYS_PROF_ONLY": {
+  "class": "D",
+  "default_now": "deleted (round CT1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16456,11 +16493,12 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "deleted (round CT1: the subsystem profiler rewritten as lean per-thread brackets; docs/ct1_gamethread.md)"
  },
  "SOTC_SUBSYS_PROF_SLOW": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round CT1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16473,11 +16511,12 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "deleted (round CT1: the subsystem profiler rewritten as lean per-thread brackets; docs/ct1_gamethread.md)"
  },
  "SOTC_SUBSYS_PROF_TIMELINE": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round CT1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16490,7 +16529,8 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "deleted (round CT1: the subsystem profiler rewritten as lean per-thread brackets; docs/ct1_gamethread.md)"
  },
  "SOTC_SURFACE_MEMO": {
   "class": "A",
