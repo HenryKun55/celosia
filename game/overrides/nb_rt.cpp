@@ -58,7 +58,12 @@ namespace nb
         {
             if (__builtin_expect(sotc_worker::onWorkerByStack(), 0))
                 return {sotc_worker::ownContext(), ps2_worker::g_shell};
-            if (R5900Context *c = g_ps2gmRuntime->eeScheduler().currentContext())
+            // round PG1: the scheduler's address kept (one runtime for the run; eeScheduler() is out of line, behind a veneer) and the
+            // running thread's context from its inline cached lookup
+            static EeScheduler *s_sched = nullptr;
+            if (__builtin_expect(s_sched == nullptr, 0))
+                s_sched = &g_ps2gmRuntime->eeScheduler();
+            if (R5900Context *c = s_sched->currentContextFast())
                 return {c, g_ps2gmRuntime};
             static R5900Context s_boot{};
             static bool s_said = false;
