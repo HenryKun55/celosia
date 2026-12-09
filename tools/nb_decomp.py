@@ -119,6 +119,8 @@ class Func:
         for rnd in range(8):
             B = S.Builder(s.P, f, s.D.sigof, s.D.libs, promote=slots)
             B.dyn = s.D.dynsig
+            B.vu = bool(f.vu)  # (round NB6: candidates() took a VU0 function only when vuok() says so)
+            B.vuio = B.vu and os.environ.get('NB6_VUIO', '0') == '1'  # (round NB6: off by default, docs/decomp_nb6.md section 2e)
             B.run()
             want = s.slots(B)
             if want == slots:
@@ -301,7 +303,7 @@ class Func:
                 raise Refuse('hardware address')
         for b in f.order:
             for v in B.items[b]:
-                if v.op in ('store', 'call', 'break', 'halfst'):
+                if v.op in ('store', 'call', 'break', 'halfst', 'vfset'):
                     need(v)
             for x in B.term[b][1:2]:
                 if isinstance(x, V):
@@ -567,8 +569,11 @@ class Func:
 
     @staticmethod
     def isaddr(v):
-        """variable + constant: written out at every use"""
-        return v.op == 'add' and v.a[1].op == 'const' and v.a[0].op in ('param', 'phi', 'out', 'load')
+        """variable + constant: written out at every use. Round NB6: a frame address + constant too (`fr + 16`): the SSA folds sp + c into a
+        frame node, except where sp was still a phi when the add was made, which cleanphis() later found trivial; two such adds in two
+        branches are the same() value, so one of them replaced a phi and was used where its own block had not run (GetRotLimitationQuaternion:
+        its s1 = sp + 16, set in the delay slots of both arms, became a variable assigned in one arm only; tools/nb_unittest.py: a store at 4)"""
+        return v.op == 'add' and v.a[1].op == 'const' and v.a[0].op in ('param', 'phi', 'out', 'load', 'frame')
 
     def place(s):
         B, f = s.B, s.f
@@ -589,14 +594,14 @@ class Func:
                 s.used[v] += 1
                 tu[v].append(b)
         END = 1 << 30
-        barrier = {b: [v.seq for v in B.items[b] if v in s.live and v.op in ('store', 'call', 'break')] for b in f.order}
-        mems = {b: [v.seq for v in B.items[b] if v in s.live and v.op in ('store', 'call', 'break', 'load')] for b in f.order}
+        barrier = {b: [v.seq for v in B.items[b] if v in s.live and v.op in ('store', 'call', 'break', 'vfset')] for b in f.order}
+        mems = {b: [v.seq for v in B.items[b] if v in s.live and v.op in ('store', 'call', 'break', 'load', 'vfset', 'vfget')] for b in f.order}
         cheap = {'sx', 'not', 'b2i', 'zx', 'qlo', 'qhi'}
         for b in reversed(f.order):
             for v in reversed(B.items[b]):
                 if v not in s.live:
                     continue
-                if v.op in ('store', 'break'):
+                if v.op in ('store', 'break', 'vfset'):
                     continue
                 if v.op == 'call':
                     outs = [x for x in s.users[v] if x.op == 'out' and x in s.live]
@@ -624,7 +629,7 @@ class Func:
                         c = (tu[v][0], END)
                     if c[0] == 'entry':
                         ok = False
-                    elif v.op == 'load':
+                    elif v.op in ('load', 'vfget'):  # (round NB6: a VU0 lane read back from the register file: where it is, as a load)
                         ok = c[0] == b and not any(v.seq < x < c[1] for x in barrier[b])
                     elif v.op == 'out':
                         ok = c[0] == b
@@ -649,14 +654,14 @@ class Func:
             for v in s.nodes:
                 if s.inline.get(v) and s.used[v] > 1:
                     for x in v.a:
-                        if x in s.live and s.inline.get(x) and s.used[x] > 1 and x.op in ('load', 'out'):
+                        if x in s.live and s.inline.get(x) and s.used[x] > 1 and x.op in ('load', 'out', 'vfget'):
                             s.inline[x] = False
                             chg = True
                             if x.op == 'out':
                                 s.inline[x.a[0]] = False
         # an inlined load must still sit in its own block with all the expressions around it inlined as decided: recheck the chains
         for v in s.nodes:
-            if v.op in ('load', 'out') and s.inline.get(v):
+            if v.op in ('load', 'out', 'vfget') and s.inline.get(v):
                 u = [x for x in s.users[v] if x.op != 'phi']
                 if u and s.inline.get(u[0]) and s.used[u[0]] > 1:
                     s.inline[v] = False
@@ -667,7 +672,7 @@ class Func:
         """values joined by a phi share one variable where their lives do not overlap"""
         B, f = s.B, s.f
         END = 1 << 30
-        var = {v for v in s.nodes + s.params if v.ty is not None and v.op not in ('store', 'call', 'break') and not s.inline.get(v)}
+        var = {v for v in s.nodes + s.params if v.ty is not None and v.op not in ('store', 'call', 'break', 'vfset') and not s.inline.get(v)}
         sites = collections.defaultdict(set)
 
         def leaves(v, site, seen):
@@ -1080,6 +1085,8 @@ class Func:
             x = struct.unpack('<d', struct.pack('<Q', v.k))[0]
             return (repr(x), 20 if not repr(x).startswith('-') else 15, 'd')
         if op == 'undef':
+            if v.k == 'vuclob':
+                raise Refuse('VU0 lane a callee leaves')  # (round NB6: a VU0 lane after a call that may change it: the callee's value)
             if v.k == 'call' and s.D.co:
                 raise Refuse('reads a register a call leaves: %s' % A.locname(v.loc))  # (round NB3: the callee's ABI says it does not set it; what it holds is not known here)
             return ('0.0f', 20, 'f') if v.ty == 'f' else ('false', 20, 'b') if v.ty == 'b' else ('0', 20, 'i')
@@ -1099,7 +1106,9 @@ class Func:
             return ('fin(%s)' % s.ex(a[0])[0], 20, 'f')
         if op == 'linked':
             return ('linked<0x%xu, 0x%xu>()' % v.k, 20, 'u')
-        if op in ('linkhi', 'linklo'):
+        if op == 'vfget':
+            return ('vu.get(%d)' % vuidx(v.k), 20, 'f')
+        if op in ('linkhi', 'linklo', 'linkjal'):
             return ('%s<0x%xu>()' % (op, v.k), 20, 'u')
         w64 = v.ty == 'i' and s.width(v) == 64
         if op in ('add64', 'sub64', 'shl64') or (op in S.BITOPS and w64):
@@ -1325,8 +1334,11 @@ class Func:
         outs = {x.k: x for x in s.users[c] if x.op == 'out' and x in s.live}
         args = []
         for i, (x, loc, ty, cl) in enumerate(zip(c.a, sg.ins, sg.ptype, sg.pcls)):
-            if x.op == 'undef' and x.k == 'call' and sg.kind in ('slot', 'dyn') and x.loc is not None:
-                # round NB3: an argument register the caller did not set after an earlier call through a slot: what that call left in it
+            if x.op == 'undef' and x.k == 'call' and x.loc is not None:
+                # round NB3: an argument register the caller did not set after an earlier call through a slot: what that call left in it.
+                # Round NB6: to any callee, not only through a slot (a native taking a3 that its caller hands on as the last slot call left
+                # it: demo_end / demo_op* / st_gameflow): the value is the same, an `undef` of kind 'call' is only made by a slot / dyn call
+                # and any later call of any kind writes the register again in the SSA, so no call runs between that one and this
                 args.append('slot::freg(%d)' % (x.loc - A.F) if ty == 'f' else 'slot::reg(%d)' % x.loc)
                 s.D.regused = True
                 continue
@@ -1413,6 +1425,8 @@ class Func:
                 continue
             elif v.op == 'break':
                 out.append(s.stmt('s', 'trap(0x%xu);' % v.k))
+            elif v.op == 'vfset':  # (round NB6: a VU0 lane into the running thread's register file)
+                out.append(s.stmt('s', 'vu.set(%d, %s);' % (vuidx(v.k), s.ex(v.a[0])[0])))
             else:
                 n = s.name(v)
                 s.refs = set()
@@ -2076,6 +2090,7 @@ class Decomp:
         D.co = getattr(a, 'co', False)  # round NB3: the rules after round CO1 (module docstring)
         D.slotsig, D.slotused, D.state, D.slotnames = {}, set(), {}, set()
         D.dynsig, D.dynused, D.regused = (DynSig() if D.co else None), False, False
+        D.vuused = False
         D.stubargs = read_stubargs()
         D.VU0 = A.bit(*range(A.VQ, A.VR + 1), *range(A.VFL, A.NLOC))
         D.text, D.info = {}, {}
@@ -2133,10 +2148,32 @@ class Decomp:
             # converts only the functions of those ranges (empty: all)
             skipall = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB4_SKIP', '').split(',') if x]
             keep = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB4_KEEP', '').split(',') if x]
-            return {a for a, f in D.P.fns.items() if a in D.blocking and a not in hosts and a not in D.P.hosts and D.excluded.get(a) not in D.open and not f.vu
+            return {a for a, f in D.P.fns.items() if a in D.blocking and a not in hosts and a not in D.P.hosts and D.excluded.get(a) not in D.open and (not f.vu or D.vuok(f))
                     and not (D.blocking.get(a) == 'BLOCK' and any(lo <= a < hi for lo, hi in skip))
                     and not any(lo <= a < hi for lo, hi in skipall) and (not keep or any(lo <= a < hi for lo, hi in keep))}
         return {a for a, f in D.P.fns.items() if D.blocking.get(a) == 'NOBLOCK' and a not in hosts and a not in D.P.hosts and a not in D.excluded and not f.vu}
+
+    def vuok(D, f):
+        """round NB6 (docs/decomp_nb6.md section 2): a function with VU0 macro instructions is a candidate when its VU0 state is its own:
+        no lane, Q, vi or flag is live at its entry (f.IN), none it may change is read by a caller (f.OUT & f.MAY), no callee reads one (the
+        native's lanes are locals; nothing reaches the thread's register file), no indirect call. NB6_VU=0: none (the rule before NB6)."""
+        if os.environ.get('NB6_VU', '1') == '0' or f.bad or f.indirect:
+            return False
+        # the lanes of vf1-vf31, ACC and Q may cross a call or the entry / a return: through the running thread's register file (nb_ssa.py
+        # vuflush / vuclobber, nb_rt.h slot::Vu), as a call through a slot carries them. The integer registers vi, I and R stay in the register
+        # file untouched: no native writes them (nb_ssa.py refuses the instructions that do: the current matrix stack's iosPush / Pop /
+        # InitCurrentMatrix, iosGetRandom*), so what a callee leaves there is what the MIPS has. The flags may not cross (a native's own VU0
+        # instructions do not keep them)
+        bad = A.bit(A.VST)
+        if os.environ.get('NB6_VUIO', '0') != '1':
+            bad = D.VU0 & ~A.lanes(0)  # (the default: no VU0 state across the function's edges; NB6_VUIO=1: through the register file)
+        if f.IN & bad or f.OUT & f.MAY & bad:
+            return False
+        for t in f.calls:
+            c = D.P.fns.get(D.P.owner(t) or 0)
+            if c is None or c.IN & bad:
+                return False
+        return True
 
     def isaddr(D, x):
         return any(lo <= x < hi for lo, hi in D.ranges) or 0x1468000 <= x < 0x1750000  # (the modules, GAMECORE's .bss)
@@ -2588,6 +2625,10 @@ class Decomp:
         # the interface
         g = Sig(f.addr, cname(f.name))
         ps = sorted(F.params, key=lambda p: p.loc)
+        vps = [p for p in ps if f.vu and (p.loc == A.VQ or A.VFL + 4 <= p.loc < A.NLOC)]  # (round NB6: VU0 lanes at the entry, from the register file)
+        ps = [p for p in ps if p not in vps]
+        if vps and not F.B.vuio:
+            raise Refuse('VU0 input ' + A.locname(vps[0].loc))  # (NB6_VUIO=0: a lane read before it is written comes from the caller)
         for p in ps:
             if p.loc in (29,) or p.loc >= A.F + 32:
                 raise Refuse('input ' + A.locname(p.loc))
@@ -2605,7 +2646,7 @@ class Decomp:
         g.rtype = ['f' if x == A.F else 'l' if F.ret64[i] else 'i' for i, x in enumerate(F.outs)]
         g.rcls, g.rsigned = F.rcls, F.rsigned
         F.paramnames = []
-        for p in ps:
+        for p in ps + vps:  # (round NB6: the VU0 lanes read at the entry are named as parameters, so the text never declares them again)
             F.paramnames.append(F.name(p))
         F.refs = set()
         F.frame = f.frame
@@ -2623,7 +2664,8 @@ class Decomp:
         lines = R.text(body)
         usesfr = any(re.search(r'\bfr\b', l) for l in lines)
         usessp = usesfr or any(re.search(r'\bsp\b', l) for l in lines)
-        params = ['%s %s' % (F.types[n], n) for n in F.paramnames]
+        vnames = [F.name(p) for p in vps]
+        params = ['%s %s' % (F.types[n], n) for n in F.paramnames if n not in vnames]
         if usessp:
             g.ins.append(29)
             g.ptype.append('i')
@@ -2633,6 +2675,13 @@ class Decomp:
             params.append('%s &r_%s' % ({'f': 'float', 'i': 'uint32_t', 'l': 'uint64_t'}[g.rtype[i]], A.locname(F.outs[i])))
         if usesfr:
             lines.insert(0, '    const uint32_t fr = sp - %d;' % f.frame)
+        for p in reversed(vps):  # (round NB6: the VU0 lanes this function reads before it writes them: as its caller left them)
+            n = F.name(p)
+            if any(re.search(r'\b%s\b' % re.escape(n), l) for l in lines):
+                lines.insert(0, '    float %s = vu.get(%d);' % (n, vuidx(p.loc)))  # (not const: a variable a parameter shares may be assigned)
+        if any(re.search(r'\bvu\.(get|set)\(', l) for l in lines):  # (round NB6: the thread's VU0 registers, found once)
+            lines.insert(0, '    const slot::Vu vu = slot::vufile();')
+            D.vuused = True
         for i, loc in enumerate(g.ins):
             g.ext[i] = D.extent(f.addr, loc) if loc != 29 else None
         g.stackargs = D.stackarg(f.addr)
@@ -2674,6 +2723,11 @@ class Decomp:
                 D.cand.discard(a)
         for a in sorted(cand):
             visit(a)
+
+
+def vuidx(loc):
+    """round NB6: a VU0 location as nb_rt.h slot::Vu numbers it: 4 * register + lane (ACC is register 32), Q 132"""
+    return 132 if loc == A.VQ else loc - A.VFL
 
 
 def cname(n):
@@ -2942,6 +2996,55 @@ def write(D, holders):
     return inl
 
 
+def census(D, cand, path):
+    """round NB6 (docs/decomp_nb6.md section 1): for every table function, why it is not a native, in the order candidates() and run()
+    decide it. One line each: address name blocking reason (tools/nb_census.py adds the grand_total weight of what is left of it)."""
+    P = D.P
+    hosts = N5.read_hosts(os.path.join(REPO, 'docs/n5_hosts.txt'))
+    keep = set()
+    if os.path.exists(os.path.join(REPO, 'docs/nb4_keepout.txt')):
+        keep = {int(l.split()[0], 16) for l in open(os.path.join(REPO, 'docs/nb4_keepout.txt')) if l.strip() and l[0] != '#'}
+    extra = set()
+    p = os.path.join(REPO, 'docs/nb1_hostslots.txt')
+    if os.path.exists(p):
+        extra = {int(l.split()[0], 16) for l in open(p) if l[0] != '#'}
+    cross = set()
+    if D.co:
+        import co1_reach as CR
+        cross = {CR.entry(s) for s in CR.cross(main_repo() + '/build/agent-scratch/x1/runner')}
+    L = ['# nb6_census: address name blocking reason (tools/nb_decomp.py with NB6_CENSUS; generated)']
+    for a, f in sorted(P.fns.items()):
+        if a in D.text:
+            r = 'native'
+        elif a in D.why:
+            r = 'refused ' + D.why[a]
+        elif a in keep:
+            r = 'keepout'
+        elif a in hosts:
+            r = 'host ' + hosts[a][0]
+        elif a in extra:
+            r = 'handslot'
+        elif a in D.hostslots:
+            r = 'roundholder'
+        elif a in cross:
+            r = 'midentry'
+        elif a in P.hosts:
+            r = 'runtimestub'
+        elif a not in D.blocking:
+            r = 'notanalysed'
+        elif D.excluded.get(a) in D.open:
+            r = 'openarea ' + D.excluded[a]
+        elif f.vu:
+            r = 'vu0'
+        elif a in cand:
+            r = 'dropped'
+        else:
+            r = 'knob'
+        L.append('%08x %s %s %s%s' % (a, P.names[a], D.blocking.get(a, '-'), r.replace('\n', ' '), ' [vu]' if getattr(f, 'vu', False) and r != 'vu0' else ''))
+    open(path, 'w').write('\n'.join(L) + '\n')
+    print('census: %d functions -> %s' % (len(L) - 1, path))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache', default=None, help='nb_abi.py\'s cache')
@@ -2965,6 +3068,8 @@ def main():
         cand = {int(x, 16) for x in a.only.split(',')}
     D.run(cand)
     print('%d of %d converted' % (len(D.text), len(cand)))
+    if os.environ.get('NB6_CENSUS'):
+        census(D, cand, os.environ['NB6_CENSUS'])
     c = collections.Counter(re.sub(r'[0-9a-f]{5,8}$', 'X', w) for w in D.why.values())
     for w, n in c.most_common(40):
         print('  %5d %s' % (n, w), [P.names[x] for x in D.why if re.sub(r'[0-9a-f]{5,8}$', 'X', D.why[x]) == w][:3])

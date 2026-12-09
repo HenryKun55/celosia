@@ -37,7 +37,7 @@ class V:
 
 
 # 32-bit results (the register gets their sign extension)
-OPS32 = {'linked', 'linkhi', 'linklo', 'add', 'sub', 'shl', 'shr', 'sar', 'mul', 'mulhs', 'mulhu', 'divs', 'divu', 'rems', 'remu', 'slt', 'sltu', 'fbits', 'ftoi', 'b2i', 'd2i', 'dcmp', 'sext8', 'sext16', 'zext8', 'zext16'}
+OPS32 = {'linked', 'linkhi', 'linklo', 'linkjal', 'add', 'sub', 'shl', 'shr', 'sar', 'mul', 'mulhs', 'mulhu', 'divs', 'divu', 'rems', 'remu', 'slt', 'sltu', 'fbits', 'ftoi', 'b2i', 'd2i', 'dcmp', 'sext8', 'sext16', 'zext8', 'zext16'}
 BITOPS = {'and', 'or', 'xor', 'nor'}
 OPS64 = {'add64', 'sub64', 'shl64', 'shr64', 'sar64', 'zx', 'mul64s', 'mul64u'}
 SOFT = {'fptodp', 'dptofp', 'litodp', 'dptoli', 'dpadd', 'dpsub', 'dpmul', 'dpdiv', 'dpcmp', '__floatdisf'}
@@ -72,6 +72,9 @@ class Builder:
         self.loose = False  # extents only: VU0 / MMI operations give unknown values, unknown callees are the EE ABI
         self.dyn = None       # round NB3 (nb_decomp.py --co): the interface of an indirect call through the function table, or None: refused
         self.weak = False     # (reading an indirect call's possible arguments: a register that is not an input of the function is no parameter)
+        self.vudone = None
+        self.vuio = False     # round NB6 (NB6_VUIO=1): VU0 lanes cross calls, the entry and the returns through the thread's register file
+        self.vu = False       # round NB6 (nb_decomp.py vuok()): VU0 macro instructions as float operations on the lanes, a function with no VU0 interface
 
     # ---- nodes
     def const(self, v):
@@ -441,11 +444,13 @@ class Builder:
             self.icall(term[2])
             self.term[b] = ('jump', succ[0])
         elif k == 'tail':
+            self.vudone = self.vuflush(self.f.OUT & self.f.MAY & self.VUL)  # (round NB6: this function's VU0 results, then the callee's)
             c = self.call(term[2], term[1] or b)
             if c is not None:
                 c.x = 'tail'  # (round NB3: a slot call keeps the caller's return address)
             self.term[b] = ('ret',)
         elif k == 'ret':
+            self.vuflush(self.f.OUT & self.f.MAY & self.VUL)  # (round NB6: the VU0 lanes a caller reads after the call)
             self.term[b] = ('ret',)
 
     def switchindex(self, b, term):
@@ -683,6 +688,8 @@ class Builder:
                 if d >> r & 1:
                     self.sg(r, self.new('opaque', []))
             return
+        if self.vu and op in (0x12, 0x36, 0x3E):
+            return self.vu0(w, op, rs, rt, imm)
         if op == 0x11:
             return self.fpu(w, rs, rt, rd, sa, fn)
         if op == 0x1C:
@@ -847,6 +854,172 @@ class Builder:
             return self.write(self.cur, FCC, self.new({0x32: 'feq', 0x34: 'flt', 0x36: 'fle'}[fn], [rd(fs), rd(ft)], ty='b'))
         raise Refuse('fpu %02x' % fn)
 
+    # ---- round NB6: VU0 macro mode as plain float operations (docs/decomp_nb6.md section 2). Each lane of vf1-vf31 and ACC (vf32) is a float
+    # location of its own (nb_abi.py: VFL + 4 * register + lane, x y z w), Q is one more; vf0 is (0, 0, 0, 1). Only for a function whose VU0
+    # state neither comes in nor goes out (nb_decomp.py vuok()): the lanes are local floats. No VU0 rounding / clamping (the plain-float rule);
+    # the flags (MAC, status, clip) are not kept: an instruction that reads them (cfc2 of 16-18, vclip, bc2) is refused, as are the I and R
+    # registers, the integer registers vi, VU0 memory and micro programs (vcallms).
+    VUSCALE = (1.0, 1.0 / 16, 1.0 / 4096, 1.0 / 32768)
+
+    def vr(self, n, l):
+        if n == 0:
+            return self.fconst(0x3F800000 if l == 3 else 0)
+        v = self.read(self.cur, A.VFL + 4 * n + l)
+        if v.op == 'undef' and v.k == 'vuclob':
+            raise Refuse('VU0 lane a callee leaves')
+        return v
+
+    def vwr(self, n, l, v):
+        if n:
+            self.write(self.cur, A.VFL + 4 * n + l, v)
+
+    def vq(self):
+        v = self.read(self.cur, A.VQ)
+        if v.op == 'undef' and v.k == 'vuclob':
+            raise Refuse('VU0 lane a callee leaves')
+        return v
+
+    def vu0(self, w, op, rs, rt, imm):
+        if op in (0x36, 0x3E):  # lqc2 / sqc2 vt, imm(base): four floats
+            a = self.addr(rs, imm)
+            for l in range(4):
+                al = self.op2('add', a, self.const(4 * l)) if l else a
+                if op == 0x36:
+                    self.vwr(rt, l, self.load('f', 4, al))
+                else:
+                    self.store('f', 4, al, self.vr(rt, l))
+            return
+        if rs < 16:
+            fs = w >> 11 & 31
+            if rs == 1:  # qmfc2 rt, vf: the four lanes' bits into the 128-bit register
+                if not rt:
+                    return
+                b = [self.new('fbits', [self.vr(fs, l)]) for l in range(4)]
+                for loc, (x, y) in ((rt, (b[0], b[1])), (H + rt, (b[2], b[3]))):
+                    self.write(self.cur, loc, self.new('or', [self.new('zx', [x]), self.new('shl64', [y, self.const(32)])]))
+                return
+            if rs == 5:  # qmtc2 rt, vf
+                lo = self.g(rt)
+                hi = self.const(0) if rt == 0 else self.read(self.cur, H + rt)
+                vals = []
+                for x in (lo, hi):
+                    vals.append(self.mkf(x) if x.op != 'const' else self.fconst(x.k))
+                    vals.append(self.mkf(self.new('shr64', [x, self.const(32)])) if x.op != 'const' else self.fconst(x.k >> 32))
+                for l in range(4):
+                    self.vwr(fs, l, vals[l])
+                return
+            if rs == 2 and fs == 22:  # cfc2 rt, Q: the float's bits, sign-extended
+                return self.sg(rt, self.new('fbits', [self.vq()]))
+            raise Refuse('vu cop2 rs %x' % rs)
+        dest = w >> 21 & 15
+        ft, fs, fd, fn = w >> 16 & 31, w >> 11 & 31, w >> 6 & 31, w & 63
+        L = [l for l in range(4) if dest >> (3 - l) & 1]
+        R = self.vr
+
+        def put(n, vals):
+            for l, v in vals:
+                self.vwr(n, l, v)
+
+        def fop(o, a, b):
+            return self.new(o, [a, b], ty='f')
+
+        def arith(kind, acc_in, dst, src2):
+            """dst lanes = [ACC +/-] fs * / + / - src2(l)"""
+            vals = []
+            for l in L:
+                a, b = R(fs, l), src2(l)
+                if kind in ('add', 'sub', 'mul', 'max', 'min'):
+                    v = fop({'add': 'fadd', 'sub': 'fsub', 'mul': 'fmul', 'max': 'fmax', 'min': 'fmin'}[kind], a, b)
+                else:
+                    v = fop('fadd' if kind == 'madd' else 'fsub', R(32, l), fop('fmul', a, b))
+                vals.append((l, v))
+            put(dst, vals)
+        bc = lambda i: (lambda l: R(ft, i))  # noqa: E731
+        full = lambda l: R(ft, l)  # noqa: E731
+        q = lambda l: self.vq()  # noqa: E731
+        if fn < 0x3C:
+            if fn < 0x1C:
+                kind = ('add', 'sub', 'madd', 'msub', 'max', 'min', 'mul')[fn >> 2]
+                return arith(kind, None, fd, bc(fn & 3))
+            if fn in (0x1C, 0x20, 0x21, 0x24, 0x25):  # mulq addq maddq subq msubq
+                return arith({0x1C: 'mul', 0x20: 'add', 0x21: 'madd', 0x24: 'sub', 0x25: 'msub'}[fn], None, fd, q)
+            if fn in (0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2F):
+                return arith({0x28: 'add', 0x29: 'madd', 0x2A: 'mul', 0x2B: 'max', 0x2C: 'sub', 0x2D: 'msub', 0x2F: 'min'}[fn], None, fd, full)
+            if fn == 0x2E:  # vopmsub fd.xyz = ACC.xyz - fs.yzx * ft.zxy
+                vals = [(l, fop('fsub', R(32, l), fop('fmul', R(fs, (l + 1) % 3), R(ft, (l + 2) % 3)))) for l in range(3)]
+                return put(fd, vals)
+            raise Refuse('vu fn %02x' % fn)
+        x = (w & 3) | (w >> 4 & 0x7C)
+        if x < 0x10 or 0x18 <= x <= 0x1B:  # vadda vsuba vmadda vmsuba vmula (broadcast)
+            kind = {0: 'add', 1: 'sub', 2: 'madd', 3: 'msub', 6: 'mul'}[x >> 2]
+            return arith(kind, None, 32, bc(x & 3))
+        if 0x10 <= x <= 0x17:  # itof / ftoi 0 4 12 15
+            s = self.VUSCALE[x & 3]
+            vals = []
+            for l in L:
+                v = R(fs, l)
+                if x < 0x14:
+                    r = self.new('itof', [self.new('fbits', [v])], ty='f')
+                    if s != 1.0:
+                        r = fop('fmul', r, self.fconst(fbits_of(s)))
+                else:
+                    if s != 1.0:
+                        v = fop('fmul', v, self.fconst(fbits_of(1.0 / s)))
+                    r = self.new('bitsf', [self.new('ftoi', [v])], ty='f')
+                vals.append((l, r))
+            return put(ft, vals)
+        if x in (0x1C, 0x20, 0x21, 0x24, 0x25):  # mulaq addaq maddaq subaq msubaq
+            return arith({0x1C: 'mul', 0x20: 'add', 0x21: 'madd', 0x24: 'sub', 0x25: 'msub'}[x], None, 32, q)
+        if x == 0x1D:  # vabs
+            return put(ft, [(l, self.new('fabs', [R(fs, l)], ty='f')) for l in L])
+        if x in (0x28, 0x29, 0x2A, 0x2C, 0x2D):
+            return arith({0x28: 'add', 0x29: 'madd', 0x2A: 'mul', 0x2C: 'sub', 0x2D: 'msub'}[x], None, 32, full)
+        if x == 0x2E:  # vopmula ACC.xyz = fs.yzx * ft.zxy
+            return put(32, [(l, fop('fmul', R(fs, (l + 1) % 3), R(ft, (l + 2) % 3))) for l in range(3)])
+        if x in (0x2F, 0x3B):  # vnop, vwaitq
+            return
+        if x == 0x30:  # vmove
+            return put(ft, [(l, R(fs, l)) for l in L])
+        if x == 0x31:  # vmr32: lane i takes lane i + 1
+            return put(ft, [(l, R(fs, (l + 1) & 3)) for l in L])
+        if x in (0x38, 0x39, 0x3A):  # vdiv / vsqrt / vrsqrt: Q
+            a, b = R(fs, w >> 21 & 3), R(ft, w >> 23 & 3)
+            v = fop('fdiv', a, b) if x == 0x38 else self.new('fsqrt', [b], ty='f') if x == 0x39 else fop('frsqrt', a, b)
+            return self.write(self.cur, A.VQ, v)
+        raise Refuse('vu x %02x' % x)
+
+    VUL = A.bit(*range(A.VFL + 4, A.NLOC), A.VQ)  # (the lanes of vf1-vf31 and ACC, and Q: what crosses a call in the thread's register file)
+
+    def vuclobber(self, t):
+        """round NB6: the VU0 lanes (and Q) a callee may change. The callee leaves them in the running thread's register file (a slot call
+        runs there; a VU0 native writes its results there, vfset at its returns): read back from there (vfget) where they are used."""
+        if not self.vu:
+            return
+        c = self.P.fns.get(self.P.owner(t) or 0) if t is not None else None
+        m = self.VUL if c is None else c.MAY & self.VUL
+        for loc in range(A.VQ, A.NLOC):
+            if m >> loc & 1:
+                if self.vuio:
+                    v = self.new('vfget', [], loc, 'f')
+                else:  # (NB6_VUIO=0, the default: no VU0 state crosses a call; reading what a callee left is refused, nb_decomp.py ex())
+                    v = V('undef', (), 'vuclob', 'f')
+                    v.id = 0
+                v.loc = loc
+                self.write(self.cur, loc, v)
+
+    def vuflush(self, m, done=None):
+        """round NB6: the lanes of mask m as this function holds them now, written to the running thread's register file (vfset): before a
+        call of a function that reads them, before a return or a tail call for the lanes a caller reads after the call"""
+        done = set() if done is None else done
+        if not (self.vu and self.vuio):
+            return done
+        for loc in range(A.VQ, A.NLOC):
+            if m >> loc & 1 and loc not in done and (loc == A.VQ or loc >= A.VFL + 4):
+                done.add(loc)
+                v = self.read(self.cur, loc)
+                self.new('vfset', [v], loc, None)
+        return done
+
     def fconst(self, bits):
         v = V('fconst', (), bits & M32, 'f')
         v.id = -1
@@ -876,6 +1049,27 @@ class Builder:
             return self.sg(rd, self.read(self.cur, HI1))
         if fn == 0x12:
             return self.sg(rd, self.read(self.cur, LO1))
+        # round NB6: the 128-bit word shuffles the VU0 code packs vectors with (pextlw / pextuw / pcpyld / pcpyud / por), on the two 64-bit
+        # halves of each register
+        if (fn, sa) in ((0x08, 0x12), (0x28, 0x12), (0x09, 0x0E), (0x29, 0x0E), (0x29, 0x12)):
+            hi = lambda r: self.const(0) if r == 0 else self.read(self.cur, H + r)  # noqa: E731
+            s0, s1, t0, t1 = g(rs), hi(rs), g(rt), hi(rt)
+            w = lambda v, up: (self.new('shr64', [v, self.const(32)]) if up else self.new('zx', [v]))  # noqa: E731
+            pack = lambda a, b: self.new('or', [a, self.new('shl64', [b, self.const(32)])])  # noqa: E731  (a's word low, b's word high)
+            if (fn, sa) == (0x08, 0x12):  # pextlw: rt.w0 rs.w0 rt.w1 rs.w1
+                lo, hh = pack(w(t0, 0), s0), pack(w(t0, 1), w(s0, 1))
+            elif (fn, sa) == (0x28, 0x12):  # pextuw: rt.w2 rs.w2 rt.w3 rs.w3
+                lo, hh = pack(w(t1, 0), s1), pack(w(t1, 1), w(s1, 1))
+            elif (fn, sa) == (0x09, 0x0E):  # pcpyld: rt's low half, rs's low half
+                lo, hh = t0, s0
+            elif (fn, sa) == (0x29, 0x0E):  # pcpyud: rs's high half, rt's high half
+                lo, hh = s1, t1
+            else:  # por
+                lo, hh = self.new('or', [s0, t0]), self.new('or', [s1, t1])
+            if rd:
+                self.sg(rd, lo)
+                self.write(self.cur, H + rd, hh)
+            return
         raise Refuse('mmi %02x.%02x' % (fn, sa))
 
     # ---- double arithmetic: the compiler's soft-float routines on 64-bit patterns are the operations themselves
@@ -920,7 +1114,10 @@ class Builder:
         """round NB3: jalr reg: a call through the function table at the address the register holds (nb_rt.cpp slot::dyn), with every argument
         register the EE ABI has: the ones this function set or was given; the others 0 (a callee does not read what its caller did not set)"""
         sg = self.dyn
-        tgt = self.g(reg)
+        if self.vu:
+            raise Refuse('VU0 and an indirect call')  # (round NB6: what an unknown callee does with the VU0 is not known here)
+        # (round NB6: ('link', pc): a jal the game's linker writes: the target read from the word at run time, nb_rt.h linkjal<pc>())
+        tgt = self.new('linkjal', [], reg[1]) if isinstance(reg, tuple) else self.g(reg)
         self.weak = True
         try:
             args = [tgt] + [self.read(self.cur, loc) if loc != 29 else self.g(29) for loc in sg.ins[1:]]
@@ -949,6 +1146,10 @@ class Builder:
         sg = self.sigof(t) if lib is None else lib
         if sg is None:
             raise Refuse('callee %x' % t)
+        if self.vu:  # (round NB6: the VU0 lanes the callee reads, from the thread's register file)
+            c = self.P.fns.get(self.P.owner(t) or 0)
+            self.vuflush(self.VUL if c is None else c.IN & self.VUL, getattr(self, 'vudone', None))
+            self.vudone = None
         args = []
         for loc in sg.ins:
             if loc == 29:
@@ -972,6 +1173,7 @@ class Builder:
                     self.write(self.cur, loc, v)
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
+        self.vuclobber(t)
         return c
 
 
@@ -1000,7 +1202,12 @@ def s64(x):
 
 
 def loc_is_f(loc):
-    return isinstance(loc, int) and (F <= loc < F + 32 or loc == FACC)
+    return isinstance(loc, int) and (F <= loc < F + 32 or loc == FACC or loc == A.VQ or A.VFL <= loc < A.NLOC)  # (round NB6: VU0 lanes, Q)
+
+
+def fbits_of(x):
+    import struct
+    return struct.unpack('<I', struct.pack('<f', x))[0]
 
 
 def loc_ty(loc):

@@ -88,7 +88,7 @@ def cross(run, slot=None):
                 a = int(m.group(1), 16)
                 if a in slot and slot[a] != s and a != entry(slot[a]):
                     out[slot[a]].add(a)
-        far = outside(t, s, slot)
+        far = outside(t, s, slot, run)
         if far:
             out[s].update(far)
     return out
@@ -105,7 +105,7 @@ def returns_here(word):
     return op == 1 and ((word >> 16) & 0x1F) in (0x10, 0x11, 0x12, 0x13)
 
 
-def outside(t, s, slot):
+def outside(t, s, slot, run=None):
     """Round NG1: the labels of s that only something outside s can enter: a computed jump of another function (a jump table
     in data whose targets lie past that function's end: gamecore_sub_0134B2C8's state switch jumps to 0x134b420 / 0x134b458 of
     gamecore_sub_0134B3E8, the New Game crash) or a code pointer kept in data. A label is one of them when s's own code never
@@ -114,20 +114,69 @@ def outside(t, s, slot):
     stack's caller. Over-approximates (a label of dead code counts): a body kept for nothing costs only its size."""
     words = {int(a, 16): int(w, 16) for a, w in re.findall(r'^\s*// 0x([0-9a-f]+): 0x([0-9a-f]+)\s', t, re.M)}
     found = set()
+    # round NB6: the entry dispatch is the `switch (ctx->pc)` under the head's `if (ctx->pc != start)`; a `case: goto` elsewhere is a jump
+    # table of the function's own (a `jr` the recompiler resolved: st_gameflow's state switch), which is its own code going there
+    m = re.search(r'if \(__builtin_expect\(ctx->pc != 0x[0-9a-f]+u, 0\)\) \{\n\s*switch \(ctx->pc\) \{\n(.*?)\n        \}', t, re.S)
+    head = m.group(1) if m else ''
     for a, x in slot.items():
         if x != s or a == entry(s):
             continue
         name = 'label_%x' % a
         gotos = len(re.findall(r'\bgoto %s;' % name, t))
-        dispatch = len(re.findall(r'case 0x%xu: goto %s;' % (a, name), t))
+        dispatch = len(re.findall(r'case 0x%xu: goto %s;' % (a, name), head))
         if gotos - dispatch > 0:
             continue
         if returns_here(words.get(a - 8, 0)):
             continue
         if (words.get(a - 4, 1) & 0xFC00003F) == 0x0C:  # after a syscall: the call returns in place
             continue
+        # round NB6: and only a label whose address the program holds somewhere: a word of the ELF (a jump table, a code pointer in data;
+        # code words too, to be safe) or an address the code builds with lui + addiu / ori. A label no word and no pair names cannot be
+        # jumped to from outside (most of them are dead code after a call that never returns, or the second half of a branch-likely):
+        # 57 functions were kept from the natives for these labels alone (st_gameflow, updateScriptDataSystem ...). If one is entered
+        # anyway, the native's entry stops the run loudly (nb_entry.h badEntry), as a left-out body does (ps2xDeadGenerated).
+        if a not in taken_addresses(run):
+            continue
         found.add(a)
     return found
+
+
+_TAKEN = None
+
+
+def taken_addresses(run=None):
+    """round NB6: every 32-bit word of the game's ELF (build/recomp/game/SOTC.elf of the main checkout) and every address a lui + addiu /
+    ori pair builds in its code (the words the game's linker writes, docs/nb1_linked.txt, read as linked)"""
+    global _TAKEN
+    if _TAKEN is None:
+        import struct
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from elfmini import Elf
+        m = re.match(r'(.*)/build/agent-scratch/x1/runner/?$', run or '') or re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
+        e = Elf(os.path.join(m.group(1) if m else ROOT, 'build/recomp/game/SOTC.elf'))  # (the main checkout's: from the runner's path at configure time)
+        linked = {}
+        p = os.path.join(ROOT, 'docs', 'nb1_linked.txt')
+        if os.path.exists(p):
+            for l in open(p):
+                q = l.split()
+                if l[0] != '#' and len(q) >= 2 and q[1] != '*':
+                    linked[int(q[0], 16)] = int(q[1], 16)
+        out = set()
+        for vaddr, off, filesz, memsz, flags in e.segments:
+            ws = list(struct.unpack_from('<%dI' % (filesz // 4), e.data, off))
+            for i in range(len(ws)):
+                ws[i] = linked.get(vaddr + 4 * i, ws[i])
+            out.update(ws)
+            for i, w in enumerate(ws):
+                if w >> 26 in (9, 0x0D) and w >> 21 & 31:
+                    for j in range(1, 16):
+                        v = ws[i - j] if i >= j else 0
+                        if v >> 26 == 0x0F and v >> 16 & 31 == w >> 21 & 31:
+                            lo = w & 0xFFFF
+                            out.add((((v & 0xFFFF) << 16) + (lo - 0x10000 if w >> 26 == 9 and lo & 0x8000 else lo)) & 0xFFFFFFFF)
+                            break
+        _TAKEN = out
+    return _TAKEN
 
 
 def hooked(starts):

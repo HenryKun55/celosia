@@ -497,7 +497,17 @@ def build(P, f):
                 continue
             if op in (2, 3):
                 t = (p & 0xF0000000) | (w & 0x3FFFFFF) << 2
-                if p in P.dynlink:  # round NB5: a jal / j the game's linker writes: the callee is not known here
+                if p in P.dynlink and op == 3 and p + 4 in W:
+                    # round NB6: a jal the game's linker writes is a call whose target is read at run time, from the word in RAM, as the
+                    # recompiled code reads it (`(word & 0x3ffffff) << 2`, an IndirectCall): an indirect call (the analysis: it reads the
+                    # argument registers and writes every scratch register; nb_ssa.py: slot::dyn on nb::linkjal<pc>())
+                    info[p] = ('icall', ('link', p))
+                    f.indirect = True
+                    seen.add(p + 4)
+                    leaders.add(p + 8)
+                    p += 8
+                    continue
+                if p in P.dynlink:  # round NB5: a jal / j the game's linker writes: the callee is not known here (NB6: a j still is)
                     f.bad = 'linked call'
                     f.indirect = True
                     return
@@ -821,6 +831,14 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
     def callee(t):
         o = P.owner(t)
         return fns[o] if o is not None else None
+    # the sub-thread switch (isysWakeupSubThread) saves and restores every register: to its callers, an ordinary call. Round NB6: set before
+    # MUST / MAY are computed (it was set after them, so the switch's own MIPS, which loads every register from the other sub-thread's save
+    # area, had already put s0-s8 / f20-f31 / ra in the MAY of every function that calls it: scrRun and its 192 callers were refused, a
+    # caller reading s2 after the call)
+    for a in CONTEXT_SWITCH:
+        fns[a].bad = 'context switch'
+        fns[a].IN, fns[a].MAY, fns[a].MUST = ARGS, SCRATCH if a == 0x1C9A40 else bit(*range(1, 32), *range(H, H + 32)) & SCRATCH, SCRATCH if a == 0x1C9A40 else 0
+    good = [f for f in good if not f.bad]
     savedmask = {f.addr: bit(*f.saves.values()) if f.saves else 0 for f in good}
     # MUST / MAY (forward), then IN / OUT (backward), to a fixed point
     users = {}
@@ -877,10 +895,6 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
         f.WIN = 0  # weak inputs: an unknown callee's possible arguments (they do not outlive an earlier call)
     for f in good:
         f.IN = 0
-    # the sub-thread switch (isysWakeupSubThread) saves and restores every register: to its callers, an ordinary call
-    for a in CONTEXT_SWITCH:
-        fns[a].bad = 'context switch'
-        fns[a].IN, fns[a].MAY, fns[a].MUST = ARGS, SCRATCH if a == 0x1C9A40 else bit(*range(1, 32), *range(H, H + 32)) & SCRATCH, SCRATCH if a == 0x1C9A40 else 0
     good = [f for f in good if not f.bad]
     # two phases (a caller's needs must not flow back through a shared callee into its other callers): first IN, the uses of the
     # function and its callees alone; then OUT, from the callers down, with IN fixed
