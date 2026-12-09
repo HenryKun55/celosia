@@ -792,6 +792,107 @@ void nico_buddhaStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
 }
 
+// gamecore_sub_013794F8 (0x13794f8-0x1379578)
+void gamecore_sub_013794F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    uint32_t v1 = Ps2GprU32(ctx, 3), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
+    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
+    sp = sp - 0x20u;
+    WRITE64_B(sp, 8, s1);
+    WRITE64_B(sp, 16, s2);
+    WRITE64_B(sp, 0, s0);
+    WRITE64_B(sp, 24, Ps2GprU64(ctx, 31));
+    {
+        const uint32_t jumpTarget = 0x0u | ((READ32(0x137950Cu) & 0x3FFFFFFu) << 2);
+        ra = 0x1379514u;
+        (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+        Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
+        ctx->pc = jumpTarget;
+        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, isysGetThisSubThread_0x1ca1b0, 0x1379514u, 0x137950Cu, IndirectCall, "JALR")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+L_1379518:
+    {
+        const uint32_t jumpTarget = 0x0u | ((READ32(0x1379518u) & 0x3FFFFFFu) << 2);
+        ra = 0x1379520u;
+        Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 31, sx64(ra));
+        ctx->pc = jumpTarget;
+        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, isysGetThisSubThread_0x1ca1b0, 0x1379520u, 0x1379518u, IndirectCall, "JALR")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s2, 0))));
+    {
+        ra = 0x137952Cu;
+        (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
+        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+        ctx->pc = 0x1377700u;
+        if (!PS2_CALL_GUEST_KNOWN(0x1377700u, lift_d1::SCRExecBossPreProcess, 0x137952Cu, 0x1379524u, DirectCall, "JAL")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    {
+        const uint32_t jumpTarget = 0x0u | ((READ32(0x137952Cu) & 0x3FFFFFFu) << 2);
+        ra = 0x1379534u;
+        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+        ctx->pc = jumpTarget;
+        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, CharaCtrlResetAllScriptCtrlStatus_0x10cc100, 0x1379534u, 0x137952Cu, IndirectCall, "JALR")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    {
+        ra = 0x137953Cu;
+        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
+        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+        ctx->pc = 0x1453E08u;
+        if (!PS2_CALL_GUEST_KNOWN(0x1453E08u, lift_d1::updateScriptDataSystem, 0x137953Cu, 0x1379534u, DirectCall, "JAL")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    {
+        ra = 0x1379544u;
+        (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+        ctx->pc = 0x1455F80u;
+        if (!PS2_CALL_GUEST_KNOWN(0x1455F80u, getSCRDataCtrlWork_0x1455f80, 0x1379544u, 0x137953Cu, DirectCall, "JAL")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
+    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 16508))));
+    {
+        ra = 0x1379554u;
+        a1 = READ32_B(v1, 308);
+        Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, sx64(a1));
+        ctx->pc = 0x145D638u;
+        if (!PS2_CALL_GUEST_KNOWN(0x145D638u, lift_d1::updateAimIKWork, 0x1379554u, 0x137954Cu, DirectCall, "JAL")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    {
+        const uint32_t jumpTarget = 0x0u | ((READ32(0x1379554u) & 0x3FFFFFFu) << 2);
+        ra = 0x137955Cu;
+        Ps2SetGpr64(ctx, 31, sx64(ra));
+        ctx->pc = jumpTarget;
+        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, isysGetThisSubThread_0x1ca1b0, 0x137955Cu, 0x1379554u, IndirectCall, "JALR")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    {
+        ra = 0x1379564u;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s2, 0))));
+        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+        ctx->pc = 0x13790A0u;
+        if (!PS2_CALL_GUEST_NOCHK(0x13790A0u, lift_d1::SCRExecBossPostProcess, 0x1379564u, 0x137955Cu, DirectCall, "JAL")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    {
+        ra = 0x137956Cu;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
+        Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
+        ctx->pc = 0x13CF9C8u;
+        if (!PS2_CALL_GUEST_KNOWN(0x13CF9C8u, scrRunM_0x13cf9c8, 0x137956Cu, 0x1379564u, DirectCall, "JAL")) { return; }
+    }
+    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5);
+    runtime->eeCheckpointDue();
+    goto L_1379518;
+}
+
 // gamecore_sub_013876E0 (0x13876e0-0x1387a10)
 void gamecore_sub_013876E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

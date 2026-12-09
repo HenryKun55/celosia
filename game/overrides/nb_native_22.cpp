@@ -4,73 +4,6 @@
 
 namespace nb
 {
-// GAMEUTIL_is_boss_obj (0x1343a08)
-int32_t GAMEUTIL_is_boss_obj(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{}, p1{}, p2{};
-    float xd{};
-    int32_t n3{}, n4{}, n6{};
-    if (n2 != 0)
-    {
-        if (n1 != 0)
-        {
-            for (;;)
-            {
-                if (n1 != 0)
-                {
-                    p1 = slot::GetCharacterClass(n1, xd, nd, 0x1343a78u);
-                    if (p1 != 0)
-                    {
-                        n3 = at<int16_t>(p1 + 880);
-                        goto L_1343a90;
-                    }
-                }
-                n3 = -1000000;
-L_1343a90:;
-                if (n3 == 4)
-                    break;
-                n4 = GAMEUTIL_get_parent_object(n1, fr);
-                if (n4 == 0)
-                    goto L_1343aac;
-                n1 = n4;
-            }
-            return 1;
-        }
-L_1343aac:;
-        return 0;
-    }
-    if (n1 != 0)
-    {
-        p2 = slot::GetCharacterClass(n1, xd, nd, 0x1343a30u);
-        if (p2 != 0)
-        {
-            n6 = at<int16_t>(p2 + 880);
-            goto L_1343a48;
-        }
-    }
-    n6 = -1000000;
-L_1343a48:;
-    return (int32_t)((n6 ^ 4) == 0);
-}
-
-// GAMEUTIL_is_parent_collision_attribute_boss (0x1343ac8)
-int32_t GAMEUTIL_is_parent_collision_attribute_boss(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const int32_t n2 = GAMEUTIL_get_parent_collision_attribute(fr, n1, fr);
-    if (n2 == 1 && (at<uint64_t>(fr) & 1ull) != 0ull)
-        return n2;
-    return 0;
-}
-
-// GAMEUTIL_is_boss_booting (0x1343b08)
-int32_t GAMEUTIL_is_boss_booting()
-{
-    const int32_t n1 = bossStatBootChk();
-    return (int32_t)(0 < n1);
-}
-
 // GAMEUTIL_is_boss_battle_area (0x1343b50)
 int32_t GAMEUTIL_is_boss_battle_area(int32_t n1, uint32_t sp)
 {
@@ -527,8 +460,7 @@ int32_t gamecore_sub_01344B28(uint32_t sp, float &r_f0)
     gcCreateScriptObj(g::a_013450c8, 0, g::a_001e0c88, 4096, 0, 2, fr, xd);
     tick(8);
     gcCreateScriptObj(g::a_01345110, 0, g::a_001e0c88, 10240, 0, 8, fr, xd);
-    tick(8);
-    CreateStageManager(2, fr);
+    slot::CreateStageManager(2, fr, xd, nd, 0x1344cfcu);
     tick(8);
     CreateStageBoundaryManager(8, fr);
     tick(8);
@@ -554,108 +486,6 @@ int32_t gamecore_sub_01344B28(uint32_t sp, float &r_f0)
     return n2;
 }
 
-// st_defaultAI (0x1344e00)
-void st_defaultAI(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1344e1cu);
-    slot::GetLayoutClass(n1, fr, xd, nd, 0x1344e28u);
-    float x1 = g::f32_014657c8;
-    float x2 = 0.0f;
-    for (;;)
-    {
-        tick(32);
-        if (1e+01f < fin(x1) - fin(x2))
-            x2 = x1;
-        slot::scrRun(fr, xd, nd, 0x1344e58u);
-        x1 = g::f32_014657c8;
-    }
-}
-
-// nico_kimurateststart (0x1344ee8)
-void nico_kimurateststart(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1344f00u);
-    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1344f08u);
-    slot::scrRun(fr, xd, nd, 0x1344f10u);
-    uint32_t n2 = g::i32_0118e618;
-    for (;;)
-    {
-        tick(32);
-        if ((n2 & 2) != 0)
-        {
-            slot::iosSetCurrentMatrix(at<int32_t>(p1 + 344), xd, nd, 0x1344f34u);
-            slot::iosRotCurrentMatrixZ(0.0034888885f, fr, xd, nd, 0x1344f48u);
-            slot::iosGetCurrentMatrix(at<int32_t>(p1 + 344), xd, nd, 0x1344f50u);
-        }
-        slot::scrRun(fr, xd, nd, 0x1344f58u);
-        n2 = g::i32_0118e618;
-    }
-}
-
-// gamecore_sub_01344F60 (0x1344f60)
-void gamecore_sub_01344F60(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        const uint64_t w1 = slot::iosGetTCountExtension(xd, nd, 0x1344f90u);
-        g::u64_01465680 = w1;
-        tick(8);
-        const float x1 = getFadeValue();
-        if (fin(x1) != 1.0f)
-        {
-            const int32_t n1 = slot::get_main_cameraman_camera_obj(fr, xd, nd, 0x1344facu);
-            slot::DispDispObjGroupModel(n1, fr, xd, nd, 0x1344fb4u);
-        }
-        const uint64_t w2 = slot::iosGetTCountExtension(xd, nd, 0x1344fbcu);
-        const uint32_t n2 = g::i32_01465d30;
-        g::u64_01465688 = w2;
-        if ((n2 & 0x10u) != 0)
-        {
-            do
-            {
-                tick(32);
-                slot::scrRun(fr, xd, nd, 0x1344fd8u);
-            } while ((g::i32_01465d30 & 0x10u) != 0);
-        }
-        slot::scrRun(fr, xd, nd, 0x1344ff0u);
-    }
-}
-
-// nico_clothdrive (0x1344ff8)
-void nico_clothdrive(uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1345018u);
-    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1345024u);
-    int32_t n2 = at<int32_t>(p1 + 292);
-    for (;;)
-    {
-        tick(32);
-        if (n2 != 0)
-        {
-            slot::UpdateLayoutClassPastSimpleGeometry(p1, fr, xd, nd, 0x1345048u);
-            slot::UpdateLayoutClassParentGeometry(p1, 0, 0, fr, xd, nd, 0x1345058u);
-            slot::UpdateLayoutClassSimpleGeometry(p1, g::f32_014657d4, fr, xd, nd, 0x1345064u);
-        }
-        slot::GetLayoutClassWindGeometry(p1, p1 + 48, fr, xd, nd, 0x1345070u);
-        slot::GetClothDynamics(n1, 1, 0, g::f32_014657d0, g::f32_014657d4, fr, xd, nd, 0x1345088u);
-        slot::scrRun(fr, xd, nd, 0x1345090u);
-        n2 = at<int32_t>(p1 + 292);
-    }
-}
-
 // nico_individualClothOverSurfDetectFunc (0x1345098)
 int32_t nico_individualClothOverSurfDetectFunc(gptr<S6605> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
 {
@@ -668,172 +498,10 @@ int32_t nico_individualClothOverSurfDetectFunc(gptr<S6605> p1, int32_t n1, int32
     return (int32_t)(n7 == 0);
 }
 
-// gamecore_sub_013450C8 (0x13450c8)
-void gamecore_sub_013450C8(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        const uint64_t w1 = slot::iosGetTCountExtension(xd, nd, 0x13450e8u);
-        const float x1 = g::f32_014657d0;
-        g::u64_014656f0 = w1;
-        slot::doit_wind_manager(x1, fr, xd, nd, 0x13450f4u);
-        const uint64_t w2 = slot::iosGetTCountExtension(xd, nd, 0x13450fcu);
-        g::u64_014656f8 = w2;
-        slot::scrRun(fr, xd, nd, 0x1345104u);
-    }
-}
-
-// gamecore_sub_01345110 (0x1345110)
-void gamecore_sub_01345110(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    int32_t n1 = 21364736;
-    for (;;)
-    {
-        tick(32);
-        tick(8);
-        z2c::ptclmanFrameInit(n1);
-        uint32_t nd{};
-        float xd{};
-        const uint64_t w1 = slot::iosGetTCountExtension(xd, nd, 0x1345138u);
-        g::u64_014656a0 = w1;
-        tick(8);
-        const int32_t n2 = GAMEUTIL_get_player_obj(slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
-        tick(8);
-        const int32_t n3 = gamecore_sub_01345410(0, 0, 0, 0, 0, 0, fr);
-        slot::doit_particle_manager(g::a_01465880, g::a_01465890, n2, n3, g::f32_014657d0, g::f32_014657c0, fr, xd, nd, 0x1345164u);
-        slot::disp_particle_manager(fr, xd, nd, 0x134516cu);
-        const uint64_t w2 = slot::iosGetTCountExtension(xd, nd, 0x1345174u);
-        g::u64_014656a8 = w2;
-        slot::updateSpecialEffectManager(slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x134517cu);
-        n1 = slot::scrRun(fr, xd, nd, 0x1345184u);
-    }
-}
-
-// gamecore_sub_01345268 (0x1345268)
-void gamecore_sub_01345268(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    for (;;)
-    {
-        tick(32);
-        tick(8);
-        float xd{};
-        const int32_t n7 = GAMEUTIL_get_boss_obj(n1, n2, n3, n4, n5, n6, fr, xd);
-        if (n7 == 0)
-        {
-            tick(8);
-            GAMEUTIL_set_auto_get_flag_boss_interest_position(1);
-        }
-        uint32_t nd{};
-        slot::scrRun(fr, xd, nd, 0x1345290u);
-    }
-}
-
-// nico_defaultAI (0x1345298)
-void nico_defaultAI(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        slot::scrRun(fr, xd, nd, 0x13452a8u);
-    }
-}
-
-// nico_volatileDefaultAI (0x13452b0)
-void nico_volatileDefaultAI(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        slot::scrRun(fr, xd, nd, 0x13452c0u);
-    }
-}
-
 // nico_deleteMyself (0x13452c8)
 int32_t nico_deleteMyself(int32_t n1)
 {
     return RequestCharacterMotionShiftFunc(n1, g::a_013454a0);
-}
-
-// nico_ResetScriptCtrlAI (0x13452e8)
-void nico_ResetScriptCtrlAI(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x13452f8u);
-        slot::CharaCtrlResetAllScriptCtrlStatus(n1, fr, xd, nd, 0x1345300u);
-        slot::scrRun(fr, xd, nd, 0x1345308u);
-    }
-}
-
-// gamecore_sub_01345310 (0x1345310)
-void gamecore_sub_01345310(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    const int32_t n1 = GetScriptPriorityGroup(4);
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        int32_t n6{}, n7{}, n5{}, n2{}, n3{}, n4{};
-        float xd{};
-        slot::gamecore_sub_013448C0(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1345340u);
-        tick(8);
-        updatePathInfo(slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
-        const uint64_t w1 = slot::iosGetTCountExtension(xd, nd, 0x1345350u);
-        g::u64_014656c0 = w1;
-        slot::scrRun(fr, xd, nd, 0x1345358u);
-    }
-}
-
-// gamecore_sub_01345360 (0x1345360)
-void gamecore_sub_01345360(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        const uint64_t w1 = slot::iosGetTCountExtension(xd, nd, 0x1345380u);
-        g::u64_014656c8 = w1;
-        slot::scrRun(fr, xd, nd, 0x1345388u);
-    }
-}
-
-// gamecore_sub_01345390 (0x1345390)
-void gamecore_sub_01345390(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    tick(8);
-    InitFogColMan();
-    tick(8);
-    CreateFogColMan(g::a_001e0c88, 0, 0, fr);
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        const int32_t n1 = slot::get_main_cameraman_camera_obj(fr, xd, nd, 0x13453b8u);
-        slot::ExecFogColMan(n1, fr, xd, nd, 0x13453c0u);
-        slot::scrRun(fr, xd, nd, 0x13453c8u);
-    }
 }
 
 // initgcchartest (0x13453d0)
@@ -1386,111 +1054,11 @@ int32_t getDemoBar(float &r_f0)
     return n1;
 }
 
-// gamecore_sub_01346318 (0x1346318)
-void gamecore_sub_01346318(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        const uint64_t w1 = slot::iosGetTCountExtension(xd, nd, 0x1346338u);
-        const float x1 = g::f32_014657d0;
-        g::u64_014656d0 = w1;
-        slot::graphFrameInit(x1, fr, xd, nd, 0x1346344u);
-        slot::InitLayoutObjMatrix(fr, xd, nd, 0x134634cu);
-        const uint64_t w2 = slot::iosGetTCountExtension(xd, nd, 0x1346354u);
-        g::u64_014656d8 = w2;
-        slot::scrRun(fr, xd, nd, 0x134635cu);
-    }
-}
-
-// gamecore_sub_01346368 (0x1346368)
-void gamecore_sub_01346368(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    for (;;)
-    {
-        tick(32);
-        tick(8);
-        calcFadeParam(g::a_01465a40);
-        tick(8);
-        setFadeLayer(g::i32_01465a54);
-        tick(8);
-        fadeScreen(g::f32_01465a50, fr);
-        tick(8);
-        calcFadeParam(g::a_01465a58);
-        tick(8);
-        drawDemoBar(0x1bull, 64, g::f32_01465a68, fr);
-        uint32_t nd{};
-        float xd{};
-        slot::graphFrameFinish(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x13463c0u);
-        slot::scrRun(fr, xd, nd, 0x13463c8u);
-    }
-}
-
-// gamecore_sub_013463D0 (0x13463d0)
-void gamecore_sub_013463D0(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    g::u64_01465738 = 0ull;
-    uint64_t w1 = 0ull;
-    for (;;)
-    {
-        tick(32);
-        g::u64_01465730 = w1;
-        uint32_t nd{};
-        float xd{};
-        const uint64_t w2 = slot::iosGetTCountExtension(xd, nd, 0x1346400u);
-        tick(8);
-        windowDraw(slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
-        const uint64_t w3 = slot::iosGetTCountExtension(xd, nd, 0x1346410u);
-        slot::scrRun(fr, xd, nd, 0x1346418u);
-        g::u64_01465738 = w3;
-        w1 = w2;
-    }
-}
-
-// gamecore_sub_01346420 (0x1346420)
-void gamecore_sub_01346420(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    tick(8);
-    InitLightColMan();
-    tick(8);
-    CreateLightColMan(g::a_001e0c88, 0, 0, fr);
-    for (;;)
-    {
-        tick(32);
-        tick(8);
-        TaskExecLightColMan();
-        uint32_t nd{};
-        float xd{};
-        slot::scrRun(fr, xd, nd, 0x1346450u);
-    }
-}
-
 // initgcmain (0x1346458)
 void initgcmain(uint32_t sp)
 {
     float xd{};
     gcCreateScriptObj(g::a_01346498, 0, g::a_001e0c88, 4096, 0, 1, sp, xd);
-}
-
-// gamecore_sub_01346498 (0x1346498)
-void gamecore_sub_01346498(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    slot::scrRun(fr, xd, nd, 0x13464a8u);
-    for (;;)
-    {
-        tick(32);
-        slot::usbdevFrameInit(fr, xd, nd, 0x13464b0u);
-        slot::scrRun(fr, xd, nd, 0x13464b8u);
-    }
 }
 
 // constructor_nico_yaw_pitch_cntrl (0x13464c0)
@@ -1540,15 +1108,489 @@ void constructor_nico_yaw_pitch_cntrl(gptr<S6654> p1)
     p1->i32_0130 = 0;
 }
 
+// gamecore_sub_01346650 (0x1346650)
+void gamecore_sub_01346650(gptr<S2788> p1, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    float x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, xd{}, x8{}, x9{}, x10{};
+    int32_t n1{}, n2{}, n3{}, n4{}, n5{};
+    x2 = p1->f32_005c;
+    x3 = p1->f32_0080;
+    x4 = p1->f32_0084;
+    n1 = p1->i32_0108 == 1 || p1->i32_010c == 1 ? 1 : 0;
+    if (n1 != 1)
+        x5 = p1->f32_006c;
+    else
+    {
+        GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(p1->f32_0110, x2, x6);
+        n2 = 0.0f <= fin(x6) ? 1 : 0;
+        if (n2 != 1)
+        {
+            n3 = p1->i32_010c;
+            if (n3 != 1)
+            {
+                x5 = p1->f32_006c;
+                goto L_1346784;
+            }
+            z2c::GAMEUTIL_increase_yaw(0, x2, p1->f32_0084, x7);
+            n4 = GAMEUTIL_is_between_yaw_and_yaw(x7, p1->f32_0110, p1->f32_0118, xd);
+            if (n4 != 0)
+            {
+                x5 = p1->f32_006c;
+                goto L_1346784;
+            }
+            GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(x2, p1->f32_0118, x4);
+            if (0.0f < fin(x4))
+                x4 = 0.0f;
+        }
+        else
+        {
+            if (p1->i32_0108 != 1)
+            {
+                x5 = p1->f32_006c;
+                goto L_1346784;
+            }
+            z2c::GAMEUTIL_increase_yaw(0, x2, p1->f32_0080, x8);
+            n5 = GAMEUTIL_is_between_yaw_and_yaw(x8, p1->f32_0110, p1->f32_0114, xd);
+            if (n5 != 0)
+            {
+                x5 = p1->f32_006c;
+                goto L_1346784;
+            }
+            GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(x2, p1->f32_0114, x3);
+            if (fin(x3) >= 0.0f)
+            {
+                x5 = p1->f32_006c;
+                goto L_1346784;
+            }
+            x3 = 0.0f;
+        }
+        x5 = p1->f32_006c;
+    }
+L_1346784:;
+    x9 = gamecore_sub_01347CF0((uint32_t)p1 + 60, (uint32_t)p1 + 136, x5, p1->f32_0070, x1, p1->f32_0040, p1->f32_007c, x3, x4, fr);
+    x10 = fin(x9);
+    p1->i32_0038 = 0;
+    p1->f32_0040 = x9;
+    p1->i32_0034 = 0;
+    if (fin(x3) - 0.017453292f > x10)
+    {
+        if (x10 > fin(x4) + 0.017453292f)
+            return;
+        p1->i32_0038 = 1;
+    }
+    else
+        p1->i32_0034 = 1;
+}
+
+// gamecore_sub_01346818 (0x1346818)
+void gamecore_sub_01346818(gptr<S2788> p1, gptr<S2789> p2, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    float x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{};
+    int32_t n1{}, n2{}, n3{}, n4{}, n5{}, n6{}, n7{};
+    bool b1{};
+    uint32_t nd{};
+    x2 = p1->f32_005c;
+    n1 = p1->i32_0108 == 1 || p1->i32_010c == 1 ? 1 : 0;
+    if (n1 != 1)
+    {
+        x3 = 0.0f;
+        x4 = 1.0f;
+    }
+    else
+    {
+        GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(p1->f32_0110, x2, x5);
+        n2 = 0.0f <= fin(x5) ? 1 : 0;
+        if (n2 != 1)
+        {
+            n3 = p1->i32_010c;
+            if (n3 != 1)
+            {
+                x3 = 0.0f;
+                goto L_1346910;
+            }
+            x6 = gamecore_sub_01347EE8(p1, x2, fr);
+            GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(x2, x6, x3);
+            b1 = 0.0f < fin(x3);
+        }
+        else
+        {
+            if (p1->i32_0108 != 1)
+            {
+                x3 = 0.0f;
+                goto L_1346910;
+            }
+            x7 = gamecore_sub_01347E40(p1, x2, fr);
+            GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(x2, x7, x3);
+            b1 = fin(x3) < 0.0f;
+        }
+        if (b1)
+            x3 = 0.0f;
+L_1346910:;
+        x8 = fin(x3);
+        if (x8 == 0.0f)
+            x4 = 1.0f;
+        else
+        {
+            x9 = x8 >= 0.0f ? x3 : -x3;
+            x10 = GAMEUTIL_get_dist_ratio(x9, 0.0f, p1->f32_00e0);
+            powf_(x10, p1->f32_00e4, fr, x4);
+        }
+    }
+    GAMEUTIL_get_cur_velocity_move_angle((uint32_t)p1 + 136);
+    x11 = p2->f32_000c;
+    n4 = p1->i32_00cc;
+    n5 = p1->i32_0030;
+    n6 = p1->i32_0034;
+    n7 = p1->i32_0038;
+    x12 = p2->f32_0000;
+    x13 = p2->f32_0004;
+    x14 = p2->f32_0008;
+    x15 = p1->f32_0070;
+    x16 = p1->f32_0054;
+    at<float>(fr) = x3;
+    at<float>(fr + 8) = x4;
+    x17 = gamecore_sub_01348008((uint32_t)p1 + 84, n4, n5, n6, n7, x15, x1, x16, x12, x13, x14, x11, fr);
+    p1->f32_0058 = x17;
+    slot::update_base_yaw_nico_yaw_pitch_cntrl(p1, x17, fr, x18, nd, 0x13469a8u);
+    p1->f32_0058 = x18;
+}
+
+// gamecore_sub_013469D0 (0x13469d0)
+void gamecore_sub_013469D0(gptr<S2788> p1, gptr<S6662> p2, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    const float x2 = p1->f32_0068;
+    const float x3 = gamecore_sub_01347F88(p1, x2, fr);
+    float x4 = GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(x2, x3);
+    const float x5 = gamecore_sub_01347FC8(p1, x2, fr);
+    float x6 = GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(x2, x5);
+    if (fin(x4) < 0.0f)
+        x4 = 0.0f;
+    if (0.0f < fin(x6))
+        x6 = 0.0f;
+    if (fin(x4) > fin(-x6))
+        x4 = x6;
+    const float x7 = fin(x4) >= 0.0f ? x4 : -x4;
+    const float x8 = GAMEUTIL_get_dist_ratio(x7, 0.0f, p1->f32_00fc);
+    float x9{};
+    powf_(x8, p1->f32_0100, fr, x9);
+    GAMEUTIL_get_cur_velocity_move_angle((uint32_t)p1 + 176);
+    const float x10 = p2->f32_001c;
+    const int32_t n1 = p1->i32_00e8;
+    const int32_t n2 = p1->i32_0030;
+    const int32_t n3 = p1->i32_0044;
+    const int32_t n4 = p1->i32_0048;
+    const float x11 = p2->f32_0010;
+    const float x12 = p2->f32_0014;
+    const float x13 = p2->f32_0018;
+    const float x14 = p1->f32_0078;
+    const float x15 = p1->f32_0060;
+    at<float>(fr) = x4;
+    at<float>(fr + 8) = x9;
+    const float x16 = gamecore_sub_01348008((uint32_t)p1 + 96, n1, n2, n3, n4, x14, x1, x15, x11, x12, x13, x10, fr);
+    p1->f32_0064 = x16;
+    const float x17 = z2c::update_base_pitch_nico_yaw_pitch_cntrl(0, p1, fr, x16);
+    p1->f32_0064 = x17;
+}
+
+// reset_nico_yaw_pitch_cntrl (0x1346d88)
+void reset_nico_yaw_pitch_cntrl(gptr<S6654> p1)
+{
+    gamecore_sub_01347920(p1);
+    p1->i32_0068 = 0;
+    p1->i32_002c = 0;
+    p1->i32_0030 = 0;
+    p1->i32_0038 = 0;
+    p1->i32_0034 = 0;
+    p1->i32_003c = 0;
+    p1->i32_0040 = 0;
+    p1->i32_0048 = 0;
+    p1->i32_0044 = 0;
+    p1->i32_004c = 0;
+    p1->i32_0050 = 0;
+    p1->i32_0054 = 0;
+    p1->i32_0058 = 0;
+    p1->i32_005c = 0;
+    p1->i32_0060 = 0;
+    p1->i32_0064 = 0;
+}
+
+// set_offset_yaw_parameter_nico_yaw_pitch_cntrl (0x1346e08)
+void set_offset_yaw_parameter_nico_yaw_pitch_cntrl(gptr<S6679> p1, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const float x9 = fin(x1) * 0.017453292f;
+    p1->f32_007c = x9;
+    const float x10 = at<float>(sp);
+    float x11{};
+    z2c::GAMEUTIL_increase_yaw(0, x9, fin(x2) * 0.017453292f, x11);
+    const float x12 = p1->f32_007c;
+    p1->f32_0080 = x11;
+    float x13{};
+    z2c::GAMEUTIL_increase_yaw(0, x12, fin(x3) * 0.017453292f, x13);
+    p1->f32_0084 = x13;
+    GAMEUTIL_set_parameter_move_angle((uint32_t)p1 + 136, x4, x5, x6, x7, x8, x10);
+}
+
+// set_offset_pitch_parameter_nico_yaw_pitch_cntrl (0x1346ed8)
+void set_offset_pitch_parameter_nico_yaw_pitch_cntrl(gptr<S6680> p1, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const float x9 = fin(x1) * 0.017453292f;
+    p1->f32_00a4 = x9;
+    const float x10 = at<float>(sp);
+    float x11{};
+    z2c::GAMEUTIL_increase_pitch(0, 0, x9, fin(x2) * 0.017453292f, 1.4835298f, -1.4835298f, x11);
+    const float x12 = p1->f32_00a4;
+    p1->f32_00a8 = x11;
+    float x13{};
+    z2c::GAMEUTIL_increase_pitch(0, 0, x12, fin(x3) * 0.017453292f, 1.4835298f, -1.4835298f, x13);
+    p1->f32_00ac = x13;
+    GAMEUTIL_set_parameter_move_angle((uint32_t)p1 + 176, x4, x5, x6, x7, x8, x10);
+}
+
+// set_max_min_yaw_parameter_nico_yaw_pitch_cntrl (0x1347068)
+int32_t set_max_min_yaw_parameter_nico_yaw_pitch_cntrl(gptr<S6683> p1, int32_t n1, int32_t n2, int32_t n3, float x1, float x2, float x3, float &r_f0)
+{
+    const float x4 = fin(x1) * 0.017453292f;
+    p1->i32_0104 = n1;
+    p1->i32_0108 = n2;
+    p1->i32_010c = n3;
+    p1->f32_0110 = x4;
+    if (89.0f < fin(x2))
+        x2 = 89.0f;
+    if (fin(x3) < -89.0f)
+        x3 = -89.0f;
+    float x5{};
+    z2c::GAMEUTIL_increase_yaw(0, x4, fin(x2) * 0.017453292f, x5);
+    const float x6 = p1->f32_0110;
+    p1->f32_0114 = x5;
+    float x7{};
+    const int32_t n4 = z2c::GAMEUTIL_increase_yaw(0, x6, fin(x3) * 0.017453292f, x7);
+    p1->f32_0118 = x7;
+    r_f0 = x7;
+    return n4;
+}
+
+// set_max_min_yaw_parameter_extend_nico_yaw_pitch_cntrl (0x1347110)
+int32_t set_max_min_yaw_parameter_extend_nico_yaw_pitch_cntrl(gptr<S6684> p1, int32_t n1, int32_t n2, int32_t n3, float x1, float x2, float x3, float x4, float x5, float &r_f0)
+{
+    const float x6 = fin(x1) * 0.017453292f;
+    p1->i32_0104 = n1;
+    p1->i32_0108 = n2;
+    p1->i32_010c = n3;
+    p1->f32_0110 = x6;
+    if (89.0f < fin(x2))
+        x2 = 89.0f;
+    if (fin(x3) < -89.0f)
+        x3 = -89.0f;
+    float x7{};
+    z2c::GAMEUTIL_increase_yaw(0, x6, fin(x2) * 0.017453292f, x7);
+    p1->f32_0114 = x7;
+    float x8{};
+    const int32_t n4 = z2c::GAMEUTIL_increase_yaw(0, p1->f32_0110, fin(x3) * 0.017453292f, x8);
+    p1->f32_0118 = x8;
+    if (89.0f < fin(x4))
+        x4 = 89.0f;
+    if (fin(x5) < -89.0f)
+        x5 = -89.0f;
+    const float x9 = fin(x5) * 0.017453292f;
+    p1->f32_012c = x9;
+    p1->f32_0128 = fin(x4) * 0.017453292f;
+    r_f0 = x9;
+    return n4;
+}
+
+// set_max_min_pitch_parameter_nico_yaw_pitch_cntrl (0x1347208)
+void set_max_min_pitch_parameter_nico_yaw_pitch_cntrl(gptr<S6685> p1, float x1, float x2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    p1->i32_011c = 0;
+    float x3{};
+    GAMEUTIL_increase_pitch_limit_clip(0, 0, p1->f32_011c, fin(x1) * 0.017453292f, 1.4835298f, -1.4835298f, fr, x3);
+    const float x4 = p1->f32_011c;
+    p1->f32_0120 = x3;
+    float x5{};
+    GAMEUTIL_increase_pitch_limit_clip(0, 0, x4, fin(x2) * 0.017453292f, 1.4835298f, -1.4835298f, fr, x5);
+    p1->f32_0124 = x5;
+}
+
+// begin_nico_yaw_pitch_cntrl (0x1347378)
+void begin_nico_yaw_pitch_cntrl(gptr<S6654> p1, float x1, float x2)
+{
+    gamecore_sub_01347920(p1);
+    const float x3 = p1->f32_007c;
+    const float x4 = p1->f32_00a4;
+    p1->i32_002c = 1;
+    p1->f32_0040 = x3;
+    p1->f32_0050 = x4;
+    p1->f32_005c = x1;
+    p1->f32_0068 = x2;
+    p1->i32_0030 = 0;
+    p1->i32_0038 = 0;
+    p1->i32_0034 = 0;
+    p1->i32_003c = 0;
+    p1->i32_0048 = 0;
+    p1->i32_0044 = 0;
+    p1->i32_004c = 0;
+    p1->i32_0054 = 0;
+    p1->i32_0058 = 0;
+    p1->i32_0060 = 0;
+    p1->i32_0064 = 0;
+    GAMEUTIL_begin_move_angle((uint32_t)p1 + 136);
+    GAMEUTIL_begin_move_angle((uint32_t)p1 + 176);
+}
+
+// doit_nico_yaw_pitch_cntrl (0x1347410)
+void doit_nico_yaw_pitch_cntrl(gptr<S2788> p1, float x1, float x2, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    const int32_t n1 = p1->i32_002c;
+    if (n1 != 1)
+        return;
+    const float x3 = fin(p1->f32_0138);
+    float x4 = -x2;
+    const float x5 = p1->f32_00dc;
+    const float x6 = p1->f32_00d4;
+    const float x7 = p1->f32_00d8;
+    const float x8 = fin(p1->f32_013c);
+    const float x9 = p1->f32_00ec;
+    const float x10 = p1->f32_00f0;
+    const float x11 = p1->f32_00f4;
+    const float x12 = p1->f32_00f8;
+    const int32_t n2 = p1->i32_0130;
+    at<float>(fr) = x3 * fin(p1->f32_00d0);
+    at<float>(fr + 4) = x3 * fin(x6);
+    at<float>(fr + 8) = x3 * fin(x7);
+    at<float>(fr + 12) = x3 * fin(x5);
+    at<float>(fr + 16) = x8 * fin(x9);
+    at<float>(fr + 20) = x8 * fin(x10);
+    at<float>(fr + 24) = x8 * fin(x11);
+    at<float>(fr + 28) = x8 * fin(x12);
+    if (n2 == n1)
+        x1 = -x1;
+    if (p1->i32_0134 == n1)
+        x4 = -x4;
+    gamecore_sub_01347948(fr + 32, fr + 36, x1, x4, fr);
+    gamecore_sub_01347B28(p1, at<float>(fr + 32), at<float>(fr + 36));
+    gamecore_sub_01347B88(fr + 40, fr + 44, p1);
+    gamecore_sub_01346650(p1, at<float>(fr + 40), fr);
+    gamecore_sub_01347BF0(p1, at<float>(fr + 44), fr);
+    gamecore_sub_01346818(p1, fr, at<float>(fr + 32), fr);
+    gamecore_sub_013469D0(p1, fr, at<float>(fr + 36), fr);
+}
+
+// end_nico_yaw_pitch_cntrl (0x1347528)
+int32_t end_nico_yaw_pitch_cntrl(gptr<S6654> p1)
+{
+    const int32_t n1 = gamecore_sub_01347920(p1);
+    p1->i32_0068 = 0;
+    p1->i32_002c = 0;
+    p1->i32_0030 = 0;
+    p1->i32_0038 = 0;
+    p1->i32_0034 = 0;
+    p1->i32_003c = 0;
+    p1->i32_0040 = 0;
+    p1->i32_0048 = 0;
+    p1->i32_0044 = 0;
+    p1->i32_004c = 0;
+    p1->i32_0050 = 0;
+    p1->i32_0054 = 0;
+    p1->i32_0058 = 0;
+    p1->i32_005c = 0;
+    p1->i32_0060 = 0;
+    p1->i32_0064 = 0;
+    return n1;
+}
+
+// update_offset_yaw_pitch_another_factor_nico_yaw_pitch_cntrl (0x13475a0)
+float update_offset_yaw_pitch_another_factor_nico_yaw_pitch_cntrl(gptr<S2788> p1, float x1, float x2)
+{
+    float x3{};
+    GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(p1->f32_005c, x1, x3);
+    const float x4 = p1->f32_0068;
+    p1->f32_0040 = x3;
+    const float x5 = GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(x4, x2);
+    p1->f32_0050 = x5;
+    return x5;
+}
+
+// get_max_min_clip_base_yaw_nico_yaw_pitch_cntrl (0x13476e0)
+int32_t get_max_min_clip_base_yaw_nico_yaw_pitch_cntrl(gptr<S2788> p1, float x1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 48;
+    const int32_t n1 = p1->i32_0104;
+    const float x2 = p1->f32_0110;
+    float x3{};
+    int32_t n2{};
+    if (n1 != 1)
+    {
+        n2 = z2c::GAMEUTIL_increase_yaw(0, x1, 0.0f, x3);
+        r_f0 = x3;
+        return n2;
+    }
+    float x5{};
+    if (p1->i32_0108 != n1)
+    {
+        const float x4 = p1->f32_0128;
+        z2c::GAMEUTIL_increase_yaw(0, x2, x4, x5);
+    }
+    else
+        x5 = gamecore_sub_01347E40(p1, x2, fr);
+    float x7{};
+    if (p1->i32_010c != 1)
+    {
+        const float x6 = p1->f32_012c;
+        z2c::GAMEUTIL_increase_yaw(0, p1->f32_0110, x6, x7);
+    }
+    else
+        x7 = gamecore_sub_01347EE8(p1, x2, fr);
+    n2 = GAMEUTIL_increase_yaw_limit_clip(0, 0, x1, 0.0f, x5, x7, fr, x3);
+    r_f0 = x3;
+    return n2;
+}
+
+// get_max_min_clip_base_pitch_nico_yaw_pitch_cntrl (0x13477c0)
+int32_t get_max_min_clip_base_pitch_nico_yaw_pitch_cntrl(gptr<S2788> p1, float x1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    const float x2 = gamecore_sub_01347F88(p1, 0.0f, fr);
+    const float x3 = gamecore_sub_01347FC8(p1, 0.0f, fr);
+    float x4{};
+    const int32_t n1 = GAMEUTIL_increase_pitch_limit_clip(0, 0, x1, 0.0f, x2, x3, fr, x4);
+    r_f0 = x4;
+    return n1;
+}
+
+// get_merge_yaw_nico_yaw_pitch_cntrl (0x1347878)
+float get_merge_yaw_nico_yaw_pitch_cntrl(gptr<S6730> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const int32_t n1 = p1->i32_0108;
+    const int32_t n2 = n1 == 1 || p1->i32_010c == 1 ? 1 : 0;
+    const float x1 = p1->f32_0040;
+    if (n2 != 1)
+    {
+        float x2{};
+        z2c::GAMEUTIL_increase_yaw(0, p1->f32_005c, x1, x2);
+        return x2;
+    }
+    float x3{};
+    GAMEUTIL_increase_yaw_limit_clip_extend(0, n1, p1->i32_010c, 0, p1->f32_005c, x1, p1->f32_0114, p1->f32_0118, fr + 16, x3);
+    return x3;
+}
+
+// get_merge_pitch_nico_yaw_pitch_cntrl (0x13478f0)
+float get_merge_pitch_nico_yaw_pitch_cntrl(gptr<S6737> p1)
+{
+    float x1{};
+    z2c::GAMEUTIL_increase_pitch(0, 0, p1->f32_0068, p1->f32_0050, p1->f32_0120, p1->f32_0124, x1);
+    return x1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::GAMEUTIL_is_boss_obj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343a08u); e.si(2, nb::GAMEUTIL_is_boss_obj(e.i(4), e.i(5), e.i(29))); }
-void GAMEUTIL_is_boss_obj_0x1343a08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_boss_obj(m, c, r); }
-void a7ad::GAMEUTIL_is_parent_collision_attribute_boss(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343ac8u); e.si(2, nb::GAMEUTIL_is_parent_collision_attribute_boss(e.i(4), e.i(29))); }
-void GAMEUTIL_is_parent_collision_attribute_boss_0x1343ac8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::GAMEUTIL_is_parent_collision_attribute_boss(m, c, r); }
-void lift_d1::GAMEUTIL_is_boss_booting(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343b08u); e.si(2, nb::GAMEUTIL_is_boss_booting()); }
-void GAMEUTIL_is_boss_booting_0x1343b08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_boss_booting(m, c, r); }
 void lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343b28u); e.si(2, nb::GAMEUTIL_set_auto_get_flag_boss_interest_position(e.i(4))); }
 void GAMEUTIL_set_auto_get_flag_boss_interest_position_0x1343b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position(m, c, r); }
 void lift_d1::GAMEUTIL_set_custom_boss_interest_position(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343b38u); nb::GAMEUTIL_set_custom_boss_interest_position(e.i(4)); }
@@ -1638,39 +1680,16 @@ void lift_d1::gamecore_sub_013447C0(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_013447C0_0x13447c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013447C0(m, c, r); }
 void lift_d1::gamecore_sub_01344B28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344b28u); float r1; e.si(2, nb::gamecore_sub_01344B28(e.i(29), r1)); e.sf(0, r1); }
 void gamecore_sub_01344B28_0x1344b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01344B28(m, c, r); }
-void st_defaultAI_0x1344e00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344e00u); nb::st_defaultAI(e.i(29)); }
-void lift_d1::nico_kimurateststart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344ee8u); nb::nico_kimurateststart(e.i(29)); }
-void nico_kimurateststart_0x1344ee8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_kimurateststart(m, c, r); }
-void lift_d1::gamecore_sub_01344F60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344f60u); nb::gamecore_sub_01344F60(e.i(29)); }
-void gamecore_sub_01344F60_0x1344f60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01344F60(m, c, r); }
-void nico_clothdrive_0x1344ff8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344ff8u); nb::nico_clothdrive(e.i(29)); }
 void lift_d1::nico_individualClothOverSurfDetectFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345098u); float r1; e.si(2, nb::nico_individualClothOverSurfDetectFunc(e.i(4), e.i(5), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void nico_individualClothOverSurfDetectFunc_0x1345098(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_individualClothOverSurfDetectFunc(m, c, r); }
-void lift_d1::gamecore_sub_013450C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13450c8u); nb::gamecore_sub_013450C8(e.i(29)); }
-void gamecore_sub_013450C8_0x13450c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013450C8(m, c, r); }
-void lift_d1::gamecore_sub_01345110(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345110u); nb::gamecore_sub_01345110(e.i(29)); }
-void gamecore_sub_01345110_0x1345110(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01345110(m, c, r); }
 void a6ad::getCullingScreenSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345190u); e.si(2, nb::getCullingScreenSize()); }
 void getCullingScreenSize_0x1345190(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getCullingScreenSize(m, c, r); }
 void a6ad::getScissoringScreenSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13451a0u); e.si(2, nb::getScissoringScreenSize()); }
 void getScissoringScreenSize_0x13451a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getScissoringScreenSize(m, c, r); }
 void a6ad::getPlayerAliveInPauseFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13451b0u); e.si(2, nb::getPlayerAliveInPauseFlag()); }
 void getPlayerAliveInPauseFlag_0x13451b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPlayerAliveInPauseFlag(m, c, r); }
-void lift_d1::gamecore_sub_01345268(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345268u); nb::gamecore_sub_01345268(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void gamecore_sub_01345268_0x1345268(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01345268(m, c, r); }
-void lift_d1::nico_defaultAI(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345298u); nb::nico_defaultAI(e.i(29)); }
-void nico_defaultAI_0x1345298(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_defaultAI(m, c, r); }
-void lift_d1::nico_volatileDefaultAI(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13452b0u); nb::nico_volatileDefaultAI(e.i(29)); }
-void nico_volatileDefaultAI_0x13452b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_volatileDefaultAI(m, c, r); }
 void a6ad::nico_deleteMyself(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13452c8u); e.si(2, nb::nico_deleteMyself(e.i(4))); }
 void nico_deleteMyself_0x13452c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::nico_deleteMyself(m, c, r); }
-void nico_ResetScriptCtrlAI_0x13452e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13452e8u); nb::nico_ResetScriptCtrlAI(e.i(29)); }
-void lift_d1::gamecore_sub_01345310(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345310u); nb::gamecore_sub_01345310(e.i(29)); }
-void gamecore_sub_01345310_0x1345310(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01345310(m, c, r); }
-void lift_d1::gamecore_sub_01345360(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345360u); nb::gamecore_sub_01345360(e.i(29)); }
-void gamecore_sub_01345360_0x1345360(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01345360(m, c, r); }
-void lift_d1::gamecore_sub_01345390(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345390u); nb::gamecore_sub_01345390(e.i(29)); }
-void gamecore_sub_01345390_0x1345390(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01345390(m, c, r); }
 void lift_d1::initgcchartest(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13453d0u); e.sf(0, nb::initgcchartest(e.i(29))); }
 void initgcchartest_0x13453d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initgcchartest(m, c, r); }
 void lift_d1::gamecore_sub_01345410(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345410u); e.si(2, nb::gamecore_sub_01345410(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
@@ -1757,18 +1776,49 @@ void a6ad::getDemoBar(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1
 void getDemoBar_0x13462e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDemoBar(m, c, r); }
 void lift_d1::getDemoBarFade(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346300u); e.sf(0, nb::getDemoBarFade()); }
 void getDemoBarFade_0x1346300(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDemoBarFade(m, c, r); }
-void lift_d1::gamecore_sub_01346318(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346318u); nb::gamecore_sub_01346318(e.i(29)); }
-void gamecore_sub_01346318_0x1346318(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01346318(m, c, r); }
-void lift_d1::gamecore_sub_01346368(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346368u); nb::gamecore_sub_01346368(e.i(29)); }
-void gamecore_sub_01346368_0x1346368(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01346368(m, c, r); }
-void lift_d1::gamecore_sub_013463D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13463d0u); nb::gamecore_sub_013463D0(e.i(29)); }
-void gamecore_sub_013463D0_0x13463d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013463D0(m, c, r); }
-void lift_d1::gamecore_sub_01346420(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346420u); nb::gamecore_sub_01346420(e.i(29)); }
-void gamecore_sub_01346420_0x1346420(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01346420(m, c, r); }
 void lift_d1::initgcmain(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346458u); nb::initgcmain(e.i(29)); }
 void initgcmain_0x1346458(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initgcmain(m, c, r); }
-void lift_d1::gamecore_sub_01346498(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346498u); nb::gamecore_sub_01346498(e.i(29)); }
-void gamecore_sub_01346498_0x1346498(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01346498(m, c, r); }
 void lift_d1::constructor_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13464c0u); nb::constructor_nico_yaw_pitch_cntrl(e.i(4)); }
 void constructor_nico_yaw_pitch_cntrl_0x13464c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::constructor_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::gamecore_sub_01346650(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346650u); nb::gamecore_sub_01346650(e.i(4), e.f(12), e.i(29)); }
+void gamecore_sub_01346650_0x1346650(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01346650(m, c, r); }
+void lift_d1::gamecore_sub_01346818(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346818u); nb::gamecore_sub_01346818(e.i(4), e.i(5), e.f(12), e.i(29)); }
+void gamecore_sub_01346818_0x1346818(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01346818(m, c, r); }
+void lift_d1::gamecore_sub_013469D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13469d0u); nb::gamecore_sub_013469D0(e.i(4), e.i(5), e.f(12), e.i(29)); }
+void gamecore_sub_013469D0_0x13469d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013469D0(m, c, r); }
+void lift_d1::reset_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346d88u); nb::reset_nico_yaw_pitch_cntrl(e.i(4)); }
+void reset_nico_yaw_pitch_cntrl_0x1346d88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::reset_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346df0u); nb::set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15)); }
+void set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl_0x1346df0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::set_offset_yaw_parameter_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346e08u); nb::set_offset_yaw_parameter_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
+void set_offset_yaw_parameter_nico_yaw_pitch_cntrl_0x1346e08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_offset_yaw_parameter_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::set_offset_pitch_parameter_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1346ed8u); nb::set_offset_pitch_parameter_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
+void set_offset_pitch_parameter_nico_yaw_pitch_cntrl_0x1346ed8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_offset_pitch_parameter_nico_yaw_pitch_cntrl(m, c, r); }
+void a7ad::set_max_min_yaw_parameter_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347068u); float r1; e.si(2, nb::set_max_min_yaw_parameter_nico_yaw_pitch_cntrl(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.f(13), e.f(14), r1)); e.sf(0, r1); }
+void set_max_min_yaw_parameter_nico_yaw_pitch_cntrl_0x1347068(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::set_max_min_yaw_parameter_nico_yaw_pitch_cntrl(m, c, r); }
+void a7ad::set_max_min_yaw_parameter_extend_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347110u); float r1; e.si(2, nb::set_max_min_yaw_parameter_extend_nico_yaw_pitch_cntrl(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), r1)); e.sf(0, r1); }
+void set_max_min_yaw_parameter_extend_nico_yaw_pitch_cntrl_0x1347110(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::set_max_min_yaw_parameter_extend_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::set_max_min_pitch_parameter_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347208u); nb::set_max_min_pitch_parameter_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.f(13), e.i(29)); }
+void set_max_min_pitch_parameter_nico_yaw_pitch_cntrl_0x1347208(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_max_min_pitch_parameter_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::begin_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347378u); nb::begin_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.f(13)); }
+void begin_nico_yaw_pitch_cntrl_0x1347378(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::begin_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::doit_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347410u); nb::doit_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.f(13), e.i(29)); }
+void doit_nico_yaw_pitch_cntrl_0x1347410(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::doit_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::end_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347528u); e.si(2, nb::end_nico_yaw_pitch_cntrl(e.i(4))); }
+void end_nico_yaw_pitch_cntrl_0x1347528(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::end_nico_yaw_pitch_cntrl(m, c, r); }
+void a6ad::is_doing_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347590u); e.si(2, nb::is_doing_nico_yaw_pitch_cntrl(e.i(4))); }
+void is_doing_nico_yaw_pitch_cntrl_0x1347590(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::is_doing_nico_yaw_pitch_cntrl(m, c, r); }
+void a6ad::update_offset_yaw_pitch_another_factor_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13475a0u); e.sf(0, nb::update_offset_yaw_pitch_another_factor_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.f(13))); }
+void update_offset_yaw_pitch_another_factor_nico_yaw_pitch_cntrl_0x13475a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::update_offset_yaw_pitch_another_factor_nico_yaw_pitch_cntrl(m, c, r); }
+void get_max_min_clip_base_yaw_nico_yaw_pitch_cntrl_0x13476e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13476e0u); float r1; e.si(2, nb::get_max_min_clip_base_yaw_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void a7ad::get_max_min_clip_base_pitch_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13477c0u); float r1; e.si(2, nb::get_max_min_clip_base_pitch_nico_yaw_pitch_cntrl(e.i(4), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void get_max_min_clip_base_pitch_nico_yaw_pitch_cntrl_0x13477c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::get_max_min_clip_base_pitch_nico_yaw_pitch_cntrl(m, c, r); }
+void a6ad::get_offset_yaw_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347828u); e.sf(0, nb::get_offset_yaw_nico_yaw_pitch_cntrl(e.i(4))); }
+void get_offset_yaw_nico_yaw_pitch_cntrl_0x1347828(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::get_offset_yaw_nico_yaw_pitch_cntrl(m, c, r); }
+void a6ad::get_offset_pitch_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347830u); e.sf(0, nb::get_offset_pitch_nico_yaw_pitch_cntrl(e.i(4))); }
+void get_offset_pitch_nico_yaw_pitch_cntrl_0x1347830(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::get_offset_pitch_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::get_merge_yaw_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1347878u); e.sf(0, nb::get_merge_yaw_nico_yaw_pitch_cntrl(e.i(4), e.i(29))); }
+void get_merge_yaw_nico_yaw_pitch_cntrl_0x1347878(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_merge_yaw_nico_yaw_pitch_cntrl(m, c, r); }
+void lift_d1::get_merge_pitch_nico_yaw_pitch_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13478f0u); e.sf(0, nb::get_merge_pitch_nico_yaw_pitch_cntrl(e.i(4))); }
+void get_merge_pitch_nico_yaw_pitch_cntrl_0x13478f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_merge_pitch_nico_yaw_pitch_cntrl(m, c, r); }
 #endif
