@@ -19328,13 +19328,13 @@
  },
  "SOTC_GP2_FINE": {
   "class": "B",
-  "default_now": "256 (pixels)",
-  "proposed_default": "256",
+  "default_now": "2048 (pixels)",
+  "proposed_default": "2048",
   "files": [
    "game/overrides/sotc_native.cpp"
   ],
   "round": "GP2",
-  "evidence": "A particle under this many pixels of the 512 x 448 picture (GP1's upper bound: its corners' parallelogram projected) goes to a draw of its own after the others (DrawState::particleFine), kept at the picture's size when its layer is drawn at half size; 0: none.",
+  "evidence": "A particle under this many pixels of the 512 x 448 picture (GP1's upper bound for its 'small' particles: its corners' parallelogram projected) goes to a draw of its own after the others (DrawState::particleFine), kept at the picture's size when its layer is drawn at half size (the lake's splash droplets came out soft at 256); 0: none.",
   "role": "tuning",
   "docs": [
    "docs/gp2_title_gpu.md"

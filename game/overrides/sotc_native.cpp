@@ -5564,12 +5564,12 @@ namespace sotc_native
     void meshDispDraw(const MeshDispJob &job);
     void shadowDispDraw(const ShadowDispJob &job);
     void ptclVtxDraw(const PtclVtxJob &job, const ParticleEnv &e);
-    // Round GP2: SOTC_GP2_FINE=<pixels> (default 256): a particle under this
+    // Round GP2: SOTC_GP2_FINE=<pixels> (default 2048): a particle under this
     // many pixels of the 512 x 448 picture (an upper bound) is kept at the
     // picture's size when its layer is drawn at half size (0: none).
     float gp2FinePixels()
     {
-        static const float px = ps2_diag::env("SOTC_GP2_FINE") ? static_cast<float>(std::atof(ps2_diag::env("SOTC_GP2_FINE"))) : 256.0f;
+        static const float px = ps2_diag::env("SOTC_GP2_FINE") ? static_cast<float>(std::atof(ps2_diag::env("SOTC_GP2_FINE"))) : 2048.0f;
         return px;
     }
     // Round 28: a 2D batch of glEnd's immediate path (no texture), drawn on

@@ -25,7 +25,7 @@ classification is `docs/switches.md`.
 - **Particle layers at half size** (round GP2, docs/gp2_title_gpu.md, the Vita): a layer made of particles only (the title's mist)
   drawn into a picture of half the size each way, depth-tested against the picture's own depth buffer read as a texture, and laid
   over the picture once. On with no env; `SOTC_GP2=0` turns it off (the console A/B's baseline; A/B name `gp2`); `SOTC_GP2_MIN`
-  (default 1 picture) is the least screen area of a layer for it; `SOTC_GP2_FINE` (default 256 pixels) keeps the small particles at the
+  (default 1 picture) is the least screen area of a layer for it; `SOTC_GP2_FINE` (default 2048 pixels) keeps the small particles at the
   picture's size.
 - **The A/B is a measuring layer** (round GP2): `SOTC_AB_FLAG`'s windows hold switches apart from the player's settings; the menu
   shows and changes the player's values and settings.cfg keeps them (before GP2 a save during a window kept the window's value).
