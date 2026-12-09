@@ -112,7 +112,6 @@ namespace a6ad
     lift_d1::LiftFn GetModelObjGroup;
     lift_d1::LiftFn GetMotionFrameWithOutsideLimit;
     lift_d1::LiftFn GetMotionResourceTime;
-    lift_d1::LiftFn GetNextWorkLightClass;
     lift_d1::LiftFn GetNowFogColorB;
     lift_d1::LiftFn GetNowFogColorG;
     lift_d1::LiftFn GetNowFogColorR;

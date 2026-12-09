@@ -964,6 +964,190 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
     return P
 
 
+# Round MK1 (docs/mk1_mask.md): the functions that may dereference an address in the scratchpad (0x70000000) at run time. A native reaches
+# memory with nb::at (one mask into the 32 MB block, nb_rt.h): a scratchpad address lands in main RAM at 0x0000xxxx, read or written there,
+# while the recompiled code's slow path went to the scratchpad. nb_decomp.py refused only the functions whose own text builds such an
+# address (a lui 0x7000 used as a base); the address also arrives through an argument, a result, a static word or the stack. The light
+# manager's work area is the case found: LoopExecPreLightColMan copies it into the scratchpad for the frame and points 0x118cb10 at it
+# (GetLightColMan), so ExecGameLight handed 0x70000000 to the native GetImpactWorstWorkLightClass, which read 0x530 / 0x534 of main RAM
+# (zeros): no game light was picked, the opening's mask lost its lights (drawn grey instead of white).
+SPAD_HI = 0x7000
+_LOADW = {0x23, 0x27, 0x37, 0x1E, 0x1A, 0x1B, 0x22, 0x26}            # GPR loads that can carry an address (lw lwu ld lq ldl ldr lwl lwr)
+_LOAD = _LOADW | {0x20, 0x21, 0x24, 0x25, 0x31, 0x35, 0x36}         # + lb lh lbu lhu lwc1 ldc1 lqc2
+_STOREW = {0x2B, 0x3F, 0x1F, 0x2A, 0x2E, 0x2C, 0x2D}                 # sw sd sq swl swr sdl sdr
+_STORE = _STOREW | {0x28, 0x29, 0x39, 0x3D, 0x3E}                    # + sb sh swc1 sdc1 sqc2
+_PASS = {0x21, 0x2D, 0x20, 0x2C, 0x23, 0x2F, 0x22, 0x2E, 0x25, 0x24, 0x27}  # addu daddu add dadd subu dsubu sub dsub or and nor: a base + an offset
+_NODST = {0x08, 0x09, 0x0C, 0x0D, 0x0F, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x11, 0x13, 0x01, 0x05, 0x30, 0x31, 0x32, 0x33, 0x34, 0x36}
+_CALLER = set(range(1, 16)) | {24, 25, 31}
+# the library calls nb_decomp.py writes as host code (nb_rt.h nb::lib, the same mask): an address handed to one is used by the caller's native
+LIBCALLS = {'memset', 'memcpy', 'memmove', 'memcmp', 'strlen', 'strcmp', 'strncmp', 'strcpy', 'strncpy', 'strcat', 'strchr', 'strrchr', 'strstr'}
+
+
+def scratch_reach(P):
+    """a forward may-analysis over the MIPS of every function to a whole-program fixed point. A value may be a scratchpad address when it
+    comes from a lui 0x7000, from a word read at an address that may be one (the work area holds pointers into itself), from a static word or a
+    stack slot such a value was stored to, from an argument some call site passed one in, or from a result some path returns one in; an
+    add / or / move keeps it. Returns P.scratch: function -> the pcs where it uses such a value as a base address or hands it to a library call
+    (a native would mask it), and P.scratch_escapes: function -> the pcs that store such a value through a base nothing tracks (reported, see
+    docs/mk1_mask.md)."""
+    fns = P.fns
+    param = {}   # function -> argument registers (bits) some caller may pass a scratchpad address in
+    ret = set()  # functions that may return one in v0 / v1
+    glob = set()  # static words that may hold one
+    users = {}   # static word -> functions that read it
+    callers = {}
+    for a, f in fns.items():
+        if not f.bad:
+            for c in f.calls:
+                callers.setdefault(c, set()).add(a)
+    libs = {a for a in getattr(P, 'hosts', ()) if P.names.get(a, '').replace('ps2_', '') in LIBCALLS}
+    out, esc = {}, {}
+
+    def run(f):
+        W, a = f.words, f.addr
+        spo = f.spoff
+        ent = {a: (param.get(a, 0), frozenset(), {})}
+        work, seen = [a], {}
+        r = {'ret': False, 'calls': {}, 'glob': set(), 'use': set(), 'esc': set(), 'read': set()}
+        while work:
+            b = work.pop()
+            seen[b] = seen.get(b, 0) + 1
+            if seen[b] > 64:
+                continue
+            t, slots, cst = ent[b]
+            slots, cst = set(slots), dict(cst)
+            sp = spo.get(b) if spo else None
+            pcs, succ, term = f.blocks[b]
+            for p, ctl in seq_of(f, b):
+                if ctl:
+                    continue
+                w = W[p]
+                op, rs, rt, rd, imm = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31, w & 0xFFFF
+                tb = rs and t >> rs & 1
+                dst, val, cv = None, False, None
+                if op == 0x0F:
+                    dst, val, cv = rt, imm == SPAD_HI, (s16(imm) << 16) & 0xFFFFFFFF
+                elif op in (0x09, 0x19, 0x0D):
+                    if op == 0x09 and rs == 29 and rt == 29:
+                        if sp is not None:
+                            sp += s16(imm)
+                        continue
+                    dst, val = rt, tb
+                    if cst.get(rs) is not None:
+                        cv = (cst[rs] | imm) if op == 0x0D else (cst[rs] + s16(imm)) & 0xFFFFFFFF
+                elif op in (0x0A, 0x0B, 0x0C, 0x0E, 0x18):
+                    dst = rt
+                elif op == 0 and w:
+                    fn = w & 63
+                    if fn in _PASS:
+                        dst, val = rd, tb or (rt and t >> rt & 1)
+                        if fn in (0x21, 0x2D, 0x25) and rt == 0:
+                            cv = cst.get(rs)
+                        elif fn in (0x21, 0x2D, 0x25) and rs == 0:
+                            cv = cst.get(rt)
+                    elif fn in (0x0A, 0x0B):
+                        dst, val = rd, (rd and t >> rd & 1) or tb
+                    elif fn not in _NODST:
+                        dst = rd
+                elif op == 0x1C:  # MMI: por / pcpyld / pextlw ... can move one
+                    dst, val = rd, tb or (rt and t >> rt & 1)
+                elif op in (0x11, 0x12) and (w >> 21 & 31) in (0, 1, 2):
+                    dst = rt
+                elif op in _LOAD:
+                    if tb:
+                        r['use'].add(p)
+                    if op in _LOADW or op in (0x20, 0x21, 0x24, 0x25):
+                        v = False
+                        if tb:
+                            v = True
+                        elif rs == 29 and sp is not None:
+                            v = sp + s16(imm) in slots
+                        elif cst.get(rs) is not None:
+                            g = (cst[rs] + s16(imm)) & 0xFFFFFFFF
+                            r['read'].add(g)
+                            v = g in glob
+                        dst, val = rt, v and op in _LOADW
+                elif op in _STORE:
+                    if tb:
+                        r['use'].add(p)
+                    if op in _STOREW:
+                        tv = rt and t >> rt & 1
+                        if rs == 29 and sp is not None:
+                            (slots.add if tv else slots.discard)(sp + s16(imm))
+                        elif tv and cst.get(rs) is not None:
+                            r['glob'].add((cst[rs] + s16(imm)) & 0xFFFFFFFF)
+                        elif tv and not tb:
+                            r['esc'].add(p)
+                if dst:
+                    t = t | 1 << dst if val else t & ~(1 << dst)
+                    if cv is not None:
+                        cst[dst] = cv
+                    else:
+                        cst.pop(dst, None)
+            k = term[0]
+            if k in ('call', 'tail', 'icall'):
+                m = t & 0xFF0  # a0-a3, t0-t3
+                if k != 'icall':
+                    c = term[2]
+                    r['calls'][c] = r['calls'].get(c, 0) | m
+                    if m and c in libs:
+                        r['use'].add(term[1] if term[1] is not None else b)
+                    if k == 'tail':
+                        r['ret'] |= c in ret
+                        continue
+                rv = k == 'call' and term[2] in ret
+                for x in _CALLER:
+                    t &= ~(1 << x)
+                    cst.pop(x, None)
+                if rv:
+                    t |= 0xC
+            if k == 'ret':
+                r['ret'] |= bool(t & 0xC)
+                continue
+            fs = frozenset(slots)
+            for s in succ:
+                o = ent.get(s)
+                if o is None:
+                    ent[s] = (t, fs, cst)
+                    work.append(s)
+                else:
+                    nt, ns = o[0] | t, o[1] | fs
+                    nc = {x: v for x, v in o[2].items() if cst.get(x) == v}
+                    if nt != o[0] or ns != o[1] or len(nc) != len(o[2]):
+                        ent[s] = (nt, ns, nc)
+                        work.append(s)
+        return r
+
+    work = [a for a, f in sorted(fns.items()) if not f.bad]
+    queued = set(work)
+    while work:
+        a = work.pop()
+        queued.discard(a)
+        r = run(fns[a])
+        for g in r['read']:
+            users.setdefault(g, set()).add(a)
+        out[a], esc[a] = r['use'], r['esc']
+        wake = set()
+        if r['ret'] and a not in ret:
+            ret.add(a)
+            wake |= callers.get(a, set())
+        for g in r['glob'] - glob:
+            glob.add(g)
+            wake |= users.get(g, set())
+        for c, m in r['calls'].items():
+            if c in fns and m & ~param.get(c, 0):
+                param[c] = param.get(c, 0) | m
+                wake.add(c)
+        for x in wake:
+            if x in fns and not fns[x].bad and x not in queued:
+                queued.add(x)
+                work.append(x)
+    P.scratch = {a: sorted(v) for a, v in out.items() if v}
+    P.scratch_escapes = {a: sorted(v) for a, v in esc.items() if v}
+    P.scratch_globals = sorted(glob)
+    return P.scratch
+
+
 def load(cache=None):
     """the analysed program, cached (the cache is keyed by this file's text)"""
     import hashlib
@@ -995,6 +1179,9 @@ def load(cache=None):
     Q = Program()
     analyse(Q, (), hosts, seeds=False)
     P.reads = {a: f.OUT & f.MAY for a, f in Q.fns.items()}
+    # round MK1: the functions that may use a scratchpad address (docs/mk1_mask.md)
+    scratch_reach(P)
+    print('nb_abi: scratchpad addresses reach %d functions (%d store one where nothing tracks it); static words %s' % (len(P.scratch), len(P.scratch_escapes), ' '.join('%x' % g for g in P.scratch_globals)), file=sys.stderr)
     if cache:
         pickle.dump((key, P), open(cache, 'wb'))
     return P

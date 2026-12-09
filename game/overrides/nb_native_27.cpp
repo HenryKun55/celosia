@@ -4,112 +4,6 @@
 
 namespace nb
 {
-// ColCont_IsColStatus (0x139a928)
-int32_t ColCont_IsColStatus(gptr<S7806> p1, uint64_t w1, uint64_t w2)
-{
-    if (w2 == 0xffffffffffffffffull)
-    {
-        const uint64_t w3 = p1->u64_0000;
-        if ((w3 & w1) != 0ull)
-            return 1;
-        return 0;
-    }
-    if ((p1->u64_0000 & w1) != w2)
-        return 0;
-    return 1;
-}
-
-// ColCont2_Init (0x139a968)
-void ColCont2_Init(gptr<S7807> p1)
-{
-    p1->u64_0000 = 0ull;
-    p1->u64_0008 = 0ull;
-    p1->i32_0010 = 0;
-    p1->i32_0024 = 0;
-    uint32_t nd{};
-    float xd{};
-    slot::InitTwoWayLink((uint32_t)p1 + 20, (uint32_t)p1 + 32, xd, nd, 0x139a998u);
-    p1->i32_0020 = 0;
-}
-
-// ColCont2_Release (0x139a9b0)
-void ColCont2_Release(gptr<S7808> p1)
-{
-    p1->u64_0008 = 0ull;
-    const int32_t n1 = p1->i32_0020;
-    p1->u64_0000 = 0ull;
-    p1->i32_0010 = 0;
-    p1->i32_0024 = 0;
-    if (n1 == 0)
-        return;
-    p1->i32_0020 = 0;
-    uint32_t nd{};
-    float xd{};
-    slot::DeleteTwoWayLink((uint32_t)p1 + 20, xd, nd, 0x0u);
-}
-
-// MotSpdCtrl_Init (0x139aaf8)
-void MotSpdCtrl_Init(gptr<S7814> p1, int32_t n1)
-{
-    MotSpdCtrl_Reset(p1);
-    p1->i32_0014 = n1;
-}
-
-// MotSpdCtrl_Start (0x139ab30)
-void MotSpdCtrl_Start(int32_t n1, int32_t n2)
-{
-    MotSpdCtrl_StartExt(n1, n2, 1.0f);
-}
-
-// MotSpdCtrl_StartExt (0x139ab50)
-void MotSpdCtrl_StartExt(gptr<S7822> p1, int32_t n1, float x1)
-{
-    const gptr<S9962> p2 = p1->p_0014;
-    if (p2 != 0)
-    {
-        p1->f32_000c = x1;
-        int32_t n2{};
-        if (fin(p2->f32_0004) != 0.0f)
-            n2 = p1->u8_0010;
-        else
-        {
-            if (fin(p2->f32_0008) == 0.0f)
-                return;
-            n2 = p1->u8_0010;
-        }
-        uint32_t nd{};
-        float xd{};
-        if (n2 != 0)
-        {
-            p1->i8_0011 = 1;
-            p1->f32_0000 = 6.283185f;
-            const uint32_t p3 = slot::GetCharacterClass(n1, xd, nd, 0x139abe8u);
-            p1->f32_0008 = at<float>(p3 + 1316);
-        }
-        else
-        {
-            p1->i8_0010 = 1;
-            const uint32_t p4 = slot::GetCharacterClass(n1, xd, nd, 0x139abacu);
-            const float x2 = at<float>(p4 + 1316);
-            p1->f32_0000 = 6.283185f;
-            p1->f32_0004 = x2;
-            p1->i8_0011 = 0;
-        }
-    }
-}
-
-// MotSpdCtrl_SetSpeed (0x139ac18)
-int32_t MotSpdCtrl_SetSpeed(gptr<S7823> p1, int32_t n1, float x1)
-{
-    if (p1->i32_0014 == 0 || p1->u8_0010 != 0)
-        return 0;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p2 = slot::GetCharacterClass(n1, xd, nd, 0x139ac48u);
-    at<float>(p2 + 1316) = x1;
-    return 1;
-}
-
 // IsColStatus (0x139ac68)
 int32_t IsColStatus(int32_t n1, uint64_t w1, uint64_t w2, uint32_t sp)
 {
@@ -5563,29 +5457,78 @@ void set_parameter_nico_sight_on(gptr<S7885> p1, int32_t n1, int32_t n2, int32_t
     set_max_min_pitch_parameter_nico_yaw_pitch_cntrl((uint32_t)p1 + 12, 8e+01f, -8e+01f, fr + 256);
 }
 
+// set_option_parameter_nico_sight_on (0x13aa1e8)
+void set_option_parameter_nico_sight_on(int32_t n1, int32_t n2, int32_t n3, float x1)
+{
+    z2c::set_reverse_input_yaw_flag_nico_yaw_pitch_cntrl(n1 + 12, n2, n3);
+    z2c::set_reverse_input_pitch_flag_nico_yaw_pitch_cntrl(n1 + 12, n3, 0);
+    z2c::set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl(n1 + 12, x1);
+    z2c::set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl(n1 + 12, x1);
+}
+
+// begin_nico_sight_on (0x13aa248)
+float begin_nico_sight_on(gptr<S1105> p1, int32_t n1, int32_t n2, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 96;
+    tick(8);
+    lib::memset(fr + 16, 0, 16);
+    tick(8);
+    const float x2 = gamecore_sub_013AA500(n1, fr);
+    at<float>(fr + 16) = x2;
+    p1->p_0008 = n2;
+    p1->p_0004 = n1;
+    p1->p_0000 = 1;
+    const uint64_t w1 = at<uint64_t>(fr + 24);
+    at<uint64_t>(fr) = at<uint64_t>(fr + 16);
+    at<uint64_t>(fr + 8) = w1;
+    tick(8);
+    const float x3 = gamecore_sub_013AA500(n1, fr);
+    tick(8);
+    begin_nico_yaw_pitch_cntrl((uint32_t)p1 + 12, x3, 0.0f);
+    p1->i32_014c = 0;
+    p1->q_0150 = g::q_001e0f90;
+    tick(8);
+    reset_double_spring_interp_cntrl3D((uint32_t)p1 + 352, fr);
+    p1->i32_01a0 = 0;
+    p1->i32_01a4 = 0;
+    p1->q_01b0 = g::q_001e0fd0;
+    uint32_t nd{};
+    float xd{};
+    slot::gamecore_sub_013A8BB8(p1, 1, x1, fr, xd, nd, 0x13aa31cu);
+    float x4{};
+    slot::gamecore_sub_013A9060(p1, 1, 0.0f, 0.0f, fr, x4, nd, 0x13aa330u);
+    return x4;
+}
+
+// end_nico_sight_on (0x13aa358)
+int32_t end_nico_sight_on(gptr<S7886> p1)
+{
+    p1->i32_0000 = 0;
+    p1->i32_0004 = 0;
+    p1->i32_0008 = 0;
+    return end_nico_yaw_pitch_cntrl((uint32_t)p1 + 12);
+}
+
+// get_merge_yaw_nico_sight_on (0x13aa410)
+int32_t get_merge_yaw_nico_sight_on(gptr<S7890> p1, float &r_f0)
+{
+    float x1{};
+    const int32_t n1 = z2c::GAMEUTIL_increase_yaw(0, p1->f32_0280, p1->f32_0248, x1);
+    r_f0 = x1;
+    return n1;
+}
+
+// get_merge_pitch_nico_sight_on (0x13aa438)
+float get_merge_pitch_nico_sight_on(gptr<S7891> p1)
+{
+    float x1{};
+    z2c::GAMEUTIL_increase_pitch(0, 0, p1->f32_0284, 0.0f, 1.4835298f, -1.4835298f, x1);
+    return x1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a6ad::ColCont_IsColStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139a928u); e.si(2, nb::ColCont_IsColStatus(e.i(4), e.l(5), e.l(6))); }
-void ColCont_IsColStatus_0x139a928(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ColCont_IsColStatus(m, c, r); }
-void lift_d1::ColCont2_Init(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139a968u); nb::ColCont2_Init(e.i(4)); }
-void ColCont2_Init_0x139a968(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ColCont2_Init(m, c, r); }
-void lift_d1::ColCont2_Release(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139a9b0u); nb::ColCont2_Release(e.i(4)); }
-void ColCont2_Release_0x139a9b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ColCont2_Release(m, c, r); }
-void a6ad::ColCont2_EventAttrReset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139a9f8u); nb::ColCont2_EventAttrReset(e.i(4)); }
-void ColCont2_EventAttrReset_0x139a9f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ColCont2_EventAttrReset(m, c, r); }
-void lift_d1::MotSpdCtrl_Init(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139aaf8u); nb::MotSpdCtrl_Init(e.i(4), e.i(5)); }
-void MotSpdCtrl_Init_0x139aaf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MotSpdCtrl_Init(m, c, r); }
-void lift_d1::MotSpdCtrl_Start(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ab30u); nb::MotSpdCtrl_Start(e.i(4), e.i(5)); }
-void MotSpdCtrl_Start_0x139ab30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MotSpdCtrl_Start(m, c, r); }
-void lift_d1::MotSpdCtrl_StartExt(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ab50u); nb::MotSpdCtrl_StartExt(e.i(4), e.i(5), e.f(12)); }
-void MotSpdCtrl_StartExt_0x139ab50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MotSpdCtrl_StartExt(m, c, r); }
-void lift_d1::MotSpdCtrl_Reset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac08u); nb::MotSpdCtrl_Reset(e.i(4)); }
-void MotSpdCtrl_Reset_0x139ac08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MotSpdCtrl_Reset(m, c, r); }
-void a6ad::MotSpdCtrl_SetSpeed(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac18u); e.si(2, nb::MotSpdCtrl_SetSpeed(e.i(4), e.i(5), e.f(12))); }
-void MotSpdCtrl_SetSpeed_0x139ac18(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::MotSpdCtrl_SetSpeed(m, c, r); }
-void lift_d1::MotSpdCtrl_SetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac60u); nb::MotSpdCtrl_SetParam(e.i(4), e.i(5)); }
-void MotSpdCtrl_SetParam_0x139ac60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MotSpdCtrl_SetParam(m, c, r); }
 void a7ad::IsColStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac68u); e.si(2, nb::IsColStatus(e.i(4), e.l(5), e.l(6), e.i(29))); }
 void IsColStatus_0x139ac68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::IsColStatus(m, c, r); }
 void a7ad::IsColStatusCUP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ace8u); e.si(2, nb::IsColStatusCUP(e.i(4), e.l(5), e.l(6), e.i(29))); }
@@ -5781,4 +5724,24 @@ void lift_d1::is_enable_reach_src_yaw_nico_sight_on(uint8_t *, R5900Context *c, 
 void is_enable_reach_src_yaw_nico_sight_on_0x13a9ce0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_enable_reach_src_yaw_nico_sight_on(m, c, r); }
 void lift_d1::set_parameter_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a9e98u); nb::set_parameter_nico_sight_on(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
 void set_parameter_nico_sight_on_0x13a9e98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_parameter_nico_sight_on(m, c, r); }
+void lift_d1::set_option_parameter_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa1e8u); nb::set_option_parameter_nico_sight_on(e.i(4), e.i(5), e.i(6), e.f(12)); }
+void set_option_parameter_nico_sight_on_0x13aa1e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_option_parameter_nico_sight_on(m, c, r); }
+void lift_d1::begin_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa248u); e.sf(0, nb::begin_nico_sight_on(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29))); }
+void begin_nico_sight_on_0x13aa248(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::begin_nico_sight_on(m, c, r); }
+void lift_d1::end_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa358u); e.si(2, nb::end_nico_sight_on(e.i(4))); }
+void end_nico_sight_on_0x13aa358(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::end_nico_sight_on(m, c, r); }
+void lift_d1::is_doing_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa380u); e.si(2, nb::is_doing_nico_sight_on(e.i(4))); }
+void is_doing_nico_sight_on_0x13aa380(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_doing_nico_sight_on(m, c, r); }
+void a6ad::get_ofst_yaw_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa390u); e.sf(0, nb::get_ofst_yaw_nico_sight_on(e.i(4))); }
+void get_ofst_yaw_nico_sight_on_0x13aa390(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::get_ofst_yaw_nico_sight_on(m, c, r); }
+void a6ad::get_ofst_pitch_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa398u); e.sf(0, nb::get_ofst_pitch_nico_sight_on()); }
+void get_ofst_pitch_nico_sight_on_0x13aa398(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::get_ofst_pitch_nico_sight_on(m, c, r); }
+void a7ad::get_merge_yaw_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa410u); float r1; e.si(2, nb::get_merge_yaw_nico_sight_on(e.i(4), r1)); e.sf(0, r1); }
+void get_merge_yaw_nico_sight_on_0x13aa410(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::get_merge_yaw_nico_sight_on(m, c, r); }
+void lift_d1::get_merge_pitch_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa438u); e.sf(0, nb::get_merge_pitch_nico_sight_on(e.i(4))); }
+void get_merge_pitch_nico_sight_on_0x13aa438(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_merge_pitch_nico_sight_on(m, c, r); }
+void a6ad::get_hope_yaw_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa478u); e.sf(0, nb::get_hope_yaw_nico_sight_on(e.i(4))); }
+void get_hope_yaw_nico_sight_on_0x13aa478(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::get_hope_yaw_nico_sight_on(m, c, r); }
+void a6ad::get_hope_pitch_nico_sight_on(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13aa480u); e.sf(0, nb::get_hope_pitch_nico_sight_on(e.i(4))); }
+void get_hope_pitch_nico_sight_on_0x13aa480(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::get_hope_pitch_nico_sight_on(m, c, r); }
 #endif

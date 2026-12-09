@@ -4,173 +4,6 @@
 
 namespace nb
 {
-// setTmpBasePos (0x1432078)
-void setTmpBasePos(int32_t n1, uint32_t p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x143208cu);
-    q128 q1 = at<q128>(at<int32_t>(p2 + 308));
-    at<int32_t>(p1 + 64) = -1;
-    at<q128>(p1 + 80) = q1;
-}
-
-// setAttainmentPos (0x14320b8)
-int32_t setAttainmentPos(gptr<S1105> p1, int32_t n1)
-{
-    const int32_t n2 = lib::memcmp((uint32_t)p1 + 96, n1, 16);
-    if (n2 != 0)
-    {
-        p1->q_0060 = at<q128>(n1);
-        p1->f32_006c = 1.0f;
-        p1->p_0090 = 1;
-    }
-    int32_t n3 = p1->p_00a4;
-    if (n3 == 0)
-        p1->i32_00ac = 0;
-    else
-    {
-        p1->p_00a4 = 0;
-        uint32_t nd{};
-        float xd{};
-        n3 = slot::DeleteTwoWayLink((uint32_t)p1 + 152, xd, nd, 0x143211cu);
-        p1->i32_00ac = 0;
-    }
-    p1->p_0094 = 0;
-    p1->i32_0410 = 0;
-    p1->i32_00a8 = 0;
-    return n3;
-}
-
-// setAttainmentPosAndLock (0x14321d8)
-int32_t setAttainmentPosAndLock(gptr<S9038> p1, int32_t n1)
-{
-    const int32_t n2 = lib::memcmp((uint32_t)p1 + 96, n1, 16);
-    if (n2 != 0)
-    {
-        p1->q_0060 = at<q128>(n1);
-        p1->f32_006c = 1.0f;
-        p1->i32_0090 = 1;
-    }
-    if (p1->i32_00a4 != 0)
-    {
-        p1->i32_00a4 = 0;
-        uint32_t nd{};
-        float xd{};
-        slot::DeleteTwoWayLink((uint32_t)p1 + 152, xd, nd, 0x143223cu);
-    }
-    p1->i32_0094 = 0;
-    p1->i32_0410 = 0;
-    p1->i32_00a8 = 0;
-    p1->i32_00ac = 1;
-    return 1;
-}
-
-// setAttainmentPosAndDir (0x1432448)
-uint64_t setAttainmentPosAndDir(gptr<S1105> p1, int32_t n1, gptr<S9042> p2)
-{
-    const int32_t n2 = lib::memcmp((uint32_t)p1 + 96, n1, 16);
-    if (n2 != 0)
-    {
-        p1->q_0060 = at<q128>(n1);
-        p1->f32_006c = 1.0f;
-        p1->p_0090 = 1;
-    }
-    uint64_t w1{}, w2{};
-    if (p1->p_00a4 == 0)
-    {
-        q128 q1 = p1->q_00b0;
-        w1 = q1.lo;
-        w2 = q1.hi;
-    }
-    else
-    {
-        p1->p_00a4 = 0;
-        uint32_t nd{};
-        float xd{};
-        slot::DeleteTwoWayLink((uint32_t)p1 + 152, xd, nd, 0x14324b4u);
-        q128 q2 = p1->q_00b0;
-        w1 = q2.lo;
-        w2 = q2.hi;
-    }
-    p1->i32_00a8 = 0;
-    p1->p_0094 = 0;
-    p1->i32_0410 = 0;
-    p1->i32_00ac = 0;
-    p1->q_00c0 = q128{w1, w2};
-    q128 q3 = p2->q_0000;
-    p1->i32_00a8 = 1;
-    p1->q_00b0 = q3;
-    return w1;
-}
-
-// setAttainmentPosAndDirAndLock (0x14324f8)
-uint64_t setAttainmentPosAndDirAndLock(gptr<S1105> p1, int32_t n1, gptr<S9043> p2)
-{
-    const int32_t n2 = lib::memcmp((uint32_t)p1 + 96, n1, 16);
-    if (n2 != 0)
-    {
-        p1->q_0060 = at<q128>(n1);
-        p1->f32_006c = 1.0f;
-        p1->p_0090 = 1;
-    }
-    uint64_t w1{}, w2{};
-    if (p1->p_00a4 == 0)
-    {
-        q128 q1 = p1->q_00b0;
-        w1 = q1.lo;
-        w2 = q1.hi;
-    }
-    else
-    {
-        p1->p_00a4 = 0;
-        uint32_t nd{};
-        float xd{};
-        slot::DeleteTwoWayLink((uint32_t)p1 + 152, xd, nd, 0x1432564u);
-        q128 q2 = p1->q_00b0;
-        w1 = q2.lo;
-        w2 = q2.hi;
-    }
-    p1->i32_00a8 = 0;
-    p1->i32_00ac = 0;
-    p1->p_0094 = 0;
-    p1->i32_0410 = 0;
-    p1->q_00c0 = q128{w1, w2};
-    q128 q3 = p2->q_0000;
-    p1->i32_00ac = 1;
-    p1->q_00b0 = q3;
-    p1->i32_00a8 = 1;
-    return w1;
-}
-
-// setAttainmentObjAndOffset (0x1432670)
-uint64_t setAttainmentObjAndOffset(gptr<S9046> p1, int32_t n1, gptr<S9047> p2, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    p1->i32_0090 = 1;
-    uint32_t nd{};
-    float xd{};
-    if (p1->i32_00a4 != 0)
-    {
-        p1->i32_00a4 = 0;
-        slot::DeleteTwoWayLink((uint32_t)p1 + 152, xd, nd, 0x14326b0u);
-    }
-    p1->i32_0094 = n1;
-    if (n1 != 0)
-    {
-        const int32_t n2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x14326c0u);
-        slot::AddTwoWayLinkNext(n2 + 280, (uint32_t)p1 + 152, xd, nd, 0x14326ccu);
-        p1->i32_00a4 = 1;
-    }
-    p1->i32_0410 = 0;
-    p1->i32_00a8 = 0;
-    p1->i32_00ac = 0;
-    q128 q1 = p2->q_0000;
-    p1->q_00d0 = q1;
-    return q1.lo;
-}
-
 // getPathStatus (0x1432760)
 int32_t getPathStatus(gptr<S9060> p1)
 {
@@ -2451,26 +2284,6 @@ L_1440bd0:;
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::setPassageRangeData(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432020u); nb::setPassageRangeData(e.i(4), e.f(12), e.f(13)); }
-void setPassageRangeData_0x1432020(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setPassageRangeData(m, c, r); }
-void lift_d1::setAttainRangeData(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432030u); nb::setAttainRangeData(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15)); }
-void setAttainRangeData_0x1432030(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAttainRangeData(m, c, r); }
-void lift_d1::setAttainRangeStruct(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432050u); e.sl(2, nb::setAttainRangeStruct(e.i(4), e.i(5))); }
-void setAttainRangeStruct_0x1432050(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAttainRangeStruct(m, c, r); }
-void lift_d1::setTmpBasePos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432078u); nb::setTmpBasePos(e.i(4), e.i(5), e.i(29)); }
-void setTmpBasePos_0x1432078(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setTmpBasePos(m, c, r); }
-void lift_d1::setCreateTempAttain(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14320b0u); nb::setCreateTempAttain(e.i(4), e.i(5)); }
-void setCreateTempAttain_0x14320b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setCreateTempAttain(m, c, r); }
-void lift_d1::setAttainmentPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14320b8u); e.si(2, nb::setAttainmentPos(e.i(4), e.i(5))); }
-void setAttainmentPos_0x14320b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAttainmentPos(m, c, r); }
-void lift_d1::setAttainmentPosAndLock(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14321d8u); e.si(2, nb::setAttainmentPosAndLock(e.i(4), e.i(5))); }
-void setAttainmentPosAndLock_0x14321d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAttainmentPosAndLock(m, c, r); }
-void lift_d1::setAttainmentPosAndDir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432448u); e.sl(2, nb::setAttainmentPosAndDir(e.i(4), e.i(5), e.i(6))); }
-void setAttainmentPosAndDir_0x1432448(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAttainmentPosAndDir(m, c, r); }
-void lift_d1::setAttainmentPosAndDirAndLock(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14324f8u); e.sl(2, nb::setAttainmentPosAndDirAndLock(e.i(4), e.i(5), e.i(6))); }
-void setAttainmentPosAndDirAndLock_0x14324f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAttainmentPosAndDirAndLock(m, c, r); }
-void a7ad::setAttainmentObjAndOffset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432670u); e.sl(2, nb::setAttainmentObjAndOffset(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void setAttainmentObjAndOffset_0x1432670(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::setAttainmentObjAndOffset(m, c, r); }
 void lift_d1::setAttainModePathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432700u); nb::setAttainModePathWork(e.i(4), e.i(5)); }
 void setAttainModePathWork_0x1432700(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAttainModePathWork(m, c, r); }
 void lift_d1::setAttainRadPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432708u); nb::setAttainRadPathWork(e.i(4), e.f(12)); }
@@ -2677,4 +2490,24 @@ void lift_d1::gamecore_sub_01440998(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_01440998_0x1440998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01440998(m, c, r); }
 void lift_d1::gamecore_sub_01440AB0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440ab0u); float r1; e.sl(2, nb::gamecore_sub_01440AB0(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void gamecore_sub_01440AB0_0x1440ab0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01440AB0(m, c, r); }
+void lift_d1::setDashFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440ef0u); nb::setDashFastLegCtrlWork(e.i(4), e.i(5)); }
+void setDashFastLegCtrlWork_0x1440ef0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setDashFastLegCtrlWork(m, c, r); }
+void lift_d1::setFinalAttainWalkFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440ef8u); nb::setFinalAttainWalkFastLegCtrlWork(e.i(4), e.i(5)); }
+void setFinalAttainWalkFastLegCtrlWork_0x1440ef8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setFinalAttainWalkFastLegCtrlWork(m, c, r); }
+void lift_d1::setAllowMaxSpeedFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440f00u); e.sf(0, nb::setAllowMaxSpeedFastLegCtrlWork(e.i(4), e.f(12))); }
+void setAllowMaxSpeedFastLegCtrlWork_0x1440f00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAllowMaxSpeedFastLegCtrlWork(m, c, r); }
+void lift_d1::setBackFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440f18u); nb::setBackFastLegCtrlWork(e.i(4), e.i(5)); }
+void setBackFastLegCtrlWork_0x1440f18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setBackFastLegCtrlWork(m, c, r); }
+void lift_d1::setNotFastTurnFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440f20u); nb::setNotFastTurnFastLegCtrlWork(e.i(4), e.i(5)); }
+void setNotFastTurnFastLegCtrlWork_0x1440f20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setNotFastTurnFastLegCtrlWork(m, c, r); }
+void lift_d1::setRunStopTurnFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440f28u); nb::setRunStopTurnFastLegCtrlWork(e.i(4), e.i(5)); }
+void setRunStopTurnFastLegCtrlWork_0x1440f28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setRunStopTurnFastLegCtrlWork(m, c, r); }
+void lift_d1::setWalkStopTurnFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440f30u); nb::setWalkStopTurnFastLegCtrlWork(e.i(4), e.i(5)); }
+void setWalkStopTurnFastLegCtrlWork_0x1440f30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setWalkStopTurnFastLegCtrlWork(m, c, r); }
+void lift_d1::setCurveCollisionFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440f38u); nb::setCurveCollisionFastLegCtrlWork(e.i(4), e.i(5)); }
+void setCurveCollisionFastLegCtrlWork_0x1440f38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setCurveCollisionFastLegCtrlWork(m, c, r); }
+void a6ad::getChkColWidth(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440f40u); e.sf(0, nb::getChkColWidth(e.i(4))); }
+void getChkColWidth_0x1440f40(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getChkColWidth(m, c, r); }
+void lift_d1::setRunStopTurnAngleFastLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1440f48u); e.sf(0, nb::setRunStopTurnAngleFastLegCtrlWork(e.i(4), e.f(12))); }
+void setRunStopTurnAngleFastLegCtrlWork_0x1440f48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setRunStopTurnAngleFastLegCtrlWork(m, c, r); }
 #endif

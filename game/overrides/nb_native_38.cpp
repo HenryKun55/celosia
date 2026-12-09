@@ -4,233 +4,6 @@
 
 namespace nb
 {
-// SCRFuncResetPathSystem (0x144ffb8)
-void SCRFuncResetPathSystem(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x144ffc8u);
-    resetPassageWork(n2);
-}
-
-// SCRFuncAttackCancelForTwoBoneRay (0x14502e0)
-uint64_t SCRFuncAttackCancelForTwoBoneRay(int32_t n1, uint64_t w1, uint64_t w2, gptr<S9349> p1, gptr<S9350> p2, uint32_t sp)
-{
-    const uint32_t fr = sp - 112;
-    const int32_t n2 = at<int32_t>(sp);
-    const uint32_t n3 = p1->i32_0000;
-    at<uint64_t>(fr + 64) = w1;
-    const int32_t n4 = n3 & 0x3ffffu;
-    at<uint64_t>(fr + 72) = w2;
-    const uint32_t p3 = n4 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n4));
-    uint32_t p4{};
-    if (p3 != 0 && p3 != g::i32_001e0ed4)
-        p4 = at<int32_t>(p3 + 16) + (n3 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p3 + 8) + 12);
-    else
-        p4 = 0;
-    const uint32_t n5 = p2->i32_0000;
-    const int32_t n6 = n5 & 0x3ffffu;
-    const uint32_t p5 = n6 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p2 - n6));
-    uint32_t p6{};
-    if (p5 != 0 && p5 != g::i32_001e0ed4)
-        p6 = at<int32_t>(p5 + 16) + (n5 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p5 + 8) + 12);
-    else
-        p6 = 0;
-    tick(8);
-    float xd{};
-    const int32_t n7 = _SCRGetCollisionTwoBoneRay(fr, at<int32_t>(p4 + 8), at<int32_t>(p6 + 8), g::a_01465888, n1, g::a_01453168, fr + 64, fr, xd);
-    uint64_t w3{};
-    if (n7 == 0)
-        w3 = 0x30000ull;
-    else
-    {
-        const uint32_t n8 = at<int32_t>(n2);
-        const int32_t n9 = n8 & 0x3ffffu;
-        const uint32_t p7 = n9 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n2 - n9));
-        uint32_t p8{};
-        if (p7 != 0 && p7 != g::i32_001e0ed4)
-            p8 = at<int32_t>(p7 + 16) + (n8 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p7 + 8) + 12);
-        else
-            p8 = 0;
-        if (p8 == 0)
-            return sx64(p8);
-        const int32_t n10 = at<int32_t>(p8 + 4);
-        uint32_t nd{};
-        w3 = slot::CharaCtrlSetScriptCtrlStatus(n1, n10, fr, xd, nd, 0x1450458u);
-    }
-    return w3;
-}
-
-// SCRFuncResetVolumeTime0 (0x14506e8)
-uint32_t SCRFuncResetVolumeTime0(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x14506f8u);
-    at<int32_t>(p1 + 16556) = 0;
-    return p1;
-}
-
-// SCRFuncConditionSendKey (0x14507f0)
-uint64_t SCRFuncConditionSendKey(int32_t n1, int32_t n2, float x1, float x2, float x3, float x4, float x5, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const uint32_t p1 = at<int32_t>(sp);
-    uint32_t nd{};
-    float xd{};
-    const int32_t n3 = slot::execCondition(n1, n2, x1, x2, x3, x4, x5, fr, xd, nd, 0x1450810u);
-    if (n3 == 0)
-        return 0x30000ull;
-    const uint32_t n5 = at<int32_t>(p1);
-    const int32_t n6 = n5 & 0x3ffffu;
-    const uint32_t p2 = n6 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p1 - n6));
-    uint32_t p3{};
-    if (p2 != 0 && p2 != g::i32_001e0ed4)
-        p3 = at<int32_t>(p2 + 16) + (n5 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
-    else
-        p3 = 0;
-    if (p3 == 0)
-        return sx64(p3);
-    const int32_t n7 = at<int32_t>(p3 + 4);
-    return slot::CharaCtrlSetScriptCtrlStatus(n1, n7, fr + 32, xd, nd, 0x0u);
-}
-
-// SCRFuncSendKeyToGameObj (0x14508b0)
-uint64_t SCRFuncSendKeyToGameObj(gptr<S9352> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const int32_t n1 = p1->i32_0000 & 0x3ffffu;
-    const int32_t n2 = at<int32_t>(sp);
-    const uint32_t p2 = n1 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n1));
-    uint32_t p3{};
-    if (p2 == 0)
-        p3 = 0;
-    else
-        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
-    const uint32_t n3 = at<int32_t>(n2);
-    const int32_t n4 = n3 & 0x3ffffu;
-    const uint32_t p4 = n4 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n2 - n4));
-    uint32_t p5{};
-    if (p4 != 0 && p4 != g::i32_001e0ed4)
-        p5 = at<int32_t>(p4 + 16) + (n3 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
-    else
-        p5 = 0;
-    if (p3 == 0)
-        return sx64(p5);
-    const int32_t n5 = at<int32_t>(p3 + 8);
-    if (n5 == 0 || p5 == 0)
-        return sx64(p5);
-    const int32_t n6 = at<int32_t>(p5 + 4);
-    uint32_t nd{};
-    float xd{};
-    return slot::CharaCtrlSetScriptCtrlStatus(n5, n6, fr + 16, xd, nd, 0x0u);
-}
-
-// SCRFuncSetDispFlagGameObj (0x1450998)
-int32_t SCRFuncSetDispFlagGameObj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, gptr<S9353> p1, int32_t n5, int32_t n6, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const int32_t n7 = p1->i32_0000 & 0x3ffffu;
-    const uint32_t p2 = n7 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n7));
-    uint32_t p3{};
-    if (p2 == 0)
-        p3 = 0;
-    else
-        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
-    if (p3 == 0)
-        return p3;
-    const int32_t n8 = at<int32_t>(p3 + 8);
-    if (n8 == 0)
-        return p3;
-    uint32_t nd{};
-    float xd{};
-    return slot::SetLayoutObjAccessSwitch(n8, n1, n2, n3, n4, p2, n5, n6, fr + 16, xd, nd, 0x0u);
-}
-
-// SCRFuncOutsideSendKeyToGameObj (0x1450a08)
-uint64_t SCRFuncOutsideSendKeyToGameObj(gptr<S9354> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const int32_t n1 = p1->i32_0000 & 0x3ffffu;
-    const int32_t n2 = at<int32_t>(sp);
-    const uint32_t p2 = n1 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n1));
-    uint32_t p3{};
-    if (p2 == 0)
-        p3 = 0;
-    else
-        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
-    const uint32_t n3 = at<int32_t>(n2);
-    const int32_t n4 = n3 & 0x3ffffu;
-    const uint32_t p4 = n4 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n2 - n4));
-    uint32_t p5{};
-    if (p4 != 0 && p4 != g::i32_001e0ed4)
-        p5 = at<int32_t>(p4 + 16) + (n3 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
-    else
-        p5 = 0;
-    if (p3 == 0)
-        return sx64(p5);
-    const int32_t n5 = at<int32_t>(p3 + 8);
-    if (n5 == 0 || p5 == 0)
-        return sx64(p5);
-    const int32_t n6 = at<int32_t>(p5 + 4);
-    uint32_t nd{};
-    float xd{};
-    return slot::CharaCtrlSetOutsideScriptCtrlStatus(n5, n6, fr + 16, xd, nd, 0x0u);
-}
-
-// SCRFuncResetKeyToGameObj (0x1450af0)
-int32_t SCRFuncResetKeyToGameObj(gptr<S9355> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const int32_t n1 = p1->i32_0000 & 0x3ffffu;
-    const uint32_t p2 = n1 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n1));
-    uint32_t p3{};
-    if (p2 == 0)
-        p3 = 0;
-    else
-        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
-    if (p3 == 0)
-        return p3;
-    const int32_t n2 = at<int32_t>(p3 + 8);
-    if (n2 == 0)
-        return p3;
-    uint32_t nd{};
-    float xd{};
-    return slot::CharaCtrlResetAllScriptCtrlStatus(n2, fr + 16, xd, nd, 0x0u);
-}
-
-// SCRFuncSetGpCalcDist (0x1450bd0)
-void SCRFuncSetGpCalcDist(int32_t n1, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1450be4u);
-    setGpCalcDist(n2, x1);
-}
-
-// SCRFuncStartStageLayoutLWS (0x1451058)
-int32_t SCRFuncStartStageLayoutLWS(int32_t n1, int32_t n2, gptr<S9356> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const uint32_t n3 = p1->i32_0000;
-    const int32_t n4 = n3 & 0x3ffffu;
-    const uint32_t p2 = n4 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n4));
-    uint32_t p3{};
-    if (p2 != 0 && p2 != g::i32_001e0ed4)
-        p3 = at<int32_t>(p2 + 16) + (n3 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
-    else
-        p3 = 0;
-    tick(8);
-    const int32_t n5 = _SCRStartLWS(at<int32_t>(p3 + 72), -1, n1, 0, fr);
-    if (n2 == 0)
-        return n5;
-    const int32_t n6 = at<int32_t>(p3 + 72);
-    return setGameFlagForGameObj(n6, fr + 32);
-}
-
 // SCRFuncStartGameObjectLWS (0x1451110)
 int32_t SCRFuncStartGameObjectLWS(int32_t n1, int32_t n2, gptr<S9357> p1, uint32_t sp)
 {
@@ -2264,26 +2037,395 @@ int32_t SCRConditionVolumeCheckForPlayerPos(int32_t n1, uint32_t sp)
     return 0;
 }
 
+// SCRConditionVolumeCheckForPointPos (0x1458138)
+int32_t SCRConditionVolumeCheckForPointPos(gptr<S1105> p1, int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 144;
+    const int32_t n2 = at<int32_t>(sp);
+    uint32_t nd{};
+    float xd{};
+    const int32_t n3 = slot::getSCRDataCtrlWork(p1, fr, xd, nd, 0x145815cu);
+    tick(8);
+    const int32_t n4 = getPointDataFromEvent(n3, n1, fr + 96);
+    if (n4 == 0)
+        return n4;
+    return CheckPositionInsideOfJudgeVolumeObject(fr, p1, n2, n4, 0, 0, 0, 0, fr);
+}
+
+// SCRFuncVolumeCheckByGameObj (0x14581a8)
+int32_t SCRFuncVolumeCheckByGameObj(int32_t n1, gptr<S9380> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 144;
+    const int32_t n2 = at<int32_t>(sp);
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p2 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x14581c8u);
+    const int32_t n3 = p1->i32_0000 & 0x3ffffu;
+    const uint32_t p3 = n3 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n3));
+    uint32_t p4{};
+    if (p3 == 0)
+        p4 = 0;
+    else
+        p4 = p3 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p3 + 16));
+    tick(8);
+    const int32_t n4 = equipmentInvisibilityCloak();
+    if (n4 != 0)
+        return 0;
+    at<q128>(fr + 96) = at<q128>(at<int32_t>(at<int32_t>(p2 + 16508) + 308));
+    if (p4 != 0)
+    {
+        const int32_t n6 = at<int32_t>(p4 + 8);
+        if (n6 != 0)
+        {
+            const uint32_t n7 = at<int32_t>(n2);
+            const int32_t n8 = n7 & 0x3ffffu;
+            const uint32_t p5 = n8 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n2 - n8));
+            int32_t n9{};
+            if (p5 != 0 && p5 != g::i32_001e0ed4)
+                n9 = at<int32_t>(p5 + 16) + (n7 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p5 + 8) + 12);
+            else
+                n9 = 0;
+            if (n9 != 0)
+            {
+                tick(8);
+                const int32_t n10 = CheckPositionInsideOfJudgeVolumeObject(fr, n6, n2, fr + 96, 0, 0, 0, n6, fr);
+                if (n10 != 0)
+                    return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// SCRConditionHorseMotionCheck (0x14583f0)
+int32_t SCRConditionHorseMotionCheck(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    const uint32_t p1 = at<int32_t>(sp);
+    uint32_t nd{};
+    float x1{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x145840cu);
+    if (n7 == 0)
+    {
+        r_f0 = x1;
+        return n7;
+    }
+    const int32_t n8 = slot::GetAnimationClass(n7, fr, x1, nd, 0x1458420u);
+    const uint32_t n9 = at<int32_t>(p1);
+    const int32_t n10 = n9 & 0x3ffffu;
+    const uint32_t p2 = n10 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p1 - n10));
+    uint32_t n11{};
+    if (p2 == 0)
+        n11 = 0;
+    else if (p2 == g::i32_001e0ed4)
+        n11 = 0;
+    else
+        n11 = at<int32_t>(p2 + 16) + (n9 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
+    r_f0 = x1;
+    return (int32_t)((n11 ^ at<int32_t>(n8)) == 0);
+}
+
+// SCRConditionMotionCheck (0x1458490)
+int32_t SCRConditionMotionCheck(gptr<S9382> p1, uint32_t sp)
+{
+    const int32_t n1 = p1->i32_0000 & 0x3ffffu;
+    const int32_t n2 = at<int32_t>(sp);
+    const uint32_t p2 = n1 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n1));
+    uint32_t p3{};
+    if (p2 == 0)
+        p3 = 0;
+    else
+        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
+    int32_t n3{};
+    if (p3 == 0)
+        n3 = 0;
+    else
+    {
+        const int32_t n4 = at<int32_t>(p3 + 8);
+        if (n4 == 0)
+            return 0;
+        uint32_t nd{};
+        float xd{};
+        const int32_t n5 = slot::GetCharacterClass(n4, xd, nd, 0x1458508u);
+        if (n5 == 0)
+            n3 = 0;
+        else
+        {
+            const int32_t n6 = slot::GetCharacterClass(at<int32_t>(p3 + 8), xd, nd, 0x1458518u);
+            const uint32_t n7 = at<int32_t>(n2);
+            const int32_t n8 = n7 & 0x3ffffu;
+            const uint32_t p4 = n8 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n2 - n8));
+            uint32_t n9{};
+            if (p4 != 0 && p4 != g::i32_001e0ed4)
+                n9 = at<int32_t>(p4 + 16) + (n7 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
+            else
+                n9 = 0;
+            n3 = (int32_t)((n9 ^ at<int32_t>(n6 + 448)) == 0);
+        }
+    }
+    return n3;
+}
+
+// SCRConditionGameObjMotionShiftCheck (0x14585a0)
+int32_t SCRConditionGameObjMotionShiftCheck(gptr<S9383> p1, uint32_t sp)
+{
+    const int32_t n1 = p1->i32_0000 & 0x3ffffu;
+    const int32_t n2 = at<int32_t>(sp);
+    const uint32_t p2 = n1 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n1));
+    uint32_t p3{};
+    if (p2 == 0)
+        p3 = 0;
+    else
+        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
+    int32_t n3{};
+    if (p3 == 0)
+        n3 = 0;
+    else
+    {
+        const int32_t n4 = at<int32_t>(p3 + 8);
+        if (n4 == 0)
+            return 0;
+        uint32_t nd{};
+        float xd{};
+        const int32_t n5 = slot::GetCharacterClass(n4, xd, nd, 0x1458618u);
+        if (n5 == 0)
+            n3 = 0;
+        else
+        {
+            const int32_t n6 = slot::GetCharacterClass(at<int32_t>(p3 + 8), xd, nd, 0x1458628u);
+            const uint32_t n7 = at<int32_t>(n2);
+            const int32_t n8 = n7 & 0x3ffffu;
+            const uint32_t p4 = n8 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n2 - n8));
+            int32_t n9{};
+            if (p4 != 0 && p4 != g::i32_001e0ed4)
+                n9 = at<int32_t>(p4 + 16) + (n7 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
+            else
+                n9 = 0;
+            if (n9 != at<int32_t>(n6 + 448))
+                n3 = 0;
+            else
+            {
+                const uint32_t p5 = slot::GetCharacterClass(at<int32_t>(p3 + 8), xd, nd, 0x14586a0u);
+                n3 = (int32_t)(at<int8_t>(p5 + 864) != 0);
+            }
+        }
+    }
+    return n3;
+}
+
+// SCRConditionGameObjLastMotionShiftCheck (0x14586c0)
+int32_t SCRConditionGameObjLastMotionShiftCheck(gptr<S9384> p1, uint32_t sp)
+{
+    const int32_t n1 = p1->i32_0000 & 0x3ffffu;
+    const int32_t n2 = at<int32_t>(sp);
+    const uint32_t p2 = n1 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n1));
+    uint32_t p3{};
+    if (p2 == 0)
+        p3 = 0;
+    else
+        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
+    int32_t n3{};
+    if (p3 == 0)
+        n3 = 0;
+    else
+    {
+        const int32_t n4 = at<int32_t>(p3 + 8);
+        if (n4 == 0)
+            return 0;
+        uint32_t nd{};
+        float xd{};
+        const int32_t n5 = slot::GetCharacterClass(n4, xd, nd, 0x1458738u);
+        if (n5 == 0)
+            n3 = 0;
+        else
+        {
+            const int32_t n6 = slot::GetCharacterClass(at<int32_t>(p3 + 8), xd, nd, 0x1458748u);
+            const uint32_t n7 = at<int32_t>(n2);
+            const int32_t n8 = n7 & 0x3ffffu;
+            const uint32_t p4 = n8 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n2 - n8));
+            int32_t n9{};
+            if (p4 != 0 && p4 != g::i32_001e0ed4)
+                n9 = at<int32_t>(p4 + 16) + (n7 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
+            else
+                n9 = 0;
+            if (n9 != at<int32_t>(n6 + 448 + 4))
+                n3 = 0;
+            else
+            {
+                const uint32_t p5 = slot::GetCharacterClass(at<int32_t>(p3 + 8), xd, nd, 0x14587c0u);
+                n3 = (int32_t)(at<int8_t>(p5 + 864) != 0);
+            }
+        }
+    }
+    return n3;
+}
+
+// SCRConditionGameObjAddMotionCheck (0x14587e0)
+int32_t SCRConditionGameObjAddMotionCheck(int32_t n1, gptr<S9385> p1, uint32_t sp)
+{
+    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n11{}, n12{}, n13{};
+    uint32_t p2{}, p3{}, nd{}, p4{}, p5{}, p6{}, n10{}, p7{};
+    float xd{};
+    n2 = p1->i32_0000 & 0x3ffffu;
+    n3 = at<int32_t>(sp);
+    p2 = n2 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n2));
+    if (p2 == 0)
+        p3 = 0;
+    else
+        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
+    if (p3 == 0)
+        n4 = 0;
+    else
+    {
+        n5 = at<int32_t>(p3 + 8);
+        if (n5 == 0)
+            return 0;
+        n6 = slot::GetCharacterClass(n5, xd, nd, 0x1458870u);
+        if (n6 != 0)
+        {
+            n7 = at<int32_t>(p3 + 8);
+            p4 = slot::GetCharacterClass(n7, xd, nd, 0x1458898u);
+            n8 = 0;
+            p5 = at<int32_t>(p4 + 780);
+            for (;;)
+            {
+                p6 = slot::GetCharacterClass(n1, xd, nd, 0x1458914u);
+                if (!(n8 < at<int32_t>(p6 + 1020)))
+                {
+                    n4 = 0;
+                    goto L_1458928;
+                }
+                n9 = at<int32_t>(p5 + 68);
+                if (n9 != -2)
+                {
+                    n10 = at<int32_t>(n3);
+                    n11 = n10 & 0x3ffffu;
+                    p7 = n11 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n3 - n11));
+                    n12 = g::i32_001e0ed4;
+                    if (p7 != 0 && p7 != n12)
+                        n13 = at<int32_t>(p7 + 16) + (n10 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p7 + 8) + 12);
+                    else
+                        n13 = 0;
+                    if (n13 == at<int32_t>(p5 + 4))
+                        break;
+                }
+                n8 += 1;
+                p5 += 128;
+            }
+            n4 = 1;
+        }
+        else
+            n4 = 0;
+    }
+L_1458928:;
+    return n4;
+}
+
+// SCRConditionHorseControlModeCheck (0x1458950)
+int32_t SCRConditionHorseControlModeCheck(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    const uint32_t p1 = at<int32_t>(sp);
+    uint32_t nd{};
+    float x1{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x145896cu);
+    if (n7 == 0)
+    {
+        r_f0 = x1;
+        return n7;
+    }
+    const uint32_t n8 = at<int32_t>(p1);
+    const int32_t n9 = n8 & 0x3ffffu;
+    const uint32_t p2 = n9 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p1 - n9));
+    uint32_t n10{};
+    if (p2 != 0 && p2 != g::i32_001e0ed4)
+        n10 = at<int32_t>(p2 + 16) + (n8 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
+    else
+        n10 = 0;
+    const uint32_t p3 = slot::GetCharacterClass(n7, x1, nd, 0x14589d4u);
+    r_f0 = x1;
+    return (int32_t)((n10 ^ at<int32_t>(p3 + 1872)) == 0);
+}
+
+// SCRConditionControlModeCheck (0x14589f0)
+int32_t SCRConditionControlModeCheck(gptr<S9386> p1, uint32_t sp)
+{
+    const int32_t n1 = p1->i32_0000 & 0x3ffffu;
+    const int32_t n2 = at<int32_t>(sp);
+    const uint32_t p2 = n1 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n1));
+    uint32_t p3{};
+    if (p2 == 0)
+        p3 = 0;
+    else
+        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
+    int32_t n3{};
+    if (p3 == 0)
+        n3 = 0;
+    else
+    {
+        const int32_t n4 = at<int32_t>(p3 + 8);
+        if (n4 == 0)
+            return 0;
+        uint32_t nd{};
+        float xd{};
+        const int32_t n5 = slot::GetCharacterClass(n4, xd, nd, 0x1458a68u);
+        if (n5 != 0)
+        {
+            const uint32_t n6 = at<int32_t>(n2);
+            const int32_t n7 = n6 & 0x3ffffu;
+            const uint32_t p4 = n7 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n2 - n7));
+            uint32_t n8{};
+            if (p4 != 0 && p4 != g::i32_001e0ed4)
+                n8 = at<int32_t>(p4 + 16) + (n6 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
+            else
+                n8 = 0;
+            const uint32_t p5 = slot::GetCharacterClass(at<int32_t>(p3 + 8), xd, nd, 0x1458adcu);
+            n3 = (int32_t)((n8 ^ at<int32_t>(p5 + 1872)) == 0);
+        }
+        else
+            n3 = 0;
+    }
+    return n3;
+}
+
+// SCRConditionGameFlagCheckByGameObj (0x1458b00)
+int32_t SCRConditionGameFlagCheckByGameObj(gptr<S9387> p1)
+{
+    const int32_t n1 = p1->i32_0000 & 0x3ffffu;
+    const uint32_t p2 = n1 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n1));
+    uint32_t p3{};
+    if (p2 == 0)
+        p3 = 0;
+    else
+        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
+    if (p3 == 0 || at<int32_t>(p3 + 8) == 0)
+        return 0;
+    const uint32_t n2 = at<int32_t>(p3 + 16);
+    const int32_t n3 = n2 & 0x3ffffu;
+    const uint32_t p4 = n3 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p3 + 16 - n3));
+    int32_t n4{};
+    if (p4 != 0 && p4 != g::i32_001e0ed4)
+        n4 = at<int32_t>(p4 + 16) + (n2 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
+    else
+        n4 = 0;
+    if (n4 != 0)
+    {
+        const uint32_t n5 = at<int32_t>(p3 + 16);
+        const int32_t n6 = n5 & 0x3ffffu;
+        const uint32_t p5 = n6 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p3 + 16 - n6));
+        int32_t n7{};
+        if (p5 != 0 && p5 != g::i32_001e0ed4)
+            n7 = at<int32_t>(p5 + 16) + (n5 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p5 + 8) + 12);
+        else
+            n7 = 0;
+        return gStatGobjDispGflagChk(n7);
+    }
+    return 0;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::SCRFuncResetPathSystem(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x144ffb8u); nb::SCRFuncResetPathSystem(e.i(4), e.i(29)); }
-void SCRFuncResetPathSystem_0x144ffb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncResetPathSystem(m, c, r); }
-void SCRFuncAttackCancelForTwoBoneRay_0x14502e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14502e0u); e.sl(2, nb::SCRFuncAttackCancelForTwoBoneRay(e.i(4), e.l(7), e.l(8), e.i(10), e.i(11), e.i(29))); }
-void a7ad::SCRFuncResetVolumeTime0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14506e8u); e.si(2, nb::SCRFuncResetVolumeTime0(e.i(4), e.i(29))); }
-void SCRFuncResetVolumeTime0_0x14506e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncResetVolumeTime0(m, c, r); }
-void lift_d1::SCRFuncConditionSendKey(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14507f0u); e.sl(2, nb::SCRFuncConditionSendKey(e.i(4), e.i(10), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void SCRFuncConditionSendKey_0x14507f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncConditionSendKey(m, c, r); }
-void a7ad::SCRFuncSendKeyToGameObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14508b0u); e.sl(2, nb::SCRFuncSendKeyToGameObj(e.i(9), e.i(29))); }
-void SCRFuncSendKeyToGameObj_0x14508b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncSendKeyToGameObj(m, c, r); }
-void lift_d1::SCRFuncSetDispFlagGameObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1450998u); e.si(2, nb::SCRFuncSetDispFlagGameObj(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void SCRFuncSetDispFlagGameObj_0x1450998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncSetDispFlagGameObj(m, c, r); }
-void a7ad::SCRFuncOutsideSendKeyToGameObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1450a08u); e.sl(2, nb::SCRFuncOutsideSendKeyToGameObj(e.i(9), e.i(29))); }
-void SCRFuncOutsideSendKeyToGameObj_0x1450a08(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncOutsideSendKeyToGameObj(m, c, r); }
-void SCRFuncResetKeyToGameObj_0x1450af0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1450af0u); e.si(2, nb::SCRFuncResetKeyToGameObj(e.i(9), e.i(29))); }
-void a7ad::SCRFuncSetGpCalcDist(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1450bd0u); nb::SCRFuncSetGpCalcDist(e.i(4), e.f(12), e.i(29)); }
-void SCRFuncSetGpCalcDist_0x1450bd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncSetGpCalcDist(m, c, r); }
-void SCRFuncStartStageLayoutLWS_0x1451058(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1451058u); e.si(2, nb::SCRFuncStartStageLayoutLWS(e.i(5), e.i(6), e.i(10), e.i(29))); }
 void lift_d1::SCRFuncStartGameObjectLWS(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1451110u); e.si(2, nb::SCRFuncStartGameObjectLWS(e.i(5), e.i(6), e.i(9), e.i(29))); }
 void SCRFuncStartGameObjectLWS_0x1451110(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncStartGameObjectLWS(m, c, r); }
 void lift_d1::SCRFuncStartGameObjectLWSCheckStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14511b0u); e.si(2, nb::SCRFuncStartGameObjectLWSCheckStatus(e.i(5), e.i(6), e.i(9), e.i(29))); }
@@ -2492,4 +2634,21 @@ void a7ad::SCRConditionVolumeTime0(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void SCRConditionVolumeTime0_0x14580a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionVolumeTime0(m, c, r); }
 void lift_d1::SCRConditionVolumeCheckForPlayerPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14580d8u); e.si(2, nb::SCRConditionVolumeCheckForPlayerPos(e.i(4), e.i(29))); }
 void SCRConditionVolumeCheckForPlayerPos_0x14580d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionVolumeCheckForPlayerPos(m, c, r); }
+void SCRConditionVolumeCheckForPointPos_0x1458138(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1458138u); e.si(2, nb::SCRConditionVolumeCheckForPointPos(e.i(4), e.i(5), e.i(29))); }
+void lift_d1::SCRFuncVolumeCheckByGameObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14581a8u); e.si(2, nb::SCRFuncVolumeCheckByGameObj(e.i(4), e.i(11), e.i(29))); }
+void SCRFuncVolumeCheckByGameObj_0x14581a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncVolumeCheckByGameObj(m, c, r); }
+void lift_d1::SCRConditionHorseMotionCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14583f0u); float r1; e.si(2, nb::SCRConditionHorseMotionCheck(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void SCRConditionHorseMotionCheck_0x14583f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionHorseMotionCheck(m, c, r); }
+void lift_d1::SCRConditionMotionCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1458490u); e.si(2, nb::SCRConditionMotionCheck(e.i(11), e.i(29))); }
+void SCRConditionMotionCheck_0x1458490(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionMotionCheck(m, c, r); }
+void lift_d1::SCRConditionGameObjMotionShiftCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14585a0u); e.si(2, nb::SCRConditionGameObjMotionShiftCheck(e.i(11), e.i(29))); }
+void SCRConditionGameObjMotionShiftCheck_0x14585a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionGameObjMotionShiftCheck(m, c, r); }
+void SCRConditionGameObjLastMotionShiftCheck_0x14586c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14586c0u); e.si(2, nb::SCRConditionGameObjLastMotionShiftCheck(e.i(11), e.i(29))); }
+void SCRConditionGameObjAddMotionCheck_0x14587e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14587e0u); e.si(2, nb::SCRConditionGameObjAddMotionCheck(e.i(4), e.i(11), e.i(29))); }
+void lift_d1::SCRConditionHorseControlModeCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1458950u); float r1; e.si(2, nb::SCRConditionHorseControlModeCheck(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void SCRConditionHorseControlModeCheck_0x1458950(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionHorseControlModeCheck(m, c, r); }
+void lift_d1::SCRConditionControlModeCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14589f0u); e.si(2, nb::SCRConditionControlModeCheck(e.i(11), e.i(29))); }
+void SCRConditionControlModeCheck_0x14589f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionControlModeCheck(m, c, r); }
+void lift_d1::SCRConditionGameFlagCheckByGameObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1458b00u); e.si(2, nb::SCRConditionGameFlagCheckByGameObj(e.i(11))); }
+void SCRConditionGameFlagCheckByGameObj_0x1458b00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionGameFlagCheckByGameObj(m, c, r); }
 #endif

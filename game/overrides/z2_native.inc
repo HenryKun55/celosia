@@ -2722,10 +2722,20 @@ inline void SetGameLightAvailable(S4556 a0, uint32_t a1)
     nb::SetGameLightAvailable(a0.a, (uint32_t)a1);
 }
 
-// ForceGameLightFlagEnvelope (0x10f7658): nb1: the native nb::ForceGameLightFlagEnvelope with the typed text's signature
+// ForceGameLightFlagEnvelope (0x10f7658): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S4557
 inline uint32_t ForceGameLightFlagEnvelope(S4557 a0)
 {
-    nb::ForceGameLightFlagEnvelope(a0.a); return (uint32_t)0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    v1 = a0.u32_002c();
+    a1 = 0x20000u;
+    v0 = 0xFFFE0000u;
+    v0 = v0 | 0xFFFFu;
+    v1 = v1 | a1;
+    v1 = v1 & v0;
+    a0.u32_002c(v1);
+    return v0;
 }
 
 // IsEnvelopeGameLightType (0x10f7678): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S4558
@@ -11778,6 +11788,154 @@ L_10f8fdc:;
     v1 = 0x20000u;
     v0 = v0 & v1;
     v0 = 0u < v0 ? 1u : 0u;
+    return v0;
+    __builtin_unreachable();
+}
+
+// globalLightCalcLightNum (0x10f8ff0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S4593
+inline uint32_t globalLightCalcLightNum(S4593 a0, uint64_t a1, uint64_t *xo)
+{
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a2 = 0;
+    v0 = 0x19u;
+    {
+        const bool c = (int64_t)a1 == (int64_t)(int32_t)v0;
+        a2 = 4u;
+        if (c)
+        {
+            v1 = a0.u32_0110();
+            a2 = 3u;
+            v0 = a0.u32_0120();
+            v1 = v1 | 4u;
+            v0 = v0 + 1u;
+            a0.u32_0110(v1);
+        }
+        else
+        {
+            v0 = 0x1Au;
+            {
+                const bool c = (int64_t)a1 == (int64_t)(int32_t)v0;
+                v0 = a2;
+                if (c)
+                {
+                    v1 = a0.u32_0120();
+                    v0 = 1u;
+                    if (v1 == v0)
+                    {
+                        v0 = a0.u32_0110();
+                        a2 = 1u;
+                        v0 = v0 | 0x10u;
+                        goto L_10f909c;
+                    }
+                    v0 = (int32_t)v1 < 2 ? 1u : 0u;
+                    if (v0 == 0)
+                    {
+                        v0 = 2u;
+                        {
+                            const bool c = v1 == v0;
+                            v0 = 4u;
+                            if (c)
+                            {
+                                goto L_10f9090;
+                            }
+                        }
+                        goto L_10f90a4;
+                    }
+                    if (v1 == 0)
+                    {
+                        v0 = a0.u32_0110();
+                        a2 = 0u;
+                        v0 = v0 | 8u;
+                        goto L_10f909c;
+                    }
+                    v0 = 4u;
+                    goto L_10f90a4;
+                }
+            }
+            if (xo)
+            {
+                xo[0] = z2f::sx64(a2);
+            }
+            return v0;
+L_10f9090:;
+            v0 = a0.u32_0110();
+            a2 = 2u;
+            v0 = v0 | 0x20u;
+L_10f909c:;
+            a0.u32_0110(v0);
+            v0 = 4u;
+L_10f90a4:;
+            {
+                const bool c = a2 == v0;
+                v1 = v1 + 1u;
+                if (c)
+                {
+                    goto L_10f90bc;
+                }
+            }
+            v0 = a0.u32_0124();
+            a0.u32_0120(v1);
+            v0 = v0 + 1u;
+        }
+    }
+    a0.u32_0124(v0);
+L_10f90bc:;
+    v0 = a2;
+    if (xo)
+    {
+        xo[0] = z2f::sx64(a2);
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
+// GetImpactWorstWorkLightClass (0x10f92b0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t GetImpactWorstWorkLightClass(uint32_t a0)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    bool fcc = false;
+    v1 = S4554{(uint32_t)a0}.u32_0530();
+    v0 = 1u;
+    v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
+    {
+        const bool c = v0 == 0;
+        a1 = S4554{(uint32_t)a0}.u32_0534();
+        if (c)
+        {
+            v0 = a1;
+            return v0;
+        }
+    }
+    a0 = a0 + 0x538u;
+    v0 = v1 - 1u;
+    v1 = arena::lda<uint32_t>(a0);
+    for (;;)
+    {
+        f1 = S9726{(uint32_t)a1}.f32_0038();
+        f0 = z2f::flt(arena::ldb<uint32_t>(v1, 56));
+        fcc = pf::lt(f0, f1);
+        {
+            const bool c = !fcc;
+            a0 = a0 + 4u;
+            if (!c)
+            {
+                a1 = v1;
+            }
+        }
+        v0 = v0 - 1u;
+        if (v0 != 0)
+        {
+            v1 = arena::lda<uint32_t>(a0);
+            continue;
+        }
+        break;
+    }
+    v0 = a1;
     return v0;
     __builtin_unreachable();
 }
@@ -32402,6 +32560,83 @@ inline RetVF UpdateGlobalLightAmbient(uint64_t a0, uint32_t a1, a4::vec4 & io_vf
     __builtin_unreachable();
 }
 
+// CalcColorParamDistantLight (0x10f90c8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF CalcColorParamDistantLight(uint64_t a0, float f0, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
+{
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t v0 = 0;
+    uint64_t s0 = 0;
+    bool fcc = false;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 16))));
+    {
+        const RetVF a2_r = iosCalcFColorToBrightness((uint32_t)a0, vf5, vf6);
+        v0 = (uint32_t)a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    f1 = S4594{(uint32_t)s0}.f32_0024();
+    f2 = 0.0f;
+    f1 = pf::mul(f0, f1);
+    fcc = pf::lt(f1, f2);
+    {
+        const bool c = !fcc;
+        S4594{(uint32_t)s0}.f32_0020(f0);
+        if (!c)
+        {
+            f1 = (-(float)(f1));
+        }
+    }
+    S4594{(uint32_t)s0}.f32_0028(f1);
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
+// CalcColorParamAmbientLight (0x10f9110): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF CalcColorParamAmbientLight(uint64_t a0, float f0, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
+{
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t v0 = 0;
+    uint64_t s0 = 0;
+    bool fcc = false;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 256))));
+    {
+        const RetVF a2_r = iosCalcFColorToBrightness((uint32_t)a0, vf5, vf6);
+        v0 = (uint32_t)a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    f1 = S4595{(uint32_t)s0}.f32_012c();
+    f2 = ((float)(f0));
+    f0 = 0.0f;
+    fcc = pf::lt(f1, f0);
+    {
+        const bool c = !fcc;
+        S4595{(uint32_t)s0}.f32_0140(f2);
+        if (!c)
+        {
+            f0 = (-(float)(f1));
+            f0 = pf::mul(f0, f2);
+        }
+        else
+        {
+            f0 = pf::mul(f1, f2);
+        }
+    }
+    S4595{(uint32_t)s0}.f32_0130(f0);
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
 // mouseGetStatus (0x114aa50): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF mouseGetStatus(uint64_t a0, uint64_t sp, float f20, float f21, uint64_t *xo)
 {
@@ -40507,10 +40742,37 @@ inline RetVF GlobalLightCalcOutSideParam(uint64_t a0, uint32_t sp, a4::vec4 & io
     __builtin_unreachable();
 }
 
-// GetNextWorkLightClass (0x10f9270): nb1: the native nb::GetNextWorkLightClass with the typed text's signature
+// GetNextWorkLightClass (0x10f9270): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint64_t GetNextWorkLightClass(uint64_t a0)
 {
-    const uint32_t r0 = nb::GetNextWorkLightClass((uint32_t)a0); return z2f::sx64(r0);
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4596{(uint32_t)a1}.u32_0530())));
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 6))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v0) < (int64_t)(int32_t)3) ? 1 : 0));
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a1, v1))));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)a1))));
+        if (c)
+        {
+            (v0 = (uint64_t)((uint64_t)Z2_SX64(a2) + (uint64_t)0ULL));
+            return v0;
+        }
+    }
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, 1104))));
+    arena::stb<uint32_t>((uint32_t)a0, 1332, (uint32_t)a2);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4596{(uint32_t)a1}.u32_0530())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 1))));
+    S4596{(uint32_t)a1}.u32_0530((uint32_t)v0);
+    (v0 = (uint64_t)((uint64_t)Z2_SX64(a2) + (uint64_t)0ULL));
+    return v0;
+    __builtin_unreachable();
 }
 
 // GetDirColorFromWorkLight (0x10f9300): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
