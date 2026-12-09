@@ -1876,7 +1876,10 @@ class Render:
         by = collections.OrderedDict()
         for n in names:
             by.setdefault(r.F.types[n], []).append(n)
-        return ['%s%s %s;' % (ind, t, ', '.join(ns)) for t, ns in by.items()]
+        # round NB5: value-initialized. A variable the MIPS leaves unset on some path (a register only handed on, which the callee
+        # ignores) was read uninitialized there: undefined behaviour, and clang (parameters are noundef) turned such paths into a trap
+        # (the Mac runner: brk in gamecore_sub_013A2410 after SpriteMenuGetLayerNoByHash, the memory card menu). GCC passed garbage.
+        return ['%s%s %s;' % (ind, t, ', '.join(n + '{}' for n in ns)) for t, ns in by.items()]
 
     def body(r, body, path, ind):
         out = []
@@ -2120,10 +2123,12 @@ class Decomp:
             import co1_reach as CR
             hosts |= {CR.entry(s) for s in CR.cross(main_repo() + '/build/agent-scratch/x1/runner')}
         if D.co:  # round NB3: a BLOCK function too; the areas of rounds still open (D.open) stay theirs
-            # BLOCK functions in these address ranges are left out. Default: GAMECORE from 0x1150000 on (its scripts and managers): converted
-            # there, the boot's memory card script never opened the card (black screen; Mac bisect: bootmccheckscript and at least one more in
-            # 0x137b810-0x1387db8; the cause is not found: docs/decomp_nb3.md). NB3_SKIP=lo-hi,... (hex; empty: none) overrides it.
-            skip = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB3_SKIP', '1150000-ffffffff').split(',') if x]
+            # BLOCK functions in these address ranges are left out (NB3_SKIP=lo-hi,... hex). Default since round NB5: none. Round NB3 left out
+            # GAMECORE from 0x1150000 on: converted there, the boot stopped on a black screen. The cause (docs/decomp_nb5.md): the boot menu
+            # scripts (bootChooseLangScript, bootmccheckscript) read their menu class through a word the game's linker writes (the placeholder
+            # 0x1b7b60 in the recompiler's ELF), which docs/nb1_linked.txt had not listed; tools/nb_abi.py placeholder_sites() reads all of them
+            # at run time now.
+            skip = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB3_SKIP', '').split(',') if x]
             # round NB4 (a bisect's knob): NB4_SKIP=lo-hi,... (hex) leaves every function of those ranges out, BLOCK or not; NB4_KEEP=lo-hi,...
             # converts only the functions of those ranges (empty: all)
             skipall = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB4_SKIP', '').split(',') if x]

@@ -6,6 +6,7 @@ allocates; the recompiled code reads such an immediate from RAM each time. Two k
 dumps agree:
   - the resolved address is inside a segment of the ELF (modules the recompiled code needs at their fixed place): a constant;
   - anything else (the loader's heap): different from boot to boot. The natives read the word at run time (nb::linked<hi, lo>()).
+  - round NB5: every site that still holds the placeholder and no dump proved a constant (tools/nb_abi.py placeholder_sites).
 
   nb_linked.py <ram dump>...     the dumps of at least two boots (the recorder's nb1ram*.bin); writes docs/nb1_linked.txt
 """
@@ -54,6 +55,11 @@ def main():
         if h in cs or any(a in cs or not ok for a, ok in l):
             for a in [h] + [a for a, ok in l]:
                 (good if all(ok for a, ok in l) else bad).add(a)
+    # round NB5: a site that still holds the placeholder is read at run time even when no dump saw it linked (its module was not loaded
+    # then, or had been unloaded: the game's linker writes the placeholder back), unless a dump proved it a constant (tools/nb_abi.py
+    # applies the same rule when it reads this list)
+    from nb_abi import placeholder_sites
+    bad |= placeholder_sites(elf, dyn) - good
     out = []
     for a in sorted((good | bad | cs) & ds):
         if a in bad or a not in good:
