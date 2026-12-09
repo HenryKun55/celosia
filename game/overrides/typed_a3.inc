@@ -293,6 +293,18 @@ inline uint32_t IsEnvelopeDistantLightType(uint8_t *, [[maybe_unused]] PS2Runtim
     return z2::IsEnvelopeDistantLightType(a0, a1);
 }
 
+// globalLightCalcLightNum (0x10f8ff0): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2) // z3: the body is z2::globalLightCalcLightNum (tools/z3b_rewrite.py)
+inline uint32_t globalLightCalcLightNum(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint64_t *xo = nullptr)
+{
+    return z2::globalLightCalcLightNum(z2::S4593{a0}, a1, xo);
+}
+
+// GetImpactWorstWorkLightClass (0x10f92b0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::GetImpactWorstWorkLightClass (tools/z3b_rewrite.py)
+inline uint32_t GetImpactWorstWorkLightClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::GetImpactWorstWorkLightClass(a0);
+}
+
 // ConstructorCollisionObjectJudgeCallbackData (0x1128898): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::ConstructorCollisionObjectJudgeCallbackData (tools/z3b_rewrite.py)
 inline uint32_t ConstructorCollisionObjectJudgeCallbackData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {

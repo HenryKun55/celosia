@@ -6,3 +6,7 @@
 #                          had the PS2 FPU add. docs/decomp_nb4.md section 2. Round NB5: converted again in a test build (v2), the mask was
 #                          drawn shaded as without it in 2 of 2 runs (host load 31-35); not enough against NB4's 3 of 3, still left out
 #                          (docs/decomp_nb5.md section 3).
+#                          Round MK1 (docs/mk1_mask.md): every build of NB4 and NB5 also had the scratchpad bug that turned the mask grey
+#                          (GetImpactWorstWorkLightClass and nine more light-manager natives reading main RAM for the scratchpad). With the
+#                          tool fixed, build f2 (5551b492's tools + this function converted) drew the mask white, as m5a, in 3 of 3 runs. Kept
+#                          out here because f2 was only checked on the mask scene; the next round may drop this line after a full validation.

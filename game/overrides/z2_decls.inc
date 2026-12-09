@@ -983,6 +983,8 @@
     uint32_t RequestCharacterClassMotionChangeWithParam(S3946 a0, uint32_t a1, uint32_t a2, float f12, uint64_t *xo = nullptr);
     float UpdateFogCol(S4326 a0, S4327 a1, uint64_t *xo = nullptr);
     uint32_t IsEnvelopeDistantLightType(uint64_t a0, uint32_t a1);
+    uint32_t globalLightCalcLightNum(S4593 a0, uint64_t a1, uint64_t *xo = nullptr);
+    uint32_t GetImpactWorstWorkLightClass(uint32_t a0);
     uint32_t ConstructorCollisionObjectJudgeCallbackData(uint32_t a0);
     float get_hit_region_ofst_camera_region(uint64_t a0, uint64_t *xo = nullptr);
     uint32_t GetDamagerClassDamageSheetType(S6367 a0, uint64_t *xo = nullptr);
@@ -1137,6 +1139,8 @@
     uint32_t LoopExecAfterLightColMan(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
     uint64_t manager_sub_010F7900(uint64_t a0, uint64_t a1, uint32_t a2, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo = nullptr);
     RetVF UpdateGlobalLightAmbient(uint64_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2);
+    RetVF CalcColorParamDistantLight(uint64_t a0, float f0, a4::vec4 & io_vf5, a4::vec4 & io_vf6);
+    RetVF CalcColorParamAmbientLight(uint64_t a0, float f0, a4::vec4 & io_vf5, a4::vec4 & io_vf6);
     RetVF mouseGetStatus(uint64_t a0, uint64_t sp, float f20, float f21, uint64_t *xo = nullptr);
     RetVF manager_sub_011601C8(uint32_t v0, uint64_t a0, uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t *xo = nullptr);
     RetVF constructor_camera_context(uint32_t v0, uint64_t a0);

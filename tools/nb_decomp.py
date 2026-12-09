@@ -2,7 +2,7 @@
 """nb_decomp.py: round NB1's decompiler (docs/decomp_nb1.md): NOBLOCK functions from the MIPS to C++ natives.
 
 For every function it takes (NOBLOCK in docs/n5_blocking.txt, no VU0, its area not another round's: docs/nb1_excluded.txt, every callee a
-native or a library call) it writes a C++ function with
+native or a library call, no scratchpad address reaching it: nb_abi.scratch_reach, round MK1) it writes a C++ function with
 
   - real parameters and one or two results: the registers the whole program passes (tools/nb_abi.py), as int / unsigned / float / a typed
     pointer; no register file, no context;
@@ -301,6 +301,10 @@ class Func:
             w = f.words[p]
             if w >> 26 == 0x0F and (w & 0xFFFF in (0x7000, 0x1000, 0x1001, 0x1200, 0x1100, 0x1F80, 0xB000, 0xB200)) and s.hwuse(p):
                 raise Refuse('hardware address')
+        # round MK1 (docs/mk1_mask.md): an address that may be in the scratchpad at run time reaches this function (nb_abi.scratch_reach:
+        # an argument, a result, a static word or a stack slot carries it); nb::at would mask it into main RAM's first 16 KB
+        if f.addr in getattr(s.D.P, 'scratch', {}):
+            raise Refuse('scratchpad address')
         for b in f.order:
             for v in B.items[b]:
                 if v.op in ('store', 'call', 'break', 'halfst', 'vfset'):
