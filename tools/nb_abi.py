@@ -76,6 +76,8 @@ def locname(x):
     return {FCC: 'fcc', FACC: 'facc', HI: 'hi', LO: 'lo', HI1: 'hi1', LO1: 'lo1', SA: 'sa', VACC: 'vacc', VQ: 'vq', VST: 'vst', VII: 'vi_i', VR: 'vr'}.get(x, '?')
 
 
+CSMAY = os.environ.get('NB6_CSMAY', '0') == '1'  # round NB6: the sub-thread switch's interface before MUST / MAY (off: section 0 of docs/decomp_nb6.md)
+
 # registers saved and put back as a whole, in two functions: the sub-thread switch, the VU0 register file's push / pop
 CONTEXT_SWITCH = (0x1C9A40, 0x1B8668, 0x1B8770)
 
@@ -834,11 +836,13 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
     # the sub-thread switch (isysWakeupSubThread) saves and restores every register: to its callers, an ordinary call. Round NB6: set before
     # MUST / MAY are computed (it was set after them, so the switch's own MIPS, which loads every register from the other sub-thread's save
     # area, had already put s0-s8 / f20-f31 / ra in the MAY of every function that calls it: scrRun and its 192 callers were refused, a
-    # caller reading s2 after the call)
-    for a in CONTEXT_SWITCH:
-        fns[a].bad = 'context switch'
-        fns[a].IN, fns[a].MAY, fns[a].MUST = ARGS, SCRATCH if a == 0x1C9A40 else bit(*range(1, 32), *range(H, H + 32)) & SCRATCH, SCRATCH if a == 0x1C9A40 else 0
-    good = [f for f in good if not f.bad]
+    # caller reading s2 after the call). NOT SHIPPED (docs/decomp_nb6.md section 0): with it the script VM's callers convert, and the opening
+    # and the title flyover lose their cinematic flow (bisect w1 / w2 / w3); off unless NB6_CSMAY=1 (the cache key includes the knob)
+    if CSMAY:
+        for a in CONTEXT_SWITCH:
+            fns[a].bad = 'context switch'
+            fns[a].IN, fns[a].MAY, fns[a].MUST = ARGS, SCRATCH if a == 0x1C9A40 else bit(*range(1, 32), *range(H, H + 32)) & SCRATCH, SCRATCH if a == 0x1C9A40 else 0
+        good = [f for f in good if not f.bad]
     savedmask = {f.addr: bit(*f.saves.values()) if f.saves else 0 for f in good}
     # MUST / MAY (forward), then IN / OUT (backward), to a fixed point
     users = {}
@@ -893,6 +897,11 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
         work = nxt
     for f in fns.values():
         f.WIN = 0  # weak inputs: an unknown callee's possible arguments (they do not outlive an earlier call)
+    if not CSMAY:  # (the order before NB6: the switch's interface given after MUST / MAY)
+        for a in CONTEXT_SWITCH:
+            fns[a].bad = 'context switch'
+            fns[a].IN, fns[a].MAY, fns[a].MUST = ARGS, SCRATCH if a == 0x1C9A40 else bit(*range(1, 32), *range(H, H + 32)) & SCRATCH, SCRATCH if a == 0x1C9A40 else 0
+        good = [f for f in good if not f.bad]
     for f in good:
         f.IN = 0
     good = [f for f in good if not f.bad]
@@ -1165,7 +1174,7 @@ def scratch_reach(P):
 def load(cache=None):
     """the analysed program, cached (the cache is keyed by this file's text)"""
     import hashlib
-    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read()).hexdigest()
+    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode()).hexdigest()
     if cache and os.path.exists(cache):
         k, P = pickle.load(open(cache, 'rb'))
         if k == key:

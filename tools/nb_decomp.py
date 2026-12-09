@@ -2152,9 +2152,12 @@ class Decomp:
             # converts only the functions of those ranges (empty: all)
             skipall = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB4_SKIP', '').split(',') if x]
             keep = [tuple(int(y, 16) for y in x.split('-')) for x in os.environ.get('NB4_KEEP', '').split(',') if x]
+            # round NB6 (a bisect's knob): NB6_SKIPLIST=<file> of hex addresses (one per line, '#' comments): those functions are left out
+            sl = os.environ.get('NB6_SKIPLIST', '')
+            skipset = {int(l.split()[0], 16) for l in open(sl) if l.strip() and l[0] != '#'} if sl else set()
             return {a for a, f in D.P.fns.items() if a in D.blocking and a not in hosts and a not in D.P.hosts and D.excluded.get(a) not in D.open and (not f.vu or D.vuok(f))
                     and not (D.blocking.get(a) == 'BLOCK' and any(lo <= a < hi for lo, hi in skip))
-                    and not any(lo <= a < hi for lo, hi in skipall) and (not keep or any(lo <= a < hi for lo, hi in keep))}
+                    and not any(lo <= a < hi for lo, hi in skipall) and (not keep or any(lo <= a < hi for lo, hi in keep)) and a not in skipset}
         return {a for a, f in D.P.fns.items() if D.blocking.get(a) == 'NOBLOCK' and a not in hosts and a not in D.P.hosts and a not in D.excluded and not f.vu}
 
     def vuok(D, f):
