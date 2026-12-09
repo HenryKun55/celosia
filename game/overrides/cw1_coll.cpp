@@ -1297,4 +1297,242 @@ for (int k = 0; k < 3; ++k)
         }
         return best;
     }
+
+    // ---- Round CT1: the segment test (ClipCollisionDirectCallBack) ----------------------------------------------------------------
+    // The game's order: the group's objects, per object its bound against the segment's cylinder, per part its sphere, the
+    // tree's leaves (or every surface of a part without one), then the skinned triangles; each surface's crossing shortens the
+    // segment, so the last hit kept is the nearest. The bounds here are tests with a margin (a sphere the game would call near
+    // is never called far); the crossing itself is ClipCollisionDB's (cross1, as the walkers' clips).
+    namespace
+    {
+        struct SegRun
+        {
+            const Segment &s;
+            SegmentHit &hit;
+            V3 a, b;
+            bool any;
+            uint32_t object, cls;
+        };
+        // The game's cylinder test: the sphere (c, r) against the segment's cylinder (x^2 + y^2 < r^2 in the segment's
+        // frame, -r < z < length + r), r grown by 0.1% + 1 mm.
+        inline bool nearSegment(V3 a, V3 b, V3 c, float r)
+        {
+            const float rr = r * 1.001f + 1e-3f;
+            const V3 d = b - a, w = c - a;
+            const float len2 = dot(d, d), w2 = dot(w, w);
+            if (!(len2 > 0.0f))
+                return w2 < rr * rr;
+            const float len = std::sqrt(len2), t = dot(w, d) / len;
+            return -rr < t && t < len + rr && w2 - t * t < rr * rr;
+        }
+        // A surface the segment may cross: crossed (cross1), then the judges; a hit shortens the segment.
+        void segTry(SegRun &r, uint32_t part, uint32_t name, bool skinned)
+        {
+            ++g_stats.segTested;
+            const Triangle *t = triangleOf(r.object, name);
+            if (!nearSegment(r.a, r.b, t->c, std::sqrt(t->r2)))
+                return;
+            Touch h;
+            if (!cross1(*t, r.a, r.b, h))
+                return;
+            if (r.s.sphere && !r.s.ask(r.s.host, 2, r.object, r.cls, part, skinned ? 0x40000000u | name : name, t->c, std::sqrt(t->r2)))
+                return;
+            if (r.s.id && !r.s.ask(r.s.host, 3, r.object, r.cls, part, name, t->c, 0.0f))
+                return;
+            r.hit.t = t;
+            r.hit.touch = h;
+            r.b = h.point;
+            r.any = true;
+            ++g_stats.segHits;
+        }
+        struct SegTree
+        {
+            const coll::Tree &tree;
+            Format format;
+            Mesh &mesh;
+            const coll::Part &p0;
+            const Matrix &toTree; // world -> the tree's space (the part's inverse)
+            V3 scale;             // the class's scale (the tree's space over the model's)
+            float split;          // the splits' scale
+            float sphereScale;    // the surfaces' spheres in the model
+            bool uniform;
+        };
+        void segLeaf(SegRun &r, const SegTree &w, uint32_t index)
+        {
+            ++g_stats.segLeaves;
+            int blocks;
+            const Block *b = leafBlocks(w.mesh, w.tree, w.format, w.p0, index, blocks);
+            const V3 ta = w.toTree.point(r.a), tb = w.toTree.point(r.b);
+            const V3 la{ta.x / w.scale.x, ta.y / w.scale.y, ta.z / w.scale.z}, lb{tb.x / w.scale.x, tb.y / w.scale.y, tb.z / w.scale.z};
+            const V3 d = lb - la;
+            const float len2 = dot(d, d), len = std::sqrt(len2), inv = len > 0.0f ? 1.0f / len : 0.0f;
+            const V3 dir = d * inv;
+            const float margin = 1e-3f + len * 1e-4f;
+            for (; blocks > 0; --blocks, ++b)
+                for (int k = 0; k < 4; ++k)
+                {
+                    if (b->id[k] == ~0u)
+                        continue;
+                    // the surface's sphere against the piece (model space), then the plane: front to back with a margin
+                    const V3 c{b->cx[k], b->cy[k], b->cz[k]}, wc = c - la;
+                    const float reach = b->r[k] * w.sphereScale * 1.001f + margin, t = dot(wc, dir);
+                    if (!(-reach < t && t < len + reach && dot(wc, wc) - t * t < reach * reach))
+                        continue;
+                    if (w.uniform)
+                    {
+                        const V3 n{b->nx[k], b->ny[k], b->nz[k]};
+                        if (dot(n, la) + b->d[k] < -margin || dot(n, lb) + b->d[k] > margin)
+                            continue;
+                    }
+                    segTry(r, 0u, b->id[k] | 0x80000000u, false); // (the trees' surfaces are named as part 0's)
+                }
+        }
+        // Front to back: at each split the side the segment's start is in first; the segment shortens as it goes.
+        void segWalk(SegRun &r, const SegTree &w)
+        {
+            uint32_t stack[64];
+            int depth = 0;
+            stack[depth++] = w.tree.root;
+            while (depth > 0)
+            {
+                const uint32_t node = stack[--depth];
+                if (node & 0x80000000u)
+                {
+                    segLeaf(r, w, node & 0x7FFFFFFFu);
+                    continue;
+                }
+                uint32_t axis, low, high;
+                float split;
+                if (w.format == Format::wide)
+                {
+                    const coll::u32 *v = in<const coll::u32>(w.tree.nodes + node * 16u);
+                    axis = v[0] & 3u;
+                    split = real(w.tree.nodes + node * 16u + 4u) * w.split;
+                    low = v[2];
+                    high = v[3];
+                }
+                else
+                {
+                    const coll::Node &v = in<const coll::Node>(w.tree.nodes)[node];
+                    axis = coll::nodeAxis(v.word);
+                    split = v.split * w.split;
+                    low = coll::nodeLow(v.word) | (coll::nodeLowLeaf(v.word) ? 0x80000000u : 0u);
+                    high = coll::nodeHigh(v.word) | (coll::nodeHighLeaf(v.word) ? 0x80000000u : 0u);
+                }
+                if (axis > 2u || depth > 61)
+                    return; // (no tree has either: the deepest is 15)
+                const V3 ta = w.toTree.point(r.a), tb = w.toTree.point(r.b);
+                const float pa = axis == 0u ? ta.x : axis == 1u ? ta.y : ta.z, pb = axis == 0u ? tb.x : axis == 1u ? tb.y : tb.z;
+                const float m = 1e-3f + std::fabs(split) * 1e-5f;
+                const bool toLow = std::fmin(pa, pb) <= split + m, toHigh = std::fmax(pa, pb) >= split - m;
+                const bool lowFirst = pa <= split;
+                // pushed far side first: the near side is walked first
+                if (lowFirst)
+                {
+                    if (toHigh)
+                        stack[depth++] = high;
+                    if (toLow)
+                        stack[depth++] = low;
+                }
+                else
+                {
+                    if (toLow)
+                        stack[depth++] = low;
+                    if (toHigh)
+                        stack[depth++] = high;
+                }
+            }
+        }
+        void segSkinned(SegRun &r, const coll::DB &db, const coll::Part &p, uint32_t part, float scale)
+        {
+            const uint32_t toPart = word(r.cls + coll::layout::kPartInverse) + part * 0x40u;
+            const V3 pa = matrixAt(toPart).point(r.a), pb = matrixAt(toPart).point(r.b);
+            const coll::Vec4 *sph = in<const coll::Vec4>(p.skinSpheres);
+            const coll::ModifiedManager &made = *in<const coll::ModifiedManager>(word(r.cls + coll::layout::kWork) + coll::work::kSkinBoundaries);
+            for (int32_t k = 0; k < p.skinCount; ++k)
+            {
+                const uint32_t name = (part << 24) | static_cast<uint32_t>(k);
+                // the triangle's sphere over its poses (the part's space) with one unit and 10% to spare, unless the
+                // triangle as it stands is known already (made this frame by a query, or flagged in the game's cache)
+                const V3 c = V3{sph[k].x, sph[k].y, sph[k].z} * scale;
+                if (!nearSegment(pa, pb, c, sph[k].w * scale * 1.1f + 1.0f) && *in<const uint8_t>(made.flags + word(p.skinIndex + static_cast<uint32_t>(k) * 4u)) == 0u &&
+                    !known(r.object, name))
+                    continue;
+                segTry(r, part, name, true);
+            }
+        }
+        void segObject(SegRun &r, uint32_t object)
+        {
+            ++g_stats.segObjects;
+            if (r.s.object && !r.s.ask(r.s.host, 0, object, 0u, 0u, 0u, {}, 0.0f))
+                return;
+            const uint32_t cls = r.s.classOf != nullptr ? r.s.classOf(r.s.host, object) : classOf(object);
+            if (cls == 0u || *in<const int8_t>(cls + coll::layout::kEnableA) == 0 || *in<const int8_t>(cls + coll::layout::kEnableB) == 0)
+                return;
+            r.object = object;
+            r.cls = cls;
+            const coll::DB &db = *modelOf(cls);
+            const float scale = real(cls + coll::layout::kScale);
+            if (db.radius != 0.0f && !nearSegment(r.a, r.b, vec(word(cls + coll::layout::kPosition)), db.radius * scale))
+                return;
+            const uint32_t bones = word(cls + coll::layout::kPartWorld);
+            for (int32_t part = 0; part < db.partCount; ++part)
+            {
+                const coll::Part &p = in<const coll::Part>(db.parts)[part];
+                if (p.vertices == 0u)
+                    continue;
+                ++g_stats.segParts;
+                const uint32_t at = static_cast<uint32_t>(part) * 0x40u;
+                if (p.surfaceCount != 0)
+                {
+                    const V3 c = matrixAt(bones + at).point({p.sphereCentre.x, p.sphereCentre.y, p.sphereCentre.z});
+                    const float rad = p.sphereRadius * scale;
+                    if (nearSegment(r.a, r.b, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 0u, c, rad)))
+                    {
+                        if (db.tree != 0u)
+                        {
+                            const float sx = scale, sy = real(cls + 0x94u), sz = real(cls + 0x98u);
+                            const float least = std::fmin(std::fabs(sx), std::fmin(std::fabs(sy), std::fabs(sz)));
+                            if (least > 0.0f)
+                            {
+                                const coll::Tree &tree = *in<const coll::Tree>(db.tree);
+                                const coll::Part &p0 = in<const coll::Part>(db.parts)[0];
+                                const SegTree w{tree, tree.oldNodes != 0u ? Format::wide : db.kind < 3 ? Format::half : Format::byte, meshOf(db.tree, p0), p0,
+                                                matrixAt(word(cls + coll::layout::kPartInverse) + at), {sx, sy, sz}, sx, std::fabs(real(cls + 0x9Cu)) / least,
+                                                sx == sy && sy == sz};
+                                segWalk(r, w);
+                            }
+                        }
+                        else
+                            for (int32_t k = 0; k < p.surfaceCount; ++k)
+                                segTry(r, static_cast<uint32_t>(part), static_cast<uint32_t>(k) | (static_cast<uint32_t>(part) << 24) | 0x80000000u, false);
+                    }
+                }
+                if (p.skinCount != 0)
+                {
+                    const V3 c = matrixAt(bones + at).point({p.skinCentre.x, p.skinCentre.y, p.skinCentre.z});
+                    const float rad = p.skinRadius * scale;
+                    if (nearSegment(r.a, r.b, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 1u, c, rad)))
+                        segSkinned(r, db, p, static_cast<uint32_t>(part), scale);
+                }
+            }
+        }
+    }
+
+    bool segment(const Segment &s, SegmentHit &hit)
+    {
+        begin();
+        g_active = nullptr;
+        ++g_stats.segments;
+        SegRun r{s, hit, s.a, s.b, false, 0u, 0u};
+        const coll::GroupLink *links = in<const coll::GroupLink>(coll::kGroupLinks);
+        uint32_t steps = 0;
+        for (uint32_t i = *in<const coll::u16>(s.group); i != 0u && steps < 0x10000u; i = links[i].next, ++steps)
+        {
+            if (links[i].deleting != 0u || (*in<const coll::u16>(links[i].object + coll::object::kFlags) & 1u) != 0u)
+                continue;
+            segObject(r, links[i].object);
+        }
+        return r.any;
+    }
 }

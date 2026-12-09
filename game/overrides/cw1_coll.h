@@ -140,6 +140,30 @@ namespace cw1
     void flushed(uint32_t work);
     void flushedAll();
 
+    // ---- Round CT1: the segment test (ClipCollisionDirectCallBack, 0x112d590: the camera's line of sight, the scripts'
+    // and the AI's segments) on this world. The isys group's objects, each one's bound, its parts' spheres, the tree's
+    // leaves the segment reaches (front to back, the segment shortened at each hit), the rigid triangles in world space
+    // and the skinned ones as the walkers' queries make them; the nearest front-facing crossing wins. The judges the
+    // caller passes (the game's filter functions) are asked through `ask`.
+    struct Segment
+    {
+        V3 a, b;
+        uint32_t group;
+        bool object, part, sphere, id; // which judges the call has
+        void *host = nullptr;
+        // kind 0: the object (word 0); 1: a part's sphere (centre / radius in world space; skinned: word 1);
+        // 2: a surface's sphere (rigid: word = the surface's name; skinned: word 0x40000000 | name); 3: a surface's name
+        bool (*ask)(void *host, int kind, uint32_t object, uint32_t cls, uint32_t part, uint32_t word, V3 centre, float radius) = nullptr;
+        uint32_t (*classOf)(void *host, uint32_t object) = nullptr; // the object's layout class (GetLayoutClass), 0: none
+    };
+    struct SegmentHit
+    {
+        const Triangle *t = nullptr;
+        Touch touch{};
+    };
+    // True when something was hit: the nearest hit (the triangle, its point, u / v).
+    bool segment(const Segment &s, SegmentHit &hit);
+
     // cw1_entries.cpp: the game's entries
     void install(PS2Runtime &runtime);
     void eachEntry(void (*give)(void *to, uint32_t address, void (*code)(uint8_t *, R5900Context *, PS2Runtime *)), void *to);
@@ -156,6 +180,7 @@ namespace cw1
     {
         uint64_t fills, objects, near, leaves, blocks, tested, entered, trianglesMade, skinnedMade, contactsMade, clips, slides, evicted, spilled;
         uint64_t us[4], calls[4]; // fill, clip, keep pass, slide
+        uint64_t segments, segObjects, segParts, segLeaves, segTested, segHits; // round CT1
     };
     extern Stats g_stats;
 }

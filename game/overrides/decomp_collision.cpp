@@ -59,6 +59,8 @@
 
 #include "a9sweep.h"
 #include "cw1_coll.h" // round CW1: told of every flush
+#include "coll_types.h" // round CT1: the hit record
+#include "sotc_prof.h" // round CT1: the segment query's parts as brackets (SOTC_SUBSYS_PROF)
 #include "s6_coll.h" // round S6: the water probes over a host index
 
 namespace decomp_collision
@@ -3383,6 +3385,7 @@ namespace decomp_collision
         const uint32_t objFilter = Array ? GPR_U32(ctx, 9) : GPR_U32(ctx, 8), partFilter = Array ? GPR_U32(ctx, 10) : GPR_U32(ctx, 9),
                        surfFilter = Array ? GPR_U32(ctx, 11) : GPR_U32(ctx, 10), idFilt = Array ? g.u32(spIn) : GPR_U32(ctx, 11);
         const uint32_t user = Array ? g.u32(spIn + 8u) : g.u32(spIn);
+        SOTC_PROF_NAMED(segAll, "segment:query");
         call(g, 0x01133548u, Array ? 0x0112E1ECu : 0x0112D5FCu, sp, {sp + 0x40u, sp, start, end}); // GetArbitraryDirectionInverseMatrix
         const float length = ctx->f[0];
         auto finish = [&](uint64_t v0)
@@ -3403,8 +3406,10 @@ namespace decomp_collision
             bool tested = true;
             ++g_obj125.objects;
             ++coll115::g_st.objects;
+            SOTC_PROF_NAMED(segObject, "segment:object");
             if (objFilter != 0u)
             {
+                SOTC_PROF_NAMED(segObjFilter, "segment:objectFilter");
                 uint64_t pass;
                 if (objectFilter(g, objFilter, object, user, pass))
                     tested = pass != 0u;
@@ -3498,6 +3503,7 @@ namespace decomp_collision
                                 }
                                 if (go && tree != 0u)
                                 {
+                                    SOTC_PROF_NAMED(segWalk, "segment:treeWalk");
                                     ++g_obj125.walks;
                                     g.put32(sp + 0xD0u, object);
                                     g.put32(sp + 0xD4u, cls);
@@ -3550,6 +3556,7 @@ namespace decomp_collision
                                 }
                                 else if (go)
                                 {
+                                    SOTC_PROF_NAMED(segOneByOne, "segment:oneByOne");
                                     // one surface at a time: the original's code on the spilled words
                                     spill();
                                     uint64_t hit = 0u;
@@ -3591,6 +3598,7 @@ namespace decomp_collision
                             }
                             if (nSkin != 0u)
                             {
+                                SOTC_PROF_NAMED(segSkin, "segment:skinned");
                                 // the skinned surfaces: the original's code (its frame words written here)
                                 const float zero = 0.0f, one = 1.0f;
                                 const float r = FPU_MUL_S(g.f32(s7 + 0x5Cu), scale);
@@ -3750,6 +3758,45 @@ namespace decomp_collision
     }
 
     void directCallBackBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    // Round CT1 (debug, SOTC_CT1_SEGLOG=1): the segment test's callers and filters, every 600 frames.
+    namespace ct1census
+    {
+        struct Row
+        {
+            uint32_t ra, f[4], userZero;
+            uint64_t n;
+        };
+        inline std::vector<Row> g_rows;
+        inline uint64_t g_from = 0;
+        inline void note(R5900Context *ctx, const uint8_t *rdram)
+        {
+            static const bool on = ps2_diag::env("SOTC_CT1_SEGLOG") != nullptr;
+            if (!on)
+                return;
+            uint32_t user;
+            std::memcpy(&user, rdram + (GPR_U32(ctx, 29) & PS2_RAM_MASK), 4);
+            const Row k{GPR_U32(ctx, 31), {GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 10), GPR_U32(ctx, 11)}, user == 0u ? 1u : 0u, 0u};
+            bool found = false;
+            for (Row &r : g_rows)
+                if (r.ra == k.ra && std::memcmp(r.f, k.f, sizeof k.f) == 0 && r.userZero == k.userZero)
+                {
+                    ++r.n;
+                    found = true;
+                    break;
+                }
+            if (!found && g_rows.size() < 64u)
+                g_rows.push_back({k.ra, {k.f[0], k.f[1], k.f[2], k.f[3]}, k.userZero, 1u});
+            const uint64_t frame = sotc_decomp::g_gameFrame;
+            if (frame >= g_from + 600u)
+            {
+                for (const Row &r : g_rows)
+                    std::fprintf(stderr, "[ct1seg] frames %llu-%llu: ra %08x filters %08x %08x %08x %08x user%s: %llu calls\n", (unsigned long long)g_from,
+                                 (unsigned long long)frame, r.ra, r.f[0], r.f[1], r.f[2], r.f[3], r.userZero ? " 0" : "", (unsigned long long)r.n);
+                g_rows.clear();
+                g_from = frame;
+            }
+        }
+    }
     void directCallBack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         coll115::tick();
@@ -5897,12 +5944,207 @@ namespace decomp_collision
         ++c_d1Direct.n;
         obj125RunD1<false>(rdram, ctx, runtime);
     }
+    // ---- Round CT1 (docs/ct1_gamethread.md): ClipCollisionDirectCallBack on the host collision world ------------------
+    // The segment test the camera runs ~10-17 times a frame (its line of sight, the obstacle and view-cut checks) and the
+    // scripts' / AI's segments: cw1::segment (the group's objects, bounds, the tree's leaves front to back, rigid and
+    // skinned triangles as host data, ClipCollisionDB's crossing), the answer written into the caller's hit record as
+    // ClipCollisionDB writes it. The judges the caller passes are the game's: the known ones natively (objectFilter,
+    // idFilter), any other asked by call with the words the game gives it. No guest frame, no VU0 / FPU forms, no memo.
+    // SOTC_CT1_CHECK=1 (debug build): the old body first (its record kept), then this one; compared every call, a line
+    // every 600 frames; the game goes on from the NEW answer.
+    namespace ct1seg
+    {
+        struct Host
+        {
+            G g;
+            uint32_t sp, start, end, user;
+            uint32_t filter[4]; // object, part, surface (sphere), id
+            bool matrices;      // the segment's matrices at sp / sp + 0x40 (GetArbitraryDirectionInverseMatrix), for a judge
+        };
+        void needMatrices(Host &h)
+        {
+            if (h.matrices)
+                return;
+            h.matrices = true;
+            call(h.g, 0x01133548u, 0x0112D5FCu, h.sp, {h.sp + 0x40u, h.sp, h.start, h.end}); // GetArbitraryDirectionInverseMatrix
+        }
+        inline void putV(const G &g, uint32_t a, cw1::V3 v, float w)
+        {
+            const float f[4] = {v.x, v.y, v.z, w};
+            __m128 q;
+            std::memcpy(&q, f, 16);
+            g.put(a, q);
+        }
+        bool ask(void *host, int kind, uint32_t object, uint32_t cls, uint32_t part, uint32_t word, cw1::V3 centre, float radius)
+        {
+            Host &h = *static_cast<Host *>(host);
+            const G &g = h.g;
+            switch (kind)
+            {
+            case 0: // the object judge (object, user)
+            {
+                uint64_t pass;
+                if (objectFilter(g, h.filter[0], object, h.user, pass))
+                    return pass != 0u;
+                call(g, h.filter[0], 0x0112D654u, h.sp, {object, h.user});
+                return GPR_U64(g.ctx, 2) != 0u;
+            }
+            case 1: // the part judge (its sphere's centre, the segment's two matrices, user)
+                needMatrices(h);
+                putV(g, h.sp + 0xB0u, centre, 1.0f);
+                call(g, h.filter[1], word != 0u ? 0x0112DD3Cu : 0x0112D880u, h.sp, {h.sp + 0xB0u, h.sp, h.sp + 0x40u, h.user});
+                return GPR_U64(g.ctx, 2) != 0u;
+            case 2: // the surface judge: a rigid surface's world boundary (w = 1) and the segment's matrix; a skinned one's (centre, r^2)
+                if (word & 0x40000000u)
+                {
+                    putV(g, h.sp + 0x170u, centre, radius * radius);
+                    call(g, h.filter[2], 0x0112DFCCu, h.sp, {h.sp + 0x170u, 0u, h.user});
+                }
+                else
+                {
+                    needMatrices(h);
+                    putV(g, h.sp + 0xE0u, centre, 1.0f);
+                    call(g, h.filter[2], 0x0112DBC8u, h.sp, {h.sp + 0xE0u, h.sp + 0x40u, h.user});
+                }
+                return GPR_U64(g.ctx, 2) != 0u;
+            default: // the id judge (the surface's name, user)
+                g.put32(h.sp + 0x100u, object);
+                g.put32(h.sp + 0x104u, word);
+                return directFilter(g, h.filter[3], h.sp + 0x100u, h.user, 0x0112DC08u, h.sp);
+            }
+            (void)cls;
+            (void)part;
+        }
+        uint32_t classOfObject(void *host, uint32_t object)
+        {
+            Host &h = *static_cast<Host *>(host);
+            return layoutClassAny(h.g, object, 0x0112D668u, h.sp);
+        }
+        // The hit record as ClipCollisionDB writes it: the name, u / v, the point (+0x40, the start's w), the kind (+0x30: 2 a
+        // rigid surface, with its point in the part's space x the class's scale at +0x10; 3 a skinned one).
+        void publish(const G &g, uint32_t record, uint32_t start, const cw1::SegmentHit &hit)
+        {
+            const cw1::Triangle &t = *hit.t;
+            coll::Hit &r = *reinterpret_cast<coll::Hit *>(g.rdram + (record & PS2_RAM_MASK));
+            r.id.object = t.object;
+            r.id.word = t.word;
+            r.u = hit.touch.u;
+            r.v = hit.touch.v;
+            r.point = {hit.touch.point.x, hit.touch.point.y, hit.touch.point.z, g.f32(start + 12u)};
+            if (coll::independent(t.word))
+            {
+                const cw1::V3 l = cw1::localPoint(t, hit.touch.point);
+                r.local = {l.x, l.y, l.z, r.local.w};
+                r.kind = 2;
+            }
+            else
+                r.kind = 3;
+        }
+        void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        {
+            const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
+            const uint32_t record = GPR_U32(ctx, 4), start = GPR_U32(ctx, 5), end = GPR_U32(ctx, 6);
+            Host h{G{rdram, ctx, runtime}, spIn - 0x270u, start, end, 0u, {GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 10), GPR_U32(ctx, 11)}, false};
+            h.user = h.g.u32(spIn);
+            const coll::Vec4 &a = *reinterpret_cast<const coll::Vec4 *>(rdram + (start & PS2_RAM_MASK));
+            const coll::Vec4 &b = *reinterpret_cast<const coll::Vec4 *>(rdram + (end & PS2_RAM_MASK));
+            cw1::Segment q;
+            q.a = {a.x, a.y, a.z};
+            q.b = {b.x, b.y, b.z};
+            q.group = GPR_U32(ctx, 7);
+            q.object = h.filter[0] != 0u;
+            q.part = h.filter[1] != 0u;
+            q.sphere = h.filter[2] != 0u;
+            q.id = h.filter[3] != 0u;
+            q.host = &h;
+            q.ask = ask;
+            q.classOf = classOfObject;
+            cw1::SegmentHit hit;
+            const bool any = cw1::segment(q, hit);
+            if (any)
+                publish(h.g, record, start, hit);
+            SET_GPR_U32(ctx, 31, ra);
+            SET_GPR_U32(ctx, 29, spIn);
+            SET_GPR_U64(ctx, 2, any ? 1u : 0u);
+            returnTo(ctx);
+        }
+
+        // ---- SOTC_CT1_CHECK=1 (debug): the old body and the new one on every call -----------------------------------
+        struct Check
+        {
+            uint64_t calls = 0, same = 0, hitDiffers = 0, nameDiffers = 0, far = 0;
+            float worst = 0.0f;
+            uint32_t worstRa = 0u;
+            uint64_t from = 0;
+        };
+        Check g_check;
+        std::atomic<uint64_t> g_workerCalls{0};
+        void checked(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        {
+            const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), record = GPR_U32(ctx, 4);
+            uint32_t args[8];
+            for (int i = 0; i < 8; ++i)
+                args[i] = GPR_U32(ctx, 4 + i);
+            uint8_t before[0x50], old[0x50];
+            std::memcpy(before, rdram + (record & PS2_RAM_MASK), 0x50);
+            directCallBackD1(rdram, ctx, runtime);
+            const uint64_t v0Old = GPR_U64(ctx, 2);
+            std::memcpy(old, rdram + (record & PS2_RAM_MASK), 0x50);
+            std::memcpy(rdram + (record & PS2_RAM_MASK), before, 0x50);
+            for (int i = 0; i < 8; ++i)
+                SET_GPR_U32(ctx, 4 + i, args[i]);
+            SET_GPR_U32(ctx, 31, ra);
+            SET_GPR_U32(ctx, 29, spIn);
+            run(rdram, ctx, runtime);
+            const uint64_t v0New = GPR_U64(ctx, 2);
+            const coll::Hit &o = *reinterpret_cast<const coll::Hit *>(old), &n = *reinterpret_cast<const coll::Hit *>(rdram + (record & PS2_RAM_MASK));
+            Check &c = g_check;
+            ++c.calls;
+            if ((v0Old != 0u) != (v0New != 0u))
+                ++c.hitDiffers;
+            else if (v0New != 0u)
+            {
+                const float dx = o.point.x - n.point.x, dy = o.point.y - n.point.y, dz = o.point.z - n.point.z, d = std::sqrt(dx * dx + dy * dy + dz * dz);
+                if (o.id.object != n.id.object || o.id.word != n.id.word)
+                    ++c.nameDiffers;
+                if (d > 0.005f)
+                    ++c.far;
+                if (d > c.worst)
+                {
+                    c.worst = d;
+                    c.worstRa = ra;
+                }
+                if (o.id.object == n.id.object && o.id.word == n.id.word && d <= 0.005f)
+                    ++c.same;
+            }
+            else
+                ++c.same;
+            const uint64_t frame = sotc_decomp::g_gameFrame;
+            if (frame >= c.from + 600u)
+            {
+                std::fprintf(stderr, "[ct1chk] frame %llu: segment tests %llu, same %llu, hit / no hit differs %llu, other surface %llu, point over 5 mm %llu, "
+                                     "largest gap %.4f (caller %08x), on the worker %llu | cw1 segments %llu objects %llu parts %llu leaves %llu tested %llu hits %llu\n",
+                             (unsigned long long)frame, (unsigned long long)c.calls, (unsigned long long)c.same, (unsigned long long)c.hitDiffers,
+                             (unsigned long long)c.nameDiffers, (unsigned long long)c.far, c.worst, c.worstRa, (unsigned long long)g_workerCalls.load(),
+                             (unsigned long long)cw1::g_stats.segments,
+                             (unsigned long long)cw1::g_stats.segObjects, (unsigned long long)cw1::g_stats.segParts, (unsigned long long)cw1::g_stats.segLeaves,
+                             (unsigned long long)cw1::g_stats.segTested, (unsigned long long)cw1::g_stats.segHits);
+                c.from = frame;
+            }
+        }
+    }
     void directCallBackSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (d1::on())
-            directCallBackD1(rdram, ctx, runtime);
-        else
-            directCallBack(rdram, ctx, runtime);
+        static const bool check = ps2_diag::env("SOTC_CT1_CHECK") != nullptr && std::atoi(ps2_diag::env("SOTC_CT1_CHECK")) != 0;
+        ct1census::note(ctx, rdram);
+        if (__builtin_expect(sotc_decomp::onWorkerLane(runtime), 0))
+        {
+            ++ct1seg::g_workerCalls; // (the host world is the game thread's; counted by the check build)
+            return directCallBackD1(rdram, ctx, runtime);
+        }
+        if (__builtin_expect(check, 0))
+            return ct1seg::checked(rdram, ctx, runtime);
+        ct1seg::run(rdram, ctx, runtime);
     }
     // decomp_hot46g's objAry D1 body: true when obj125's loop ran here (objAry125's own conditions).
     bool objAry125D1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
