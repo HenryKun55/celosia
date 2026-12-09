@@ -4,519 +4,6 @@
 
 namespace nb
 {
-// allResetLineAttr (0x1432c08)
-int32_t allResetLineAttr(gptr<S9053> p1)
-{
-    const uint32_t p2 = getPathInfo(p1);
-    int32_t n1 = at<int32_t>(p2 + 144);
-    if (n1 <= 0)
-        return p2;
-    int32_t n3 = p2 + 8;
-    int32_t n4 = 0;
-    bool b1{};
-    for (;;)
-    {
-        const uint32_t p3 = at<int32_t>(n3);
-        if (p3 != 0 && at<int32_t>(p3) != 0)
-        {
-            int32_t n5 = 0;
-            int32_t n6 = 0;
-            for (;;)
-            {
-                const uint32_t p4 = getLineData(p3, n6);
-                const int32_t n7 = at<uint16_t>(p4 + 12);
-                at<int32_t>(p4 + 8) = at<int32_t>(p4 + 4);
-                at<int16_t>(p4 + 14) = n7;
-                if (!((uint32_t)(n5 + 1) < (uint32_t)at<int32_t>(p3)))
-                    break;
-                n6 = n5 + 1;
-                n5 += 1;
-            }
-            n1 = at<int32_t>(p2 + 144);
-        }
-        b1 = n4 + 1 < n1;
-        if (!b1)
-            break;
-        n3 += 36;
-        n4 += 1;
-    }
-    return (int32_t)(b1);
-}
-
-// setEventLinePrio (0x1432cc0)
-int32_t setEventLinePrio(gptr<S9053> p1, int32_t n1, int32_t n2)
-{
-    uint32_t p2{}, p3{}, p4{}, n9{};
-    int32_t n3{}, n5{}, n6{}, n7{}, n8{};
-    bool b1{};
-    p2 = getPathInfo(p1);
-    n3 = at<int32_t>(p2 + 144);
-    if (n3 <= 0)
-        return p2;
-    n5 = p2 + 8;
-    n6 = 0;
-    for (;;)
-    {
-        p3 = at<int32_t>(n5);
-        if (p3 != 0 && at<int32_t>(p3) != 0)
-        {
-            n7 = 0;
-            n8 = 0;
-            for (;;)
-            {
-                p4 = getLineData(p3, n8);
-                if (n1 == at<int16_t>(p4 + 16))
-                    at<int16_t>(p4 + 14) = n2;
-                else
-                {
-                    if (n1 != at<int16_t>(p4 + 18))
-                    {
-                        n9 = at<int32_t>(p3);
-                        goto L_1432d58;
-                    }
-                    at<int16_t>(p4 + 14) = n2;
-                }
-                n9 = at<int32_t>(p3);
-L_1432d58:;
-                if ((uint32_t)(n7 + 1) >= n9)
-                    break;
-                n8 = n7 + 1;
-                n7 += 1;
-            }
-            n3 = at<int32_t>(p2 + 144);
-        }
-        b1 = n6 + 1 < n3;
-        if (!b1)
-            break;
-        n5 += 36;
-        n6 += 1;
-    }
-    return (int32_t)(b1);
-}
-
-// setEventLineDir (0x1432da0)
-int32_t setEventLineDir(gptr<S9053> p1, int32_t n1, uint32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 112;
-    uint32_t p2{}, p3{}, p4{}, n9{}, n11{};
-    int32_t n3{}, n5{}, n6{}, n7{}, n8{}, n10{};
-    uint64_t w3{}, w4{}, w1{}, w2{};
-    q128 q1{}, q2{};
-    bool b1{};
-    p2 = getPathInfo(p1);
-    n3 = at<int32_t>(p2 + 144);
-    if (n3 <= 0)
-        return p2;
-    n5 = p2 + 8;
-    n6 = 0;
-    for (;;)
-    {
-        p3 = at<int32_t>(n5);
-        if (p3 == 0)
-            n6 += 1;
-        else
-        {
-            if (at<int32_t>(p3) != 0)
-            {
-                n7 = 0;
-                w3 = 0xffffffffffffff8full;
-                w4 = sx64(n6);
-                n8 = 0;
-                for (;;)
-                {
-                    at<q128>(fr) = q128{w3, w1};
-                    at<q128>(fr + 16) = q128{w4, w2};
-                    p4 = getLineData(p3, n8);
-                    q1 = at<q128>(fr);
-                    q2 = at<q128>(fr + 16);
-                    if (n1 == at<int16_t>(p4 + 16) || !(n1 != at<int16_t>(p4 + 18)))
-                    {
-                        n9 = at<int32_t>(p4 + 8) & (uint32_t)q1.lo;
-                        at<int32_t>(p4 + 8) = n9;
-                        if (n2 == 1)
-                            at<int32_t>(p4 + 8) = n9 | 0x20u;
-                        else
-                        {
-                            if (n2 == 0)
-                                n10 = n9 | 0x10u;
-                            else
-                            {
-                                if (n2 != 2)
-                                {
-                                    n11 = at<int32_t>(p3);
-                                    goto L_1432e90;
-                                }
-                                n10 = n9 | 0x40u;
-                            }
-                            at<int32_t>(p4 + 8) = n10;
-                        }
-                        n11 = at<int32_t>(p3);
-                    }
-                    else
-                        n11 = at<int32_t>(p3);
-L_1432e90:;
-                    if ((uint32_t)(n7 + 1) >= n11)
-                        break;
-                    w3 = q1.lo;
-                    w1 = q1.hi;
-                    w4 = q2.lo;
-                    w2 = q2.hi;
-                    n8 = n7 + 1;
-                    n7 += 1;
-                }
-                n6 = (uint32_t)q2.lo;
-                n3 = at<int32_t>(p2 + 144);
-                w1 = q1.hi;
-                w2 = q2.hi;
-            }
-            n6 += 1;
-        }
-        b1 = n6 < n3;
-        if (!b1)
-            return (int32_t)(b1);
-        n5 += 36;
-    }
-}
-
-// chkAttainExecLayout (0x1432ee0)
-int32_t chkAttainExecLayout(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
-{
-    uint32_t nd{};
-    float x1{};
-    const int32_t n5 = slot::chkAttainExecOffsetData(n1, n2, n3, g::a_001e0f90, n4, 0.0f, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n5;
-}
-
-// chkAttainExecOffsetRadius (0x1432f08)
-int32_t chkAttainExecOffsetRadius(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp)
-{
-    uint32_t nd{};
-    float xd{};
-    return slot::chkAttainExecOffsetData(n1, n2, n3, g::a_001e0f90, n4, x1, sp, xd, nd, 0x0u);
-}
-
-// chkAttainExecOffsetPos (0x1432f28)
-int32_t chkAttainExecOffsetPos(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
-{
-    uint32_t nd{};
-    float x1{};
-    const int32_t n6 = slot::chkAttainExecOffsetData(n1, n2, n3, n4, n5, 0.0f, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n6;
-}
-
-// getPathDataAddr (0x1433340)
-int32_t getPathDataAddr(gptr<S9080> p1, int32_t n1)
-{
-    const uint32_t p2 = p1->i32_3c50 * 152;
-    const int32_t n2 = at<int32_t>(p2 + 18878808);
-    if (n2 > 0)
-    {
-        uint32_t p3 = p2 + 18878664;
-        uint32_t p4 = at<int32_t>(p2 + 18878664);
-        int32_t n3 = 0;
-        for (;;)
-        {
-            if (n1 == at<int32_t>(p4 + 28))
-                return p3;
-            if (n3 + 1 >= n2)
-                break;
-            p4 = at<int32_t>(p3 + 36);
-            p3 += 36;
-            n3 += 1;
-        }
-    }
-    return 0;
-}
-
-// getConnectLineArrayByAreaIdx (0x14334f0)
-int32_t getConnectLineArrayByAreaIdx(gptr<S1105> p1, int32_t n1, int32_t n2)
-{
-    uint32_t p2{}, p3{};
-    int32_t n3{}, n4{}, n5{}, n6{}, n7{};
-    p2 = (uint32_t)p1->p_3c50 * 152;
-    n3 = p2 + 18878664;
-    n4 = at<int32_t>(p2 + 18878808);
-    if (n4 > 0)
-    {
-        n5 = n3;
-        n6 = 0;
-        while (n2 != at<int32_t>(at<int32_t>(n3) + 28))
-        {
-            if (n6 + 1 >= n4)
-                goto L_143355c;
-            n3 += 36;
-            n5 += 36;
-            n6 += 1;
-        }
-        p3 = n5;
-        goto L_1433560;
-    }
-L_143355c:;
-    p3 = 0;
-L_1433560:;
-    if (p3 == 0)
-        return 0;
-    n7 = at<int32_t>(p3 + 4);
-    return getConnectLineArray(n7, n1);
-}
-
-// getConnectPointData (0x1433590)
-int32_t getConnectPointData(gptr<S1105> p1, int32_t n1, int32_t n2, gptr<S9084> p2)
-{
-    int32_t n3{}, n4{}, n5{}, n6{}, n7{};
-    uint32_t p3{}, p4{}, p5{}, p6{}, p7{}, p8{};
-    if (n1 != -1)
-    {
-        if (n2 == -1)
-        {
-            n3 = 0;
-            goto L_1433680;
-        }
-        p3 = (uint32_t)p1->p_3c50 * 152;
-        n4 = at<int32_t>(p3 + 18878808);
-        if (n4 > 0)
-        {
-            p4 = p3 + 18878664;
-            p5 = at<int32_t>(p3 + 18878664);
-            n5 = 0;
-            for (;;)
-            {
-                if (n1 == at<int32_t>(p5 + 28))
-                    goto L_1433620;
-                if (n5 + 1 >= n4)
-                    break;
-                p5 = at<int32_t>(p4 + 36);
-                p4 += 36;
-                n5 += 1;
-            }
-        }
-        p4 = 0;
-L_1433620:;
-        if (p4 == 0)
-        {
-            n3 = 0;
-            goto L_1433680;
-        }
-        p6 = at<int32_t>(p4 + 4);
-        if (p6 == 0)
-            return 0;
-        if (at<int32_t>(p6) != 0)
-        {
-            n6 = 0;
-            n7 = p6;
-            for (;;)
-            {
-                p7 = getPointData(n7, n6);
-                if (at<int16_t>(p7 + 34) == n2)
-                    break;
-                p8 = at<int32_t>(p4 + 4);
-                if (!((uint32_t)(n6 + 1) < (uint32_t)at<int32_t>(p8)))
-                    goto L_143367c;
-                n6 += 1;
-                n7 = p8;
-            }
-            if (p2 != 0)
-            {
-                p2->i32_0000 = n6;
-                n3 = p7;
-                goto L_1433680;
-            }
-            return p7;
-        }
-    }
-L_143367c:;
-    n3 = 0;
-L_1433680:;
-    return n3;
-}
-
-// addPassageInsertPos (0x1433798)
-int32_t addPassageInsertPos(gptr<S9085> p1, int32_t n1)
-{
-    const uint32_t n2 = p1->i32_0380;
-    if (p1->i32_03a0 != 0)
-        return 0;
-    int32_t n3 = n2 == 20 ? n2 - 1 : n2;
-    int32_t n4{}, n5{};
-    if (n3 <= 0)
-    {
-        n4 = (int32_t)(n2 < 20u);
-        n5 = n2;
-    }
-    else
-    {
-        uint32_t p2 = (uint32_t)p1 + 256;
-        for (;;)
-        {
-            const uint64_t w1 = at<uint64_t>(p2 + 8);
-            const uint64_t w2 = at<uint64_t>(p2 + 16);
-            const uint64_t w3 = at<uint64_t>(p2 + 24);
-            at<uint64_t>(p2 + 32) = at<uint64_t>(p2);
-            at<uint64_t>(p2 + 40) = w1;
-            at<uint64_t>(p2 + 48) = w2;
-            at<uint64_t>(p2 + 56) = w3;
-            if (n3 - 1 == 0)
-                break;
-            p2 += 32;
-            n3 -= 1;
-        }
-        const uint32_t n6 = p1->i32_0380;
-        n4 = (int32_t)(n6 < 20u);
-        n5 = n6;
-    }
-    if (n4 != 0)
-        p1->i32_0380 = n5 + 1;
-    return forceAddPassageWork(p1, -1, -1, n1, -1, 0);
-}
-
-// forceSetWayFinish (0x1433848)
-void forceSetWayFinish(gptr<S1105> p1)
-{
-    if (p1->i32_03a0 != 0)
-        return;
-    const int32_t n1 = p1->p_0380;
-    if (n1 != 1)
-        return;
-    resetPassageWork(p1);
-    p1->i32_0408 = n1;
-}
-
-// forceAddPassageWork (0x14338a0)
-int32_t forceAddPassageWork(uint32_t n1, int32_t n2, int32_t n3, gptr<S9086> p1, int32_t n4, int32_t n5)
-{
-    const uint32_t p2 = n1 + (n5 << 5);
-    if (n5 >= 20)
-        return 0;
-    q128 q1 = p1->q_0000;
-    at<int16_t>(p2 + 282) = 1;
-    at<q128>(p2 + 256) = q1;
-    at<int16_t>(p2 + 276) = n2;
-    at<int32_t>(p2 + 284) = n3;
-    at<int16_t>(p2 + 278) = n4;
-    at<int32_t>(p2 + 272) = 0;
-    at<int16_t>(p2 + 280) = 0;
-    return 1;
-}
-
-// getPointDataFromEvent (0x14338e8)
-int32_t getPointDataFromEvent(gptr<S9053> p1, int32_t n1, gptr<S9054> p2)
-{
-    uint32_t p3{}, p4{}, p5{}, n7{};
-    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n8{};
-    p3 = getPathInfo(p1);
-    if (p2 != 0)
-        p2->i32_0000 = -1;
-    n2 = at<int32_t>(p3 + 144);
-    if (n2 > 0)
-    {
-        n3 = p3 + 4;
-        n4 = 0;
-        for (;;)
-        {
-            p4 = at<int32_t>(n3);
-            if (p4 != 0)
-            {
-                if (at<int32_t>(p4) != 0)
-                {
-                    n5 = 0;
-                    n6 = 0;
-                    for (;;)
-                    {
-                        p5 = getPointData(p4, n5);
-                        if (p5 == 0)
-                            n7 = at<int32_t>(p4);
-                        else
-                        {
-                            if (!(n1 != at<int16_t>(p5 + 28)))
-                                break;
-                            n7 = at<int32_t>(p4);
-                        }
-                        if ((uint32_t)(n6 + 1) >= n7)
-                        {
-                            n2 = at<int32_t>(p3 + 144);
-                            goto L_143399c;
-                        }
-                        n5 = n6 + 1;
-                        n6 += 1;
-                    }
-                    if (p2 != 0)
-                    {
-                        p2->i32_0000 = n6;
-                        n8 = p5;
-                        goto L_14339b0;
-                    }
-                    return p5;
-                }
-L_143399c:;
-            }
-            if (n4 + 1 >= n2)
-                break;
-            n3 += 36;
-            n4 += 1;
-        }
-    }
-    n8 = 0;
-L_14339b0:;
-    return n8;
-}
-
-// getPointPosFromEvent (0x14339d8)
-int32_t getPointPosFromEvent(gptr<S9053> p1, int32_t n1, gptr<S9054> p2)
-{
-    uint32_t p3{}, p4{}, p5{}, n8{};
-    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{};
-    p3 = getPathInfo(p1);
-    n2 = at<int32_t>(p3 + 144);
-    if (n2 <= 0)
-        n3 = 0;
-    else
-    {
-        n4 = p3 + 4;
-        n5 = 0;
-        for (;;)
-        {
-            p4 = at<int32_t>(n4);
-            if (p4 != 0 && at<int32_t>(p4) != 0)
-            {
-                n6 = 0;
-                n7 = 0;
-                for (;;)
-                {
-                    p5 = getPointData(p4, n7);
-                    if (p5 == 0)
-                        n8 = at<int32_t>(p4);
-                    else
-                    {
-                        if (n1 == at<int16_t>(p5 + 28))
-                        {
-                            n3 = p5;
-                            goto L_1433a8c;
-                        }
-                        n8 = at<int32_t>(p4);
-                    }
-                    if ((uint32_t)(n6 + 1) >= n8)
-                        break;
-                    n7 = n6 + 1;
-                    n6 += 1;
-                }
-                n2 = at<int32_t>(p3 + 144);
-            }
-            if (n5 + 1 >= n2)
-                break;
-            n4 += 36;
-            n5 += 1;
-        }
-        n3 = 0;
-    }
-L_1433a8c:;
-    if (n3 == 0)
-        return 0;
-    p2->q_0000 = at<q128>(n3);
-    return 1;
-}
-
 // getRootPointIdxForGroupID (0x1433ac8)
 int32_t getRootPointIdxForGroupID(gptr<S1105> p1, int32_t n1, int32_t n2, gptr<S6415> p2)
 {
@@ -2302,35 +1789,214 @@ int32_t setObjGazeCtrlWork(gptr<S9233> p1, int32_t n1, uint32_t sp)
     return n2;
 }
 
+// initGazeTool (0x1441978)
+uint64_t initGazeTool(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::iosgluGetCameraContext(fr, xd, nd, 0x144198cu);
+    const float x1 = at<float>(p1 + 340);
+    const float x2 = at<float>(p1 + 344);
+    const float x3 = at<float>(p1 + 348);
+    g::f32_01201330 = fin(at<float>(p1 + 336)) * 15.0f;
+    g::f32_01201334 = fin(x1) * 15.0f;
+    g::f32_01201338 = fin(x2) * 15.0f;
+    g::f32_0120133c = x3;
+    const float x4 = at<float>(p1 + 324);
+    const float x5 = at<float>(p1 + 328);
+    const float x6 = at<float>(p1 + 332);
+    const float x7 = g::f32_01201334;
+    const float x8 = g::f32_01201338;
+    g::f32_01201330 = fin(at<float>(p1 + 320)) + fin(g::f32_01201330);
+    g::f32_01201334 = fin(x4) + fin(x7);
+    g::f32_01201338 = fin(x5) + fin(x8);
+    g::f32_0120133c = x6;
+    g::f32_0120133c = 1.0f;
+    tick(8);
+    const int32_t n1 = createParamMenu(g::a_01467380, 0, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd);
+    tick(8);
+    const uint64_t w1 = cursorLockParamMenu(n1, g::a_01467380, 1ull);
+    return w1;
+}
+
+// gamecore_sub_01441A90 (0x1441a90)
+int32_t gamecore_sub_01441A90(uint32_t sp)
+{
+    const int32_t n1 = z2c::DEBUG_is_locking_debug_camera();
+    if (n1 == 0)
+        return n1;
+    uint32_t nd{};
+    float xd{};
+    return slot::DebugGlobalMoveWith2ndController(18879280, 18879280, sp, xd, nd, 0x0u);
+}
+
+// gamecore_sub_01441AD0 (0x1441ad0)
+int32_t gamecore_sub_01441AD0(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const int32_t n1 = g::i32_0118d688 & 0x20u;
+    if (n1 == 0)
+        return n1;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::iosgluGetCameraContext(fr, xd, nd, 0x1441af0u);
+    const float x1 = at<float>(p1 + 340);
+    const float x2 = at<float>(p1 + 344);
+    const float x3 = at<float>(p1 + 348);
+    g::f32_01201330 = fin(at<float>(p1 + 336)) * 15.0f;
+    g::f32_01201334 = fin(x1) * 15.0f;
+    g::f32_01201338 = fin(x2) * 15.0f;
+    g::f32_0120133c = x3;
+    const float x4 = at<float>(p1 + 324);
+    const float x5 = at<float>(p1 + 328);
+    const float x6 = at<float>(p1 + 332);
+    const float x7 = g::f32_01201334;
+    const float x8 = g::f32_01201338;
+    g::f32_01201330 = fin(at<float>(p1 + 320)) + fin(g::f32_01201330);
+    g::f32_01201334 = fin(x4) + fin(x7);
+    g::f32_01201338 = fin(x5) + fin(x8);
+    g::f32_0120133c = x6;
+    g::f32_0120133c = 1.0f;
+    return p1 + 320;
+}
+
+// gamecore_sub_01444228 (0x1444228)
+void gamecore_sub_01444228(gptr<S9242> p1, uint32_t n1, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    float x2{}, x3{}, xd{};
+    int32_t n3{};
+    uint32_t n2{}, nd{};
+    x2 = fin(x1);
+    if (n1 >= 6u)
+        return;
+    switch (n1)
+    {
+    case 0:
+    {
+        x3 = fin(fabs_(x1));
+        if (1.5707963f < x3)
+        {
+            if (0.0f > x2)
+            {
+                if (2.3561943f >= x3)
+                    n3 = p1->p_0008;
+                else
+                {
+                    if (0.52359873f < fin(p1->f32_0160))
+                    {
+                        n2 = linkhi<0x14442dcu>();
+                        goto L_14442e0;
+                    }
+                    n3 = p1->p_0008;
+                }
+                slot::CharaCtrlSetScriptCtrlStatus(n3, at<int32_t>(at<int32_t>(linkhi<0x14442bcu>() + linklo<0x14442fcu>()) + 4), fr + 16, xd, nd, 0x0u);
+                return;
+            }
+            n2 = linkhi<0x14442a4u>();
+L_14442e0:;
+            slot::CharaCtrlSetScriptCtrlStatus(p1->p_0008, at<int32_t>(at<int32_t>(n2 + linklo<0x14442e4u>()) + 4), fr + 16, xd, nd, 0x0u);
+            return;
+        }
+        gamecore_sub_01444760(p1, 1, sp);
+        return;
+    }
+    case 1: case 4:
+    {
+        return;
+    }
+    case 2:
+    {
+        gamecore_sub_01444760(p1, 1, sp);
+        return;
+    }
+    case 3:
+    {
+        slot::CharaCtrlSetScriptCtrlStatus(p1->p_0008, at<int32_t>(at<int32_t>(linked<0x1444250u, 0x1444258u>()) + 4), sp, xd, nd, 0x0u);
+        return;
+    }
+    case 5:
+    {
+        if (0.0f > x2)
+        {
+            slot::CharaCtrlSetScriptCtrlStatus(p1->p_0008, at<int32_t>(at<int32_t>(linked<0x144432cu, 0x1444354u>()) + 4), fr, xd, nd, 0x1444360u);
+            return;
+        }
+        slot::CharaCtrlSetScriptCtrlStatus(p1->p_0008, at<int32_t>(at<int32_t>(linked<0x1444330u, 0x1444338u>()) + 4), sp, xd, nd, 0x0u);
+        return;
+    }
+    default: __builtin_unreachable();
+    }
+}
+
+// gamecore_sub_01444370 (0x1444370)
+int32_t gamecore_sub_01444370(gptr<S9243> p1, int32_t n1)
+{
+    const gptr<S10109> p2 = p1->p_00cc;
+    if (p2->i32_0034 == 0)
+        return 0;
+    int32_t n3{};
+    if (p1->i32_00c4 == 0)
+        n3 = p1->i32_00c8;
+    else
+    {
+        if (fin(p2->f32_0064) * 0.5f < fin(fabs_(p1->f32_0130)))
+            return 0;
+        n3 = p1->i32_00c8;
+    }
+    if (n3 == 0 || fdiv(fin(p1->f32_013c), fin(p2->f32_0088)) >= 1.0f || !(fin(p2->f32_0064) * 0.5f < fin(fabs_(p1->f32_0134))))
+    {
+        if (n1 != 0)
+        {
+            const int32_t n4 = p2->i32_0030;
+            if (n4 == 0)
+                return 1;
+            const float x1 = fin(p1->f32_013c);
+            const float x2 = p2->f32_0088;
+            if (9.0f >= x1 || fdiv(fin(fabs_(p1->f32_0130)), fin(p2->f32_0064)) >= fdiv(x1, fin(x2)))
+                return 0;
+            return 1;
+        }
+        if (fdiv(fin(p1->f32_013c), fin(p2->f32_0088)) >= 1.0f || !(fin(p2->f32_0064) * 0.5f < fin(fabs_(p1->f32_0134))))
+            return 1;
+        return 0;
+    }
+    return 0;
+}
+
+// gamecore_sub_01444518 (0x1444518)
+void gamecore_sub_01444518(gptr<S8240> p1)
+{
+    _resetBaseMoveWork(p1);
+    const float x1 = g::f32_0146c9b8;
+    p1->i32_0030 = 1;
+    p1->f32_0040 = x1;
+    p1->i32_00f0 = 0;
+    p1->i32_0034 = 0;
+    p1->i32_0038 = 1;
+    p1->p_00ac = 0;
+    p1->i32_003c = 0;
+    gamecore_sub_01444568(p1);
+}
+
+// gamecore_sub_01444568 (0x1444568)
+void gamecore_sub_01444568(gptr<S8240> p1)
+{
+    const float x1 = g::f32_0146c9bc;
+    const float x2 = g::f32_0146c9c0;
+    p1->q_0050 = p1->q_0010;
+    p1->f32_00a4 = x2;
+    p1->f32_00a8 = x1;
+    p1->f32_0060 = x1;
+    p1->i32_00a0 = 0;
+    p1->i32_00d4 = 0;
+    p1->q_00e0 = g::q_0146c7d0;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::allResetLineAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432c08u); e.si(2, nb::allResetLineAttr(e.i(4))); }
-void allResetLineAttr_0x1432c08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::allResetLineAttr(m, c, r); }
-void setEventLinePrio_0x1432cc0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432cc0u); e.si(2, nb::setEventLinePrio(e.i(4), e.i(5), e.i(6))); }
-void setEventLineDir_0x1432da0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432da0u); e.si(2, nb::setEventLineDir(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void lift_d1::chkAttainExecLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432ee0u); float r1; e.si(2, nb::chkAttainExecLayout(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
-void chkAttainExecLayout_0x1432ee0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkAttainExecLayout(m, c, r); }
-void lift_d1::chkAttainExecOffsetRadius(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432f08u); e.si(2, nb::chkAttainExecOffsetRadius(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29))); }
-void chkAttainExecOffsetRadius_0x1432f08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkAttainExecOffsetRadius(m, c, r); }
-void a11ad::chkAttainExecOffsetPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432f28u); float r1; e.si(2, nb::chkAttainExecOffsetPos(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29), r1)); e.sf(0, r1); }
-void chkAttainExecOffsetPos_0x1432f28(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::chkAttainExecOffsetPos(m, c, r); }
-void lift_d1::resetPassageWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1433120u); nb::resetPassageWork(e.i(4)); }
-void resetPassageWork_0x1433120(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::resetPassageWork(m, c, r); }
-void lift_d1::getPathDataAddr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1433340u); e.si(2, nb::getPathDataAddr(e.i(4), e.i(5))); }
-void getPathDataAddr_0x1433340(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getPathDataAddr(m, c, r); }
-void lift_d1::getConnectLineArrayByAreaIdx(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14334f0u); e.si(2, nb::getConnectLineArrayByAreaIdx(e.i(4), e.i(5), e.i(6))); }
-void getConnectLineArrayByAreaIdx_0x14334f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getConnectLineArrayByAreaIdx(m, c, r); }
-void lift_d1::getConnectPointData(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1433590u); e.si(2, nb::getConnectPointData(e.i(4), e.i(5), e.i(6), e.i(7))); }
-void getConnectPointData_0x1433590(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getConnectPointData(m, c, r); }
-void a6ad::addPassageInsertPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1433798u); e.si(2, nb::addPassageInsertPos(e.i(4), e.i(5))); }
-void addPassageInsertPos_0x1433798(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::addPassageInsertPos(m, c, r); }
-void a6ad::forceSetWayFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1433848u); nb::forceSetWayFinish(e.i(4)); }
-void forceSetWayFinish_0x1433848(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::forceSetWayFinish(m, c, r); }
-void a6ad::forceAddPassageWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14338a0u); e.si(2, nb::forceAddPassageWork(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9))); }
-void forceAddPassageWork_0x14338a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::forceAddPassageWork(m, c, r); }
-void getPointDataFromEvent_0x14338e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14338e8u); e.si(2, nb::getPointDataFromEvent(e.i(4), e.i(5), e.i(6))); }
-void getPointPosFromEvent_0x14339d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14339d8u); e.si(2, nb::getPointPosFromEvent(e.i(4), e.i(5), e.i(6))); }
 void lift_d1::getRootPointIdxForGroupID(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1433ac8u); e.si(2, nb::getRootPointIdxForGroupID(e.i(4), e.i(5), e.i(6), e.i(7))); }
 void getRootPointIdxForGroupID_0x1433ac8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getRootPointIdxForGroupID(m, c, r); }
 void lift_d1::getRootPointDataByAreaIdx(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1433c40u); e.si(2, nb::getRootPointDataByAreaIdx(e.i(4), e.i(5), e.i(6))); }
@@ -2530,4 +2196,32 @@ void lift_d1::setBirdModeGazeCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) 
 void setBirdModeGazeCtrlWork_0x1441968(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setBirdModeGazeCtrlWork(m, c, r); }
 void lift_d1::setGazeCoffGazeCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1441970u); nb::setGazeCoffGazeCtrlWork(e.i(4), e.f(12)); }
 void setGazeCoffGazeCtrlWork_0x1441970(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setGazeCoffGazeCtrlWork(m, c, r); }
+void initGazeTool_0x1441978(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1441978u); e.sl(2, nb::initGazeTool(e.i(29))); }
+void a6ad::chkGazeTool(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1441a68u); e.si(2, nb::chkGazeTool()); }
+void chkGazeTool_0x1441a68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::chkGazeTool(m, c, r); }
+void a6ad::getGazeToolPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1441a78u); e.si(2, nb::getGazeToolPos(e.i(4))); }
+void getGazeToolPos_0x1441a78(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getGazeToolPos(m, c, r); }
+void gamecore_sub_01441A90_0x1441a90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1441a90u); e.si(2, nb::gamecore_sub_01441A90(e.i(29))); }
+void a8ad::gamecore_sub_01441AD0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1441ad0u); e.si(2, nb::gamecore_sub_01441AD0(e.i(29))); }
+void gamecore_sub_01441AD0_0x1441ad0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a8ad::gamecore_sub_01441AD0(m, c, r); }
+void lift_d1::gamecore_sub_01444228(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1444228u); nb::gamecore_sub_01444228(e.i(4), e.i(5), e.f(12), e.i(29)); }
+void gamecore_sub_01444228_0x1444228(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01444228(m, c, r); }
+void lift_d1::gamecore_sub_01444370(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1444370u); e.si(2, nb::gamecore_sub_01444370(e.i(4), e.i(5))); }
+void gamecore_sub_01444370_0x1444370(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01444370(m, c, r); }
+void lift_d1::setDashHorseCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14444d0u); nb::setDashHorseCtrlWork(e.i(4), e.i(5)); }
+void setDashHorseCtrlWork_0x14444d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setDashHorseCtrlWork(m, c, r); }
+void lift_d1::setWallStopHorseCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14444d8u); nb::setWallStopHorseCtrlWork(e.i(4), e.i(5)); }
+void setWallStopHorseCtrlWork_0x14444d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setWallStopHorseCtrlWork(m, c, r); }
+void lift_d1::setLimitModeHorseCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14444e0u); nb::setLimitModeHorseCtrlWork(e.i(4), e.i(5)); }
+void setLimitModeHorseCtrlWork_0x14444e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setLimitModeHorseCtrlWork(m, c, r); }
+void lift_d1::setFinalAttainWalkHorseCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14444e8u); nb::setFinalAttainWalkHorseCtrlWork(e.i(4), e.i(5)); }
+void setFinalAttainWalkHorseCtrlWork_0x14444e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setFinalAttainWalkHorseCtrlWork(m, c, r); }
+void lift_d1::setAllowMaxSpeedHorseCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14444f0u); nb::setAllowMaxSpeedHorseCtrlWork(e.i(4), e.f(12)); }
+void setAllowMaxSpeedHorseCtrlWork_0x14444f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAllowMaxSpeedHorseCtrlWork(m, c, r); }
+void lift_d1::setFreezeHorseCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1444510u); nb::setFreezeHorseCtrlWork(e.i(4), e.i(5)); }
+void setFreezeHorseCtrlWork_0x1444510(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setFreezeHorseCtrlWork(m, c, r); }
+void lift_d1::gamecore_sub_01444518(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1444518u); nb::gamecore_sub_01444518(e.i(5)); }
+void gamecore_sub_01444518_0x1444518(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01444518(m, c, r); }
+void lift_d1::gamecore_sub_01444568(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1444568u); nb::gamecore_sub_01444568(e.i(4)); }
+void gamecore_sub_01444568_0x1444568(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01444568(m, c, r); }
 #endif

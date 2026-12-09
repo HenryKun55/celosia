@@ -175,6 +175,12 @@ inline a1::RetVF GetYRotQuaternionFromDir(uint8_t *, [[maybe_unused]] PS2Runtime
     return a1::RetVF{r.v0, r.f0};
 }
 
+// iosITOF0Vector (0x1be778): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf6, out vf5 vf6) // z3: the body is z2::iosITOF0Vector (tools/z3b_rewrite.py)
+inline void iosITOF0Vector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
+{
+    z2::iosITOF0Vector(a0, a1, io_vf5, io_vf6);
+}
+
 // iosGetStabXZVector (0x1be790): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat h2) // z3: the body is z2::iosGetStabXZVector (tools/z3b_rewrite.py)
 inline uint64_t iosGetStabXZVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2)
 {

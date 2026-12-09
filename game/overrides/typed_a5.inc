@@ -416,3 +416,9 @@ inline float getValueInterp(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f0
     return z2::getValueInterp(f0, f12, f13, f14, f15, f20, f21, xo);
 }
 
+// manager_sub_010F6B60 (0x10f6b60): typed by tools/typed_lift2.py (round A5; guest frame calls, extra outputs xo[0]=f0; VU0 in vf0 vf5 vf6 vf7 vf8 vacc vstat, out vf4 vf5 vf6 vf7 vf8 vacc vq vstat h2 h3, relocated calls 1) // z3: the body is z2::manager_sub_010F6B60 (tools/z3b_rewrite.py)
+inline uint64_t manager_sub_010F6B60(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3, uint64_t *xo = nullptr)
+{
+    return z2::manager_sub_010F6B60(a0, a1, a2, sp, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vacc, io_vq, io_vstat, io_h2, io_h3, xo);
+}
+

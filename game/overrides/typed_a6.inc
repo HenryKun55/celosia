@@ -302,6 +302,19 @@ inline void deleteGlobalLightObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
+// GetNextWorkLightClass (0x10f9270): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GetNextWorkLightClass (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint64_t GetNextWorkLightClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
+{
+    return z2::GetNextWorkLightClass(a0);
+}
+
+// GetDirColorFromWorkLight (0x10f9300): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out vf5 vf6 h2) // z3: the body is z2::GetDirColorFromWorkLight (tools/z3b_rewrite.py)
+inline a1::RetVF GetDirColorFromWorkLight(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2)
+{
+    const z2::RetVF r = z2::GetDirColorFromWorkLight(a0, a1, a2, io_vf5, io_vf6, io_h2);
+    return a1::RetVF{r.v0, r.f0};
+}
+
 // manager_sub_010FAC78 (0x10fac78): typed by tools/typed_lift2.py (round A6; guest frame leaf, extra outputs xo[0]=f0 xo[1]=a3 xo[2]=t0 xo[3]=t1; VU0 in vf0 vf8 vf9 vacc vstat h8, out vf5 vf6 vf7 vf8 vf9 vf14 vf15 vacc vq vstat h2 h3, jump tables 1) // z3: the body is z2::manager_sub_010FAC78 (tools/z3b_rewrite.py)
 inline uint64_t manager_sub_010FAC78(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3, uint64_t io_h8, uint64_t *xo = nullptr)
 {

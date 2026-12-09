@@ -3123,11 +3123,103 @@ void manager_sub_010CCBE8(gptr<S3996> p1, gptr<S3466> p2, int32_t n1, int32_t n2
     p1->i32_0044 = 0;
 }
 
+// manager_sub_010CCCF0 (0x10cccf0)
+int32_t manager_sub_010CCCF0(int32_t n1, gptr<S3478> p1, int32_t n2, gptr<S3466> p2, int32_t n3, int32_t n4, float x1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 208;
+    float x2{}, x11{}, x4{}, x3{}, x9{}, x7{}, x5{}, x10{}, x8{}, x6{}, x12{}, x13{}, xd{};
+    int32_t n5{}, n6{}, n7{}, n8{}, n10{}, n14{}, n11{}, n12{}, n13{}, n9{}, n15{}, n16{}, n17{}, n19{}, n20{}, n21{}, n22{}, n23{};
+    uint32_t n18{}, p3{}, p4{}, nd{}, p5{};
+    x2 = fin(x1);
+    n5 = (uint32_t)p1->p_030c + (n2 << 7);
+    tick(8);
+    manager_sub_010CCBE8(n5, p2, n3, n4, fr);
+    n6 = p2->i32_0094;
+    n7 = (uint32_t)p2 + 148;
+    n8 = 4;
+    for (;;)
+    {
+        tick(32);
+        if (n6 != 0)
+            slot::dyn(n6, n1, n12, n13, n14, n15, n9, n10, n11, x4, x5, x6, x7, x8, x9, x10, x11, fr, x3, 0x10ccd68u);
+        if (n8 - 1 < 0)
+            break;
+        n6 = at<int32_t>(n7 + 4);
+        n7 += 4;
+        n8 -= 1;
+    }
+    tick(8);
+    x12 = CallMotShiftCallBackElemEntryFunc((uint32_t)p1 + 712, p2, n1, n9, n10, n11, x3, x4, x5, x6, x7, x8, x9, x10, x11, fr);
+    tick(8);
+    x13 = CallMotShiftCallBackElemEntryFunc((uint32_t)p1 + 712, p2, n1, 0, 0, 0, x12, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    n16 = (uint32_t)p2 + 84;
+    n17 = 1;
+    for (;;)
+    {
+        tick(32);
+        n18 = at<int32_t>(n16);
+        n19 = n18 & 0x3ffffu;
+        p3 = n16 - n19;
+        p4 = n19 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p3));
+        if (p4 == 0)
+            n20 = p3;
+        else
+        {
+            n20 = g::i32_001e0ed4;
+            if (p4 != n20)
+            {
+                n20 = at<int32_t>(at<int32_t>(p4 + 8) + 12);
+                n21 = at<int32_t>(p4 + 16) + (n18 >> 18 & 0xfffu) * n20;
+                goto L_10cce04;
+            }
+        }
+        n21 = 0;
+L_10cce04:;
+        if (n21 != 0)
+        {
+            p5 = slot::GetCharacterClass(n1, xd, nd, 0x10cce14u);
+            slot::SetGeometryPointerNodePosState(fr, n1, -1, g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x10cce34u);
+            at<int32_t>(fr + 64) = n21;
+            at<int32_t>(fr + 68) = g::a_001e0c88;
+            at<int32_t>(fr + 72) = fr;
+            at<int32_t>(fr + 76) = 0;
+            at<int32_t>(fr + 80) = 0;
+            at<int32_t>(fr + 84) = 0;
+            at<int32_t>(fr + 88) = n1;
+            n22 = at<int32_t>(p5 + 1404);
+            at<int32_t>(fr + 96) = 0;
+            at<int32_t>(fr + 92) = n22;
+            at<int32_t>(fr + 100) = 0;
+            at<int32_t>(fr + 104) = -1;
+            tick(8);
+            n20 = CreateScriptAnimationSequence(fr + 64, fr, x13);
+            if (n20 != 0)
+            {
+                tick(8);
+                SetScariptAnimationObjMotSyncSlotId(n20, n2);
+                slot::PlayScriptAnimationSequence(n20, 0, -1, 2, fr, xd, nd, 0x10cce9cu);
+                tick(8);
+                SetScriptAnimationObjChildEntryGroup(n20, n5);
+                slot::ExecMotionSyncAnimation(n20, 0, x1, fdiv(1.0f, x2), fr, xd, nd, 0x10cceccu);
+                tick(8);
+                EntryScriptAnimationObjJudgeVolumeGroup(n20, p5 + 672, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+                n23 = slot::isysAddGroupWithLinkParam(n20, n5, 0, 0, 0, 0, 0, 0, fr, x13, nd, 0x10cceecu);
+                n20 = n23;
+            }
+        }
+        if (n17 - 1 == -1)
+        {
+            r_f0 = x13;
+            return n20;
+        }
+        n16 += 4;
+        n17 -= 1;
+    }
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::manager_sub_010BA140(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba140u); nb::manager_sub_010BA140(e.i(4)); }
-void manager_sub_010BA140_0x10ba140(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010BA140(m, c, r); }
 void lift_d1::manager_sub_010BA150(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba150u); nb::manager_sub_010BA150(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29)); }
 void manager_sub_010BA150_0x10ba150(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010BA150(m, c, r); }
 void a6ad::manager_sub_010BA1F0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba1f0u); e.sf(0, nb::manager_sub_010BA1F0(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29))); }
@@ -3351,4 +3443,6 @@ void a7ad::SendCharaNodeParentSetMsg(uint8_t *, R5900Context *c, PS2Runtime *) {
 void SendCharaNodeParentSetMsg_0x10ccb38(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SendCharaNodeParentSetMsg(m, c, r); }
 void lift_d1::manager_sub_010CCBE8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ccbe8u); nb::manager_sub_010CCBE8(e.i(4), e.i(5), e.i(10), e.i(11), e.i(29)); }
 void manager_sub_010CCBE8_0x10ccbe8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010CCBE8(m, c, r); }
+void lift_d1::manager_sub_010CCCF0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cccf0u); float r1; e.si(2, nb::manager_sub_010CCCF0(e.i(4), e.i(5), e.i(6), e.i(7), e.i(10), e.i(11), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void manager_sub_010CCCF0_0x10cccf0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010CCCF0(m, c, r); }
 #endif

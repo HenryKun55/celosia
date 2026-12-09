@@ -4,15 +4,6 @@
 
 namespace nb
 {
-// glGetCurrentMatrix (0x108f3f0)
-int32_t glGetCurrentMatrix(int32_t n1)
-{
-    const int32_t n2 = g::i32_012156e0;
-    uint32_t nd{};
-    float xd{};
-    return slot::iosCopyMatrix(n1, (n2 << 6) + 18960096, xd, nd, 0x0u);
-}
-
 // gluSetWrapMode (0x108f498)
 float gluSetWrapMode(uint32_t n1, int32_t n2, uint32_t sp)
 {
@@ -779,19 +770,22 @@ float manager_sub_010919A0(uint32_t sp)
             break;
         n1 += 1;
     }
-    float x1 = InitStageLightColMan(g::a_0118ba70, 18963280, 3, fr);
+    uint32_t nd{};
+    float x1{};
+    slot::InitStageLightColMan(g::a_0118ba70, 18963280, 3, 18963296, (uint32_t)q2.lo, 18963248, 18963280, 18963232, fr, x1, nd, 0x1091aa4u);
     int32_t n3 = 0;
     for (;;)
     {
+        int32_t n6{}, n7{}, n5{}, n8{}, n4{};
         if (n3 == 1)
-            x1 = InitStageLightColMan(g::a_0118ba80, 18963248, 1, fr);
+            slot::InitStageLightColMan(g::a_0118ba80, 18963248, 1, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091b08u);
         else if (n3 >= 2)
         {
             if (n3 == 2)
-                x1 = InitStageLightColMan(g::a_0118ba90, 18963264, 2, fr);
+                slot::InitStageLightColMan(g::a_0118ba90, 18963264, 2, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091b1cu);
         }
         else if (n3 == 0)
-            x1 = InitStageLightColMan(g::a_0118ba70, 18963232, 0, fr);
+            slot::InitStageLightColMan(g::a_0118ba70, 18963232, 0, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091aecu);
         if (n3 + 1 >= 3)
             return x1;
         n3 += 1;
@@ -2381,8 +2375,6 @@ int32_t inWaterEffectInit(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a6ad::glGetCurrentMatrix(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f3f0u); e.si(2, nb::glGetCurrentMatrix(e.i(4))); }
-void glGetCurrentMatrix_0x108f3f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::glGetCurrentMatrix(m, c, r); }
 void a6ad::glLightVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f420u); float r1; e.si(2, nb::glLightVector(e.i(4), e.i(5), r1)); e.sf(0, r1); }
 void glLightVector_0x108f420(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::glLightVector(m, c, r); }
 void lift_d1::gluSetWrapMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f498u); e.sf(0, nb::gluSetWrapMode(e.i(4), e.i(5), e.i(29))); }
@@ -2597,4 +2589,6 @@ void lift_d1::getRefractLengthRatio(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void getRefractLengthRatio_0x109d128(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getRefractLengthRatio(m, c, r); }
 void lift_d1::getRefractBlendRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109d138u); e.si(2, nb::getRefractBlendRatio()); }
 void getRefractBlendRatio_0x109d138(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getRefractBlendRatio(m, c, r); }
+void lift_d1::getRefractBrightness(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109d148u); e.si(2, nb::getRefractBrightness()); }
+void getRefractBrightness_0x109d148(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getRefractBrightness(m, c, r); }
 #endif

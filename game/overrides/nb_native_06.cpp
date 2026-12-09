@@ -730,14 +730,14 @@ int32_t iosFvecToICol(gptr<S1601> p1, gptr<S1602> p2, uint32_t sp)
 }
 
 // iosIColToFvec (0x1ba458)
-void iosIColToFvec(gptr<S1610> p1, uint32_t n1, uint32_t sp)
+void iosIColToFvec(int32_t n1, uint32_t n2, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    at<int32_t>(fr) = (uint8_t)n1;
-    at<int32_t>(fr + 4) = (uint8_t)(n1 >> 8);
-    at<int32_t>(fr + 8) = (uint8_t)(n1 >> 16);
-    at<int32_t>(fr + 12) = n1 >> 24;
-    iosITOF0Vector(p1, fr);
+    at<int32_t>(fr) = (uint8_t)n2;
+    at<int32_t>(fr + 4) = (uint8_t)(n2 >> 8);
+    at<int32_t>(fr + 8) = (uint8_t)(n2 >> 16);
+    at<int32_t>(fr + 12) = n2 >> 24;
+    z2c::iosITOF0Vector(n1, fr);
 }
 
 // iosPowf (0x1ba4a0)
@@ -2513,8 +2513,6 @@ void lift_d1::iosITOF12Vector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry 
 void iosITOF12Vector_0x1be748(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosITOF12Vector(m, c, r); }
 void lift_d1::iosITOF4Vector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be760u); nb::iosITOF4Vector(e.i(4), e.i(5)); }
 void iosITOF4Vector_0x1be760(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosITOF4Vector(m, c, r); }
-void lift_d1::iosITOF0Vector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be778u); nb::iosITOF0Vector(e.i(4), e.i(5)); }
-void iosITOF0Vector_0x1be778(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosITOF0Vector(m, c, r); }
 void lift_d1::iosDumpIVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be8e8u); nb::iosDumpIVector(); }
 void iosDumpIVector_0x1be8e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosDumpIVector(m, c, r); }
 void lift_d1::iosGetStabXYVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be9e0u); nb::iosGetStabXYVector(e.i(4), e.i(5)); }
@@ -2613,4 +2611,6 @@ void a11ad::iosGsResizeRootDC(uint8_t *, R5900Context *c, PS2Runtime *) { Entry 
 void iosGsResizeRootDC_0x1c1770(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::iosGsResizeRootDC(m, c, r); }
 void lift_d1::getDispScreenWidth(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c2018u); e.si(2, nb::getDispScreenWidth()); }
 void getDispScreenWidth_0x1c2018(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDispScreenWidth(m, c, r); }
+void lift_d1::getDispScreenHeight(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c2028u); e.si(2, nb::getDispScreenHeight()); }
+void getDispScreenHeight_0x1c2028(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDispScreenHeight(m, c, r); }
 #endif

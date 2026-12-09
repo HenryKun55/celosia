@@ -1050,6 +1050,7 @@
     void DivQuaternion(uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc);
     RetVF SetQuaternionByCosineAxisRotateVWithNoRegularize(S1712 a0, uint32_t a1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2);
     RetVF GetYRotQuaternionFromDir(S1719 a0, S1720 a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h3);
+    void iosITOF0Vector(uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6);
     uint64_t iosGetStabXZVector(S1787 a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2);
     void iosGetReflectVector(uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7);
     RetVF iosGetExceptAxisVector(uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2);
@@ -1133,6 +1134,7 @@
     RetVF GetOffsetPositionQuaternion(uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, uint64_t  io_h5, uint64_t  io_h6, uint64_t & io_h7, uint64_t *xo = nullptr);
     RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint32_t a0, uint32_t a1, uint32_t a2, S5547 a3, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h2);
     RetVF GetScreenRadius(uint32_t a0, uint32_t a1, uint32_t sp, float f12, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t *xo = nullptr);
+    uint64_t iosIColToFvec(uint32_t a0, uint64_t a1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6);
     RetVF glSetFogFactor(uint64_t a0, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf23, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h8);
     float manager_sub_010B5738(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint32_t sp, float f12, float f13, float f20, float f21, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, uint64_t  io_h8, uint64_t *xo = nullptr);
     uint64_t manager_sub_010EC9C8(uint64_t a0, uint64_t a1, uint32_t a2, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo = nullptr);
@@ -1168,6 +1170,7 @@
     uint64_t getGoalPointDataByAreaIdx(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo = nullptr);
     RetVF gamecore_sub_01434D48(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint32_t sp, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo = nullptr);
     float getValueInterp(float f0, float f12, float f13, float f14, float f15, float f20, float f21, uint64_t *xo = nullptr);
+    uint64_t manager_sub_010F6B60(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo = nullptr);
     void iosCopyMatrix(uint32_t a0, uint32_t a1, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9);
     uint32_t isysGetThisSubThread();
     uint32_t DEBUG_set_update_position_method_pointer(uint32_t a0);
@@ -1310,6 +1313,7 @@
     float GameLightCalcOutSideParam(S4568 a0);
     float GameLightCalcImpact(S4572 a0, float f12);
     uint64_t GetNextWorkLightClass(uint64_t a0);
+    RetVF GetDirColorFromWorkLight(uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2);
     uint64_t manager_sub_010FAC78(uint32_t a0, uint32_t sp, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h8, uint64_t *xo = nullptr);
     uint32_t AddObjectManagerCollisionWorkSizeBoss(uint32_t a0);
     uint32_t AddObjectManagerCollisionWorkSizeStage(uint32_t a0);

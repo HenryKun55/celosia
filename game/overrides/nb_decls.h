@@ -114,7 +114,6 @@ namespace a6ad
     lift_d1::LiftFn GetDebugMotionStop;
     lift_d1::LiftFn GetDebugScrDataPrintf;
     lift_d1::LiftFn GetDebugViewDisp;
-    lift_d1::LiftFn GetDirColorFromWorkLight;
     lift_d1::LiftFn GetFogColClass;
     lift_d1::LiftFn GetFogColMan;
     lift_d1::LiftFn GetGeometryPointerCollisionSurfSTPosition;

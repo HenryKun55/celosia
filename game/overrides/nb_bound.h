@@ -16,6 +16,7 @@ uint32_t dptoul(uint64_t a0, uint32_t a1, uint32_t sp);
 uint32_t sub_0012D7F0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3);
 uint32_t iosLoaderResetEntry(uint32_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19);
 float SetQuaternionByAxisRotate(uint32_t a0, uint32_t a1, uint32_t sp, float f12, float f13, float f14);
+void iosITOF0Vector(uint32_t a0, uint32_t a1);
 uint64_t iosGetStabXZVector(uint32_t a0, uint32_t a1);
 uint64_t iosGsResetCRTC();
 uint32_t iosWaitDMA();
@@ -721,7 +722,9 @@ uint32_t SetLayoutObjAccessSwitchThisObjOnly(uint32_t a0, uint32_t a1, uint32_t 
 uint64_t GetLayoutClassWindGeometry(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DispDispObjGroupModel(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t InitLayoutObjMatrix(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t manager_sub_010F7900(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t InitStageLightColMan(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t DeleteGameLight(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t DeleteGlobalLight(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t UpdateGlobalLightOutRange(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010F9C48(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t InitLwsOrientObj(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);

@@ -787,7 +787,6 @@
 001be730 iosITOF15Vector | - | - | -
 001be748 iosITOF12Vector | - | - | -
 001be760 iosITOF4Vector | - | - | -
-001be778 iosITOF0Vector | - | - | -
 001be8e8 iosDumpIVector | - | - | -
 001be9e0 iosGetStabXYVector | - | - | -
 001bea18 iosGetStabYZVector | - | - | -
@@ -1752,39 +1751,25 @@
 010f5b38 SetLayoutDisplayFlag | - | - | -
 010f5b70 GetAmbientBrightnessOfLayoutObject | f0 | f0 | -
 010f5bc8 CreateLightColMan | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
-010f6170 InitStageLightColMan | f0 | - | -
 010f6358 GetLightColMan | v0 | v0 | -
 010f6368 InitLightColMan | - | - | -
 010f6408 TaskExecLightColMan | - | - | -
 010f6570 getColLightDebugSts | v0 | - | -
 010f6580 GetColLightDebugSts | v0 | - | -
-010f6900 DeleteGameLight | f0 | - | -
-010f6b60 manager_sub_010F6B60 | - | - | -
-010f6d48 ExecGameLight | - | - | -
 010f74e8 GetGameLightClass | v0 | v0 | -
 010f7508 SetGameLightAvailable | - | - | -
-010f7658 ForceGameLightFlagEnvelope | - | - | -
 010f7830 GameLightCalcOutSideParam | f0 | - | -
 010f7840 ForceDelGameLighObj | - | - | -
 010f78a8 SetGameLightUserParam | - | - | -
 010f78b0 SetGameLightUserFunc | - | - | -
 010f78c0 GameLightCalcImpact | f0 | - | -
-010f7d88 AddGlLightMan | v0 | v0 vf5.y vf5.z vf5.w vf6.w | vf5.y vf5.z vf5.w vf6.w
-010f7f60 DeleteGlobalLight | f0 | - | -
 010f8088 manager_sub_010F8088 | v0 | - | -
-010f81e8 GlobalLightConsistencyWorkGrp | f0 | - | -
 010f8b20 GetGlobalLightClass | v0 | v0 | -
 010f8b40 SetGlobalLightAvailable | - | - | -
 010f8b58 ForceDelGlobalLighObj | - | - | -
 010f8be0 GlobalLightCalcOutSideParam | v0 f0 | - | -
 010f8c90 ForceGlobalLightFlagEnvelope | - | - | -
 010f8cc8 SetColorParamAmbientLight | v0 f0 | - | -
-010f8ff0 globalLightCalcLightNum | - | - | -
-010f90c8 CalcColorParamDistantLight | - | - | -
-010f9110 CalcColorParamAmbientLight | f0 | - | -
-010f9270 GetNextWorkLightClass | v0 | v0 | -
-010f92b0 GetImpactWorstWorkLightClass | v0 | v0 | -
-010f9300 GetDirColorFromWorkLight | - | - | -
 010f9338 CreateLightObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010f93f0 GetLightClass | v0 | v0 | -
 010f9410 CreateAmbientLightObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x

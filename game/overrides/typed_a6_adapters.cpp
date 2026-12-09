@@ -163,6 +163,16 @@ void deleteGlobalLightObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 {
     A6_IN(201); typed::deleteGlobalLightObj(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
+// GetNextWorkLightClass (0x10f9270): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
+void GetNextWorkLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(203); const uint64_t a2_r = typed::GetNextWorkLightClass(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31);
+}
+// GetDirColorFromWorkLight (0x10f9300): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
+void GetDirColorFromWorkLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(204); const a1::RetVF a2_r = typed::GetDirColorFromWorkLight(rdram, runtime, a2_4, a2_5, a2_6, a4_vf5, a4_vf6, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31);
+}
 // manager_sub_010FAC78 (0x10fac78): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void manager_sub_010FAC78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

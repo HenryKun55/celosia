@@ -2716,10 +2716,20 @@ inline void SetGameLightAvailable(S4556 a0, uint32_t a1)
     nb::SetGameLightAvailable(a0.a, (uint32_t)a1);
 }
 
-// ForceGameLightFlagEnvelope (0x10f7658): nb1: the native nb::ForceGameLightFlagEnvelope with the typed text's signature
+// ForceGameLightFlagEnvelope (0x10f7658): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S4557
 inline uint32_t ForceGameLightFlagEnvelope(S4557 a0)
 {
-    nb::ForceGameLightFlagEnvelope(a0.a); return (uint32_t)0;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    v1 = a0.u32_002c();
+    a1 = 0x20000u;
+    v0 = 0xFFFE0000u;
+    v0 = v0 | 0xFFFFu;
+    v1 = v1 | a1;
+    v1 = v1 & v0;
+    a0.u32_002c(v1);
+    return v0;
 }
 
 // IsEnvelopeGameLightType (0x10f7678): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S4558
@@ -11706,6 +11716,154 @@ L_10f8fdc:;
     __builtin_unreachable();
 }
 
+// globalLightCalcLightNum (0x10f8ff0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S4593
+inline uint32_t globalLightCalcLightNum(S4593 a0, uint64_t a1, uint64_t *xo)
+{
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a2 = 0;
+    v0 = 0x19u;
+    {
+        const bool c = (int64_t)a1 == (int64_t)(int32_t)v0;
+        a2 = 4u;
+        if (c)
+        {
+            v1 = a0.u32_0110();
+            a2 = 3u;
+            v0 = a0.u32_0120();
+            v1 = v1 | 4u;
+            v0 = v0 + 1u;
+            a0.u32_0110(v1);
+        }
+        else
+        {
+            v0 = 0x1Au;
+            {
+                const bool c = (int64_t)a1 == (int64_t)(int32_t)v0;
+                v0 = a2;
+                if (c)
+                {
+                    v1 = a0.u32_0120();
+                    v0 = 1u;
+                    if (v1 == v0)
+                    {
+                        v0 = a0.u32_0110();
+                        a2 = 1u;
+                        v0 = v0 | 0x10u;
+                        goto L_10f909c;
+                    }
+                    v0 = (int32_t)v1 < 2 ? 1u : 0u;
+                    if (v0 == 0)
+                    {
+                        v0 = 2u;
+                        {
+                            const bool c = v1 == v0;
+                            v0 = 4u;
+                            if (c)
+                            {
+                                goto L_10f9090;
+                            }
+                        }
+                        goto L_10f90a4;
+                    }
+                    if (v1 == 0)
+                    {
+                        v0 = a0.u32_0110();
+                        a2 = 0u;
+                        v0 = v0 | 8u;
+                        goto L_10f909c;
+                    }
+                    v0 = 4u;
+                    goto L_10f90a4;
+                }
+            }
+            if (xo)
+            {
+                xo[0] = z2f::sx64(a2);
+            }
+            return v0;
+L_10f9090:;
+            v0 = a0.u32_0110();
+            a2 = 2u;
+            v0 = v0 | 0x20u;
+L_10f909c:;
+            a0.u32_0110(v0);
+            v0 = 4u;
+L_10f90a4:;
+            {
+                const bool c = a2 == v0;
+                v1 = v1 + 1u;
+                if (c)
+                {
+                    goto L_10f90bc;
+                }
+            }
+            v0 = a0.u32_0124();
+            a0.u32_0120(v1);
+            v0 = v0 + 1u;
+        }
+    }
+    a0.u32_0124(v0);
+L_10f90bc:;
+    v0 = a2;
+    if (xo)
+    {
+        xo[0] = z2f::sx64(a2);
+    }
+    return v0;
+    __builtin_unreachable();
+}
+
+// GetImpactWorstWorkLightClass (0x10f92b0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint32_t GetImpactWorstWorkLightClass(uint32_t a0)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    uint32_t v0 = 0;
+    uint32_t v1 = 0;
+    uint32_t a1 = 0;
+    bool fcc = false;
+    v1 = S4554{(uint32_t)a0}.u32_0530();
+    v0 = 1u;
+    v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
+    {
+        const bool c = v0 == 0;
+        a1 = S4554{(uint32_t)a0}.u32_0534();
+        if (c)
+        {
+            v0 = a1;
+            return v0;
+        }
+    }
+    a0 = a0 + 0x538u;
+    v0 = v1 - 1u;
+    v1 = arena::lda<uint32_t>(a0);
+    for (;;)
+    {
+        f1 = S9726{(uint32_t)a1}.f32_0038();
+        f0 = z2f::flt(arena::ldb<uint32_t>(v1, 56));
+        fcc = pf::lt(f0, f1);
+        {
+            const bool c = !fcc;
+            a0 = a0 + 4u;
+            if (!c)
+            {
+                a1 = v1;
+            }
+        }
+        v0 = v0 - 1u;
+        if (v0 != 0)
+        {
+            v1 = arena::lda<uint32_t>(a0);
+            continue;
+        }
+        break;
+    }
+    v0 = a1;
+    return v0;
+    __builtin_unreachable();
+}
+
 // ConstructorCollisionObjectJudgeCallbackData (0x1128898): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t ConstructorCollisionObjectJudgeCallbackData(uint32_t a0)
 {
@@ -16423,6 +16581,26 @@ inline RetVF SetQuaternionByCosineAxisRotateVWithNoRegularize(S1712 a0, uint32_t
 inline RetVF GetYRotQuaternionFromDir(S1719 a0, S1720 a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h3)
 {
     float r1; const uint32_t r0 = nb::GetYRotQuaternionFromDir(a0.a, a1.a, r1); return RetVF{z2f::sx64(r0), r1};
+}
+
+// iosITOF0Vector (0x1be778): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
+inline void iosITOF0Vector(uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
+{
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
+    {
+        a4::q128 src = a4v::castps_si128(vf5);
+        a4::vec4 res = a4v::cvtepi32_ps(src);
+        res = a4v::mul_ps(res, a4v::set1_ps(1.0f));
+        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf6));
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    return;
+    __builtin_unreachable();
 }
 
 // iosGetStabXZVector (0x1be790): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1787
@@ -24847,6 +25025,12 @@ inline RetVF GetScreenRadius(uint32_t a0, uint32_t a1, uint32_t sp, float f12, a
     __builtin_unreachable();
 }
 
+// iosIColToFvec (0x1ba458): nb1: the native nb::iosIColToFvec with the typed text's signature
+inline uint64_t iosIColToFvec(uint32_t a0, uint64_t a1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
+{
+    nb::iosIColToFvec((uint32_t)a0, (uint32_t)a1, (uint32_t)sp); return 0;
+}
+
 // glSetFogFactor (0x108f530): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF glSetFogFactor(uint64_t a0, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf23, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h8)
 {
@@ -26447,6 +26631,83 @@ inline RetVF UpdateGlobalLightAmbient(uint64_t a0, uint32_t a1, a4::vec4 & io_vf
     io_vf6 = vf6;
     io_h2 = h2;
     return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
+}
+
+// CalcColorParamDistantLight (0x10f90c8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF CalcColorParamDistantLight(uint64_t a0, float f0, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
+{
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t v0 = 0;
+    uint64_t s0 = 0;
+    bool fcc = false;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 16))));
+    {
+        const RetVF a2_r = iosCalcFColorToBrightness((uint32_t)a0, vf5, vf6);
+        v0 = (uint32_t)a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    f1 = S4594{(uint32_t)s0}.f32_0024();
+    f2 = 0.0f;
+    f1 = pf::mul(f0, f1);
+    fcc = pf::lt(f1, f2);
+    {
+        const bool c = !fcc;
+        S4594{(uint32_t)s0}.f32_0020(f0);
+        if (!c)
+        {
+            f1 = (-(float)(f1));
+        }
+    }
+    S4594{(uint32_t)s0}.f32_0028(f1);
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    __builtin_unreachable();
+}
+
+// CalcColorParamAmbientLight (0x10f9110): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF CalcColorParamAmbientLight(uint64_t a0, float f0, a4::vec4 & io_vf5, a4::vec4 & io_vf6)
+{
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    uint32_t v0 = 0;
+    uint64_t s0 = 0;
+    bool fcc = false;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 256))));
+    {
+        const RetVF a2_r = iosCalcFColorToBrightness((uint32_t)a0, vf5, vf6);
+        v0 = (uint32_t)a2_r.v0;
+        f0 = a2_r.f0;
+    }
+    f1 = S4595{(uint32_t)s0}.f32_012c();
+    f2 = ((float)(f0));
+    f0 = 0.0f;
+    fcc = pf::lt(f1, f0);
+    {
+        const bool c = !fcc;
+        S4595{(uint32_t)s0}.f32_0140(f2);
+        if (!c)
+        {
+            f0 = (-(float)(f1));
+            f0 = pf::mul(f0, f2);
+        }
+        else
+        {
+            f0 = pf::mul(f1, f2);
+        }
+    }
+    S4595{(uint32_t)s0}.f32_0130(f0);
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
 
@@ -29610,6 +29871,303 @@ inline float getValueInterp(float f0, float f12, float f13, float f14, float f15
     __builtin_unreachable();
 }
 
+// manager_sub_010F6B60 (0x10f6b60): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t manager_sub_010F6B60(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
+{
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint32_t s0 = 0;
+    uint64_t s1 = 0;
+    uint64_t s2 = 0;
+    uint64_t s3 = 0;
+    bool fcc = false;
+    a4::vec4 vf0 = io_vf0;
+    a4::vec4 vf4 = io_vf4;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    a4::vec4 vf7 = io_vf7;
+    a4::vec4 vf8 = io_vf8;
+    a4::vec4 vacc = io_vacc;
+    float vq = io_vq;
+    uint16_t vstat = io_vstat;
+    uint64_t h2 = io_h2;
+    uint64_t h3 = io_h3;
+    bool a3xw0 = false;
+    sp = sp - 0x50u;
+    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
+    (s3 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
+    if (!((int64_t)s1 == 0))
+    {
+        S4550{(uint32_t)s1}.u32_0030(0u);
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S4551{(uint32_t)s2}.u32_002c())));
+        (v0 = (uint64_t)(Z2_SX64(v1) & (uint64_t)(uint16_t)18));
+        {
+            const bool c = (int64_t)v0 != 0;
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 8))));
+            if (!c)
+            {
+                (v0 = (uint64_t)(Z2_SX64(v1) & (uint64_t)(uint16_t)4));
+                {
+                    const bool c = (int64_t)v0 != 0;
+                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 8))));
+                    if (!c)
+                    {
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4552{(uint32_t)s3}.u32_0018())));
+                        {
+                            const bool c = (int64_t)v0 == 0;
+                            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
+                            if (!c)
+                            {
+                                S4550{(uint32_t)s1}.u32_0030((uint32_t)v0);
+                                do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
+                                arena::stq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu, a4::mk128(h3, v1));
+                                f0 = S4551{(uint32_t)s2}.f32_0028();
+                                a3xw0 = true;
+                                S4550{(uint32_t)s1}.f32_003c(f0);
+                                goto L_10f6bd8;
+                            }
+                        }
+                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 8))));
+                    }
+                }
+            }
+        }
+        S4550{(uint32_t)s1}.u32_0030((uint32_t)v0);
+L_10f6bd8:;
+        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S4551{(uint32_t)s2}.u32_002c())));
+        (v0 = (uint64_t)(Z2_SX64(v1) & (uint64_t)(uint16_t)256));
+        {
+            const bool c = (int64_t)v0 == 0;
+            (v0 = (uint64_t)(Z2_SX64(v1) & (uint64_t)(uint16_t)28));
+            if (!c)
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4550{(uint32_t)s1}.u32_0030())));
+                (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)256));
+                S4550{(uint32_t)s1}.u32_0030((uint32_t)v0);
+                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S4551{(uint32_t)s2}.u32_002c())));
+                (v0 = (uint64_t)(Z2_SX64(v1) & (uint64_t)(uint16_t)28));
+            }
+        }
+        {
+            const bool c = (int64_t)v0 == 0;
+            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 16))));
+            if (!c)
+            {
+                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s2, 16))));
+                vf4 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu));
+                {
+                    a4::vec4 res = a4v::mul(vf4, vf4);
+                    a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                    vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::shuffle_ps<0x39>(vf4, vf4);
+                    a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                    vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::mul(vf6, vf4);
+                    a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                    vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::shuffle_ps<0x39>(vf6, vf6);
+                    a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                    vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::mul(vf6, vf4);
+                    a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+                    vf8 = a4v::blend(vf8, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::subK<1, 1>(vf0, a4v::bcast<0>(vf5));
+                    a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+                    vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::subK<1, 1>(vf6, a4v::bcast<1>(vf5));
+                    a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+                    vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<3>(vf7));
+                    a4::q128 mask = a4v::set_epi32(0, 0, -1, 0);
+                    vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::subK<1, 1>(vf8, a4v::bcast<1>(vf8));
+                    a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
+                    vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::subK<1, 1>(vf0, vf0);
+                    a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+                    vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::addK<1, 1>(vf0, vf0);
+                    a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+                    vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::mulK<1, 1>(vf6, a4v::bcast<3>(vf5));
+                    a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+                    vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                }
+                {
+                    a4::vec4 res = a4v::addK<1, 1>(vf6, a4v::bcast<3>(vf0));
+                    a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
+                    vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
+                }
+                arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu, a4v::castps_si128(vf6));
+            }
+        }
+        vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu));
+        vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu));
+        {
+            a4::vec4 res = a4v::sub(vf5, vf6);
+            a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
+            vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+        }
+        arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf7));
+        arena::stb<uint32_t>(sp, 12, 0u);
+        vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
+        {
+            a4::vec4 res = a4v::mul(vf5, vf5);
+            a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+            vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
+        }
+        {
+            a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
+            vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+        }
+        {
+            a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
+            a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+            vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
+        }
+        {
+            a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
+            a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
+            a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
+            vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
+        }
+        {
+            float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
+            float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
+            vq = a4v::rsqrt(vstat, fs, ft);
+        }
+        {
+            a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq));
+            a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+            vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+        }
+        arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4551{(uint32_t)s2}.u32_002c())));
+        (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4));
+        {
+            const bool c = (int64_t)v0 != 0;
+            do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            if (!c)
+            {
+                do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+            }
+        }
+        arena::stq((uint32_t)(Z2_ADD32((uint32_t)s1, 16)) & ~0xFu, a4::mk128(h2, v0));
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4551{(uint32_t)s2}.u32_0030())));
+        (s0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s1, 32))));
+        (a0 = (uint64_t)((uint64_t)z2f::sx64(s0) + (uint64_t)0ULL));
+        S4550{(uint32_t)s1}.u32_0034((uint32_t)v0);
+        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S4551{(uint32_t)s2}.u32_003c())));
+        v0 = iosIColToFvec((uint32_t)a0, a1, sp, vf5, vf6);
+        f2 = S4552{(uint32_t)s3}.f32_0010();
+        f3 = S4551{(uint32_t)s2}.f32_0028();
+        at = 0x3F800000u;
+        {
+            uint32_t bits = at;
+            std::memcpy(&f1, &bits, sizeof(bits));
+        }
+        f2 = pf::divq(f2, f3);
+        f0 = S4551{(uint32_t)s2}.f32_0024();
+        a3xw0 = true;
+        f1 = pf::subFinite(f1, f2);
+        f0 = pf::mul(f0, f1);
+        a3xw0 = true;
+        {
+            uint32_t bits;
+            std::memcpy(&bits, &f0, sizeof(bits));
+            (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+        }
+        vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s0, 0)) & ~0xFu));
+        vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+        {
+            a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+            a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+            vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+        }
+        arena::stq((uint32_t)(Z2_ADD32(s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
+        f1 = S4552{(uint32_t)s3}.f32_0014();
+        S4550{(uint32_t)s1}.f32_0038(f1);
+        f2 = S4551{(uint32_t)s2}.f32_0048();
+        f0 = S4552{(uint32_t)s3}.f32_001c();
+        a3xw0 = true;
+        fcc = pf::lt(f0, f2);
+        if (!fcc)
+        {
+            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+            goto L_10f6d2c;
+        }
+        f0 = S4552{(uint32_t)s3}.f32_0020();
+        a3xw0 = true;
+        {
+            uint32_t bits;
+            std::memcpy(&bits, &f0, sizeof(bits));
+            (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+        }
+        vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s0, 0)) & ~0xFu));
+        vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+        {
+            a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+            a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+            vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+        }
+        arena::stq((uint32_t)(Z2_ADD32(s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+    }
+    else
+    {
+        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    }
+L_10f6d2c:;
+    sp = sp + 0x50u;
+    if (xo)
+    {
+        if (a3xw0)
+        {
+            xo[0] = z2f::bits(f0);
+        }
+    }
+    io_vf4 = vf4;
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_vf7 = vf7;
+    io_vf8 = vf8;
+    io_vacc = vacc;
+    io_vq = vq;
+    io_vstat = vstat;
+    io_h2 = h2;
+    io_h3 = h3;
+    return v0;
+    __builtin_unreachable();
+}
+
 // iosCopyMatrix (0x1b9148): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void iosCopyMatrix(uint32_t a0, uint32_t a1, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9)
 {
@@ -31215,10 +31773,72 @@ inline float GameLightCalcImpact(S4572 a0, float f12)
     const float r0 = nb::GameLightCalcImpact(a0.a, f12); return r0;
 }
 
-// GetNextWorkLightClass (0x10f9270): nb1: the native nb::GetNextWorkLightClass with the typed text's signature
+// GetNextWorkLightClass (0x10f9270): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
 inline uint64_t GetNextWorkLightClass(uint64_t a0)
 {
-    const uint32_t r0 = nb::GetNextWorkLightClass((uint32_t)a0); return z2f::sx64(r0);
+    uint64_t v0 = 0;
+    uint32_t v1 = 0;
+    uint64_t a1 = 0;
+    uint64_t a2 = 0;
+    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
+    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4596{(uint32_t)a1}.u32_0530())));
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 6))));
+    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)v0, 2))));
+    (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(v0) < (int64_t)(int32_t)3) ? 1 : 0));
+    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a1, v1))));
+    {
+        const bool c = (int64_t)v0 == 0;
+        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)a1))));
+        if (c)
+        {
+            (v0 = (uint64_t)((uint64_t)Z2_SX64(a2) + (uint64_t)0ULL));
+            return v0;
+        }
+    }
+    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, 1104))));
+    arena::stb<uint32_t>((uint32_t)a0, 1332, (uint32_t)a2);
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S4596{(uint32_t)a1}.u32_0530())));
+    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 1))));
+    S4596{(uint32_t)a1}.u32_0530((uint32_t)v0);
+    (v0 = (uint64_t)((uint64_t)Z2_SX64(a2) + (uint64_t)0ULL));
+    return v0;
+    __builtin_unreachable();
+}
+
+// GetDirColorFromWorkLight (0x10f9300): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
+inline RetVF GetDirColorFromWorkLight(uint32_t a0, uint32_t a1, uint32_t a2, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2)
+{
+    float f0 = 0.0f;
+    uint32_t at = 0;
+    uint64_t v0 = 0;
+    a4::vec4 vf5 = io_vf5;
+    a4::vec4 vf6 = io_vf6;
+    uint64_t h2 = io_h2;
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 16)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
+    a2 = a2 + 0x20u;
+    at = 0x3B800000u;
+    at = at | 0x8080u;
+    f0 = z2f::flt(at);
+    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4::mk128(h2, v0));
+    {
+        uint32_t bits;
+        std::memcpy(&bits, &f0, sizeof(bits));
+        (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
+    }
+    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
+    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
+    {
+        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
+        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
+        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
+    }
+    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4v::castps_si128(vf5));
+    io_vf5 = vf5;
+    io_vf6 = vf6;
+    io_h2 = h2;
+    return RetVF{(uint64_t)v0, f0};
+    __builtin_unreachable();
 }
 
 // manager_sub_010FAC78 (0x10fac78): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
