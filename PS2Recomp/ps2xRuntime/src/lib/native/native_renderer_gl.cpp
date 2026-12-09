@@ -1028,6 +1028,40 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, uniform sampler2D
 }
 )";
 
+    // Round GP2: the particles' program for their half-size picture
+    // (Tuning gp2HalfParticles): kParticleFragment's colour and cut-out, and
+    // the depth test done here against the picture's depth (uSceneDepth: the
+    // picture's DF32M depth buffer, stored by the scene before, read as a
+    // texture): the particle's depth is the one its vertex program gives the
+    // GPU, (w - 0.2) / w in -1..1, 1 - 0.1 / w in the buffer (w = vUV.z, the
+    // view depth; the GPU's LEQUAL test passes where it is not over the
+    // picture's). A pixel behind the picture's leaves the target as it was
+    // (0 x colour, alpha 0: see the blend in pass()). abs(): the buffer's top
+    // bit is GXM's mask bit. uGp2.x: 1 a Normal draw, 0 an Additive one.
+    const char *kParticleHalfFragment = R"(
+#ifndef PFOG
+#define PFOG 1
+#endif
+float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : TEXCOORD2, uniform sampler2D uTex, uniform sampler2D uSceneDepth, uniform float4 uGp2
+#if PFOG
+            , uniform float4 uFogColour
+#endif
+            ) : COLOR
+{
+    float scene = abs(tex2D<float>(uSceneDepth, vScreen.xy / vScreen.z * 0.5 + 0.5)); // (a float read: a half's steps near 1 are 5e-4)
+    bool behind = vUV.z * (1.0 - scene) > 0.1; // 1 - 0.1 / w > scene, without the division (w > 0)
+    float4 t = tex2D(uTex, vUV.xy);
+    float alpha = saturate(t.a * 2.0 * vColor.a);
+    float3 rgb = saturate(t.rgb * vColor.rgb);
+#if PFOG
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
+#endif
+    // Premultiplied (blended ONE, 1 - As: the same factors for colour and
+    // alpha); uGp2.x 0 for an Additive draw: no coverage (blended ONE, ONE).
+    return (alpha < 0.02 || behind) ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb * alpha, alpha * uGp2.x);
+}
+)";
+
     const char *kQuadVertex = R"(
 void main(float2 aPos,
           float4 out oPosition : POSITION,
@@ -1356,6 +1390,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     float4 t = lerp(lerp(c00, c10, f.x), lerp(c01, c11, f.x), f.y);
     float k = uA.x > 1.5 ? t.a * t.a : t.a;
     return float4(t.rgb * (uA.y > 0.5 ? k : 1.0), t.a);
+#elif MODE == 29
+    // Round GP2: the particles' half-size picture as it is: their colour
+    // (premultiplied), and in alpha how much of the picture they cover
+    // (QuadBlend::Premul). uA.x (SOTC_GP2_DEBUG 6 / 7): its alpha / colour shown alone.
+    float4 h = SRC(uv);
+    if (uA.x > 4.5) // round GP2: the half-size picture's own clear (nothing, nothing covered)
+        return float4(0.0, 0.0, 0.0, 0.0);
+    return uA.x > 0.5 ? (uA.x > 1.5 ? float4(h.rgb, 1.0) : float4(h.aaa, 1.0)) : h;
 #else
     return float4(tex2D(uSrc, uv).rgb * uB.rgb * uB.a, 1.0);
 #endif
@@ -1605,7 +1647,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         GLuint mainProgram = 0, quadProgram = 0;
         GLuint skinProgram = 0; // the main program posing a skinned mesh's bind pose first (0: not built)
 #if defined(PS2X_NATIVE_VITA)
-        GLuint quadPrograms[29] = {}; // (19-21: round 93's, the Vita; 26: round 98's glow98; 28: round W1's)
+        GLuint quadPrograms[30] = {}; // (19-21: round 93's, the Vita; 26: round 98's glow98; 28: round W1's; 29: round GP2's)
         GLuint regionPrograms[28] = {}; // round 94 (the Vita): kQuadVertexRegion + CLAMPED by mode (0, 1, 9, 16, 19-25; 27: round W1's)
         static constexpr int kRegionModes[] = {0, 1, 9, 13, 16, 19, 20, 21, 22, 23, 24, 25, 27};
         bool regionReady = false; // every one of them built // by mode (8 and 11: the bloom mask's, see kQuadFragment; 12 unused; 15-18 the GS bloom chain, round 65b)
@@ -1654,6 +1696,81 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint64_t draws = 0, verts = 0;
         } gp1Stats;
+        // Round GP2 (Tuning gp2HalfParticles, the Vita): the layers made of
+        // particles only drawn into ptclHalf (half the picture's size each
+        // way) against the picture's depth (sceneDepthTexture: the picture's
+        // depth buffer as a DF32M texture, vglTexImageDepthBuffer), then laid
+        // over the picture once. ptclHalfLayers: this frame's (bit = layer).
+        // [gp2] line: frames, layers, draws, vertices a frame; layers left in
+        // the picture and why.
+        Target ptclHalf;
+        GLint gp2At[2] = {-1, -1}; // the half-size programs' uGp2 (x: Normal 1 / Additive 0)
+        float gp2SentZ[2] = {-1.0f, -1.0f};
+        // SOTC_GP2_DEBUG (debugging): 1 the half-size picture left empty (the
+        // composite alone), 3 no composite (the layer's particles not shown),
+        // 6 / 7 the picture replaced by the half-size picture's alpha / colour,
+        // 8 the frames that drew a layer at half size marked (a black square
+        // at the top-left corner), 9 the layer drawn into the picture itself
+        // through the half-size program (its depth test from the texture
+        // alone, the GPU's off): the depth texture checked against the GPU's.
+        static int gp2Debug()
+        {
+            static const int d = ps2_diag::env("SOTC_GP2_DEBUG") ? std::atoi(ps2_diag::env("SOTC_GP2_DEBUG")) : 0;
+            return d;
+        }
+        GLuint sceneDepthTexture = 0;
+        uint32_t ptclHalfLayers = 0;
+        // SOTC_GP2_MIN=<pictures> (default 1): the least screen area (in
+        // pictures) of a layer's particles for it to be drawn at half size:
+        // under it the scene's split and the full-picture composite cost more
+        // than the quarter of the particles' pixels saves.
+        static float gp2MinPictures()
+        {
+            static const float least = ps2_diag::env("SOTC_GP2_MIN") ? static_cast<float>(std::atof(ps2_diag::env("SOTC_GP2_MIN"))) : 1.0f;
+            return least;
+        }
+        // A particle draw's screen area in pixels of a tw x th picture, a
+        // bound: its triangles projected, each corner's position held to the
+        // picture's edges; a triangle with a corner at or behind the near
+        // plane counts as the whole picture.
+        float gp2Pixels(const Draw &d, const Mesh &m, float tw, float th) const
+        {
+            if (!m.dynamic || m.indexed || m.skinned)
+                return tw * th; // (particles are the frame's own plain triangles; anything else: counted whole)
+            const native_renderer::Vertex *v = arena.data();
+            const size_t avail = arena.size();
+            if (static_cast<size_t>(m.first) + m.count > avail)
+                return 0.0f;
+            const float *c = d.clip;
+            float area = 0.0f;
+            for (uint32_t t = 0; t + 2u < m.count; t += 3u)
+            {
+                float p[3][2];
+                bool near = false;
+                for (uint32_t j = 0; j < 3u; ++j)
+                {
+                    const native_renderer::Vertex &q = v[m.first + t + j];
+                    const float cw = c[3] * q.x + c[7] * q.y + c[11] * q.z + c[15];
+                    if (!(cw > 0.1f))
+                    {
+                        near = true;
+                        break;
+                    }
+                    const float inv = 1.0f / cw;
+                    p[j][0] = std::clamp((c[0] * q.x + c[4] * q.y + c[8] * q.z + c[12]) * inv, -1.0f, 1.0f);
+                    p[j][1] = std::clamp((c[1] * q.x + c[5] * q.y + c[9] * q.z + c[13]) * inv, -1.0f, 1.0f);
+                }
+                if (near)
+                    return tw * th * 4.0f;
+                area += std::fabs((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])) * 0.5f;
+            }
+            return area * 0.25f * tw * th; // (the picture is 2 x 2 in NDC)
+        }
+        struct
+        {
+            uint64_t layers = 0, draws = 0, verts = 0, mixed = 0, few = 0, fogged = 0, noTex = 0, additive = 0;
+            double pictures = 0.0, fewPictures = 0.0; // the layers' screen area (pictures), taken / under the least
+        } gp2Stats;
         // Round 93 ([r93] line with [shadow]): mirror passes skipped (mirror93);
         // draws / vertices drawn with blending off by atop93 (and why: the
         // alpha test's first pass at AREF >= 0x80, or a cut draw of least
@@ -1864,6 +1981,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Round GP1: the particle programs' instructions (no fog mix, with it), from Vita3K's shader log of the
         // libshacccg output (docs/gp1_particles.md).
         static constexpr int kGp1Instr[2] = {12, 16};
+        // Round GP2: the half-size particle programs' (no fog mix, with it): Vita3K's shader log of the fog one, 29 a pixel after PHAS; the other estimated 4 fewer.
+        static constexpr int kGp2Instr[2] = {25, 29};
         static int px98Instr(int slot)
         {
             // slots: 0 main / 1 skinned main (148); lean 2 + 4 sk + 2 BG + CUT (LOD: 28 / 50 / 53 / 76);
@@ -1894,16 +2013,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return 34;
             if (slot == 39 || slot == 40) // round GP1 (Vita3K's shader log of the build: see docs/gp1_particles.md)
                 return slot == 39 ? kGp1Instr[0] : kGp1Instr[1];
+            if (slot == 41 || slot == 42) // round GP2 (Vita3K's shader log of the build: see docs/gp2_title_gpu.md)
+                return slot == 41 ? kGp2Instr[0] : kGp2Instr[1];
             return 50;
         }
         static const char *px98SlotName(int slot)
         {
-            static const char *names[41] = {"main", "mainSk", "lean", "leanCut", "leanBG", "leanBGCut", "leanSk", "leanSkCut", "leanSkBG", "leanSkBGCut",
+            static const char *names[43] = {"main", "mainSk", "lean", "leanCut", "leanBG", "leanBGCut", "leanSk", "leanSkCut", "leanSkBG", "leanSkBGCut",
                                             "vol", "plain", "plainCut", "plainBG", "plainBGCut", "plainSk", "plainSkCut", "plainSkBG", "plainSkBGCut",
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
-                                            "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog"};
-            return slot >= 0 && slot < 41 ? names[slot] : "?";
+                                            "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog", "ptclHalf", "ptclHalfFog"};
+            return slot >= 0 && slot < 43 ? names[slot] : "?";
         }
         // One triangle's covered pixels in a w x h target: clipped in clip
         // space (the near plane at w 0.1: z = w - 0.2 against -w; the four
@@ -2403,7 +2524,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Round GP1: 39-40 the particles' own (kParticleFragment, Tuning
         // gp1Particles) through the vertex program without the screen
         // varying, at 39 + the vertex fog's mix.
-        static constexpr int kMainSlots = 41;
+        // Round GP2: 41-42 the particles' half-size picture's
+        // (kParticleHalfFragment, Tuning gp2HalfParticles) through the main
+        // vertex program, at 41 + the vertex fog's mix.
+        static constexpr int kMainSlots = 43;
+        static constexpr int kParticleHalfSlot = 41;
         static constexpr int kParticleSlot = 39;
         static constexpr int kPlainSoftSlot = 37;
         static constexpr int kUntexSlot = 25;
@@ -2768,7 +2893,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         void useQuad(int mode)
         {
 #if defined(PS2X_NATIVE_VITA)
-            if (mode >= 0 && mode < 29 && quadPrograms[mode])
+            if (mode >= 0 && mode < 30 && quadPrograms[mode])
                 quadProgram = quadPrograms[mode];
             else if (quadPrograms[0]) // (round 94: never a region program left in place)
                 quadProgram = quadPrograms[0];
@@ -2858,7 +2983,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const GLuint mainVertex = compile(GL_VERTEX_SHADER, kMainVertex);
             mainProgram = program(mainVertex, kMainFragment, {"aPos", "aNormal", "aColor", "aUV"});
 #if defined(PS2X_NATIVE_VITA)
-            for (int mode : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 26, 28})
+            for (int mode : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 26, 28, 29})
             {
                 const std::string source = "#define MODE " + std::to_string(mode) + "\n" + kQuadFragment;
                 quadPrograms[mode] = program(mode == 3 ? kQuadVertexTurned : (mode == 8 ? kQuadVertexDepth : kQuadVertex), source.c_str(), {"aPos"});
@@ -2994,6 +3119,26 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 mains[kPlainSoftSlot + skinned].program = skinned ? program(skinVertex, plainSoft.c_str(), {"aPos", "aNormal", "aColor", "aUV", "aBones", "aWeights"})
                                                                   : program(mainVertex, plainSoft.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
             }
+            // Round GP2: the particles' half-size picture's programs (never
+            // skinned). The depth is read as a float (tex2D<float>): a half
+            // read near 1 (the far terrain's 1 - depth is 1e-3 .. 1e-4) has
+            // steps of 5e-4.
+            for (int pfog = 0; pfog < 2; ++pfog)
+            {
+                const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + kParticleHalfFragment;
+                mains[kParticleHalfSlot + pfog].program = program(mainVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                if (!mains[kParticleHalfSlot + pfog].program)
+                    std::cerr << "[native:gl] no half-size particle program (round GP2): particles drawn into the picture" << std::endl;
+                else
+                {
+                    gp2At[pfog] = glGetUniformLocation(mains[kParticleHalfSlot + pfog].program, "uGp2");
+                    glUseProgram(mains[kParticleHalfSlot + pfog].program);
+                    const float dbg[4] = {1.0f, 0, 0, 0};
+                    gp2SentZ[pfog] = 1.0f;
+                    if (gp2At[pfog] >= 0)
+                        glUniform4fv(gp2At[pfog], 1, dbg);
+                }
+            }
             // Round 92 (Tuning glNoScreen92): the main vertex program without
             // its screen varying (TEXCOORD2; the uGuard uniform goes with it),
             // for the lean programs without BG and CUT, whose fragment program
@@ -3047,7 +3192,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const char *names[kMainUniforms] = {"uClip", "uDirections", "uColours", "uMisc", "uFogA", "uFogB", "uFogC", "uFogColour", "uDebug", "uAlpha", "uGuard"};
                 for (int i = 0; i < kMainUniforms; ++i)
                     m.location[i] = glGetUniformLocation(p, names[i]);
-                for (const auto &[name, unit] : {std::pair<const char *, int>{"uTex", 0}, {"uBackground", 1}, {"uReflection", 2}, {"uRefraction", 3}})
+                for (const auto &[name, unit] : {std::pair<const char *, int>{"uTex", 0}, {"uBackground", 1}, {"uReflection", 2}, {"uRefraction", 3}, {"uSceneDepth", 4}})
                 {
                     const GLint at = glGetUniformLocation(p, name);
                     if (at >= 0)
@@ -4783,7 +4928,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             x.background != y.background || x.backgroundFge != y.backgroundFge || x.noVertexFog != y.noVertexFog || x.fogged != y.fogged || x.writeDepth != y.writeDepth || x.noDepthWrite != y.noDepthWrite ||
             x.overlay != y.overlay || x.screen != y.screen || x.screenDepthTest != y.screenDepthTest || x.shadowVolume || y.shadowVolume ||
             x.reflectionSource != y.reflectionSource || x.reflectionSample != y.reflectionSample || x.refractionSample != y.refractionSample ||
-            x.fresnel != y.fresnel || x.mirrorBlur != y.mirrorBlur || x.screenCopy != y.screenCopy || x.particle != y.particle || x.gp1Check != y.gp1Check || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
+            x.fresnel != y.fresnel || x.mirrorBlur != y.mirrorBlur || x.screenCopy != y.screenCopy || x.particle != y.particle || x.particleFine != y.particleFine || x.gp1Check != y.gp1Check || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
             x.lit != y.lit || x.skinPalette || y.skinPalette)
             return false;
         if (!sameBits<sizeof(x.reflectionTint)>(x.reflectionTint, y.reflectionTint) || !sameBits<sizeof(x.mirrorRipple)>(x.mirrorRipple, y.mirrorRipple))
@@ -5249,6 +5394,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::fprintf(stderr, "[gp1] per frame: gp1 %d: %.1f particle draws (%.0f vertices) through the particles' program\n", native_renderer::tuning().gp1Particles ? 1 : 0,
                              gp1Stats.draws / fr, gp1Stats.verts / fr);
                 gp1Stats = {};
+                std::fprintf(stderr, "[gp2] per frame: gp2 %d: %.2f particle layers at half size (%.1f draws, %.0f vertices; %.1f pictures of area each); left in the picture: %.2f with other draws, "
+                                     "%.2f under %.2f pictures (%.1f each), %.2f fogged by depth, %.2f mostly Additive; %.1f draws without their texture left out\n",
+                             native_renderer::tuning().gp2HalfParticles ? 1 : 0, gp2Stats.layers / fr, gp2Stats.draws / fr, gp2Stats.verts / fr,
+                             gp2Stats.layers ? gp2Stats.pictures / static_cast<double>(gp2Stats.layers) : 0.0, gp2Stats.mixed / fr, gp2Stats.few / fr, gp2MinPictures(),
+                             gp2Stats.few ? gp2Stats.fewPictures / static_cast<double>(gp2Stats.few) : 0.0, gp2Stats.fogged / fr, gp2Stats.additive / fr, gp2Stats.noTex / fr);
+                gp2Stats = {};
                 r92Stats = {};
                 std::fprintf(stderr, "[r93] per frame: mirror93 %d: mirrors skipped %.2f, drawn %.2f | atop93 %d: blending off %.1f draws (%.0f vertices; alpha test at AREF >= 0x80 %.1f, cut with least alpha 1 %.1f); "
                                      "alpha test first passes by AREF <0x40 %.1f <0x80 %.1f =0x80 %.1f >0x80 %.1f, kept blended %.1f (%.0f vertices) | post93 %d: %.2f | blur93 %d: %.2f | glow93 %d: %.2f\n",
@@ -5894,7 +6045,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
             } passTime{this, phases.on ? native_renderer::nowUs() : 0u};
-            gpu86::label(backgroundOnly ? "bg %d-%d" : mirror ? "mirror %d-%d" : apart ? "apart %d-%d" : "pass %d-%d", static_cast<int>(fromOrder),
+            gpu86::label(backgroundOnly ? "bg %d-%d" : mirror ? "mirror %d-%d" : apart ? "apart %d-%d" : &target == &ptclHalf ? "ptcl %d-%d" : "pass %d-%d", static_cast<int>(fromOrder),
                          toOrder == ~0u ? 99 : static_cast<int>(toOrder));
             const char *passKind = backgroundOnly ? "bg" : mirror ? "mirror" : apart ? "apart" : "pass"; // round 98 (px98)
             if (px98.frame)
@@ -5918,6 +6069,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     glClearColor(fog.colour[0], fog.colour[1], fog.colour[2], 1.0f);
                 else if (backgroundOnly && bgClearFog()) // the GS's frame starts from a sprite in FOGCOL under the sky (round 65e)
                     glClearColor(fog.colour[0], fog.colour[1], fog.colour[2], 1.0f);
+                else if (&target == &ptclHalf) // round GP2: no colour, nothing covered
+                    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
                 else
                     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 #if defined(PS2X_NATIVE_VITA)
@@ -5931,7 +6084,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
             }
             glDisable(GL_CULL_FACE);
-            if (!mirror && !backgroundOnly && !load && fogOn && native_renderer::tuning().skyImage)
+            if (!mirror && !backgroundOnly && !load && fogOn && native_renderer::tuning().skyImage && &target != &ptclHalf)
             {
                 // The background as the PS2 shows it: bgEnd's reduced copy, stretched back.
                 glDisable(GL_STENCIL_TEST);
@@ -5947,6 +6100,28 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 boundMirror = mirrorTarget->texture;
                 bindTexture(3, refraction.texture);
             }
+#if defined(PS2X_NATIVE_VITA)
+            // Round GP2: the particles' half-size picture tests the picture's
+            // depth itself (kParticleHalfFragment): the picture's depth buffer
+            // (stored by the scene that ended at this bind) as a texture on
+            // unit 4, taken up every frame (the picture's depth buffer is made
+            // again with the picture).
+            if (&target == &ptclHalf || (gp2Debug() == 9 && &target == &color && ptclHalfLayers))
+            {
+                if (!sceneDepthTexture)
+                    glGenTextures(1, &sceneDepthTexture);
+                glActiveTexture(GL_TEXTURE4);
+                glBindTexture(GL_TEXTURE_2D, sceneDepthTexture);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, color.fbo);
+                vglTexImageDepthBuffer(GL_TEXTURE_2D);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, target.fbo);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                glActiveTexture(GL_TEXTURE0);
+            }
+#endif
             glEnable(GL_DEPTH_TEST);
             glDepthFunc(GL_LEQUAL); // as the GS's GEQUAL (and far pixels round to the clear value 1.0 in the Vita's depth buffer)
             glDepthMask(GL_TRUE);
@@ -6069,6 +6244,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 if (d.state.order < fromOrder || d.state.order >= toOrder)
                     continue;
+                {
+                    // Round GP2: a layer of particles drawn into ptclHalf (only there;
+                    // its small particles, particleFine, in the picture after it).
+                    const bool halfLayer = d.state.order < 32u && ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine;
+                    if (&target == &ptclHalf ? !halfLayer : (halfLayer && &target == &color && gp2Debug() != 9))
+                        continue;
+                }
+                // (SOTC_GP2_DEBUG 9: the layer drawn into the picture itself through the half-size program, its depth test
+                // the texture's alone: the GPU's off)
+                const bool gp2Here = &target == &ptclHalf || (gp2Debug() == 9 && &target == &color && d.state.order < 32u &&
+                                                              ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine);
 #if !defined(PS2X_NATIVE_VITA)
                 if (&target == &color && !mirror && !backgroundOnly && d.state.order != stageOrder) // SOTC_BLOOM_DUMP: the picture before each layer
                 {
@@ -6360,6 +6546,31 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         ++gp1Stats.draws;
                         gp1Stats.verts += planned.run > 1 ? planned.mergedCount : mesh.count;
                     }
+                // Round GP2: into the particles' half-size picture, through its
+                // own program (the layer was taken only with these programs
+                // made, nothing fogged by depth: see ptclHalfLayers). A draw
+                // whose texture is not there yet is left out (it would read
+                // none).
+                if (gp2Here)
+                {
+                    if (textured != 1 || gp2Debug() == 1)
+                    {
+                        ++gp2Stats.noTex;
+                        continue;
+                    }
+                    program = mains[kParticleHalfSlot + (vertexFog ? 1 : 0)].program;
+                    const int pf = vertexFog ? 1 : 0;
+                    const float z = d.state.blend == native_renderer::Blend::Additive ? 0.0f : 1.0f;
+                    if (gp2SentZ[pf] != z && gp2At[pf] >= 0)
+                    {
+                        useProgram(program);
+                        const float v[4] = {z, 0, 0, 0};
+                        glUniform4fv(gp2At[pf], 1, v);
+                        gp2SentZ[pf] = z;
+                    }
+                    ++gp2Stats.draws;
+                    gp2Stats.verts += planned.run > 1 ? planned.mergedCount : mesh.count;
+                }
                 useProgram(program);
                 auto sendPalette = [&]
                 {
@@ -6505,7 +6716,30 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
                 else if (atFirstCut && d.state.blend == native_renderer::Blend::Normal)
                     ++r93Stats.atBlended, r93Stats.atBlendedVerts += planned.run > 1 ? planned.mergedCount : mesh.count;
-                if (static_cast<int>(drawBlend) != cache.blend)
+                if (gp2Here)
+                {
+                    // Round GP2: the half-size picture holds the particles'
+                    // colour (premultiplied) and how much of the picture under
+                    // them they cover (alpha, from 0): the program gives
+                    // (colour x As, As) for a Normal draw, blended ONE, 1 - As
+                    // (alpha As + A (1 - As)), and (colour x As, 0) for an
+                    // Additive one, blended ONE, ONE (the alpha kept): the
+                    // same factors for colour and alpha (Vita3K's separate
+                    // alpha factors did not give these sums). Laid over the
+                    // picture as colour + picture x (1 - alpha)
+                    // (QuadBlend::Premul): the same sums as drawing them on
+                    // the picture one by one.
+                    const bool add = drawBlend == native_renderer::Blend::Additive;
+                    const int want = add ? 101 : 100;
+                    if (cache.blend != want)
+                    {
+                        glEnable(GL_BLEND);
+                        glBlendEquation(GL_FUNC_ADD);
+                        glBlendFunc(GL_ONE, add ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+                        cache.blend = want;
+                    }
+                }
+                else if (static_cast<int>(drawBlend) != cache.blend)
                 {
                     setBlend(drawBlend, keepAlpha);
                     cache.blend = static_cast<int>(drawBlend);
@@ -6517,8 +6751,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // image, as the GS draws it (Tuning::backgroundDepth); draw order hid near
                 // cliffs behind the trees and far faces before.
                 const bool bgDepth = backgroundOnly && d.state.background && !d.state.screen && native_renderer::tuning().backgroundDepth;
-                const int depthTest = backdrop && !d.state.screenDepthTest && !bgDepth ? 0 : 1;
-                const int depthMask = d.state.screenDepthTest ? 0
+                const int depthTest = (backdrop && !d.state.screenDepthTest && !bgDepth) || gp2Here ? 0 : 1; // (GP2: ptclHalf's program tests)
+                const int depthMask = d.state.screenDepthTest || &target == &ptclHalf ? 0
                                       : bgDepth ? 1
                                       : backdrop ? cache.depthMask
                                                : (d.state.overlay || (d.state.blend == native_renderer::Blend::Additive && !d.state.writeDepth) || d.state.noDepthWrite ? 0 : 1);
@@ -8346,6 +8580,76 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             bloomHistory = gsBloomHistory = false;
         for (size_t i = 0; i < blurs.size(); ++i)
             events.push_back({blurs[i].order, static_cast<int>(i)});
+        // Round GP2 (Tuning gp2HalfParticles, the Vita; docs/gp2_title_gpu.md):
+        // a layer whose draws are all particles (DrawState::particle, Normal or
+        // Additive, not fogged by depth), covering at least gp2MinPictures()
+        // pictures of pixels (their triangles' screen area, a bound), is drawn
+        // into ptclHalf (half the size each way) and laid over the picture at
+        // its place in the frame (event -9). Pushed last: an effect at the same
+        // layer (they come before that layer's draws) still comes first.
+        ptclHalfLayers = 0;
+#if defined(PS2X_NATIVE_VITA)
+        if (native_renderer::tuning().gp2HalfParticles && mains[kParticleHalfSlot].program && mains[kParticleHalfSlot + 1].program && quadPrograms[29] &&
+            (w % 32u) == 0u && w >= 64u && h >= 64u)
+        {
+            uint8_t layerState[32] = {}; // 1 drawn, 2 a draw that is not such a particle, 4 a particle fogged by depth
+            float layerPx[32] = {};
+            uint16_t layerAdditive[32] = {}, layerNormal[32] = {};
+            const float tw = static_cast<float>(w), th = static_cast<float>(h);
+            for (size_t k = 0; k < drawOrder.size(); ++k)
+            {
+                const Draw &d = drawAt(k);
+                const uint32_t layer = d.state.order;
+                if (layer >= 32u)
+                    continue;
+                layerState[layer] |= 1u;
+                const bool particle = d.state.particle && (d.state.blend == native_renderer::Blend::Normal || d.state.blend == native_renderer::Blend::Additive) &&
+                                      !d.state.screen && !d.state.background && !d.state.overlay && !d.state.shadowVolume && !d.state.reflectionSource &&
+                                      !d.state.reflectionSample && !d.state.refractionSample && !d.state.screenCopy && !d.state.previousFrame && !d.state.debugColour &&
+                                      !d.state.lit && !d.state.fresnel && layer >= 2u;
+                if (!particle)
+                {
+                    layerState[layer] |= 2u;
+                    continue;
+                }
+                if (d.state.fogged || (fogOn && fog.steps > 0 && layer < fog.order)) // (the background fog's read: not in the half-size program)
+                    layerState[layer] |= 4u;
+                ++(d.state.blend == native_renderer::Blend::Additive ? layerAdditive[layer] : layerNormal[layer]);
+                if (layerState[layer] == 1u && plan[k].mesh)
+                    layerPx[layer] += gp2Pixels(d, *plan[k].mesh, tw, th);
+            }
+            const float least = gp2MinPictures() * tw * th;
+            for (uint32_t layer = 0; layer < 32u; ++layer)
+            {
+                if (!(layerState[layer] & 1u))
+                    continue;
+                // A layer mostly of Additive draws stays in the picture: the lake's
+                // underwater glow (layer 11, 12 Additive draws to 1 Normal) came
+                // out different over the swimmer's body in Vita3K's frozen frames,
+                // the cause not found (docs/gp2_title_gpu.md, section 0); the
+                // title's mist is Normal draws (an Additive one at times).
+                const bool mostlyNormal = layerAdditive[layer] <= layerNormal[layer];
+                if (layerState[layer] == 1u && !mostlyNormal)
+                    ++gp2Stats.additive;
+                else if (layerState[layer] == 1u && layerPx[layer] >= least)
+                {
+                    ptclHalfLayers |= 1u << layer;
+                    events.push_back({layer, -9});
+                    ++gp2Stats.layers;
+                    gp2Stats.pictures += layerPx[layer] / (tw * th);
+                }
+                else if (layerState[layer] == 1u)
+                {
+                    ++gp2Stats.few;
+                    gp2Stats.fewPictures += layerPx[layer] / (tw * th);
+                }
+                else if (layerState[layer] & 4u)
+                    ++gp2Stats.fogged;
+                else if (layerPx[layer] > 0.0f)
+                    ++gp2Stats.mixed;
+            }
+        }
+#endif
         std::stable_sort(events.begin(), events.end(), [](const Event &x, const Event &y) { return x.order < y.order; });
         // Round 55: one screen blur in the frame is drawn on a second picture
         // (doBlurApart) instead of from the picture drawn again (Vita3K) or a
@@ -8498,6 +8802,51 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
         }
 #endif
+        // Round GP2: a layer of particles into ptclHalf (cleared to colour 0,
+        // nothing of the picture covered: alpha 0), tested against
+        // the picture's depth so far (pass() takes it up as a texture: stored
+        // by the picture's scene that ends here, keepDepth 3), then laid over
+        // the picture (bilinear, colour + picture x (1 - alpha)); the picture's
+        // alpha kept (the bloom's mask may live there).
+        auto doPtclHalf = [&](uint32_t layer)
+        {
+#if defined(PS2X_NATIVE_VITA)
+            const uint32_t hw = std::max(w / 2u, 1u), hh = std::max(h / 2u, 1u);
+            if (!ptclHalf.fbo || ptclHalf.width != hw || ptclHalf.height != hh)
+            {
+                makeTarget(ptclHalf, hw, hh, false);
+                boundFbo = ~0u;
+            }
+            // Cleared by a quad of its own (glClear's left the last frame's
+            // particles in it in Vita3K: they piled up frame after frame), then
+            // the layer drawn on it as loaded (no clear, no background).
+            {
+                const float nothing[4] = {5.0f, 0, 0, 0};
+                quad(ptclHalf, 29, QuadBlend::None, nothing);
+            }
+            if (gp2Debug() == 9)
+            {
+                pass(color, false, layer, layer + 1u, true);
+                return;
+            }
+            pass(ptclHalf, false, layer, layer + 1u, true);
+            if (gp2Debug() == 3)
+                return;
+            bindTexture(0, ptclHalf.texture);
+            const float show[4] = {gp2Debug() == 6 ? 1.0f : gp2Debug() == 7 ? 2.0f : 0.0f, 0, 0, 0};
+            quad(color, 29, show[0] > 0.0f ? QuadBlend::None : QuadBlend::Premul, show);
+            if (gp2Debug() == 8) // the frames drawn this way marked: a black 16 x 16 square at the picture's top-left corner
+            {
+                const float black[4] = {5.0f, 0, 0, 0};
+                glEnable(GL_SCISSOR_TEST);
+                glScissor(8, static_cast<GLint>(color.height) - 24, 16, 16);
+                quad(color, 29, QuadBlend::None, black);
+                glDisable(GL_SCISSOR_TEST);
+            }
+#else
+            (void)layer;
+#endif
+        };
         size_t lastRun = events.size();
         for (size_t i = 0; i < events.size(); ++i)
             if (!eventSkipped(events[i]))
@@ -8550,6 +8899,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             {
                 doGlow();
                 from = glow.order + 1u; // drawn apart
+            }
+            else if (ev.blur == -9)
+            {
+                doPtclHalf(ev.order);
+                from = ev.order; // the layer's big particles drawn apart; its small ones (particleFine) next, in the picture
             }
             else if (ev.blur < 0)
                 doBloom();

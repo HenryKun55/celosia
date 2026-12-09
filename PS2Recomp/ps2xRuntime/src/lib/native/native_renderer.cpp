@@ -210,7 +210,7 @@ namespace native_renderer
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
                                          {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}})
                 if (on(name))
                     d.*flag = std::atoi(ps2_diag::env(name)) != 0;
             if (on("SOTC_GL_REDRAW"))
@@ -295,7 +295,7 @@ namespace native_renderer
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
                                          {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}})
             if (t.*flag != d.*flag)
                 add(std::string(name) + "=" + (t.*flag ? "1" : "0"));
         if (t.asyncBuilds != d.asyncBuilds)
@@ -1074,6 +1074,84 @@ namespace native_renderer
             return false;
         out = g_perf;
         return true;
+    }
+
+    // Round GP2: the A/B's measuring layer (native_tuning.h). Byte by byte
+    // over the Tuning struct (plain values only): a byte the A/B holds has
+    // the player's value in g_abUser and the A/B's in g_abWant; tuning()
+    // carries the A/B's while no AbUserView lives. One lock for the A/B (the
+    // game thread) and the views (the menu's thread).
+    namespace
+    {
+        std::recursive_mutex g_abMutex;
+        uint8_t g_abUser[sizeof(Tuning)], g_abWant[sizeof(Tuning)];
+        bool g_abHeld[sizeof(Tuning)] = {};
+        bool g_abAny = false;
+        int g_abViews = 0;
+        uint8_t *liveBytes() { return reinterpret_cast<uint8_t *>(&tuning()); }
+    }
+    void abApply(const Tuning &want, const Tuning &user)
+    {
+        std::lock_guard<std::recursive_mutex> lock(g_abMutex);
+        const uint8_t *w = reinterpret_cast<const uint8_t *>(&want), *u = reinterpret_cast<const uint8_t *>(&user);
+        uint8_t *live = liveBytes();
+        for (size_t i = 0; i < sizeof(Tuning); ++i)
+        {
+            if (w[i] != u[i])
+            {
+                g_abHeld[i] = true;
+                g_abAny = true;
+                g_abUser[i] = u[i];
+                g_abWant[i] = w[i];
+            }
+            else if (g_abHeld[i])
+            {
+                g_abHeld[i] = false; // back to the player's value
+                g_abWant[i] = u[i];
+            }
+            else
+                continue;
+            if (!g_abViews && live[i] != g_abWant[i])
+                live[i] = g_abWant[i];
+        }
+    }
+    Tuning abUserTuning()
+    {
+        std::lock_guard<std::recursive_mutex> lock(g_abMutex);
+        Tuning out = tuning();
+        if (g_abAny && !g_abViews)
+        {
+            uint8_t *o = reinterpret_cast<uint8_t *>(&out);
+            for (size_t i = 0; i < sizeof(Tuning); ++i)
+                if (g_abHeld[i])
+                    o[i] = g_abUser[i];
+        }
+        return out;
+    }
+    AbUserView::AbUserView()
+    {
+        g_abMutex.lock(); // (held until the view goes: the A/B waits for it)
+        if (g_abViews++ == 0 && g_abAny)
+        {
+            uint8_t *live = liveBytes();
+            for (size_t i = 0; i < sizeof(Tuning); ++i)
+                if (g_abHeld[i])
+                    live[i] = g_abUser[i];
+        }
+    }
+    AbUserView::~AbUserView()
+    {
+        if (--g_abViews == 0 && g_abAny)
+        {
+            uint8_t *live = liveBytes();
+            for (size_t i = 0; i < sizeof(Tuning); ++i)
+                if (g_abHeld[i])
+                {
+                    g_abUser[i] = live[i]; // what the player changed meanwhile is the player's
+                    live[i] = g_abWant[i];
+                }
+        }
+        g_abMutex.unlock();
     }
 
     bool tuningRestore(const char *key, float value)

@@ -22,6 +22,13 @@ classification is `docs/switches.md`.
 - **Particles drawn only where they can show** (round GP1, docs/gp1_particles.md): each particle cut to the texture cells its
   alpha can show, the invisible ones not drawn, and on the Vita a fragment program of their own; the same pixels. On with no
   env; `SOTC_GP1=0` turns it off (the console A/B's baseline; A/B name `gp1`).
+- **Particle layers at half size** (round GP2, docs/gp2_title_gpu.md, the Vita): a layer made of particles only (the title's mist)
+  drawn into a picture of half the size each way, depth-tested against the picture's own depth buffer read as a texture, and laid
+  over the picture once. On with no env; `SOTC_GP2=0` turns it off (the console A/B's baseline; A/B name `gp2`); `SOTC_GP2_MIN`
+  (default 1 picture) is the least screen area of a layer for it; `SOTC_GP2_FINE` (default 2048 pixels) keeps the small particles at the
+  picture's size.
+- **The A/B is a measuring layer** (round GP2): `SOTC_AB_FLAG`'s windows hold switches apart from the player's settings; the menu
+  shows and changes the player's values and settings.cfg keeps them (before GP2 a save during a window kept the window's value).
 - **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / M1 / G1 and the rest, now
   including K1, SEG80's every-caller reuse and CHAR104 on the Vita) stays off with no env. Round F1 deleted the class-E
   paths (see `switches.md`); round Z3a (docs/decomp_z3a.md) deleted class C (`CHARLOD78`, `OBJ96`) and these class-F

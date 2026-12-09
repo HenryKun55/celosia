@@ -3297,8 +3297,24 @@ namespace sotc_native
         if (!flags)
             return;
         static const uint64_t period = std::max<uint64_t>(1u, ps2_diag::env("SOTC_AB_PERIOD") ? std::strtoull(ps2_diag::env("SOTC_AB_PERIOD"), nullptr, 10) : 30u);
-        native_renderer::Tuning &t = native_renderer::tuning();
-        static const native_renderer::Tuning start = t;
+        // Round GP2: a measuring layer, not the settings. Each frame the
+        // switches are worked out on a copy (`t`) of the player's values
+        // (`start`: tuning() with every switch the A/B holds at the player's
+        // own value, so a change made in the menu meanwhile is followed), and
+        // native_renderer::abApply holds only those that differ from the
+        // player's. The menu and settings.cfg never see the rotation's values
+        // (native_renderer::AbUserView), and the A/B does not fight the menu.
+        // (Before GP2 it wrote into tuning() itself against a copy made at its
+        // first frame: the menu showed "Custom" in the windows that turned a
+        // preset's switch off, and a save then kept it off.)
+        const native_renderer::Tuning start = native_renderer::abUserTuning();
+        native_renderer::Tuning want = start;
+        native_renderer::Tuning &t = want;
+        struct ApplyAtEnd
+        {
+            const native_renderer::Tuning &want, &user;
+            ~ApplyAtEnd() { native_renderer::abApply(want, user); }
+        } applyAtEnd{want, start};
         static const std::string list = []
         {
             std::string l = std::string(",") + flags + ",";
@@ -3371,10 +3387,10 @@ namespace sotc_native
                                          native_renderer::kPresetOff};
             const int preset = order[window % 5u];
             static int applied = -1;
+            native_renderer::applyPreset(t, preset); // (round GP2: every frame, onto the copy abApply holds)
             if (preset != applied)
             {
                 applied = preset;
-                native_renderer::applyPreset(t, preset);
                 std::fprintf(stderr, "[gfx124ab] frame %llu: preset %s (windows of %llu frames)\n", (unsigned long long)g_frame, native_renderer::presetName(preset),
                              (unsigned long long)period);
             }
@@ -3419,6 +3435,7 @@ namespace sotc_native
             {"feedback", &native_renderer::Tuning::feedback},
             {"ptcl", &native_renderer::Tuning::particles},
             {"gp1", &native_renderer::Tuning::gp1Particles},          // round GP1 (its windows turn it off)
+            {"gp2", &native_renderer::Tuning::gp2HalfParticles},      // round GP2 (its windows turn it off)
             {"reflect", &native_renderer::Tuning::reflections},
             {"refract", &native_renderer::Tuning::refraction},
             {"subtract", &native_renderer::Tuning::subtract},
@@ -5547,6 +5564,14 @@ namespace sotc_native
     void meshDispDraw(const MeshDispJob &job);
     void shadowDispDraw(const ShadowDispJob &job);
     void ptclVtxDraw(const PtclVtxJob &job, const ParticleEnv &e);
+    // Round GP2: SOTC_GP2_FINE=<pixels> (default 2048): a particle under this
+    // many pixels of the 512 x 448 picture (an upper bound) is kept at the
+    // picture's size when its layer is drawn at half size (0: none).
+    float gp2FinePixels()
+    {
+        static const float px = ps2_diag::env("SOTC_GP2_FINE") ? static_cast<float>(std::atof(ps2_diag::env("SOTC_GP2_FINE"))) : 2048.0f;
+        return px;
+    }
     // Round 28: a 2D batch of glEnd's immediate path (no texture), drawn on
     // the worker after the jobs before it instead of a join (flush2D).
     struct Draw2DJob
@@ -8458,9 +8483,23 @@ namespace sotc_native
         uint32_t written = 0;
         static std::vector<native_renderer::Vertex> tris;
         tris.clear();
+        // Round GP2 (Tuning gp2HalfParticles): the particles small on the
+        // screen (an upper bound of their pixels in the 512 x 448 picture under
+        // gp2FinePixels()) go to a draw of their own after the others
+        // (DrawState::particleFine), which the renderer keeps at the picture's
+        // size when it draws the layer's other particles at half size: specks
+        // of a few pixels came out soft there. Drawn after the layer's others
+        // instead of among them: blends of 0.02 - 0.06 in another order, under
+        // one level of 255 apart.
+        static std::vector<native_renderer::Vertex> gp2Fine;
+        gp2Fine.clear();
+        const bool gp2Split = native_renderer::tuning().gp2HalfParticles;
+        bool toFine = false;
         const auto emit = [&](const native_renderer::Vertex &c)
         {
-            if (room)
+            if (toFine)
+                gp2Fine.push_back(c);
+            else if (room)
                 room[written++] = c;
             else
                 tris.push_back(c);
@@ -8913,6 +8952,18 @@ namespace sotc_native
                 if (kind == 2)
                     gp1Box = gp1BoxNow, ++gp1Boxed;
             }
+            toFine = false;
+            if (gp2Split)
+            {
+                // Round GP2: the same bound as GP1's small particles (its corners' parallelogram projected).
+                const float w = cam[3] * p[0] + cam[7] * p[1] + cam[11] * p[2] + cam[15];
+                if (w > 1.0f)
+                {
+                    const float rx = std::sqrt(cam[0] * cam[0] + cam[4] * cam[4] + cam[8] * cam[8]), ry = std::sqrt(cam[1] * cam[1] + cam[5] * cam[5] + cam[9] * cam[9]);
+                    const float la = std::sqrt(A[0] * A[0] + A[1] * A[1] + A[2] * A[2]), lb = std::sqrt(B[0] * B[0] + B[1] * B[1] + B[2] * B[2]);
+                    toFine = 2.0f * la * lb * rx * ry * (256.0f * 224.0f) / (w * w) < gp2FinePixels();
+                }
+            }
             auto at = [&](const float *o, float sign, float u, float vv)
             {
                 native_renderer::Vertex c = v;
@@ -9043,11 +9094,17 @@ namespace sotc_native
                 std::memcpy(room, tris.data(), tris.size() * sizeof(native_renderer::Vertex));
                 written = static_cast<uint32_t>(tris.size());
             }
+        bool mainFine = false; // round GP2: only small particles: they are the draw
         if (room ? written == 0u : tris.empty())
         {
             if (room)
                 native_renderer::cancelFrameMesh();
-            return;
+            if (gp2Fine.empty())
+                return;
+            room = nullptr;
+            written = 0;
+            tris.swap(gp2Fine);
+            mainFine = true;
         }
         const float *camera = job.camera;
         const uint64_t mesh = (1ull << 58) | g_skinnedDraws++;
@@ -9058,6 +9115,7 @@ namespace sotc_native
         native_renderer::DrawState state;
         state.texture = texKey;
         state.particle = true; // round GP1
+        state.particleFine = mainFine;
 #if SOTC_GP1_CHECK
         state.gp1Check = static_cast<uint8_t>(mode);
 #endif
@@ -9105,6 +9163,21 @@ namespace sotc_native
         state.noDepthWrite = true;
         native_renderer::draw(mesh, camera, state);
         ++g_frameDraws;
+        if (!gp2Fine.empty()) // round GP2: the small ones after
+        {
+            const uint64_t fine = (1ull << 58) | g_skinnedDraws++;
+            native_renderer::Vertex *at = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(static_cast<uint32_t>(gp2Fine.size())) : nullptr;
+            if (at)
+            {
+                std::memcpy(at, gp2Fine.data(), gp2Fine.size() * sizeof(native_renderer::Vertex));
+                native_renderer::commitFrameMesh(fine, static_cast<uint32_t>(gp2Fine.size()));
+            }
+            else
+                native_renderer::uploadMesh(fine, gp2Fine.data(), static_cast<uint32_t>(gp2Fine.size()), true);
+            state.particleFine = true;
+            native_renderer::draw(fine, camera, state);
+            ++g_frameDraws;
+        }
     }
 
     // ---- screenBlur (0x108a780) -------------------------------------------
