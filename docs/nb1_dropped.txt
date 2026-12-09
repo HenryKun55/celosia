@@ -1,0 +1,2 @@
+# nb1_dropped.txt: results tools/nb_check.py says a caller reads and the native does not return, each looked at. address reason
+001ad550 iosGetSecondFromTCount: v0. Its result is f0; at all its call sites the next thing done to v0 is a write, a call, or a return of a float function (decomp_nb1.md section 5)

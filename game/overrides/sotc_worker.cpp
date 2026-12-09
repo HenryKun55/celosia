@@ -73,6 +73,7 @@ extern "C" unsigned int _pthread_stack_default_user; // ps2_vita_runtime.cpp
 
 namespace sotc_worker
 {
+    uintptr_t g_stackLo = 0, g_stackSize = 0;
     namespace
     {
         // Pure functions outside the module, [entry, next function): they read
@@ -763,6 +764,9 @@ namespace sotc_worker
             {
                 char probe = 0;
                 g_hostFloor = reinterpret_cast<uintptr_t>(&probe) - (kHostStack - kHostStackSlack);
+                // (round NB3: the whole stack, generously: from below the floor to above this frame)
+                g_stackLo = reinterpret_cast<uintptr_t>(&probe) - kHostStack;
+                g_stackSize = kHostStack + 4096u;
             }
             native_renderer::threads::place(native_renderer::threads::kGuest);
             ps2SetEeFloatingPointMode(); // the game thread's rounding (toward zero) and flush-to-zero

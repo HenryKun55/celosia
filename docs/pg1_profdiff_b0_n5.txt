@@ -1,0 +1,86 @@
+b0: 3566 frames, 6889733 weight/frame;  n5: 3514 frames, 7108232 weight/frame;  n5/b0 = 1.0317
+
+group (weight per frame, % of A frame)
+  recompiled game                    347409       518179  diff  +2.48%
+  nb slot/host helpers                    0       129471  diff  +1.88%
+  nb natives                              0        62242  diff  +0.90%
+  other                             5446171      5496877  diff  +0.74%
+  nb::tick                                0        12925  diff  +0.19%
+  PS2Runtime::                         6596        10359  diff  +0.05%
+  nb bound/entry                          0         1258  diff  +0.02%
+  typed/z2                            70090        35168  diff  -0.51%
+  lift_d1                           1019467       841753  diff  -2.58%
+
+top 35 grown in n5 (% of b0 frame)
+   +1.90%  DispDispObjGroupModel_0x10f52c8(unsigned char*, R5900Context*, PS2Runtime*)
+   +1.64%  decomp_walk::clipD1Core(d1::Mem, unsigned int, decomp_walk::clip83::Out&)
+   +0.81%  manager_sub_010F4FB8_0x10f4fb8(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.65%  (anonymous namespace)::getNextSortObj(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.55%  decomp_layoutclass::getLayoutClassSw(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.54%  decomp_light::execGlobalLightManD1(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.49%  decomp_dl::addSortObjSw(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.47%  EeScheduler::thread(int)
+   +0.36%  nb::slotcall::where()
+   +0.34%  decomp_light::s21InvQuatPos(decomp_light::Mem const&, R5900Context*, unsigned int, unsigned int, unsigned char const*, u
+   +0.29%  decomp_ambient::getAmbientColorCD1(unsigned char*, R5900Context*, PS2Runtime*) [clone .part.0]
+   +0.26%  decomp_light::rateCube(decomp_light::Mem const&, R5900Context*, unsigned int, unsigned int, unsigned int, unsigned int, 
+   +0.25%  EeScheduler::currentContext()
+   +0.21%  decomp_isys::addGroupSw(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.19%  nb::tick(unsigned int)
+   +0.19%  decomp_group::groupForNextSw(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.18%  decomp_isys::lockObjSw(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.18%  nb::slot::isysGroupForNextForce(unsigned int, float&, unsigned int&, unsigned int)
+   +0.16%  decomp_light::d3BlendCore(decomp_light::D1Spr, unsigned int, int, decomp_light::D3BlendRegs&)
+   +0.15%  nb::slot::isysObjDeleteUnLock(unsigned int, float&, unsigned int&, unsigned int)
+   +0.14%  decomp_isys::acquire(decomp_isys::M const&, unsigned char*, R5900Context*, PS2Runtime*)
+   +0.14%  decomp_light::setWorkCore(decomp_light::D1Spr const&, unsigned int, __simd128_float32_t, decomp_light::D2SetWorkState&)
+   +0.13%  ___ZN11EeScheduler6threadEi_veneer
+   +0.12%  decomp_prefetch::window(decomp_prefetch::Sequence&, unsigned long long, unsigned int, unsigned char const*)
+   +0.12%  (anonymous namespace)::clearSortList(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.11%  sceClibMemmove
+   +0.10%  ___ZN10PS2Runtime11eeSchedulerEv_veneer
+   +0.10%  decomp_walk::clipLayoutObjModelSw(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.09%  decomp_light::lightMatricesCore(decomp_light::D1Spr, unsigned int, unsigned int, unsigned int, decomp_light::D1LightMatR
+   +0.09%  nb::slot::GetCharacterClass(unsigned int, float&, unsigned int&, unsigned int)
+   +0.08%  cw1::leaf(cw1::Near const&, cw1::Block const*, int)
+   +0.07%  decomp_leaves::floorSw(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.07%  lift_d1::SetGeoDispClassLightColMan(unsigned char*, R5900Context*, PS2Runtime*)
+   +0.06%  decomp_light::normalLightCore(decomp_light::D1Spr, decomp_light::D1LightMatRegs&, unsigned int, __simd128_float32_t, __s
+   +0.05%  decomp_light::lightMatricesD1(unsigned char*, R5900Context*, PS2Runtime*)
+
+top 35 shrunk in n5
+   -1.21%  decomp_walk::dispDispObjGroupModel(unsigned char*, R5900Context*, PS2Runtime*)
+   -1.12%  t3::clip(t3::Camera const&, t3::FrameParams const&, t3::ModelLod const&, t3::ClipIn const&, t3::ClipOut&)
+   -0.49%  decomp_light::lightPass(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.33%  decomp_prefetch::aheadWalkClip(unsigned char const*, unsigned int)
+   -0.31%  memcmp
+   -0.29%  t3::DrawList::add(unsigned int, float)
+   -0.27%  t3view::clipPlan(unsigned char const*, unsigned int, t3view::ClipPlan&)
+   -0.27%  t3::DrawList::next(unsigned int)
+   -0.26%  lift_d1::iosDlSwap(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.25%  decomp_walk::c2::groupAhead(unsigned char const*, c2scene::Ahead&, unsigned int)
+   -0.23%  decomp_walk::c2::initAhead(unsigned char const*, c2scene::Ahead&, unsigned int)
+   -0.20%  decomp_prefetch::aheadWalkDisp(unsigned char const*, unsigned int)
+   -0.19%  decomp_hot43b::walk83light::envSignature(decomp_hot43b::walk83light::Mem const&, unsigned long long&)
+   -0.18%  decomp_isys::addDoCore(d1::Mem, unsigned int, unsigned int, unsigned int, unsigned int)
+   -0.18%  decomp_isys::w1LockHost(unsigned char*, R5900Context*, PS2Runtime*, unsigned int, unsigned int, unsigned int)
+   -0.16%  decomp_walk::dispDispObjGroupModel(unsigned char*, R5900Context*, PS2Runtime*)::{lambda(unsigned int)#2}::operator()(uns
+   -0.12%  lift_d1::manager_sub_0108F858(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.11%  decomp_walk::groupNext(decomp_walk::Ram, unsigned int, unsigned int&)
+   -0.10%  memcpy
+   -0.10%  lift_d1::manager_sub_01110A40(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.10%  decomp_walk::c2::hashBuild()
+   -0.10%  t3view::list2Next(unsigned int)
+   -0.10%  decomp_collision::coll115::run(decomp_collision::G, decomp_collision::Seg const&, unsigned int, unsigned int, unsigned i
+   -0.09%  decomp_walk::wprof::on()
+   -0.09%  __memcmp_veneer
+   -0.08%  decomp_walk::t3Clip(decomp_walk::G const&, unsigned int, unsigned int, t4::ClipResult&)
+   -0.08%  manager_sub_010D1EE0_0x10d1ee0(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.08%  ps2___ieee754_powf_0x1de8f0(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.08%  decomp_isys::addPlanCore(d1::Mem, unsigned int, unsigned int)
+   -0.07%  lift_d1::EntryPadHistory(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.07%  .udivsi3_skip_div0_test
+   -0.07%  lift_d1::manager_sub_0108CD80(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.07%  t3view::clipPublish(unsigned char*, t3view::ClipPlan const&)
+   -0.07%  lift_d1::manager_sub_010CCF30(unsigned char*, R5900Context*, PS2Runtime*)
+   -0.06%  lift_d1::GetStageContext(unsigned char*, R5900Context*, PS2Runtime*)

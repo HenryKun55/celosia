@@ -1,0 +1,6 @@
+# nb4_keepout.txt (round NB4, read by tools/nb_reapply.py): functions never converted to natives, each with the evidence. Not generated.
+# address  name            why
+0134db68   setFadeParam    converted (builds n3, n4), the opening's mask scene (newplay, t=220-250 s) is drawn unlit in 3 of 3 runs; left out
+#                          (bisect x1-x8: every build without this native draws it lit, 8 of 8). The mechanism is not found: its native
+#                          stores the same fields; it differs in its result registers (v0 / f0 not set) and in a plain add where the base
+#                          had the PS2 FPU add. docs/decomp_nb4.md section 2.
