@@ -19304,7 +19304,7 @@
    "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
   ],
   "round": "GP2",
-  "evidence": "The Vita: a layer made of particles only (Normal / Additive, not fogged by depth, at least SOTC_GP2_MIN pictures of screen area) drawn into a half-size picture (colour + how much of the picture under it is left), depth-tested in its fragment program against the picture's own depth buffer read as a DF32M texture (vglTexImageDepthBuffer), then laid over the picture once. A quarter of the particles' pixels; not bit-exact (half resolution, bilinear); see docs/gp2_title_gpu.md for the pictures and the console measurement to make.",
+  "evidence": "The Vita: a layer made of particles only (Normal / Additive, not more Additive draws than Normal ones, not fogged by depth, at least SOTC_GP2_MIN pictures of screen area) drawn into a half-size picture (premultiplied colour + coverage), depth-tested in its fragment program against the picture's own depth buffer read as a DF32M texture (vglTexImageDepthBuffer), then laid over the picture once. A quarter of the particles' pixels; not bit-exact (half resolution, bilinear); see docs/gp2_title_gpu.md for the pictures and the console measurement to make.",
   "role": "switch",
   "console": "A/B with SOTC_AB_FLAG=...,gp2 (its windows turn it off)",
   "docs": [
@@ -19348,7 +19348,7 @@
    "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
   ],
   "round": "GP2",
-  "evidence": "Debugging the half-size particle picture: 1 left empty (the composite alone), 3 no composite (the layer's big particles not shown), 6 / 7 the picture replaced by the half-size picture's alpha / colour.",
+  "evidence": "Debugging the half-size particle picture: 1 left empty (the composite alone), 3 no composite (the layer's big particles not shown), 6 / 7 the picture replaced by the half-size picture's alpha / colour, 8 the frames that drew a layer at half size marked (a black square at the top-left corner), 9 the layer drawn into the picture itself through the half-size program, its depth test from the depth texture alone (the GPU's off).",
   "role": "debug",
   "docs": [
    "docs/gp2_title_gpu.md"
