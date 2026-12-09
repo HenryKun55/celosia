@@ -506,16 +506,6 @@ public:
     [[nodiscard]] const GuestThread *currentThread() const;
     [[nodiscard]] int currentThreadId() const noexcept;
     [[nodiscard]] R5900Context *currentContext();
-    // Round PG1: currentContext() with its common case inline: the running thread found in thread()'s caches (a
-    // native's call through a slot asks for it every time: nb_rt.cpp slotcall::where(); out of line it was three
-    // calls and two veneers, ~1% of the shrine's game thread in Vita3K). Otherwise the out-of-line lookup.
-    [[nodiscard]] __attribute__((always_inline)) R5900Context *currentContextFast()
-    {
-        const int id = m_currentThreadId;
-        const unsigned way = static_cast<unsigned>(id) & 7u;
-        GuestThread *t = id == m_threadWayId[way] ? m_threadWay[way] : id == m_threadCacheId ? m_threadCache : nullptr;
-        return __builtin_expect(t != nullptr, 1) ? &t->activeContext() : currentContext();
-    }
     [[nodiscard]] uint8_t *rdram() const noexcept;
     [[nodiscard]] uint64_t eeCycle() const noexcept { return m_clock.now(); } // the EE clock (cycles)
     // The guest context being executed, null while the executor waits (for
