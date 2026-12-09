@@ -4,37 +4,6 @@
 
 namespace nb
 {
-// InitObjectManagerResourceInfo (0x11008c0)
-void InitObjectManagerResourceInfo(int32_t n1)
-{
-    g::i32_0118cb20 = n1;
-    isysInitGroup(n1 + 4);
-    isysInitGroup(uint32_t(g::i32_0118cb20));
-    isysInitGroup(uint32_t(g::i32_0118cb20 + 8));
-    isysInitGroup(uint32_t(g::i32_0118cb20 + 12));
-    isysInitGroup(uint32_t(g::i32_0118cb20 + 16));
-    isysInitGroup(uint32_t(g::i32_0118cb20 + 20));
-    isysInitGroup(uint32_t(g::i32_0118cb20 + 24));
-}
-
-// initSkelObjResource (0x1100938)
-int32_t initSkelObjResource(gptr<S4700> p1)
-{
-    if (p1 == 0)
-        return 0;
-    const uint32_t n2 = p1->i32_0000;
-    const int32_t n3 = n2 & 0x3ffffu;
-    const uint32_t p2 = n3 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n3));
-    uint32_t p3;
-    if (p2 == 0)
-        p3 = 0;
-    else if (p2 == g::i32_001e0ed4)
-        p3 = 0;
-    else
-        p3 = at<int32_t>(p2 + 16) + (n2 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
-    return at<int32_t>(p3 + 8);
-}
-
 // initDispObjResource (0x11009a8)
 int32_t initDispObjResource(gptr<S4701> p1)
 {
@@ -1494,6 +1463,7 @@ float manager_sub_011031F8(gptr<S1105> p1, uint32_t sp)
     const uint32_t p4 = at<int32_t>(p3 + 808);
     int32_t n1 = at<int32_t>(p4);
     int32_t n2, n10, n7, n8, n11, n12, n9;
+    float x4, x3, x7, x2, x5, x8, x6, x1;
     if (n1 <= 0)
         n2 = at<int32_t>(p3 + 852);
     else
@@ -1507,7 +1477,6 @@ float manager_sub_011031F8(gptr<S1105> p1, uint32_t sp)
             const int32_t n6 = at<int32_t>(n5 + n4);
             if (n6 != 0)
             {
-                float x4, x3, x7, x2, x5, x8, x6, x1;
                 slot::isysRequestDeleteObj(n6, n1, n7, n8, n9, n10, n11, n12, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x1103280u);
                 slot::FlushLayoutObj(at<int32_t>(n5 + at<int32_t>(p3 + 824)), fr, xd, nd, 0x1103290u);
                 n1 = at<int32_t>(p4);
@@ -1535,7 +1504,7 @@ float manager_sub_011031F8(gptr<S1105> p1, uint32_t sp)
         FlushJudgeVolumeClassImmediate(n13, n1, n7, n8, n9, n10, n11, n12, fr);
     }
     tick(8);
-    FlushScriptLayoutObjImmediate(p1, fr);
+    FlushScriptLayoutObjImmediate(p1, n1, n7, n8, n9, n10, n11, n12, x1, x2, x3, x4, x5, x6, x7, x8, fr);
     tick(8);
     const float x9 = FlushChildGroupManagerObj(p1, 0, 0, 0, 0, 0, 0, 0, fr);
     const uint32_t p5 = at<int32_t>(p2 + 812);
@@ -1547,18 +1516,17 @@ float manager_sub_011031F8(gptr<S1105> p1, uint32_t sp)
 }
 
 // SetScriptAnimationObjAccessSwitch (0x1103338)
-int32_t SetScriptAnimationObjAccessSwitch(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, uint32_t sp)
+int32_t SetScriptAnimationObjAccessSwitch(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
 {
     const uint32_t fr = sp - 64;
-    uint32_t p2, p3, p4, n10, p5, p6, n22, nd, p7;
+    uint32_t p2, nd, p3, p4, n10, p5, p6, n22, p7;
     int32_t n7, n8, n9, n11, n12, n18, n16, n13, n17, n14, n15, n19, n21, n23, n24, n25, n26;
-    float x2, xd;
+    float xd;
     bool b1;
     p2 = p1->u8_0008 == 13 ? (uint32_t)p1 + 32 : (uint32_t)0;
     if (at<int8_t>(p2 + 868) != 1)
     {
-        tick(8);
-        n7 = SetLayoutObjAccessSwitchThisObjOnly(p1, n1, 1, n2, n3, n4, n5, n6, x1, fr);
+        n7 = slot::SetLayoutObjAccessSwitchThisObjOnly(p1, n1, 1, n2, n3, n4, n5, n6, fr, xd, nd, 0x1103390u);
         if (n7 != 0)
         {
             p3 = p1->u8_0008 == 13 ? (uint32_t)p1 + 32 : (uint32_t)0;
@@ -1590,8 +1558,7 @@ int32_t SetScriptAnimationObjAccessSwitch(gptr<S1105> p1, int32_t n1, int32_t n2
                     }
                     else
                     {
-                        tick(8);
-                        SetLayoutObjAccessSwitchThisObjOnly(n11, n1, n9, n13, n14, n15, n16, n17, x2, fr);
+                        slot::SetLayoutObjAccessSwitchThisObjOnly(n11, n1, n9, n13, n14, n15, n16, n17, fr, xd, nd, 0x11033e4u);
                         n9 = at<int32_t>(p3 + 808);
                     }
                     n12 = at<int32_t>(n9);
@@ -1645,23 +1612,22 @@ L_1103420:;
 }
 
 // manager_sub_011034E8 (0x11034e8)
-float manager_sub_011034E8(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp)
+float manager_sub_011034E8(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
-    uint32_t p2, p3, p4, n8, p5;
+    uint32_t p2, nd, p3, p4, n8, p5;
     int32_t n5, n6, n7, n9, n10, n16, n11, n12, n13, n14, n15;
-    float x2;
+    float x1;
     p2 = p1->u8_0008 == 13 ? (uint32_t)p1 + 32 : (uint32_t)0;
     at<int8_t>(p2 + 870) = -1;
     at<int8_t>(p2 + 868) = 1;
-    tick(8);
-    n5 = SetLayoutObjAccessSwitchThisObjOnly(p1, 0, -1, 1, n1, n2, n3, n4, x1, fr);
+    n5 = slot::SetLayoutObjAccessSwitchThisObjOnly(p1, 0, -1, 1, n1, n2, n3, n4, fr, x1, nd, 0x1103538u);
     if (n5 == 0)
-        return 0.0f;
+        return x1;
     p3 = p1->u8_0008 == 13 ? (uint32_t)p1 + 32 : (uint32_t)0;
     p4 = at<int32_t>(p3 + 808);
     if (at<int32_t>(p4) <= 0)
-        return 0.0f;
+        return x1;
     n6 = 0;
     n7 = p4;
     n8 = 0;
@@ -1687,17 +1653,128 @@ float manager_sub_011034E8(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, i
         }
         else
         {
-            tick(8);
-            SetLayoutObjAccessSwitchThisObjOnly(n9, 0, n7, n11, n12, n13, n14, n15, x2, fr);
+            slot::SetLayoutObjAccessSwitchThisObjOnly(n9, 0, n7, n11, n12, n13, n14, n15, fr, x1, nd, 0x110358cu);
             n7 = at<int32_t>(p3 + 808);
         }
         n10 = at<int32_t>(n7);
 L_11035c8:;
         if (n6 + 1 >= n10)
-            return x2;
+            return x1;
         n6 += 1;
         n8 += 12;
     }
+}
+
+// manager_sub_01103908 (0x1103908)
+float manager_sub_01103908(gptr<S1105> p1, int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    uint32_t nd, p2, p3, p4, n6, p5, p6, p7, p8, n19, p9;
+    float xd, x1;
+    int32_t n2, n3, n4, n5, n7, n8, n14, n11, n12, n10, n13, n9, n15, n16, n17, n18, n20, n21, n27, n24, n26, n25, n23, n22;
+    p2 = slot::GetLayoutClass(p1, fr, xd, nd, 0x1103934u);
+    if (at<int32_t>(p2 + 292) == 0)
+        n2 = 0;
+    else
+        n2 = slot::GetGeometryPointerObject(p2 + 192, xd, nd, 0x110394cu);
+    if (n2 == 0)
+    {
+        n3 = slot::SetLayoutObjAccessSwitchThisObjOnly(p1, n1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1103a20u);
+        if (n3 != 0)
+        {
+            p3 = p1->u8_0008 == 13 ? (uint32_t)p1 + 32 : (uint32_t)0;
+            p4 = at<int32_t>(p3 + 808);
+            if (at<int32_t>(p4) > 0)
+            {
+                n4 = 0;
+                n5 = p4;
+                n6 = 0;
+                for (;;)
+                {
+                    tick(32);
+                    p5 = (n4 << 3) + at<int32_t>(p3 + 824);
+                    n7 = at<int32_t>(p5);
+                    if (n7 == 0)
+                    {
+                        if (at<int32_t>(at<int32_t>(p4 + 24) + n6) != 17)
+                        {
+                            n8 = at<int32_t>(n5);
+                            goto L_1103ab8;
+                        }
+                        n14 = at<int32_t>(p5 + 4);
+                        if (n14 != 0)
+                        {
+                            tick(8);
+                            SetFogColAvailableFlag(n14, n1);
+                            n5 = at<int32_t>(p3 + 808);
+                        }
+                    }
+                    else
+                    {
+                        slot::SetLayoutObjAccessSwitchThisObjOnly(n7, n1, n5, n9, n10, n11, n12, n13, fr, x1, nd, 0x1103a7cu);
+                        n5 = at<int32_t>(p3 + 808);
+                    }
+                    n8 = at<int32_t>(n5);
+L_1103ab8:;
+                    if (n4 + 1 >= n8)
+                        break;
+                    n4 += 1;
+                    n6 += 12;
+                }
+            }
+        }
+    }
+    else
+    {
+        p6 = slot::GetLayoutClass(n2, fr, xd, nd, 0x110395cu);
+        n15 = at<int8_t>(p6 + 440);
+        n16 = slot::SetLayoutObjAccessSwitchThisObjOnly(p1, n15, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x110396cu);
+        if (n16 != 0)
+        {
+            p7 = p1->u8_0008 == 13 ? (uint32_t)p1 + 32 : (uint32_t)0;
+            p8 = at<int32_t>(p7 + 808);
+            if (at<int32_t>(p8) > 0)
+            {
+                n17 = 0;
+                n18 = p8;
+                n19 = 0;
+                for (;;)
+                {
+                    tick(32);
+                    p9 = (n17 << 3) + at<int32_t>(p7 + 824);
+                    n20 = at<int32_t>(p9);
+                    if (n20 == 0)
+                    {
+                        if (at<int32_t>(at<int32_t>(p8 + 24) + n19) != 17)
+                        {
+                            n21 = at<int32_t>(n18);
+                            goto L_1103a00;
+                        }
+                        n27 = at<int32_t>(p9 + 4);
+                        if (n27 != 0)
+                        {
+                            tick(8);
+                            SetFogColAvailableFlag(n27, n15);
+                            n18 = at<int32_t>(p7 + 808);
+                        }
+                    }
+                    else
+                    {
+                        slot::SetLayoutObjAccessSwitchThisObjOnly(n20, n15, n18, n22, n23, n24, n25, n26, fr, x1, nd, 0x11039c4u);
+                        n18 = at<int32_t>(p7 + 808);
+                    }
+                    n21 = at<int32_t>(n18);
+L_1103a00:;
+                    if (n17 + 1 >= n21)
+                        break;
+                    n17 += 1;
+                    n19 += 12;
+                }
+                return x1;
+            }
+        }
+    }
+    return x1;
 }
 
 // CreateScriptAnimationSequence (0x1106a68)
@@ -2709,24 +2786,72 @@ int32_t GetScriptLayoutObjWorkSize(gptr<S1114> p1)
 }
 
 // FlushScriptLayoutObjImmediate (0x110d228)
-void FlushScriptLayoutObjImmediate(gptr<S1105> p1, uint32_t sp)
+void FlushScriptLayoutObjImmediate(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 16;
-    tick(8);
-    FlushLayoutObjImmediate(p1, fr);
     float xd;
-    flushScriptObjImmediate(p1, sp, xd);
+    uint32_t nd;
+    slot::FlushLayoutObjImmediate(n1, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x110d23cu);
+    flushScriptObjImmediate(n1, sp, xd);
+}
+
+// manager_sub_0110D2A0 (0x110d2a0)
+int32_t manager_sub_0110D2A0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    float xd;
+    uint32_t nd;
+    slot::FlushLayoutObjImmediate(n1, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x110d2b4u);
+    float x9;
+    const int32_t n9 = flushScriptObjImmediate(n1, sp, x9);
+    r_f0 = x9;
+    return n9;
+}
+
+// InitAliasScriptLayoutObj (0x110d2c8)
+int32_t InitAliasScriptLayoutObj(gptr<S1105> p1, gptr<S1114> p2, gptr<S1105> p3, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    InitAliasLayoutObj(p1, p2, p3, x1, fr);
+    uint32_t nd;
+    float xd;
+    slot::initScriptObj(p1, (uint32_t)p2 + 124, p1->p_0000, fr, xd, nd, 0x110d2fcu);
+    const int32_t n1 = p1->u8_0008;
+    uint32_t p4;
+    if (n1 == 11)
+        p4 = (uint32_t)p1 + 32;
+    else if (n1 != 13)
+        p4 = 0;
+    else
+    {
+        tick(8);
+        const int32_t n2 = GetScriptAnimationClass(p1);
+        p4 = n2;
+    }
+    at<int32_t>(p4 + 724) = 0;
+    at<int32_t>(p4 + 732) = p2->i32_00a0;
+    const int32_t n3 = p1->u8_0008;
+    uint32_t p5;
+    if (n3 == 11)
+        p5 = (uint32_t)p1 + 32;
+    else if (n3 != 13)
+        p5 = 0;
+    else
+    {
+        tick(8);
+        const int32_t n4 = GetScriptAnimationClass(p1);
+        p5 = n4;
+    }
+    at<int32_t>(p5 + 720) = 0;
+    tick(8);
+    InitDamageClass(p4 + 560);
+    return 1;
 }
 
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::GetLayoutObjGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11008a0u); e.si(2, nb::GetLayoutObjGroup()); }
-void GetLayoutObjGroup_0x11008a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetLayoutObjGroup(m, c, r); }
-void lift_d1::InitObjectManagerResourceInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11008c0u); nb::InitObjectManagerResourceInfo(e.i(4)); }
-void InitObjectManagerResourceInfo_0x11008c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitObjectManagerResourceInfo(m, c, r); }
-void a6ad::initSkelObjResource(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1100938u); e.si(2, nb::initSkelObjResource(e.i(4))); }
-void initSkelObjResource_0x1100938(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::initSkelObjResource(m, c, r); }
 void a6ad::initDispObjResource(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11009a8u); e.si(2, nb::initDispObjResource(e.i(4))); }
 void initDispObjResource_0x11009a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::initDispObjResource(m, c, r); }
 void a6ad::initShadowObjResource(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1100a18u); e.si(2, nb::initShadowObjResource(e.i(4))); }
@@ -2856,10 +2981,12 @@ void a6ad::manager_sub_011030A8(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void manager_sub_011030A8_0x11030a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::manager_sub_011030A8(m, c, r); }
 void lift_d1::manager_sub_011031F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11031f8u); e.sf(0, nb::manager_sub_011031F8(e.i(4), e.i(29))); }
 void manager_sub_011031F8_0x11031f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_011031F8(m, c, r); }
-void lift_d1::SetScriptAnimationObjAccessSwitch(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1103338u); e.si(2, nb::SetScriptAnimationObjAccessSwitch(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
+void lift_d1::SetScriptAnimationObjAccessSwitch(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1103338u); e.si(2, nb::SetScriptAnimationObjAccessSwitch(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void SetScriptAnimationObjAccessSwitch_0x1103338(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetScriptAnimationObjAccessSwitch(m, c, r); }
-void lift_d1::manager_sub_011034E8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11034e8u); e.sf(0, nb::manager_sub_011034E8(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
+void lift_d1::manager_sub_011034E8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11034e8u); e.sf(0, nb::manager_sub_011034E8(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void manager_sub_011034E8_0x11034e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_011034E8(m, c, r); }
+void lift_d1::manager_sub_01103908(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1103908u); e.sf(0, nb::manager_sub_01103908(e.i(4), e.i(5), e.i(29))); }
+void manager_sub_01103908_0x1103908(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01103908(m, c, r); }
 void lift_d1::CreateScriptAnimationSequence(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1106a68u); float r1; e.si(2, nb::CreateScriptAnimationSequence(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void CreateScriptAnimationSequence_0x1106a68(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CreateScriptAnimationSequence(m, c, r); }
 void lift_d1::manager_sub_01107090(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1107090u); e.sf(0, nb::manager_sub_01107090(e.i(4), e.f(12), e.f(13), e.i(29))); }
@@ -2941,6 +3068,9 @@ void lift_d1::InitScriptLayoutObj(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void InitScriptLayoutObj_0x110d130(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitScriptLayoutObj(m, c, r); }
 void lift_d1::GetScriptLayoutObjWorkSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d1e8u); e.si(2, nb::GetScriptLayoutObjWorkSize(e.i(4))); }
 void GetScriptLayoutObjWorkSize_0x110d1e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetScriptLayoutObjWorkSize(m, c, r); }
-void lift_d1::FlushScriptLayoutObjImmediate(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d228u); nb::FlushScriptLayoutObjImmediate(e.i(4), e.i(29)); }
+void lift_d1::FlushScriptLayoutObjImmediate(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d228u); nb::FlushScriptLayoutObjImmediate(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
 void FlushScriptLayoutObjImmediate_0x110d228(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::FlushScriptLayoutObjImmediate(m, c, r); }
+void lift_d1::manager_sub_0110D2A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d2a0u); float r1; e.si(2, nb::manager_sub_0110D2A0(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
+void manager_sub_0110D2A0_0x110d2a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0110D2A0(m, c, r); }
+void InitAliasScriptLayoutObj_0x110d2c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d2c8u); e.si(2, nb::InitAliasScriptLayoutObj(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29))); }
 #endif

@@ -1570,9 +1570,7 @@
 010eec00 SetJudgeVolumeInfo lift_d1::SetJudgeVolumeInfo SetJudgeVolumeInfo_0x10eec00 | 10 | 0 | 14 | 0 | 0 | - | 0
 010eec40 SearchJudgeVolumeByName lift_d1::SearchJudgeVolumeByName SearchJudgeVolumeByName_0x10eec40 | 33 | 0 | 1 | 2 | 8 | - | 1
 010ef500 manager_sub_010EF500 lift_d1::manager_sub_010EF500 manager_sub_010EF500_0x10ef500 | 37 | 2 | 10 | 0 | 0 | - | 2
-010ef930 manager_sub_010EF930 lift_d1::manager_sub_010EF930 manager_sub_010EF930_0x10ef930 | 114 | 6 | 8 | 2 | 25 | sp | 9
 010f0b28 InitAliasLayoutObj lift_d1::InitAliasLayoutObj InitAliasLayoutObj_0x10f0b28 | 198 | 18 | 6 | 3 | 34 | sp | 9
-010f0f18 FlushLayoutObjImmediate lift_d1::FlushLayoutObjImmediate FlushLayoutObjImmediate_0x10f0f18 | 154 | 12 | 4 | 2 | 13 | sp | 11
 010f1110 GetLayoutObjChildWithName a6ad::GetLayoutObjChildWithName GetLayoutObjChildWithName_0x10f1110 | 110 | 12 | 1 | 0 | 4 | sp | 7
 010f1280 SaveLayoutObjGroupAllGeo lift_d1::SaveLayoutObjGroupAllGeo SaveLayoutObjGroupAllGeo_0x10f1280 | 82 | 6 | 0 | 0 | 5 | sp | 8
 010f14d8 manager_sub_010F14D8 - manager_sub_010F14D8_0x10f14d8 | 114 | 12 | 1 | 0 | 8 | sp | 5
@@ -1588,7 +1586,6 @@
 010f21b8 ForceUnparentLayoutObjChildLink - ForceUnparentLayoutObjChildLink_0x10f21b8 | 51 | 6 | 1 | 1 | 0 | sp | 5
 010f2258 SetLayoutClassRootQuaternion lift_d1::SetLayoutClassRootQuaternion SetLayoutClassRootQuaternion_0x10f2258 | 9 | 0 | 4 | 0 | 0 | sp | 2
 010f2490 GetLayoutClassObjectName a6ad::GetLayoutClassObjectName GetLayoutClassObjectName_0x10f2490 | 8 | 0 | 1 | 2 | 2 | - | 1
-010f2ba8 SetLayoutObjAccessSwitchThisObjOnly lift_d1::SetLayoutObjAccessSwitchThisObjOnly SetLayoutObjAccessSwitchThisObjOnly_0x10f2ba8 | 59 | 6 | 1 | 0 | 4 | sp | 5
 010f2e40 CheckLayoutObjChainExist lift_d1::CheckLayoutObjChainExist CheckLayoutObjChainExist_0x10f2e40 | 53 | 6 | 1 | 0 | 1 | sp | 5
 010f2ee8 SetLayoutObjDebugResetFunc lift_d1::SetLayoutObjDebugResetFunc SetLayoutObjDebugResetFunc_0x10f2ee8 | 49 | 4 | 1 | 0 | 3 | sp | 4
 010f2f80 CallLayoutObjDebugResetFunc lift_d1::CallLayoutObjDebugResetFunc CallLayoutObjDebugResetFunc_0x10f2f80 | 57 | 6 | 1 | 0 | 3 | sp | 4
@@ -1605,7 +1602,7 @@
 010f3668 manager_sub_010F3668 lift_d1::manager_sub_010F3668 manager_sub_010F3668_0x10f3668 | 1 | 0 | 1 | 0 | 0 | - | 0
 010f3670 manager_sub_010F3670 lift_d1::manager_sub_010F3670 manager_sub_010F3670_0x10f3670 | 66 | 6 | 1 | 2 | 5 | sp | 9
 010f3780 manager_sub_010F3780 lift_d1::manager_sub_010F3780 manager_sub_010F3780_0x10f3780 | 5 | 0 | 0 | 0 | 0 | sp | 1
-010f3798 manager_sub_010F3798 lift_d1::manager_sub_010F3798 manager_sub_010F3798_0x10f3798 | 1 | 0 | 0 | 0 | 0 | sp | 1
+010f3798 manager_sub_010F3798 lift_d1::manager_sub_010F3798 manager_sub_010F3798_0x10f3798 | 3 | 0 | 0 | 0 | 0 | sp | 1
 010f37b0 manager_sub_010F37B0 lift_d1::manager_sub_010F37B0 manager_sub_010F37B0_0x10f37b0 | 3 | 0 | 0 | 0 | 0 | sp | 1
 010f5a30 initSortDisplayObj lift_d1::initSortDisplayObj initSortDisplayObj_0x10f5a30 | 12 | 0 | 0 | 4 | 0 | sp | 1
 010f5aa8 deleteSortLayoutObj - deleteSortLayoutObj_0x10f5aa8 | 12 | 0 | 0 | 2 | 0 | sp | 1
@@ -1752,8 +1749,9 @@
 01103080 manager_sub_01103080 lift_d1::manager_sub_01103080 manager_sub_01103080_0x1103080 | 5 | 0 | 1 | 0 | 0 | - | 0
 011030a8 manager_sub_011030A8 a6ad::manager_sub_011030A8 manager_sub_011030A8_0x11030a8 | 5 | 0 | 1 | 0 | 0 | - | 0
 011031f8 manager_sub_011031F8 lift_d1::manager_sub_011031F8 manager_sub_011031F8_0x11031f8 | 59 | 0 | 2 | 0 | 17 | sp | 7
-01103338 SetScriptAnimationObjAccessSwitch lift_d1::SetScriptAnimationObjAccessSwitch SetScriptAnimationObjAccessSwitch_0x1103338 | 93 | 1 | 2 | 0 | 18 | sp | 6
-011034e8 manager_sub_011034E8 lift_d1::manager_sub_011034E8 manager_sub_011034E8_0x11034e8 | 51 | 1 | 2 | 0 | 13 | sp | 2
+01103338 SetScriptAnimationObjAccessSwitch lift_d1::SetScriptAnimationObjAccessSwitch SetScriptAnimationObjAccessSwitch_0x1103338 | 91 | 1 | 2 | 0 | 18 | sp | 6
+011034e8 manager_sub_011034E8 lift_d1::manager_sub_011034E8 manager_sub_011034E8_0x11034e8 | 49 | 1 | 2 | 0 | 13 | sp | 2
+01103908 manager_sub_01103908 lift_d1::manager_sub_01103908 manager_sub_01103908_0x1103908 | 107 | 2 | 2 | 0 | 24 | sp | 4
 01106a68 CreateScriptAnimationSequence lift_d1::CreateScriptAnimationSequence CreateScriptAnimationSequence_0x1106a68 | 72 | 0 | 11 | 6 | 32 | sp | 3
 01107090 manager_sub_01107090 lift_d1::manager_sub_01107090 manager_sub_01107090_0x1107090 | 48 | 1 | 1 | 1 | 20 | sp | 4
 01107ef0 manager_sub_01107EF0 - manager_sub_01107EF0_0x1107ef0 | 20 | 0 | 8 | 0 | 4 | sp | 9
@@ -1800,7 +1798,7 @@
 0110d130 InitScriptLayoutObj lift_d1::InitScriptLayoutObj InitScriptLayoutObj_0x110d130 | 35 | 0 | 4 | 0 | 3 | sp | 4
 0110d1e8 GetScriptLayoutObjWorkSize lift_d1::GetScriptLayoutObjWorkSize GetScriptLayoutObjWorkSize_0x110d1e8 | 3 | 0 | 0 | 0 | 0 | - | 2
 0110d228 FlushScriptLayoutObjImmediate lift_d1::FlushScriptLayoutObjImmediate FlushScriptLayoutObjImmediate_0x110d228 | 5 | 0 | 0 | 0 | 0 | sp | 2
-0110d2a0 manager_sub_0110D2A0 lift_d1::manager_sub_0110D2A0 manager_sub_0110D2A0_0x110d2a0 | 7 | 0 | 0 | 0 | 0 | sp | 2
+0110d2a0 manager_sub_0110D2A0 lift_d1::manager_sub_0110D2A0 manager_sub_0110D2A0_0x110d2a0 | 8 | 0 | 0 | 0 | 0 | sp | 2
 0110d2c8 InitAliasScriptLayoutObj - InitAliasScriptLayoutObj_0x110d2c8 | 36 | 0 | 4 | 0 | 3 | sp | 4
 0110d508 CreateScriptLwsOri lift_d1::CreateScriptLwsOri CreateScriptLwsOri_0x110d508 | 31 | 0 | 1 | 2 | 7 | sp | 9
 0110d618 manager_sub_0110D618 lift_d1::manager_sub_0110D618 manager_sub_0110D618_0x110d618 | 135 | 19 | 5 | 1 | 14 | sp | 13

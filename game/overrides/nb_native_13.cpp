@@ -310,125 +310,6 @@ L_10ef554:;
     return n15 + (((n1 << 2) + (n1 >> 6) << 5) + 115 + n16);
 }
 
-// manager_sub_010EF930 (0x10ef930)
-int32_t manager_sub_010EF930(gptr<S1105> p1, gptr<S1114> p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    int32_t n6, n7, n8, n9, n10, n11, n12, n13, n15, n16, n17, n18, n19, n21, n24;
-    uint32_t p3, nd, n14, n20, n22, n23, p4, p6, p7;
-    float xd, x1;
-    gptr<S3058> p5;
-    n6 = p1->u8_0008;
-    if ((uint32_t)(n6 - 9) < 14u)
-    {
-        switch (n6 - 9)
-        {
-        case 0: case 4: case 13:
-        {
-            p3 = (uint32_t)p1 + 144;
-            goto L_10ef9d4;
-        }
-        case 1:
-        {
-            p3 = (uint32_t)p1 + 32;
-            goto L_10ef9d4;
-        }
-        case 2:
-        {
-            n7 = slot::GetScriptLayoutClass(p1, fr, xd, nd, 0x10ef998u);
-            p3 = n7 + 112;
-            goto L_10ef9d4;
-        }
-        case 3: case 5: case 6: case 7: case 9: case 11: case 12:
-        {
-            goto L_10ef9d0;
-        }
-        case 8:
-        {
-            tick(8);
-            n8 = z2c::dynamic_cast_to_camera_obj(p1);
-            n9 = slot::get_camera_obj_layout_class(n8, xd, nd, 0x10ef9b0u);
-            p3 = n9;
-            goto L_10ef9d4;
-        }
-        case 10:
-        {
-            tick(8);
-            n10 = GetLightClass(p1);
-            p3 = n10;
-            goto L_10ef9d4;
-        }
-        default: __builtin_unreachable();
-        }
-    }
-L_10ef9d0:;
-    p3 = 0;
-L_10ef9d4:;
-    n11 = p2->p_0008;
-    n12 = p1->p_0000;
-    if (n11 != 0)
-    {
-        n13 = slot::iosMallocAlign(n12, 656, 16, n1, n2, n3, n4, n5, fr, xd, nd, 0x10ef9fcu);
-        at<int32_t>(p3 + 324) = n13;
-        n14 = slot::GetCharacterClass(p1, xd, nd, 0x10efa08u);
-        n15 = p2->i32_0004;
-        n16 = ((n15 << 2) + (n15 >> 6) << 4) + 32;
-        n17 = slot::iosMallocAlign(n12, n16 << 1, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10efa34u);
-        n18 = g::u16_0118caf0;
-        g::i16_0118caf0 = n18 + 1;
-        at<int16_t>(at<int32_t>(p3 + 324) + 610) = n18;
-        n19 = 1;
-        n20 = 0;
-        for (;;)
-        {
-            tick(32);
-            at<int32_t>(n20 + at<int32_t>(p3 + 324) + 272) = n17;
-            if (n19 - 1 < 0)
-                break;
-            n19 -= 1;
-            n20 += 272;
-            n17 += n16;
-        }
-        n21 = 1;
-        n22 = 0;
-        n23 = at<int32_t>(p3 + 324);
-        for (;;)
-        {
-            tick(32);
-            p4 = n22 + n23;
-            at<int32_t>(p4 + 276) = at<int32_t>(p4 + 272) + 16;
-            tick(8);
-            modelSetMatrixTransTag(at<int32_t>(n22 + at<int32_t>(p3 + 324) + 272), sx64(n15), (int32_t)(n14 != 0));
-            if (n21 - 1 < 0)
-                break;
-            n21 -= 1;
-            n22 += 272;
-            n23 = at<int32_t>(p3 + 324);
-        }
-        p5 = p2->p_0008;
-        slot::modelInitDispModelClass(at<int32_t>(p3 + 324), p5, p5->i32_0020, p2->i32_0004, fr, xd, nd, 0x10efad8u);
-        n24 = p2->i32_0010;
-        p6 = at<int32_t>(p3 + 324);
-        if (n24 == 0)
-        {
-            at<int32_t>(p6 + 640) = 0;
-            at<int32_t>(at<int32_t>(p3 + 324) + 648) = 0;
-        }
-        else
-        {
-            at<int32_t>(p6 + 640) = n24;
-            tick(8);
-            x1 = GetShadowLength(at<int32_t>(at<int32_t>(at<int32_t>(p3 + 324) + 640) + 32));
-            at<float>(at<int32_t>(p3 + 324) + 648) = x1;
-        }
-        p7 = at<int32_t>(p3 + 324);
-        at<float>(p7 + 652) = 1.0f;
-        return p7;
-    }
-    at<int32_t>(p3 + 324) = 0;
-    return n11;
-}
-
 // InitAliasLayoutObj (0x10f0b28)
 float InitAliasLayoutObj(gptr<S1105> p1, gptr<S1114> p2, gptr<S1105> p3, float x1, uint32_t sp)
 {
@@ -630,165 +511,6 @@ L_10f0d78:;
     g::i16_0118caf0 = n17 + 1;
     at<int16_t>(at<int32_t>(p5 + 324) + 610) = n17;
     return x1;
-}
-
-// FlushLayoutObjImmediate (0x10f0f18)
-uint32_t FlushLayoutObjImmediate(gptr<S1105> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    int32_t n1, n2, n3, n4, n5, n6, n7, n10, n14, n8, n11, n12, n13, n9, n15, n16, n17, n18, n19, n20, n21, n22, n23;
-    uint32_t p2, nd, p3;
-    float xd, x4, x3, x7, x2, x5, x8, x6, x1;
-    n1 = p1->u8_0008;
-    if ((uint32_t)(n1 - 9) >= 14u)
-        p2 = 0;
-    else
-    {
-        switch (n1 - 9)
-        {
-        case 0: case 4: case 13:
-        {
-            p2 = (uint32_t)p1 + 144;
-            goto L_10f0fa4;
-        }
-        case 1:
-        {
-            p2 = (uint32_t)p1 + 32;
-            goto L_10f0fa4;
-        }
-        case 2:
-        {
-            n2 = slot::GetScriptLayoutClass(p1, fr, xd, nd, 0x10f0f68u);
-            p2 = n2 + 112;
-            goto L_10f0fa4;
-        }
-        case 3: case 5: case 6: case 7: case 9: case 11: case 12:
-        {
-            p2 = 0;
-            goto L_10f0fa4;
-        }
-        case 8:
-        {
-            tick(8);
-            n3 = z2c::dynamic_cast_to_camera_obj(p1);
-            n4 = slot::get_camera_obj_layout_class(n3, xd, nd, 0x10f0f80u);
-            p2 = n4;
-            goto L_10f0fa4;
-        }
-        case 10:
-        {
-            tick(8);
-            n5 = GetLightClass(p1);
-            p2 = n5;
-            goto L_10f0fa4;
-        }
-        default: __builtin_unreachable();
-        }
-    }
-L_10f0fa4:;
-    n6 = at<int32_t>(p2 + 400);
-    if (n6 == 0)
-        n7 = 0;
-    else
-    {
-        slot::dyn(n6, at<int32_t>(p2 + 420), n8, n9, n10, n11, n12, n13, n14, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x10f0fb8u);
-        n7 = 1;
-    }
-    if (n7 != 0)
-        at<int32_t>(p2 + 400) = 0;
-    n15 = at<int32_t>(p2 + 324);
-    if (n15 == 0)
-        n16 = at<int32_t>(p2 + 384);
-    else
-    {
-        tick(8);
-        modelDeleteDispModelClass(n15);
-        n17 = slot::GetLayoutDispObjGroup(xd, nd, 0x10f0fe0u);
-        slot::_isysDeleteGroup(p1, n17, 0, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10f0ff0u);
-        n16 = at<int32_t>(p2 + 384);
-    }
-    if (n16 == 0)
-        n18 = at<int32_t>(p2 + 388);
-    else
-    {
-        tick(8);
-        FlushClothWork(p1, fr);
-        n18 = at<int32_t>(p2 + 388);
-    }
-    if (n18 == 0)
-        n19 = p1->u8_0008;
-    else
-    {
-        n20 = at<int32_t>(p2 + 372);
-        if (n20 == 0)
-            n19 = p1->u8_0008;
-        else
-        {
-            if (n20 >= 0)
-                slot::FlushCollisionWorkImmediate(n20, n9, n10, n11, n12, n13, n14, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x10f1048u);
-            else
-            {
-                slot::isysRequestDeleteObj(n20 & 0x7fffffffu, n8, n9, n10, n11, n12, n13, n14, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x10f1034u);
-                at<int32_t>(p2 + 372) = 0;
-            }
-            n19 = p1->u8_0008;
-        }
-    }
-    if ((uint32_t)(n19 - 9) >= 14u)
-        n21 = 0;
-    else
-    {
-        switch (n19 - 9)
-        {
-        case 0: case 4: case 13:
-        {
-            n21 = (uint32_t)p1 + 144;
-            goto L_10f10c4;
-        }
-        case 1:
-        {
-            n21 = (uint32_t)p1 + 32;
-            goto L_10f10c4;
-        }
-        case 2:
-        {
-            n22 = slot::GetScriptLayoutClass(p1, fr, xd, nd, 0x10f1088u);
-            n21 = n22 + 112;
-            goto L_10f10c4;
-        }
-        case 3: case 5: case 6: case 7: case 9: case 11: case 12:
-        {
-            n21 = 0;
-            goto L_10f10c4;
-        }
-        case 8:
-        {
-            tick(8);
-            n23 = z2c::dynamic_cast_to_camera_obj(p1);
-            n21 = slot::get_camera_obj_layout_class(n23, xd, nd, 0x10f10a0u);
-            goto L_10f10c8;
-        }
-        case 10:
-        {
-            tick(8);
-            n21 = GetLightClass(p1);
-            goto L_10f10c8;
-        }
-        default: __builtin_unreachable();
-        }
-    }
-L_10f10c4:;
-L_10f10c8:;
-    tick(8);
-    DeleteAllTwoWayLink(n21 + 268, g::a_010f3670, n9, n10, n11, n12, n13, n14, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    tick(8);
-    DeleteAllTwoWayLink(p2 + 280, g::a_010f3668, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-    p3 = at<int32_t>(p2 + 420);
-    at<int8_t>(p2 + 337) = 1;
-    if (p3 == 0)
-        return p3;
-    at<int32_t>(p3 + 8) = 0;
-    return p3;
 }
 
 // GetLayoutObjChildWithName (0x10f1110)
@@ -1643,70 +1365,6 @@ int32_t GetLayoutClassObjectName(gptr<S4453> p1)
     return modelGetName(n1);
 }
 
-// SetLayoutObjAccessSwitchThisObjOnly (0x10f2ba8)
-int32_t SetLayoutObjAccessSwitchThisObjOnly(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    int32_t n8, n9, n10, n11, n12, n14;
-    uint32_t p2, nd;
-    n8 = p1->u8_0008;
-    if ((uint32_t)(n8 - 9) < 14u)
-    {
-        switch (n8 - 9)
-        {
-        case 0: case 4: case 13:
-        {
-            p2 = (uint32_t)p1 + 144;
-            goto L_10f2c34;
-        }
-        case 1:
-        {
-            p2 = (uint32_t)p1 + 32;
-            goto L_10f2c34;
-        }
-        case 2:
-        {
-            n9 = slot::GetScriptLayoutClass(p1, fr, x1, nd, 0x10f2bf8u);
-            p2 = n9 + 112;
-            goto L_10f2c34;
-        }
-        case 3: case 5: case 6: case 7: case 9: case 11: case 12:
-        {
-            goto L_10f2c30;
-        }
-        case 8:
-        {
-            tick(8);
-            n10 = z2c::dynamic_cast_to_camera_obj(p1);
-            n11 = slot::get_camera_obj_layout_class(n10, x1, nd, 0x10f2c10u);
-            p2 = n11;
-            goto L_10f2c34;
-        }
-        case 10:
-        {
-            tick(8);
-            n12 = GetLightClass(p1);
-            p2 = n12;
-            goto L_10f2c34;
-        }
-        default: __builtin_unreachable();
-        }
-    }
-L_10f2c30:;
-    p2 = 0;
-L_10f2c34:;
-    if (p2 == 0 || at<int8_t>(p2 + 440) == n1)
-        return 0;
-    n14 = at<int32_t>(p2 + 384);
-    at<int8_t>(p2 + 440) = n1;
-    if (n14 != 0)
-    {
-        tick(8);
-        SetClothAccessSwitch(at<int32_t>(p2 + 376), n1, n2, n3, n4, n5, n6, n7, x1, fr);
-    }
-    return p2;
-}
-
 // CheckLayoutObjChainExist (0x10f2e40)
 int32_t CheckLayoutObjChainExist(gptr<S4468> p1, uint32_t sp)
 {
@@ -2353,9 +2011,11 @@ int32_t manager_sub_010F3780(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int
 }
 
 // manager_sub_010F3798 (0x10f3798)
-int32_t manager_sub_010F3798(int32_t n1, uint32_t sp)
+int32_t manager_sub_010F3798(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
-    return FlushLayoutObjImmediate(n1, sp);
+    float xd;
+    uint32_t nd;
+    return slot::FlushLayoutObjImmediate(n1, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, sp, xd, nd, 0x0u);
 }
 
 // manager_sub_010F37B0 (0x10f37b0)
@@ -5792,6 +5452,37 @@ L_10ffe24:;
     return n19;
 }
 
+// InitObjectManagerResourceInfo (0x11008c0)
+void InitObjectManagerResourceInfo(int32_t n1)
+{
+    g::i32_0118cb20 = n1;
+    isysInitGroup(n1 + 4);
+    isysInitGroup(uint32_t(g::i32_0118cb20));
+    isysInitGroup(uint32_t(g::i32_0118cb20 + 8));
+    isysInitGroup(uint32_t(g::i32_0118cb20 + 12));
+    isysInitGroup(uint32_t(g::i32_0118cb20 + 16));
+    isysInitGroup(uint32_t(g::i32_0118cb20 + 20));
+    isysInitGroup(uint32_t(g::i32_0118cb20 + 24));
+}
+
+// initSkelObjResource (0x1100938)
+int32_t initSkelObjResource(gptr<S4700> p1)
+{
+    if (p1 == 0)
+        return 0;
+    const uint32_t n2 = p1->i32_0000;
+    const int32_t n3 = n2 & 0x3ffffu;
+    const uint32_t p2 = n3 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n3));
+    uint32_t p3;
+    if (p2 == 0)
+        p3 = 0;
+    else if (p2 == g::i32_001e0ed4)
+        p3 = 0;
+    else
+        p3 = at<int32_t>(p2 + 16) + (n2 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
+    return at<int32_t>(p3 + 8);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
@@ -5815,12 +5506,8 @@ void lift_d1::SearchJudgeVolumeByName(uint8_t *, R5900Context *c, PS2Runtime *) 
 void SearchJudgeVolumeByName_0x10eec40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SearchJudgeVolumeByName(m, c, r); }
 void lift_d1::manager_sub_010EF500(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ef500u); e.si(2, nb::manager_sub_010EF500(e.i(4))); }
 void manager_sub_010EF500_0x10ef500(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010EF500(m, c, r); }
-void lift_d1::manager_sub_010EF930(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ef930u); e.si(2, nb::manager_sub_010EF930(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void manager_sub_010EF930_0x10ef930(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010EF930(m, c, r); }
 void lift_d1::InitAliasLayoutObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f0b28u); e.sf(0, nb::InitAliasLayoutObj(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29))); }
 void InitAliasLayoutObj_0x10f0b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitAliasLayoutObj(m, c, r); }
-void lift_d1::FlushLayoutObjImmediate(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f0f18u); e.si(2, nb::FlushLayoutObjImmediate(e.i(4), e.i(29))); }
-void FlushLayoutObjImmediate_0x10f0f18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::FlushLayoutObjImmediate(m, c, r); }
 void a6ad::GetLayoutObjChildWithName(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f1110u); e.si(2, nb::GetLayoutObjChildWithName(e.i(4), e.i(5), e.i(29))); }
 void GetLayoutObjChildWithName_0x10f1110(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetLayoutObjChildWithName(m, c, r); }
 void lift_d1::SaveLayoutObjGroupAllGeo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f1280u); e.sf(0, nb::SaveLayoutObjGroupAllGeo(e.i(29))); }
@@ -5846,8 +5533,6 @@ void lift_d1::SetLayoutClassRootQuaternion(uint8_t *, R5900Context *c, PS2Runtim
 void SetLayoutClassRootQuaternion_0x10f2258(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetLayoutClassRootQuaternion(m, c, r); }
 void a6ad::GetLayoutClassObjectName(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f2490u); e.si(2, nb::GetLayoutClassObjectName(e.i(4))); }
 void GetLayoutClassObjectName_0x10f2490(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetLayoutClassObjectName(m, c, r); }
-void lift_d1::SetLayoutObjAccessSwitchThisObjOnly(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f2ba8u); e.si(2, nb::SetLayoutObjAccessSwitchThisObjOnly(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
-void SetLayoutObjAccessSwitchThisObjOnly_0x10f2ba8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetLayoutObjAccessSwitchThisObjOnly(m, c, r); }
 void lift_d1::CheckLayoutObjChainExist(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f2e40u); e.si(2, nb::CheckLayoutObjChainExist(e.i(4), e.i(29))); }
 void CheckLayoutObjChainExist_0x10f2e40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CheckLayoutObjChainExist(m, c, r); }
 void lift_d1::SetLayoutObjDebugResetFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f2ee8u); nb::SetLayoutObjDebugResetFunc(e.i(4), e.i(5), e.i(29)); }
@@ -5879,7 +5564,7 @@ void lift_d1::manager_sub_010F3670(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_010F3670_0x10f3670(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010F3670(m, c, r); }
 void lift_d1::manager_sub_010F3780(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f3780u); float r1; e.si(2, nb::manager_sub_010F3780(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void manager_sub_010F3780_0x10f3780(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010F3780(m, c, r); }
-void lift_d1::manager_sub_010F3798(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f3798u); e.si(2, nb::manager_sub_010F3798(e.i(4), e.i(29))); }
+void lift_d1::manager_sub_010F3798(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f3798u); e.si(2, nb::manager_sub_010F3798(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void manager_sub_010F3798_0x10f3798(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010F3798(m, c, r); }
 void lift_d1::manager_sub_010F37B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f37b0u); e.si(2, nb::manager_sub_010F37B0(e.i(4), e.i(29))); }
 void manager_sub_010F37B0_0x10f37b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010F37B0(m, c, r); }
@@ -6019,4 +5704,10 @@ void lift_d1::initScriptLwsorientObj(uint8_t *, R5900Context *c, PS2Runtime *) {
 void initScriptLwsorientObj_0x10ff2b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initScriptLwsorientObj(m, c, r); }
 void manager_sub_010FFAC8_0x10ffac8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ffac8u); e.si(2, nb::manager_sub_010FFAC8(e.i(4), e.i(5), e.i(29))); }
 void manager_sub_010FFC50_0x10ffc50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ffc50u); float r1; e.si(2, nb::manager_sub_010FFC50(e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::GetLayoutObjGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11008a0u); e.si(2, nb::GetLayoutObjGroup()); }
+void GetLayoutObjGroup_0x11008a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetLayoutObjGroup(m, c, r); }
+void lift_d1::InitObjectManagerResourceInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11008c0u); nb::InitObjectManagerResourceInfo(e.i(4)); }
+void InitObjectManagerResourceInfo_0x11008c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitObjectManagerResourceInfo(m, c, r); }
+void a6ad::initSkelObjResource(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1100938u); e.si(2, nb::initSkelObjResource(e.i(4))); }
+void initSkelObjResource_0x1100938(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::initSkelObjResource(m, c, r); }
 #endif

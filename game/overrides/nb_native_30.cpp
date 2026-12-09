@@ -4,13 +4,6 @@
 
 namespace nb
 {
-// is_lws_fixed_point_mode (0x1425728)
-int32_t is_lws_fixed_point_mode(int32_t n1)
-{
-    const int32_t n2 = z2c::get_fixed_point_type_camera_lws_animation();
-    return gamecore_sub_01425700(n1, n2);
-}
-
 // gamecore_sub_014257B0 (0x14257b0)
 void gamecore_sub_014257B0(gptr<S8882> p1, int32_t n1, uint32_t sp)
 {
@@ -2802,13 +2795,27 @@ int32_t chkAttainExecLayout(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint
     return n5;
 }
 
+// chkAttainExecOffsetRadius (0x1432f08)
+int32_t chkAttainExecOffsetRadius(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp)
+{
+    uint32_t nd;
+    float xd;
+    return slot::chkAttainExecOffsetData(n1, n2, n3, g::a_001e0f90, n4, x1, sp, xd, nd, 0x0u);
+}
+
+// chkAttainExecOffsetPos (0x1432f28)
+int32_t chkAttainExecOffsetPos(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
+{
+    uint32_t nd;
+    float x1;
+    const int32_t n6 = slot::chkAttainExecOffsetData(n1, n2, n3, n4, n5, 0.0f, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n6;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_01425700(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425700u); e.si(2, nb::gamecore_sub_01425700(e.i(4), e.i(5))); }
-void gamecore_sub_01425700_0x1425700(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425700(m, c, r); }
-void a7ad::is_lws_fixed_point_mode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425728u); e.si(2, nb::is_lws_fixed_point_mode(e.i(4))); }
-void is_lws_fixed_point_mode_0x1425728(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::is_lws_fixed_point_mode(m, c, r); }
 void lift_d1::gamecore_sub_01425788(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425788u); e.si(2, nb::gamecore_sub_01425788(e.i(4))); }
 void gamecore_sub_01425788_0x1425788(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425788(m, c, r); }
 void lift_d1::gamecore_sub_014257A8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14257a8u); nb::gamecore_sub_014257A8(e.i(4)); }
@@ -3038,4 +3045,8 @@ void setEventLinePrio_0x1432cc0(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void setEventLineDir_0x1432da0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432da0u); e.si(2, nb::setEventLineDir(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void lift_d1::chkAttainExecLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432ee0u); float r1; e.si(2, nb::chkAttainExecLayout(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void chkAttainExecLayout_0x1432ee0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkAttainExecLayout(m, c, r); }
+void lift_d1::chkAttainExecOffsetRadius(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432f08u); e.si(2, nb::chkAttainExecOffsetRadius(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29))); }
+void chkAttainExecOffsetRadius_0x1432f08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkAttainExecOffsetRadius(m, c, r); }
+void a11ad::chkAttainExecOffsetPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432f28u); float r1; e.si(2, nb::chkAttainExecOffsetPos(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29), r1)); e.sf(0, r1); }
+void chkAttainExecOffsetPos_0x1432f28(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::chkAttainExecOffsetPos(m, c, r); }
 #endif

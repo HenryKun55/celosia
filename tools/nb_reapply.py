@@ -213,6 +213,20 @@ def main():
                 body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
                 if any(m.group(1) not in gen_ns for m in re.finditer(r'(?<![\w:])([a-z_]\w*)::', body)):
                     slots.add(int(h.group(2), 16))
+        # round PG1: a lifted function a later round edited by hand inside the generated file to call host code (round T4b's
+        # t4b_hooks:: in manager_sub_010EF930, FlushLayoutObjImmediate, SetLayoutObjAccessSwitchThisObjOnly; CW1's cw1::, Z1's
+        # z1coll::). Its native is written from the MIPS and loses the call, while the slot still holds a body under the lifted
+        # name, so the hooks' slot test passes (build n5: the T4b records missed the geometry stores, the display walk went on in
+        # the recompiled code every frame: +3% of the shrine's game thread, docs/pg1_pgo.md)
+        lift_ns = gen_ns | {'lift_d1', 'z1fb', 'a1'}
+        for p in sorted(glob.glob(T + '/game/overrides/decomp_liftd*.cpp')):
+            t = open(p, errors='replace').read()
+            heads = list(re.finditer(r'^// (\w+) \(0x([0-9a-f]+)-0x[0-9a-f]+\)', t, re.M))
+            for i, h in enumerate(heads):
+                body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
+                body = re.sub(r'_HOLDSX?\(0x[0-9A-Fa-f]+u, ::\w+::\w+\)', '', body)  # (the generated guards name hand natives as ::ns::fn)
+                if any(m.group(1) not in lift_ns for m in re.finditer(r'(?<![\w:])(?:::)?([a-z_]\w*)::', body)):
+                    slots.add(int(h.group(2), 16))
         # round NB4: docs/nb4_keepout.txt, functions a round found wrong as natives (each line: address, name, evidence)
         if os.path.exists(T + '/docs/nb4_keepout.txt'):
             slots |= {int(l.split()[0], 16) for l in open(T + '/docs/nb4_keepout.txt') if l.strip() and l[0] != '#'}

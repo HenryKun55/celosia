@@ -4,67 +4,6 @@
 
 namespace nb
 {
-// sheetFsSetSpecialFs (0x115c298)
-void sheetFsSetSpecialFs(int32_t n1, uint32_t n2)
-{
-    g::i32_0118fe14 = n1;
-    iosCdSetMode(n1 == 0 ? 0 : (int32_t)(n2 != 0));
-}
-
-// manager_sub_0115C2C0 (0x115c2c0)
-int32_t manager_sub_0115C2C0(gptr<S6087> p1, gptr<S6088> p2)
-{
-    int32_t n1, n2, n5;
-    uint32_t p3, n3;
-    n1 = p1->i32_0004;
-    if (n1 > 0)
-    {
-        p3 = p1->p_0008;
-        n2 = 0;
-        for (;;)
-        {
-            n3 = p2->i8_0000;
-            if (!(n3 != at<int8_t>(p3)) && n3 < 5u)
-            {
-                switch (n3)
-                {
-                case 0: case 1:
-                {
-                    if (p2->i16_0004 != at<int16_t>(p3 + 4))
-                        goto L_115c378;
-                    return at<int32_t>(p3 + 8);
-                }
-                case 2:
-                {
-                    p2->i16_0004 = 0;
-                    n5 = lib::memcmp(p2, p3, 8);
-                    if (n5 == 0)
-                        return at<int32_t>(p3 + 8);
-                    n1 = p1->i32_0004;
-                    goto L_115c378;
-                }
-                case 3: case 4:
-                {
-                    if (p2->i16_0004 != at<int16_t>(p3 + 4))
-                        goto L_115c378;
-                    goto L_115c350;
-                }
-                default: __builtin_unreachable();
-                }
-            }
-L_115c378:;
-            if (n2 + 1 >= n1)
-                goto L_115c384;
-            p3 += 16;
-            n2 += 1;
-        }
-L_115c350:;
-        return at<int32_t>(p3 + (g::i32_0118fe10 << 3) + 8);
-    }
-L_115c384:;
-    return -1;
-}
-
 // manager_sub_0115DCD0 (0x115dcd0)
 void manager_sub_0115DCD0(gptr<S6101> p1, int32_t n1, uint32_t n2, uint32_t sp)
 {
@@ -1466,13 +1405,22 @@ int32_t DebugIsPlayer(int32_t n1, uint32_t sp)
     return 1;
 }
 
+// gamecore_sub_013417B8 (0x13417b8)
+int32_t gamecore_sub_013417B8(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd;
+    float xd;
+    const int32_t n2 = slot::GetCollisionDBAttributeAdr(n1, fr, xd, nd, 0x13417c8u);
+    const uint64_t w1 = at<uint64_t>(n2) & 0xf80000000ull;
+    if (w1 == 0x300000000ull || w1 == 0x500000000ull)
+        return 1;
+    return 0;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::sheetFsSetSpecialFs(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115c298u); nb::sheetFsSetSpecialFs(e.i(4), e.i(5)); }
-void sheetFsSetSpecialFs_0x115c298(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFsSetSpecialFs(m, c, r); }
-void lift_d1::manager_sub_0115C2C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115c2c0u); e.si(2, nb::manager_sub_0115C2C0(e.i(4), e.i(5))); }
-void manager_sub_0115C2C0_0x115c2c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0115C2C0(m, c, r); }
 void lift_d1::sheetFileGetDataAdrs(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115cf90u); e.si(2, nb::sheetFileGetDataAdrs(e.i(4))); }
 void sheetFileGetDataAdrs_0x115cf90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFileGetDataAdrs(m, c, r); }
 void lift_d1::sheetFileGetSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115cfc0u); e.si(2, nb::sheetFileGetSize(e.i(4))); }
@@ -1705,4 +1653,8 @@ void a6ad::getPlayerPowerMax(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e
 void getPlayerPowerMax_0x1341798(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPlayerPowerMax(m, c, r); }
 void a6ad::getGripCalcCancelMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13417a8u); e.si(2, nb::getGripCalcCancelMode()); }
 void getGripCalcCancelMode_0x13417a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getGripCalcCancelMode(m, c, r); }
+void a7ad::gamecore_sub_013417B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13417b8u); e.si(2, nb::gamecore_sub_013417B8(e.i(4), e.i(29))); }
+void gamecore_sub_013417B8_0x13417b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::gamecore_sub_013417B8(m, c, r); }
+void a6ad::getSnapShotSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341910u); e.si(2, nb::getSnapShotSize()); }
+void getSnapShotSize_0x1341910(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSnapShotSize(m, c, r); }
 #endif

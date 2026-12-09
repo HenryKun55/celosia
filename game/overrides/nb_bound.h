@@ -468,7 +468,6 @@ uint32_t setv3f(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t kprintfContext(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t kprintfContextCentering(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t kInit(uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint64_t modelInitDispModelClass(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t modelResetSurface(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t modelInitialize(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ModelDispGetWorkSize(float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -574,6 +573,7 @@ uint32_t UpdateLayoutClassSimpleGeometry(uint32_t a0, float f12, uint32_t sp, fl
 uint32_t manager_sub_010EFD08(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010F0860(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t FlushLayoutObj(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t FlushLayoutObjImmediate(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t SetLayoutObjAccessSwitch(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CreateLayoutObjVU0Secure(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetLayoutClass(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -582,6 +582,7 @@ uint32_t ForceUnparentLayoutObj(uint32_t a0, uint32_t sp, float &r_f0, uint32_t 
 uint32_t ForceParentLayoutObj(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t UpdateLayoutClassParentSimpleGeometry(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t UpdateLayoutClassPastGeometry(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t SetLayoutObjAccessSwitchThisObjOnly(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t GetLayoutClassWindGeometry(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t InitStageLightColMan(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010F7900(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -635,7 +636,6 @@ uint32_t manager_sub_011214D0(uint32_t a0, uint32_t a1, uint64_t a2, float f12, 
 uint32_t DebugDispCollisionFinder(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DebugDispManualEdgeCollisionDB(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetRayVolumeUncollisionPoint(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t FlushCollisionWorkImmediate(uint32_t a0, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetCollisionDBCallBack(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetCollisionDBPlane(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetCollisionDBAttributeAdr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);

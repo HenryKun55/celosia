@@ -4,27 +4,6 @@
 
 namespace nb
 {
-// chkMoveAngle (0x14460a8)
-int32_t chkMoveAngle(float x1, float x2)
-{
-    const float x3 = fin(x2);
-    const float x4 = fin(x1);
-    if (fabs_(x4 + x3) <= 0.017453292f)
-        return 1;
-    float x5;
-    if (0.0f > x3 || 0.0f > x4)
-    {
-        if (x3 > 0.0f || x4 > 0.0f)
-            return 0;
-        x5 = fabs_(x1);
-    }
-    else
-        x5 = fabs_(x1);
-    if (fin(fabs_(x2)) <= fin(x5))
-        return 1;
-    return 0;
-}
-
 // createSlowLegCtrlWork (0x14471c8)
 void createSlowLegCtrlWork(int32_t n1, gptr<S8240> p1, gptr<S9291> p2, uint32_t sp)
 {
@@ -2096,13 +2075,100 @@ int32_t SCRConditionNowPassagePointEventIDRange(int32_t n1, int32_t n2, int32_t 
     return 0;
 }
 
+// SCRConditionPlayerParentRangeColAttr (0x1456b50)
+int32_t SCRConditionPlayerParentRangeColAttr(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd, p1;
+    float xd;
+    int32_t n2, n3, n4, n5;
+    uint64_t w4, w5;
+    p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1456b80u);
+    if (w1 == 0x1e00000ull)
+    {
+        n2 = (int32_t)((int64_t)w3 < (int64_t)w2);
+        w4 = 0x200000ull;
+    }
+    else
+    {
+        if (w1 != 0x3f800000000000ull)
+            return 0;
+        n2 = (int32_t)((int64_t)w3 < (int64_t)w2);
+        w4 = 0x800000000000ull;
+    }
+    if (n2 != 0)
+        n3 = 0;
+    else
+    {
+        for (;;)
+        {
+            n4 = slot::getPlayerColCont2(at<int32_t>(p1 + 16504), fr, xd, nd, 0x1456bd0u);
+            w5 = w2 + w4;
+            n5 = slot::ColCont2_IsColStatus(n4, w1, w2, xd, nd, 0x1456be4u);
+            if (n5 != 0)
+                break;
+            if ((int64_t)w3 < (int64_t)w5)
+            {
+                n3 = 0;
+                goto L_1456bf4;
+            }
+            w2 = w5;
+        }
+        n3 = 1;
+    }
+L_1456bf4:;
+    return n3;
+}
+
+// SCRConditionPlayerParentColAttrAndEquipmentCheck (0x1456c18)
+int32_t SCRConditionPlayerParentColAttrAndEquipmentCheck(int32_t n1, uint64_t w1, uint64_t w2, gptr<S9378> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    int32_t n2, n3, n5, n6, n7, n8, n9, n11;
+    uint32_t nd, p2, n4, p3, p4, n10, n12;
+    float xd;
+    n2 = equipmentInvisibilityCloak();
+    if (n2 != 0)
+        n3 = 0;
+    else
+    {
+        p2 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1456c58u);
+        n4 = p1->i32_0000;
+        n5 = n4 & 0x3ffffu;
+        p3 = n5 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n5));
+        if (p3 == 0)
+            p4 = 0;
+        else
+            p4 = p3 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p3 + 16));
+        if (p4 != 0 && at<int32_t>(p4 + 8) != 0)
+        {
+            n6 = slot::getPlayerColCont2(at<int32_t>(p2 + 16504), fr, xd, nd, 0x1456cc4u);
+            n7 = slot::ColCont2_IsParentObj(n6, p4, fr, xd, nd, 0x1456cd0u);
+            if (n7 != 0)
+            {
+                n8 = 1;
+                goto L_1456d00;
+            }
+            n8 = 0;
+            goto L_1456d04;
+        }
+        n9 = n4 & 0x3ffffu;
+        n10 = n9 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n9));
+        n8 = (int32_t)(n10 == 0);
+L_1456d00:;
+L_1456d04:;
+        if (n8 == 0)
+            return 0;
+        n11 = slot::getPlayerColCont2(at<int32_t>(p2 + 16504), fr, xd, nd, 0x1456d14u);
+        n12 = slot::ColCont2_IsColStatus(n11, w1, w2, xd, nd, 0x1456d24u);
+        n3 = (int32_t)(n12 != 0);
+    }
+    return n3;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::chkMoveAngle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14460a8u); e.si(2, nb::chkMoveAngle(e.f(12), e.f(13))); }
-void chkMoveAngle_0x14460a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkMoveAngle(m, c, r); }
-void a6ad::chkMoveAngle2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1446120u); float r1; e.si(2, nb::chkMoveAngle2(e.f(12), e.f(13), r1)); e.sf(0, r1); }
-void chkMoveAngle2_0x1446120(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::chkMoveAngle2(m, c, r); }
 void lift_d1::adjustAngleForLimit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1446868u); e.sf(0, nb::adjustAngleForLimit(e.f(12), e.f(13))); }
 void adjustAngleForLimit_0x1446868(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::adjustAngleForLimit(m, c, r); }
 void lift_d1::createSlowLegCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14471c8u); nb::createSlowLegCtrlWork(e.i(4), e.i(5), e.i(6), e.i(29)); }
@@ -2331,4 +2397,8 @@ void SCRConditionNextPointEventID_0x1456658(uint8_t *, R5900Context *c, PS2Runti
 void lift_d1::SCRConditionNowPassagePointEventID(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14566c8u); e.si(2, nb::SCRConditionNowPassagePointEventID(e.i(4), e.i(5), e.i(29))); }
 void SCRConditionNowPassagePointEventID_0x14566c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionNowPassagePointEventID(m, c, r); }
 void SCRConditionNowPassagePointEventIDRange_0x1456740(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1456740u); e.si(2, nb::SCRConditionNowPassagePointEventIDRange(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void lift_d1::SCRConditionPlayerParentRangeColAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1456b50u); e.si(2, nb::SCRConditionPlayerParentRangeColAttr(e.i(4), e.l(8), e.l(9), e.l(10), e.i(29))); }
+void SCRConditionPlayerParentRangeColAttr_0x1456b50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionPlayerParentRangeColAttr(m, c, r); }
+void lift_d1::SCRConditionPlayerParentColAttrAndEquipmentCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1456c18u); e.si(2, nb::SCRConditionPlayerParentColAttrAndEquipmentCheck(e.i(4), e.l(8), e.l(9), e.i(11), e.i(29))); }
+void SCRConditionPlayerParentColAttrAndEquipmentCheck_0x1456c18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionPlayerParentColAttrAndEquipmentCheck(m, c, r); }
 #endif

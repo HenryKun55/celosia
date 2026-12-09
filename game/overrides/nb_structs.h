@@ -5150,8 +5150,6 @@ struct S3047
 };
 struct S3058
 {
-    uint8_t _0[32];
-    int32_t i32_0020;
 };
 struct S3059
 {
@@ -17646,7 +17644,6 @@ static_assert(offsetof(S3026, u8_0031) == 0x31);
 static_assert(offsetof(S3026, u8_0032) == 0x32);
 static_assert(offsetof(S3026, u8_0033) == 0x33);
 static_assert(offsetof(S3047, q_0000) == 0x0);
-static_assert(offsetof(S3058, i32_0020) == 0x20);
 static_assert(offsetof(S3059, p_0008) == 0x8);
 static_assert(offsetof(S3070, f32_0000) == 0x0);
 static_assert(offsetof(S3070, f32_0004) == 0x4);
@@ -24339,7 +24336,6 @@ inline constexpr uint32_t a_010d41e0 = 0x10d41e0u;
 inline constexpr uint32_t a_010dc808 = 0x10dc808u;
 inline constexpr uint32_t a_010df8f0 = 0x10df8f0u;
 inline constexpr uint32_t a_010ed5d8 = 0x10ed5d8u;
-inline constexpr uint32_t a_010f3668 = 0x10f3668u;
 inline constexpr uint32_t a_010f3670 = 0x10f3670u;
 inline constexpr uint32_t a_010f3780 = 0x10f3780u;
 inline constexpr uint32_t a_010f3798 = 0x10f3798u;

@@ -396,6 +396,12 @@ inline uint32_t getSpecularity(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getSpecularity();
 }
 
+// modelDeleteDispModelClass (0x1099590): typed by tools/typed_lift.py (round A1) // z2: the body is z2::modelDeleteDispModelClass (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline uint64_t modelDeleteDispModelClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
+{
+    return z2::modelDeleteDispModelClass(a0);
+}
+
 // ptclmanGet (0x109a3d8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::ptclmanGet (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t ptclmanGet(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -418,6 +424,12 @@ inline uint64_t ptclCounterGet(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 inline uint32_t getIsInWater(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::getIsInWater();
+}
+
+// GetShadowLength (0x109dea8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetShadowLength (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
+inline float GetShadowLength(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
+{
+    return z2::GetShadowLength(z2::S3242{a0});
 }
 
 // spriteSetPosition (0x10a52d0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::spriteSetPosition (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -587,12 +599,6 @@ inline uint32_t charrootdyn_getForceNoLimitMode(uint8_t *, [[maybe_unused]] PS2R
 inline uint64_t charrootdyn_isParentToEdge(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::charrootdyn_isParentToEdge(z2::S1623{a0});
-}
-
-// SetFogColAvailableFlag (0x10ed520): typed by tools/typed_lift.py (round A1) // z2: the body is z2::SetFogColAvailableFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void SetFogColAvailableFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    z2::SetFogColAvailableFlag(z2::S4328{a0}, a1);
 }
 
 // IsEnvelopeFogType (0x10ed528): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsEnvelopeFogType (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

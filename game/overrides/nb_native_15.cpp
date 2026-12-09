@@ -4,59 +4,6 @@
 
 namespace nb
 {
-// manager_sub_0110D2A0 (0x110d2a0)
-int32_t manager_sub_0110D2A0(gptr<S1105> p1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    tick(8);
-    FlushLayoutObjImmediate(p1, fr);
-    float x1;
-    const int32_t n1 = flushScriptObjImmediate(p1, sp, x1);
-    r_f0 = x1;
-    return n1;
-}
-
-// InitAliasScriptLayoutObj (0x110d2c8)
-int32_t InitAliasScriptLayoutObj(gptr<S1105> p1, gptr<S1114> p2, gptr<S1105> p3, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    InitAliasLayoutObj(p1, p2, p3, x1, fr);
-    uint32_t nd;
-    float xd;
-    slot::initScriptObj(p1, (uint32_t)p2 + 124, p1->p_0000, fr, xd, nd, 0x110d2fcu);
-    const int32_t n1 = p1->u8_0008;
-    uint32_t p4;
-    if (n1 == 11)
-        p4 = (uint32_t)p1 + 32;
-    else if (n1 != 13)
-        p4 = 0;
-    else
-    {
-        tick(8);
-        const int32_t n2 = GetScriptAnimationClass(p1);
-        p4 = n2;
-    }
-    at<int32_t>(p4 + 724) = 0;
-    at<int32_t>(p4 + 732) = p2->i32_00a0;
-    const int32_t n3 = p1->u8_0008;
-    uint32_t p5;
-    if (n3 == 11)
-        p5 = (uint32_t)p1 + 32;
-    else if (n3 != 13)
-        p5 = 0;
-    else
-    {
-        tick(8);
-        const int32_t n4 = GetScriptAnimationClass(p1);
-        p5 = n4;
-    }
-    at<int32_t>(p5 + 720) = 0;
-    tick(8);
-    InitDamageClass(p4 + 560);
-    return 1;
-}
-
 // CreateScriptLwsOri (0x110d508)
 uint32_t CreateScriptLwsOri(int32_t n1, int32_t n2, gptr<S1114> p1, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
 {
@@ -5298,12 +5245,151 @@ int32_t GetCollisionDBNext3(gptr<S5098> p1, gptr<S1105> p2, uint32_t sp)
     return n8;
 }
 
+// GetCollisionDBNext3Direct (0x111afe0)
+int32_t GetCollisionDBNext3Direct(gptr<S5099> p1, gptr<S5100> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    const uint32_t n1 = p2->u8_0007;
+    uint32_t nd;
+    float xd;
+    const uint32_t p3 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x111b00cu);
+    int32_t n8;
+    if (at<uint8_t>(at<int32_t>(at<int32_t>(at<int32_t>(p3 + 388) + 32) + 8) + (n1 & 0x7fu) * 144 + 8) == 0)
+    {
+        const uint32_t n2 = p2->i32_0004;
+        const int32_t n3 = n2 & 0xffffffu;
+        const int32_t n4 = n2 >> 24 & 0x7fu;
+        const uint32_t p4 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x111b104u);
+        const uint32_t p5 = at<int32_t>(at<int32_t>(p4 + 388) + 32);
+        int32_t n5;
+        if (p2->i32_0004 >= 0)
+            n5 = at<int32_t>(p5 + 24) + (at<int32_t>((n3 << 2) + at<int32_t>(n4 * 144 + at<int32_t>(p5 + 8) + 84)) << 6) + 24;
+        else
+            n5 = at<int32_t>(at<int32_t>(p5 + 8) + n4 * 144 + 20) + n3 * 52 + 12;
+        const int32_t n6 = p2->i32_0000;
+        uint32_t p6 = n5;
+        uint32_t p7 = p1;
+        int32_t n7 = 2;
+        n8 = 0;
+        for (;;)
+        {
+            const int32_t n9 = at<int32_t>(p6 + 4);
+            int32_t n10;
+            if (n9 == -1)
+                n10 = 0;
+            else
+            {
+                at<int32_t>(p7) = n6;
+                const int32_t n11 = at<int32_t>(p6 + 8);
+                if (n11 >= 0)
+                    at<int32_t>(p7 + 4) = n11 << 24 | n9;
+                else
+                    at<int32_t>(p7 + 4) = (n11 & 0x7fffffffu) << 24 | n9 | 0x80000000u;
+                n10 = 1;
+            }
+            if (n10 == 0)
+                at<int32_t>(p7) = 0;
+            else
+                n8 = 1;
+            if (n7 - 1 == -1)
+                break;
+            p6 += 12;
+            p7 += 8;
+            n7 -= 1;
+        }
+        return n8;
+    }
+    const uint32_t n12 = p2->i32_0004;
+    const uint32_t p8 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x111b050u);
+    const int32_t n13 = p2->i32_0000;
+    uint32_t p9 = at<int32_t>(at<int32_t>(at<int32_t>(at<int32_t>(p8 + 388) + 32) + 8) + (n12 >> 24 & 0x7fu) * 144 + 20) + (n12 & 0xffffffu) * 20 + 8;
+    uint32_t p10 = p1;
+    int32_t n14 = 2;
+    n8 = 0;
+    for (;;)
+    {
+        int32_t n15;
+        if ((at<uint16_t>(p9) & 0x8000u) != 0)
+            n15 = 0;
+        else
+        {
+            at<int32_t>(p10) = n13;
+            at<int32_t>(p10 + 4) = at<uint16_t>(p9 + 2) | 0x80000000u;
+            n15 = 1;
+        }
+        if (n15 == 0)
+            at<int32_t>(p10) = 0;
+        else
+            n8 = 1;
+        if (n14 - 1 == -1)
+            break;
+        p9 += 4;
+        p10 += 8;
+        n14 -= 1;
+    }
+    return n8;
+}
+
+// GetCollisionDBEdgeInfo (0x111b228)
+void GetCollisionDBEdgeInfo(gptr<S5105> p1, gptr<S1105> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    const uint32_t n1 = p2->u8_0007;
+    uint32_t nd;
+    float xd;
+    const uint32_t p3 = slot::GetLayoutClass(p2->p_0000, fr, xd, nd, 0x111b254u);
+    if (at<uint8_t>(at<int32_t>(at<int32_t>(at<int32_t>(p3 + 388) + 32) + 8) + (n1 & 0x7fu) * 144 + 8) == 0)
+    {
+        const uint32_t n2 = p2->p_0004;
+        const int32_t n3 = n2 & 0xffffffu;
+        const int32_t n4 = n2 >> 24 & 0x7fu;
+        const uint32_t p4 = slot::GetLayoutClass(p2->p_0000, fr, xd, nd, 0x111b334u);
+        const uint32_t p5 = at<int32_t>(at<int32_t>(p4 + 388) + 32);
+        int32_t n5;
+        if ((int32_t)p2->p_0004 >= 0)
+            n5 = at<int32_t>(p5 + 24) + (at<int32_t>((n3 << 2) + at<int32_t>(n4 * 144 + at<int32_t>(p5 + 8) + 84)) << 6) + 24;
+        else
+            n5 = at<int32_t>(at<int32_t>(p5 + 8) + n4 * 144 + 20) + n3 * 52 + 12;
+        uint32_t p6 = p1;
+        int32_t n6 = 0;
+        for (;;)
+        {
+            at<int32_t>(p6) = p2->p_0000;
+            const int32_t n7 = p2->p_0004;
+            at<int32_t>(p6 + 8) = n6;
+            at<int32_t>(p6 + 4) = n7;
+            at<int32_t>(p6 + 12) = at<int32_t>(n5);
+            if (n6 + 1 >= 3)
+                break;
+            p6 += 16;
+            n6 += 1;
+            n5 += 12;
+        }
+        return;
+    }
+    const uint32_t n8 = p2->p_0004;
+    const uint32_t p7 = slot::GetLayoutClass(p2->p_0000, fr, xd, nd, 0x111b298u);
+    uint32_t p8 = p1;
+    int32_t n9 = 0;
+    int32_t n10 = at<int32_t>(at<int32_t>(at<int32_t>(at<int32_t>(p7 + 388) + 32) + 8) + (n8 >> 24 & 0x7fu) * 144 + 20) + (n8 & 0xffffffu) * 20 + 8;
+    for (;;)
+    {
+        at<int32_t>(p8) = p2->p_0000;
+        const int32_t n11 = p2->p_0004;
+        at<int32_t>(p8 + 8) = n9;
+        at<int32_t>(p8 + 4) = n11;
+        at<int32_t>(p8 + 12) = at<uint16_t>(n10) & 0x7fffu;
+        if (n9 + 1 >= 3)
+            break;
+        p8 += 16;
+        n9 += 1;
+        n10 += 4;
+    }
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::manager_sub_0110D2A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d2a0u); float r1; e.si(2, nb::manager_sub_0110D2A0(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void manager_sub_0110D2A0_0x110d2a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0110D2A0(m, c, r); }
-void InitAliasScriptLayoutObj_0x110d2c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d2c8u); e.si(2, nb::InitAliasScriptLayoutObj(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29))); }
 void lift_d1::CreateScriptLwsOri(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d508u); float r1; e.si(2, nb::CreateScriptLwsOri(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void CreateScriptLwsOri_0x110d508(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CreateScriptLwsOri(m, c, r); }
 void lift_d1::manager_sub_0110D618(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d618u); e.sf(0, nb::manager_sub_0110D618(e.i(4), e.i(5), e.i(29))); }
@@ -5522,4 +5608,8 @@ void lift_d1::GetCollisionEdgePointerOtherSideDBData(uint8_t *, R5900Context *c,
 void GetCollisionEdgePointerOtherSideDBData_0x111a738(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionEdgePointerOtherSideDBData(m, c, r); }
 void lift_d1::GetCollisionDBNext3(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111ad90u); e.si(2, nb::GetCollisionDBNext3(e.i(4), e.i(5), e.i(29))); }
 void GetCollisionDBNext3_0x111ad90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBNext3(m, c, r); }
+void lift_d1::GetCollisionDBNext3Direct(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111afe0u); e.si(2, nb::GetCollisionDBNext3Direct(e.i(4), e.i(5), e.i(29))); }
+void GetCollisionDBNext3Direct_0x111afe0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBNext3Direct(m, c, r); }
+void lift_d1::GetCollisionDBEdgeInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111b228u); nb::GetCollisionDBEdgeInfo(e.i(4), e.i(5), e.i(29)); }
+void GetCollisionDBEdgeInfo_0x111b228(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBEdgeInfo(m, c, r); }
 #endif

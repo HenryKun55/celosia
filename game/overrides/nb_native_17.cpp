@@ -4,51 +4,6 @@
 
 namespace nb
 {
-// RelocateModifiedManager (0x1147950)
-int32_t RelocateModifiedManager(gptr<S5782> p1, int32_t n1, int32_t n2)
-{
-    int32_t n3;
-    if (65535 < n1)
-        n3 = 4;
-    else
-        n3 = n1 < 256 ? 1 : 2;
-    if (n1 == 0)
-        return n2;
-    p1->i32_0010 = n2;
-    const int32_t n4 = n2 + (n3 * n1 + 15 & 0xfffffff0u);
-    p1->i32_0008 = n4;
-    return n4 + (n1 + 15 & 0xfffffff0u);
-}
-
-// InitModifiedManager (0x11479b0)
-void InitModifiedManager(gptr<S5783> p1, int32_t n1)
-{
-    p1->i32_0000 = 0;
-    p1->i32_0004 = 0;
-    if (n1 == 0)
-    {
-        p1->i32_0010 = 0;
-        p1->i32_0008 = 0;
-        return;
-    }
-    int32_t n2;
-    if (65535 < n1)
-        n2 = 4;
-    else
-        n2 = n1 < 256 ? 1 : 2;
-    p1->i32_000c = n2;
-    if (n1 <= 0)
-        return;
-    uint32_t n3 = 0;
-    for (;;)
-    {
-        at<int8_t>(p1->i32_0008 + n3) = 0;
-        if ((int32_t)(n3 + 1) >= n1)
-            return;
-        n3 += 1;
-    }
-}
-
 // DeleteAllTwoWayLink (0x1147ae8)
 int32_t DeleteAllTwoWayLink(gptr<S5788> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
@@ -5311,13 +5266,70 @@ uint64_t sheetFsSectorAlignSkip()
     return slot::iosCdStSectorAlignSkip(xd, nd, 0x0u);
 }
 
+// sheetFsSetSpecialFs (0x115c298)
+void sheetFsSetSpecialFs(int32_t n1, uint32_t n2)
+{
+    g::i32_0118fe14 = n1;
+    iosCdSetMode(n1 == 0 ? 0 : (int32_t)(n2 != 0));
+}
+
+// manager_sub_0115C2C0 (0x115c2c0)
+int32_t manager_sub_0115C2C0(gptr<S6087> p1, gptr<S6088> p2)
+{
+    int32_t n1, n2, n5;
+    uint32_t p3, n3;
+    n1 = p1->i32_0004;
+    if (n1 > 0)
+    {
+        p3 = p1->p_0008;
+        n2 = 0;
+        for (;;)
+        {
+            n3 = p2->i8_0000;
+            if (!(n3 != at<int8_t>(p3)) && n3 < 5u)
+            {
+                switch (n3)
+                {
+                case 0: case 1:
+                {
+                    if (p2->i16_0004 != at<int16_t>(p3 + 4))
+                        goto L_115c378;
+                    return at<int32_t>(p3 + 8);
+                }
+                case 2:
+                {
+                    p2->i16_0004 = 0;
+                    n5 = lib::memcmp(p2, p3, 8);
+                    if (n5 == 0)
+                        return at<int32_t>(p3 + 8);
+                    n1 = p1->i32_0004;
+                    goto L_115c378;
+                }
+                case 3: case 4:
+                {
+                    if (p2->i16_0004 != at<int16_t>(p3 + 4))
+                        goto L_115c378;
+                    goto L_115c350;
+                }
+                default: __builtin_unreachable();
+                }
+            }
+L_115c378:;
+            if (n2 + 1 >= n1)
+                goto L_115c384;
+            p3 += 16;
+            n2 += 1;
+        }
+L_115c350:;
+        return at<int32_t>(p3 + (g::i32_0118fe10 << 3) + 8);
+    }
+L_115c384:;
+    return -1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::RelocateModifiedManager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1147950u); e.si(2, nb::RelocateModifiedManager(e.i(4), e.i(5), e.i(6))); }
-void RelocateModifiedManager_0x1147950(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::RelocateModifiedManager(m, c, r); }
-void lift_d1::InitModifiedManager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11479b0u); nb::InitModifiedManager(e.i(4), e.i(5)); }
-void InitModifiedManager_0x11479b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitModifiedManager(m, c, r); }
 void lift_d1::GetSizeOfModifiedManagerWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1147a28u); e.si(2, nb::GetSizeOfModifiedManagerWork(e.i(4))); }
 void GetSizeOfModifiedManagerWork_0x1147a28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetSizeOfModifiedManagerWork(m, c, r); }
 void lift_d1::DeleteAllTwoWayLink(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1147ae8u); e.si(2, nb::DeleteAllTwoWayLink(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
@@ -5506,4 +5518,8 @@ void lift_d1::sheetFsSectorAlignSkip(uint8_t *, R5900Context *c, PS2Runtime *) {
 void sheetFsSectorAlignSkip_0x115bc00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFsSectorAlignSkip(m, c, r); }
 void lift_d1::sheetFsGetDirectFileSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115c1e0u); e.si(2, nb::sheetFsGetDirectFileSize(e.i(4))); }
 void sheetFsGetDirectFileSize_0x115c1e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFsGetDirectFileSize(m, c, r); }
+void lift_d1::sheetFsSetSpecialFs(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115c298u); nb::sheetFsSetSpecialFs(e.i(4), e.i(5)); }
+void sheetFsSetSpecialFs_0x115c298(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFsSetSpecialFs(m, c, r); }
+void lift_d1::manager_sub_0115C2C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115c2c0u); e.si(2, nb::manager_sub_0115C2C0(e.i(4), e.i(5))); }
+void manager_sub_0115C2C0_0x115c2c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0115C2C0(m, c, r); }
 #endif
