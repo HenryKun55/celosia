@@ -6072,7 +6072,7 @@ namespace decomp_collision
         // ---- SOTC_CT1_CHECK=1 (debug): the old body and the new one on every call -----------------------------------
         struct Check
         {
-            uint64_t calls = 0, same = 0, hitDiffers = 0, nameDiffers = 0, far = 0;
+            uint64_t calls = 0, same = 0, hitDiffers = 0, nameDiffers = 0, far = 0, newNearer = 0, oldNearer = 0, sameDistance = 0;
             float worst = 0.0f;
             uint32_t worstRa = 0u;
             uint64_t from = 0;
@@ -6101,12 +6101,26 @@ namespace decomp_collision
             Check &c = g_check;
             ++c.calls;
             if ((v0Old != 0u) != (v0New != 0u))
+            {
                 ++c.hitDiffers;
+                std::fprintf(stderr, "[ct1chk] frame %llu: hit / no hit: old %d new %d (caller %08x)\n", (unsigned long long)sotc_decomp::g_gameFrame, v0Old != 0u ? 1 : 0,
+                             v0New != 0u ? 1 : 0, ra);
+            }
             else if (v0New != 0u)
             {
                 const float dx = o.point.x - n.point.x, dy = o.point.y - n.point.y, dz = o.point.z - n.point.z, d = std::sqrt(dx * dx + dy * dy + dz * dz);
                 if (o.id.object != n.id.object || o.id.word != n.id.word)
+                {
                     ++c.nameDiffers;
+                    // which answer is nearer the segment's start
+                    const coll::Vec4 &a = *reinterpret_cast<const coll::Vec4 *>(rdram + (args[1] & PS2_RAM_MASK));
+                    auto dist = [&](const coll::Vec4 &p) { return std::sqrt((p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y) + (p.z - a.z) * (p.z - a.z)); };
+                    const float dOld = dist(o.point), dNew = dist(n.point);
+                    ++(dNew < dOld - 0.001f ? c.newNearer : dOld < dNew - 0.001f ? c.oldNearer : c.sameDistance);
+                    std::fprintf(stderr, "[ct1chk] frame %llu: other surface: old %08x %08x at %.3f, new %08x %08x at %.3f (caller %08x)\n",
+                                 (unsigned long long)sotc_decomp::g_gameFrame, (uint32_t)o.id.object, (uint32_t)o.id.word, dOld, (uint32_t)n.id.object,
+                                 (uint32_t)n.id.word, dNew, ra);
+                }
                 if (d > 0.005f)
                     ++c.far;
                 if (d > c.worst)
@@ -6122,10 +6136,10 @@ namespace decomp_collision
             const uint64_t frame = sotc_decomp::g_gameFrame;
             if (frame >= c.from + 600u)
             {
-                std::fprintf(stderr, "[ct1chk] frame %llu: segment tests %llu, same %llu, hit / no hit differs %llu, other surface %llu, point over 5 mm %llu, "
+                std::fprintf(stderr, "[ct1chk] frame %llu: segment tests %llu, same %llu, hit / no hit differs %llu, other surface %llu (new nearer %llu, old nearer %llu), point over 5 mm %llu, "
                                      "largest gap %.4f (caller %08x), on the worker %llu | cw1 segments %llu objects %llu parts %llu leaves %llu tested %llu hits %llu\n",
                              (unsigned long long)frame, (unsigned long long)c.calls, (unsigned long long)c.same, (unsigned long long)c.hitDiffers,
-                             (unsigned long long)c.nameDiffers, (unsigned long long)c.far, c.worst, c.worstRa, (unsigned long long)g_workerCalls.load(),
+                             (unsigned long long)c.nameDiffers, (unsigned long long)c.newNearer, (unsigned long long)c.oldNearer, (unsigned long long)c.far, c.worst, c.worstRa, (unsigned long long)g_workerCalls.load(),
                              (unsigned long long)cw1::g_stats.segments,
                              (unsigned long long)cw1::g_stats.segObjects, (unsigned long long)cw1::g_stats.segParts, (unsigned long long)cw1::g_stats.segLeaves,
                              (unsigned long long)cw1::g_stats.segTested, (unsigned long long)cw1::g_stats.segHits);
