@@ -19292,5 +19292,82 @@
    "docs/gp1_particles.md"
   ],
   "compiled_out_by_release_build": true
+ },
+ "SOTC_GP2": {
+  "class": "A",
+  "default_now": "on (Tuning gp2HalfParticles default)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gp2)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GP2",
+  "evidence": "The Vita: a layer made of particles only (Normal / Additive, not fogged by depth, at least SOTC_GP2_MIN pictures of screen area) drawn into a half-size picture (colour + how much of the picture under it is left), depth-tested in its fragment program against the picture's own depth buffer read as a DF32M texture (vglTexImageDepthBuffer), then laid over the picture once. A quarter of the particles' pixels; not bit-exact (half resolution, bilinear); see docs/gp2_title_gpu.md for the pictures and the console measurement to make.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=...,gp2 (its windows turn it off)",
+  "docs": [
+   "docs/gp2_title_gpu.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GP2_MIN": {
+  "class": "B",
+  "default_now": "1 (pictures)",
+  "proposed_default": "1",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GP2",
+  "evidence": "The least screen area of a particle layer (its triangles' projected area, a bound, in pictures) for SOTC_GP2's half-size picture: under it the layer is drawn into the picture as before (the scene split and the full-picture composite cost more than the pixels saved).",
+  "role": "tuning",
+  "docs": [
+   "docs/gp2_title_gpu.md"
+  ]
+ },
+ "SOTC_GP2_FINE": {
+  "class": "B",
+  "default_now": "256 (pixels)",
+  "proposed_default": "256",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "GP2",
+  "evidence": "A particle under this many pixels of the 512 x 448 picture (GP1's upper bound: its corners' parallelogram projected) goes to a draw of its own after the others (DrawState::particleFine), kept at the picture's size when its layer is drawn at half size; 0: none.",
+  "role": "tuning",
+  "docs": [
+   "docs/gp2_title_gpu.md"
+  ]
+ },
+ "SOTC_GP2_DEBUG": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GP2",
+  "evidence": "Debugging the half-size particle picture: 1 left empty (the composite alone), 3 no composite (the layer's big particles not shown), 6 / 7 the picture replaced by the half-size picture's alpha / colour.",
+  "role": "debug",
+  "docs": [
+   "docs/gp2_title_gpu.md"
+  ],
+  "compiled_out_by_release_build": true
+ },
+ "SOTC_AB_SAVE_TEST": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "GP2",
+  "evidence": "=<n>: from the n-th menu update, at the first one with the particles off (an A/B window of `ptcl`), the live and the player's values, the menu's view, then settings.cfg saved and read back ([abtest] lines): the file keeps the player's values.",
+  "role": "check",
+  "docs": [
+   "docs/gp2_title_gpu.md"
+  ],
+  "compiled_out_by_release_build": true
  }
 }

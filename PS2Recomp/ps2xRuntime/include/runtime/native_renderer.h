@@ -346,6 +346,10 @@ namespace native_renderer
         // Round GP1: a particle draw (sotc_native's ptclVtxDraw): drawn with
         // the particles' own fragment program where its state allows.
         bool particle = false;
+        // Round GP2: a particle draw of small particles (sotc_native's
+        // gp2FinePixels): kept at the picture's size when its layer's other
+        // particles are drawn at half size (after them).
+        bool particleFine = false;
         // Round GP1's check build (SOTC_GP1_CHECK 1): 1 drawn only while
         // Tuning::gp1Particles is on, 2 only while it is off (each particle draw
         // made both ways, so a frozen frame shows either); 0 always.

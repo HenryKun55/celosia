@@ -604,6 +604,17 @@ namespace native_renderer
         // and the guard they never use). The same pixels. SOTC_GP1=0/1; A/B
         // name `gp1`.
         bool gp1Particles = true;
+        // Round GP2 (docs/gp2_title_gpu.md, the Vita): a layer made of
+        // particles only (the title's mist: ~23 pictures of blended pixels a
+        // frame) drawn into a picture of half the size each way, as colour
+        // and how much of what lies under it they cover (their blends
+        // compose: Normal and Additive both leave the picture times a factor
+        // plus a colour), tested against the picture's own depth read as a texture
+        // (the depth stored by the scene before it), then laid over the
+        // picture once (bilinear). A quarter of the particles' pixels; the
+        // mist's edges against nearer geometry at half resolution.
+        // SOTC_GP2=0/1; A/B name `gp2`.
+        bool gp2HalfParticles = true;
         // Round 74 (the console, an experiment): the render thread above the
         // hook worker in priority (149; 191 before) while a frame is drawn:
         // the console's render thread is ~13 ms a frame longer in the wall
@@ -652,6 +663,28 @@ namespace native_renderer
     extern Tuning *g_tuning;
     Tuning &tuningFirst();
     inline Tuning &tuning() { return g_tuning ? *g_tuning : tuningFirst(); }
+    // Round GP2: the A/B's measuring layer (SOTC_AB_FLAG, sotc_native's
+    // abSwitches). The A/B turns switches of tuning() on and off in its
+    // windows; the player's own value of each switch it holds is kept here,
+    // so the settings menu, the presets and settings.cfg see and change the
+    // player's values, never the rotation's.
+    // abApply(want, user): every switch whose wanted value differs from the
+    // player's (user: tuning() as the player set it, from abUserTuning) is
+    // held at the wanted value; a held switch that is wanted at the player's
+    // value again goes back to it.
+    void abApply(const Tuning &want, const Tuning &user);
+    // tuning() with every held switch at the player's value.
+    Tuning abUserTuning();
+    // While one lives (the menu's update / draw, the settings' save): tuning()
+    // shows the player's values; what is changed meanwhile becomes the
+    // player's, and the A/B's values are put back when the last one goes.
+    struct AbUserView
+    {
+        AbUserView();
+        ~AbUserView();
+        AbUserView(const AbUserView &) = delete;
+        AbUserView &operator=(const AbUserView &) = delete;
+    };
     // This platform's defaults (no environment).
     Tuning defaultTuning();
     // The values that differ from the defaults, as environment variables

@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -488,6 +489,7 @@ namespace
 
     void save()
     {
+        const native_renderer::AbUserView player; // round GP2: the player's values, never an A/B's
         FILE *f = std::fopen(kSettingsPath, "w");
         if (!f)
             return;
@@ -504,21 +506,10 @@ namespace
             if (item.action)
                 continue; // (the Debug group's "Mark": nothing to keep)
             double value = itemValue(item);
-            // Round 77: under an A/B of the cuts (SOTC_AB_FLAG with a sac*
-            // name) the sac_* values are the rotation's, not the player's:
-            // the file's own value kept (or the key left out).
-            static const bool abCuts = ps2_diag::env("SOTC_AB_FLAG") && std::strstr(ps2_diag::env("SOTC_AB_FLAG"), "sac");
-            // Round 124: the same under the presets' rotation (gfx124preset)
-            // for the preset and every item it sets.
-            static const bool abGfx = ps2_diag::env("SOTC_AB_FLAG") && std::strstr(ps2_diag::env("SOTC_AB_FLAG"), "gfx124preset");
-            if ((abCuts && !std::strncmp(item.key, "sac_", 4)) || (abGfx && (item.inPreset || item.number == &native_renderer::Tuning::preset)))
-            {
-                const KeptValue *file = findKept(g_fileValues, item.key);
-                if (!file)
-                    continue;
-                value = file->value;
-            }
-            else if (native_renderer::tuningFromEnv(item))
+            // (Rounds 77 and 124 kept the file's own sac_* / preset values
+            // under an A/B of them here; round GP2's AbUserView above shows
+            // the player's values of every switch an A/B holds instead.)
+            if (native_renderer::tuningFromEnv(item))
             {
                 // Set by its variable at start: saved only once changed here.
                 const KeptValue *start = findKept(g_startValues, item.key);
@@ -884,6 +875,44 @@ namespace
 
 void update()
 {
+    // Round GP2: while the menu is open it reads and changes the player's
+    // values, never those an A/B (SOTC_AB_FLAG) holds for its windows.
+    std::unique_ptr<native_renderer::AbUserView> player;
+    if (g_open)
+        player = std::make_unique<native_renderer::AbUserView>();
+    // SOTC_AB_SAVE_TEST=<n> (debugging, round GP2): from the n-th menu update
+    // (one a frame), at the first one where the particles are off (an A/B
+    // window of `ptcl`): what the A/B holds, then settings.cfg saved and its
+    // particles / preset lines read back ([abtest] lines): the file should
+    // keep the player's particles=1.
+    if (const char *e = ps2_diag::env("SOTC_AB_SAVE_TEST"))
+    {
+        static long calls = 0;
+        static bool fired = false;
+        if (++calls >= std::atol(e) && !fired && !native_renderer::tuning().particles)
+        {
+            fired = true;
+            const native_renderer::Tuning live = native_renderer::tuning(), user = native_renderer::abUserTuning();
+            std::fprintf(stderr, "[abtest] update %ld: live particles %d preset shown %s | player's particles %d preset %s\n", calls, live.particles ? 1 : 0,
+                         native_renderer::presetName(native_renderer::matchingPreset(live)), user.particles ? 1 : 0,
+                         native_renderer::presetName(native_renderer::matchingPreset(user)));
+            {
+                const native_renderer::AbUserView view;
+                std::fprintf(stderr, "[abtest] in the menu's view: particles %d, preset shown %s\n", native_renderer::tuning().particles ? 1 : 0,
+                             native_renderer::presetName(native_renderer::matchingPreset(native_renderer::tuning())));
+            }
+            save();
+            std::fprintf(stderr, "[abtest] after the save: live particles %d\n", native_renderer::tuning().particles ? 1 : 0);
+            if (FILE *f = std::fopen(kSettingsPath, "r"))
+            {
+                char line[128];
+                while (std::fgets(line, sizeof line, f))
+                    if (!std::strncmp(line, "particles=", 10) || !std::strncmp(line, "gfx_preset=", 11))
+                        std::fprintf(stderr, "[abtest] settings.cfg: %s", line);
+                std::fclose(f);
+            }
+        }
+    }
     readButtons();
     watchUpdates();
     if (g_holdBlock && !anyDown())
@@ -1069,6 +1098,7 @@ void draw(int screenWidth, int screenHeight)
 {
     if (!g_open)
         return;
+    const native_renderer::AbUserView player; // round GP2 (see update)
     const int size = std::max(10, screenHeight / 27 / 2 * 2); // ~20 px on the Vita
     const int small = std::max(10, size * 4 / 5);
     const int pad = size;
