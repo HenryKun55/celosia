@@ -2896,8 +2896,10 @@ int32_t _sceMcpIsSpeckOutClust(int32_t n1, int32_t n2)
 }
 
 // _sceMcpMakeSpecoutBlock (0x120da0)
-int32_t _sceMcpMakeSpecoutBlock(int32_t n1, gptr<S0807> p1, gptr<S0808> p2, uint64_t w1, uint32_t sp)
+int32_t _sceMcpMakeSpecoutBlock(int32_t n1, gptr<S0807> p1, gptr<S0808> p2, uint32_t sp)
 {
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(9));
     const uint32_t fr = sp - 192;
     int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{};
     uint64_t w2{};
@@ -2911,7 +2913,10 @@ int32_t _sceMcpMakeSpecoutBlock(int32_t n1, gptr<S0807> p1, gptr<S0808> p2, uint
     n4 = idiv(n3, n2);
     at<int32_t>(fr) = n1;
     if (1 >= n4)
+    {
+        vu.hset(9, w1);
         return 1;
+    }
     n5 = (int32_t)(0 < 16);
     w2 = 0x800ull;
     n6 = 1;
@@ -2920,7 +2925,10 @@ int32_t _sceMcpMakeSpecoutBlock(int32_t n1, gptr<S0807> p1, gptr<S0808> p2, uint
     for (;;)
     {
         if (n5 == 0)
+        {
+            vu.hset(9, w1);
             return 1;
+        }
         n9 = p1->i32_0000;
         n10 = p1->i32_0004;
         n11 = udiv((uint32_t)w2, n9);
@@ -2928,6 +2936,7 @@ int32_t _sceMcpMakeSpecoutBlock(int32_t n1, gptr<S0807> p1, gptr<S0808> p2, uint
             trap(0x120e34u);
         n12 = at<int32_t>(fr);
         at<q128>(fr + 16) = q128{w2, w1};
+        vu.hset(9, w1);
         slot::_sceMcCoreReadPage2(n12, 1455296, n6 * n10, n11, fr, xd, nd, 0x120e5cu);
         n13 = p1->i32_0000;
         q1 = at<q128>(fr + 16);
@@ -2961,7 +2970,11 @@ L_120ebc:;
             n7 += 4;
         }
         if (n6 + 1 >= n4)
+        {
+            w1 = q1.hi;
+            vu.hset(9, w1);
             return 1;
+        }
         n5 = (int32_t)(n8 < 16);
         w2 = q1.lo;
         w1 = q1.hi;
@@ -5580,7 +5593,7 @@ void lift_d1::_sceMcpIsSpeckOutBlock(uint8_t *, R5900Context *c, PS2Runtime *) {
 void _sceMcpIsSpeckOutBlock_0x120d10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_sceMcpIsSpeckOutBlock(m, c, r); }
 void lift_d1::_sceMcpIsSpeckOutClust(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x120d58u); e.si(2, nb::_sceMcpIsSpeckOutClust(e.i(4), e.i(5))); }
 void _sceMcpIsSpeckOutClust_0x120d58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_sceMcpIsSpeckOutClust(m, c, r); }
-void _sceMcpMakeSpecoutBlock_0x120da0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x120da0u); e.si(2, nb::_sceMcpMakeSpecoutBlock(e.i(4), e.i(5), e.i(6), e.l(41), e.i(29))); }
+void _sceMcpMakeSpecoutBlock_0x120da0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x120da0u); e.si(2, nb::_sceMcpMakeSpecoutBlock(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void lift_d1::ps2__SceMcComGetSysInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x120f18u); e.si(2, nb::_SceMcComGetSysInfo(e.i(4))); }
 void ps2__SceMcComGetSysInfo_0x120f18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SceMcComGetSysInfo(m, c, r); }
 void sub_00120F30_0x120f30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x120f30u); e.si(2, nb::sub_00120F30(e.i(29))); }

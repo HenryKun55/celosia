@@ -710,11 +710,14 @@ int32_t sub_00129878(gptr<S0961> p1, int32_t n1, int32_t n2, uint32_t sp, float 
 // _vfprintf_r (0x1299a8)
 int32_t _vfprintf_r(int32_t n1, int32_t n2, int32_t n3, gptr<S0963> p1, uint32_t sp)
 {
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(6));
+    uint64_t w2 = static_cast<uint64_t>(vu.hget(7));
     const uint32_t fr = sp - 656;
-    int32_t n4{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n24{}, n25{}, n26{}, n28{}, n30{}, n31{}, n32{}, n33{}, n34{}, n35{}, n36{}, n37{}, n38{}, n39{}, n40{}, n41{}, n42{}, n43{}, n44{}, n16{}, n45{}, n46{}, n47{}, n48{}, n49{}, n50{}, n51{}, n52{}, n17{}, n18{}, n53{}, n22{}, n54{}, n55{}, n56{}, n57{}, n58{}, n19{}, n20{}, n21{}, n59{}, n60{}, n61{}, n62{}, n63{}, n64{}, n65{}, n66{}, n67{}, n68{}, n69{}, n70{}, n71{}, n72{}, n73{}, n74{}, n75{}, n76{}, n77{}, n78{}, n79{}, n80{}, n81{}, n82{}, n83{}, n84{}, n85{}, n86{}, n111{}, n112{}, n113{}, n114{}, n115{}, n116{}, n117{}, n118{}, n119{}, n120{}, n121{}, n122{}, n123{}, n124{}, n125{}, n126{}, n127{}, n128{}, n129{}, n130{}, n131{}, n132{}, n133{}, n134{}, n135{}, n136{}, n137{}, n138{}, n139{}, n110{}, n140{}, n141{}, n142{}, n143{}, n144{}, n145{}, n146{}, n147{}, n148{}, n149{}, n150{}, n151{}, n152{}, n153{}, n154{}, n155{}, n156{}, n157{}, n158{}, n159{}, n160{}, n161{}, n162{}, n163{}, n164{}, n165{}, n166{}, n167{}, n168{}, n169{}, n170{}, n171{}, n172{}, n87{}, n88{}, n89{}, n90{}, n91{}, n92{}, n93{}, n94{}, n95{}, n96{}, n97{}, n98{}, n99{}, n100{}, n101{}, n102{}, n103{}, n104{}, n105{}, n106{}, n107{}, n108{}, n109{}, n173{}, n174{}, n175{}, n176{}, n177{}, n178{}, n179{}, n180{}, n181{}, n182{}, n183{}, n184{}, n185{}, n186{}, n187{}, n188{}, n189{}, n190{}, n191{}, n192{}, n23{}, n193{}, n194{};
+    int32_t n4{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n24{}, n25{}, n26{}, n28{}, n30{}, n31{}, n32{}, n33{}, n34{}, n35{}, n36{}, n37{}, n38{}, n39{}, n40{}, n41{}, n42{}, n43{}, n44{}, n18{}, n45{}, n46{}, n47{}, n48{}, n49{}, n50{}, n51{}, n52{}, n53{}, n22{}, n54{}, n55{}, n56{}, n57{}, n58{}, n19{}, n20{}, n21{}, n59{}, n60{}, n61{}, n62{}, n63{}, n64{}, n65{}, n66{}, n67{}, n68{}, n69{}, n70{}, n71{}, n72{}, n73{}, n74{}, n75{}, n76{}, n77{}, n78{}, n79{}, n80{}, n81{}, n82{}, n83{}, n84{}, n85{}, n86{}, n87{}, n88{}, n89{}, n90{}, n91{}, n120{}, n121{}, n122{}, n123{}, n124{}, n125{}, n126{}, n127{}, n128{}, n129{}, n130{}, n131{}, n132{}, n133{}, n134{}, n135{}, n136{}, n137{}, n138{}, n139{}, n140{}, n141{}, n142{}, n143{}, n144{}, n145{}, n146{}, n147{}, n148{}, n149{}, n150{}, n151{}, n152{}, n153{}, n119{}, n154{}, n155{}, n156{}, n157{}, n158{}, n159{}, n160{}, n161{}, n162{}, n163{}, n164{}, n165{}, n166{}, n167{}, n168{}, n169{}, n170{}, n171{}, n172{}, n173{}, n174{}, n175{}, n176{}, n177{}, n178{}, n179{}, n180{}, n181{}, n182{}, n183{}, n184{}, n185{}, n186{}, n187{}, n188{}, n189{}, n190{}, n191{}, n192{}, n92{}, n93{}, n94{}, n95{}, n96{}, n97{}, n98{}, n99{}, n100{}, n101{}, n102{}, n103{}, n104{}, n105{}, n106{}, n107{}, n108{}, n109{}, n110{}, n111{}, n112{}, n113{}, n114{}, n115{}, n116{}, n117{}, n118{}, n193{}, n194{}, n195{}, n196{}, n197{}, n198{}, n199{}, n200{}, n201{}, n202{}, n203{}, n204{}, n205{}, n206{}, n207{}, n208{}, n209{}, n210{}, n211{}, n212{}, n213{}, n214{}, n215{}, n23{}, n216{}, n217{};
     uint32_t p2{}, n5{}, p3{}, p4{}, nd{}, p5{}, n27{}, n29{}, p6{}, p7{}, p8{}, p9{}, p10{}, p11{}, p14{}, p15{}, p16{}, p17{}, p18{}, p19{}, p20{}, p21{}, p12{}, p13{}, p22{};
     float xd{}, x1{}, x4{}, x3{}, x9{}, x7{}, x2{}, x5{}, x8{}, x6{};
-    uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{}, w15{}, w16{}, w17{}, w18{}, w13{}, w14{}, w19{}, w20{};
+    uint64_t w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{}, w13{}, w14{}, w17{}, w18{}, w19{}, w20{}, w15{}, w16{}, w21{}, w22{}, w23{};
     q128 q1{}, q2{}, q3{}, q4{}, q5{}, q6{}, q8{}, q9{}, q10{}, q7{}, q11{};
     at<int32_t>(fr + 484) = n1;
     at<int32_t>(fr + 488) = n2;
@@ -728,6 +731,8 @@ int32_t _vfprintf_r(int32_t n1, int32_t n2, int32_t n3, gptr<S0963> p1, uint32_t
     {
         tick(8);
         n6 = __swsetup(at<int32_t>(fr + 488), 0.0f, fr);
+        w1 = vu.hget(6);
+        w2 = vu.hget(7);
         if (n6 != 0)
         {
             n7 = -1;
@@ -744,7 +749,9 @@ int32_t _vfprintf_r(int32_t n1, int32_t n2, int32_t n3, gptr<S0963> p1, uint32_t
         {
             tick(8);
             n7 = sub_00129878(p3, n3, p1, fr, xd);
-            return n7;
+            w1 = vu.hget(6);
+            w2 = vu.hget(7);
+            goto L_12afec;
         }
     }
     at<int32_t>(fr + 24) = 0;
@@ -761,39 +768,58 @@ L_129a78:;
         for (;;)
         {
             tick(32);
-            n11 = slot::_mbtowc_r(g::i32_00135c60, fr + 468, n10, g::i32_001360c8, fr, x1, nd, 0x129aa0u);
-            if (n11 <= 0)
+            n11 = g::i32_00135c60;
+            n12 = g::i32_001360c8;
+            vu.hset(6, w1);
+            vu.hset(7, w2);
+            n13 = slot::_mbtowc_r(n11, fr + 468, n10, n12, fr, x1, nd, 0x129aa0u);
+            w3 = vu.hget(6);
+            w4 = vu.hget(7);
+            if (n13 <= 0)
                 break;
-            n10 += n11;
+            n10 += n13;
             if (at<int32_t>(fr + 468) != 37)
-                continue;
-            n10 -= 1;
-            n12 = n10 - n3;
-L_129ac0:;
-            if (n12 != 0)
             {
-                at<int32_t>(p4 + 4) = n12;
+                w1 = w3;
+                w2 = w4;
+                continue;
+            }
+            n10 -= 1;
+            n14 = n10 - n3;
+L_129ac0:;
+            if (n14 == 0)
+            {
+                w1 = w3;
+                w2 = w4;
+            }
+            else
+            {
+                at<int32_t>(p4 + 4) = n14;
                 at<int32_t>(p4) = n3;
-                n13 = at<int32_t>(fr + 20);
-                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n12;
-                at<int32_t>(fr + 20) = n13 + 1;
-                if (n13 + 1 < 8)
-                    n14 = p4 + 8;
+                n15 = at<int32_t>(fr + 20);
+                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n14;
+                at<int32_t>(fr + 20) = n15 + 1;
+                if (n15 + 1 < 8)
+                    n16 = p4 + 8;
                 else
                 {
                     tick(8);
-                    n15 = sub_00129830(at<int32_t>(fr + 488), fr + 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), p4 + 8, n3, x1, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
-                    if (n15 != 0)
+                    n17 = sub_00129830(at<int32_t>(fr + 488), fr + 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), p4 + 8, n3, x1, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+                    w3 = vu.hget(6);
+                    w4 = vu.hget(7);
+                    if (n17 != 0)
                     {
                         p5 = at<int32_t>(fr + 488);
                         goto L_12afd4;
                     }
-                    n14 = fr + 32;
+                    n16 = fr + 32;
                 }
-                at<int32_t>(fr + 492) = at<int32_t>(fr + 492) + n12;
-                p4 = n14;
+                at<int32_t>(fr + 492) = at<int32_t>(fr + 492) + n14;
+                w1 = w3;
+                w2 = w4;
+                p4 = n16;
             }
-            if (n11 > 0)
+            if (n13 > 0)
             {
                 at<int8_t>(fr + 465) = 0;
                 at<int32_t>(fr + 516) = 0;
@@ -1014,7 +1040,7 @@ L_129b50:;
                                     n40 = at<int32_t>(n9);
                                     at<int32_t>(fr + 524) = g::a_00139460;
                                     n41 = n27 | 2;
-                                    w1 = sx64(n40);
+                                    w5 = sx64(n40);
                                     n42 = 2;
                                     n28 = 120;
                                     goto L_12a0fc;
@@ -1044,31 +1070,31 @@ L_129cac:;
 L_12a0a8:;
                                 at<int32_t>(fr + 524) = n38;
                                 if ((n27 & 0x10u) == 0)
-                                    w1 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
+                                    w5 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
                                 else
-                                    w1 = at<uint64_t>(n9);
+                                    w5 = at<uint64_t>(n9);
                                 if ((n27 & 1) == 0)
                                 {
                                     n41 = n27;
                                     n42 = 2;
                                     goto L_12a0fc;
                                 }
-                                n41 = w1 != 0ull ? n27 | 2 : n27;
+                                n41 = w5 != 0ull ? n27 | 2 : n27;
                                 n42 = 2;
                                 goto L_12a0fc;
 L_12a04c:;
                                 if ((n27 & 0x10u) == 0)
-                                    w1 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
+                                    w5 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
                                 else
-                                    w1 = at<uint64_t>(n9);
+                                    w5 = at<uint64_t>(n9);
                                 n41 = n27;
                                 n42 = 1;
                                 goto L_12a0fc;
 L_129f7c:;
                                 if ((n27 & 0x10u) == 0)
-                                    w1 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
+                                    w5 = (n27 & 0x40u) == 0 ? (uint64_t)at<uint32_t>(n9) : sx64(at<uint16_t>(n9));
                                 else
-                                    w1 = at<uint64_t>(n9);
+                                    w5 = at<uint64_t>(n9);
                                 n41 = n27;
                                 n42 = 0;
 L_12a0fc:;
@@ -1077,40 +1103,42 @@ L_12a0fc:;
                                 goto L_12a100;
 L_129ce4:;
                                 if ((n27 & 0x10u) == 0)
-                                    w1 = (n27 & 0x40u) == 0 ? sx64(at<int32_t>(n9)) : sx64(at<int16_t>(n9));
+                                    w5 = (n27 & 0x40u) == 0 ? sx64(at<int32_t>(n9)) : sx64(at<int16_t>(n9));
                                 else
-                                    w1 = at<uint64_t>(n9);
-                                if ((int64_t)w1 >= 0)
+                                    w5 = at<uint64_t>(n9);
+                                if ((int64_t)w5 >= 0)
                                     n42 = 1;
                                 else
                                 {
                                     at<int8_t>(fr + 465) = 45;
-                                    w1 = 0ull - w1;
+                                    w5 = 0ull - w5;
                                     n42 = 1;
                                 }
 L_12a100:;
                                 at<int32_t>(fr + 516) = n24;
                                 if (n24 >= 0)
                                     n27 = n27 & 0xffffff7fu;
-                                if (w1 != 0ull || at<int32_t>(fr + 516) != 0)
+                                if (w5 != 0ull || at<int32_t>(fr + 516) != 0)
                                 {
                                     if (n42 == 1)
                                     {
-                                        n43 = (int32_t)(w1 < 0xaull);
+                                        n43 = (int32_t)(w5 < 0xaull);
                                         p6 = fr + 444;
                                         while (n43 == 0)
                                         {
                                             tick(32);
+                                            vu.hset(6, w1);
+                                            vu.hset(7, w2);
                                             tick(8);
-                                            n44 = __umoddi3(w1, 0xaull, sx64(n16), fr);
+                                            n44 = __umoddi3(w5, 0xaull, sx64(n18), fr);
                                             at<int8_t>(p6 - 1) = n44 + 48;
                                             tick(8);
-                                            w2 = __udivdi3(w1, 0xaull, sx64(0));
-                                            n43 = (int32_t)(w2 < 0xaull);
-                                            w1 = w2;
+                                            w6 = __udivdi3(w5, 0xaull, sx64(0));
+                                            n43 = (int32_t)(w6 < 0xaull);
+                                            w5 = w6;
                                             p6 -= 1;
                                         }
-                                        at<int8_t>(p6 - 1) = (uint32_t)w1 + 48;
+                                        at<int8_t>(p6 - 1) = (uint32_t)w5 + 48;
                                         n39 = p6 - 1;
                                     }
                                     else if (n42 == 0)
@@ -1119,12 +1147,12 @@ L_12a100:;
                                         for (;;)
                                         {
                                             tick(32);
-                                            w3 = w1 >> 3;
-                                            n45 = ((uint32_t)w1 & 7) + 48;
+                                            w7 = w5 >> 3;
+                                            n45 = ((uint32_t)w5 & 7) + 48;
                                             at<int8_t>(p7 - 1) = n45;
-                                            if (w3 == 0ull)
+                                            if (w7 == 0ull)
                                                 break;
-                                            w1 = w3;
+                                            w5 = w7;
                                             p7 -= 1;
                                         }
                                         if ((n27 & 1) == 0)
@@ -1145,8 +1173,12 @@ L_12a100:;
                                     {
                                         if (n42 != 2)
                                         {
+                                            vu.hset(6, w1);
+                                            vu.hset(7, w2);
                                             tick(8);
                                             n47 = lib::strlen(g::a_00139498);
+                                            w1 = vu.hget(6);
+                                            w2 = vu.hget(7);
                                             n39 = g::a_00139498;
                                             n9 += 8;
                                             goto L_12a234;
@@ -1155,14 +1187,14 @@ L_12a100:;
                                         for (;;)
                                         {
                                             tick(32);
-                                            w4 = w1 >> 4;
-                                            at<int8_t>(p8 - 1) = at<uint8_t>(at<int32_t>(fr + 524) + ((uint32_t)w1 & 0xfu));
-                                            if (w4 == 0ull)
+                                            w8 = w5 >> 4;
+                                            at<int8_t>(p8 - 1) = at<uint8_t>(at<int32_t>(fr + 524) + ((uint32_t)w5 & 0xfu));
+                                            if (w8 == 0ull)
                                             {
                                                 n39 = p8 - 1;
                                                 break;
                                             }
-                                            w1 = w4;
+                                            w5 = w8;
                                             p8 -= 1;
                                         }
                                     }
@@ -1207,37 +1239,23 @@ L_12a234:;
                                 at<int32_t>(fr + 520) = n51 + 1;
                             n52 = n27 & 0x84u;
                             at<int32_t>(fr + 528) = n52;
-                            if (n52 != 0)
-                            {
-                                w5 = sx64(n17);
-                                w6 = sx64(n18);
-                            }
-                            else
+                            if (n52 == 0)
                             {
                                 n53 = at<int32_t>(fr + 496) - at<int32_t>(fr + 520);
-                                if (n53 <= 0)
-                                {
-                                    w5 = sx64(n17);
-                                    w6 = sx64(n18);
-                                }
-                                else
+                                if (n53 > 0)
                                 {
                                     if (n53 < 17)
                                     {
                                         at<int32_t>(p4 + 4) = n53;
                                         n22 = 1310720;
                                         n54 = p4;
-                                        w5 = sx64(n17);
-                                        w6 = sx64(n18);
                                     }
                                     else
                                     {
                                         at<int32_t>(p4 + 4) = 16;
                                         n55 = p4;
-                                        w7 = 0x10ull;
-                                        w5 = sx64(n17);
-                                        w8 = 0x140000ull;
-                                        w6 = sx64(n18);
+                                        w9 = 0x10ull;
+                                        w10 = 0x140000ull;
                                         for (;;)
                                         {
                                             tick(32);
@@ -1250,28 +1268,34 @@ L_12a234:;
                                             else
                                             {
                                                 n57 = at<int32_t>(fr + 488);
-                                                at<q128>(fr + 544) = q128{w7, w5};
-                                                at<q128>(fr + 560) = q128{w8, w6};
+                                                at<q128>(fr + 544) = q128{w9, w1};
+                                                at<q128>(fr + 560) = q128{w10, w2};
+                                                vu.hset(6, w1);
+                                                vu.hset(7, w2);
                                                 tick(8);
-                                                n58 = sub_00129830(n57, fr + 16, (uint32_t)w8, n19, n20, n21, n16, n55 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n58 = sub_00129830(n57, fr + 16, (uint32_t)w10, n19, n20, n21, n18, n55 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
                                                 q1 = at<q128>(fr + 544);
                                                 q2 = at<q128>(fr + 560);
                                                 if (n58 != 0)
+                                                {
+                                                    w1 = q1.hi;
+                                                    w2 = q2.hi;
                                                     goto L_12afd0;
+                                                }
                                                 p9 = fr + 32;
-                                                w7 = q1.lo;
-                                                w5 = q1.hi;
-                                                w8 = q2.lo;
-                                                w6 = q2.hi;
+                                                w9 = q1.lo;
+                                                w1 = q1.hi;
+                                                w10 = q2.lo;
+                                                w2 = q2.hi;
                                             }
                                             if (n53 - 16 < 17)
                                                 break;
-                                            at<int32_t>(p9 + 4) = (uint32_t)w7;
+                                            at<int32_t>(p9 + 4) = (uint32_t)w9;
                                             n55 = p9;
                                             n53 -= 16;
                                         }
                                         at<int32_t>(p9 + 4) = n53 - 16;
-                                        n22 = (uint32_t)w8;
+                                        n22 = (uint32_t)w10;
                                         n54 = p9;
                                         n53 -= 16;
                                     }
@@ -1283,11 +1307,18 @@ L_12a234:;
                                         n60 = n54 + 8;
                                     else
                                     {
+                                        n61 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n61 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n54 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                        if (n61 != 0)
+                                        n62 = sub_00129830(n61, fr + 16, n22, n19, n20, n21, n18, n54 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n62 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
                                         n60 = fr + 32;
@@ -1304,18 +1335,25 @@ L_12a234:;
                                     at<int8_t>(fr + 449) = n28;
                                     at<int32_t>(p4 + 4) = 2;
                                     at<int32_t>(p4) = fr + 448;
-                                    n62 = at<int32_t>(fr + 20);
+                                    n63 = at<int32_t>(fr + 20);
                                     at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 2;
-                                    at<int32_t>(fr + 20) = n62 + 1;
-                                    if (n62 + 1 < 8)
+                                    at<int32_t>(fr + 20) = n63 + 1;
+                                    if (n63 + 1 < 8)
                                         p4 += 8;
                                     else
                                     {
+                                        n64 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n63 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                        if (n63 != 0)
+                                        n65 = sub_00129830(n64, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n65 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
                                         p4 = fr + 32;
@@ -1326,206 +1364,246 @@ L_12a234:;
                             {
                                 at<int32_t>(p4 + 4) = 1;
                                 at<int32_t>(p4) = fr + 465;
-                                n64 = at<int32_t>(fr + 20);
+                                n66 = at<int32_t>(fr + 20);
                                 at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
-                                at<int32_t>(fr + 20) = n64 + 1;
-                                if (n64 + 1 < 8)
+                                at<int32_t>(fr + 20) = n66 + 1;
+                                if (n66 + 1 < 8)
                                     p4 += 8;
                                 else
                                 {
+                                    n67 = at<int32_t>(fr + 488);
+                                    vu.hset(6, w1);
+                                    vu.hset(7, w2);
                                     tick(8);
-                                    n65 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                    if (n65 != 0)
+                                    n68 = sub_00129830(n67, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    w1 = vu.hget(6);
+                                    w2 = vu.hget(7);
+                                    if (n68 != 0)
                                     {
                                         p5 = at<int32_t>(fr + 488);
+                                        w3 = w1;
+                                        w4 = w2;
                                         goto L_12afd4;
                                     }
                                     p4 = fr + 32;
                                 }
                             }
                             if (at<int32_t>(fr + 528) != 128)
-                                n66 = at<int32_t>(fr + 516);
+                                n69 = at<int32_t>(fr + 516);
                             else
                             {
-                                n67 = at<int32_t>(fr + 496) - at<int32_t>(fr + 520);
-                                if (n67 <= 0)
-                                    n66 = at<int32_t>(fr + 516);
+                                n70 = at<int32_t>(fr + 496) - at<int32_t>(fr + 520);
+                                if (n70 <= 0)
+                                    n69 = at<int32_t>(fr + 516);
                                 else
                                 {
-                                    if (n67 < 17)
+                                    if (n70 < 17)
                                     {
-                                        at<int32_t>(p4 + 4) = n67;
+                                        at<int32_t>(p4 + 4) = n70;
                                         n22 = 1310720;
-                                        n68 = p4;
+                                        n71 = p4;
                                     }
                                     else
                                     {
                                         at<int32_t>(p4 + 4) = 16;
-                                        n69 = p4;
-                                        w9 = 0x10ull;
-                                        w10 = 0x140000ull;
+                                        n72 = p4;
+                                        w11 = 0x10ull;
+                                        w12 = 0x140000ull;
                                         for (;;)
                                         {
                                             tick(32);
-                                            at<int32_t>(n69) = g::a_00139440;
-                                            n70 = at<int32_t>(fr + 20);
+                                            at<int32_t>(n72) = g::a_00139440;
+                                            n73 = at<int32_t>(fr + 20);
                                             at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
-                                            at<int32_t>(fr + 20) = n70 + 1;
-                                            if (n70 + 1 < 8)
-                                                p10 = n69 + 8;
+                                            at<int32_t>(fr + 20) = n73 + 1;
+                                            if (n73 + 1 < 8)
+                                                p10 = n72 + 8;
                                             else
                                             {
-                                                n71 = at<int32_t>(fr + 488);
-                                                at<q128>(fr + 544) = q128{w9, w5};
-                                                at<q128>(fr + 560) = q128{w10, w6};
+                                                n74 = at<int32_t>(fr + 488);
+                                                at<q128>(fr + 544) = q128{w11, w1};
+                                                at<q128>(fr + 560) = q128{w12, w2};
+                                                vu.hset(6, w1);
+                                                vu.hset(7, w2);
                                                 tick(8);
-                                                n72 = sub_00129830(n71, fr + 16, (uint32_t)w10, n19, n20, n21, n16, n69 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n75 = sub_00129830(n74, fr + 16, (uint32_t)w12, n19, n20, n21, n18, n72 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
                                                 q3 = at<q128>(fr + 544);
                                                 q4 = at<q128>(fr + 560);
-                                                if (n72 != 0)
+                                                if (n75 != 0)
+                                                {
+                                                    w1 = q3.hi;
+                                                    w2 = q4.hi;
                                                     goto L_12afd0;
+                                                }
                                                 p10 = fr + 32;
-                                                w9 = q3.lo;
-                                                w5 = q3.hi;
-                                                w10 = q4.lo;
-                                                w6 = q4.hi;
+                                                w11 = q3.lo;
+                                                w1 = q3.hi;
+                                                w12 = q4.lo;
+                                                w2 = q4.hi;
                                             }
-                                            if (n67 - 16 < 17)
+                                            if (n70 - 16 < 17)
                                                 break;
-                                            at<int32_t>(p10 + 4) = (uint32_t)w9;
-                                            n69 = p10;
-                                            n67 -= 16;
+                                            at<int32_t>(p10 + 4) = (uint32_t)w11;
+                                            n72 = p10;
+                                            n70 -= 16;
                                         }
-                                        at<int32_t>(p10 + 4) = n67 - 16;
-                                        n22 = (uint32_t)w10;
-                                        n68 = p10;
-                                        n67 -= 16;
+                                        at<int32_t>(p10 + 4) = n70 - 16;
+                                        n22 = (uint32_t)w12;
+                                        n71 = p10;
+                                        n70 -= 16;
                                     }
-                                    at<int32_t>(n68) = n22 - 27584;
-                                    n73 = at<int32_t>(fr + 20);
-                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n67;
-                                    at<int32_t>(fr + 20) = n73 + 1;
-                                    if (n73 + 1 < 8)
-                                        n74 = n68 + 8;
+                                    at<int32_t>(n71) = n22 - 27584;
+                                    n76 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n70;
+                                    at<int32_t>(fr + 20) = n76 + 1;
+                                    if (n76 + 1 < 8)
+                                        n77 = n71 + 8;
                                     else
                                     {
+                                        n78 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n75 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n68 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                        if (n75 != 0)
+                                        n79 = sub_00129830(n78, fr + 16, n22, n19, n20, n21, n18, n71 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n79 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
-                                        n74 = fr + 32;
+                                        n77 = fr + 32;
                                     }
-                                    n66 = at<int32_t>(fr + 516);
-                                    p4 = n74;
+                                    n69 = at<int32_t>(fr + 516);
+                                    p4 = n77;
                                 }
                             }
-                            n76 = n66 - n47;
-                            if (n76 <= 0)
-                                n77 = n27 & 0x100u;
+                            n80 = n69 - n47;
+                            if (n80 <= 0)
+                                n81 = n27 & 0x100u;
                             else
                             {
-                                if (n76 < 17)
+                                if (n80 < 17)
                                 {
-                                    at<int32_t>(p4 + 4) = n76;
+                                    at<int32_t>(p4 + 4) = n80;
                                     n22 = 1310720;
-                                    n78 = p4;
+                                    n82 = p4;
                                 }
                                 else
                                 {
                                     at<int32_t>(p4 + 4) = 16;
-                                    n79 = p4;
-                                    w11 = 0x10ull;
-                                    w12 = 0x140000ull;
+                                    n83 = p4;
+                                    w13 = 0x10ull;
+                                    w14 = 0x140000ull;
                                     for (;;)
                                     {
                                         tick(32);
-                                        at<int32_t>(n79) = g::a_00139440;
-                                        n80 = at<int32_t>(fr + 20);
+                                        at<int32_t>(n83) = g::a_00139440;
+                                        n84 = at<int32_t>(fr + 20);
                                         at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
-                                        at<int32_t>(fr + 20) = n80 + 1;
-                                        if (n80 + 1 < 8)
-                                            p11 = n79 + 8;
+                                        at<int32_t>(fr + 20) = n84 + 1;
+                                        if (n84 + 1 < 8)
+                                            p11 = n83 + 8;
                                         else
                                         {
-                                            n81 = at<int32_t>(fr + 488);
-                                            at<q128>(fr + 544) = q128{w11, w5};
-                                            at<q128>(fr + 560) = q128{w12, w6};
+                                            n85 = at<int32_t>(fr + 488);
+                                            at<q128>(fr + 544) = q128{w13, w1};
+                                            at<q128>(fr + 560) = q128{w14, w2};
+                                            vu.hset(6, w1);
+                                            vu.hset(7, w2);
                                             tick(8);
-                                            n82 = sub_00129830(n81, fr + 16, (uint32_t)w12, n19, n20, n21, n16, n79 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                            n86 = sub_00129830(n85, fr + 16, (uint32_t)w14, n19, n20, n21, n18, n83 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
                                             q5 = at<q128>(fr + 544);
                                             q6 = at<q128>(fr + 560);
-                                            if (n82 != 0)
+                                            if (n86 != 0)
+                                            {
+                                                w1 = q5.hi;
+                                                w2 = q6.hi;
                                                 goto L_12afd0;
+                                            }
                                             p11 = fr + 32;
-                                            w11 = q5.lo;
-                                            w5 = q5.hi;
-                                            w12 = q6.lo;
-                                            w6 = q6.hi;
+                                            w13 = q5.lo;
+                                            w1 = q5.hi;
+                                            w14 = q6.lo;
+                                            w2 = q6.hi;
                                         }
-                                        if (n76 - 16 < 17)
+                                        if (n80 - 16 < 17)
                                             break;
-                                        at<int32_t>(p11 + 4) = (uint32_t)w11;
-                                        n79 = p11;
-                                        n76 -= 16;
+                                        at<int32_t>(p11 + 4) = (uint32_t)w13;
+                                        n83 = p11;
+                                        n80 -= 16;
                                     }
-                                    at<int32_t>(p11 + 4) = n76 - 16;
-                                    n22 = (uint32_t)w12;
-                                    n78 = p11;
-                                    n76 -= 16;
+                                    at<int32_t>(p11 + 4) = n80 - 16;
+                                    n22 = (uint32_t)w14;
+                                    n82 = p11;
+                                    n80 -= 16;
                                 }
-                                at<int32_t>(n78) = n22 - 27584;
-                                n83 = at<int32_t>(fr + 20);
-                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n76;
-                                at<int32_t>(fr + 20) = n83 + 1;
-                                if (n83 + 1 < 8)
-                                    n84 = n78 + 8;
+                                at<int32_t>(n82) = n22 - 27584;
+                                n87 = at<int32_t>(fr + 20);
+                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n80;
+                                at<int32_t>(fr + 20) = n87 + 1;
+                                if (n87 + 1 < 8)
+                                    n88 = n82 + 8;
                                 else
                                 {
+                                    n89 = at<int32_t>(fr + 488);
+                                    vu.hset(6, w1);
+                                    vu.hset(7, w2);
                                     tick(8);
-                                    n85 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n78 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                    if (n85 != 0)
+                                    n90 = sub_00129830(n89, fr + 16, n22, n19, n20, n21, n18, n82 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    w1 = vu.hget(6);
+                                    w2 = vu.hget(7);
+                                    if (n90 != 0)
                                     {
                                         p5 = at<int32_t>(fr + 488);
+                                        w3 = w1;
+                                        w4 = w2;
                                         goto L_12afd4;
                                     }
-                                    n84 = fr + 32;
+                                    n88 = fr + 32;
                                 }
-                                n77 = n27 & 0x100u;
-                                p4 = n84;
+                                n81 = n27 & 0x100u;
+                                p4 = n88;
                             }
-                            if (n77 != 0)
+                            if (n81 != 0)
                             {
-                                n86 = at<int32_t>(fr + 480);
+                                n91 = at<int32_t>(fr + 480);
                                 if (n28 >= 102)
                                 {
-                                    w15 = at<uint64_t>(fr + 504);
-                                    n111 = at<int32_t>(fr + 476);
-                                    if (cmp(asdouble(w15), 0.0) != 0)
+                                    w17 = at<uint64_t>(fr + 504);
+                                    n120 = at<int32_t>(fr + 476);
+                                    if (cmp(asdouble(w17), 0.0) != 0)
                                     {
-                                        n112 = at<int32_t>(fr + 480);
-                                        if (n111 > 0)
+                                        n121 = at<int32_t>(fr + 480);
+                                        if (n120 > 0)
                                         {
                                             at<int32_t>(p4) = n39;
-                                            if (n111 < n112)
+                                            if (n120 < n121)
                                             {
                                                 at<int32_t>(p4 + 4) = at<int32_t>(fr + 476);
-                                                n113 = at<int32_t>(fr + 20);
-                                                n114 = at<int32_t>(fr + 24);
+                                                n122 = at<int32_t>(fr + 20);
+                                                n123 = at<int32_t>(fr + 24);
                                                 n22 = at<int32_t>(fr + 476);
-                                                at<int32_t>(fr + 20) = n113 + 1;
-                                                at<int32_t>(fr + 24) = n114 + n22;
-                                                if (n113 + 1 < 8)
+                                                at<int32_t>(fr + 20) = n122 + 1;
+                                                at<int32_t>(fr + 24) = n123 + n22;
+                                                if (n122 + 1 < 8)
                                                     p14 = p4 + 8;
                                                 else
                                                 {
+                                                    n124 = at<int32_t>(fr + 488);
+                                                    vu.hset(6, w1);
+                                                    vu.hset(7, w2);
                                                     tick(8);
-                                                    n115 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                                    if (n115 != 0)
+                                                    n125 = sub_00129830(n124, fr + 16, n22, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                    w1 = vu.hget(6);
+                                                    w2 = vu.hget(7);
+                                                    if (n125 != 0)
                                                     {
                                                         p5 = at<int32_t>(fr + 488);
+                                                        w3 = w1;
+                                                        w4 = w2;
                                                         goto L_12afd4;
                                                     }
                                                     p14 = fr + 32;
@@ -1533,163 +1611,204 @@ L_12a234:;
                                                 }
                                                 at<int32_t>(p14 + 4) = 1;
                                                 at<int32_t>(p14) = g::a_001394c0;
-                                                n116 = at<int32_t>(fr + 20);
+                                                n126 = at<int32_t>(fr + 20);
                                                 n39 += n22;
                                                 at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
-                                                at<int32_t>(fr + 20) = n116 + 1;
-                                                if (n116 + 1 < 8)
+                                                at<int32_t>(fr + 20) = n126 + 1;
+                                                if (n126 + 1 < 8)
                                                     p15 = p14 + 8;
                                                 else
                                                 {
+                                                    n127 = at<int32_t>(fr + 488);
+                                                    vu.hset(6, w1);
+                                                    vu.hset(7, w2);
                                                     tick(8);
-                                                    n117 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, 0, 0, 0, 0, p14 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                                    if (n117 != 0)
+                                                    n128 = sub_00129830(n127, fr + 16, n22, 0, 0, 0, 0, p14 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                    w1 = vu.hget(6);
+                                                    w2 = vu.hget(7);
+                                                    if (n128 != 0)
                                                     {
                                                         p5 = at<int32_t>(fr + 488);
+                                                        w3 = w1;
+                                                        w4 = w2;
                                                         goto L_12afd4;
                                                     }
                                                     p15 = fr + 32;
                                                 }
                                                 at<int32_t>(p15) = n39;
                                                 at<int32_t>(p15 + 4) = at<int32_t>(fr + 480) - at<int32_t>(fr + 476);
-                                                n118 = at<int32_t>(fr + 20);
-                                                n119 = at<int32_t>(fr + 480);
-                                                n120 = at<int32_t>(fr + 476);
-                                                n121 = at<int32_t>(fr + 24);
-                                                at<int32_t>(fr + 20) = n118 + 1;
-                                                at<int32_t>(fr + 24) = n121 + (n119 - n120);
-                                                if (n118 + 1 < 8)
+                                                n129 = at<int32_t>(fr + 20);
+                                                n130 = at<int32_t>(fr + 480);
+                                                n131 = at<int32_t>(fr + 476);
+                                                n132 = at<int32_t>(fr + 24);
+                                                at<int32_t>(fr + 20) = n129 + 1;
+                                                at<int32_t>(fr + 24) = n132 + (n130 - n131);
+                                                if (n129 + 1 < 8)
                                                 {
-                                                    n122 = p15 + 8;
+                                                    n133 = p15 + 8;
                                                     goto L_12ae88;
                                                 }
+                                                n134 = at<int32_t>(fr + 488);
+                                                vu.hset(6, w1);
+                                                vu.hset(7, w2);
                                                 tick(8);
-                                                n123 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, 0, 0, 0, 0, p15 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                                if (n123 != 0)
+                                                n135 = sub_00129830(n134, fr + 16, n22, 0, 0, 0, 0, p15 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                w1 = vu.hget(6);
+                                                w2 = vu.hget(7);
+                                                if (n135 != 0)
                                                 {
                                                     p5 = at<int32_t>(fr + 488);
+                                                    w3 = w1;
+                                                    w4 = w2;
                                                     goto L_12afd4;
                                                 }
-                                                n122 = fr + 32;
+                                                n133 = fr + 32;
                                                 goto L_12ae88;
                                             }
                                             at<int32_t>(p4 + 4) = at<int32_t>(fr + 480);
-                                            n124 = at<int32_t>(fr + 20);
-                                            n125 = at<int32_t>(fr + 24);
-                                            n126 = at<int32_t>(fr + 480);
-                                            at<int32_t>(fr + 20) = n124 + 1;
-                                            at<int32_t>(fr + 24) = n125 + n126;
-                                            if (n124 + 1 < 8)
+                                            n136 = at<int32_t>(fr + 20);
+                                            n137 = at<int32_t>(fr + 24);
+                                            n138 = at<int32_t>(fr + 480);
+                                            at<int32_t>(fr + 20) = n136 + 1;
+                                            at<int32_t>(fr + 24) = n137 + n138;
+                                            if (n136 + 1 < 8)
                                                 p16 = p4 + 8;
                                             else
                                             {
+                                                n139 = at<int32_t>(fr + 488);
+                                                vu.hset(6, w1);
+                                                vu.hset(7, w2);
                                                 tick(8);
-                                                n127 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                                if (n127 != 0)
+                                                n140 = sub_00129830(n139, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                w1 = vu.hget(6);
+                                                w2 = vu.hget(7);
+                                                if (n140 != 0)
                                                 {
                                                     p5 = at<int32_t>(fr + 488);
+                                                    w3 = w1;
+                                                    w4 = w2;
                                                     goto L_12afd4;
                                                 }
-                                                n126 = at<int32_t>(fr + 480);
+                                                n138 = at<int32_t>(fr + 480);
                                                 p16 = fr + 32;
                                             }
-                                            n128 = at<int32_t>(fr + 476) - n126;
-                                            if (n128 <= 0)
-                                                n129 = n27 & 1;
+                                            n141 = at<int32_t>(fr + 476) - n138;
+                                            if (n141 <= 0)
+                                                n142 = n27 & 1;
                                             else
                                             {
-                                                if (n128 < 17)
+                                                if (n141 < 17)
                                                 {
-                                                    at<int32_t>(p16 + 4) = n128;
+                                                    at<int32_t>(p16 + 4) = n141;
                                                     n22 = 1310720;
-                                                    n130 = p16;
+                                                    n143 = p16;
                                                 }
                                                 else
                                                 {
                                                     at<int32_t>(p16 + 4) = 16;
-                                                    n131 = p16;
-                                                    w16 = 0x140000ull;
+                                                    n144 = p16;
+                                                    w18 = 0x140000ull;
                                                     for (;;)
                                                     {
                                                         tick(32);
-                                                        at<int32_t>(n131) = g::a_00139440;
-                                                        n132 = at<int32_t>(fr + 20);
+                                                        at<int32_t>(n144) = g::a_00139440;
+                                                        n145 = at<int32_t>(fr + 20);
                                                         at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
-                                                        at<int32_t>(fr + 20) = n132 + 1;
-                                                        if (n132 + 1 < 8)
-                                                            p17 = n131 + 8;
+                                                        at<int32_t>(fr + 20) = n145 + 1;
+                                                        if (n145 + 1 < 8)
+                                                            p17 = n144 + 8;
                                                         else
                                                         {
-                                                            n133 = at<int32_t>(fr + 488);
-                                                            at<q128>(fr + 560) = q128{w16, w6};
+                                                            n146 = at<int32_t>(fr + 488);
+                                                            at<q128>(fr + 560) = q128{w18, w2};
+                                                            vu.hset(6, w1);
+                                                            vu.hset(7, w2);
                                                             tick(8);
-                                                            n134 = sub_00129830(n133, fr + 16, (uint32_t)w16, n19, n20, n21, n16, n131 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                            n147 = sub_00129830(n146, fr + 16, (uint32_t)w18, n19, n20, n21, n18, n144 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                            w1 = vu.hget(6);
                                                             q8 = at<q128>(fr + 560);
-                                                            if (n134 != 0)
+                                                            if (n147 != 0)
+                                                            {
+                                                                w2 = q8.hi;
                                                                 goto L_12afd0;
+                                                            }
                                                             p17 = fr + 32;
-                                                            w16 = q8.lo;
-                                                            w6 = q8.hi;
+                                                            w18 = q8.lo;
+                                                            w2 = q8.hi;
                                                         }
-                                                        if (n128 - 16 < 17)
+                                                        if (n141 - 16 < 17)
                                                             break;
                                                         at<int32_t>(p17 + 4) = 16;
-                                                        n131 = p17;
-                                                        n128 -= 16;
+                                                        n144 = p17;
+                                                        n141 -= 16;
                                                     }
-                                                    at<int32_t>(p17 + 4) = n128 - 16;
-                                                    n22 = (uint32_t)w16;
-                                                    n130 = p17;
-                                                    n128 -= 16;
+                                                    at<int32_t>(p17 + 4) = n141 - 16;
+                                                    n22 = (uint32_t)w18;
+                                                    n143 = p17;
+                                                    n141 -= 16;
                                                 }
-                                                at<int32_t>(n130) = n22 - 27584;
-                                                n135 = at<int32_t>(fr + 20);
-                                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n128;
-                                                at<int32_t>(fr + 20) = n135 + 1;
-                                                if (n135 + 1 < 8)
-                                                    n136 = n130 + 8;
+                                                at<int32_t>(n143) = n22 - 27584;
+                                                n148 = at<int32_t>(fr + 20);
+                                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n141;
+                                                at<int32_t>(fr + 20) = n148 + 1;
+                                                if (n148 + 1 < 8)
+                                                    n149 = n143 + 8;
                                                 else
                                                 {
+                                                    n150 = at<int32_t>(fr + 488);
+                                                    vu.hset(6, w1);
+                                                    vu.hset(7, w2);
                                                     tick(8);
-                                                    n137 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n130 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                                    if (n137 != 0)
+                                                    n151 = sub_00129830(n150, fr + 16, n22, n19, n20, n21, n18, n143 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                    w1 = vu.hget(6);
+                                                    w2 = vu.hget(7);
+                                                    if (n151 != 0)
                                                     {
                                                         p5 = at<int32_t>(fr + 488);
+                                                        w3 = w1;
+                                                        w4 = w2;
                                                         goto L_12afd4;
                                                     }
-                                                    n136 = fr + 32;
+                                                    n149 = fr + 32;
                                                 }
-                                                n129 = n27 & 1;
-                                                p16 = n136;
+                                                n142 = n27 & 1;
+                                                p16 = n149;
                                             }
-                                            if (n129 == 0)
+                                            if (n142 == 0)
                                             {
-                                                n122 = p16;
+                                                n133 = p16;
                                                 goto L_12ae88;
                                             }
                                             at<int32_t>(p16 + 4) = 1;
                                             at<int32_t>(p16) = g::a_001394c0;
-                                            n138 = at<int32_t>(fr + 20);
+                                            n152 = at<int32_t>(fr + 20);
                                             at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
-                                            at<int32_t>(fr + 20) = n138 + 1;
-                                            n139 = (int32_t)(n138 + 1 < 8);
-                                            n110 = p16 + 8;
+                                            at<int32_t>(fr + 20) = n152 + 1;
+                                            n153 = (int32_t)(n152 + 1 < 8);
+                                            n119 = p16 + 8;
                                             goto L_12ae64;
                                         }
                                         at<int32_t>(p4 + 4) = 1;
                                         at<int32_t>(p4) = g::a_001394b8;
-                                        n140 = at<int32_t>(fr + 20);
+                                        n154 = at<int32_t>(fr + 20);
                                         at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
-                                        at<int32_t>(fr + 20) = n140 + 1;
-                                        if (n140 + 1 < 8)
+                                        at<int32_t>(fr + 20) = n154 + 1;
+                                        if (n154 + 1 < 8)
                                             p18 = p4 + 8;
                                         else
                                         {
+                                            n155 = at<int32_t>(fr + 488);
+                                            vu.hset(6, w1);
+                                            vu.hset(7, w2);
                                             tick(8);
-                                            n141 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                            if (n141 != 0)
+                                            n156 = sub_00129830(n155, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                            w1 = vu.hget(6);
+                                            w2 = vu.hget(7);
+                                            if (n156 != 0)
                                             {
                                                 p5 = at<int32_t>(fr + 488);
+                                                w3 = w1;
+                                                w4 = w2;
                                                 goto L_12afd4;
                                             }
                                             p18 = fr + 32;
@@ -1700,133 +1819,167 @@ L_12a234:;
                                         {
                                             if (at<int32_t>(fr + 480) == 0)
                                             {
-                                                n142 = n27 & 4;
+                                                n157 = n27 & 4;
                                                 goto L_12ae8c;
                                             }
                                             at<int32_t>(p18 + 4) = 1;
                                         }
-                                        n143 = at<int32_t>(fr + 20);
-                                        n144 = at<int32_t>(fr + 24);
+                                        n158 = at<int32_t>(fr + 20);
+                                        n159 = at<int32_t>(fr + 24);
                                         at<int32_t>(p18) = at<int32_t>(fr + 500);
-                                        at<int32_t>(fr + 24) = n144 + 1;
-                                        at<int32_t>(fr + 20) = n143 + 1;
-                                        if (n143 + 1 < 8)
+                                        at<int32_t>(fr + 24) = n159 + 1;
+                                        at<int32_t>(fr + 20) = n158 + 1;
+                                        if (n158 + 1 < 8)
                                             p19 = p18 + 8;
                                         else
                                         {
+                                            n160 = at<int32_t>(fr + 488);
+                                            vu.hset(6, w1);
+                                            vu.hset(7, w2);
                                             tick(8);
-                                            n145 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                            if (n145 != 0)
+                                            n161 = sub_00129830(n160, fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                            w1 = vu.hget(6);
+                                            w2 = vu.hget(7);
+                                            if (n161 != 0)
                                             {
                                                 p5 = at<int32_t>(fr + 488);
+                                                w3 = w1;
+                                                w4 = w2;
                                                 goto L_12afd4;
                                             }
                                             p19 = fr + 32;
                                         }
-                                        n146 = 0 - at<int32_t>(fr + 476);
-                                        if (n146 <= 0)
+                                        n162 = 0 - at<int32_t>(fr + 476);
+                                        if (n162 <= 0)
                                             at<int32_t>(p19) = n39;
                                         else
                                         {
-                                            if (n146 < 17)
+                                            if (n162 < 17)
                                             {
-                                                at<int32_t>(p19 + 4) = n146;
+                                                at<int32_t>(p19 + 4) = n162;
                                                 n22 = 1310720;
-                                                n147 = p19;
+                                                n163 = p19;
                                             }
                                             else
                                             {
                                                 at<int32_t>(p19 + 4) = 16;
-                                                n148 = p19;
-                                                w17 = 0x140000ull;
+                                                n164 = p19;
+                                                w19 = 0x140000ull;
                                                 for (;;)
                                                 {
                                                     tick(32);
-                                                    at<int32_t>(n148) = g::a_00139440;
-                                                    n149 = at<int32_t>(fr + 20);
+                                                    at<int32_t>(n164) = g::a_00139440;
+                                                    n165 = at<int32_t>(fr + 20);
                                                     at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
-                                                    at<int32_t>(fr + 20) = n149 + 1;
-                                                    if (n149 + 1 < 8)
-                                                        p20 = n148 + 8;
+                                                    at<int32_t>(fr + 20) = n165 + 1;
+                                                    if (n165 + 1 < 8)
+                                                        p20 = n164 + 8;
                                                     else
                                                     {
-                                                        n150 = at<int32_t>(fr + 488);
-                                                        at<q128>(fr + 560) = q128{w17, w6};
+                                                        n166 = at<int32_t>(fr + 488);
+                                                        at<q128>(fr + 560) = q128{w19, w2};
+                                                        vu.hset(6, w1);
+                                                        vu.hset(7, w2);
                                                         tick(8);
-                                                        n151 = sub_00129830(n150, fr + 16, (uint32_t)w17, n19, n20, n21, n16, n148 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                        n167 = sub_00129830(n166, fr + 16, (uint32_t)w19, n19, n20, n21, n18, n164 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                        w1 = vu.hget(6);
                                                         q9 = at<q128>(fr + 560);
-                                                        if (n151 != 0)
+                                                        if (n167 != 0)
+                                                        {
+                                                            w2 = q9.hi;
                                                             goto L_12afd0;
+                                                        }
                                                         p20 = fr + 32;
-                                                        w17 = q9.lo;
-                                                        w6 = q9.hi;
+                                                        w19 = q9.lo;
+                                                        w2 = q9.hi;
                                                     }
-                                                    if (n146 - 16 < 17)
+                                                    if (n162 - 16 < 17)
                                                         break;
                                                     at<int32_t>(p20 + 4) = 16;
-                                                    n148 = p20;
-                                                    n146 -= 16;
+                                                    n164 = p20;
+                                                    n162 -= 16;
                                                 }
-                                                at<int32_t>(p20 + 4) = n146 - 16;
-                                                n22 = (uint32_t)w17;
-                                                n147 = p20;
-                                                n146 -= 16;
+                                                at<int32_t>(p20 + 4) = n162 - 16;
+                                                n22 = (uint32_t)w19;
+                                                n163 = p20;
+                                                n162 -= 16;
                                             }
-                                            at<int32_t>(n147) = n22 - 27584;
-                                            n152 = at<int32_t>(fr + 20);
-                                            at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n146;
-                                            at<int32_t>(fr + 20) = n152 + 1;
-                                            if (n152 + 1 < 8)
-                                                n153 = n147 + 8;
+                                            at<int32_t>(n163) = n22 - 27584;
+                                            n168 = at<int32_t>(fr + 20);
+                                            at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n162;
+                                            at<int32_t>(fr + 20) = n168 + 1;
+                                            if (n168 + 1 < 8)
+                                                n169 = n163 + 8;
                                             else
                                             {
+                                                n170 = at<int32_t>(fr + 488);
+                                                vu.hset(6, w1);
+                                                vu.hset(7, w2);
                                                 tick(8);
-                                                n154 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n147 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                                if (n154 != 0)
+                                                n171 = sub_00129830(n170, fr + 16, n22, n19, n20, n21, n18, n163 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                w1 = vu.hget(6);
+                                                w2 = vu.hget(7);
+                                                if (n171 != 0)
                                                 {
                                                     p5 = at<int32_t>(fr + 488);
+                                                    w3 = w1;
+                                                    w4 = w2;
                                                     goto L_12afd4;
                                                 }
-                                                n153 = fr + 32;
+                                                n169 = fr + 32;
                                             }
-                                            at<int32_t>(n153) = n39;
-                                            p19 = n153;
+                                            at<int32_t>(n169) = n39;
+                                            p19 = n169;
                                         }
                                         at<int32_t>(p19 + 4) = at<int32_t>(fr + 480);
-                                        n155 = at<int32_t>(fr + 20);
-                                        n156 = at<int32_t>(fr + 24);
-                                        n157 = at<int32_t>(fr + 480);
-                                        at<int32_t>(fr + 20) = n155 + 1;
-                                        at<int32_t>(fr + 24) = n156 + n157;
-                                        if (n155 + 1 < 8)
+                                        n172 = at<int32_t>(fr + 20);
+                                        n173 = at<int32_t>(fr + 24);
+                                        n174 = at<int32_t>(fr + 480);
+                                        at<int32_t>(fr + 20) = n172 + 1;
+                                        at<int32_t>(fr + 24) = n173 + n174;
+                                        if (n172 + 1 < 8)
                                         {
-                                            n122 = p19 + 8;
+                                            n133 = p19 + 8;
                                             goto L_12ae88;
                                         }
+                                        n175 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n158 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p19 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                        if (n158 != 0)
+                                        n176 = sub_00129830(n175, fr + 16, n22, n19, n20, n21, n18, p19 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n176 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
-                                        n122 = fr + 32;
+                                        n133 = fr + 32;
                                         goto L_12ae88;
                                     }
                                     at<int32_t>(p4 + 4) = 1;
                                     at<int32_t>(p4) = g::a_001394b8;
-                                    n159 = at<int32_t>(fr + 20);
+                                    n177 = at<int32_t>(fr + 20);
                                     at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
-                                    at<int32_t>(fr + 20) = n159 + 1;
-                                    if (n159 + 1 < 8)
+                                    at<int32_t>(fr + 20) = n177 + 1;
+                                    if (n177 + 1 < 8)
                                         p18 = p4 + 8;
                                     else
                                     {
+                                        n178 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n160 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                        if (n160 != 0)
+                                        n179 = sub_00129830(n178, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n179 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
                                         p18 = fr + 32;
@@ -1837,212 +1990,252 @@ L_12a234:;
                                     {
                                         if ((n27 & 1) == 0)
                                         {
-                                            n142 = n27 & 4;
+                                            n157 = n27 & 4;
                                             goto L_12ae8c;
                                         }
                                         at<int32_t>(p18 + 4) = 1;
                                     }
-                                    n161 = at<int32_t>(fr + 20);
-                                    n162 = at<int32_t>(fr + 24);
+                                    n180 = at<int32_t>(fr + 20);
+                                    n181 = at<int32_t>(fr + 24);
                                     at<int32_t>(p18) = at<int32_t>(fr + 500);
-                                    at<int32_t>(fr + 24) = n162 + 1;
-                                    at<int32_t>(fr + 20) = n161 + 1;
-                                    if (n161 + 1 < 8)
+                                    at<int32_t>(fr + 24) = n181 + 1;
+                                    at<int32_t>(fr + 20) = n180 + 1;
+                                    if (n180 + 1 < 8)
                                         p18 += 8;
                                     else
                                     {
+                                        n182 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n163 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                        if (n163 != 0)
+                                        n183 = sub_00129830(n182, fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n183 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
                                         p18 = fr + 32;
                                     }
-                                    n164 = at<int32_t>(fr + 480);
-                                    if (n164 - 1 <= 0)
+                                    n184 = at<int32_t>(fr + 480);
+                                    if (n184 - 1 <= 0)
                                     {
-                                        n142 = n27 & 4;
+                                        n157 = n27 & 4;
                                         goto L_12ae8c;
                                     }
-                                    if (n164 - 1 < 17)
+                                    if (n184 - 1 < 17)
                                     {
-                                        at<int32_t>(p18 + 4) = n164 - 1;
+                                        at<int32_t>(p18 + 4) = n184 - 1;
                                         n22 = 1310720;
-                                        n165 = p18;
-                                        n166 = n164 - 1;
+                                        n185 = p18;
+                                        n186 = n184 - 1;
                                     }
                                     else
                                     {
                                         at<int32_t>(p18 + 4) = 16;
-                                        n167 = p18;
-                                        w18 = 0x140000ull;
-                                        n168 = n164 - 1;
+                                        n187 = p18;
+                                        w20 = 0x140000ull;
+                                        n188 = n184 - 1;
                                         for (;;)
                                         {
                                             tick(32);
-                                            at<int32_t>(n167) = g::a_00139440;
-                                            n169 = at<int32_t>(fr + 20);
+                                            at<int32_t>(n187) = g::a_00139440;
+                                            n189 = at<int32_t>(fr + 20);
                                             at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
-                                            at<int32_t>(fr + 20) = n169 + 1;
-                                            if (n169 + 1 < 8)
-                                                p21 = n167 + 8;
+                                            at<int32_t>(fr + 20) = n189 + 1;
+                                            if (n189 + 1 < 8)
+                                                p21 = n187 + 8;
                                             else
                                             {
-                                                n170 = at<int32_t>(fr + 488);
-                                                at<q128>(fr + 560) = q128{w18, w6};
+                                                n190 = at<int32_t>(fr + 488);
+                                                at<q128>(fr + 560) = q128{w20, w2};
+                                                vu.hset(6, w1);
+                                                vu.hset(7, w2);
                                                 tick(8);
-                                                n171 = sub_00129830(n170, fr + 16, (uint32_t)w18, n19, n20, n21, n16, n167 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n191 = sub_00129830(n190, fr + 16, (uint32_t)w20, n19, n20, n21, n18, n187 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                w1 = vu.hget(6);
                                                 q10 = at<q128>(fr + 560);
-                                                if (n171 != 0)
+                                                if (n191 != 0)
+                                                {
+                                                    w2 = q10.hi;
                                                     goto L_12afd0;
+                                                }
                                                 p21 = fr + 32;
-                                                w18 = q10.lo;
-                                                w6 = q10.hi;
+                                                w20 = q10.lo;
+                                                w2 = q10.hi;
                                             }
-                                            if (n168 - 16 < 17)
+                                            if (n188 - 16 < 17)
                                                 break;
                                             at<int32_t>(p21 + 4) = 16;
-                                            n167 = p21;
-                                            n168 -= 16;
+                                            n187 = p21;
+                                            n188 -= 16;
                                         }
-                                        at<int32_t>(p21 + 4) = n168 - 16;
-                                        n22 = (uint32_t)w18;
-                                        n165 = p21;
-                                        n166 = n168 - 16;
+                                        at<int32_t>(p21 + 4) = n188 - 16;
+                                        n22 = (uint32_t)w20;
+                                        n185 = p21;
+                                        n186 = n188 - 16;
                                     }
-                                    at<int32_t>(n165) = n22 - 27584;
-                                    n172 = at<int32_t>(fr + 20);
-                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n166;
-                                    at<int32_t>(fr + 20) = n172 + 1;
-                                    n139 = (int32_t)(n172 + 1 < 8);
-                                    n110 = n165 + 8;
+                                    at<int32_t>(n185) = n22 - 27584;
+                                    n192 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n186;
+                                    at<int32_t>(fr + 20) = n192 + 1;
+                                    n153 = (int32_t)(n192 + 1 < 8);
+                                    n119 = n185 + 8;
                                     goto L_12ae64;
                                 }
-                                if (n86 >= 2)
-                                    n87 = at<uint8_t>(n39);
+                                if (n91 >= 2)
+                                    n92 = at<uint8_t>(n39);
                                 else
                                 {
                                     if ((n27 & 1) == 0)
                                     {
                                         at<int32_t>(p4) = n39;
                                         at<int32_t>(p4 + 4) = 1;
-                                        n88 = at<int32_t>(fr + 20);
+                                        n93 = at<int32_t>(fr + 20);
                                         at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 1;
-                                        at<int32_t>(fr + 20) = n88 + 1;
-                                        if (n88 + 1 < 8)
+                                        at<int32_t>(fr + 20) = n93 + 1;
+                                        if (n93 + 1 < 8)
                                         {
-                                            n89 = p4 + 8;
+                                            n94 = p4 + 8;
                                             goto L_12ae38;
                                         }
+                                        n95 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n90 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                        if (n90 != 0)
+                                        n96 = sub_00129830(n95, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n96 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
-                                        n89 = fr + 32;
+                                        n94 = fr + 32;
                                         goto L_12ae38;
                                     }
-                                    n87 = at<uint8_t>(n39);
+                                    n92 = at<uint8_t>(n39);
                                 }
-                                at<int8_t>(fr + 448) = n87;
+                                at<int8_t>(fr + 448) = n92;
                                 at<int8_t>(fr + 449) = 46;
                                 at<int32_t>(p4 + 4) = 2;
                                 at<int32_t>(p4) = fr + 448;
-                                n91 = at<int32_t>(fr + 20);
+                                n97 = at<int32_t>(fr + 20);
                                 at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 2;
-                                at<int32_t>(fr + 20) = n91 + 1;
-                                if (n91 + 1 < 8)
+                                at<int32_t>(fr + 20) = n97 + 1;
+                                if (n97 + 1 < 8)
                                     p12 = p4 + 8;
                                 else
                                 {
+                                    n98 = at<int32_t>(fr + 488);
+                                    vu.hset(6, w1);
+                                    vu.hset(7, w2);
                                     tick(8);
-                                    n92 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, p4 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                    if (n92 != 0)
+                                    n99 = sub_00129830(n98, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    w1 = vu.hget(6);
+                                    w2 = vu.hget(7);
+                                    if (n99 != 0)
                                     {
                                         p5 = at<int32_t>(fr + 488);
+                                        w3 = w1;
+                                        w4 = w2;
                                         goto L_12afd4;
                                     }
                                     p12 = fr + 32;
                                 }
-                                w13 = at<uint64_t>(fr + 504);
-                                n93 = at<int32_t>(fr + 480);
-                                if (cmp(asdouble(w13), 0.0) == 0)
+                                w15 = at<uint64_t>(fr + 504);
+                                n100 = at<int32_t>(fr + 480);
+                                if (cmp(asdouble(w15), 0.0) == 0)
                                 {
-                                    if (n93 - 1 <= 0)
+                                    if (n100 - 1 <= 0)
                                     {
-                                        n94 = at<int32_t>(fr + 512);
+                                        n101 = at<int32_t>(fr + 512);
                                         n39 += 1;
                                         goto L_12ae3c;
                                     }
-                                    if (n93 - 1 < 17)
+                                    if (n100 - 1 < 17)
                                     {
-                                        at<int32_t>(p12 + 4) = n93 - 1;
+                                        at<int32_t>(p12 + 4) = n100 - 1;
                                         n22 = 1310720;
-                                        n95 = p12;
-                                        n96 = n93 - 1;
+                                        n102 = p12;
+                                        n103 = n100 - 1;
                                     }
                                     else
                                     {
                                         at<int32_t>(p12 + 4) = 16;
-                                        n97 = p12;
-                                        w14 = 0x140000ull;
-                                        n98 = n93 - 1;
+                                        n104 = p12;
+                                        w16 = 0x140000ull;
+                                        n105 = n100 - 1;
                                         for (;;)
                                         {
                                             tick(32);
-                                            at<int32_t>(n97) = g::a_00139440;
-                                            n99 = at<int32_t>(fr + 20);
+                                            at<int32_t>(n104) = g::a_00139440;
+                                            n106 = at<int32_t>(fr + 20);
                                             at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
-                                            at<int32_t>(fr + 20) = n99 + 1;
-                                            if (n99 + 1 < 8)
-                                                p13 = n97 + 8;
+                                            at<int32_t>(fr + 20) = n106 + 1;
+                                            if (n106 + 1 < 8)
+                                                p13 = n104 + 8;
                                             else
                                             {
-                                                n100 = at<int32_t>(fr + 488);
-                                                at<q128>(fr + 560) = q128{w14, w6};
+                                                n107 = at<int32_t>(fr + 488);
+                                                at<q128>(fr + 560) = q128{w16, w2};
+                                                vu.hset(6, w1);
+                                                vu.hset(7, w2);
                                                 tick(8);
-                                                n101 = sub_00129830(n100, fr + 16, (uint32_t)w14, n19, n20, n21, n16, n97 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n108 = sub_00129830(n107, fr + 16, (uint32_t)w16, n19, n20, n21, n18, n104 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                w1 = vu.hget(6);
                                                 q7 = at<q128>(fr + 560);
-                                                if (n101 != 0)
+                                                if (n108 != 0)
+                                                {
+                                                    w2 = q7.hi;
                                                     goto L_12afd0;
+                                                }
                                                 p13 = fr + 32;
-                                                w14 = q7.lo;
-                                                w6 = q7.hi;
+                                                w16 = q7.lo;
+                                                w2 = q7.hi;
                                             }
-                                            if (n98 - 16 < 17)
+                                            if (n105 - 16 < 17)
                                                 break;
                                             at<int32_t>(p13 + 4) = 16;
-                                            n97 = p13;
-                                            n98 -= 16;
+                                            n104 = p13;
+                                            n105 -= 16;
                                         }
-                                        at<int32_t>(p13 + 4) = n98 - 16;
-                                        n22 = (uint32_t)w14;
-                                        n95 = p13;
-                                        n96 = n98 - 16;
+                                        at<int32_t>(p13 + 4) = n105 - 16;
+                                        n22 = (uint32_t)w16;
+                                        n102 = p13;
+                                        n103 = n105 - 16;
                                     }
-                                    at<int32_t>(n95) = n22 - 27584;
-                                    n102 = at<int32_t>(fr + 20);
-                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n96;
-                                    at<int32_t>(fr + 20) = n102 + 1;
-                                    if (n102 + 1 < 8)
+                                    at<int32_t>(n102) = n22 - 27584;
+                                    n109 = at<int32_t>(fr + 20);
+                                    at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n103;
+                                    at<int32_t>(fr + 20) = n109 + 1;
+                                    if (n109 + 1 < 8)
                                     {
-                                        n89 = n95 + 8;
+                                        n94 = n102 + 8;
                                         n39 += 1;
                                     }
                                     else
                                     {
+                                        n110 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n103 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n95 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                        if (n103 != 0)
+                                        n111 = sub_00129830(n110, fr + 16, n22, n19, n20, n21, n18, n102 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n111 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
-                                        n89 = fr + 32;
+                                        n94 = fr + 32;
                                         n39 += 1;
                                     }
                                 }
@@ -2050,152 +2243,186 @@ L_12a234:;
                                 {
                                     at<int32_t>(p12) = n39 + 1;
                                     at<int32_t>(p12 + 4) = at<int32_t>(fr + 480) - 1;
-                                    n104 = at<int32_t>(fr + 24);
-                                    n105 = at<int32_t>(fr + 20);
-                                    n106 = at<int32_t>(fr + 480);
-                                    at<int32_t>(fr + 20) = n105 + 1;
-                                    at<int32_t>(fr + 24) = n104 + n106 - 1;
-                                    if (n105 + 1 < 8)
+                                    n112 = at<int32_t>(fr + 24);
+                                    n113 = at<int32_t>(fr + 20);
+                                    n114 = at<int32_t>(fr + 480);
+                                    at<int32_t>(fr + 20) = n113 + 1;
+                                    at<int32_t>(fr + 24) = n112 + n114 - 1;
+                                    if (n113 + 1 < 8)
                                     {
-                                        n89 = p12 + 8;
+                                        n94 = p12 + 8;
                                         n39 += 1;
                                     }
                                     else
                                     {
+                                        n115 = at<int32_t>(fr + 488);
+                                        vu.hset(6, w1);
+                                        vu.hset(7, w2);
                                         tick(8);
-                                        n107 = sub_00129830(at<int32_t>(fr + 488), fr + 16, 0, 0, 0, 0, 0, p12 + 8, n39 + 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-                                        if (n107 != 0)
+                                        n116 = sub_00129830(n115, fr + 16, 0, 0, 0, 0, 0, p12 + 8, n39 + 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        w1 = vu.hget(6);
+                                        w2 = vu.hget(7);
+                                        if (n116 != 0)
                                         {
                                             p5 = at<int32_t>(fr + 488);
+                                            w3 = w1;
+                                            w4 = w2;
                                             goto L_12afd4;
                                         }
-                                        n89 = fr + 32;
+                                        n94 = fr + 32;
                                         n39 += 1;
                                     }
                                 }
 L_12ae38:;
-                                p12 = n89;
-                                n94 = at<int32_t>(fr + 512);
+                                p12 = n94;
+                                n101 = at<int32_t>(fr + 512);
 L_12ae3c:;
                                 at<int32_t>(p12) = fr;
-                                at<int32_t>(p12 + 4) = n94;
-                                n108 = at<int32_t>(fr + 20) + 1;
-                                n109 = at<int32_t>(fr + 24) + n94;
-                                n110 = p12 + 8;
+                                at<int32_t>(p12 + 4) = n101;
+                                n117 = at<int32_t>(fr + 20) + 1;
+                                n118 = at<int32_t>(fr + 24) + n101;
+                                n119 = p12 + 8;
                             }
                             else
                             {
                                 at<int32_t>(p4 + 4) = n47;
                                 at<int32_t>(p4) = n39;
-                                n108 = at<int32_t>(fr + 20) + 1;
-                                n109 = at<int32_t>(fr + 24) + n47;
-                                n110 = p4 + 8;
+                                n117 = at<int32_t>(fr + 20) + 1;
+                                n118 = at<int32_t>(fr + 24) + n47;
+                                n119 = p4 + 8;
                             }
-                            at<int32_t>(fr + 24) = n109;
-                            at<int32_t>(fr + 20) = n108;
-                            n139 = (int32_t)(n108 < 8);
+                            at<int32_t>(fr + 24) = n118;
+                            at<int32_t>(fr + 20) = n117;
+                            n153 = (int32_t)(n117 < 8);
 L_12ae64:;
-                            if (n139 != 0)
+                            if (n153 != 0)
                             {
-                                n142 = n27 & 4;
-                                p18 = n110;
+                                n157 = n27 & 4;
+                                p18 = n119;
                                 goto L_12ae8c;
                             }
+                            n193 = at<int32_t>(fr + 488);
+                            vu.hset(6, w1);
+                            vu.hset(7, w2);
                             tick(8);
-                            n173 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n110, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                            if (n173 != 0)
+                            n194 = sub_00129830(n193, fr + 16, n22, n19, n20, n21, n18, n119, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                            w1 = vu.hget(6);
+                            w2 = vu.hget(7);
+                            if (n194 != 0)
                             {
                                 p5 = at<int32_t>(fr + 488);
+                                w3 = w1;
+                                w4 = w2;
                                 goto L_12afd4;
                             }
-                            n122 = fr + 32;
+                            n133 = fr + 32;
 L_12ae88:;
-                            n142 = n27 & 4;
-                            p18 = n122;
+                            n157 = n27 & 4;
+                            p18 = n133;
 L_12ae8c:;
-                            n174 = at<int32_t>(fr + 496);
-                            if (n142 == 0)
-                                n175 = p18;
+                            n195 = at<int32_t>(fr + 496);
+                            if (n157 == 0)
+                                n196 = p18;
                             else
                             {
-                                n176 = n174 - at<int32_t>(fr + 520);
-                                if (n176 <= 0)
+                                n197 = n195 - at<int32_t>(fr + 520);
+                                if (n197 <= 0)
                                 {
-                                    n177 = at<int32_t>(fr + 520);
-                                    n175 = p18;
+                                    n198 = at<int32_t>(fr + 520);
+                                    n196 = p18;
                                     goto L_12af68;
                                 }
-                                if (n176 < 17)
+                                if (n197 < 17)
                                 {
-                                    at<int32_t>(p18 + 4) = n176;
+                                    at<int32_t>(p18 + 4) = n197;
                                     n22 = 1310720;
-                                    n175 = p18;
+                                    n196 = p18;
                                 }
                                 else
                                 {
                                     at<int32_t>(p18 + 4) = 16;
-                                    n178 = p18;
-                                    w19 = 0x140000ull;
+                                    n199 = p18;
+                                    w21 = 0x140000ull;
                                     for (;;)
                                     {
                                         tick(32);
-                                        at<int32_t>(n178) = g::a_00139430;
-                                        n179 = at<int32_t>(fr + 20);
+                                        at<int32_t>(n199) = g::a_00139430;
+                                        n200 = at<int32_t>(fr + 20);
                                         at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + 16;
-                                        at<int32_t>(fr + 20) = n179 + 1;
-                                        if (n179 + 1 < 8)
-                                            p22 = n178 + 8;
+                                        at<int32_t>(fr + 20) = n200 + 1;
+                                        if (n200 + 1 < 8)
+                                            p22 = n199 + 8;
                                         else
                                         {
-                                            n180 = at<int32_t>(fr + 488);
-                                            at<q128>(fr + 560) = q128{w19, w6};
+                                            n201 = at<int32_t>(fr + 488);
+                                            at<q128>(fr + 560) = q128{w21, w2};
+                                            vu.hset(6, w1);
+                                            vu.hset(7, w2);
                                             tick(8);
-                                            n181 = sub_00129830(n180, fr + 16, (uint32_t)w19, n19, n20, n21, n16, n178 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                            n202 = sub_00129830(n201, fr + 16, (uint32_t)w21, n19, n20, n21, n18, n199 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                            w1 = vu.hget(6);
                                             q11 = at<q128>(fr + 560);
-                                            if (n181 != 0)
+                                            if (n202 != 0)
+                                            {
+                                                w2 = q11.hi;
                                                 goto L_12afd0;
+                                            }
                                             p22 = fr + 32;
-                                            w19 = q11.lo;
-                                            w6 = q11.hi;
+                                            w21 = q11.lo;
+                                            w2 = q11.hi;
                                         }
-                                        if (n176 - 16 < 17)
+                                        if (n197 - 16 < 17)
                                             break;
                                         at<int32_t>(p22 + 4) = 16;
-                                        n178 = p22;
-                                        n176 -= 16;
+                                        n199 = p22;
+                                        n197 -= 16;
                                     }
-                                    at<int32_t>(p22 + 4) = n176 - 16;
-                                    n22 = (uint32_t)w19;
-                                    n175 = p22;
-                                    n176 -= 16;
+                                    at<int32_t>(p22 + 4) = n197 - 16;
+                                    n22 = (uint32_t)w21;
+                                    n196 = p22;
+                                    n197 -= 16;
                                 }
-                                at<int32_t>(n175) = n22 - 27600;
-                                n182 = at<int32_t>(fr + 20);
-                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n176;
-                                at<int32_t>(fr + 20) = n182 + 1;
-                                if (n182 + 1 >= 8)
+                                at<int32_t>(n196) = n22 - 27600;
+                                n203 = at<int32_t>(fr + 20);
+                                at<int32_t>(fr + 24) = at<int32_t>(fr + 24) + n197;
+                                at<int32_t>(fr + 20) = n203 + 1;
+                                if (n203 + 1 >= 8)
                                 {
+                                    n204 = at<int32_t>(fr + 488);
+                                    vu.hset(6, w1);
+                                    vu.hset(7, w2);
                                     tick(8);
-                                    n183 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n175, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                    if (n183 != 0)
+                                    n205 = sub_00129830(n204, fr + 16, n22, n19, n20, n21, n18, n196, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    w1 = vu.hget(6);
+                                    w2 = vu.hget(7);
+                                    if (n205 != 0)
                                     {
                                         p5 = at<int32_t>(fr + 488);
+                                        w3 = w1;
+                                        w4 = w2;
                                         goto L_12afd4;
                                     }
                                 }
                             }
-                            n177 = at<int32_t>(fr + 520);
-                            n174 = at<int32_t>(fr + 496);
+                            n198 = at<int32_t>(fr + 520);
+                            n195 = at<int32_t>(fr + 496);
 L_12af68:;
-                            n184 = at<int32_t>(fr + 24);
-                            at<int32_t>(fr + 492) = at<int32_t>(fr + 492) + (n177 >= n174 ? n177 : at<int32_t>(fr + 496));
-                            if (n184 != 0)
+                            n206 = at<int32_t>(fr + 24);
+                            at<int32_t>(fr + 492) = at<int32_t>(fr + 492) + (n198 >= n195 ? n198 : at<int32_t>(fr + 496));
+                            if (n206 != 0)
                             {
+                                n207 = at<int32_t>(fr + 488);
+                                vu.hset(6, w1);
+                                vu.hset(7, w2);
                                 tick(8);
-                                n185 = sub_00129830(at<int32_t>(fr + 488), fr + 16, n22, n19, n20, n21, n16, n175, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                                if (n185 != 0)
+                                n208 = sub_00129830(n207, fr + 16, n22, n19, n20, n21, n18, n196, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                w1 = vu.hget(6);
+                                w2 = vu.hget(7);
+                                if (n208 != 0)
                                 {
                                     p5 = at<int32_t>(fr + 488);
+                                    w3 = w1;
+                                    w4 = w2;
                                     goto L_12afd4;
                                 }
                             }
@@ -2214,16 +2441,21 @@ L_129d38:;
                             n24 = 6;
 L_129d6c:;
                         at<uint64_t>(fr + 504) = at<uint64_t>(n9);
+                        w22 = at<uint64_t>(fr + 504);
+                        vu.hset(6, w1);
+                        vu.hset(7, w2);
                         tick(8);
-                        n186 = isinf_(at<uint64_t>(fr + 504));
-                        if (n186 == 0)
+                        n209 = isinf_(w22);
+                        if (n209 == 0)
                         {
                             tick(8);
-                            n187 = isnan_(at<uint64_t>(fr + 504));
-                            if (n187 == 0)
+                            n210 = isnan_(at<uint64_t>(fr + 504));
+                            if (n210 == 0)
                             {
                                 n27 = n27 | 0x100u;
                                 n39 = slot::sub_0012B018(at<int32_t>(fr + 484), at<uint64_t>(fr + 504), n24, n27, fr + 464, fr + 476, n28, fr + 480, fr, x1, nd, 0x129e08u);
+                                w1 = vu.hget(6);
+                                w2 = vu.hget(7);
                                 if (n28 == 103 || n28 == 71)
                                 {
                                     n47 = at<int32_t>(fr + 476);
@@ -2239,20 +2471,20 @@ L_129d6c:;
 L_129e50:;
                                 if (n28 >= 102)
                                 {
-                                    n188 = at<int32_t>(fr + 480);
+                                    n211 = at<int32_t>(fr + 480);
                                     if (n28 != 102)
                                     {
-                                        if (n47 < n188)
+                                        if (n47 < n211)
                                         {
                                             if (n47 > 0)
                                             {
                                                 n22 = n47;
-                                                n47 = n188 + 1;
+                                                n47 = n211 + 1;
                                             }
                                             else
                                             {
                                                 n22 = n47;
-                                                n47 = n188 - n47 + 2;
+                                                n47 = n211 - n47 + 2;
                                             }
                                         }
                                         else if ((n27 & 1) == 0)
@@ -2272,7 +2504,7 @@ L_129e50:;
                                     {
                                         if (n24 == 0 && (n27 & 1) == 0)
                                         {
-                                            n189 = at<int8_t>(fr + 464);
+                                            n212 = at<int8_t>(fr + 464);
                                             n22 = n47;
                                             goto L_129f04;
                                         }
@@ -2284,20 +2516,20 @@ L_129e50:;
                                 {
                                     at<int32_t>(fr + 476) = n47 - 1;
                                     tick(8);
-                                    n190 = sub_0012B1D8(fr, n47 - 1, n28, fr);
-                                    at<int32_t>(fr + 512) = n190;
-                                    n191 = at<int32_t>(fr + 480);
-                                    n47 = at<int32_t>(fr + 512) + n191;
-                                    if (n191 < 2 && (n27 & 1) == 0)
+                                    n213 = sub_0012B1D8(fr, n47 - 1, n28, fr);
+                                    at<int32_t>(fr + 512) = n213;
+                                    n214 = at<int32_t>(fr + 480);
+                                    n47 = at<int32_t>(fr + 512) + n214;
+                                    if (n214 < 2 && (n27 & 1) == 0)
                                     {
-                                        n189 = at<int8_t>(fr + 464);
+                                        n212 = at<int8_t>(fr + 464);
                                         goto L_129f04;
                                     }
                                     n47 += 1;
                                 }
-                                n189 = at<int8_t>(fr + 464);
+                                n212 = at<int8_t>(fr + 464);
 L_129f04:;
-                                if (n189 == 0)
+                                if (n212 == 0)
                                 {
                                     n9 += 8;
                                     goto L_12a234;
@@ -2311,8 +2543,8 @@ L_129f04:;
                             n9 += 8;
                             goto L_12a234;
                         }
-                        w20 = at<uint64_t>(fr + 504);
-                        if (cmp(asdouble(w20), 0.0) < 0)
+                        w23 = at<uint64_t>(fr + 504);
+                        if (cmp(asdouble(w23), 0.0) < 0)
                             at<int8_t>(fr + 465) = 45;
                         n47 = 3;
                         n39 = g::a_00139450;
@@ -2325,18 +2557,26 @@ L_129fe8:;
                         n39 = g::a_00139478;
                     if (n24 < 0)
                     {
+                        vu.hset(6, w1);
+                        vu.hset(7, w2);
                         tick(8);
                         n24 = lib::strlen(n39);
+                        w1 = vu.hget(6);
+                        w2 = vu.hget(7);
                         n9 += 8;
                         goto L_12a230;
                     }
-                    n192 = slot::memchr_(n39, 0, n24, fr, x1, nd, 0x12a014u);
-                    if (n192 == 0)
+                    vu.hset(6, w1);
+                    vu.hset(7, w2);
+                    n215 = slot::memchr_(n39, 0, n24, fr, x1, nd, 0x12a014u);
+                    w1 = vu.hget(6);
+                    w2 = vu.hget(7);
+                    if (n215 == 0)
                     {
                         n9 += 8;
                         goto L_12a230;
                     }
-                    n47 = n192 - n39;
+                    n47 = n215 - n39;
                     if (n24 >= n47)
                     {
                         at<int8_t>(fr + 465) = 0;
@@ -2365,25 +2605,33 @@ L_129f18:;
             }
             n23 = at<int32_t>(fr + 24);
 L_12afb4:;
-            n193 = at<int32_t>(fr + 488);
+            n216 = at<int32_t>(fr + 488);
             if (n23 != 0)
             {
                 tick(8);
-                n194 = sub_00129830(n193, fr + 16, n22, n19, n20, n21, n16, p4, n3, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-                if (n194 != 0)
+                n217 = sub_00129830(n216, fr + 16, n22, n19, n20, n21, n18, p4, n3, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                w1 = vu.hget(6);
+                w2 = vu.hget(7);
+                if (n217 != 0)
                 {
                     p5 = at<int32_t>(fr + 488);
+                    w3 = w1;
+                    w4 = w2;
                     goto L_12afd4;
                 }
             }
             at<int32_t>(fr + 20) = 0;
 L_12afd0:;
             p5 = at<int32_t>(fr + 488);
+            w3 = w1;
+            w4 = w2;
 L_12afd4:;
+            w1 = w3;
+            w2 = w4;
             n7 = (at<uint16_t>(p5 + 12) & 0x40u) == 0 ? at<int32_t>(fr + 492) : -1;
             goto L_12afe8;
         }
-        n12 = n10 - n3;
+        n14 = n10 - n3;
         goto L_129ac0;
     }
 L_12afb0:;
@@ -2391,6 +2639,9 @@ L_12afb0:;
     n3 = fr + 96;
     goto L_12afb4;
 L_12afe8:;
+L_12afec:;
+    vu.hset(6, w1);
+    vu.hset(7, w2);
     return n7;
 }
 

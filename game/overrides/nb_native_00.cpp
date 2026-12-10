@@ -503,23 +503,29 @@ int32_t execProgWithThread(int32_t n1, int32_t n2, uint32_t sp)
 }
 
 // sub_00101EC0 (0x101ec0)
-void sub_00101EC0(uint32_t p1, int32_t n1, uint64_t w1, uint32_t sp)
+void sub_00101EC0(uint32_t p1, int32_t n1, uint32_t sp)
 {
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    uint64_t w2 = static_cast<uint64_t>(vu.hget(3));
     const uint32_t fr = sp - 64;
     if (n1 == 1)
     {
         int32_t n2 = 0;
-        uint64_t w2 = (uint64_t)at<uint32_t>(p1);
+        uint64_t w3 = (uint64_t)at<uint32_t>(p1);
         for (;;)
         {
-            at<q128>(1292160) = q128{0ull | w2, 0ull | w1};
+            w1 = 0ull | w2;
+            at<q128>(1292160) = q128{0ull | w3, w1};
+            vu.hset(2, w1);
             PutString();
             if (n2 + 1 >= 16)
                 break;
             n2 += 1;
-            w2 = (uint64_t)at<uint32_t>(p1 + 8);
+            w3 = (uint64_t)at<uint32_t>(p1 + 8);
             p1 += 8;
         }
+        vu.hset(2, w1);
         return;
     }
     if (n1 == 0)
@@ -536,6 +542,7 @@ void sub_00101EC0(uint32_t p1, int32_t n1, uint64_t w1, uint32_t sp)
             const int32_t n5 = at<int32_t>(p1 + 28);
             at<int32_t>(fr + 8) = n4;
             at<int32_t>(fr) = n5;
+            vu.hset(2, w1);
             PutString();
             if (n3 + 1 >= 8)
                 break;
@@ -543,25 +550,30 @@ void sub_00101EC0(uint32_t p1, int32_t n1, uint64_t w1, uint32_t sp)
             n4 = at<int32_t>(p1 + 56);
             p1 += 32;
         }
+        vu.hset(2, w1);
         return;
     }
     if (n1 == 2)
     {
         int32_t n6 = 15;
-        uint64_t w3 = (uint64_t)at<uint32_t>(p1 + 128);
+        uint64_t w4 = (uint64_t)at<uint32_t>(p1 + 128);
         uint32_t p2 = p1 + 128;
         for (;;)
         {
-            at<q128>(1292160) = q128{0ull | w3, 0ull | w1};
+            w1 = 0ull | w2;
+            at<q128>(1292160) = q128{0ull | w4, w1};
+            vu.hset(2, w1);
             PutString();
             if (n6 - 1 < 0)
                 break;
             n6 -= 1;
-            w3 = (uint64_t)at<uint32_t>(p2 + 8);
+            w4 = (uint64_t)at<uint32_t>(p2 + 8);
             p2 += 8;
         }
+        vu.hset(2, w1);
         return;
     }
+    vu.hset(2, w1);
 }
 
 // InitException (0x1020c0)
@@ -660,7 +672,7 @@ int32_t sub_001021E0(int32_t n1, int32_t n2, gptr<S0046> p1, uint32_t sp, float 
     tick(8);
     PutString();
     tick(8);
-    sub_00101EC0(g::a_00131d80, 0, sx64(0), fr);
+    sub_00101EC0(g::a_00131d80, 0, fr);
     float x1{};
     const int32_t n10 = slot::LoaderSysJumpRecoverPointNoStateSetting(g::a_00136880, 0, 0, 0, 0, 0, 0, 0, fr + 80, x1, nd, 0x0u);
     r_f0 = x1;
@@ -2602,8 +2614,11 @@ int32_t _putString(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w
 }
 
 // sub_001059D8 (0x1059d8)
-void sub_001059D8(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint32_t sp)
+void sub_001059D8(int32_t n1, int32_t n2, uint32_t sp)
 {
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(8));
+    uint64_t w2 = static_cast<uint64_t>(vu.hget(9));
     const uint32_t fr = sp - 128;
     int32_t n3 = 0;
     uint64_t w3 = 0x20ull;
@@ -2653,6 +2668,8 @@ void sub_001059D8(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint32_t sp)
                 g::f32_0013a154 = asfloat((uint32_t)toint((float)(uint8_t)(n16 >> 16) * x1));
                 g::f32_0013a150 = asfloat((uint32_t)toint((float)(int32_t)((uint32_t)n16 >> 24) * x1));
                 g::f32_0013a158 = asfloat((uint32_t)toint((float)n17 * x1));
+                vu.hset(8, w1);
+                vu.hset(9, w2);
                 uint32_t nd{};
                 float xd{};
                 slot::PutFont(n15, n13, n6 - 200, n17, (uint32_t)w3, (uint32_t)w4, n1, n2, fr, xd, nd, 0x105b4cu);
@@ -2676,9 +2693,10 @@ void sub_001059D8(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint32_t sp)
         n6 += 10;
         n7 += 1;
     }
-    if (n5 - g::i32_0013a168 - 60 >= 0)
-        return;
-    g::i32_0013a168 = n5 - 60;
+    if (n5 - g::i32_0013a168 - 60 < 0)
+        g::i32_0013a168 = n5 - 60;
+    vu.hset(8, w1);
+    vu.hset(9, w2);
 }
 
 // Sync (0x105bc8)
@@ -2731,7 +2749,7 @@ void ExecBaseProc(uint32_t sp)
     float xd{};
     slot::sceGsSyncPath(0, fr, xd, nd, 0x106364u);
     slot::sceGsPutDrawEnv(538124704, fr, xd, nd, 0x10636cu);
-    sub_001059D8(slot::reg(10), slot::reg(11), slot::reg(40), slot::reg(41), sp);
+    sub_001059D8(slot::reg(10), slot::reg(11), sp);
 }
 
 // ScrollDisplay (0x106390)
@@ -3312,7 +3330,7 @@ void lift_d1::_execProgWithThread(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void _execProgWithThread_0x101cc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_execProgWithThread(m, c, r); }
 void lift_d1::execProgWithThread(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101d90u); e.si(2, nb::execProgWithThread(e.i(4), e.i(5), e.i(29))); }
 void execProgWithThread_0x101d90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::execProgWithThread(m, c, r); }
-void a11ad::sub_00101EC0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101ec0u); nb::sub_00101EC0(e.i(9), e.i(10), e.l(35), e.i(29)); }
+void a11ad::sub_00101EC0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101ec0u); nb::sub_00101EC0(e.i(9), e.i(10), e.i(29)); }
 void sub_00101EC0_0x101ec0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::sub_00101EC0(m, c, r); }
 void lift_d1::InitException(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1020c0u); nb::InitException(e.i(7), e.i(29)); }
 void InitException_0x1020c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitException(m, c, r); }
@@ -3432,7 +3450,7 @@ void lift_d1::PutString(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0
 void PutString_0x105948(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::PutString(m, c, r); }
 void lift_d1::PutStringS(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x105990u); nb::PutStringS(); }
 void PutStringS_0x105990(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::PutStringS(m, c, r); }
-void sub_001059D8_0x1059d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1059d8u); nb::sub_001059D8(e.i(10), e.i(11), e.l(40), e.l(41), e.i(29)); }
+void sub_001059D8_0x1059d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1059d8u); nb::sub_001059D8(e.i(10), e.i(11), e.i(29)); }
 void Sync_0x105bc8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x105bc8u); nb::Sync(e.i(29)); }
 void ExecBaseProc_0x106310(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106310u); nb::ExecBaseProc(e.i(29)); }
 void lift_d1::SetLocate(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106380u); nb::SetLocate(e.i(4), e.i(5)); }

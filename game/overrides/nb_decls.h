@@ -10,11 +10,25 @@ namespace a10ad
 namespace a11ad
 {
     lift_d1::LiftFn CheckEllipticalSphereVolume;
+    lift_d1::LiftFn GetMotionBasePos;
     lift_d1::LiftFn SCRConditionAttainRange;
+    lift_d1::LiftFn SCRFuncInputRotateMotionKeyToNextPoint;
+    lift_d1::LiftFn SCRFuncYamoriBSendFallKey;
     lift_d1::LiftFn SCRGetBossCollisionAttribute;
+    lift_d1::LiftFn SCRGetTargetObjXZDirOnMyCtrlGeo;
+    lift_d1::LiftFn SCRGetTargetPosXZDirOnMyCtrlGeo;
+    lift_d1::LiftFn charrootdyn_getCharaFront_PlaneTopDifferenceXZAngle;
+    lift_d1::LiftFn chkAttainExecColumn;
     lift_d1::LiftFn chkAttainExecOffsetPos;
     lift_d1::LiftFn gamecore_sub_0137B400;
+    lift_d1::LiftFn gamecore_sub_013BB4A0;
+    lift_d1::LiftFn gamecore_sub_013BB998;
+    lift_d1::LiftFn gamecore_sub_013BBC90;
     lift_d1::LiftFn iosGsResizeRootDC;
+    lift_d1::LiftFn manager_sub_010B8958;
+    lift_d1::LiftFn manager_sub_010C38E8;
+    lift_d1::LiftFn manager_sub_01162FD8;
+    lift_d1::LiftFn nico_calcWormGenealogicalNodeDownTail;
     lift_d1::LiftFn sub_00101EC0;
 }
 namespace a6ad
@@ -27,6 +41,7 @@ namespace a6ad
     lift_d1::LiftFn AIDebug_GetAnimalMode;
     lift_d1::LiftFn AIDebug_GetFirstObjOfMyGroup;
     lift_d1::LiftFn AIDebug_SetID;
+    lift_d1::LiftFn AI_CheckNoAngleVec;
     lift_d1::LiftFn AI_GetBaseWorkSize;
     lift_d1::LiftFn AI_GetDeathTentWorkSize;
     lift_d1::LiftFn AI_GetLengthSquarePerpendicular;
@@ -39,6 +54,7 @@ namespace a6ad
     lift_d1::LiftFn AddObjectManagerGameObjectSize;
     lift_d1::LiftFn AddObjectManagerSeamlessWorkSize;
     lift_d1::LiftFn AnimeTableInfoDebugMode;
+    lift_d1::LiftFn CalcDistancePointAnd2Point;
     lift_d1::LiftFn CalcFootPos;
     lift_d1::LiftFn CancelCharacterClassMotionChange;
     lift_d1::LiftFn ChangeCharacterObjCollisionResourceAttribute;
@@ -87,7 +103,11 @@ namespace a6ad
     lift_d1::LiftFn GAMEUTIL_is_inside;
     lift_d1::LiftFn GAMEUTIL_is_max_input;
     lift_d1::LiftFn GAMEUTIL_is_overtake_aim_position;
+    lift_d1::LiftFn GAMEUTIL_is_pitch_dir_sandwich;
+    lift_d1::LiftFn GAMEUTIL_is_reach_aim_pitch_dir;
+    lift_d1::LiftFn GAMEUTIL_is_reach_aim_yaw_dir;
     lift_d1::LiftFn GAMEUTIL_is_sign_change;
+    lift_d1::LiftFn GAMEUTIL_is_yaw_dir_sandwich;
     lift_d1::LiftFn GAMEUTIL_reset_record_info;
     lift_d1::LiftFn GAMEUTIL_reset_status_continue_time_status_manager;
     lift_d1::LiftFn GAMEUTIL_set_inside_check_method;
@@ -103,6 +123,7 @@ namespace a6ad
     lift_d1::LiftFn GetCenterPositionOfJudgeVolumeInfo;
     lift_d1::LiftFn GetCharacterClassControlDirection;
     lift_d1::LiftFn GetCharacterClassInitParamNbNodes;
+    lift_d1::LiftFn GetCharacterClassMotionInterpNodePosition;
     lift_d1::LiftFn GetCharacterObjMotionShiftCallBackMaxEntry;
     lift_d1::LiftFn GetColLightDebugSts;
     lift_d1::LiftFn GetColMultiDepVtxInfoVertexNormal;
@@ -135,6 +156,7 @@ namespace a6ad
     lift_d1::LiftFn GetNowFogColorG;
     lift_d1::LiftFn GetNowFogColorR;
     lift_d1::LiftFn GetPadControlFlag;
+    lift_d1::LiftFn GetPlaneFrom3Position;
     lift_d1::LiftFn GetPlaneGlobalYFittingPoint;
     lift_d1::LiftFn GetPleneFittingPointWithNormal;
     lift_d1::LiftFn GetReplayNextPhase;
@@ -159,6 +181,7 @@ namespace a6ad
     lift_d1::LiftFn MakeCollisionPointGlobalInfo;
     lift_d1::LiftFn MakeGeometryPointerGlobalInfo;
     lift_d1::LiftFn MotSpdCtrl_SetSpeed;
+    lift_d1::LiftFn MultiMatrixByQuaternion;
     lift_d1::LiftFn PauseAI;
     lift_d1::LiftFn PushQuaternionWithNoCopy;
     lift_d1::LiftFn ReleaseAI;
@@ -362,6 +385,7 @@ namespace a6ad
     lift_d1::LiftFn gamecore_sub_013FF398;
     lift_d1::LiftFn gamecore_sub_013FF3A0;
     lift_d1::LiftFn gamecore_sub_0142C8B0;
+    lift_d1::LiftFn gamecore_sub_014362E8;
     lift_d1::LiftFn gamecore_sub_0143D690;
     lift_d1::LiftFn gamecore_sub_014454B0;
     lift_d1::LiftFn gamecore_sub_01464E90;
@@ -585,6 +609,7 @@ namespace a6ad
     lift_d1::LiftFn glGetZWrite;
     lift_d1::LiftFn glLightVector;
     lift_d1::LiftFn glLoadIdentity;
+    lift_d1::LiftFn glNormal3f;
     lift_d1::LiftFn glNormal3fv;
     lift_d1::LiftFn glNormal4f;
     lift_d1::LiftFn glNormal4fv;
@@ -631,6 +656,7 @@ namespace a6ad
     lift_d1::LiftFn manager_sub_010BA1F0;
     lift_d1::LiftFn manager_sub_010BA688;
     lift_d1::LiftFn manager_sub_010E0010;
+    lift_d1::LiftFn manager_sub_010FAC78;
     lift_d1::LiftFn manager_sub_011030A8;
     lift_d1::LiftFn manager_sub_01129400;
     lift_d1::LiftFn manager_sub_01131D70;
@@ -986,6 +1012,7 @@ namespace a7ad
     lift_d1::LiftFn gamecore_sub_01405300;
     lift_d1::LiftFn gamecore_sub_01434440;
     lift_d1::LiftFn gamecore_sub_01435EA0;
+    lift_d1::LiftFn gamecore_sub_01435F00;
     lift_d1::LiftFn gamecore_sub_014454E8;
     lift_d1::LiftFn gamecore_sub_014531A8;
     lift_d1::LiftFn getAimIKWork;
@@ -1017,6 +1044,7 @@ namespace a7ad
     lift_d1::LiftFn player_IsSwiming;
     lift_d1::LiftFn player_SetGripDamage;
     lift_d1::LiftFn player_getWeaponType;
+    lift_d1::LiftFn ps2__SCRRequestDamageReaction;
     lift_d1::LiftFn sendArrowInfo;
     lift_d1::LiftFn sendArrowPos;
     lift_d1::LiftFn setAttainmentObjAndDir;
@@ -1036,7 +1064,10 @@ namespace a8ad
 {
     lift_d1::LiftFn DebugDumpClothResources;
     lift_d1::LiftFn _putString;
+    lift_d1::LiftFn charrootdyn_memoryposition;
+    lift_d1::LiftFn gamecore_sub_01382388;
     lift_d1::LiftFn gamecore_sub_01441AD0;
+    lift_d1::LiftFn gluGetCameraSpaceXYZ;
     lift_d1::LiftFn iosDlSetLayer;
     lift_d1::LiftFn kernel_sub_001AF8E0;
     lift_d1::LiftFn manager_sub_010B2318;
@@ -1045,24 +1076,54 @@ namespace a8ad
 }
 namespace a9ad
 {
+    lift_d1::LiftFn AI_GetQuaternionNodeDirTarget;
+    lift_d1::LiftFn AI_GetQuaternionNodeDirTargetExt;
+    lift_d1::LiftFn DEBUG_update_direction;
     lift_d1::LiftFn GAMEUTIL_act_pitch_rot;
     lift_d1::LiftFn GAMEUTIL_act_pitch_rot_limit_clip;
     lift_d1::LiftFn GAMEUTIL_act_yaw_rot;
+    lift_d1::LiftFn GAMEUTIL_act_yaw_rot_region_check;
     lift_d1::LiftFn GAMEUTIL_get_difference_radi_pitch_dir;
     lift_d1::LiftFn GAMEUTIL_get_difference_radi_yaw_dir;
+    lift_d1::LiftFn GAMEUTIL_get_move_radi_pitch_dir;
+    lift_d1::LiftFn GAMEUTIL_get_move_radi_yaw_dir;
     lift_d1::LiftFn GAMEUTIL_get_pitch_dir;
     lift_d1::LiftFn GAMEUTIL_get_pitch_radi;
+    lift_d1::LiftFn GAMEUTIL_get_rot_dir_for_near_to_aim_pitch_dir;
+    lift_d1::LiftFn GAMEUTIL_get_rot_dir_for_near_to_aim_yaw_dir;
+    lift_d1::LiftFn GAMEUTIL_get_yaw_pitch_merge_dir;
+    lift_d1::LiftFn GAMEUTIL_is_pitch_dir_inside_of_region;
+    lift_d1::LiftFn GAMEUTIL_is_yaw_dir_inside_of_region;
+    lift_d1::LiftFn GAMEUTIL_near_to_aim_pitch_dir;
+    lift_d1::LiftFn GetClothQuaternion;
     lift_d1::LiftFn GetCollisionDBOriginQuatPos;
+    lift_d1::LiftFn GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion;
+    lift_d1::LiftFn GetQuaternionByEulerXYZExact;
+    lift_d1::LiftFn GetQuaternionByEulerZXYExact;
+    lift_d1::LiftFn GetScaleQuaternion;
     lift_d1::LiftFn GetYRotLimitQuaternionFromDir;
     lift_d1::LiftFn RotCurrentQuaternionX;
     lift_d1::LiftFn RotCurrentQuaternionY;
     lift_d1::LiftFn RotCurrentQuaternionZ;
+    lift_d1::LiftFn RotQuaternionYExact;
+    lift_d1::LiftFn SCRFuncPoseidonModifyGP2AttainPos;
+    lift_d1::LiftFn SCRFuncSetWorkIKAttainVector;
+    lift_d1::LiftFn SCRGetAngle;
     lift_d1::LiftFn SCRGetXZAngle;
     lift_d1::LiftFn SCRGetYZAngle;
+    lift_d1::LiftFn adjustQuaternionZXYForLimit;
     lift_d1::LiftFn create_original_clip_matrix;
+    lift_d1::LiftFn gamecore_sub_013CDED0;
+    lift_d1::LiftFn gamecore_sub_013D6468;
     lift_d1::LiftFn gamecore_sub_013D6A80;
     lift_d1::LiftFn getBankAndPitchFromDir;
     lift_d1::LiftFn getBankAngle;
+    lift_d1::LiftFn gextailUpdateQuat;
+    lift_d1::LiftFn glRotatef;
+    lift_d1::LiftFn glRotatex;
+    lift_d1::LiftFn glRotatey;
+    lift_d1::LiftFn glRotatez;
+    lift_d1::LiftFn iosGetRotXVector;
     lift_d1::LiftFn iosGetSinCos;
     lift_d1::LiftFn iosGetTan;
 }

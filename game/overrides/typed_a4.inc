@@ -29,12 +29,6 @@ inline void iosSetTransCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     z2::iosSetTransCurrentMatrix(a0, io_vf4, io_vf8);
 }
 
-// iosScaleCurrentMatrix (0x1b8c00): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf4 vf14 vf15 vf16 vf17 vacc h6 h7 h8, out vf1 vf2 vf3 vf4 vf5 vf6 vf7 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::iosScaleCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosScaleCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t io_h6, uint64_t io_h7, uint64_t io_h8)
-{
-    z2::iosScaleCurrentMatrix(f12, f13, f14, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf7, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h6, io_h7, io_h8);
-}
-
 // iosGetCurrentMatrix (0x1b8c90): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf1 vf2 vf3 vf4, out -) // z3: the body is z2::iosGetCurrentMatrix (tools/z3b_rewrite.py)
 inline void iosGetCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf1, const a4::vec4 &io_vf2, const a4::vec4 &io_vf3, const a4::vec4 &io_vf4)
 {
@@ -47,12 +41,6 @@ inline void iosGetCurrentMatrixTrans(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     z2::iosGetCurrentMatrixTrans(a0, io_vf4);
 }
 
-// iosSetCurrentMatrix (0x1b8cb8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out vf1 vf2 vf3 vf4) // z3: the body is z2::iosSetCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosSetCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4)
-{
-    z2::iosSetCurrentMatrix(a0, io_vf1, io_vf2, io_vf3, io_vf4);
-}
-
 // iosMulCurrentMatrixR (0x1b8cd0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf1 vf2 vf3 vf4 vacc, out vf1 vf2 vf3 vf4 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::iosMulCurrentMatrixR (tools/z3b_rewrite.py)
 inline void iosMulCurrentMatrixR(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
 {
@@ -63,42 +51,6 @@ inline void iosMulCurrentMatrixR(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uin
 inline void iosMulCurrentMatrixL(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
 {
     z2::iosMulCurrentMatrixL(a0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
-}
-
-// iosApplyCurrentMatrix (0x1b8d90): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf1 vf2 vf3 vf4 vf10 vacc, out vf8 vf10 vacc) // z3: the body is z2::iosApplyCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosApplyCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf1, const a4::vec4 &io_vf2, const a4::vec4 &io_vf3, const a4::vec4 &io_vf4, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vacc)
-{
-    z2::iosApplyCurrentMatrix(a0, a1, io_vf1, io_vf2, io_vf3, io_vf4, io_vf8, io_vf10, io_vacc);
-}
-
-// iosApplyRotCurrentMatrix (0x1b8db0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf10 vacc, out vf8 vf10 vacc) // z3: the body is z2::iosApplyRotCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosApplyRotCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, const a4::vec4 &io_vf1, const a4::vec4 &io_vf2, const a4::vec4 &io_vf3, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vacc)
-{
-    z2::iosApplyRotCurrentMatrix(a0, a1, io_vf0, io_vf1, io_vf2, io_vf3, io_vf8, io_vf10, io_vacc);
-}
-
-// iosRotTransPersCurrentMatrix (0x1b8dd0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf4 vf10 vacc vstat, out vf8 vf10 vacc vq vstat) // z3: the body is z2::iosRotTransPersCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosRotTransPersCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, const a4::vec4 &io_vf1, const a4::vec4 &io_vf2, const a4::vec4 &io_vf3, const a4::vec4 &io_vf4, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
-{
-    z2::iosRotTransPersCurrentMatrix(a0, a1, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf8, io_vf10, io_vacc, io_vq, io_vstat);
-}
-
-// iosTransposeCurrentMatrix (0x1b8e00): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf4 vf5 vf14 vf15 vf16 vf17, out vf1 vf2 vf3 vf4 vf5 vf14 vf15 vf16 vf17) // z3: the body is z2::iosTransposeCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosTransposeCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17)
-{
-    z2::iosTransposeCurrentMatrix(io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf14, io_vf15, io_vf16, io_vf17);
-}
-
-// iosTransposeRotationCurrentMatrix (0x1b8e50): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf5 vf14 vf15 vf16, out vf1 vf2 vf3 vf5 vf14 vf15 vf16) // z3: the body is z2::iosTransposeRotationCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosTransposeRotationCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf5, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16)
-{
-    z2::iosTransposeRotationCurrentMatrix(io_vf0, io_vf1, io_vf2, io_vf3, io_vf5, io_vf14, io_vf15, io_vf16);
-}
-
-// iosInverseCurrentMatrix (0x1b8e80): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf4 vf5 vf6 vf14 vf15 vf16 vf17 vacc, out vf1 vf2 vf3 vf4 vf5 vf6 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::iosInverseCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosInverseCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
-{
-    z2::iosInverseCurrentMatrix(io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
 }
 
 // iosApplyRotMatrix (0x1b9170): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf10 vacc, out vf8 vf10 vf14 vf15 vf16 vacc) // z3: the body is z2::iosApplyRotMatrix (tools/z3b_rewrite.py)
@@ -137,12 +89,6 @@ inline uint64_t iosMakeLightColorMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::iosMakeLightColorMatrix(a0, a1, a2, a3, t0, io_h6, io_h7, io_h8, io_h9);
 }
 
-// iosRotTransCurrentMatrix (0x1b9d18): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf4 vf10 vf11 vf12 vf14 vf15 vf16 vacc vstat, out vf8 vf10 vf11 vf12 vf14 vf15 vf16 vacc vq vstat h7) // z3: the body is z2::iosRotTransCurrentMatrix (tools/z3b_rewrite.py)
-inline float iosRotTransCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, const a4::vec4 &io_vf1, const a4::vec4 &io_vf2, const a4::vec4 &io_vf3, const a4::vec4 &io_vf4, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h7)
-{
-    return z2::iosRotTransCurrentMatrix(a0, a1, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf8, io_vf10, io_vf11, io_vf12, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat, io_h7);
-}
-
 // MultiCurrentQuaternion (0x1bb8a8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf13 vf14 vf15 vf16 vacc, out vf11 vf12 vf13 vf14 vf15 vf16 vacc) // z3: the body is z2::MultiCurrentQuaternion (tools/z3b_rewrite.py)
 inline uint32_t MultiCurrentQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc)
 {
@@ -159,13 +105,6 @@ inline uint32_t SetCurrentQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
 inline void DivQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc)
 {
     z2::DivQuaternion(a0, a1, a2, io_vf0, io_vf5, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
-}
-
-// SetQuaternionByCosineAxisRotateVWithNoRegularize (0x1bc850): typed by tools/typed_lift2.py (round A4; leaf; VU0 in h2, out vf5 vf6) // z3: the body is z2::SetQuaternionByCosineAxisRotateVWithNoRegularize (tools/z3b_rewrite.py)
-inline a1::RetVF SetQuaternionByCosineAxisRotateVWithNoRegularize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t io_h2)
-{
-    const z2::RetVF r = z2::SetQuaternionByCosineAxisRotateVWithNoRegularize(z2::S1712{a0}, a1, f12, io_vf5, io_vf6, io_h2);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // GetYRotQuaternionFromDir (0x1bc8f8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in h3, out vf5 vf6) // z3: the body is z2::GetYRotQuaternionFromDir (tools/z3b_rewrite.py)
@@ -193,13 +132,6 @@ inline void iosGetReflectVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint
     z2::iosGetReflectVector(a0, a1, a2, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7);
 }
 
-// iosGetExceptAxisVector (0x1beb30): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 16 bytes, 2 slot accesses) // z3: the body is z2::iosGetExceptAxisVector (tools/z3b_rewrite.py)
-inline a1::RetVF iosGetExceptAxisVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::iosGetExceptAxisVector(a0, a1, a2, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // iosCalcFColorToBrightness (0x1beb88): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in -, out vf5 vf6, frame 16 bytes, 4 slot accesses) // z3: the body is z2::iosCalcFColorToBrightness (tools/z3b_rewrite.py)
 inline a1::RetVF iosCalcFColorToBrightness(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
 {
@@ -207,55 +139,10 @@ inline a1::RetVF iosCalcFColorToBrightness(uint8_t *, [[maybe_unused]] PS2Runtim
     return a1::RetVF{r.v0, r.f0};
 }
 
-// iosITOF15VectorXYZ (0x1bebc0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf6, out vf5 vf6) // z3: the body is z2::iosITOF15VectorXYZ (tools/z3b_rewrite.py)
-inline void iosITOF15VectorXYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
-{
-    z2::iosITOF15VectorXYZ(a0, a1, io_vf5, io_vf6);
-}
-
-// iosScaleColorTo255 (0x1bebd8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf6, out vf4 vf5) // z3: the body is z2::iosScaleColorTo255 (tools/z3b_rewrite.py)
-inline uint32_t iosScaleColorTo255(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf4, a4::vec4 &io_vf5, const a4::vec4 &io_vf6)
-{
-    return z2::iosScaleColorTo255(a0, a1, io_vf4, io_vf5, io_vf6);
-}
-
-// iosScaleColorToONE (0x1bebf8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf6, out vf4 vf5) // z3: the body is z2::iosScaleColorToONE (tools/z3b_rewrite.py)
-inline uint32_t iosScaleColorToONE(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf4, a4::vec4 &io_vf5, const a4::vec4 &io_vf6)
-{
-    return z2::iosScaleColorToONE(a0, a1, io_vf4, io_vf5, io_vf6);
-}
-
-// GAMEUTIL_check_and_get_normalize_vector (0x107ff08): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vacc vstat h2, out vf5 vf6 vf7 vacc vq vstat) // z3: the body is z2::GAMEUTIL_check_and_get_normalize_vector (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_check_and_get_normalize_vector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t io_h2)
-{
-    const z2::RetVF r = z2::GAMEUTIL_check_and_get_normalize_vector(a0, a1, a2, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_divide_yaw_pitch_dir (0x1081a78): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2 h3, frame 16 bytes, 6 slot accesses) // z3: the body is z2::GAMEUTIL_divide_yaw_pitch_dir (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_divide_yaw_pitch_dir(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3)
-{
-    const z2::RetVF r = z2::GAMEUTIL_divide_yaw_pitch_dir(a0, a1, z2::S2826{a2}, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, io_h3);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // getZ (0x1087498): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf28 vacc, out vf1 vf24 vf25 vf26 vf27 vf28 vacc) // z3: the body is z2::getZ (tools/z3b_rewrite.py)
 inline void getZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf24, a4::vec4 &io_vf25, a4::vec4 &io_vf26, a4::vec4 &io_vf27, a4::vec4 &io_vf28, a4::vec4 &io_vacc)
 {
     z2::getZ(a0, a1, a2, io_vf0, io_vf1, io_vf24, io_vf25, io_vf26, io_vf27, io_vf28, io_vacc);
-}
-
-// manager_sub_0108D358 (0x108d358): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=f0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1 xo[6]=t2 xo[7]=t3; VU0 in vf0 vf23 vacc h7, out vf23 vf24 vf25 vf26 vf27 vf28 vf29 vf30 vacc h3) // z3: the body is z2::manager_sub_0108D358 (tools/z3b_rewrite.py)
-inline uint64_t manager_sub_0108D358(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf23, a4::vec4 &io_vf24, a4::vec4 &io_vf25, a4::vec4 &io_vf26, a4::vec4 &io_vf27, a4::vec4 &io_vf28, a4::vec4 &io_vf29, a4::vec4 &io_vf30, a4::vec4 &io_vacc, uint64_t &io_h3, uint64_t io_h7, uint64_t *xo = nullptr)
-{
-    return z2::manager_sub_0108D358(a0, io_vf0, io_vf23, io_vf24, io_vf25, io_vf26, io_vf27, io_vf28, io_vf29, io_vf30, io_vacc, io_h3, io_h7, xo);
-}
-
-// iosgluGetViewCoordPosition (0x108f678): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a2; VU0 in vf0 vf19 vf20 vacc vstat, out vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf18 vf19 vf20 vacc vq vstat) // z3: the body is z2::iosgluGetViewCoordPosition (tools/z3b_rewrite.py)
-inline a1::RetVF iosgluGetViewCoordPosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf18, a4::vec4 &io_vf19, a4::vec4 &io_vf20, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::iosgluGetViewCoordPosition(z2::S3091{a0}, a1, io_vf0, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf18, io_vf19, io_vf20, io_vacc, io_vq, io_vstat, xo);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // manager_sub_010AD048 (0x10ad048): typed by tools/typed_lift2.py (round A4; frame leaf, extra outputs xo[0]=a3; VU0 in -, out h2, frame 32 bytes, 9 slot accesses)
@@ -361,12 +248,6 @@ L_10ad1a4:;
     __builtin_unreachable();
 }
 
-// GetCharacterClassControlFrontDirection (0x10c0e48): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a1; VU0 in vf0 vf5 vf6 vf7 vf8, out vf4 vf5 vf6 vf7 vf8) // z3: the body is z2::GetCharacterClassControlFrontDirection (tools/z3b_rewrite.py)
-inline void GetCharacterClassControlFrontDirection(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, uint64_t *xo = nullptr)
-{
-    z2::GetCharacterClassControlFrontDirection(a0, a1, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, xo);
-}
-
 // GetCharacterClassOptionNodeLocalQuaternionPos (0x10c10e0): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a1 xo[1]=a3 xo[2]=t0 xo[3]=t1; VU0 in -, out h3 h8) // z3: the body is z2::GetCharacterClassOptionNodeLocalQuaternionPos (tools/z3b_rewrite.py)
 inline uint32_t GetCharacterClassOptionNodeLocalQuaternionPos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t &io_h3, uint64_t &io_h8, uint64_t *xo = nullptr)
 {
@@ -392,42 +273,16 @@ inline uint64_t RequestCharacterClassRootOffset(uint8_t *, [[maybe_unused]] PS2R
     return z2::RequestCharacterClassRootOffset(a0, a1, io_h2);
 }
 
-// charrootdyn_getInterpVector (0x10dc1d8): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=v0 xo[1]=t0; VU0 in vf0 vf8 vf9 vacc h8, out vf5 vf6 vf7 vf8 vf9 vacc h2) // z3: the body is z2::charrootdyn_getInterpVector (tools/z3b_rewrite.py)
-inline float charrootdyn_getInterpVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t io_h8, uint64_t *xo = nullptr)
-{
-    return z2::charrootdyn_getInterpVector(z2::S4118{a0}, a1, a2, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vacc, io_h2, io_h8, xo);
-}
-
 // charrootdyn_getInterpPoint (0x10dc220): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=t0; VU0 in vf0 vf8 vf9 vacc h8, out vf5 vf6 vf7 vf8 vf9 vacc h2) // z3: the body is z2::charrootdyn_getInterpPoint (tools/z3b_rewrite.py)
 inline float charrootdyn_getInterpPoint(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t io_h8, uint64_t *xo = nullptr)
 {
     return z2::charrootdyn_getInterpPoint(z2::S4121{a0}, a1, a2, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vacc, io_h2, io_h8, xo);
 }
 
-// charrootdyn_getvelocity (0x10dcdc0): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf7 h2, out vf5 vf6 vf7, frame 16 bytes, 2 slot accesses) // z3: the body is z2::charrootdyn_getvelocity (tools/z3b_rewrite.py)
-inline uint32_t charrootdyn_getvelocity(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t io_h2)
-{
-    return z2::charrootdyn_getvelocity(z2::S4141{a0}, a1, a2, f12, io_vf5, io_vf6, io_vf7, io_h2);
-}
-
 // UpdateGlobalLightInRange (0x10f8d30): typed by tools/typed_lift2.py (round A4; leaf; VU0 in h2, out vf5 vf6) // z3: the body is z2::UpdateGlobalLightInRange (tools/z3b_rewrite.py)
 inline a1::RetVF UpdateGlobalLightInRange(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t io_h2)
 {
     const z2::RetVF r = z2::UpdateGlobalLightInRange(a0, a1, io_vf5, io_vf6, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// FilterCopyCollisionDynamics (0x1123fd0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h3) // z3: the body is z2::FilterCopyCollisionDynamics (tools/z3b_rewrite.py)
-inline a1::RetVF FilterCopyCollisionDynamics(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h3)
-{
-    const z2::RetVF r = z2::FilterCopyCollisionDynamics(a0, a1, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h3);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// manager_sub_01129258 (0x1129258): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=t0; VU0 in vf0 vf8 vf9 vacc h8, out vf5 vf6 vf7 vf8 vf9 vacc h2) // z3: the body is z2::manager_sub_01129258 (tools/z3b_rewrite.py)
-inline a1::RetVF manager_sub_01129258(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t io_h8, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::manager_sub_01129258(a0, a1, a2, a3, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vacc, io_h2, io_h8, xo);
     return a1::RetVF{r.v0, r.f0};
 }
 
@@ -449,13 +304,6 @@ inline void CompletePlaneD(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t 
     z2::CompletePlaneD(a0, a1, io_vf0, io_vf4, io_vf5, io_vf6);
 }
 
-// GetSTPositionOfVectorPlane (0x1134250): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf8 vf9 vf10 vf11 vacc, out vf5 vf6 vf7 vf8 vf9 vf10 vf11 vacc h2) // z3: the body is z2::GetSTPositionOfVectorPlane (tools/z3b_rewrite.py)
-inline a1::RetVF GetSTPositionOfVectorPlane(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vacc, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::GetSTPositionOfVectorPlane(z2::S5456{a0}, a1, a2, a3, t0, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf10, io_vf11, io_vacc, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // GetPlaneFittingPointForUnnormalizedPlane (0x1134440): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 16 bytes, 2 slot accesses) // z3: the body is z2::GetPlaneFittingPointForUnnormalizedPlane (tools/z3b_rewrite.py)
 inline a1::RetVF GetPlaneFittingPointForUnnormalizedPlane(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
@@ -470,31 +318,10 @@ inline a1::RetVF GetPlaneFittingVector(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return a1::RetVF{r.v0, r.f0};
 }
 
-// GetNormalPlane (0x1134730): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vacc vstat h2, out vf5 vf6 vf7 vacc vq vstat) // z3: the body is z2::GetNormalPlane (tools/z3b_rewrite.py)
-inline a1::RetVF GetNormalPlane(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t io_h2)
-{
-    const z2::RetVF r = z2::GetNormalPlane(a0, a1, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // GetCrossPositionPlaneLine (0x11348e0): typed by tools/typed_lift2.py (round A4; frame leaf, extra outputs xo[0]=t0; VU0 in vf0 vf7 vf8 vacc h8, out vf5 vf6 vf7 vf8 vacc h2, frame 16 bytes, 2 slot accesses) // z3: the body is z2::GetCrossPositionPlaneLine (tools/z3b_rewrite.py)
 inline a1::RetVF GetCrossPositionPlaneLine(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t io_h8, uint64_t *xo = nullptr)
 {
     const z2::RetVF r = z2::GetCrossPositionPlaneLine(a0, a1, a2, a3, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vacc, io_h2, io_h8, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GetPlaneDistance (0x1135b50): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf7, out vf5 vf6 vf7 h2) // z3: the body is z2::GetPlaneDistance (tools/z3b_rewrite.py)
-inline a1::RetVF GetPlaneDistance(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::GetPlaneDistance(a0, a1, io_vf5, io_vf6, io_vf7, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// ExchangeLWVector (0x1135bc8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in h2, out vf5 vf6) // z3: the body is z2::ExchangeLWVector (tools/z3b_rewrite.py)
-inline a1::RetVF ExchangeLWVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t io_h2)
-{
-    const z2::RetVF r = z2::ExchangeLWVector(z2::S5519{a0}, a1, io_vf5, io_vf6, io_h2);
     return a1::RetVF{r.v0, r.f0};
 }
 
@@ -529,31 +356,10 @@ inline uint64_t SetCamFinalizerGeometry(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::SetCamFinalizerGeometry(a0, a1, io_h2, io_h6);
 }
 
-// AI_CheckInAnimalLayout (0x13d39b8): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf0 vacc vstat, out vf5 vf6 vf7 vacc vq vstat, frame 16 bytes, 4 slot accesses) // z3: the body is z2::AI_CheckInAnimalLayout (tools/z3b_rewrite.py)
-inline a1::RetVF AI_CheckInAnimalLayout(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
-{
-    const z2::RetVF r = z2::AI_CheckInAnimalLayout(z2::S8060{a0}, a1, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// AI_GetMotionBasicVelocity (0x13d3fa0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in h2, out vf5 vf6) // z3: the body is z2::AI_GetMotionBasicVelocity (tools/z3b_rewrite.py)
-inline a1::RetVF AI_GetMotionBasicVelocity(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t io_h2)
-{
-    const z2::RetVF r = z2::AI_GetMotionBasicVelocity(a0, a1, f12, io_vf5, io_vf6, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // AI_GetAccelA3XYZ (0x13d41a0): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf7 h2, out vf5 vf6 vf7, frame 16 bytes, 6 slot accesses) // z3: the body is z2::AI_GetAccelA3XYZ (tools/z3b_rewrite.py)
 inline a1::RetVF AI_GetAccelA3XYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t io_h2)
 {
     const z2::RetVF r = z2::AI_GetAccelA3XYZ(a0, a1, a2, a3, t0, t1, f12, io_vf5, io_vf6, io_vf7, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// AI_GetAccelB3XYZ (0x13d4308): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf7 h2, out vf5 vf6 vf7, frame 16 bytes, 6 slot accesses) // z3: the body is z2::AI_GetAccelB3XYZ (tools/z3b_rewrite.py)
-inline a1::RetVF AI_GetAccelB3XYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t io_h2)
-{
-    const z2::RetVF r = z2::AI_GetAccelB3XYZ(a0, a1, a2, a3, t0, t1, f12, io_vf5, io_vf6, io_vf7, io_h2);
     return a1::RetVF{r.v0, r.f0};
 }
 
@@ -564,37 +370,11 @@ inline a1::RetVF AI_GetAccelC3XYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
     return a1::RetVF{r.v0, r.f0};
 }
 
-// AI_GetVelocity3XYZ (0x13d4638): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf7 h2, out vf5 vf6 vf7, frame 16 bytes, 4 slot accesses) // z3: the body is z2::AI_GetVelocity3XYZ (tools/z3b_rewrite.py)
-inline a1::RetVF AI_GetVelocity3XYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t io_h2)
-{
-    const z2::RetVF r = z2::AI_GetVelocity3XYZ(a0, a1, a2, a3, t0, f12, io_vf5, io_vf6, io_vf7, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // AI_GetSideSignalFromDirLev (0x13d4ef8): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc, frame 16 bytes, 2 slot accesses) // z3: the body is z2::AI_GetSideSignalFromDirLev (tools/z3b_rewrite.py)
 inline a1::RetVF AI_GetSideSignalFromDirLev(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc)
 {
     const z2::RetVF r = z2::AI_GetSideSignalFromDirLev(a0, a1, io_vf5, io_vf6, io_vf7, io_vacc);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// gamecore_sub_013D8DC8 (0x13d8dc8): typed by tools/typed_lift2.py (round A4; loop leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat) // z3: the body is z2::gamecore_sub_013D8DC8 (tools/z3b_rewrite.py)
-inline a1::RetVF gamecore_sub_013D8DC8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
-{
-    const z2::RetVF r = z2::gamecore_sub_013D8DC8(a0, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// gamecore_sub_013D8FA0 (0x13d8fa0): typed by tools/typed_lift2.py (round A4; loop leaf, extra outputs xo[0]=f0; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat) // z3: the body is z2::gamecore_sub_013D8FA0 (tools/z3b_rewrite.py)
-inline uint32_t gamecore_sub_013D8FA0(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t *xo = nullptr)
-{
-    return z2::gamecore_sub_013D8FA0(a0, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, xo);
-}
-
-// gamecore_sub_013D9518 (0x13d9518): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=f0; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat) // z3: the body is z2::gamecore_sub_013D9518 (tools/z3b_rewrite.py)
-inline uint64_t gamecore_sub_013D9518(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t *xo = nullptr)
-{
-    return z2::gamecore_sub_013D9518(a0, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, xo);
 }
 
 // constructor_camera_pause_rise (0x1412970): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in -, out h2 h3) // z3: the body is z2::constructor_camera_pause_rise (tools/z3b_rewrite.py)
@@ -654,12 +434,6 @@ inline a1::RetVF copy_mode_common_camera_data(uint8_t *, [[maybe_unused]] PS2Run
 inline uint32_t get_boss_interest_position_game_camera(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h3)
 {
     return z2::get_boss_interest_position_game_camera(a0, z2::S8865{a1}, io_h3);
-}
-
-// ReflectIK_initWormDynamics (0x1462310): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2 h3) // z3: the body is z2::ReflectIK_initWormDynamics (tools/z3b_rewrite.py)
-inline uint64_t ReflectIK_initWormDynamics(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, uint64_t &io_h2, uint64_t &io_h3)
-{
-    return z2::ReflectIK_initWormDynamics(z2::S9433{a0}, a1, a2, a3, f12, io_h2, io_h3);
 }
 
 // init_camera_pause_rise (0x14129c0): typed by tools/typed_lift2.py (round A4; frame calls; VU0 in vf7 vstat, out vf5 vf6 vf7 vq vstat h2 h3, frame 16 bytes, 0 slot accesses) // z3: the body is z2::init_camera_pause_rise (tools/z3b_rewrite.py)

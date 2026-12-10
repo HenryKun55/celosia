@@ -87,7 +87,7 @@ namespace nb
         Vu vufile()
         {
             R5900Context *c = slotcall::where().c;
-            return {reinterpret_cast<float *>(&c->vu0_vf[0]), reinterpret_cast<float *>(&c->vu0_acc), &c->vu0_q};
+            return {reinterpret_cast<float *>(&c->vu0_vf[0]), reinterpret_cast<float *>(&c->vu0_acc), &c->vu0_q, reinterpret_cast<char *>(&c->r[0])};
         }
         // round NB3: an indirect call (jalr) of a native: the address its register held, every argument register of the EE ABI
         uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12,

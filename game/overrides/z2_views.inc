@@ -13515,28 +13515,10 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline constexpr uint32_t k_u32_0026d9a0 = 0x26d9a0u;
     inline uint32_t u32_0026d9a0() { return arena::lda<uint32_t>(k_u32_0026d9a0); }
     inline void u32_0026d9a0(uint32_t v) { arena::sta<uint32_t>(k_u32_0026d9a0, v); }
-    inline uint32_t u32_0107e3b0() { return arena::lda<uint32_t>(0x107e3b0u); }
-    inline uint32_t u32_0107e490() { return arena::lda<uint32_t>(0x107e490u); }
-    inline uint32_t u32_0107e4d4() { return arena::lda<uint32_t>(0x107e4d4u); }
-    inline uint32_t u32_0107e4dc() { return arena::lda<uint32_t>(0x107e4dcu); }
-    inline uint32_t u32_0107e550() { return arena::lda<uint32_t>(0x107e550u); }
-    inline uint32_t u32_0107e554() { return arena::lda<uint32_t>(0x107e554u); }
-    inline uint32_t u32_0107e5a8() { return arena::lda<uint32_t>(0x107e5a8u); }
-    inline uint32_t u32_0107e5b0() { return arena::lda<uint32_t>(0x107e5b0u); }
-    inline uint32_t u32_010813fc() { return arena::lda<uint32_t>(0x10813fcu); }
-    inline uint32_t u32_0108140c() { return arena::lda<uint32_t>(0x108140cu); }
-    inline uint32_t u32_01081510() { return arena::lda<uint32_t>(0x1081510u); }
-    inline uint32_t u32_01081518() { return arena::lda<uint32_t>(0x1081518u); }
     inline uint32_t u32_0108155c() { return arena::lda<uint32_t>(0x108155cu); }
     inline uint32_t u32_01081564() { return arena::lda<uint32_t>(0x1081564u); }
     inline uint32_t u32_01081570() { return arena::lda<uint32_t>(0x1081570u); }
     inline uint32_t u32_01081578() { return arena::lda<uint32_t>(0x1081578u); }
-    inline uint32_t u32_01081b64() { return arena::lda<uint32_t>(0x1081b64u); }
-    inline uint32_t u32_01081b68() { return arena::lda<uint32_t>(0x1081b68u); }
-    inline uint32_t u32_01081b78() { return arena::lda<uint32_t>(0x1081b78u); }
-    inline uint32_t u32_01081b7c() { return arena::lda<uint32_t>(0x1081b7cu); }
-    inline uint32_t u32_01081b9c() { return arena::lda<uint32_t>(0x1081b9cu); }
-    inline uint32_t u32_01081bbc() { return arena::lda<uint32_t>(0x1081bbcu); }
     inline uint32_t u32_01088aa0() { return arena::lda<uint32_t>(0x1088aa0u); }
     inline uint32_t u32_01088aa4() { return arena::lda<uint32_t>(0x1088aa4u); }
     inline uint32_t u32_01088d90() { return arena::lda<uint32_t>(0x1088d90u); }
@@ -13554,20 +13536,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_01089010() { return arena::lda<uint32_t>(0x1089010u); }
     inline uint32_t u32_0108904c() { return arena::lda<uint32_t>(0x108904cu); }
     inline uint32_t u32_01089050() { return arena::lda<uint32_t>(0x1089050u); }
-    inline uint32_t u32_0108f740() { return arena::lda<uint32_t>(0x108f740u); }
-    inline uint32_t u32_0108f744() { return arena::lda<uint32_t>(0x108f744u); }
-    inline uint32_t u32_010b5a1c() { return arena::lda<uint32_t>(0x10b5a1cu); }
-    inline uint32_t u32_010b5a20() { return arena::lda<uint32_t>(0x10b5a20u); }
-    inline uint32_t u32_010b5a4c() { return arena::lda<uint32_t>(0x10b5a4cu); }
-    inline uint32_t u32_010b5a50() { return arena::lda<uint32_t>(0x10b5a50u); }
-    inline uint32_t u32_010b5a7c() { return arena::lda<uint32_t>(0x10b5a7cu); }
-    inline uint32_t u32_010b5a80() { return arena::lda<uint32_t>(0x10b5a80u); }
-    inline uint32_t u32_010b5b1c() { return arena::lda<uint32_t>(0x10b5b1cu); }
-    inline uint32_t u32_010b5b20() { return arena::lda<uint32_t>(0x10b5b20u); }
-    inline uint32_t u32_010b5b54() { return arena::lda<uint32_t>(0x10b5b54u); }
-    inline uint32_t u32_010b5b58() { return arena::lda<uint32_t>(0x10b5b58u); }
-    inline uint32_t u32_010b5bac() { return arena::lda<uint32_t>(0x10b5bacu); }
-    inline uint32_t u32_010b5bb0() { return arena::lda<uint32_t>(0x10b5bb0u); }
     inline uint32_t u32_010b8028() { return arena::lda<uint32_t>(0x10b8028u); }
     inline uint32_t u32_010b8030() { return arena::lda<uint32_t>(0x10b8030u); }
     inline uint32_t u32_010b8090() { return arena::lda<uint32_t>(0x10b8090u); }
@@ -13578,45 +13546,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_010dcf3c() { return arena::lda<uint32_t>(0x10dcf3cu); }
     inline uint32_t u32_010f2e28() { return arena::lda<uint32_t>(0x10f2e28u); }
     inline uint32_t u32_010f2e2c() { return arena::lda<uint32_t>(0x10f2e2cu); }
-    inline uint32_t u32_010faca8() { return arena::lda<uint32_t>(0x10faca8u); }
-    inline uint32_t u32_010facb0() { return arena::lda<uint32_t>(0x10facb0u); }
-    inline uint32_t u32_010fad38() { return arena::lda<uint32_t>(0x10fad38u); }
-    inline uint32_t u32_010fad40() { return arena::lda<uint32_t>(0x10fad40u); }
-    inline uint32_t u32_010fad80() { return arena::lda<uint32_t>(0x10fad80u); }
-    inline uint32_t u32_010fad88() { return arena::lda<uint32_t>(0x10fad88u); }
-    inline uint32_t u32_010fadc8() { return arena::lda<uint32_t>(0x10fadc8u); }
-    inline uint32_t u32_010fadd0() { return arena::lda<uint32_t>(0x10fadd0u); }
-    inline uint32_t u32_010fae7c() { return arena::lda<uint32_t>(0x10fae7cu); }
-    inline uint32_t u32_010fae84() { return arena::lda<uint32_t>(0x10fae84u); }
-    inline uint32_t u32_010fae88() { return arena::lda<uint32_t>(0x10fae88u); }
-    inline uint32_t u32_010faec8() { return arena::lda<uint32_t>(0x10faec8u); }
-    inline uint32_t u32_010faed0() { return arena::lda<uint32_t>(0x10faed0u); }
-    inline uint32_t u32_010faf10() { return arena::lda<uint32_t>(0x10faf10u); }
-    inline uint32_t u32_010faf18() { return arena::lda<uint32_t>(0x10faf18u); }
-    inline uint32_t u32_010faf58() { return arena::lda<uint32_t>(0x10faf58u); }
-    inline uint32_t u32_010faf60() { return arena::lda<uint32_t>(0x10faf60u); }
-    inline uint32_t u32_01132fe0() { return arena::lda<uint32_t>(0x1132fe0u); }
-    inline uint32_t u32_01132fe8() { return arena::lda<uint32_t>(0x1132fe8u); }
-    inline uint32_t u32_01133018() { return arena::lda<uint32_t>(0x1133018u); }
-    inline uint32_t u32_01133028() { return arena::lda<uint32_t>(0x1133028u); }
-    inline uint32_t u32_01133108() { return arena::lda<uint32_t>(0x1133108u); }
-    inline uint32_t u32_01133114() { return arena::lda<uint32_t>(0x1133114u); }
-    inline uint32_t u32_01133228() { return arena::lda<uint32_t>(0x1133228u); }
-    inline uint32_t u32_01133230() { return arena::lda<uint32_t>(0x1133230u); }
-    inline uint32_t u32_0113325c() { return arena::lda<uint32_t>(0x113325cu); }
-    inline uint32_t u32_01133270() { return arena::lda<uint32_t>(0x1133270u); }
-    inline uint32_t u32_01133350() { return arena::lda<uint32_t>(0x1133350u); }
-    inline uint32_t u32_0113335c() { return arena::lda<uint32_t>(0x113335cu); }
-    inline uint32_t u32_01133e68() { return arena::lda<uint32_t>(0x1133e68u); }
-    inline uint32_t u32_01133e6c() { return arena::lda<uint32_t>(0x1133e6cu); }
-    inline uint32_t u32_01134598() { return arena::lda<uint32_t>(0x1134598u); }
-    inline uint32_t u32_0113459c() { return arena::lda<uint32_t>(0x113459cu); }
-    inline uint32_t u32_01134600() { return arena::lda<uint32_t>(0x1134600u); }
-    inline uint32_t u32_01134604() { return arena::lda<uint32_t>(0x1134604u); }
-    inline uint32_t u32_01135628() { return arena::lda<uint32_t>(0x1135628u); }
-    inline uint32_t u32_01135634() { return arena::lda<uint32_t>(0x1135634u); }
-    inline uint32_t u32_01135638() { return arena::lda<uint32_t>(0x1135638u); }
-    inline uint32_t u32_01135644() { return arena::lda<uint32_t>(0x1135644u); }
     inline uint32_t u32_01161c14() { return arena::lda<uint32_t>(0x1161c14u); }
     inline uint32_t u32_01161c1c() { return arena::lda<uint32_t>(0x1161c1cu); }
     inline uint32_t u32_01161c20() { return arena::lda<uint32_t>(0x1161c20u); }
@@ -13637,18 +13566,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_011674ec() { return arena::lda<uint32_t>(0x11674ecu); }
     inline uint32_t u32_01167530() { return arena::lda<uint32_t>(0x1167530u); }
     inline uint32_t u32_01167534() { return arena::lda<uint32_t>(0x1167534u); }
-    inline uint32_t u32_01167cc0() { return arena::lda<uint32_t>(0x1167cc0u); }
-    inline uint32_t u32_01167cc4() { return arena::lda<uint32_t>(0x1167cc4u); }
-    inline uint32_t u32_01167d00() { return arena::lda<uint32_t>(0x1167d00u); }
-    inline uint32_t u32_01167d0c() { return arena::lda<uint32_t>(0x1167d0cu); }
-    inline uint32_t u32_01167d18() { return arena::lda<uint32_t>(0x1167d18u); }
-    inline uint32_t u32_01167d24() { return arena::lda<uint32_t>(0x1167d24u); }
-    inline uint32_t u32_01167d3c() { return arena::lda<uint32_t>(0x1167d3cu); }
-    inline uint32_t u32_01167d40() { return arena::lda<uint32_t>(0x1167d40u); }
-    inline uint32_t u32_01167da4() { return arena::lda<uint32_t>(0x1167da4u); }
-    inline uint32_t u32_01167da8() { return arena::lda<uint32_t>(0x1167da8u); }
-    inline uint32_t u32_01167e1c() { return arena::lda<uint32_t>(0x1167e1cu); }
-    inline uint32_t u32_01167e20() { return arena::lda<uint32_t>(0x1167e20u); }
     inline constexpr uint32_t k_u32_01185cf4 = 0x1185cf4u;
     inline uint32_t u32_01185cf4() { return arena::lda<uint32_t>(k_u32_01185cf4); }
     inline void u32_01185cf4(uint32_t v) { arena::sta<uint32_t>(k_u32_01185cf4, v); }
@@ -13687,7 +13604,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline constexpr uint32_t k_u64_01186540 = 0x1186540u;
     inline uint64_t u64_01186540() { return arena::lda<uint64_t>(k_u64_01186540); }
     inline void u64_01186540(uint64_t v) { arena::sta<uint64_t>(k_u64_01186540, v); }
-    inline uint32_t u32_0118a580() { return arena::lda<uint32_t>(0x118a580u); }
     inline void f32_0118a584(float v) { arena::sta<uint32_t>(0x118a584u, z2f::bits(v)); }
     inline void u32_0118b8c8(uint32_t v) { arena::sta<uint32_t>(0x118b8c8u, v); }
     inline uint32_t u32_0118bfc8() { return arena::lda<uint32_t>(0x118bfc8u); }
@@ -13718,8 +13634,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline constexpr uint32_t k_u32_0118fe78 = 0x118fe78u;
     inline uint32_t u32_0118fe78() { return arena::lda<uint32_t>(k_u32_0118fe78); }
     inline void u32_0118fe78(uint32_t v) { arena::sta<uint32_t>(k_u32_0118fe78, v); }
-    inline uint32_t u32_0118fe88() { return arena::lda<uint32_t>(0x118fe88u); }
-    inline uint32_t u32_0118fe90() { return arena::lda<uint32_t>(0x118fe90u); }
     inline uint64_t u64_01196a80() { return arena::lda<uint64_t>(0x1196a80u); }
     inline uint64_t u64_01196a88() { return arena::lda<uint64_t>(0x1196a88u); }
     inline void u32_011df744(uint32_t v) { arena::sta<uint32_t>(0x11df744u, v); }
@@ -13737,15 +13651,9 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_011e41c0() { return arena::lda<uint32_t>(k_u32_011e41c0); }
     inline void u32_011e41c0(uint32_t v) { arena::sta<uint32_t>(k_u32_011e41c0, v); }
     inline uint32_t u32_011e56d4() { return arena::lda<uint32_t>(0x11e56d4u); }
-    inline float f32_011e5e10() { return z2f::flt(arena::lda<uint32_t>(0x11e5e10u)); }
-    inline constexpr uint32_t k_u32_011e5e40 = 0x11e5e40u;
-    inline uint32_t u32_011e5e40() { return arena::lda<uint32_t>(k_u32_011e5e40); }
-    inline void u32_011e5e40(uint32_t v) { arena::sta<uint32_t>(k_u32_011e5e40, v); }
     inline constexpr uint32_t k_u32_011e6248 = 0x11e6248u;
     inline uint32_t u32_011e6248() { return arena::lda<uint32_t>(k_u32_011e6248); }
     inline void u32_011e6248(uint32_t v) { arena::sta<uint32_t>(k_u32_011e6248, v); }
-    inline float f32_011e70e0() { return z2f::flt(arena::lda<uint32_t>(0x11e70e0u)); }
-    inline uint32_t u32_011e70e4() { return arena::lda<uint32_t>(0x11e70e4u); }
     inline void u32_011e70e8(uint32_t v) { arena::sta<uint32_t>(0x11e70e8u, v); }
     inline void u32_011e70ec(uint32_t v) { arena::sta<uint32_t>(0x11e70ecu, v); }
     inline void u32_011e70f0(uint32_t v) { arena::sta<uint32_t>(0x11e70f0u, v); }
@@ -13774,7 +13682,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline constexpr uint32_t k_u32_012156e0 = 0x12156e0u;
     inline uint32_t u32_012156e0() { return arena::lda<uint32_t>(k_u32_012156e0); }
     inline void u32_012156e0(uint32_t v) { arena::sta<uint32_t>(k_u32_012156e0, v); }
-    inline uint32_t u32_01215b60() { return arena::lda<uint32_t>(0x1215b60u); }
     inline constexpr uint32_t k_u32_01215be8 = 0x1215be8u;
     inline uint32_t u32_01215be8() { return arena::lda<uint32_t>(k_u32_01215be8); }
     inline void u32_01215be8(uint32_t v) { arena::sta<uint32_t>(k_u32_01215be8, v); }
@@ -13803,14 +13710,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_0136695c() { return arena::lda<uint32_t>(0x136695cu); }
     inline uint32_t u32_01366960() { return arena::lda<uint32_t>(0x1366960u); }
     inline uint32_t u32_01366964() { return arena::lda<uint32_t>(0x1366964u); }
-    inline uint32_t u32_01374964() { return arena::lda<uint32_t>(0x1374964u); }
-    inline uint32_t u32_0137496c() { return arena::lda<uint32_t>(0x137496cu); }
-    inline uint32_t u32_01374a64() { return arena::lda<uint32_t>(0x1374a64u); }
-    inline uint32_t u32_01374a68() { return arena::lda<uint32_t>(0x1374a68u); }
-    inline uint32_t u32_01374a6c() { return arena::lda<uint32_t>(0x1374a6cu); }
-    inline uint32_t u32_01374a70() { return arena::lda<uint32_t>(0x1374a70u); }
-    inline uint32_t u32_01374b44() { return arena::lda<uint32_t>(0x1374b44u); }
-    inline uint32_t u32_01374b48() { return arena::lda<uint32_t>(0x1374b48u); }
     inline uint32_t u32_0137dc80() { return arena::lda<uint32_t>(0x137dc80u); }
     inline uint32_t u32_0137dc94() { return arena::lda<uint32_t>(0x137dc94u); }
     inline uint32_t u32_0137dcd0() { return arena::lda<uint32_t>(0x137dcd0u); }
@@ -13819,24 +13718,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_0137dd34() { return arena::lda<uint32_t>(0x137dd34u); }
     inline uint32_t u32_0137e950() { return arena::lda<uint32_t>(0x137e950u); }
     inline uint32_t u32_0137e958() { return arena::lda<uint32_t>(0x137e958u); }
-    inline uint32_t u32_0137ebc0() { return arena::lda<uint32_t>(0x137ebc0u); }
-    inline uint32_t u32_0137ebc8() { return arena::lda<uint32_t>(0x137ebc8u); }
-    inline uint32_t u32_0137ebe0() { return arena::lda<uint32_t>(0x137ebe0u); }
-    inline uint32_t u32_0137ebe4() { return arena::lda<uint32_t>(0x137ebe4u); }
-    inline uint32_t u32_0137ebec() { return arena::lda<uint32_t>(0x137ebecu); }
-    inline uint32_t u32_0137ebf0() { return arena::lda<uint32_t>(0x137ebf0u); }
-    inline uint32_t u32_0137ed54() { return arena::lda<uint32_t>(0x137ed54u); }
-    inline uint32_t u32_0137ed5c() { return arena::lda<uint32_t>(0x137ed5cu); }
-    inline uint32_t u32_0137ed70() { return arena::lda<uint32_t>(0x137ed70u); }
-    inline uint32_t u32_0137ed74() { return arena::lda<uint32_t>(0x137ed74u); }
-    inline uint32_t u32_0137ed7c() { return arena::lda<uint32_t>(0x137ed7cu); }
-    inline uint32_t u32_0137ed80() { return arena::lda<uint32_t>(0x137ed80u); }
-    inline uint32_t u32_0137f5cc() { return arena::lda<uint32_t>(0x137f5ccu); }
-    inline uint32_t u32_0137f5d0() { return arena::lda<uint32_t>(0x137f5d0u); }
-    inline uint32_t u32_0137f5d8() { return arena::lda<uint32_t>(0x137f5d8u); }
-    inline uint32_t u32_0137f5e0() { return arena::lda<uint32_t>(0x137f5e0u); }
-    inline uint32_t u32_0137f68c() { return arena::lda<uint32_t>(0x137f68cu); }
-    inline uint32_t u32_0137f694() { return arena::lda<uint32_t>(0x137f694u); }
     inline uint32_t u32_0138eb7c() { return arena::lda<uint32_t>(0x138eb7cu); }
     inline uint32_t u32_0138eb80() { return arena::lda<uint32_t>(0x138eb80u); }
     inline uint32_t u32_01393ea0() { return arena::lda<uint32_t>(0x1393ea0u); }
@@ -13873,43 +13754,10 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_01394f18() { return arena::lda<uint32_t>(0x1394f18u); }
     inline uint32_t u32_01394f24() { return arena::lda<uint32_t>(0x1394f24u); }
     inline uint32_t u32_013952fc() { return arena::lda<uint32_t>(0x13952fcu); }
-    inline uint32_t u32_013a9b00() { return arena::lda<uint32_t>(0x13a9b00u); }
-    inline uint32_t u32_013a9b08() { return arena::lda<uint32_t>(0x13a9b08u); }
-    inline uint32_t u32_013a9b14() { return arena::lda<uint32_t>(0x13a9b14u); }
-    inline uint32_t u32_013a9b2c() { return arena::lda<uint32_t>(0x13a9b2cu); }
-    inline uint32_t u32_013a9bb0() { return arena::lda<uint32_t>(0x13a9bb0u); }
-    inline uint32_t u32_013a9bb8() { return arena::lda<uint32_t>(0x13a9bb8u); }
-    inline uint32_t u32_013cbcf0() { return arena::lda<uint32_t>(0x13cbcf0u); }
-    inline uint32_t u32_013cbcf4() { return arena::lda<uint32_t>(0x13cbcf4u); }
-    inline uint32_t u32_013cbddc() { return arena::lda<uint32_t>(0x13cbddcu); }
-    inline uint32_t u32_013cbdec() { return arena::lda<uint32_t>(0x13cbdecu); }
-    inline uint32_t u32_013cbe04() { return arena::lda<uint32_t>(0x13cbe04u); }
-    inline uint32_t u32_013cbe0c() { return arena::lda<uint32_t>(0x13cbe0cu); }
-    inline uint32_t u32_013cbea0() { return arena::lda<uint32_t>(0x13cbea0u); }
-    inline uint32_t u32_013cbea8() { return arena::lda<uint32_t>(0x13cbea8u); }
-    inline uint32_t u32_013cbeac() { return arena::lda<uint32_t>(0x13cbeacu); }
-    inline uint32_t u32_013cbeb0() { return arena::lda<uint32_t>(0x13cbeb0u); }
-    inline uint32_t u32_013cbf80() { return arena::lda<uint32_t>(0x13cbf80u); }
-    inline uint32_t u32_013cbf84() { return arena::lda<uint32_t>(0x13cbf84u); }
-    inline uint32_t u32_013cd238() { return arena::lda<uint32_t>(0x13cd238u); }
-    inline uint32_t u32_013cd23c() { return arena::lda<uint32_t>(0x13cd23cu); }
-    inline uint32_t u32_013cd2cc() { return arena::lda<uint32_t>(0x13cd2ccu); }
-    inline uint32_t u32_013cd2d4() { return arena::lda<uint32_t>(0x13cd2d4u); }
     inline uint32_t u32_013d299c() { return arena::lda<uint32_t>(0x13d299cu); }
     inline uint32_t u32_013d29a0() { return arena::lda<uint32_t>(0x13d29a0u); }
     inline uint32_t u32_013d29a4() { return arena::lda<uint32_t>(0x13d29a4u); }
     inline uint32_t u32_013d29a8() { return arena::lda<uint32_t>(0x13d29a8u); }
-    inline uint32_t u32_013d3140() { return arena::lda<uint32_t>(0x13d3140u); }
-    inline uint32_t u32_013d3144() { return arena::lda<uint32_t>(0x13d3144u); }
-    inline uint32_t u32_013d314c() { return arena::lda<uint32_t>(0x13d314cu); }
-    inline uint32_t u32_013d3158() { return arena::lda<uint32_t>(0x13d3158u); }
-    inline uint32_t u32_013d33a0() { return arena::lda<uint32_t>(0x13d33a0u); }
-    inline uint32_t u32_013d35ac() { return arena::lda<uint32_t>(0x13d35acu); }
-    inline uint32_t u32_013d35e0() { return arena::lda<uint32_t>(0x13d35e0u); }
-    inline uint32_t u32_013d35e8() { return arena::lda<uint32_t>(0x13d35e8u); }
-    inline uint32_t u32_013d35f4() { return arena::lda<uint32_t>(0x13d35f4u); }
-    inline uint32_t u32_013d35f8() { return arena::lda<uint32_t>(0x13d35f8u); }
-    inline uint32_t u32_013d35fc() { return arena::lda<uint32_t>(0x13d35fcu); }
     inline uint32_t u32_013d3c6c() { return arena::lda<uint32_t>(0x13d3c6cu); }
     inline uint32_t u32_013d3c78() { return arena::lda<uint32_t>(0x13d3c78u); }
     inline uint32_t u32_013d3d20() { return arena::lda<uint32_t>(0x13d3d20u); }
@@ -13918,24 +13766,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_013d3d68() { return arena::lda<uint32_t>(0x13d3d68u); }
     inline uint32_t u32_013d3d80() { return arena::lda<uint32_t>(0x13d3d80u); }
     inline uint32_t u32_013d3d90() { return arena::lda<uint32_t>(0x13d3d90u); }
-    inline uint32_t u32_013d5764() { return arena::lda<uint32_t>(0x13d5764u); }
-    inline uint32_t u32_013d5768() { return arena::lda<uint32_t>(0x13d5768u); }
-    inline uint32_t u32_013d5794() { return arena::lda<uint32_t>(0x13d5794u); }
-    inline uint32_t u32_013d57a0() { return arena::lda<uint32_t>(0x13d57a0u); }
-    inline uint32_t u32_013d57b0() { return arena::lda<uint32_t>(0x13d57b0u); }
-    inline uint32_t u32_013d57b8() { return arena::lda<uint32_t>(0x13d57b8u); }
-    inline uint32_t u32_013d655c() { return arena::lda<uint32_t>(0x13d655cu); }
-    inline uint32_t u32_013d656c() { return arena::lda<uint32_t>(0x13d656cu); }
-    inline uint32_t u32_013d6580() { return arena::lda<uint32_t>(0x13d6580u); }
-    inline uint32_t u32_013d6588() { return arena::lda<uint32_t>(0x13d6588u); }
-    inline uint32_t u32_013d6594() { return arena::lda<uint32_t>(0x13d6594u); }
-    inline uint32_t u32_013d659c() { return arena::lda<uint32_t>(0x13d659cu); }
-    inline uint32_t u32_013e1bdc() { return arena::lda<uint32_t>(0x13e1bdcu); }
-    inline uint32_t u32_013e1be0() { return arena::lda<uint32_t>(0x13e1be0u); }
-    inline uint32_t u32_013e1be8() { return arena::lda<uint32_t>(0x13e1be8u); }
-    inline uint32_t u32_013e1bec() { return arena::lda<uint32_t>(0x13e1becu); }
-    inline uint32_t u32_013e1c98() { return arena::lda<uint32_t>(0x13e1c98u); }
-    inline uint32_t u32_013e1c9c() { return arena::lda<uint32_t>(0x13e1c9cu); }
     inline uint32_t u32_013f1294() { return arena::lda<uint32_t>(0x13f1294u); }
     inline uint32_t u32_013f129c() { return arena::lda<uint32_t>(0x13f129cu); }
     inline uint32_t u32_0141129c() { return arena::lda<uint32_t>(0x141129cu); }
@@ -13962,26 +13792,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_01424bec() { return arena::lda<uint32_t>(0x1424becu); }
     inline uint32_t u32_01424bf0() { return arena::lda<uint32_t>(0x1424bf0u); }
     inline uint32_t u32_01424bf4() { return arena::lda<uint32_t>(0x1424bf4u); }
-    inline uint32_t u32_01439e20() { return arena::lda<uint32_t>(0x1439e20u); }
-    inline uint32_t u32_01439e24() { return arena::lda<uint32_t>(0x1439e24u); }
-    inline uint32_t u32_01439f00() { return arena::lda<uint32_t>(0x1439f00u); }
-    inline uint32_t u32_01439f04() { return arena::lda<uint32_t>(0x1439f04u); }
-    inline uint32_t u32_014410ec() { return arena::lda<uint32_t>(0x14410ecu); }
-    inline uint32_t u32_014410fc() { return arena::lda<uint32_t>(0x14410fcu); }
-    inline uint32_t u32_01441104() { return arena::lda<uint32_t>(0x1441104u); }
-    inline uint32_t u32_01444614() { return arena::lda<uint32_t>(0x1444614u); }
-    inline uint32_t u32_01444624() { return arena::lda<uint32_t>(0x1444624u); }
-    inline uint32_t u32_0144462c() { return arena::lda<uint32_t>(0x144462cu); }
-    inline uint32_t u32_0144aa60() { return arena::lda<uint32_t>(0x144aa60u); }
-    inline uint32_t u32_0144aa64() { return arena::lda<uint32_t>(0x144aa64u); }
-    inline uint32_t u32_0144ab40() { return arena::lda<uint32_t>(0x144ab40u); }
-    inline uint32_t u32_0144ab44() { return arena::lda<uint32_t>(0x144ab44u); }
-    inline uint32_t u32_01461c20() { return arena::lda<uint32_t>(0x1461c20u); }
-    inline uint32_t u32_01461c24() { return arena::lda<uint32_t>(0x1461c24u); }
-    inline uint32_t u32_01461e48() { return arena::lda<uint32_t>(0x1461e48u); }
-    inline uint32_t u32_01461e4c() { return arena::lda<uint32_t>(0x1461e4cu); }
-    inline uint32_t u32_01461e50() { return arena::lda<uint32_t>(0x1461e50u); }
-    inline uint32_t u32_01461e54() { return arena::lda<uint32_t>(0x1461e54u); }
     inline constexpr uint32_t k_u32_01465610 = 0x1465610u;
     inline uint32_t u32_01465610() { return arena::lda<uint32_t>(k_u32_01465610); }
     inline void u32_01465610(uint32_t v) { arena::sta<uint32_t>(k_u32_01465610, v); }
@@ -14039,17 +13849,11 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline constexpr uint32_t k_u32_01467278 = 0x1467278u;
     inline uint32_t u32_01467278() { return arena::lda<uint32_t>(k_u32_01467278); }
     inline void u32_01467278(uint32_t v) { arena::sta<uint32_t>(k_u32_01467278, v); }
-    inline constexpr uint32_t k_u32_01467404 = 0x1467404u;
-    inline uint32_t u32_01467404() { return arena::lda<uint32_t>(k_u32_01467404); }
-    inline void u32_01467404(uint32_t v) { arena::sta<uint32_t>(k_u32_01467404, v); }
     inline float f32_0146c3b0() { return z2f::flt(arena::lda<uint32_t>(0x146c3b0u)); }
     inline float f32_0146c428() { return z2f::flt(arena::lda<uint32_t>(0x146c428u)); }
     inline uint64_t u64_0146c490() { return arena::lda<uint64_t>(0x146c490u); }
     inline uint64_t u64_0146c498() { return arena::lda<uint64_t>(0x146c498u); }
     inline float f32_0146c4a0() { return z2f::flt(arena::lda<uint32_t>(0x146c4a0u)); }
-    inline float f32_0146c9d8() { return z2f::flt(arena::lda<uint32_t>(0x146c9d8u)); }
-    inline uint64_t u64_0146cbb0() { return arena::lda<uint64_t>(0x146cbb0u); }
-    inline uint64_t u64_0146cbb8() { return arena::lda<uint64_t>(0x146cbb8u); }
     inline uint32_t u32_10000000() { return arena::lda<uint32_t>(0x10000000u); }
     inline constexpr uint32_t k_u32_10000010 = 0x10000010u;
     inline uint32_t u32_10000010() { return arena::lda<uint32_t>(k_u32_10000010); }
@@ -14114,77 +13918,7 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline constexpr uint32_t a_0109a020 = 0x109a020u;
     inline constexpr uint32_t a_0109a038 = 0x109a038u;
     inline constexpr uint32_t a_0109a060 = 0x109a060u;
-    inline constexpr uint32_t a_010b59e4 = 0x10b59e4u;
-    inline constexpr uint32_t a_010b59f0 = 0x10b59f0u;
-    inline constexpr uint32_t a_010b5a18 = 0x10b5a18u;
-    inline constexpr uint32_t a_010b5a48 = 0x10b5a48u;
-    inline constexpr uint32_t a_010b5a78 = 0x10b5a78u;
-    inline constexpr uint32_t a_010b5aa8 = 0x10b5aa8u;
-    inline constexpr uint32_t a_010b5ac8 = 0x10b5ac8u;
-    inline constexpr uint32_t a_010b5af0 = 0x10b5af0u;
-    inline constexpr uint32_t a_010b5b18 = 0x10b5b18u;
-    inline constexpr uint32_t a_010b5b48 = 0x10b5b48u;
-    inline constexpr uint32_t a_010b5b70 = 0x10b5b70u;
-    inline constexpr uint32_t a_010b5ba8 = 0x10b5ba8u;
-    inline constexpr uint32_t a_010b5bd8 = 0x10b5bd8u;
-    inline constexpr uint32_t a_010b5c00 = 0x10b5c00u;
-    inline constexpr uint32_t a_010b5c28 = 0x10b5c28u;
-    inline constexpr uint32_t a_010b5c50 = 0x10b5c50u;
-    inline constexpr uint32_t a_010b5c78 = 0x10b5c78u;
-    inline constexpr uint32_t a_010b5ca0 = 0x10b5ca0u;
-    inline constexpr uint32_t a_010b5cc8 = 0x10b5cc8u;
-    inline constexpr uint32_t a_010b5cf0 = 0x10b5cf0u;
-    inline constexpr uint32_t a_010b5d18 = 0x10b5d18u;
-    inline constexpr uint32_t a_010b5d40 = 0x10b5d40u;
-    inline constexpr uint32_t a_010b5d68 = 0x10b5d68u;
-    inline constexpr uint32_t a_010b5d90 = 0x10b5d90u;
-    inline constexpr uint32_t a_010b5db8 = 0x10b5db8u;
-    inline constexpr uint32_t a_010b5de8 = 0x10b5de8u;
-    inline constexpr uint32_t a_010b5e20 = 0x10b5e20u;
-    inline constexpr uint32_t a_010b5e58 = 0x10b5e58u;
-    inline constexpr uint32_t a_010b5e90 = 0x10b5e90u;
-    inline constexpr uint32_t a_010b5ec8 = 0x10b5ec8u;
-    inline constexpr uint32_t a_010b5f04 = 0x10b5f04u;
-    inline constexpr uint32_t a_010b6070 = 0x10b6070u;
-    inline constexpr uint32_t a_010b6078 = 0x10b6078u;
-    inline constexpr uint32_t a_010b60a0 = 0x10b60a0u;
-    inline constexpr uint32_t a_010b60c0 = 0x10b60c0u;
-    inline constexpr uint32_t a_010b60d0 = 0x10b60d0u;
-    inline constexpr uint32_t a_010b60e0 = 0x10b60e0u;
-    inline constexpr uint32_t a_010b60f8 = 0x10b60f8u;
-    inline constexpr uint32_t a_010b6118 = 0x10b6118u;
-    inline constexpr uint32_t a_010b6148 = 0x10b6148u;
-    inline constexpr uint32_t a_010b6180 = 0x10b6180u;
-    inline constexpr uint32_t a_010eca00 = 0x10eca00u;
-    inline constexpr uint32_t a_010eca08 = 0x10eca08u;
-    inline constexpr uint32_t a_010eca20 = 0x10eca20u;
-    inline constexpr uint32_t a_010eca44 = 0x10eca44u;
-    inline constexpr uint32_t a_010eca50 = 0x10eca50u;
-    inline constexpr uint32_t a_010eca60 = 0x10eca60u;
-    inline constexpr uint32_t a_010eca70 = 0x10eca70u;
-    inline constexpr uint32_t a_010ecaa0 = 0x10ecaa0u;
-    inline constexpr uint32_t a_010ecad0 = 0x10ecad0u;
-    inline constexpr uint32_t a_010ecb00 = 0x10ecb00u;
-    inline constexpr uint32_t a_010ecb30 = 0x10ecb30u;
-    inline constexpr uint32_t a_010eccc0 = 0x10eccc0u;
-    inline constexpr uint32_t a_010eccf8 = 0x10eccf8u;
-    inline constexpr uint32_t a_010ecd68 = 0x10ecd68u;
     inline constexpr uint32_t a_010f0000 = 0x10f0000u;
-    inline constexpr uint32_t a_010f7940 = 0x10f7940u;
-    inline constexpr uint32_t a_010f7948 = 0x10f7948u;
-    inline constexpr uint32_t a_010f7ad8 = 0x10f7ad8u;
-    inline constexpr uint32_t a_010f7bf0 = 0x10f7bf0u;
-    inline constexpr uint32_t a_010f7c60 = 0x10f7c60u;
-    inline constexpr uint32_t a_010fac9c = 0x10fac9cu;
-    inline constexpr uint32_t a_010faca8 = 0x10faca8u;
-    inline constexpr uint32_t a_010fad38 = 0x10fad38u;
-    inline constexpr uint32_t a_010fad80 = 0x10fad80u;
-    inline constexpr uint32_t a_010fadc8 = 0x10fadc8u;
-    inline constexpr uint32_t a_010fae80 = 0x10fae80u;
-    inline constexpr uint32_t a_010faec8 = 0x10faec8u;
-    inline constexpr uint32_t a_010faf10 = 0x10faf10u;
-    inline constexpr uint32_t a_010faf58 = 0x10faf58u;
-    inline constexpr uint32_t a_010fb004 = 0x10fb004u;
     inline constexpr uint32_t a_01102464 = 0x1102464u;
     inline constexpr uint32_t a_01102470 = 0x1102470u;
     inline constexpr uint32_t a_01102480 = 0x1102480u;

@@ -24,34 +24,6 @@ inline a1::RetVF GAMEUTIL_is_inverse_move_direction(uint8_t *, [[maybe_unused]] 
     return a1::RetVF{r.v0, r.f0};
 }
 
-// GAMEUTIL_is_yaw_dir_sandwich (0x1081dc8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc) // z3: the body is z2::GAMEUTIL_is_yaw_dir_sandwich (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_is_yaw_dir_sandwich(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_yaw_dir_sandwich(a0, a1, a2, sp, io_vf5, io_vf6, io_vf7, io_vacc);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_is_pitch_dir_sandwich (0x1081e58): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc) // z3: the body is z2::GAMEUTIL_is_pitch_dir_sandwich (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_is_pitch_dir_sandwich(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_pitch_dir_sandwich(a0, z2::S2834{a1}, z2::S2835{a2}, sp, io_vf5, io_vf6, io_vf7, io_vacc);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_is_reach_aim_yaw_dir (0x10826c0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GAMEUTIL_is_reach_aim_yaw_dir (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_is_reach_aim_yaw_dir(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_reach_aim_yaw_dir(a0, a1, a2, a3, sp, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_is_reach_aim_pitch_dir (0x1082790): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GAMEUTIL_is_reach_aim_pitch_dir (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_is_reach_aim_pitch_dir(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint64_t a2, uint32_t a3, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_reach_aim_pitch_dir(a0, z2::S2847{a1}, a2, z2::S2849{a3}, sp, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // bgInit (0x10853f8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void bgInit(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -315,12 +287,6 @@ inline a1::RetVF GetDirColorFromWorkLight(uint8_t *, [[maybe_unused]] PS2Runtime
     return a1::RetVF{r.v0, r.f0};
 }
 
-// manager_sub_010FAC78 (0x10fac78): typed by tools/typed_lift2.py (round A6; guest frame leaf, extra outputs xo[0]=f0 xo[1]=a3 xo[2]=t0 xo[3]=t1; VU0 in vf0 vf8 vf9 vacc vstat h8, out vf5 vf6 vf7 vf8 vf9 vf14 vf15 vacc vq vstat h2 h3, jump tables 1) // z3: the body is z2::manager_sub_010FAC78 (tools/z3b_rewrite.py)
-inline uint64_t manager_sub_010FAC78(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t sp, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3, uint64_t io_h8, uint64_t *xo = nullptr)
-{
-    return z2::manager_sub_010FAC78(a0, sp, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf14, io_vf15, io_vacc, io_vq, io_vstat, io_h2, io_h3, io_h8, xo);
-}
-
 // deleteAmbientLightObj (0x11023c8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void deleteAmbientLightObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -364,13 +330,6 @@ inline void CancelRequestCollisionWideAreaSearch(uint8_t *ram, [[maybe_unused]] 
 inline a1::RetVF IsOppositePlaneLine(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
     const z2::RetVF r = z2::IsOppositePlaneLine(a0, a1, a2, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GetPlaneFrom3Position (0x1134a40): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2) // z3: the body is z2::GetPlaneFrom3Position (tools/z3b_rewrite.py)
-inline a1::RetVF GetPlaneFrom3Position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::GetPlaneFrom3Position(z2::S5488{a0}, a1, a2, a3, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
     return a1::RetVF{r.v0, r.f0};
 }
 
@@ -942,13 +901,6 @@ inline void gamecore_sub_0139E4A8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
-// CalcDistancePointAnd2Point (0x13a7318): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf6 vstat h8, out vf4 vf5 vf6 vf7 vq vstat h2) // z3: the body is z2::CalcDistancePointAnd2Point (tools/z3b_rewrite.py)
-inline a1::RetVF CalcDistancePointAnd2Point(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h8)
-{
-    const z2::RetVF r = z2::CalcDistancePointAnd2Point(a0, a1, a2, sp, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7, io_vq, io_vstat, io_h2, io_h8);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // SCRFuncNargaPlayerStop (0x13a8970): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void SCRFuncNargaPlayerStop(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -973,13 +925,6 @@ inline void gamecore_sub_013B7AE0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
     { return; }
     __builtin_unreachable();
-}
-
-// AI_CheckNoAngleVec (0x13d2de8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2) // z3: the body is z2::AI_CheckNoAngleVec (tools/z3b_rewrite.py)
-inline a1::RetVF AI_CheckNoAngleVec(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::AI_CheckNoAngleVec(z2::S8049{a0}, z2::S1714{a1}, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // AI_DebugDir (0x13d5940): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -1451,12 +1396,6 @@ inline void nico_BeardTest(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
     __builtin_unreachable();
 }
 
-// setWormIKAttainXVector (0x1464828): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::setWormIKAttainXVector (tools/z3b_rewrite.py)
-inline uint64_t setWormIKAttainXVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
-{
-    return z2::setWormIKAttainXVector(z2::S9458{a0}, a1, io_h2);
-}
-
 // SCRFuncSoundSetDepth (0x1464cb0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void SCRFuncSoundSetDepth(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -1468,12 +1407,6 @@ inline void SCRFuncSoundSetDepth(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 inline uint64_t PushQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
     return z2::PushQuaternion(io_vf0, io_h2, xo);
-}
-
-// MultiMatrixByQuaternion (0x1bbef8): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf1 vf2 vf3 vf4 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf1 vf2 vf3 vf4 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::MultiMatrixByQuaternion (tools/z3b_rewrite.py)
-inline uint64_t MultiMatrixByQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
-{
-    return z2::MultiMatrixByQuaternion(a0, sp, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
 }
 
 // DEBUG_get_base_name (0x107c938): typed by tools/typed_lift2.py (round A6; loop frame calls; VU0 in -, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
@@ -1502,12 +1435,6 @@ L_107c990:;
     __builtin_unreachable();
 }
 
-// glNormal3f (0x108e560): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2; VU0 in vf0 vf7 vf10 vacc vstat, out vf5 vf7 vf8 vf10 vf14 vf15 vf16 vacc vq vstat, relocated calls 1) // z3: the body is z2::glNormal3f (tools/z3b_rewrite.py)
-inline uint64_t glNormal3f(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t sp, float f12, float f13, float f14, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t *xo = nullptr)
-{
-    return z2::glNormal3f(sp, f12, f13, f14, io_vf0, io_vf5, io_vf7, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc, io_vq, io_vstat, xo);
-}
-
 // glSetLightVector (0x108f458): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glSetLightVector (tools/z3b_rewrite.py)
 inline void glSetLightVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
 {
@@ -1531,12 +1458,6 @@ inline a1::RetVF debugLineObjectCreateAttributre(uint8_t *, [[maybe_unused]] PS2
 inline uint64_t SetCharacterClassMotionAddSyncMode(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4)
 {
     nb::SetCharacterClassMotionAddSyncMode((uint32_t)a0, (uint32_t)a1); return 0;
-}
-
-// GetCharacterClassMotionInterpNodePosition (0x10c23d8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf18 vacc h2 h4, frame 32 bytes, 0 slot accesses) // z3: the body is z2::GetCharacterClassMotionInterpNodePosition (tools/z3b_rewrite.py)
-inline uint64_t GetCharacterClassMotionInterpNodePosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf18, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h4)
-{
-    return z2::GetCharacterClassMotionInterpNodePosition(a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf18, io_vacc, io_h2, io_h4);
 }
 
 // ChangeCharacterObjControlledTarget (0x10cbbe0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1; VU0 in h5, out h2, frame 48 bytes, 0 slot accesses) // z3: the body is z2::ChangeCharacterObjControlledTarget (tools/z3b_rewrite.py)
@@ -1727,6 +1648,13 @@ inline uint32_t SCRPlayerSowrdHitSoundMiddle(uint8_t *, [[maybe_unused]] PS2Runt
     return z2::SCRPlayerSowrdHitSoundMiddle(w64_a0);
 }
 
+// gamecore_sub_013E5880 (0x13e5880): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f20; VU0 in h2 h5, out vf5 vf6 h2, relocated calls 2) // z3: the body is z2::gamecore_sub_013E5880 (tools/z3b_rewrite.py)
+inline a1::RetVF gamecore_sub_013E5880(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
+{
+    const z2::RetVF r = z2::gamecore_sub_013E5880(v0, a0, a1, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf5, io_vf6, io_h2, io_h5, xo);
+    return a1::RetVF{r.v0, r.f0};
+}
+
 // reset_camera_vs_ofst_cntrl_param_segment_array (0x14122f8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h4, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
 inline uint64_t reset_camera_vs_ofst_cntrl_param_segment_array(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h4)
 {
@@ -1832,12 +1760,6 @@ inline a1::RetVF reset_camera_collision_data_except_slide_move_ratio(uint8_t *ra
     A1_W32B((uint32_t)v0, 12, 0u);
     { const a1::RetVF a4_t = ConstructorCollisionDynamics(ram, rt, a0, (uint32_t)(sp + 0x0u), f12, f13, f14, f15, f16, f17, f18, f19, h2, h4); io_h2 = h2; return a4_t; }
     __builtin_unreachable();
-}
-
-// gamecore_sub_014362E8 (0x14362e8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f0; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2, frame 64 bytes, 3 slot accesses) // z3: the body is z2::gamecore_sub_014362E8 (tools/z3b_rewrite.py)
-inline uint64_t gamecore_sub_014362E8(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    return z2::gamecore_sub_014362E8(v0, a0, a1, a2, a3, t0, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, xo);
 }
 
 // SCRConditionExistSoundBow (0x14597b8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRConditionExistSoundBow (tools/z3b_rewrite.py)

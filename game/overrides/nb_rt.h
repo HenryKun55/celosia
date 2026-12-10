@@ -10,6 +10,9 @@
 // division by zero and the square root of a negative number, which have a defined result there (fdiv, fsqrt, frsqrt) and the
 // saturating float to int conversion (toint).
 #pragma once
+#if defined(__arm__) && (defined(__ARM_NEON) || defined(__ARM_NEON__))
+#include <arm_neon.h> // (round NB8: vuadd)
+#endif
 #include <cstdint>
 #include <cstring>
 
@@ -93,8 +96,50 @@ namespace nb
         return nearest((double)a / (double)b);
     }
     inline float fabs_(float a) { return __builtin_fabsf(a); }
-    inline float fsqrt(float a) { return nearest(__builtin_sqrt((double)__builtin_fabsf(a))); }
+    inline float fsqrt(float a) // (round NB8: an exponent of 255, which the recompiled sqrt.s takes as infinity: the largest float)
+    {
+        if (__builtin_expect(((uint32_t)asint(a) & 0x7F800000u) == 0x7F800000u, 0))
+            return kFltMax;
+        return nearest(__builtin_sqrt((double)__builtin_fabsf(a)));
+    }
     inline float frsqrt(float a, float b) { return fdiv(a, fsqrt(b)); }
+    // Round NB8 (docs/decomp_nb8.md): VU0's Q in macro mode (vdiv, vsqrt, vrsqrt) as the recompiled code makes it (ps2_runtime_macros.h
+    // ps2VuDivide / ps2VuSqrt / ps2VuRsqrt): float arithmetic in the thread's rounding (it truncates; the FPU's helpers above round to
+    // nearest), the operands as they are, a divisor with a zero exponent gives the largest float of the quotient's sign, a result with an
+    // exponent of 255 the largest float of its sign
+    // VU0's add / sub / mul / int-to-float in macro mode as the recompiled code makes them (ps2_runtime_macros.h ps2VuAdd ...): vector
+    // arithmetic. On the Vita (ARMv7 NEON) that rounds to nearest and flushes denormals whatever the FPSCR says, while the natives' plain
+    // float follows the game thread's FPSCR (it truncates): one lane of the same NEON operation there; elsewhere (AArch64, x86) vector and
+    // scalar arithmetic follow the same mode, so the plain operation
+#if defined(__arm__) && (defined(__ARM_NEON) || defined(__ARM_NEON__))
+    inline float vuadd(float a, float b) { return vget_lane_f32(vadd_f32(vdup_n_f32(a), vdup_n_f32(b)), 0); }
+    inline float vusub(float a, float b) { return vget_lane_f32(vsub_f32(vdup_n_f32(a), vdup_n_f32(b)), 0); }
+    inline float vumul(float a, float b) { return vget_lane_f32(vmul_f32(vdup_n_f32(a), vdup_n_f32(b)), 0); }
+    inline float vuitof(int32_t a) { return vget_lane_f32(vcvt_f32_s32(vdup_n_s32(a)), 0); }
+#else
+    inline float vuadd(float a, float b) { return a + b; }
+    inline float vusub(float a, float b) { return a - b; }
+    inline float vumul(float a, float b) { return a * b; }
+    inline float vuitof(int32_t a) { return (float)a; }
+#endif
+    inline float vuclamp(float a)
+    {
+        const uint32_t b = (uint32_t)asint(a);
+        return __builtin_expect((b & 0x7F800000u) == 0x7F800000u, 0) ? asfloat((b & 0x80000000u) | 0x7F7FFFFFu) : a;
+    }
+    inline float vudiv(float a, float b)
+    {
+        if (__builtin_expect(((uint32_t)asint(b) & 0x7F800000u) == 0u, 0))
+            return asfloat((((uint32_t)asint(a) ^ (uint32_t)asint(b)) & 0x80000000u) | 0x7F7FFFFFu);
+        return vuclamp(a / b);
+    }
+    inline float vusqrt(float a) { return vuclamp(__builtin_sqrtf(__builtin_fabsf(a))); }
+    inline float vursqrt(float a, float b)
+    {
+        if (__builtin_expect(((uint32_t)asint(b) & 0x7F800000u) == 0u, 0))
+            return asfloat((((uint32_t)asint(a) ^ (uint32_t)asint(b)) & 0x80000000u) | 0x7F7FFFFFu);
+        return vuclamp(a / __builtin_sqrtf(__builtin_fabsf(b)));
+    }
     inline float fmax_(float a, float b) { return a < b ? b : a; }
     inline float fmin_(float a, float b) { return b < a ? b : a; }
     inline int32_t toint(float a)
@@ -131,8 +176,13 @@ namespace nb
         struct Vu
         {
             float *vf, *acc, *q;
+            char *gpr; // round NB8 (docs/decomp_nb8.md): the GPRs, 16 bytes each: a GPR's upper 64 bits stay in the register file, as the recompiled
+                       // code keeps them. A native reads one it did not compute (at its entry, after a call that may change it) and writes one it
+                       // computed (an lq, a qmfc2, an MMI word) before a call and at a return where code reads it (tools/nb_ssa.py hflush)
             __attribute__((always_inline)) float get(int i) const { return i < 128 ? vf[i] : i < 132 ? acc[i - 128] : *q; }
             __attribute__((always_inline)) void set(int i, float v) const { (i < 128 ? vf[i] : i < 132 ? acc[i - 128] : *q) = v; }
+            __attribute__((always_inline)) uint64_t hget(int r) const { uint64_t v; __builtin_memcpy(&v, gpr + 16 * r + 8, 8); return v; }
+            __attribute__((always_inline)) void hset(int r, uint64_t v) const { __builtin_memcpy(gpr + 16 * r + 8, &v, 8); }
         };
         Vu vufile();
     }

@@ -408,13 +408,6 @@ inline void scrInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     z2::scrInit();
 }
 
-// AI_CheckNormZero (0x13d4df8): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::AI_CheckNormZero (tools/z3b_rewrite.py)
-inline a1::RetVF AI_CheckNormZero(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::AI_CheckNormZero(z2::S8140{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // initSavePoint (0x140ae18): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::initSavePoint (tools/z3b_rewrite.py)
 inline void initSavePoint(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {

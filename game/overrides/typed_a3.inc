@@ -466,12 +466,6 @@ inline float AI_GetInterRatio(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float 
     return z2::AI_GetInterRatio(f12, f13, f14, f15, f16, xo);
 }
 
-// Kite_CmpPathPoint (0x13e79c8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::Kite_CmpPathPoint (tools/z3b_rewrite.py)
-inline uint32_t Kite_CmpPathPoint(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t *xo = nullptr)
-{
-    return z2::Kite_CmpPathPoint(a0, z2::S8247{a1}, xo);
-}
-
 // gamecore_sub_013F1290 (0x13f1290): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::gamecore_sub_013F1290 (tools/z3b_rewrite.py)
 inline uint32_t gamecore_sub_013F1290(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
 {

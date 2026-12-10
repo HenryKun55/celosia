@@ -477,6 +477,18 @@ inline float iosFourthBezier(gptr<S1400> p1, float x1)
 // iosClearTransCurrentMatrix (0x1b88a8)
 inline void iosClearTransCurrentMatrix() {}
 
+// iosScaleCurrentMatrix (0x1b8c00)
+inline void iosScaleCurrentMatrix() {}
+
+// iosTransposeCurrentMatrix (0x1b8e00)
+inline void iosTransposeCurrentMatrix() {}
+
+// iosTransposeRotationCurrentMatrix (0x1b8e50)
+inline void iosTransposeRotationCurrentMatrix() {}
+
+// iosInverseCurrentMatrix (0x1b8e80)
+inline void iosInverseCurrentMatrix() {}
+
 // iosFloatModulo (0x1b9308)
 inline float iosFloatModulo(float x1, float x2)
 {
@@ -496,7 +508,7 @@ inline void iosGetYDirXYZFromMatrix(int32_t n1, gptr<S1533> p1)
     at<float>(n1) = p1->f32_0010;
     at<float>(n1 + 4) = x1;
     at<float>(n1 + 8) = x2;
-    at<float>(n1 + 12) = x3 - x3;
+    at<float>(n1 + 12) = vusub(x3, x3);
 }
 
 // iosGetXDirXYZFromMatrix (0x1b9ce8)
@@ -508,12 +520,14 @@ inline void iosGetXDirXYZFromMatrix(int32_t n1, gptr<S1534> p1)
     at<float>(n1) = p1->f32_0000;
     at<float>(n1 + 4) = x1;
     at<float>(n1 + 8) = x2;
-    at<float>(n1 + 12) = x3 - x3;
+    at<float>(n1 + 12) = vusub(x3, x3);
 }
 
 // iosMvecZero (0x1b9d78)
-inline int32_t iosMvecZero(gptr<S1537> p1, uint64_t w1)
+inline int32_t iosMvecZero(gptr<S1537> p1)
 {
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
     p1->q_0000 = q128{0ull, w1};
     return 0;
 }
@@ -573,10 +587,10 @@ inline void iosFTOI15Vector(gptr<S1581> p1, gptr<S1582> p2)
     const float x1 = p2->f32_0004;
     const float x2 = p2->f32_0008;
     const float x3 = p2->f32_000c;
-    p1->f32_0000 = asfloat((uint32_t)toint(fin(p2->f32_0000) * 32768.0f));
-    p1->f32_0004 = asfloat((uint32_t)toint(fin(x1) * 32768.0f));
-    p1->f32_0008 = asfloat((uint32_t)toint(fin(x2) * 32768.0f));
-    p1->f32_000c = asfloat((uint32_t)toint(fin(x3) * 32768.0f));
+    p1->f32_0000 = asfloat((uint32_t)toint(vumul(fin(p2->f32_0000), 32768.0f)));
+    p1->f32_0004 = asfloat((uint32_t)toint(vumul(fin(x1), 32768.0f)));
+    p1->f32_0008 = asfloat((uint32_t)toint(vumul(fin(x2), 32768.0f)));
+    p1->f32_000c = asfloat((uint32_t)toint(vumul(fin(x3), 32768.0f)));
 }
 
 // iosFTOI12Vector (0x1be6e8)
@@ -585,10 +599,10 @@ inline void iosFTOI12Vector(gptr<S1776> p1, gptr<S1777> p2)
     const float x1 = p2->f32_0004;
     const float x2 = p2->f32_0008;
     const float x3 = p2->f32_000c;
-    p1->f32_0000 = asfloat((uint32_t)toint(fin(p2->f32_0000) * 4096.0f));
-    p1->f32_0004 = asfloat((uint32_t)toint(fin(x1) * 4096.0f));
-    p1->f32_0008 = asfloat((uint32_t)toint(fin(x2) * 4096.0f));
-    p1->f32_000c = asfloat((uint32_t)toint(fin(x3) * 4096.0f));
+    p1->f32_0000 = asfloat((uint32_t)toint(vumul(fin(p2->f32_0000), 4096.0f)));
+    p1->f32_0004 = asfloat((uint32_t)toint(vumul(fin(x1), 4096.0f)));
+    p1->f32_0008 = asfloat((uint32_t)toint(vumul(fin(x2), 4096.0f)));
+    p1->f32_000c = asfloat((uint32_t)toint(vumul(fin(x3), 4096.0f)));
 }
 
 // iosFTOI0Vector (0x1be718)
@@ -609,10 +623,10 @@ inline void iosITOF15Vector(gptr<S1589> p1, gptr<S1781> p2)
     const float x1 = p2->f32_0004;
     const float x2 = p2->f32_0008;
     const float x3 = p2->f32_000c;
-    p1->f32_0000 = (float)asint(p2->f32_0000) * 3.0517578e-05f;
-    p1->f32_0004 = (float)asint(x1) * 3.0517578e-05f;
-    p1->f32_0008 = (float)asint(x2) * 3.0517578e-05f;
-    p1->f32_000c = (float)asint(x3) * 3.0517578e-05f;
+    p1->f32_0000 = vumul(vuitof(asint(p2->f32_0000)), 3.0517578e-05f);
+    p1->f32_0004 = vumul(vuitof(asint(x1)), 3.0517578e-05f);
+    p1->f32_0008 = vumul(vuitof(asint(x2)), 3.0517578e-05f);
+    p1->f32_000c = vumul(vuitof(asint(x3)), 3.0517578e-05f);
 }
 
 // iosITOF12Vector (0x1be748)
@@ -621,10 +635,10 @@ inline void iosITOF12Vector(gptr<S1782> p1, gptr<S1783> p2)
     const float x1 = p2->f32_0004;
     const float x2 = p2->f32_0008;
     const float x3 = p2->f32_000c;
-    p1->f32_0000 = (float)asint(p2->f32_0000) * 0.00024414062f;
-    p1->f32_0004 = (float)asint(x1) * 0.00024414062f;
-    p1->f32_0008 = (float)asint(x2) * 0.00024414062f;
-    p1->f32_000c = (float)asint(x3) * 0.00024414062f;
+    p1->f32_0000 = vumul(vuitof(asint(p2->f32_0000)), 0.00024414062f);
+    p1->f32_0004 = vumul(vuitof(asint(x1)), 0.00024414062f);
+    p1->f32_0008 = vumul(vuitof(asint(x2)), 0.00024414062f);
+    p1->f32_000c = vumul(vuitof(asint(x3)), 0.00024414062f);
 }
 
 // iosITOF4Vector (0x1be760)
@@ -633,10 +647,10 @@ inline void iosITOF4Vector(gptr<S1784> p1, gptr<S1785> p2)
     const float x1 = p2->f32_0004;
     const float x2 = p2->f32_0008;
     const float x3 = p2->f32_000c;
-    p1->f32_0000 = (float)asint(p2->f32_0000) * 0.0625f;
-    p1->f32_0004 = (float)asint(x1) * 0.0625f;
-    p1->f32_0008 = (float)asint(x2) * 0.0625f;
-    p1->f32_000c = (float)asint(x3) * 0.0625f;
+    p1->f32_0000 = vumul(vuitof(asint(p2->f32_0000)), 0.0625f);
+    p1->f32_0004 = vumul(vuitof(asint(x1)), 0.0625f);
+    p1->f32_0008 = vumul(vuitof(asint(x2)), 0.0625f);
+    p1->f32_000c = vumul(vuitof(asint(x3)), 0.0625f);
 }
 
 // iosDumpIVector (0x1be8e8)
@@ -648,10 +662,23 @@ inline void iosGetInverseVectorXYZ(gptr<S1836> p1, gptr<S1837> p2)
     const float x1 = p2->f32_0004;
     const float x2 = p2->f32_0008;
     const float x3 = p2->f32_000c;
-    p1->f32_0000 = fin(p2->f32_0000) * -1.0f;
-    p1->f32_0004 = fin(x1) * -1.0f;
-    p1->f32_0008 = fin(x2) * -1.0f;
+    p1->f32_0000 = vumul(fin(p2->f32_0000), -1.0f);
+    p1->f32_0004 = vumul(fin(x1), -1.0f);
+    p1->f32_0008 = vumul(fin(x2), -1.0f);
     p1->f32_000c = x3;
+}
+
+// iosITOF15VectorXYZ (0x1bebc0)
+inline void iosITOF15VectorXYZ(gptr<S1850> p1, gptr<S1851> p2)
+{
+    const slot::Vu vu = slot::vufile();
+    float x1 = vu.get(27);
+    const float x2 = p2->f32_0004;
+    const float x3 = p2->f32_0008;
+    p1->f32_0000 = vumul(vuitof(asint(p2->f32_0000)), 3.0517578e-05f);
+    p1->f32_0004 = vumul(vuitof(asint(x2)), 3.0517578e-05f);
+    p1->f32_0008 = vumul(vuitof(asint(x3)), 3.0517578e-05f);
+    p1->f32_000c = x1;
 }
 
 // iosGetRootDC (0x1bf2d8)
@@ -1196,10 +1223,10 @@ inline float GAMEUTIL_get_velocity_by_diff_move3D(gptr<S2710> p1, int32_t n1, fl
     const float x3 = fin(x2);
     if (x3 == 0.0f)
         return x1;
-    const float x4 = fin(p1->f32_0000) - fin(at<float>(n1));
-    const float x5 = fin(p1->f32_0004) - fin(at<float>(n1 + 4));
-    const float x6 = fin(p1->f32_0008) - fin(at<float>(n1 + 8));
-    return fdiv(fsqrt(1.0f * (x4 * x4) + 1.0f * (x5 * x5) + 1.0f * (x6 * x6)), x3);
+    const float x4 = vusub(fin(p1->f32_0000), fin(at<float>(n1)));
+    const float x5 = vusub(fin(p1->f32_0004), fin(at<float>(n1 + 4)));
+    const float x6 = vusub(fin(p1->f32_0008), fin(at<float>(n1 + 8)));
+    return fdiv(vusqrt(vuadd(vuadd(vumul(1.0f, vumul(x4, x4)), vumul(1.0f, vumul(x5, x5))), vumul(1.0f, vumul(x6, x6)))), x3);
 }
 
 // GAMEUTIL_convert_from_lw_to_game_coord (0x10802f0)
@@ -1274,9 +1301,11 @@ inline int32_t GAMEUTIL_is_nearly_equal_pitch(float x1, float x2, float x3)
 // GAMEUTIL_set_inside_check_method (0x1082a80)
 inline uint64_t GAMEUTIL_set_inside_check_method(gptr<S2852> p1, int32_t n1, gptr<S2853> p2)
 {
+    const slot::Vu vu = slot::vufile();
     p1->i32_0000 = n1;
     q128 q1 = p2->q_0000;
     p1->q_0010 = q1;
+    vu.hset(2, q1.hi);
     return q1.lo;
 }
 
@@ -1309,7 +1338,7 @@ inline float GAMEUTIL_get_dist_ratio_by_dist_squ(float x1, float x2, float x3)
         return 0.0f;
     if (x4 * x4 <= x5)
         return 1.0f;
-    return fdiv(fsqrt(x5) - x6, x4 - x6);
+    return fdiv(fsqrt(x1) - x6, x4 - x6);
 }
 
 // GAMEUTIL_get_interp_value (0x1083828)
@@ -1574,7 +1603,7 @@ inline float GetBlurRadius(gptr<S3035> p1, float x1, float x2)
     const float x3 = fin(x1);
     const float x4 = fin(x2);
     const float x5 = fin(g::f32_01191690);
-    return fdiv(fin(p1->f32_00c0) * x4 + fin(p1->f32_00d0) * x5 + fin(p1->f32_00e0) * x3 + fin(p1->f32_00f0) * 1.0f, fin(p1->f32_00cc) * x4 + fin(p1->f32_00dc) * x5 + fin(p1->f32_00ec) * x3 + fin(p1->f32_00fc) * 1.0f) - 2048.0f;
+    return fdiv(vuadd(vuadd(vuadd(vumul(fin(p1->f32_00c0), x4), vumul(fin(p1->f32_00d0), x5)), vumul(fin(p1->f32_00e0), x3)), vumul(fin(p1->f32_00f0), 1.0f)), vuadd(vuadd(vuadd(vumul(fin(p1->f32_00cc), x4), vumul(fin(p1->f32_00dc), x5)), vumul(fin(p1->f32_00ec), x3)), vumul(fin(p1->f32_00fc), 1.0f))) - 2048.0f;
 }
 
 // skipBlur (0x108b960)
@@ -1736,18 +1765,6 @@ inline int32_t glGetZWrite()
 inline int32_t glGetLineSmooth()
 {
     return g::i32_011863b0;
-}
-
-// manager_sub_0108F858 (0x108f858)
-inline void manager_sub_0108F858(gptr<S3094> p1, uint32_t n1, int32_t n2)
-{
-    const int32_t n3 = p1->i32_0780;
-    const uint32_t p2 = (n2 << 4) + n1;
-    const uint32_t p3 = (n3 << 4) + (uint32_t)p1;
-    at<q128>(p3 + 384) = at<q128>(p2 + 384);
-    at<q128>(p3 + 1152) = at<q128>(p2 + 1152);
-    at<q128>(p3 + 1536) = at<q128>(p2 + 1536);
-    p1->i32_0780 = n3 + 1;
 }
 
 // getMBlur (0x108fba8)
@@ -2024,7 +2041,10 @@ inline int32_t getamb_b()
 // CopyAmbFromAmbdef (0x1092790)
 inline int32_t CopyAmbFromAmbdef()
 {
-    g::q_0118bae0 = g::q_01215b50;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = g::q_01215b50;
+    g::q_0118bae0 = q1;
+    vu.hset(3, q1.hi);
     return 18963280;
 }
 
@@ -2447,19 +2467,6 @@ inline void manager_sub_010BA140(gptr<S3624> p1)
     p1->i32_0084 = 0;
 }
 
-// constructor_neck_turn (0x10ba550)
-inline uint64_t constructor_neck_turn(gptr<S3670> p1)
-{
-    p1->i32_0000 = 0;
-    q128 q1 = g::q_001e0f90;
-    p1->q_0010 = q1;
-    q128 q2 = g::q_001e0f90;
-    p1->i32_0034 = 0;
-    p1->q_0020 = q2;
-    p1->i32_0030 = 0;
-    return q1.lo;
-}
-
 // request_end_neck_turn (0x10ba5b0)
 inline int32_t request_end_neck_turn(gptr<S3672> p1)
 {
@@ -2522,18 +2529,6 @@ inline int32_t GetCharacterClassInitParamNbOptionNodes(gptr<S3757> p1)
     return at<int32_t>(p2->i32_0020 + 32);
 }
 
-// ResetCharacterClassFallDownInfo (0x10c1138)
-inline uint64_t ResetCharacterClassFallDownInfo(gptr<S3774> p1)
-{
-    p1->i8_035d = 0;
-    p1->i8_035c = 0;
-    p1->i8_10a7 = 0;
-    p1->i32_051c = 0;
-    q128 q1 = p1->p_0134->q_0000;
-    p1->q_10b0 = q1;
-    return q1.lo;
-}
-
 // ResetCharacterClassMotInterpInfo (0x10c17b0)
 inline void ResetCharacterClassMotInterpInfo(gptr<S3807> p1)
 {
@@ -2550,17 +2545,10 @@ inline void ResetCharacterClassMotInterpInfo(gptr<S3807> p1)
 // ResetCharacterClassSlideStatus (0x10c17e0)
 inline void ResetCharacterClassSlideStatus(gptr<S3808> p1)
 {
-    p1->q_0ab0 = g::q_001e0f90;
-}
-
-// ResetCharacterClassMotionInterpRootOfs (0x10c17f8)
-inline void ResetCharacterClassMotionInterpRootOfs(gptr<S3809> p1)
-{
-    const gptr<S9628> p2 = p1->p_0358;
-    p1->q_06d0 = g::q_001e0fd0;
-    if (p2 == 0)
-        return;
-    p1->f32_06d4 = p2->f32_0014;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = g::q_001e0f90;
+    p1->q_0ab0 = q1;
+    vu.hset(3, q1.hi);
 }
 
 // GetCharacterClassCurAnimationFrameRate (0x10c1a08)
@@ -3498,15 +3486,6 @@ inline int32_t getMicroCodeAddress(int32_t n1)
     return at<int32_t>((n1 << 2) + 18402704);
 }
 
-// CopyCollisionDynamics (0x1123fa0)
-inline void CopyCollisionDynamics(gptr<S1105> p1, gptr<S5175> p2)
-{
-    p1->q_0000 = p2->q_0000;
-    p1->q_0010 = p2->q_0010;
-    p1->p_0020 = p2->i32_0020;
-    p1->p_0024 = p2->i32_0024;
-}
-
 // ResetCollisionDebug (0x11240a0)
 inline int32_t ResetCollisionDebug()
 {
@@ -3622,9 +3601,11 @@ inline void MakeGeometryPointerGlobalInfo(gptr<S5332> p1)
 // MakeCollisionPointGlobalInfo (0x1129898)
 inline uint64_t MakeCollisionPointGlobalInfo(gptr<S5336> p1, gptr<S5337> p2)
 {
+    const slot::Vu vu = slot::vufile();
     q128 q1 = p2->q_0000;
     p1->i32_0030 = 0;
     p1->q_0040 = q1;
+    vu.hset(2, q1.hi);
     return q1.lo;
 }
 
@@ -3657,17 +3638,23 @@ inline int32_t GetCollisionEdgeLinkDBWorkSize(int32_t n1)
 // SetCollisionEdgeLinkDBFinderVWallDirectionStatus (0x1129ea8)
 inline void SetCollisionEdgeLinkDBFinderVWallDirectionStatus(gptr<S5353> p1, gptr<S5354> p2)
 {
-    p1->q_0000 = p2->q_0000;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p2->q_0000;
+    p1->q_0000 = q1;
+    vu.hset(2, q1.hi);
 }
 
 // SetCollisionEdgeLinkDBFinderCollectStatus (0x1129eb8)
 inline void SetCollisionEdgeLinkDBFinderCollectStatus(gptr<S5355> p1, int32_t n1, int32_t n2, gptr<S5356> p2, int32_t n3, float x1)
 {
+    const slot::Vu vu = slot::vufile();
     p1->i32_0014 = n1;
     p1->f32_0018 = x1;
     p1->i8_0012 = n2;
     p1->i32_001c = n3;
-    p1->q_0000 = p2->q_0000;
+    q128 q1 = p2->q_0000;
+    p1->q_0000 = q1;
+    vu.hset(2, q1.hi);
 }
 
 // GetCollisionFinderWorkSize (0x112a330)
@@ -3712,44 +3699,12 @@ inline void InitGeometryPointer(gptr<S5404> p1)
     p1->u64_0038 = g::u64_0118cfc8;
 }
 
-// SetGeometryPointerGlobalStatePointer (0x1132970)
-inline void SetGeometryPointerGlobalStatePointer(gptr<S5406> p1, int32_t n1, int32_t n2, gptr<S5407> p2, gptr<S5408> p3)
-{
-    p1->i32_0000 = n1;
-    p1->i32_0030 = 6;
-    p1->i32_0004 = n2;
-    p1->q_0010 = p2->q_0000;
-    p1->q_0020 = p3->q_0000;
-}
-
-// SetGeometryPointerGlobalStatePosPointer (0x1132998)
-inline uint64_t SetGeometryPointerGlobalStatePosPointer(gptr<S5409> p1, int32_t n1, int32_t n2, gptr<S5410> p2, gptr<S5411> p3)
-{
-    p1->i32_0000 = n1;
-    p1->i32_0030 = 7;
-    p1->i32_0004 = n2;
-    q128 q1 = p2->q_0000;
-    p1->q_0010 = q1;
-    p1->q_0020 = p3->q_0000;
-    return q1.lo;
-}
-
 // GetGeometryPointerObjectParentNodeId (0x1132a00)
 inline int32_t GetGeometryPointerObjectParentNodeId(gptr<S5412> p1)
 {
     if (p1->i32_0030 != 1)
         return -1;
     return p1->i32_0004;
-}
-
-// SetGeometryPointerNodePosStateGlobalRot (0x1132c88)
-inline void SetGeometryPointerNodePosStateGlobalRot(gptr<S5417> p1, int32_t n1, int32_t n2, gptr<S5418> p2, gptr<S5419> p3)
-{
-    p1->i32_0000 = n1;
-    p1->i32_0030 = 8;
-    p1->i32_0004 = n2;
-    p1->q_0010 = p2->q_0000;
-    p1->q_0020 = p3->q_0000;
 }
 
 // SetGeometryPointerChainPos (0x1132cb0)
@@ -3764,33 +3719,14 @@ inline void SetGeometryPointerChainPos(gptr<S5420> p1, int32_t n1, int32_t n2, f
 // GetPlaneGlobalYFittingPoint (0x11340f8)
 inline uint64_t GetPlaneGlobalYFittingPoint(gptr<S5449> p1, gptr<S5450> p2, gptr<S5451> p3, float &r_f0)
 {
+    const slot::Vu vu = slot::vufile();
     q128 q1 = p3->q_0000;
     p1->q_0000 = q1;
     const float x1 = fdiv(-(fin(p2->f32_0000) * fin(p3->f32_0000) + fin(p2->f32_0008) * fin(p3->f32_0008) + fin(p2->f32_000c)), fin(p2->f32_0004));
     p1->f32_0004 = x1;
+    vu.hset(2, q1.hi);
     r_f0 = x1;
     return q1.lo;
-}
-
-// GetPointDistanceSquareFromUnnormalizedPlane (0x1134140)
-inline float GetPointDistanceSquareFromUnnormalizedPlane(gptr<S5452> p1, gptr<S1105> p2)
-{
-    const float x1 = 0.0f + 1.0f;
-    const float x2 = fin(p1->f32_0004) * fin(p2->f32_0004);
-    const float x3 = fin(asfloat((uint32_t)(asint(0.0f + fin(p1->f32_0000) * fin(p2->f32_0000) + x1 * x2 + x1 * (fin(p1->f32_0008) * fin(p2->f32_0008)) + fin(p1->f32_000c)) | 0)));
-    const float x4 = fin(p1->f32_0000);
-    const float x5 = fin(p1->f32_0004);
-    const float x6 = fin(p1->f32_0008);
-    const float x7 = x5 * x5;
-    return fdiv(x3 * x3, fin(asfloat((uint32_t)(asint(x4 * x4 + x7 + x6 * x6) | 0))));
-}
-
-// GetPointDistanceFromPlane (0x1134198)
-inline float GetPointDistanceFromPlane(gptr<S1105> p1, gptr<S1105> p2)
-{
-    const float x1 = 0.0f + 1.0f;
-    const float x2 = fin(p1->f32_0004) * fin(p2->f32_0004);
-    return asfloat((uint32_t)(asint(0.0f + fin(p1->f32_0000) * fin(p2->f32_0000) + x1 * x2 + x1 * (fin(p1->f32_0008) * fin(p2->f32_0008)) + fin(p1->f32_000c)) | 0));
 }
 
 // GetYHeightOfPlaneXZProjection (0x1134308)
@@ -3811,22 +3747,41 @@ inline uint64_t CopyQuatPos(gptr<S5515> p1)
     return p1->u64_0000;
 }
 
+// GetPlaneDistance (0x1135b50)
+inline uint64_t GetPlaneDistance(gptr<S5516> p1, int32_t n1, float &r_f0)
+{
+    const slot::Vu vu = slot::vufile();
+    float x1 = vu.get(31);
+    const float x2 = vumul(fin(p1->f32_0004), fin(at<float>(n1 + 4)));
+    const float x3 = vumul(fin(p1->f32_0008), fin(at<float>(n1 + 8)));
+    const uint64_t w1 = (uint64_t)(uint32_t)asint(vuadd(vuadd(vuadd(vumul(fin(p1->f32_0000), fin(at<float>(n1))), x2), x3), fin(at<float>(n1 + 12)))) | sx64(asint(x2)) << 32;
+    vu.hset(2, (uint64_t)(uint32_t)asint(x3) | sx64(asint(x1)) << 32);
+    r_f0 = asfloat((uint32_t)w1);
+    return w1;
+}
+
 // GetDistanceSquare (0x1135b78)
 inline float GetDistanceSquare(gptr<S5517> p1, int32_t n1)
 {
-    const float x1 = fin(p1->f32_0000) - fin(at<float>(n1));
-    const float x2 = fin(p1->f32_0004) - fin(at<float>(n1 + 4));
-    const float x3 = fin(p1->f32_0008) - fin(at<float>(n1 + 8));
-    const float x4 = x2 * x2;
-    return asfloat((uint32_t)(asint(x1 * x1 + x4 + x3 * x3) | 0));
+    const slot::Vu vu = slot::vufile();
+    const float x1 = vusub(fin(p1->f32_0000), fin(at<float>(n1)));
+    const float x2 = vusub(fin(p1->f32_0004), fin(at<float>(n1 + 4)));
+    const float x3 = vusub(fin(p1->f32_0008), fin(at<float>(n1 + 8)));
+    const float x4 = vumul(x2, x2);
+    const float x5 = vumul(x3, x3);
+    vu.hset(2, (uint64_t)(uint32_t)asint(x5) | sx64(asint(vusub(fin(p1->f32_000c), fin(at<float>(n1 + 12))))) << 32);
+    return asfloat((uint32_t)(asint(vuadd(vuadd(vumul(x1, x1), x4), x5)) | 0));
 }
 
 // GetDistanceSquareXZ (0x1135ba0)
 inline uint64_t GetDistanceSquareXZ(gptr<S5518> p1, int32_t n1, float &r_f0)
 {
-    const float x1 = fin(p1->f32_0000) - fin(at<float>(n1));
-    const float x2 = fin(p1->f32_0008) - fin(at<float>(n1 + 8));
-    const uint64_t w1 = (uint64_t)(uint32_t)asint(x1 * x1 + x2 * x2) | sx64(asint(fin(p1->f32_0004) - fin(at<float>(n1 + 4)))) << 32;
+    const slot::Vu vu = slot::vufile();
+    const float x1 = vusub(fin(p1->f32_0000), fin(at<float>(n1)));
+    const float x2 = vusub(fin(p1->f32_0008), fin(at<float>(n1 + 8)));
+    const float x3 = vumul(x2, x2);
+    const uint64_t w1 = (uint64_t)(uint32_t)asint(vuadd(vumul(x1, x1), x3)) | sx64(asint(vusub(fin(p1->f32_0004), fin(at<float>(n1 + 4))))) << 32;
+    vu.hset(2, (uint64_t)(uint32_t)asint(x3) | sx64(asint(vusub(fin(p1->f32_000c), fin(at<float>(n1 + 12))))) << 32);
     r_f0 = asfloat((uint32_t)w1);
     return w1;
 }
@@ -3989,17 +3944,23 @@ inline void windowFontColor(gptr<S4694> p1, gptr<S5942> p2)
 // windowGetCursorPos (0x1155fa0)
 inline void windowGetCursorPos(gptr<S5951> p1)
 {
-    p1->q_0000 = g::q_0118faa0;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = g::q_0118faa0;
+    p1->q_0000 = q1;
+    vu.hset(3, q1.hi);
 }
 
 // windowGetCursorPosOnWindow (0x1156018)
 inline void windowGetCursorPosOnWindow(gptr<S5889> p1, gptr<S5952> p2)
 {
+    const slot::Vu vu = slot::vufile();
     const gptr<S9857> p3 = p1->p_0004;
-    p2->q_0000 = g::q_0118faa0;
+    q128 q1 = g::q_0118faa0;
+    p2->q_0000 = q1;
     const float x1 = p2->f32_0004;
     p2->f32_0000 = fin(p2->f32_0000) - fin(p3->f32_0264);
     p2->f32_0004 = fin(x1) - fin(p3->f32_0268);
+    vu.hset(2, q1.hi);
 }
 
 // windowGetMouseStatus (0x11560e8)
@@ -4706,7 +4667,10 @@ inline int32_t GAMEUTIL_set_auto_get_flag_boss_interest_position(int32_t n1)
 // GAMEUTIL_set_custom_boss_interest_position (0x1343b38)
 inline void GAMEUTIL_set_custom_boss_interest_position(gptr<S6535> p1)
 {
-    g::q_01465630 = p1->q_0000;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p1->q_0000;
+    g::q_01465630 = q1;
+    vu.hset(3, q1.hi);
 }
 
 // GAMEUTIL_reset_move_angle (0x1343cd0)
@@ -4770,10 +4734,14 @@ inline void GAMEUTIL_set_parameter_col_plane_info_filter(gptr<S6557> p1, float x
 // GAMEUTIL_reset_position_filter (0x13441e8)
 inline void GAMEUTIL_reset_position_filter(gptr<S1105> p1, gptr<S6571> p2)
 {
-    p1->q_0000 = p2->q_0000;
+    const slot::Vu vu = slot::vufile();
     q128 q1 = p2->q_0000;
+    p1->q_0000 = q1;
+    q128 q2 = p2->q_0000;
     p1->p_0020 = 1;
-    p1->q_0010 = q1;
+    p1->q_0010 = q2;
+    vu.hset(2, q1.hi);
+    vu.hset(3, q2.hi);
 }
 
 // GAMEUTIL_set_parameter_position_filter (0x1344208)
@@ -5571,19 +5539,6 @@ inline int32_t checkBoot()
     return g::i32_01465e00;
 }
 
-// reloadStageWithPlayerPos (0x13566e8)
-inline uint64_t reloadStageWithPlayerPos(int32_t n1, int32_t n2, int32_t n3, gptr<S7138> p1, gptr<S7139> p2)
-{
-    if (n2 == 0)
-        return sx64(n1);
-    g::i32_01465e04 = n2;
-    g::i32_01465e08 = n3;
-    q128 q1 = p1->q_0000;
-    g::q_011e3eb0 = q1;
-    g::q_011e3ec0 = p2->q_0000;
-    return q1.lo;
-}
-
 // opflowOp1End (0x1357648)
 inline void opflowOp1End()
 {
@@ -6327,18 +6282,6 @@ inline void Init_TimeFloatInter(gptr<S7791> p1, float x1, float x2, float x3, fl
     p1->f32_0004 = x2;
 }
 
-// Init_TimeFVECTORInter (0x139a2a0)
-inline uint64_t Init_TimeFVECTORInter(gptr<S7793> p1, gptr<S7794> p2, gptr<S7795> p3, float x1, float x2)
-{
-    p1->q_0000 = p3->q_0000;
-    p1->q_0010 = p2->q_0000;
-    q128 q1 = p3->q_0000;
-    p1->f32_0034 = x2;
-    p1->q_0020 = q1;
-    p1->f32_0030 = x1;
-    return q1.lo;
-}
-
 // Init_TimeFloatSpeed (0x139a348)
 inline void Init_TimeFloatSpeed(gptr<S7797> p1, float x1, float x2, float x3)
 {
@@ -6423,14 +6366,21 @@ inline float get_hope_pitch_nico_sight_on(gptr<S7893> p1)
 // get_snipe_position_nico_sight_on (0x13aa488)
 inline void get_snipe_position_nico_sight_on(gptr<S7894> p1, gptr<S7895> p2)
 {
-    p1->q_0000 = p2->q_01c0;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p2->q_01c0;
+    p1->q_0000 = q1;
+    vu.hset(2, q1.hi);
 }
 
 // get_predict_hit_position_nico_sight_on (0x13aa498)
 inline int32_t get_predict_hit_position_nico_sight_on(gptr<S7896> p1, gptr<S7897> p2)
 {
-    p1->q_0000 = p2->q_01d0;
-    return p2->i32_01e0;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p2->q_01d0;
+    p1->q_0000 = q1;
+    const int32_t n1 = p2->i32_01e0;
+    vu.hset(2, q1.hi);
+    return n1;
 }
 
 // player_AutoHorseCtrlOff (0x13b5360)
@@ -6624,20 +6574,24 @@ inline void AI_InitAnimalOptimize(gptr<S8056> p1)
 // AI_InitAnimalLayout (0x13d3980)
 inline int32_t AI_InitAnimalLayout(gptr<S8057> p1)
 {
+    const slot::Vu vu = slot::vufile();
     q128 q1 = g::q_001e0f90;
     p1->i32_0014 = 0;
     p1->q_0000 = q1;
     p1->i32_0010 = 0;
+    vu.hset(3, q1.hi);
     return g::a_001e0f90;
 }
 
 // AI_SetAnimalLayout (0x13d39a0)
 inline void AI_SetAnimalLayout(gptr<S8058> p1, gptr<S8059> p2, float x1, float x2)
 {
+    const slot::Vu vu = slot::vufile();
     q128 q1 = p2->q_0000;
     p1->f32_0014 = x2;
     p1->q_0000 = q1;
     p1->f32_0010 = x1;
+    vu.hset(2, q1.hi);
 }
 
 // AI_InitAnimalWork (0x13d3a48)
@@ -6909,8 +6863,13 @@ inline void Kite_SetKiteObj(gptr<S8268> p1, int32_t n1)
 // Kite_SetPathOfs (0x13e7cc8)
 inline void Kite_SetPathOfs(gptr<S8269> p1, gptr<S8270> p2)
 {
-    p1->q_00d0 = p2->q_0000;
-    p1->q_01a0 = p2->q_0000;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p2->q_0000;
+    p1->q_00d0 = q1;
+    q128 q2 = p2->q_0000;
+    p1->q_01a0 = q2;
+    vu.hset(2, q1.hi);
+    vu.hset(3, q2.hi);
 }
 
 // setSObjNodeLock (0x13f0e50)
@@ -7205,23 +7164,13 @@ inline int32_t getWeaponName(int32_t n1)
     return at<int32_t>(n1 * 28 + at<int32_t>((g::i32_001e0ed4 == n2 ? 0 : n2) + 16));
 }
 
-// sprWeaponSetMarker (0x1407568)
-inline void sprWeaponSetMarker(gptr<S8392> p1, gptr<S8393> p2, int32_t n1)
-{
-    if (n1 == 0 || p1 == 0)
-    {
-        g::i32_01466ea0 = n1;
-        return;
-    }
-    g::q_01466e80 = p1->q_0000;
-    g::q_01466e90 = p2->q_0000;
-    g::i32_01466ea0 = n1;
-}
-
 // sprWeaponGetMarkerPos (0x14075a0)
 inline void sprWeaponGetMarkerPos(gptr<S8394> p1)
 {
-    p1->q_0000 = g::q_01466e80;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = g::q_01466e80;
+    p1->q_0000 = q1;
+    vu.hset(3, q1.hi);
 }
 
 // SetMapLogDispMode (0x140ae28)
@@ -7336,20 +7285,26 @@ inline int32_t gamecore_sub_0140FE70(float x1)
 // gamecore_sub_01411708 (0x1411708)
 inline void gamecore_sub_01411708(gptr<S8475> p1, gptr<S8500> p2)
 {
-    p1->q_0010 = p2->q_0070;
-    q128 q1 = p2->q_0080;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p2->q_0070;
+    p1->q_0010 = q1;
+    q128 q2 = p2->q_0080;
     p1->i32_0030 = 0;
-    p1->q_0020 = q1;
+    p1->q_0020 = q2;
+    vu.hset(2, q1.hi);
+    vu.hset(3, q2.hi);
 }
 
 // gamecore_sub_01411AF8 (0x1411af8)
 inline void gamecore_sub_01411AF8(gptr<S8501> p1)
 {
+    const slot::Vu vu = slot::vufile();
     p1->i32_0004 = 0;
     q128 q1 = g::q_001e0fd0;
     p1->i32_0034 = 0;
     p1->q_0020 = q1;
     p1->i32_0030 = 0;
+    vu.hset(3, q1.hi);
 }
 
 // gamecore_sub_01413708 (0x1413708)
@@ -7718,12 +7673,14 @@ inline void setPassageRangeData(gptr<S1105> p1, float x1, float x2)
 // setAttainRangeData (0x1432030)
 inline void setAttainRangeData(gptr<S1105> p1, gptr<S9030> p2, float x1, float x2, float x3, float x4)
 {
+    const slot::Vu vu = slot::vufile();
     q128 q1 = p2->q_0000;
     p1->f32_03fc = x4;
     p1->q_03e0 = q1;
     p1->f32_03f0 = x1;
     p1->f32_03f4 = x2;
     p1->f32_03f8 = x3;
+    vu.hset(2, q1.hi);
 }
 
 // setAttainRangeStruct (0x1432050)
@@ -7855,10 +7812,12 @@ inline int32_t getColiGroupByUserPathWork(gptr<S1105> p1)
 // gamecore_sub_014340F0 (0x14340f0)
 inline void gamecore_sub_014340F0(gptr<S1105> p1)
 {
+    const slot::Vu vu = slot::vufile();
     q128 q1 = p1->q_0000;
     p1->p_0040 = -1;
     p1->q_0050 = q1;
     p1->q_0030 = q1;
+    vu.hset(2, q1.hi);
 }
 
 // setUserPathExMode (0x14359c8)
@@ -7994,8 +7953,10 @@ inline void gamecore_sub_01438448(gptr<S9165> p1)
 // getLandMotionOffset (0x143d558)
 inline uint64_t getLandMotionOffset(gptr<S9188> p1, gptr<S9189> p2)
 {
+    const slot::Vu vu = slot::vufile();
     q128 q1 = p1->q_00f0;
     p2->q_0000 = q1;
+    vu.hset(2, q1.hi);
     return q1.lo;
 }
 
@@ -8153,9 +8114,11 @@ inline void setValidPosGazeCtrlWork(gptr<S9230> p1, int32_t n1)
 // setPosGazeCtrlWork (0x14418f0)
 inline void setPosGazeCtrlWork(gptr<S9231> p1, gptr<S9232> p2)
 {
+    const slot::Vu vu = slot::vufile();
     q128 q1 = p2->q_0000;
     p1->i32_0030 = 0;
     p1->q_0020 = q1;
+    vu.hset(2, q1.hi);
 }
 
 // setBirdModeGazeCtrlWork (0x1441968)
@@ -8179,7 +8142,10 @@ inline int32_t chkGazeTool()
 // getGazeToolPos (0x1441a78)
 inline int32_t getGazeToolPos(gptr<S9236> p1)
 {
-    p1->q_0000 = g::q_01201330;
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = g::q_01201330;
+    p1->q_0000 = q1;
+    vu.hset(3, q1.hi);
     return 18879280;
 }
 
@@ -8493,10 +8459,12 @@ inline void setPerceptionParam(gptr<S9397> p1, int32_t n1)
 // forceRenewLastPosPerceptionWork (0x145cab0)
 inline uint64_t forceRenewLastPosPerceptionWork(gptr<S9400> p1)
 {
+    const slot::Vu vu = slot::vufile();
     const gptr<S10147> p2 = p1->p_004c;
     p1->q_0000 = at<q128>(p2->i32_0134);
     q128 q1 = at<q128>(p2->i32_0134);
     p1->q_0010 = q1;
+    vu.hset(2, q1.hi);
     return q1.lo;
 }
 
@@ -8509,15 +8477,6 @@ inline void setGoingAngleGazeIKWork(gptr<S9420> p1, float x1)
         p2->f32_0040 = x1;
         return;
     }
-}
-
-// setGazeDirGazeIKWork (0x14617d0)
-inline void setGazeDirGazeIKWork(gptr<S9421> p1, gptr<S9422> p2)
-{
-    const gptr<S10159> p3 = p1->p_110c;
-    if (p3 == 0)
-        return;
-    p3->q_0050 = p2->q_0000;
 }
 
 // setSubParamGazeIKWork (0x14617f0)
@@ -8564,33 +8523,12 @@ inline void setExecGazeIKWork(gptr<S9426> p1, int32_t n1)
     }
 }
 
-// updateGazeIKWork (0x1461850)
-inline void updateGazeIKWork(gptr<S9427> p1, gptr<S8303> p2)
-{
-    const gptr<S10164> p3 = p1->p_110c;
-    if (p3 == 0)
-        return;
-    p3->q_0000 = p2->q_0000;
-    p3->f32_000c = 1.0f;
-}
-
 // initTailIKWork (0x14621b8)
 inline void initTailIKWork(gptr<S9431> p1)
 {
     p1->i32_03c4 = 0;
     p1->i32_03c0 = 0;
     p1->i32_03c8 = 0;
-}
-
-// ReflectIK_initWormDynamics (0x1462310)
-inline void ReflectIK_initWormDynamics(gptr<S9433> p1, gptr<S9434> p2, gptr<S9435> p3, gptr<S9436> p4, float x1)
-{
-    p1->q_0010 = p2->q_0000;
-    p1->q_0020 = g::q_001e0f90;
-    p1->q_0000 = p3->q_0000;
-    q128 q1 = p4->q_0000;
-    p1->f32_0040 = x1;
-    p1->q_0030 = q1;
 }
 
 // setWormIKBoundDynamics (0x14647e0)
@@ -8610,8 +8548,10 @@ inline void setWormIKBankInterpSec(gptr<S9457> p1, float x1)
 // setWormIKAttainXVector (0x1464828)
 inline uint64_t setWormIKAttainXVector(gptr<S9458> p1, gptr<S9459> p2)
 {
+    const slot::Vu vu = slot::vufile();
     p1->i32_0a00 = 1;
     q128 q1 = p2->q_0000;
     p1->q_0a10 = q1;
+    vu.hset(2, q1.hi);
     return q1.lo;
 }
