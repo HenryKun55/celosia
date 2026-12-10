@@ -81,6 +81,15 @@ CSMAY = os.environ.get('NB6_CSMAY', '1') == '1'  # round NB6: the sub-thread swi
 # registers saved and put back as a whole, in two functions: the sub-thread switch, the VU0 register file's push / pop
 CONTEXT_SWITCH = (0x1C9A40, 0x1B8668, 0x1B8770)
 
+# Round NB9 (docs/decomp_nb9.md section 1): calls that never come back. 0x1c9e0c is the sub-thread switch's resume entry: isysJumpSubThread
+# (0x1ca3c8) jumps there with the sub-thread's new stack and its argument, and it starts the sub-thread's body again at its resume address
+# (the original's MIPS: a jump; round CO1's host code, decomp_subthread.cpp jump(): a C++ exception that unwinds every frame of the sub-thread,
+# the natives' ones too, to its first frame). A jal / j to such an address is the block's end ('noret': no edge after it, not a return path);
+# a function every one of whose ends is one (isysJumpSubThread) never returns either, to a fixed point (analyse()). NB9_NORET=0: the rule
+# before NB9 (the code after the call is reachable, the jump a call like any other).
+NORET_ON = os.environ.get('NB9_NORET', '1') == '1'
+NORET0 = (0x1C9E0C,)
+
 
 class Unknown(Exception):
     pass
@@ -542,6 +551,10 @@ def build(P, f):
                     f.bad = 'runs off its end'
                     return
                 seen.add(p + 4)
+                if t in getattr(P, 'noret', ()) and not (t in W and op == 2):  # (round NB9: a call or jump that never comes back)
+                    info[p] = ('noret', t, op == 3)
+                    f.calls.add(t)
+                    break
                 if op == 3:
                     info[p] = ('call', t)
                     f.calls.add(t)
@@ -619,6 +632,8 @@ def build(P, f):
                     blocks[L] = (pcs + [slot], [p + 8], ('icall', p, k[1]))
                 elif kind == 'tail':
                     blocks[L] = (pcs + [slot], [], ('tail', p, k[1]))
+                elif kind == 'noret':  # (round NB9: the call never comes back: no successor, no return; k[2]: a jal (else a j))
+                    blocks[L] = (pcs + [slot], [], ('noret', p, k[1], k[2]))
                 elif kind == 'ret':
                     blocks[L] = (pcs + [slot], [], ('ret', p))
                 elif kind == 'switch':
@@ -783,10 +798,34 @@ def stubargs(name):
     return STUBARGS.get(name.replace('ps2_', ''))
 
 
+def noret_fix(P):
+    """round NB9: P.noret, the addresses whose call never comes back: NORET0, then every function all of whose ends are such calls (no
+    return, no tail jump), to a fixed point; the functions that call a new one are built again (their call is the block's end now)"""
+    fns = P.fns
+    while True:
+        new = set()
+        for a, f in fns.items():
+            if f.bad or a in P.noret or not getattr(f, 'blocks', None):
+                continue
+            ts = [t[0] for _, _, t in f.blocks.values()]
+            if 'noret' in ts and not any(k in ('ret', 'tail') for k in ts):
+                new.add(a)
+        if not new:
+            return
+        P.noret |= new
+        for f in fns.values():
+            if f.calls & new:
+                build(P, f)
+
+
 def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
     fns = P.fns
+    P.noret = set(NORET0) if NORET_ON else set()
     for f in fns.values():
         build(P, f)
+    if NORET_ON:
+        noret_fix(P)
+    for f in fns.values():
         f.DOUT = 0  # what direct callers read
         f.IN = f.MAY = f.OUT = 0
         f.MUST = ALL
@@ -958,10 +997,12 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
                         wk |= weak[s]
                     if term[0] == 'ret':
                         x = (f.OUT if phase == 2 else 0) | bit(31)
-                    if term[0] in ('call', 'tail'):
+                    if term[0] in ('call', 'tail', 'noret'):
                         c = callee(term[2])
                         if term[0] == 'tail':
                             x = (f.OUT if phase == 2 else 0) | bit(31)
+                        elif term[0] == 'noret':
+                            x = 0  # (round NB9: nothing after it runs)
                         if c is not None:
                             if term[0] == 'call':
                                 x &= ~KILL
@@ -1134,13 +1175,15 @@ def scratch_reach(P):
                     else:
                         cst.pop(dst, None)
             k = term[0]
-            if k in ('call', 'tail', 'icall'):
+            if k in ('call', 'tail', 'icall', 'noret'):
                 m = t & 0xFF0  # a0-a3, t0-t3
                 if k != 'icall':
                     c = term[2]
                     r['calls'][c] = r['calls'].get(c, 0) | m
                     if m and c in libs:
                         r['use'].add(term[1] if term[1] is not None else b)
+                    if k == 'noret':
+                        continue
                     if k == 'tail':
                         r['ret'] |= c in ret
                         continue
@@ -1200,7 +1243,7 @@ def scratch_reach(P):
 def load(cache=None):
     """the analysed program, cached (the cache is keyed by this file's text)"""
     import hashlib
-    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode()).hexdigest()
+    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode() + str(NORET_ON).encode()).hexdigest()
     if cache and os.path.exists(cache):
         k, P = pickle.load(open(cache, 'rb'))
         if k == key:

@@ -157,6 +157,9 @@ def main():
     # context (g_utCtx, as the game's Slot takes the running thread's), sp and ra put back after it
     h.append('namespace nb::slot\n{')
     for x, n, r, ps, ins, outs in slots:
+        if x not in gen:  # (round NB9: the sub-thread switch's second entries, host code with no generated body: a sleep or a jump ends the run on both sides)
+            h.append('%s %s(%s) { ::_Exit(9); }' % (r, n, ', '.join(ps + ['uint32_t ra'])))
+            continue
         s = ['UtSlot u;']
         for p, loc in zip(ps, ins):
             v = p.rsplit(' ', 1)[1]

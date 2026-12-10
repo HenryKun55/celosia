@@ -141,19 +141,22 @@ class Func:
         s.rets = {}
         for b in f.order:
             if B.term[b][0] == 'ret':
-                s.rets[b] = [B.find(B.read(b, x)) for x in s.outs]
+                # (round NB9: a return after a call that never comes back is never reached: it returns nothing, and the interface is the
+                # other returns')
+                s.rets[b] = [B.undef(S.loc_ty(x)) for x in s.outs] if b in B.noretblk else [B.find(B.read(b, x)) for x in s.outs]
         B.cleanphis()
         for b in s.rets:
             s.rets[b] = [B.find(v) for v in s.rets[b]]
         # a "result" nobody sets (a call's leftovers, the caller's own value) is none
         def unset(v, x, d=0):
             return v.op == 'undef' or v.op == 'param' and v.loc == x or v.op == 'phi' and d < 4 and any(unset(y, x, d + 1) for y in v.a if y is not v)
-        part = [any(unset(r[i], x) for r in s.rets.values()) for i, x in enumerate(s.outs)]
+        real = [r for b, r in s.rets.items() if b not in B.noretblk]
+        part = [any(unset(r[i], x) for r in real) for i, x in enumerate(s.outs)]
         if len(s.outs) == 2 and part[0] != part[1]:  # an int and a float "result", one of them not always set: the other one is the result
             k = part.index(False)
             s.outs, s.rets, part = [s.outs[k]], {b: [r[k]] for b, r in s.rets.items()}, [False]
         s.partial = part
-        keep = [i for i, x in enumerate(s.outs) if not all(r[i].op == 'undef' or r[i].op == 'param' and r[i].loc == x for r in s.rets.values())]
+        keep = [i for i, x in enumerate(s.outs) if not all(r[i].op == 'undef' or r[i].op == 'param' and r[i].loc == x for b, r in s.rets.items() if b not in B.noretblk)]
         s.finite()
         s.outs = [s.outs[i] for i in keep]
         s.partial = [s.partial[i] for i in keep]
@@ -2048,6 +2051,72 @@ class LibSig(Sig):
 NOSLOT = {'LoaderSysJumpRecoverPoint', 'iosJumpRecoverPoint', 'longjmp', '_longjmp', 'siglongjmp'}
 
 
+def printf_stub(P, a):
+    """round NB9: the game's recover-point jumps (iosJumpRecoverPoint, LoaderSysJumpRecoverPoint: a longjmp on the PS2) are the recompiler's
+    printf stub in this build: the runner's body sets pc to ra and calls ps2_stubs::printf, which renders the text and returns its length.
+    To a caller that is printf (an ordinary call that comes back), not a jump: called through its slot with printf's interface. Read from
+    the runner file each time, so a stub that changes is not taken for printf"""
+    n = P.names.get(a, '')
+    p = os.path.join(main_repo(), 'build/agent-scratch/x1/runner', '%s_0x%x.cpp' % (n, a))
+    if n.replace('ps2_', '') not in ('iosJumpRecoverPoint', 'LoaderSysJumpRecoverPoint') or not os.path.exists(p):
+        return False
+    body = open(p).read()
+    calls = re.findall(r'\b(\w+::\w+)\(', body)
+    return calls == ['ps2_stubs::printf'] and 'ctx->pc = getRegU32(ctx, 31);' in body
+
+
+# round NB9: the sub-thread switch's second entries, host code of round CO1 in their slots (decomp_subthread.cpp), with no function of their
+# own in the table: called through the slot as an ordinary call (nb_abi.py gives their owner, isysWakeupSubThread, the interface of one).
+#   isysSleepSubThread 0x1c9e4c: sp in (its frame goes below it; ra, the call's return address, is where the next wake resumes); no caller reads
+#     a scratch register after it (nb_abi P.reads), v0 / f0 / v1 are read back from the register file as every slot call's are
+#   the resume entry 0x1c9e0c: never comes back (nb_abi.py NORET0); isysJumpSubThread hands it the body's argument in a0, a1-a3 as it set them
+SWITCH_ENTRY = {0x1C9E4C: ('isysSleepSubThread', [29]), 0x1C9E0C: ('isysJumpSubThread_resume', [4, 5, 6, 7, 29])}
+
+
+def ra_left(f):
+    """round NB9: some path returns (jr ra) or tail-jumps through the return address a call left in ra (no restore after the call): the
+    recompiled code goes back to the instruction after that call (a callee the compiler took for one that never returns, the game's
+    recover-point jumps), where a native returns to its caller. Such a function is not converted"""
+    R = 1 << 31
+    W = f.words
+    gen, kill = {}, {}
+    for b in f.order:
+        pcs, succ, term = f.blocks[b]
+        u = d = 0
+        for p, ctl in A.seq_of(f, b):
+            if p in f.saves:
+                continue
+            try:
+                uu, dd = A.usedef(W[p])
+            except A.Unknown:
+                uu = dd = 0
+            if ctl:
+                dd = 0
+            if p in f.restores:
+                uu = 0
+            u |= uu & R & ~d
+            d |= dd & R
+        if term[0] in ('ret', 'tail'):
+            u |= R & ~d
+        gen[b], kill[b] = u, d
+    live = {b: 0 for b in f.order}
+    chg = True
+    while chg:
+        chg = False
+        for b in reversed(f.order):
+            pcs, succ, term = f.blocks[b]
+            o = 0
+            for s in succ:
+                o |= live.get(s, 0)
+            if term[0] in ('call', 'icall'):
+                o &= ~R
+            n = gen[b] | (o & ~kill[b])
+            if n != live[b]:
+                live[b] = n
+                chg = True
+    return any(f.blocks[b][2][0] in ('call', 'icall') and any(live.get(s, 0) & R for s in f.blocks[b][1]) for b in f.order)
+
+
 def read_stubargs():
     """docs/nb3_stubargs.txt (tools/nb3_stubargs.py): stub name -> (int args, float args, stack bytes); the unknown ones are left out"""
     out = {}
@@ -2167,6 +2236,8 @@ class Decomp:
         h, au = N5.read_hosts(os.path.join(REPO, 'docs/n5_hosts.txt')), N5.read_audit(os.path.join(REPO, 'docs/n5_audit.txt'))
         D.purehost |= {x for x in D.z2 if x in h and h[x][1] == '-' and x in au and au[x][0] == 'NOWAIT' and au[x][2] == h[x][0] and D.blocking.get(x) == 'NOBLOCK'}
         D.ext = {}
+        p = os.path.join(REPO, 'docs/nb9_viaslot.txt')  # (round NB9: nb_reapply.py's measuring wrappers' functions)
+        D.viaslot = {int(l.split()[0], 16) for l in open(p) if l.strip() and l[0] != '#'} if D.co and os.path.exists(p) else set()
 
     def candidates(D):
         """NOBLOCK (docs/n5_blocking.txt), its slot holds its own MIPS (docs/n5_hosts.txt), no VU0 instruction, not another round's, no native yet"""
@@ -2331,6 +2402,10 @@ class Decomp:
                 D.z2[a] = g
 
     def sigof(D, a):
+        if a in D.viaslot:  # (round NB9: a measuring wrapper's function, native or not: through its slot, so the wrapper sees the call)
+            g = D.slot(a)
+            if g is not None:
+                return g
         g = D.sigs.get(a)
         if g:
             return g
@@ -2416,9 +2491,24 @@ class Decomp:
             return D.slotsig[a]
         D.slotsig[a] = None
         f = D.P.fns.get(a)
-        if f is None or a in D.libs or f.name.replace('ps2_', '') in NOSLOT:
+        if f is None and a in SWITCH_ENTRY and D.P.owner(a) in A.CONTEXT_SWITCH and os.environ.get('NB9_SWITCH', '1') == '1':
+            g = SlotSig(a, SWITCH_ENTRY[a][0])
+            D.slotnames.add(g.name)
+            g.kind, g.void0, g.rsigned = 'slot', False, True
+            g.ins = list(SWITCH_ENTRY[a][1])
+            g.outs = [2, A.F, 3]
+            g.ptype = ['i'] * len(g.ins)
+            g.pcls = [None] * len(g.ins)
+            g.rtype = ['i', 'f', 'i']
+            g.ext = {i: None for i in range(len(g.ins))}
+            g.stackargs = 0
+            D.slotsig[a] = g
+            return g
+        pf = f is not None and f.bad == 'host stub' and os.environ.get('NB9_PRINTF', '1') == '1' and printf_stub(D.P, a)
+        if f is None or a in D.libs or f.name.replace('ps2_', '') in NOSLOT and not pf:
             return None
         g = SlotSig(a, cname(f.name))
+        g.weak = pf  # (round NB9: printf's eight registers, the ones this function sets; nb_abi.STUBARGS gives the recover points one)
         if g.name in D.slotnames:
             g.name = '%s_%x' % (g.name, a)
         D.slotnames.add(g.name)
@@ -2426,7 +2516,7 @@ class Decomp:
         if f.bad:
             if f.bad != 'host stub':
                 return None  # (its MIPS was not read: what it takes is not known)
-            k = D.stubargs.get(f.name.replace('ps2_', ''))  # (docs/nb3_stubargs.txt: from the stub's source; None: not known)
+            k = D.stubargs.get('printf' if pf else f.name.replace('ps2_', ''))  # (docs/nb3_stubargs.txt: from the stub's source; None: not known)
             if f.name.replace('ps2_', '') in FSTUB:
                 g.ins, g.outs = [list(x) for x in FSTUB[f.name.replace('ps2_', '')]]
             elif k is None:
@@ -2437,9 +2527,12 @@ class Decomp:
             w, r = set(), False
         else:
             ARGS = A.bit(*range(4, 12), *range(A.F + 12, A.F + 20))
-            if f.IN & ~(D.GARBAGE | D.VU0 | ARGS | A.bit(0, 28, 29, 31, *range(A.H, A.H + 32))):
+            V01 = A.bit(2, 3) if os.environ.get('NB9_V01', '1') == '1' else 0  # (round NB9: v0 / v1 read at its entry, below)
+            if f.IN & ~(D.GARBAGE | D.VU0 | ARGS | V01 | A.bit(0, 28, 29, 31, *range(A.H, A.H + 32))):
                 return None  # (an upper half it reads is the context's, as the recompiled caller leaves it)
-            g.ins = [x for x in list(range(4, 12)) + list(range(A.F + 12, A.F + 20)) if (f.IN | f.WIN) >> x & 1]
+            # round NB9: a callee that reads v0 / v1 at its entry (manager_sub_01116108's v1, windowSpriteNoTex's v0 / v1: what its caller left
+            # there, often an earlier call's result) gets them in the register file like an argument: the caller's value at the call
+            g.ins = [x for x in [2, 3] + list(range(4, 12)) + list(range(A.F + 12, A.F + 20)) if (f.IN | (f.WIN & ARGS)) >> x & 1 and (x >= 4 or V01)]
             rd = D.P.reads.get(a, 0) | (f.OUT & f.MAY & A.bit(2, A.F))
             if rd & f.MAY & ~(D.GARBAGE | D.VU0 | A.bit(*range(1, 16), 24, 25, 31, *range(A.F, A.F + 20))):
                 return None  # (a caller reads a register it may set that is not a scratch one)
@@ -2458,7 +2551,7 @@ class Decomp:
         g.ext = {i: D.extent(a, loc) if not f.bad else None for i, loc in enumerate(g.ins)}
         if 29 in g.ins:
             g.ext[len(g.ins) - 1] = None
-        g.stackargs = (D.stubargs.get(f.name.replace('ps2_', ''), (0, 0, 0))[2] if f.bad else D.stackarg(a))
+        g.stackargs = (D.stubargs.get('printf' if pf else f.name.replace('ps2_', ''), (0, 0, 0))[2] if f.bad else D.stackarg(a))
         D.slotsig[a] = g
         return g
 
@@ -2755,6 +2848,8 @@ class Decomp:
             try:
                 if fns[a].bad:
                     raise Refuse(fns[a].bad)
+                if D.co and os.environ.get('NB9_RALEFT', '1') == '1' and ra_left(fns[a]):
+                    raise Refuse('returns through the return address a call left')  # (round NB9: ra_left())
                 D.convert(fns[a])
             except Refuse as e:
                 D.why[a] = str(e)

@@ -72,6 +72,7 @@ class Builder:
         self.loose = False  # extents only: VU0 / MMI operations give unknown values, unknown callees are the EE ABI
         self.dyn = None       # round NB3 (nb_decomp.py --co): the interface of an indirect call through the function table, or None: refused
         self.weak = False     # (reading an indirect call's possible arguments: a register that is not an input of the function is no parameter)
+        self.noretblk = set()  # (round NB9: blocks that end in a call that never comes back)
         self.vudone = None
         self.vuio = False     # round NB6 (NB6_VUIO=1): VU0 lanes cross calls, the entry and the returns through the thread's register file
         self.vu = False       # round NB6 (nb_decomp.py vuok()): VU0 macro instructions as float operations on the lanes, a function with no VU0 interface
@@ -628,6 +629,15 @@ class Builder:
             self.vuflush(self.f.OUT & self.f.MAY & self.VUL)  # (round NB6: the VU0 lanes a caller reads after the call)
             self.hflush(True)
             self.term[b] = ('ret',)
+        elif k == 'noret':
+            # round NB9: a call that never comes back (nb_abi.py NORET: the sub-thread's jump). The call as the recompiled code makes it (a jal:
+            # with its return address; a j: a jump, the caller's own), then a return nothing reaches (nb_decomp.py: it returns nothing; the
+            # function's interface is made from its other returns)
+            c = self.call(term[2], term[1])
+            if c is not None and not term[3]:
+                c.x = 'tail'
+            self.term[b] = ('ret',)
+            self.noretblk.add(b)
 
     def switchindex(self, b, term):
         reg = self.f.words[term[1]] >> 21 & 31
@@ -1354,14 +1364,18 @@ class Builder:
                          0 if c is None else c.MAY & ~c.IN & ~(self.f.OUT & self.f.MAY) & self.VUL)
             self.vudone = None
         args = []
-        for loc in sg.ins:
-            if loc == 29:
-                v = self.g(29)
-            elif loc >= A.VFL:
-                v = self.const(0)
-            else:
-                v = self.read(self.cur, loc)
-            args.append(v)
+        self.weak = getattr(sg, 'weak', False)  # (round NB9: printf's registers through a recover point's slot: the ones this function sets)
+        try:
+            for loc in sg.ins:
+                if loc == 29:
+                    v = self.g(29)
+                elif loc >= A.VFL:
+                    v = self.const(0)
+                else:
+                    v = self.read(self.cur, loc)
+                args.append(v)
+        finally:
+            self.weak = False
         for i, v in enumerate(args):
             if v.op == 'frame' and sg.ins[i] != 29:
                 self.escapes.setdefault(v.k, []).append(sg.extent(i))
@@ -1419,8 +1433,8 @@ def hcross(P):
                     x |= live.get(s, 0)
                 if term[0] == 'ret':
                     x = 0
-                elif term[0] in ('call', 'icall', 'tail'):
-                    if term[0] == 'tail':
+                elif term[0] in ('call', 'icall', 'tail', 'noret'):
+                    if term[0] in ('tail', 'noret'):
                         x = 0
                     else:
                         gh |= x

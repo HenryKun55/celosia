@@ -170,7 +170,21 @@ def main():
     else:
         known = {int(l.split()[0], 16) for l in open(T + '/docs/n5_hosts.txt') if l[0] != '#'}
         starts = {int(l.split()[0], 16) for l in open(T + '/docs/n5_blocking.txt') if l[0] != '#'}
-        slots = set()
+        slots, via = set(), set()
+        # round NB9 (docs/decomp_nb9.md section 2): the measuring wrappers' tables. Off by default (a checking switch), each wraps what the slot
+        # holds when it is on (runtime.lookupFunction at install, then registerFunction of the wrapper, which calls it): the profiler's brackets
+        # (sotc_prof.cpp SOTC_SUBSYS_PROF, sotc_p2.cpp SOTC_P2BRACKET) and the collision census (decomp_collcensus.cpp SOTC_COLL_CENSUS). The
+        # function is no hand code's: it is converted, and a native calls it through its slot (docs/nb9_viaslot.txt, nb_decomp.py), so the
+        # wrapper still sees every call when it is on. A function some other hand code names stays a hand slot.
+        # Also round S4's display passes (s4_disp.cpp kPasses, wrap<I>): while the native renderer draws, a host variant that reads only the
+        # call's f12 / ra and guest words; else the function through g_orig (what the slot held at install). Converted, called through the
+        # slot, the pass runs as before and its fallback is the native
+        MEASURE = {'sotc_prof.cpp', 'sotc_p2.cpp', 'decomp_collcensus.cpp', 's4_disp.cpp'}
+        why = {}  # (round NB9: the first reason each slot is kept out, written beside it in docs/nb1_hostslots.txt)
+
+        def add(x, kind, src):
+            slots.add(x)
+            why.setdefault(x, '%s %s' % (kind, os.path.basename(src) if isinstance(src, str) else '?'))
         files = sorted(glob.glob(T + '/game/overrides/*.cpp') + glob.glob(T + '/game/overrides/*.inc'))
         # round NB4: the lifted functions' names (their registrations), for hand code that takes a lifted function's lift_d1 name
         lifted = {}
@@ -180,28 +194,31 @@ def main():
         for p in files:
             t = open(p, errors='replace').read()
             for m in re.finditer(r'\b(SOTC_DECOMP_(?!LIFT_FUNCTION)\w+|D1_ALIAS|SOTC_REMADE)\((0x[0-9A-Fa-f]+)u?,', t):  # (NB4: SOTC_REMADE, round PS1 / WV1)
-                slots.add(int(m.group(2), 16))
+                add(int(m.group(2), 16), 'registration', p)
             for m in re.finditer(r'\bregisterFunction\((0x[0-9A-Fa-f]{6,8})u?,', t):
-                slots.add(int(m.group(1), 16))
+                add(int(m.group(1), 16), 'registerFunction', p)
             b = os.path.basename(p)
             if not re.match(r'(decomp_liftd|typed_a|nb_|z2_|t1_holds_list)', b):
                 for d in re.finditer(r'\bconstexpr uint32_t ([^;]*);', t):  # (a hook's address constant; NB4: every one of a "kA = .., kB = .." line)
                     for m in re.finditer(r'\bk\w+ = (0x[0-9A-Fa-f]{6,8})u', d.group(1)):
-                        slots.add(int(m.group(1), 16))
+                        add(int(m.group(1), 16), 'constant', p)
                 # round NB4: an address in a table of hand code (`kFns[] = {{0x..u, ..}}`: sotc_overrides.cpp's draw hooks, s4_disp.cpp's passes,
                 # sotc_worker.cpp, decomp_char104.cpp, the profiler's brackets): installed as a wrapper around the slot, which a native's
                 # direct call skips (build n3: the opening's mask drawn unlit)
                 for d in re.finditer(r'\[\s*\w*\s*\]\s*=\s*\{(.*?)\};', re.sub(r'//[^\n]*', '', t), re.S):
                     for m in re.finditer(r'\b0x0*([0-9A-Fa-f]{6,8})u?\b', d.group(1)):
-                        slots.add(int(m.group(1), 16))
+                        if b in MEASURE and os.environ.get('NB9_MEASURE', '1') == '1':
+                            via.add(int(m.group(1), 16))  # (round NB9: a measuring wrapper's table, below)
+                        else:
+                            add(int(m.group(1), 16), 'table', p)
                 # round NB4: a hand-written body under a lifted function's name (round LD1's disc.cpp iosCdStRead, stage_manager.cpp, a
                 # macro that writes one), which its lift registration puts in the slot: a native calling the old body directly skips it
                 for m in re.finditer(r'\b(\w+)\s*\(\s*uint8_t\s*\*\s*\w*\s*,\s*R5900Context\s*\*\s*\w*\s*,\s*PS2Runtime\s*\*\s*\w*\s*\)\s*(?://[^\n]*\s*)?\{', t):
                     if m.group(1) in lifted:
-                        slots.add(lifted[m.group(1)])
+                        add(lifted[m.group(1)], 'body under a lifted name', p)
                 for m in re.finditer(r'^\s*[A-Z][A-Z0-9_]*\((\w+),', t, re.M):
                     if m.group(1) in lifted and not re.match(r'\s*SOTC_DECOMP_LIFT_', t[m.start():m.start() + 40]):
-                        slots.add(lifted[m.group(1)])
+                        add(lifted[m.group(1)], 'macro of a lifted name', p)
         # round NB4: a z2 native a later round rewrote by hand to call host code (LD1: iosCdStStart / Skip / SectorAlignSkip call disc::):
         # nb_decomp.py converts the MIPS and nb_apply.py deletes the z2 text, so converting it would bring the old body back (build n2:
         # the stream's seeks never reached the disc reader, GAMECORE's modules were read from the wrong place, the boot hung)
@@ -212,7 +229,7 @@ def main():
             for i, h in enumerate(heads):
                 body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
                 if any(m.group(1) not in gen_ns for m in re.finditer(r'(?<![\w:])([a-z_]\w*)::', body)):
-                    slots.add(int(h.group(2), 16))
+                    add(int(h.group(2), 16), 'z2 text calls host code', p)
         # round PG1: a lifted function a later round edited by hand inside the generated file to call host code (round T4b's
         # t4b_hooks:: in manager_sub_010EF930, FlushLayoutObjImmediate, SetLayoutObjAccessSwitchThisObjOnly; CW1's cw1::, Z1's
         # z1coll::). Its native is written from the MIPS and loses the call, while the slot still holds a body under the lifted
@@ -226,15 +243,24 @@ def main():
                 body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
                 body = re.sub(r'_HOLDSX?\(0x[0-9A-Fa-f]+u, ::\w+::\w+\)', '', body)  # (the generated guards name hand natives as ::ns::fn)
                 if any(m.group(1) not in lift_ns for m in re.finditer(r'(?<![\w:])(?:::)?([a-z_]\w*)::', body)):
-                    slots.add(int(h.group(2), 16))
+                    add(int(h.group(2), 16), 'lifted text calls host code', p)
         # round NB4: docs/nb4_keepout.txt, functions a round found wrong as natives (each line: address, name, evidence)
         if os.path.exists(T + '/docs/nb4_keepout.txt'):
-            slots |= {int(l.split()[0], 16) for l in open(T + '/docs/nb4_keepout.txt') if l.strip() and l[0] != '#'}
+            for l in open(T + '/docs/nb4_keepout.txt'):
+                if l.strip() and l[0] != '#':
+                    add(int(l.split()[0], 16), 'keep-out', 'nb4_keepout.txt')
         extra = sorted(x for x in slots if x in starts and x not in known)
+        with open(T + '/docs/nb9_viaslot.txt', 'w') as f:
+            f.write("# nb9_viaslot.txt (tools/nb_reapply.py, round NB9): functions a wrapper table names (sotc_prof.cpp, sotc_p2.cpp,\n"
+                    "# decomp_collcensus.cpp, s4_disp.cpp) and no other hand code: converted; a native calls them through their slot. Generated.\n")
+            f.write(''.join('%08x\n' % x for x in sorted(via - slots) if x in starts))
         with open(T + '/docs/nb1_hostslots.txt', 'w') as f:
             f.write("# nb1_hostslots.txt (tools/nb_reapply.py): slots this tree's text gives to hand-written code and docs/n5_hosts.txt does not know. Not converted, not called.\n")
-            f.write(''.join('%08x\n' % x for x in extra))
+            f.write(''.join('%08x  # %s\n' % (x, why.get(x, '?')) for x in extra))
         print("  this round's lists; %d more slots by the tree's text kept out (docs/nb1_hostslots.txt)" % len(extra))
+    if os.environ.get('NB9_STOP') == '4':  # (round NB9: the tree as nb_decomp.py reads it, for runs of it by hand: --only / --show / --why)
+        print('stopped before step 4 (NB9_STOP=4)')
+        return
     print('4 natives')
     cache = os.path.join(T, 'build', 'nb1_abi.pkl')
     sig = os.path.join(T, 'build', 'nb1.pkl')
