@@ -422,7 +422,10 @@ namespace ps2_stubs
             g_fileDone.notify_all();
             for (;;)
             {
-                g_fileWork.wait(lock, [] { return g_asked != g_answered; });
+                // (round TX1: timed, the predicate looked at again: a lost notify costs 100 ms, never the save)
+                while (!g_fileWork.wait_for(lock, std::chrono::milliseconds(100), [] { return g_asked != g_answered; }))
+                {
+                }
                 const uint64_t asked = g_asked;
                 lock.unlock();
                 const bool ok = save();
@@ -454,7 +457,9 @@ namespace ps2_stubs
                     first = false;
                     const auto t0 = std::chrono::steady_clock::now();
                     const bool ready = g_read;
-                    g_fileDone.wait(lock, [] { return g_read; });
+                    while (!g_fileDone.wait_for(lock, std::chrono::milliseconds(100), [] { return g_read; })) // (TX1: timed)
+                    {
+                    }
                     std::fprintf(stderr, "[mc2] the game's first card call at %.2f s: the image was %s, it waited %.1f ms\n", ps2_stats::sinceStart(), ready ? "there" : "NOT there", msSince(t0));
                 }
             }
@@ -818,7 +823,9 @@ bool ps2mc::finish(PS2Runtime *runtime)
         g_fileWork.notify_one();
         if (!runtime)
         {
-            g_fileDone.wait(lock, [token] { return g_answered >= token; });
+            while (!g_fileDone.wait_for(lock, std::chrono::milliseconds(100), [token] { return g_answered >= token; })) // (TX1: timed)
+            {
+            }
             return g_saved;
         }
     }
