@@ -3292,7 +3292,7 @@ float sub_00107CA8(int32_t n1, float x1, uint32_t sp)
     {
         g::i32_00132284 = 0;
         g::i8_0014411f = 0;
-        x1 = kputs(1327264, fr);
+        x1 = kputs(fr);
         n2 = g::i32_00132284;
     }
     if (n1 != 10)
@@ -3304,7 +3304,7 @@ float sub_00107CA8(int32_t n1, float x1, uint32_t sp)
     g::i32_00132284 = 0;
     at<int8_t>(n2 + 1327264) = n1;
     at<int8_t>(n2 + 1327264 + 1) = 0;
-    return kputs(1327264, fr + 64);
+    return kputs(fr + 64);
 }
 
 // sub_00107D58 (0x107d58)

@@ -3645,26 +3645,26 @@ int32_t sceNetcnfifCreateCallbackThread(gptr<S0819> p1, int32_t n1, int32_t n2, 
             return n4;
         }
         tick(8);
-        sce_delete_callback_thread(n4, fr);
+        sce_delete_callback_thread(n4, slot::reg(6), slot::reg(7), fr);
         return n5;
     }
     return -101;
 }
 
 // sceNetcnfifDeleteCallbackThread (0x1222d8)
-int32_t sceNetcnfifDeleteCallbackThread(int32_t n1, uint32_t sp, float &r_f0)
+int32_t sceNetcnfifDeleteCallbackThread(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 32;
     tick(8);
-    sce_delete_callback_thread(n1, fr);
+    sce_delete_callback_thread(n1, n2, n3, fr);
     tick(8);
     sceNetcnfifInit(fr);
     at<int32_t>(fr) = 0;
     uint32_t nd{};
     float x1{};
-    const int32_t n2 = slot::sceSifCallRpc(1474240, 15, 0, 1474304, 4096, 1474304, 4096, 0, fr, x1, nd, 0x122320u);
+    const int32_t n4 = slot::sceSifCallRpc(1474240, 15, 0, 1474304, 4096, 1474304, 4096, 0, fr, x1, nd, 0x122320u);
     r_f0 = x1;
-    return -1 < n2 ? 0 : n2;
+    return -1 < n4 ? 0 : n4;
 }
 
 // sceNetcnfifSync (0x122338)
@@ -4264,7 +4264,7 @@ int32_t sub_00122F90(uint32_t sp, float &r_f0)
     float xd{};
     slot::sceSifInitRpc(fr, xd, nd, 0x122fa4u);
     const int32_t n1 = slot::GetThreadId(fr, xd, nd, 0x122fb0u);
-    slot::sceSifSetRpcQueue(1482584, n1, fr, xd, nd, 0x122fbcu);
+    slot::sceSifSetRpcQueue(1482584, n1, slot::reg(6), slot::reg(7), fr, xd, nd, 0x122fbcu);
     slot::sceSifRegisterRpc(1482512, -2147479295, g::a_00122ea8, 1478400, fr, xd, nd, 0x122fecu);
     float x1{};
     const int32_t n2 = slot::sceSifRpcLoop(sp, x1, nd, 0x0u);
@@ -4305,13 +4305,13 @@ int32_t sce_create_callback_thread(uint32_t p1, int32_t n1, int32_t n2, int32_t 
 }
 
 // sce_delete_callback_thread (0x1230b0)
-float sce_delete_callback_thread(int32_t n1, uint32_t sp)
+float sce_delete_callback_thread(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
     uint32_t nd{};
     float xd{};
-    slot::sceSifRemoveRpc(1482512, 1482584, fr, xd, nd, 0x1230dcu);
-    slot::sceSifRemoveRpcQueue(1482584, fr, xd, nd, 0x1230e4u);
+    slot::sceSifRemoveRpc(1482512, 1482584, n2, n3, fr, xd, nd, 0x1230dcu);
+    slot::sceSifRemoveRpcQueue(1482584, slot::reg(5), slot::reg(6), slot::reg(7), fr, xd, nd, 0x1230e4u);
     slot::TerminateThread(n1, fr, xd, nd, 0x1230ecu);
     float x1{};
     slot::DeleteThread(n1, sp, x1, nd, 0x0u);
@@ -5544,7 +5544,7 @@ void sub_00121EC0_0x121ec0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1
 void sceNetcnfifSetup_0x122128(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x122128u); e.si(2, nb::sceNetcnfifSetup(e.i(29))); }
 void sceNetcnfifInit_0x1221d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1221d0u); nb::sceNetcnfifInit(e.i(29)); }
 void sceNetcnfifCreateCallbackThread_0x122210(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x122210u); e.si(2, nb::sceNetcnfifCreateCallbackThread(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
-void sceNetcnfifDeleteCallbackThread_0x1222d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1222d8u); float r1; e.si(2, nb::sceNetcnfifDeleteCallbackThread(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void sceNetcnfifDeleteCallbackThread_0x1222d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1222d8u); float r1; e.si(2, nb::sceNetcnfifDeleteCallbackThread(e.i(4), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void sceNetcnfifSync_0x122338(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x122338u); e.si(2, nb::sceNetcnfifSync(e.i(4), e.i(29))); }
 void sceNetcnfifCheck_0x122358(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x122358u); e.si(2, nb::sceNetcnfifCheck(e.i(29))); }
 void lift_d1::sceNetcnfifGetResult(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x122378u); nb::sceNetcnfifGetResult(e.i(4)); }
@@ -5571,7 +5571,7 @@ void sceNetcnfifTerm_0x122e68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry 
 void sub_00122EA8_0x122ea8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x122ea8u); e.si(2, nb::sub_00122EA8(e.i(4), e.i(5), e.i(29))); }
 void sub_00122F90_0x122f90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x122f90u); float r1; e.si(2, nb::sub_00122F90(e.i(29), r1)); e.sf(0, r1); }
 void sce_create_callback_thread_0x123000(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x123000u); float r1; e.si(2, nb::sce_create_callback_thread(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
-void sce_delete_callback_thread_0x1230b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1230b0u); e.sf(0, nb::sce_delete_callback_thread(e.i(4), e.i(29))); }
+void sce_delete_callback_thread_0x1230b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1230b0u); e.sf(0, nb::sce_delete_callback_thread(e.i(4), e.i(6), e.i(7), e.i(29))); }
 void sceNetcnfifSendIOP_0x123108(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x123108u); e.si(2, nb::sceNetcnfifSendIOP(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void sub_001231A8_0x1231a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1231a8u); e.si(2, nb::sub_001231A8(e.i(29))); }
 void sub_00123208_0x123208(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x123208u); e.sf(0, nb::sub_00123208(e.i(29))); }

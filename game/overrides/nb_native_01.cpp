@@ -3358,39 +3358,34 @@ int32_t unlink()
 }
 
 // sceDeci2GrpOpen (0x1121e8)
-int32_t sceDeci2GrpOpen(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0)
+int32_t sceDeci2GrpOpen(uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 48;
-    at<int32_t>(fr + 4) = n2;
-    at<int32_t>(fr) = (uint8_t)n1;
-    at<int32_t>(fr + 8) = n3;
     uint32_t nd{};
     float x1{};
-    const int32_t n4 = slot::Deci2Call(32, fr, fr, x1, nd, 0x11220cu);
+    const int32_t n1 = slot::Deci2Call(fr, x1, nd, 0x11220cu);
     r_f0 = x1;
-    return n4;
+    return n1;
 }
 
 // sceDeci2GrpClose (0x112218)
-int32_t sceDeci2GrpClose(int32_t n1, uint32_t sp, float &r_f0)
+int32_t sceDeci2GrpClose(uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 32;
-    at<int32_t>(fr) = n1;
     uint32_t nd{};
     float x1{};
-    const int32_t n2 = slot::Deci2Call(33, fr, fr, x1, nd, 0x112230u);
+    const int32_t n1 = slot::Deci2Call(fr, x1, nd, 0x112230u);
     r_f0 = x1;
-    return n2;
+    return n1;
 }
 
 // kputs (0x112330)
-float kputs(int32_t n1, uint32_t sp)
+float kputs(uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    at<int32_t>(fr) = n1;
     uint32_t nd{};
     float x1{};
-    slot::Deci2Call(16, fr, fr, x1, nd, 0x112348u);
+    slot::Deci2Call(fr, x1, nd, 0x112348u);
     return x1;
 }
 
@@ -3673,9 +3668,9 @@ void isatty_0x112080(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isat
 void kill_0x1120a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1120a8u); e.si(2, nb::kill(e.i(4), e.i(5), e.i(29))); }
 void a6ad::unlink(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1120f8u); e.si(2, nb::unlink()); }
 void unlink_0x1120f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::unlink(m, c, r); }
-void sceDeci2GrpOpen_0x1121e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1121e8u); float r1; e.si(2, nb::sceDeci2GrpOpen(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
-void sceDeci2GrpClose_0x112218(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112218u); float r1; e.si(2, nb::sceDeci2GrpClose(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void kputs_0x112330(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112330u); e.sf(0, nb::kputs(e.i(4), e.i(29))); }
+void sceDeci2GrpOpen_0x1121e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1121e8u); float r1; e.si(2, nb::sceDeci2GrpOpen(e.i(29), r1)); e.sf(0, r1); }
+void sceDeci2GrpClose_0x112218(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112218u); float r1; e.si(2, nb::sceDeci2GrpClose(e.i(29), r1)); e.sf(0, r1); }
+void kputs_0x112330(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112330u); e.sf(0, nb::kputs(e.i(29))); }
 void lift_d1::sub_00112358(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112358u); e.si(2, nb::sub_00112358(e.i(4))); }
 void sub_00112358_0x112358(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00112358(m, c, r); }
 void lift_d1::sub_00112380(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112380u); nb::sub_00112380(e.i(4)); }
