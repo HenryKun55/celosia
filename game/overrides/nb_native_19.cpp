@@ -629,13 +629,20 @@ L_110b168:;
 void updateParticleDissolveGeo(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, gptr<S4780> p1, int32_t n6, int32_t n7, uint32_t sp)
 {
     const uint32_t fr = sp - 64;
+    const int32_t n8 = at<int32_t>(sp + 24);
+    const int32_t n9 = at<int32_t>(sp);
+    const int32_t n10 = at<int32_t>(sp + 16);
+    at<int32_t>(fr + 8) = at<int32_t>(sp + 8);
+    at<int32_t>(fr + 16) = n10;
+    at<int32_t>(fr + 24) = n8;
+    at<int32_t>(fr) = n9;
     uint32_t nd{};
     float xd{};
     slot::updateParticleGeo(n1, n2, n3, n4, n5, p1, n6, n7, fr, xd, nd, 0x110b250u);
     if (n7 == 0)
         return;
-    const int32_t n8 = slot::KickParticleGetResourceId(n7, fr, xd, nd, 0x110b260u);
-    slot::set_npe_blend_ratio_particle_emitter(n8, p1->f32_0040, sp, xd, nd, 0x0u);
+    const int32_t n11 = slot::KickParticleGetResourceId(n7, fr, xd, nd, 0x110b260u);
+    slot::set_npe_blend_ratio_particle_emitter(n11, p1->f32_0040, sp, xd, nd, 0x0u);
 }
 
 // update_camera_region_geometry (0x110b2a0)
@@ -1203,6 +1210,10 @@ int32_t GetScriptAnimationObjResourcePlayTime(gptr<S4844> p1, float &r_f0)
 int32_t manager_sub_0110BFB8(int32_t n1, int32_t n2, int32_t n3, gptr<S4780> p1, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 80;
+    at<int32_t>(fr) = n4;
+    at<int32_t>(fr + 8) = 1;
+    at<int32_t>(fr + 16) = g::a_0110b518;
+    at<int32_t>(fr + 24) = 0;
     uint32_t nd{};
     float xd{};
     slot::updateParticleGeo(0, n1, n2, n3, 0, p1, n5, 0, fr, xd, nd, 0x110c024u);

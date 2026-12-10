@@ -2292,7 +2292,7 @@
 0110ab28 updateCamVibGeo lift_d1::updateCamVibGeo updateCamVibGeo_0x110ab28 | 128 | 0 | 5 | 2 | 71 | sp | 4
 0110ad58 updateLWSTriggerGeo lift_d1::updateLWSTriggerGeo updateLWSTriggerGeo_0x110ad58 | 175 | 2 | 1 | 2 | 110 | sp | 4
 0110b038 updateLightGeo - updateLightGeo_0x110b038 | 106 | 2 | 0 | 0 | 72 | sp | 2
-0110b210 updateParticleDissolveGeo lift_d1::updateParticleDissolveGeo updateParticleDissolveGeo_0x110b210 | 8 | 0 | 1 | 0 | 0 | sp | 3
+0110b210 updateParticleDissolveGeo lift_d1::updateParticleDissolveGeo updateParticleDissolveGeo_0x110b210 | 15 | 0 | 1 | 0 | 8 | sp | 3
 0110b2a0 update_camera_region_geometry lift_d1::update_camera_region_geometry update_camera_region_geometry_0x110b2a0 | 168 | 3 | 5 | 2 | 87 | sp | 2
 0110b500 kickEffect lift_d1::kickEffect kickEffect_0x110b500 | 5 | 0 | 0 | 0 | 0 | sp | 1
 0110b518 kickParticle lift_d1::kickParticle kickParticle_0x110b518 | 5 | 0 | 0 | 0 | 0 | sp | 1
@@ -2310,7 +2310,7 @@
 0110bc50 DebugDispVolumeAllColor - DebugDispVolumeAllColor_0x110bc50 | 37 | 0 | 0 | 0 | 3 | sp | 7
 0110bd08 DeleteAllActiveScriptAnimationObj lift_d1::DeleteAllActiveScriptAnimationObj DeleteAllActiveScriptAnimationObj_0x110bd08 | 47 | 2 | 0 | 1 | 9 | sp | 4
 0110be10 GetScriptAnimationObjResourcePlayTime a6ad::GetScriptAnimationObjResourcePlayTime GetScriptAnimationObjResourcePlayTime_0x110be10 | 23 | 0 | 1 | 0 | 4 | - | 0
-0110bfb8 manager_sub_0110BFB8 lift_d1::manager_sub_0110BFB8 manager_sub_0110BFB8_0x110bfb8 | 8 | 0 | 0 | 0 | 0 | sp | 2
+0110bfb8 manager_sub_0110BFB8 lift_d1::manager_sub_0110BFB8 manager_sub_0110BFB8_0x110bfb8 | 12 | 0 | 0 | 1 | 4 | sp | 2
 0110c050 manager_sub_0110C050 lift_d1::manager_sub_0110C050 manager_sub_0110C050_0x110c050 | 11 | 0 | 0 | 1 | 4 | sp | 2
 0110c0e8 manager_sub_0110C0E8 lift_d1::manager_sub_0110C0E8 manager_sub_0110C0E8_0x110c0e8 | 8 | 0 | 0 | 2 | 0 | sp | 2
 0110c130 getLWSDebugMode2 a6ad::getLWSDebugMode2 getLWSDebugMode2_0x110c130 | 1 | 0 | 0 | 1 | 0 | - | 0
@@ -2611,7 +2611,7 @@
 0112a628 CancelRequestCollisionWideAreaSearch a6ad::CancelRequestCollisionWideAreaSearch CancelRequestCollisionWideAreaSearch_0x112a628 | 0 | 0 | 0 | 0 | 0 | - | 0
 0112a630 DebugTestWideAreaSearch - DebugTestWideAreaSearch_0x112a630 | 9 | 0 | 0 | 1 | 0 | sp | 2
 0112c780 CheckCollisionInsideOfSurfaceXZ lift_d1::CheckCollisionInsideOfSurfaceXZ CheckCollisionInsideOfSurfaceXZ_0x112c780 | 169 | 4 | 7 | 0 | 70 | sp | 4
-01131c50 ClipCollisionDirectExceptObj - ClipCollisionDirectExceptObj_0x1131c50 | 6 | 0 | 0 | 1 | 0 | sp | 1
+01131c50 ClipCollisionDirectExceptObj - ClipCollisionDirectExceptObj_0x1131c50 | 7 | 0 | 0 | 1 | 1 | sp | 1
 01131d70 manager_sub_01131D70 a6ad::manager_sub_01131D70 manager_sub_01131D70_0x1131d70 | 1 | 0 | 0 | 0 | 0 | - | 0
 01132650 GetGeometryPointerVirtualSurfacePlane lift_d1::GetGeometryPointerVirtualSurfacePlane GetGeometryPointerVirtualSurfacePlane_0x1132650 | 83 | 4 | 10 | 2 | 5 | sp | 4
 011327f8 GetGeometryPointerSurfaceSlopeDegree lift_d1::GetGeometryPointerSurfaceSlopeDegree GetGeometryPointerSurfaceSlopeDegree_0x11327f8 | 30 | 2 | 1 | 1 | 0 | sp | 2
@@ -6417,7 +6417,7 @@
 01437e88 adjustCurveAngleForCollision lift_d1::adjustCurveAngleForCollision adjustCurveAngleForCollision_0x1437e88 | 20 | 0 | 0 | 0 | 0 | sp | 1
 01437f28 calcDownSpeedRatio lift_d1::calcDownSpeedRatio calcDownSpeedRatio_0x1437f28 | 7 | 0 | 0 | 0 | 0 | - | 0
 01437f90 getHitPosWayCollision - getHitPosWayCollision_0x1437f90 | 116 | 1 | 12 | 8 | 59 | sp | 3
-01438188 moveCtrlClipCollisionDirect lift_d1::moveCtrlClipCollisionDirect moveCtrlClipCollisionDirect_0x1438188 | 61 | 0 | 5 | 1 | 15 | sp | 1
+01438188 moveCtrlClipCollisionDirect lift_d1::moveCtrlClipCollisionDirect moveCtrlClipCollisionDirect_0x1438188 | 108 | 0 | 10 | 1 | 40 | sp | 1
 014382f0 _initMovePathWork - _initMovePathWork_0x14382f0 | 44 | 2 | 18 | 0 | 4 | sp | 1
 01438448 gamecore_sub_01438448 lift_d1::gamecore_sub_01438448 gamecore_sub_01438448_0x1438448 | 5 | 0 | 4 | 1 | 0 | - | 0
 01438470 createBirdCtrlWork lift_d1::createBirdCtrlWork createBirdCtrlWork_0x1438470 | 223 | 0 | 120 | 9 | 76 | sp | 13
@@ -6540,7 +6540,7 @@
 014470d8 GetScaleQuaternion a9ad::GetScaleQuaternion GetScaleQuaternion_0x14470d8 | 25 | 0 | 18 | 0 | 2 | sp | 2
 014471c8 createSlowLegCtrlWork lift_d1::createSlowLegCtrlWork createSlowLegCtrlWork_0x14471c8 | 194 | 0 | 29 | 16 | 84 | sp | 3
 014479b8 updateSlowLegCtrlWork lift_d1::updateSlowLegCtrlWork updateSlowLegCtrlWork_0x14479b8 | 233 | 2 | 9 | 1 | 96 | sp | 14
-01447dc0 gamecore_sub_01447DC0 lift_d1::gamecore_sub_01447DC0 gamecore_sub_01447DC0_0x1447dc0 | 475 | 0 | 281 | 1 | 170 | sp | 8
+01447dc0 gamecore_sub_01447DC0 lift_d1::gamecore_sub_01447DC0 gamecore_sub_01447DC0_0x1447dc0 | 476 | 0 | 282 | 1 | 170 | sp | 8
 014483d8 gamecore_sub_014483D8 lift_d1::gamecore_sub_014483D8 gamecore_sub_014483D8_0x14483d8 | 638 | 50 | 186 | 2 | 12 | sp | 4
 01448f40 gamecore_sub_01448F40 lift_d1::gamecore_sub_01448F40 gamecore_sub_01448F40_0x1448f40 | 86 | 3 | 27 | 0 | 23 | sp | 4
 01449168 gamecore_sub_01449168 lift_d1::gamecore_sub_01449168 gamecore_sub_01449168_0x1449168 | 209 | 11 | 74 | 2 | 7 | sp | 5

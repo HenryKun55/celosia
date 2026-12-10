@@ -5350,17 +5350,18 @@ void gamecore_sub_01447DC0(gptr<S9292> p1, uint32_t sp)
             at<float>(fr + 148) = vuadd(fin(x189), fin(x191));
             at<float>(fr + 152) = vuadd(fin(x190), fin(x192));
             at<float>(fr + 156) = x193;
+            const int32_t n10 = p1->i32_0014;
             const gptr<S10119> p25 = p1->p_0018;
             vu.set(31, x193);
             vu.set(35, vumul(x181, x183));
             tick(8);
-            const int32_t n10 = moveCtrlClipCollisionDirect(fr + 112, fr + 144, g::a_01465888, p25, fr);
+            const int32_t n11 = moveCtrlClipCollisionDirect(fr + 112, fr + 144, g::a_01465888, n10, p25, fr);
             x1 = vu.get(31);
             x2 = vu.get(35);
             x3 = vu.get(41);
             x4 = vu.get(42);
             x5 = vu.get(43);
-            p1->i32_01e0 = n10;
+            p1->i32_01e0 = n11;
         }
     }
     vu.set(31, x1);

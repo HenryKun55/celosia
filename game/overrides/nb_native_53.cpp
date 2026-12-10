@@ -3324,20 +3324,22 @@ L_143812c:;
 }
 
 // moveCtrlClipCollisionDirect (0x1438188)
-int32_t moveCtrlClipCollisionDirect(int32_t n1, int32_t n2, int32_t n3, gptr<S9163> p1, uint32_t sp)
+int32_t moveCtrlClipCollisionDirect(int32_t n1, int32_t n2, int32_t n3, gptr<S9162> p1, gptr<S9163> p2, uint32_t sp)
 {
     const slot::Vu vu = slot::vufile();
     float x1 = vu.get(115);
     const uint32_t fr = sp - 256;
     const float x2 = fin(x1);
-    const gptr<S10074> p2 = p1->p_013c;
+    const gptr<S10073> p3 = p2->p_0134;
+    const gptr<S10074> p4 = p2->p_013c;
+    at<float>(fr + 80) = fin(p1->f32_0400) * 57.295776f;
     const float x3 = vuadd(0.0f, 1.0f);
     const float x4 = vuadd(0.0f, 1.0f);
     const float x5 = vuadd(0.0f, 1.0f);
-    const float x6 = fin(p2->f32_000c);
-    const float x7 = vumul(fin(p2->f32_0004), x5);
-    const float x8 = vumul(fin(p2->f32_0008), x3);
-    const float x9 = vumul(fin(p2->f32_0000), x4);
+    const float x6 = fin(p4->f32_000c);
+    const float x7 = vumul(fin(p4->f32_0004), x5);
+    const float x8 = vumul(fin(p4->f32_0008), x3);
+    const float x9 = vumul(fin(p4->f32_0000), x4);
     const float x10 = vuadd(x7, vumul(0.0f, 0.0f));
     const float x11 = vuadd(x8, vumul(0.0f, 0.0f));
     const float x12 = vuadd(x9, vumul(0.0f, 0.0f));
@@ -3362,27 +3364,72 @@ int32_t moveCtrlClipCollisionDirect(int32_t n1, int32_t n2, int32_t n3, gptr<S91
     at<float>(fr + 132) = vuadd(vumul(vuadd(x21, vumul(x15, x6)), x3), vumul(0.0f, 0.0f));
     at<float>(fr + 136) = vusub(x5, vuadd(vumul(x16, x4), vumul(x18, x5)));
     at<float>(fr + 140) = 0.0f;
+    const float x22 = p3->f32_0004;
+    const float x23 = p3->f32_0008;
+    at<float>(fr + 144) = p3->f32_0000;
+    at<float>(fr + 148) = x22;
+    at<float>(fr + 152) = x23;
+    at<float>(fr + 156) = 1.0f;
+    const float x24 = vusub(0.0f, 1.0f);
+    const float x25 = vumul(fin(at<float>(fr + 144)), x24);
+    const float x26 = vumul(fin(at<float>(fr + 148)), x24);
+    const float x27 = vumul(fin(at<float>(fr + 152)), x24);
+    const float x28 = vusub(x2, x2);
     q128 q1 = at<q128>(fr + 96);
     q128 q2 = at<q128>(fr + 112);
     q128 q3 = at<q128>(fr + 128);
     const uint64_t w1 = (uint64_t)(uint32_t)asint(0.0f) | sx64(asint(0.0f)) << 32;
     const uint64_t w2 = (uint64_t)(uint32_t)asint(0.0f) | sx64(asint(1.0f)) << 32;
-    const uint64_t w3 = (uint64_t)(uint32_t)q3.lo | w1 << 32;
-    const uint64_t w4 = q3.lo >> 32 | w1 >> 32 << 32;
-    const uint64_t w5 = q3.hi >> 32 | w2 >> 32 << 32;
-    vu.hset(8, w3);
-    vu.hset(9, w4);
-    vu.hset(10, (uint64_t)(uint32_t)q3.hi | w2 << 32);
-    vu.hset(11, w5);
-    vu.hset(12, q1.lo >> 32 | q2.lo >> 32 << 32);
+    const uint64_t w3 = (uint64_t)(uint32_t)q1.lo | q2.lo << 32;
+    const uint64_t w4 = q1.lo >> 32 | q2.lo >> 32 << 32;
+    const uint64_t w5 = (uint64_t)(uint32_t)q1.hi | q2.hi << 32;
+    const uint64_t w6 = (uint64_t)(uint32_t)q3.lo | w1 << 32;
+    const uint64_t w7 = q3.lo >> 32 | w1 >> 32 << 32;
+    const uint64_t w8 = (uint64_t)(uint32_t)q3.hi | w2 << 32;
+    const uint64_t w9 = q3.hi >> 32 | w2 >> 32 << 32;
+    const float x29 = asfloat((uint32_t)w3);
+    const float x30 = asfloat((uint32_t)(w3 >> 32));
+    const float x31 = asfloat((uint32_t)w6);
+    const float x32 = asfloat((uint32_t)(w6 >> 32));
+    const float x33 = asfloat((uint32_t)w4);
+    const float x34 = asfloat((uint32_t)(w4 >> 32));
+    const float x35 = asfloat((uint32_t)w7);
+    const float x36 = asfloat((uint32_t)(w7 >> 32));
+    const float x37 = asfloat((uint32_t)w5);
+    const float x38 = asfloat((uint32_t)(w5 >> 32));
+    const float x39 = asfloat((uint32_t)w8);
+    const float x40 = asfloat((uint32_t)(w8 >> 32));
+    const float x41 = vuadd(vuadd(vuadd(vumul(fin(x32), x25), vumul(fin(x36), x26)), vumul(fin(x40), x27)), vumul(1.0f, x28));
+    at<float>(fr + 16) = x29;
+    at<float>(fr + 20) = x30;
+    at<float>(fr + 24) = x31;
+    at<float>(fr + 28) = x32;
+    at<float>(fr + 32) = x33;
+    at<float>(fr + 36) = x34;
+    at<float>(fr + 40) = x35;
+    at<float>(fr + 44) = x36;
+    at<float>(fr + 48) = x37;
+    at<float>(fr + 52) = x38;
+    at<float>(fr + 56) = x39;
+    at<float>(fr + 60) = x40;
+    at<float>(fr + 64) = vuadd(vuadd(vuadd(vumul(fin(x29), x25), vumul(fin(x33), x26)), vumul(fin(x37), x27)), vumul(0.0f, x28));
+    at<float>(fr + 68) = vuadd(vuadd(vuadd(vumul(fin(x30), x25), vumul(fin(x34), x26)), vumul(fin(x38), x27)), vumul(0.0f, x28));
+    at<float>(fr + 72) = vuadd(vuadd(vuadd(vumul(fin(x31), x25), vumul(fin(x35), x26)), vumul(fin(x39), x27)), vumul(0.0f, x28));
+    at<float>(fr + 76) = vuadd(vusub(x41, x41), 1.0f);
+    at<int32_t>(fr) = fr + 16;
+    vu.hset(8, w6);
+    vu.hset(9, w7);
+    vu.hset(10, w8);
+    vu.hset(11, w9);
+    vu.hset(12, w4);
     vu.hset(13, q1.hi >> 32 | q2.hi >> 32 << 32);
-    vu.hset(14, w4);
-    vu.hset(15, w5);
+    vu.hset(14, w7);
+    vu.hset(15, w9);
     vu.set(41, x14);
     vu.set(42, x15);
-    vu.set(99, asfloat((uint32_t)(w3 >> 32)));
-    vu.set(104, asfloat((uint32_t)q1.hi | 0));
-    vu.set(115, vusub(x2, x2));
+    vu.set(99, x32);
+    vu.set(104, x37);
+    vu.set(115, x28);
     uint32_t nd{};
     float xd{};
     const int32_t n4 = slot::ClipCollisionDirectCallBack(fr + 160, n1, n2, n3, 0, 0, 0, g::a_014383f0, fr, xd, nd, 0x14382dcu);
@@ -11960,7 +12007,7 @@ void adjustCurveAngleForCollision_0x1437e88(uint8_t *m, R5900Context *c, PS2Runt
 void lift_d1::calcDownSpeedRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1437f28u); e.sf(0, nb::calcDownSpeedRatio(e.f(12), e.f(13), e.f(14))); }
 void calcDownSpeedRatio_0x1437f28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::calcDownSpeedRatio(m, c, r); }
 void getHitPosWayCollision_0x1437f90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1437f90u); float r1; e.si(2, nb::getHitPosWayCollision(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::moveCtrlClipCollisionDirect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1438188u); e.si(2, nb::moveCtrlClipCollisionDirect(e.i(4), e.i(5), e.i(6), e.i(8), e.i(29))); }
+void lift_d1::moveCtrlClipCollisionDirect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1438188u); e.si(2, nb::moveCtrlClipCollisionDirect(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
 void moveCtrlClipCollisionDirect_0x1438188(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::moveCtrlClipCollisionDirect(m, c, r); }
 void _initMovePathWork_0x14382f0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14382f0u); nb::_initMovePathWork(e.i(4), e.i(5), e.f(12), e.i(29)); }
 void lift_d1::gamecore_sub_01438448(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1438448u); nb::gamecore_sub_01438448(e.i(4)); }

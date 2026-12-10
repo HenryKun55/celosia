@@ -2908,6 +2908,7 @@ struct S9158;
 struct S9159;
 struct S9160;
 struct S9161;
+struct S9162;
 struct S9163;
 struct S9164;
 struct S9165;
@@ -3532,6 +3533,7 @@ struct S10069;
 struct S10070;
 struct S10071;
 struct S10072;
+struct S10073;
 struct S10074;
 struct S10075;
 struct S10076;
@@ -30650,9 +30652,16 @@ struct S9161
         struct { uint8_t _1[8]; float f32_0008; };
     };
 };
+struct S9162
+{
+    uint8_t _0[1024];
+    float f32_0400;
+};
 struct S9163
 {
-    uint8_t _0[316];
+    uint8_t _0[308];
+    fptr<S10073> p_0134;
+    uint8_t _1[4];
     fptr<S10074> p_013c;
 };
 struct S9164
@@ -31776,7 +31785,7 @@ struct S9292
     int32_t i32_0008;
     fptr<S1105> p_000c;
     fptr<S10118> p_0010;
-    uint8_t _1[4];
+    int32_t i32_0014;
     fptr<S10119> p_0018;
     int32_t i32_001c;
     float f32_0020;
@@ -31795,9 +31804,9 @@ struct S9292
     float f32_0054;
     float f32_0058;
     float f32_005c;
-    uint8_t _2[80];
+    uint8_t _1[80];
     float f32_00b0;
-    uint8_t _3[24];
+    uint8_t _2[24];
     fptr<S10120> p_00cc;
     float f32_00d0;
     union
@@ -31831,28 +31840,28 @@ struct S9292
     float f32_0114;
     float f32_0118;
     float f32_011c;
-    uint8_t _4[32];
+    uint8_t _3[32];
     int32_t i32_0140;
     int32_t i32_0144;
     int32_t i32_0148;
     int32_t i32_014c;
     int32_t i32_0150;
-    uint8_t _5[8];
+    uint8_t _4[8];
     union
     {
         float f32_015c;
         int32_t i32_015c;
     };
-    uint8_t _6[4];
+    uint8_t _5[4];
     int32_t i32_0164;
-    uint8_t _7[8];
+    uint8_t _6[8];
     union
     {
         float f32_0170;
         q128 q_0170;
-        struct { uint8_t _8[4]; float f32_0174; };
-        struct { uint8_t _9[8]; float f32_0178; };
-        struct { uint8_t _10[12]; float f32_017c; };
+        struct { uint8_t _7[4]; float f32_0174; };
+        struct { uint8_t _8[8]; float f32_0178; };
+        struct { uint8_t _9[12]; float f32_017c; };
     };
     float f32_0180;
     union
@@ -31866,16 +31875,16 @@ struct S9292
     {
         float f32_0190;
         q128 q_0190;
-        struct { uint8_t _11[4]; float f32_0194; };
-        struct { uint8_t _12[8]; float f32_0198; };
-        struct { uint8_t _13[12]; float f32_019c; };
+        struct { uint8_t _10[4]; float f32_0194; };
+        struct { uint8_t _11[8]; float f32_0198; };
+        struct { uint8_t _12[12]; float f32_019c; };
     };
     uint64_t u64_01a0;
     uint64_t u64_01a8;
     uint64_t u64_01b0;
     uint64_t u64_01b8;
     int32_t i32_01c0;
-    uint8_t _14[4];
+    uint8_t _13[4];
     float f32_01c8;
     float f32_01cc;
     float f32_01d0;
@@ -35382,6 +35391,12 @@ struct S10071
 struct S10072
 {
     int32_t i32_0000;
+};
+struct S10073
+{
+    float f32_0000;
+    float f32_0004;
+    float f32_0008;
 };
 struct S10074
 {
@@ -49935,6 +49950,8 @@ static_assert(offsetof(S9161, f32_0000) == 0x0);
 static_assert(offsetof(S9161, q_0000) == 0x0);
 static_assert(offsetof(S9161, f32_0004) == 0x4);
 static_assert(offsetof(S9161, f32_0008) == 0x8);
+static_assert(offsetof(S9162, f32_0400) == 0x400);
+static_assert(offsetof(S9163, p_0134) == 0x134);
 static_assert(offsetof(S9163, p_013c) == 0x13c);
 static_assert(offsetof(S9164, p_0004) == 0x4);
 static_assert(offsetof(S9164, p_000c) == 0xc);
@@ -50530,6 +50547,7 @@ static_assert(offsetof(S9292, p_0004) == 0x4);
 static_assert(offsetof(S9292, i32_0008) == 0x8);
 static_assert(offsetof(S9292, p_000c) == 0xc);
 static_assert(offsetof(S9292, p_0010) == 0x10);
+static_assert(offsetof(S9292, i32_0014) == 0x14);
 static_assert(offsetof(S9292, p_0018) == 0x18);
 static_assert(offsetof(S9292, i32_001c) == 0x1c);
 static_assert(offsetof(S9292, f32_0020) == 0x20);
@@ -52108,6 +52126,9 @@ static_assert(offsetof(S10069, i32_0094) == 0x94);
 static_assert(offsetof(S10070, i32_0000) == 0x0);
 static_assert(offsetof(S10071, i32_0000) == 0x0);
 static_assert(offsetof(S10072, i32_0000) == 0x0);
+static_assert(offsetof(S10073, f32_0000) == 0x0);
+static_assert(offsetof(S10073, f32_0004) == 0x4);
+static_assert(offsetof(S10073, f32_0008) == 0x8);
 static_assert(offsetof(S10074, f32_0000) == 0x0);
 static_assert(offsetof(S10074, f32_0004) == 0x4);
 static_assert(offsetof(S10074, f32_0008) == 0x8);
