@@ -105,6 +105,7 @@ namespace
     {
         std::set_terminate([]()
                            {
+                               flight::rec(flight::kTerminate); // round CR3 (abort() below writes the flight file whole)
                                std::cerr << "[terminate] unhandled exception" << std::endl;
                                const std::exception_ptr ep = std::current_exception();
                                if (ep)
