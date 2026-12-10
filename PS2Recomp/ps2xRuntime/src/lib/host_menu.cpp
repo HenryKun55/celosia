@@ -490,7 +490,14 @@ namespace
     void save()
     {
         const native_renderer::AbUserView player; // round GP2: the player's values, never an A/B's
-        FILE *f = std::fopen(kSettingsPath, "w");
+        // Round M8: fopen("w") over the old file did not truncate it in
+        // Vita3K (a shorter save kept the old file's tail). The settings are
+        // written to a new file that then replaces the old one; the Vita's
+        // rename refuses an existing target, so the old one goes first there
+        // (load() takes the new file if a save stopped between the two).
+        const std::string tmpPath = std::string(kSettingsPath) + ".new";
+        std::remove(tmpPath.c_str());
+        FILE *f = std::fopen(tmpPath.c_str(), "w");
         if (!f)
             return;
         std::fprintf(f, "settings_version=39\n");
@@ -523,7 +530,13 @@ namespace
             }
             std::fprintf(f, "%s=%g\n", item.key, value);
         }
-        std::fclose(f);
+        if (std::fclose(f) != 0)
+            return;
+        if (std::rename(tmpPath.c_str(), kSettingsPath) != 0)
+        {
+            std::remove(kSettingsPath);
+            std::rename(tmpPath.c_str(), kSettingsPath);
+        }
     }
 
     // Changes an item by +1/-1 (Cross and right = +1).
@@ -724,6 +737,14 @@ static void loadFile()
     } startValues; // taken when load() returns, whichever way
     g_fileValues.clear();
     FILE *f = std::fopen(kSettingsPath, "r");
+    if (!f)
+    {
+        // Round M8: a save that stopped after removing the old file and
+        // before the rename left only the new one (save()).
+        const std::string tmpPath = std::string(kSettingsPath) + ".new";
+        if (std::rename(tmpPath.c_str(), kSettingsPath) == 0)
+            f = std::fopen(kSettingsPath, "r");
+    }
     if (!f)
         return;
     char key[64];
