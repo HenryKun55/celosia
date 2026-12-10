@@ -35,10 +35,15 @@
 #include "Kernel/Stubs/Audio.h"
 #include "Kernel/Stubs/GS.h"
 #include "ps2_host_backend.h"
+#include "ps2_sg2_direct.h"
+#if defined(__vita__)
+#include "ps2x/iop/sound_system.h" // round RT2: the sound with no IOP (no SIF, no IOP library, no IOP RAM)
+#include "ps2x/iop/ps2_path.h"
+#else
 #include "ps2_iop_host.h"
 #include "ps2_iop_transport.h"
-#include "ps2_sg2_direct.h"
 #include "ps2x/iop/iop_subsystem.h"
+#endif
 #if defined(__vita__)
 #include <psp2/kernel/sysmem.h>
 #endif
@@ -629,8 +634,12 @@ static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint
 
 PS2Runtime::PS2Runtime()
 {
+#if defined(__vita__)
+    m_sound = std::make_unique<ps2x::iop::SoundSystem>();
+#else
     m_iopHost = std::make_unique<PS2IopHostAdapter>(*this);
     m_iopSubsystem = std::make_unique<ps2x::iop::IopSubsystem>(*m_iopHost);
+#endif
 
     m_eeScheduler = std::make_unique<EeScheduler>(*this);
 
@@ -679,8 +688,12 @@ PS2Runtime::~PS2Runtime()
     try
     {
         requestStop();
+#if defined(__vita__)
+        m_sound.reset();
+#else
         m_iopSubsystem.reset();
         m_iopHost.reset();
+#endif
 #if !(defined(PLATFORM_VITA) && !defined(PS2X_VITA_SDL2_SHIM))
         if (IsAudioDeviceReady())
             CloseAudioDevice();
@@ -708,6 +721,224 @@ PS2Runtime::~PS2Runtime()
     }
 }
 
+#if defined(__vita__)
+namespace
+{
+    // The sound driver's clock runs behind the EE in batches (round S11: 2048 EE cycles before S11): every call that hands
+    // the sound something first brings it up to the EE's cycle (catchUpIopNow), as the IOP's batches did.
+    uint64_t g_iopPendingEeCycles = 0;
+
+    void catchUpSound(ps2x::iop::SoundSystem *sound) noexcept
+    {
+        if (sound && g_iopPendingEeCycles != 0u)
+        {
+            const uint64_t cycles = g_iopPendingEeCycles;
+            g_iopPendingEeCycles = 0u;
+            sound->advance(cycles);
+        }
+    }
+    constexpr uint64_t kMaxModuleImage = 64u * 1024u * 1024u; // (as the IOP loader read them)
+}
+
+// Round RT2: a module the game loads is a record (no IOP code runs on the Vita, round N5): numbered as before, the IOP
+// loader's numbers (from 1) for a module whose file reads, the HLE table's (from 0x40000000, one a name, counted) for the ROM
+// and built-in names (iop_subsystem.cpp / iop_module_manager.cpp on the Mac).
+ps2x::iop::ModuleLoadResult PS2Runtime::loadIopModule(std::string_view path, const void *, uint32_t)
+{
+    catchUpIopNow();
+    const ps2x::iop::ParsedPs2Path parsed = ps2x::iop::parsePs2Path(path);
+    if (!parsed)
+        return {true, -1, -1};
+    if (parsed.device != ps2x::iop::Ps2PathDevice::Rom0)
+    {
+        const IoPaths &paths = getIoPaths();
+        const PS2VfsMounts mounts{paths.hostRoot, paths.cdRoot, paths.mcRoot};
+        std::filesystem::path hostPath;
+        const std::string file = m_vfs.resolveHostPath(path, mounts, hostPath) ? hostPath.string() : std::string(path);
+        if (std::FILE *f = std::fopen(file.c_str(), "rb"))
+        {
+            std::fseek(f, 0, SEEK_END);
+            const long size = std::ftell(f);
+            std::fclose(f);
+            if (size > 0 && static_cast<uint64_t>(size) <= kMaxModuleImage)
+            {
+                const int32_t id = m_nextFileModuleId++;
+                m_modules[id] = ModuleRecord{ps2x::iop::ps2PathLeafKey(path), 1u, true};
+                return {true, id, 0};
+            }
+        }
+        else
+            std::fprintf(stderr, "[IOP] failed to open IRX '%.*s'\n", static_cast<int>(path.size()), path.data());
+    }
+    static constexpr std::string_view kBuiltin[] = {"sysmem", "loadcore", "intrman", "sifman", "sifcmd", "sifinit", "ioman", "iomanx", "modload", "stdio",
+                                                    "sysclib", "thbase", "thevent", "thsemap", "thmsgbx", "timrman", "vblank", "secrman", "sio2man", "xsio2man",
+                                                    "sio2d", "padman", "xpadman", "mcman", "xmcman", "mcserv", "libsd", "cdvdman", "cdvdfsv", "dev9", "usbd",
+                                                    "usbhdfsd", "udnl", "fileio", "poweroff", "netman", "ps2ip", "dbcman", "dbcm",
+                                                    // (and the names of the services the IOP library had: dbcman's, mcserv's)
+                                                    "dbcmserv", "xmcserv"};
+    const std::string key = ps2x::iop::ps2PathLeafKey(path);
+    if (key.empty() || std::find(std::begin(kBuiltin), std::end(kBuiltin), key) == std::end(kBuiltin))
+        return {true, -1, -1};
+    if (const auto found = m_moduleIdsByKey.find(key); found != m_moduleIdsByKey.end())
+    {
+        ++m_modules[found->second].references;
+        return {true, found->second, 0};
+    }
+    const int32_t id = m_nextHleModuleId++;
+    m_modules[id] = ModuleRecord{key, 1u, false};
+    m_moduleIdsByKey.emplace(key, id);
+    return {true, id, 0};
+}
+
+// The image is in the game's sound blocks (sent there first) or in EE memory; only the sound driver's image does anything:
+// the native driver starts (ps2x/iop/sound_system.h). Every other one is a record, numbered with the files' modules.
+ps2x::iop::ModuleLoadResult PS2Runtime::loadIopModuleBuffer(uint32_t guestAddress, const void *, uint32_t)
+{
+    catchUpIopNow();
+    auto u16 = [](const uint8_t *p) { uint16_t v; std::memcpy(&v, p, 2); return v; };
+    auto u32 = [](const uint8_t *p) { uint32_t v; std::memcpy(&v, p, 4); return v; };
+    const uint8_t *image = nullptr;
+    size_t bytes = 0;
+    size_t available = 0;
+    if (const uint8_t *head = m_sound->span(guestAddress, available); head && available >= 0x34u && std::memcmp(head, "\x7f" "ELF", 4) == 0)
+    {
+        // Sent to a sound block first (as to the IOP's memory): the block's bytes from there (the driver's test stops at the
+        // ELF's section headers).
+        image = head;
+        bytes = available;
+    }
+    else
+    {
+        // An EE buffer: the ELF up to its sections' and segments' ends.
+        const uint8_t *rdram = m_memory.getRDRAM();
+        const uint32_t at = guestAddress & PS2_RAM_MASK;
+        if (at + 0x34u <= PS2_RAM_SIZE && std::memcmp(rdram + at, "\x7f" "ELF", 4) == 0)
+        {
+            const uint8_t *h = rdram + at;
+            uint64_t end = std::max<uint64_t>({0x34u, uint64_t{u32(h + 0x1C)} + uint64_t{u16(h + 0x2A)} * u16(h + 0x2C),
+                                               uint64_t{u32(h + 0x20)} + uint64_t{u16(h + 0x2E)} * u16(h + 0x30)});
+            if (end <= PS2_RAM_SIZE - at)
+            {
+                image = h;
+                bytes = static_cast<size_t>(end);
+            }
+        }
+    }
+    if (!image)
+        return {true, -1, -1};
+    const int32_t id = m_nextFileModuleId++;
+    if (!m_sound->driverImage(image, bytes))
+    {
+        char tag[32];
+        std::snprintf(tag, sizeof(tag), "buffer@0x%x", guestAddress);
+        m_modules[id] = ModuleRecord{tag, 1u, true};
+    }
+    return {true, id, 0};
+}
+
+bool PS2Runtime::stopIopModule(int32_t moduleId, int32_t *result)
+{
+    catchUpIopNow();
+    const auto found = m_modules.find(moduleId);
+    if (found == m_modules.end())
+        return false;
+    if (!found->second.file && --found->second.references != 0u)
+    {
+        if (result)
+            *result = 0;
+        return true;
+    }
+    if (!found->second.file)
+        m_moduleIdsByKey.erase(found->second.key);
+    m_modules.erase(found);
+    if (result)
+        *result = 0;
+    return true;
+}
+
+bool PS2Runtime::iopModuleLoaded(std::initializer_list<std::string_view> keys) const
+{
+    for (const auto &[id, record] : m_modules)
+        for (std::string_view key : keys)
+            if (record.key == key)
+                return true;
+    return false;
+}
+
+bool PS2Runtime::soundServe(const uint32_t *command, size_t words, uint8_t *reply)
+{
+    if (!m_sound)
+        return false;
+    if (!reply)
+        return m_sound->driverStarted(); // (asked whether the driver is loaded)
+    catchUpIopNow();
+    return m_sound->serve(command, words, reply);
+}
+
+// ps2_sg2_direct.h
+bool ps2xSg2Serve(PS2Runtime *runtime, uint8_t *, R5900Context *, const uint32_t *command, size_t words, uint8_t *reply)
+{
+    return runtime && runtime->soundServe(command, words, reply);
+}
+
+uint64_t g_ps2xIopBatchEeCycles = 2048u;
+
+void PS2Runtime::advanceIopEeCycles(uint64_t eeCycles) noexcept
+{
+    g_iopPendingEeCycles += eeCycles;
+    if (g_iopPendingEeCycles >= g_ps2xIopBatchEeCycles)
+    {
+        ++g_eeS11.iopRuns;
+        catchUpSound(m_sound.get());
+    }
+}
+
+uint64_t PS2Runtime::iopBatchSlack() noexcept
+{
+    return g_iopPendingEeCycles < g_ps2xIopBatchEeCycles ? g_ps2xIopBatchEeCycles - g_iopPendingEeCycles : 0u;
+}
+
+void PS2Runtime::catchUpIopNow() const noexcept
+{
+    // The cycles generated code ran since the last scheduler checkpoint.
+    if (m_eeScheduler)
+        m_eeScheduler->syncAccounting();
+    catchUpSound(m_sound.get());
+}
+
+void PS2Runtime::resetIop()
+{
+    g_iopPendingEeCycles = 0u;
+    m_sound->reset();
+    m_modules.clear();
+    m_moduleIdsByKey.clear();
+    m_nextFileModuleId = 1;
+    m_nextHleModuleId = 0x40000000;
+}
+
+uint32_t PS2Runtime::allocateIopMemory(uint32_t size, uint32_t alignment) { return m_sound ? m_sound->allocate(size, alignment) : 0u; }
+bool PS2Runtime::freeIopMemory(uint32_t address) { return m_sound && m_sound->free(address); }
+
+bool PS2Runtime::readIopMemory(uint32_t address, void *destination, size_t size) const
+{
+    catchUpIopNow();
+    return m_sound && m_sound->read(address, destination, size);
+}
+
+bool PS2Runtime::writeIopMemory(uint32_t address, const void *source, size_t size)
+{
+    catchUpIopNow();
+    return m_sound && m_sound->write(address, source, size);
+}
+
+bool PS2Runtime::zeroIopMemory(uint32_t address, size_t size)
+{
+    catchUpIopNow();
+    return m_sound && m_sound->zero(address, size);
+}
+
+bool PS2Runtime::isIopMemoryRange(uint32_t address, size_t size) const { return m_sound && m_sound->inRange(address, size); }
+#else
 namespace
 {
     // The IOP runs behind the EE in batches: the scheduler accounts EE time
@@ -861,6 +1092,7 @@ bool PS2Runtime::isIopMemoryRange(uint32_t address, size_t size) const
 {
     return m_iopSubsystem && m_iopSubsystem->isMemoryRange(address, size);
 }
+#endif
 
 bool PS2Runtime::syncCoreSubsystems()
 {
@@ -1017,7 +1249,11 @@ namespace
 {
     // Host audio: the IOP's SPU2 produces 48 kHz stereo into a ring buffer
     // that raylib's audio thread drains through this callback.
+#if defined(__vita__)
+    std::atomic<ps2x::iop::SoundSystem *> g_spu2AudioSource{nullptr}; // round RT2: the sound system itself
+#else
     std::atomic<ps2x::iop::IopSubsystem *> g_spu2AudioSource{nullptr};
+#endif
 
     void spu2AudioCallback(void *buffer, unsigned int frames)
     {
@@ -1058,8 +1294,8 @@ namespace
         ps2_hang::mark(ps2_hang::kAudio, "in the sound callback");
         auto *out = static_cast<int16_t *>(buffer);
         size_t produced = 0;
-        if (ps2x::iop::IopSubsystem *iop = g_spu2AudioSource.load(std::memory_order_acquire))
-            produced = iop->readAudio(out, frames);
+        if (auto *source = g_spu2AudioSource.load(std::memory_order_acquire))
+            produced = source->readAudio(out, frames);
         {
             const uint64_t spent = as::nowUs() - start;
             as::mixUs.fetch_add(spent, std::memory_order_relaxed);
@@ -1208,10 +1444,17 @@ bool PS2Runtime::initialize(const char *title)
         SetAudioStreamBufferSizeDefault(audioFrames); // the Vita's device takes it when opened
         InitAudioDevice();
         // PS2X_NO_SPU2_AUDIO=1 keeps the SPU2 silent on the host.
+#if defined(__vita__)
+        if (IsAudioDeviceReady() && m_sound && !std::getenv("PS2X_NO_SPU2_AUDIO"))
+        {
+            static AudioStream spu2Stream{};
+            g_spu2AudioSource.store(m_sound.get(), std::memory_order_release);
+#else
         if (IsAudioDeviceReady() && m_iopSubsystem && !std::getenv("PS2X_NO_SPU2_AUDIO"))
         {
             static AudioStream spu2Stream{};
             g_spu2AudioSource.store(m_iopSubsystem.get(), std::memory_order_release);
+#endif
             SetAudioStreamBufferSizeDefault(audioFrames);
             std::fprintf(stderr, "[audio] device buffer %d frames\n", audioFrames);
             spu2Stream = LoadAudioStream(48000, 16, 2);
@@ -1484,7 +1727,11 @@ bool PS2Runtime::loadELF(const std::string &elfPath)
         return false;
     }
 
+#if defined(__vita__)
+    resetIop(); // round RT2: the sound system and the module records
+#else
     m_iopSubsystem->reset();
+#endif
 
     ps2_game_overrides::applyMatching(*this,
                                       elfPath,

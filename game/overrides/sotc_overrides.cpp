@@ -13,7 +13,9 @@
 #include "game_overrides.h"
 #include "lean_hot.h"
 #include "runtime/ee_scheduler.h"
+#if !defined(__vita__)
 #include "ps2x/iop/iop_subsystem.h"
+#endif
 #include "runtime/ps2_stats.h"
 #include "runtime/native_tuning.h"
 
@@ -69,8 +71,10 @@ namespace
             // With SOTC_NATIVE the IOP runs no code from the start (the boot's
             // layout made deterministic by heapHook); PS2X_NATIVE_IOP_BOOT=0
             // keeps the IRXs for the boot, the emulated IOP stopping here.
+#if !defined(__vita__) // (round RT2: the Vita has no IOP at all)
             if (ps2x::iop::IopSubsystem *iop = runtime->iopSubsystem())
                 iop->enterNativeMode();
+#endif
         }
         g_gamecoreEntry(rdram, ctx, runtime);
     }

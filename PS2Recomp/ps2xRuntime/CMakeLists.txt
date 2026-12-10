@@ -441,7 +441,6 @@ endfunction()
 
 add_library(ps2_runtime STATIC
     src/lib/game_overrides.cpp
-    src/lib/ps2_iop_host.cpp
     src/lib/ps2_memory.cpp
     src/lib/ps2_pad.cpp
     src/lib/host_menu.cpp
@@ -453,6 +452,7 @@ add_library(ps2_runtime STATIC
 # list kick is PS2Memory::displayKick (no DMA / VIF / GIF model), and nothing there draws from GS packets.
 if(NOT PS2X_IS_VITA)
     target_sources(ps2_runtime PRIVATE src/lib/gs/ps2_gif_arbiter.cpp src/lib/gs/gs_frontend.cpp src/lib/ps2_vif1_interpreter.cpp)
+    target_sources(ps2_runtime PRIVATE src/lib/ps2_iop_host.cpp) # (round RT2: the IOP library's host, the Mac only)
 endif()
 
 # The GS rasterizers (CPU, OpenGL, the raster thread in front of them): the Mac only. Round HX1: the Vita draws with the
@@ -538,6 +538,14 @@ target_compile_definitions(ps2_runtime PRIVATE
 file(GLOB_RECURSE KERNEL_SRC_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lib/Kernel/*.cpp"
 )
+# Round RT2: on the Vita no SIF and no IOP: the SDK's SIF entry points are Syscalls/SifVita.cpp (host answers: the sound
+# blocks, the module records, libdbc's calls); the SIF / RPC model (Stubs/SIF.cpp, Syscalls/RPC.cpp, Stubs/RPC.cpp) and the
+# IOP host adapter are the Mac build's only.
+if(PS2X_IS_VITA)
+    list(FILTER KERNEL_SRC_FILES EXCLUDE REGEX "/Kernel/(Stubs/SIF|Syscalls/RPC|Stubs/RPC)\\.cpp$")
+else()
+    list(FILTER KERNEL_SRC_FILES EXCLUDE REGEX "/Kernel/Syscalls/SifVita\\.cpp$")
+endif()
 
 target_sources(ps2_runtime PRIVATE
     ${KERNEL_SRC_FILES}

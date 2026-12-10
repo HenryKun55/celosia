@@ -48,6 +48,7 @@
 namespace ps2x::iop
 {
     class IopSubsystem;
+    class SoundSystem;
 }
 
 class PS2IopHostAdapter;
@@ -341,7 +342,11 @@ public:
     [[nodiscard]] ps2x::iop::ModuleLoadResult loadIopModule(std::string_view path, const void *arguments = nullptr, uint32_t argumentSize = 0);
     [[nodiscard]] ps2x::iop::ModuleLoadResult loadIopModuleBuffer(uint32_t guestAddress, const void *arguments = nullptr, uint32_t argumentSize = 0);
     [[nodiscard]] bool stopIopModule(int32_t moduleId, int32_t *result = nullptr);
+#if !defined(__vita__)
     [[nodiscard]] ps2x::iop::DebugSnapshot iopDebugSnapshot() const;
+#endif
+    // Round RT2, the Vita: the "IOP memory" below is the game's sound blocks (ps2x/iop/sound_system.h), the module loads
+    // a host record; there is no IOP.
     uint32_t allocateIopMemory(uint32_t size, uint32_t alignment = 16u);
     bool freeIopMemory(uint32_t address);
     bool readIopMemory(uint32_t address, void *destination, size_t size) const;
@@ -591,7 +596,20 @@ public:
     inline const PS2RomDevice &romDevice() const { return m_romDevice; }
     inline PS2Vfs &vfs() { return m_vfs; }
     inline const PS2Vfs &vfs() const { return m_vfs; }
+#if defined(__vita__)
+    inline ps2x::iop::SoundSystem *soundSystem() { return m_sound.get(); }
+    // Round RT2: one sound tick's commands to the sound driver (ps2_sg2_direct.h), the mixer's clock caught up first.
+    bool soundServe(const uint32_t *command, size_t words, uint8_t *reply);
+    // Round RT2: a module of one of these names was loaded (the IOP library's routes needed their service's module).
+    [[nodiscard]] bool iopModuleLoaded(std::initializer_list<std::string_view> keys) const;
+    // sceSifRebootIop: the sound system and the module records start over, as the IOP's reboot reset them.
+    void rebootSound() { resetIop(); }
+    // The sound's clock brought up to the EE's cycle, as every call that went to the IOP did (the RPC's ABI choice, its
+    // handling, a first bind's service check): the sound mixes at the same points as before.
+    void soundCatchUp() const noexcept { catchUpIopNow(); }
+#else
     inline ps2x::iop::IopSubsystem *iopSubsystem() { return m_iopSubsystem.get(); }
+#endif
 
 private:
     struct GuestHeapBlock
@@ -614,10 +632,12 @@ private:
     void coalesceGuestHeapLocked();
     void HandleIntegerOverflow(R5900Context *ctx);
 
+#if !defined(__vita__) // (round RT2: no SIF RPC on the Vita)
     [[nodiscard]] ps2x::iop::RpcAbi selectIopRpcAbi(const ps2x::iop::RpcAbiRequest &request) const;
     [[nodiscard]] bool canBindIopRpc(uint32_t sid) const noexcept;
     [[nodiscard]] ps2x::iop::RpcResult handleIopRpc(uint8_t *rdram, R5900Context *ctx, ps2x::iop::RpcRequest request);
     void notifyIopSifTransfer(uint8_t *rdram, const ps2x::iop::SifTransfer &transfer);
+#endif
     void advanceIopEeCycles(uint64_t eeCycles) noexcept;
     // EE cycles until the IOP's next batch is due (see advanceIopEeCycles).
     [[nodiscard]] static uint64_t iopBatchSlack() noexcept;
@@ -634,8 +654,23 @@ private:
     GifArbiter m_gifArbiter;
     GS m_gs;
 #endif
+#if defined(__vita__)
+    std::unique_ptr<ps2x::iop::SoundSystem> m_sound;
+    // Round RT2: the modules the game loaded (records only: no IOP code ever ran on the Vita), numbered as the IOP's
+    // loader and the HLE table numbered them (PS2Runtime::loadIopModule).
+    struct ModuleRecord
+    {
+        std::string key;
+        uint32_t references = 0;
+        bool file = false;
+    };
+    std::unordered_map<int32_t, ModuleRecord> m_modules;
+    std::unordered_map<std::string, int32_t> m_moduleIdsByKey; // (the HLE ones)
+    int32_t m_nextFileModuleId = 1, m_nextHleModuleId = 0x40000000;
+#else
     std::unique_ptr<PS2IopHostAdapter> m_iopHost;
     std::unique_ptr<ps2x::iop::IopSubsystem> m_iopSubsystem;
+#endif
     PSPadBackend m_padBackend;
     PS2RomDevice m_romDevice;
     PS2Vfs m_vfs;
