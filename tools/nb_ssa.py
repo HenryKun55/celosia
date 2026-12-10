@@ -1457,7 +1457,7 @@ class Builder:
         for i, v in enumerate(args):
             if v.op == 'frame' and sg.ins[i] != 29:
                 self.escapes.setdefault(v.k, []).append(sg.extent(i))
-        if sg.stackargs:
+        if sg.stackargs or sg.stackargs is None:  # (round NB10: None: what it reads above its entry sp is not known: the whole frame above escapes)
             self.escapes.setdefault(self.g(29).k if self.g(29).op == 'frame' else 0, []).append(sg.stackargs)
         c = self.new('call', args, (t, sg), None)
         for loc in range(A.NLOC):

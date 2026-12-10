@@ -2809,7 +2809,12 @@ class Decomp:
         return r[0].get(loc) if r else None
 
     def stackarg(D, a):
+        """the bytes of its caller's frame (from the entry sp up) a function reads as stack arguments; None when its MIPS could not be read
+        (round NB10: was 0, and a native calling such a function through its slot dropped its outgoing stack-argument stores as dead: the
+        colossus-grip crash, updateParticleDissolveGeo -> updateParticleGeo's particle callback read from a stack word never written)"""
         r = D.loose(a)
+        if r is None and os.environ.get('NB10_STACKARG', '1') == '1' and not getattr(D.P.fns.get(a), 'bad', True):
+            return None
         return r[1] if r else 0
 
     def ctxflags(D):
