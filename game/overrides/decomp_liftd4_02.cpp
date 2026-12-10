@@ -60,12 +60,6 @@ namespace lift_d1
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
 // GAMEUTIL_is_nearly_equal_zero3D: native entry (0x107ec70)
 // N4 native entries end
-// GetGeometryPointerCollisionDB (0x1132cc8-0x1132d00)
-void GetGeometryPointerCollisionDB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::GetGeometryPointerCollisionDB(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 // GetTurnYAngleFromGlobalDir (0x1135358-0x11354d0)
 void GetTurnYAngleFromGlobalDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -286,71 +280,10 @@ L_1139958:
     }
 }
 
-// get_camera_lws_animation_param (0x1161c80-0x1161c88)
-void get_camera_lws_animation_param(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::get_camera_lws_animation_param(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// is_main_type_camera_lws_animation_update (0x1161fe8-0x1162018)
-void is_main_type_camera_lws_animation_update(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); A7_IN(199); const uint64_t a2_r = typed::is_main_type_camera_lws_animation_update(rdram, runtime, a2_2); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// reset_main_type_camera_lws_animation_update_flag (0x1162018-0x1162028)
-void reset_main_type_camera_lws_animation_update_flag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_r = typed::reset_main_type_camera_lws_animation_update_flag(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// get_manage_object_id_camera_region (0x1163750-0x1163788)
-void get_manage_object_id_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_r = typed::get_manage_object_id_camera_region(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// get_change_grace_time_camera_region (0x1163808-0x1163848)
-void get_change_grace_time_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const float a1_r = typed::get_change_grace_time_camera_region(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// get_hit_region_ofst_camera_region (0x1163848-0x1163888)
-void get_hit_region_ofst_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 2)}; const float a2_r = typed::get_hit_region_ofst_camera_region(rdram, runtime, a2_4, a3_xo); ctx->f[0] = a2_r; Ps2SetGpr64(ctx, 2, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// get_region_type_camera_region (0x1163888-0x11638b8)
-void get_region_type_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_r = typed::get_region_type_camera_region(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// is_have_region_camera_region (0x11638b8-0x1163958)
-void is_have_region_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x107EC70u, lift_d1::GAMEUTIL_is_nearly_equal_zero3D) && A7_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_29 = Ps2GprU64(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a3_xo[4] = {(uint64_t)a1_bits(ctx->f[0]), (uint64_t)a1_bits(ctx->f[1]), (uint64_t)a1_bits(ctx->f[12]), Ps2GprU64(ctx, 5)}; A7_IN(502); const uint64_t a2_r = typed::is_have_region_camera_region(rdram, runtime, a2_4, a2_5, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h3, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); ctx->f[1] = a1_flt((uint32_t)a3_xo[1]); ctx->f[12] = a1_flt((uint32_t)a3_xo[2]); Ps2SetGpr64(ctx, 5, a3_xo[3]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    z1fb::note(runtime); is_have_region_camera_region_0x11638b8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// get_camera_region_resource_id_by_name (0x1163ce0-0x1163e08)
-void get_camera_region_resource_id_by_name(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(861); const uint64_t a2_r = typed::get_camera_region_resource_id_by_name(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 // GetDamageClass (0x1166c10-0x1166c98)
 void GetDamageClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); uint64_t a3_xo[3] = {Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6)}; A7_IN(204); const uint64_t a2_r = typed::GetDamageClass(rdram, runtime, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h5, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 4, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// GAMEUTIL_get_object_move_noise_square (0x1343218-0x1343290)
-void GAMEUTIL_get_object_move_noise_square(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); uint64_t a3_xo[2] = {Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5)}; A7_IN(207); const a1::RetVF a2_r = typed::GAMEUTIL_get_object_move_noise_square(rdram, runtime, a2_2, a2_4, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a4_h2, a4_h5, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; Ps2SetGpr64(ctx, 4, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // GAMEUTIL_is_status_change_status_manager (0x1344628-0x1344648)
@@ -453,22 +386,10 @@ L_iu_134a3d8:
     goto L_134a3e0;
 }
 
-// CheckCamFinalizerReady (0x134a778-0x134a788)
-void CheckCamFinalizerReady(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_r = typed::CheckCamFinalizerReady(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // gamecore_sub_01358A68 (0x1358a68-0x1358b88)
 void gamecore_sub_01358A68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const uint64_t a2_4 = Ps2GprU64(ctx, 4); uint64_t a3_xo[3] = {Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8)}; const uint32_t a2_r = typed::gamecore_sub_01358A68(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 6, a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); Ps2SetGpr64(ctx, 8, a3_xo[2]); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// getSpecialEffectObjWork (0x135efb0-0x135efb8)
-void getSpecialEffectObjWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::getSpecialEffectObjWork(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 }

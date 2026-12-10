@@ -157,79 +157,11 @@ inline uint32_t ischedStop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t 
     return z2::ischedStop(xo);
 }
 
-// sndVabCreate (0x1caf10): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a3 xo[1]=t0 xo[2]=t1 xo[3]=t2) // z3: the body is z2::sndVabCreate (tools/z3b_rewrite.py)
-inline uint64_t sndVabCreate(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
-{
-    return z2::sndVabCreate(xo);
-}
-
-// sndVabInit (0x1cb170): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::sndVabInit (tools/z3b_rewrite.py)
-inline uint32_t sndVabInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::sndVabInit();
-}
-
 // ps2___ieee754_fmodf (0x1de720): typed by tools/typed_lift2.py (round A3; loop frame leaf, frame 16 bytes, 2 slot accesses) // z3: the body is z2::ps2___ieee754_fmodf (tools/z3b_rewrite.py)
 inline a1::RetVF ps2___ieee754_fmodf(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13)
 {
     const z2::RetVF r = z2::ps2___ieee754_fmodf(f12, f13);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor (0x107eec8): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=t1 xo[1]=t2) // z3: the body is z2::GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor(a0, z2::S2638{a1}, a2, a3, t0, f12, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_get_segment_num_and_data (0x107f078): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1 xo[1]=a2) // z3: the body is z2::GAMEUTIL_get_segment_num_and_data (tools/z3b_rewrite.py)
-inline uint32_t GAMEUTIL_get_segment_num_and_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo = nullptr)
-{
-    return z2::GAMEUTIL_get_segment_num_and_data(a0, a1, xo);
-}
-
-// GAMEUTIL_increase_pitch (0x10806a8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=f14 xo[1]=f15) // z3: the body is z2::GAMEUTIL_increase_pitch (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_increase_pitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::GAMEUTIL_increase_pitch(a0, a1, f12, f13, f14, f15, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// endBossDeathEffect (0x10871d8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::endBossDeathEffect (tools/z3b_rewrite.py)
-inline uint32_t endBossDeathEffect(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
-{
-    return z2::endBossDeathEffect(xo);
-}
-
-// fsEffectSetParam (0x1088a38): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::fsEffectSetParam (tools/z3b_rewrite.py)
-inline uint32_t fsEffectSetParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
-{
-    return z2::fsEffectSetParam(a0, xo);
-}
-
-// fsEffectManagerSetDemoParam (0x1088d60): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3) // z3: the body is z2::fsEffectManagerSetDemoParam (tools/z3b_rewrite.py)
-inline uint32_t fsEffectManagerSetDemoParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
-{
-    return z2::fsEffectManagerSetDemoParam(a0, xo);
-}
-
-// fsEffectManagerInit (0x1088eb8): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::fsEffectManagerInit (tools/z3b_rewrite.py)
-inline uint64_t fsEffectManagerInit(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::fsEffectManagerInit();
-}
-
-// initFsEffect (0x1088f80): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::initFsEffect (tools/z3b_rewrite.py)
-inline uint64_t initFsEffect(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::initFsEffect(a0);
-}
-
-// glBlendFuncParticle (0x108d290): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3) // z3: the body is z2::glBlendFuncParticle (tools/z3b_rewrite.py)
-inline uint64_t glBlendFuncParticle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
-{
-    return z2::glBlendFuncParticle(a0, xo);
 }
 
 // modelResetSurface (0x10993c8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::modelResetSurface (tools/z3b_rewrite.py)
@@ -255,12 +187,6 @@ inline uint64_t GetMeshClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
 inline uint32_t meshFlip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
 {
     return z2::meshFlip(a0, xo);
-}
-
-// spriteSetBlendMode (0x10a5440): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0) // z3: the body is z2::spriteSetBlendMode (tools/z3b_rewrite.py)
-inline uint64_t spriteSetBlendMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t *xo = nullptr)
-{
-    return z2::spriteSetBlendMode(a0, a1, a2, a3, xo);
 }
 
 // manager_sub_010AE658 (0x10ae658): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=f0 xo[1]=t1 xo[2]=t2) // z3: the body is z2::manager_sub_010AE658 (tools/z3b_rewrite.py)
@@ -375,22 +301,10 @@ L_1147adc:;
     __builtin_unreachable();
 }
 
-// get_hit_region_ofst_camera_region (0x1163848): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=v0) // z3: the body is z2::get_hit_region_ofst_camera_region (tools/z3b_rewrite.py)
-inline float get_hit_region_ofst_camera_region(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
-{
-    return z2::get_hit_region_ofst_camera_region(a0, xo);
-}
-
 // GetDamagerClassDamageSheetType (0x1166e98): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::GetDamagerClassDamageSheetType (tools/z3b_rewrite.py)
 inline uint32_t GetDamagerClassDamageSheetType(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
 {
     return z2::GetDamagerClassDamageSheetType(z2::S6367{a0}, xo);
-}
-
-// set_base_pitch_parameter_nico_yaw_pitch_cntrl (0x1347028): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=f14 xo[1]=f15 xo[2]=f16) // z3: the body is z2::set_base_pitch_parameter_nico_yaw_pitch_cntrl (tools/z3b_rewrite.py)
-inline float set_base_pitch_parameter_nico_yaw_pitch_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, uint64_t *xo = nullptr)
-{
-    return z2::set_base_pitch_parameter_nico_yaw_pitch_cntrl(z2::S6682{a0}, a1, f12, f13, f14, f15, f16, f17, xo);
 }
 
 // _gameFlagSet (0x134efb0): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=at xo[1]=a0 xo[2]=a1 xo[3]=a2) // z3: the body is z2::_gameFlagSet (tools/z3b_rewrite.py)
@@ -427,30 +341,6 @@ inline uint32_t gamecore_sub_01358A68(uint8_t *, [[maybe_unused]] PS2Runtime *rt
 inline uint32_t stagemanager_getStageNumberWithStageDataStrptr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
 {
     return z2::stagemanager_getStageNumberWithStageDataStrptr(a0, xo);
-}
-
-// fadeout_weakpoint_effect (0x13883b0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::fadeout_weakpoint_effect (tools/z3b_rewrite.py)
-inline uint32_t fadeout_weakpoint_effect(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::fadeout_weakpoint_effect();
-}
-
-// cancel_fadeout_weakpoint_effect (0x13883f8): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::cancel_fadeout_weakpoint_effect (tools/z3b_rewrite.py)
-inline uint32_t cancel_fadeout_weakpoint_effect(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::cancel_fadeout_weakpoint_effect();
-}
-
-// EnableArrowWater (0x138eab0): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a1 xo[1]=a2) // z3: the body is z2::EnableArrowWater (tools/z3b_rewrite.py)
-inline uint32_t EnableArrowWater(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
-{
-    return z2::EnableArrowWater(a0, xo);
-}
-
-// EndArrowWater (0x138eaf8): typed by tools/typed_lift2.py (round A3; loop leaf, extra outputs xo[0]=a1 xo[1]=a2) // z3: the body is z2::EndArrowWater (tools/z3b_rewrite.py)
-inline uint32_t EndArrowWater(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
-{
-    return z2::EndArrowWater(a0, xo);
 }
 
 // gamecore_sub_01393E58 (0x1393e58): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2) // z3: the body is z2::gamecore_sub_01393E58 (tools/z3b_rewrite.py)
@@ -502,42 +392,6 @@ inline uint64_t gamecore_sub_013F1430(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::gamecore_sub_013F1430(a0, a1, a2, xo);
 }
 
-// get_camera_collision_data_base_filter_radius (0x140f418): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=f13) // z3: the body is z2::get_camera_collision_data_base_filter_radius (tools/z3b_rewrite.py)
-inline float get_camera_collision_data_base_filter_radius(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, uint64_t *xo = nullptr)
-{
-    return z2::get_camera_collision_data_base_filter_radius(f12, f13, f14, xo);
-}
-
-// is_cliff_rise_ok_camera_place_status (0x1413538): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0 xo[1]=a1) // z3: the body is z2::is_cliff_rise_ok_camera_place_status (tools/z3b_rewrite.py)
-inline uint64_t is_cliff_rise_ok_camera_place_status(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo = nullptr)
-{
-    return z2::is_cliff_rise_ok_camera_place_status(a0, a1, xo);
-}
-
-// act_local_vs_ofst_camera_place_status (0x1413608): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1 xo[1]=a2) // z3: the body is z2::act_local_vs_ofst_camera_place_status (tools/z3b_rewrite.py)
-inline uint64_t act_local_vs_ofst_camera_place_status(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo = nullptr)
-{
-    return z2::act_local_vs_ofst_camera_place_status(a0, a1, xo);
-}
-
-// add_camera_mode_common_param_segment (0x14255a0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::add_camera_mode_common_param_segment (tools/z3b_rewrite.py)
-inline void add_camera_mode_common_param_segment(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    z2::add_camera_mode_common_param_segment(a0);
-}
-
-// add_camera_mode_manager_segment (0x14255f0): typed by tools/typed_lift2.py (round A3; loop leaf) // z3: the body is z2::add_camera_mode_manager_segment (tools/z3b_rewrite.py)
-inline void add_camera_mode_manager_segment(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    z2::add_camera_mode_manager_segment(a0);
-}
-
-// is_base_default_dir_attr_change_game_camera_param_manager (0x142c1a0): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2) // z3: the body is z2::is_base_default_dir_attr_change_game_camera_param_manager (tools/z3b_rewrite.py)
-inline uint32_t is_base_default_dir_attr_change_game_camera_param_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
-{
-    return z2::is_base_default_dir_attr_change_game_camera_param_manager(a0, xo);
-}
-
 // adjustAnglePI (0x1446f80): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=f12) // z3: the body is z2::adjustAnglePI (tools/z3b_rewrite.py)
 inline float adjustAnglePI(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, uint64_t *xo = nullptr)
 {
@@ -561,11 +415,5 @@ inline a1::RetVF getPlayerMaxGripRatio(uint8_t *, [[maybe_unused]] PS2Runtime *r
 {
     const z2::RetVF r = z2::getPlayerMaxGripRatio(a0, f0);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// is_view_angle_zoom_game_camera (0x1425518): typed by tools/typed_lift2.py (round A3; frame calls, frame 16 bytes, 0 slot accesses) // z3: the body is z2::is_view_angle_zoom_game_camera (tools/z3b_rewrite.py)
-inline uint64_t is_view_angle_zoom_game_camera(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::is_view_angle_zoom_game_camera(a0);
 }
 

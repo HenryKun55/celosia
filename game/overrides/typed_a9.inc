@@ -1,35 +1,8 @@
 // typed_a9.inc: round A9's typed functions (tools/typed_lift2.py, stage 9: the quat122 / geo126 natives as cores). Generated: do not edit. Included inside a namespace (typed_a9.h: namespace typed), after typed_a7.inc. First the variants of earlier functions (<name>_x9: the same MIPS typed with extra outputs, called by stage-9 functions only), then stage 9's functions.
-// GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9 (0x107eec8): typed by tools/typed_lift2.py (round A6; loop leaf, extra outputs xo[0]=t1 xo[1]=t2; VU0 in -, out -) // z3: the body is z2::GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9 (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9(a0, z2::S2638{a1}, a2, a3, t0, f12, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_increase_pitch_x9 (0x10806a8): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=f14 xo[1]=f15; VU0 in -, out -) // z3: the body is z2::GAMEUTIL_increase_pitch_x9 (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_increase_pitch_x9(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::GAMEUTIL_increase_pitch_x9(a0, a1, f12, f13, f14, f15, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // AI_GetInterRatio_x9 (0x13d4a28): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=f14; VU0 in -, out -) // z3: the body is z2::AI_GetInterRatio_x9 (tools/z3b_rewrite.py)
 inline float AI_GetInterRatio_x9(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12, float f13, float f14, float f15, float f16, uint64_t *xo = nullptr)
 {
     return z2::AI_GetInterRatio_x9(f12, f13, f14, f15, f16, xo);
-}
-
-// CAM_get_camera_position_by_look_at_x9 (0x1419b48): typed by tools/typed_lift2.py (round A6; frame leaf, extra outputs xo[0]=f12; VU0 in h2, out vf5 vf6, frame 16 bytes, 2 slot accesses) // z3: the body is z2::CAM_get_camera_position_by_look_at_x9 (tools/z3b_rewrite.py)
-inline uint32_t CAM_get_camera_position_by_look_at_x9(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t io_h2, uint64_t *xo = nullptr)
-{
-    return z2::CAM_get_camera_position_by_look_at_x9(a0, a1, a2, f12, io_vf5, io_vf6, io_h2, xo);
-}
-
-// GAMEUTIL_increase_yaw_x9 (0x1080310): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f12; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GAMEUTIL_increase_yaw_x9 (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_increase_yaw_x9(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::GAMEUTIL_increase_yaw_x9(a0, f12, f13, xo);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // AI_GetYRotQuaternion_x9 (0x13d3c68): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f12 xo[1]=a1 xo[2]=a2; VU0 in vf0 vf7 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc vstat, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc vq vstat h2, relocated calls 2) // z3: the body is z2::AI_GetYRotQuaternion_x9 (tools/z3b_rewrite.py)
@@ -37,12 +10,6 @@ inline a1::RetVF AI_GetYRotQuaternion_x9(uint8_t *, [[maybe_unused]] PS2Runtime 
 {
     const z2::RetVF r = z2::AI_GetYRotQuaternion_x9(a0, a1, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, xo);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// set_camera_parameter_cameraman_x9 (0x141cf00): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20 xo[1]=v0; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat h2, relocated calls 5, frame 48 bytes, 2 slot accesses) // z3: the body is z2::set_camera_parameter_cameraman_x9 (tools/z3b_rewrite.py)
-inline void set_camera_parameter_cameraman_x9(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    z2::set_camera_parameter_cameraman_x9(v0, a0, a1, a2, a3, f12, f20, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat, io_h2, xo);
 }
 
 // SetQuaternionByAxisRotateV (0x1bbd20): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a1 xo[1]=a2; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat) // z3: the body is z2::SetQuaternionByAxisRotateV (tools/z3b_rewrite.py)
@@ -62,13 +29,6 @@ inline a1::RetVF GetQuaternionByAxisDirZX(uint8_t *, [[maybe_unused]] PS2Runtime
 inline float iosGetTanf(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo = nullptr)
 {
     return z2::iosGetTanf(a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, xo);
-}
-
-// GAMEUTIL_get_yaw_pitch_by_direction (0x10816c0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f1 xo[1]=f12 xo[2]=f20 xo[3]=a0; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2, relocated calls 2, frame 80 bytes, 15 slot accesses) // z3: the body is z2::GAMEUTIL_get_yaw_pitch_by_direction (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_get_yaw_pitch_by_direction(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::GAMEUTIL_get_yaw_pitch_by_direction(a0, a1, a2, f13, f14, f15, f16, f17, f18, f19, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, xo);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // resourceRot (0x10b7fb0): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f0 xo[1]=a1 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2; VU0 in vf0 vf10 vf13 vf14 vf15 vf16 vf17 vacc, out vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc, relocated calls 2) // z3: the body is z2::resourceRot (tools/z3b_rewrite.py)
@@ -104,13 +64,6 @@ inline a1::RetVF AI_CalcIntersectionCircleXZ(uint8_t *, [[maybe_unused]] PS2Runt
     return a1::RetVF{r.v0, r.f0};
 }
 
-// iosRotMatrixY (0x1b9a58): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f2 xo[1]=a0 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1; VU0 in -, out h6 h7 h8 h9) // z3: the body is z2::iosRotMatrixY (tools/z3b_rewrite.py)
-inline a1::RetVF iosRotMatrixY(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::iosRotMatrixY(a0, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // SetQuaternionByAxisRotateVExact (0x1bbd68): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vacc vstat h2, out vf5 vf6 vf7 vacc vq vstat, 64-bit inputs a0) // z3: the body is z2::SetQuaternionByAxisRotateVExact (tools/z3b_rewrite.py)
 inline a1::RetVF SetQuaternionByAxisRotateVExact(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t w64_a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t io_h2)
 {
@@ -118,90 +71,10 @@ inline a1::RetVF SetQuaternionByAxisRotateVExact(uint8_t *, [[maybe_unused]] PS2
     return a1::RetVF{r.v0, r.f0};
 }
 
-// update_debug_camera_yaw_pitch (0x141e608): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in vf0 vf7 vacc vstat, out vf5 vf6 vf7 vacc vq vstat h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::update_debug_camera_yaw_pitch (tools/z3b_rewrite.py)
-inline a1::RetVF update_debug_camera_yaw_pitch(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::update_debug_camera_yaw_pitch(a0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// update_by_cam_and_look_at_posi_mode_common_camera_data (0x1424cb8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f12 xo[1]=a1 xo[2]=a2; VU0 in vf0 vacc vstat h2, out vf5 vf6 vf7 vacc vq vstat h2, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::update_by_cam_and_look_at_posi_mode_common_camera_data (tools/z3b_rewrite.py)
-inline a1::RetVF update_by_cam_and_look_at_posi_mode_common_camera_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::update_by_cam_and_look_at_posi_mode_common_camera_data(a0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // iosRotMatrixAxis (0x1133748): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a1 xo[1]=a2; VU0 in vf0 vf7 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc vstat, out vf5 vf7 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc vq vstat) // z3: the body is z2::iosRotMatrixAxis (tools/z3b_rewrite.py)
 inline float iosRotMatrixAxis(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t *xo = nullptr)
 {
     return z2::iosRotMatrixAxis(a0, a1, a2, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf5, io_vf7, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, xo);
-}
-
-// get_yaw_pitch_camera_target_lost_angle (0x1414de8): typed by tools/typed_lift2.py (round A6; loop guest frame calls, extra outputs xo[0]=f0 xo[1]=f12 xo[2]=f20 xo[3]=t1 xo[4]=t2; VU0 in vf0 vf8 vacc vstat h2 h8, out vf5 vf6 vf7 vf8 vacc vq vstat h2, 64-bit inputs a3) // z3: the body is z2::get_yaw_pitch_camera_target_lost_angle (tools/z3b_rewrite.py)
-inline uint64_t get_yaw_pitch_camera_target_lost_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t w64_a3, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h8, uint64_t *xo = nullptr)
-{
-    return z2::get_yaw_pitch_camera_target_lost_angle(a0, a1, a2, w64_a3, sp, f0, f12, f13, f14, f15, f16, f17, f18, f19, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vacc, io_vq, io_vstat, io_h2, io_h8, xo);
-}
-
-// update_camera_context (0x1160570): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20 xo[1]=f21 xo[2]=f22 xo[3]=f23; VU0 in vacc, out vf14 vf15 vf16 vf17 vf24 vf25 vf26 vf27 vacc h2 h3 h5 h6 h7 h8 h9, relocated calls 12, guest sp, frame 112 bytes, 8 slot accesses) // z3: the body is z2::update_camera_context (tools/z3b_rewrite.py)
-inline a1::RetVF update_camera_context(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf24, a4::vec4 &io_vf25, a4::vec4 &io_vf26, a4::vec4 &io_vf27, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h5, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::update_camera_context(v0, a0, a1, sp, f0, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf27, io_vacc, io_h2, io_h3, io_h5, io_h6, io_h7, io_h8, io_h9, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// get_object_local_base_yaw_nico_sight_on (0x13aa3b0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf5 vf6 vf7 vf8 vacc vstat h5, out vf4 vf5 vf6 vf7 vf8 vacc vq vstat h2, relocated calls 3)
-inline a1::RetVF get_object_local_base_yaw_nico_sight_on(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t io_h5)
-{
-    float f0 = 0.0f;
-    uint32_t a1 = 0;
-    uint64_t s0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967248))));
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)RC_U64X(sp) + (uint64_t)0ULL));
-    (a1 = (uint32_t)((int32_t)((int32_t)A1_R32B((uint32_t)s0, 4))));
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 20, bits); }
-    { { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)sp, 16, bits); } A3_CHARGE(); v0 = GAMEUTIL_get_local_directionZ(ram, rt, v0, a0, a1_sx64(a1), f12, f13, f14, f15, f16, f17, f18, f19, vf0, vf4, vf5, vf6, vf7, vf8, h2, h5); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 16))));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)sp, 20))));
-    { (a2 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL)); A3_CHARGE(); { const a1::RetVF a2_r = GAMEUTIL_get_yaw_pitch_by_direction(ram, rt, a0, a1_sx64(a1), a2, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vacc, vq, vstat, h2); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    { uint32_t bits = A1_R32B((uint32_t)s0, 640); float f; std::memcpy(&f, &bits, sizeof(f)); f13 = f; }
-    { { uint32_t bits = A1_R32B((uint32_t)sp, 16); float f; std::memcpy(&f, &bits, sizeof(f)); f12 = f; } A3_CHARGE(); { const a1::RetVF a2_r = GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(ram, rt, f12, f13); v0 = a2_r.v0; f0 = a2_r.f0; } }
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 48)))); io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vacc = vacc; io_vq = vq; io_vstat = vstat; io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
-}
-
-// get_hope_camera_direction_nico_sight_on (0x13aa4a8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f13 xo[1]=f20; VU0 in vf0 vf7 vf10 vf12 vf13 vf17 vacc, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc h6 h7 h8 h9, relocated calls 1, guest sp, frame 32 bytes, 2 slot accesses) // z3: the body is z2::get_hope_camera_direction_nico_sight_on (tools/z3b_rewrite.py)
-inline a1::RetVF get_hope_camera_direction_nico_sight_on(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, float f0, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::get_hope_camera_direction_nico_sight_on(a0, a1, sp, f0, f14, f15, f16, f17, f18, f19, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h6, io_h7, io_h8, io_h9, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// CAM_get_camera_space_axisXY (0x1419b80): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf7 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc vstat, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc vq vstat, relocated calls 3) // z3: the body is z2::CAM_get_camera_space_axisXY (tools/z3b_rewrite.py)
-inline a1::RetVF CAM_get_camera_space_axisXY(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
-{
-    const z2::RetVF r = z2::CAM_get_camera_space_axisXY(a0, a1, a2, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// update_by_yaw_pitch_mode_common_camera_data (0x1424c68): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f0 xo[1]=f12 xo[2]=f13 xo[3]=f20; VU0 in vf0 vf7 vf10 vf12 vf13 vf17 vacc h2, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc h6 h7 h8 h9, relocated calls 1, guest sp, frame 32 bytes, 0 slot accesses) // z3: the body is z2::update_by_yaw_pitch_mode_common_camera_data (tools/z3b_rewrite.py)
-inline uint32_t update_by_yaw_pitch_mode_common_camera_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t sp, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t io_h2, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
-{
-    return z2::update_by_yaw_pitch_mode_common_camera_data(a0, sp, f14, f15, f16, f17, f18, f19, f20, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_h2, io_h6, io_h7, io_h8, io_h9, xo);
 }
 
 // moveCtrlWallJudgeFunc (0x14383f0): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in vf0 vf6 vf7 vf10 vf18 vf29 vf31 vacc vstat h9 h11 h29, out vf4 vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vf18 vf29 vf30 vf31 vacc vq vstat h2 h5 h9 h11, relocated calls 3, 64-bit inputs t0)

@@ -779,14 +779,10 @@ inline uint32_t iosGetPacketPtrPath1()
     const uint32_t r0 = nb::iosGetPacketPtrPath1(); return (uint32_t)(r0);
 }
 
-// iosSetPacketPtrPath1 (0x1bfbf0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// iosSetPacketPtrPath1 (0x1bfbf0): nb1: the native nb::iosSetPacketPtrPath1 with the typed text's signature
 inline uint32_t iosSetPacketPtrPath1(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = 0x210000u;
-    v0 = v0 + 0x32D8u;
-    g::u32_002132e8(a0);
-    return v0;
+    const uint32_t r0 = nb::iosSetPacketPtrPath1((uint32_t)a0); return (uint32_t)(r0);
 }
 
 // iosDlChainHead (0x1bfc30): nb1: the native nb::iosDlChainHead with the typed text's signature
@@ -1231,56 +1227,28 @@ inline uint32_t isysDebugSetSubThreadSleepProtection(uint32_t a0)
     const uint32_t r0 = nb::isysDebugSetSubThreadSleepProtection((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// sndVabDelete (0x1caf88): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2196
+// sndVabDelete (0x1caf88): nb1: the native nb::sndVabDelete with the typed text's signature
 inline uint32_t sndVabDelete(S2196 a0)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v0 = a0.u32_0000();
-    v1 = 0xFFFFFFFEu;
-    v0 = v0 & v1;
-    a0.u32_0000(v0);
-    return v0;
+    const uint32_t r0 = nb::sndVabDelete(a0.a); return (uint32_t)(r0);
 }
 
-// sndBDClose (0x1cb168): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// sndBDClose (0x1cb168): nb1: the native nb::sndBDClose with the typed text's signature
 inline void sndBDClose()
 {
-    return;
+    nb::sndBDClose();
 }
 
-// soundSetRevMode (0x1cb3d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// soundSetRevMode (0x1cb3d0): nb1: the native nb::soundSetRevMode with the typed text's signature
 inline uint64_t soundSetRevMode(uint64_t a0, uint64_t a1)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    {
-        const bool c = (int64_t)a0 != 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
-        if (!c)
-        {
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 5860))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_001e16e4())));
-            (v0 = (uint64_t)(Z2_SX64(v0) | a1));
-            g::u32_001e16e4((uint32_t)v0);
-            return v0;
-        }
-    }
-    (a0 = (uint64_t)(~(0ULL | a1)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 5860))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-    (v1 = (uint64_t)(Z2_SX64(v1) & a0));
-    arena::stb<uint32_t>((uint32_t)v0, 0, (uint32_t)v1);
-    return v0;
+    const uint32_t r0 = nb::soundSetRevMode((uint32_t)a0, (uint32_t)a1); return z2f::sx64(r0);
 }
 
-// soundGetRevMode (0x1cb408): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// soundGetRevMode (0x1cb408): nb1: the native nb::soundGetRevMode with the typed text's signature
 inline uint32_t soundGetRevMode()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_001e16e4();
-    return v0;
+    const uint32_t r0 = nb::soundGetRevMode(); return (uint32_t)(r0);
 }
 
 // iosKeybdSetCallBackFunc (0x1cb920): nb1: the native nb::iosKeybdSetCallBackFunc with the typed text's signature
@@ -1377,12 +1345,6 @@ inline RetVF GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(float f12, float f13)
 inline float GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(float f12, float f13)
 {
     const float r0 = nb::GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(f12, f13); return r0;
-}
-
-// GAMEUTIL_is_between_yaw_and_yaw (0x1080b98): nb1: the native nb::GAMEUTIL_is_between_yaw_and_yaw with the typed text's signature
-inline RetVF GAMEUTIL_is_between_yaw_and_yaw(float f12, float f13, float f14)
-{
-    float r1; const uint32_t r0 = nb::GAMEUTIL_is_between_yaw_and_yaw(f12, f13, f14, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
 // GAMEUTIL_is_nearly_equal_yaw (0x10829f8): nb1: the native nb::GAMEUTIL_is_nearly_equal_yaw with the typed text's signature
@@ -1530,168 +1492,52 @@ inline RetVF manager_sub_01084978(S2867 a0, float f12, float f13)
     return RetVF{(uint64_t)v0, f0};
 }
 
-// getNowBossEffect (0x1087108): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getNowBossEffect (0x1087108): nb1: the native nb::getNowBossEffect with the typed text's signature
 inline uint32_t getNowBossEffect()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01186290();
-    return v0;
+    const uint32_t r0 = nb::getNowBossEffect(); return (uint32_t)(r0);
 }
 
-// setBossDeathEffect (0x1087118): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// setBossDeathEffect (0x1087118): nb1: the native nb::setBossDeathEffect with the typed text's signature
 inline RetVF setBossDeathEffect(uint64_t a0, uint64_t a1, float f12)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t a2 = 0;
-    uint64_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    (t0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-    a2 = g::a_01180000;
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SRL32((uint32_t)t0, 1))));
-    a2 = a2 + 0x6290u;
-    (t1 = (uint64_t)(t0 & (uint64_t)(uint16_t)1));
-    (t1 = (uint64_t)(Z2_SX64(t1) | z2f::sx64(v0)));
-    v0 = g::u32_01186290();
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
-    v0 = v0 | 1u;
-    g::f32_0118629c(f12);
-    g::u32_01186290(v0);
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SRL32((uint32_t)a1, 1))));
-    (v1 = (uint64_t)(a1 & (uint64_t)(uint16_t)1));
-    g::u32_01186298(0u);
-    (v1 = (uint64_t)(Z2_SX64(v1) | z2f::sx64(v0)));
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 18240))));
-    {
-        const bool c = (int32_t)t0 < 0;
-        (a0 = (uint64_t)((uint64_t)z2f::sx64(v0) + (uint64_t)0ULL));
-        if (!c)
-        {
-            {
-                uint32_t bits = (uint32_t)t0;
-                std::memcpy(&f1, &bits, sizeof(bits));
-            }
-            {
-                int32_t tmp;
-                std::memcpy(&tmp, &f1, sizeof(tmp));
-                f1 = ((float)(int32_t)(tmp));
-            }
-        }
-        else
-        {
-            {
-                uint32_t bits = (uint32_t)t1;
-                std::memcpy(&f1, &bits, sizeof(bits));
-            }
-            {
-                int32_t tmp;
-                std::memcpy(&tmp, &f1, sizeof(tmp));
-                f1 = ((float)(int32_t)(tmp));
-            }
-            f1 = pf::add(f1, f1);
-        }
-    }
-    at = 0x39800000u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    f0 = pf::mul(f1, f0);
-    {
-        const bool c = (int32_t)a1 < 0;
-        arena::stb<uint32_t>((uint32_t)a0, 0, z2f::bits(f0));
-        if (!c)
-        {
-            {
-                uint32_t bits = (uint32_t)a1;
-                std::memcpy(&f1, &bits, sizeof(bits));
-            }
-            {
-                int32_t tmp;
-                std::memcpy(&tmp, &f1, sizeof(tmp));
-                f1 = ((float)(int32_t)(tmp));
-            }
-        }
-        else
-        {
-            {
-                uint32_t bits = (uint32_t)v1;
-                std::memcpy(&f1, &bits, sizeof(bits));
-            }
-            {
-                int32_t tmp;
-                std::memcpy(&tmp, &f1, sizeof(tmp));
-                f1 = ((float)(int32_t)(tmp));
-            }
-            f1 = pf::add(f1, f1);
-        }
-    }
-    at = 0x39800000u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    f0 = pf::mul(f1, f0);
-    arena::stb<uint32_t>(v0, 4, z2f::bits(f0));
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    float r1; const uint32_t r0 = nb::setBossDeathEffect((uint32_t)a0, (uint32_t)a1, f12, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
-// getBossEffectBlurLevel (0x1087200): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getBossEffectBlurLevel (0x1087200): nb1: the native nb::getBossEffectBlurLevel with the typed text's signature
 inline uint32_t getBossEffectBlurLevel()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01180000;
-    v0 = v0 + 0x62A0u;
-    return v0;
+    const uint32_t r0 = nb::getBossEffectBlurLevel(); return (uint32_t)(r0);
 }
 
-// getBossEffectColorR (0x1087210): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getBossEffectColorR (0x1087210): nb1: the native nb::getBossEffectColorR with the typed text's signature
 inline uint32_t getBossEffectColorR()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01180000;
-    v0 = v0 + 0x62B0u;
-    return v0;
+    const uint32_t r0 = nb::getBossEffectColorR(); return (uint32_t)(r0);
 }
 
-// getBossEffectColorG (0x1087220): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getBossEffectColorG (0x1087220): nb1: the native nb::getBossEffectColorG with the typed text's signature
 inline uint32_t getBossEffectColorG()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01180000;
-    v0 = v0 + 0x62B4u;
-    return v0;
+    const uint32_t r0 = nb::getBossEffectColorG(); return (uint32_t)(r0);
 }
 
-// getBossEffectColorB (0x1087230): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getBossEffectColorB (0x1087230): nb1: the native nb::getBossEffectColorB with the typed text's signature
 inline uint32_t getBossEffectColorB()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01180000;
-    v0 = v0 + 0x62B8u;
-    return v0;
+    const uint32_t r0 = nb::getBossEffectColorB(); return (uint32_t)(r0);
 }
 
-// getBossEffectBlendRatio (0x1087240): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getBossEffectBlendRatio (0x1087240): nb1: the native nb::getBossEffectBlendRatio with the typed text's signature
 inline uint32_t getBossEffectBlendRatio()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01180000;
-    v0 = v0 + 0x62C0u;
-    return v0;
+    const uint32_t r0 = nb::getBossEffectBlendRatio(); return (uint32_t)(r0);
 }
 
-// getBossEffectOutLine (0x1087250): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getBossEffectOutLine (0x1087250): nb1: the native nb::getBossEffectOutLine with the typed text's signature
 inline uint32_t getBossEffectOutLine()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01180000;
-    v0 = v0 + 0x62C4u;
-    return v0;
+    const uint32_t r0 = nb::getBossEffectOutLine(); return (uint32_t)(r0);
 }
 
 // getDepthOfFieldSw (0x1088190): nb1: the native nb::getDepthOfFieldSw with the typed text's signature
@@ -1716,109 +1562,6 @@ inline uint32_t getDepthOfFieldPlanes()
 inline uint32_t getDepthOfFieldNearZ()
 {
     const uint32_t r0 = nb::getDepthOfFieldNearZ(); return (uint32_t)(r0);
-}
-
-// fsEffectSetParamSheetSeg (0x1088a78): native of the A1 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t fsEffectSetParamSheetSeg(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    bool df_v1 = false, df_a1 = false;
-    v0 = 0x30000u;
-    (a2 = (uint32_t)((int32_t)((int32_t)S2988{(uint32_t)a0}.u32_0000())));
-    v0 = v0 | 0xFFFFu;
-    v0 = a2 & v0;
-    {
-        const bool c = v0 == 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)a0, v0))));
-        if (!c)
-        {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v0, 0))));
-        }
-        else
-        {
-            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    {
-        const bool c = (int64_t)a0 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_01088aa0();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_01088aa4();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
-            }
-            df_v1 = true;
-            {
-                const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
-                v0 = a2 >> 18;
-                if (!c)
-                {
-                    (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-                    df_a1 = true;
-                    v0 = v0 & 0xFFFu;
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
-                    v1 = arena::ldb<uint32_t>(a1, 12);
-                    df_v1 = true;
-                    {
-                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
-                        lo = (uint64_t)(int64_t)(int32_t)result;
-                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-                        (v0 = (uint32_t)((int32_t)((int32_t)result)));
-                    }
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, v0))));
-                    goto L_1088ad4;
-                }
-            }
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1088ad4:;
-    {
-        const bool c = (int64_t)a0 == 0;
-        v0 = g::a_01180000;
-        if (!c)
-        {
-            a1 = v0 + 0x62F0u;
-            df_a1 = true;
-            v0 = g::u32_011862f0();
-            if (v0 == 0)
-            {
-                g::u32_011862f0((uint32_t)a0);
-            }
-            else
-            {
-                v1 = arena::ldb<uint32_t>(v0, 4);
-                df_v1 = true;
-                (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 4))));
-                v1 = v1 << 4;
-                df_v1 = true;
-                v0 = v0 << 4;
-                v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
-                if (v0 == 0)
-                {
-                    g::u32_011862f0((uint32_t)a0);
-                }
-            }
-        }
-    }
-    return v0;
 }
 
 // getFogMode (0x10898f8): nb1: the native nb::getFogMode with the typed text's signature
@@ -1989,13 +1732,10 @@ inline RetVF glTexCoord2fv(S3079 a0)
     const float r0 = nb::glTexCoord2fv(a0.a); return RetVF{0, r0};
 }
 
-// glZOffset (0x108f3b0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// glZOffset (0x108f3b0): nb1: the native nb::glZOffset with the typed text's signature
 inline uint32_t glZOffset(float f12)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    g::f32_0118a584(f12);
-    return v0;
+    const uint32_t r0 = nb::glZOffset(f12); return (uint32_t)(r0);
 }
 
 // glSetFogFactorDirect (0x108f608): nb1: the native nb::glSetFogFactorDirect with the typed text's signature
@@ -2052,40 +1792,22 @@ inline uint32_t SetDisplayModelNearClippingSwitch(uint32_t a0)
     nb::SetDisplayModelNearClippingSwitch((uint32_t)a0); return (uint32_t)0;
 }
 
-// ptclmanGet (0x109a3d8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// ptclmanGet (0x109a3d8): nb1: the native nb::ptclmanGet with the typed text's signature
 inline uint32_t ptclmanGet()
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    v1 = g::a_01210000;
-    v1 = v1 + 0x5BE8u;
-    v0 = g::u32_01215bec();
-    a0 = g::u32_01215be8();
-    v0 = v0 << 4;
-    v0 = a0 + v0;
-    return v0;
+    const uint32_t r0 = nb::ptclmanGet(); return (uint32_t)(r0);
 }
 
-// ptclmanPut (0x109a3f8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// ptclmanPut (0x109a3f8): nb1: the native nb::ptclmanPut with the typed text's signature
 inline uint32_t ptclmanPut(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = g::a_01210000;
-    v1 = v1 + 0x5BE8u;
-    v0 = g::u32_01215bec();
-    v0 = v0 + a0;
-    g::u32_01215bec(v0);
-    return v0;
+    nb::ptclmanPut((uint32_t)a0); return (uint32_t)0;
 }
 
-// ptclCounterGet (0x109a4d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// ptclCounterGet (0x109a4d0): nb1: the native nb::ptclCounterGet with the typed text's signature
 inline uint64_t ptclCounterGet()
 {
-    uint64_t v0 = 0;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
+    const uint32_t r0 = nb::ptclCounterGet(); return z2f::sx64(r0);
 }
 
 // getRefBlurLevel (0x109be88): nb1: the native nb::getRefBlurLevel with the typed text's signature
@@ -2094,13 +1816,10 @@ inline uint32_t getRefBlurLevel()
     const uint32_t r0 = nb::getRefBlurLevel(); return (uint32_t)(r0);
 }
 
-// getIsInWater (0x109d0d8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getIsInWater (0x109d0d8): nb1: the native nb::getIsInWater with the typed text's signature
 inline uint32_t getIsInWater()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    v0 = v0 - 0x3FCCu;
-    return v0;
+    const uint32_t r0 = nb::getIsInWater(); return (uint32_t)(r0);
 }
 
 // getRefractBlurSpeed (0x109d0e8): nb1: the native nb::getRefractBlurSpeed with the typed text's signature
@@ -2217,12 +1936,10 @@ inline RetVF manager_sub_010A2040(S3271 a0)
     float r1; const uint32_t r0 = nb::manager_sub_010A2040(a0.a, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
-// spriteSetPosition (0x10a52d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3257
+// spriteSetPosition (0x10a52d0): nb1: the native nb::spriteSetPosition with the typed text's signature
 inline void spriteSetPosition(S3257 a0, float f12, float f13)
 {
-    a0.f32_0034(f13);
-    a0.f32_0030(f12);
-    return;
+    nb::spriteSetPosition(a0.a, f12, f13);
 }
 
 // spriteSetTextureCoordinateSTFromUV (0x10a5310): nb1: the native nb::spriteSetTextureCoordinateSTFromUV with the typed text's signature
@@ -2275,43 +1992,34 @@ inline RetVF spriteSetTextureCoordinateUV(uint64_t a0, float f12, float f13, flo
     return RetVF{(uint64_t)v0, f0};
 }
 
-// spriteSetColor (0x10a5410): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3257
+// spriteSetColor (0x10a5410): nb1: the native nb::spriteSetColor with the typed text's signature
 inline void spriteSetColor(S3257 a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0)
 {
-    a0.u8_0007((uint8_t)t0);
-    a0.u8_0004((uint8_t)a1);
-    a0.u8_0005((uint8_t)a2);
-    a0.u8_0006((uint8_t)a3);
-    return;
+    nb::spriteSetColor(a0.a, (uint32_t)a1, (uint32_t)a2, (uint32_t)a3, (uint32_t)t0);
 }
 
-// spriteSetScale (0x10a5428): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3257
+// spriteSetScale (0x10a5428): nb1: the native nb::spriteSetScale with the typed text's signature
 inline void spriteSetScale(S3257 a0, float f12, float f13)
 {
-    a0.f32_0044(f13);
-    a0.f32_0040(f12);
-    return;
+    nb::spriteSetScale(a0.a, f12, f13);
 }
 
-// spriteSetRotation (0x10a5438): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3257
+// spriteSetRotation (0x10a5438): nb1: the native nb::spriteSetRotation with the typed text's signature
 inline void spriteSetRotation(S3257 a0, float f12)
 {
-    a0.f32_0048(f12);
-    return;
+    nb::spriteSetRotation(a0.a, f12);
 }
 
-// spriteSetFade (0x10a54d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3257
+// spriteSetFade (0x10a54d0): nb1: the native nb::spriteSetFade with the typed text's signature
 inline void spriteSetFade(S3257 a0, float f12)
 {
-    a0.f32_0008(f12);
-    return;
+    nb::spriteSetFade(a0.a, f12);
 }
 
-// spriteSetPriority (0x10a54d8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3257
+// spriteSetPriority (0x10a54d8): nb1: the native nb::spriteSetPriority with the typed text's signature
 inline void spriteSetPriority(S3257 a0, uint32_t a1)
 {
-    a0.u8_004c((uint8_t)a1);
-    return;
+    nb::spriteSetPriority(a0.a, (uint32_t)a1);
 }
 
 // manager_sub_010ABC48 (0x10abc48): nb1: the native nb::manager_sub_010ABC48 with the typed text's signature
@@ -2430,15 +2138,10 @@ inline uint32_t GetCharacterClassInitParamNbOptionNodes(S3757 a0)
     const uint32_t r0 = nb::GetCharacterClassInitParamNbOptionNodes(a0.a); return (uint32_t)(r0);
 }
 
-// ResetCharacterClassWaterStatus (0x10c11b8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3776
+// ResetCharacterClassWaterStatus (0x10c11b8): nb1: the native nb::ResetCharacterClassWaterStatus with the typed text's signature
 inline void ResetCharacterClassWaterStatus(S3776 a0)
 {
-    a0.u32_10cc(0u);
-    a0.u8_0361((uint8_t)0u);
-    a0.u8_0362((uint8_t)0u);
-    a0.u32_10c8(0u);
-    a0.u32_10c4(0u);
-    return;
+    nb::ResetCharacterClassWaterStatus(a0.a);
 }
 
 // ResetCharacterClassMotInterpInfo (0x10c17b0): nb1: the native nb::ResetCharacterClassMotInterpInfo with the typed text's signature
@@ -2471,29 +2174,16 @@ inline uint32_t YattsukeSetPlayerR1ON(uint32_t a0)
     nb::YattsukeSetPlayerR1ON((uint32_t)a0); return (uint32_t)0;
 }
 
-// RequestCharacterClassSlip (0x10d2a88): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassSlip (0x10d2a88): nb1: the native nb::RequestCharacterClassSlip with the typed text's signature
 inline uint32_t RequestCharacterClassSlip(S3946 a0)
 {
-    uint32_t v0 = 0;
-    v0 = (uint32_t)(int8_t)a0.u8_0c96();
-    {
-        const bool c = v0 != 0;
-        v0 = 1u;
-        if (!c)
-        {
-            a0.u8_0c96((uint8_t)v0);
-        }
-    }
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassSlip(a0.a); return (uint32_t)(r0);
 }
 
-// RequestCharacterClassNoClimbableSlip (0x10d2aa0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassNoClimbableSlip (0x10d2aa0): nb1: the native nb::RequestCharacterClassNoClimbableSlip with the typed text's signature
 inline uint32_t RequestCharacterClassNoClimbableSlip(S3946 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 2u;
-    a0.u8_0c96((uint8_t)v0);
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassNoClimbableSlip(a0.a); return (uint32_t)(r0);
 }
 
 // RequestCharacterClassAdditionMotionChange (0x10d2ae0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
@@ -2518,68 +2208,46 @@ inline uint32_t RequestCharacterClassAdditionMotionChange(S3946 a0, uint32_t a1)
     return v0;
 }
 
-// RequestCharacterClassMotionDirectionByGPTop (0x10d2b60): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassMotionDirectionByGPTop (0x10d2b60): nb1: the native nb::RequestCharacterClassMotionDirectionByGPTop with the typed text's signature
 inline uint32_t RequestCharacterClassMotionDirectionByGPTop(S3946 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 3u;
-    a0.u32_0c54(v0);
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassMotionDirectionByGPTop(a0.a); return (uint32_t)(r0);
 }
 
-// RequestCharacterClassMotionDirectionByGPTail (0x10d2b70): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassMotionDirectionByGPTail (0x10d2b70): nb1: the native nb::RequestCharacterClassMotionDirectionByGPTail with the typed text's signature
 inline uint32_t RequestCharacterClassMotionDirectionByGPTail(S3946 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 4u;
-    a0.u32_0c54(v0);
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassMotionDirectionByGPTail(a0.a); return (uint32_t)(r0);
 }
 
-// RequestCharacterClassMotionTurnLevel (0x10d2b90): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassMotionTurnLevel (0x10d2b90): nb1: the native nb::RequestCharacterClassMotionTurnLevel with the typed text's signature
 inline uint32_t RequestCharacterClassMotionTurnLevel(S3946 a0, float f12)
 {
-    uint32_t v0 = 0;
-    v0 = 2u;
-    a0.f32_0c60(f12);
-    a0.u32_0c54(v0);
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassMotionTurnLevel(a0.a, f12); return (uint32_t)(r0);
 }
 
-// RequestCharacterClassMotionPlaySpeedUp (0x10d2bb0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassMotionPlaySpeedUp (0x10d2bb0): nb1: the native nb::RequestCharacterClassMotionPlaySpeedUp with the typed text's signature
 inline uint32_t RequestCharacterClassMotionPlaySpeedUp(S3946 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    a0.u32_0c90(v0);
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassMotionPlaySpeedUp(a0.a); return (uint32_t)(r0);
 }
 
-// RequestCharacterClassMotionPlaySpeedDown (0x10d2bc0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassMotionPlaySpeedDown (0x10d2bc0): nb1: the native nb::RequestCharacterClassMotionPlaySpeedDown with the typed text's signature
 inline uint32_t RequestCharacterClassMotionPlaySpeedDown(S3946 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 0xFFFFFFFFu;
-    a0.u32_0c90(v0);
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassMotionPlaySpeedDown(a0.a); return (uint32_t)(r0);
 }
 
-// RequestCharacterClassMotionPlaySpeedDown2 (0x10d2bd0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassMotionPlaySpeedDown2 (0x10d2bd0): nb1: the native nb::RequestCharacterClassMotionPlaySpeedDown2 with the typed text's signature
 inline uint32_t RequestCharacterClassMotionPlaySpeedDown2(S3946 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 0xFFFFFFFEu;
-    a0.u32_0c90(v0);
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassMotionPlaySpeedDown2(a0.a); return (uint32_t)(r0);
 }
 
-// RequestCharacterClassWindForceMove (0x10d2be0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S3946
+// RequestCharacterClassWindForceMove (0x10d2be0): nb1: the native nb::RequestCharacterClassWindForceMove with the typed text's signature
 inline uint32_t RequestCharacterClassWindForceMove(S3946 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    a0.u8_0c95((uint8_t)v0);
-    return v0;
+    const uint32_t r0 = nb::RequestCharacterClassWindForceMove(a0.a); return (uint32_t)(r0);
 }
 
 // getTurnLimitInterp (0x10d2ce8): nb1: the native nb::getTurnLimitInterp with the typed text's signature
@@ -2600,11 +2268,10 @@ inline uint32_t SetCharacterObjMotionJumpSpeedLimit(uint32_t a1)
     const uint32_t r0 = nb::SetCharacterObjMotionJumpSpeedLimit((uint32_t)a1); return (uint32_t)(r0);
 }
 
-// charrootdyn_getUpperEdgeEffectiveHeight (0x10dc3f0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S4126
+// charrootdyn_getUpperEdgeEffectiveHeight (0x10dc3f0): nb1: the native nb::charrootdyn_getUpperEdgeEffectiveHeight with the typed text's signature
 inline void charrootdyn_getUpperEdgeEffectiveHeight(S4126 a0)
 {
-    a0.u32_0098(0u);
-    return;
+    nb::charrootdyn_getUpperEdgeEffectiveHeight(a0.a);
 }
 
 // charrootdyn_getNoLimitMode (0x10de368): nb1: the native nb::charrootdyn_getNoLimitMode with the typed text's signature
@@ -2637,14 +2304,10 @@ inline void SetFogColAvailableFlag(S4328 a0, uint32_t a1)
     nb::SetFogColAvailableFlag(a0.a, (uint32_t)a1);
 }
 
-// IsEnvelopeFogType (0x10ed528): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S4330
+// IsEnvelopeFogType (0x10ed528): nb1: the native nb::IsEnvelopeFogType with the typed text's signature
 inline uint32_t IsEnvelopeFogType(S4330 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0040();
-    v0 = v0 & 0x800u;
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::IsEnvelopeFogType(a0.a); return (uint32_t)(r0);
 }
 
 // GetJudgeVolumeClassObjectGroup (0x10ee808): nb1: the native nb::GetJudgeVolumeClassObjectGroup with the typed text's signature
@@ -2677,13 +2340,10 @@ inline void manager_sub_010F3668(S4488 a0)
     nb::manager_sub_010F3668(a0.a);
 }
 
-// SetCameraResetSw (0x10f5810): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// SetCameraResetSw (0x10f5810): nb1: the native nb::SetCameraResetSw with the typed text's signature
 inline uint32_t SetCameraResetSw(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    g::u32_0118caf8(a0);
-    return v0;
+    nb::SetCameraResetSw((uint32_t)a0); return (uint32_t)0;
 }
 
 // GetResetCameraFlagForDisplay (0x10f5af8): nb1: the native nb::GetResetCameraFlagForDisplay with the typed text's signature
@@ -2807,13 +2467,10 @@ inline uint32_t AddObjectManagerSheetWorkSize(uint32_t a0)
     nb::AddObjectManagerSheetWorkSize((uint32_t)a0); return (uint32_t)0;
 }
 
-// GetAmbientLightObjGroup (0x1101718): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GetAmbientLightObjGroup (0x1101718): nb1: the native nb::GetAmbientLightObjGroup with the typed text's signature
 inline uint32_t GetAmbientLightObjGroup()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_0118cb20();
-    v0 = v0 + 0x14u;
-    return v0;
+    const uint32_t r0 = nb::GetAmbientLightObjGroup(); return (uint32_t)(r0);
 }
 
 // GetScriptPriorityGroup (0x1102b00): nb1: the native nb::GetScriptPriorityGroup with the typed text's signature
@@ -2936,28 +2593,10 @@ inline uint32_t SetGeometryPointerChainPos(S5420 a0, uint32_t a1, uint32_t a2, f
     nb::SetGeometryPointerChainPos(a0.a, (uint32_t)a1, (uint32_t)a2, f12); return (uint32_t)0;
 }
 
-// CheckLegalCollisionGP (0x1132d58): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// CheckLegalCollisionGP (0x1132d58): nb1: the native nb::CheckLegalCollisionGP with the typed text's signature
 inline uint32_t CheckLegalCollisionGP(S1105 a0)
 {
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    v0 = a0.u32_0030();
-    (v1 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(v0) < (int64_t)(int32_t)2) ? 1 : 0));
-    v0 = (int32_t)v0 < 6 ? 1u : 0u;
-    {
-        const bool c = v0 == 0;
-        v0 = 0u;
-        if (!c)
-        {
-            const bool c = (int64_t)v1 == 0;
-            v0 = 1u;
-            if (!c)
-            {
-                v0 = 0u;
-            }
-        }
-    }
-    return v0;
+    const uint32_t r0 = nb::CheckLegalCollisionGP(a0.a); return (uint32_t)(r0);
 }
 
 // GetYHeightOfPlaneXZProjection (0x1134308): nb1: the native nb::GetYHeightOfPlaneXZProjection with the typed text's signature
@@ -3140,142 +2779,52 @@ inline uint32_t sheetMgrSetNoWaitMode(uint32_t a0)
     nb::sheetMgrSetNoWaitMode((uint32_t)a0); return (uint32_t)0;
 }
 
-// get_camera_lws_animation_param (0x1161c80): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// get_camera_lws_animation_param (0x1161c80): nb1: the native nb::get_camera_lws_animation_param with the typed text's signature
 inline uint32_t get_camera_lws_animation_param(S1105 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    return v0;
+    const uint32_t r0 = nb::get_camera_lws_animation_param(a0.a); return (uint32_t)(r0);
 }
 
-// get_boot_obj_camera_lws_animation (0x1161f70): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// get_boot_obj_camera_lws_animation (0x1161f70): nb1: the native nb::get_boot_obj_camera_lws_animation with the typed text's signature
 inline uint32_t get_boot_obj_camera_lws_animation(S1105 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_00ac();
-    return v0;
+    const uint32_t r0 = nb::get_boot_obj_camera_lws_animation(a0.a); return (uint32_t)(r0);
 }
 
-// is_loop_camera_lws_animation (0x1161f78): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6195
+// is_loop_camera_lws_animation (0x1161f78): nb1: the native nb::is_loop_camera_lws_animation with the typed text's signature
 inline uint32_t is_loop_camera_lws_animation(S6195 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0010();
-    v0 = v0 & 7u;
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::is_loop_camera_lws_animation(a0.a); return (uint32_t)(r0);
 }
 
-// is_sub_type_camera_lws_animation (0x1161fa0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// is_sub_type_camera_lws_animation (0x1161fa0): nb1: the native nb::is_sub_type_camera_lws_animation with the typed text's signature
 inline uint32_t is_sub_type_camera_lws_animation(S1105 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0010();
-    v0 = v0 >> 3;
-    v0 = v0 & 7u;
-    v0 = v0 ^ 1u;
-    v0 = v0 < 1u ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::is_sub_type_camera_lws_animation(a0.a); return (uint32_t)(r0);
 }
 
-// reset_main_type_camera_lws_animation_update_flag (0x1162018): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// reset_main_type_camera_lws_animation_update_flag (0x1162018): nb1: the native nb::reset_main_type_camera_lws_animation_update_flag with the typed text's signature
 inline uint32_t reset_main_type_camera_lws_animation_update_flag()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    g::u32_0118fe50(0u);
-    return v0;
+    nb::reset_main_type_camera_lws_animation_update_flag(); return (uint32_t)0;
 }
 
-// is_same_camera_lws_animation (0x1162150): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// is_same_camera_lws_animation (0x1162150): nb1: the native nb::is_same_camera_lws_animation with the typed text's signature
 inline uint64_t is_same_camera_lws_animation(uint64_t a0, uint64_t a1)
 {
-    uint32_t v1 = 0;
-    uint64_t v0 = 0;
-    bool df_v1 = false;
-    (v0 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)10) ? 1 : 0));
-    if ((int64_t)v0 == 0)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-    else
-    {
-        {
-            const bool c = (int64_t)a1 == 0;
-            (v1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 1))));
-            df_v1 = true;
-            if (!c)
-            {
-                (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)a0))));
-                df_v1 = true;
-                v1 = v1 << 6;
-                df_v1 = true;
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)291 << 16))));
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, v1))));
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, -20464))));
-                {
-                    const bool c = (int64_t)a0 == (int64_t)a1;
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                    if (c)
-                    {
-                        return v0;
-                    }
-                }
-            }
-        }
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-    return v0;
+    const uint32_t r0 = nb::is_same_camera_lws_animation((uint32_t)a0, (uint32_t)a1); return z2f::sx64(r0);
 }
 
-// stop_camera_lws_animation_geometry_pointer_reference (0x1162208): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// stop_camera_lws_animation_geometry_pointer_reference (0x1162208): nb1: the native nb::stop_camera_lws_animation_geometry_pointer_reference with the typed text's signature
 inline uint32_t stop_camera_lws_animation_geometry_pointer_reference(uint64_t a0)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 1))));
-    (v1 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)10) ? 1 : 0));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a0))));
-        if (!c)
-        {
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v0, 6))));
-            at = g::a_01230000;
-            (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v1))));
-            arena::sta<uint32_t>(at - 0x4FA8u, 0u);
-            v0 = 1u;
-            return v0;
-        }
-    }
-    v0 = 0u;
-    return v0;
+    const uint32_t r0 = nb::stop_camera_lws_animation_geometry_pointer_reference((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// stop_camera_lws_animation_callback (0x1162238): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// stop_camera_lws_animation_callback (0x1162238): nb1: the native nb::stop_camera_lws_animation_callback with the typed text's signature
 inline uint32_t stop_camera_lws_animation_callback(uint64_t a0)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 1))));
-    (v1 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)10) ? 1 : 0));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a0))));
-        if (!c)
-        {
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v0, 6))));
-            at = g::a_01230000;
-            (at = (uint32_t)((int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v1))));
-            arena::sta<uint32_t>(at - 0x4F50u, 0u);
-            v0 = 1u;
-            return v0;
-        }
-    }
-    v0 = 0u;
-    return v0;
+    nb::stop_camera_lws_animation_callback((uint32_t)a0); return (uint32_t)0;
 }
 
 // manager_sub_011629B8 (0x11629b8): nb1: the native nb::manager_sub_011629B8 with the typed text's signature
@@ -3294,41 +2843,6 @@ inline uint32_t get_clip_screen(S1105 a0)
 inline uint32_t get_transform_matrix_set(S6282 a0)
 {
     const uint32_t r0 = nb::get_transform_matrix_set(a0.a); return (uint32_t)(r0);
-}
-
-// get_change_grace_time_camera_region (0x1163808): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline float get_change_grace_time_camera_region(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    float f0 = 0.0f;
-    bool df_v0 = false;
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint32_t)((int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-            df_v0 = true;
-            {
-                const bool c = v0 != 0;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-        }
-    }
-    if ((int64_t)v1 != 0)
-    {
-        (v0 = (uint32_t)((int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-        df_v0 = true;
-        f0 = z2f::flt(arena::ldb<uint32_t>(v0, 24));
-        return f0;
-    }
-    f0 = 0.0f;
-    return f0;
 }
 
 // manager_sub_01164260 (0x1164260): nb1: the native nb::manager_sub_01164260 with the typed text's signature
@@ -3403,28 +2917,16 @@ inline uint64_t get_WV_matrix(uint64_t a0)
     const uint32_t r0 = nb::get_WV_matrix((uint32_t)a0); return z2f::sx64(r0);
 }
 
-// ResetDamageClass (0x1166de8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6362
+// ResetDamageClass (0x1166de8): nb1: the native nb::ResetDamageClass with the typed text's signature
 inline uint32_t ResetDamageClass(S6362 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 0xFFFFFFFFu;
-    a0.u32_0068(0u);
-    a0.u32_0060(v0);
-    a0.u32_0054(v0);
-    a0.u32_0058(0u);
-    a0.u32_0000(0u);
-    a0.u32_005c(0u);
-    a0.u32_0064(0u);
-    return v0;
+    const uint32_t r0 = nb::ResetDamageClass(a0.a); return (uint32_t)(r0);
 }
 
-// SetDamageClassDamageTableType (0x1166eb8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// SetDamageClassDamageTableType (0x1166eb8): nb1: the native nb::SetDamageClassDamageTableType with the typed text's signature
 inline uint64_t SetDamageClassDamageTableType(uint64_t a0)
 {
-    uint64_t v0 = 0;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    g::u32_0118fe78((uint32_t)v0);
-    return v0;
+    nb::SetDamageClassDamageTableType((uint32_t)a0); return 0;
 }
 
 // getPointData (0x1169d48): nb1: the native nb::getPointData with the typed text's signature
@@ -3481,40 +2983,28 @@ inline uint32_t getSnapShotFormat()
     const uint32_t r0 = nb::getSnapShotFormat(); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_sight_on_reverse_cntrlLR_bool (0x1342b40): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_sight_on_reverse_cntrlLR_bool (0x1342b40): nb1: the native nb::GAMEUTIL_get_sight_on_reverse_cntrlLR_bool with the typed text's signature
 inline uint32_t GAMEUTIL_get_sight_on_reverse_cntrlLR_bool()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01465610();
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::GAMEUTIL_get_sight_on_reverse_cntrlLR_bool(); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_sight_on_reverse_cntrlUD_bool (0x1342b70): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_sight_on_reverse_cntrlUD_bool (0x1342b70): nb1: the native nb::GAMEUTIL_get_sight_on_reverse_cntrlUD_bool with the typed text's signature
 inline uint32_t GAMEUTIL_get_sight_on_reverse_cntrlUD_bool()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01465614();
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::GAMEUTIL_get_sight_on_reverse_cntrlUD_bool(); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool (0x1342c70): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool (0x1342c70): nb1: the native nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool with the typed text's signature
 inline uint32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_0146561c();
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool(); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool (0x1342ca0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool (0x1342ca0): nb1: the native nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool with the typed text's signature
 inline uint32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01465620();
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool(); return (uint32_t)(r0);
 }
 
 // GAMEUTIL_set_auto_get_flag_boss_interest_position (0x1343b28): nb1: the native nb::GAMEUTIL_set_auto_get_flag_boss_interest_position with the typed text's signature
@@ -3712,102 +3202,70 @@ inline void set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(S6671 a0, 
     nb::set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(a0.a, f12, f13, f14, f15);
 }
 
-// set_base_yaw_parameter_nico_yaw_pitch_cntrl (0x1346fe8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6681
+// set_base_yaw_parameter_nico_yaw_pitch_cntrl (0x1346fe8): nb1: the native nb::set_base_yaw_parameter_nico_yaw_pitch_cntrl with the typed text's signature
 inline float set_base_yaw_parameter_nico_yaw_pitch_cntrl(S6681 a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17)
 {
-    uint32_t at = 0;
-    float f0 = 0.0f;
-    at = 0x3C8E0000u;
-    at = at | 0xFA35u;
-    f0 = z2f::flt(at);
-    a0.f32_00e4(f17);
-    f16 = pf::mul(f16, f0);
-    a0.u32_00cc(a1);
-    f12 = pf::mul(f12, f0);
-    f13 = pf::mul(f13, f0);
-    f14 = pf::mul(f14, f0);
-    f15 = pf::mul(f15, f0);
-    a0.f32_00e0(f16);
-    a0.f32_00d0(f12);
-    a0.f32_00d4(f13);
-    a0.f32_00d8(f14);
-    a0.f32_00dc(f15);
-    return f0;
+    nb::set_base_yaw_parameter_nico_yaw_pitch_cntrl(a0.a, (uint32_t)a1, f12, f13, f14, f15, f16, f17); return 0.0f;
 }
 
-// set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl (0x1347358): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6695
+// set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl (0x1347358): nb1: the native nb::set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl with the typed text's signature
 inline void set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl(S6695 a0, float f12)
 {
-    a0.f32_0138(f12);
-    return;
+    nb::set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl(a0.a, f12);
 }
 
-// set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl (0x1347360): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6696
+// set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl (0x1347360): nb1: the native nb::set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl with the typed text's signature
 inline void set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl(S6696 a0, float f12)
 {
-    a0.f32_013c(f12);
-    return;
+    nb::set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl(a0.a, f12);
 }
 
-// set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl (0x1347598): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6701
+// set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl (0x1347598): nb1: the native nb::set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl with the typed text's signature
 inline void set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl(S6701 a0, uint32_t a1)
 {
-    a0.u32_0030(a1);
-    return;
+    nb::set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl(a0.a, (uint32_t)a1);
 }
 
-// is_enable_base_yaw_rot_nico_yaw_pitch_cntrl (0x1347838): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2788
+// is_enable_base_yaw_rot_nico_yaw_pitch_cntrl (0x1347838): nb1: the native nb::is_enable_base_yaw_rot_nico_yaw_pitch_cntrl with the typed text's signature
 inline uint32_t is_enable_base_yaw_rot_nico_yaw_pitch_cntrl(S2788 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_00cc();
-    return v0;
+    const uint32_t r0 = nb::is_enable_base_yaw_rot_nico_yaw_pitch_cntrl(a0.a); return (uint32_t)(r0);
 }
 
-// is_enable_base_pitch_rot_nico_yaw_pitch_cntrl (0x1347840): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2788
+// is_enable_base_pitch_rot_nico_yaw_pitch_cntrl (0x1347840): nb1: the native nb::is_enable_base_pitch_rot_nico_yaw_pitch_cntrl with the typed text's signature
 inline uint32_t is_enable_base_pitch_rot_nico_yaw_pitch_cntrl(S2788 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_00e8();
-    return v0;
+    const uint32_t r0 = nb::is_enable_base_pitch_rot_nico_yaw_pitch_cntrl(a0.a); return (uint32_t)(r0);
 }
 
-// get_base_yaw_move_nico_yaw_pitch_cntrl (0x1347848): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6718
+// get_base_yaw_move_nico_yaw_pitch_cntrl (0x1347848): nb1: the native nb::get_base_yaw_move_nico_yaw_pitch_cntrl with the typed text's signature
 inline float get_base_yaw_move_nico_yaw_pitch_cntrl(S6718 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_0058();
-    return f0;
+    const float r0 = nb::get_base_yaw_move_nico_yaw_pitch_cntrl(a0.a); return r0;
 }
 
-// set_base_yaw_nico_yaw_pitch_cntrl (0x1347858): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6720
+// set_base_yaw_nico_yaw_pitch_cntrl (0x1347858): nb1: the native nb::set_base_yaw_nico_yaw_pitch_cntrl with the typed text's signature
 inline void set_base_yaw_nico_yaw_pitch_cntrl(S6720 a0, float f12)
 {
-    a0.f32_005c(f12);
-    return;
+    nb::set_base_yaw_nico_yaw_pitch_cntrl(a0.a, f12);
 }
 
-// set_base_pitch_nico_yaw_pitch_cntrl (0x1347860): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6721
+// set_base_pitch_nico_yaw_pitch_cntrl (0x1347860): nb1: the native nb::set_base_pitch_nico_yaw_pitch_cntrl with the typed text's signature
 inline void set_base_pitch_nico_yaw_pitch_cntrl(S6721 a0, float f12)
 {
-    a0.f32_0068(f12);
-    return;
+    nb::set_base_pitch_nico_yaw_pitch_cntrl(a0.a, f12);
 }
 
-// get_base_yaw_nico_yaw_pitch_cntrl (0x1347868): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6722
+// get_base_yaw_nico_yaw_pitch_cntrl (0x1347868): nb1: the native nb::get_base_yaw_nico_yaw_pitch_cntrl with the typed text's signature
 inline float get_base_yaw_nico_yaw_pitch_cntrl(S6722 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_005c();
-    return f0;
+    const float r0 = nb::get_base_yaw_nico_yaw_pitch_cntrl(a0.a); return r0;
 }
 
-// get_base_pitch_nico_yaw_pitch_cntrl (0x1347870): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6729
+// get_base_pitch_nico_yaw_pitch_cntrl (0x1347870): nb1: the native nb::get_base_pitch_nico_yaw_pitch_cntrl with the typed text's signature
 inline float get_base_pitch_nico_yaw_pitch_cntrl(S6729 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_0068();
-    return f0;
+    const float r0 = nb::get_base_pitch_nico_yaw_pitch_cntrl(a0.a); return r0;
 }
 
 // backStageGetBossSaveArea (0x13494a8): nb1: the native nb::backStageGetBossSaveArea with the typed text's signature
@@ -3828,38 +3286,28 @@ inline uint32_t bossStatGetDeadBoss()
     const uint32_t r0 = nb::bossStatGetDeadBoss(); return (uint32_t)(r0);
 }
 
-// CheckCamFinalizerReady (0x134a778): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// CheckCamFinalizerReady (0x134a778): nb1: the native nb::CheckCamFinalizerReady with the typed text's signature
 inline uint32_t CheckCamFinalizerReady()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01465ae0();
-    return v0;
+    const uint32_t r0 = nb::CheckCamFinalizerReady(); return (uint32_t)(r0);
 }
 
-// SetCamFinalizerReady (0x134a788): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// SetCamFinalizerReady (0x134a788): nb1: the native nb::SetCamFinalizerReady with the typed text's signature
 inline uint32_t SetCamFinalizerReady(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::u32_01465ae0(a0);
-    return v0;
+    nb::SetCamFinalizerReady((uint32_t)a0); return (uint32_t)0;
 }
 
-// PauseCamFinalizer (0x134a7c0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// PauseCamFinalizer (0x134a7c0): nb1: the native nb::PauseCamFinalizer with the typed text's signature
 inline uint32_t PauseCamFinalizer(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::u32_01465b20(a0);
-    return v0;
+    nb::PauseCamFinalizer((uint32_t)a0); return (uint32_t)0;
 }
 
-// CheckDemoCameraOrientFinished (0x134b260): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6833
+// CheckDemoCameraOrientFinished (0x134b260): nb1: the native nb::CheckDemoCameraOrientFinished with the typed text's signature
 inline uint32_t CheckDemoCameraOrientFinished(S6833 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0038();
-    return v0;
+    const uint32_t r0 = nb::CheckDemoCameraOrientFinished(a0.a); return (uint32_t)(r0);
 }
 
 // getDemoEnableFlag (0x134b268): nb1: the native nb::getDemoEnableFlag with the typed text's signature
@@ -3874,13 +3322,10 @@ inline uint64_t demoscrCheckDemoCutSkip()
     const uint32_t r0 = nb::demoscrCheckDemoCutSkip(); return z2f::sx64(r0);
 }
 
-// endingflowTickAdpcmSeq (0x134d728): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// endingflowTickAdpcmSeq (0x134d728): nb1: the native nb::endingflowTickAdpcmSeq with the typed text's signature
 inline uint32_t endingflowTickAdpcmSeq(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_011e0000;
-    g::u32_011df744(a0);
-    return v0;
+    nb::endingflowTickAdpcmSeq((uint32_t)a0); return (uint32_t)0;
 }
 
 // gamecore_sub_0134D920 (0x134d920): nb1: the native nb::gamecore_sub_0134D920 with the typed text's signature
@@ -4173,29 +3618,16 @@ inline uint32_t initPowerWork()
     nb::initPowerWork(); return (uint32_t)0;
 }
 
-// resetAttackPower (0x1358788): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// resetAttackPower (0x1358788): nb1: the native nb::resetAttackPower with the typed text's signature
 inline uint32_t resetAttackPower()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_011e0000;
-    g::u32_011e3ee8(0u);
-    return v0;
+    const uint32_t r0 = nb::resetAttackPower(); return (uint32_t)(r0);
 }
 
-// getAttackPowerRatio (0x1358798): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getAttackPowerRatio (0x1358798): nb1: the native nb::getAttackPowerRatio with the typed text's signature
 inline RetVF getAttackPowerRatio()
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    v0 = g::a_011e0000;
-    at = 0x3C230000u;
-    at = at | 0xD70Au;
-    f1 = z2f::flt(at);
-    f0 = g::f32_011e3ee8();
-    f0 = pf::mul(f0, f1);
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    const float r0 = nb::getAttackPowerRatio(); return RetVF{0, r0};
 }
 
 // setFullPower (0x1358840): nb1: the native nb::setFullPower with the typed text's signature
@@ -4270,12 +3702,10 @@ inline uint32_t isSeamlessStage()
     const uint32_t r0 = nb::isSeamlessStage(); return (uint32_t)(r0);
 }
 
-// getSpecialEffectObjWork (0x135efb0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7257
+// getSpecialEffectObjWork (0x135efb0): nb1: the native nb::getSpecialEffectObjWork with the typed text's signature
 inline uint32_t getSpecialEffectObjWork(S7257 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0030();
-    return v0;
+    const uint32_t r0 = nb::getSpecialEffectObjWork(a0.a); return (uint32_t)(r0);
 }
 
 // GetWorldLayoutSheetSegHeader (0x1365d08): nb1: the native nb::GetWorldLayoutSheetSegHeader with the typed text's signature
@@ -4296,13 +3726,10 @@ inline uint32_t initWorldLayout(uint32_t a0)
     const uint32_t r0 = nb::initWorldLayout((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// bgmEnvTickProckMask (0x136a2d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// bgmEnvTickProckMask (0x136a2d0): nb1: the native nb::bgmEnvTickProckMask with the typed text's signature
 inline uint32_t bgmEnvTickProckMask(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::u32_014664b4(a0);
-    return v0;
+    nb::bgmEnvTickProckMask((uint32_t)a0); return (uint32_t)0;
 }
 
 // bossNormalHook (0x136a378): nb1: the native nb::bossNormalHook with the typed text's signature
@@ -4317,54 +3744,28 @@ inline uint32_t gamecore_sub_0136A388(uint64_t a0)
     const uint32_t r0 = nb::gamecore_sub_0136A388((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// bgmPlay (0x136aa38): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7380
+// bgmPlay (0x136aa38): nb1: the native nb::bgmPlay with the typed text's signature
 inline uint32_t bgmPlay(S7380 a0, float f12)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0024();
-    a0.f32_000c(f12);
-    v0 = v0 | 1u;
-    a0.u32_0024(v0);
-    return v0;
+    nb::bgmPlay(a0.a, f12); return (uint32_t)0;
 }
 
-// bgmStop (0x136aa50): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// bgmStop (0x136aa50): nb1: the native nb::bgmStop with the typed text's signature
 inline uint32_t bgmStop(S1105 a0, uint64_t a1, float f12)
 {
-    uint32_t v0 = 0;
-    {
-        const bool c = (int64_t)a1 == 0;
-        a0.f32_0018(f12);
-        if (!c)
-        {
-            S7381{(uint32_t)a1}.u32_0000(0u);
-        }
-    }
-    v0 = a0.u32_0024();
-    a0.u32_0020((uint32_t)a1);
-    v0 = v0 | 4u;
-    a0.u32_0024(v0);
-    return v0;
+    const uint32_t r0 = nb::bgmStop(a0.a, (uint32_t)a1, f12); return (uint32_t)(r0);
 }
 
-// bgmStopChk (0x136aa70): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// bgmStopChk (0x136aa70): nb1: the native nb::bgmStopChk with the typed text's signature
 inline uint64_t bgmStopChk(uint64_t a0)
 {
-    uint64_t v0 = 0;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    return v0;
+    const uint32_t r0 = nb::bgmStopChk((uint32_t)a0); return z2f::sx64(r0);
 }
 
-// bgmChangeVol (0x136aad0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// bgmChangeVol (0x136aad0): nb1: the native nb::bgmChangeVol with the typed text's signature
 inline uint32_t bgmChangeVol(S1105 a0, float f12, float f13)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0024();
-    a0.f32_0014(f13);
-    v0 = v0 | 2u;
-    a0.f32_0010(f12);
-    a0.u32_0024(v0);
-    return v0;
+    nb::bgmChangeVol(a0.a, f12, f13); return (uint32_t)0;
 }
 
 // gamecore_sub_0136E4F8 (0x136e4f8): nb1: the native nb::gamecore_sub_0136E4F8 with the typed text's signature
@@ -4415,151 +3816,40 @@ inline uint32_t CheckDeathTentacle()
     const uint32_t r0 = nb::CheckDeathTentacle(); return (uint32_t)(r0);
 }
 
-// getEffectBloodWorkSize (0x1388048): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getEffectBloodWorkSize (0x1388048): nb1: the native nb::getEffectBloodWorkSize with the typed text's signature
 inline uint32_t getEffectBloodWorkSize(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0 << 1;
-    v0 = v0 + a0;
-    v0 = v0 << 4;
-    v0 = v0 + 0x33u;
-    return v0;
+    const uint32_t r0 = nb::getEffectBloodWorkSize((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// getWeakPointEffectIntensity (0x1388060): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getWeakPointEffectIntensity (0x1388060): nb1: the native nb::getWeakPointEffectIntensity with the typed text's signature
 inline RetVF getWeakPointEffectIntensity(uint32_t a0)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    v0 = a0 << 4;
-    v0 = v0 - a0;
-    v0 = v0 << 3;
-    at = g::a_011e0000;
-    at = at + v0;
-    f0 = z2f::flt(arena::ldb<uint32_t>(at, 25252));
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    const float r0 = nb::getWeakPointEffectIntensity((uint32_t)a0); return RetVF{0, r0};
 }
 
-// getTriggerPointEffectIntensity (0x1388080): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getTriggerPointEffectIntensity (0x1388080): nb1: the native nb::getTriggerPointEffectIntensity with the typed text's signature
 inline RetVF getTriggerPointEffectIntensity(uint32_t a0)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    a0 = a0 + 3u;
-    v0 = a0 << 4;
-    v0 = v0 - a0;
-    v0 = v0 << 3;
-    at = g::a_011e0000;
-    at = at + v0;
-    f0 = z2f::flt(arena::ldb<uint32_t>(at, 25252));
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    const float r0 = nb::getTriggerPointEffectIntensity((uint32_t)a0); return RetVF{0, r0};
 }
 
-// effectClearDamageWork (0x13885f0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// effectClearDamageWork (0x13885f0): nb1: the native nb::effectClearDamageWork with the typed text's signature
 inline uint32_t effectClearDamageWork()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_011e0000;
-    g::u32_011e6248(0u);
-    return v0;
+    nb::effectClearDamageWork(); return (uint32_t)0;
 }
 
-// effectGetDamageWork (0x1388600): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7696
+// effectGetDamageWork (0x1388600): nb1: the native nb::effectGetDamageWork with the typed text's signature
 inline uint32_t effectGetDamageWork(S7696 a0)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = g::a_011e0000;
-    v1 = v1 + 0x5FA0u;
-    a0.u32_0000(v1);
-    v0 = g::u32_011e6248();
-    return v0;
+    const uint32_t r0 = nb::effectGetDamageWork(a0.a); return (uint32_t)(r0);
 }
 
 // gamecore_sub_013886B8 (0x13886b8): nb1: the native nb::gamecore_sub_013886B8 with the typed text's signature
 inline RetVF gamecore_sub_013886B8(S7697 a0)
 {
     float r1; const uint32_t r0 = nb::gamecore_sub_013886B8(a0.a, r1); return RetVF{z2f::sx64(r0), r1};
-}
-
-// getArrowWaterSize (0x138eb48): native of the A1 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t getArrowWaterSize(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    bool df_v1 = false, df_a1 = false;
-    a0 = a0 + 0x1Cu;
-    v0 = 0x30000u;
-    a2 = arena::lda<uint32_t>(a0);
-    v0 = v0 | 0xFFFFu;
-    v0 = a2 & v0;
-    {
-        const bool c = v0 == 0;
-        a0 = a0 - v0;
-        if (!c)
-        {
-            a0 = arena::lda<uint32_t>(a0);
-        }
-        else
-        {
-            a0 = 0u;
-        }
-    }
-    {
-        const bool c = a0 == 0;
-        v0 = 0u;
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_0138eb7c();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-            }
-            {
-                const uint32_t _dynInsn = g::u32_0138eb80();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
-            }
-            df_v1 = true;
-            if (a0 == v1)
-            {
-                v0 = 0u;
-            }
-            else
-            {
-                a1 = arena::ldb<uint32_t>(a0, 8);
-                df_a1 = true;
-                v0 = a2 >> 18;
-                v0 = v0 & 0xFFFu;
-                a0 = arena::ldb<uint32_t>(a0, 16);
-                v1 = arena::ldb<uint32_t>(a1, 12);
-                df_v1 = true;
-                {
-                    int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
-                    lo = (uint64_t)(int64_t)(int32_t)result;
-                    hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-                    (v0 = (uint32_t)((int32_t)((int32_t)result)));
-                }
-                v0 = a0 + v0;
-            }
-        }
-    }
-    v0 = arena::ldb<uint32_t>(v0, 8);
-    v0 = v0 << 6;
-    v0 = v0 + 0xDF0u;
-    return v0;
 }
 
 // setHorseAIStopFlag (0x1395e00): nb1: the native nb::setHorseAIStopFlag with the typed text's signature
@@ -4586,88 +3876,6 @@ inline void ColCont_Reset(S7804 a0)
     nb::ColCont_Reset(a0.a);
 }
 
-// ColCont2_IsColStatus (0x139aa00): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7810
-inline uint64_t ColCont2_IsColStatus(S7810 a0, uint64_t a1, uint64_t a2)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-    if ((int64_t)a2 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)(a0.u64_0000()));
-    }
-    else
-    {
-        if ((int64_t)a1 != (int64_t)a2)
-        {
-            (v1 = (uint64_t)(a0.u64_0000()));
-            goto L_139aa38;
-        }
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        return v0;
-    }
-    (v0 = (uint64_t)(v0 & a1));
-    if ((int64_t)v0 != (int64_t)a2)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        return v0;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    return v0;
-L_139aa38:;
-    (v1 = (uint64_t)(v1 & a1));
-    {
-        const bool c = (int64_t)v1 != 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (!c)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    return v0;
-}
-
-// ColCont2_IsEventColStatus (0x139aa50): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7811
-inline uint64_t ColCont2_IsEventColStatus(S7811 a0, uint64_t a1, uint64_t a2)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-    if ((int64_t)a2 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)(a0.u64_0008()));
-    }
-    else
-    {
-        if ((int64_t)a1 != (int64_t)a2)
-        {
-            (v1 = (uint64_t)(a0.u64_0008()));
-            goto L_139aa88;
-        }
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        return v0;
-    }
-    (v0 = (uint64_t)(v0 & a1));
-    if ((int64_t)v0 != (int64_t)a2)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        return v0;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    return v0;
-L_139aa88:;
-    (v1 = (uint64_t)(v1 & a1));
-    {
-        const bool c = (int64_t)v1 != 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (!c)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    return v0;
-}
-
 // MotSpdCtrl_Reset (0x139ac08): nb1: the native nb::MotSpdCtrl_Reset with the typed text's signature
 inline void MotSpdCtrl_Reset(S7814 a0)
 {
@@ -4680,12 +3888,10 @@ inline void MotSpdCtrl_SetParam(S7824 a0, uint32_t a1)
     nb::MotSpdCtrl_SetParam(a0.a, (uint32_t)a1);
 }
 
-// inInNowLoadingEffect (0x139e988): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// inInNowLoadingEffect (0x139e988): nb1: the native nb::inInNowLoadingEffect with the typed text's signature
 inline uint32_t inInNowLoadingEffect()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01466710();
-    return v0;
+    const uint32_t r0 = nb::inInNowLoadingEffect(); return (uint32_t)(r0);
 }
 
 // DirectTurn_Reset (0x13a75f8): nb1: the native nb::DirectTurn_Reset with the typed text's signature
@@ -4742,34 +3948,10 @@ inline uint32_t nico_resetPlayerDemoAdditionClothCollision()
     const uint32_t r0 = nb::nico_resetPlayerDemoAdditionClothCollision(); return (uint32_t)(r0);
 }
 
-// player_initSlipEffect (0x13cd5f8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a1: S8000
+// player_initSlipEffect (0x13cd5f8): nb1: the native nb::player_initSlipEffect with the typed text's signature
 inline uint32_t player_initSlipEffect(S8000 a1)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    v0 = g::a_011e0000;
-    v1 = 1u;
-    v0 = v0 + 0x70E8u;
-    a0 = 2u;
-    a1.u64_0008(0ULL);
-    a1.u32_0000(0u);
-    g::u32_011e7104(v1);
-    g::u32_011e711c(a0);
-    g::u32_011e7120(0u);
-    g::u32_011e70e8(0u);
-    g::u32_011e70ec(0u);
-    g::u32_011e70f0(0u);
-    g::u32_011e70f4(0u);
-    g::u32_011e7108(0u);
-    g::u32_011e70f8(0u);
-    g::u32_011e70fc(0u);
-    g::u32_011e7100(0u);
-    g::u32_011e710c(0u);
-    g::u32_011e7110(0u);
-    g::u32_011e7114(0u);
-    g::u32_011e7118(0u);
-    return v0;
+    nb::player_initSlipEffect(a1.a); return (uint32_t)0;
 }
 
 // bossCloudStart (0x13d0ab8): nb1: the native nb::bossCloudStart with the typed text's signature
@@ -5036,27 +4218,10 @@ inline uint32_t setPlayerStatusSwitch(uint32_t a0)
     nb::setPlayerStatusSwitch((uint32_t)a0); return (uint32_t)0;
 }
 
-// startAttackEffect (0x13fa628): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// startAttackEffect (0x13fa628): nb1: the native nb::startAttackEffect with the typed text's signature
 inline RetVF startAttackEffect(float f12)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    v1 = g::a_01460000;
-    at = 0x3F000000u;
-    f0 = z2f::flt(at);
-    f1 = g::f32_014657c8();
-    v1 = 1u;
-    v0 = g::a_01200000;
-    v0 = v0 - 0x79F8u;
-    g::f32_011f8614(f12);
-    g::u32_011f8608(v1);
-    g::f32_011f8610(f0);
-    g::f32_011f8618(f1);
-    g::f32_011f860c(f0);
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    float r1; const uint32_t r0 = nb::startAttackEffect(f12, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
 // bosslifebar_display (0x13fa930): nb1: the native nb::bosslifebar_display with the typed text's signature
@@ -5125,13 +4290,10 @@ inline uint32_t LoadWaitCancel(uint32_t a0)
     nb::LoadWaitCancel((uint32_t)a0); return (uint32_t)0;
 }
 
-// acted_camera_warp (0x140ee50): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// acted_camera_warp (0x140ee50): nb1: the native nb::acted_camera_warp with the typed text's signature
 inline uint64_t acted_camera_warp(uint64_t a0)
 {
-    uint64_t v0 = 0;
-    (v0 = (uint64_t)(a0 ^ (uint64_t)(uint16_t)1));
-    (v0 = (uint64_t)(((uint64_t)v0 < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
-    return v0;
+    const uint32_t r0 = nb::acted_camera_warp((uint32_t)a0); return z2f::sx64(r0);
 }
 
 // gamecore_sub_0140FE00 (0x140fe00): nb1: the native nb::gamecore_sub_0140FE00 with the typed text's signature
@@ -5158,289 +4320,76 @@ inline RetVF gamecore_sub_0140FE70(float f12)
     const uint32_t r0 = nb::gamecore_sub_0140FE70(f12); return RetVF{z2f::sx64(r0), 0.0f};
 }
 
-// reset_time_interp_param_camera_dist_to_look_at (0x1411448): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2874
+// reset_time_interp_param_camera_dist_to_look_at (0x1411448): nb1: the native nb::reset_time_interp_param_camera_dist_to_look_at with the typed text's signature
 inline float reset_time_interp_param_camera_dist_to_look_at(S2874 a0)
 {
-    uint32_t at = 0;
-    float f0 = 0.0f;
-    at = 0x3F800000u;
-    f0 = z2f::flt(at);
-    a0.u32_0070(0u);
-    a0.f32_0078(f0);
-    a0.u32_0074(0u);
-    return f0;
+    nb::reset_time_interp_param_camera_dist_to_look_at(a0.a); return 0.0f;
 }
 
-// is_acting_rewind_camera_dist_to_look_at (0x1411480): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8483
+// is_acting_rewind_camera_dist_to_look_at (0x1411480): nb1: the native nb::is_acting_rewind_camera_dist_to_look_at with the typed text's signature
 inline uint32_t is_acting_rewind_camera_dist_to_look_at(S8483 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0030();
-    v0 = v0 ^ 2u;
-    v0 = v0 < 1u ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::is_acting_rewind_camera_dist_to_look_at(a0.a); return (uint32_t)(r0);
 }
 
-// get_rewind_begin_dist_to_target_camera_dist_to_look_at (0x1411490): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8484
+// get_rewind_begin_dist_to_target_camera_dist_to_look_at (0x1411490): nb1: the native nb::get_rewind_begin_dist_to_target_camera_dist_to_look_at with the typed text's signature
 inline RetVF get_rewind_begin_dist_to_target_camera_dist_to_look_at(S8484 a0, float f12)
 {
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    v0 = a0.u32_0030();
-    v0 = v0 ^ 2u;
-    {
-        const bool c = v0 != 0;
-        f0 = ((float)(f12));
-        if (!c)
-        {
-            f0 = a0.f32_0038();
-        }
-    }
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    const float r0 = nb::get_rewind_begin_dist_to_target_camera_dist_to_look_at(a0.a, f12); return RetVF{0, r0};
 }
 
-// end_rewind_camera_dist_to_look_at (0x14114b0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8488
+// end_rewind_camera_dist_to_look_at (0x14114b0): nb1: the native nb::end_rewind_camera_dist_to_look_at with the typed text's signature
 inline void end_rewind_camera_dist_to_look_at(S8488 a0)
 {
-    a0.u32_0030(0u);
-    return;
+    nb::end_rewind_camera_dist_to_look_at(a0.a);
 }
 
-// is_leave_camera_dist_to_look_at (0x14114b8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// is_leave_camera_dist_to_look_at (0x14114b8): nb1: the native nb::is_leave_camera_dist_to_look_at with the typed text's signature
 inline uint32_t is_leave_camera_dist_to_look_at(S1105 a0)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = a0.u32_0000();
-    v0 = S1105{(uint32_t)v1}.u32_0140();
-    v0 = v0 ^ 2u;
-    v0 = v0 < 1u ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::is_leave_camera_dist_to_look_at(a0.a); return (uint32_t)(r0);
 }
 
-// request_end_camera_pause_rise (0x1412a60): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8518
+// request_end_camera_pause_rise (0x1412a60): nb1: the native nb::request_end_camera_pause_rise with the typed text's signature
 inline uint32_t request_end_camera_pause_rise(S8518 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 2u;
-    a0.u32_0004(0u);
-    a0.u32_0000(v0);
-    return v0;
+    nb::request_end_camera_pause_rise(a0.a); return (uint32_t)0;
 }
 
-// is_end_camera_pause_rise (0x1412a70): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8519
+// is_end_camera_pause_rise (0x1412a70): nb1: the native nb::is_end_camera_pause_rise with the typed text's signature
 inline uint32_t is_end_camera_pause_rise(S8519 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    v0 = v0 < 1u ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::is_end_camera_pause_rise(a0.a); return (uint32_t)(r0);
 }
 
-// get_begin_interp_finish_time_camera_pause_rise (0x1412a80): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_begin_interp_finish_time_camera_pause_rise (0x1412a80): nb1: the native nb::get_begin_interp_finish_time_camera_pause_rise with the typed text's signature
 inline RetVF get_begin_interp_finish_time_camera_pause_rise()
 {
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    v0 = g::a_01470000;
-    f0 = g::f32_0146c3b0();
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    const float r0 = nb::get_begin_interp_finish_time_camera_pause_rise(); return RetVF{0, r0};
 }
 
-// get_place_status_camera_place_status (0x1413340): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8536
+// get_place_status_camera_place_status (0x1413340): nb1: the native nb::get_place_status_camera_place_status with the typed text's signature
 inline uint32_t get_place_status_camera_place_status(S8536 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    return v0;
+    const uint32_t r0 = nb::get_place_status_camera_place_status(a0.a); return (uint32_t)(r0);
 }
 
-// get_manage_obj_camera_place_status (0x1413348): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8537
+// get_manage_obj_camera_place_status (0x1413348): nb1: the native nb::get_manage_obj_camera_place_status with the typed text's signature
 inline uint32_t get_manage_obj_camera_place_status(S8537 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0004();
-    return v0;
+    const uint32_t r0 = nb::get_manage_obj_camera_place_status(a0.a); return (uint32_t)(r0);
 }
 
-// get_hit_camera_region_camera_place_status (0x1413408): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8545
+// get_hit_camera_region_camera_place_status (0x1413408): nb1: the native nb::get_hit_camera_region_camera_place_status with the typed text's signature
 inline uint32_t get_hit_camera_region_camera_place_status(S8545 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_000c();
-    return v0;
+    const uint32_t r0 = nb::get_hit_camera_region_camera_place_status(a0.a); return (uint32_t)(r0);
 }
 
-// get_on_boss_camera_col_attr_camera_place_status (0x14134b8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8552
+// get_on_boss_camera_col_attr_camera_place_status (0x14134b8): nb1: the native nb::get_on_boss_camera_col_attr_camera_place_status with the typed text's signature
 inline uint64_t get_on_boss_camera_col_attr_camera_place_status(S8552 a0, uint32_t a1)
 {
-    uint64_t v0 = 0;
-    a1 = a1 + 0x150u;
-    (v0 = (uint64_t)(arena::ldb<uint64_t>(a1, 16)));
-    a0.u64_0000(v0);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 8))));
-    return v0;
-}
-
-// is_approach_rise_ok_camera_place_status (0x14134d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint64_t is_approach_rise_ok_camera_place_status(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 208))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-    {
-        const bool c = (int64_t)v0 != (int64_t)v1;
-        (a0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-        if (!c)
-        {
-            (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)61440));
-            (v0 = (uint64_t)(Z2_SX64(v0) << 30));
-            (a0 = (uint64_t)(a0 & v0));
-        }
-        else
-        {
-            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    if ((int64_t)v1 == (int64_t)v0)
-    {
-        (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)49152));
-        (v0 = (uint64_t)(Z2_SX64(v0) << 28));
-        if ((int64_t)a0 != (int64_t)v0)
-        {
-            (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)49152));
-            (v0 = (uint64_t)(Z2_SX64(v0) << 29));
-            if ((int64_t)a0 != (int64_t)v0)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                return v0;
-            }
-        }
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        return v0;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    return v0;
-}
-
-// is_cliff_rise_delay_camera_place_status (0x14135b8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint64_t is_cliff_rise_delay_camera_place_status(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 208))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-    {
-        const bool c = (int64_t)v0 != (int64_t)v1;
-        (a0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-        if (!c)
-        {
-            (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)61440));
-            (v0 = (uint64_t)(Z2_SX64(v0) << 30));
-            (a0 = (uint64_t)(a0 & v0));
-        }
-        else
-        {
-            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    if ((int64_t)v1 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-    else
-    {
-        (v1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)40960));
-        (v1 = (uint64_t)(Z2_SX64(v1) << 30));
-        if ((int64_t)a0 != (int64_t)v1)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    return v0;
-}
-
-// act_horse_look_at_ofst_decrease_camera_place_status (0x1413668): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint64_t act_horse_look_at_ofst_decrease_camera_place_status(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 208))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-    {
-        const bool c = (int64_t)v0 != (int64_t)v1;
-        (a0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-        if (!c)
-        {
-            (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)61440));
-            (v0 = (uint64_t)(Z2_SX64(v0) << 30));
-            (a0 = (uint64_t)(a0 & v0));
-        }
-        else
-        {
-            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    if ((int64_t)v1 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-    else
-    {
-        (v1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)36864));
-        (v1 = (uint64_t)(Z2_SX64(v1) << 30));
-        if ((int64_t)a0 != (int64_t)v1)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    return v0;
-}
-
-// act_look_at_ofst_cut_camera_place_status (0x14136b8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint64_t act_look_at_ofst_cut_camera_place_status(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 208))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-    {
-        const bool c = (int64_t)v0 != (int64_t)v1;
-        (a0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-        if (!c)
-        {
-            (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)61440));
-            (v0 = (uint64_t)(Z2_SX64(v0) << 30));
-            (a0 = (uint64_t)(a0 & v0));
-        }
-        else
-        {
-            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    if ((int64_t)v1 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-    else
-    {
-        (v1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)45056));
-        (v1 = (uint64_t)(Z2_SX64(v1) << 30));
-        if ((int64_t)a0 != (int64_t)v1)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    return v0;
+    const uint32_t r0 = nb::get_on_boss_camera_col_attr_camera_place_status(a0.a, (uint32_t)a1); return z2f::sx64(r0);
 }
 
 // gamecore_sub_01413708 (0x1413708): nb1: the native nb::gamecore_sub_01413708 with the typed text's signature
@@ -5449,13 +4398,10 @@ inline uint32_t gamecore_sub_01413708(S8528 a0)
     nb::gamecore_sub_01413708(a0.a); return (uint32_t)0;
 }
 
-// CAM_get_interp_slope_pitch_ofst (0x1414200): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8575
+// CAM_get_interp_slope_pitch_ofst (0x1414200): nb1: the native nb::CAM_get_interp_slope_pitch_ofst with the typed text's signature
 inline float CAM_get_interp_slope_pitch_ofst(S8575 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_001c();
-    f0 = (-(float)(f0));
-    return f0;
+    const float r0 = nb::CAM_get_interp_slope_pitch_ofst(a0.a); return r0;
 }
 
 // gamecore_sub_014144D0 (0x14144d0): nb1: the native nb::gamecore_sub_014144D0 with the typed text's signature
@@ -5464,71 +4410,22 @@ inline float gamecore_sub_014144D0(float f12, float f13, float f14)
     const float r0 = nb::gamecore_sub_014144D0(f12, f13, f14); return r0;
 }
 
-// get_attr_camera_target_lost_angle (0x1414e60): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8598
+// get_attr_camera_target_lost_angle (0x1414e60): nb1: the native nb::get_attr_camera_target_lost_angle with the typed text's signature
 inline uint32_t get_attr_camera_target_lost_angle(S8598 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    return v0;
+    const uint32_t r0 = nb::get_attr_camera_target_lost_angle(a0.a); return (uint32_t)(r0);
 }
 
-// set_parameter_camera_target_visible_angle_manager (0x1415900): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8626
+// set_parameter_camera_target_visible_angle_manager (0x1415900): nb1: the native nb::set_parameter_camera_target_visible_angle_manager with the typed text's signature
 inline RetVF set_parameter_camera_target_visible_angle_manager(S8626 a0, uint32_t a1, float f12, float f13)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    bool fcc = false;
-    v0 = a1 >> 31;
-    v1 = a1 - 1u;
-    v0 = a1 + v0;
-    a2 = a1 + 1u;
-    v0 = (uint32_t)((int32_t)v0 >> 1);
-    v0 = v0 << 1;
-    {
-        const bool c = v0 != v1;
-        a0.u32_03dc(a1);
-        if (!c)
-        {
-            a0.u32_03dc(a2);
-        }
-    }
-    v1 = a0.u32_03dc();
-    v0 = (int32_t)v1 < 21 ? 1u : 0u;
-    {
-        const bool c = v0 != 0;
-        v0 = 0x14u;
-        if (!c)
-        {
-            v1 = 0x14u;
-            a0.u32_03dc(v0);
-        }
-    }
-    at = 0x3C8E0000u;
-    at = at | 0xFA35u;
-    f0 = z2f::flt(at);
-    f1 = z2f::flt(v1);
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f1, sizeof(tmp));
-        f1 = ((float)(int32_t)(tmp));
-    }
-    a0.f32_03e4(f13);
-    f0 = pf::mul(f12, f0);
-    f1 = pf::divq(f0, f1);
-    a0.f32_03e0(f0);
-    a0.f32_03e8(f1);
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    nb::set_parameter_camera_target_visible_angle_manager(a0.a, (uint32_t)a1, f12, f13); return RetVF{0, 0.0f};
 }
 
-// end_get_yaw_pitch_camera_target_visible_angle_manager (0x1415a40): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8628
+// end_get_yaw_pitch_camera_target_visible_angle_manager (0x1415a40): nb1: the native nb::end_get_yaw_pitch_camera_target_visible_angle_manager with the typed text's signature
 inline void end_get_yaw_pitch_camera_target_visible_angle_manager(S8628 a0)
 {
-    a0.u32_03d0(0u);
-    return;
+    nb::end_get_yaw_pitch_camera_target_visible_angle_manager(a0.a);
 }
 
 // gamecore_sub_01415CA0 (0x1415ca0): nb1: the native nb::gamecore_sub_01415CA0 with the typed text's signature
@@ -5537,173 +4434,94 @@ inline RetVF gamecore_sub_01415CA0(S8631 a0, S8632 a1)
     float r1; const uint32_t r0 = nb::gamecore_sub_01415CA0(a0.a, a1.a, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
-// CAM_copy_camera_base_data (0x141a108): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8658, a1: S1105
+// CAM_copy_camera_base_data (0x141a108): nb1: the native nb::CAM_copy_camera_base_data with the typed text's signature
 inline uint64_t CAM_copy_camera_base_data(S8658 a0, S1105 a1)
 {
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint64_t)(a1.u64_0000()));
-    a0.u64_0000(v0);
-    (v1 = (uint64_t)(a1.u64_0008()));
-    a0.u64_0008(v1);
-    (v0 = (uint64_t)(a1.u64_0010()));
-    a0.u64_0010(v0);
-    (v1 = (uint64_t)(a1.u64_0018()));
-    a0.u64_0018(v1);
-    (v0 = (uint64_t)(a1.u64_0020()));
-    a0.u64_0020(v0);
-    (v1 = (uint64_t)(a1.u64_0028()));
-    a0.u64_0028(v1);
-    return v0;
+    nb::CAM_copy_camera_base_data(a0.a, a1.a); return 0;
 }
 
-// CAM_interp_reset_aim_rot_common (0x141a160): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8665
+// CAM_interp_reset_aim_rot_common (0x141a160): nb1: the native nb::CAM_interp_reset_aim_rot_common with the typed text's signature
 inline uint32_t CAM_interp_reset_aim_rot_common(S8665 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    a0.u32_0020(v0);
-    return v0;
+    nb::CAM_interp_reset_aim_rot_common(a0.a); return (uint32_t)0;
 }
 
-// CAM_motion_kind_is_look_around_motion_target (0x141a658): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8704
+// CAM_motion_kind_is_look_around_motion_target (0x141a658): nb1: the native nb::CAM_motion_kind_is_look_around_motion_target with the typed text's signature
 inline uint32_t CAM_motion_kind_is_look_around_motion_target(S8704 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0174();
-    v0 = v0 >> 28;
-    v0 = v0 & 1u;
-    return v0;
+    const uint32_t r0 = nb::CAM_motion_kind_is_look_around_motion_target(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_motion_kind_is_accept_auto_rot_motion_target (0x141a678): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8706
+// CAM_motion_kind_is_accept_auto_rot_motion_target (0x141a678): nb1: the native nb::CAM_motion_kind_is_accept_auto_rot_motion_target with the typed text's signature
 inline uint32_t CAM_motion_kind_is_accept_auto_rot_motion_target(S8706 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0174();
-    v0 = v0 >> 30;
-    v0 = v0 & 1u;
-    return v0;
+    const uint32_t r0 = nb::CAM_motion_kind_is_accept_auto_rot_motion_target(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_get_target_obj (0x141a7b8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8590
+// CAM_get_target_obj (0x141a7b8): nb1: the native nb::CAM_get_target_obj with the typed text's signature
 inline uint32_t CAM_get_target_obj(S8590 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    return v0;
+    const uint32_t r0 = nb::CAM_get_target_obj(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_get_target_riding_obj (0x141a7c0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6492
+// CAM_get_target_riding_obj (0x141a7c0): nb1: the native nb::CAM_get_target_riding_obj with the typed text's signature
 inline uint32_t CAM_get_target_riding_obj(S6492 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_02c8();
-    return v0;
+    const uint32_t r0 = nb::CAM_get_target_riding_obj(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_get_ground_contact_obj (0x141a7c8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// CAM_get_ground_contact_obj (0x141a7c8): nb1: the native nb::CAM_get_ground_contact_obj with the typed text's signature
 inline uint64_t CAM_get_ground_contact_obj(S1105 a0)
 {
-    uint32_t v1 = 0;
-    uint64_t v0 = 0;
-    v1 = a0.u32_02c8();
-    {
-        const bool c = v1 != 0;
-        (v0 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)a0.u32_0000())));
-        }
-    }
-    return v0;
+    const uint32_t r0 = nb::CAM_get_ground_contact_obj(a0.a); return z2f::sx64(r0);
 }
 
-// CAM_is_visible_now_target_visibility (0x141aa80): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8713
+// CAM_is_visible_now_target_visibility (0x141aa80): nb1: the native nb::CAM_is_visible_now_target_visibility with the typed text's signature
 inline uint32_t CAM_is_visible_now_target_visibility(S8713 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0044();
-    v0 = v0 < 1u ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::CAM_is_visible_now_target_visibility(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_is_return_cam_posi_target_visibility (0x141aa90): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8714
+// CAM_is_return_cam_posi_target_visibility (0x141aa90): nb1: the native nb::CAM_is_return_cam_posi_target_visibility with the typed text's signature
 inline uint32_t CAM_is_return_cam_posi_target_visibility(S8714 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0130();
-    return v0;
+    const uint32_t r0 = nb::CAM_is_return_cam_posi_target_visibility(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_reset_camera_warp_cntrl (0x141aad0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8716
+// CAM_reset_camera_warp_cntrl (0x141aad0): nb1: the native nb::CAM_reset_camera_warp_cntrl with the typed text's signature
 inline RetVF CAM_reset_camera_warp_cntrl(S8716 a0)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    v0 = g::a_01470000;
-    at = 0x3F800000u;
-    f0 = z2f::flt(at);
-    f1 = g::f32_0146c4a0();
-    a0.f32_003c(f0);
-    a0.f32_0030(f1);
-    a0.u32_0004(0u);
-    a0.u32_0008(0u);
-    a0.u32_0010(0u);
-    a0.u32_0020(0u);
-    a0.u32_0024(0u);
-    a0.u32_0028(0u);
-    a0.u32_002c(0u);
-    a0.f32_0038(f1);
-    a0.f32_0034(f1);
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    nb::CAM_reset_camera_warp_cntrl(a0.a); return RetVF{0, 0.0f};
 }
 
-// CAM_set_invisible_warp_apply_range_camera_warp_cntrl (0x141aca8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8723
+// CAM_set_invisible_warp_apply_range_camera_warp_cntrl (0x141aca8): nb1: the native nb::CAM_set_invisible_warp_apply_range_camera_warp_cntrl with the typed text's signature
 inline void CAM_set_invisible_warp_apply_range_camera_warp_cntrl(S8723 a0, float f12, float f13)
 {
-    a0.f32_0018(f13);
-    a0.f32_0014(f12);
-    return;
+    nb::CAM_set_invisible_warp_apply_range_camera_warp_cntrl(a0.a, f12, f13);
 }
 
-// CAM_act_warp_order_camera_warp_cntrl (0x141acb8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8724
+// CAM_act_warp_order_camera_warp_cntrl (0x141acb8): nb1: the native nb::CAM_act_warp_order_camera_warp_cntrl with the typed text's signature
 inline uint32_t CAM_act_warp_order_camera_warp_cntrl(S8724 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    a0.u32_0028(v0);
-    return v0;
+    nb::CAM_act_warp_order_camera_warp_cntrl(a0.a); return (uint32_t)0;
 }
 
-// CAM_is_acting_view_cut_avoid_cntrl (0x141b010): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8728
+// CAM_is_acting_view_cut_avoid_cntrl (0x141b010): nb1: the native nb::CAM_is_acting_view_cut_avoid_cntrl with the typed text's signature
 inline uint32_t CAM_is_acting_view_cut_avoid_cntrl(S8728 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::CAM_is_acting_view_cut_avoid_cntrl(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_set_param_view_cut_avoid_cntrl (0x141b020): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8729
+// CAM_set_param_view_cut_avoid_cntrl (0x141b020): nb1: the native nb::CAM_set_param_view_cut_avoid_cntrl with the typed text's signature
 inline void CAM_set_param_view_cut_avoid_cntrl(S8729 a0, float f12, float f13)
 {
-    a0.f32_0098(f13);
-    a0.f32_0094(f12);
-    return;
+    nb::CAM_set_param_view_cut_avoid_cntrl(a0.a, f12, f13);
 }
 
-// CAM_reset_obstacle_avoid_cntrl (0x141b030): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8731
+// CAM_reset_obstacle_avoid_cntrl (0x141b030): nb1: the native nb::CAM_reset_obstacle_avoid_cntrl with the typed text's signature
 inline void CAM_reset_obstacle_avoid_cntrl(S8731 a0)
 {
-    a0.u32_0010(0u);
-    a0.u32_0000(0u);
-    a0.u32_0004(0u);
-    a0.u32_0008(0u);
-    a0.u32_000c(0u);
-    return;
+    nb::CAM_reset_obstacle_avoid_cntrl(a0.a);
 }
 
 // gamecore_sub_0141B428 (0x141b428): nb1: the native nb::gamecore_sub_0141B428 with the typed text's signature
@@ -5730,32 +4548,22 @@ inline uint32_t gamecore_sub_0141B988(uint32_t a0)
     const uint32_t r0 = nb::gamecore_sub_0141B988((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// gamecore_sub_0141BB20 (0x141bb20): nb1: the native nb::gamecore_sub_0141BB20 with the typed text's signature
-inline RetVF gamecore_sub_0141BB20(S1105 a0, S1105 a1, float f12)
-{
-    nb::gamecore_sub_0141BB20(a0.a, a1.a, f12); return RetVF{0, 0.0f};
-}
-
 // gamecore_sub_0141BCF8 (0x141bcf8): nb1: the native nb::gamecore_sub_0141BCF8 with the typed text's signature
 inline uint32_t gamecore_sub_0141BCF8(S1105 a1)
 {
     const uint32_t r0 = nb::gamecore_sub_0141BCF8(a1.a); return (uint32_t)(r0);
 }
 
-// get_view_angle_camera_view_angle_cntrl (0x141c9b0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8771
+// get_view_angle_camera_view_angle_cntrl (0x141c9b0): nb1: the native nb::get_view_angle_camera_view_angle_cntrl with the typed text's signature
 inline float get_view_angle_camera_view_angle_cntrl(S8771 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_001c();
-    return f0;
+    const float r0 = nb::get_view_angle_camera_view_angle_cntrl(a0.a); return r0;
 }
 
-// get_camera_obj (0x141cd68): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// get_camera_obj (0x141cd68): nb1: the native nb::get_camera_obj with the typed text's signature
 inline uint32_t get_camera_obj(S1105 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    return v0;
+    const uint32_t r0 = nb::get_camera_obj(a0.a); return (uint32_t)(r0);
 }
 
 // get_player_collision_group_cameraman (0x141ce48): nb1: the native nb::get_player_collision_group_cameraman with the typed text's signature
@@ -5764,125 +4572,76 @@ inline uint32_t get_player_collision_group_cameraman(S1105 a0)
     const uint32_t r0 = nb::get_player_collision_group_cameraman(a0.a); return (uint32_t)(r0);
 }
 
-// is_camera_target_change (0x141ce80): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// is_camera_target_change (0x141ce80): nb1: the native nb::is_camera_target_change with the typed text's signature
 inline uint32_t is_camera_target_change(S1105 a0)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = a0.u32_0018();
-    v0 = a0.u32_001c();
-    v0 = v0 ^ v1;
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::is_camera_target_change(a0.a); return (uint32_t)(r0);
 }
 
-// is_camera_target_debug_move (0x141ce98): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// is_camera_target_debug_move (0x141ce98): nb1: the native nb::is_camera_target_debug_move with the typed text's signature
 inline uint64_t is_camera_target_debug_move()
 {
-    uint64_t v0 = 0;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
+    const uint32_t r0 = nb::is_camera_target_debug_move(); return z2f::sx64(r0);
 }
 
-// get_main_cameraman (0x141d370): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_main_cameraman (0x141d370): nb1: the native nb::get_main_cameraman with the typed text's signature
 inline uint32_t get_main_cameraman()
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    v1 = g::a_01200000;
-    v1 = v1 - 0x4A00u;
-    v0 = g::u32_011fb600();
-    v0 = v0 << 2;
-    v1 = v1 + v0;
-    v0 = arena::ldb<uint32_t>(v1, 8);
-    return v0;
+    const uint32_t r0 = nb::get_main_cameraman(); return (uint32_t)(r0);
 }
 
-// reset_game_camera (0x1424e18): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8850
+// reset_game_camera (0x1424e18): nb1: the native nb::reset_game_camera with the typed text's signature
 inline uint32_t reset_game_camera(S8850 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 5u;
-    a0.u32_2c40(v0);
-    return v0;
+    const uint32_t r0 = nb::reset_game_camera(a0.a); return (uint32_t)(r0);
 }
 
-// get_game_camera_cur_mode (0x1424e28): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// get_game_camera_cur_mode (0x1424e28): nb1: the native nb::get_game_camera_cur_mode with the typed text's signature
 inline uint32_t get_game_camera_cur_mode(S1105 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_1360();
-    return v0;
+    const uint32_t r0 = nb::get_game_camera_cur_mode(a0.a); return (uint32_t)(r0);
 }
 
-// is_reset_or_lws_movie_game_camera (0x1424e30): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// is_reset_or_lws_movie_game_camera (0x1424e30): nb1: the native nb::is_reset_or_lws_movie_game_camera with the typed text's signature
 inline uint64_t is_reset_or_lws_movie_game_camera(uint32_t a0)
 {
-    uint32_t v1 = 0;
-    uint64_t v0 = 0;
-    (a0 = (uint32_t)((int32_t)((int32_t)S8851{(uint32_t)a0}.u32_1360())));
-    {
-        const bool c = a0 == 0;
-        v1 = 8u;
-        if (!c)
-        {
-            const bool c = a0 != v1;
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            if (c)
-            {
-                return v0;
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    return v0;
+    const uint32_t r0 = nb::is_reset_or_lws_movie_game_camera((uint32_t)a0); return z2f::sx64(r0);
 }
 
-// reset_game_camera_standby_flag (0x1425028): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8858
+// reset_game_camera_standby_flag (0x1425028): nb1: the native nb::reset_game_camera_standby_flag with the typed text's signature
 inline void reset_game_camera_standby_flag(S8858 a0)
 {
-    a0.u32_0004(0u);
-    return;
+    nb::reset_game_camera_standby_flag(a0.a);
 }
 
-// set_object_interest_mode_target_game_camera (0x1425030): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8859
+// set_object_interest_mode_target_game_camera (0x1425030): nb1: the native nb::set_object_interest_mode_target_game_camera with the typed text's signature
 inline void set_object_interest_mode_target_game_camera(S8859 a0, uint32_t a1)
 {
-    a0.u32_3110(a1);
-    return;
+    nb::set_object_interest_mode_target_game_camera(a0.a, (uint32_t)a1);
 }
 
-// get_object_interest_mode_target_game_camera (0x1425038): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8860
+// get_object_interest_mode_target_game_camera (0x1425038): nb1: the native nb::get_object_interest_mode_target_game_camera with the typed text's signature
 inline uint32_t get_object_interest_mode_target_game_camera(S8860 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_3110();
-    return v0;
+    const uint32_t r0 = nb::get_object_interest_mode_target_game_camera(a0.a); return (uint32_t)(r0);
 }
 
-// begin_object_interest_game_camera (0x1425040): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8861
+// begin_object_interest_game_camera (0x1425040): nb1: the native nb::begin_object_interest_game_camera with the typed text's signature
 inline uint32_t begin_object_interest_game_camera(S8861 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    a0.u32_3114(v0);
-    return v0;
+    const uint32_t r0 = nb::begin_object_interest_game_camera(a0.a); return (uint32_t)(r0);
 }
 
-// begin_stream_lws_movie_playing_game_camera (0x14252d8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8862
+// begin_stream_lws_movie_playing_game_camera (0x14252d8): nb1: the native nb::begin_stream_lws_movie_playing_game_camera with the typed text's signature
 inline uint32_t begin_stream_lws_movie_playing_game_camera(S8862 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    a0.u32_3574(v0);
-    return v0;
+    nb::begin_stream_lws_movie_playing_game_camera(a0.a); return (uint32_t)0;
 }
 
-// end_stream_lws_movie_playing_game_camera (0x14252e8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8863
+// end_stream_lws_movie_playing_game_camera (0x14252e8): nb1: the native nb::end_stream_lws_movie_playing_game_camera with the typed text's signature
 inline void end_stream_lws_movie_playing_game_camera(S8863 a0)
 {
-    a0.u32_3574(0u);
-    return;
+    nb::end_stream_lws_movie_playing_game_camera(a0.a);
 }
 
 // is_view_angle_exist_lws_anime_mode_base (0x1425548): nb1: the native nb::is_view_angle_exist_lws_anime_mode_base with the typed text's signature
@@ -5993,126 +4752,46 @@ inline float gamecore_sub_0142B968(S8968 a0, S8969 a1, S8970 a2, float f12, floa
     nb::gamecore_sub_0142B968(a0.a, a1.a, a2.a, f12, f13); return 0.0f;
 }
 
-// is_base_mode_manager_update_game_camera_param_manager (0x142c118): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8974
+// is_base_mode_manager_update_game_camera_param_manager (0x142c118): nb1: the native nb::is_base_mode_manager_update_game_camera_param_manager with the typed text's signature
 inline uint32_t is_base_mode_manager_update_game_camera_param_manager(S8974 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    return v0;
+    const uint32_t r0 = nb::is_base_mode_manager_update_game_camera_param_manager(a0.a); return (uint32_t)(r0);
 }
 
-// get_interp_time_game_camera_param_manager (0x142c128): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8945
+// get_interp_time_game_camera_param_manager (0x142c128): nb1: the native nb::get_interp_time_game_camera_param_manager with the typed text's signature
 inline float get_interp_time_game_camera_param_manager(S8945 a0)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    bool fcc = false;
-    f0 = a0.f32_0020();
-    f1 = z2f::flt(0u);
-    fcc = pf::lt(f0, f1);
-    if (fcc)
-    {
-        f0 = a0.f32_0670();
-    }
-    return f0;
+    const float r0 = nb::get_interp_time_game_camera_param_manager(a0.a); return r0;
 }
 
-// act_camera_cutout_game_camera_param_manager (0x142c248): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a1: S1105
+// act_camera_cutout_game_camera_param_manager (0x142c248): nb1: the native nb::act_camera_cutout_game_camera_param_manager with the typed text's signature
 inline uint32_t act_camera_cutout_game_camera_param_manager(uint32_t a0, S1105 a1)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    bool df_v1 = false;
-    a0 = S8976{(uint32_t)a0}.u32_0008();
-    v0 = 1u;
-    if (a0 != v0)
-    {
-        v0 = 0u;
-    }
-    else
-    {
-        v1 = a1.u32_1360();
-        df_v1 = true;
-        if (v1 != a0)
-        {
-            v0 = 0u;
-        }
-    }
-    return v0;
+    const uint32_t r0 = nb::act_camera_cutout_game_camera_param_manager((uint32_t)a0, a1.a); return (uint32_t)(r0);
 }
 
-// drop_camera_cutout_flag_game_camera_param_manager (0x142c270): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8977
+// drop_camera_cutout_flag_game_camera_param_manager (0x142c270): nb1: the native nb::drop_camera_cutout_flag_game_camera_param_manager with the typed text's signature
 inline void drop_camera_cutout_flag_game_camera_param_manager(S8977 a0)
 {
-    a0.u32_0008(0u);
-    return;
+    nb::drop_camera_cutout_flag_game_camera_param_manager(a0.a);
 }
 
-// constructor_game_camera_param_update_data_manager (0x142c278): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8978
+// constructor_game_camera_param_update_data_manager (0x142c278): nb1: the native nb::constructor_game_camera_param_update_data_manager with the typed text's signature
 inline void constructor_game_camera_param_update_data_manager(S8978 a0)
 {
-    a0.u32_0004(0u);
-    a0.u32_0000(0u);
-    return;
+    nb::constructor_game_camera_param_update_data_manager(a0.a);
 }
 
-// is_already_set_game_camera_param_update_data_manager (0x142c398): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8979
+// is_already_set_game_camera_param_update_data_manager (0x142c398): nb1: the native nb::is_already_set_game_camera_param_update_data_manager with the typed text's signature
 inline uint32_t is_already_set_game_camera_param_update_data_manager(S8979 a0, uint32_t a1)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    v0 = 0x65Cu;
-    v1 = a0.u32_0004();
-    {
-        int64_t result = (int64_t)(int32_t)a1 * (int64_t)(int32_t)v0;
-        lo = (uint64_t)(int64_t)(int32_t)result;
-        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-        (a1 = (uint32_t)((int32_t)((int32_t)result)));
-    }
-    a1 = a1 + v1;
-    v0 = arena::ldb<uint32_t>(a1, 4);
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
+    const uint32_t r0 = nb::is_already_set_game_camera_param_update_data_manager(a0.a, (uint32_t)a1); return (uint32_t)(r0);
 }
 
-// constructor_game_camera_mode_local_parameter (0x142c3b8): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8980
+// constructor_game_camera_mode_local_parameter (0x142c3b8): nb1: the native nb::constructor_game_camera_mode_local_parameter with the typed text's signature
 inline float constructor_game_camera_mode_local_parameter(S8980 a0)
 {
-    uint32_t at = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    at = 0x40000000u;
-    f2 = z2f::flt(at);
-    at = 0x3F000000u;
-    f3 = z2f::flt(at);
-    at = 0x40900000u;
-    f1 = z2f::flt(at);
-    at = 0x42340000u;
-    f4 = z2f::flt(at);
-    at = 0x3F800000u;
-    f0 = z2f::flt(at);
-    a0.f32_001c(f1);
-    a0.f32_003c(f0);
-    a0.f32_0028(f2);
-    a0.f32_0034(f3);
-    a0.f32_0038(f4);
-    a0.u32_0000(0u);
-    a0.u32_0004(0u);
-    a0.u32_0008(0u);
-    a0.u32_000c(0u);
-    a0.u32_0010(0u);
-    a0.u32_0014(0u);
-    a0.u32_0018(0u);
-    a0.f32_0020(f2);
-    a0.f32_0024(f2);
-    a0.f32_002c(f3);
-    a0.f32_0030(f3);
-    return f0;
+    nb::constructor_game_camera_mode_local_parameter(a0.a); return 0.0f;
 }
 
 // gamecore_sub_0142C530 (0x142c530): nb1: the native nb::gamecore_sub_0142C530 with the typed text's signature
@@ -6778,13 +5457,10 @@ inline void setWormIKBankInterpSec(S9457 a0, float f12)
     nb::setWormIKBankInterpSec(a0.a, f12);
 }
 
-// getSScriptWork (0x1465308): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getSScriptWork (0x1465308): nb1: the native nb::getSScriptWork with the typed text's signature
 inline uint32_t getSScriptWork()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01200000;
-    v0 = v0 + 0x1440u;
-    return v0;
+    const uint32_t r0 = nb::getSScriptWork(); return (uint32_t)(r0);
 }
 
 // iosCdStSectorAlignSkip (0x1acf60): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -6988,12 +5664,6 @@ inline uint32_t setVIntrBaseTime(S2029 a0)
     __builtin_unreachable();
 }
 
-// reset_double_spring_interp_cntrl (0x1084590): nb1: the native nb::reset_double_spring_interp_cntrl with the typed text's signature
-inline RetVF reset_double_spring_interp_cntrl(S2874 a0, float f12)
-{
-    float r1; const uint32_t r0 = nb::reset_double_spring_interp_cntrl(a0.a, f12, r1); return RetVF{z2f::sx64(r0), r1};
-}
-
 // setShadowEffect (0x10871c8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t setShadowEffect()
 {
@@ -7004,119 +5674,10 @@ inline uint32_t setShadowEffect()
     __builtin_unreachable();
 }
 
-// fsEffectDefault (0x1088e58): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t fsEffectDefault()
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    {
-        const uint32_t _dynInsn = g::u32_01088e58();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01088e5c();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01088e60();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a0 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01088e64();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, _dynSimm))));
-    }
-    a0 = a0 ^ v1;
-    if (z2f::sx64(a0) == 0)
-    {
-        v1 = (uint32_t)((uint64_t)0);
-    }
-    {
-        const bool c = v1 == 0;
-        v0 = g::a_01210000;
-        if (c)
-        {
-            return v0;
-        }
-    }
-    a1 = v0 + 0x4750u;
-    {
-        const bool c = a1 == 0;
-        v0 = g::a_01180000;
-        if (c)
-        {
-            return v0;
-        }
-    }
-    a0 = v0 + 0x62F0u;
-    v0 = g::u32_011862f0();
-    if (v0 == 0)
-    {
-        g::u32_011862f0(a1);
-        return v0;
-    }
-    v1 = arena::ldb<uint32_t>(v0, 4);
-    v0 = g::u32_01214754();
-    v1 = v1 << 4;
-    v0 = v0 << 4;
-    v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
-    if (v0 == 0)
-    {
-        g::u32_011862f0(a1);
-        return v0;
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// deleteFsEffect (0x1089118): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void deleteFsEffect()
-{
-    return;
-    __builtin_unreachable();
-}
-
-// deleteFogEffect (0x1089270): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void deleteFogEffect()
-{
-    return;
-    __builtin_unreachable();
-}
-
 // getFogFactor0 (0x1089b70): nb1: the native nb::getFogFactor0 with the typed text's signature
 inline RetVF getFogFactor0()
 {
     const float r0 = nb::getFogFactor0(); return RetVF{0, r0};
-}
-
-// ptclCounterInit (0x109a4c8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void ptclCounterInit()
-{
-    return;
-    __builtin_unreachable();
-}
-
-// RequestCharacterMotionShiftFunc (0x10c1530): nb1: the native nb::RequestCharacterMotionShiftFunc with the typed text's signature
-inline uint32_t RequestCharacterMotionShiftFunc(uint64_t a0, uint32_t a1)
-{
-    const uint32_t r0 = nb::RequestCharacterMotionShiftFunc((uint32_t)a0, (uint32_t)a1); return (uint32_t)(r0);
 }
 
 // GetAmbientLightClass (0x10f9508): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -7180,268 +5741,10 @@ inline uint64_t CopyGeometryPointer(S5401 a0, S5402 a1)
     __builtin_unreachable();
 }
 
-// add_camera_lws_animation_segment (0x1162510): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void add_camera_lws_animation_segment()
-{
-    return;
-    __builtin_unreachable();
-}
-
-// get_camera_position (0x1162ef0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_camera_position(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = a0 + 0x1E0u;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_camera_direction (0x1162ef8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_camera_direction(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = a0 + 0x1F0u;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_camera_up_direction (0x1162f00): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_camera_up_direction(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = a0 + 0x200u;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_camera_obj_layout_class (0x1162f08): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
+// get_camera_obj_layout_class (0x1162f08): nb1: the native nb::get_camera_obj_layout_class with the typed text's signature
 inline uint32_t get_camera_obj_layout_class(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0 + 0x20u;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_view_matrix (0x1162fd0): nb1: the native nb::get_view_matrix with the typed text's signature
-inline uint32_t get_view_matrix(uint32_t a0)
-{
-    const uint32_t r0 = nb::get_view_matrix((uint32_t)a0); return (uint32_t)(r0);
-}
-
-// get_manage_object_id_camera_region (0x1163750): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_manage_object_id_camera_region(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint32_t)((int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-            {
-                const bool c = v0 != 0;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-        }
-    }
-    if ((int64_t)v1 == 0)
-    {
-        v0 = 0xFFFFFFFFu;
-        return v0;
-    }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 4))));
-    return v0;
-    __builtin_unreachable();
-}
-
-// is_parent_obj_boss_camera_region (0x1163788): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t is_parent_obj_boss_camera_region(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint32_t)((int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-            {
-                const bool c = v0 != 0;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-        }
-    }
-    v0 = 1u;
-    if ((int64_t)v1 != (int64_t)(int32_t)v0)
-    {
-        v0 = 0u;
-        return v0;
-    }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294967295))));
-    (v1 = (uint64_t)(((uint64_t)Z2_SX64(v1) < (uint64_t)(int64_t)(int32_t)2) ? 1 : 0));
-    if ((int64_t)v1 == 0)
-    {
-        v0 = 0u;
-        return v0;
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_priority_camera_region (0x11637d0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_priority_camera_region(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint32_t)((int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-            {
-                const bool c = v0 != 0;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-        }
-    }
-    if ((int64_t)v1 == 0)
-    {
-        v0 = 0u;
-        return v0;
-    }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 16))));
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_region_type_camera_region (0x1163888): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_region_type_camera_region(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint32_t)((int32_t)((int32_t)S6320{(uint32_t)a0}.u32_0014())));
-            {
-                const bool c = v0 != 0;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-        }
-    }
-    {
-        const bool c = (int64_t)v1 == 0;
-        v0 = 0xFFFFFFFFu;
-        if (c)
-        {
-            return v0;
-        }
-    }
-    (v0 = (uint32_t)((int32_t)((int32_t)S6320{(uint32_t)a0}.u32_0000())));
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_clip_matrix (0x1164c70): nb1: the native nb::get_clip_matrix with the typed text's signature
-inline uint32_t get_clip_matrix(uint32_t a0)
-{
-    const uint32_t r0 = nb::get_clip_matrix((uint32_t)a0); return (uint32_t)(r0);
-}
-
-// get_clip_matrix128 (0x1164c78): nb1: the native nb::get_clip_matrix128 with the typed text's signature
-inline uint32_t get_clip_matrix128(uint32_t a0)
-{
-    const uint32_t r0 = nb::get_clip_matrix128((uint32_t)a0); return (uint32_t)(r0);
-}
-
-// get_clip_matrix256 (0x1164c80): nb1: the native nb::get_clip_matrix256 with the typed text's signature
-inline uint32_t get_clip_matrix256(uint32_t a0)
-{
-    const uint32_t r0 = nb::get_clip_matrix256((uint32_t)a0); return (uint32_t)(r0);
-}
-
-// get_clip_matrix_fovignore (0x1164c88): nb1: the native nb::get_clip_matrix_fovignore with the typed text's signature
-inline uint32_t get_clip_matrix_fovignore(uint32_t a0)
-{
-    const uint32_t r0 = nb::get_clip_matrix_fovignore((uint32_t)a0); return (uint32_t)(r0);
-}
-
-// get_screen_matrix (0x1164c90): nb1: the native nb::get_screen_matrix with the typed text's signature
-inline uint32_t get_screen_matrix(uint32_t a0)
-{
-    const uint32_t r0 = nb::get_screen_matrix((uint32_t)a0); return (uint32_t)(r0);
-}
-
-// get_screen_matrix128 (0x1164c98): nb1: the native nb::get_screen_matrix128 with the typed text's signature
-inline uint32_t get_screen_matrix128(uint32_t a0)
-{
-    const uint32_t r0 = nb::get_screen_matrix128((uint32_t)a0); return (uint32_t)(r0);
-}
-
-// get_screen_matrix256 (0x1164ca0): nb1: the native nb::get_screen_matrix256 with the typed text's signature
-inline uint32_t get_screen_matrix256(uint32_t a0)
-{
-    const uint32_t r0 = nb::get_screen_matrix256((uint32_t)a0); return (uint32_t)(r0);
-}
-
-// GAMEUTIL_is_push_or_down_1p_button (0x1342ef8): nb1: the native nb::GAMEUTIL_is_push_or_down_1p_button with the typed text's signature
-inline uint32_t GAMEUTIL_is_push_or_down_1p_button(uint64_t a0, uint32_t a1)
-{
-    const uint32_t r0 = nb::GAMEUTIL_is_push_or_down_1p_button((uint32_t)a0, (uint32_t)a1); return (uint32_t)(r0);
-}
-
-// GAMEUTIL_get_data_record_info (0x1344588): nb1: the native nb::GAMEUTIL_get_data_record_info with the typed text's signature
-inline uint32_t GAMEUTIL_get_data_record_info(S6579 a0, uint64_t a1)
-{
-    const uint32_t r0 = nb::GAMEUTIL_get_data_record_info(a0.a, (uint32_t)a1); return (uint32_t)(r0);
-}
-
-// gStatGetGObjAdrs (0x13536d8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S7104
-inline uint32_t gStatGetGObjAdrs(S7104 a0)
-{
-    uint32_t v0 = 0;
-    v0 = a0.u32_000c();
-    return v0;
-    __builtin_unreachable();
-}
-
-// initAdpcmOrient (0x136a420): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void initAdpcmOrient()
-{
-    return;
-    __builtin_unreachable();
-}
-
-// bgmStartGameOver (0x136aae8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void bgmStartGameOver()
-{
-    return;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_camera_obj_layout_class((uint32_t)a0); return (uint32_t)(r0);
 }
 
 // get_camera_move_collision_group (0x141ce38): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1105
@@ -7453,78 +5756,11 @@ inline uint32_t get_camera_move_collision_group(S1105 a0)
     __builtin_unreachable();
 }
 
-// get_game_camera (0x141ce58): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_game_camera(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = a0 + 0x20u;
-    return v0;
-    __builtin_unreachable();
-}
-
 // get_cur_camera_target (0x141ce60): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1105
 inline uint32_t get_cur_camera_target(S1105 a0)
 {
     uint32_t v0 = 0;
     v0 = a0.u32_001c();
-    return v0;
-    __builtin_unreachable();
-}
-
-// gamecore_sub_0141D4F0 (0x141d4f0): nb1: the native nb::gamecore_sub_0141D4F0 with the typed text's signature
-inline void gamecore_sub_0141D4F0()
-{
-    nb::gamecore_sub_0141D4F0();
-}
-
-// end_object_interest_game_camera (0x1425050): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void end_object_interest_game_camera()
-{
-    return;
-    __builtin_unreachable();
-}
-
-// free_camera_mode_manager_segment (0x1425660): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void free_camera_mode_manager_segment()
-{
-    return;
-    __builtin_unreachable();
-}
-
-// get_interp_game_camera_param_game_camera_param_manager (0x142c120): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_interp_game_camera_param_game_camera_param_manager(uint32_t a0)
-{
-    uint32_t v0 = 0;
-    v0 = a0 + 0xCB8u;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_mode_common_data_filter_base_dist_to_look_at (0x142c428): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1105
-inline RetVF get_mode_common_data_filter_base_dist_to_look_at(S1105 a0)
-{
-    float f0 = 0.0f;
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    f0 = S1105{(uint32_t)v0}.f32_0150();
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// getEventScriptClass (0x1464aa0): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t getEventScriptClass(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 32))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)v0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 32))));
-    (v1 = (uint64_t)(Z2_SX64(v1) ^ Z2_SX64(a0)));
-    if (Z2_SX64(v1) != 0)
-    {
-        v0 = (uint64_t)0;
-    }
     return v0;
     __builtin_unreachable();
 }
@@ -7550,42 +5786,6 @@ inline RetVF GAMEUTIL_get_difference_value(uint64_t a0, float f12, float f13)
     __builtin_unreachable();
 }
 
-// get_cur_attr_camera_default_angle (0x14109f8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_cur_attr_camera_default_angle(uint32_t a0)
-{
-    return GAMEUTIL_get_cur_status_status_manager(S1105{(uint32_t)(a0)});
-    __builtin_unreachable();
-}
-
-// get_status_camera_target_approach (0x1414a48): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_status_camera_target_approach(uint32_t a0)
-{
-    return GAMEUTIL_get_cur_status_status_manager(S1105{(uint32_t)(a0)});
-    __builtin_unreachable();
-}
-
-// CAM_init_camera_warp_cntrl (0x141aa98): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF CAM_init_camera_warp_cntrl(uint64_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
-{
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    at = 0x3DB20000u;
-    at = at | 0xB8C2u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    S8715{(uint32_t)v0}.u32_0000(a1);
-    S8715{(uint32_t)v0}.f32_0018(f0);
-    S8715{(uint32_t)v0}.u32_000c(a2);
-    S8715{(uint32_t)v0}.u32_001c(a3);
-    S8715{(uint32_t)v0}.f32_0014(f0);
-    return CAM_reset_camera_warp_cntrl(S8716{(uint32_t)((uint32_t)a0)});
-    __builtin_unreachable();
-}
-
 // get_main_cameraman_camera_obj (0x141d390): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint32_t get_main_cameraman_camera_obj()
 {
@@ -7599,25 +5799,6 @@ inline uint32_t get_main_cameraman_camera_obj()
     v1 = v1 + v0;
     a0 = arena::ldb<uint32_t>(v1, 8);
     return get_camera_obj(S1105{(uint32_t)(a0)});
-    __builtin_unreachable();
-}
-
-// request_end_pause_rise_game_camera (0x1424fe8): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t request_end_pause_rise_game_camera(uint64_t a0, uint64_t a1)
-{
-    uint64_t a2 = 0;
-    (a2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 14160))));
-    return request_end_camera_pause_rise(S8518{(uint32_t)((uint32_t)a0)});
-    __builtin_unreachable();
-}
-
-// is_end_pause_rise_game_camera (0x1425008): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t is_end_pause_rise_game_camera(uint32_t a0)
-{
-    a0 = a0 + 0x3750u;
-    return is_end_camera_pause_rise(S8519{(uint32_t)(a0)});
     __builtin_unreachable();
 }
 
@@ -8377,107 +6558,6 @@ inline uint32_t ischedStop(uint64_t *xo)
     __builtin_unreachable();
 }
 
-// sndVabCreate (0x1caf10): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t sndVabCreate(uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a0 = 0;
-    uint64_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint32_t t2 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)39 << 16))));
-    (t0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (t2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 6616))));
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a3 = (uint64_t)((uint64_t)z2f::sx64(t2) + (uint64_t)0ULL));
-    (t1 = (uint64_t)((uint64_t)z2f::sx64(t2) + (uint64_t)0ULL));
-    for (;;)
-    {
-        (a2 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 0))));
-        (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 28))));
-        (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        (v0 = (uint64_t)(z2f::sx64(a2) & (uint64_t)(uint16_t)1));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v1 = (uint64_t)((uint64_t)t1 + (uint64_t)0ULL));
-            if (c)
-            {
-                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, t2))));
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(t2, (uint32_t)a0))));
-                (v0 = (uint64_t)(z2f::sx64(a2) | (uint64_t)(uint16_t)1));
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-                arena::stb<uint32_t>((uint32_t)t1, 0, (uint32_t)v0);
-                (v0 = (uint64_t)((uint64_t)t1 + (uint64_t)0ULL));
-                arena::stb<uint32_t>((uint32_t)a0, 4, (uint32_t)v1);
-                arena::stb<uint32_t>((uint32_t)a1, 16, 0u);
-                if (xo)
-                {
-                    xo[0] = a3;
-                    xo[1] = t0;
-                    xo[2] = t1;
-                    xo[3] = z2f::sx64(t2);
-                }
-                return v0;
-            }
-        }
-        (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t0, 1))));
-        (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 28))));
-        (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(t0) < (int64_t)(int32_t)20) ? 1 : 0));
-        {
-            const bool c = (int64_t)v0 != 0;
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 28))));
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    if (xo)
-    {
-        xo[0] = a3;
-        xo[1] = t0;
-        xo[2] = t1;
-        xo[3] = z2f::sx64(t2);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// sndVabInit (0x1cb170): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t sndVabInit()
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    v0 = 0x270000u;
-    a1 = 0xFFFFFFFEu;
-    v1 = v0 + 0x19D8u;
-    a0 = 0x13u;
-    for (;;)
-    {
-        v0 = arena::lda<uint32_t>(v1);
-        a0 = a0 - 1u;
-        v0 = v0 & a1;
-        arena::sta<uint32_t>(v1, v0);
-        {
-            const bool c = (int32_t)a0 >= 0;
-            v1 = v1 + 0x1Cu;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
 // ps2___ieee754_fmodf (0x1de720): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF ps2___ieee754_fmodf(float f12, float f13)
 {
@@ -8671,1366 +6751,6 @@ L_1de870:;
         std::memcpy(&f0, &bits, sizeof(bits));
     }
     return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_inc_or_dec_for_near_to_aim_pitch (0x107da28): nb1: the native nb::GAMEUTIL_inc_or_dec_for_near_to_aim_pitch with the typed text's signature
-inline uint64_t GAMEUTIL_inc_or_dec_for_near_to_aim_pitch(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, uint64_t *xo)
-{
-    const uint32_t r0 = nb::GAMEUTIL_inc_or_dec_for_near_to_aim_pitch((uint32_t)a0, (uint32_t)a1, f12, f13, f14, f15, f16); /* xo: 0=f0 */ if (xo) { xo[0] = 0u; } return z2f::sx64(r0);
-}
-
-// GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor (0x107eec8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b); views a1: S2638
-inline RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor(uint64_t a0, S2638 a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    float f6 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    bool fcc = false;
-    f6 = 0.0f;
-    (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    f5 = ((float)(f6));
-    f4 = ((float)(f6));
-    for (;;)
-    {
-        (v1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)t1, 2))));
-        (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
-        v0 = v1 + a3;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, t0))));
-        f1 = z2f::flt(arena::lda<uint32_t>(v0));
-        (v0 = (uint32_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int32_t)3) ? 1 : 0));
-        f0 = S2637{(uint32_t)a0}.f32_0000();
-        v1 = v1 + a2;
-        f2 = z2f::flt(arena::lda<uint32_t>(v1));
-        f0 = pf::sub(f0, f1);
-        f1 = pf::sub(f1, f2);
-        f3 = pf::addFinite(f0, f0);
-        f2 = ((float)(f1) * (float)(f1));
-        f0 = ((float)(f0) * (float)(f0));
-        f3 = ((float)(f3) * (float)(f1));
-        f4 = pf::add(f4, f2);
-        f6 = pf::add(f6, f0);
-        {
-            const bool c = v0 != 0;
-            f5 = pf::add(f5, f3);
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    f2 = pf::mul(f12, f12);
-    at = 0x40800000u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    f3 = pf::mul(f5, f5);
-    f0 = ((float)(f6) * (float)(f0));
-    f1 = 0.0f;
-    f4 = pf::subFinite(f4, f2);
-    f0 = ((float)(f0) * (float)(f4));
-    f3 = pf::subFinite(f3, f0);
-    fcc = pf::lt(f3, f1);
-    {
-        const bool c = !fcc;
-        v0 = 1u;
-        if (!c)
-        {
-            v0 = 0u;
-        }
-    }
-    f3 = pf::sqrtq(f3);
-    f0 = (-(float)(f5));
-    f2 = pf::addFinite(f6, f6);
-    f1 = pf::sub(f3, f5);
-    f0 = pf::sub(f0, f3);
-    f1 = pf::divq(f1, f2);
-    f0 = pf::divq(f0, f2);
-    S2637{(uint32_t)t2}.f32_0000(f1);
-    a1.f32_0000(f0);
-    f1 = S2637{(uint32_t)t2}.f32_0000();
-    fcc = pf::lt(f1, f0);
-    if (!fcc)
-    {
-        if (xo)
-        {
-            xo[0] = t1;
-            xo[1] = t2;
-        }
-        return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    }
-    S2637{(uint32_t)t2}.f32_0000(f0);
-    a1.f32_0000(f1);
-    if (xo)
-    {
-        xo[0] = t1;
-        xo[1] = t2;
-    }
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_get_segment_num_and_data (0x107f078): nb1: the native nb::GAMEUTIL_get_segment_num_and_data with the typed text's signature
-inline uint32_t GAMEUTIL_get_segment_num_and_data(uint64_t a0, uint64_t a1, uint64_t *xo)
-{
-    const uint32_t r0 = nb::GAMEUTIL_get_segment_num_and_data((uint32_t)a0, (uint32_t)a1); /* xo: 0=a1 1=a2 */ if (xo) { xo[0] = a1; xo[1] = 0u; } return (uint32_t)(r0);
-}
-
-// GAMEUTIL_increase_pitch (0x10806a8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_increase_pitch(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    bool fcc = false;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    f0 = 0.0f;
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f2, &bits, sizeof(bits));
-    }
-    fcc = pf::lt(f13, f0);
-    {
-        const bool c = !fcc;
-        f1 = ((float)(f12));
-        if (!c)
-        {
-            f0 = (-(float)(f13));
-            fcc = pf::le(f0, f2);
-            if (fcc)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                goto L_10806f0;
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-        else
-        {
-            fcc = pf::le(f13, f2);
-            if (!fcc)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-            else
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            }
-        }
-    }
-L_10806f0:;
-    if (!((int64_t)v0 != 0))
-    {
-        at = 0x3FBD0000u;
-        at = at | 0xE44Eu;
-        {
-            uint32_t bits = at;
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        fcc = pf::lt(f0, f14);
-        if (fcc)
-        {
-            f14 = ((float)(f0));
-            a3xw0 = true;
-        }
-        else
-        {
-            at = 0xBFBD0000u;
-            at = at | 0xE44Eu;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            fcc = pf::lt(f15, f0);
-            if (fcc)
-            {
-                f15 = ((float)(f0));
-                a3xw1 = true;
-            }
-        }
-        fcc = pf::lt(f14, f12);
-        if (!fcc)
-        {
-            fcc = pf::lt(f12, f15);
-            if (!fcc)
-            {
-                f1 = pf::add(f12, f13);
-                goto L_10807b0;
-            }
-            f0 = 0.0f;
-            fcc = pf::lt(f0, f13);
-            if (!fcc)
-            {
-                goto L_10807cc;
-            }
-            f1 = pf::add(f12, f13);
-            fcc = pf::lt(f15, f1);
-            {
-                const bool c = !fcc;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (c)
-                {
-                    goto L_10807cc;
-                }
-            }
-            if ((int64_t)a1 == 0)
-            {
-                goto L_10807cc;
-            }
-            f1 = ((float)(f15));
-            goto L_10807cc;
-        }
-        f0 = 0.0f;
-        fcc = pf::lt(f13, f0);
-        if (!fcc)
-        {
-            goto L_10807cc;
-        }
-        f1 = pf::add(f12, f13);
-        fcc = pf::lt(f1, f14);
-        {
-            const bool c = !fcc;
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            if (c)
-            {
-                goto L_10807cc;
-            }
-        }
-        if ((int64_t)a1 == 0)
-        {
-            goto L_10807cc;
-        }
-        f1 = ((float)(f14));
-        goto L_10807cc;
-L_10807b0:;
-        fcc = pf::lt(f14, f1);
-        if (fcc)
-        {
-            f1 = ((float)(f14));
-        }
-        else
-        {
-            fcc = pf::lt(f1, f15);
-            if (fcc)
-            {
-                f1 = ((float)(f15));
-            }
-        }
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    }
-L_10807cc:;
-    if ((int64_t)a0 != 0)
-    {
-        S2760{(uint32_t)a0}.u32_0000((uint32_t)v1);
-        f0 = ((float)(f1));
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::bits(f14);
-            }
-            if (a3xw1)
-            {
-                xo[1] = z2f::bits(f15);
-            }
-        }
-        return RetVF{(uint64_t)v0, f0};
-    }
-    f0 = ((float)(f1));
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f14);
-        }
-        if (a3xw1)
-        {
-            xo[1] = z2f::bits(f15);
-        }
-    }
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// endBossDeathEffect (0x10871d8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t endBossDeathEffect(uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    v1 = g::a_01180000;
-    a1 = 0xFFFFFFFEu;
-    v1 = v1 + 0x6290u;
-    v0 = g::u32_01186290();
-    g::u32_01186298(0u);
-    v0 = v0 & a1;
-    g::u32_01186290(v0);
-    if (xo)
-    {
-        xo[0] = z2f::sx64(a1);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// fsEffectSetParam (0x1088a38): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t fsEffectSetParam(uint64_t a0, uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    bool a3xw0 = false;
-    {
-        const bool c = (int64_t)a0 == 0;
-        v0 = g::a_01180000;
-        if (c)
-        {
-            if (xo)
-            {
-                if (a3xw0)
-                {
-                    xo[0] = z2f::sx64(a1);
-                }
-            }
-            return v0;
-        }
-    }
-    a1 = v0 + 0x62F0u;
-    a3xw0 = true;
-    v0 = g::u32_011862f0();
-    if (v0 == 0)
-    {
-        g::u32_011862f0((uint32_t)a0);
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::sx64(a1);
-            }
-        }
-        return v0;
-    }
-    v1 = arena::ldb<uint32_t>(v0, 4);
-    (v0 = (uint32_t)((int32_t)((int32_t)S2987{(uint32_t)a0}.u32_0004())));
-    v1 = v1 << 4;
-    v0 = v0 << 4;
-    v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
-    if (v0 == 0)
-    {
-        g::u32_011862f0((uint32_t)a0);
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::sx64(a1);
-            }
-        }
-        return v0;
-    }
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::sx64(a1);
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// fsEffectManagerSetDemoParam (0x1088d60): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t fsEffectManagerSetDemoParam(uint32_t a0, uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    bool a3xw2 = false;
-    a1 = a0 + 4u;
-    v0 = 0x30000u;
-    v1 = arena::lda<uint32_t>(a1);
-    v0 = v0 | 0xFFFFu;
-    v0 = v1 & v0;
-    {
-        const bool c = v0 == 0;
-        v0 = a1 - v0;
-        if (!c)
-        {
-            a1 = arena::lda<uint32_t>(v0);
-        }
-        else
-        {
-            a1 = 0u;
-        }
-    }
-    {
-        const bool c = a1 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_01088d90();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_01088d94();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
-            }
-            if (a1 == v1)
-            {
-                a1 = 0u;
-                goto L_1088dac;
-            }
-            a1 = arena::ldb<uint32_t>(a1, 16);
-        }
-        else
-        {
-            a1 = 0u;
-        }
-    }
-L_1088dac:;
-    a0 = a0 + 8u;
-    v0 = 0x30000u;
-    v1 = arena::lda<uint32_t>(a0);
-    v0 = v0 | 0xFFFFu;
-    v0 = v1 & v0;
-    {
-        const bool c = v0 == 0;
-        v0 = a0 - v0;
-        if (!c)
-        {
-            a0 = arena::lda<uint32_t>(v0);
-        }
-        else
-        {
-            a0 = 0u;
-        }
-    }
-    {
-        const bool c = a0 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_01088dd8();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_01088ddc();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
-            }
-            if (a0 == v1)
-            {
-                a0 = 0u;
-                goto L_1088df4;
-            }
-            a0 = arena::ldb<uint32_t>(a0, 16);
-        }
-        else
-        {
-            a0 = 0u;
-        }
-    }
-L_1088df4:;
-    {
-        const bool c = a1 == 0;
-        a3 = g::a_01180000;
-        if (!c)
-        {
-            a2 = a3 + 0x62F0u;
-            a3xw2 = true;
-            v0 = g::u32_011862f0();
-            if (v0 == 0)
-            {
-                g::u32_011862f0(a1);
-            }
-            else
-            {
-                v1 = arena::ldb<uint32_t>(v0, 4);
-                v0 = arena::ldb<uint32_t>(a1, 4);
-                v1 = v1 << 4;
-                v0 = v0 << 4;
-                v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
-                if (v0 != 0)
-                {
-                    v0 = a3 + 0x62F0u;
-                    goto L_1088e30;
-                }
-                g::u32_011862f0(a1);
-            }
-        }
-    }
-    v0 = a3 + 0x62F0u;
-L_1088e30:;
-    arena::stb<uint32_t>(v0, 4, a0);
-    if (xo)
-    {
-        xo[0] = z2f::sx64(a0);
-        xo[1] = z2f::sx64(a1);
-        if (a3xw2)
-        {
-            xo[2] = z2f::sx64(a2);
-        }
-        xo[3] = z2f::sx64(a3);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// fsEffectManagerInit (0x1088eb8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t fsEffectManagerInit()
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a0 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    {
-        const uint32_t _dynInsn = g::u32_01088eb8();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01088ebc();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-    }
-    if ((int64_t)v0 == 0)
-    {
-        return v0;
-    }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-    (a0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 18256))));
-    (v0 = (uint64_t)(Z2_SX64(a0) | Z2_SX64(v1)));
-    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)7));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 96))));
-        if (!c)
-        {
-            for (;;)
-            {
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 7);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                    (a1 = (uint64_t)((a1 & keepMask) | (mem << shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 0);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = offset << 3;
-                    uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                    (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 15);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                    (a2 = (uint64_t)((a2 & keepMask) | (mem << shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 8);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = offset << 3;
-                    uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                    (a2 = (uint64_t)((a2 & keepMask) | (mem >> shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 23);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                    (a3 = (uint64_t)((a3 & keepMask) | (mem << shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 16);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = offset << 3;
-                    uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                    (a3 = (uint64_t)((a3 & keepMask) | (mem >> shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 31);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                    (t0 = (uint64_t)((t0 & keepMask) | (mem << shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 24);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = offset << 3;
-                    uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                    (t0 = (uint64_t)((t0 & keepMask) | (mem >> shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 7);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a1;
-                    uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 0);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = offset << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a1;
-                    uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 15);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a2;
-                    uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 8);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = offset << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a2;
-                    uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 23);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a3;
-                    uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 16);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = offset << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a3;
-                    uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 31);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = t0;
-                    uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 24);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = offset << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = t0;
-                    uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
-                {
-                    const bool c = (int64_t)a0 != (int64_t)v0;
-                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 32))));
-                    if (!c)
-                    {
-                        break;
-                    }
-                }
-            }
-            return v0;
-        }
-    }
-    for (;;)
-    {
-        (a1 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 0)));
-        (a2 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 8)));
-        (a3 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-        (t0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 24)));
-        arena::stb<uint64_t>((uint32_t)v1, 0, a1);
-        arena::stb<uint64_t>((uint32_t)v1, 8, a2);
-        arena::stb<uint64_t>((uint32_t)v1, 16, a3);
-        arena::stb<uint64_t>((uint32_t)v1, 24, t0);
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
-        {
-            const bool c = (int64_t)a0 != (int64_t)v0;
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 32))));
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// initFsEffect (0x1088f80): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t initFsEffect(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S3008{(uint32_t)a0}.u32_0010())));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)61440 << 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 4))));
-    (v0 = (uint64_t)(Z2_SX64(v0) & Z2_SX64(v1)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_01088f94();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const bool c = (int64_t)a0 == 0;
-                {
-                    const uint32_t _dynInsn = g::u32_01088f9c();
-                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                    (void)_dynSimm;
-                    (void)_dynImm;
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-                }
-                if (c)
-                {
-                    goto L_1089054;
-                }
-            }
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 18256))));
-            (v0 = (uint64_t)(Z2_SX64(a0) | Z2_SX64(v1)));
-            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)7));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 96))));
-                if (!c)
-                {
-                    for (;;)
-                    {
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)a0, 7);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                            uint32_t shift = (7u - offset) << 3;
-                            uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                            (a1 = (uint64_t)((a1 & keepMask) | (mem << shift)));
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)a0, 0);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                            uint32_t shift = offset << 3;
-                            uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                            (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift)));
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)a0, 15);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                            uint32_t shift = (7u - offset) << 3;
-                            uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                            (a2 = (uint64_t)((a2 & keepMask) | (mem << shift)));
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)a0, 8);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                            uint32_t shift = offset << 3;
-                            uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                            (a2 = (uint64_t)((a2 & keepMask) | (mem >> shift)));
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)a0, 23);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                            uint32_t shift = (7u - offset) << 3;
-                            uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                            (a3 = (uint64_t)((a3 & keepMask) | (mem << shift)));
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)a0, 16);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                            uint32_t shift = offset << 3;
-                            uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                            (a3 = (uint64_t)((a3 & keepMask) | (mem >> shift)));
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)a0, 31);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                            uint32_t shift = (7u - offset) << 3;
-                            uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                            (t0 = (uint64_t)((t0 & keepMask) | (mem << shift)));
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)a0, 24);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                            uint32_t shift = offset << 3;
-                            uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                            (t0 = (uint64_t)((t0 & keepMask) | (mem >> shift)));
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)v1, 7);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint32_t shift = (7u - offset) << 3;
-                            uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                            uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                            uint64_t val = a1;
-                            uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                            arena::sta<uint64_t>(aligned_addr, new_data);
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)v1, 0);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint32_t shift = offset << 3;
-                            uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                            uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                            uint64_t val = a1;
-                            uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                            arena::sta<uint64_t>(aligned_addr, new_data);
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)v1, 15);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint32_t shift = (7u - offset) << 3;
-                            uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                            uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                            uint64_t val = a2;
-                            uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                            arena::sta<uint64_t>(aligned_addr, new_data);
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)v1, 8);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint32_t shift = offset << 3;
-                            uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                            uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                            uint64_t val = a2;
-                            uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                            arena::sta<uint64_t>(aligned_addr, new_data);
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)v1, 23);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint32_t shift = (7u - offset) << 3;
-                            uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                            uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                            uint64_t val = a3;
-                            uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                            arena::sta<uint64_t>(aligned_addr, new_data);
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)v1, 16);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint32_t shift = offset << 3;
-                            uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                            uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                            uint64_t val = a3;
-                            uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                            arena::sta<uint64_t>(aligned_addr, new_data);
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)v1, 31);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint32_t shift = (7u - offset) << 3;
-                            uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                            uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                            uint64_t val = t0;
-                            uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                            arena::sta<uint64_t>(aligned_addr, new_data);
-                        }
-                        {
-                            uint32_t addr = Z2_ADD32((uint32_t)v1, 24);
-                            uint32_t aligned_addr = addr & ~7u;
-                            uint32_t offset = addr & 7u;
-                            uint32_t shift = offset << 3;
-                            uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                            uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                            uint64_t val = t0;
-                            uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                            arena::sta<uint64_t>(aligned_addr, new_data);
-                        }
-                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
-                        {
-                            const bool c = (int64_t)a0 != (int64_t)v0;
-                            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 32))));
-                            if (!c)
-                            {
-                                break;
-                            }
-                        }
-                    }
-                    {
-                        const uint32_t _dynInsn = g::u32_01089010();
-                        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                        (void)_dynSimm;
-                        (void)_dynImm;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-                    }
-                    goto L_1089050;
-                }
-            }
-            for (;;)
-            {
-                (a1 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 0)));
-                (a2 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 8)));
-                (a3 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-                (t0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 24)));
-                arena::stb<uint64_t>((uint32_t)v1, 0, a1);
-                arena::stb<uint64_t>((uint32_t)v1, 8, a2);
-                arena::stb<uint64_t>((uint32_t)v1, 16, a3);
-                arena::stb<uint64_t>((uint32_t)v1, 24, t0);
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
-                {
-                    const bool c = (int64_t)a0 != (int64_t)v0;
-                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 32))));
-                    if (!c)
-                    {
-                        break;
-                    }
-                }
-            }
-            {
-                const uint32_t _dynInsn = g::u32_0108904c();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-            }
-        }
-    }
-L_1089050:;
-    {
-        const uint32_t _dynInsn = g::u32_01089050();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-    }
-L_1089054:;
-    if ((int64_t)v0 == 0)
-    {
-        return v0;
-    }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 18256))));
-    (v0 = (uint64_t)(a0 | Z2_SX64(v1)));
-    (v0 = (uint64_t)(v0 & (uint64_t)(uint16_t)7));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 96))));
-        if (!c)
-        {
-            for (;;)
-            {
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 7);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                    (a1 = (uint64_t)((a1 & keepMask) | (mem << shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 0);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = offset << 3;
-                    uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                    (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 15);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                    (a2 = (uint64_t)((a2 & keepMask) | (mem << shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 8);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = offset << 3;
-                    uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                    (a2 = (uint64_t)((a2 & keepMask) | (mem >> shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 23);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                    (a3 = (uint64_t)((a3 & keepMask) | (mem << shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 16);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = offset << 3;
-                    uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                    (a3 = (uint64_t)((a3 & keepMask) | (mem >> shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 31);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                    (t0 = (uint64_t)((t0 & keepMask) | (mem << shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)a0, 24);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                    uint32_t shift = offset << 3;
-                    uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                    (t0 = (uint64_t)((t0 & keepMask) | (mem >> shift)));
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 7);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a1;
-                    uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 0);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = offset << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a1;
-                    uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 15);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a2;
-                    uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 8);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = offset << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a2;
-                    uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 23);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a3;
-                    uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 16);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = offset << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = a3;
-                    uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 31);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = (7u - offset) << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = t0;
-                    uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                {
-                    uint32_t addr = Z2_ADD32((uint32_t)v1, 24);
-                    uint32_t aligned_addr = addr & ~7u;
-                    uint32_t offset = addr & 7u;
-                    uint32_t shift = offset << 3;
-                    uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                    uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                    uint64_t val = t0;
-                    uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                    arena::sta<uint64_t>(aligned_addr, new_data);
-                }
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
-                {
-                    const bool c = (int64_t)a0 != (int64_t)v0;
-                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 32))));
-                    if (!c)
-                    {
-                        break;
-                    }
-                }
-            }
-            return v0;
-        }
-    }
-    for (;;)
-    {
-        (a1 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 0)));
-        (a2 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 8)));
-        (a3 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-        (t0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 24)));
-        arena::stb<uint64_t>((uint32_t)v1, 0, a1);
-        arena::stb<uint64_t>((uint32_t)v1, 8, a2);
-        arena::stb<uint64_t>((uint32_t)v1, 16, a3);
-        arena::stb<uint64_t>((uint32_t)v1, 24, t0);
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
-        {
-            const bool c = (int64_t)a0 != (int64_t)v0;
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 32))));
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// glBlendFuncParticle (0x108d290): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t glBlendFuncParticle(uint64_t a0, uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)a0 == (int64_t)v0;
-        (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (c)
-        {
-            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
-        }
-        else
-        {
-            (v0 = (uint64_t)(((int64_t)(int64_t)a0 < (int64_t)(int32_t)2) ? 1 : 0));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
-                if (c)
-                {
-                    {
-                        const bool c = (int64_t)a0 == (int64_t)v0;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
-                        if (c)
-                        {
-                            goto L_108d2d8;
-                        }
-                    }
-                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 25488))));
-                    goto L_108d2e8;
-                }
-            }
-            {
-                const bool c = (int64_t)a0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
-                if (c)
-                {
-                    goto L_108d2e0;
-                }
-            }
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 25488))));
-            goto L_108d2e8;
-L_108d2d8:;
-            (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
-            (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-L_108d2e0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 25488))));
-L_108d2e8:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 48))));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (v0 = (uint64_t)(a3 << (32 + 0)));
-        if (!c)
-        {
-            (a0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-            (a0 = (uint64_t)(Z2_SX64(a0) << 24));
-            (v0 = (uint64_t)(v0 >> (32 + 0)));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 4))));
-            (v1 = (uint64_t)(a2 << 2));
-            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 67))));
-        }
-        else
-        {
-            (a0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-            (a0 = (uint64_t)(Z2_SX64(a0) << 24));
-            (v0 = (uint64_t)(v0 >> (32 + 0)));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 4))));
-            (v1 = (uint64_t)(a2 << 2));
-            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 66))));
-        }
-    }
-    (v0 = (uint64_t)(v0 | a0));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 0))));
-    (v0 = (uint64_t)(v0 | v1));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 64))));
-    (v0 = (uint64_t)(v0 | Z2_SX64(v1)));
-    arena::stb<uint64_t>((uint32_t)a0, 0, v0);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 8))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 8))));
-    arena::stb<uint32_t>((uint32_t)a1, 0, (uint32_t)a0);
-    arena::stb<uint64_t>((uint32_t)a0, 0, Z2_SX64(a2));
-    arena::stb<uint32_t>((uint32_t)a1, 0, (uint32_t)v0);
-    if (xo)
-    {
-        xo[0] = a0;
-        xo[1] = a1;
-        xo[2] = a2;
-        xo[3] = a3;
-    }
-    return v0;
     __builtin_unreachable();
 }
 
@@ -10235,57 +6955,6 @@ inline uint32_t meshFlip(uint32_t a0, uint64_t *xo)
     if (xo)
     {
         xo[0] = z2f::sx64(a0);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// spriteSetBlendMode (0x10a5440): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t spriteSetBlendMode(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t t0 = 0;
-    (v0 = (uint64_t)(S3299{(uint32_t)a0}.u64_0048()));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294963455))));
-    (v1 = (uint64_t)(Z2_SX64(v1) << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (v1 = (uint64_t)(v1 << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (a1 = (uint64_t)(a1 & (uint64_t)(uint16_t)15));
-    (a2 = (uint64_t)(a2 << (32 + 0)));
-    (v0 = (uint64_t)(v0 & v1));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294955007))));
-    (v1 = (uint64_t)(Z2_SX64(v1) << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (v1 = (uint64_t)(v1 << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 3))));
-    (a1 = (uint64_t)(Z2_SX64(a1) << (32 + 8)));
-    (a2 = (uint64_t)(a2 >> (32 + 0)));
-    (v0 = (uint64_t)(v0 | a1));
-    (a2 = (uint64_t)(a2 & Z2_SX64(t0)));
-    (a3 = (uint64_t)(a3 << (32 + 0)));
-    (v0 = (uint64_t)(v0 & v1));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65535 << 16))));
-    (v1 = (uint64_t)(Z2_SX64(v1) | (uint64_t)(uint16_t)16383));
-    (v1 = (uint64_t)(Z2_SX64(v1) << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (v1 = (uint64_t)(v1 << 16));
-    (v1 = (uint64_t)(v1 | (uint64_t)(uint16_t)65535));
-    (a2 = (uint64_t)(a2 << (32 + 12)));
-    (a3 = (uint64_t)(a3 >> (32 + 0)));
-    (a3 = (uint64_t)(a3 & Z2_SX64(t0)));
-    (v0 = (uint64_t)(v0 | a2));
-    (a3 = (uint64_t)(a3 << (32 + 14)));
-    (v0 = (uint64_t)(v0 & v1));
-    (v0 = (uint64_t)(v0 | a3));
-    S3299{(uint32_t)a0}.u64_0048(v0);
-    if (xo)
-    {
-        xo[0] = a2;
-        xo[1] = a3;
-        xo[2] = t0;
     }
     return v0;
     __builtin_unreachable();
@@ -11460,53 +8129,6 @@ inline uint32_t ConstructorCollisionObjectJudgeCallbackData(uint32_t a0)
     __builtin_unreachable();
 }
 
-// get_hit_region_ofst_camera_region (0x1163848): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline float get_hit_region_ofst_camera_region(uint64_t a0, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    bool a3xw0 = false;
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint32_t)((int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-            a3xw0 = true;
-            {
-                const bool c = v0 != 0;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-        }
-    }
-    if ((int64_t)v1 == 0)
-    {
-        f0 = 0.0f;
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::sx64(v0);
-            }
-        }
-        return f0;
-    }
-    (v0 = (uint32_t)((int32_t)((int32_t)S6289{(uint32_t)a0}.u32_0014())));
-    a3xw0 = true;
-    f0 = z2f::flt(arena::ldb<uint32_t>(v0, 20));
-    if (xo)
-    {
-        xo[0] = z2f::sx64(v0);
-    }
-    return f0;
-    __builtin_unreachable();
-}
-
 // GetDamagerClassDamageSheetType (0x1166e98): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S6367
 inline uint32_t GetDamagerClassDamageSheetType(S6367 a0, uint64_t *xo)
 {
@@ -11524,36 +8146,6 @@ inline uint32_t GetDamagerClassDamageSheetType(S6367 a0, uint64_t *xo)
         xo[0] = z2f::sx64(a1);
     }
     return v0;
-    __builtin_unreachable();
-}
-
-// set_base_pitch_parameter_nico_yaw_pitch_cntrl (0x1347028): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S6682
-inline float set_base_pitch_parameter_nico_yaw_pitch_cntrl(S6682 a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    at = 0x3C8E0000u;
-    at = at | 0xFA35u;
-    f0 = z2f::flt(at);
-    a0.f32_0100(f17);
-    f16 = pf::mul(f16, f0);
-    a0.u32_00e8(a1);
-    f12 = pf::mul(f12, f0);
-    f13 = pf::mul(f13, f0);
-    f14 = pf::mul(f14, f0);
-    f15 = pf::mul(f15, f0);
-    a0.f32_00fc(f16);
-    a0.f32_00ec(f12);
-    a0.f32_00f0(f13);
-    a0.f32_00f4(f14);
-    a0.f32_00f8(f15);
-    if (xo)
-    {
-        xo[0] = z2f::bits(f14);
-        xo[1] = z2f::bits(f15);
-        xo[2] = z2f::bits(f16);
-    }
-    return f0;
     __builtin_unreachable();
 }
 
@@ -12070,180 +8662,6 @@ L_136642c:;
         xo[0] = a0;
         xo[1] = a1;
         xo[2] = z2f::sx64(a2);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// fadeout_weakpoint_effect (0x13883b0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t fadeout_weakpoint_effect()
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    v0 = g::a_01460000;
-    v1 = g::u32_014666f0();
-    if (v1 == 0)
-    {
-        return v0;
-    }
-    v0 = g::a_011e0000;
-    a0 = 2u;
-    v0 = v0 + 0x6290u;
-    v1 = 7u;
-    for (;;)
-    {
-        v1 = v1 - 1u;
-        arena::stb<uint32_t>(v0, 16, 0u);
-        arena::stb<uint32_t>(v0, 4, a0);
-        {
-            const bool c = (int32_t)v1 >= 0;
-            v0 = v0 + 0x78u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// cancel_fadeout_weakpoint_effect (0x13883f8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t cancel_fadeout_weakpoint_effect()
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    v0 = g::a_01460000;
-    v1 = g::u32_014666f0();
-    {
-        const bool c = v1 == 0;
-        v0 = g::a_011e0000;
-        if (c)
-        {
-            return v0;
-        }
-    }
-    a0 = 7u;
-    v1 = v0 + 0x6290u;
-    for (;;)
-    {
-        v0 = arena::ldb<uint32_t>(v1, 4);
-        v0 = v0 - 2u;
-        v0 = v0 < 2u ? 1u : 0u;
-        if (v0 != 0)
-        {
-            arena::stb<uint32_t>(v1, 4, 0u);
-        }
-        a0 = a0 - 1u;
-        {
-            const bool c = (int32_t)a0 >= 0;
-            v1 = v1 + 0x78u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// EnableArrowWater (0x138eab0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t EnableArrowWater(uint32_t a0, uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint32_t a2 = 0;
-    v0 = g::a_011e0000;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v1 = v0 + 0x6650u;
-    a2 = 1u;
-L_138eac0:;
-    for (;;)
-    {
-        v0 = arena::lda<uint32_t>(v1);
-        if (v0 != 0)
-        {
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 1))));
-            (v0 = (uint32_t)(((int64_t)(int64_t)a1 < (int64_t)(int32_t)25) ? 1 : 0));
-            {
-                const bool c = v0 != 0;
-                v1 = v1 + 0x14u;
-                if (c)
-                {
-                    goto L_138eac0;
-                }
-            }
-            if (xo)
-            {
-                xo[0] = a1;
-                xo[1] = z2f::sx64(a2);
-            }
-            return v0;
-        }
-        break;
-    }
-    arena::stb<uint32_t>(v1, 16, a2);
-    arena::stb<uint32_t>(v1, 8, a0);
-    arena::sta<uint32_t>(v1, a2);
-    arena::stb<uint32_t>(v1, 12, 0u);
-    if (xo)
-    {
-        xo[0] = a1;
-        xo[1] = z2f::sx64(a2);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// EndArrowWater (0x138eaf8): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t EndArrowWater(uint64_t a0, uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint32_t a2 = 0;
-    v0 = g::a_011e0000;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = v0 + 0x6650u;
-    a2 = 1u;
-    v1 = v0 + 8u;
-L_138eb10:;
-    for (;;)
-    {
-        v0 = arena::lda<uint32_t>(v1);
-        if ((int64_t)(int32_t)v0 != (int64_t)a0)
-        {
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 1))));
-            (v0 = (uint32_t)(((int64_t)(int64_t)a1 < (int64_t)(int32_t)25) ? 1 : 0));
-            {
-                const bool c = v0 != 0;
-                v1 = v1 + 0x14u;
-                if (c)
-                {
-                    goto L_138eb10;
-                }
-            }
-            if (xo)
-            {
-                xo[0] = a1;
-                xo[1] = z2f::sx64(a2);
-            }
-            return v0;
-        }
-        break;
-    }
-    arena::stb<uint32_t>(v1, 8, a2);
-    arena::sta<uint32_t>(v1 - 8u, 0u);
-    arena::sta<uint32_t>(v1, 0u);
-    arena::stb<uint32_t>(v1, 4, 0u);
-    if (xo)
-    {
-        xo[0] = a1;
-        xo[1] = z2f::sx64(a2);
     }
     return v0;
     __builtin_unreachable();
@@ -13329,436 +9747,6 @@ inline uint64_t gamecore_sub_013F1430(uint64_t a0, uint64_t a1, uint64_t a2, uin
     __builtin_unreachable();
 }
 
-// get_camera_collision_data_base_filter_radius (0x140f418): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline float get_camera_collision_data_base_filter_radius(float f12, float f13, float f14, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    bool fcc = false;
-    fcc = pf::lt(f13, f14);
-    if (fcc)
-    {
-        f13 = ((float)(f14));
-    }
-    at = 0x3DCC0000u;
-    at = at | 0xCCCCu;
-    f0 = z2f::flt(at);
-    f13 = pf::add(f13, f0);
-    fcc = pf::lt(f12, f13);
-    if (fcc)
-    {
-        f12 = ((float)(f13));
-        f0 = ((float)(f12));
-        if (xo)
-        {
-            xo[0] = z2f::bits(f13);
-        }
-        return f0;
-    }
-    f0 = ((float)(f12));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f13);
-    }
-    return f0;
-    __builtin_unreachable();
-}
-
-// is_cliff_rise_ok_camera_place_status (0x1413538): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_cliff_rise_ok_camera_place_status(uint64_t a0, uint64_t a1, uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8560{(uint32_t)a1}.u32_0000())));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 252))));
-    if ((int64_t)a1 != (int64_t)v1)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (xo)
-        {
-            xo[1] = a1;
-        }
-        return v0;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 208))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 8))));
-    {
-        const bool c = (int64_t)v1 != (int64_t)a1;
-        (a0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)v0, 16)));
-        if (!c)
-        {
-            (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)61440));
-            (v0 = (uint64_t)(Z2_SX64(v0) << 30));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            (a0 = (uint64_t)(a0 & v0));
-        }
-        else
-        {
-            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    if ((int64_t)v1 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (xo)
-        {
-            xo[0] = a0;
-            xo[1] = a1;
-        }
-        return v0;
-    }
-    (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-    (v0 = (uint64_t)(Z2_SX64(v0) << 29));
-    if ((int64_t)a0 == (int64_t)v0)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (xo)
-        {
-            xo[0] = a0;
-            xo[1] = a1;
-        }
-        return v0;
-    }
-    (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)49152));
-    (v0 = (uint64_t)(Z2_SX64(v0) << 29));
-    if ((int64_t)a0 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (xo)
-        {
-            xo[0] = a0;
-            xo[1] = a1;
-        }
-        return v0;
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    if (xo)
-    {
-        xo[0] = a0;
-        xo[1] = a1;
-    }
-    return v0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    if (xo)
-    {
-        xo[0] = a0;
-        xo[1] = a1;
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// act_local_vs_ofst_camera_place_status (0x1413608): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t act_local_vs_ofst_camera_place_status(uint64_t a0, uint64_t a1, uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a2 = 0;
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)a1}.u32_0000())));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a2, 48))));
-    {
-        const bool c = (int64_t)v1 == (int64_t)a1;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 208))));
-        if (c)
-        {
-            if (xo)
-            {
-                xo[0] = a1;
-                xo[1] = a2;
-            }
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-    {
-        const bool c = (int64_t)v0 != (int64_t)a1;
-        (a0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-        if (!c)
-        {
-            (v0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)61440));
-            (v0 = (uint64_t)(Z2_SX64(v0) << 30));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            (a0 = (uint64_t)(a0 & v0));
-        }
-        else
-        {
-            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    if ((int64_t)v1 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (xo)
-        {
-            xo[0] = a1;
-            xo[1] = a2;
-        }
-        return v0;
-    }
-    (v1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)40960));
-    (v1 = (uint64_t)(Z2_SX64(v1) << 29));
-    if ((int64_t)a0 != (int64_t)v1)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (xo)
-        {
-            xo[0] = a1;
-            xo[1] = a2;
-        }
-        return v0;
-    }
-    if (xo)
-    {
-        xo[0] = a1;
-        xo[1] = a2;
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// add_camera_mode_common_param_segment (0x14255a0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void add_camera_mode_common_param_segment(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    if ((int64_t)a0 == 0)
-    {
-        return;
-    }
-    (v1 = (uint32_t)((int32_t)((int32_t)S8877{(uint32_t)a0}.u32_000c())));
-    {
-        const bool c = (int32_t)v1 <= 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)S8877{(uint32_t)a0}.u32_0010())));
-        if (c)
-        {
-            return;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)z2f::sx64(v0) + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
-    for (;;)
-    {
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 16))));
-        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 148))));
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 160))));
-        (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 4294967295))));
-        arena::stb<uint32_t>((uint32_t)a1, 20, v0);
-        arena::stb<uint32_t>((uint32_t)a1, 152, v1);
-        arena::stb<uint32_t>((uint32_t)a1, 164, (uint32_t)a0);
-        {
-            const bool c = (int64_t)a2 != 0;
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 404))));
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    return;
-    __builtin_unreachable();
-}
-
-// add_camera_mode_manager_segment (0x14255f0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void add_camera_mode_manager_segment(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint32_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    if ((int64_t)a0 == 0)
-    {
-        return;
-    }
-    (v1 = (uint32_t)((int32_t)((int32_t)S8878{(uint32_t)a0}.u32_000c())));
-    {
-        const bool c = (int32_t)v1 <= 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)S8878{(uint32_t)a0}.u32_0010())));
-        if (c)
-        {
-            return;
-        }
-    }
-    (t1 = (uint64_t)((uint64_t)z2f::sx64(v0) + (uint64_t)0ULL));
-    (t2 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
-    for (;;)
-    {
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 16))));
-        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 24))));
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 32))));
-        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 40))));
-        (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 48))));
-        (a3 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 56))));
-        (t0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 64))));
-        (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t2, 4294967295))));
-        arena::stb<uint32_t>((uint32_t)t1, 20, v0);
-        arena::stb<uint32_t>((uint32_t)t1, 28, v1);
-        arena::stb<uint32_t>((uint32_t)t1, 36, (uint32_t)a0);
-        arena::stb<uint32_t>((uint32_t)t1, 44, a1);
-        arena::stb<uint32_t>((uint32_t)t1, 52, a2);
-        arena::stb<uint32_t>((uint32_t)t1, 60, a3);
-        arena::stb<uint32_t>((uint32_t)t1, 68, t0);
-        {
-            const bool c = (int64_t)t2 != 0;
-            (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 72))));
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    return;
-    __builtin_unreachable();
-}
-
-// is_base_default_dir_attr_change_game_camera_param_manager (0x142c1a0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t is_base_default_dir_attr_change_game_camera_param_manager(uint32_t a0, uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    bool a3xw0 = false;
-    v0 = S8975{(uint32_t)a0}.u32_0000();
-    {
-        const bool c = v0 == 0;
-        v0 = 0u;
-        if (c)
-        {
-            if (xo)
-            {
-                if (a3xw0)
-                {
-                    xo[0] = z2f::sx64(a2);
-                }
-            }
-            return v0;
-        }
-    }
-    v0 = a0 + 0x10u;
-    {
-        const bool c = v0 == 0;
-        a2 = a0 + 0x5Cu;
-        a3xw0 = true;
-        if (!c)
-        {
-            a0 = a0 + 0x6B0u;
-            a1 = arena::ldb<uint32_t>(a0, 140);
-            v0 = arena::ldb<uint32_t>(a2, 140);
-            {
-                const bool c = a1 != v0;
-                (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c)
-                {
-                    goto L_142c234;
-                }
-            }
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a0, 168))));
-            v0 = arena::ldb<uint32_t>(a2, 168);
-            {
-                const bool c = (int64_t)v1 != (int64_t)(int32_t)v0;
-                (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c)
-                {
-                    goto L_142c234;
-                }
-            }
-            v0 = 1u;
-            {
-                const bool c = a1 == v0;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (c)
-                {
-                    goto L_142c234;
-                }
-            }
-            a0 = arena::ldb<uint32_t>(a0, 144);
-            v0 = arena::ldb<uint32_t>(a2, 144);
-            if (a0 != v0)
-            {
-                (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_142c234;
-            }
-            v0 = a0 - 0x64u;
-            v0 = v0 < 3u ? 1u : 0u;
-            if (v0 == 0)
-            {
-                (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_142c234;
-            }
-            {
-                const bool c = a1 == 0;
-                v0 = 4u;
-                if (c)
-                {
-                    goto L_142c234;
-                }
-            }
-            {
-                const bool c = a1 == v0;
-                v0 = 5u;
-                if (c)
-                {
-                    goto L_142c234;
-                }
-            }
-            {
-                const bool c = a1 == v0;
-                v0 = 6u;
-                if (c)
-                {
-                    goto L_142c234;
-                }
-            }
-            if (a1 != v0)
-            {
-                (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_142c234;
-            }
-        }
-        else
-        {
-            (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-L_142c234:;
-    {
-        const bool c = (int64_t)v1 == 0;
-        v0 = 1u;
-        if (c)
-        {
-            if (xo)
-            {
-                if (a3xw0)
-                {
-                    xo[0] = z2f::sx64(a2);
-                }
-            }
-            return v0;
-        }
-    }
-    v0 = 0u;
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::sx64(a2);
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
 // adjustAnglePI (0x1446f80): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline float adjustAnglePI(float f12, uint64_t *xo)
 {
@@ -14109,21 +10097,6 @@ inline RetVF getPlayerMaxGripRatio(uint32_t a0, float f0)
     f1 = z2f::flt(at);
     f0 = pf::divq(f0, f1);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// is_view_angle_zoom_game_camera (0x1425518): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_view_angle_zoom_game_camera(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint32_t a1 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    (a1 = (uint32_t)((int32_t)((int32_t)g::u32_01467278())));
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = z2f::sx64(GAMEUTIL_is_push_or_down_1p_button(a0, a1));
-    (v0 = (uint64_t)(v0 ^ (uint64_t)(uint16_t)1));
-    (v0 = (uint64_t)(((uint64_t)v0 < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
-    return v0;
     __builtin_unreachable();
 }
 
@@ -15561,268 +11534,6 @@ inline RetVF iosCalcFColorToBrightness(uint32_t a0, a4::vec4 & io_vf5, a4::vec4 
     __builtin_unreachable();
 }
 
-// GAMEUTIL_check_and_get_normalize_vector (0x107ff08): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_check_and_get_normalize_vector(uint32_t a0, uint64_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf7, vf7);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
-        vq = a4v::sqrt(vstat, ft);
-    }
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &vq, sizeof(bits));
-        (v0 = (uint32_t)((int32_t)(bits)));
-    }
-    f1 = z2f::flt(v0);
-    if ((int64_t)a1 != 0)
-    {
-        S2721{(uint32_t)a1}.f32_0000(f1);
-    }
-    f0 = z2f::flt(0u);
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    f2 = z2f::flt(at);
-    fcc = pf::lt(f1, f0);
-    if (fcc)
-    {
-        f0 = (-(float)(f1));
-        fcc = pf::le(f0, f2);
-        if (fcc)
-        {
-            v0 = 1u;
-            goto L_107ff78;
-        }
-        v0 = 0u;
-    }
-    else
-    {
-        fcc = pf::le(f1, f2);
-        if (!fcc)
-        {
-            v0 = 0u;
-        }
-        else
-        {
-            v0 = 1u;
-        }
-    }
-L_107ff78:;
-    if (v0 != 0)
-    {
-        v0 = 0u;
-        io_vf5 = vf5;
-        io_vf6 = vf6;
-        io_vf7 = vf7;
-        io_vacc = vacc;
-        io_vq = vq;
-        io_vstat = vstat;
-        return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    }
-    at = 0x3F800000u;
-    f0 = z2f::flt(at);
-    f0 = pf::divq(f0, f1);
-    v0 = z2f::bits(f0);
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    v0 = 1u;
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_get_divide_vector_value (0x107ffe0): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void GAMEUTIL_get_divide_vector_value(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    if (!((int64_t)a0 == 0))
-    {
-        vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
-        vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t0, 0)) & ~0xFu));
-        {
-            a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
-            a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-            vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-        }
-        {
-            a4::vec4 res = a4v::mul(vf5, vf6);
-            a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-            vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
-        }
-        {
-            a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6));
-            vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-        }
-        {
-            a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6));
-            a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-            vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-        }
-        {
-            a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6));
-            a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-            a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-            vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
-        }
-        do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-        a3xw1 = true;
-        {
-            uint32_t bits = (uint32_t)v0;
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        a3xw0 = true;
-        S2729{(uint32_t)a0}.f32_0000(f0);
-    }
-    if (!((int64_t)a1 == 0))
-    {
-        vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
-        vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t1, 0)) & ~0xFu));
-        {
-            a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
-            a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-            vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-        }
-        {
-            a4::vec4 res = a4v::mul(vf5, vf6);
-            a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-            vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
-        }
-        {
-            a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6));
-            vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-        }
-        {
-            a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6));
-            a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-            vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-        }
-        {
-            a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6));
-            a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-            a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-            vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
-        }
-        do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-        a3xw1 = true;
-        {
-            uint32_t bits = (uint32_t)v0;
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        a3xw0 = true;
-        arena::stb<uint32_t>((uint32_t)a1, 0, z2f::bits(f0));
-    }
-    if (!((int64_t)a2 == 0))
-    {
-        vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
-        vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t2, 0)) & ~0xFu));
-        {
-            a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
-            a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-            vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-        }
-        {
-            a4::vec4 res = a4v::mul(vf5, vf6);
-            a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-            vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
-        }
-        {
-            a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6));
-            vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-        }
-        {
-            a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6));
-            a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-            vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-        }
-        {
-            a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6));
-            a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-            a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-            vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
-        }
-        do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-        a3xw1 = true;
-        {
-            uint32_t bits = (uint32_t)v0;
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        a3xw0 = true;
-        arena::stb<uint32_t>((uint32_t)a2, 0, z2f::bits(f0));
-    }
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f0);
-        }
-        if (a3xw1)
-        {
-            xo[1] = v0;
-        }
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_h2 = h2;
-    return;
-    __builtin_unreachable();
-}
-
 // getZ (0x1087498): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void getZ(uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vacc)
 {
@@ -16156,18 +11867,6 @@ inline uint64_t RequestCharacterClassMotionDirection(S3946 a0, uint32_t a1, uint
     a0.u32_0c54(v1);
     do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
     arena::stq((uint32_t)(Z2_ADD32(a0.a, 3184)) & ~0xFu, a4::mk128(h2, v0));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// RequestCharacterClassRootOffset (0x10d2ba0): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t RequestCharacterClassRootOffset(uint32_t a0, uint32_t a1, uint64_t & io_h2)
-{
-    uint64_t v0 = 0;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0, 3200)) & ~0xFu, a4::mk128(h2, v0));
     io_h2 = h2;
     return v0;
     __builtin_unreachable();
@@ -16573,214 +12272,6 @@ inline RetVF GetCrossPositionPlaneLine(uint32_t a0, uint32_t a1, uint32_t a2, ui
     __builtin_unreachable();
 }
 
-// constructor_camera_lws_anime_data (0x1161c08): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S6181
-inline RetVF constructor_camera_lws_anime_data(S6181 a0, uint64_t & io_h2, uint64_t & io_h3)
-{
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    a3 = 0xFFFFFFFFu;
-    a0.u32_0004(0u);
-    a0.u32_0000(a3);
-    {
-        const uint32_t _dynInsn = g::u32_01161c14();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    a0.u32_0008(a3);
-    {
-        const uint32_t _dynInsn = g::u32_01161c1c();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a1, _dynSimm))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01161c20();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    at = 0x3F800000u;
-    f0 = z2f::flt(at);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    {
-        const uint32_t _dynInsn = g::u32_01161c30();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, _dynSimm))));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 48)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a0.u32_0054(a3);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 64)) & ~0xFu, a4::mk128(h3, v1));
-    a0.u32_0050(0u);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 96)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a0.f32_008c(f0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 112)) & ~0xFu, a4::mk128(h3, v1));
-    a0.u32_0080(0u);
-    a0.u32_0084(0u);
-    a0.u32_0088(0u);
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// set_camera_position (0x1162e80): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t set_camera_position(uint32_t a0, uint32_t a1, uint64_t & io_h2)
-{
-    uint64_t v0 = 0;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0, 480)) & ~0xFu, a4::mk128(h2, v0));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// set_camera_direction (0x1162e90): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void set_camera_direction(uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat)
-{
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    a0 = a0 + 0x1F0u;
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf5, vf5);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
-        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
-        vq = a4v::rsqrt(vstat, fs, ft);
-    }
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    io_vf5 = vf5;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    return;
-    __builtin_unreachable();
-}
-
-// set_camera_up_direction (0x1162ec0): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void set_camera_up_direction(uint32_t a0, uint32_t a1, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat)
-{
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    a0 = a0 + 0x200u;
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf5, vf5);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
-        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
-        vq = a4v::rsqrt(vstat, fs, ft);
-    }
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    io_vf5 = vf5;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    return;
-    __builtin_unreachable();
-}
-
-// SetCamFinalizerGeometry (0x134a7d0): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t SetCamFinalizerGeometry(uint32_t a0, uint32_t a1, uint64_t & io_h2, uint64_t & io_h6)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h6 = io_h6;
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu)); h6 = a4::hi64(_v); std::memcpy(&a2, &_v, 8); } while (0);
-    v1 = g::a_01460000;
-    v1 = v1 + 0x5990u;
-    arena::stq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu, a4::mk128(h6, a2));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(v1, 32)) & ~0xFu, a4::mk128(h2, v0));
-    io_h2 = h2;
-    io_h6 = h6;
-    return v0;
-    __builtin_unreachable();
-}
-
 // AI_GetMotionBasicVelocity (0x13d3fa0): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF AI_GetMotionBasicVelocity(uint32_t a0, uint32_t a1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2)
 {
@@ -17088,494 +12579,6 @@ inline RetVF AI_GetSideSignalFromDirLev(uint32_t a0, uint32_t a1, a4::vec4 & io_
     io_vf7 = vf7;
     io_vacc = vacc;
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// constructor_camera_pause_rise (0x1412970): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S8514
-inline RetVF constructor_camera_pause_rise(S8514 a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    a0.u32_0000(0u);
-    {
-        const uint32_t _dynInsn = g::u32_01412974();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    a0.u32_0004(0u);
-    {
-        const uint32_t _dynInsn = g::u32_0141297c();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a1, _dynSimm))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01412980();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    at = 0x40900000u;
-    f1 = z2f::flt(at);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    {
-        const uint32_t _dynInsn = g::u32_01412990();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, _dynSimm))));
-    }
-    at = 0x42340000u;
-    f0 = z2f::flt(at);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h3, v1));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a0.f32_0048(f0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 48)) & ~0xFu, a4::mk128(h3, v1));
-    a0.f32_0040(f1);
-    a0.f32_0044(f1);
-    if (xo)
-    {
-        xo[0] = z2f::sx64(a1);
-        xo[1] = z2f::sx64(a2);
-    }
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// gamecore_sub_01413720 (0x1413720): nb1: the native nb::gamecore_sub_01413720 with the typed text's signature
-inline RetVF gamecore_sub_01413720(S2874 a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h5)
-{
-    nb::gamecore_sub_01413720(a0.a); return RetVF{0, 0.0f};
-}
-
-// constructor_camera_target_lost_angle (0x1414db0): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S8596
-inline RetVF constructor_camera_target_lost_angle(S8596 a0, uint64_t & io_h2, uint64_t & io_h5)
-{
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    a0.u32_0000(0u);
-    {
-        const uint32_t _dynInsn = g::u32_01414db4();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01414db8();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
-    }
-    f0 = z2f::flt(0u);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
-    {
-        const uint32_t _dynInsn = g::u32_01414dc4();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    a0.f32_0020(f0);
-    {
-        const uint32_t _dynInsn = g::u32_01414dcc();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, _dynSimm))));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h5, a1));
-    a0.f32_0024(f0);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 48)) & ~0xFu, a4::mk128(h2, v0));
-    io_h2 = h2;
-    io_h5 = h5;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// reset_camera_target_visible_angle_manager (0x1415970): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S8618
-inline RetVF reset_camera_target_visible_angle_manager(S8618 a0, uint64_t & io_h2, uint64_t & io_h3)
-{
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    {
-        const uint32_t _dynInsn = g::u32_01415970();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    a0.u32_0000(0u);
-    {
-        const uint32_t _dynInsn = g::u32_01415978();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a3 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, _dynSimm))));
-    }
-    a1 = a0.a + 0x10u;
-    a2 = 0x13u;
-    for (;;)
-    {
-        arena::sta<uint32_t>(a1, 0u);
-        a2 = a2 - 1u;
-        arena::stb<uint32_t>(a1, 8, 0u);
-        arena::stb<uint32_t>(a1, 4, 0u);
-        arena::stb<uint32_t>(a1, 12, 0u);
-        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-        arena::stq((uint32_t)(Z2_ADD32(a1, 16)) & ~0xFu, a4::mk128(h2, v0));
-        do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-        arena::stq((uint32_t)(Z2_ADD32(a1, 32)) & ~0xFu, a4::mk128(h3, v1));
-        {
-            const bool c = (int32_t)a2 >= 0;
-            a1 = a1 + 0x30u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    f0 = z2f::flt(0u);
-    a0.u32_03d0(0u);
-    a0.f32_03d4(f0);
-    a0.f32_03d8(f0);
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// CAM_get_camera_position_by_look_at (0x1419b48): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t CAM_get_camera_position_by_look_at(uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2, uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[16];
-    f12 = (-(float)(f12));
-    v0 = z2f::bits(f12);
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f12);
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_add_plane_offset_in_position (0x1419f68): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t CAM_add_plane_offset_in_position(uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2)
-{
-    uint32_t v0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[16];
-    v0 = z2f::bits(f12);
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_set_all_camera_base_data (0x141a140): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S8659
-inline uint64_t CAM_set_all_camera_base_data(S8659 a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, uint64_t & io_h2, uint64_t & io_h3)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 0)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a0.f32_0028(f14);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h3, v1));
-    a0.f32_0020(f12);
-    a0.f32_0024(f13);
-    io_h2 = h2;
-    io_h3 = h3;
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_constructor_base_look_at (0x141b110): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S8735
-inline RetVF CAM_constructor_base_look_at(S8735 a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    {
-        const uint32_t _dynInsn = g::u32_0141b110();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_0141b114();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_0141b118();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a1, _dynSimm))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_0141b11c();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, _dynSimm))));
-    }
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    f0 = z2f::flt(0u);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 0)) & ~0xFu, a4::mk128(h3, v1));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    a0.f32_0040(f0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 48)) & ~0xFu, a4::mk128(h2, v0));
-    a0.f32_0044(f0);
-    if (xo)
-    {
-        xo[0] = z2f::sx64(a2);
-    }
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// copy_mode_common_camera_data (0x1424c30): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S8848, a1: S8849
-inline RetVF copy_mode_common_camera_data(S8848 a0, S8849 a1, uint64_t & io_h2, uint64_t & io_h3)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1.a, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 0)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1.a, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h3, v1));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1.a, 32)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h2, v0));
-    f0 = a1.f32_0030();
-    a0.f32_0030(f0);
-    f1 = a1.f32_0034();
-    a0.f32_0034(f1);
-    f0 = a1.f32_0038();
-    a0.f32_0038(f0);
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// get_boss_interest_position_game_camera (0x1425378): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b); views a1: S8865
-inline uint32_t get_boss_interest_position_game_camera(uint32_t a0, S8865 a1, uint64_t & io_h3)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h3 = io_h3;
-    v0 = a1.u32_1360();
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4))));
-    if ((int64_t)(int32_t)v0 != (int64_t)v1)
-    {
-        v0 = 0u;
-        io_h3 = h3;
-        return v0;
-    }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)a1.u32_2ee0())));
-    v0 = 1u;
-    if ((int64_t)v1 != (int64_t)(int32_t)v0)
-    {
-        v0 = 0u;
-        io_h3 = h3;
-        return v0;
-    }
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1.a, 12080)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4::mk128(h3, v1));
-    io_h3 = h3;
-    return v0;
-    v0 = 0u;
-    io_h3 = h3;
-    return v0;
-    __builtin_unreachable();
-}
-
-// gamecore_sub_01411AD0 (0x1411ad0): nb1: the native nb::gamecore_sub_01411AD0 with the typed text's signature
-inline uint64_t gamecore_sub_01411AD0(uint64_t a0, uint64_t & io_h3)
-{
-    nb::gamecore_sub_01411AD0((uint32_t)a0); return 0;
-}
-
-// init_camera_pause_rise (0x14129c0): native of the A4 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF init_camera_pause_rise(uint64_t a0, uint64_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h3)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    S8515{(uint32_t)s0}.u32_0000((uint32_t)v0);
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 5264))));
-    S8515{(uint32_t)s0}.u32_0004(0u);
-    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 5280))));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 16)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 16)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 32)) & ~0xFu, a4::mk128(h3, v1));
-    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 48));
-    S8515{(uint32_t)s0}.f32_0030(f0);
-    f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 52));
-    S8515{(uint32_t)s0}.f32_0034(f1);
-    f2 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a0, 5428));
-    S8515{(uint32_t)s0}.u32_003c(0u);
-    S8515{(uint32_t)s0}.f32_0038(f2);
-    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)a1, 56));
-    S8515{(uint32_t)s0}.f32_0040(f0);
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::sub(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf7, vf7);
-        a4::q128 mask = a4v::set_epi32(0, -1, 0, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::addK<1, 1>(vf7, a4v::bcast<2>(vf7));
-        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float ft = a4v::cvtss_f32(a4v::bcast<0>(vf7));
-        vq = a4v::sqrt(vstat, ft);
-    }
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &vq, sizeof(bits));
-        (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
-    }
-    {
-        uint32_t bits = (uint32_t)v0;
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    S8515{(uint32_t)s0}.f32_0044(f1);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 5432))));
-    f0 = get_view_angle_camera_view_angle_cntrl(S8771{(uint32_t)((uint32_t)a0)});
-    S8515{(uint32_t)s0}.f32_0048(f0);
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vq = vq;
-    io_vstat = vstat;
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -18554,197 +13557,6 @@ inline uint64_t charrootdyn_getRegularColFinderPosition(uint32_t a0, uint32_t a1
     __builtin_unreachable();
 }
 
-// charrootdyn_getEdgeEffectivityCheckRayPosition (0x10df448): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t charrootdyn_getEdgeEffectivityCheckRayPosition(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t sp, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h3)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h3 = io_h3;
-    sp = sp - 0x20u;
-    v1 = z2f::bits(f12);
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf5, vf5);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
-        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
-        vq = a4v::rsqrt(vstat, fs, ft);
-    }
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h3, z2f::sx64(v1)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t2, 0)) & ~0xFu));
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6);
-        a4::vec4 res = a4v::mul(fs_yzx, ft_zxy);
-        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-    }
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5);
-        a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy);
-        a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::sub(vf7, vf7);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4v::castps_si128(vf7));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h3, z2f::sx64(v1)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a3, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h3, z2f::sx64(v1)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t0, 0)) & ~0xFu));
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6);
-        a4::vec4 res = a4v::mul(fs_yzx, ft_zxy);
-        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-    }
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5);
-        a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy);
-        a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::sub(vf7, vf7);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf7));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h3, z2f::sx64(v1)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    v0 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t0, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h3, z2f::sx64(v1)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(t1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    sp = sp + 0x20u;
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    return v0;
-    __builtin_unreachable();
-}
-
 // UpdateFogAnim (0x10ed3a8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF UpdateFogAnim(uint64_t a0, uint32_t a1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3)
 {
@@ -18963,33 +13775,6 @@ inline RetVF UpdateGlobalLightOutRange(S4585 a0, uint32_t a1, uint32_t sp, a4::v
     io_h2 = h2;
     io_h3 = h3;
     return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// GetGeometryPointerCollisionDB (0x1132cc8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t GetGeometryPointerCollisionDB(uint64_t a0)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    (v1 = (uint32_t)((int32_t)((int32_t)S5143{(uint32_t)a0}.u32_0030())));
-    (v0 = (uint64_t)(((uint64_t)z2f::sx64(v1) < (uint64_t)(int64_t)(int32_t)9) ? 1 : 0));
-    if (!((int64_t)v0 == 0))
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32(v1, 2))));
-        v1 = g::a_01190000;
-        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, (uint32_t)v0))));
-        v1 = arena::ldb<uint32_t>(v1, 22512);
-        {
-            const uint32_t a5_jt = v1;
-            switch (a5_jt) { case g::a_01132cf0: goto L_1132cf0; case g::a_01132cf8: goto L_1132cf8; default: z2f::badJump(g::a_01132ce8, a5_jt); }
-        }
-L_1132cf0:;
-        (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        return v0;
-    }
-L_1132cf8:;
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
     __builtin_unreachable();
 }
 
@@ -20037,508 +14822,6 @@ L_114ab44:;
     __builtin_unreachable();
 }
 
-// constructor_camera_context (0x1160d70): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF constructor_camera_context(uint32_t v0, uint64_t a0)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    float f6 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v0 = iosGetCurrentDC();
-    (a0 = (uint64_t)(uint32_t)((uint16_t)arena::ldb<uint16_t>(v0, 362)));
-    v1 = arena::ldb<uint16_t>(v0, 360);
-    at = 0x45000000u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f6, &bits, sizeof(bits));
-    }
-    at = 0x3F700000u;
-    at = at | 0xA3D7u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    at = 0x43FA0000u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f2, &bits, sizeof(bits));
-    }
-    at = 0x3E800000u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f3, &bits, sizeof(bits));
-    }
-    at = 0x4B7F0000u;
-    at = at | 0xE3D0u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f4, &bits, sizeof(bits));
-    }
-    at = 0x3D4C0000u;
-    at = at | 0xCCCCu;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f5, &bits, sizeof(bits));
-    }
-    at = 0x47800000u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    arena::stb<uint32_t>((uint32_t)s0, 0, v1);
-    arena::stb<uint32_t>((uint32_t)s0, 48, z2f::bits(f0));
-    arena::stb<uint32_t>((uint32_t)s0, 4, (uint32_t)a0);
-    arena::stb<uint32_t>((uint32_t)s0, 8, z2f::bits(f1));
-    arena::stb<uint32_t>((uint32_t)s0, 16, z2f::bits(f2));
-    arena::stb<uint32_t>((uint32_t)s0, 32, z2f::bits(f6));
-    arena::stb<uint32_t>((uint32_t)s0, 36, z2f::bits(f3));
-    arena::stb<uint32_t>((uint32_t)s0, 40, z2f::bits(f4));
-    arena::stb<uint32_t>((uint32_t)s0, 44, z2f::bits(f5));
-    arena::stb<uint32_t>((uint32_t)s0, 28, z2f::bits(f6));
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float (0x1342cd0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float(uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a0 = 0;
-    bool a3xw0 = false;
-    v0 = g::a_01460000;
-    v0 = g::u32_01465624();
-    v1 = 8u;
-    at = 0x3F800000u;
-    {
-        uint32_t bits = at;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    {
-        const bool c = v0 == v1;
-        (a0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(v0) < (int64_t)(int32_t)8) ? 1 : 0));
-        if (!c)
-        {
-            if (!((int64_t)a0 == 0))
-            {
-                {
-                    uint32_t bits = v0;
-                    std::memcpy(&f12, &bits, sizeof(bits));
-                }
-                {
-                    int32_t tmp;
-                    std::memcpy(&tmp, &f12, sizeof(tmp));
-                    f12 = ((float)(int32_t)(tmp));
-                }
-                at = 0x41000000u;
-                {
-                    uint32_t bits = at;
-                    std::memcpy(&f14, &bits, sizeof(bits));
-                }
-                a3xw0 = true;
-                f13 = 0.0f;
-                f0 = GAMEUTIL_get_dist_ratio(f12, f13, f14);
-                at = 0x3F800000u;
-                {
-                    uint32_t bits = at;
-                    std::memcpy(&f12, &bits, sizeof(bits));
-                }
-                at = 0x3F000000u;
-                {
-                    uint32_t bits = at;
-                    std::memcpy(&f13, &bits, sizeof(bits));
-                }
-                f14 = ((float)(f0));
-                a3xw0 = true;
-                f0 = GAMEUTIL_get_interp_value(f12, f13, f14);
-                if (xo)
-                {
-                    if (a3xw0)
-                    {
-                        xo[0] = z2f::bits(f14);
-                    }
-                }
-                return RetVF{(uint64_t)z2f::sx64(v0), f0};
-            }
-            {
-                uint32_t bits = v0;
-                std::memcpy(&f12, &bits, sizeof(bits));
-            }
-            {
-                int32_t tmp;
-                std::memcpy(&tmp, &f12, sizeof(tmp));
-                f12 = ((float)(int32_t)(tmp));
-            }
-            at = 0x41000000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f13, &bits, sizeof(bits));
-            }
-            at = 0x41700000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f14, &bits, sizeof(bits));
-            }
-            a3xw0 = true;
-            f0 = GAMEUTIL_get_dist_ratio(f12, f13, f14);
-            at = 0x40000000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f12, &bits, sizeof(bits));
-            }
-            at = 0x3F800000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f13, &bits, sizeof(bits));
-            }
-            f14 = ((float)(f0));
-            a3xw0 = true;
-            f0 = GAMEUTIL_get_interp_value(f12, f13, f14);
-        }
-    }
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f14);
-        }
-    }
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl (0x1346b20): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f20, float f21, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f14 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint32_t s2 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    bool a3xw2 = false;
-    sp = sp - 0x50u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    arena::stb<uint32_t>(sp, 72, z2f::bits(f21));
-    f21 = ((float)(f12));
-    arena::stb<uint32_t>(sp, 64, z2f::bits(f20));
-    f20 = ((float)(f13));
-    (a0 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
-    s1 = sp + 0x10u;
-    s2 = sp + 0x14u;
-    arena::sta<uint32_t>(sp, z2f::bits(f21));
-    arena::stb<uint32_t>(sp, 4, z2f::bits(f20));
-    arena::stb<uint32_t>(sp, 8, 0u);
-    arena::stb<uint32_t>(sp, 12, 0u);
-    {
-        const RetVF a2_r = GAMEUTIL_check_and_get_normalize_vector((uint32_t)a0, a1, (uint32_t)a2, vf0, vf5, vf6, vf7, vacc, vq, vstat, h2);
-        v0 = a2_r.v0;
-        f0 = a2_r.f0;
-    }
-    v1 = 1u;
-    if (!((int64_t)v0 != (int64_t)(int32_t)v1))
-    {
-        f3 = z2f::flt(arena::lda<uint32_t>(sp));
-        f0 = 0.0f;
-        fcc = pf::lt(f3, f0);
-        if (fcc)
-        {
-            f3 = (-(float)(f3));
-        }
-        f1 = z2f::flt(arena::ldb<uint32_t>(sp, 4));
-        fcc = pf::lt(f1, f0);
-        if (fcc)
-        {
-            f0 = (-(float)(f1));
-            fcc = pf::lt(f3, f0);
-            if (fcc)
-            {
-                goto L_1346bc4;
-            }
-            goto L_1346bd8;
-        }
-        fcc = pf::lt(f3, f1);
-        if (!fcc)
-        {
-            goto L_1346bd8;
-        }
-L_1346bc4:;
-        f0 = 0.0f;
-        f3 = ((float)(f1));
-        fcc = pf::lt(f3, f0);
-        if (fcc)
-        {
-            f3 = (-(float)(f3));
-        }
-L_1346bd8:;
-        at = 0x3F800000u;
-        {
-            uint32_t bits = at;
-            std::memcpy(&f4, &bits, sizeof(bits));
-        }
-        f2 = 0.0f;
-        f3 = pf::divq(f4, f3);
-        f1 = pf::mul(f3, f20);
-        f0 = pf::mul(f3, f21);
-        arena::sta<uint32_t>(s1, z2f::bits(f0));
-        arena::sta<uint32_t>(s2, z2f::bits(f1));
-        f1 = z2f::flt(arena::lda<uint32_t>(s1));
-        fcc = pf::lt(f1, f2);
-        if (fcc)
-        {
-            at = 0xBF800000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            fcc = pf::lt(f1, f0);
-            if (fcc)
-            {
-                goto L_1346c3c;
-            }
-            f1 = z2f::flt(arena::lda<uint32_t>(s2));
-            goto L_1346c70;
-        }
-        fcc = pf::lt(f4, f1);
-        if (!fcc)
-        {
-            f1 = z2f::flt(arena::lda<uint32_t>(s2));
-            goto L_1346c70;
-        }
-L_1346c3c:;
-        f0 = 0.0f;
-        fcc = pf::le(f0, f1);
-        if (fcc)
-        {
-            at = 0x3F800000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            arena::sta<uint32_t>(s1, z2f::bits(f0));
-        }
-        else
-        {
-            at = 0xBF800000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            arena::sta<uint32_t>(s1, z2f::bits(f0));
-        }
-        f1 = z2f::flt(arena::lda<uint32_t>(s2));
-L_1346c70:;
-        f0 = 0.0f;
-        fcc = pf::lt(f1, f0);
-        if (fcc)
-        {
-            at = 0xBF800000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            fcc = pf::lt(f1, f0);
-            if (fcc)
-            {
-                goto L_1346cb4;
-            }
-            (v1 = (uint32_t)((int32_t)((int32_t)S6669{(uint32_t)s0}.u32_00cc())));
-            goto L_1346cf0;
-        }
-        at = 0x3F800000u;
-        {
-            uint32_t bits = at;
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        fcc = pf::lt(f0, f1);
-        if (!fcc)
-        {
-            (v1 = (uint32_t)((int32_t)((int32_t)S6669{(uint32_t)s0}.u32_00cc())));
-            goto L_1346cf0;
-        }
-L_1346cb4:;
-        f0 = 0.0f;
-        fcc = pf::le(f0, f1);
-        if (fcc)
-        {
-            at = 0x3F800000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            arena::sta<uint32_t>(s2, z2f::bits(f0));
-            goto L_1346cec;
-        }
-        at = 0xBF800000u;
-        {
-            uint32_t bits = at;
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        arena::sta<uint32_t>(s2, z2f::bits(f0));
-    }
-    else
-    {
-        arena::stb<uint32_t>(sp, 16, z2f::bits(f21));
-        arena::stb<uint32_t>(sp, 20, z2f::bits(f20));
-    }
-L_1346cec:;
-    (v1 = (uint32_t)((int32_t)((int32_t)S6669{(uint32_t)s0}.u32_00cc())));
-L_1346cf0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    f13 = S6669{(uint32_t)s0}.f32_0070();
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S6669{(uint32_t)s0}.u32_0030())));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S6669{(uint32_t)s0}.u32_0034())));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S6669{(uint32_t)s0}.u32_0038())));
-    {
-        const bool c = (int64_t)(int32_t)v1 != (int64_t)v0;
-        f12 = z2f::flt(arena::ldb<uint32_t>(sp, 16));
-        if (!c)
-        {
-            if (!((int64_t)a1 != 0))
-            {
-                if (!((int64_t)a2 == (int64_t)(int32_t)v1))
-                {
-                    if ((int64_t)a0 != (int64_t)(int32_t)v1)
-                    {
-                        goto L_1346d50;
-                    }
-                }
-                f0 = 0.0f;
-                fcc = pf::lt(f12, f0);
-                if (fcc)
-                {
-                    f12 = (-(float)(f12));
-                }
-                at = 0x3F800000u;
-                {
-                    uint32_t bits = at;
-                    std::memcpy(&f14, &bits, sizeof(bits));
-                }
-                a3xw2 = true;
-                f0 = GAMEUTIL_get_dist_ratio(f12, f13, f14);
-                f1 = ((float)(f0));
-                goto L_1346d54;
-            }
-        }
-    }
-L_1346d50:;
-    f1 = 0.0f;
-L_1346d54:;
-    f0 = 0.0f;
-    fcc = pf::lt(f0, f1);
-    {
-        const bool c = fcc;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (!c)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    f21 = z2f::flt(arena::ldb<uint32_t>(sp, 72));
-    f20 = z2f::flt(arena::ldb<uint32_t>(sp, 64));
-    sp = sp + 0x50u;
-    if (xo)
-    {
-        xo[0] = z2f::bits(f12);
-        xo[1] = z2f::bits(f13);
-        if (a3xw2)
-        {
-            xo[2] = z2f::bits(f14);
-        }
-        xo[3] = z2f::bits(f20);
-        xo[4] = z2f::bits(f21);
-        xo[5] = a2;
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// ResetCamFinalizer (0x134a798): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void ResetCamFinalizer(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo)
-{
-    v0 = z2f::sx64(get_main_cameraman());
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_game_camera((uint32_t)a0));
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    if (xo)
-    {
-        xo[0] = v0;
-        xo[1] = a0;
-    }
-    (void)reset_game_camera_standby_flag(S8858{(uint32_t)((uint32_t)a0)});
-    return;
-    __builtin_unreachable();
-}
-
-// SCRPlayerSowrdHitSound (0x13b6470): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t SCRPlayerSowrdHitSound(uint64_t w64_a0)
-{
-    uint32_t a0 = (uint32_t)w64_a0;
-    uint32_t a1 = 0;
-    a1 = g::a_013b0000;
-    a1 = a1 + 0x3D08u;
-    return RequestCharacterMotionShiftFunc(w64_a0, a1);
-    __builtin_unreachable();
-}
-
-// SCRPlayerSowrdHitSoundLarge (0x13b64b0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t SCRPlayerSowrdHitSoundLarge(uint64_t w64_a0)
-{
-    uint32_t a0 = (uint32_t)w64_a0;
-    uint32_t a1 = 0;
-    a1 = g::a_013b0000;
-    a1 = a1 + 0x3FC8u;
-    return RequestCharacterMotionShiftFunc(w64_a0, a1);
-    __builtin_unreachable();
-}
-
-// SCRPlayerSowrdDiveHitSound (0x13b64d0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t SCRPlayerSowrdDiveHitSound(uint64_t w64_a0)
-{
-    uint32_t a0 = (uint32_t)w64_a0;
-    uint32_t a1 = 0;
-    a1 = g::a_013b0000;
-    a1 = a1 + 0x4128u;
-    return RequestCharacterMotionShiftFunc(w64_a0, a1);
-    __builtin_unreachable();
-}
-
 // AI_GetYRotQuaternion (0x13d3c68): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF AI_GetYRotQuaternion(uint64_t a0, uint32_t a1, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
 {
@@ -20890,489 +15173,6 @@ inline RetVF AI_GetYRotQuaternion(uint64_t a0, uint32_t a1, uint32_t sp, const a
     io_vstat = vstat;
     io_h2 = h2;
     return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// set_post_boss_dead_playable_flag_camera_etc_condition (0x1411aa8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t set_post_boss_dead_playable_flag_camera_etc_condition(uint32_t v0, uint32_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    v0 = get_game_camera(a0);
-    arena::stb<uint32_t>(v0, 24, (uint32_t)s0);
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_upper_limit_clip_default_pitch_camera_target_approach (0x1414748): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF get_upper_limit_clip_default_pitch_camera_target_approach(uint64_t v0, uint32_t a0, float f12, float f20, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v1 = 0;
-    bool fcc = false;
-    uint8_t a2fr[16];
-    z2f::frSt<uint32_t>(a2fr, 8, z2f::bits(f20));
-    f20 = ((float)(f12));
-    v0 = z2f::sx64(GAMEUTIL_get_cur_status_status_manager(S1105{(uint32_t)(a0)}));
-    v1 = 1u;
-    at = 0xBFBD0000u;
-    at = at | 0xE44Eu;
-    f0 = z2f::flt(at);
-    if ((int64_t)v0 != (int64_t)(int32_t)v1)
-    {
-        f0 = ((float)(f20));
-        f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
-        if (xo)
-        {
-            xo[0] = z2f::bits(f20);
-        }
-        return RetVF{(uint64_t)v0, f0};
-    }
-    fcc = pf::lt(f0, f20);
-    if (fcc)
-    {
-        f20 = ((float)(f0));
-    }
-    f0 = ((float)(f20));
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f20);
-    }
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// is_cut_default_pitch_interp_camera_target_approach (0x1414798): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_cut_default_pitch_interp_camera_target_approach(uint64_t v0, uint64_t a0, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    bool a3xw0 = false;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v0 = z2f::sx64(GAMEUTIL_get_cur_status_status_manager(S1105{(uint32_t)((uint32_t)a0)}));
-    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    {
-        const bool c = (int64_t)s1 != (int64_t)v0;
-        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        if (!c)
-        {
-            {
-                const RetVF a2_r = GAMEUTIL_is_status_change_status_manager(S1105{(uint32_t)((uint32_t)a0)});
-                v0 = a2_r.v0;
-                f0 = a2_r.f0;
-            }
-            a3xw0 = true;
-            if ((int64_t)v0 == (int64_t)s1)
-            {
-                if (xo)
-                {
-                    if (a3xw0)
-                    {
-                        xo[0] = z2f::bits(f0);
-                    }
-                }
-                return v0;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f0);
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_get_motion_kind_interp_ratio_target (0x141a640): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline float CAM_get_motion_kind_interp_ratio_target(uint32_t a0)
-{
-    a0 = a0 + 8u;
-    return GAMEUTIL_get_interp_ratio_interp_ratio_cntrl(S2894{(uint32_t)(a0)});
-    __builtin_unreachable();
-}
-
-// CAM_is_target_float (0x141a7e0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t CAM_is_target_float(uint64_t v0, uint64_t a0, uint64_t a1)
-{
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint32_t s2 = 0;
-    uint64_t s3 = 0;
-    (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 716))));
-    if (!((int32_t)s1 <= 0))
-    {
-        v1 = arena::ldb<uint32_t>(s2, 12);
-        (v0 = (uint64_t)(((int64_t)(int64_t)z2f::sx64(v1) < (int64_t)(int64_t)s1) ? 1 : 0));
-        if ((int64_t)v0 == 0)
-        {
-            goto L_141a828;
-        }
-        (s1 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
-    }
-    else
-    {
-        v1 = arena::ldb<uint32_t>(s2, 12);
-        (s1 = (uint64_t)((uint64_t)z2f::sx64(v1) + (uint64_t)0ULL));
-    }
-L_141a828:;
-    {
-        const bool c = (int32_t)s1 <= 0;
-        (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            (a1 = (uint64_t)((uint64_t)Z2_SX64(s0) + (uint64_t)0ULL));
-            for (;;)
-            {
-                (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1))));
-                (a0 = (uint64_t)((uint64_t)z2f::sx64(s2) + (uint64_t)0ULL));
-                v0 = z2f::sx64(GAMEUTIL_get_data_record_info(S6579{(uint32_t)((uint32_t)a0)}, a1));
-                (a0 = (uint64_t)(((int64_t)(int64_t)s0 < (int64_t)(int64_t)s1) ? 1 : 0));
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-                {
-                    const bool c = (int64_t)(int32_t)v1 == (int64_t)s3;
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                    if (c)
-                    {
-                        return v0;
-                    }
-                }
-                {
-                    const bool c = (int64_t)a0 != 0;
-                    (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-                    if (!c)
-                    {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_act_warp_camera_warp_cntrl (0x141aba8): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t CAM_act_warp_camera_warp_cntrl(uint32_t v0, uint64_t a0, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    bool fcc = false;
-    uint8_t a2fr[32];
-    bool a3xw0 = false;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f21));
-    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f20));
-    f20 = ((float)(f12));
-    f21 = ((float)(f13));
-    v0 = get_game_camera((uint32_t)a0);
-    f1 = 0.0f;
-    v1 = arena::ldb<uint32_t>(v0, 64);
-    fcc = pf::lt(f1, f20);
-    {
-        const bool c = v1 != 0;
-        v0 = 1u;
-        if (!c)
-        {
-            if (fcc)
-            {
-                f0 = S8722{(uint32_t)s0}.f32_0008();
-                a3xw0 = true;
-                fcc = pf::le(f20, f0);
-                {
-                    const bool c = fcc;
-                    v1 = g::a_01470000;
-                    if (c)
-                    {
-                        goto L_141ac48;
-                    }
-                }
-            }
-            fcc = pf::lt(f1, f21);
-            if (!fcc)
-            {
-                f1 = S8722{(uint32_t)s0}.f32_0020();
-            }
-            else
-            {
-                f0 = S8722{(uint32_t)s0}.f32_0010();
-                a3xw0 = true;
-                fcc = pf::le(f21, f0);
-                {
-                    const bool c = fcc;
-                    v1 = g::a_01470000;
-                    if (c)
-                    {
-                        goto L_141ac48;
-                    }
-                }
-                f1 = S8722{(uint32_t)s0}.f32_0020();
-            }
-            at = 0x38D10000u;
-            at = at | 0xB717u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            a3xw0 = true;
-            fcc = pf::le(f0, f1);
-            {
-                const bool c = fcc;
-                v1 = g::a_01470000;
-                if (!c)
-                {
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8722{(uint32_t)s0}.u32_0028())));
-                    v1 = 1u;
-                    if ((int64_t)a0 != (int64_t)(int32_t)v1)
-                    {
-                        v0 = 0u;
-                        goto L_141ac8c;
-                    }
-                    v1 = g::a_01470000;
-                }
-            }
-L_141ac48:;
-            at = 0x3F800000u;
-            {
-                uint32_t bits = at;
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            a3xw0 = true;
-            f1 = z2f::flt(arena::lda<uint32_t>(v1 - 0x3B5Cu));
-            S8722{(uint32_t)s0}.f32_003c(f0);
-            S8722{(uint32_t)s0}.u32_0004(0u);
-            S8722{(uint32_t)s0}.u32_0008(0u);
-            S8722{(uint32_t)s0}.u32_0010(0u);
-            S8722{(uint32_t)s0}.u32_0020(0u);
-            S8722{(uint32_t)s0}.u32_0024(0u);
-            S8722{(uint32_t)s0}.u32_0028(0u);
-            S8722{(uint32_t)s0}.u32_002c(0u);
-            S8722{(uint32_t)s0}.f32_0030(f1);
-            S8722{(uint32_t)s0}.f32_0038(f1);
-            S8722{(uint32_t)s0}.f32_0034(f1);
-        }
-        else
-        {
-            v0 = 0u;
-        }
-    }
-L_141ac8c:;
-    f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f0);
-        }
-        xo[1] = z2f::bits(f20);
-        xo[2] = z2f::bits(f21);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_act_avoid_rot_obstacle_avoid_cntrl (0x141b0a0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S1105
-inline uint64_t CAM_act_avoid_rot_obstacle_avoid_cntrl(S1105 a0, uint32_t a1, float f0)
-{
-    float f1 = 0.0f;
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    bool fcc = false;
-    v1 = S2775{(uint32_t)a1}.u32_0000();
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S10025{(uint32_t)v1}.u32_00a8())));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a0.a, 5964))));
-        if (c)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 12))));
-    if ((int64_t)v0 != 0)
-    {
-        f13 = a0.f32_00d4();
-    }
-    else
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        return v0;
-    }
-    f12 = a0.f32_0f34();
-    f0 = GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(f12, f13);
-    f1 = z2f::flt(0u);
-    fcc = pf::le(f0, f1);
-    {
-        const bool c = fcc;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (c)
-        {
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    return v0;
-    __builtin_unreachable();
-}
-
-// set_camera_parameter_cameraman (0x141cf00): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void set_camera_parameter_cameraman(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
-{
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[48];
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f20));
-    f20 = ((float)(f12));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_0000())));
-    v0 = set_camera_position((uint32_t)a0, (uint32_t)a1, h2);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_0000())));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    set_camera_direction((uint32_t)a0, (uint32_t)a1, vf0, vf5, vf7, vacc, vq, vstat);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_0000())));
-    (a1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    set_camera_up_direction((uint32_t)a0, (uint32_t)a1, vf0, vf5, vf7, vacc, vq, vstat);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_0000())));
-    v0 = z2f::sx64(get_clip_screen(S1105{(uint32_t)((uint32_t)a0)}));
-    f12 = ((float)(f20));
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 32));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f20);
-        xo[1] = v0;
-    }
-    set_view_angle(S6332{(uint32_t)((uint32_t)a0)}, f12);
-    io_vf5 = vf5;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    io_h2 = h2;
-    return;
-    __builtin_unreachable();
-}
-
-// change_main_cameraman (0x141d480): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t change_main_cameraman(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint32_t v0 = 0;
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    gamecore_sub_0141D4F0();
-    v0 = g::a_01200000;
-    g::u32_011fb600((uint32_t)s0);
-    return v0;
-    __builtin_unreachable();
-}
-
-// is_reset_or_lws_fixed_point_or_lws_movie_or_cutout_game_camera (0x1424eb0): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_reset_or_lws_fixed_point_or_lws_movie_or_cutout_game_camera(uint64_t v0, uint64_t a0, uint64_t *xo)
-{
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 80))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_1360())));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 8))));
-            {
-                const bool c = (int64_t)v1 != (int64_t)v0;
-                (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c)
-                {
-                    goto L_1424ee4;
-                }
-            }
-        }
-    }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-L_1424ee4:;
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    {
-        const bool c = (int64_t)a2 == (int64_t)s1;
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (!c)
-        {
-            v0 = z2f::sx64(act_camera_cutout_game_camera_param_manager((uint32_t)a0, S1105{(uint32_t)((uint32_t)a1)}));
-            {
-                const bool c = (int64_t)v0 != (int64_t)s1;
-                (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (!c)
-                {
-                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    {
-        const bool c = (int64_t)v1 == (int64_t)v0;
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 7))));
-        if (c)
-        {
-            if (xo)
-            {
-                xo[0] = a2;
-            }
-            return v0;
-        }
-    }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_1360())));
-    {
-        const bool c = (int64_t)a0 != (int64_t)v1;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (c)
-        {
-            if (xo)
-            {
-                xo[0] = a2;
-            }
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    if (xo)
-    {
-        xo[0] = a2;
-    }
-    return v0;
     __builtin_unreachable();
 }
 
@@ -21855,97 +15655,10 @@ inline uint32_t DEBUG_set_update_position_method_pointer(uint32_t a0)
     const uint32_t r0 = nb::DEBUG_set_update_position_method_pointer((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// DEBUG_is_locking_debug_camera (0x107c760): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// DEBUG_is_locking_debug_camera (0x107c760): nb1: the native nb::DEBUG_is_locking_debug_camera with the typed text's signature
 inline uint32_t DEBUG_is_locking_debug_camera()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01185cf4();
-    return v0;
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_is_inverse_move_direction (0x107fe68): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_is_inverse_move_direction(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x20u;
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::sub(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    v1 = sp + 0x10u;
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::sub(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
-        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6));
-        vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
-    }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    {
-        uint32_t bits = (uint32_t)v0;
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    f0 = z2f::flt(0u);
-    fcc = pf::lt(f1, f0);
-    {
-        const bool c = fcc;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (!c)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    sp = sp + 0x20u;
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_h2 = h2;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
+    const uint32_t r0 = nb::DEBUG_is_locking_debug_camera(); return (uint32_t)(r0);
 }
 
 // GAMEUTIL_is_max_input (0x10802c0): nb1: the native nb::GAMEUTIL_is_max_input with the typed text's signature
@@ -21966,23 +15679,16 @@ inline uint32_t getBgAntiLevel()
     const uint32_t r0 = nb::getBgAntiLevel(); return (uint32_t)(r0);
 }
 
-// fogEffectSetParam (0x1088b10): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// fogEffectSetParam (0x1088b10): nb1: the native nb::fogEffectSetParam with the typed text's signature
 inline uint32_t fogEffectSetParam(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01180000;
-    g::u32_011862f4(a0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::fogEffectSetParam((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// getCurrentFsEffect (0x1089278): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getCurrentFsEffect (0x1089278): nb1: the native nb::getCurrentFsEffect with the typed text's signature
 inline uint32_t getCurrentFsEffect()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_011862f0();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::getCurrentFsEffect(); return (uint32_t)(r0);
 }
 
 // GetNowFogColorR (0x10898c8): nb1: the native nb::GetNowFogColorR with the typed text's signature
@@ -22045,24 +15751,16 @@ inline uint32_t glGetLineSmooth()
     const uint32_t r0 = nb::glGetLineSmooth(); return (uint32_t)(r0);
 }
 
-// LockFullScreenEffect (0x108faf8): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// LockFullScreenEffect (0x108faf8): nb1: the native nb::LockFullScreenEffect with the typed text's signature
 inline uint32_t LockFullScreenEffect()
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    g::u32_0118b8c8(v0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::LockFullScreenEffect(); return (uint32_t)(r0);
 }
 
-// UnlockFullScreenEffect (0x108fb08): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// UnlockFullScreenEffect (0x108fb08): nb1: the native nb::UnlockFullScreenEffect with the typed text's signature
 inline uint32_t UnlockFullScreenEffect()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    g::u32_0118b8c8(0u);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::UnlockFullScreenEffect(); return (uint32_t)(r0);
 }
 
 // setMBlur (0x108fbb8): nb1: the native nb::setMBlur with the typed text's signature
@@ -22077,14 +15775,10 @@ inline uint32_t graphFrameBufferReInitializeRequest()
     nb::graphFrameBufferReInitializeRequest(); return (uint32_t)0;
 }
 
-// getFullScreenEffect (0x108fe40): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getFullScreenEffect (0x108fe40): nb1: the native nb::getFullScreenEffect with the typed text's signature
 inline uint32_t getFullScreenEffect()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    v0 = v0 - 0x48B8u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::getFullScreenEffect(); return (uint32_t)(r0);
 }
 
 // getFBOfsU (0x108fe50): nb1: the native nb::getFBOfsU with the typed text's signature
@@ -22768,20 +16462,10 @@ inline uint32_t ForceFogColFlagEnvelope(S4332 a0)
     nb::ForceFogColFlagEnvelope(a0.a); return (uint32_t)0;
 }
 
-// getSeqNo (0x10f3450): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getSeqNo (0x10f3450): nb1: the native nb::getSeqNo with the typed text's signature
 inline uint32_t getSeqNo()
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    v1 = g::a_01190000;
-    v1 = v1 - 0x3510u;
-    v0 = g::u16_0118caf0();
-    a0 = v0 + 1u;
-    v0 = v0 & 0xFFFFu;
-    g::u16_0118caf0((uint16_t)a0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::getSeqNo(); return (uint32_t)(r0);
 }
 
 // getSubObjDispSw (0x10f5b08): nb1: the native nb::getSubObjDispSw with the typed text's signature
@@ -22954,24 +16638,16 @@ inline uint64_t manager_sub_011030A8(uint64_t a0)
     const uint32_t r0 = nb::manager_sub_011030A8((uint32_t)a0); return z2f::sx64(r0);
 }
 
-// getLWSDebugMode (0x110a828): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getLWSDebugMode (0x110a828): nb1: the native nb::getLWSDebugMode with the typed text's signature
 inline uint32_t getLWSDebugMode()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    v0 = v0 - 0x3350u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::getLWSDebugMode(); return (uint32_t)(r0);
 }
 
-// getLWSDebugMode2 (0x110c130): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getLWSDebugMode2 (0x110c130): nb1: the native nb::getLWSDebugMode2 with the typed text's signature
 inline uint32_t getLWSDebugMode2()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    v0 = v0 - 0x334Cu;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::getLWSDebugMode2(); return (uint32_t)(r0);
 }
 
 // getExternalLWSFlag (0x110c140): nb1: the native nb::getExternalLWSFlag with the typed text's signature
@@ -23309,145 +16985,46 @@ inline float SetViewContext(S6159 a0, uint32_t a1, uint32_t a2, float f12, float
     const float r0 = nb::SetViewContext(a0.a, (uint32_t)a1, (uint32_t)a2, f12, f13, f14, f15, f16); return r0;
 }
 
-// is_camera_lws_animation_using (0x1161c88): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6187
+// is_camera_lws_animation_using (0x1161c88): nb1: the native nb::is_camera_lws_animation_using with the typed text's signature
 inline uint32_t is_camera_lws_animation_using(S6187 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_camera_lws_animation_using(a0.a); return (uint32_t)(r0);
 }
 
-// get_motion_data_camera_lws_animation (0x1161f50): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_motion_data_camera_lws_animation (0x1161f50): nb1: the native nb::get_motion_data_camera_lws_animation with the typed text's signature
 inline uint64_t get_motion_data_camera_lws_animation(uint64_t a0)
 {
-    uint64_t v0 = 0;
-    {
-        const bool c = (int64_t)a0 == 0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (c)
-        {
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S6194{(uint32_t)a0}.u32_0044())));
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_motion_data_camera_lws_animation((uint32_t)a0); return z2f::sx64(r0);
 }
 
-// is_main_type_camera_lws_animation (0x1161f88): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6196
+// is_main_type_camera_lws_animation (0x1161f88): nb1: the native nb::is_main_type_camera_lws_animation with the typed text's signature
 inline uint32_t is_main_type_camera_lws_animation(S6196 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0010();
-    v0 = v0 >> 3;
-    v0 = v0 & 7u;
-    v0 = v0 < 1u ? 1u : 0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_main_type_camera_lws_animation(a0.a); return (uint32_t)(r0);
 }
 
-// is_interest_type_camera_lws_animation (0x1161fb8): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// is_interest_type_camera_lws_animation (0x1161fb8): nb1: the native nb::is_interest_type_camera_lws_animation with the typed text's signature
 inline uint32_t is_interest_type_camera_lws_animation(S1105 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0010();
-    v0 = v0 >> 3;
-    v0 = v0 & 7u;
-    v0 = v0 ^ 2u;
-    v0 = v0 < 1u ? 1u : 0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_interest_type_camera_lws_animation(a0.a); return (uint32_t)(r0);
 }
 
-// is_fixed_point_type_camera_lws_animation (0x1161fd0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6197
+// is_fixed_point_type_camera_lws_animation (0x1161fd0): nb1: the native nb::is_fixed_point_type_camera_lws_animation with the typed text's signature
 inline uint32_t is_fixed_point_type_camera_lws_animation(S6197 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0010();
-    v0 = v0 >> 3;
-    v0 = v0 & 7u;
-    v0 = v0 ^ 3u;
-    v0 = v0 < 1u ? 1u : 0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_fixed_point_type_camera_lws_animation(a0.a); return (uint32_t)(r0);
 }
 
-// constructor_camera_region (0x1163448): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S6294
-inline uint32_t constructor_camera_region(S6294 a0, const a4::vec4 & io_vf0)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    v0 = 0xFFFFFFFFu;
-    v1 = a0.a + 0x20u;
-    a0.u32_0000(v0);
-    a0.u32_0004(0u);
-    a0.u64_0008(0ULL);
-    a0.u32_0010(0u);
-    a0.u32_0014(0u);
-    arena::stq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu, a4v::castps_si128(vf0));
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_cur_total_object_animation_camera_region (0x1164188): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t get_cur_total_object_animation_camera_region(uint64_t  io_h2, uint64_t & io_h4)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a0 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h4 = io_h4;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)291 << 16))));
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294948752))));
-    a1 = 0x31u;
-    for (;;)
-    {
-        v1 = arena::lda<uint32_t>(a2);
-        a2 = a2 + 4u;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 1))));
-        a1 = a1 - 1u;
-        {
-            const bool c = (int32_t)a1 >= 0;
-            if (z2f::sx64(v1) != 0)
-            {
-                do { const a4::q128 _v = (a4::mk128(h2, v0)); h4 = a4::hi64(_v); std::memcpy(&a0, &_v, 8); } while (0);
-            }
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    io_h4 = h4;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_col_attr_cam_region_select_flag (0x11641c0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_col_attr_cam_region_select_flag (0x11641c0): nb1: the native nb::get_col_attr_cam_region_select_flag with the typed text's signature
 inline uint32_t get_col_attr_cam_region_select_flag()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    v0 = v0 - 0x1A4u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_col_attr_cam_region_select_flag(); return (uint32_t)(r0);
 }
 
-// get_col_attr_cam_region_select_index (0x11641d0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_col_attr_cam_region_select_index (0x11641d0): nb1: the native nb::get_col_attr_cam_region_select_index with the typed text's signature
 inline uint32_t get_col_attr_cam_region_select_index()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01190000;
-    v0 = v0 - 0x1A0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_col_attr_cam_region_select_index(); return (uint32_t)(r0);
 }
 
 // get_screen_size_scale_screen_matrix (0x1164848): nb1: the native nb::get_screen_size_scale_screen_matrix with the typed text's signature
@@ -23606,42 +17183,28 @@ inline uint64_t convert_from_button_value_to_bool(uint64_t a0)
     const uint32_t r0 = nb::convert_from_button_value_to_bool((uint32_t)a0); return z2f::sx64(r0);
 }
 
-// GAMEUTIL_set_sight_on_reverse_cntrlLR (0x1342b20): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_set_sight_on_reverse_cntrlLR (0x1342b20): nb1: the native nb::GAMEUTIL_set_sight_on_reverse_cntrlLR with the typed text's signature
 inline uint32_t GAMEUTIL_set_sight_on_reverse_cntrlLR(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::u32_01465610(a0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_set_sight_on_reverse_cntrlLR((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_sight_on_reverse_cntrlLR_int (0x1342b30): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_sight_on_reverse_cntrlLR_int (0x1342b30): nb1: the native nb::GAMEUTIL_get_sight_on_reverse_cntrlLR_int with the typed text's signature
 inline uint32_t GAMEUTIL_get_sight_on_reverse_cntrlLR_int()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01465610();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_get_sight_on_reverse_cntrlLR_int(); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_set_sight_on_reverse_cntrlUD (0x1342b50): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_set_sight_on_reverse_cntrlUD (0x1342b50): nb1: the native nb::GAMEUTIL_set_sight_on_reverse_cntrlUD with the typed text's signature
 inline uint32_t GAMEUTIL_set_sight_on_reverse_cntrlUD(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::u32_01465614(a0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_set_sight_on_reverse_cntrlUD((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_sight_on_reverse_cntrlUD_int (0x1342b60): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_sight_on_reverse_cntrlUD_int (0x1342b60): nb1: the native nb::GAMEUTIL_get_sight_on_reverse_cntrlUD_int with the typed text's signature
 inline uint32_t GAMEUTIL_get_sight_on_reverse_cntrlUD_int()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01465614();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_get_sight_on_reverse_cntrlUD_int(); return (uint32_t)(r0);
 }
 
 // GAMEUTIL_set_sight_on_angle_vel_ratio (0x1342b80): nb1: the native nb::GAMEUTIL_set_sight_on_angle_vel_ratio with the typed text's signature
@@ -23656,61 +17219,40 @@ inline uint32_t GAMEUTIL_get_sight_on_angle_vel_ratio_int()
     const uint32_t r0 = nb::GAMEUTIL_get_sight_on_angle_vel_ratio_int(); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR (0x1342c50): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR (0x1342c50): nb1: the native nb::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR with the typed text's signature
 inline uint32_t GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::u32_0146561c(a0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int (0x1342c60): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int (0x1342c60): nb1: the native nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int with the typed text's signature
 inline uint32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_0146561c();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int(); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD (0x1342c80): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD (0x1342c80): nb1: the native nb::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD with the typed text's signature
 inline uint32_t GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::u32_01465620(a0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int (0x1342c90): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int (0x1342c90): nb1: the native nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int with the typed text's signature
 inline uint32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01465620();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int(); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio (0x1342cb0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio (0x1342cb0): nb1: the native nb::GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio with the typed text's signature
 inline uint32_t GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::u32_01465624(a0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int (0x1342cc0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int (0x1342cc0): nb1: the native nb::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int with the typed text's signature
 inline uint32_t GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01465624();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int(); return (uint32_t)(r0);
 }
 
 // GAMEUTIL_is_sign_change (0x1343388): nb1: the native nb::GAMEUTIL_is_sign_change with the typed text's signature
@@ -23803,13 +17345,10 @@ inline uint32_t getDemoBarSw()
     const uint32_t r0 = nb::getDemoBarSw(); return (uint32_t)(r0);
 }
 
-// set_base_vel_nico_yaw_pitch_cntrl (0x1347368): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6697
+// set_base_vel_nico_yaw_pitch_cntrl (0x1347368): nb1: the native nb::set_base_vel_nico_yaw_pitch_cntrl with the typed text's signature
 inline void set_base_vel_nico_yaw_pitch_cntrl(S6697 a0, float f12, float f13)
 {
-    a0.f32_0060(f13);
-    a0.f32_0054(f12);
-    return;
-    __builtin_unreachable();
+    nb::set_base_vel_nico_yaw_pitch_cntrl(a0.a, f12, f13);
 }
 
 // is_doing_nico_yaw_pitch_cntrl (0x1347590): nb1: the native nb::is_doing_nico_yaw_pitch_cntrl with the typed text's signature
@@ -23830,13 +17369,10 @@ inline float get_offset_pitch_nico_yaw_pitch_cntrl(S6717 a0)
     const float r0 = nb::get_offset_pitch_nico_yaw_pitch_cntrl(a0.a); return r0;
 }
 
-// get_base_pitch_move_nico_yaw_pitch_cntrl (0x1347850): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6719
+// get_base_pitch_move_nico_yaw_pitch_cntrl (0x1347850): nb1: the native nb::get_base_pitch_move_nico_yaw_pitch_cntrl with the typed text's signature
 inline float get_base_pitch_move_nico_yaw_pitch_cntrl(S6719 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_0064();
-    return f0;
-    __builtin_unreachable();
+    const float r0 = nb::get_base_pitch_move_nico_yaw_pitch_cntrl(a0.a); return r0;
 }
 
 // activedemoflowDemoEnd (0x13487b0): nb1: the native nb::activedemoflowDemoEnd with the typed text's signature
@@ -23863,14 +17399,10 @@ inline uint32_t activeDemoCancel(uint64_t a0)
     const uint32_t r0 = nb::activeDemoCancel((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// SkipCutDemoCameraOrient (0x134b250): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S6832
+// SkipCutDemoCameraOrient (0x134b250): nb1: the native nb::SkipCutDemoCameraOrient with the typed text's signature
 inline uint32_t SkipCutDemoCameraOrient(S6832 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    a0.u32_0030(v0);
-    return v0;
-    __builtin_unreachable();
+    nb::SkipCutDemoCameraOrient(a0.a); return (uint32_t)0;
 }
 
 // SetCaptionPauseFlag (0x134baf0): nb1: the native nb::SetCaptionPauseFlag with the typed text's signature
@@ -24089,45 +17621,10 @@ inline RetVF getStageNormalizePosition(S7226 a0, S7227 a1, S7228 a2)
     float r1; const uint32_t r0 = nb::getStageNormalizePosition(a0.a, a1.a, a2.a, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
-// getCameraPosOnMap (0x135dc40): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7229, a1: S7230
+// getCameraPosOnMap (0x135dc40): nb1: the native nb::getCameraPosOnMap with the typed text's signature
 inline RetVF getCameraPosOnMap(S7229 a0, S7230 a1)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    bool fcc = false;
-    v1 = g::a_01460000;
-    v0 = g::a_01460000;
-    v1 = v1 + 0x5990u;
-    v0 = v0 + 0x5E80u;
-    f0 = g::f32_01465990();
-    f1 = g::f32_01465ea8();
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f1, sizeof(tmp));
-        f1 = ((float)(int32_t)(tmp));
-    }
-    f2 = g::f32_01465ed0();
-    f0 = (-(float)(f0));
-    f0 = pf::mul(f0, f1);
-    f0 = pf::divq(f0, f2);
-    a0.f32_0000(f0);
-    f1 = g::f32_01465998();
-    f0 = g::f32_01465eac();
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f0, sizeof(tmp));
-        f0 = ((float)(int32_t)(tmp));
-    }
-    f2 = g::f32_01465ed4();
-    f1 = (-(float)(f1));
-    f1 = pf::mul(f1, f0);
-    f1 = pf::divq(f1, f2);
-    a1.f32_0000(f1);
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
+    float r1; const uint32_t r0 = nb::getCameraPosOnMap(a0.a, a1.a, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
 // getSeamlessStageCenter (0x135dca8): nb1: the native nb::getSeamlessStageCenter with the typed text's signature
@@ -24250,49 +17747,16 @@ inline uint32_t time_attack_end()
     nb::time_attack_end(); return (uint32_t)0;
 }
 
-// bgmScriptSendSoundSignal (0x136a198): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// bgmScriptSendSoundSignal (0x136a198): nb1: the native nb::bgmScriptSendSoundSignal with the typed text's signature
 inline uint32_t bgmScriptSendSoundSignal(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    a1 = g::a_011e0000;
-    v1 = 1u;
-    a1 = a1 + 0x41C0u;
-    v1 = v1 << (a0 & 31);
-    v0 = g::u32_011e41c0();
-    v0 = v0 | v1;
-    g::u32_011e41c0(v0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::bgmScriptSendSoundSignal((uint32_t)a0); return (uint32_t)(r0);
 }
 
-// bgmScriptRecvSoundSignal (0x136a1b8): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// bgmScriptRecvSoundSignal (0x136a1b8): nb1: the native nb::bgmScriptRecvSoundSignal with the typed text's signature
 inline uint32_t bgmScriptRecvSoundSignal(uint32_t a0)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    v0 = g::a_011e0000;
-    a2 = v0 + 0x41C0u;
-    a1 = g::u32_011e41c0();
-    v1 = (uint32_t)((int32_t)a1 >> (a0 & 31));
-    v1 = v1 & 1u;
-    {
-        const bool c = v1 == 0;
-        v0 = v1;
-        if (c)
-        {
-            return v0;
-        }
-    }
-    v1 = 1u;
-    v1 = v1 << (a0 & 31);
-    v1 = a1 ^ v1;
-    g::u32_011e41c0(v1);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::bgmScriptRecvSoundSignal((uint32_t)a0); return (uint32_t)(r0);
 }
 
 // scriptNormalHook (0x136a3f8): nb1: the native nb::scriptNormalHook with the typed text's signature
@@ -24305,77 +17769,6 @@ inline uint32_t scriptNormalHook(S7375 t0)
 inline uint32_t demoNormalHook(S7376 t0)
 {
     const uint32_t r0 = nb::demoNormalHook(t0.a); return (uint32_t)(r0);
-}
-
-// bgmStopAllAttr (0x136aa78): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t bgmStopAllAttr(uint64_t a0, uint32_t a1)
-{
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)286 << 16))));
-    a2 = 2u;
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 16840))));
-L_136aa88:;
-    for (;;)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 8))));
-        {
-            const bool c = (int64_t)v0 == 0;
-            a2 = a2 - 1u;
-            if (c)
-            {
-                {
-                    const bool c = (int32_t)a2 >= 0;
-                    v1 = v1 + 0x34u;
-                    if (c)
-                    {
-                        goto L_136aa88;
-                    }
-                }
-                return v0;
-            }
-        }
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 4))));
-        (v0 = (uint64_t)(Z2_SX64(v0) & a0));
-        if ((int64_t)v0 == 0)
-        {
-            {
-                const bool c = (int32_t)a2 >= 0;
-                v1 = v1 + 0x34u;
-                if (c)
-                {
-                    goto L_136aa88;
-                }
-            }
-            return v0;
-        }
-        {
-            uint32_t bits = a1;
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        {
-            int32_t tmp;
-            std::memcpy(&tmp, &f0, sizeof(tmp));
-            f0 = ((float)(int32_t)(tmp));
-        }
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 36))));
-        arena::stb<uint32_t>(v1, 32, 0u);
-        (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)4));
-        arena::stb<uint32_t>(v1, 36, (uint32_t)v0);
-        arena::stb<uint32_t>(v1, 24, z2f::bits(f0));
-        {
-            const bool c = (int32_t)a2 >= 0;
-            v1 = v1 + 0x34u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    return v0;
-    __builtin_unreachable();
 }
 
 // bootmccheckscriptNoBoot (0x136fd68): nb1: the native nb::bootmccheckscriptNoBoot with the typed text's signature
@@ -24516,14 +17909,10 @@ inline uint32_t getPendulumSideFriction()
     const uint32_t r0 = nb::getPendulumSideFriction(); return (uint32_t)(r0);
 }
 
-// getBloodEffectEnableFlag (0x1388618): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getBloodEffectEnableFlag (0x1388618): nb1: the native nb::getBloodEffectEnableFlag with the typed text's signature
 inline uint32_t getBloodEffectEnableFlag()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    v0 = v0 + 0x6534u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::getBloodEffectEnableFlag(); return (uint32_t)(r0);
 }
 
 // gamecore_sub_01388628 (0x1388628): nb1: the native nb::gamecore_sub_01388628 with the typed text's signature
@@ -25312,22 +18701,16 @@ inline float get_ofst_pitch_nico_sight_on()
     const float r0 = nb::get_ofst_pitch_nico_sight_on(); return r0;
 }
 
-// get_base_yaw_nico_sight_on (0x13aa3a8): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7888
+// get_base_yaw_nico_sight_on (0x13aa3a8): nb1: the native nb::get_base_yaw_nico_sight_on with the typed text's signature
 inline float get_base_yaw_nico_sight_on(S7888 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_0280();
-    return f0;
-    __builtin_unreachable();
+    const float r0 = nb::get_base_yaw_nico_sight_on(a0.a); return r0;
 }
 
-// get_base_pitch_nico_sight_on (0x13aa408): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7889
+// get_base_pitch_nico_sight_on (0x13aa408): nb1: the native nb::get_base_pitch_nico_sight_on with the typed text's signature
 inline float get_base_pitch_nico_sight_on(S7889 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_0284();
-    return f0;
-    __builtin_unreachable();
+    const float r0 = nb::get_base_pitch_nico_sight_on(a0.a); return r0;
 }
 
 // get_hope_yaw_nico_sight_on (0x13aa478): nb1: the native nb::get_hope_yaw_nico_sight_on with the typed text's signature
@@ -25738,396 +19121,112 @@ inline uint32_t getLogLineColorA()
     const uint32_t r0 = nb::getLogLineColorA(); return (uint32_t)(r0);
 }
 
-// begin_time_interp_camera_dist_to_look_at (0x1411460): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8480
+// begin_time_interp_camera_dist_to_look_at (0x1411460): nb1: the native nb::begin_time_interp_camera_dist_to_look_at with the typed text's signature
 inline void begin_time_interp_camera_dist_to_look_at(S8480 a0, float f12, float f13)
 {
-    a0.f32_0078(f13);
-    a0.f32_0070(f12);
-    a0.u32_0074(0u);
-    return;
-    __builtin_unreachable();
+    nb::begin_time_interp_camera_dist_to_look_at(a0.a, f12, f13);
 }
 
-// set_stretch_phase_ratio_camera_dist_to_look_at (0x1411470): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8481
+// set_stretch_phase_ratio_camera_dist_to_look_at (0x1411470): nb1: the native nb::set_stretch_phase_ratio_camera_dist_to_look_at with the typed text's signature
 inline void set_stretch_phase_ratio_camera_dist_to_look_at(S8481 a0, float f12)
 {
-    a0.f32_007c(f12);
-    return;
-    __builtin_unreachable();
+    nb::set_stretch_phase_ratio_camera_dist_to_look_at(a0.a, f12);
 }
 
-// get_stretch_phase_ratio_camera_dist_to_look_at (0x1411478): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8482
+// get_stretch_phase_ratio_camera_dist_to_look_at (0x1411478): nb1: the native nb::get_stretch_phase_ratio_camera_dist_to_look_at with the typed text's signature
 inline float get_stretch_phase_ratio_camera_dist_to_look_at(S8482 a0)
 {
-    float f0 = 0.0f;
-    f0 = a0.f32_007c();
-    return f0;
-    __builtin_unreachable();
+    const float r0 = nb::get_stretch_phase_ratio_camera_dist_to_look_at(a0.a); return r0;
 }
 
-// get_end_interp_finish_time_camera_pause_rise (0x1412a90): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_end_interp_finish_time_camera_pause_rise (0x1412a90): nb1: the native nb::get_end_interp_finish_time_camera_pause_rise with the typed text's signature
 inline RetVF get_end_interp_finish_time_camera_pause_rise()
 {
-    float f0 = 0.0f;
-    uint32_t v0 = 0;
-    v0 = g::a_01470000;
-    f0 = g::f32_0146c428();
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
+    float r1; const uint32_t r0 = nb::get_end_interp_finish_time_camera_pause_rise(r1); return RetVF{z2f::sx64(r0), r1};
 }
 
-// get_cam_region_col_attr_camera_place_status (0x14134a0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8550
+// get_cam_region_col_attr_camera_place_status (0x14134a0): nb1: the native nb::get_cam_region_col_attr_camera_place_status with the typed text's signature
 inline uint64_t get_cam_region_col_attr_camera_place_status(S8550 a0, uint32_t a1)
 {
-    uint64_t v0 = 0;
-    a1 = a1 + 0xD0u;
-    (v0 = (uint64_t)(arena::ldb<uint64_t>(a1, 16)));
-    a0.u64_0000(v0);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(a1, 8))));
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_cam_region_col_attr_camera_place_status(a0.a, (uint32_t)a1); return z2f::sx64(r0);
 }
 
-// is_exist_camera_target_lost_angle (0x1414e68): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8599
+// is_exist_camera_target_lost_angle (0x1414e68): nb1: the native nb::is_exist_camera_target_lost_angle with the typed text's signature
 inline uint32_t is_exist_camera_target_lost_angle(S8599 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_exist_camera_target_lost_angle(a0.a); return (uint32_t)(r0);
 }
 
-// is_exist_camera_target_visible_angle (0x14158b8): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8617
+// is_exist_camera_target_visible_angle (0x14158b8): nb1: the native nb::is_exist_camera_target_visible_angle with the typed text's signature
 inline uint32_t is_exist_camera_target_visible_angle(S8617 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0000();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_exist_camera_target_visible_angle(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_is_reach_aim_yaw (0x1419898): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint64_t CAM_is_reach_aim_yaw(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    bool fcc = false;
-    fcc = pf::eq(f12, f15);
-    {
-        const bool c = fcc;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            fcc = pf::eq(f14, f15);
-            {
-                const bool c = fcc;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    if (!((int64_t)a1 != (int64_t)v0))
-                    {
-                        fcc = pf::lt(f15, f12);
-                        {
-                            const bool c = !fcc;
-                            f1 = ((float)(f15));
-                            if (c)
-                            {
-                                f0 = pf::add(f12, f13);
-                                fcc = pf::lt(f1, f0);
-                                goto L_1419914;
-                            }
-                        }
-                        at = 0x40C90000u;
-                        at = at | 0xFDAu;
-                        {
-                            uint32_t bits = at;
-                            std::memcpy(&f0, &bits, sizeof(bits));
-                        }
-                        f1 = pf::add(f15, f0);
-                        f0 = pf::add(f12, f13);
-                        fcc = pf::lt(f1, f0);
-                    }
-                    else
-                    {
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-                        if ((int64_t)a1 != (int64_t)v0)
-                        {
-                            goto L_1419924;
-                        }
-                        fcc = pf::lt(f12, f15);
-                        {
-                            const bool c = !fcc;
-                            f1 = ((float)(f15));
-                            if (!c)
-                            {
-                                at = 0x40C90000u;
-                                at = at | 0xFDAu;
-                                {
-                                    uint32_t bits = at;
-                                    std::memcpy(&f0, &bits, sizeof(bits));
-                                }
-                                f1 = pf::sub(f15, f0);
-                            }
-                        }
-                        f0 = pf::sub(f12, f13);
-                        fcc = pf::lt(f0, f1);
-                    }
-L_1419914:;
-                    if (!fcc)
-                    {
-                        goto L_1419924;
-                    }
-                }
-            }
-        }
-    }
-    f14 = ((float)(f15));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-L_1419924:;
-    if ((int64_t)a0 != 0)
-    {
-        S8648{(uint32_t)a0}.f32_0000(f14);
-        (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-        return v0;
-    }
-    (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_is_reach_aim_pitch (0x1419938): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint64_t CAM_is_reach_aim_pitch(uint64_t a0, uint64_t a1, float f12, float f14, float f15)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    bool fcc = false;
-    fcc = pf::eq(f12, f15);
-    {
-        const bool c = fcc;
-        (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            fcc = pf::eq(f14, f15);
-            {
-                const bool c = fcc;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    {
-                        const bool c = (int64_t)a1 != (int64_t)v0;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-                        if (!c)
-                        {
-                            fcc = pf::lt(f15, f14);
-                        }
-                        else
-                        {
-                            if ((int64_t)a1 != (int64_t)v0)
-                            {
-                                goto L_1419984;
-                            }
-                            fcc = pf::lt(f14, f15);
-                        }
-                    }
-                    if (!fcc)
-                    {
-                        goto L_1419984;
-                    }
-                }
-            }
-        }
-    }
-    f14 = ((float)(f15));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-L_1419984:;
-    if ((int64_t)a0 != 0)
-    {
-        S8649{(uint32_t)a0}.f32_0000(f14);
-        (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-        return v0;
-    }
-    (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_set_clip_max_rot_vel_aim_rot_common (0x141a170): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8666
+// CAM_set_clip_max_rot_vel_aim_rot_common (0x141a170): nb1: the native nb::CAM_set_clip_max_rot_vel_aim_rot_common with the typed text's signature
 inline float CAM_set_clip_max_rot_vel_aim_rot_common(S8666 a0, float f12)
 {
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    at = 0x3C8E0000u;
-    at = at | 0xFA35u;
-    f0 = z2f::flt(at);
-    f12 = pf::mul(f12, f0);
-    a0.f32_000c(f12);
-    return f0;
-    __builtin_unreachable();
+    const float r0 = nb::CAM_set_clip_max_rot_vel_aim_rot_common(a0.a, f12); return r0;
 }
 
-// CAM_set_yaw_shortest_rot_flag_aim_rot_common (0x141a188): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8667
+// CAM_set_yaw_shortest_rot_flag_aim_rot_common (0x141a188): nb1: the native nb::CAM_set_yaw_shortest_rot_flag_aim_rot_common with the typed text's signature
 inline void CAM_set_yaw_shortest_rot_flag_aim_rot_common(S8667 a0, uint32_t a1)
 {
-    a0.u32_0010(a1);
-    return;
-    __builtin_unreachable();
+    nb::CAM_set_yaw_shortest_rot_flag_aim_rot_common(a0.a, (uint32_t)a1);
 }
 
-// CAM_is_inside_of_stop_region_aim_rot_common (0x141a1f0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8673
+// CAM_is_inside_of_stop_region_aim_rot_common (0x141a1f0): nb1: the native nb::CAM_is_inside_of_stop_region_aim_rot_common with the typed text's signature
 inline uint32_t CAM_is_inside_of_stop_region_aim_rot_common(S8673 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0008();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::CAM_is_inside_of_stop_region_aim_rot_common(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_is_motion_kind_change_target (0x141a620): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8696
+// CAM_is_motion_kind_change_target (0x141a620): nb1: the native nb::CAM_is_motion_kind_change_target with the typed text's signature
 inline uint32_t CAM_is_motion_kind_change_target(S8696 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0004();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::CAM_is_motion_kind_change_target(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_motion_kind_act_auto_yaw_rot_target (0x141a668): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8705
+// CAM_motion_kind_act_auto_yaw_rot_target (0x141a668): nb1: the native nb::CAM_motion_kind_act_auto_yaw_rot_target with the typed text's signature
 inline uint32_t CAM_motion_kind_act_auto_yaw_rot_target(S8705 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0174();
-    v0 = v0 >> 29;
-    v0 = v0 & 1u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::CAM_motion_kind_act_auto_yaw_rot_target(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_motion_kind_is_accept_follow_rot_motion_target (0x141a688): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8707
+// CAM_motion_kind_is_accept_follow_rot_motion_target (0x141a688): nb1: the native nb::CAM_motion_kind_is_accept_follow_rot_motion_target with the typed text's signature
 inline uint32_t CAM_motion_kind_is_accept_follow_rot_motion_target(S8707 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0174();
-    v0 = v0 >> 31;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::CAM_motion_kind_is_accept_follow_rot_motion_target(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_motion_kind_is_mode_lock_target (0x141a6e0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8708
+// CAM_motion_kind_is_mode_lock_target (0x141a6e0): nb1: the native nb::CAM_motion_kind_is_mode_lock_target with the typed text's signature
 inline uint32_t CAM_motion_kind_is_mode_lock_target(S8708 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0178();
-    v0 = v0 >> 5;
-    v0 = v0 & 1u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::CAM_motion_kind_is_mode_lock_target(a0.a); return (uint32_t)(r0);
 }
 
-// CAM_is_use_obstacle_target_ofst_interp_coe (0x141b0f8): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// CAM_is_use_obstacle_target_ofst_interp_coe (0x141b0f8): nb1: the native nb::CAM_is_use_obstacle_target_ofst_interp_coe with the typed text's signature
 inline uint32_t CAM_is_use_obstacle_target_ofst_interp_coe(float f12, float f13)
 {
-    uint32_t v0 = 0;
-    bool fcc = false;
-    fcc = pf::lt(f12, f13);
-    {
-        const bool c = fcc;
-        v0 = 1u;
-        if (c)
-        {
-            return v0;
-        }
-    }
-    v0 = 0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::CAM_is_use_obstacle_target_ofst_interp_coe(f12, f13); return (uint32_t)(r0);
 }
 
-// set_camera_mode (0x141cd70): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8781
+// set_camera_mode (0x141cd70): nb1: the native nb::set_camera_mode with the typed text's signature
 inline void set_camera_mode(S8781 a0, uint32_t a1)
 {
-    a0.u32_0004(a1);
-    return;
-    __builtin_unreachable();
+    nb::set_camera_mode(a0.a, (uint32_t)a1);
 }
 
-// get_cur_camera_mode (0x141cd78): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8782
+// get_cur_camera_mode (0x141cd78): nb1: the native nb::get_cur_camera_mode with the typed text's signature
 inline uint32_t get_cur_camera_mode(S8782 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0004();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_cur_camera_mode(a0.a); return (uint32_t)(r0);
 }
 
-// get_camera_mode_name (0x141cd80): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
-inline uint32_t get_camera_mode_name(uint64_t a0)
-{
-    uint32_t v0 = 0;
-    if ((int64_t)a0 != 0)
-    {
-        v0 = 1u;
-        if ((int64_t)a0 != (int64_t)(int32_t)v0)
-        {
-            v0 = 2u;
-            if ((int64_t)a0 != (int64_t)(int32_t)v0)
-            {
-                v0 = 3u;
-                if ((int64_t)a0 != (int64_t)(int32_t)v0)
-                {
-                    v0 = 4u;
-                    if ((int64_t)a0 != (int64_t)(int32_t)v0)
-                    {
-                        v0 = 5u;
-                        if ((int64_t)a0 != (int64_t)(int32_t)v0)
-                        {
-                            v0 = 6u;
-                            if ((int64_t)a0 != (int64_t)(int32_t)v0)
-                            {
-                                v0 = g::a_01470000;
-                                v0 = v0 - 0x3A38u;
-                                return v0;
-                            }
-                            v0 = g::a_01470000;
-                            v0 = v0 - 0x3A58u;
-                            return v0;
-                        }
-                        v0 = g::a_01470000;
-                        v0 = v0 - 0x3A88u;
-                        return v0;
-                    }
-                    v0 = g::a_01470000;
-                    v0 = v0 - 0x3AB0u;
-                    return v0;
-                }
-                v0 = g::a_01470000;
-                v0 = v0 - 0x3AD8u;
-                return v0;
-            }
-            v0 = g::a_01470000;
-            v0 = v0 - 0x3AF8u;
-            return v0;
-        }
-        v0 = g::a_01470000;
-        v0 = v0 - 0x3B18u;
-        return v0;
-    }
-    v0 = g::a_01470000;
-    v0 = v0 - 0x3B38u;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_camera_target_group (0x141ce30): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8783
+// get_camera_target_group (0x141ce30): nb1: the native nb::get_camera_target_group with the typed text's signature
 inline uint32_t get_camera_target_group(S8783 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0008();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_camera_target_group(a0.a); return (uint32_t)(r0);
 }
 
 // get_lws_animation_collision_group_cameraman (0x141ce50): nb1: the native nb::get_lws_animation_collision_group_cameraman with the typed text's signature
@@ -26136,271 +19235,94 @@ inline uint32_t get_lws_animation_collision_group_cameraman(S8785 a0)
     const uint32_t r0 = nb::get_lws_animation_collision_group_cameraman(a0.a); return (uint32_t)(r0);
 }
 
-// is_game_camera_mode_now (0x141ce70): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8792
+// is_game_camera_mode_now (0x141ce70): nb1: the native nb::is_game_camera_mode_now with the typed text's signature
 inline uint32_t is_game_camera_mode_now(S8792 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0004();
-    v0 = v0 < 2u ? 1u : 0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_game_camera_mode_now(a0.a); return (uint32_t)(r0);
 }
 
-// change_camera_target (0x141cea0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8799
-inline uint64_t change_camera_target(S8799 a0, uint64_t a1)
-{
-    uint64_t v0 = 0;
-    if ((int64_t)a1 == 0)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        return v0;
-    }
-    a0.u32_001c((uint32_t)a1);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_main_cameraman_id (0x141d4b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_main_cameraman_id (0x141d4b0): nb1: the native nb::get_main_cameraman_id with the typed text's signature
 inline uint32_t get_main_cameraman_id()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_011fb600();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_main_cameraman_id(); return (uint32_t)(r0);
 }
 
-// is_main_cameraman_exist (0x141d4c0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// is_main_cameraman_exist (0x141d4c0): nb1: the native nb::is_main_cameraman_exist with the typed text's signature
 inline uint32_t is_main_cameraman_exist()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_011fb600();
-    v0 = ~(0u | v0);
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_main_cameraman_exist(); return (uint32_t)(r0);
 }
 
-// get_total_cameraman (0x141d4d8): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_total_cameraman (0x141d4d8): nb1: the native nb::get_total_cameraman with the typed text's signature
 inline uint32_t get_total_cameraman()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_011fb604();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_total_cameraman(); return (uint32_t)(r0);
 }
 
-// get_debug_camera_view_angle (0x141e630): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_debug_camera_view_angle (0x141e630): nb1: the native nb::get_debug_camera_view_angle with the typed text's signature
 inline RetVF get_debug_camera_view_angle()
 {
-    float f0 = 0.0f;
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    f0 = g::f32_01467250();
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
+    float r1; const uint32_t r0 = nb::get_debug_camera_view_angle(r1); return RetVF{z2f::sx64(r0), r1};
 }
 
-// get_debug_camera_view_angle_pointer (0x141e640): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_debug_camera_view_angle_pointer (0x141e640): nb1: the native nb::get_debug_camera_view_angle_pointer with the typed text's signature
 inline uint32_t get_debug_camera_view_angle_pointer()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    v0 = v0 + 0x7250u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_debug_camera_view_angle_pointer(); return (uint32_t)(r0);
 }
 
-// is_disp_game_camera_model_ok (0x141e650): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// is_disp_game_camera_model_ok (0x141e650): nb1: the native nb::is_disp_game_camera_model_ok with the typed text's signature
 inline uint32_t is_disp_game_camera_model_ok()
 {
-    uint32_t v0 = 0;
-    v0 = g::u32_01467254();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_disp_game_camera_model_ok(); return (uint32_t)(r0);
 }
 
-// is_disp_game_camera_model_ok_pointer (0x141e660): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// is_disp_game_camera_model_ok_pointer (0x141e660): nb1: the native nb::is_disp_game_camera_model_ok_pointer with the typed text's signature
 inline uint32_t is_disp_game_camera_model_ok_pointer()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    v0 = v0 + 0x7254u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_disp_game_camera_model_ok_pointer(); return (uint32_t)(r0);
 }
 
-// get_debug_camera_dist_to_look_at_pointer (0x141e670): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_debug_camera_dist_to_look_at_pointer (0x141e670): nb1: the native nb::get_debug_camera_dist_to_look_at_pointer with the typed text's signature
 inline uint32_t get_debug_camera_dist_to_look_at_pointer()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    v0 = v0 + 0x7258u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_debug_camera_dist_to_look_at_pointer(); return (uint32_t)(r0);
 }
 
-// set_debug_camera_move_diff (0x141e680): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// set_debug_camera_move_diff (0x141e680): nb1: the native nb::set_debug_camera_move_diff with the typed text's signature
 inline uint32_t set_debug_camera_move_diff(float f12, float f13)
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    g::f32_014671d8(f12);
-    g::f32_014671dc(f13);
-    return v0;
-    __builtin_unreachable();
+    nb::set_debug_camera_move_diff(f12, f13); return (uint32_t)0;
 }
 
-// constructor_mode_common_camera_data (0x1424be8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S8847
-inline RetVF constructor_mode_common_camera_data(S8847 a0, uint64_t & io_h2, uint64_t & io_h3)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    {
-        const uint32_t _dynInsn = g::u32_01424be8();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01424bec();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01424bf0();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, _dynSimm))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01424bf4();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a1, _dynSimm))));
-    }
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    f1 = z2f::flt(0u);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 0)) & ~0xFu, a4::mk128(h2, v0));
-    at = 0x40900000u;
-    f0 = z2f::flt(at);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a0.f32_0038(f0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
-    a0.f32_0030(f1);
-    a0.f32_0034(f1);
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// get_look_at_position_game_camera (0x1424f68): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t get_look_at_position_game_camera(uint32_t a0, uint32_t a1, uint64_t & io_h2)
-{
-    uint64_t v0 = 0;
-    uint64_t h2 = io_h2;
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 5088)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4::mk128(h2, v0));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// jack_game_camera (0x1424f78): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8854
+// jack_game_camera (0x1424f78): nb1: the native nb::jack_game_camera with the typed text's signature
 inline uint32_t jack_game_camera(S8854 a0)
 {
-    uint32_t v0 = 0;
-    v0 = 1u;
-    a0.u32_0000(v0);
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::jack_game_camera(a0.a); return (uint32_t)(r0);
 }
 
-// is_game_camera_standby_ok (0x1425020): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8857
+// is_game_camera_standby_ok (0x1425020): nb1: the native nb::is_game_camera_standby_ok with the typed text's signature
 inline uint32_t is_game_camera_standby_ok(S8857 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0004();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::is_game_camera_standby_ok(a0.a); return (uint32_t)(r0);
 }
 
-// get_look_lws_anime_camera_flag (0x14250f0): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set)
+// get_look_lws_anime_camera_flag (0x14250f0): nb1: the native nb::get_look_lws_anime_camera_flag with the typed text's signature
 inline uint32_t get_look_lws_anime_camera_flag()
 {
-    uint32_t v0 = 0;
-    v0 = g::a_01460000;
-    v0 = v0 + 0x7264u;
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_look_lws_anime_camera_flag(); return (uint32_t)(r0);
 }
 
-// get_object_interest_position_game_camera (0x14253b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b); views a1: S8867
-inline uint32_t get_object_interest_position_game_camera(uint32_t a0, S8867 a1, uint64_t & io_h3)
-{
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t h3 = io_h3;
-    v0 = a1.u32_1360();
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 5))));
-    if ((int64_t)(int32_t)v0 != (int64_t)v1)
-    {
-        v0 = 0u;
-        io_h3 = h3;
-        return v0;
-    }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)a1.u32_3000())));
-    v0 = 1u;
-    if ((int64_t)v1 != (int64_t)(int32_t)v0)
-    {
-        v0 = 0u;
-        io_h3 = h3;
-        return v0;
-    }
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1.a, 12368)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4::mk128(h3, v1));
-    io_h3 = h3;
-    return v0;
-    v0 = 0u;
-    io_h3 = h3;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_cur_base_mode_condition_game_camera_param_manager (0x142c108): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8972
+// get_cur_base_mode_condition_game_camera_param_manager (0x142c108): nb1: the native nb::get_cur_base_mode_condition_game_camera_param_manager with the typed text's signature
 inline uint32_t get_cur_base_mode_condition_game_camera_param_manager(S8972 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_130c();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_cur_base_mode_condition_game_camera_param_manager(a0.a); return (uint32_t)(r0);
 }
 
-// get_cur_base_mode_manager_game_camera_param_manager (0x142c110): native of the A6 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S8973
+// get_cur_base_mode_manager_game_camera_param_manager (0x142c110): nb1: the native nb::get_cur_base_mode_manager_game_camera_param_manager with the typed text's signature
 inline uint32_t get_cur_base_mode_manager_game_camera_param_manager(S8973 a0)
 {
-    uint32_t v0 = 0;
-    v0 = a0.u32_0664();
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::get_cur_base_mode_manager_game_camera_param_manager(a0.a); return (uint32_t)(r0);
 }
 
 // setPassageCallBack (0x1431fd0): nb1: the native nb::setPassageCallBack with the typed text's signature
@@ -26948,714 +19870,6 @@ inline uint64_t GetScriptLayoutClass(uint64_t a0)
     __builtin_unreachable();
 }
 
-// get_camera_lws_animation_parameter_by_name (0x1162028): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t get_camera_lws_animation_parameter_by_name(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint32_t s4 = 0;
-    uint64_t s5 = 0;
-    uint32_t s6 = 0;
-    uint64_t h2 = io_h2;
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if (!((int64_t)s1 == 0))
-    {
-        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S6205{(uint32_t)s1}.u32_0000())));
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-        (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
-        (v0 = (uint64_t)(Z2_SX64(a1) & Z2_SX64(v0)));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)s1, (uint32_t)v0))));
-            if (!c)
-            {
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-            }
-            else
-            {
-                (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-        }
-        {
-            const bool c = (int64_t)a0 == 0;
-            {
-                const uint32_t _dynInsn = g::u32_01162080();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-            }
-            if (!c)
-            {
-                {
-                    const uint32_t _dynInsn = g::u32_01162084();
-                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                    (void)_dynSimm;
-                    (void)_dynImm;
-                    (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-                }
-                if ((int64_t)a0 == (int64_t)(int32_t)v1)
-                {
-                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                    goto L_116209c;
-                }
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
-            }
-            else
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-        }
-L_116209c:;
-        (s2 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-        s4 = 0x30000u;
-        (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        s4 = s4 | 0xFFFFu;
-        {
-            const uint32_t _dynInsn = g::u32_011620ac();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (s6 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        (s0 = (uint64_t)((uint64_t)Z2_SX64(s2) + (uint64_t)0ULL));
-        goto L_11620d8;
-L_11620b8:;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 0))));
-        (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 200))));
-        (a1 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-        v0 = z2f::sx64(lib::strcmp((uint32_t)a0, (uint32_t)a1, h2));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-            if (c)
-            {
-                io_h2 = h2;
-                return v0;
-            }
-        }
-        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S6205{(uint32_t)s1}.u32_0000())));
-        (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s2, 200))));
-L_11620d8:;
-        (v0 = (uint64_t)(a1 & z2f::sx64(s4)));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)s1, (uint32_t)v0))));
-            if (!c)
-            {
-                v1 = arena::lda<uint32_t>(v1);
-            }
-            else
-            {
-                v1 = 0u;
-            }
-        }
-        {
-            const bool c = v1 == 0;
-            {
-                const uint32_t _dynInsn = g::u32_011620f8();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(s6, _dynSimm)))));
-            }
-            if (!c)
-            {
-                if ((int64_t)(int32_t)v1 == (int64_t)v0)
-                {
-                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                    goto L_1162114;
-                }
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 12))));
-            }
-            else
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-        }
-L_1162114:;
-        (v0 = (uint64_t)(((int64_t)(int64_t)s3 < (int64_t)(int64_t)Z2_SX64(v0)) ? 1 : 0));
-        {
-            const bool c = (int64_t)v0 != 0;
-            (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s3, 1))));
-            if (c)
-            {
-                goto L_11620b8;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_camera_region_resource_id_by_name (0x1163ce0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t get_camera_region_resource_id_by_name(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint32_t s4 = 0;
-    uint64_t s5 = 0;
-    uint32_t s6 = 0;
-    uint64_t h2 = io_h2;
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    if (!((int64_t)s1 == 0))
-    {
-        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S6324{(uint32_t)s1}.u32_0000())));
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-        (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
-        (v0 = (uint64_t)(Z2_SX64(a1) & Z2_SX64(v0)));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)s1, (uint32_t)v0))));
-            if (!c)
-            {
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-            }
-            else
-            {
-                (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-        }
-        {
-            const bool c = (int64_t)a0 == 0;
-            {
-                const uint32_t _dynInsn = g::u32_01163d38();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-            }
-            if (!c)
-            {
-                {
-                    const uint32_t _dynInsn = g::u32_01163d3c();
-                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                    (void)_dynSimm;
-                    (void)_dynImm;
-                    (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-                }
-                if ((int64_t)a0 == (int64_t)(int32_t)v1)
-                {
-                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                    goto L_1163d54;
-                }
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
-            }
-            else
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-        }
-L_1163d54:;
-        (s2 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-        s4 = 0x30000u;
-        (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        s4 = s4 | 0xFFFFu;
-        {
-            const uint32_t _dynInsn = g::u32_01163d64();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (s6 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        (s0 = (uint64_t)((uint64_t)Z2_SX64(s2) + (uint64_t)0ULL));
-        goto L_1163d90;
-L_1163d70:;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 0))));
-        (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 40))));
-        (a1 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-        v0 = z2f::sx64(lib::strcmp((uint32_t)a0, (uint32_t)a1, h2));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-            if (c)
-            {
-                io_h2 = h2;
-                return v0;
-            }
-        }
-        (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S6324{(uint32_t)s1}.u32_0000())));
-        (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s2, 40))));
-L_1163d90:;
-        (v0 = (uint64_t)(a1 & z2f::sx64(s4)));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v1 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)s1, (uint32_t)v0))));
-            if (!c)
-            {
-                v1 = arena::lda<uint32_t>(v1);
-            }
-            else
-            {
-                v1 = 0u;
-            }
-        }
-        {
-            const bool c = v1 == 0;
-            {
-                const uint32_t _dynInsn = g::u32_01163db0();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(s6, _dynSimm)))));
-            }
-            if (!c)
-            {
-                if ((int64_t)(int32_t)v1 == (int64_t)v0)
-                {
-                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                    goto L_1163dcc;
-                }
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 12))));
-            }
-            else
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-        }
-L_1163dcc:;
-        (v0 = (uint64_t)(((int64_t)(int64_t)s3 < (int64_t)(int64_t)Z2_SX64(v0)) ? 1 : 0));
-        {
-            const bool c = (int64_t)v0 != 0;
-            (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s3, 1))));
-            if (c)
-            {
-                goto L_1163d70;
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// GetAnimationEffectDefByName (0x11673b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t GetAnimationEffectDefByName(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)S6374{(uint32_t)a0}.u32_0000())));
-    (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-        }
-        else
-        {
-            (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    {
-        const bool c = (int64_t)a1 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_011673f0();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_011673f4();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-            }
-            if ((int64_t)a1 == (int64_t)(int32_t)v1)
-            {
-                (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_116740c;
-            }
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 12))));
-        }
-        else
-        {
-            (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-L_116740c:;
-    (s1 = (uint64_t)((uint64_t)Z2_SX64(a1) + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)s1 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-        if (!c)
-        {
-            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
-            (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
-                if (!c)
-                {
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-                }
-                else
-                {
-                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-            {
-                const bool c = (int64_t)a0 == 0;
-                {
-                    const uint32_t _dynInsn = g::u32_01167438();
-                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                    (void)_dynSimm;
-                    (void)_dynImm;
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-                }
-                if (c)
-                {
-                    goto L_1167458;
-                }
-            }
-            {
-                const uint32_t _dynInsn = g::u32_0116743c();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-            }
-            if ((int64_t)a0 == (int64_t)(int32_t)v1)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_116745c;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
-            goto L_116745c;
-L_1167450:;
-            (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            if (xo)
-            {
-                xo[0] = z2f::sx64(a2);
-            }
-            io_h2 = h2;
-            return v0;
-L_1167458:;
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116745c:;
-            {
-                const bool c = (int64_t)a1 == 0;
-                (s0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-                if (!c)
-                {
-                    for (;;)
-                    {
-                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 4))));
-                        (a1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-                        v0 = z2f::sx64(lib::strcmp((uint32_t)a0, (uint32_t)a1, h2));
-                        {
-                            const bool c = (int64_t)v0 == 0;
-                            (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s1, 4294967295))));
-                            if (c)
-                            {
-                                goto L_1167450;
-                            }
-                        }
-                        {
-                            const bool c = (int64_t)s1 != 0;
-                            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 8))));
-                            if (!c)
-                            {
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    if (xo)
-    {
-        xo[0] = z2f::sx64(a2);
-    }
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// GetCollisionDetectEffectWaterOnlyDefByName (0x11674a0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t GetCollisionDetectEffectWaterOnlyDefByName(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint32_t)((int32_t)((int32_t)S6375{(uint32_t)a0}.u32_0000())));
-    (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c)
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-        }
-        else
-        {
-            (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    {
-        const bool c = (int64_t)a1 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_011674e8();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_011674ec();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-            }
-            if ((int64_t)a1 == (int64_t)(int32_t)v1)
-            {
-                (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_1167504;
-            }
-            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 12))));
-        }
-        else
-        {
-            (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-L_1167504:;
-    {
-        const bool c = (int64_t)s2 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-        if (!c)
-        {
-            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
-            (v0 = (uint64_t)(z2f::sx64(a2) & Z2_SX64(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
-                if (!c)
-                {
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-                }
-                else
-                {
-                    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                }
-            }
-            {
-                const bool c = (int64_t)a0 == 0;
-                {
-                    const uint32_t _dynInsn = g::u32_01167530();
-                    const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                    const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                    (void)_dynSimm;
-                    (void)_dynImm;
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-                }
-                if (c)
-                {
-                    goto L_1167550;
-                }
-            }
-            {
-                const uint32_t _dynInsn = g::u32_01167534();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-            }
-            if ((int64_t)a0 == (int64_t)(int32_t)v1)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_1167554;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
-            goto L_1167554;
-L_1167548:;
-            (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            if (xo)
-            {
-                xo[0] = z2f::sx64(a2);
-            }
-            io_h2 = h2;
-            return v0;
-L_1167550:;
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167554:;
-            (s0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-            {
-                const bool c = (int32_t)s2 <= 0;
-                (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (!c)
-                {
-                    for (;;)
-                    {
-                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 4))));
-                        (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-                        v0 = z2f::sx64(lib::strcmp((uint32_t)a0, (uint32_t)a1, h2));
-                        {
-                            const bool c = (int64_t)v0 == 0;
-                            (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s1, 1))));
-                            if (c)
-                            {
-                                goto L_1167548;
-                            }
-                        }
-                        (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(s1) < (int64_t)(int64_t)s2) ? 1 : 0));
-                        {
-                            const bool c = (int64_t)v0 != 0;
-                            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 8))));
-                            if (!c)
-                            {
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    if (xo)
-    {
-        xo[0] = z2f::sx64(a2);
-    }
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_is_horse_obj (0x1343770): nb1: the native nb::GAMEUTIL_is_horse_obj with the typed text's signature
-inline uint64_t GAMEUTIL_is_horse_obj(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
-{
-    const uint32_t r0 = nb::GAMEUTIL_is_horse_obj((uint32_t)a0); return z2f::sx64(r0);
-}
-
-// existSoundBow (0x136e1b0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t existSoundBow(float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    v0 = z2f::sx64(isysGetThisSubThread());
-    v1 = g::a_011e0000;
-    v1 = g::u32_011e56d4();
-    {
-        const bool c = v1 == 0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (c)
-        {
-            return v0;
-        }
-    }
-    a1 = 6u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 72))));
-    for (;;)
-    {
-        {
-            const bool c = (int64_t)v0 != (int64_t)(int32_t)a1;
-            a0 = arena::ldb<uint32_t>(v1, 192);
-            if (!c)
-            {
-                v1 = (uint32_t)(int16_t)arena::ldb<uint16_t>(v1, 160);
-                {
-                    const bool c = v1 == 0;
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                    if (c)
-                    {
-                        return v0;
-                    }
-                }
-            }
-        }
-        v1 = a0;
-        if (v1 != 0)
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 72))));
-            continue;
-        }
-        break;
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    return v0;
-    __builtin_unreachable();
-}
-
-// demo_PlayerDeathEffectStart (0x1389a48): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF demo_PlayerDeathEffectStart()
-{
-    float f12 = 0.0f;
-    uint32_t at = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    at = 0x3CBE0000u;
-    at = at | 0x60A0u;
-    f12 = z2f::flt(at);
-    a0 = 0x800u;
-    a1 = 0x800u;
-    return setBossDeathEffect(z2f::sx64(a0), z2f::sx64(a1), f12);
-    __builtin_unreachable();
-}
-
-// demo_PlayerDeathEffectEnd (0x1389a70): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t demo_PlayerDeathEffectEnd()
-{
-    return endBossDeathEffect();
-    __builtin_unreachable();
-}
-
 // nico_horseClothOverSurfDetectFunc (0x13970a0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t nico_horseClothOverSurfDetectFunc(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
 {
@@ -27695,39 +19909,6 @@ inline uint64_t nico_horseClothOverSurfDetectFunc(uint64_t v0, uint64_t w64_a0, 
     (v0 = (uint64_t)((uint64_t)z2f::sx64(a0) + (uint64_t)0ULL));
     io_h2 = h2;
     return v0;
-    __builtin_unreachable();
-}
-
-// SCRMinotourCResetWeaponCameraFlag (0x13a5c68): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t SCRMinotourCResetWeaponCameraFlag(uint64_t w64_a0)
-{
-    uint32_t a0 = (uint32_t)w64_a0;
-    uint32_t a1 = 0;
-    a1 = g::a_013a0000;
-    a1 = a1 + 0x5D70u;
-    return RequestCharacterMotionShiftFunc(w64_a0, a1);
-    __builtin_unreachable();
-}
-
-// SCRPlayerSowrdDeathHitSound (0x13b6450): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t SCRPlayerSowrdDeathHitSound(uint64_t w64_a0)
-{
-    uint32_t a0 = (uint32_t)w64_a0;
-    uint32_t a1 = 0;
-    a1 = g::a_013b0000;
-    a1 = a1 + 0x3B98u;
-    return RequestCharacterMotionShiftFunc(w64_a0, a1);
-    __builtin_unreachable();
-}
-
-// SCRPlayerSowrdHitSoundMiddle (0x13b6490): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t SCRPlayerSowrdHitSoundMiddle(uint64_t w64_a0)
-{
-    uint32_t a0 = (uint32_t)w64_a0;
-    uint32_t a1 = 0;
-    a1 = g::a_013b0000;
-    a1 = a1 + 0x3E68u;
-    return RequestCharacterMotionShiftFunc(w64_a0, a1);
     __builtin_unreachable();
 }
 
@@ -27920,392 +20101,6 @@ inline RetVF gamecore_sub_013E5880(uint64_t v0, uint64_t a0, uint64_t a1, uint64
     io_vf6 = vf6;
     io_h2 = h2;
     return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// CAM_near_to_aim_pitch (0x1419a98): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF CAM_near_to_aim_pitch(uint64_t v0, uint64_t a0, uint64_t w64_a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f20, float f21)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v1 = 0;
-    uint32_t a1 = (uint32_t)w64_a1;
-    uint64_t s0 = 0;
-    bool fcc = false;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967248))));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    arena::stb<uint32_t>((uint32_t)sp, 40, z2f::bits(f21));
-    f21 = ((float)(f14));
-    arena::stb<uint32_t>((uint32_t)sp, 32, z2f::bits(f20));
-    f20 = ((float)(f12));
-    (a0 = (uint64_t)((uint64_t)Z2_SX64(sp) + (uint64_t)0ULL));
-    arena::stb<uint32_t>((uint32_t)sp, 0, 0u);
-    v0 = GAMEUTIL_inc_or_dec_for_near_to_aim_pitch(a0, w64_a1, f12, f13, f14, f15, f16);
-    fcc = pf::eq(f20, f21);
-    f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 0));
-    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
-    {
-        const bool c = fcc;
-        f1 = ((float)(f0));
-        if (!c)
-        {
-            fcc = pf::eq(f0, f21);
-            {
-                const bool c = fcc;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (!c)
-                {
-                    {
-                        const bool c = (int64_t)v1 != (int64_t)v0;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-                        if (!c)
-                        {
-                            fcc = pf::lt(f21, f0);
-                        }
-                        else
-                        {
-                            if ((int64_t)v1 != (int64_t)v0)
-                            {
-                                goto L_1419b18;
-                            }
-                            fcc = pf::lt(f0, f21);
-                        }
-                    }
-                    if (!fcc)
-                    {
-                        goto L_1419b18;
-                    }
-                }
-            }
-        }
-    }
-    f1 = ((float)(f21));
-L_1419b18:;
-    if (!((int64_t)a0 == 0))
-    {
-        S8651{(uint32_t)a0}.u32_0000(z2f::bits(f1));
-        f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 0));
-    }
-    if ((int64_t)s0 != 0)
-    {
-        S8651{(uint32_t)s0}.u32_0000((uint32_t)v1);
-    }
-    f21 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 40));
-    f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 32));
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 48))));
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// CAM_get_mul_ratio_offset_per_axis (0x1419f98): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF CAM_get_mul_ratio_offset_per_axis(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f20, float f21, float f22, float f23, float f24, float f25, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, uint64_t & io_h2)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    sp = sp - 0x80u;
-    (v0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 20))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 24))));
-    (a3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (t0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 16))));
-    (t1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (t2 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    arena::stb<uint32_t>(sp, 112, z2f::bits(f25));
-    arena::stb<uint32_t>(sp, 104, z2f::bits(f24));
-    f24 = ((float)(f17));
-    arena::stb<uint32_t>(sp, 96, z2f::bits(f23));
-    f23 = ((float)(f14));
-    arena::stb<uint32_t>(sp, 88, z2f::bits(f22));
-    f22 = ((float)(f15));
-    arena::stb<uint32_t>(sp, 80, z2f::bits(f21));
-    f21 = ((float)(f12));
-    arena::stb<uint32_t>(sp, 72, z2f::bits(f20));
-    f20 = ((float)(f13));
-    f25 = ((float)(f16));
-    GAMEUTIL_get_divide_vector_value(a0, a1, a2, (uint32_t)a3, (uint32_t)t0, (uint32_t)t1, (uint32_t)t2, vf0, vf5, vf6, vf7, vacc, h2);
-    f0 = 0.0f;
-    f1 = z2f::flt(arena::ldb<uint32_t>(sp, 16));
-    fcc = pf::le(f0, f1);
-    if (!fcc)
-    {
-        f0 = pf::mul(f1, f20);
-    }
-    else
-    {
-        f0 = pf::mul(f1, f21);
-    }
-    arena::stb<uint32_t>(sp, 16, z2f::bits(f0));
-    f1 = z2f::flt(arena::ldb<uint32_t>(sp, 20));
-    f0 = 0.0f;
-    fcc = pf::le(f0, f1);
-    if (!fcc)
-    {
-        f0 = pf::mul(f1, f22);
-    }
-    else
-    {
-        f0 = pf::mul(f1, f23);
-    }
-    arena::stb<uint32_t>(sp, 20, z2f::bits(f0));
-    f1 = z2f::flt(arena::ldb<uint32_t>(sp, 24));
-    f0 = 0.0f;
-    fcc = pf::le(f0, f1);
-    if (!fcc)
-    {
-        f0 = pf::mul(f1, f24);
-    }
-    else
-    {
-        f0 = pf::mul(f1, f25);
-    }
-    arena::stb<uint32_t>(sp, 24, z2f::bits(f0));
-    f0 = z2f::flt(arena::ldb<uint32_t>(sp, 16));
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &f0, sizeof(bits));
-        (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
-    }
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    f1 = z2f::flt(arena::ldb<uint32_t>(sp, 20));
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &f1, sizeof(bits));
-        (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
-    }
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    f0 = z2f::flt(arena::ldb<uint32_t>(sp, 24));
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &f0, sizeof(bits));
-        (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
-    }
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    f25 = z2f::flt(arena::ldb<uint32_t>(sp, 112));
-    f24 = z2f::flt(arena::ldb<uint32_t>(sp, 104));
-    f23 = z2f::flt(arena::ldb<uint32_t>(sp, 96));
-    f22 = z2f::flt(arena::ldb<uint32_t>(sp, 88));
-    f21 = z2f::flt(arena::ldb<uint32_t>(sp, 80));
-    f20 = z2f::flt(arena::ldb<uint32_t>(sp, 72));
-    sp = sp + 0x80u;
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_h2 = h2;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// CAM_get_motion_kind_interp_timer_target (0x141a628): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline float CAM_get_motion_kind_interp_timer_target(uint32_t a0)
-{
-    a0 = a0 + 8u;
-    return GAMEUTIL_get_interp_timer_interp_ratio_cntrl(S2900{(uint32_t)(a0)});
-    __builtin_unreachable();
-}
-
-// get_camera_parameter_cameraman (0x141cff8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF get_camera_parameter_cameraman(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h3)
-{
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t h3 = io_h3;
-    (s0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S6278{(uint32_t)s0}.u32_0000())));
-    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_camera_position((uint32_t)a0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu, a4::mk128(h3, v1));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S6278{(uint32_t)s0}.u32_0000())));
-    v0 = z2f::sx64(get_camera_direction((uint32_t)a0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu, a4::mk128(h3, v1));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S6278{(uint32_t)s0}.u32_0000())));
-    v0 = z2f::sx64(get_camera_up_direction((uint32_t)a0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu, a4::mk128(h3, v1));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S6278{(uint32_t)s0}.u32_0000())));
-    v0 = z2f::sx64(get_clip_screen(S1105{(uint32_t)((uint32_t)a0)}));
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    f0 = get_view_angle(S6336{(uint32_t)((uint32_t)a0)});
-    arena::stb<uint32_t>((uint32_t)s4, 0, z2f::bits(f0));
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// get_cameraman (0x141d3c0): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_cameraman(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint32_t v0 = 0;
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    gamecore_sub_0141D4F0();
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)s0, 2))));
-    v0 = g::a_01200000;
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)s0))));
-    v0 = arena::lda<uint32_t>(v0 - 0x49F8u);
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_cameraman_camera_obj (0x141d3f8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_cameraman_camera_obj(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    gamecore_sub_0141D4F0();
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)s0, 2))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)288 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)s0))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, -18936))));
-    return get_camera_obj(S1105{(uint32_t)((uint32_t)a0)});
-    __builtin_unreachable();
-}
-
-// end_jack_game_camera (0x1424f88): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S8855
-inline uint32_t end_jack_game_camera(S8855 a0)
-{
-    a0.u32_0000(0u);
-    return reset_game_camera(S8850{(uint32_t)(a0.a)});
-    __builtin_unreachable();
-}
-
-// is_proper_camera_target_game_camera (0x1425058): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_proper_camera_target_game_camera(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
-{
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    v0 = z2f::sx64(get_cur_camera_target(S1105{(uint32_t)((uint32_t)a0)}));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-        if (!c)
-        {
-            v0 = GetCharacterClass(a0, h2, h5);
-            {
-                const bool c = (int64_t)v0 != 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (c)
-                {
-                    io_h2 = h2;
-                    return v0;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// get_cur_using_camera_mode_condition_param_game_camera (0x1425100): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_cur_using_camera_mode_condition_param_game_camera(uint32_t a0)
-{
-    a0 = a0 + 0x50u;
-    return get_cur_base_mode_condition_game_camera_param_manager(S8972{(uint32_t)(a0)});
-    __builtin_unreachable();
-}
-
-// get_cur_using_camera_mode_manager_param_game_camera (0x1425118): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_cur_using_camera_mode_manager_param_game_camera(uint32_t a0)
-{
-    a0 = a0 + 0x50u;
-    return get_cur_base_mode_manager_game_camera_param_manager(S8973{(uint32_t)(a0)});
-    __builtin_unreachable();
-}
-
-// is_mode_change_game_camera (0x14254e8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t is_mode_change_game_camera(uint32_t v0, uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint32_t v1 = 0;
-    v0 = get_game_camera(a0);
-    v1 = arena::ldb<uint32_t>(v0, 4964);
-    v0 = arena::ldb<uint32_t>(v0, 4960);
-    v0 = v0 ^ v1;
-    v0 = 0u < v0 ? 1u : 0u;
-    return v0;
-    __builtin_unreachable();
-}
-
-// SCRConditionSoundSignal (0x1464eb8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t SCRConditionSoundSignal(uint64_t a1)
-{
-    uint64_t a0 = 0;
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    return bgmScriptRecvSoundSignal((uint32_t)a0);
-    __builtin_unreachable();
-}
-
-// SCRConditionExistSoundBow (0x14597b8): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t SCRConditionExistSoundBow(float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    return existSoundBow(f12, f13, f14, f15, f16, f17, f18, f19);
     __builtin_unreachable();
 }
 
@@ -28787,864 +20582,16 @@ inline uint64_t kernel_sub_001C1538_x7(uint64_t *xo)
     __builtin_unreachable();
 }
 
-// GAMEUTIL_is_nearly_equal_zero3D_x7 (0x107ec70): nb1: the native nb::GAMEUTIL_is_nearly_equal_zero3D with the typed text's signature
-inline RetVF GAMEUTIL_is_nearly_equal_zero3D_x7(S2629 a0, float f12, uint64_t *xo)
-{
-    float r1; const uint32_t r0 = nb::GAMEUTIL_is_nearly_equal_zero3D(a0.a, f12, r1); /* xo: 0=f1 */ if (xo) { xo[0] = 0u; } return RetVF{z2f::sx64(r0), r1};
-}
-
 // GAMEUTIL_get_segment_num_and_data_x7 (0x107f078): nb1: the native nb::GAMEUTIL_get_segment_num_and_data with the typed text's signature
 inline uint32_t GAMEUTIL_get_segment_num_and_data_x7(uint64_t a0, uint64_t a1, uint64_t *xo)
 {
     const uint32_t r0 = nb::GAMEUTIL_get_segment_num_and_data((uint32_t)a0, (uint32_t)a1); /* xo: 0=a1 1=a2 */ if (xo) { xo[0] = a1; xo[1] = 0u; } return (uint32_t)(r0);
 }
 
-// GAMEUTIL_check_and_get_normalize_vector_x7 (0x107ff08): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_check_and_get_normalize_vector_x7(uint32_t a0, uint64_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf7, vf7);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
-        vq = a4v::sqrt(vstat, ft);
-    }
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &vq, sizeof(bits));
-        (v0 = (uint32_t)((int32_t)(bits)));
-    }
-    f1 = z2f::flt(z2f::opq(v0));
-    if ((int64_t)a1 != 0)
-    {
-        S2721{(uint32_t)a1}.f32_0000(f1);
-    }
-    f0 = z2f::flt(0u);
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    f2 = z2f::flt(z2f::opq(at));
-    fcc = pf::lt(f1, f0);
-    if (fcc)
-    {
-        f0 = (-(float)(f1));
-        fcc = pf::le(f0, f2);
-        if (fcc)
-        {
-            v0 = 1u;
-            goto L_107ff78;
-        }
-        v0 = 0u;
-    }
-    else
-    {
-        fcc = pf::le(f1, f2);
-        if (!fcc)
-        {
-            v0 = 0u;
-        }
-        else
-        {
-            v0 = 1u;
-        }
-    }
-L_107ff78:;
-    if (v0 != 0)
-    {
-        v0 = 0u;
-        if (xo)
-        {
-            xo[0] = z2f::bits(f2);
-        }
-        io_vf5 = vf5;
-        io_vf6 = vf6;
-        io_vf7 = vf7;
-        io_vacc = vacc;
-        io_vq = vq;
-        io_vstat = vstat;
-        return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    }
-    at = 0x3F800000u;
-    f0 = z2f::flt(z2f::opq(at));
-    f0 = pf::divq(f0, f1);
-    v0 = z2f::bits(f0);
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    v0 = 1u;
-    if (xo)
-    {
-        xo[0] = z2f::bits(f2);
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_increase_pitch_x7 (0x10806a8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_increase_pitch_x7(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    bool fcc = false;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    f0 = 0.0f;
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f2, &bits, sizeof(bits));
-    }
-    fcc = pf::lt(f13, f0);
-    {
-        const bool c = !fcc;
-        f1 = ((float)(f12));
-        if (!c)
-        {
-            f0 = (-(float)(f13));
-            fcc = pf::le(f0, f2);
-            if (fcc)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                goto L_10806f0;
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-        else
-        {
-            fcc = pf::le(f13, f2);
-            if (!fcc)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-            else
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            }
-        }
-    }
-L_10806f0:;
-    if (!((int64_t)v0 != 0))
-    {
-        at = 0x3FBD0000u;
-        at = at | 0xE44Eu;
-        {
-            uint32_t bits = z2f::opq(at);
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        fcc = pf::lt(f0, f14);
-        if (fcc)
-        {
-            f14 = ((float)(f0));
-            a3xw1 = true;
-        }
-        else
-        {
-            at = 0xBFBD0000u;
-            at = at | 0xE44Eu;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            fcc = pf::lt(f15, f0);
-            if (fcc)
-            {
-                f15 = ((float)(f0));
-                a3xw2 = true;
-            }
-        }
-        fcc = pf::lt(f14, f12);
-        if (!fcc)
-        {
-            fcc = pf::lt(f12, f15);
-            if (!fcc)
-            {
-                f1 = pf::add(f12, f13);
-                goto L_10807b0;
-            }
-            f0 = 0.0f;
-            fcc = pf::lt(f0, f13);
-            if (!fcc)
-            {
-                goto L_10807cc;
-            }
-            f1 = pf::add(f12, f13);
-            fcc = pf::lt(f15, f1);
-            {
-                const bool c = !fcc;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (c)
-                {
-                    goto L_10807cc;
-                }
-            }
-            if ((int64_t)a1 == 0)
-            {
-                goto L_10807cc;
-            }
-            f1 = ((float)(f15));
-            goto L_10807cc;
-        }
-        f0 = 0.0f;
-        fcc = pf::lt(f13, f0);
-        if (!fcc)
-        {
-            goto L_10807cc;
-        }
-        f1 = pf::add(f12, f13);
-        fcc = pf::lt(f1, f14);
-        {
-            const bool c = !fcc;
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            if (c)
-            {
-                goto L_10807cc;
-            }
-        }
-        if ((int64_t)a1 == 0)
-        {
-            goto L_10807cc;
-        }
-        f1 = ((float)(f14));
-        goto L_10807cc;
-L_10807b0:;
-        fcc = pf::lt(f14, f1);
-        if (fcc)
-        {
-            f1 = ((float)(f14));
-        }
-        else
-        {
-            fcc = pf::lt(f1, f15);
-            if (fcc)
-            {
-                f1 = ((float)(f15));
-            }
-        }
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    }
-L_10807cc:;
-    if ((int64_t)a0 != 0)
-    {
-        S2760{(uint32_t)a0}.u32_0000((uint32_t)v1);
-    }
-    f0 = ((float)(f1));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f2);
-        if (a3xw1)
-        {
-            xo[1] = z2f::bits(f14);
-        }
-        if (a3xw2)
-        {
-            xo[2] = z2f::bits(f15);
-        }
-    }
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// manager_sub_01082BD8_x7 (0x1082bd8): nb1: the native nb::manager_sub_01082BD8 with the typed text's signature
-inline float manager_sub_01082BD8_x7(float f12, uint64_t *xo)
-{
-    const float r0 = nb::manager_sub_01082BD8(f12); /* xo: 0=f1 1=f3 2=v0 */ if (xo) { xo[0] = 0u; xo[1] = 0u; xo[2] = 0u; } return r0;
-}
-
-// GAMEUTIL_reset_interp_ratio_cntrl_x7 (0x10842a0): nb1: the native nb::GAMEUTIL_reset_interp_ratio_cntrl with the typed text's signature
-inline uint32_t GAMEUTIL_reset_interp_ratio_cntrl_x7(S2867 a0, uint64_t *xo)
-{
-    const uint32_t r0 = nb::GAMEUTIL_reset_interp_ratio_cntrl(a0.a); /* xo: 0=f0 */ if (xo) { xo[0] = 0u; } return (uint32_t)(r0);
-}
-
-// reset_double_spring_interp_cntrl3D_x7 (0x10846a8): nb1: the native nb::reset_double_spring_interp_cntrl3D with the typed text's signature
-inline RetVF reset_double_spring_interp_cntrl3D_x7(uint32_t a0, uint32_t a1, uint64_t *xo)
-{
-    const float r0 = nb::reset_double_spring_interp_cntrl3D((uint32_t)a0, (uint32_t)a1); /* xo: 0=a2 1=a3 2=t0 */ if (xo) { xo[0] = 0u; xo[1] = 0u; xo[2] = 0u; } return RetVF{0, r0};
-}
-
-// fsEffectSetParamSheetSeg_x7 (0x1088a78): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t fsEffectSetParamSheetSeg_x7(uint64_t a0, uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    bool a3xw0 = false;
-    v0 = 0x30000u;
-    (a2 = (uint32_t)((int32_t)((int32_t)S2988{(uint32_t)a0}.u32_0000())));
-    v0 = v0 | 0xFFFFu;
-    v0 = a2 & v0;
-    {
-        const bool c = v0 == 0;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_SUB32((uint32_t)a0, v0))));
-        if (!c)
-        {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v0, 0))));
-        }
-        else
-        {
-            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    {
-        const bool c = (int64_t)a0 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_01088aa0();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_01088aa4();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
-            }
-            {
-                const bool c = (int64_t)a0 == (int64_t)(int32_t)v1;
-                v0 = a2 >> 18;
-                if (!c)
-                {
-                    (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-                    a3xw0 = true;
-                    v0 = v0 & 0xFFFu;
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
-                    v1 = arena::ldb<uint32_t>(a1, 12);
-                    {
-                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
-                        lo = (uint64_t)(int64_t)(int32_t)result;
-                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-                        (v0 = (uint32_t)((int32_t)((int32_t)result)));
-                    }
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, v0))));
-                    goto L_1088ad4;
-                }
-            }
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1088ad4:;
-    {
-        const bool c = (int64_t)a0 == 0;
-        v0 = g::a_01180000;
-        if (c)
-        {
-            if (xo)
-            {
-                if (a3xw0)
-                {
-                    xo[0] = z2f::sx64(a1);
-                }
-                xo[1] = z2f::sx64(a2);
-            }
-            return v0;
-        }
-    }
-    a1 = v0 + 0x62F0u;
-    a3xw0 = true;
-    v0 = g::u32_011862f0();
-    if (v0 == 0)
-    {
-        g::u32_011862f0((uint32_t)a0);
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::sx64(a1);
-            }
-            xo[1] = z2f::sx64(a2);
-        }
-        return v0;
-    }
-    v1 = arena::ldb<uint32_t>(v0, 4);
-    (v0 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 4))));
-    v1 = v1 << 4;
-    v0 = v0 << 4;
-    v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
-    if (v0 == 0)
-    {
-        g::u32_011862f0((uint32_t)a0);
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::sx64(a1);
-            }
-            xo[1] = z2f::sx64(a2);
-        }
-        return v0;
-    }
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::sx64(a1);
-        }
-        xo[1] = z2f::sx64(a2);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// fsEffectDefault_x7 (0x1088e58): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+// fsEffectDefault_x7 (0x1088e58): nb1: the native nb::fsEffectDefault with the typed text's signature
 inline uint32_t fsEffectDefault_x7(uint64_t & io_h3, uint64_t *xo)
 {
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    uint64_t h3 = io_h3;
-    bool a3xw0 = false;
-    {
-        const uint32_t _dynInsn = g::u32_01088e58();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01088e5c();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01088e60();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a0 = (uint32_t)((int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v0, _dynSimm)))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01088e64();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v1, _dynSimm))));
-    }
-    a0 = a0 ^ v1;
-    if (z2f::sx64(a0) == 0)
-    {
-        do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); v1 = (uint32_t)a4::lo64(_v); } while (0);
-    }
-    {
-        const bool c = v1 == 0;
-        v0 = g::a_01210000;
-        if (c)
-        {
-            if (xo)
-            {
-                if (a3xw0)
-                {
-                    xo[0] = z2f::sx64(a1);
-                }
-            }
-            io_h3 = h3;
-            return v0;
-        }
-    }
-    a1 = v0 + 0x4750u;
-    a3xw0 = true;
-    {
-        const bool c = a1 == 0;
-        v0 = g::a_01180000;
-        if (c)
-        {
-            if (xo)
-            {
-                if (a3xw0)
-                {
-                    xo[0] = z2f::sx64(a1);
-                }
-            }
-            io_h3 = h3;
-            return v0;
-        }
-    }
-    a0 = v0 + 0x62F0u;
-    v0 = g::u32_011862f0();
-    if (v0 == 0)
-    {
-        g::u32_011862f0(a1);
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::sx64(a1);
-            }
-        }
-        io_h3 = h3;
-        return v0;
-    }
-    v1 = arena::ldb<uint32_t>(v0, 4);
-    v0 = g::u32_01214754();
-    v1 = v1 << 4;
-    v0 = v0 << 4;
-    v0 = (int32_t)v0 < (int32_t)v1 ? 1u : 0u;
-    if (v0 == 0)
-    {
-        g::u32_011862f0(a1);
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::sx64(a1);
-            }
-        }
-        io_h3 = h3;
-        return v0;
-    }
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::sx64(a1);
-        }
-    }
-    io_h3 = h3;
-    return v0;
-    __builtin_unreachable();
-}
-
-// fsEffectManagerInit_x7 (0x1088eb8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t fsEffectManagerInit_x7(uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a0 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    bool a3xw3 = false;
-    {
-        const uint32_t _dynInsn = g::u32_01088eb8();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01088ebc();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-    }
-    if (!((int64_t)v0 == 0))
-    {
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)289 << 16))));
-        (a0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 18256))));
-        (v0 = (uint64_t)(Z2_SX64(a0) | Z2_SX64(v1)));
-        (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)7));
-        {
-            const bool c = (int64_t)v0 == 0;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 96))));
-            if (!c)
-            {
-                for (;;)
-                {
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)a0, 7);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                        uint32_t shift = (7u - offset) << 3;
-                        uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                        (a1 = (uint64_t)((a1 & keepMask) | (mem << shift)));
-                    }
-                    a3xw0 = true;
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)a0, 0);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                        uint32_t shift = offset << 3;
-                        uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                        (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift)));
-                    }
-                    a3xw0 = true;
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)a0, 15);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                        uint32_t shift = (7u - offset) << 3;
-                        uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                        (a2 = (uint64_t)((a2 & keepMask) | (mem << shift)));
-                    }
-                    a3xw1 = true;
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)a0, 8);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                        uint32_t shift = offset << 3;
-                        uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                        (a2 = (uint64_t)((a2 & keepMask) | (mem >> shift)));
-                    }
-                    a3xw1 = true;
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)a0, 23);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                        uint32_t shift = (7u - offset) << 3;
-                        uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                        (a3 = (uint64_t)((a3 & keepMask) | (mem << shift)));
-                    }
-                    a3xw2 = true;
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)a0, 16);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                        uint32_t shift = offset << 3;
-                        uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                        (a3 = (uint64_t)((a3 & keepMask) | (mem >> shift)));
-                    }
-                    a3xw2 = true;
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)a0, 31);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                        uint32_t shift = (7u - offset) << 3;
-                        uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull);
-                        (t0 = (uint64_t)((t0 & keepMask) | (mem << shift)));
-                    }
-                    a3xw3 = true;
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)a0, 24);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint64_t mem = arena::lda<uint64_t>(aligned_addr);
-                        uint32_t shift = offset << 3;
-                        uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3));
-                        (t0 = (uint64_t)((t0 & keepMask) | (mem >> shift)));
-                    }
-                    a3xw3 = true;
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)v1, 7);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint32_t shift = (7u - offset) << 3;
-                        uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                        uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                        uint64_t val = a1;
-                        uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                        arena::sta<uint64_t>(aligned_addr, new_data);
-                    }
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)v1, 0);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint32_t shift = offset << 3;
-                        uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                        uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                        uint64_t val = a1;
-                        uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                        arena::sta<uint64_t>(aligned_addr, new_data);
-                    }
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)v1, 15);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint32_t shift = (7u - offset) << 3;
-                        uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                        uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                        uint64_t val = a2;
-                        uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                        arena::sta<uint64_t>(aligned_addr, new_data);
-                    }
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)v1, 8);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint32_t shift = offset << 3;
-                        uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                        uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                        uint64_t val = a2;
-                        uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                        arena::sta<uint64_t>(aligned_addr, new_data);
-                    }
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)v1, 23);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint32_t shift = (7u - offset) << 3;
-                        uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                        uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                        uint64_t val = a3;
-                        uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                        arena::sta<uint64_t>(aligned_addr, new_data);
-                    }
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)v1, 16);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint32_t shift = offset << 3;
-                        uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                        uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                        uint64_t val = a3;
-                        uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                        arena::sta<uint64_t>(aligned_addr, new_data);
-                    }
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)v1, 31);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint32_t shift = (7u - offset) << 3;
-                        uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift;
-                        uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                        uint64_t val = t0;
-                        uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask);
-                        arena::sta<uint64_t>(aligned_addr, new_data);
-                    }
-                    {
-                        uint32_t addr = Z2_ADD32((uint32_t)v1, 24);
-                        uint32_t aligned_addr = addr & ~7u;
-                        uint32_t offset = addr & 7u;
-                        uint32_t shift = offset << 3;
-                        uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift;
-                        uint64_t old_data = arena::lda<uint64_t>(aligned_addr);
-                        uint64_t val = t0;
-                        uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask);
-                        arena::sta<uint64_t>(aligned_addr, new_data);
-                    }
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
-                    {
-                        const bool c = (int64_t)a0 != (int64_t)v0;
-                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 32))));
-                        if (!c)
-                        {
-                            break;
-                        }
-                    }
-                }
-                if (xo)
-                {
-                    xo[0] = a1;
-                    xo[1] = a2;
-                    xo[2] = a3;
-                    xo[3] = t0;
-                }
-                return v0;
-            }
-        }
-        for (;;)
-        {
-            (a1 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 0)));
-            a3xw0 = true;
-            (a2 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 8)));
-            a3xw1 = true;
-            (a3 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 16)));
-            a3xw2 = true;
-            (t0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)a0, 24)));
-            a3xw3 = true;
-            arena::stb<uint64_t>((uint32_t)v1, 0, a1);
-            arena::stb<uint64_t>((uint32_t)v1, 8, a2);
-            arena::stb<uint64_t>((uint32_t)v1, 16, a3);
-            arena::stb<uint64_t>((uint32_t)v1, 24, t0);
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 32))));
-            {
-                const bool c = (int64_t)a0 != (int64_t)v0;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 32))));
-                if (!c)
-                {
-                    break;
-                }
-            }
-        }
-    }
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = a1;
-        }
-        if (a3xw1)
-        {
-            xo[1] = a2;
-        }
-        if (a3xw2)
-        {
-            xo[2] = a3;
-        }
-        if (a3xw3)
-        {
-            xo[3] = t0;
-        }
-    }
-    return v0;
-    __builtin_unreachable();
+    const uint32_t r0 = nb::fsEffectDefault(); /* xo: 0=a1 */ if (xo) { xo[0] = 0u; } return (uint32_t)(r0);
 }
 
 // modelGetDlLayer_x7 (0x1096a80): nb1: the native nb::modelGetDlLayer with the typed text's signature
@@ -29726,90 +20673,6 @@ inline uint64_t sheetMgrChkStageIndexResolve_x7(uint64_t a0, uint64_t & io_h2, u
     const uint32_t r0 = nb::sheetMgrChkStageIndexResolve((uint32_t)a0); /* xo: 0=a0 1=a1 2=a2 3=a3 */ if (xo) { xo[0] = a0; xo[1] = 0u; xo[2] = 0u; xo[3] = 0u; } return z2f::sx64(r0);
 }
 
-// constructor_camera_lws_anime_data_x7 (0x1161c08): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S6181
-inline RetVF constructor_camera_lws_anime_data_x7(S6181 a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint32_t a3 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    a3 = 0xFFFFFFFFu;
-    a0.u32_0004(0u);
-    a0.u32_0000(a3);
-    {
-        const uint32_t _dynInsn = g::u32_01161c14();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    a0.u32_0008(a3);
-    {
-        const uint32_t _dynInsn = g::u32_01161c1c();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a1, _dynSimm))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_01161c20();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    at = 0x3F800000u;
-    f0 = z2f::flt(z2f::opq(at));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    {
-        const uint32_t _dynInsn = g::u32_01161c30();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a2, _dynSimm))));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 16)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 32)) & ~0xFu, a4::mk128(h3, v1));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 48)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a0.u32_0054(a3);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 64)) & ~0xFu, a4::mk128(h3, v1));
-    a0.u32_0050(0u);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 96)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    a0.f32_008c(f0);
-    arena::stq((uint32_t)(Z2_ADD32(a0.a, 112)) & ~0xFu, a4::mk128(h3, v1));
-    a0.u32_0080(0u);
-    a0.u32_0084(0u);
-    a0.u32_0088(0u);
-    if (xo)
-    {
-        xo[0] = z2f::sx64(a3);
-    }
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// manager_sub_011629E8_x7 (0x11629e8): nb1: the native nb::manager_sub_011629E8 with the typed text's signature
-inline uint32_t manager_sub_011629E8_x7(uint64_t a0, uint64_t *xo)
-{
-    const uint32_t r0 = nb::manager_sub_011629E8((uint32_t)a0); /* xo: 0=a1 1=a2 */ if (xo) { xo[0] = 0u; xo[1] = 0u; } return (uint32_t)(r0);
-}
-
 // DecreaseDamageLockTime_x7 (0x1166e50): nb1: the native nb::DecreaseDamageLockTime with the typed text's signature
 inline uint32_t DecreaseDamageLockTime_x7(S6366 a0, float f12, uint64_t *xo)
 {
@@ -29833,34 +20696,6 @@ inline uint32_t GetDamagerClassDamageSheetType_x7(S6367 a0, uint64_t *xo)
         xo[0] = z2f::sx64(a1);
     }
     return v0;
-    __builtin_unreachable();
-}
-
-// set_base_pitch_parameter_nico_yaw_pitch_cntrl_x7 (0x1347028): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b); views a0: S6682
-inline float set_base_pitch_parameter_nico_yaw_pitch_cntrl_x7(S6682 a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    at = 0x3C8E0000u;
-    at = at | 0xFA35u;
-    f0 = z2f::flt(z2f::opq(at));
-    a0.f32_0100(f17);
-    f16 = pf::mul(f16, f0);
-    a0.u32_00e8(a1);
-    f12 = pf::mul(f12, f0);
-    f13 = pf::mul(f13, f0);
-    f14 = pf::mul(f14, f0);
-    f15 = pf::mul(f15, f0);
-    a0.f32_00fc(f16);
-    a0.f32_00ec(f12);
-    a0.f32_00f0(f13);
-    a0.f32_00f4(f14);
-    a0.f32_00f8(f15);
-    if (xo)
-    {
-        xo[0] = z2f::bits(f16);
-    }
-    return f0;
     __builtin_unreachable();
 }
 
@@ -29936,18 +20771,6 @@ inline float AI_GetInterRatio_x7(float f12, float f13, float f14, float f15, flo
     __builtin_unreachable();
 }
 
-// constructor_double_spring_interp_cntrl_x7 (0x1084528): nb1: the native nb::constructor_double_spring_interp_cntrl with the typed text's signature
-inline void constructor_double_spring_interp_cntrl_x7(uint64_t a0, float f12, float f20, uint64_t *xo)
-{
-    nb::constructor_double_spring_interp_cntrl((uint32_t)a0, f12); /* xo: 0=f13 1=f14 2=f15 3=f20 */ if (xo) { xo[0] = 0u; xo[1] = 0u; xo[2] = 0u; xo[3] = z2f::bits(f20); }
-}
-
-// constructor_double_spring_interp_cntrl3D_x7 (0x10845f8): nb1: the native nb::constructor_double_spring_interp_cntrl3D with the typed text's signature
-inline uint32_t constructor_double_spring_interp_cntrl3D_x7(uint64_t a0, float f12, float f13, float f20, float f21, uint64_t *xo)
-{
-    nb::constructor_double_spring_interp_cntrl3D((uint32_t)a0, f12, f13); /* xo: 0=f12 1=f13 2=f14 3=f15 4=f20 5=f21 6=a2 7=a3 8=t0 9=t1 */ if (xo) { xo[0] = z2f::bits(f12); xo[1] = z2f::bits(f13); xo[2] = 0u; xo[3] = 0u; xo[4] = z2f::bits(f20); xo[5] = z2f::bits(f21); xo[6] = 0u; xo[7] = 0u; xo[8] = 0u; xo[9] = 0u; } return (uint32_t)0;
-}
-
 // GetScriptLayoutClass_x7 (0x110d058): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t GetScriptLayoutClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t *xo)
 {
@@ -30008,691 +20831,10 @@ inline uint64_t GetScriptLayoutClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t 
     __builtin_unreachable();
 }
 
-// manager_sub_011601C8_x7 (0x11601c8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF manager_sub_011601C8_x7(uint32_t v0, uint64_t a0, uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    float f6 = 0.0f;
-    float f7 = 0.0f;
-    float f8 = 0.0f;
-    float f9 = 0.0f;
-    float f10 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vf24 = io_vf24;
-    a4::vec4 vf25 = io_vf25;
-    a4::vec4 vf26 = io_vf26;
-    a4::vec4 vf27 = io_vf27;
-    a4::vec4 vacc = io_vacc;
-    sp = sp - 0xB0u;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 192))));
-    arena::stb<uint32_t>(sp, 152, z2f::bits(f22));
-    arena::stb<uint32_t>(sp, 144, z2f::bits(f21));
-    arena::stb<uint32_t>(sp, 136, z2f::bits(f20));
-    arena::stb<uint32_t>(sp, 160, z2f::bits(f23));
-    v0 = getDrawScreenWidth();
-    v0 = (uint32_t)((int32_t)v0 >> 1);
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f22, &bits, sizeof(bits));
-    }
-    {
-        uint32_t bits = z2f::opq(v0);
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f0, sizeof(tmp));
-        f0 = ((float)(int32_t)(tmp));
-    }
-    arena::stb<uint32_t>(sp, 16, z2f::bits(f0));
-    v0 = getDrawScreenHeight();
-    f3 = S6147{(uint32_t)s0}.f32_0028();
-    v0 = (uint32_t)((int32_t)v0 >> 1);
-    f2 = S6147{(uint32_t)s0}.f32_002c();
-    {
-        uint32_t bits = z2f::opq(v0);
-        std::memcpy(&f4, &bits, sizeof(bits));
-    }
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f4, sizeof(tmp));
-        f4 = ((float)(int32_t)(tmp));
-    }
-    f20 = (-(float)(f3));
-    f1 = S6147{(uint32_t)s0}.f32_0030();
-    f0 = S6147{(uint32_t)s0}.f32_0024();
-    v0 = g::a_01190000;
-    f21 = pf::mul(f1, f2);
-    arena::stb<uint32_t>(sp, 24, 0u);
-    f3 = pf::sub(f3, f0);
-    arena::stb<uint32_t>(sp, 20, z2f::bits(f4));
-    f20 = pf::mul(f20, f2);
-    arena::stb<uint32_t>(sp, 28, 0u);
-    f0 = pf::mul(f0, f1);
-    v0 = v0 + 0x6A80u;
-    f1 = pf::sub(f1, f2);
-    (a3 = (uint64_t)(g::u64_01196a88()));
-    f21 = ((float)(f21) * (float)(f3));
-    (v1 = (uint64_t)(g::u64_01196a80()));
-    (a1 = (uint64_t)(arena::ldb<uint64_t>(sp, 16)));
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    f20 = pf::addFinite(f20, f0);
-    (a2 = (uint64_t)(arena::ldb<uint64_t>(sp, 24)));
-    arena::stb<uint64_t>(sp, 0, a1);
-    f21 = pf::divq(f21, f1);
-    arena::stb<uint64_t>(sp, 8, a2);
-    arena::stb<uint64_t>(sp, 16, v1);
-    f20 = pf::divq(f20, f1);
-    arena::stb<uint64_t>(sp, 24, a3);
-    iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
-    f0 = S6147{(uint32_t)s0}.f32_0010();
-    s1 = sp + 0x20u;
-    (a0 = (uint64_t)((uint64_t)z2f::sx64(s1) + (uint64_t)0ULL));
-    arena::stb<uint32_t>((uint32_t)s2, 0, z2f::bits(f0));
-    S6147{(uint32_t)s0}.u32_00e8(0u);
-    f0 = S6147{(uint32_t)s0}.f32_0010();
-    S6147{(uint32_t)s0}.u32_00fc(0u);
-    f0 = (-(float)(f0));
-    S6147{(uint32_t)s0}.f32_00f8(f22);
-    S6147{(uint32_t)s0}.f32_00ec(f22);
-    S6147{(uint32_t)s0}.f32_00d4(f0);
-    iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
-    f0 = S6147{(uint32_t)s0}.f32_0014();
-    f1 = S6147{(uint32_t)s0}.f32_0018();
-    f2 = S6147{(uint32_t)s0}.f32_001c();
-    f3 = S6147{(uint32_t)s0}.f32_0020();
-    arena::stb<uint32_t>(sp, 32, z2f::bits(f0));
-    arena::stb<uint32_t>(sp, 52, z2f::bits(f1));
-    arena::stb<uint32_t>(sp, 80, z2f::bits(f2));
-    arena::stb<uint32_t>(sp, 84, z2f::bits(f3));
-    arena::stb<uint32_t>(sp, 72, z2f::bits(f21));
-    arena::stb<uint32_t>(sp, 88, z2f::bits(f20));
-    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s1, 0)) & ~0xFu));
-    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s1, 16)) & ~0xFu));
-    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s1, 32)) & ~0xFu));
-    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s1, 48)) & ~0xFu));
-    vf24 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu));
-    vf25 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu));
-    vf26 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 32)) & ~0xFu));
-    vf27 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 48)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu, a4v::castps_si128(vf24));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu, a4v::castps_si128(vf25));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 32)) & ~0xFu, a4v::castps_si128(vf26));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s2, 48)) & ~0xFu, a4v::castps_si128(vf27));
-    f1 = z2f::flt(arena::lda<uint32_t>(sp));
-    (s1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 64))));
-    f0 = S6147{(uint32_t)s0}.f32_002c();
-    (a0 = (uint64_t)((uint64_t)z2f::sx64(s1) + (uint64_t)0ULL));
-    f3 = S6147{(uint32_t)s0}.f32_0010();
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 128))));
-    f1 = pf::mul(f0, f1);
-    f2 = z2f::flt(arena::ldb<uint32_t>(sp, 4));
-    at = 0xC0000000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f20, &bits, sizeof(bits));
-    }
-    f0 = pf::mul(f0, f2);
-    f21 = pf::divq(f1, f3);
-    f23 = pf::divq(f0, f3);
-    (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 256))));
-    iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
-    f0 = S6147{(uint32_t)s0}.f32_002c();
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    f0 = pf::divq(f0, f21);
-    arena::sta<uint32_t>(s1, z2f::bits(f0));
-    arena::stb<uint32_t>((uint32_t)s0, 108, z2f::bits(f22));
-    f1 = S6147{(uint32_t)s0}.f32_002c();
-    f0 = S6147{(uint32_t)s0}.f32_0030();
-    f4 = pf::divq(f1, f23);
-    arena::stb<uint32_t>((uint32_t)s0, 124, 0u);
-    f2 = pf::mul(f0, f1);
-    f3 = pf::sub(f0, f1);
-    f0 = pf::add(f0, f1);
-    f2 = pf::mul(f2, f20);
-    f0 = pf::divq(f0, f3);
-    arena::stb<uint32_t>((uint32_t)s0, 84, z2f::bits(f4));
-    f2 = pf::divq(f2, f3);
-    arena::stb<uint32_t>((uint32_t)s0, 104, z2f::bits(f0));
-    arena::stb<uint32_t>((uint32_t)s0, 120, z2f::bits(f2));
-    iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
-    f0 = S6147{(uint32_t)s0}.f32_0010();
-    f1 = S6147{(uint32_t)s0}.f32_0014();
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    f2 = S6147{(uint32_t)s0}.f32_002c();
-    f0 = pf::mul(f0, f1);
-    f7 = z2f::flt(arena::ldb<uint32_t>(sp, 16));
-    f9 = z2f::flt(arena::ldb<uint32_t>(sp, 20));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16128 << 16))));
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f10, &bits, sizeof(bits));
-    }
-    f0 = pf::mul(f0, f21);
-    f0 = pf::divq(f0, f2);
-    arena::stb<uint32_t>((uint32_t)s2, 0, z2f::bits(f0));
-    arena::stb<uint32_t>((uint32_t)s0, 188, z2f::bits(f22));
-    f8 = S6147{(uint32_t)s0}.f32_0010();
-    f1 = S6147{(uint32_t)s0}.f32_0018();
-    f0 = (-(float)(f8));
-    f3 = S6147{(uint32_t)s0}.f32_002c();
-    f6 = S6147{(uint32_t)s0}.f32_0028();
-    f2 = S6147{(uint32_t)s0}.f32_0024();
-    f7 = pf::mul(f3, f7);
-    f9 = pf::mul(f3, f9);
-    f4 = S6147{(uint32_t)s0}.f32_001c();
-    f0 = pf::mul(f0, f1);
-    f5 = S6147{(uint32_t)s0}.f32_0020();
-    f1 = pf::add(f6, f2);
-    arena::stb<uint32_t>((uint32_t)s0, 176, z2f::bits(f4));
-    f2 = pf::sub(f2, f6);
-    arena::stb<uint32_t>((uint32_t)s0, 180, z2f::bits(f5));
-    f21 = pf::divq(f7, f8);
-    f0 = pf::mul(f0, f23);
-    f1 = ((float)(f1) * (float)(f10));
-    f2 = ((float)(f2) * (float)(f10));
-    f0 = pf::divq(f0, f3);
-    arena::stb<uint32_t>((uint32_t)s0, 184, z2f::bits(f1));
-    arena::stb<uint32_t>((uint32_t)s0, 168, z2f::bits(f2));
-    f23 = pf::divq(f9, f8);
-    arena::stb<uint32_t>((uint32_t)s0, 148, z2f::bits(f0));
-    iosUnitMatrix((uint32_t)a0, vf0, vf14, vf15, vf16, vf17);
-    f0 = S6147{(uint32_t)s0}.f32_002c();
-    f0 = pf::divq(f0, f21);
-    f21 = z2f::flt(arena::ldb<uint32_t>(sp, 144));
-    arena::stb<uint32_t>((uint32_t)s3, 0, z2f::bits(f0));
-    arena::stb<uint32_t>((uint32_t)s0, 300, z2f::bits(f22));
-    f1 = S6147{(uint32_t)s0}.f32_002c();
-    f0 = S6147{(uint32_t)s0}.f32_0030();
-    f4 = pf::divq(f1, f23);
-    f23 = z2f::flt(arena::ldb<uint32_t>(sp, 160));
-    f2 = pf::mul(f0, f1);
-    arena::stb<uint32_t>((uint32_t)s0, 316, 0u);
-    f3 = pf::sub(f0, f1);
-    f0 = pf::add(f0, f1);
-    f22 = z2f::flt(arena::ldb<uint32_t>(sp, 152));
-    f2 = pf::mul(f2, f20);
-    f20 = z2f::flt(arena::ldb<uint32_t>(sp, 136));
-    f0 = pf::divq(f0, f3);
-    arena::stb<uint32_t>((uint32_t)s0, 276, z2f::bits(f4));
-    f2 = pf::divq(f2, f3);
-    arena::stb<uint32_t>((uint32_t)s0, 296, z2f::bits(f0));
-    arena::stb<uint32_t>((uint32_t)s0, 312, z2f::bits(f2));
-    sp = sp + 0xB0u;
-    if (xo)
-    {
-        xo[0] = z2f::bits(f20);
-        xo[1] = z2f::bits(f21);
-        xo[2] = z2f::bits(f22);
-        xo[3] = z2f::bits(f23);
-    }
-    io_vf14 = vf14;
-    io_vf15 = vf15;
-    io_vf16 = vf16;
-    io_vf17 = vf17;
-    io_vf24 = vf24;
-    io_vf25 = vf25;
-    io_vf26 = vf26;
-    io_vf27 = vf27;
-    io_vacc = vacc;
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// constructor_camera_context_x7 (0x1160d70): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+// constructor_camera_context_x7 (0x1160d70): nb1: the native nb::constructor_camera_context with the typed text's signature
 inline RetVF constructor_camera_context_x7(uint32_t v0, uint64_t a0, uint64_t *xo)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    float f6 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v0 = iosGetCurrentDC();
-    (a0 = (uint64_t)(uint32_t)((uint16_t)arena::ldb<uint16_t>(v0, 362)));
-    v1 = arena::ldb<uint16_t>(v0, 360);
-    at = 0x45000000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f6, &bits, sizeof(bits));
-    }
-    at = 0x3F700000u;
-    at = at | 0xA3D7u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    at = 0x43FA0000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f2, &bits, sizeof(bits));
-    }
-    at = 0x3E800000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f3, &bits, sizeof(bits));
-    }
-    at = 0x4B7F0000u;
-    at = at | 0xE3D0u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f4, &bits, sizeof(bits));
-    }
-    at = 0x3D4C0000u;
-    at = at | 0xCCCCu;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f5, &bits, sizeof(bits));
-    }
-    at = 0x47800000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    arena::stb<uint32_t>((uint32_t)s0, 0, v1);
-    arena::stb<uint32_t>((uint32_t)s0, 48, z2f::bits(f0));
-    arena::stb<uint32_t>((uint32_t)s0, 4, (uint32_t)a0);
-    arena::stb<uint32_t>((uint32_t)s0, 8, z2f::bits(f1));
-    arena::stb<uint32_t>((uint32_t)s0, 16, z2f::bits(f2));
-    arena::stb<uint32_t>((uint32_t)s0, 32, z2f::bits(f6));
-    arena::stb<uint32_t>((uint32_t)s0, 36, z2f::bits(f3));
-    arena::stb<uint32_t>((uint32_t)s0, 40, z2f::bits(f4));
-    arena::stb<uint32_t>((uint32_t)s0, 44, z2f::bits(f5));
-    arena::stb<uint32_t>((uint32_t)s0, 28, z2f::bits(f6));
-    if (xo)
-    {
-        xo[0] = a0;
-    }
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// set_screen_size_x7 (0x1164368): nb1: the native nb::set_screen_size with the typed text's signature
-inline RetVF set_screen_size_x7(uint64_t v0, uint64_t a0, uint32_t a1, uint32_t a2, float f20, uint64_t *xo)
-{
-    nb::set_screen_size((uint32_t)a0, (uint32_t)a1, (uint32_t)a2); /* xo: 0=f20 */ if (xo) { xo[0] = z2f::bits(f20); } return RetVF{0, 0.0f};
-}
-
-// is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl_x7 (0x1346b20): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl_x7(uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f20, float f21, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f14 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint32_t s2 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    bool a3xw1 = false;
-    sp = sp - 0x50u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    arena::stb<uint32_t>(sp, 72, z2f::bits(f21));
-    f21 = ((float)(f12));
-    arena::stb<uint32_t>(sp, 64, z2f::bits(f20));
-    f20 = ((float)(f13));
-    (a0 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
-    s1 = sp + 0x10u;
-    s2 = sp + 0x14u;
-    arena::sta<uint32_t>(sp, z2f::bits(f21));
-    arena::stb<uint32_t>(sp, 4, z2f::bits(f20));
-    arena::stb<uint32_t>(sp, 8, 0u);
-    {
-        arena::stb<uint32_t>(sp, 12, 0u);
-        uint64_t a7c[1] = {0u};
-        {
-            const RetVF a2_r = GAMEUTIL_check_and_get_normalize_vector_x7((uint32_t)a0, a1, (uint32_t)a2, vf0, vf5, vf6, vf7, vacc, vq, vstat, h2, a7c);
-            v0 = a2_r.v0;
-            f0 = a2_r.f0;
-        }
-        f2 = z2f::flt((uint32_t)a7c[0]);
-    }
-    v1 = 1u;
-    if (!((int64_t)v0 != (int64_t)(int32_t)v1))
-    {
-        f3 = z2f::flt(arena::lda<uint32_t>(sp));
-        a3xw1 = true;
-        f0 = 0.0f;
-        fcc = pf::lt(f3, f0);
-        if (fcc)
-        {
-            f3 = (-(float)(f3));
-            a3xw1 = true;
-        }
-        f1 = z2f::flt(arena::ldb<uint32_t>(sp, 4));
-        fcc = pf::lt(f1, f0);
-        if (fcc)
-        {
-            f0 = (-(float)(f1));
-            fcc = pf::lt(f3, f0);
-            if (fcc)
-            {
-                goto L_1346bc4;
-            }
-            goto L_1346bd8;
-        }
-        fcc = pf::lt(f3, f1);
-        if (!fcc)
-        {
-            goto L_1346bd8;
-        }
-L_1346bc4:;
-        f0 = 0.0f;
-        f3 = ((float)(f1));
-        a3xw1 = true;
-        fcc = pf::lt(f3, f0);
-        if (fcc)
-        {
-            f3 = (-(float)(f3));
-            a3xw1 = true;
-        }
-L_1346bd8:;
-        at = 0x3F800000u;
-        {
-            uint32_t bits = z2f::opq(at);
-            std::memcpy(&f4, &bits, sizeof(bits));
-        }
-        f2 = 0.0f;
-        f3 = pf::divq(f4, f3);
-        a3xw1 = true;
-        f1 = pf::mul(f3, f20);
-        f0 = pf::mul(f3, f21);
-        arena::sta<uint32_t>(s1, z2f::bits(f0));
-        arena::sta<uint32_t>(s2, z2f::bits(f1));
-        f1 = z2f::flt(arena::lda<uint32_t>(s1));
-        fcc = pf::lt(f1, f2);
-        if (fcc)
-        {
-            at = 0xBF800000u;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            fcc = pf::lt(f1, f0);
-            if (fcc)
-            {
-                goto L_1346c3c;
-            }
-            f1 = z2f::flt(arena::lda<uint32_t>(s2));
-            goto L_1346c70;
-        }
-        fcc = pf::lt(f4, f1);
-        if (!fcc)
-        {
-            f1 = z2f::flt(arena::lda<uint32_t>(s2));
-            goto L_1346c70;
-        }
-L_1346c3c:;
-        f0 = 0.0f;
-        fcc = pf::le(f0, f1);
-        if (fcc)
-        {
-            at = 0x3F800000u;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            arena::sta<uint32_t>(s1, z2f::bits(f0));
-        }
-        else
-        {
-            at = 0xBF800000u;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            arena::sta<uint32_t>(s1, z2f::bits(f0));
-        }
-        f1 = z2f::flt(arena::lda<uint32_t>(s2));
-L_1346c70:;
-        f0 = 0.0f;
-        fcc = pf::lt(f1, f0);
-        if (fcc)
-        {
-            at = 0xBF800000u;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            fcc = pf::lt(f1, f0);
-            if (fcc)
-            {
-                goto L_1346cb4;
-            }
-            (v1 = (uint32_t)((int32_t)((int32_t)S6669{(uint32_t)s0}.u32_00cc())));
-            goto L_1346cf0;
-        }
-        at = 0x3F800000u;
-        {
-            uint32_t bits = z2f::opq(at);
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        fcc = pf::lt(f0, f1);
-        if (!fcc)
-        {
-            (v1 = (uint32_t)((int32_t)((int32_t)S6669{(uint32_t)s0}.u32_00cc())));
-            goto L_1346cf0;
-        }
-L_1346cb4:;
-        f0 = 0.0f;
-        fcc = pf::le(f0, f1);
-        if (fcc)
-        {
-            at = 0x3F800000u;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            arena::sta<uint32_t>(s2, z2f::bits(f0));
-            goto L_1346cec;
-        }
-        at = 0xBF800000u;
-        {
-            uint32_t bits = z2f::opq(at);
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        arena::sta<uint32_t>(s2, z2f::bits(f0));
-    }
-    else
-    {
-        arena::stb<uint32_t>(sp, 16, z2f::bits(f21));
-        arena::stb<uint32_t>(sp, 20, z2f::bits(f20));
-    }
-L_1346cec:;
-    (v1 = (uint32_t)((int32_t)((int32_t)S6669{(uint32_t)s0}.u32_00cc())));
-L_1346cf0:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    f13 = S6669{(uint32_t)s0}.f32_0070();
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)S6669{(uint32_t)s0}.u32_0030())));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S6669{(uint32_t)s0}.u32_0034())));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S6669{(uint32_t)s0}.u32_0038())));
-    {
-        const bool c = (int64_t)(int32_t)v1 != (int64_t)v0;
-        f12 = z2f::flt(arena::ldb<uint32_t>(sp, 16));
-        if (!c)
-        {
-            if (!((int64_t)a1 != 0))
-            {
-                if (!((int64_t)a2 == (int64_t)(int32_t)v1))
-                {
-                    if ((int64_t)a0 != (int64_t)(int32_t)v1)
-                    {
-                        goto L_1346d50;
-                    }
-                }
-                f0 = 0.0f;
-                fcc = pf::lt(f12, f0);
-                if (fcc)
-                {
-                    f12 = (-(float)(f12));
-                }
-                at = 0x3F800000u;
-                {
-                    uint32_t bits = z2f::opq(at);
-                    std::memcpy(&f14, &bits, sizeof(bits));
-                }
-                f0 = GAMEUTIL_get_dist_ratio(f12, f13, f14);
-                f1 = ((float)(f0));
-                goto L_1346d54;
-            }
-        }
-    }
-L_1346d50:;
-    f1 = 0.0f;
-L_1346d54:;
-    f0 = 0.0f;
-    fcc = pf::lt(f0, f1);
-    {
-        const bool c = fcc;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (!c)
-        {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    f21 = z2f::flt(arena::ldb<uint32_t>(sp, 72));
-    f20 = z2f::flt(arena::ldb<uint32_t>(sp, 64));
-    sp = sp + 0x50u;
-    if (xo)
-    {
-        xo[0] = z2f::bits(f2);
-        if (a3xw1)
-        {
-            xo[1] = z2f::bits(f3);
-        }
-        xo[2] = z2f::bits(f20);
-        xo[3] = z2f::bits(f21);
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
+    const float r0 = nb::constructor_camera_context((uint32_t)a0); /* xo: 0=a0 */ if (xo) { xo[0] = a0; } return RetVF{0, r0};
 }
 
 // getLineDataByAreaIdx_x7 (0x14333b0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -32185,92 +22327,10 @@ L_1cbe1c:;
     __builtin_unreachable();
 }
 
-// GAMEUTIL_get_motion_kind (0x107ffb8): nb1: the native nb::GAMEUTIL_get_motion_kind with the typed text's signature
-inline uint64_t GAMEUTIL_get_motion_kind(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
-{
-    const uint32_t r0 = nb::GAMEUTIL_get_motion_kind((uint32_t)w64_a0); /* xo: 0=a1 */ if (xo) { xo[0] = 0u; } return z2f::sx64(r0);
-}
-
-// GAMEUTIL_increase_yaw (0x1080310): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+// GAMEUTIL_increase_yaw (0x1080310): nb1: the native nb::GAMEUTIL_increase_yaw with the typed text's signature
 inline RetVF GAMEUTIL_increase_yaw(uint64_t a0, float f3, float f12, float f13, uint64_t *xo)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    bool fcc = false;
-    bool a3xw2 = false;
-    f0 = 0.0f;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    fcc = pf::lt(f13, f0);
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    {
-        const bool c = !fcc;
-        f2 = ((float)(f12));
-        if (!c)
-        {
-            f0 = (-(float)(f13));
-            fcc = pf::le(f0, f1);
-            if (fcc)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                goto L_1080368;
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-        else
-        {
-            fcc = pf::le(f13, f1);
-            if (!fcc)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-            else
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            }
-        }
-    }
-L_1080368:;
-    if (!((int64_t)v0 != 0))
-    {
-        {
-            f12 = pf::add(f12, f13);
-            uint64_t a7c[3] = {0u, (uint64_t)z2f::bits(f3), v0};
-            f0 = manager_sub_01082BD8_x7(f12, a7c);
-            f1 = z2f::flt((uint32_t)a7c[0]);
-            f3 = z2f::flt((uint32_t)a7c[1]);
-            v0 = a7c[2];
-            a3xw2 = true;
-        }
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        f2 = ((float)(f0));
-    }
-    if ((int64_t)s0 != 0)
-    {
-        S2583{(uint32_t)s0}.u32_0000((uint32_t)v1);
-    }
-    f0 = ((float)(f2));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f1);
-        xo[1] = z2f::bits(f2);
-        if (a3xw2)
-        {
-            xo[2] = z2f::bits(f3);
-        }
-    }
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
+    const float r0 = nb::GAMEUTIL_increase_yaw((uint32_t)a0, f12, f13); /* xo: 0=f1 1=f2 2=f3 */ if (xo) { xo[0] = 0u; xo[1] = 0u; xo[2] = z2f::bits(f3); } return RetVF{0, r0};
 }
 
 // effectReset (0x1088b20): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -32387,28 +22447,6 @@ inline uint32_t ptclDisplayListPut(uint32_t v0, uint64_t a0, uint64_t *xo)
     (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a0, 4))));
     (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v0, (uint32_t)a0))));
     v0 = iosSetPacketPtrPath1((uint32_t)a0);
-    if (xo)
-    {
-        xo[0] = a1;
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// ptclmanBegin (0x109a1f8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t ptclmanBegin(uint32_t v0, uint64_t *xo)
-{
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    {
-        uint64_t a7c[2] = {0u, 0u};
-        v0 = iosGetPacketPtrPath1_x7(a7c);
-        a1 = a7c[1];
-    }
-    v1 = g::a_01210000;
-    v1 = v1 + 0x5BE8u;
-    g::u32_01215be8(v0);
-    g::u32_01215bec(0u);
     if (xo)
     {
         xo[0] = a1;
@@ -32888,67 +22926,6 @@ inline uint64_t getLayoutClassCollisionIndepSurfBoundary(uint64_t a0, uint64_t a
     __builtin_unreachable();
 }
 
-// get_main_type_camera_lws_animation (0x1162190): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_main_type_camera_lws_animation(uint64_t *xo)
-{
-    uint64_t a0 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    {
-        uint64_t a7c[2] = {0u, 0u};
-        const uint32_t a7_t = manager_sub_011629E8_x7(a0, a7c);
-        a1 = a7c[0];
-        a2 = a7c[1];
-        if (xo)
-        {
-            xo[0] = a0;
-            xo[1] = a1;
-            xo[2] = a2;
-        }
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
-// get_interest_type_camera_lws_animation (0x11621a8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_interest_type_camera_lws_animation(uint64_t *xo)
-{
-    uint32_t a0 = 0;
-    uint64_t a2 = 0;
-    a0 = 2u;
-    {
-        uint64_t a7c[2] = {0u, 0u};
-        const uint32_t a7_t = manager_sub_011629E8_x7(z2f::sx64(a0), a7c);
-        a2 = a7c[1];
-        if (xo)
-        {
-            xo[0] = a2;
-        }
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
-// get_fixed_point_type_camera_lws_animation (0x11621c0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_fixed_point_type_camera_lws_animation(uint64_t *xo)
-{
-    uint32_t a0 = 0;
-    uint64_t a2 = 0;
-    a0 = 3u;
-    {
-        uint64_t a7c[2] = {0u, 0u};
-        const uint32_t a7_t = manager_sub_011629E8_x7(z2f::sx64(a0), a7c);
-        a2 = a7c[1];
-        if (xo)
-        {
-            xo[0] = a2;
-        }
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
 // KickParticleGetResourceId (0x1169778): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t KickParticleGetResourceId(uint64_t v0, uint64_t w64_a0)
 {
@@ -32958,46 +22935,6 @@ inline uint64_t KickParticleGetResourceId(uint64_t v0, uint64_t w64_a0)
     (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 16))));
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 0))));
     return v0;
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_is_player_obj (0x1343468): nb1: the native nb::GAMEUTIL_is_player_obj with the typed text's signature
-inline uint64_t GAMEUTIL_is_player_obj(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
-{
-    const uint32_t r0 = nb::GAMEUTIL_is_player_obj((uint32_t)a0); /* xo: 0=a1 */ if (xo) { xo[0] = 0u; } return z2f::sx64(r0);
-}
-
-// GAMEUTIL_is_horse_obj_contact_ground (0x13437f8): nb1: the native nb::GAMEUTIL_is_horse_obj_contact_ground with the typed text's signature
-inline uint64_t GAMEUTIL_is_horse_obj_contact_ground(uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
-{
-    const uint32_t r0 = nb::GAMEUTIL_is_horse_obj_contact_ground((uint32_t)a0, (uint32_t)a1); /* xo: 0=a1 */ if (xo) { xo[0] = a1; } return z2f::sx64(r0);
-}
-
-// GAMEUTIL_get_horse_move_status (0x13438b0): nb1: the native nb::GAMEUTIL_get_horse_move_status with the typed text's signature
-inline uint64_t GAMEUTIL_get_horse_move_status(uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
-{
-    const uint32_t r0 = nb::GAMEUTIL_get_horse_move_status((uint32_t)a0, (uint32_t)a1); /* xo: 0=a0 1=a1 */ if (xo) { xo[0] = a0; xo[1] = a1; } return z2f::sx64(r0);
-}
-
-// setDefaultFsEffect (0x134c858): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t setDefaultFsEffect(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t *xo)
-{
-    {
-        uint64_t a7c[4] = {a1, a2, a3, t0};
-        const uint64_t a7_t = fsEffectManagerInit_x7(a7c);
-        a1 = a7c[0];
-        a2 = a7c[1];
-        a3 = a7c[2];
-        t0 = a7c[3];
-        if (xo)
-        {
-            xo[0] = a1;
-            xo[1] = a2;
-            xo[2] = a3;
-            xo[3] = t0;
-        }
-        return a7_t;
-    }
     __builtin_unreachable();
 }
 
@@ -33202,66 +23139,6 @@ inline uint64_t SCRSetCharaMotionPlaySpeedRatioDirect(uint64_t v0, uint64_t w64_
     __builtin_unreachable();
 }
 
-// constructor_camera_target_visible_angle_manager (0x14158c0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF constructor_camera_target_visible_angle_manager(uint64_t a0, uint64_t & io_h2, uint64_t & io_h3)
-{
-    float f0 = 0.0f;
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t a1 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    {
-        const RetVF a2_r = reset_camera_target_visible_angle_manager(S8618{(uint32_t)((uint32_t)a0)}, h2, h3);
-        v0 = a2_r.v0;
-        f0 = a2_r.f0;
-    }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    at = 0x43340000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    a1 = 0xFu;
-    at = 0x40000000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f13, &bits, sizeof(bits));
-    }
-    {
-        const RetVF a4_t = set_parameter_camera_target_visible_angle_manager(S8626{(uint32_t)((uint32_t)a0)}, a1, f12, f13);
-        io_h2 = h2;
-        io_h3 = h3;
-        return a4_t;
-    }
-    __builtin_unreachable();
-}
-
-// CAM_reset_aim_angle_rot (0x141a298): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t CAM_reset_aim_angle_rot(uint64_t a0, float f0, uint64_t *xo)
-{
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    gamecore_sub_0141B480(S8675{(uint32_t)((uint32_t)a0)});
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 36))));
-    arena::stb<uint32_t>((uint32_t)s0, 32, 0u);
-    {
-        uint64_t a7c[1] = {(uint64_t)z2f::bits(f0)};
-        const uint32_t a7_t = GAMEUTIL_reset_interp_ratio_cntrl_x7(S2867{(uint32_t)((uint32_t)a0)}, a7c);
-        f0 = z2f::flt((uint32_t)a7c[0]);
-        if (xo)
-        {
-            xo[0] = z2f::bits(f0);
-        }
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
 // GAMEUTIL_get_increase_value (0x1080258): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF GAMEUTIL_get_increase_value(uint64_t a0, float f3, float f12, float f13, uint64_t *xo)
 {
@@ -33409,189 +23286,6 @@ L_11024e0:;
     __builtin_unreachable();
 }
 
-// SpriteMenuSetSpriteMenuSoundSwitchByHashStr (0x1112a78): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t SpriteMenuSetSpriteMenuSoundSwitchByHashStr(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2)
-{
-    uint32_t v1 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t h2 = io_h2;
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    v0 = MakeStrHashValue(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2);
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    v0 = MakeStrHashValue(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2);
-    (v1 = (uint32_t)((uint8_t)S4935{(uint32_t)s2}.u8_0008()));
-    (t1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 33))));
-    {
-        const bool c = (int64_t)(int32_t)v1 != (int64_t)v0;
-        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s2, 144))));
-        }
-    }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    {
-        const bool c = (int32_t)a1 <= 0;
-        (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 4))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a2, 0))));
-            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4))));
-            if ((int64_t)(int32_t)v1 == (int64_t)s1)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a2, 8))));
-                goto L_1112b20;
-            }
-            (t0 = (uint64_t)((uint64_t)Z2_SX64(a1) + (uint64_t)0ULL));
-            (a1 = (uint64_t)((uint64_t)Z2_SX64(a2) + (uint64_t)0ULL));
-            (a0 = (uint64_t)((uint64_t)Z2_SX64(a2) + (uint64_t)0ULL));
-            for (;;)
-            {
-                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 1))));
-                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 68))));
-                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(a3) < (int64_t)(int64_t)t0) ? 1 : 0));
-                {
-                    const bool c = (int64_t)v0 == 0;
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 68))));
-                    if (c)
-                    {
-                        goto L_1112b1c;
-                    }
-                }
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 0))));
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 4))));
-                {
-                    const bool c = (int64_t)v0 != (int64_t)s1;
-                    (a2 = (uint64_t)((uint64_t)Z2_SX64(a0) + (uint64_t)0ULL));
-                    if (!c)
-                    {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-L_1112b1c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a2, 8))));
-L_1112b20:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)v0, 4))));
-    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)1023));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a2, 4))));
-            (a2 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-            (a0 = (uint64_t)((uint64_t)Z2_SX64(a1) + (uint64_t)0ULL));
-            for (;;)
-            {
-                (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 0))));
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(v1, 4))));
-                {
-                    const bool c = (int64_t)v0 == (int64_t)t1;
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 28))));
-                    if (c)
-                    {
-                        goto L_1112b68;
-                    }
-                }
-                (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 1))));
-                (v0 = (uint64_t)(((int64_t)(int64_t)Z2_SX64(a3) < (int64_t)(int64_t)a2) ? 1 : 0));
-                {
-                    const bool c = (int64_t)v0 != 0;
-                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a1, 28))));
-                    if (!c)
-                    {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1112b68:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 24))));
-    (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)16383 << 16))));
-    v1 = v1 | 0xFFFFu;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)s3, 30))));
-    (v0 = (uint64_t)(Z2_SX64(v0) & z2f::sx64(v1)));
-    (v0 = (uint64_t)(Z2_SX64(v0) | Z2_SX64(a0)));
-    arena::stb<uint32_t>((uint32_t)a1, 24, (uint32_t)v0);
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// SetVSMatrix (0x1160c20): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF SetVSMatrix(uint64_t a0, uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vf24 = io_vf24;
-    a4::vec4 vf25 = io_vf25;
-    a4::vec4 vf26 = io_vf26;
-    a4::vec4 vf27 = io_vf27;
-    a4::vec4 vacc = io_vacc;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    at = 0x3F800000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f2, &bits, sizeof(bits));
-    }
-    f0 = S6157{(uint32_t)v0}.f32_000c();
-    f1 = S6157{(uint32_t)v0}.f32_0008();
-    S6157{(uint32_t)v0}.f32_0010(f0);
-    S6157{(uint32_t)v0}.f32_0018(f1);
-    S6157{(uint32_t)v0}.f32_0014(f2);
-    {
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        const RetVF a7_t = manager_sub_011601C8_x7((uint32_t)v0, a0, (uint32_t)(sp + 0x0u), f20, f21, f22, f23, vf0, vf14, vf15, vf16, vf17, vf24, vf25, vf26, vf27, vacc, a7c);
-        f20 = z2f::flt((uint32_t)a7c[0]);
-        f21 = z2f::flt((uint32_t)a7c[1]);
-        f22 = z2f::flt((uint32_t)a7c[2]);
-        f23 = z2f::flt((uint32_t)a7c[3]);
-        if (xo)
-        {
-            xo[0] = z2f::bits(f20);
-            xo[1] = z2f::bits(f21);
-            xo[2] = z2f::bits(f22);
-            xo[3] = z2f::bits(f23);
-        }
-        io_vf14 = vf14;
-        io_vf15 = vf15;
-        io_vf16 = vf16;
-        io_vf17 = vf17;
-        io_vf24 = vf24;
-        io_vf25 = vf25;
-        io_vf26 = vf26;
-        io_vf27 = vf27;
-        io_vacc = vacc;
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
 // init_camera_context_manager (0x1160e80): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF init_camera_context_manager(uint32_t v0, uint64_t a0, uint64_t *xo)
 {
@@ -33617,42 +23311,6 @@ inline RetVF init_camera_context_manager(uint32_t v0, uint64_t a0, uint64_t *xo)
         xo[0] = a0;
     }
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// is_main_type_camera_lws_animation_update (0x1161fe8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_main_type_camera_lws_animation_update(uint64_t v0)
-{
-    v0 = z2f::sx64(get_main_type_camera_lws_animation());
-    {
-        const bool c = (int64_t)v0 != 0;
-        if (c)
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_0118fe50())));
-            return v0;
-        }
-    }
-    g::u32_0118fe50(0u);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)g::u32_0118fe50())));
-    return v0;
-    __builtin_unreachable();
-}
-
-// set_camera_obj_screen_size (0x1162df0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF set_camera_obj_screen_size(uint64_t w64_v0, uint32_t a0, uint32_t a1, uint32_t a2, float f20, uint64_t *xo)
-{
-    uint32_t v0 = (uint32_t)w64_v0;
-    a0 = S6257{(uint32_t)a0}.u32_0250();
-    {
-        uint64_t a7c[1] = {0u};
-        const RetVF a7_t = set_screen_size_x7(w64_v0, z2f::sx64(a0), a1, a2, f20, a7c);
-        f20 = z2f::flt((uint32_t)a7c[0]);
-        if (xo)
-        {
-            xo[0] = z2f::bits(f20);
-        }
-        return a7_t;
-    }
     __builtin_unreachable();
 }
 
@@ -33763,1084 +23421,10 @@ L_1166c8c:;
     __builtin_unreachable();
 }
 
-// GAMEUTIL_get_object_move_noise_square (0x1343218): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_get_object_move_noise_square(uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    uint32_t at = 0;
-    uint64_t a1 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    sp = sp - 0x30u;
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
-    arena::stb<uint32_t>(sp, 32, z2f::bits(f20));
-    {
-        arena::sta<uint32_t>(sp, 0u);
-        uint64_t a7c[1] = {0u};
-        v0 = GAMEUTIL_is_horse_obj_contact_ground(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
-        a1 = a7c[0];
-    }
-    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    at = 0x3F000000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f20, &bits, sizeof(bits));
-    }
-    {
-        const bool c = (int64_t)s0 != (int64_t)v0;
-        (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            at = 0x3E990000u;
-            at = at | 0x9999u;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f20, &bits, sizeof(bits));
-            }
-            {
-                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>(sp, 0))));
-                uint64_t a7c[2] = {a0, a1};
-                v0 = GAMEUTIL_get_horse_move_status(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
-                a0 = a7c[0];
-                a1 = a7c[1];
-            }
-            if ((int64_t)v0 == (int64_t)s0)
-            {
-                f0 = pf::mul(f20, f20);
-                goto L_1343278;
-            }
-            at = 0x3F800000u;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f20, &bits, sizeof(bits));
-            }
-        }
-    }
-    f0 = ((float)(f20) * (float)(f20));
-L_1343278:;
-    f20 = z2f::flt(arena::ldb<uint32_t>(sp, 32));
-    sp = sp + 0x30u;
-    if (xo)
-    {
-        xo[0] = a0;
-        xo[1] = a1;
-    }
-    io_h2 = h2;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_constructor_col_plane_info_filter (0x1344020): nb1: the native nb::GAMEUTIL_constructor_col_plane_info_filter with the typed text's signature
-inline void GAMEUTIL_constructor_col_plane_info_filter(uint64_t w64_a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
-{
-    nb::GAMEUTIL_constructor_col_plane_info_filter((uint32_t)w64_a0); /* xo: 0=f12 1=f13 2=v0 3=a2 */ if (xo) { xo[0] = 0u; xo[1] = 0u; xo[2] = 0u; xo[3] = 0u; }
-}
-
-// gamecore_sub_01348218 (0x1348218): nb1: the native nb::gamecore_sub_01348218 with the typed text's signature
-inline RetVF gamecore_sub_01348218(uint64_t a0, uint32_t sp, float f0, float f12, float f13, float f14, float f20, float f21, float f22, float f23, uint64_t *xo)
-{
-    const float r0 = nb::gamecore_sub_01348218((uint32_t)a0, f12, f13, f14, (uint32_t)sp); /* xo: 0=f20 1=f21 2=f22 3=f23 */ if (xo) { xo[0] = z2f::bits(f20); xo[1] = z2f::bits(f21); xo[2] = z2f::bits(f22); xo[3] = z2f::bits(f23); } return RetVF{0, r0};
-}
-
-// NICO_is_hit_except_underwater (0x137e928): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t NICO_is_hit_except_underwater(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
-{
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v0 = GAMEUTIL_is_player_obj(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
-    v1 = 1u;
-    {
-        const bool c = (int64_t)v0 != (int64_t)(int32_t)v1;
-        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        if (!c)
-        {
-            v0 = GetCharacterClass(a0, h2, h5);
-            {
-                const uint32_t _dynInsn = g::u32_0137e950();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-            }
-            (a1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 1872))));
-            {
-                const uint32_t _dynInsn = g::u32_0137e958();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32(v1, _dynSimm)))));
-            }
-            {
-                const bool c = (int64_t)(int32_t)a1 == (int64_t)a0;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (c)
-                {
-                    io_h2 = h2;
-                    return v0;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// constructor_camera_dist_to_look_at (0x1411250): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF constructor_camera_dist_to_look_at(uint64_t a0, float f20, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    float f15 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint8_t a2fr[32];
-    at = 0x3A830000u;
-    (at = (uint32_t)(z2f::sx64(at) | (uint64_t)(uint16_t)4718));
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f20));
-    at = 0x40900000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f20, &bits, sizeof(bits));
-    }
-    {
-        (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        constructor_double_spring_interp_cntrl_x7(a0, f12, f20, a7c);
-        f13 = z2f::flt((uint32_t)a7c[0]);
-        f14 = z2f::flt((uint32_t)a7c[1]);
-        f15 = z2f::flt((uint32_t)a7c[2]);
-        f20 = z2f::flt((uint32_t)a7c[3]);
-    }
-    f12 = ((float)(f20));
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    {
-        const RetVF a2_r = reset_double_spring_interp_cntrl(S2874{(uint32_t)((uint32_t)a0)}, f12);
-        v0 = a2_r.v0;
-        f0 = a2_r.f0;
-    }
-    S2874{(uint32_t)s0}.f32_0020(f20);
-    at = 0x3F800000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 48))));
-    arena::sta<uint32_t>(a2, 0u);
-    {
-        const uint32_t _dynInsn = g::u32_0141129c();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    arena::stb<uint32_t>(a2, 8, z2f::bits(f0));
-    {
-        const uint32_t _dynInsn = g::u32_014112a4();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, _dynSimm))));
-    }
-    arena::stb<uint32_t>(a2, 4, 0u);
-    {
-        const uint32_t _dynInsn = g::u32_014112ac();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    {
-        const uint32_t _dynInsn = g::u32_014112b0();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(a1, _dynSimm))));
-    }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32(a2, 16)) & ~0xFu, a4::mk128(h2, v0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stb<uint32_t>(a2, 48, 0u);
-    arena::stq((uint32_t)(Z2_ADD32(a2, 32)) & ~0xFu, a4::mk128(h3, v1));
-    f0 = reset_time_interp_param_camera_dist_to_look_at(S2874{(uint32_t)((uint32_t)a0)});
-    arena::stb<uint32_t>((uint32_t)s0, 124, 0u);
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f12);
-        xo[1] = z2f::bits(f13);
-        xo[2] = z2f::bits(f14);
-        xo[3] = z2f::bits(f15);
-        xo[4] = z2f::bits(f20);
-        xo[5] = z2f::sx64(a2);
-    }
-    io_h2 = h2;
-    io_h3 = h3;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// constructor_camera_etc_condition (0x14119c0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t constructor_camera_etc_condition(uint64_t a0, uint64_t & io_h3)
-{
-    uint64_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t h3 = io_h3;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v0 = gamecore_sub_01411AD0(a0, h3);
-    arena::stb<uint32_t>((uint32_t)s0, 8, 0u);
-    io_h3 = h3;
-    return v0;
-    __builtin_unreachable();
-}
-
-// constructor_camera_final_update (0x1412148): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void constructor_camera_final_update(uint64_t a0, float f20, float f21, uint64_t *xo)
-{
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    float f15 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    v0 = 0xFFFFFFFFu;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)14545 << 16))));
-    at = at | 0xB717u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    arena::stb<uint32_t>((uint32_t)s0, 0, v0);
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 16))));
-    f13 = 0.0f;
-    {
-        (a0 = (uint64_t)((uint64_t)Z2_SX64(s0) + (uint64_t)0ULL));
-        uint64_t a7c[10] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
-        v0 = constructor_double_spring_interp_cntrl3D_x7(a0, f12, f13, f20, f21, a7c);
-        f20 = z2f::flt((uint32_t)a7c[4]);
-        f21 = z2f::flt((uint32_t)a7c[5]);
-        a2 = a7c[6];
-        a3 = a7c[7];
-        t0 = a7c[8];
-        t1 = a7c[9];
-    }
-    at = 0xBF800000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f13, &bits, sizeof(bits));
-    }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16576 << 16))));
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    f15 = ((float)(f13));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16448 << 16))));
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f14, &bits, sizeof(bits));
-    }
-    if (xo)
-    {
-        xo[0] = z2f::bits(f12);
-        xo[1] = z2f::bits(f13);
-        xo[2] = z2f::bits(f14);
-        xo[3] = z2f::bits(f15);
-        xo[4] = z2f::bits(f20);
-        xo[5] = z2f::bits(f21);
-        xo[6] = a2;
-        xo[7] = a3;
-        xo[8] = t0;
-        xo[9] = t1;
-    }
-    (void)set_param_double_spring_interp_common(S2874{(uint32_t)((uint32_t)a0)}, f12, f13, f14, f15);
-    return;
-    __builtin_unreachable();
-}
-
-// reset_pitch_rot_cntrl_camera_target_approach (0x14147e8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t reset_pitch_rot_cntrl_camera_target_approach(uint32_t a0, float f0, uint64_t *xo)
-{
-    a0 = a0 + 0x44u;
-    {
-        uint64_t a7c[1] = {0u};
-        const uint32_t a7_t = CAM_reset_aim_angle_rot(z2f::sx64(a0), f0, a7c);
-        f0 = z2f::flt((uint32_t)a7c[0]);
-        if (xo)
-        {
-            xo[0] = z2f::bits(f0);
-        }
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
-// CAM_get_motion_kind_follow_rot_axis_attr_target (0x141a698): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t CAM_get_motion_kind_follow_rot_axis_attr_target(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
-{
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    v0 = CAM_get_ground_contact_obj(S1105{(uint32_t)((uint32_t)a0)});
-    {
-        const bool c = (int64_t)v0 == 0;
-        (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-        if (!c)
-        {
-            v0 = GAMEUTIL_get_motion_kind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
-            if ((int64_t)v0 == 0)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                io_h2 = h2;
-                return v0;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 108))));
-            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)15));
-            io_h2 = h2;
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_motion_kind_get_interest_dir_reset_attr_target (0x141a6f0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t CAM_motion_kind_get_interest_dir_reset_attr_target(uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967280))));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)S8709{(uint32_t)s0}.u8_0178()));
-    (v1 = (uint64_t)(Z2_SX64(v1) >> 6));
-    {
-        const bool c = (int64_t)v1 != 0;
-        (v0 = (uint64_t)((uint64_t)v1 + (uint64_t)0ULL));
-        if (c)
-        {
-            (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
-            io_h2 = h2;
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8709{(uint32_t)s0}.u32_02c8())));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (a0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-        if (!c)
-        {
-            v0 = GAMEUTIL_get_motion_kind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
-            if ((int64_t)v0 == 0)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
-                io_h2 = h2;
-                return v0;
-            }
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8709{(uint32_t)s0}.u32_02c8())));
-            v0 = GAMEUTIL_get_motion_kind(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 108))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)v0, 6))));
-            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)3));
-            (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
-            io_h2 = h2;
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_is_target_fast_moving (0x141a880): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t CAM_is_target_fast_moving(uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967248))));
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8712{(uint32_t)s1}.u32_02c8())));
-    {
-        const bool c = (int64_t)v0 != 0;
-        (s0 = (uint64_t)((uint64_t)Z2_SX64(v0) + (uint64_t)0ULL));
-        if (!c)
-        {
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8712{(uint32_t)s1}.u32_0000())));
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)Z2_SX64(s0) + (uint64_t)0ULL));
-    v0 = GAMEUTIL_is_horse_obj(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
-    v1 = 1u;
-    {
-        const bool c = (int64_t)v0 != (int64_t)(int32_t)v1;
-        (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
-        if (!c)
-        {
-            (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            arena::stb<uint32_t>((uint32_t)sp, 0, 0u);
-            v0 = GAMEUTIL_get_horse_move_status(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
-            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)sp, 0))));
-            (a0 = (uint64_t)(((uint64_t)z2f::sx64(v1) < (uint64_t)(int64_t)(int32_t)3) ? 1 : 0));
-            v1 = v1 < 5u ? 1u : 0u;
-            {
-                const bool c = v1 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (c)
-                {
-                    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                    goto L_141a8f4;
-                }
-            }
-            if ((int64_t)a0 == 0)
-            {
-                (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 48))));
-                io_h2 = h2;
-                return v0;
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-        else
-        {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8712{(uint32_t)s1}.u32_0178())));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)v0, 4))));
-            (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)1));
-        }
-    }
-L_141a8f4:;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 48))));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// CAM_constructor_look_at_spring (0x141b1c0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF CAM_constructor_look_at_spring(uint64_t a0, uint64_t sp, float f20, float f21, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    float f15 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967248))));
-    v0 = g::a_01470000;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v0 = v0 - 0x3B70u;
-    arena::stb<uint32_t>((uint32_t)sp, 40, z2f::bits(f21));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 64))));
-    arena::stb<uint32_t>((uint32_t)sp, 32, z2f::bits(f20));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)14979 << 16))));
-    at = at | 0x126Eu;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f21, &bits, sizeof(bits));
-    }
-    f20 = 0.0f;
-    (a1 = (uint64_t)(g::u64_0146c498()));
-    f12 = ((float)(f21));
-    (v1 = (uint64_t)(g::u64_0146c490()));
-    f13 = ((float)(f20));
-    arena::stb<uint64_t>((uint32_t)sp, 8, a1);
-    {
-        arena::stb<uint64_t>((uint32_t)sp, 0, v1);
-        uint64_t a7c[10] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
-        v0 = constructor_double_spring_interp_cntrl3D_x7(a0, f12, f13, f20, f21, a7c);
-        f20 = z2f::flt((uint32_t)a7c[4]);
-        f21 = z2f::flt((uint32_t)a7c[5]);
-    }
-    f12 = ((float)(f21));
-    f13 = ((float)(f20));
-    {
-        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        uint64_t a7c[10] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
-        v0 = constructor_double_spring_interp_cntrl3D_x7(a0, f12, f13, f20, f21, a7c);
-        f12 = z2f::flt((uint32_t)a7c[0]);
-        f13 = z2f::flt((uint32_t)a7c[1]);
-        f14 = z2f::flt((uint32_t)a7c[2]);
-        f15 = z2f::flt((uint32_t)a7c[3]);
-        t1 = a7c[9];
-    }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    {
-        (a1 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
-        uint64_t a7c[3] = {0u, 0u, 0u};
-        {
-            const RetVF a2_r = reset_double_spring_interp_cntrl3D_x7((uint32_t)a0, (uint32_t)a1, a7c);
-            v0 = (uint32_t)a2_r.v0;
-            f0 = a2_r.f0;
-        }
-        a2 = a7c[0];
-        a3 = a7c[1];
-        t0 = a7c[2];
-    }
-    f21 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 40));
-    f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 32));
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 48))));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f12);
-        xo[1] = z2f::bits(f13);
-        xo[2] = z2f::bits(f14);
-        xo[3] = z2f::bits(f15);
-        xo[4] = z2f::bits(f20);
-        xo[5] = z2f::bits(f21);
-        xo[6] = a2;
-        xo[7] = a3;
-        xo[8] = t0;
-        xo[9] = t1;
-    }
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// constructor_camera_view_angle_cntrl (0x141c940): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF constructor_camera_view_angle_cntrl(uint64_t a0, float f20, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    float f15 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    at = 0x3A830000u;
-    at = at | 0x126Eu;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    {
-        (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 32))));
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        constructor_double_spring_interp_cntrl_x7(a0, f12, f20, a7c);
-        f20 = z2f::flt((uint32_t)a7c[3]);
-    }
-    at = 0x42340000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    {
-        const RetVF a2_r = reset_double_spring_interp_cntrl(S2874{(uint32_t)((uint32_t)a0)}, f12);
-        v0 = (uint32_t)a2_r.v0;
-        f0 = a2_r.f0;
-    }
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    {
-        (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        constructor_double_spring_interp_cntrl_x7(a0, f12, f20, a7c);
-        f13 = z2f::flt((uint32_t)a7c[0]);
-        f14 = z2f::flt((uint32_t)a7c[1]);
-        f15 = z2f::flt((uint32_t)a7c[2]);
-        f20 = z2f::flt((uint32_t)a7c[3]);
-    }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    at = 0x3F800000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    if (xo)
-    {
-        xo[0] = z2f::bits(f13);
-        xo[1] = z2f::bits(f14);
-        xo[2] = z2f::bits(f15);
-        xo[3] = z2f::bits(f20);
-    }
-    return reset_double_spring_interp_cntrl(S2874{(uint32_t)((uint32_t)a0)}, f12);
-    __builtin_unreachable();
-}
-
-// is_playing_lws_movie_now_game_camera (0x14250b0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_playing_lws_movie_now_game_camera(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo)
-{
-    uint32_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    v0 = z2f::sx64(get_game_camera((uint32_t)a0));
-    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 4960))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 8))));
-    if ((int64_t)(int32_t)v1 == (int64_t)a0)
-    {
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    }
-    else
-    {
-        {
-            uint64_t a7c[3] = {0u, 0u, 0u};
-            v0 = z2f::sx64(get_main_type_camera_lws_animation(a7c));
-            a0 = a7c[0];
-            a1 = a7c[1];
-            a2 = a7c[2];
-            a3xw1 = true;
-            a3xw2 = true;
-        }
-        if ((int64_t)v0 == 0)
-        {
-            if (xo)
-            {
-                xo[0] = a0;
-                if (a3xw1)
-                {
-                    xo[1] = a1;
-                }
-                if (a3xw2)
-                {
-                    xo[2] = a2;
-                }
-            }
-            return v0;
-        }
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    }
-    if (xo)
-    {
-        xo[0] = a0;
-        if (a3xw1)
-        {
-            xo[1] = a1;
-        }
-        if (a3xw2)
-        {
-            xo[2] = a2;
-        }
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
-// is_lws_movie_mode_game_camera (0x1425758): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_lws_movie_mode_game_camera(uint64_t v0, uint64_t a0)
-{
-    uint64_t a1 = 0;
-    uint64_t s0 = 0;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_main_type_camera_lws_animation());
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    return gamecore_sub_01425700((uint32_t)a0, a1);
-    __builtin_unreachable();
-}
-
-// pop_camera_context (0x1160f18): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t pop_camera_context(uint32_t sp, float f20, float f21, float f22, float f23, const a4::vec4 & io_vf0, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc)
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    uint32_t a1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vf24 = io_vf24;
-    a4::vec4 vf25 = io_vf25;
-    a4::vec4 vf26 = io_vf26;
-    a4::vec4 vf27 = io_vf27;
-    a4::vec4 vacc = io_vacc;
-    v0 = g::a_01190000;
-    a1 = v0 - 0x1B4u;
-    v1 = g::u32_0118fe4c();
-    {
-        const bool c = (int32_t)v1 <= 0;
-        a0 = v1 - 1u;
-        if (c)
-        {
-            io_vf14 = vf14;
-            io_vf15 = vf15;
-            io_vf16 = vf16;
-            io_vf17 = vf17;
-            io_vf24 = vf24;
-            io_vf25 = vf25;
-            io_vf26 = vf26;
-            io_vf27 = vf27;
-            io_vacc = vacc;
-            return z2f::sx64(v0);
-        }
-    }
-    g::u32_0118fe4c(a0);
-    v0 = a0 << 2;
-    a0 = g::a_01230000;
-    a0 = a0 + v0;
-    a0 = arena::lda<uint32_t>(a0 - 0x5710u);
-    {
-        const RetVF a4_t = SetVSMatrix(z2f::sx64(a0), (uint32_t)(sp + 0x0u), f20, f21, f22, f23, vf0, vf14, vf15, vf16, vf17, vf24, vf25, vf26, vf27, vacc);
-        io_vf14 = vf14;
-        io_vf15 = vf15;
-        io_vf16 = vf16;
-        io_vf17 = vf17;
-        io_vf24 = vf24;
-        io_vf25 = vf25;
-        io_vf26 = vf26;
-        io_vf27 = vf27;
-        io_vacc = vacc;
-        return a4_t.v0;
-    }
-    __builtin_unreachable();
-}
-
 // GAMEUTIL_is_boss_booting (0x1343b08): nb1: the native nb::GAMEUTIL_is_boss_booting with the typed text's signature
 inline uint64_t GAMEUTIL_is_boss_booting(uint64_t v0, uint64_t w64_a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h3, uint64_t & io_h4, uint64_t  io_h5, uint64_t *xo)
 {
     const uint32_t r0 = nb::GAMEUTIL_is_boss_booting(); /* xo: 0=a1 1=a2 2=a3 */ if (xo) { xo[0] = a1; xo[1] = a2; xo[2] = 0u; } return z2f::sx64(r0);
-}
-
-// update_base_pitch_nico_yaw_pitch_cntrl (0x1347668): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline float update_base_pitch_nico_yaw_pitch_cntrl(uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f20, float f21, float f22, float f23, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint8_t a2fr[32];
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f20));
-    f20 = ((float)(f12));
-    v0 = z2f::sx64(is_enable_base_pitch_rot_nico_yaw_pitch_cntrl(S2788{(uint32_t)((uint32_t)a0)}));
-    v1 = 1u;
-    f13 = ((float)(f20));
-    f0 = 0.0f;
-    {
-        const bool c = (int64_t)v0 != (int64_t)(int32_t)v1;
-        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        if (c)
-        {
-            f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
-            if (xo)
-            {
-                xo[0] = z2f::bits(f20);
-                xo[4] = v0;
-            }
-            return f0;
-        }
-    }
-    f20 = S2788{(uint32_t)s0}.f32_0068();
-    f12 = ((float)(f20));
-    {
-        f14 = ((float)(f20));
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        {
-            const RetVF a2_r = gamecore_sub_01348218(a0, (uint32_t)(sp + 0xFFFFFFE0u), f0, f12, f13, f14, f20, f21, f22, f23, a7c);
-            v0 = a2_r.v0;
-            f0 = a2_r.f0;
-        }
-        f20 = z2f::flt((uint32_t)a7c[0]);
-        f21 = z2f::flt((uint32_t)a7c[1]);
-        f22 = z2f::flt((uint32_t)a7c[2]);
-        f23 = z2f::flt((uint32_t)a7c[3]);
-    }
-    f12 = ((float)(f20));
-    S2788{(uint32_t)s0}.f32_0068(f0);
-    f13 = ((float)(f0));
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 16));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f20);
-        xo[1] = z2f::bits(f21);
-        xo[2] = z2f::bits(f22);
-        xo[3] = z2f::bits(f23);
-        xo[4] = v0;
-    }
-    return GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(f12, f13);
-    __builtin_unreachable();
-}
-
-// IsDamaged (0x139a808): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t IsDamaged(uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    bool fcc = false;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    v0 = GetDamageClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5);
-    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)s0, 0))));
-    if ((int64_t)(int32_t)v1 != (int64_t)v0)
-    {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        io_h2 = h2;
-        return v0;
-    }
-    if ((int32_t)s1 < 0)
-    {
-        f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 100));
-    }
-    else
-    {
-        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        v0 = z2f::sx64(GetDamagerClassDamageSheetType(S6367{(uint32_t)((uint32_t)a0)}));
-        {
-            const bool c = (int64_t)v0 != (int64_t)s1;
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            if (c)
-            {
-                io_h2 = h2;
-                return v0;
-            }
-        }
-        f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)s0, 100));
-    }
-    f0 = 0.0f;
-    fcc = pf::lt(f0, f1);
-    {
-        const bool c = fcc;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        if (c)
-        {
-            io_h2 = h2;
-            return v0;
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// AI_CheckDamage_SoundBow (0x13d5390): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t AI_CheckDamage_SoundBow(uint64_t v0, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo)
-{
-    uint32_t v1 = 0;
-    uint64_t a2 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    {
-        (a0 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        uint64_t a7c[3] = {a0, 0u, 0u};
-        v0 = GetDamageClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, h5, a7c);
-        a0 = a7c[0];
-        a1 = a7c[1];
-        a2 = a7c[2];
-    }
-    {
-        const bool c = (int64_t)v0 == 0;
-        v1 = 3u;
-        if (!c)
-        {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-            if ((int64_t)a0 != (int64_t)(int32_t)v1)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (xo)
-                {
-                    xo[0] = a0;
-                    xo[1] = a1;
-                    xo[2] = a2;
-                }
-                io_h2 = h2;
-                return v0;
-            }
-            (v1 = (uint32_t)((int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 96))));
-            {
-                const bool c = (int64_t)(int32_t)v1 == (int64_t)a0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (c)
-                {
-                    if (xo)
-                    {
-                        xo[0] = a0;
-                        xo[1] = a1;
-                        xo[2] = a2;
-                    }
-                    io_h2 = h2;
-                    return v0;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    if (xo)
-    {
-        xo[0] = a0;
-        xo[1] = a1;
-        xo[2] = a2;
-    }
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// init_camera_place_status (0x1413230): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void init_camera_place_status(uint64_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo)
-{
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    uint32_t v0 = 0;
-    uint64_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    v0 = 0xFFFFFFFFu;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    S8528{(uint32_t)s0}.u32_0010(v0);
-    S8528{(uint32_t)s0}.u32_0000(0u);
-    S8528{(uint32_t)s0}.u32_0004(0u);
-    S8528{(uint32_t)s0}.u32_0008(0u);
-    S8528{(uint32_t)s0}.u32_000c(0u);
-    S8528{(uint32_t)s0}.u32_0014(0u);
-    v0 = gamecore_sub_01413708(S8528{(uint32_t)((uint32_t)a0)});
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 208))));
-    GAMEUTIL_constructor_col_plane_info_filter(a0, h2, h3);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 336))));
-    {
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        GAMEUTIL_constructor_col_plane_info_filter(a0, h2, h3, a7c);
-        f12 = z2f::flt((uint32_t)a7c[0]);
-        f13 = z2f::flt((uint32_t)a7c[1]);
-        a2 = a7c[3];
-        if (xo)
-        {
-            xo[0] = z2f::bits(f12);
-            xo[1] = z2f::bits(f13);
-            xo[2] = a2;
-        }
-        io_h2 = h2;
-        io_h3 = h3;
-        return;
-    }
-    __builtin_unreachable();
-}
-
-// CAM_reset_slope_cntrl (0x14141a0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF CAM_reset_slope_cntrl(uint64_t a0, float f20, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h5, uint64_t *xo)
-{
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    float f15 = 0.0f;
-    uint32_t at = 0;
-    uint64_t s0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h5 = io_h5;
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    {
-        (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        constructor_double_spring_interp_cntrl_x7(a0, f12, f20, a7c);
-        f14 = z2f::flt((uint32_t)a7c[1]);
-        f15 = z2f::flt((uint32_t)a7c[2]);
-        f20 = z2f::flt((uint32_t)a7c[3]);
-    }
-    S2874{(uint32_t)s0}.u32_0020(0u);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 64))));
-    arena::stb<uint32_t>((uint32_t)s0, 36, 0u);
-    S2874{(uint32_t)s0}.u32_0028(0u);
-    S2874{(uint32_t)s0}.u32_002c(0u);
-    S2874{(uint32_t)s0}.u32_0030(0u);
-    S2874{(uint32_t)s0}.u32_0034(0u);
-    arena::stb<uint32_t>((uint32_t)s0, 56, 0u);
-    GAMEUTIL_constructor_col_plane_info_filter(a0, h2, h3);
-    {
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 192))));
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        GAMEUTIL_constructor_col_plane_info_filter(a0, h2, h3, a7c);
-        f13 = z2f::flt((uint32_t)a7c[1]);
-    }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    {
-        if (xo)
-        {
-            xo[0] = z2f::bits(f13);
-            xo[1] = z2f::bits(f14);
-            xo[2] = z2f::bits(f15);
-            xo[3] = z2f::bits(f20);
-        }
-        const RetVF a4_t = gamecore_sub_01413720(S2874{(uint32_t)((uint32_t)a0)}, h2, h3, h5);
-        io_h2 = h2;
-        io_h3 = h3;
-        io_h5 = h5;
-        return a4_t;
-    }
-    __builtin_unreachable();
-}
-
-// SCRConditionLWSCameraPlay (0x1459650): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t SCRConditionLWSCameraPlay(uint64_t v0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    uint64_t a0 = 0;
-    v0 = z2f::sx64(get_main_cameraman());
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    return is_playing_lws_movie_now_game_camera(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19);
-    __builtin_unreachable();
 }
 
 // is_pass_camera_etc_condition (0x14119e8): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -34941,35 +23525,6 @@ L_1411a9c:;
     io_h3 = h3;
     io_h4 = h4;
     return v0;
-    __builtin_unreachable();
-}
-
-// is_hit_leave_plane_game_camera (0x1425090): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t is_hit_leave_plane_game_camera(uint32_t a0, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h3, uint64_t & io_h4, uint64_t  io_h5, uint64_t *xo)
-{
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    uint64_t h5 = io_h5;
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a0, 16))));
-    a0 = 3u;
-    {
-        uint64_t a7c[3] = {a1, 0u, a3};
-        const uint64_t a7_t = is_pass_camera_etc_condition(z2f::sx64(a0), a1, f12, f13, f14, f15, f16, f17, f18, f19, h3, h4, h5, a7c);
-        a1 = a7c[0];
-        a2 = a7c[1];
-        a3 = a7c[2];
-        if (xo)
-        {
-            xo[0] = a1;
-            xo[1] = a2;
-            xo[2] = a3;
-        }
-        io_h3 = h3;
-        io_h4 = h4;
-        return a7_t;
-    }
     __builtin_unreachable();
 }
 
@@ -35520,53 +24075,6 @@ inline uint32_t get_cur_camera_context()
     v0 = g::a_01230000;
     v0 = v0 + v1;
     v0 = arena::lda<uint32_t>(v0 - 0x5710u);
-    return v0;
-    __builtin_unreachable();
-}
-
-// gluGetLookAtPosition (0x108f618): native of the A8 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t gluGetLookAtPosition(uint32_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h4, uint64_t *xo)
-{
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h4 = io_h4;
-    uint8_t a2fr[48];
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f20));
-    f20 = ((float)(f12));
-    v0 = get_cur_camera_context();
-    v1 = v0 + 0x150u;
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &f20, sizeof(bits));
-        (a0 = (uint64_t)((int64_t)(int32_t)(bits)));
-    }
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h4, a0));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    v0 = v0 + 0x140u;
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 32));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f20);
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
     return v0;
     __builtin_unreachable();
 }
@@ -37022,60 +25530,6 @@ inline void CopyMultiMatrix(uint64_t a0, uint64_t a1, uint64_t a2, float f12, fl
     __builtin_unreachable();
 }
 
-// cameraBlurClearIntensityArray (0x108b9c8): native of the A8 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t cameraBlurClearIntensityArray(uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h3, uint64_t  io_h4, uint64_t *xo)
-{
-    float f12 = 0.0f;
-    uint32_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h3 = io_h3;
-    uint64_t h4 = io_h4;
-    sp = sp - 0x20u;
-    v0 = g::a_01210000;
-    v0 = v0 + 0x4EC0u;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 7))));
-    v0 = v0 + 0x1Cu;
-    for (;;)
-    {
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294967295))));
-        arena::sta<uint32_t>(v0, 0u);
-        {
-            const bool c = (int32_t)v1 >= 0;
-            v0 = v0 - 4u;
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    v0 = g::a_01180000;
-    (a0 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
-    {
-        f12 = g::f32_01186368();
-        uint64_t a7c[1] = {0u};
-        v0 = gluGetLookAtPosition(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, f20, vf5, vf6, h4, a7c);
-        f20 = z2f::flt((uint32_t)a7c[0]);
-    }
-    v0 = g::a_01210000;
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    v0 = v0 + 0x4EB0u;
-    arena::stq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu, a4::mk128(h3, v1));
-    sp = sp + 0x20u;
-    if (xo)
-    {
-        xo[0] = z2f::bits(f12);
-        xo[1] = z2f::bits(f20);
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_h3 = h3;
-    return v0;
-    __builtin_unreachable();
-}
-
 // UpdateLayoutClassPastSimpleGeometry (0x10f24d8): native of the A8 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void UpdateLayoutClassPastSimpleGeometry(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9)
 {
@@ -37364,301 +25818,6 @@ inline RetVF ps2__CalcCollisionMultiDepSurfBoundary(uint64_t a0, uint64_t a2, ui
     __builtin_unreachable();
 }
 
-// GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9 (0x107eec8): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b); views a1: S2638
-inline RetVF GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9(uint64_t a0, S2638 a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    float f6 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    bool fcc = false;
-    f6 = 0.0f;
-    (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (t1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    f5 = ((float)(f6));
-    f4 = ((float)(f6));
-    for (;;)
-    {
-        (v1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32((uint32_t)t1, 2))));
-        (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)t1, 1))));
-        v0 = v1 + a3;
-        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(v1, t0))));
-        f1 = z2f::flt(arena::lda<uint32_t>(v0));
-        (v0 = (uint32_t)(((int64_t)(int64_t)Z2_SX64(t1) < (int64_t)(int32_t)3) ? 1 : 0));
-        f0 = S2637{(uint32_t)a0}.f32_0000();
-        v1 = v1 + a2;
-        f2 = z2f::flt(arena::lda<uint32_t>(v1));
-        f0 = pf::sub(f0, f1);
-        f1 = pf::sub(f1, f2);
-        f3 = pf::addFinite(f0, f0);
-        f2 = ((float)(f1) * (float)(f1));
-        f0 = ((float)(f0) * (float)(f0));
-        f3 = ((float)(f3) * (float)(f1));
-        f4 = pf::add(f4, f2);
-        f6 = pf::add(f6, f0);
-        {
-            const bool c = v0 != 0;
-            f5 = pf::add(f5, f3);
-            if (!c)
-            {
-                break;
-            }
-        }
-    }
-    f2 = pf::mul(f12, f12);
-    at = 0x40800000u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    f3 = pf::mul(f5, f5);
-    f0 = ((float)(f6) * (float)(f0));
-    f1 = 0.0f;
-    f4 = pf::subFinite(f4, f2);
-    f0 = ((float)(f0) * (float)(f4));
-    f3 = pf::subFinite(f3, f0);
-    fcc = pf::lt(f3, f1);
-    {
-        const bool c = !fcc;
-        v0 = 1u;
-        if (!c)
-        {
-            v0 = 0u;
-        }
-    }
-    f3 = pf::sqrtq(f3);
-    f0 = (-(float)(f5));
-    f2 = pf::addFinite(f6, f6);
-    f1 = pf::sub(f3, f5);
-    f0 = pf::sub(f0, f3);
-    f1 = pf::divq(f1, f2);
-    f0 = pf::divq(f0, f2);
-    S2637{(uint32_t)t2}.f32_0000(f1);
-    a1.f32_0000(f0);
-    f1 = S2637{(uint32_t)t2}.f32_0000();
-    fcc = pf::lt(f1, f0);
-    if (!fcc)
-    {
-        if (xo)
-        {
-            xo[0] = t1;
-            xo[1] = t2;
-        }
-        return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    }
-    S2637{(uint32_t)t2}.f32_0000(f0);
-    a1.f32_0000(f1);
-    if (xo)
-    {
-        xo[0] = t1;
-        xo[1] = t2;
-    }
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_increase_pitch_x9 (0x10806a8): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_increase_pitch_x9(uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    bool fcc = false;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    f0 = 0.0f;
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f2, &bits, sizeof(bits));
-    }
-    fcc = pf::lt(f13, f0);
-    {
-        const bool c = !fcc;
-        f1 = ((float)(f12));
-        if (!c)
-        {
-            f0 = (-(float)(f13));
-            fcc = pf::le(f0, f2);
-            if (fcc)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                goto L_10806f0;
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-        else
-        {
-            fcc = pf::le(f13, f2);
-            if (!fcc)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-            else
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            }
-        }
-    }
-L_10806f0:;
-    if (!((int64_t)v0 != 0))
-    {
-        at = 0x3FBD0000u;
-        at = at | 0xE44Eu;
-        {
-            uint32_t bits = z2f::opq(at);
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        fcc = pf::lt(f0, f14);
-        if (fcc)
-        {
-            f14 = ((float)(f0));
-            a3xw0 = true;
-        }
-        else
-        {
-            at = 0xBFBD0000u;
-            at = at | 0xE44Eu;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            fcc = pf::lt(f15, f0);
-            if (fcc)
-            {
-                f15 = ((float)(f0));
-                a3xw1 = true;
-            }
-        }
-        fcc = pf::lt(f14, f12);
-        if (!fcc)
-        {
-            fcc = pf::lt(f12, f15);
-            if (!fcc)
-            {
-                f1 = pf::add(f12, f13);
-                goto L_10807b0;
-            }
-            f0 = 0.0f;
-            fcc = pf::lt(f0, f13);
-            if (!fcc)
-            {
-                goto L_10807cc;
-            }
-            f1 = pf::add(f12, f13);
-            fcc = pf::lt(f15, f1);
-            {
-                const bool c = !fcc;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                if (c)
-                {
-                    goto L_10807cc;
-                }
-            }
-            if ((int64_t)a1 == 0)
-            {
-                goto L_10807cc;
-            }
-            f1 = ((float)(f15));
-            goto L_10807cc;
-        }
-        f0 = 0.0f;
-        fcc = pf::lt(f13, f0);
-        if (!fcc)
-        {
-            goto L_10807cc;
-        }
-        f1 = pf::add(f12, f13);
-        fcc = pf::lt(f1, f14);
-        {
-            const bool c = !fcc;
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            if (c)
-            {
-                goto L_10807cc;
-            }
-        }
-        if ((int64_t)a1 == 0)
-        {
-            goto L_10807cc;
-        }
-        f1 = ((float)(f14));
-        goto L_10807cc;
-L_10807b0:;
-        fcc = pf::lt(f14, f1);
-        if (fcc)
-        {
-            f1 = ((float)(f14));
-        }
-        else
-        {
-            fcc = pf::lt(f1, f15);
-            if (fcc)
-            {
-                f1 = ((float)(f15));
-            }
-        }
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    }
-L_10807cc:;
-    if ((int64_t)a0 != 0)
-    {
-        S2760{(uint32_t)a0}.u32_0000((uint32_t)v1);
-        f0 = ((float)(f1));
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::bits(f14);
-            }
-            if (a3xw1)
-            {
-                xo[1] = z2f::bits(f15);
-            }
-        }
-        return RetVF{(uint64_t)v0, f0};
-    }
-    f0 = ((float)(f1));
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f14);
-        }
-        if (a3xw1)
-        {
-            xo[1] = z2f::bits(f15);
-        }
-    }
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_is_yaw_pitch_get_direction_x9 (0x10817c8): nb1: the native nb::GAMEUTIL_is_yaw_pitch_get_direction with the typed text's signature
-inline RetVF GAMEUTIL_is_yaw_pitch_get_direction_x9(S1105 a0, uint64_t *xo)
-{
-    float r1; const uint32_t r0 = nb::GAMEUTIL_is_yaw_pitch_get_direction(a0.a, r1); /* xo: 0=f1 */ if (xo) { xo[0] = 0u; } return RetVF{z2f::sx64(r0), r1};
-}
-
-// manager_sub_01082BD8_x9 (0x1082bd8): nb1: the native nb::manager_sub_01082BD8 with the typed text's signature
-inline float manager_sub_01082BD8_x9(float f12, uint64_t *xo)
-{
-    const float r0 = nb::manager_sub_01082BD8(f12); /* xo: 0=v0 */ if (xo) { xo[0] = 0u; } return r0;
-}
-
 // AI_GetInterRatio_x9 (0x13d4a28): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
 inline float AI_GetInterRatio_x9(float f12, float f13, float f14, float f15, float f16, uint64_t *xo)
 {
@@ -37690,129 +25849,6 @@ inline float AI_GetInterRatio_x9(float f12, float f13, float f14, float f15, flo
         xo[0] = z2f::bits(f14);
     }
     return f0;
-    __builtin_unreachable();
-}
-
-// CAM_get_camera_position_by_look_at_x9 (0x1419b48): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t CAM_get_camera_position_by_look_at_x9(uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2, uint64_t *xo)
-{
-    uint32_t v0 = 0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[16];
-    f12 = (-(float)(f12));
-    v0 = z2f::bits(f12);
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
-    {
-        a4::vec4 res = a4v::add(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f12);
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    return v0;
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_increase_yaw_x9 (0x1080310): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_increase_yaw_x9(uint64_t a0, float f12, float f13, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    bool fcc = false;
-    bool a3xw0 = false;
-    f0 = 0.0f;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    fcc = pf::lt(f13, f0);
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    {
-        const bool c = !fcc;
-        f2 = ((float)(f12));
-        if (!c)
-        {
-            f0 = (-(float)(f13));
-            fcc = pf::le(f0, f1);
-            if (fcc)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                goto L_1080368;
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-        else
-        {
-            fcc = pf::le(f13, f1);
-            if (!fcc)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-            else
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            }
-        }
-    }
-L_1080368:;
-    if (!((int64_t)v0 != 0))
-    {
-        {
-            f12 = pf::add(f12, f13);
-            a3xw0 = true;
-            uint64_t a7c[1] = {v0};
-            f0 = manager_sub_01082BD8_x9(f12, a7c);
-            v0 = a7c[0];
-        }
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        f2 = ((float)(f0));
-    }
-    if ((int64_t)s0 != 0)
-    {
-        S2583{(uint32_t)s0}.u32_0000((uint32_t)v1);
-        f0 = ((float)(f2));
-        if (xo)
-        {
-            if (a3xw0)
-            {
-                xo[0] = z2f::bits(f12);
-            }
-        }
-        return RetVF{(uint64_t)v0, f0};
-    }
-    f0 = ((float)(f2));
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f12);
-        }
-    }
-    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -38167,54 +26203,6 @@ inline RetVF AI_GetYRotQuaternion_x9(uint64_t a0, uint32_t a1, uint32_t sp, cons
     io_vstat = vstat;
     io_h2 = h2;
     return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// set_camera_parameter_cameraman_x9 (0x141cf00): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void set_camera_parameter_cameraman_x9(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
-{
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[48];
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a3 + (uint64_t)0ULL));
-    z2f::frSt<uint32_t>(a2fr, 32, z2f::bits(f20));
-    f20 = ((float)(f12));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_0000())));
-    v0 = set_camera_position((uint32_t)a0, (uint32_t)a1, h2);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_0000())));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    set_camera_direction((uint32_t)a0, (uint32_t)a1, vf0, vf5, vf7, vacc, vq, vstat);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_0000())));
-    (a1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    set_camera_up_direction((uint32_t)a0, (uint32_t)a1, vf0, vf5, vf7, vacc, vq, vstat);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)S1105{(uint32_t)s0}.u32_0000())));
-    v0 = z2f::sx64(get_clip_screen(S1105{(uint32_t)((uint32_t)a0)}));
-    f12 = ((float)(f20));
-    (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 32));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f20);
-        xo[1] = v0;
-    }
-    set_view_angle(S6332{(uint32_t)((uint32_t)a0)}, f12);
-    io_vf5 = vf5;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    io_h2 = h2;
-    return;
     __builtin_unreachable();
 }
 
@@ -38688,158 +26676,6 @@ inline float iosGetTanf(uint64_t a0, uint32_t sp, float f12, float f13, float f1
         xo[0] = a0;
     }
     return f0;
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_get_yaw_pitch_by_direction (0x10816c0): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_get_yaw_pitch_by_direction(uint64_t a0, uint64_t a1, uint64_t a2, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f12 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[80];
-    (s0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    z2f::frSt<uint32_t>(a2fr, 64, z2f::bits(f20));
-    f1 = S1105{(uint32_t)s0}.f32_0000();
-    f0 = S1105{(uint32_t)s0}.f32_0008();
-    z2f::frSt<uint32_t>(a2fr, 16, z2f::bits(f1));
-    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f0));
-    z2f::frSt<uint32_t>(a2fr, 20, 0u);
-    z2f::frSt<uint32_t>(a2fr, 28, 0u);
-    (v0 = (uint64_t)(z2f::frLd<uint64_t>(a2fr, 16)));
-    (v1 = (uint64_t)(z2f::frLd<uint64_t>(a2fr, 24)));
-    z2f::frSt<uint64_t>(a2fr, 0, v0);
-    z2f::frSt<uint64_t>(a2fr, 8, v1);
-    vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
-    {
-        a4::vec4 res = a4v::mul(vf5, vf5);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
-        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
-        vq = a4v::rsqrt(vstat, fs, ft);
-    }
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    z2f::frSt<a4::q128>(a2fr, 0, a4v::castps_si128(vf5));
-    f20 = 0.0f;
-    f12 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 8));
-    f0 = lib::acosExact(f12);
-    f1 = ((float)(f0));
-    f0 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 0));
-    fcc = pf::lt(f0, f20);
-    if (fcc)
-    {
-        f1 = (-(float)(f1));
-    }
-    S2811{(uint32_t)s2}.f32_0000(f1);
-    vf5 = a4v::castsi128_ps(z2f::frLd<a4::q128>(a2fr, 0));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
-        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf6 = a4v::blend(vf6, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<0>(vf6));
-        vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<1>(vf6));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 0, 0, 0>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf7, a4v::bcast<2>(vf6));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, 0, 0, -1);
-        vf6 = a4v::blendv_ps(vf6, res, a4v::castsi128_ps(mask));
-    }
-    do { const a4::q128 _v = (a4v::castps_si128(vf6)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    {
-        uint32_t bits = (uint32_t)v0;
-        std::memcpy(&f12, &bits, sizeof(bits));
-    }
-    f0 = lib::acosExact(f12);
-    f1 = ((float)(f0));
-    S2812{(uint32_t)s1}.f32_0000(f1);
-    f0 = S1105{(uint32_t)s0}.f32_0004();
-    fcc = pf::lt(f0, f20);
-    {
-        const bool c = !fcc;
-        (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        if (!c)
-        {
-            f0 = (-(float)(f1));
-            S2812{(uint32_t)s1}.f32_0000(f0);
-        }
-    }
-    {
-        uint64_t a7c[1] = {0u};
-        {
-            const RetVF a2_r = GAMEUTIL_is_yaw_pitch_get_direction_x9(S1105{(uint32_t)((uint32_t)a0)}, a7c);
-            v0 = a2_r.v0;
-            f0 = a2_r.f0;
-        }
-        f1 = z2f::flt((uint32_t)a7c[0]);
-    }
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 64));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f1);
-        xo[1] = z2f::bits(f12);
-        xo[2] = z2f::bits(f20);
-        xo[3] = a0;
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    io_h2 = h2;
-    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -41159,12 +28995,6 @@ L_13d2b38:;
     __builtin_unreachable();
 }
 
-// iosRotMatrixY (0x1b9a58): nb1: the native nb::iosRotMatrixY with the typed text's signature
-inline RetVF iosRotMatrixY(uint64_t a0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
-{
-    float r1; const uint32_t r0 = nb::iosRotMatrixY((uint32_t)a0, f12, (uint32_t)sp, r1); /* xo: 0=f2 1=a0 2=a2 3=a3 4=t0 5=t1 */ if (xo) { xo[0] = 0u; xo[1] = a0; xo[2] = 0u; xo[3] = 0u; xo[4] = 0u; xo[5] = 0u; } return RetVF{z2f::sx64(r0), r1};
-}
-
 // SetQuaternionByAxisRotateVExact (0x1bbd68): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF SetQuaternionByAxisRotateVExact(uint64_t w64_a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2)
 {
@@ -41316,674 +29146,6 @@ inline float GetQuaternionAxisRot(uint32_t a0, uint64_t a1, uint64_t a2, uint32_
         io_vstat = vstat;
         return a4_t;
     }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_01415388 (0x1415388): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t gamecore_sub_01415388(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f12 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t s0 = 0;
-    uint32_t s1 = 0;
-    uint32_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h8 = io_h8;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    bool a3xw3 = false;
-    bool a3xw4 = false;
-    sp = sp - 0x70u;
-    (v1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a2, 16))));
-    (s2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 1312))));
-    (s3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s4 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)S8597{(uint32_t)a2}.u32_0000())));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (t0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 96))));
-        if (!c)
-        {
-            at = 0xBF800000u;
-            {
-                uint32_t bits = z2f::opq(at);
-                std::memcpy(&f0, &bits, sizeof(bits));
-            }
-            a3xw0 = true;
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 32))));
-            {
-                uint32_t bits;
-                std::memcpy(&bits, &f0, sizeof(bits));
-                (v0 = (uint64_t)((int64_t)(int32_t)(bits)));
-            }
-            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
-            vf6 = a4v::castsi128_ps(a4::mk128(h2, v0));
-            {
-                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-                vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-            }
-            arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s2, 0)) & ~0xFu));
-            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu));
-            {
-                a4::vec4 res = a4v::add(vf5, vf6);
-                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-                vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-            }
-            arena::stq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu, a4v::castps_si128(vf5));
-            (s1 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a3, 112))));
-            (a3 = (uint64_t)((uint64_t)z2f::sx64(s2) + (uint64_t)0ULL));
-            f12 = z2f::flt(arena::ldb<uint32_t>(t0, 56));
-            a3xw1 = true;
-            t0 = sp;
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 48))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 52))));
-            {
-                (a2 = (uint64_t)((uint64_t)z2f::sx64(s1) + (uint64_t)0ULL));
-                uint64_t a7c[2] = {0u, 0u};
-                {
-                    const RetVF a2_r = GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor_x9(a0, S2638{(uint32_t)((uint32_t)a1)}, (uint32_t)a2, (uint32_t)a3, t0, f12, a7c);
-                    v0 = a2_r.v0;
-                    f0 = a2_r.f0;
-                }
-                t1 = a7c[0];
-                t2 = a7c[1];
-                a3xw0 = true;
-                a3xw3 = true;
-                a3xw4 = true;
-            }
-            v1 = sp + 0x10u;
-            f0 = z2f::flt(arena::ldb<uint32_t>(sp, 48));
-            a3xw0 = true;
-            t0 = z2f::bits(f0);
-            vf7 = a4v::castsi128_ps(a4::mk128(h8, z2f::sx64(t0)));
-            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(sp, 0)) & ~0xFu));
-            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s2, 0)) & ~0xFu));
-            {
-                a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7));
-                a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-                vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask));
-            }
-            {
-                a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7));
-                vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-            }
-            {
-                a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8));
-                a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-                vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-            }
-            arena::stq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu, a4v::castps_si128(vf5));
-            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s1, 0)) & ~0xFu));
-            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
-            {
-                a4::vec4 res = a4v::sub(vf5, vf6);
-                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-                vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-            }
-            arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-            (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            (a2 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            {
-                const RetVF a2_r = GAMEUTIL_check_and_get_normalize_vector((uint32_t)a0, a1, (uint32_t)a2, vf0, vf5, vf6, vf7, vacc, vq, vstat, h2);
-                v0 = a2_r.v0;
-                f0 = a2_r.f0;
-            }
-            a3xw0 = true;
-            (a2 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            v1 = 1u;
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 56))));
-            {
-                const bool c = (int64_t)v0 != (int64_t)(int32_t)v1;
-                (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(sp, 60))));
-                if (!c)
-                {
-                    {
-                        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-                        {
-                            const RetVF a2_r = GAMEUTIL_get_yaw_pitch_by_direction(a0, a1, a2, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vacc, vq, vstat, h2, a7c);
-                            v0 = a2_r.v0;
-                            f0 = a2_r.f0;
-                        }
-                        f12 = z2f::flt((uint32_t)a7c[1]);
-                        f20 = z2f::flt((uint32_t)a7c[2]);
-                        a3xw0 = true;
-                        a3xw1 = true;
-                        a3xw2 = true;
-                    }
-                    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16317 << 16))));
-                    at = at | 0xE44Eu;
-                    {
-                        uint32_t bits = z2f::opq(at);
-                        std::memcpy(&f0, &bits, sizeof(bits));
-                    }
-                    a3xw0 = true;
-                    f1 = z2f::flt(arena::ldb<uint32_t>(sp, 60));
-                    at = 0xBFBD0000u;
-                    at = at | 0xE44Eu;
-                    {
-                        uint32_t bits = z2f::opq(at);
-                        std::memcpy(&f2, &bits, sizeof(bits));
-                    }
-                    fcc = pf::lt(f0, f1);
-                    {
-                        const bool c = !fcc;
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                        if (!c)
-                        {
-                            f1 = ((float)(f0));
-                            arena::stb<uint32_t>(sp, 60, z2f::bits(f1));
-                        }
-                    }
-                    fcc = pf::lt(f1, f2);
-                    {
-                        const bool c = !fcc;
-                        f0 = z2f::flt(arena::ldb<uint32_t>(sp, 56));
-                        a3xw0 = true;
-                        if (c)
-                        {
-                            S2640{(uint32_t)s3}.f32_0000(f0);
-                            S8609{(uint32_t)s4}.f32_0000(f1);
-                            goto L_14154cc;
-                        }
-                    }
-                    f1 = ((float)(f2));
-                    arena::stb<uint32_t>(sp, 60, z2f::bits(f1));
-                    f0 = z2f::flt(arena::ldb<uint32_t>(sp, 56));
-                    a3xw0 = true;
-                    S2640{(uint32_t)s3}.f32_0000(f0);
-                    S8609{(uint32_t)s4}.f32_0000(f1);
-                    goto L_14154cc;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_14154cc:;
-    sp = sp + 0x70u;
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f0);
-        }
-        if (a3xw1)
-        {
-            xo[1] = z2f::bits(f12);
-        }
-        if (a3xw2)
-        {
-            xo[2] = z2f::bits(f20);
-        }
-        if (a3xw3)
-        {
-            xo[3] = t1;
-        }
-        if (a3xw4)
-        {
-            xo[4] = t2;
-        }
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vf8 = vf8;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// update_debug_camera_yaw_pitch (0x141e608): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF update_debug_camera_yaw_pitch(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2)
-{
-    uint32_t a1 = 0;
-    uint64_t a2 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    a1 = g::a_01460000;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    a1 = a1 + 0x71D4u;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 29136))));
-    {
-        const RetVF a4_t = GAMEUTIL_get_yaw_pitch_by_direction(a0, z2f::sx64(a1), a2, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vacc, vq, vstat, h2);
-        io_vf5 = vf5;
-        io_vf6 = vf6;
-        io_vf7 = vf7;
-        io_vacc = vacc;
-        io_vq = vq;
-        io_vstat = vstat;
-        io_h2 = h2;
-        return a4_t;
-    }
-    __builtin_unreachable();
-}
-
-// update_by_cam_and_look_at_posi_mode_common_camera_data (0x1424cb8): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF update_by_cam_and_look_at_posi_mode_common_camera_data(uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    a2 = a0 + 0x20u;
-    v1 = a0 + 0x10u;
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v1, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::sub(vf5, vf6);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blend(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    vf7 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf7, vf7);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
-        vq = a4v::sqrt(vstat, ft);
-    }
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &vq, sizeof(bits));
-        (v0 = (uint32_t)((int32_t)(bits)));
-    }
-    f1 = z2f::flt(z2f::opq(v0));
-    at = 0x3F800000u;
-    f0 = z2f::flt(z2f::opq(at));
-    S1105{(uint32_t)a0}.f32_0038(f1);
-    f0 = pf::divq(f0, f1);
-    v0 = z2f::bits(f0);
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(a4::mk128(h2, z2f::sx64(v0)));
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(a2, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    a1 = a0 + 0x34u;
-    a0 = a0 + 0x30u;
-    {
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        const RetVF a7_t = GAMEUTIL_get_yaw_pitch_by_direction(z2f::sx64(a0), z2f::sx64(a1), z2f::sx64(a2), f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vacc, vq, vstat, h2, a7c);
-        f12 = z2f::flt((uint32_t)a7c[1]);
-        if (xo)
-        {
-            xo[0] = z2f::bits(f12);
-            xo[1] = z2f::sx64(a1);
-            xo[2] = z2f::sx64(a2);
-        }
-        io_vf5 = vf5;
-        io_vf6 = vf6;
-        io_vf7 = vf7;
-        io_vacc = vacc;
-        io_vq = vq;
-        io_vstat = vstat;
-        io_h2 = h2;
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
-// GAMEUTIL_get_direction_by_yaw_pitch (0x1081538): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF GAMEUTIL_get_direction_by_yaw_pitch(uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967104))));
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 64))));
-    arena::stb<uint32_t>((uint32_t)sp, 184, z2f::bits(f20));
-    {
-        f20 = ((float)(f13));
-        uint64_t a7c[6] = {0u, 0u, 0u, 0u, 0u, 0u};
-        {
-            const RetVF a2_r = iosRotMatrixY(a0, (uint32_t)sp, f12, f13, f14, f15, f16, f17, f18, f19, h6, h7, h8, h9, a7c);
-            v0 = (uint32_t)a2_r.v0;
-            f0 = a2_r.f0;
-        }
-        f2 = z2f::flt((uint32_t)a7c[0]);
-        a3 = a7c[3];
-        t0 = a7c[4];
-        t1 = a7c[5];
-    }
-    {
-        const uint32_t _dynInsn = g::u32_0108155c();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 64))));
-    {
-        const uint32_t _dynInsn = g::u32_01081564();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a2, _dynSimm))));
-    }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    iosApplyRotMatrix((uint32_t)a0, (uint32_t)a1, (uint32_t)a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc);
-    {
-        const uint32_t _dynInsn = g::u32_01081570();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    (s0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
-    {
-        const uint32_t _dynInsn = g::u32_01081578();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, _dynSimm))));
-    }
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 128))));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu));
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6);
-        a4::vec4 res = a4v::mul(fs_yzx, ft_zxy);
-        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-    }
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5);
-        a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy);
-        a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::sub(vf7, vf7);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)a2, 0)) & ~0xFu, a4v::castps_si128(vf7));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)18176 << 16))));
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 144))));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16457 << 16))));
-    at = at | 0xFDAu;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    f20 = pf::mul(f20, f0);
-    f20 = pf::divq(f20, f1);
-    {
-        int32_t tmp = pf::cvtw(f20);
-        std::memcpy(&f0, &tmp, sizeof(tmp));
-    }
-    {
-        uint32_t bits;
-        std::memcpy(&bits, &f0, sizeof(bits));
-        (a1 = (uint64_t)((int64_t)(int32_t)(bits)));
-    }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a1, 16))));
-    (a1 = (uint64_t)((int64_t)(int32_t)(Z2_SRA32((int32_t)a1, 16))));
-    f0 = lib::axisRotate((uint32_t)a0, (uint32_t)a1, (uint32_t)a2);
-    (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 144))));
-    {
-        a4::vec4 res = a4v::addK<1, 1>(vf0, a4v::bcast<3>(vf0));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf12 = a4v::blendv_ps(vf12, res, a4v::castsi128_ps(mask));
-    }
-    vf11 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf14 = a4v::blendv_ps(vf14, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::shuffle_ps<0x39>(vf0, vf0);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12);
-        a4::vec4 res = a4v::mulK<0, 1>(fs_yzx, ft_zxy);
-        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0);
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf11 = a4v::blendv_ps(vf11, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf11, vf12);
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf10 = a4v::blendv_ps(vf10, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf11, vf10);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf13 = a4v::blend(vf13, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf11, vf11);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf10, vf10);
-        a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy);
-        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 0>(vf10, a4v::bcast<3>(vf11));
-        a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf16 = a4v::blendv_ps(vf16, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf13, vf13);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12);
-        a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy);
-        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf13, vf12);
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf17 = a4v::blendv_ps(vf17, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf15, vf15);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf12, vf12);
-        a4::vec4 res = a4v::mulK<1, 1>(fs_yzx, ft_zxy);
-        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, vf0);
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::subK<1, 1>(vf12, vf17);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf14 = a4v::blend(vf14, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, 0);
-        vf17 = a4v::blendv_ps(vf17, vf14, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::q128 mask = a4v::set_epi32(0, 0, -1, 0);
-        vf14 = a4v::blendv_ps(vf14, vf16, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::q128 mask = a4v::set_epi32(0, 0, -1, 0);
-        vf16 = a4v::blendv_ps(vf16, vf15, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::q128 mask = a4v::set_epi32(0, 0, -1, 0);
-        vf15 = a4v::blendv_ps(vf15, vf17, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
-        vf14 = a4v::blendv_ps(vf14, vf15, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
-        vf15 = a4v::blendv_ps(vf15, vf16, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::q128 mask = a4v::set_epi32(0, -1, 0, 0);
-        vf16 = a4v::blendv_ps(vf16, vf17, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf14));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 16)) & ~0xFu, a4v::castps_si128(vf15));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 32)) & ~0xFu, a4v::castps_si128(vf16));
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 48))));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 0)) & ~0xFu, a4v::castps_si128(vf0));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    iosApplyRotMatrix((uint32_t)a0, (uint32_t)a1, (uint32_t)a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc);
-    f20 = z2f::flt(arena::ldb<uint32_t>((uint32_t)sp, 184));
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 192))));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f1);
-        xo[1] = z2f::bits(f2);
-        xo[2] = z2f::bits(f20);
-        xo[3] = a1;
-        xo[4] = a2;
-        xo[5] = a3;
-        xo[6] = t0;
-        xo[7] = t1;
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vf8 = vf8;
-    io_vf10 = vf10;
-    io_vf11 = vf11;
-    io_vf12 = vf12;
-    io_vf13 = vf13;
-    io_vf14 = vf14;
-    io_vf15 = vf15;
-    io_vf16 = vf16;
-    io_vf17 = vf17;
-    io_vacc = vacc;
-    io_h6 = h6;
-    io_h7 = h7;
-    io_h8 = h8;
-    io_h9 = h9;
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
 
@@ -42162,1353 +29324,6 @@ inline float iosRotMatrixAxis(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp
     __builtin_unreachable();
 }
 
-// get_dist_from_eye_to_screen (0x1164538): nb1: the native nb::get_dist_from_eye_to_screen with the typed text's signature
-inline RetVF get_dist_from_eye_to_screen(uint64_t a0, uint32_t sp, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20)
-{
-    float r1; const uint32_t r0 = nb::get_dist_from_eye_to_screen((uint32_t)a0, (uint32_t)sp, r1); return RetVF{z2f::sx64(r0), r1};
-}
-
-// get_yaw_pitch_camera_target_lost_angle (0x1414de8): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t get_yaw_pitch_camera_target_lost_angle(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t w64_a3, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo)
-{
-    float f1 = 0.0f;
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a3 = (uint32_t)w64_a3;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h8 = io_h8;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    bool a3xw2 = false;
-    sp = sp - 0x20u;
-    (t1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (t2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    arena::stb<uint32_t>((uint32_t)t2, 0, z2f::bits(f12));
-    (t0 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    arena::stb<uint32_t>((uint32_t)t1, 0, z2f::bits(f13));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (v1 = (uint32_t)((int32_t)((int32_t)S8597{(uint32_t)t0}.u32_0000())));
-    {
-        const bool c = (int64_t)(int32_t)v1 != (int64_t)v0;
-        (a1 = (uint64_t)((uint64_t)z2f::sx64(sp) + (uint64_t)0ULL));
-        if (c)
-        {
-            goto L_1414e28;
-        }
-    }
-    {
-        uint64_t a7c[5] = {(uint64_t)z2f::bits(f0), (uint64_t)z2f::bits(f12), (uint64_t)z2f::bits(f20), t1, t2};
-        v0 = gamecore_sub_01415388(a0, a1, a2, w64_a3, sp, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vf8, vacc, vq, vstat, h2, h8, a7c);
-        f0 = z2f::flt((uint32_t)a7c[0]);
-        f12 = z2f::flt((uint32_t)a7c[1]);
-        f20 = z2f::flt((uint32_t)a7c[2]);
-        t1 = a7c[3];
-        t2 = a7c[4];
-        a3xw0 = true;
-        a3xw1 = true;
-        a3xw2 = true;
-    }
-L_1414e1c:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    goto L_1414e54;
-L_1414e28:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 2))));
-    {
-        const bool c = (int64_t)(int32_t)v1 != (int64_t)v0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c)
-        {
-            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)t0, 32));
-            a3xw0 = true;
-            arena::stb<uint32_t>((uint32_t)t2, 0, z2f::bits(f0));
-            f1 = z2f::flt(arena::ldb<uint32_t>((uint32_t)t0, 36));
-            f0 = z2f::flt(arena::ldb<uint32_t>((uint32_t)t1, 0));
-            a3xw0 = true;
-            fcc = pf::lt(f1, f0);
-            if (fcc)
-            {
-                arena::stb<uint32_t>((uint32_t)t1, 0, z2f::bits(f1));
-                goto L_1414e1c;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        }
-    }
-L_1414e54:;
-    sp = sp + 0x20u;
-    if (xo)
-    {
-        if (a3xw0)
-        {
-            xo[0] = z2f::bits(f0);
-        }
-        if (a3xw1)
-        {
-            xo[1] = z2f::bits(f12);
-        }
-        if (a3xw2)
-        {
-            xo[2] = z2f::bits(f20);
-        }
-        xo[3] = t1;
-        xo[4] = t2;
-    }
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vf8 = vf8;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    io_h2 = h2;
-    return v0;
-    __builtin_unreachable();
-}
-
-// update_camera_context (0x1160570): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF update_camera_context(uint64_t v0, uint64_t a0, uint64_t a1, uint32_t sp, float f0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t & io_h3, uint64_t & io_h5, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
-{
-    float f1 = 0.0f;
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    uint64_t s4 = 0;
-    uint64_t s5 = 0;
-    uint64_t s6 = 0;
-    uint64_t s7 = 0;
-    bool fcc = false;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vf24 = io_vf24;
-    a4::vec4 vf25 = io_vf25;
-    a4::vec4 vf26 = io_vf26;
-    a4::vec4 vf27 = io_vf27;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h5 = io_h5;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    uint8_t a2fr[112];
-    (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 480))));
-    (s4 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1120))));
-    (s5 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 416))));
-    (s6 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1056))));
-    (s7 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1184))));
-    {
-        float f = f23;
-        uint32_t bits;
-        std::memcpy(&bits, &f, sizeof(bits));
-        z2f::frSt<uint32_t>(a2fr, 96, bits);
-    }
-    {
-        float f = f22;
-        uint32_t bits;
-        std::memcpy(&bits, &f, sizeof(bits));
-        z2f::frSt<uint32_t>(a2fr, 88, bits);
-    }
-    {
-        float f = f21;
-        uint32_t bits;
-        std::memcpy(&bits, &f, sizeof(bits));
-        z2f::frSt<uint32_t>(a2fr, 80, bits);
-    }
-    {
-        float f = f20;
-        uint32_t bits;
-        std::memcpy(&bits, &f, sizeof(bits));
-        z2f::frSt<uint32_t>(a2fr, 72, bits);
-    }
-    v0 = z2f::sx64(get_clip_screen(S1105{(uint32_t)((uint32_t)a0)}));
-    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 320)) & ~0xFu)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 368)) & ~0xFu, a4::mk128(h2, v0));
-    v0 = z2f::sx64(get_camera_position((uint32_t)a0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 336)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 384)) & ~0xFu, a4::mk128(h3, v1));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 320)) & ~0xFu, a4::mk128(h5, a1));
-    v0 = z2f::sx64(get_camera_direction((uint32_t)a0));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s0, 352)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h5 = a4::hi64(_v); std::memcpy(&a1, &_v, 8); } while (0);
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 400)) & ~0xFu, a4::mk128(h3, v1));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 336)) & ~0xFu, a4::mk128(h5, a1));
-    v0 = z2f::sx64(get_camera_up_direction((uint32_t)a0));
-    (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu)); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s0, 352)) & ~0xFu, a4::mk128(h3, v1));
-    v0 = z2f::sx64(get_view_matrix((uint32_t)a0));
-    (a0 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_clip_matrix((uint32_t)a0));
-    (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_clip_matrix128((uint32_t)a0));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 672))));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_clip_matrix256((uint32_t)a0));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 864))));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_clip_matrix_fovignore((uint32_t)a0));
-    (a0 = (uint64_t)((uint64_t)s6 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_screen_matrix((uint32_t)a0));
-    (a0 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s4, 0)) & ~0xFu));
-    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s4, 16)) & ~0xFu));
-    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s4, 32)) & ~0xFu));
-    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s4, 48)) & ~0xFu));
-    vf24 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu));
-    vf25 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 16)) & ~0xFu));
-    vf26 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 32)) & ~0xFu));
-    vf27 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 48)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s7, 0)) & ~0xFu, a4v::castps_si128(vf24));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s7, 16)) & ~0xFu, a4v::castps_si128(vf25));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s7, 32)) & ~0xFu, a4v::castps_si128(vf26));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)s7, 48)) & ~0xFu, a4v::castps_si128(vf27));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_screen_matrix128((uint32_t)a0));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1248))));
-    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu));
-    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 16)) & ~0xFu));
-    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 32)) & ~0xFu));
-    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 48)) & ~0xFu));
-    vf24 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu));
-    vf25 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 16)) & ~0xFu));
-    vf26 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 32)) & ~0xFu));
-    vf27 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 48)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu, a4v::castps_si128(vf24));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 16)) & ~0xFu, a4v::castps_si128(vf25));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 32)) & ~0xFu, a4v::castps_si128(vf26));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 48)) & ~0xFu, a4v::castps_si128(vf27));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_screen_matrix256((uint32_t)a0));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1312))));
-    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu));
-    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 16)) & ~0xFu));
-    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 32)) & ~0xFu));
-    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 48)) & ~0xFu));
-    vf24 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu));
-    vf25 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 16)) & ~0xFu));
-    vf26 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 32)) & ~0xFu));
-    vf27 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 48)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu, a4v::castps_si128(vf24));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 16)) & ~0xFu, a4v::castps_si128(vf25));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 32)) & ~0xFu, a4v::castps_si128(vf26));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 48)) & ~0xFu, a4v::castps_si128(vf27));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_screen_matrix((uint32_t)a0));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1376))));
-    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu));
-    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 16)) & ~0xFu));
-    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 32)) & ~0xFu));
-    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 48)) & ~0xFu));
-    vf24 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s6, 0)) & ~0xFu));
-    vf25 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s6, 16)) & ~0xFu));
-    vf26 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s6, 32)) & ~0xFu));
-    vf27 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s6, 48)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu, a4v::castps_si128(vf24));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 16)) & ~0xFu, a4v::castps_si128(vf25));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 32)) & ~0xFu, a4v::castps_si128(vf26));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 48)) & ~0xFu, a4v::castps_si128(vf27));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1440))));
-    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 0)) & ~0xFu));
-    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 16)) & ~0xFu));
-    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 32)) & ~0xFu));
-    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s3, 48)) & ~0xFu));
-    vf24 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s5, 0)) & ~0xFu));
-    vf25 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s5, 16)) & ~0xFu));
-    vf26 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s5, 32)) & ~0xFu));
-    vf27 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s5, 48)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu, a4v::castps_si128(vf24));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 16)) & ~0xFu, a4v::castps_si128(vf25));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 32)) & ~0xFu, a4v::castps_si128(vf26));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 48)) & ~0xFu, a4v::castps_si128(vf27));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1632))));
-    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s4, 0)) & ~0xFu));
-    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s4, 16)) & ~0xFu));
-    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s4, 32)) & ~0xFu));
-    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s4, 48)) & ~0xFu));
-    vf24 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu));
-    vf25 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 16)) & ~0xFu));
-    vf26 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 32)) & ~0xFu));
-    vf27 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)v0, 48)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 0)) & ~0xFu, a4v::castps_si128(vf24));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 16)) & ~0xFu, a4v::castps_si128(vf25));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 32)) & ~0xFu, a4v::castps_si128(vf26));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v1, 48)) & ~0xFu, a4v::castps_si128(vf27));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_scissor_clip_matrix((uint32_t)a0, (uint32_t)a1));
-    (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 544))));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)Z2_SX64(s2) + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    v0 = z2f::sx64(get_scissor_clip_matrix((uint32_t)a0, (uint32_t)a1));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 608))));
-    (a1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 1504))));
-    vf14 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 0)) & ~0xFu));
-    vf15 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 16)) & ~0xFu));
-    vf16 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 32)) & ~0xFu));
-    vf17 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s2, 48)) & ~0xFu));
-    vf24 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s5, 0)) & ~0xFu));
-    vf25 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s5, 16)) & ~0xFu));
-    vf26 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s5, 32)) & ~0xFu));
-    vf27 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s5, 48)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf24));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf24));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf24 = a4v::blendv_ps(vf24, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf25));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf25));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf25 = a4v::blendv_ps(vf25, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf26));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf26));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf26 = a4v::blendv_ps(vf26, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mul(vf14, a4v::bcast<0>(vf27));
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf15, a4v::bcast<1>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf16, a4v::bcast<2>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<1, 1, 1, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mul(vf17, a4v::bcast<3>(vf27));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1);
-        vf27 = a4v::blendv_ps(vf27, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 0)) & ~0xFu, a4v::castps_si128(vf24));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 16)) & ~0xFu, a4v::castps_si128(vf25));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 32)) & ~0xFu, a4v::castps_si128(vf26));
-    arena::stq((uint32_t)(Z2_ADD32((uint32_t)v0, 48)) & ~0xFu, a4v::castps_si128(vf27));
-    (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 64))));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 256))));
-    (a1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 128))));
-    (a1 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 192))));
-    (a1 = (uint64_t)((uint64_t)s7 + (uint64_t)0ULL));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_screen_width(S6333{(uint32_t)((uint32_t)a0)}));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    v0 = z2f::sx64(get_screen_height(S6334{(uint32_t)((uint32_t)a0)}));
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    {
-        const RetVF a2_r = get_dist_from_eye_to_screen(a0, (uint32_t)(sp + 0xFFFFFF90u), f13, f14, f15, f16, f17, f18, f19, f20);
-        v0 = a2_r.v0;
-        f0 = a2_r.f0;
-    }
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    f23 = ((float)(f0));
-    f0 = get_z_buf_min_clip_screen();
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    f22 = ((float)(f0));
-    f0 = get_z_buf_max_clip_screen();
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    f21 = ((float)(f0));
-    f0 = get_near_clip_z_clip_screen();
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    f20 = ((float)(f0));
-    f0 = get_far_clip_z_clip_screen();
-    arena::stb<uint32_t>((uint32_t)s0, 0, (uint32_t)s2);
-    arena::stb<uint32_t>((uint32_t)s0, 48, z2f::bits(f0));
-    {
-        uint32_t bits = (uint32_t)s3;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f0, sizeof(tmp));
-        f0 = ((float)(int32_t)(tmp));
-    }
-    {
-        uint32_t bits = (uint32_t)s2;
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f1, sizeof(tmp));
-        f1 = ((float)(int32_t)(tmp));
-    }
-    arena::stb<uint32_t>((uint32_t)s0, 12, z2f::bits(f23));
-    arena::stb<uint32_t>((uint32_t)s0, 36, z2f::bits(f22));
-    arena::stb<uint32_t>((uint32_t)s0, 40, z2f::bits(f21));
-    f1 = pf::divq(f1, f0);
-    arena::stb<uint32_t>((uint32_t)s0, 44, z2f::bits(f20));
-    arena::stb<uint32_t>((uint32_t)s0, 4, (uint32_t)s3);
-    arena::stb<uint32_t>((uint32_t)s0, 8, z2f::bits(f1));
-    f23 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 96));
-    f22 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 88));
-    f21 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 80));
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 72));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f20);
-        xo[1] = z2f::bits(f21);
-        xo[2] = z2f::bits(f22);
-        xo[3] = z2f::bits(f23);
-    }
-    io_vf14 = vf14;
-    io_vf15 = vf15;
-    io_vf16 = vf16;
-    io_vf17 = vf17;
-    io_vf24 = vf24;
-    io_vf25 = vf25;
-    io_vf26 = vf26;
-    io_vf27 = vf27;
-    io_vacc = vacc;
-    io_h2 = h2;
-    io_h3 = h3;
-    io_h5 = h5;
-    io_h6 = h6;
-    io_h7 = h7;
-    io_h8 = h8;
-    io_h9 = h9;
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// get_hope_camera_direction_nico_sight_on (0x13aa4a8): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF get_hope_camera_direction_nico_sight_on(uint64_t a0, uint32_t a1, uint32_t sp, float f0, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
-{
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    uint8_t a2fr[32];
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(a1, 12))));
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((uint64_t)Z2_SX64(s0) + (uint64_t)0ULL));
-    z2f::frSt<uint32_t>(a2fr, 24, z2f::bits(f20));
-    f0 = get_base_yaw_nico_yaw_pitch_cntrl(S6722{(uint32_t)((uint32_t)a0)});
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    f20 = ((float)(f0));
-    f0 = get_base_pitch_nico_yaw_pitch_cntrl(S6729{(uint32_t)((uint32_t)a0)});
-    (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    f12 = ((float)(f20));
-    f20 = z2f::flt(z2f::frLd<uint32_t>(a2fr, 24));
-    f13 = ((float)(f0));
-    {
-        uint64_t a7c[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
-        const RetVF a7_t = GAMEUTIL_get_direction_by_yaw_pitch(a0, z2f::sx64((uint32_t)(sp + 0x0u)), f12, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vf8, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vacc, h6, h7, h8, h9, a7c);
-        f20 = z2f::flt((uint32_t)a7c[2]);
-        if (xo)
-        {
-            xo[0] = z2f::bits(f13);
-            xo[1] = z2f::bits(f20);
-        }
-        io_vf5 = vf5;
-        io_vf6 = vf6;
-        io_vf7 = vf7;
-        io_vf8 = vf8;
-        io_vf10 = vf10;
-        io_vf11 = vf11;
-        io_vf12 = vf12;
-        io_vf13 = vf13;
-        io_vf14 = vf14;
-        io_vf15 = vf15;
-        io_vf16 = vf16;
-        io_vf17 = vf17;
-        io_vacc = vacc;
-        io_h6 = h6;
-        io_h7 = h7;
-        io_h8 = h8;
-        io_h9 = h9;
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
-// CAM_get_camera_space_axisXY (0x1419b80): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF CAM_get_camera_space_axisXY(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    uint32_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t s2 = 0;
-    uint64_t s3 = 0;
-    bool fcc = false;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967152))));
-    (s1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (s2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    (a0 = (uint64_t)((uint64_t)Z2_SX64(sp) + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    f0 = iosRotMatrixAxis(a0, a1, a2, (uint32_t)sp, f12, f13, f14, f15, f16, f17, f18, f19, vf0, vf5, vf7, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vacc, vq, vstat);
-    {
-        const uint32_t _dynInsn = g::u32_01419bb4();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-    }
-    (s0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 64))));
-    {
-        const uint32_t _dynInsn = g::u32_01419bbc();
-        const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-        const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-        (void)_dynSimm;
-        (void)_dynImm;
-        (v0 = (uint32_t)((int32_t)((int32_t)Z2_ADD32(v0, _dynSimm))));
-    }
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(v0, 0)) & ~0xFu));
-    vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu));
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6);
-        a4::vec4 res = a4v::mul(fs_yzx, ft_zxy);
-        vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-    }
-    {
-        a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6);
-        a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5);
-        a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy);
-        a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::sub(vf7, vf7);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(s0, 0)) & ~0xFu, a4v::castps_si128(vf7));
-    vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s0, 0)) & ~0xFu));
-    {
-        a4::vec4 res = a4v::mul(vf5, vf5);
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        a4::vec4 res = a4v::mulK<1, 1>(vf0, a4v::bcast<0>(vf7));
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<1>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        vacc = a4v::dest<0, 0, 0, 1>(vacc, res);
-    }
-    {
-        a4::vec4 mul_res = a4v::mulK<1, 1>(vf0, a4v::bcast<2>(vf7));
-        a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res);
-        a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-        vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-    }
-    {
-        float fs = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf0, vf0));
-        float ft = a4v::cvtss_f32(a4v::shuffle_ps<0x03>(vf7, vf7));
-        vq = a4v::rsqrt(vstat, fs, ft);
-    }
-    {
-        a4::vec4 res = a4v::mul(vf5, a4v::set1_ps(vq));
-        a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-        vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask));
-    }
-    arena::stq((uint32_t)(Z2_ADD32(s0, 0)) & ~0xFu, a4v::castps_si128(vf5));
-    {
-        const bool c = (int64_t)s2 == 0;
-        (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-        if (!c)
-        {
-            (a1 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
-            (a2 = (uint64_t)((uint64_t)z2f::sx64(s0) + (uint64_t)0ULL));
-            iosApplyRotMatrix((uint32_t)a0, (uint32_t)a1, (uint32_t)a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc);
-        }
-    }
-    {
-        const bool c = (int64_t)s3 == 0;
-        (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 80))));
-        if (!c)
-        {
-            vf5 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32((uint32_t)s1, 0)) & ~0xFu));
-            vf6 = a4v::castsi128_ps(arena::ldq((uint32_t)(Z2_ADD32(s0, 0)) & ~0xFu));
-            {
-                a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf5, vf5);
-                a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf6, vf6);
-                a4::vec4 res = a4v::mul(fs_yzx, ft_zxy);
-                vacc = a4v::dest<1, 1, 1, 0>(vacc, res);
-            }
-            {
-                a4::vec4 fs_yzx = a4v::shuffle_ps<0xC9>(vf6, vf6);
-                a4::vec4 ft_zxy = a4v::shuffle_ps<0xD2>(vf5, vf5);
-                a4::vec4 mul_res = a4v::mul(fs_yzx, ft_zxy);
-                a4::vec4 res = a4v::subK<1, 1>(vacc, mul_res);
-                a4::q128 mask = a4v::set_epi32(0, -1, -1, -1);
-                vf7 = a4v::blendv_ps(vf7, res, a4v::castsi128_ps(mask));
-            }
-            {
-                a4::vec4 res = a4v::sub(vf7, vf7);
-                a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0);
-                vf7 = a4v::blend(vf7, res, a4v::castsi128_ps(mask));
-            }
-            arena::stq((uint32_t)(Z2_ADD32((uint32_t)a2, 0)) & ~0xFu, a4v::castps_si128(vf7));
-            (a0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-            (a1 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
-            iosApplyRotMatrix((uint32_t)a0, (uint32_t)a1, (uint32_t)a2, vf0, vf8, vf10, vf14, vf15, vf16, vacc);
-        }
-    }
-    f1 = S5433{(uint32_t)s1}.f32_0004();
-    f0 = 0.0f;
-    fcc = pf::lt(f1, f0);
-    if (fcc)
-    {
-        at = 0xBF7F0000u;
-        at = at | 0xF972u;
-        {
-            uint32_t bits = z2f::opq(at);
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        fcc = pf::le(f0, f1);
-        if (fcc)
-        {
-            v0 = 1u;
-            goto L_1419c8c;
-        }
-        v0 = 0u;
-    }
-    else
-    {
-        at = 0x3F7F0000u;
-        at = at | 0xF972u;
-        {
-            uint32_t bits = z2f::opq(at);
-            std::memcpy(&f0, &bits, sizeof(bits));
-        }
-        fcc = pf::le(f1, f0);
-        if (!fcc)
-        {
-            v0 = 0u;
-        }
-        else
-        {
-            v0 = 1u;
-        }
-    }
-L_1419c8c:;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 144))));
-    io_vf5 = vf5;
-    io_vf6 = vf6;
-    io_vf7 = vf7;
-    io_vf8 = vf8;
-    io_vf10 = vf10;
-    io_vf11 = vf11;
-    io_vf12 = vf12;
-    io_vf13 = vf13;
-    io_vf14 = vf14;
-    io_vf15 = vf15;
-    io_vf16 = vf16;
-    io_vf17 = vf17;
-    io_vacc = vacc;
-    io_vq = vq;
-    io_vstat = vstat;
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
-    __builtin_unreachable();
-}
-
-// update_by_yaw_pitch_mode_common_camera_data (0x1424c68): native of the A9 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t update_by_yaw_pitch_mode_common_camera_data(uint64_t a0, uint32_t sp, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t  io_h2, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f12 = 0.0f;
-    float f13 = 0.0f;
-    uint32_t v0 = 0;
-    uint64_t a1 = 0;
-    uint32_t a2 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf10 = io_vf10;
-    a4::vec4 vf11 = io_vf11;
-    a4::vec4 vf12 = io_vf12;
-    a4::vec4 vf13 = io_vf13;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)s0, 32))));
-    (a0 = (uint64_t)((uint64_t)Z2_SX64(s1) + (uint64_t)0ULL));
-    f12 = S1105{(uint32_t)s0}.f32_0030();
-    {
-        f13 = S1105{(uint32_t)s0}.f32_0034();
-        uint64_t a7c[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
-        {
-            const RetVF a2_r = GAMEUTIL_get_direction_by_yaw_pitch(a0, z2f::sx64((uint32_t)(sp + 0xFFFFFFE0u)), f12, f13, f14, f15, f16, f17, f18, f19, f20, vf0, vf5, vf6, vf7, vf8, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vacc, h6, h7, h8, h9, a7c);
-            v0 = (uint32_t)a2_r.v0;
-            f0 = a2_r.f0;
-        }
-        f20 = z2f::flt((uint32_t)a7c[2]);
-    }
-    (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-    f12 = S1105{(uint32_t)a0}.f32_0038();
-    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 16))));
-    {
-        uint64_t a7c[1] = {0u};
-        const uint32_t a7_t = CAM_get_camera_position_by_look_at_x9((uint32_t)a0, (uint32_t)a1, a2, f12, vf5, vf6, h2, a7c);
-        f12 = z2f::flt((uint32_t)a7c[0]);
-        if (xo)
-        {
-            xo[0] = z2f::bits(f0);
-            xo[1] = z2f::bits(f12);
-            xo[2] = z2f::bits(f13);
-            xo[3] = z2f::bits(f20);
-        }
-        io_vf5 = vf5;
-        io_vf6 = vf6;
-        io_vf7 = vf7;
-        io_vf8 = vf8;
-        io_vf10 = vf10;
-        io_vf11 = vf11;
-        io_vf12 = vf12;
-        io_vf13 = vf13;
-        io_vf14 = vf14;
-        io_vf15 = vf15;
-        io_vf16 = vf16;
-        io_vf17 = vf17;
-        io_vacc = vacc;
-        io_h6 = h6;
-        io_h7 = h7;
-        io_h8 = h8;
-        io_h9 = h9;
-        return a7_t;
-    }
-    __builtin_unreachable();
-}
-
 // iosCopyMatrix_x10 (0x1b9148): native of the A10 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void iosCopyMatrix_x10(uint32_t a0, uint32_t a1, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo)
 {
@@ -43672,12 +29487,6 @@ inline void iosCopyMatrix_x11(uint32_t a0, uint32_t a1, uint64_t & io_h6, uint64
     io_h9 = h9;
     return;
     __builtin_unreachable();
-}
-
-// GAMEUTIL_is_nearly_equal_zero3D_x11 (0x107ec70): nb1: the native nb::GAMEUTIL_is_nearly_equal_zero3D with the typed text's signature
-inline RetVF GAMEUTIL_is_nearly_equal_zero3D_x11(S2629 a0, float f12, uint64_t *xo)
-{
-    float r1; const uint32_t r0 = nb::GAMEUTIL_is_nearly_equal_zero3D(a0.a, f12, r1); /* xo: 0=f1 */ if (xo) { xo[0] = 0u; } return RetVF{z2f::sx64(r0), r1};
 }
 
 // GetCharacterClass_x11 (0x10c0a70): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -45236,87 +31045,5 @@ inline RetVF GetTurnYAngleFromGlobalDir(uint64_t a0, uint64_t a1, uint64_t sp, f
     io_h14 = h14;
     io_h15 = h15;
     return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
-}
-
-// create_original_view_matrix (0x1162f20): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t create_original_view_matrix(uint64_t w64_a0, uint64_t w64_a1, uint64_t a2, uint64_t w64_a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
-{
-    uint32_t a0 = (uint32_t)w64_a0;
-    uint32_t a1 = (uint32_t)w64_a1;
-    uint32_t a3 = (uint32_t)w64_a3;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t t3 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf1 = io_vf1;
-    a4::vec4 vf2 = io_vf2;
-    a4::vec4 vf3 = io_vf3;
-    a4::vec4 vf4 = io_vf4;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf9 = io_vf9;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vf16 = io_vf16;
-    a4::vec4 vf17 = io_vf17;
-    a4::vec4 vacc = io_vacc;
-    float vq = io_vq;
-    uint16_t vstat = io_vstat;
-    uint64_t h2 = io_h2;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    uint64_t h10 = io_h10;
-    uint64_t h11 = io_h11;
-    uint64_t h12 = io_h12;
-    uint64_t h13 = io_h13;
-    uint64_t h14 = io_h14;
-    uint64_t h15 = io_h15;
-    {
-        uint64_t a7c[5] = {0u, 0u, 0u, 0u, 0u};
-        const uint64_t a7_t = iosSetCameraMatrix(w64_a0, w64_a1, a2, w64_a3, z2f::sx64((uint32_t)(sp + 0x0u)), vf0, vf1, vf2, vf3, vf4, vf5, vf6, vf7, vf8, vf9, vf14, vf15, vf16, vf17, vacc, vq, vstat, h2, h8, h9, h10, h11, h12, h13, h14, h15, a7c);
-        a2 = a7c[0];
-        t0 = a7c[1];
-        t1 = a7c[2];
-        t2 = a7c[3];
-        t3 = a7c[4];
-        if (xo)
-        {
-            xo[0] = a2;
-            xo[1] = t0;
-            xo[2] = t1;
-            xo[3] = t2;
-            xo[4] = t3;
-        }
-        io_vf1 = vf1;
-        io_vf2 = vf2;
-        io_vf3 = vf3;
-        io_vf4 = vf4;
-        io_vf5 = vf5;
-        io_vf6 = vf6;
-        io_vf7 = vf7;
-        io_vf8 = vf8;
-        io_vf9 = vf9;
-        io_vf14 = vf14;
-        io_vf15 = vf15;
-        io_vf16 = vf16;
-        io_vf17 = vf17;
-        io_vacc = vacc;
-        io_vq = vq;
-        io_vstat = vstat;
-        io_h2 = h2;
-        io_h8 = h8;
-        io_h9 = h9;
-        io_h10 = h10;
-        io_h11 = h11;
-        io_h12 = h12;
-        io_h13 = h13;
-        io_h14 = h14;
-        io_h15 = h15;
-        return a7_t;
-    }
     __builtin_unreachable();
 }

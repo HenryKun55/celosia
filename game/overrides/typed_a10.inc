@@ -30,20 +30,10 @@ inline uint64_t GetSubLinkClass_u10(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     return z2::GetSubLinkClass_u10(a0, io_h2);
 }
 
-// dynamic_cast_to_camera_obj_x10 (0x1162e08): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=v1; VU0 in -, out -, break)
+// dynamic_cast_to_camera_obj_x10 (0x1162e08): typed signature of nb::dynamic_cast_to_camera_obj (round NB1)
 inline uint64_t dynamic_cast_to_camera_obj_x10(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, float f26, float f27, float f28, float f29, float f30, float f31, uint64_t *xo = nullptr)
 {
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 17))));
-    (v1 = (uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 8)));
-    if ((int64_t)(int32_t)v1 == (int64_t)a0) goto L_1162e24;
-    A6_BREAK(0x1162E1Cu);
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1162e24:;
-    { if (xo) { xo[0] = a1_sx64(v1); } return v0; }
-    __builtin_unreachable();
+    const uint32_t r0 = nb::dynamic_cast_to_camera_obj((uint32_t)a0); /* xo: 0=v1 */ if (xo) { xo[0] = 0u; } return z2f::sx64(r0);
 }
 
 // GetScriptLayoutClass_x10 (0x110d058): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=v1 xo[1]=a0 xo[2]=a1; VU0 in -, out h2, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetScriptLayoutClass_x10 (tools/z3b_rewrite.py)

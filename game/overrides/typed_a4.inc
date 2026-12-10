@@ -254,12 +254,6 @@ inline uint64_t RequestCharacterClassMotionDirection(uint8_t *, [[maybe_unused]]
     return z2::RequestCharacterClassMotionDirection(z2::S3946{a0}, a1, io_h2);
 }
 
-// RequestCharacterClassRootOffset (0x10d2ba0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2) // z3: the body is z2::RequestCharacterClassRootOffset (tools/z3b_rewrite.py)
-inline uint64_t RequestCharacterClassRootOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
-{
-    return z2::RequestCharacterClassRootOffset(a0, a1, io_h2);
-}
-
 // charrootdyn_getInterpPoint (0x10dc220): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=t0; VU0 in vf0 vf8 vf9 vacc h8, out vf5 vf6 vf7 vf8 vf9 vacc h2) // z3: the body is z2::charrootdyn_getInterpPoint (tools/z3b_rewrite.py)
 inline float charrootdyn_getInterpPoint(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t io_h8, uint64_t *xo = nullptr)
 {
@@ -299,37 +293,6 @@ inline a1::RetVF GetCrossPositionPlaneLine(uint8_t *, [[maybe_unused]] PS2Runtim
     return a1::RetVF{r.v0, r.f0};
 }
 
-// constructor_camera_lws_anime_data (0x1161c08): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2 h3) // z3: the body is z2::constructor_camera_lws_anime_data (tools/z3b_rewrite.py)
-inline a1::RetVF constructor_camera_lws_anime_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h3)
-{
-    const z2::RetVF r = z2::constructor_camera_lws_anime_data(z2::S6181{a0}, io_h2, io_h3);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// set_camera_position (0x1162e80): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2) // z3: the body is z2::set_camera_position (tools/z3b_rewrite.py)
-inline uint64_t set_camera_position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2)
-{
-    return z2::set_camera_position(a0, a1, io_h2);
-}
-
-// set_camera_direction (0x1162e90): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat) // z3: the body is z2::set_camera_direction (tools/z3b_rewrite.py)
-inline void set_camera_direction(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
-{
-    z2::set_camera_direction(a0, a1, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat);
-}
-
-// set_camera_up_direction (0x1162ec0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat) // z3: the body is z2::set_camera_up_direction (tools/z3b_rewrite.py)
-inline void set_camera_up_direction(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat)
-{
-    z2::set_camera_up_direction(a0, a1, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat);
-}
-
-// SetCamFinalizerGeometry (0x134a7d0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2 h6) // z3: the body is z2::SetCamFinalizerGeometry (tools/z3b_rewrite.py)
-inline uint64_t SetCamFinalizerGeometry(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2, uint64_t &io_h6)
-{
-    return z2::SetCamFinalizerGeometry(a0, a1, io_h2, io_h6);
-}
-
 // AI_GetAccelA3XYZ (0x13d41a0): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf7 h2, out vf5 vf6 vf7, frame 16 bytes, 6 slot accesses) // z3: the body is z2::AI_GetAccelA3XYZ (tools/z3b_rewrite.py)
 inline a1::RetVF AI_GetAccelA3XYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t io_h2)
 {
@@ -348,72 +311,6 @@ inline a1::RetVF AI_GetAccelC3XYZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
 inline a1::RetVF AI_GetSideSignalFromDirLev(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc)
 {
     const z2::RetVF r = z2::AI_GetSideSignalFromDirLev(a0, a1, io_vf5, io_vf6, io_vf7, io_vacc);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// constructor_camera_pause_rise (0x1412970): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in -, out h2 h3) // z3: the body is z2::constructor_camera_pause_rise (tools/z3b_rewrite.py)
-inline a1::RetVF constructor_camera_pause_rise(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h3, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::constructor_camera_pause_rise(z2::S8514{a0}, io_h2, io_h3, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// constructor_camera_target_lost_angle (0x1414db0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2 h5) // z3: the body is z2::constructor_camera_target_lost_angle (tools/z3b_rewrite.py)
-inline a1::RetVF constructor_camera_target_lost_angle(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h5)
-{
-    const z2::RetVF r = z2::constructor_camera_target_lost_angle(z2::S8596{a0}, io_h2, io_h5);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// reset_camera_target_visible_angle_manager (0x1415970): typed by tools/typed_lift2.py (round A4; loop leaf; VU0 in -, out h2 h3) // z3: the body is z2::reset_camera_target_visible_angle_manager (tools/z3b_rewrite.py)
-inline a1::RetVF reset_camera_target_visible_angle_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h3)
-{
-    const z2::RetVF r = z2::reset_camera_target_visible_angle_manager(z2::S8618{a0}, io_h2, io_h3);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// CAM_get_camera_position_by_look_at (0x1419b48): typed by tools/typed_lift2.py (round A4; frame leaf, extra outputs xo[0]=f12; VU0 in h2, out vf5 vf6, frame 16 bytes, 2 slot accesses) // z3: the body is z2::CAM_get_camera_position_by_look_at (tools/z3b_rewrite.py)
-inline uint32_t CAM_get_camera_position_by_look_at(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t io_h2, uint64_t *xo = nullptr)
-{
-    return z2::CAM_get_camera_position_by_look_at(a0, a1, a2, f12, io_vf5, io_vf6, io_h2, xo);
-}
-
-// CAM_add_plane_offset_in_position (0x1419f68): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in h2, out vf5 vf6, frame 16 bytes, 2 slot accesses) // z3: the body is z2::CAM_add_plane_offset_in_position (tools/z3b_rewrite.py)
-inline uint32_t CAM_add_plane_offset_in_position(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t io_h2)
-{
-    return z2::CAM_add_plane_offset_in_position(a0, a1, a2, f12, io_vf5, io_vf6, io_h2);
-}
-
-// CAM_set_all_camera_base_data (0x141a140): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2 h3) // z3: the body is z2::CAM_set_all_camera_base_data (tools/z3b_rewrite.py)
-inline uint64_t CAM_set_all_camera_base_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, uint64_t &io_h2, uint64_t &io_h3)
-{
-    return z2::CAM_set_all_camera_base_data(z2::S8659{a0}, a1, a2, f12, f13, f14, io_h2, io_h3);
-}
-
-// CAM_constructor_base_look_at (0x141b110): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a2; VU0 in -, out h2 h3) // z3: the body is z2::CAM_constructor_base_look_at (tools/z3b_rewrite.py)
-inline a1::RetVF CAM_constructor_base_look_at(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h2, uint64_t &io_h3, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::CAM_constructor_base_look_at(z2::S8735{a0}, io_h2, io_h3, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// copy_mode_common_camera_data (0x1424c30): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2 h3) // z3: the body is z2::copy_mode_common_camera_data (tools/z3b_rewrite.py)
-inline a1::RetVF copy_mode_common_camera_data(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h2, uint64_t &io_h3)
-{
-    const z2::RetVF r = z2::copy_mode_common_camera_data(z2::S8848{a0}, z2::S8849{a1}, io_h2, io_h3);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// get_boss_interest_position_game_camera (0x1425378): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h3) // z3: the body is z2::get_boss_interest_position_game_camera (tools/z3b_rewrite.py)
-inline uint32_t get_boss_interest_position_game_camera(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h3)
-{
-    return z2::get_boss_interest_position_game_camera(a0, z2::S8865{a1}, io_h3);
-}
-
-// init_camera_pause_rise (0x14129c0): typed by tools/typed_lift2.py (round A4; frame calls; VU0 in vf7 vstat, out vf5 vf6 vf7 vq vstat h2 h3, frame 16 bytes, 0 slot accesses) // z3: the body is z2::init_camera_pause_rise (tools/z3b_rewrite.py)
-inline a1::RetVF init_camera_pause_rise(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h3)
-{
-    const z2::RetVF r = z2::init_camera_pause_rise(a0, a1, io_vf5, io_vf6, io_vf7, io_vq, io_vstat, io_h2, io_h3);
     return a1::RetVF{r.v0, r.f0};
 }
 

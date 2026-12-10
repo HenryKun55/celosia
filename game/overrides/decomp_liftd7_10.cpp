@@ -231,12 +231,6 @@ L_14444bc:
 }
 // setDashHorseCtrlWork: native entry (0x14444d0)
 // N4 native entries end
-// free_camera_mode_manager_segment (0x1425660-0x1425668)
-void free_camera_mode_manager_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { typed::free_camera_mode_manager_segment(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 // doit_game_camera_param_manager (0x1428370-0x1428520)
 void doit_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -437,24 +431,6 @@ L_1428488:
         ctx->pc = target;
         return;
     }
-}
-
-// constructor_game_camera_param_manager (0x142c0b8-0x142c108)
-void constructor_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A7_IN(429); const uint64_t a2_r = typed::constructor_game_camera_param_manager(rdram, runtime, a2_4, a2_6, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h4, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// get_interp_game_camera_param_game_camera_param_manager (0x142c120-0x142c128)
-void get_interp_game_camera_param_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_interp_game_camera_param_game_camera_param_manager(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// constructor_game_camera_mode_local_parameter (0x142c3b8-0x142c428)
-void constructor_game_camera_mode_local_parameter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_r = typed::constructor_game_camera_mode_local_parameter(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 }

@@ -25,6 +25,7 @@ namespace a11ad
     lift_d1::LiftFn gamecore_sub_013BB998;
     lift_d1::LiftFn gamecore_sub_013BBC90;
     lift_d1::LiftFn iosGsResizeRootDC;
+    lift_d1::LiftFn is_clear_camera_region_condition;
     lift_d1::LiftFn manager_sub_010B8958;
     lift_d1::LiftFn manager_sub_010C38E8;
     lift_d1::LiftFn manager_sub_01162FD8;
@@ -59,6 +60,19 @@ namespace a6ad
     lift_d1::LiftFn AddObjectManagerGameObjectSize;
     lift_d1::LiftFn AddObjectManagerSeamlessWorkSize;
     lift_d1::LiftFn AnimeTableInfoDebugMode;
+    lift_d1::LiftFn CAM_get_motion_kind_interp_timer_target;
+    lift_d1::LiftFn CAM_get_mul_ratio_offset_per_axis;
+    lift_d1::LiftFn CAM_is_inside_of_stop_region_aim_rot_common;
+    lift_d1::LiftFn CAM_is_motion_kind_change_target;
+    lift_d1::LiftFn CAM_is_reach_aim_pitch;
+    lift_d1::LiftFn CAM_is_reach_aim_yaw;
+    lift_d1::LiftFn CAM_is_use_obstacle_target_ofst_interp_coe;
+    lift_d1::LiftFn CAM_motion_kind_act_auto_yaw_rot_target;
+    lift_d1::LiftFn CAM_motion_kind_is_accept_follow_rot_motion_target;
+    lift_d1::LiftFn CAM_motion_kind_is_mode_lock_target;
+    lift_d1::LiftFn CAM_near_to_aim_pitch;
+    lift_d1::LiftFn CAM_set_clip_max_rot_vel_aim_rot_common;
+    lift_d1::LiftFn CAM_set_yaw_shortest_rot_flag_aim_rot_common;
     lift_d1::LiftFn CalcDistancePointAnd2Point;
     lift_d1::LiftFn CalcFootPos;
     lift_d1::LiftFn CancelCharacterClassMotionChange;
@@ -79,8 +93,10 @@ namespace a6ad
     lift_d1::LiftFn CreateEndAutoModFile;
     lift_d1::LiftFn DEBUG_get_2d_font_default_height_offset;
     lift_d1::LiftFn DEBUG_get_2d_font_disp_position;
+    lift_d1::LiftFn DEBUG_get_base_name;
     lift_d1::LiftFn DEBUG_get_cntrl_mode_name;
     lift_d1::LiftFn DEBUG_get_latest_motion_name;
+    lift_d1::LiftFn DEBUG_is_locking_debug_camera;
     lift_d1::LiftFn DEBUG_set_update_position_method_pointer;
     lift_d1::LiftFn DebugDumpMotion;
     lift_d1::LiftFn DebugGetMutekiMode;
@@ -99,18 +115,24 @@ namespace a6ad
     lift_d1::LiftFn GAMEUTIL_constructor_record_info;
     lift_d1::LiftFn GAMEUTIL_get_difference_yaw_and_yaw_extend;
     lift_d1::LiftFn GAMEUTIL_get_dist_ratio_by_dist_squ;
+    lift_d1::LiftFn GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int;
+    lift_d1::LiftFn GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int;
+    lift_d1::LiftFn GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int;
     lift_d1::LiftFn GAMEUTIL_get_limit_clip_yaw_abs;
     lift_d1::LiftFn GAMEUTIL_get_move_limit_position;
     lift_d1::LiftFn GAMEUTIL_get_move_limit_position3D;
     lift_d1::LiftFn GAMEUTIL_get_new_velocity_by_brake;
     lift_d1::LiftFn GAMEUTIL_get_obj_from_stagelayout_sheet;
     lift_d1::LiftFn GAMEUTIL_get_sight_on_angle_vel_ratio_int;
+    lift_d1::LiftFn GAMEUTIL_get_sight_on_reverse_cntrlLR_int;
+    lift_d1::LiftFn GAMEUTIL_get_sight_on_reverse_cntrlUD_int;
     lift_d1::LiftFn GAMEUTIL_get_vel_limit_position;
     lift_d1::LiftFn GAMEUTIL_get_velocity_by_diff_move3D;
     lift_d1::LiftFn GAMEUTIL_is_advance_near_dir_to_aim_position;
     lift_d1::LiftFn GAMEUTIL_is_between_yaw_and_yaw_extend_abs;
     lift_d1::LiftFn GAMEUTIL_is_between_yaw_and_yaw_extend_rel;
     lift_d1::LiftFn GAMEUTIL_is_inside;
+    lift_d1::LiftFn GAMEUTIL_is_inverse_move_direction;
     lift_d1::LiftFn GAMEUTIL_is_max_input;
     lift_d1::LiftFn GAMEUTIL_is_overtake_aim_position;
     lift_d1::LiftFn GAMEUTIL_is_pitch_dir_sandwich;
@@ -120,8 +142,13 @@ namespace a6ad
     lift_d1::LiftFn GAMEUTIL_is_yaw_dir_sandwich;
     lift_d1::LiftFn GAMEUTIL_reset_record_info;
     lift_d1::LiftFn GAMEUTIL_reset_status_continue_time_status_manager;
+    lift_d1::LiftFn GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio;
+    lift_d1::LiftFn GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR;
+    lift_d1::LiftFn GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD;
     lift_d1::LiftFn GAMEUTIL_set_inside_check_method;
     lift_d1::LiftFn GAMEUTIL_set_sight_on_angle_vel_ratio;
+    lift_d1::LiftFn GAMEUTIL_set_sight_on_reverse_cntrlLR;
+    lift_d1::LiftFn GAMEUTIL_set_sight_on_reverse_cntrlUD;
     lift_d1::LiftFn GameLightCalcImpact;
     lift_d1::LiftFn GameLightCalcOutSideParam;
     lift_d1::LiftFn GetAliasLayoutObjWorkSize;
@@ -191,6 +218,7 @@ namespace a6ad
     lift_d1::LiftFn Init_TimeFloatSpeed;
     lift_d1::LiftFn IsLwsOrientRootNode;
     lift_d1::LiftFn Kite_SetKiteObj;
+    lift_d1::LiftFn LockFullScreenEffect;
     lift_d1::LiftFn MakeCollisionPointGlobalInfo;
     lift_d1::LiftFn MakeGeometryPointerGlobalInfo;
     lift_d1::LiftFn MotSpdCtrl_SetSpeed;
@@ -219,6 +247,7 @@ namespace a6ad
     lift_d1::LiftFn SCRConditionOverPlayerGrip;
     lift_d1::LiftFn SCRConditionResultBoss;
     lift_d1::LiftFn SCRConditionResultHorse;
+    lift_d1::LiftFn SCRConditionSoundSignal;
     lift_d1::LiftFn SCRFoodTakeBegin;
     lift_d1::LiftFn SCRFoodTakeEnd;
     lift_d1::LiftFn SCRFuncActiveDemoCancel;
@@ -229,6 +258,7 @@ namespace a6ad
     lift_d1::LiftFn SCRFuncSetGameFlagByGameObj;
     lift_d1::LiftFn SCRFuncSetGameWork;
     lift_d1::LiftFn SCRFuncSetMyselfMotionSpeedRatio;
+    lift_d1::LiftFn SCRFuncSoundSetDepth;
     lift_d1::LiftFn SCRGetBossPartsDamage;
     lift_d1::LiftFn SCRGetPlayerTiredParam;
     lift_d1::LiftFn SCRGuardArrowShoot;
@@ -259,6 +289,7 @@ namespace a6ad
     lift_d1::LiftFn SCRMinoCResetAddFlag;
     lift_d1::LiftFn SCRMinoCSetAddFlag;
     lift_d1::LiftFn SCRMinotourCFallWeapon;
+    lift_d1::LiftFn SCRMinotourCResetWeaponCameraFlag;
     lift_d1::LiftFn SCRMinotourCSetFallWeaponFlag;
     lift_d1::LiftFn SCRPlayerPauseDisable;
     lift_d1::LiftFn SCRPlayerPauseEnable;
@@ -266,6 +297,8 @@ namespace a6ad
     lift_d1::LiftFn SCRPlayerSendDamageEnd;
     lift_d1::LiftFn SCRPlayerSendDamageStart;
     lift_d1::LiftFn SCRPlayerSendDeathDamageLater;
+    lift_d1::LiftFn SCRPlayerSowrdDeathHitSound;
+    lift_d1::LiftFn SCRPlayerSowrdHitSoundMiddle;
     lift_d1::LiftFn SCRResetCharacterObj4DDynamicsInfo;
     lift_d1::LiftFn SCRRockFall;
     lift_d1::LiftFn SCRRockReset;
@@ -296,6 +329,7 @@ namespace a6ad
     lift_d1::LiftFn SetTRS_Onake_From_ObjectAnimation;
     lift_d1::LiftFn SetTimeAttackTimeFlag;
     lift_d1::LiftFn SetViewContext;
+    lift_d1::LiftFn SkipCutDemoCameraOrient;
     lift_d1::LiftFn SpriteMenuGetMenuIdByPartsId;
     lift_d1::LiftFn SpriteMenuGetPartsDefByHash;
     lift_d1::LiftFn SpriteMenuGetPartsDefValueByHash;
@@ -311,6 +345,7 @@ namespace a6ad
     lift_d1::LiftFn SpriteSetStatus;
     lift_d1::LiftFn SwitchPadAct;
     lift_d1::LiftFn UnlockBgColor;
+    lift_d1::LiftFn UnlockFullScreenEffect;
     lift_d1::LiftFn UpdateOutRangeLightGeo;
     lift_d1::LiftFn UpdateSeamlessStageLoad;
     lift_d1::LiftFn Update_TimeFloatInter;
@@ -331,13 +366,21 @@ namespace a6ad
     lift_d1::LiftFn addPassageInsertPos;
     lift_d1::LiftFn addPlayerO2;
     lift_d1::LiftFn add_element_expression_change;
+    lift_d1::LiftFn begin_check_and_boot_boss_subjective_camera_lws_animation;
     lift_d1::LiftFn begin_neck_turn;
+    lift_d1::LiftFn begin_time_interp_camera_dist_to_look_at;
     lift_d1::LiftFn bgInit;
+    lift_d1::LiftFn bgmAutoStart;
     lift_d1::LiftFn bgmDemoPackagePlay;
+    lift_d1::LiftFn bgmEndGameOver;
+    lift_d1::LiftFn bgmScriptRecvSoundSignal;
+    lift_d1::LiftFn bgmScriptSendSoundSignal;
+    lift_d1::LiftFn bgmStopAllAttr;
     lift_d1::LiftFn bootmccheckscriptNoBoot;
     lift_d1::LiftFn bossStatChkDeadBoss;
     lift_d1::LiftFn bossStatLayoutChk;
     lift_d1::LiftFn calcMoveTurnAngle2;
+    lift_d1::LiftFn change_camera_target;
     lift_d1::LiftFn changedDPGroupID;
     lift_d1::LiftFn charrootdyn_getForceLimitMode;
     lift_d1::LiftFn charrootdyn_resetEdgeUpperPlaneInfoFlag;
@@ -348,6 +391,8 @@ namespace a6ad
     lift_d1::LiftFn chkLeftPointForLineXZ;
     lift_d1::LiftFn chkMoveAngle2;
     lift_d1::LiftFn chkUpPointForLineYZ;
+    lift_d1::LiftFn constructor_camera_region;
+    lift_d1::LiftFn constructor_mode_common_camera_data;
     lift_d1::LiftFn constructor_neck_turn;
     lift_d1::LiftFn convert_from_button_value_to_bool;
     lift_d1::LiftFn convert_from_slide_bar_value_to_ratio;
@@ -366,12 +411,16 @@ namespace a6ad
     lift_d1::LiftFn deleteWorldLayout;
     lift_d1::LiftFn deleteWormCtrlWork;
     lift_d1::LiftFn demoNormalHook;
+    lift_d1::LiftFn demo_PlayerDeathEffectEnd;
+    lift_d1::LiftFn demo_PlayerDeathEffectStart;
     lift_d1::LiftFn dispCollisionFinderFlag;
     lift_d1::LiftFn dispCollisionKeepAreaFlag;
     lift_d1::LiftFn doit_debug_utility;
     lift_d1::LiftFn dynamicstest;
+    lift_d1::LiftFn end_jack_game_camera;
     lift_d1::LiftFn endingflowDemoEnd;
     lift_d1::LiftFn fadeCheck;
+    lift_d1::LiftFn fogEffectSetParam;
     lift_d1::LiftFn forceAddPassageWork;
     lift_d1::LiftFn forceRenewLastPosPerceptionWork;
     lift_d1::LiftFn forceSetPerceptionWork;
@@ -436,6 +485,7 @@ namespace a6ad
     lift_d1::LiftFn getBgAntiLevel;
     lift_d1::LiftFn getBgFogOffset;
     lift_d1::LiftFn getBlendFirstMotion;
+    lift_d1::LiftFn getBloodEffectEnableFlag;
     lift_d1::LiftFn getBoneCollisionDebugMode;
     lift_d1::LiftFn getBossCloudObj;
     lift_d1::LiftFn getBossExtControl;
@@ -443,6 +493,7 @@ namespace a6ad
     lift_d1::LiftFn getBossIndexTimeAttackBestTime;
     lift_d1::LiftFn getBosstatusDispMode;
     lift_d1::LiftFn getBuryingWormCtrlWork;
+    lift_d1::LiftFn getCameraPosOnMap;
     lift_d1::LiftFn getChipNo;
     lift_d1::LiftFn getChkColWidth;
     lift_d1::LiftFn getClearGameHotStartFlag;
@@ -455,6 +506,7 @@ namespace a6ad
     lift_d1::LiftFn getCollisionPosOffset;
     lift_d1::LiftFn getCollisionVirtualWallDispFlag;
     lift_d1::LiftFn getCullingScreenSize;
+    lift_d1::LiftFn getCurrentFsEffect;
     lift_d1::LiftFn getDebPcWinCategory;
     lift_d1::LiftFn getDebPcWinSw;
     lift_d1::LiftFn getDebPcWinType;
@@ -494,6 +546,7 @@ namespace a6ad
     lift_d1::LiftFn getFontBoard;
     lift_d1::LiftFn getForceMemoryAllocSize;
     lift_d1::LiftFn getFreezeBossFlag;
+    lift_d1::LiftFn getFullScreenEffect;
     lift_d1::LiftFn getGameAnimeTimeScaleRatio;
     lift_d1::LiftFn getGameClearCntAdrs;
     lift_d1::LiftFn getGameDataExistIcoData;
@@ -507,6 +560,8 @@ namespace a6ad
     lift_d1::LiftFn getIkExpressionSw;
     lift_d1::LiftFn getIkExpressionSwBool;
     lift_d1::LiftFn getJumpSpeedLimitEnableFlag;
+    lift_d1::LiftFn getLWSDebugMode;
+    lift_d1::LiftFn getLWSDebugMode2;
     lift_d1::LiftFn getLandMotionOffset;
     lift_d1::LiftFn getLastAttainUpdate;
     lift_d1::LiftFn getLightVector;
@@ -561,6 +616,7 @@ namespace a6ad
     lift_d1::LiftFn getSeamlessStageCenter;
     lift_d1::LiftFn getSeamlessStageHighModelDispDist;
     lift_d1::LiftFn getSeamlessStageMiddleModelDispDist;
+    lift_d1::LiftFn getSeqNo;
     lift_d1::LiftFn getShadowDebug;
     lift_d1::LiftFn getShadowDispFlag;
     lift_d1::LiftFn getSheetDebugNoLoadMode;
@@ -603,17 +659,49 @@ namespace a6ad
     lift_d1::LiftFn getZFogFar;
     lift_d1::LiftFn getZFogFarMargin;
     lift_d1::LiftFn getZFogWidth;
+    lift_d1::LiftFn get_animation_class_camera_lws_animation;
     lift_d1::LiftFn get_animation_designer_node_quater_motion_ik_base;
+    lift_d1::LiftFn get_base_pitch_move_nico_yaw_pitch_cntrl;
+    lift_d1::LiftFn get_base_pitch_nico_sight_on;
+    lift_d1::LiftFn get_base_yaw_nico_sight_on;
+    lift_d1::LiftFn get_cam_region_col_attr_camera_place_status;
+    lift_d1::LiftFn get_camera_mode_name;
+    lift_d1::LiftFn get_camera_parameter_cameraman;
+    lift_d1::LiftFn get_camera_target_group;
+    lift_d1::LiftFn get_cameraman;
+    lift_d1::LiftFn get_cameraman_camera_obj;
+    lift_d1::LiftFn get_col_attr_cam_region_select_flag;
+    lift_d1::LiftFn get_col_attr_cam_region_select_index;
+    lift_d1::LiftFn get_cur_base_mode_condition_game_camera_param_manager;
+    lift_d1::LiftFn get_cur_base_mode_manager_game_camera_param_manager;
+    lift_d1::LiftFn get_cur_camera_mode;
+    lift_d1::LiftFn get_cur_total_object_animation_camera_region;
     lift_d1::LiftFn get_cur_type_expression;
+    lift_d1::LiftFn get_cur_using_camera_mode_condition_param_game_camera;
+    lift_d1::LiftFn get_cur_using_camera_mode_manager_param_game_camera;
+    lift_d1::LiftFn get_debug_camera_dist_to_look_at_pointer;
+    lift_d1::LiftFn get_debug_camera_view_angle;
+    lift_d1::LiftFn get_debug_camera_view_angle_pointer;
+    lift_d1::LiftFn get_end_interp_finish_time_camera_pause_rise;
+    lift_d1::LiftFn get_game_camera_WV_matrix;
     lift_d1::LiftFn get_hope_pitch_nico_sight_on;
     lift_d1::LiftFn get_hope_yaw_nico_sight_on;
+    lift_d1::LiftFn get_look_at_position_game_camera;
+    lift_d1::LiftFn get_look_lws_anime_camera_flag;
     lift_d1::LiftFn get_lws_animation_collision_group_cameraman;
+    lift_d1::LiftFn get_main_cameraman_id;
+    lift_d1::LiftFn get_max_cameraman;
+    lift_d1::LiftFn get_max_object_animation_camera_region;
+    lift_d1::LiftFn get_motion_data_camera_lws_animation;
+    lift_d1::LiftFn get_object_interest_position_game_camera;
     lift_d1::LiftFn get_offset_pitch_nico_yaw_pitch_cntrl;
     lift_d1::LiftFn get_offset_yaw_nico_yaw_pitch_cntrl;
     lift_d1::LiftFn get_ofst_pitch_nico_sight_on;
     lift_d1::LiftFn get_ofst_yaw_nico_sight_on;
     lift_d1::LiftFn get_screen_size_scale_screen_matrix;
     lift_d1::LiftFn get_snipe_position_nico_sight_on;
+    lift_d1::LiftFn get_stretch_phase_ratio_camera_dist_to_look_at;
+    lift_d1::LiftFn get_total_cameraman;
     lift_d1::LiftFn getamb_b;
     lift_d1::LiftFn getamb_g;
     lift_d1::LiftFn getamb_r;
@@ -682,10 +770,24 @@ namespace a6ad
     lift_d1::LiftFn iosSetKPrintfLocateContextRelativePosition;
     lift_d1::LiftFn iosSetKPrintfScaleContext;
     lift_d1::LiftFn iosSrpWaitDMA;
+    lift_d1::LiftFn is_camera_lws_animation_using;
     lift_d1::LiftFn is_disp_debug_object_info;
+    lift_d1::LiftFn is_disp_game_camera_model_ok;
+    lift_d1::LiftFn is_disp_game_camera_model_ok_pointer;
     lift_d1::LiftFn is_doing_motion_ik_interest;
     lift_d1::LiftFn is_doing_nico_yaw_pitch_cntrl;
     lift_d1::LiftFn is_doit_neck_turn_need;
+    lift_d1::LiftFn is_exist_camera_target_lost_angle;
+    lift_d1::LiftFn is_exist_camera_target_visible_angle;
+    lift_d1::LiftFn is_fixed_point_type_camera_lws_animation;
+    lift_d1::LiftFn is_game_camera_mode_now;
+    lift_d1::LiftFn is_game_camera_standby_ok;
+    lift_d1::LiftFn is_interest_type_camera_lws_animation;
+    lift_d1::LiftFn is_main_cameraman_exist;
+    lift_d1::LiftFn is_main_type_camera_lws_animation;
+    lift_d1::LiftFn is_mode_change_game_camera;
+    lift_d1::LiftFn is_proper_camera_target_game_camera;
+    lift_d1::LiftFn jack_game_camera;
     lift_d1::LiftFn kColor;
     lift_d1::LiftFn lightsw0;
     lift_d1::LiftFn lightsw1;
@@ -791,7 +893,11 @@ namespace a6ad
     lift_d1::LiftFn setSpecularity;
     lift_d1::LiftFn setVertexPos;
     lift_d1::LiftFn setWormIKAttainXVector;
+    lift_d1::LiftFn set_base_vel_nico_yaw_pitch_cntrl;
+    lift_d1::LiftFn set_camera_mode;
+    lift_d1::LiftFn set_debug_camera_move_diff;
     lift_d1::LiftFn set_root_node_data_expression;
+    lift_d1::LiftFn set_stretch_phase_ratio_camera_dist_to_look_at;
     lift_d1::LiftFn setbar;
     lift_d1::LiftFn setlocale;
     lift_d1::LiftFn setv3f;
@@ -840,9 +946,12 @@ namespace a6ad
 }
 namespace a7ad
 {
+    lift_d1::LiftFn CAM_get_motion_kind_follow_rot_axis_attr_target;
+    lift_d1::LiftFn CAM_set_target_display_flag;
     lift_d1::LiftFn CharaCtrlSetScriptCtrlStatusCallBack;
     lift_d1::LiftFn CheckSelectDisp;
     lift_d1::LiftFn CollisionObjectJudgeCallbackExceptDescendOneObj;
+    lift_d1::LiftFn CollisionPlaneJudgeCallbackParticle;
     lift_d1::LiftFn DEBUG_get_cur_using_anb_file_name;
     lift_d1::LiftFn DEBUG_get_parent_layout_name;
     lift_d1::LiftFn DebugDispTargetStatusForce;
@@ -863,6 +972,7 @@ namespace a7ad
     lift_d1::LiftFn GexCutTail;
     lift_d1::LiftFn IsColStatus;
     lift_d1::LiftFn IsColStatusCUP;
+    lift_d1::LiftFn IsDamaged;
     lift_d1::LiftFn IsForwardTime__DemoMan;
     lift_d1::LiftFn IsHorseAutoControlled;
     lift_d1::LiftFn IsHorseCalled_withFlgOff;
@@ -870,6 +980,7 @@ namespace a7ad
     lift_d1::LiftFn LoaderSysPutString;
     lift_d1::LiftFn MakeCollisionPointCollisionInfo;
     lift_d1::LiftFn MakeGeometryPointerCollisionInfo;
+    lift_d1::LiftFn NICO_is_hit_except_underwater;
     lift_d1::LiftFn NICO_is_hit_except_underwater_or_boss;
     lift_d1::LiftFn NICO_is_quake_attack_hit_only_boss;
     lift_d1::LiftFn SCRCharaAccel;
@@ -945,6 +1056,7 @@ namespace a7ad
     lift_d1::LiftFn SCRFuncKameFallPatienceCunterMain;
     lift_d1::LiftFn SCRFuncKameMoveTimeMain;
     lift_d1::LiftFn SCRFuncKameMoveTimeSet;
+    lift_d1::LiftFn SCRFuncKirinCameraNeckDownIdReset;
     lift_d1::LiftFn SCRFuncKirinFallRockTimerSetFlagOn;
     lift_d1::LiftFn SCRFuncMinoCAddAtkCount;
     lift_d1::LiftFn SCRFuncMinoCAtkCountInit;
@@ -984,6 +1096,8 @@ namespace a7ad
     lift_d1::LiftFn SCRFuncSetRotColCheckWormCtrlParam;
     lift_d1::LiftFn SCRFuncSetSearchRadius;
     lift_d1::LiftFn SCRFuncSnakeCUpGroundInit;
+    lift_d1::LiftFn SCRFuncSoundPlay;
+    lift_d1::LiftFn SCRFuncSoundResetPlayerAttrInfo;
     lift_d1::LiftFn SCRFuncUnageIncTblIdx;
     lift_d1::LiftFn SCRFuncUnageInitBossNotParentTime;
     lift_d1::LiftFn SCRFuncUnageMainBossNotParentTime;
@@ -1014,6 +1128,7 @@ namespace a7ad
     lift_d1::LiftFn SetQuaternionByAxisRotateWithNoRegularize;
     lift_d1::LiftFn SetScriptObjFinishCallBackFunc;
     lift_d1::LiftFn SpriteMenuGetPartsDefValueByHashStr;
+    lift_d1::LiftFn SpriteMenuSetSpriteMenuSoundSwitchByHashStr;
     lift_d1::LiftFn _iosAssert;
     lift_d1::LiftFn calcAttainPosForDirExec;
     lift_d1::LiftFn charrootdyn_setChainFindStatus;
@@ -1021,6 +1136,7 @@ namespace a7ad
     lift_d1::LiftFn chkGameFlagForGameObj;
     lift_d1::LiftFn demoManChkLoadFinish;
     lift_d1::LiftFn directplay;
+    lift_d1::LiftFn doit_camera_region;
     lift_d1::LiftFn dsysWrite;
     lift_d1::LiftFn endingflowSetTimePlayerHpMax;
     lift_d1::LiftFn gStatLoadAdvertiseHorseChara;
@@ -1085,6 +1201,7 @@ namespace a7ad
     lift_d1::LiftFn gsRegBegin;
     lift_d1::LiftFn isWeaponTargetMarker;
     lift_d1::LiftFn is_lws_fixed_point_mode;
+    lift_d1::LiftFn is_lws_movie_mode_game_camera;
     lift_d1::LiftFn kernel_sub_001B6BF8;
     lift_d1::LiftFn manager_sub_01123380;
     lift_d1::LiftFn manager_sub_0114DDC0;
@@ -1096,11 +1213,13 @@ namespace a7ad
     lift_d1::LiftFn nico_playeGripholdOn;
     lift_d1::LiftFn nico_playerIsSwimmingNow;
     lift_d1::LiftFn nico_setFruitsFlag;
+    lift_d1::LiftFn nicosysdSendDataWrite;
     lift_d1::LiftFn player_GetBoundDamageLevel;
     lift_d1::LiftFn player_IsHorseHang;
     lift_d1::LiftFn player_IsSwiming;
     lift_d1::LiftFn player_SetGripDamage;
     lift_d1::LiftFn player_getWeaponType;
+    lift_d1::LiftFn pop_camera_context;
     lift_d1::LiftFn ps2__SCRRequestDamageReaction;
     lift_d1::LiftFn sendArrowInfo;
     lift_d1::LiftFn sendArrowPos;
@@ -1135,6 +1254,7 @@ namespace a8ad
     lift_d1::LiftFn kernel_sub_001AF8E0;
     lift_d1::LiftFn manager_sub_010B2318;
     lift_d1::LiftFn manager_sub_010B8D28;
+    lift_d1::LiftFn manager_sub_010D01A8;
     lift_d1::LiftFn manager_sub_0111F190;
     lift_d1::LiftFn ps2___make_dp;
 }
@@ -1190,6 +1310,7 @@ namespace a9ad
     lift_d1::LiftFn iosGetRotXVector;
     lift_d1::LiftFn iosGetSinCos;
     lift_d1::LiftFn iosGetTan;
+    lift_d1::LiftFn update_debug_camera_yaw_pitch;
 }
 namespace lift_d1
 {

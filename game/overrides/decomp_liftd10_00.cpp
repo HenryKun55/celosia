@@ -716,48 +716,6 @@ L_10eba18:
     }
 }
 
-// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool (0x1342c70-0x1342c80)
-void GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_r = typed::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool (0x1342ca0-0x1342cb0)
-void GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_r = typed::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float (0x1342cd0-0x1342d80)
-void GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { uint64_t a3_xo[1] = {(uint64_t)a1_bits(ctx->f[14])}; A5_IN(111); const a1::RetVF a2_r = typed::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float(rdram, runtime, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[14] = a1_flt((uint32_t)a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// set_base_yaw_nico_yaw_pitch_cntrl (0x1347858-0x1347860)
-void set_base_yaw_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; typed::set_base_yaw_nico_yaw_pitch_cntrl(rdram, runtime, a1_4, a1_f12); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// set_base_pitch_nico_yaw_pitch_cntrl (0x1347860-0x1347868)
-void set_base_pitch_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; typed::set_base_pitch_nico_yaw_pitch_cntrl(rdram, runtime, a1_4, a1_f12); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// bgmStartGameOver (0x136aae8-0x136aaf0)
-void bgmStartGameOver(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { typed::bgmStartGameOver(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// getTriggerPointEffectIntensity (0x1388080-0x13880a8)
-void getTriggerPointEffectIntensity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const a1::RetVF a1_r = typed::getTriggerPointEffectIntensity(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // gamecore_sub_013E5880 (0x13e5880-0x13e5a70)
 void gamecore_sub_013E5880(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
