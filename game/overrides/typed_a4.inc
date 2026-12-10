@@ -107,23 +107,10 @@ inline void DivQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a
     z2::DivQuaternion(a0, a1, a2, io_vf0, io_vf5, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
 }
 
-// GetYRotQuaternionFromDir (0x1bc8f8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in h3, out vf5 vf6) // z3: the body is z2::GetYRotQuaternionFromDir (tools/z3b_rewrite.py)
-inline a1::RetVF GetYRotQuaternionFromDir(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6, uint64_t io_h3)
-{
-    const z2::RetVF r = z2::GetYRotQuaternionFromDir(z2::S1719{a0}, z2::S1720{a1}, io_vf5, io_vf6, io_h3);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // iosITOF0Vector (0x1be778): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf6, out vf5 vf6) // z3: the body is z2::iosITOF0Vector (tools/z3b_rewrite.py)
 inline void iosITOF0Vector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
 {
     z2::iosITOF0Vector(a0, a1, io_vf5, io_vf6);
-}
-
-// iosGetStabXZVector (0x1be790): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat h2) // z3: the body is z2::iosGetStabXZVector (tools/z3b_rewrite.py)
-inline uint64_t iosGetStabXZVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2)
-{
-    return z2::iosGetStabXZVector(z2::S1787{a0}, a1, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat, io_h2);
 }
 
 // iosGetReflectVector (0x1be8b0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf6 vf7, out vf4 vf5 vf6 vf7) // z3: the body is z2::iosGetReflectVector (tools/z3b_rewrite.py)
@@ -296,19 +283,6 @@ inline uint64_t SetGeometryPointerGlobalState(uint8_t *, [[maybe_unused]] PS2Run
 inline uint64_t SetGeometryPointerNodePosState(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t &io_h2, uint64_t &io_h3)
 {
     return z2::SetGeometryPointerNodePosState(z2::S5414{a0}, a1, a2, a3, t0, io_h2, io_h3);
-}
-
-// CompletePlaneD (0x1134228): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf6, out vf4 vf5 vf6) // z3: the body is z2::CompletePlaneD (tools/z3b_rewrite.py)
-inline void CompletePlaneD(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
-{
-    z2::CompletePlaneD(a0, a1, io_vf0, io_vf4, io_vf5, io_vf6);
-}
-
-// GetPlaneFittingPointForUnnormalizedPlane (0x1134440): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 16 bytes, 2 slot accesses) // z3: the body is z2::GetPlaneFittingPointForUnnormalizedPlane (tools/z3b_rewrite.py)
-inline a1::RetVF GetPlaneFittingPointForUnnormalizedPlane(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, uint64_t &io_h2)
-{
-    const z2::RetVF r = z2::GetPlaneFittingPointForUnnormalizedPlane(a0, a1, a2, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // GetPlaneFittingVector (0x1134628): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=t0; VU0 in vf0 vf7 vf31 vacc h8, out vf5 vf6 vf7 vf29 vf30 vf31 vacc h2) // z3: the body is z2::GetPlaneFittingVector (tools/z3b_rewrite.py)

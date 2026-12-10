@@ -1,691 +1,490 @@
 # nb1_hostslots.txt (tools/nb_reapply.py): slots this tree's text gives to hand-written code and docs/n5_hosts.txt does not know. Not converted, not called.
-00100278
-001004b8
-0011c3b0
-001318c0
-00131940
-001acc10
-001acdf8
-001ace30
-001acf40
-001acf60
-001ad000
-001b0170
-001b0370
-001b03e0
-001b0450
-001b0fc0
-001b4c20
-001b6310
-001b6cb0
-001b8620
-001b8638
-001b8650
-001b8668
-001b8878
-001b8898
-001b8c90
-001b8ca8
-001b8cd0
-001b8d38
-001b9170
-001b91a0
-001b91c8
-001b91f0
-001b9238
-001b92a8
-001b92d0
-001b9468
-001b9598
-001b9628
-001b96d0
-001ba690
-001bb868
-001bb8a8
-001bb988
-001bbb48
-001bbc08
-001bbd20
-001bbd68
-001bbe10
-001bc6a0
-001bca40
-001be138
-001be260
-001be2e8
-001be3e0
-001be4c0
-001be520
-001be570
-001be5b8
-001be7c8
-001be838
-001be858
-001be880
-001be8b0
-001be8e0
-001be980
-001beb88
-001bf000
-001bfbf0
-001c0058
-001c0138
-001c2038
-001c2048
-001c2058
-001c2dd0
-001c30d0
-001c3340
-001c3628
-001c67b0
-001c6bd0
-001c7488
-001c7d98
-001c7db0
-001c7dc8
-001c7e30
-001c81b0
-001c8510
-001c85b8
-001c98a0
-001dd7c8
-001dd8a0
-001dd8c8
-001dd9e0
-001dda10
-001de720
-001df6a0
-001e00e8
-001e01b0
-0107ec28
-01080220
-01080258
-01082db0
-01082e20
-01082e48
-01082ed0
-01084de8
-01085258
-010853f8
-010871c8
-01087260
-01087300
-01087498
-010874e8
-01088b20
-01089118
-01089270
-0108a288
-0108bb38
-0108c188
-0108c9c0
-0108e2b8
-0108e358
-0108e448
-0108e528
-0108e530
-0108ea20
-0108eb28
-0108ec08
-0108ed78
-0108f3b0
-0108f458
-0108f478
-0108f530
-0108f828
-0108f830
-0108f8a8
-0108f8d8
-0108fcc8
-01090a88
-01090bd8
-01090d28
-01090ff8
-010910b0
-01092f50
-010965c8
-01097f88
-01098450
-01098cc0
-010993c8
-01099680
-01099768
-01099890
-010998b8
-01099a00
-01099a08
-0109a170
-0109a228
-0109a4c8
-0109a4d8
-0109aa48
-0109abc8
-0109acf8
-0109ad00
-0109be98
-0109c108
-0109d158
-0109d320
-0109deb0
-0109fb08
-010a1518
-010a1d50
-010a24c0
-010a32b8
-010a45f0
-010a4890
-010a4b38
-010a4ed0
-010a5270
-010a52d0
-010a53b8
-010a5410
-010a5428
-010a5438
-010a5440
-010a54d0
-010a54d8
-010aae70
-010aafa8
-010ab0f8
-010ab190
-010abd38
-010abee0
-010abf20
-010ac470
-010ae658
-010aee18
-010af2a0
-010af4d8
-010af7c0
-010af938
-010afae0
-010afdc0
-010b00a8
-010b03b0
-010b06a8
-010b09a0
-010b0cb0
-010b0f08
-010b1168
-010b3508
-010b4668
-010b47e8
-010b4968
-010b63d8
-010b63f8
-010b64c0
-010b6650
-010b6b90
-010b74b8
-010b7650
-010b7690
-010b7710
-010b7eb8
-010b7fb0
-010b83d8
-010b8f50
-010b98e0
-010ba5d8
-010ba7a0
-010bb208
-010c0b30
-010c0be0
-010c0d50
-010c0e90
-010c1120
-010c11b8
-010c1f68
-010c2970
-010c2be8
-010c2c20
-010c2c88
-010c32e8
-010c3650
-010c3cc0
-010c3fd8
-010c6840
-010c6a88
-010c6c80
-010c6d30
-010c6ee8
-010cbf08
-010cbf40
-010cbf78
-010cc370
-010cc628
-010cc788
-010cc7a0
-010d01a8
-010d2a88
-010d2aa0
-010d2ae0
-010d2b18
-010d2b48
-010d2b60
-010d2b70
-010d2b90
-010d2ba0
-010d2bb0
-010d2bc0
-010d2bd0
-010d2be0
-010d37c8
-010d38b0
-010d3950
-010d3d20
-010d43e8
-010d5a40
-010d5bf0
-010d5d70
-010d6bd8
-010d8340
-010d9660
-010d9aa0
-010dc020
-010dc220
-010dc270
-010dc7c0
-010dc990
-010dcb10
-010dcdf8
-010dcf10
-010ddfb0
-010de1a0
-010de560
-010defd0
-010df590
-010df5d0
-010e0558
-010e1808
-010e21c0
-010e2d28
-010e3b28
-010e48b8
-010e4fe8
-010e6ae8
-010eb858
-010eb9c0
-010ebaa8
-010ec2e8
-010ed3a8
-010ed440
-010ed528
-010ed5d8
-010ed6a8
-010ed778
-010ee6f8
-010ef930
-010efd08
-010f0e08
-010f0f18
-010f13a0
-010f1ee0
-010f1fc0
-010f20c0
-010f2178
-010f2b50
-010f2ba8
-010f2c78
-010f2db0
-010f37c8
-010f5bc0
-010f5cf8
-010f63c8
-010f6420
-010f64c0
-010f69f0
-010f74e0
-010f7678
-010f7690
-010f78b8
-010f8b50
-010f8cb0
-010f8d30
-010f8d60
-010f8e40
-010f8ea8
-010f8f90
-010f9508
-010f9528
-011008b0
-01101688
-01101718
-011017e0
-011017e8
-011017f0
-011017f8
-01101800
-011023c8
-01102930
-01102fd8
-01103ae8
-01104368
-01104868
-01104ba0
-01104ed0
-01105248
-01105620
-01106bf8
-01107220
-01107420
-01108658
-0110b500
-0110b518
-0110b530
-0110c400
-0110c530
-0110c660
-0110c918
-0110c978
-0110dc18
-011143a0
-01114618
-01114858
-01114c30
-0111ddc0
-0111ecf0
-0111f688
-01122a58
-01124368
-01124500
-01124888
-01124a70
-011263e8
-011265e8
-01126e30
-01128898
-011292f0
-011298a8
-01129c10
-0112a2f0
-0112a350
-0112a628
-0112acd0
-0112b890
-0112ca30
-0112ed58
-01131c50
-011327b0
-011328f8
-011329c0
-01132af0
-01132c60
-01132cc8
-01132d58
-011333b8
-01133748
-011337e8
-01133888
-01134628
-011348e0
-011349e8
-01135358
-011358c0
-011359f8
-01136240
-01136d88
-011398f8
-01147a20
-01147a78
-01147a88
-01147ab0
-0114aa50
-0114f990
-0114fd00
-011532d0
-01155b98
-01155ed8
-0115a0b8
-0115c1f8
-0115eea0
-0115ef80
-0115f068
-0115f130
-0115f248
-0115f340
-0115f460
-0115f580
-0115f7a0
-0115f868
-0115f958
-011601c0
-01160570
-01160e08
-01160e80
-01160f88
-01161f68
-01162498
-01162510
-01162ef0
-01162ef8
-01162f00
-01162f08
-01162fd0
-01163c70
-01164180
-01164710
-01164c70
-01164c78
-01164c80
-01164c88
-01164c90
-01164c98
-01164ca0
-01164cc0
-01164cc8
-01164cd0
-01164cd8
-01164ce0
-01164ce8
-01164cf0
-01166c10
-01166c98
-01166de8
-01166e98
-011688a8
-01169020
-01169388
-011694f8
-011696a8
-01169778
-011697e8
-01169800
-01340ee8
-01342d80
-01344628
-01344788
-013455f8
-01345d70
-01348468
-013494d8
-01349a98
-0134a388
-0134b490
-0134b6f8
-0134c348
-0134c400
-0134db68
-0134efb0
-0134f030
-0134f278
-0134f2a8
-0134f820
-0134f938
-013522a0
-013536d8
-01354b78
-01356630
-013583f8
-013586d0
-01358788
-01358798
-01358a68
-01359898
-0135b578
-0135ef18
-01362208
-013663d0
-013668f0
-01366ae0
-01366bf0
-01366cf0
-01366cf8
-0136a408
-0136a420
-0136aae8
-0136aaf0
-0136aaf8
-0136ab80
-0136f298
-01370030
-013703f0
-01371108
-01371ac0
-013757c0
-01378b40
-013790a0
-0137b790
-0137ca60
-0137d060
-0137d110
-0137db88
-0137f850
-01385128
-01386300
-01393e58
-01394150
-01394580
-01394f18
-01395960
-01395bc8
-01396f68
-013970a0
-0139aa00
-0139aa50
-0139aaa0
-0139e490
-0139e498
-0139e4a0
-0139e4a8
-013a74e8
-013a8970
-013b0eb8
-013b50b8
-013b5390
-013b6198
-013b6530
-013b65d0
-013b6d00
-013b6dd8
-013b6eb0
-013b6f88
-013b7730
-013b7ae0
-013ba2d8
-013bc278
-013cfb60
-013d0018
-013d38c0
-013d3c68
-013d3da0
-013d4a28
-013d4ce0
-013d4ef8
-013d5940
-013d5948
-013d5950
-013d5998
-013d59c0
-013d89a8
-013dc5f8
-013dcb80
-013e1460
-013e1738
-013e5880
-013ee468
-013ee490
-013ee4b8
-013f0888
-013f1290
-013f12f0
-013f1330
-013f1370
-013f13e0
-013f1430
-013f67b8
-013f6b20
-013f93d8
-013fa370
-013fa628
-013fdb28
-014033f0
-01403558
-0140ae18
-0140ae20
-0140ae38
-0140ae50
-0140dad8
-0140ff98
-014119e8
-01411c18
-01413350
-014137e8
-014167d0
-01416dc0
-01417550
-01418350
-01418738
-01418948
-0141a370
-0141a7b8
-0141a988
-0141b380
-0141c718
-0141cc90
-0141ce38
-0141ce40
-0141ce58
-0141ce60
-0141ce68
-0141d178
-0141d180
-0141d280
-0141d390
-0141d4e8
-0141d4f0
-01424d58
-01425050
-01425298
-01425660
-01426100
-01426218
-01426250
-014262b0
-014262b8
-01426368
-0142c120
-0142c288
-0142c330
-01431c30
-01431ce0
-01431da0
-014333b0
-0143d550
-01440ee8
-014444c8
-014454a0
-014454e0
-01446f80
-01447178
-01449840
-0144cc58
-014563b8
-0145af30
-0145d688
-0145dfc8
-0145f0e0
-0145f118
-014621b0
-01464cb0
-01465308
+00100278  # registration decomp_liftd5_50.cpp
+001004b8  # registration decomp_liftd5_50.cpp
+0011c3b0  # constant decomp_mcfat.cpp
+001318c0  # constant sotc_worker.cpp
+00131940  # constant sotc_worker.cpp
+001acc10  # body under a lifted name disc.cpp
+001acdf8  # z2 text calls host code z2_native.inc
+001ace30  # body under a lifted name disc.cpp
+001acf40  # z2 text calls host code z2_native.inc
+001acf60  # z2 text calls host code z2_native.inc
+001ad000  # body under a lifted name disc.cpp
+001b0170  # table decomp_char104.cpp
+001b0370  # table decomp_char104.cpp
+001b03e0  # table decomp_char104.cpp
+001b0450  # table decomp_char104.cpp
+001b0fc0  # registerFunction sotc_native.cpp
+001b4c20  # table decomp_tex64.cpp
+001b6310  # constant world_shapes_guest.cpp
+001b6cb0  # constant world_shapes_guest.cpp
+001b8620  # table decomp_skeleton.cpp
+001b8638  # table decomp_skeleton.cpp
+001b8650  # table decomp_skeleton.cpp
+001b8668  # table sotc_worker.cpp
+001b8878  # table decomp_skeleton.cpp
+001b8898  # table sotc_worker.cpp
+001b8c90  # table decomp_skeleton.cpp
+001b8ca8  # table sotc_worker.cpp
+001b8cd0  # table decomp_skeleton.cpp
+001b8d38  # table sotc_worker.cpp
+001b9170  # table sotc_worker.cpp
+001b91a0  # table sotc_worker.cpp
+001b91c8  # table sotc_worker.cpp
+001b91f0  # constant decomp_light.cpp
+001b9238  # constant decomp_light.cpp
+001b92a8  # table sotc_worker.cpp
+001b92d0  # constant decomp_layoutsimple.cpp
+001b9468  # constant decomp_light.cpp
+001b9598  # constant decomp_light.cpp
+001b9628  # table decomp_gc13b8dc8.cpp
+001b96d0  # table decomp_gc13b8dc8.cpp
+001ba690  # table sotc_worker.cpp
+001bb868  # table decomp_skeleton.cpp
+001bb8a8  # table decomp_skeleton.cpp
+001bb988  # table decomp_skeleton.cpp
+001bbb48  # table decomp_skeleton.cpp
+001bbc08  # table decomp_skeleton.cpp
+001bbd20  # table sotc_worker.cpp
+001bbd68  # table sotc_worker.cpp
+001bbe10  # table sotc_worker.cpp
+001bc6a0  # table sotc_worker.cpp
+001be138  # table sotc_worker.cpp
+001be260  # table sotc_worker.cpp
+001be2e8  # table sotc_worker.cpp
+001be3e0  # table sotc_worker.cpp
+001be4c0  # table sotc_worker.cpp
+001be520  # table sotc_worker.cpp
+001be570  # table sotc_worker.cpp
+001be5b8  # table sotc_worker.cpp
+001be7c8  # table decomp_char104.cpp
+001be838  # table decomp_char104.cpp
+001be858  # table decomp_char104.cpp
+001be880  # table decomp_char104.cpp
+001be8b0  # table sotc_worker.cpp
+001be8e0  # table sotc_worker.cpp
+001be980  # constant decomp_layoutsimple.cpp
+001beb88  # constant decomp_light.cpp
+001bf000  # constant sotc_worker.cpp
+001bfbf0  # constant decomp_hot48b.cpp
+001c0058  # table decomp_tex64.cpp
+001c0138  # constant decomp_texanim.cpp
+001c2038  # table sotc_worker.cpp
+001c2048  # table sotc_worker.cpp
+001c2058  # table sotc_worker.cpp
+001c2dd0  # table sotc_native.cpp
+001c30d0  # table sotc_native.cpp
+001c67b0  # table decomp_char104.cpp
+001c6bd0  # table decomp_char104.cpp
+001c7488  # table decomp_char104.cpp
+001c7d98  # table sotc_replay.cpp
+001c7db0  # table sotc_replay.cpp
+001c7dc8  # table sotc_replay.cpp
+001c7e30  # table sotc_replay.cpp
+001c81b0  # constant decomp_gctick.cpp
+001c8510  # constant decomp_isys48.cpp
+001c98a0  # constant sotc_prof.cpp
+001dd7c8  # table sotc_worker.cpp
+001dd8a0  # table sotc_worker.cpp
+001dd8c8  # table sotc_worker.cpp
+001dd9e0  # table sotc_worker.cpp
+001dda10  # table sotc_worker.cpp
+001de720  # table sotc_worker.cpp
+001df6a0  # table sotc_worker.cpp
+001e00e8  # table sotc_worker.cpp
+001e01b0  # table sotc_worker.cpp
+0107ec28  # constant decomp_hot48c.cpp
+01080220  # constant decomp_hot48c.cpp
+01080258  # constant decomp_hot48c.cpp
+01082db0  # table decomp_char104.cpp
+01082e20  # table decomp_char104.cpp
+01082e48  # table decomp_char104.cpp
+01085258  # table sotc_overrides.cpp
+010871c8  # table sotc_native.cpp
+01087260  # table sotc_native.cpp
+01087300  # table sotc_native.cpp
+01087498  # table sotc_worker.cpp
+010874e8  # table sotc_worker.cpp
+01088b20  # constant decomp_hot48b.cpp
+0108a288  # table sotc_native.cpp
+0108bb38  # table sotc_overrides.cpp
+0108c188  # table sotc_native.cpp
+0108c9c0  # table sotc_native.cpp
+0108e2b8  # constant decomp_hot48b.cpp
+0108e358  # constant decomp_walk.cpp
+0108e448  # constant decomp_walk.cpp
+0108e530  # constant decomp_walk.cpp
+0108ea20  # table sotc_overrides.cpp
+0108eb28  # table sotc_overrides.cpp
+0108ec08  # table sotc_overrides.cpp
+0108ed78  # constant decomp_walk.cpp
+0108f3b0  # constant decomp_walk.cpp
+0108f458  # constant decomp_hot43b.cpp
+0108f478  # constant decomp_hot43b.cpp
+0108f530  # table sotc_worker.cpp
+0108fcc8  # constant a1_record.cpp
+01090a88  # table sotc_overrides.cpp
+01090bd8  # table sotc_overrides.cpp
+01090d28  # table sotc_overrides.cpp
+01090ff8  # table sotc_overrides.cpp
+010910b0  # table sotc_overrides.cpp
+01092f50  # table sotc_overrides.cpp
+01097f88  # constant decomp_walk.cpp
+01098450  # constant decomp_walk.cpp
+01098cc0  # table sotc_overrides.cpp
+010993c8  # constant sotc_native.cpp
+01099680  # registration world_shapes_guest.cpp
+01099768  # constant decomp_hot48b.cpp
+01099890  # constant decomp_cloth.cpp
+010998b8  # constant decomp_walk.cpp
+01099a08  # table sotc_native.cpp
+0109a170  # table sotc_overrides.cpp
+0109a228  # table sotc_overrides.cpp
+0109a4d8  # constant sotc_overrides.cpp
+0109aa48  # constant decomp_hot48b.cpp
+0109abc8  # constant decomp_hot48b.cpp
+0109c108  # table sotc_overrides.cpp
+0109d320  # table sotc_overrides.cpp
+010a1d50  # constant decomp_hot48b.cpp
+010a24c0  # table sotc_native.cpp
+010a32b8  # constant sotc_overrides.cpp
+010a45f0  # table sotc_overrides.cpp
+010a4890  # table sotc_overrides.cpp
+010a4b38  # table sotc_overrides.cpp
+010a4ed0  # table sotc_overrides.cpp
+010a5270  # table sotc_native.cpp
+010a52d0  # constant decomp_hot48b.cpp
+010a53b8  # constant decomp_hot48b.cpp
+010a5410  # constant decomp_hot48b.cpp
+010a5428  # constant decomp_hot48b.cpp
+010a5438  # constant decomp_hot48b.cpp
+010a5440  # constant decomp_hot48b.cpp
+010a54d0  # constant decomp_hot48b.cpp
+010a54d8  # constant decomp_hot48b.cpp
+010aae70  # table sotc_overrides.cpp
+010aafa8  # constant decomp_hot43g.cpp
+010ab0f8  # table decomp_tex64.cpp
+010ab190  # table decomp_tex64.cpp
+010abd38  # constant decomp_hot46f.cpp
+010abee0  # constant decomp_hot46f.cpp
+010abf20  # constant decomp_hot46f.cpp
+010ae658  # constant decomp_hot46i.cpp
+010aee18  # constant decomp_hot46i.cpp
+010af2a0  # table decomp_hot46i.cpp
+010af4d8  # table decomp_hot46i.cpp
+010af7c0  # table decomp_hot46i.cpp
+010af938  # constant decomp_hot46i.cpp
+010afae0  # constant decomp_hot46i.cpp
+010afdc0  # table decomp_hot46i.cpp
+010b00a8  # constant decomp_hot46i.cpp
+010b03b0  # table decomp_hot46i.cpp
+010b06a8  # table decomp_hot46i.cpp
+010b09a0  # table decomp_hot46i.cpp
+010b0cb0  # table decomp_hot46i.cpp
+010b0f08  # constant decomp_hot46i.cpp
+010b1168  # table decomp_hot46i.cpp
+010b3508  # constant dc1_motion.cpp
+010b4668  # constant decomp_hot47a.cpp
+010b47e8  # table decomp_charageo.cpp
+010b4968  # table decomp_charageo.cpp
+010b63d8  # constant decomp_hot47i.cpp
+010b63f8  # constant decomp_hot46i.cpp
+010b64c0  # constant decomp_gaze.cpp
+010b6650  # constant dc1_motion.cpp
+010b6b90  # constant decomp_hot43b.cpp
+010b7650  # constant decomp_hot46c.cpp
+010b7690  # constant decomp_hot46c.cpp
+010b7710  # constant decomp_hot47a.cpp
+010b7eb8  # constant decomp_hot47a.cpp
+010b7fb0  # table decomp_charageo.cpp
+010c0be0  # table decomp_char104.cpp
+010c0d50  # table decomp_ctrlturn.cpp
+010c0e90  # table decomp_ctrlturn.cpp
+010c1120  # constant decomp_hot46c.cpp
+010c11b8  # constant decomp_hot47d.cpp
+010c1f68  # registerFunction sotc_replay.cpp
+010c2970  # table decomp_charageo.cpp
+010c2be8  # table decomp_char104.cpp
+010c2c20  # table decomp_char104.cpp
+010c2c88  # table decomp_char104.cpp
+010c32e8  # constant decomp_ikquat.cpp
+010c3650  # constant dc1_motion.cpp
+010c3cc0  # constant decomp_hot46c.cpp
+010c3fd8  # constant decomp_hot46c.cpp
+010c6840  # table decomp_charageo.cpp
+010c6a88  # table decomp_charageo.cpp
+010c6c80  # table decomp_charageo.cpp
+010c6d30  # table decomp_ctrlturn.cpp
+010c6ee8  # table decomp_ctrlturn.cpp
+010cc370  # constant decomp_hot46j.cpp
+010cc628  # constant decomp_hot47d.cpp
+010cc788  # constant decomp_hot46c.cpp
+010cc7a0  # constant decomp_hot46c.cpp
+010d01a8  # constant decomp_hot43b.cpp
+010d2a88  # constant decomp_ctrlwalk.cpp
+010d2aa0  # constant decomp_ctrlwalk.cpp
+010d2ae0  # constant decomp_hot43a.cpp
+010d2b18  # constant decomp_ctrlwalk.cpp
+010d2b48  # constant decomp_ctrlwalk.cpp
+010d2b60  # constant decomp_ctrlwalk.cpp
+010d2b70  # constant decomp_ctrlwalk.cpp
+010d2b90  # constant decomp_ctrlwalk.cpp
+010d2ba0  # constant decomp_ctrlwalk.cpp
+010d2bb0  # constant decomp_ctrlwalk.cpp
+010d2bc0  # constant decomp_ctrlwalk.cpp
+010d2bd0  # constant decomp_ctrlwalk.cpp
+010d2be0  # constant decomp_ctrlwalk.cpp
+010d37c8  # constant decomp_hot46c.cpp
+010d38b0  # constant decomp_hot46c.cpp
+010d3950  # constant decomp_hot47d.cpp
+010d43e8  # lifted text calls host code decomp_liftd7_02.cpp
+010d8340  # constant decomp_hot47d.cpp
+010d9660  # constant decomp_hot47d.cpp
+010d9aa0  # constant decomp_hot47d.cpp
+010dc220  # constant decomp_hot47d.cpp
+010dc7c0  # lifted text calls host code decomp_liftd7_02.cpp
+010dc990  # lifted text calls host code decomp_liftd8_00.cpp
+010de1a0  # constant decomp_hot47d.cpp
+010de560  # constant decomp_hot47a.cpp
+010df590  # constant cw1_entries.cpp
+010df5d0  # constant cw1_entries.cpp
+010e21c0  # table decomp_charageo.cpp
+010e2d28  # constant decomp_hot47d.cpp
+010e3b28  # constant decomp_hot47d.cpp
+010e48b8  # constant decomp_hot47d.cpp
+010e4fe8  # constant decomp_hot47d.cpp
+010e6ae8  # constant decomp_hot47d.cpp
+010eb858  # constant decomp_hot47d.cpp
+010eb9c0  # constant decomp_hot46i.cpp
+010ebaa8  # constant decomp_hot46i.cpp
+010ed3a8  # constant decomp_hot46j.cpp
+010ed440  # constant decomp_hot46j.cpp
+010ed528  # constant decomp_hot46j.cpp
+010ed6a8  # table decomp_char104.cpp
+010ef930  # lifted text calls host code decomp_liftd6_00.cpp
+010efd08  # lifted text calls host code decomp_liftd6_00.cpp
+010f0e08  # lifted text calls host code decomp_liftd6_00.cpp
+010f0f18  # lifted text calls host code decomp_liftd6_00.cpp
+010f13a0  # constant decomp_hot46i.cpp
+010f1ee0  # table decomp_char104.cpp
+010f1fc0  # table decomp_char104.cpp
+010f20c0  # constant decomp_hot46j.cpp
+010f2178  # table decomp_char104.cpp
+010f2b50  # table decomp_charageo.cpp
+010f2ba8  # lifted text calls host code decomp_liftd6_00.cpp
+010f2c78  # table decomp_charageo.cpp
+010f2db0  # constant decomp_hot46i.cpp
+010f37c8  # constant decomp_walk.cpp
+010f5cf8  # constant decomp_light.cpp
+010f63c8  # constant decomp_light.cpp
+010f6420  # constant decomp_light.cpp
+010f64c0  # constant decomp_hot43b.cpp
+010f69f0  # constant decomp_hot46j.cpp
+010f7678  # constant decomp_hot46j.cpp
+010f7690  # constant decomp_hot46j.cpp
+010f8cb0  # constant decomp_hot46j.cpp
+010f8d30  # constant decomp_hot46j.cpp
+010f8d60  # constant decomp_hot46j.cpp
+010f8e40  # constant decomp_hot46j.cpp
+010f8ea8  # constant decomp_hot46j.cpp
+010f8f90  # constant decomp_hot46j.cpp
+010f9508  # constant decomp_ambient.cpp
+011008b0  # constant decomp_group.cpp
+01101718  # constant decomp_ambient.cpp
+01102930  # constant a1_record.cpp
+01103ae8  # constant decomp_hot46i.cpp
+01104368  # constant decomp_hot46j.cpp
+01104868  # constant decomp_hot46j.cpp
+01104ba0  # constant decomp_hot46j.cpp
+01104ed0  # constant decomp_hot46j.cpp
+01105248  # constant decomp_hot46j.cpp
+01105620  # constant decomp_hot46j.cpp
+01106bf8  # constant decomp_hot46j.cpp
+01107220  # constant decomp_hot46i.cpp
+01107420  # constant decomp_hot46j.cpp
+01108658  # constant decomp_hot46j.cpp
+0110b500  # constant decomp_hot46j.cpp
+0110b518  # constant decomp_hot46j.cpp
+0110b530  # constant decomp_hot46j.cpp
+0110c400  # constant decomp_hot46i.cpp
+0110c530  # constant decomp_hot46j.cpp
+0110c660  # constant decomp_hot46j.cpp
+0110c918  # constant decomp_hot46j.cpp
+0110c978  # constant decomp_hot46i.cpp
+01114618  # table decomp_char104.cpp
+01114c30  # constant decomp_hot48b.cpp
+0111ddc0  # constant cw1_entries.cpp
+0111ecf0  # lifted text calls host code decomp_liftd8_00.cpp
+0111f688  # lifted text calls host code decomp_liftd4_01.cpp
+01124368  # constant decomp_hot46g.cpp
+01124500  # table decomp_char104.cpp
+01126e30  # lifted text calls host code decomp_liftd4_01.cpp
+01128898  # constant decomp_collision.cpp
+011292f0  # constant decomp_hot47j.cpp
+0112a2f0  # table decomp_char104.cpp
+0112a350  # table decomp_char104.cpp
+0112acd0  # constant decomp_hot46g.cpp
+0112b890  # constant decomp_hot46g.cpp
+0112ca30  # constant decomp_hot47j.cpp
+0112ed58  # lifted text calls host code decomp_liftd7_04.cpp
+011327b0  # constant decomp_collision.cpp
+011328f8  # constant decomp_hot47d.cpp
+011329c0  # table decomp_char104.cpp
+01132af0  # constant decomp_ctrldef.cpp
+01132c60  # constant decomp_hot46j.cpp
+01132cc8  # constant decomp_hot47j.cpp
+01132d58  # constant decomp_hot47d.cpp
+011333b8  # constant decomp_hot46i.cpp
+01133748  # table sotc_worker.cpp
+011337e8  # table sotc_worker.cpp
+01133888  # table sotc_worker.cpp
+01134628  # constant decomp_hot47d.cpp
+011348e0  # table sotc_worker.cpp
+011349e8  # table sotc_worker.cpp
+01135358  # table decomp_ctrlturn.cpp
+011358c0  # table sotc_worker.cpp
+011359f8  # table sotc_worker.cpp
+01136240  # table sotc_worker.cpp
+01136d88  # constant decomp_light.cpp
+011398f8  # table decomp_charageo.cpp
+01147a78  # table decomp_char104.cpp
+01147a88  # table decomp_char104.cpp
+01147ab0  # table decomp_char104.cpp
+0114aa50  # constant decomp_keyboard.cpp
+0114fd00  # table sotc_native.cpp
+011532d0  # constant decomp_hot48b.cpp
+01155b98  # table sotc_native.cpp
+01155ed8  # table sotc_native.cpp
+0115c1f8  # constant load_requests.cpp
+0115eea0  # macro of a lifted name load_requests.cpp
+0115ef80  # macro of a lifted name load_requests.cpp
+0115f068  # macro of a lifted name load_requests.cpp
+0115f130  # macro of a lifted name load_requests.cpp
+0115f248  # macro of a lifted name load_requests.cpp
+0115f340  # macro of a lifted name load_requests.cpp
+0115f460  # macro of a lifted name load_requests.cpp
+0115f580  # macro of a lifted name load_requests.cpp
+0115f7a0  # macro of a lifted name load_requests.cpp
+0115f868  # macro of a lifted name load_requests.cpp
+0115f958  # macro of a lifted name load_requests.cpp
+01160e08  # table sotc_worker.cpp
+01160e80  # table sotc_worker.cpp
+01160f88  # table sotc_worker.cpp
+01166c10  # constant decomp_hot46i.cpp
+01166c98  # constant decomp_hot46c.cpp
+01166de8  # constant decomp_hot46i.cpp
+01166e98  # table decomp_ctrlturn.cpp
+01169020  # constant decomp_char104.cpp
+01169388  # table decomp_char104.cpp
+011694f8  # constant decomp_hot46j.cpp
+011696a8  # table decomp_char104.cpp
+01169778  # constant decomp_hot46j.cpp
+011697e8  # constant sotc_worker.cpp
+01169800  # table decomp_char104.cpp
+01342d80  # constant decomp_scriptvm2.cpp
+01344628  # constant decomp_hot47f.cpp
+01344788  # constant sotc_overrides.cpp
+013455f8  # constant sotc_replay.cpp
+01348468  # table sotc_overrides.cpp
+013494d8  # constant sotc_replay.cpp
+01349a98  # constant sotc_replay.cpp
+0134a388  # constant decomp_hot43e.cpp
+0134b490  # table sotc_native.cpp
+0134b6f8  # table sotc_native.cpp
+0134c400  # constant decomp_hot46b.cpp
+0134db68  # keep-out nb4_keepout.txt
+0134efb0  # constant sotc_replay.cpp
+0134f030  # constant decomp_scriptvm2.cpp
+0134f278  # constant decomp_scriptvm2.cpp
+0134f2a8  # constant decomp_scriptvm2.cpp
+0134f820  # constant decomp_hot43e.cpp
+0134f938  # constant decomp_hot43e.cpp
+013522a0  # constant sotc_replay.cpp
+013536d8  # constant sotc_replay.cpp
+01354b78  # constant decomp_hot43e.cpp
+01356630  # constant decomp_hot43e.cpp
+013583f8  # constant decomp_hot47b.cpp
+013586d0  # constant decomp_lifebar.cpp
+01358788  # constant decomp_hot46d.cpp
+01358798  # constant decomp_hot46d.cpp
+01358a68  # constant decomp_hot46d.cpp
+01359898  # constant decomp_hot46d.cpp
+0135b578  # body under a lifted name stage_manager.cpp
+01362208  # body under a lifted name stage_manager.cpp
+013663d0  # constant decomp_hot43e.cpp
+013668f0  # constant decomp_hot43e.cpp
+01366ae0  # constant stage_manager.cpp
+01366bf0  # constant decomp_hot43e.cpp
+01370030  # constant decomp_hot46a.cpp
+013703f0  # constant decomp_hot46a.cpp
+01371108  # constant decomp_hot46a.cpp
+01371ac0  # constant decomp_hot46a.cpp
+01378b40  # constant sotc_replay.cpp
+0137ca60  # constant decomp_hot44c.cpp
+0137d060  # keep-out nb4_keepout.txt
+0137db88  # constant decomp_hot47f.cpp
+0137f850  # keep-out nb4_keepout.txt
+01385128  # table sotc_overrides.cpp
+01393e58  # constant decomp_hot46b.cpp
+01394150  # constant decomp_hot46b.cpp
+01394580  # constant decomp_hot46b.cpp
+01394f18  # constant decomp_hot46b.cpp
+01395960  # constant decomp_hot46b.cpp
+01395bc8  # constant decomp_hot46b.cpp
+01396f68  # table sotc_replay.cpp
+013970a0  # body under a lifted name decomp_chara10.cpp
+0139aa00  # constant decomp_scriptvm2.cpp
+0139aa50  # constant decomp_scriptvm2.cpp
+0139aaa0  # constant decomp_scriptvm2.cpp
+013a74e8  # registration decomp_liftd5_50.cpp
+013b50b8  # table sotc_replay.cpp
+013b5390  # constant decomp_scriptvm2.cpp
+013b65d0  # table sotc_replay.cpp
+013b6d00  # table sotc_replay.cpp
+013b6dd8  # table sotc_replay.cpp
+013b6eb0  # table sotc_replay.cpp
+013b6f88  # constant sotc_replay.cpp
+013b7730  # constant sotc_replay.cpp
+013d38c0  # constant decomp_scriptvm4.cpp
+013d3c68  # constant decomp_hot44c.cpp
+013d3da0  # constant decomp_hot43i.cpp
+013d4a28  # constant decomp_hot48c.cpp
+013d4ce0  # constant decomp_hot43i.cpp
+013d4ef8  # constant decomp_hot43i.cpp
+013d89a8  # table decomp_x2.cpp
+013dc5f8  # table decomp_x2.cpp
+013dcb80  # table decomp_x2.cpp
+013e1460  # constant decomp_ai106.cpp
+013e1738  # table decomp_x2.cpp
+013e5880  # keep-out nb4_keepout.txt
+013f0888  # constant decomp_hot43e.cpp
+013f1290  # constant decomp_hot43e.cpp
+013f12f0  # constant decomp_hot43e.cpp
+013f1330  # constant decomp_hot43e.cpp
+013f1370  # constant decomp_hot43e.cpp
+013f13e0  # constant decomp_hot43e.cpp
+013f1430  # constant decomp_hot43e.cpp
+013f67b8  # constant decomp_lifebar.cpp
+013f6b20  # table sotc_native.cpp
+013fa628  # constant decomp_hot46d.cpp
+013fdb28  # constant decomp_hot46e.cpp
+014033f0  # table sotc_native.cpp
+01403558  # table sotc_native.cpp
+014119e8  # constant decomp_hot44c.cpp
+01413350  # constant decomp_hot44c.cpp
+0141a7b8  # constant decomp_hot44c.cpp
+0141ce38  # constant decomp_collision.cpp
+0141ce40  # constant decomp_collision.cpp
+0141ce60  # constant decomp_collision.cpp
+0141d280  # registration decomp_liftd9_90.cpp
+0141d390  # constant decomp_scriptvm3.cpp
+01426100  # constant decomp_hot44c.cpp
+01426218  # constant decomp_hot44c.cpp
+0142c288  # constant decomp_hot44c.cpp
+0142c330  # constant decomp_hot44c.cpp
+01431ce0  # constant decomp_hot46b.cpp
+014333b0  # constant decomp_hot46b.cpp
+01446f80  # constant decomp_hot46b.cpp
+01447178  # constant decomp_hot46b.cpp
+0145af30  # constant decomp_scriptvm2.cpp
+01465308  # constant decomp_scriptvm2.cpp

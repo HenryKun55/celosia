@@ -28,11 +28,6 @@ void GAMEUTIL_is_inverse_move_direction(uint8_t *rdram, R5900Context *ctx, PS2Ru
 {
     const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const uint32_t a2_29 = Ps2GprU32(ctx, 29); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vacc = ctx->vu0_acc; uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(12); const a1::RetVF a2_r = typed::GAMEUTIL_is_inverse_move_direction(rdram, runtime, a2_4, a2_5, a2_6, a2_29, a4_vf0, a4_vf5, a4_vf6, a4_vf7, a4_vacc, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_acc = a4_vacc; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31);
 }
-// bgInit (0x10853f8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void bgInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(22); typed::bgInit(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // fogEffectSetParam (0x1088b10): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void fogEffectSetParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -43,25 +38,10 @@ void getCurrentFsEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(24); const uint32_t a2_r = typed::getCurrentFsEffect(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
 }
-// glMatrixMode (0x108e528): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void glMatrixMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(31); typed::glMatrixMode(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // printGifTag (0x108f828): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void printGifTag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(39); typed::printGifTag(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// printPrimReg (0x108f830): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void printPrimReg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(40); typed::printPrimReg(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// setv3f (0x108f8a8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void setv3f(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(43); typed::setv3f(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // LockFullScreenEffect (0x108faf8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void LockFullScreenEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -78,70 +58,20 @@ void getFullScreenEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(48); const uint32_t a2_r = typed::getFullScreenEffect(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
 }
-// manager_sub_010965C8 (0x10965c8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_010965C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(89); typed::manager_sub_010965C8(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// reflectionInit (0x109be98): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void reflectionInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(99); typed::reflectionInit(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // texDelete (0x10ab190): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void texDelete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     const uint64_t a2_4 = Ps2GprU64(ctx, 4); A6_IN(115); const uint32_t a2_r = typed::texDelete(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// DebugDumpMotion (0x10b74b8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void DebugDumpMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(126); typed::DebugDumpMotion(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// GetBlendedMotion (0x10b83d8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void GetBlendedMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vf8 = ctx->vu0_vf[8]; a4::vec4 a4_vf9 = ctx->vu0_vf[9]; a4::vec4 a4_vf14 = ctx->vu0_vf[14]; a4::vec4 a4_vf15 = ctx->vu0_vf[15]; a4::vec4 a4_vacc = ctx->vu0_acc; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); uint64_t a4_h8 = a4::hi64(ctx->r[8]); uint64_t a4_h12 = a4::hi64(ctx->r[12]); A6_IN(130); typed::GetBlendedMotion(rdram, runtime, a2_4, a2_5, a2_6, a2_7, a2_29, a2_f12, a4_vf0, a4_vf5, a4_vf6, a4_vf7, a4_vf8, a4_vf9, a4_vf14, a4_vf15, a4_vacc, a4_h2, a4_h3, a4_h8, a4_h12); A6_OUT(); ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_vf[8] = a4_vf8; ctx->vu0_vf[9] = a4_vf9; ctx->vu0_vf[14] = a4_vf14; ctx->vu0_vf[15] = a4_vf15; ctx->vu0_acc = a4_vacc; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// InitAnimationData (0x10b8f50): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void InitAnimationData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(133); typed::InitAnimationData(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // SetCharacterObjColSphereOverrideFunc (0x10c2970): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void SetCharacterObjColSphereOverrideFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a4_h7 = a4::hi64(ctx->r[7]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 7)}; A6_IN(147); const uint32_t a2_r = typed::SetCharacterObjColSphereOverrideFunc(rdram, runtime, a2_4, a2_5, a2_6, a4_h4, a4_h7, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 7, a3_xo[0]); ctx->r[4] = a4::mk128(a4_h4, Ps2GprU64(ctx, 4)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
-// manager_sub_010ED5D8 (0x10ed5d8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_010ED5D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(186); typed::manager_sub_010ED5D8(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // getSeqNo (0x10f3450): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void getSeqNo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(190); const uint32_t a2_r = typed::getSeqNo(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// manager_sub_010F5BC0 (0x10f5bc0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_010F5BC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(194); typed::manager_sub_010F5BC0(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteGameLightObj (0x10f74e0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteGameLightObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(197); typed::deleteGameLightObj(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// InitGameLightClass (0x10f78b8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void InitGameLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(199); typed::InitGameLightClass(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteGlobalLightObj (0x10f8b50): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteGlobalLightObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(201); typed::deleteGlobalLightObj(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // GetNextWorkLightClass (0x10f9270): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void GetNextWorkLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -153,11 +83,6 @@ void GetDirColorFromWorkLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *run
 {
     const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(204); const a1::RetVF a2_r = typed::GetDirColorFromWorkLight(rdram, runtime, a2_4, a2_5, a2_6, a4_vf5, a4_vf6, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31);
 }
-// deleteAmbientLightObj (0x11023c8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteAmbientLightObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(220); typed::deleteAmbientLightObj(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // getLWSDebugMode (0x110a828): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void getLWSDebugMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -168,20 +93,10 @@ void getLWSDebugMode2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(228); const uint32_t a2_r = typed::getLWSDebugMode2(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
 }
-// ExecScriptSpriteObj (0x11143a0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void ExecScriptSpriteObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(247); typed::ExecScriptSpriteObj(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // resetMicroCodeManager (0x1114c30): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void resetMicroCodeManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(249); const uint32_t a2_r = typed::resetMicroCodeManager(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// CancelRequestCollisionWideAreaSearch (0x112a628): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void CancelRequestCollisionWideAreaSearch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(265); typed::CancelRequestCollisionWideAreaSearch(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // IsOppositePlaneLine (0x11349e8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void IsOppositePlaneLine(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -192,16 +107,6 @@ void IsOppositePlaneLine(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     }
     ::IsOppositePlaneLine_0x11349e8(rdram, ctx, runtime);
 }
-// DeleteModifiedManager (0x1147a20): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void DeleteModifiedManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(303); typed::DeleteModifiedManager(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// manager_sub_0114F990 (0x114f990): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void manager_sub_0114F990(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(310); typed::manager_sub_0114F990(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // windowCheckCursorInRect (0x1155ed8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void windowCheckCursorInRect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -210,16 +115,6 @@ void windowCheckCursorInRect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
         if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); A6_IN(317); const uint64_t a2_r = typed::windowCheckCursorInRect(rdram, runtime, a2_4, a2_5, a2_6); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
     }
     ::windowCheckCursorInRect_0x1155ed8(rdram, ctx, runtime);
-}
-// CreateEndAutoModFile (0x115a0b8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void CreateEndAutoModFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(331); typed::CreateEndAutoModFile(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// toggleDebPcWinWindow (0x11601c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void toggleDebPcWinWindow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(340); typed::toggleDebPcWinWindow(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // GetScreenRadiusParticle (0x1160e08): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void GetScreenRadiusParticle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -331,11 +226,6 @@ void GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int(uint8_t *rdram, R590
 {
     A6_IN(396); const uint32_t a2_r = typed::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int(rdram, runtime); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
 }
-// SwitchPadAct (0x1345d70): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void SwitchPadAct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(410); typed::SwitchPadAct(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // set_base_vel_nico_yaw_pitch_cntrl (0x1347368): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void set_base_vel_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -350,11 +240,6 @@ void get_base_pitch_move_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx,
 void SkipCutDemoCameraOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(425); const uint32_t a2_r = typed::SkipCutDemoCameraOrient(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// nico_InitScriptCharObjDefaultValue (0x134c348): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void nico_InitScriptCharObjDefaultValue(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(427); typed::nico_InitScriptCharObjDefaultValue(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // getCameraPosOnMap (0x135dc40): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void getCameraPosOnMap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -371,11 +256,6 @@ void bgmScriptRecvSoundSignal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *run
 {
     const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(502); const uint32_t a2_r = typed::bgmScriptRecvSoundSignal(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
 }
-// gamecore_sub_0136A408 (0x136a408): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0136A408(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(506); typed::gamecore_sub_0136A408(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // bgmStopAllAttr (0x136aa78): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void bgmStopAllAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -385,31 +265,6 @@ void bgmStopAllAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 void bgmEndGameOver(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     A6_IN(509); typed::bgmEndGameOver(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_0136AB80 (0x136ab80): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0136AB80(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(510); typed::gamecore_sub_0136AB80(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_0136F298 (0x136f298): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0136F298(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(511); typed::gamecore_sub_0136F298(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// nico_IK_leafSetWithMotion (0x13757c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void nico_IK_leafSetWithMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(513); typed::nico_IK_leafSetWithMotion(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_0137B790 (0x137b790): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0137B790(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(516); typed::gamecore_sub_0137B790(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// dynamicstest (0x1386300): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void dynamicstest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(539); typed::dynamicstest(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // getBloodEffectEnableFlag (0x1388618): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void getBloodEffectEnableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -421,31 +276,6 @@ void gamecore_sub_01394F18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 {
     { uint64_t a3_xo[3] = {(uint64_t)a1_bits(ctx->f[12]), Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 6)}; A6_IN(556); const a1::RetVF a2_r = typed::gamecore_sub_01394F18(rdram, runtime, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 4, a3_xo[1]); Ps2SetGpr64(ctx, 6, a3_xo[2]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
-// gamecore_sub_0139E490 (0x139e490): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0139E490(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(568); typed::gamecore_sub_0139E490(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_0139E498 (0x139e498): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0139E498(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(569); typed::gamecore_sub_0139E498(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_0139E4A0 (0x139e4a0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0139E4A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(570); typed::gamecore_sub_0139E4A0(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_0139E4A8 (0x139e4a8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0139E4A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(571); typed::gamecore_sub_0139E4A8(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// SCRFuncNargaPlayerStop (0x13a8970): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void SCRFuncNargaPlayerStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(575); typed::SCRFuncNargaPlayerStop(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
 // get_base_yaw_nico_sight_on (0x13aa3a8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void get_base_yaw_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -455,61 +285,6 @@ void get_base_yaw_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *r
 void get_base_pitch_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(579); const float a2_r = typed::get_base_pitch_nico_sight_on(rdram, runtime, a2_4); A6_OUT(); ctx->f[0] = a2_r; ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_013B7AE0 (0x13b7ae0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_013B7AE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(585); typed::gamecore_sub_013B7AE0(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// AI_DebugDir (0x13d5940): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void AI_DebugDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(601); typed::AI_DebugDir(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// AI_DebugArrow (0x13d5948): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void AI_DebugArrow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(602); typed::AI_DebugArrow(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// AI_DebugCylinder (0x13d5950): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void AI_DebugCylinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(603); typed::AI_DebugCylinder(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// AIDebug_SetAdvertisePauseFlag (0x13d5998): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void AIDebug_SetAdvertisePauseFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(612); typed::AIDebug_SetAdvertisePauseFlag(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// AIDebug_AdvertisePauseKey (0x13d59c0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void AIDebug_AdvertisePauseKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(617); typed::AIDebug_AdvertisePauseKey(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// lizard_head (0x13ee468): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void lizard_head(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(620); typed::lizard_head(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// lizard_waist (0x13ee490): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void lizard_waist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(621); typed::lizard_waist(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// lizard_berry (0x13ee4b8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void lizard_berry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(622); typed::lizard_berry(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteSavePoint (0x140ae20): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteSavePoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(662); typed::deleteSavePoint(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_0140DAD8 (0x140dad8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_0140DAD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(668); typed::gamecore_sub_0140DAD8(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // begin_time_interp_camera_dist_to_look_at (0x1411460): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void begin_time_interp_camera_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -730,46 +505,6 @@ void get_cur_base_mode_condition_game_camera_param_manager(uint8_t *rdram, R5900
 void get_cur_base_mode_manager_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     const uint32_t a2_4 = Ps2GprU32(ctx, 4); A6_IN(716); const uint32_t a2_r = typed::get_cur_base_mode_manager_game_camera_param_manager(rdram, runtime, a2_4); A6_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteBirdCtrlWork (0x143d550): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteBirdCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(728); typed::deleteBirdCtrlWork(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteFastLegCtrlWork (0x1440ee8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteFastLegCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(732); typed::deleteFastLegCtrlWork(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteHorseCtrlWork (0x14444c8): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(736); typed::deleteHorseCtrlWork(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteHumanCtrlWork (0x14454a0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteHumanCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(737); typed::deleteHumanCtrlWork(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// gamecore_sub_014454E0 (0x14454e0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void gamecore_sub_014454E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(739); typed::gamecore_sub_014454E0(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteSlowLegCtrlWork (0x1449840): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteSlowLegCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(744); typed::deleteSlowLegCtrlWork(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// deleteWormCtrlWork (0x144cc58): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void deleteWormCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(745); typed::deleteWormCtrlWork(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
-}
-// nico_BeardTest (0x145f118): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
-void nico_BeardTest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    A6_IN(756); typed::nico_BeardTest(rdram, runtime); A6_OUT(); ctx->pc = Ps2GprU32(ctx, 31);
 }
 // SCRFuncSoundSetDepth (0x1464cb0): the slot of a never-lifted function; the typed function while the adapter's test holds, else the recompiled function
 void SCRFuncSoundSetDepth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

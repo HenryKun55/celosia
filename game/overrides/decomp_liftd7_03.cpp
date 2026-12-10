@@ -2605,18 +2605,6 @@ L_10ebb30:
     }
 }
 
-// manager_sub_010ED778 (0x10ed778-0x10ed780)
-void manager_sub_010ED778(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(manager_sub_010ED778); typed::manager_sub_010ED778(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// FlushJudgeVolumeClass (0x10ee6f8-0x10ee700)
-void FlushJudgeVolumeClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(FlushJudgeVolumeClass); typed::FlushJudgeVolumeClass(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 // SetLayoutObjAccessSwitch (0x10f13a0-0x10f14d8)
 void SetLayoutObjAccessSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -4260,12 +4248,6 @@ void GetImpactWorstWorkLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime 
     { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A3_CHK(GetImpactWorstWorkLightClass, a2_4); A3_IN(176); const uint32_t a2_r = typed::GetImpactWorstWorkLightClass(rdram, runtime, a2_4); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
-// manager_sub_010F9528 (0x10f9528-0x10f9530)
-void manager_sub_010F9528(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(manager_sub_010F9528); typed::manager_sub_010F9528(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 // manager_sub_010FBAF0 (0x10fbaf0-0x10fbf58)
 void manager_sub_010FBAF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -4769,42 +4751,6 @@ L_10fbeb4:
     }
 }
 
-// createBinaryMemoryInfoWindow (0x1101688-0x1101690)
-void createBinaryMemoryInfoWindow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(createBinaryMemoryInfoWindow); typed::createBinaryMemoryInfoWindow(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// skelSegDel (0x11017e0-0x11017e8)
-void skelSegDel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(skelSegDel); typed::skelSegDel(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// debugCreateAnimObjSegmentDisp (0x11017e8-0x11017f0)
-void debugCreateAnimObjSegmentDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(debugCreateAnimObjSegmentDisp); typed::debugCreateAnimObjSegmentDisp(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// debugDeleteAnimObjSegmentDisp (0x11017f0-0x11017f8)
-void debugDeleteAnimObjSegmentDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(debugDeleteAnimObjSegmentDisp); typed::debugDeleteAnimObjSegmentDisp(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// debugCreateAnimObjSegmentDefDisp (0x11017f8-0x1101800)
-void debugCreateAnimObjSegmentDefDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(debugCreateAnimObjSegmentDefDisp); typed::debugCreateAnimObjSegmentDefDisp(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// debugDeleteAnimObjSegmentDefDisp (0x1101800-0x1101808)
-void debugDeleteAnimObjSegmentDefDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(debugDeleteAnimObjSegmentDefDisp); typed::debugDeleteAnimObjSegmentDefDisp(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 // execScript (0x1102930-0x1102978)
 void execScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -4847,12 +4793,6 @@ L_1102950:
         ctx->pc = target;
         return;
     }
-}
-
-// scriptIntrSegInit (0x1102fd8-0x1102fe0)
-void scriptIntrSegInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(scriptIntrSegInit); typed::scriptIntrSegInit(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // manager_sub_01104BA0 (0x1104ba0-0x1104ed0)
@@ -6084,12 +6024,6 @@ void particleOnOff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         ctx->pc = target;
         return;
     }
-}
-
-// manager_sub_0110DC18 (0x110dc18-0x110dc20)
-void manager_sub_0110DC18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A2_CHK(manager_sub_0110DC18); typed::manager_sub_0110DC18(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 }

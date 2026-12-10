@@ -24,13 +24,6 @@ inline a1::RetVF GAMEUTIL_is_inverse_move_direction(uint8_t *, [[maybe_unused]] 
     return a1::RetVF{r.v0, r.f0};
 }
 
-// bgInit (0x10853f8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void bgInit(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // fogEffectSetParam (0x1088b10): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::fogEffectSetParam (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t fogEffectSetParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -43,29 +36,8 @@ inline uint32_t getCurrentFsEffect(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getCurrentFsEffect();
 }
 
-// glMatrixMode (0x108e528): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void glMatrixMode(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // printGifTag (0x108f828): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void printGifTag(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// printPrimReg (0x108f830): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void printPrimReg(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// setv3f (0x108f8a8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void setv3f(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
     { return; }
     __builtin_unreachable();
@@ -87,20 +59,6 @@ inline uint32_t UnlockFullScreenEffect(uint8_t *, [[maybe_unused]] PS2Runtime *r
 inline uint32_t getFullScreenEffect(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::getFullScreenEffect();
-}
-
-// manager_sub_010965C8 (0x10965c8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void manager_sub_010965C8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// reflectionInit (0x109be98): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void reflectionInit(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
 }
 
 // texDelete (0x10ab190): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -138,89 +96,6 @@ L_10ab1f8:;
     __builtin_unreachable();
 }
 
-// DebugDumpMotion (0x10b74b8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void DebugDumpMotion(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// GetBlendedMotion (0x10b83d8): typed by tools/typed_lift2.py (round A6; loop guest frame leaf; VU0 in vf0 vf8 vf9 vacc h8 h12, out vf5 vf6 vf7 vf8 vf9 vf14 vf15 vacc h2 h3)
-inline void GetBlendedMotion(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint32_t sp, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h3, uint64_t io_h8, uint64_t io_h12)
-{
-    float f0 = 0.0f;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t t0 = 0;
-    uint32_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t t3 = 0;
-    uint32_t t4 = 0;
-    uint64_t t5 = 0;
-    a4::vec4 vf0 = io_vf0;
-    a4::vec4 vf5 = io_vf5;
-    a4::vec4 vf6 = io_vf6;
-    a4::vec4 vf7 = io_vf7;
-    a4::vec4 vf8 = io_vf8;
-    a4::vec4 vf9 = io_vf9;
-    a4::vec4 vf14 = io_vf14;
-    a4::vec4 vf15 = io_vf15;
-    a4::vec4 vacc = io_vacc;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h8 = io_h8;
-    uint64_t h12 = io_h12;
-    sp = sp - 0x20u;
-    (t5 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { const bool c = (int32_t)a3 <= 0; (t3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); if (c) goto L_10b847c; }
-    t4 = 0xBF800000u;
-    (t2 = (uint64_t)((uint64_t)a1_sx64(sp) + (uint64_t)0ULL));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)t3, 4))));
-L_10b83f8:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, a2))));
-    (t1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, (uint32_t)t5))));
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)a0, 0))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, a1))));
-    A4_W128(ADD32(sp, 0), a4::mk128(h3, v1));
-    vf14 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf15 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::mul(vf14, vf15); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf15 = a4v::blend(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<1>(vf15)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<2>(vf15)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::addK<1, 1>(vf15, a4v::bcast<3>(vf15)); a4::q128 mask = a4v::set_epi32(0, 0, 0, -1); vf15 = a4v::blendv_ps(vf15, res, a4v::castsi128_ps(mask)); }
-    do { const a4::q128 _v = (a4v::castps_si128(vf15)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    A1_W32B(sp, 16, a1_bits(f0));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(sp, 16))));
-    if ((int32_t)v0 >= 0) goto L_10b844c;
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)t2, 0)));
-    vf6 = a4v::castsi128_ps(a4::mk128(h12, a1_sx64(t4)));
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf6)); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf5 = a4v::blendv_ps(vf5, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32((uint32_t)t2, 0), a4v::castps_si128(vf5));
-L_10b844c:;
-    t0 = a1_bits(f12);
-    vf7 = a4v::castsi128_ps(a4::mk128(h8, a1_sx64(t0)));
-    vf5 = a4v::castsi128_ps(A4_R128(ADD32((uint32_t)a0, 0)));
-    vf6 = a4v::castsi128_ps(A4_R128(ADD32(sp, 0)));
-    { a4::vec4 res = a4v::subK<1, 0>(vf0, a4v::bcast<0>(vf7)); a4::q128 mask = a4v::set_epi32(-1, 0, 0, 0); vf8 = a4v::blendv_ps(vf8, res, a4v::castsi128_ps(mask)); }
-    { a4::vec4 res = a4v::mul(vf5, a4v::bcast<0>(vf7)); vacc = a4v::dest<1, 1, 1, 1>(vacc, res); }
-    { a4::vec4 mul_res = a4v::mulK<0, 1>(vf6, a4v::bcast<3>(vf8)); a4::vec4 res = a4v::addK<1, 1>(vacc, mul_res); a4::q128 mask = a4v::set_epi32(-1, -1, -1, -1); vf9 = a4v::blendv_ps(vf9, res, a4v::castsi128_ps(mask)); }
-    A4_W128(ADD32(t1, 0), a4v::castps_si128(vf9));
-    (t3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)t3, 1))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(t3) < (int64_t)(int64_t)a3) ? 1 : 0));
-    { const bool c = (int64_t)v0 != 0; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)t3, 4)))); if (c) { A3_BACK(); goto L_10b83f8; } }
-L_10b847c:;
-    { sp = sp + 0x20u; io_vf5 = vf5; io_vf6 = vf6; io_vf7 = vf7; io_vf8 = vf8; io_vf9 = vf9; io_vf14 = vf14; io_vf15 = vf15; io_vacc = vacc; io_h2 = h2; io_h3 = h3; return; }
-    __builtin_unreachable();
-}
-
-// InitAnimationData (0x10b8f50): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void InitAnimationData(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // GetCharacterClass (0x10c0a70): typed by tools/typed_lift2.py (round A6; leaf; VU0 in h5, out h2) // z3: the body is z2::GetCharacterClass (tools/z3b_rewrite.py)
 inline uint64_t GetCharacterClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t io_h5)
 {
@@ -233,45 +108,10 @@ inline uint32_t SetCharacterObjColSphereOverrideFunc(uint8_t *, [[maybe_unused]]
     return z2::SetCharacterObjColSphereOverrideFunc(a0, a1, a2, io_h4, io_h7, xo);
 }
 
-// manager_sub_010ED5D8 (0x10ed5d8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void manager_sub_010ED5D8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // getSeqNo (0x10f3450): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getSeqNo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getSeqNo(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::getSeqNo();
-}
-
-// manager_sub_010F5BC0 (0x10f5bc0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void manager_sub_010F5BC0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// deleteGameLightObj (0x10f74e0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteGameLightObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// InitGameLightClass (0x10f78b8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void InitGameLightClass(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// deleteGlobalLightObj (0x10f8b50): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteGlobalLightObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
 }
 
 // GetNextWorkLightClass (0x10f9270): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::GetNextWorkLightClass (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -287,13 +127,6 @@ inline a1::RetVF GetDirColorFromWorkLight(uint8_t *, [[maybe_unused]] PS2Runtime
     return a1::RetVF{r.v0, r.f0};
 }
 
-// deleteAmbientLightObj (0x11023c8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteAmbientLightObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // getLWSDebugMode (0x110a828): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getLWSDebugMode (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getLWSDebugMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -306,24 +139,10 @@ inline uint32_t getLWSDebugMode2(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::getLWSDebugMode2();
 }
 
-// ExecScriptSpriteObj (0x11143a0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void ExecScriptSpriteObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // resetMicroCodeManager (0x1114c30): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out -) // z3: the body is z2::resetMicroCodeManager (tools/z3b_rewrite.py)
 inline uint32_t resetMicroCodeManager(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::resetMicroCodeManager();
-}
-
-// CancelRequestCollisionWideAreaSearch (0x112a628): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void CancelRequestCollisionWideAreaSearch(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
 }
 
 // IsOppositePlaneLine (0x11349e8): typed by tools/typed_lift2.py (round A6; frame leaf; VU0 in vf0 vf7 vacc, out vf5 vf6 vf7 vacc h2, frame 16 bytes, 2 slot accesses) // z3: the body is z2::IsOppositePlaneLine (tools/z3b_rewrite.py)
@@ -331,20 +150,6 @@ inline a1::RetVF IsOppositePlaneLine(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
 {
     const z2::RetVF r = z2::IsOppositePlaneLine(a0, a1, a2, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_h2);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// DeleteModifiedManager (0x1147a20): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void DeleteModifiedManager(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// manager_sub_0114F990 (0x114f990): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void manager_sub_0114F990(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
 }
 
 // windowCheckCursorInRect (0x1155ed8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
@@ -396,20 +201,6 @@ L_1155f38:;
     if ((fcr31 & 0x800000u) != 0u) { (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1)))); goto L_1155f94; }
 L_1155f94:;
     { return v0; }
-    __builtin_unreachable();
-}
-
-// CreateEndAutoModFile (0x115a0b8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void CreateEndAutoModFile(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// toggleDebPcWinWindow (0x11601c0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void toggleDebPcWinWindow(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
     __builtin_unreachable();
 }
 
@@ -604,13 +395,6 @@ inline uint32_t GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int(uint8_t *
     return z2::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int();
 }
 
-// SwitchPadAct (0x1345d70): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void SwitchPadAct(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // set_base_vel_nico_yaw_pitch_cntrl (0x1347368): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::set_base_vel_nico_yaw_pitch_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline void set_base_vel_nico_yaw_pitch_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
 {
@@ -627,13 +411,6 @@ inline float get_base_pitch_move_nico_yaw_pitch_cntrl(uint8_t *, [[maybe_unused]
 inline uint32_t SkipCutDemoCameraOrient(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::SkipCutDemoCameraOrient(z2::S6832{a0});
-}
-
-// nico_InitScriptCharObjDefaultValue (0x134c348): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void nico_InitScriptCharObjDefaultValue(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
 }
 
 // getCameraPosOnMap (0x135dc40): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::getCameraPosOnMap (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -799,13 +576,6 @@ inline uint32_t bgmScriptRecvSoundSignal(uint8_t *, [[maybe_unused]] PS2Runtime 
     return z2::bgmScriptRecvSoundSignal(a0);
 }
 
-// gamecore_sub_0136A408 (0x136a408): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0136A408(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // bgmStopAllAttr (0x136aa78): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out -) // z3: the body is z2::bgmStopAllAttr (tools/z3b_rewrite.py)
 inline uint64_t bgmStopAllAttr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1)
 {
@@ -814,41 +584,6 @@ inline uint64_t bgmStopAllAttr(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint6
 
 // bgmEndGameOver (0x136aaf0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void bgmEndGameOver(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_0136AB80 (0x136ab80): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0136AB80(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_0136F298 (0x136f298): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0136F298(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// nico_IK_leafSetWithMotion (0x13757c0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void nico_IK_leafSetWithMotion(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_0137B790 (0x137b790): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0137B790(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// dynamicstest (0x1386300): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void dynamicstest(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
     { return; }
     __builtin_unreachable();
@@ -873,41 +608,6 @@ inline void ColCont2_EventAttrReset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, 
     z2::ColCont2_EventAttrReset(z2::S7809{a0});
 }
 
-// gamecore_sub_0139E490 (0x139e490): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0139E490(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_0139E498 (0x139e498): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0139E498(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_0139E4A0 (0x139e4a0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0139E4A0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_0139E4A8 (0x139e4a8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0139E4A8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// SCRFuncNargaPlayerStop (0x13a8970): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void SCRFuncNargaPlayerStop(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
 // get_base_yaw_nico_sight_on (0x13aa3a8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::get_base_yaw_nico_sight_on (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline float get_base_yaw_nico_sight_on(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -918,83 +618,6 @@ inline float get_base_yaw_nico_sight_on(uint8_t *, [[maybe_unused]] PS2Runtime *
 inline float get_base_pitch_nico_sight_on(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::get_base_pitch_nico_sight_on(z2::S7889{a0});
-}
-
-// gamecore_sub_013B7AE0 (0x13b7ae0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_013B7AE0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// AI_DebugDir (0x13d5940): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void AI_DebugDir(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// AI_DebugArrow (0x13d5948): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void AI_DebugArrow(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// AI_DebugCylinder (0x13d5950): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void AI_DebugCylinder(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// AIDebug_SetAdvertisePauseFlag (0x13d5998): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void AIDebug_SetAdvertisePauseFlag(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// AIDebug_AdvertisePauseKey (0x13d59c0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void AIDebug_AdvertisePauseKey(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// lizard_head (0x13ee468): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void lizard_head(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// lizard_waist (0x13ee490): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void lizard_waist(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// lizard_berry (0x13ee4b8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void lizard_berry(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// deleteSavePoint (0x140ae20): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteSavePoint(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_0140DAD8 (0x140dad8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_0140DAD8(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
 }
 
 // begin_time_interp_camera_dist_to_look_at (0x1411460): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z2: the body is z2::begin_time_interp_camera_dist_to_look_at (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -1338,62 +961,6 @@ inline uint32_t get_cur_base_mode_condition_game_camera_param_manager(uint8_t *,
 inline uint32_t get_cur_base_mode_manager_game_camera_param_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::get_cur_base_mode_manager_game_camera_param_manager(z2::S8973{a0});
-}
-
-// deleteBirdCtrlWork (0x143d550): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteBirdCtrlWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// deleteFastLegCtrlWork (0x1440ee8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteFastLegCtrlWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// deleteHorseCtrlWork (0x14444c8): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteHorseCtrlWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// deleteHumanCtrlWork (0x14454a0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteHumanCtrlWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_014454E0 (0x14454e0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void gamecore_sub_014454E0(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// deleteSlowLegCtrlWork (0x1449840): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteSlowLegCtrlWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// deleteWormCtrlWork (0x144cc58): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void deleteWormCtrlWork(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
-}
-
-// nico_BeardTest (0x145f118): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
-inline void nico_BeardTest(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
-{
-    { return; }
-    __builtin_unreachable();
 }
 
 // SCRFuncSoundSetDepth (0x1464cb0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)

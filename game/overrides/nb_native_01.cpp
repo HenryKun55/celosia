@@ -4,6 +4,33 @@
 
 namespace nb
 {
+// sub_001096D0 (0x1096d0)
+int32_t sub_001096D0(gptr<S0384> p1, gptr<S0369> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    const uint32_t p3 = sub_00109288(p2);
+    const int32_t n1 = p1->i32_0014;
+    at<int32_t>(p3 + 28) = p1->i32_001c;
+    at<int32_t>(p3 + 20) = n1;
+    at<int32_t>(p3 + 32) = -2147483639;
+    const uint32_t p4 = sub_00109640(p1->i32_0020, p2);
+    if (p4 != 0)
+    {
+        at<int32_t>(p3 + 36) = p4;
+        at<int32_t>(p3 + 40) = at<int32_t>(p4 + 8);
+    }
+    else
+    {
+        at<int32_t>(p3 + 36) = 0;
+        at<int32_t>(p3 + 40) = 0;
+    }
+    float xd{};
+    const int32_t n2 = isceSifSendCmd(-2147483640, p3, 64, fr, xd);
+    if (n2 != 0)
+        return n2;
+    return iSetTimerAlarm(0x800ull, g::a_00109690, p3, fr + 64);
+}
+
 // sub_001098F0 (0x1098f0)
 int32_t sub_001098F0(gptr<S0386> p1, uint32_t sp)
 {
@@ -3495,31 +3522,10 @@ int32_t scePad2GetButtonInfo(int32_t n1, uint32_t n2, int32_t n3, uint32_t sp)
     return -1;
 }
 
-// sub_001155D8 (0x1155d8)
-int32_t sub_001155D8(int32_t n1)
-{
-    uint32_t p1 = at<int32_t>(n1 * 820 + 1357224);
-    at<int8_t>(p1) = 0;
-    int32_t n2 = 1;
-    for (;;)
-    {
-        at<int32_t>(p1 + 124) = 0;
-        at<int8_t>(p1 + 1) = 0;
-        at<int8_t>(p1 + 3) = 0;
-        at<int8_t>(p1 + 2) = 0;
-        at<int32_t>(p1 + 4) = 0;
-        const int32_t n3 = lib::memset(p1 + 28, 255, 32);
-        if (n2 - 1 < 0)
-            return n3;
-        at<int8_t>(p1 + 128) = 0;
-        p1 += 128;
-        n2 -= 1;
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void sub_001096D0_0x1096d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1096d0u); e.si(2, nb::sub_001096D0(e.i(4), e.i(5), e.i(29))); }
 void sub_001098F0_0x1098f0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1098f0u); e.si(2, nb::sub_001098F0(e.i(4), e.i(29))); }
 void sub_0010A120_0x10a120(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a120u); e.si(2, nb::sub_0010A120(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void sub_0010A1A0_0x10a1a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a1a0u); float r1; e.si(2, nb::sub_0010A1A0(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
@@ -3673,6 +3679,4 @@ void lift_d1::sub_001148B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void sub_001148B8_0x1148b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001148B8(m, c, r); }
 void lift_d1::scePad2GetButtonInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1154f8u); e.si(2, nb::scePad2GetButtonInfo(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void scePad2GetButtonInfo_0x1154f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::scePad2GetButtonInfo(m, c, r); }
-void a7ad::sub_001155D8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1155d8u); e.si(2, nb::sub_001155D8(e.i(4))); }
-void sub_001155D8_0x1155d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::sub_001155D8(m, c, r); }
 #endif

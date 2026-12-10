@@ -10,6 +10,7 @@
 00101a30 SetHeapStartPoint | - | - | -
 00101a48 GetHeapCurrentPoint | v0 | - | -
 00101a50 LoaderSysResetSystem | - | - | -
+00101aa0 sub_00101AA0 | v0 f0 | - | -
 00101ac0 sub_00101AC0 | v0 | - | -
 00101af0 sub_00101AF0 | v0 | - | -
 00101b20 _checkExistString | v0 | - | -
@@ -565,6 +566,7 @@
 00131218 _read_r | v0 f0 | v0 | -
 00131a80 iInvalidDCache | v0 f0 | - | -
 00131a98 __fixdfdi | v0 | v0 | -
+001ac998 _iosAssert | v0 f0 | - | -
 001ace28 iosCdStStop | - | - | -
 001acfb8 iosCdSetErrorCallback | - | - | -
 001acfd0 iosCdSetMode | - | - | -
@@ -581,9 +583,13 @@
 001ad200 iosGetClockSecond | v0 | v0 | -
 001ad270 kernel_sub_001AD270 | - | - | -
 001ad300 iosInit | - | - | -
+001ad338 iosAddIntcHandler | - | - | -
 001ad3f8 iosCreateSema | v0 | v0 | -
 001ad438 iosDeleteSema | v0 f0 | - | -
 001ad550 iosGetSecondFromTCount | f0 | v0 f0 | -
+001ad6d0 iosDI | - | - | -
+001ad748 iosEI | - | - | -
+001ad7b8 iosLoaderResetEntry | - | - | -
 001ad888 kernel_sub_001AD888 | v0 | - | -
 001ad8d8 iosEE2IopRequest | - | - | -
 001ad948 iosEE2IopEndChk | v0 | v0 | -
@@ -647,10 +653,14 @@
 001b29e8 iosCreatePrintMgr | - | - | -
 001b29f0 iosGetPrintfMode | v0 | - | -
 001b2a00 iosSrpWaitDMA | - | - | -
+001b2ae8 iosCreateThread | v0 | v0 | -
+001b2ca0 kernel_sub_001B2CA0 | - | - | -
 001b2e08 iosInitThreadSystem | - | - | -
 001b2f60 iosGetThread | v0 | v0 | -
+001b2f98 iosCreateThreadS | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 001b3060 iosStartThread | f0 | - | -
 001b30b0 iosSleepThread | f0 | - | -
+001b30c8 iosWakeupThread | v0 f0 | - | -
 001b3128 iosiWakeupThread | f0 | - | -
 001b3140 iosChangeThreadPriority | v0 f0 | - | -
 001b3188 iosGetThreadPriority | v0 | - | -
@@ -686,6 +696,8 @@
 001b5510 kernel_sub_001B5510 | v0 f0 | v0 | -
 001b5640 kernel_sub_001B5640 | - | - | -
 001b57f8 isysLaunchModule | - | - | -
+001b5a00 IosCdvdManagerSimulation | - | - | -
+001b5cd0 isysGetXffEntryPointPreRelocation | v0 | v0 | -
 001b5e28 InitDld | - | - | -
 001b5eb0 IosLoadIrxSimulation | - | - | -
 001b5f18 IosGetMergeDataFileName | v0 | v0 | -
@@ -711,9 +723,11 @@
 001b6b08 kernel_sub_001B6B08 | - | - | -
 001b6b68 kernel_sub_001B6B68 | v0 f0 | - | -
 001b6bb0 kernel_sub_001B6BB0 | v0 f0 | - | -
+001b6bf8 kernel_sub_001B6BF8 | v0 f0 | - | -
 001b6c20 kernel_sub_001B6C20 | f0 | - | -
 001b6da0 kernel_sub_001B6DA0 | v0 | - | -
 001b6ea0 isysResolveAllModuleObjOfGroup | v0 f0 | - | -
+001b6f90 readEModule | v0 f0 | - | -
 001b7058 isysWriteLinkerScriptFile | v0 f0 | - | -
 001b70a8 kernel_sub_001B70A8 | f0 | - | -
 001b70c0 loadtest | v0 f0 | - | -
@@ -725,7 +739,9 @@
 001b7500 iosLoaderGetFileSize | v0 | v0 | -
 001b7550 initDldSys | - | - | -
 001b7590 kernel_sub_001B7590 | v0 | v0 | -
+001b7798 kernel_sub_001B7798 | v0 f0 | - | -
 001b78d8 kernel_sub_001B78D8 | v0 | v0 | -
+001b7a40 DldExceptionByOriginAdr | v0 f0 | - | -
 001b7a98 isysSearchCalledModuleFuncNameByAddr | v0 | - | -
 001b7b58 isysCreateExceptionThread | - | - | -
 001b7b60 kernel_sub_001B7B60 | v0 f0 | - | -
@@ -795,6 +811,7 @@
 001bc898 SetQuaternionByAxisRotateVWithNoRegularizeRadian | v0 f0 | - | -
 001bc8f8 GetYRotQuaternionFromDir | v0 f0 | - | -
 001bc968 GetStabYRotQuaternion | - | vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
+001bca40 StabilizeToYRotQuaternion | v0 f0 | - | -
 001bcd28 GetQuaternionByEulerYXZExact | - | - | -
 001bcf40 GetEulerYXZFromQuaternionZHalfPI | - | - | -
 001bd068 GetQuaternionByEulerZXY | f0 | - | -
@@ -907,6 +924,7 @@
 001c3750 getIntrGpCount | - | - | -
 001c3768 iosSetDlTransFunc | - | - | -
 001c3778 iosSetVSchedulerFunc | v0 | - | -
+001c3788 iosWaitGPFinish | v0 | - | -
 001c3878 iStart | - | - | -
 001c38a0 iFinish | - | - | -
 001c39e8 gsRegBegin | v0 | v0 | -
@@ -919,6 +937,7 @@
 001c5b48 getSpriteDrawFirst | v0 | - | -
 001c5b58 gsReglist | - | - | -
 001c5e00 getTWH | v0 | v0 | -
+001c69f8 _isysDeleteGroup | v0 f0 | - | -
 001c6f50 isysDeleteAllGroup | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 001c7360 isysGroupGetObjNumForce | v0 f0 | - | -
 001c7540 isysSetObjImmediateDeleteFunc | - | - | -
@@ -952,6 +971,7 @@
 001c85a0 get_reference_letter_type | v0 | v0 | -
 001c85a8 get_letter_receiver_obj_group | v0 | v0 | -
 001c85b0 get_letter_receiver_data | v0 | v0 | -
+001c85b8 doit_letter_manager | v0 | - | -
 001c8718 init_letter_manager | - | - | -
 001c8750 send_letter | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 001c8790 kernel_sub_001C8790 | v0 | v0 | -
@@ -990,12 +1010,15 @@
 001c9990 isysDumpSubThreadStatus | v0 f0 | - | -
 001ca1c0 isysInitSubThreadObj | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 001ca290 isysCreateSubThreadS | v0 f0 | - | -
+001ca390 isysSleepSubThreadM | v0 f0 | - | -
+001ca3c8 isysJumpSubThread | - | - | -
 001ca4a0 isysGetSubThreadWorkSize | v0 | v0 | -
 001ca4a8 isysGetSubThreadStackUse | v0 f0 | - | -
 001ca558 isysGetSubThreadStackSize | v0 | - | -
 001ca5a0 isysDumpSubThreadPC | - | - | -
 001ca5a8 isysDebugSetSubThreadSleepProtection | v0 | - | -
 001caff8 sndVabHDClose | - | - | -
+001cb010 sndBDOpen | - | - | -
 001cb478 iosAllocIopHeap | v0 | v0 | -
 001cb4d0 iosFreeIopHeap | - | - | -
 001cb518 iosLoadIopModule | - | - | -
@@ -1017,6 +1040,7 @@
 001cbcd0 InitStrHash | - | - | -
 001cbd70 AddStrHashKey | - | - | -
 001cbec8 ReleaseStrHashKeyAll | v0 f0 | - | -
+001cbef8 DeleteStrHashKey | - | - | -
 001dd4b0 div | v0 | v0 | -
 001dda28 powf | v0 f0 | f0 | -
 001dda58 __ieee754_sqrt | v0 | - | -
@@ -1144,6 +1168,7 @@
 01082cd8 manager_sub_01082CD8 | f0 | f0 | -
 01082d30 initmanager | - | - | -
 01082da0 get_fast_get_malloc_partition | v0 | v0 | -
+01082ed0 entrymanager | - | - | -
 01082ed8 initmanagerPartitionConf | v0 | - | -
 01082f58 getPartitionByName | v0 | - | -
 010832a8 GAMEUTIL_doit_interp_ratio_cntrl | f0 | f0 | -
@@ -1185,8 +1210,10 @@
 01084968 set_interp_param_aim_angle_interp_cntrl | - | - | -
 01084a70 manager_sub_01084A70 | f0 | f0 | -
 01084c30 manager_sub_01084C30 | f0 | f0 | -
+01084de8 bgEnd | f0 | - | -
 010853b8 bgBegin | - | - | -
 010853e8 getBgAntiLevel | v0 | - | -
+010853f8 bgInit | - | - | -
 01088190 getDepthOfFieldSw | v0 | v0 | -
 010881a0 getDepthOfFieldLevel | v0 | v0 | -
 010881b0 getDepthOfFieldPlanes | v0 | v0 | -
@@ -1196,6 +1223,8 @@
 01088bc0 fsEffectCreateSetScriptSheetSeg | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01088cb0 fsEffectCreateSetScriptWithPlayMode | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01089288 manager_sub_01089288 | v0 | - | -
+010892e8 manager_sub_010892E8 | - | - | -
+01089340 manager_sub_01089340 | - | - | -
 010893c0 foginterp | v0 f0 | - | -
 010896f0 setFogImmediate | v0 f0 | - | -
 010898c8 GetNowFogColorR | v0 | - | -
@@ -1248,6 +1277,7 @@
 0108d358 manager_sub_0108D358 | f0 | vf24.w vf26.x | vf24.w vf26.x
 0108d478 manager_sub_0108D478 | v0 | vf6.w vf24.w | vf6.w vf24.w
 0108de88 glRotatef | v0 | - | -
+0108e528 glMatrixMode | - | - | -
 0108e560 glNormal3f | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 0108e5f0 glNormal3fv | v0 f0 | - | -
 0108e6a0 glNormal4f | v0 | - | -
@@ -1281,10 +1311,13 @@
 0108f718 gluGetCameraSpaceXYZ | v0 | - | -
 0108f7b8 gluUpdateCameraContext | - | - | -
 0108f7e0 gluGetBrightness | f0 | f0 | -
+0108f830 printPrimReg | - | - | -
 0108f838 glGetZWrite | v0 | - | -
 0108f848 glGetLineSmooth | v0 | - | -
 0108f858 manager_sub_0108F858 | - | - | -
+0108f8a8 setv3f | - | - | -
 0108f8b0 glResetWithLayerNo | v0 | - | -
+0108f8d8 graphFrameFinish | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0108fa08 graphFrameBufferReInitialize | v0 | - | -
 0108fb18 graphSetFogParam | - | - | -
 0108fba8 getMBlur | v0 | v0 | -
@@ -1303,6 +1336,7 @@
 010905a0 manager_sub_010905A0 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01090ea8 kprintfSJIS | v0 | - | -
 01091210 kprintfContextSJIS | v0 | - | -
+01091410 kInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 010916f8 kSetTex | - | - | -
 01091708 kColor | - | - | -
 01091728 iosInitKPrintfContext | f0 | - | -
@@ -1358,6 +1392,7 @@
 01095f60 lineObjectDispImmediatef | v0 f0 | - | -
 01096528 lineObjectDelete | v0 f0 | - | -
 01096540 lineObjectInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
+010965c8 manager_sub_010965C8 | - | - | -
 010965d0 manager_sub_010965D0 | v0 | v0 | -
 01096840 modelCreatePacketTransPacket | f0 | - | -
 01096a80 modelGetDlLayer | v0 | v0 | -
@@ -1378,6 +1413,7 @@
 01099750 modelGetName | v0 | v0 | -
 01099758 SetDisplayModelNearClippingSwitch | - | - | -
 01099980 modelInit | - | - | -
+01099a00 ModelDispGetWorkSize | v0 | v0 | -
 0109a570 meshCreate | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0109aa68 meshTransMatrix | v0 | - | -
 0109aae8 meshTransLightMatrix | v0 | - | -
@@ -1385,9 +1421,12 @@
 0109ac00 meshCreateInstanceCopy | v0 f0 | - | -
 0109acc8 meshGetWorkSize | v0 | - | -
 0109ace0 meshObjectFree | f0 | - | -
+0109acf8 manager_sub_0109ACF8 | - | - | -
+0109ad00 manager_sub_0109AD00 | - | - | -
 0109ad08 CreateMeshObj | v0 | - | -
 0109be58 reflectionEnd | v0 | - | -
 0109be88 getRefBlurLevel | v0 | v0 | -
+0109be98 reflectionInit | - | - | -
 0109bea0 refractionBegin | - | - | -
 0109cd28 inWaterEffectInit | v0 f0 | - | -
 0109d0e8 getRefractBlurSpeed | v0 | v0 | -
@@ -1397,15 +1436,19 @@
 0109d128 getRefractLengthRatio | v0 | v0 | -
 0109d138 getRefractBlendRatio | v0 | v0 | -
 0109d148 getRefractBrightness | v0 | v0 | -
+0109d158 shadowReset | v0 | - | -
 0109de78 getShadowIntensity | v0 | v0 | -
 0109de88 getShadowDebug | v0 | - | -
 0109de98 setShadowIntensity | v0 | - | -
 0109dea8 GetShadowLength | f0 | f0 | -
+0109deb0 shadowGetWorkSize | v0 | v0 | -
 0109deb8 shadowModelInit | - | - | -
 0109df30 shadowModelReInit | v0 | - | -
 0109df58 shadowReInit | - | - | -
 0109e000 shadowInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 0109e290 getShadowDispFlag | v0 | - | -
+0109fb08 manager_sub_0109FB08 | v0 f0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+010a1518 solarFlareReset | v0 f0 | - | -
 010a16c8 solarFlare | v0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 010a1728 getSolarFlareSw | v0 | v0 | -
 010a1738 getSolarFlareBlur | v0 | v0 | -
@@ -1462,6 +1505,7 @@
 010ac440 getZFogScissorMargin | v0 | v0 | -
 010ac450 getBgFogOffset | v0 | - | -
 010ac460 setZFogFar | - | - | -
+010ac470 zFogInit | - | - | -
 010ac478 getZFogNear | f0 | f0 | -
 010ad418 manager_sub_010AD418 | v0 f0 | v0 vf1.w vf5.y vf5.z vf5.w vf6.w | vf1.w vf5.y vf5.z vf5.w vf6.w
 010ad708 manager_sub_010AD708 | v0 | v0 vf1.w vf5.y vf5.z vf5.w vf6.w | vf1.w vf5.y vf5.z vf5.w vf6.w
@@ -1472,8 +1516,14 @@
 010b2318 manager_sub_010B2318 | f0 | f0 | -
 010b2438 DebugDispMotion | v0 | - | -
 010b2790 getBlendBaseMotion | v0 | v0 | -
+010b2de8 GetAnimObjResource | v0 | v0 | -
 010b2f68 DebugGetAnimObjName | v0 | v0 | -
 010b30c0 GetMotionOptionNodeNextSwitchFrameDirectResource | v0 f0 | f0 | -
+010b3360 GetMotionOptionNodeNextSwitchFrame | v0 f0 | - | -
+010b3af8 GetMotionResourceOriginalFrames | v0 | v0 | -
+010b3c40 GetMotionStretchRatio | v0 f0 | f0 | -
+010b4218 GetMotionOptionNodeIntFrame | f0 | vf1.w | vf1.w
+010b4ae8 manager_sub_010B4AE8 | v0 | vf1.w vf5.y vf5.z vf5.w vf6.w | vf1.w vf5.y vf5.z vf5.w vf6.w
 010b5238 manager_sub_010B5238 | - | vf1.w | vf1.w
 010b53f8 manager_sub_010B53F8 | - | - | -
 010b5738 manager_sub_010B5738 | - | - | -
@@ -1484,15 +1534,18 @@
 010b6398 GetMotionOptionNodeFloatFrameDirectResource | v0 f0 | - | -
 010b6470 GetMotionNodePos | f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 010b64a8 GetMotionNodeGeoToolCoord | - | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
+010b64f0 GetMotionFloatFrameWithLimitCaribration | - | vf1.w | vf1.w
 010b6788 GetObjectAnimationParentNodeId | v0 | v0 | -
 010b68c8 GetMotionRootShiftInfo | f0 | vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
 010b6c78 GetMotionFrameWithOutsideLimit | v0 f0 | v0 | -
 010b6d18 GetMotionBasePos | v0 | - | -
 010b6fd0 GetMotionNodeParentBaseQuaternion | - | - | -
 010b7050 GetMotionNodeExistNodeAnimationData | v0 | - | -
+010b70b8 getAnimObjResource | v0 | v0 | -
 010b7240 GetMotionNS_RootInfo | - | - | -
 010b72f8 GetMotionNS_RootShiftInfo | - | - | -
 010b7428 GetMotionNS_RootDirInfo | - | vf1.w | vf1.w
+010b74b8 DebugDumpMotion | - | - | -
 010b74c0 IsFullFixFormat | v0 | v0 | -
 010b74d8 getPosPQSAnimIntFrame | - | - | -
 010b75e0 getQuatPQSAnimIntFrame | v0 | - | -
@@ -1503,6 +1556,7 @@
 010b7cf0 GetMotionMatrixOfChildsFromTarget | v0 | - | -
 010b8348 GetMotionRootDirInfoIntFrame | v0 | - | -
 010b8390 GetMotionGazeDirInfoIntFrame | v0 | - | -
+010b83d8 GetBlendedMotion | v0 f0 | - | -
 010b8488 GetBlendedMotionRoot | - | - | -
 010b84b0 manager_sub_010B84B0 | - | vf1.w vf5.y vf5.z vf5.w vf6.w | vf1.w vf5.y vf5.z vf5.w vf6.w
 010b8798 manager_sub_010B8798 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf15.x vf15.y vf15.z vf15.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf15.x vf15.y vf15.z vf15.w
@@ -1512,6 +1566,7 @@
 010b8d28 manager_sub_010B8D28 | v0 f0 | - | -
 010b8db0 manager_sub_010B8DB0 | v0 f0 | - | -
 010b8e10 manager_sub_010B8E10 | f0 | vi1 vi2 vi3 vi4 vi15 vf1.x vf1.y vf1.z vf1.w vf2.x vf2.y vf2.z vf2.w vf3.x vf3.y vf3.z vf3.w vf4.x vf4.y vf4.z vf4.w vf15.x vf15.y vf15.z vf15.w | vi1 vi2 vi3 vi4 vi15 vf1.x vf1.y vf1.z vf1.w vf2.x vf2.y vf2.z vf2.w vf3.x vf3.y vf3.z vf3.w vf4.x vf4.y vf4.z vf4.w vf15.x vf15.y vf15.z vf15.w
+010b8f50 InitAnimationData | - | - | -
 010b8f58 getBlendFirstMotion | v0 | - | -
 010b9020 GetMotionOptionNodeBooleanInfoFloatFrameDirectResource | v0 f0 | - | -
 010b9070 get_temp_parameter_motion_ik_base | - | - | -
@@ -1527,6 +1582,7 @@
 010b97c8 convert_from_quater_to_rotXYZ_direct_motion_ik_base | - | - | -
 010b9808 convert_from_rotXYZ_to_quater_motion_ik_base | f0 | - | -
 010b9888 convert_from_rotXYZ_to_quater_direct_motion_ik_base | f0 | - | -
+010b98e0 doit_motion_ik_interest | v0 | - | -
 010b9ba8 manager_sub_010B9BA8 | - | - | -
 010ba018 constructor_motion_ik_interest | - | - | -
 010ba090 begin_motion_ik_interest | - | - | -
@@ -1539,8 +1595,10 @@
 010ba578 begin_neck_turn | v0 | - | -
 010ba5b0 request_end_neck_turn | v0 | - | -
 010ba5d0 is_doit_neck_turn_need | v0 | - | -
+010ba5d8 doit_neck_turn | v0 | - | -
 010ba688 manager_sub_010BA688 | f0 | f0 | -
 010ba718 initGazeIKWork | v0 f0 | - | -
+010ba7a0 getSizeGazeIKWork | v0 | - | -
 010ba818 InitAnimationClassWithFrame | - | - | -
 010ba8a0 InitAnimationClass | - | - | -
 010ba928 GetAnimationClassCurrentInfo | v0 | v0 | -
@@ -1554,6 +1612,7 @@
 010bb060 GetAnimationDefClass | v0 | v0 | -
 010bb080 getAnimationDefByName | v0 | v0 | -
 010bb180 CreateAnimationDefObj | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+010bb208 manager_sub_010BB208 | - | - | -
 010bb210 InitAnimationDefObj | v0 | - | -
 010bb238 GetAnimationDefObjWorkSize | v0 | - | -
 010bc1d0 SetCharacterClassMotionAddSyncMode | - | - | -
@@ -1564,6 +1623,7 @@
 010bf618 FlushCharacterObjImmediate | v0 | - | -
 010c0858 getClothGeometry | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010c0aa0 FlushCharacterObj | - | - | -
+010c0b30 ExecCharaGeometryPreprocess | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010c0c58 GetCharacterClassInitParamNbNodes | v0 | - | -
 010c0c78 GetCharacterClassInitParamNbOptionNodes | v0 | v0 | -
 010c0c98 GetCharacterClassBaseQ | - | - | -
@@ -1649,6 +1709,9 @@
 010cbbe0 ChangeCharacterObjControlledTarget | - | - | -
 010cbc58 CharaCtrlSearchControlChange | v0 | - | -
 010cbe38 CheckControlDefByStatus | v0 | v0 | -
+010cbf08 CharaCtrlPlayableControl | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+010cbf40 CharaCtrlPlayableControlExt | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+010cbf78 CharaCtrlAIControl | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010cc030 CharaCtrlResetCtrlStatus | v0 | - | -
 010cc2a8 CharaCtrlResetPlayableCtrlStatus | - | - | -
 010cc408 CharaCtrlSetScriptCtrlStatusCallBack | v0 | - | -
@@ -1705,12 +1768,17 @@
 010d32c0 ContinueMotionCurrentSpeed | v0 f0 | - | -
 010d32f0 checkShift | v0 f0 | - | -
 010d37a8 SetCharacterObjMotionJumpSpeedLimit | v0 | - | -
+010d3d20 charrootdyn_acceptMotionRootOffset | v0 f0 | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
 010d46e0 charrootdyn_getParentedEdgeInfo | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 010d48b8 manager_sub_010D48B8 | v0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 010d4c48 manager_sub_010D4C48 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
 010d5130 manager_sub_010D5130 | v0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 010d5308 manager_sub_010D5308 | v0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 010d5750 charrootdyn_updateParentPointGPInfo | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
+010d5a40 charrootdyn_getChainStatus | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
+010d5bf0 charrootdyn_getNipPlaneStatus | f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf24.w vf26.x
+010d5d70 GetCharaVCollisionStatus | v0 | v0 vi1 vi2 vi3 vi4 vi15 vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf24.w vf26.x
+010d6bd8 charrootdyn_setkeepcolhitstatus | f0 | - | -
 010d6e30 charrootdyn_slidecollisionCB | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010d71c0 manager_sub_010D71C0 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 010d7a70 charrootdyn_getCompleteFittingYQFromStabGPWithSlopeLimit_X | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
@@ -1725,8 +1793,10 @@
 010dbef8 ResetCharacterClassPositionMemoryInfo | - | - | -
 010dbf10 ResetCharacterClassDynamicsElement | - | - | -
 010dc000 charrootdyn_clipNoStopCollisionFinder | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
+010dc020 charrootdyn_slidecollision | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010dc080 charrootdyn_getCollisionDBwithFunc | v0 f0 | - | -
 010dc1d8 charrootdyn_getInterpVector | f0 | - | -
+010dc270 charrootdyn_getGPPlaneInfo | v0 f0 | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
 010dc338 charrootdyn_getGPPlaneInfoWithVPlane | - | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
 010dc3f8 charrootdyn_checkHangableEdgeWall | v0 | v0 | -
 010dc450 charrootdyn_detectCharClimbableWall | v0 | v0 vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
@@ -1735,8 +1805,11 @@
 010dc760 charrootdyn_setHColFindStatus | v0 | - | -
 010dc898 charrootdyn_getSlideCollisionJudgeCBArg | v0 | v0 | -
 010dc8c8 charrootdyn_checkUnderWater | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+010dcb10 charrootdyn_addSlideElement | v0 | v0 | -
 010dcd18 ResetCharacterObjGeoDynamics | - | - | -
 010dcdc0 charrootdyn_getvelocity | v0 | - | -
+010dcdf8 charrootdyn_addWindDynamicsToRoot | v0 | v0 | -
+010dcf10 charrootdyn_getPlaneYFittingVector | v0 | - | -
 010dcfd0 charrootdyn_getLocalOffsetFromParentGP | v0 f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010dd140 charrootdyn_getCompleteFittingYQFromYDir | f0 | - | -
 010dd258 charrootdyn_findLocalYGeometryPoint | v0 f0 | v0 | -
@@ -1757,6 +1830,7 @@
 010ddf28 charrootdyn_resetVColEdgeFindFlag | - | - | -
 010ddf60 charrootdyn_resetChainFindStatus | - | - | -
 010ddf78 charrootdyn_resetkeepcolhitstatus | - | - | -
+010ddfb0 charrootdyn_restoreposition | v0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
 010de130 charrootdyn_getCharaFront_PlaneTopDifferenceXZAngle | v0 f0 | - | -
 010de258 charrootdyn_getCollisionAttribute | v0 | v0 | -
 010de280 charrootdyn_getOffsetGlobalPos | - | - | -
@@ -1768,6 +1842,7 @@
 010deb40 charrootdyn_getCyclicCollisionDetectZYOneWayComplexCB | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 010deed8 GetRootRotStatus | v0 | v0 | -
 010def88 EnableCharacterObjMotionRootRotDynamics | - | - | -
+010defd0 charrootdyn_detectCharEdge | v0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 010df130 charrootdyn_isParentToEdge | v0 | v0 | -
 010df150 charrootdyn_getGPPlaneInfoByCollisionDBData | - | - | -
 010df310 charrootdyn_getLocalOffsetFromParentGPwithGPCoordinate | v0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf24.w vf26.x
@@ -1795,6 +1870,7 @@
 010e0288 norootdynamics_vel | v0 | - | -
 010e0368 directplay | v0 f0 | - | -
 010e0510 charrootdyn_debugDispParentGeometryStatus | v0 | - | -
+010e0558 manager_sub_010E0558 | f0 | vi1 vi2 vi3 vi4 vi15 vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf24.w vf26.x
 010e0d38 manager_sub_010E0D38 | - | - | -
 010e1eb8 getIkExpressionSwBool | v0 | - | -
 010e1ec8 getRootFittingEnableFlag | v0 | - | -
@@ -1845,6 +1921,7 @@
 010ebb90 GetDemoOrientNext | v0 | v0 | -
 010ebc80 SetDemoMotionOrientInfo | v0 | v0 | -
 010ebdb0 manager_sub_010EBDB0 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+010ec2e8 ExecFogColMan | v0 f0 | vf1.w vf10.y vf10.z vf10.w | vf1.w vf10.y vf10.z vf10.w
 010ec7c0 NewCreateFogColClass | v0 f0 | - | -
 010ec9c8 manager_sub_010EC9C8 | v0 | v0 vf5.y vf5.z vf5.w vf6.w | vf5.y vf5.z vf5.w vf6.w
 010ecd80 manager_sub_010ECD80 | v0 | v0 vf5.y vf5.z vf5.w vf6.w | vf5.y vf5.z vf5.w vf6.w
@@ -1858,7 +1935,9 @@
 010ed548 GetFogColClass | v0 | - | -
 010ed568 ForceFogColFlagEnvelope | - | - | -
 010ed580 getOutSideVectorXYZSquare | v0 f0 | - | -
+010ed5d8 manager_sub_010ED5D8 | - | - | -
 010ed5e0 CheckCollisionColClass | v0 | - | -
+010ed778 manager_sub_010ED778 | - | - | -
 010ed780 manager_sub_010ED780 | v0 f0 | - | -
 010ed7b0 CheckPositionInsideOfJudgeVolumeInfo | v0 | v0 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 010edae8 manager_sub_010EDAE8 | - | - | -
@@ -1868,6 +1947,7 @@
 010ee480 InitJudgeVolumeClass | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010ee5b0 FlushJudgeVolumeClassImmediate | - | - | -
 010ee628 FlushJudgeVolumeObjImmediate | v0 | - | -
+010ee6f8 FlushJudgeVolumeClass | - | - | -
 010ee700 FlushJudgeVolumeObj | - | - | -
 010ee768 GetJudgeVolumeClassWorkSize | v0 | v0 | -
 010ee7c8 EntryJudgeVolumeClassObjectGroup | - | - | -
@@ -1881,6 +1961,7 @@
 010ef2f0 UnparentLayoutObj | v0 | - | -
 010ef500 manager_sub_010EF500 | v0 | v0 | -
 010ef660 manager_sub_010EF660 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+010efb50 manager_sub_010EFB50 | v0 | - | -
 010f0860 manager_sub_010F0860 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010f0b28 InitAliasLayoutObj | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010f1110 GetLayoutObjChildWithName | v0 | v0 | -
@@ -1926,23 +2007,27 @@
 010f5b28 motionBlurTestType | v0 | - | -
 010f5b38 SetLayoutDisplayFlag | - | - | -
 010f5b70 GetAmbientBrightnessOfLayoutObject | f0 | f0 | -
+010f5bc0 manager_sub_010F5BC0 | - | - | -
 010f5bc8 CreateLightColMan | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010f6358 GetLightColMan | v0 | v0 | -
 010f6368 InitLightColMan | - | - | -
 010f6408 TaskExecLightColMan | - | - | -
 010f6570 getColLightDebugSts | v0 | - | -
 010f6580 GetColLightDebugSts | v0 | - | -
+010f74e0 deleteGameLightObj | - | - | -
 010f74e8 GetGameLightClass | v0 | v0 | -
 010f7508 SetGameLightAvailable | - | - | -
 010f7830 GameLightCalcOutSideParam | f0 | - | -
 010f7840 ForceDelGameLighObj | - | - | -
 010f78a8 SetGameLightUserParam | - | - | -
 010f78b0 SetGameLightUserFunc | - | - | -
+010f78b8 InitGameLightClass | - | - | -
 010f78c0 GameLightCalcImpact | f0 | - | -
 010f7900 manager_sub_010F7900 | v0 | v0 vf5.y vf5.z vf5.w vf6.w | vf5.y vf5.z vf5.w vf6.w
 010f8088 manager_sub_010F8088 | v0 | - | -
 010f8b20 GetGlobalLightClass | v0 | v0 | -
 010f8b40 SetGlobalLightAvailable | - | - | -
+010f8b50 deleteGlobalLightObj | - | - | -
 010f8b58 ForceDelGlobalLighObj | - | - | -
 010f8be0 GlobalLightCalcOutSideParam | v0 f0 | - | -
 010f8c90 ForceGlobalLightFlagEnvelope | - | - | -
@@ -1952,6 +2037,7 @@
 010f9410 CreateAmbientLightObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010f9480 manager_sub_010F9480 | v0 | - | -
 010f9498 InitLightObj | v0 f0 | - | -
+010f9528 manager_sub_010F9528 | - | - | -
 010f9530 InitAmbientLightObj | v0 | - | -
 010f9560 manager_sub_010F9560 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010f9850 ExecLwsDemoOrientManagerObj | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -2013,6 +2099,7 @@
 01101500 initParticleObject | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01101580 initAmbientLightObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01101650 InitBinarySize | - | - | -
+01101688 createBinaryMemoryInfoWindow | - | - | -
 01101690 AddObjectManagerCollisionWorkSizeBoss | v0 | - | -
 011016a8 AddObjectManagerCollisionWorkSizeStage | v0 | - | -
 011016c0 AddObjectManagerSheetWorkSize | - | - | -
@@ -2021,6 +2108,12 @@
 01101708 getObjInitMessageDebugSw | v0 | - | -
 01101728 GetModelObjGroup | v0 | - | -
 01101738 skelSegInit | v0 | - | -
+011017e0 skelSegDel | - | - | -
+011017e8 debugCreateAnimObjSegmentDisp | - | - | -
+011017f0 debugDeleteAnimObjSegmentDisp | - | - | -
+011017f8 debugCreateAnimObjSegmentDefDisp | - | - | -
+01101800 debugDeleteAnimObjSegmentDefDisp | - | - | -
+01101808 loadCdMotionFile | v0 | - | -
 01101920 unloadCdMotionFile | v0 | - | -
 01101998 garbageNmoCallBack | v0 | - | -
 011019d0 unloadCdNmoFile | v0 f0 | - | -
@@ -2032,6 +2125,7 @@
 01101c50 unloadCdWinTexFile | v0 f0 | - | -
 01101ca8 loadCdNfbFile | v0 | - | -
 01101d18 unloadCdNfbFile | v0 f0 | - | -
+01101d48 loadCdXffFile | v0 f0 | - | -
 01101e50 unloadCdXffFile | v0 | - | -
 01101ea0 garbageColResCallBack | v0 | - | -
 01101eb8 unloadCdColResFile | v0 f0 | - | -
@@ -2041,6 +2135,7 @@
 01102060 deleteLwsOriDefSeg | v0 | - | -
 011021a0 EntryObjectManagerCollisionGroup | v0 f0 | - | -
 011022f8 EntryInterestGroup | v0 | - | -
+011023c8 deleteAmbientLightObj | - | - | -
 011023d0 getMemoryInfoMode | v0 | - | -
 011023e0 getMemoryInfoLightSw | v0 | - | -
 011023f0 objectmanager_mallocerrorfunc | v0 | - | -
@@ -2065,6 +2160,7 @@
 01102ed8 scriptIntrEntryChildThread | - | - | -
 01102f70 scriptIntrDeleteChildThread | v0 | - | -
 01102fb8 scriptIntrAllDeleteSubThread | v0 f0 | - | -
+01102fd8 scriptIntrSegInit | - | - | -
 01102fe0 scriptIntrSegDelete | v0 | - | -
 01103080 manager_sub_01103080 | v0 | - | -
 011030a8 manager_sub_011030A8 | v0 | - | -
@@ -2151,6 +2247,7 @@
 0110da90 GetScriptLwsOrientDefinfo | v0 | v0 | -
 0110dab0 manager_sub_0110DAB0 | v0 | - | -
 0110db38 DeleteScriptLwsOrientObjSubObjects | v0 | - | -
+0110dc18 manager_sub_0110DC18 | - | - | -
 0110ddd8 GetFirstSortObj | v0 | v0 | -
 0110de28 InitSortObj | - | - | -
 0110de70 CreateSortList | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf10.w | vi1 vi2 vi3 vi4 vi15 vr vf10.w
@@ -2243,6 +2340,7 @@
 01114258 GetSpriteObjWorkSize | v0 | - | -
 01114278 GetScriptSpriteObjWorkSize | v0 | - | -
 011142b8 CreateScriptSpriteObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
+011143a0 ExecScriptSpriteObj | - | - | -
 011143a8 manager_sub_011143A8 | v0 | - | -
 01114478 manager_sub_01114478 | v0 f0 | - | -
 01114490 GetSubLinkClass | v0 | v0 | -
@@ -2251,6 +2349,7 @@
 011145f0 DeleteSubLinkObjLink | v0 | - | -
 01114700 manager_sub_01114700 | v0 | - | -
 01114778 InitSubLinkObj | v0 | - | -
+01114858 ViewIntervalClip | f0 | f0 vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
 01114af0 InitViewIntervalClip | f0 | - | -
 01114b10 FlushRequestViewIntervalClip | - | - | -
 01114b38 getMicroCodeAddress | v0 | - | -
@@ -2262,15 +2361,29 @@
 011186a8 AddCollisionDB | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 01118920 GetCollisionDB | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01118f48 GetLayoutObjCollisionDBWithTargetAttributeJudgeFunc | v0 f0 | v0 | -
+01119568 manager_sub_01119568 | v0 f0 | v0 vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
+01119800 GetCollisionDBPlaneNormalZQuaternion | v0 f0 | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
+01119c08 GetCollisionEdgeHangQuaternion | v0 f0 | - | -
+01119de0 GetCollisionEdgePointerGlobalVerticalPlane | v0 f0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+0111a2d8 GetCollisionEdgePointerHVPlane | v0 f0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 0111a738 GetCollisionEdgePointerOtherSideDBData | v0 | v0 | -
 0111ad90 GetCollisionDBNext3 | v0 | v0 | -
 0111afe0 GetCollisionDBNext3Direct | v0 | v0 | -
 0111b228 GetCollisionDBEdgeInfo | - | - | -
+0111b410 GetGeometryPointerWithCollisionDBDataGlobalPoint | f0 | vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
+0111b6d8 GetGeometryPointerWithCollisionEdgeGlobalPoint | f0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+0111f190 manager_sub_0111F190 | v0 f0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+0111f430 manager_sub_0111F430 | v0 f0 | v0 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011202b8 manager_sub_011202B8 | v0 | v0 | -
 011203e0 RelocateCollisionWork | v0 | - | -
 01120618 InitCollisionWork | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011208b0 GetCollisionWorkSize | v0 | v0 | -
+01121838 DebugDispCollisionDBEdge | - | - | -
+01121a78 DebugDispCollisionDBEdgeAngle | v0 f0 | - | -
+01121c28 DebugDispCollisionEdge | - | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
+01122760 DebugDispManualEdgeCollisionDB | f0 | - | -
 01122910 DebugDispCollisionFinderKeep | v0 f0 | - | -
+01122a58 GetRayVolumeUncollisionPoint | v0 f0 | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
 01123380 manager_sub_01123380 | v0 | - | -
 01123650 CollisionPlaneJudgeCallbackArrow | v0 | - | -
 01123d90 ClipEdgeLinkDBFinder | v0 | v0 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -2283,21 +2396,29 @@
 011240a0 ResetCollisionDebug | v0 | - | -
 011240b0 DebugDispCollisionDB | f0 | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
 01124150 DebugDispCollisionDBShine | f0 | - | -
+011241c8 dispVuCollisionDB | - | - | -
 011242d0 DebugDispManualEdgeCollisionFinder | v0 | - | -
 011244d0 ReleaseCollisionWork | f0 | - | -
 01124540 Check_InVariableXZSurfJudgeFunc_LowerSurface | v0 f0 | - | -
+01124888 ClipCollisionFinderWithVariableKeepCB | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01124a70 ClipCollisionFinderWithVariableKeep4DCB | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01124f08 AddCollisionDBCallBack | v0 f0 | - | -
 01125178 GetCollisionDBCurrentPointOnLastPlane | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01125190 GetCollisionDBVertexPoint | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01125280 GetCollisionDBRegion | - | - | -
+011252c0 GetCollisionDBPositionWithST | v0 f0 | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
 01125460 GetCollisionDBPositionWithNodeLocalPos | v0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 011254d8 GetCollisionDBQuaternion | v0 f0 | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
 011255a8 GetCollisionDBOriginQuatPos | v0 | - | -
+01125680 GetCollisionDBVectorPlane | v0 | - | -
 01125a08 GetCollisionDBAttribute | v0 | - | -
 01125c40 ClipCollisionDBDoubleSide | v0 f0 | v0 | -
 01125ea8 ClipCollisionFinder4D | v0 | - | -
 01126090 ClipCollisionFinderWithKeep4D | v0 | v0 | -
 01126190 NippingCheckCollisionFindetWithKeep4D | v0 | - | -
 011262d0 ClipCollisionFinderWithKeep_VWallOnly | v0 | v0 vf1.w | vf1.w
+011263e8 ClipCollisionFinderWithKeepSlopeLimit | v0 | v0 vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+011265e8 ClipCollisionFinderWithKeepSlopeLimitCB | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01126838 ClipCollisionFinderFarPlane | v0 | - | -
 01126918 ClipCollisionFinderFarPlane4D | v0 | - | -
 01126a10 ClipCollisionFinderFarPlaneWithKeep | v0 | - | -
@@ -2307,9 +2428,14 @@
 01127478 CheckUnderVariableXZSurface | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01127670 GetWaterSurfacePositionY | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01127690 GetWaterSurfacePositionYExtend | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01127b28 GetCollisionEdgePointerVertexPoint | f0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01127c48 GetCollisionEdgePointerVertexPoint3 | f0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01127d80 GetCollisionEdgePointerOtherSideCollisionEdge | v0 | v0 | -
+01127e68 GetCollisionDBEdgeVertexPoint | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01127f88 GetCollisionDBEdgeVertexPoint3 | v0 | - | -
 011280c0 CopyCollisionEdgePointer | v0 | - | -
 011280e0 CopyCollisionEdge | - | - | -
+01128108 GetCollisionEdgePositionWithS | v0 f0 | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
 01128270 MakeCollisionEdgePointer | - | - | -
 01128288 GetCollisionVariableXZSurfPosition | v0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 011282f0 IsClusterCollision | v0 | v0 | -
@@ -2333,6 +2459,7 @@
 01129068 GetColMultiDepVtxInfoVertexNormal | v0 | - | -
 011290b8 GetColMultiDepVtxInfoVertexNormalWork | v0 | - | -
 01129108 iasmCalcCollisionMultiDepSurfBoundarySub | - | - | -
+01129170 CalcCollisionMultiDepSurfBoundary | v0 f0 | - | -
 01129248 SetColDebug | v0 | - | -
 01129258 manager_sub_01129258 | - | vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
 011293e0 manager_sub_011293E0 | v0 f0 | - | -
@@ -2341,7 +2468,9 @@
 01129488 GetCollisionDBNextSurfLink | v0 | - | -
 01129550 MakeCollisionPointCollisionInfo | v0 | - | -
 01129628 MakeGeometryPointerGlobalInfo | - | - | -
+01129630 GetSTPositionOfCollisionDB | v0 f0 | - | -
 01129898 MakeCollisionPointGlobalInfo | v0 | - | -
+011298a8 manager_sub_011298A8 | v0 f0 | v0 vf1.w vf10.y vf10.z vf10.w vf24.w | vf1.w vf10.y vf10.z vf10.w vf24.w
 01129a38 GetCollisionDynamicsProjectionFloatPosition | v0 f0 | - | -
 01129ac8 manager_sub_01129AC8 | v0 | - | -
 01129ae8 manager_sub_01129AE8 | - | - | -
@@ -2350,9 +2479,13 @@
 01129b08 GetCollisionEdgeLinkDBWorkSize | v0 | v0 | -
 01129b28 InitCollisionEdgeLinkDB | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 01129bc8 ReleaseCollisionEdgeLinkDB | f0 | - | -
+01129c10 GetCollisionEdgeLinkDBVWallFinder | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01129d50 ReconstructCollisionEdgeLinkDBVWallFinder | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01129ea8 SetCollisionEdgeLinkDBFinderVWallDirectionStatus | - | - | -
 01129eb8 SetCollisionEdgeLinkDBFinderCollectStatus | - | - | -
+01129ed8 InitializeCollisionFinder | - | - | -
+0112a038 InitCollisionFinder | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0112a148 InitCollisionFinderWithRelyNumber | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 0112a330 GetCollisionFinderWorkSize | v0 | v0 | -
 0112a380 ReleaseCollisionFinder | f0 | - | -
 0112a450 CheckCollisionFinderAlive | v0 | v0 | -
@@ -2360,8 +2493,10 @@
 0112a4f0 InitCollisionWideAreaSearchInfo | v0 | - | -
 0112a548 GetCollisionWideAreaSearch | v0 | - | -
 0112a5d8 RequestCollisionWideAreaSearch | v0 | - | -
+0112a628 CancelRequestCollisionWideAreaSearch | - | - | -
 0112a630 DebugTestWideAreaSearch | v0 f0 | - | -
 0112c780 CheckCollisionInsideOfSurfaceXZ | v0 f0 | v0 vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
+01131c50 ClipCollisionDirectExceptObj | v0 f0 | - | -
 01131d70 manager_sub_01131D70 | v0 | - | -
 01132650 GetGeometryPointerVirtualSurfacePlane | v0 | v0 vi1 vi2 vi3 vi4 vi15 vf1.w | vi1 vi2 vi3 vi4 vi15 vf1.w
 011327f8 GetGeometryPointerSurfaceSlopeDegree | f0 | f0 vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
@@ -2371,6 +2506,7 @@
 01132970 SetGeometryPointerGlobalStatePointer | - | - | -
 01132998 SetGeometryPointerGlobalStatePosPointer | v0 | - | -
 01132a00 GetGeometryPointerObjectParentNodeId | v0 | v0 | -
+01132a20 ConvertGeometryPointerZNormalMode | f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 01132b48 GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion | v0 f0 | - | -
 01132bb8 GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion | - | - | -
 01132c88 SetGeometryPointerNodePosStateGlobalRot | - | - | -
@@ -2449,8 +2585,10 @@
 01140690 load_npe_file_main | v0 f0 | - | -
 011406e0 load_npe_file_sub | v0 f0 | - | -
 01142648 manager_sub_01142648 | v0 f0 | v0 | -
+01147530 FlushModifiedManagerCB | v0 f0 | - | -
 01147950 RelocateModifiedManager | v0 | v0 | -
 011479b0 InitModifiedManager | - | - | -
+01147a20 DeleteModifiedManager | - | - | -
 01147a28 GetSizeOfModifiedManagerWork | v0 | v0 | -
 01147ae8 DeleteAllTwoWayLink | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01147b50 ScanAllTwoWayLink | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -2509,6 +2647,7 @@
 0114c008 manager_sub_0114C008 | v0 | - | -
 0114c1b8 createMenu | v0 | - | -
 0114c708 manager_sub_0114C708 | v0 | - | -
+0114d5f8 manager_sub_0114D5F8 | v0 | - | -
 0114db78 createParamMenu | v0 f0 | - | -
 0114ddc0 manager_sub_0114DDC0 | v0 f0 | - | -
 0114e060 manager_sub_0114E060 | v0 f0 | - | -
@@ -2516,17 +2655,21 @@
 0114e430 createNumDialog | v0 f0 | - | -
 0114e7d0 manager_sub_0114E7D0 | v0 f0 | - | -
 0114eb20 manager_sub_0114EB20 | v0 | - | -
+0114ee10 manager_sub_0114EE10 | v0 f0 | - | -
 0114f158 createSheetMenu | v0 | - | -
 0114f298 cursorLockParamMenu | v0 | - | -
 0114f2d0 createYesNoDialog | v0 f0 | - | -
 0114f3a8 createStringInputDialog | v0 | - | -
 0114f530 manager_sub_0114F530 | v0 | - | -
+0114f588 manager_sub_0114F588 | v0 f0 | - | -
 0114f6f8 manager_sub_0114F6F8 | v0 | - | -
 0114f738 manager_sub_0114F738 | v0 | - | -
 0114f7d0 manager_sub_0114F7D0 | v0 f0 | - | -
 0114f808 manager_sub_0114F808 | v0 | - | -
 0114f860 manager_sub_0114F860 | v0 | - | -
 0114f8a0 manager_sub_0114F8A0 | v0 f0 | - | -
+0114f8c8 manager_sub_0114F8C8 | v0 f0 | - | -
+0114f990 manager_sub_0114F990 | - | - | -
 0114f998 manager_sub_0114F998 | v0 | - | -
 0114fa18 manager_sub_0114FA18 | v0 | - | -
 0114fb10 manager_sub_0114FB10 | v0 | - | -
@@ -2537,6 +2680,7 @@
 0114ffd8 spriteDrawNoTex | - | - | -
 011500f8 windowPrintf | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011503b0 windowPrintfScale | v0 f0 | - | -
+01150678 windowPrintfBackBoard | v0 f0 | - | -
 01150a38 windowSpriteMenuArrow | v0 f0 | - | -
 01150c78 manager_sub_01150C78 | v0 | v0 | -
 01150d20 manager_sub_01150D20 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -2550,6 +2694,8 @@
 01153758 manager_sub_01153758 | - | - | -
 01153b40 windowDraw | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01154080 manager_sub_01154080 | v0 | v0 | -
+01154680 manager_sub_01154680 | - | - | -
+011547f0 manager_sub_011547F0 | - | - | -
 01155470 windowCreate | v0 f0 | v0 | -
 011558e0 windowReInit | f0 | - | -
 01155b50 windowSemiTransRate | v0 | - | -
@@ -2574,26 +2720,43 @@
 01156648 CreateWindowObj | v0 f0 | v0 | -
 01156708 RequestDeleteWindowObj | - | - | -
 01156720 manager_sub_01156720 | v0 | - | -
+01156738 manager_sub_01156738 | - | - | -
 01156790 manager_sub_01156790 | v0 f0 | - | -
 01157c48 adpcmLoadStsFile | v0 f0 | - | -
+01158180 manager_sub_01158180 | v0 | - | -
 01158848 seSetDebugTrigFunc | v0 | - | -
 01158858 seLoadHDFile | v0 f0 | - | -
 01158950 manager_sub_01158950 | v0 | - | -
 011589c0 manager_sub_011589C0 | v0 | - | -
-01158ab0 seLoadBDFile | v0 f0 | - | -
+01158ab0 seLoadBDFile | v0 | - | -
 01158b58 seUnloadBDFile | v0 | - | -
 011590b0 seDelayPlay3DTest | - | - | -
 011590b8 dsysInit | - | - | -
 011590d8 manager_sub_011590D8 | v0 f0 | v0 | -
 01159188 manager_sub_01159188 | v0 f0 | v0 | -
 01159200 dsysExistFileOpen | v0 | - | -
+01159318 InitExcelAutoModFile | v0 f0 | - | -
 01159490 OpenCsvModChkTempFile | v0 f0 | v0 | -
+01159590 WriteMemberCsvModChkTempFile | v0 | v0 | -
+01159760 AddSegmentCsvModChkTempFile | v0 | v0 | -
+01159aa8 CloseCsvModChkTempFile | f0 | - | -
+01159c00 CreateCsvModChkTempFileIppatu | v0 f0 | - | -
+01159e28 _dsysOpen | v0 | v0 | -
+01159f30 dsysClose | - | - | -
+01159fd0 dsysRead | v0 f0 | v0 | -
+0115a018 dsysWrite | v0 | v0 | -
 0115a060 dsysFileInit | - | - | -
+0115a0b8 CreateEndAutoModFile | - | - | -
+0115a0c0 manager_sub_0115A0C0 | v0 | v0 | -
+0115a2c8 manager_sub_0115A2C8 | - | - | -
+0115a440 manager_sub_0115A440 | - | - | -
 0115a788 nicosysdSendDataStart | f0 | - | -
 0115a858 nicosysdRecvDataRead | v0 | - | -
 0115a890 nicosysdExec | f0 | - | -
+0115ab80 nicosysdEchoDdebugPrintReadCallBack | v0 | - | -
 0115ad28 manager_sub_0115AD28 | v0 | - | -
 0115ad78 csvMakeOpen | v0 f0 | - | -
+0115ae60 csvMakeBlockWriteData | v0 f0 | - | -
 0115af70 csvMakeClose | v0 | - | -
 0115afe0 csvMakeDeleteSegment | v0 f0 | - | -
 0115b090 csvMakeCreateNewSegment | v0 f0 | - | -
@@ -2611,12 +2774,18 @@
 0115bc00 sheetFsSectorAlignSkip | v0 | - | -
 0115bc18 sheetFsLoadBootData | - | - | -
 0115bc58 sheetFsLoadRootSegment | - | - | -
+0115bc98 sheetFsLoadSegmentIndex | - | - | -
+0115be38 sheetFsLoadMap | - | - | -
+0115c008 sheetFsLoadStageTex | - | - | -
 0115c1a8 sheetFsLoadAdpcmInt | - | - | -
 0115c1e0 sheetFsGetDirectFileSize | v0 | v0 | -
 0115c298 sheetFsSetSpecialFs | - | - | -
 0115c2c0 manager_sub_0115C2C0 | v0 | v0 | -
+0115c3c8 sheetFileUnloadCallBack | v0 | - | -
+0115c500 manager_sub_0115C500 | v0 | - | -
 0115cb00 manager_sub_0115CB00 | v0 | - | -
 0115cd60 manager_sub_0115CD60 | v0 f0 | - | -
+0115cf20 sheetFileRead | f0 | - | -
 0115cf90 sheetFileGetDataAdrs | v0 | v0 | -
 0115cfc0 sheetFileGetSize | v0 | v0 | -
 0115cfc8 sheetFileLoadSegmentIndex | - | - | -
@@ -2629,17 +2798,21 @@
 0115d140 manager_sub_0115D140 | v0 | - | -
 0115d158 manager_sub_0115D158 | v0 | - | -
 0115d460 manager_sub_0115D460 | v0 | v0 | -
+0115d5e8 manager_sub_0115D5E8 | f0 | - | -
 0115d7f8 manager_sub_0115D7F8 | f0 | - | -
 0115d968 manager_sub_0115D968 | f0 | - | -
+0115da98 manager_sub_0115DA98 | - | - | -
 0115dcd0 manager_sub_0115DCD0 | - | - | -
 0115df58 manager_sub_0115DF58 | - | - | -
 0115e268 manager_sub_0115E268 | v0 | - | -
 0115e3e0 manager_sub_0115E3E0 | v0 | - | -
+0115e4c0 manager_sub_0115E4C0 | - | - | -
 0115eb28 sheetMgrInit | - | - | -
 0115ec08 sheetWait | - | - | -
 0115ec28 sheetIdToName | v0 | v0 | -
 0115ec48 sheetHeaderObjSearchSheetId | v0 | v0 | -
 0115ec60 sheetMgrSheetHeaderSearchSheetDataObj | v0 | v0 | -
+0115ec88 sheetMgrSearchSheetDataObj | v0 | v0 | -
 0115ed10 sheetMgrAddSegLoadList | - | - | -
 0115ed28 sheetMgrGetSegLoadHeader | v0 | v0 | -
 0115ed38 sheetMgrAddSegInitList | - | - | -
@@ -2647,10 +2820,14 @@
 0115edb0 sheetMgrGetSegInitHeader | v0 | v0 | -
 0115edc0 sheetMgrCreateStageIndexSkipInfo | - | - | -
 0115ee68 sheetMgrChkStageIndexResolve | v0 | v0 | -
+0115f6a0 sheetMgrDirectFileLoad | f0 | - | -
 0115fa20 sheetMgrSetNoWaitMode | - | - | -
 0115fa30 manager_sub_0115FA30 | f0 | - | -
 0115fa50 manager_sub_0115FA50 | v0 | - | -
 0115fa90 manager_sub_0115FA90 | v0 | - | -
+0115fb30 manager_sub_0115FB30 | v0 | - | -
+0115fc20 manager_sub_0115FC20 | v0 | - | -
+0115fd20 manager_sub_0115FD20 | v0 f0 | - | -
 0115fe30 getSheetDebugNoLoadMode | v0 | - | -
 0115fe40 manager_sub_0115FE40 | v0 | - | -
 0115fec0 sheetExecMake | v0 f0 | - | -
@@ -2663,6 +2840,7 @@
 01160190 GetDebPcWinType | v0 | - | -
 011601a0 getDebPcWinCategory | v0 | - | -
 011601b0 GetDebPcWinCategory | v0 | - | -
+011601c0 toggleDebPcWinWindow | - | - | -
 011601c8 manager_sub_011601C8 | v0 f0 | vf24.w vf26.x | vf24.w vf26.x
 01160b00 GetScreenRadius | v0 f0 | f0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01160c20 SetVSMatrix | v0 f0 | vf24.w vf26.x | vf24.w vf26.x
@@ -2675,6 +2853,7 @@
 01161a08 disp_camera_lws_animation_debug_info | v0 f0 | - | -
 01162268 end_camera_lws_animation | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01162328 end_camera_lws_animation_by_paramID | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01162498 doit_camera_lws_animation_manager | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01162518 free_camera_lws_animation_segment | v0 f0 | - | -
 01162570 manager_sub_01162570 | f0 | f0 | -
 01162618 manager_sub_01162618 | f0 | - | -
@@ -2691,6 +2870,7 @@
 01162f20 create_original_view_matrix | - | vf1.w | vf1.w
 01162f38 manager_sub_01162F38 | v0 | v0 | -
 01162f78 manager_sub_01162F78 | v0 | - | -
+01162fd0 get_view_matrix | v0 | v0 | -
 01162fd8 manager_sub_01162FD8 | v0 | v0 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01163470 create_and_init_camera_region | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr | vi1 vi2 vi3 vi4 vi15 vr
 01163500 check_free_camera_region | f0 | - | -
@@ -2717,6 +2897,7 @@
 01164588 get_z_buf_min_clip_screen | f0 | f0 | -
 01164598 get_z_buf_max_clip_screen | f0 | f0 | -
 011645b0 create_original_clip_matrix | v0 f0 | - | -
+01164710 update_clip_screen | v0 f0 | - | -
 01164768 create_directX_projection_matrix | v0 f0 | - | -
 01164848 get_screen_size_scale_screen_matrix | v0 | - | -
 01164858 manager_sub_01164858 | v0 f0 | f0 | -
@@ -2725,8 +2906,22 @@
 01164a10 manager_sub_01164A10 | v0 f0 | - | -
 01164ac0 manager_sub_01164AC0 | f0 | - | -
 01164bc0 manager_sub_01164BC0 | - | - | -
+01164c70 get_clip_matrix | v0 | v0 | -
+01164c78 get_clip_matrix128 | v0 | v0 | -
+01164c80 get_clip_matrix256 | v0 | v0 | -
+01164c88 get_clip_matrix_fovignore | v0 | v0 | -
+01164c90 get_screen_matrix | v0 | v0 | -
+01164c98 get_screen_matrix128 | v0 | v0 | -
+01164ca0 get_screen_matrix256 | v0 | v0 | -
 01164ca8 get_scissor_clip_matrix | v0 | v0 | -
 01164cb8 get_WV_matrix | v0 | v0 | -
+01164cc0 get_VC_matrix | v0 | - | -
+01164cc8 get_CS_matrix | v0 | - | -
+01164cd0 get_WVC_matrix | v0 | v0 | -
+01164cd8 get_VCS_matrix | v0 | - | -
+01164ce0 get_WVCS_matrix | v0 | - | -
+01164ce8 get_scissor_VC_matrix | v0 | - | -
+01164cf0 get_scissor_WVC_matrix | v0 | - | -
 01164cf8 create_transform_matrix_set | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vr vf10.y vf10.z vf10.w
 01164d38 check_free_transform_matrix_set | v0 | - | -
 01164d70 update_transform_matrix_set | - | - | -
@@ -2760,10 +2955,13 @@
 01167108 manager_sub_01167108 | v0 | - | -
 01167138 GetDamageDefByName | v0 | v0 | -
 011675a0 GetAnimationFogDefByName | v0 | - | -
+011676a0 manager_sub_011676A0 | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01167928 manager_sub_01167928 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01167c18 manager_sub_01167C18 | f0 | vf5.y vf5.z vf5.w vf6.w | vf5.y vf5.z vf5.w vf6.w
 01167f88 manager_sub_01167F88 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011683f0 manager_sub_011683F0 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01168650 manager_sub_01168650 | v0 f0 | v0 | -
+011688a8 manager_sub_011688A8 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011692a8 ResetAnimeFrameTableInfo | - | - | -
 011694d8 getSETriggerTestMode | v0 | - | -
 011694e8 AnimeTableInfoDebugMode | v0 | - | -
@@ -2781,6 +2979,7 @@
 01169b58 manager_sub_01169B58 | v0 f0 | - | -
 01169b70 initLoadObjEditWork | v0 f0 | - | -
 01169bd0 delLoadObjEditWork | v0 f0 | - | -
+01169bf0 getEditWorkSize | v0 | - | -
 01169c30 getEditWorkInitData | v0 | v0 | -
 01169c50 getEditWorkDebugHeader | v0 | - | -
 01169c70 getEditWorkDebugData | v0 | - | -
@@ -2830,6 +3029,7 @@
 0133f800 DebugSetHorsePositionWithTargetOfs | v0 f0 | - | -
 0133f998 gamecore_sub_0133F998 | - | - | -
 013402e0 gamecore_sub_013402E0 | - | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
+01340ee8 DebugControl | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01340fc0 DebugGlobalMoveWith2ndController | v0 f0 | - | -
 01341030 DebugDispItem | v0 | - | -
 01341180 DebugDispTargetStatusForce | v0 | - | -
@@ -2992,6 +3192,7 @@
 01345d40 GetGameTimeScaleRatio | f0 | f0 | -
 01345d50 PauseAI | v0 | - | -
 01345d60 ReleaseAI | v0 | - | -
+01345d70 SwitchPadAct | - | - | -
 01345d78 gcCreateScriptObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01345d98 _gcCreateChildScriptObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01345db8 ChangeGameAnimeTimeScaleRatio | v0 | - | -
@@ -3125,6 +3326,7 @@
 0134c280 nico_GetCharacterAttackedGPAttr | v0 | v0 | -
 0134c2c8 nico_GetCharacterParentGPAttr | v0 | - | -
 0134c308 nico_GetPlayerCharacterRidingHorseObject | v0 | v0 | -
+0134c348 nico_InitScriptCharObjDefaultValue | - | - | -
 0134c350 nico_CheckCharacterVColPlaneAttribute | v0 | - | -
 0134c3a8 nico_CheckCharacterGPColPlaneAttribute | v0 | - | -
 0134c418 nico_timeSlow | v0 | - | -
@@ -3374,13 +3576,16 @@
 01358958 getStageAreaIndexByPos | v0 f0 | - | -
 01358b88 gamecore_sub_01358B88 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01358d88 gamecore_sub_01358D88 | v0 | v0 | -
+01359390 gamecore_sub_01359390 | v0 f0 | - | -
 01359668 gamecore_sub_01359668 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01359718 gamecore_sub_01359718 | v0 f0 | - | -
 01359a90 EntrySeamlessStageObject | - | - | -
 01359da0 gamecore_sub_01359DA0 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0135a680 gamecore_sub_0135A680 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0135ac28 gamecore_sub_0135AC28 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0135b710 gamecore_sub_0135B710 | f0 | - | -
 0135bdf0 gamecore_sub_0135BDF0 | f0 | - | -
+0135bef0 gamecore_sub_0135BEF0 | v0 | - | -
 0135c5f8 gamecore_sub_0135C5F8 | - | - | -
 0135c7b0 gamecore_sub_0135C7B0 | f0 | - | -
 0135c970 DeleteNoUseLoadAreaGroupData | v0 | - | -
@@ -3418,15 +3623,19 @@
 0135e088 DeleteSeamlessStageObject | v0 | - | -
 0135e128 GetSeamlessStageObjectGroup | v0 | - | -
 0135e138 PauseSeamlessStageManager | - | - | -
+0135e158 UnloadAllSeamlessStageObject | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0135e238 getChipNo | v0 | - | -
 0135e280 getStageIDWithOffset | - | - | -
 0135e310 getStageStatByChipNo | v0 | - | -
 0135e350 ClearStageChipParam | v0 | - | -
 0135e410 getStageChipIDFloat | v0 f0 | - | -
+0135e468 gamecore_sub_0135E468 | v0 f0 | - | -
+0135e4f0 gamecore_sub_0135E4F0 | v0 f0 | - | -
 0135e578 seamlessstage_mallocerrorfunc | v0 f0 | - | -
 0135e608 isSeamlessStage | v0 | v0 | -
 0135e618 initSeamlessStageObj | v0 | - | -
 0135e6b0 unloadCdSeamlessStageFile | v0 | - | -
+0135e798 WaitUnloadSeamlessStageObject | v0 f0 | - | -
 0135e8a8 gamecore_sub_0135E8A8 | v0 | - | -
 0135e940 RestartSeamlessStage | v0 | - | -
 0135e960 initStageAlignParam | v0 | - | -
@@ -3436,6 +3645,7 @@
 0135ec18 deleteSlowObject | v0 | - | -
 0135eda8 initSlowManager | - | - | -
 0135ede8 createSpecialEffectObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0135ef18 updateSpecialEffectManager | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0135efb8 gamecore_sub_0135EFB8 | v0 | v0 | -
 0135f160 gamecore_sub_0135F160 | - | - | -
 0135f4a0 gamecore_sub_0135F4A0 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -3501,6 +3711,8 @@
 01366b70 FlushStageManager | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01366c18 stagemanager_unloadstageByStrptr_nowait_norefcount | v0 f0 | - | -
 01366ce0 getWorldLayoutHead | v0 | v0 | -
+01366cf0 initStageLayout | - | - | -
+01366cf8 deleteStageLayout | - | - | -
 01366d00 initWorldLayout | v0 | - | -
 01366d10 deleteWorldLayout | v0 | - | -
 01366d20 initGameObject | v0 | - | -
@@ -3552,16 +3764,20 @@
 0136a388 gamecore_sub_0136A388 | v0 | - | -
 0136a3a8 gamecore_sub_0136A3A8 | v0 | - | -
 0136a3f8 scriptNormalHook | v0 | - | -
+0136a408 gamecore_sub_0136A408 | - | - | -
 0136a410 demoNormalHook | v0 | - | -
 0136a428 deleteAdpcmOrient | v0 | - | -
 0136a4f0 gamecore_sub_0136A4F0 | v0 | - | -
 0136a830 bgmStandbyWithPri | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0136a918 bgmStandby | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0136aaf8 bgmStageInit | - | - | -
 0136ab40 CreateWindThread | v0 f0 | - | -
+0136ab80 gamecore_sub_0136AB80 | - | - | -
 0136ab88 st_activedemo | v0 | - | -
 0136b228 active_demo_end | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0136b248 gamecore_sub_0136B248 | v0 | - | -
 0136b3c8 st_unload_horse_char | v0 f0 | - | -
+0136b3f8 demo_last_battle1 | - | - | -
 0136b498 demo_brige_resetHorseParent | v0 f0 | - | -
 0136b4c0 demo_brige_resetHorseBridle | v0 f0 | - | -
 0136b4e8 demo_bridge_setHorseBridle | v0 f0 | - | -
@@ -3569,6 +3785,7 @@
 0136b5a8 gamecore_sub_0136B5A8 | v0 f0 | - | -
 0136b5f8 gamecore_sub_0136B5F8 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0136b710 gamecore_sub_0136B710 | - | - | -
+0136cb98 arrowManagerInit | - | - | -
 0136cde0 SCRSetupArrow1ByPlayer2 | v0 | - | -
 0136d4b0 gamecore_sub_0136D4B0 | v0 | - | -
 0136d940 gamecore_sub_0136D940 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -3585,6 +3802,7 @@
 0136e6b0 gamecore_sub_0136E6B0 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0136e6f0 gamecore_sub_0136E6F0 | - | - | -
 0136e7a0 gamecore_sub_0136E7A0 | - | - | -
+0136e7b0 nico_birdBossStart | - | - | -
 0136e8c8 SCRFuncBirdSetAttainPosForPathData | v0 | - | -
 0136eac8 gamecore_sub_0136EAC8 | - | - | -
 0136eb78 SCRFuncBirdSetLandingPos | v0 | - | -
@@ -3599,6 +3817,7 @@
 0136f130 SCRFuncBirdSetAttainFarPosForPathData | v0 | - | -
 0136f238 gamecore_sub_0136F238 | v0 | - | -
 0136f268 gamecore_sub_0136F268 | v0 | - | -
+0136f298 gamecore_sub_0136F298 | - | - | -
 0136f2a0 gamecore_sub_0136F2A0 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0136f800 bootmccheck | v0 | - | -
 0136fd38 bootmccheckscript | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -3628,6 +3847,7 @@
 01375390 nico_IK_getAddSubPosition | v0 | - | -
 013754e8 nico_IK_legAddSubPosition | v0 | - | -
 01375648 nico_IK_legGetUpper | v0 | - | -
+013757c0 nico_IK_leafSetWithMotion | - | - | -
 013757c8 nico_IK_recomputeAll | v0 f0 | - | -
 013757f8 nico_IK_idDetect | v0 | - | -
 01375818 nico_IK_TargetFromRoot | v0 | - | -
@@ -3667,6 +3887,7 @@
 01378dd8 getBossPartsCurDamage | f0 | f0 | -
 01378e78 getBossWeakCurDamage | f0 | f0 | -
 01378f10 IsBossDeathNextAttack | v0 | v0 | -
+013790a0 SCRExecBossPostProcess | - | - | -
 013790a8 gamecore_sub_013790A8 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013790f8 SCRGetBossPartsDamageFromWeak | v0 | - | -
 01379188 SCRGetBackStageBossPartsDamageFromWeak | v0 | - | -
@@ -3674,6 +3895,7 @@
 01379270 GetBossPartsDamagePerParts | f0 | f0 | -
 013792b8 gamecore_sub_013792B8 | - | - | -
 013793c8 nico_boxtest | - | - | -
+013793e0 nico_buddhaStart | - | - | -
 013794f8 gamecore_sub_013794F8 | - | - | -
 01379578 SCRBuddhaShoot | v0 | - | -
 01379598 SCRFuncBuddhaMissileInit | v0 f0 | - | -
@@ -3682,6 +3904,7 @@
 01379770 SCRFuncBuddhaMissileMain2 | v0 f0 | - | -
 01379900 gamecore_sub_01379900 | v0 | - | -
 01379a28 nico_cerberusEye | - | - | -
+01379ea8 nico_cerberusRStart | - | - | -
 0137a140 SCRConditionSendDamageToCollisionObject2 | v0 f0 | - | -
 0137a958 gamecore_sub_0137A958 | v0 f0 | v0 | -
 0137acf8 SCRConditionSendDamageToCollisionObject3 | v0 f0 | - | -
@@ -3694,6 +3917,7 @@
 0137b578 SCRConditionSendDamageToCollisionObject | v0 | - | -
 0137b738 gamecore_sub_0137B738 | v0 | - | -
 0137b748 SCRFuncCerberusSetPlayerParentObj | v0 | - | -
+0137b790 gamecore_sub_0137B790 | - | - | -
 0137b798 chooseLangScript | v0 f0 | - | -
 0137b800 menuSelected | v0 | v0 | -
 0137b810 bootChooseLangScript | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -3747,6 +3971,7 @@
 0137cea8 _SCRStartLWSIgnorePause | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0137cf40 SCRSetLWSGeometryWithNoParentChange | v0 f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0137cfc8 SCRSetLWSGeometry | v0 f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0137d110 SCRGetCollision | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0137d238 _SCRGetCollisionTwoBoneRay3D | v0 | v0 vi1 vi2 vi3 vi4 vi15 vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf10.y vf10.z vf10.w
 0137d3b8 _SCRGetCharaCollision | v0 | - | -
 0137d520 _SCRRequestDamageReaction | v0 f0 | - | -
@@ -3758,6 +3983,7 @@
 0137e138 bootTexAlphaAnim | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0137e198 nico_weaponUpdateGeometry | - | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0137e238 getBosstatusDispMode | v0 | - | -
+0137e248 gamecore_sub_0137E248 | v0 f0 | - | -
 0137e2a8 getBoneCollisionDebugMode | v0 | - | -
 0137e2b8 SCRSetScriptKeyToWallObject | v0 | - | -
 0137e378 nico_optBoneParentScaleUpdateScript | - | - | -
@@ -3805,7 +4031,9 @@
 01384c60 CreateDeathTentacle | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01384de0 CheckDeathTentacle | v0 | v0 | -
 01384e08 gamecore_sub_01384E08 | v0 f0 | - | -
+01384e78 gamecore_sub_01384E78 | - | - | -
 01384e98 AI_GetDeathTentWorkSize | v0 | - | -
+01384ec0 gamecore_sub_01384EC0 | - | - | -
 01384ee0 gamecore_sub_01384EE0 | v0 | - | -
 01384ef8 GetMeshObjInfo | v0 | - | -
 01384f30 AI_GetBaseWorkSize | v0 | - | -
@@ -3814,12 +4042,14 @@
 01385578 setDischargeParam | - | - | -
 013855d0 getDischargeSize | v0 f0 | - | -
 01385610 dischargeTerm | - | - | -
+01385630 nico_dorminStart | - | - | -
 01385710 gamecore_sub_01385710 | - | - | -
 013857b0 nico_balltest | v0 f0 | - | -
 013862c0 getDynamicsTestType | v0 | - | -
 013862d0 getPendulumGravityRatio | v0 | - | -
 013862e0 getPendulumAirResistRatio | v0 | - | -
 013862f0 getPendulumSideFriction | v0 | - | -
+01386300 dynamicstest | - | - | -
 01386308 gamecore_sub_01386308 | v0 | v0 | -
 01386b98 gamecore_sub_01386B98 | - | - | -
 01386c60 gamecore_sub_01386C60 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -3901,15 +4131,20 @@
 0138f3b0 gamecore_sub_0138F3B0 | - | - | -
 0138f5b0 gamecore_sub_0138F5B0 | - | - | -
 0138f730 gamecore_sub_0138F730 | v0 | - | -
+0138f750 nico_guardCStart | - | - | -
+0138f810 nico_guardEStart | - | - | -
 0138f8d0 SCRGuardSwordPickup | v0 | - | -
 0138f8f0 SCRGuardSwordPickupEnd | v0 | - | -
 0138f910 gamecore_sub_0138F910 | v0 | - | -
 0138f978 gamecore_sub_0138F978 | v0 | - | -
 0138f990 guardMainCommon | - | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
+0138ff40 nico_guardAStart | - | - | -
 013900f8 gamecore_sub_013900F8 | - | - | -
 01390218 gamecore_sub_01390218 | v0 | - | -
 01390238 gamecore_sub_01390238 | - | - | -
 01390380 gamecore_sub_01390380 | v0 | - | -
+013903a0 nico_guardBStart | - | - | -
+01390478 nico_guardDStart | - | - | -
 01390550 SCRGuardArrowShoot | v0 | - | -
 01390570 gamecore_sub_01390570 | - | - | -
 01390690 gamecore_sub_01390690 | v0 | - | -
@@ -3919,6 +4154,7 @@
 01390a10 st_malloc_test | - | - | -
 01390a48 home_sound | v0 | - | -
 01390a90 gamecore_sub_01390A90 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01390f48 nico_horseRStart | - | - | -
 013917d8 nico_horseBodyExpression | v0 f0 | - | -
 01394a08 gamecore_sub_01394A08 | v0 f0 | v0 | -
 01395418 SCRFuncHorseStandRundmSendkey | v0 | - | -
@@ -3978,6 +4214,7 @@
 01398d60 nico_setHorseBridleTerminalParentPointIndep | v0 f0 | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
 01398e40 nico_execHorseBriddle | v0 f0 | - | -
 01399020 nico_initHorseBriddle | v0 f0 | - | -
+01399038 st_nico_horseBridle | - | - | -
 01399088 drawbar | v0 f0 | - | -
 013997f0 SpriteInitStatusClut | v0 | - | -
 01399aa0 SpriteSetStatusClut | v0 | - | -
@@ -4010,6 +4247,7 @@
 0139ad68 IsGeoColStatus | v0 | v0 | -
 0139ada8 gamecore_sub_0139ADA8 | - | - | -
 0139af38 demo_battle | v0 | - | -
+0139b598 nico_kirinBossStart | - | - | -
 0139b6b0 nico_kirinBodyExpression | v0 f0 | - | -
 0139bb70 gamecore_sub_0139BB70 | - | - | -
 0139bca0 SCRFuncKirinCaveFallRockLWSLoad | v0 | - | -
@@ -4025,6 +4263,7 @@
 0139cd98 SCRFuncKirinFallRockTimerSetFlagOff | v0 | - | -
 0139cdb8 SCRConditionKirinIntervalOfMovement | v0 f0 | - | -
 0139ce08 gamecore_sub_0139CE08 | v0 f0 | - | -
+0139ce50 nico_KnightBossStart | - | - | -
 0139cfd0 gamecore_sub_0139CFD0 | v0 | - | -
 0139d1c0 SCRFuncKnightParentMoveControlScriptKey | v0 | - | -
 0139d650 gamecore_sub_0139D650 | - | - | -
@@ -4037,6 +4276,7 @@
 0139d7b0 gamecore_sub_0139D7B0 | v0 | - | -
 0139d848 leoTorch | - | - | -
 0139daa0 gamecore_sub_0139DAA0 | - | - | -
+0139ddf8 nico_leoBossStart | - | - | -
 0139e030 gamecore_sub_0139E030 | v0 f0 | - | -
 0139e058 SCRLeoTorch0_Disp | v0 | - | -
 0139e078 SCRLeoTorch1_Disp | v0 | - | -
@@ -4053,10 +4293,15 @@
 0139e2e0 gamecore_sub_0139E2E0 | v0 f0 | - | -
 0139e380 gamecore_sub_0139E380 | v0 f0 | - | -
 0139e420 gamecore_sub_0139E420 | v0 | - | -
+0139e490 gamecore_sub_0139E490 | - | - | -
+0139e498 gamecore_sub_0139E498 | - | - | -
+0139e4a0 gamecore_sub_0139E4A0 | - | - | -
+0139e4a8 gamecore_sub_0139E4A8 | - | - | -
 0139e5c8 gamecore_sub_0139E5C8 | v0 | - | -
 0139e878 setNowLoadingMessageDisplayFlag | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0139e890 nowLoadingScript | - | - | -
 0139e998 setNowLoadingEffectDisplayFlagHokoraBack | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0139ea60 nico_mammosBossStart | - | - | -
 0139eb48 gamecore_sub_0139EB48 | - | - | -
 0139eba8 nico_mammothArmRightTexEnd | v0 | - | -
 0139ebe0 nico_mammothArmRightTexStart | v0 | - | -
@@ -4084,6 +4329,7 @@
 013a3f20 bootMemoryCardLoadScriptNoBlock | v0 | - | -
 013a3fc8 bootMemoryCardSaveScript | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013a4048 bootMemoryCardSaveScriptNoBlock | v0 | - | -
+013a40a0 nico_BossMinotaurStart | - | - | -
 013a4198 SCRFuncMinoBSetTemporaryTarget | v0 | - | -
 013a4438 SCRFuncMinoBCanossaWallBreak | v0 | - | -
 013a4760 gamecore_sub_013A4760 | v0 | - | -
@@ -4095,10 +4341,12 @@
 013a48b8 gamecore_sub_013A48B8 | v0 | - | -
 013a48f8 SCRSetupWeaponMinotaur | v0 | - | -
 013a4a68 nico_minotaur_weaponstart | - | - | -
+013a4ad0 nico_BossMinotaurAStart | - | - | -
 013a4bb0 SCRFuncMinoASetTemporaryTarget | v0 | - | -
 013a4e40 gamecore_sub_013A4E40 | - | - | -
 013a4ea0 gamecore_sub_013A4EA0 | v0 | - | -
 013a4ed8 gamecore_sub_013A4ED8 | - | - | -
+013a5008 nico_BossMinotaurCStart | - | - | -
 013a5188 SCRFuncMinoCSetTemporaryTarget | v0 | - | -
 013a5490 SCRConditionMinoCBridgeRayChack | v0 | - | -
 013a5768 SCRConditionMinoCBridgeRayChack2 | v0 | - | -
@@ -4123,11 +4371,14 @@
 013a5d38 gamecore_sub_013A5D38 | v0 f0 | - | -
 013a5d70 gamecore_sub_013A5D70 | v0 | - | -
 013a5de0 gamecore_sub_013A5DE0 | v0 f0 | - | -
+013a6158 gamecore_sub_013A6158 | - | - | -
+013a6d88 gamecore_sub_013A6D88 | - | - | -
 013a6f18 SCRSetupMissile1 | v0 | - | -
 013a6fb0 gamecore_sub_013A6FB0 | v0 | - | -
 013a6fe0 gamecore_sub_013A6FE0 | v0 | - | -
 013a70d0 gamecore_sub_013A70D0 | v0 | - | -
 013a7118 gamecore_sub_013A7118 | v0 f0 | - | -
+013a7180 nico_missile1start | - | - | -
 013a7218 CalcFootVec | - | - | -
 013a7298 CalcFootPos | v0 f0 | - | -
 013a7318 CalcDistancePointAnd2Point | f0 | f0 vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
@@ -4135,6 +4386,7 @@
 013a74b0 MVHIST_Init | - | - | -
 013a75f8 DirectTurn_Reset | - | - | -
 013a7608 IsTouchableObj | v0 | - | -
+013a76e8 nico_nargaBossStart | - | - | -
 013a7828 SCRConditionNaragaBodyRot | v0 f0 | - | -
 013a7cd8 gamecore_sub_013A7CD8 | - | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
 013a7e20 gamecore_sub_013A7E20 | v0 | - | -
@@ -4152,6 +4404,7 @@
 013a86c0 SCRFuncNargaWayVolumeMain | v0 | - | -
 013a8788 SCRConditionNargaWallNear | v0 | - | -
 013a87d0 SCRConditionNargaStruggleStart | v0 f0 | - | -
+013a8970 SCRFuncNargaPlayerStop | - | - | -
 013a8978 constructor_nico_sight_on | - | - | -
 013a8bb8 gamecore_sub_013A8BB8 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 013a8d58 gamecore_sub_013A8D58 | - | - | -
@@ -4254,6 +4507,7 @@
 013b0600 gamecore_sub_013B0600 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013b08b0 gamecore_sub_013B08B0 | - | vi1 vi2 vi3 vi4 vi15 vr vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf26.x
 013b0b18 gamecore_sub_013B0B18 | - | vi1 vi2 vi3 vi4 vi15 vf26.x | vi1 vi2 vi3 vi4 vi15 vf26.x
+013b0eb8 gamecore_sub_013B0EB8 | v0 f0 | - | -
 013b1db8 nico_createPlayerParachute | v0 | - | -
 013b1f98 gamecore_sub_013B1F98 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013b2208 nico_player1 | - | - | -
@@ -4275,6 +4529,7 @@
 013b3e68 gamecore_sub_013B3E68 | v0 | - | -
 013b3fc8 gamecore_sub_013B3FC8 | v0 | - | -
 013b4128 gamecore_sub_013B4128 | v0 | - | -
+013b4218 nico_playerstart | - | - | -
 013b44a0 gamecore_sub_013B44A0 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013b4720 gamecore_sub_013B4720 | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013b4878 gamecore_sub_013B4878 | v0 | - | -
@@ -4337,6 +4592,7 @@
 013b6078 SCRPlayerPickUp | v0 | - | -
 013b60f0 SCRPlayerCallHorse | v0 | - | -
 013b6158 SCRPlayerCallHorseEnd | v0 | - | -
+013b6198 SCRPlayerReset | - | - | -
 013b61a0 SCRWeaponReload | v0 | - | -
 013b61c0 SCRFoodTakeBegin | v0 | - | -
 013b61e0 SCRFoodTakeEnd | v0 | - | -
@@ -4360,6 +4616,7 @@
 013b6430 SCRPlayerSendDiveDamageLater | v0 | - | -
 013b64f0 SCRPlayerFullPower | v0 | - | -
 013b6510 SCRPlayerFullPowerAndHp | v0 | - | -
+013b6530 gamecore_sub_013B6530 | - | - | -
 013b6538 torchAttached | - | - | -
 013b6580 sendArrowPos | - | - | -
 013b65b0 sendArrowInfo | v0 | v0 | -
@@ -4411,6 +4668,7 @@
 013b7a20 gamecore_sub_013B7A20 | v0 | - | -
 013b7a70 gamecore_sub_013B7A70 | v0 | - | -
 013b7ab0 gamecore_sub_013B7AB0 | v0 | v0 | -
+013b7ae0 gamecore_sub_013B7AE0 | - | - | -
 013b7ae8 gamecore_sub_013B7AE8 | v0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 013b7ef8 player_HellDangerDetect | - | vi1 vi2 vi3 vi4 vi15 vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf10.y vf10.z vf10.w
 013b8438 gamecore_sub_013B8438 | v0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
@@ -4422,6 +4680,7 @@
 013b8cd8 player_setHellDangerPoint | v0 f0 | - | -
 013b8cf0 player_AvoidDangerCliff | f0 | vi1 vi2 vi3 vi4 vi15 vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf10.y vf10.z vf10.w
 013ba0e0 nico_execPlayerMantle | v0 | - | -
+013ba2d8 nico_execPlayerFringe | v0 | - | -
 013ba418 nico_setPlayerDemoAdditionClothCollisionFloorTable1 | v0 | - | -
 013ba458 nico_setPlayerDemoAdditionClothCollisionRightArm | v0 f0 | - | -
 013ba4b0 nico_setPlayerDemoAdditionClothCollisionRightHandAndSwordDeep | v0 f0 | - | -
@@ -4448,6 +4707,7 @@
 013bbc90 gamecore_sub_013BBC90 | v0 f0 | - | -
 013bbe20 gamecore_sub_013BBE20 | - | - | -
 013bc100 init_player_expression | - | - | -
+013bc278 nico_playerExpression | v0 | - | -
 013bc5f8 gamecore_sub_013BC5F8 | - | - | -
 013bdff0 gamecore_sub_013BDFF0 | - | - | -
 013bfed0 gamecore_sub_013BFED0 | - | - | -
@@ -4496,6 +4756,7 @@
 013cd650 player_resetSlipEffect | v0 | - | -
 013cd688 SCRGetPlayerTiredParam | v0 f0 | - | -
 013cd7d0 gamecore_sub_013CD7D0 | v0 | - | -
+013cd960 nico_poseidonStart | - | - | -
 013cda80 SCRFuncPoseidonParallelTrans | v0 | - | -
 013cded0 gamecore_sub_013CDED0 | v0 | - | -
 013ce170 gamecore_sub_013CE170 | v0 | - | -
@@ -4537,11 +4798,16 @@
 013cee10 gamecore_sub_013CEE10 | v0 f0 | - | -
 013ceff8 progressive_check_script | v0 | - | -
 013cf228 bootprogressivecheck | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+013cf6b0 execObjectWithNonTaskSwitch | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+013cfa18 st_playObjAnim | - | - | -
 013cfa90 SCRSetDispFlag | v0 | - | -
 013cfb30 SCRSimpleExecCharaGeometry | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+013cfb60 scrInit | - | - | -
 013cfb68 __execScrLwsOri | v0 f0 | - | -
+013cfed0 st_motionsyncanimation | - | - | -
 013cfef0 gamecore_sub_013CFEF0 | - | - | -
 013cff98 gamecore_sub_013CFF98 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+013d0018 simpleExecCharaGeometry | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013d01c8 AddDefaultAIGroup | f0 | - | -
 013d01f0 initdefaultaitask | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013d0238 _initstage | v0 | - | -
@@ -4549,6 +4815,7 @@
 013d0418 gamecore_sub_013D0418 | - | - | -
 013d0440 gamecore_sub_013D0440 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013d04b8 gamecore_sub_013D04B8 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+013d0548 st_boss_dead | - | - | -
 013d0aa8 getBossCloudObj | v0 | v0 | -
 013d0ab8 bossCloudStart | - | - | -
 013d0ac8 YattsukeGetSeamlessAreaCenter | - | - | -
@@ -4557,6 +4824,7 @@
 013d0bd0 bossDemoPlayerBreakDownEnd | v0 | - | -
 013d0be0 st_boss_status | - | - | -
 013d0c30 gamecore_sub_013D0C30 | - | - | -
+013d13a0 nico_shamanStart | - | - | -
 013d15b0 gamecore_sub_013D15B0 | v0 | - | -
 013d15d0 nico_sheathScript | - | - | -
 013d2580 AI_UpdateVelocityXYZ | v0 f0 | - | -
@@ -4618,6 +4886,9 @@
 013d5600 AI_CheckViewInCameraClipVolume | v0 f0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 013d56f0 AI_GetQuaternionNodeDirTargetExt | v0 f0 | - | -
 013d58e8 AI_CheckHorseParent | v0 f0 | v0 | -
+013d5940 AI_DebugDir | - | - | -
+013d5948 AI_DebugArrow | - | - | -
+013d5950 AI_DebugCylinder | - | - | -
 013d5958 AIDebug_GetFirstObjOfMyGroup | v0 | - | -
 013d5960 AIDebug_GetAnimalMode | v0 | - | -
 013d5968 AIDebug_CheckPlayerParent | v0 | - | -
@@ -4626,10 +4897,12 @@
 013d5980 AIDebug_GetAnimalDispID | v0 | - | -
 013d5988 AIDebug_GetAdvertiseLoopFlag | v0 | - | -
 013d5990 AIDebug_GetAdvertisePauseFlag | v0 | - | -
+013d5998 AIDebug_SetAdvertisePauseFlag | - | - | -
 013d59a0 getDebugAdvertiseLoopFlag | v0 | - | -
 013d59a8 getDebugAnimalMode | v0 | - | -
 013d59b0 getDebugAnimalDispType | v0 | - | -
 013d59b8 getDebugAnimalDispID | v0 | - | -
+013d59c0 AIDebug_AdvertisePauseKey | - | - | -
 013d59c8 AI_GetYRotQuaternionFromVector | v0 f0 | - | -
 013d5a78 gamecore_sub_013D5A78 | v0 | v0 | -
 013d5bf8 gamecore_sub_013D5BF8 | v0 | v0 vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
@@ -4649,6 +4922,7 @@
 013d7870 gamecore_sub_013D7870 | - | - | -
 013d7e90 gamecore_sub_013D7E90 | - | - | -
 013d84f0 gamecore_sub_013D84F0 | - | - | -
+013d85d8 nico_SmallBatStart | - | - | -
 013d8870 gamecore_sub_013D8870 | v0 f0 | - | -
 013d88a8 BatInitFunc | v0 | - | -
 013d8dc8 gamecore_sub_013D8DC8 | v0 f0 | v0 vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
@@ -4692,6 +4966,9 @@
 013e3b70 gamecore_sub_013E3B70 | - | - | -
 013e3dd8 gamecore_sub_013E3DD8 | - | - | -
 013e3f80 gamecore_sub_013E3F80 | - | - | -
+013e4350 nico_SmallKiteStart | - | - | -
+013e4478 nico_SmallKiteSpecialStart | - | - | -
+013e45d8 nico_SmallKiteAdvertiseStart | - | - | -
 013e4798 KiteGroundInitFunc | v0 f0 | - | -
 013e4918 KiteInitFunc | v0 | - | -
 013e4a18 gamecore_sub_013E4A18 | v0 f0 | - | -
@@ -4704,6 +4981,7 @@
 013e5a70 gamecore_sub_013E5A70 | - | - | -
 013e5c58 gamecore_sub_013E5C58 | - | vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
 013e5ff0 gamecore_sub_013E5FF0 | - | - | -
+013e67d8 nico_SmallKiteMinoStart | - | - | -
 013e6a58 Kite_InitKitePathWork | v0 | - | -
 013e6c20 gamecore_sub_013E6C20 | f0 | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 013e7020 KiteSpecial_SetNewPathPoint | f0 | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
@@ -4749,6 +5027,8 @@
 013ebf58 GexInitCommonFunc | v0 | - | -
 013ec318 GetInitWallFunc | v0 | - | -
 013ec6c0 gamecore_sub_013EC6C0 | - | - | -
+013ec890 nico_SmallKameStart | - | - | -
+013ec978 nico_SmallLizardStart | - | - | -
 013eca60 GexCutTail | v0 | - | -
 013eca98 AI_SetQuaternionFromGP | v0 f0 | - | -
 013ecbc0 GexInitFunc | v0 | - | -
@@ -4756,11 +5036,15 @@
 013eccd0 GexWallInitFunc | v0 | - | -
 013ecdf0 gamecore_sub_013ECDF0 | v0 f0 | v0 | -
 013ed4c8 gamecore_sub_013ED4C8 | v0 f0 | - | -
+013ee468 lizard_head | - | - | -
 013ee470 lizard_chest | v0 f0 | - | -
+013ee490 lizard_waist | - | - | -
 013ee498 lizard_tail | v0 f0 | - | -
+013ee4b8 lizard_berry | - | - | -
 013ee4c0 gamecore_sub_013EE4C0 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 013ee6d8 gamecore_sub_013EE6D8 | - | - | -
 013ee8b0 gamecore_sub_013EE8B0 | - | - | -
+013eeb60 nico_SmallLizardTailStart | - | - | -
 013eed48 gextailUpdateQuat | v0 | - | -
 013eef70 gextailStopColProc | v0 | - | -
 013eef88 gextailStartColProc | v0 | - | -
@@ -4805,8 +5089,10 @@
 013f4350 gamecore_sub_013F4350 | - | - | -
 013f47b0 gamecore_sub_013F47B0 | - | vr | vr
 013f5350 gamecore_sub_013F5350 | - | - | -
+013f5498 nico_SmallNamazuStart | - | - | -
 013f5870 NamazuInitFunc | v0 | - | -
 013f5980 gamecore_sub_013F5980 | - | - | -
+013f5c00 nico_snakeCBossStart | - | - | -
 013f5d08 gamecore_sub_013F5D08 | - | - | -
 013f5d70 SCRFuncSnakeCDeflateEnd | v0 | - | -
 013f5d98 SCRFuncSnakeCUpGroundInit | v0 | - | -
@@ -4819,6 +5105,7 @@
 013f5fb8 nico_snakeBellyBackTexStart | v0 | - | -
 013f5ff8 nico_snakeAllTexEnd | v0 | - | -
 013f6080 gamecore_sub_013F6080 | - | - | -
+013f6250 nico_soundScriptStart | - | - | -
 013f62c8 getNowExecEventScriptObj | v0 | v0 | -
 013f62d8 setLoadingCheckFunc | v0 | - | -
 013f62f0 setEventScriptEnable | - | - | -
@@ -4839,11 +5126,13 @@
 013f7f38 gamecore_sub_013F7F38 | - | - | -
 013f8380 gamecore_sub_013F8380 | f0 | - | -
 013f8aa0 playerlifebar_sethp | f0 | - | -
+013f93d8 playerlifebar_script | v0 f0 | - | -
 013f95a0 initWeaponSpriteStatus | - | - | -
 013f9610 setWeaponSpriteStatus | f0 | - | -
 013f96b0 gamecore_sub_013F96B0 | - | - | -
 013f9910 gamecore_sub_013F9910 | - | - | -
 013f9ba8 gamecore_sub_013F9BA8 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+013fa370 bosslifebar_script | v0 f0 | - | -
 013fa530 setPlayerStatusSwitch | - | - | -
 013fa540 setPlayerStatusDisableFadeCompareSwitch | - | - | -
 013fa550 SetPlayerStatusDispSw | - | - | -
@@ -4968,6 +5257,7 @@
 01403978 title_loadfile | v0 | - | -
 014039b8 title_options | v0 | - | -
 01403a60 gamecore_sub_01403A60 | v0 | - | -
+01403ab0 nico_tortoiseBossStart | - | - | -
 01403bd0 gamecore_sub_01403BD0 | v0 | - | -
 01403e58 nico_kameBodyExpression | v0 f0 | - | -
 01403fd0 SCRFuncKameRockLWSLoad | v0 | - | -
@@ -5010,6 +5300,7 @@
 014053e8 gamecore_sub_014053E8 | v0 f0 | - | -
 01405438 gamecore_sub_01405438 | v0 f0 | - | -
 01405488 gamecore_sub_01405488 | - | - | -
+01405730 nico_unagiBossStart | - | - | -
 01405b70 SCRFuncUnagiThunder | v0 | - | -
 01405db8 gamecore_sub_01405DB8 | v0 | v0 | -
 014062f0 gamecore_sub_014062F0 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -5062,8 +5353,12 @@
 0140a6a8 gamecore_sub_0140A6A8 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0140a8a8 gamecore_sub_0140A8A8 | - | - | -
 0140aaf0 gamecore_sub_0140AAF0 | - | - | -
+0140ae18 initSavePoint | - | - | -
+0140ae20 deleteSavePoint | - | - | -
 0140ae28 SetMapLogDispMode | v0 | - | -
+0140ae38 getSprLogWorkSize | v0 | v0 | -
 0140ae40 getSprLogWorkAddress | v0 | v0 | -
+0140ae50 getSprLogStatusSize | v0 | v0 | -
 0140ae58 getSprLogStatusAddress | v0 | v0 | -
 0140ae68 getLogLineColorR | v0 | - | -
 0140ae78 getLogLineColorG | v0 | - | -
@@ -5082,6 +5377,7 @@
 0140b0e8 LoadWaitScript | v0 f0 | - | -
 0140b170 gamecore_sub_0140B170 | - | - | -
 0140b1b8 gamecore_sub_0140B1B8 | - | - | -
+0140b310 nico_yamori2Start | - | - | -
 0140b428 gamecore_sub_0140B428 | v0 | - | -
 0140b538 SCRFuncYamoriBSendFallKey | v0 f0 | - | -
 0140bf38 SCRFuncYamoriBProgramRotForWindAttack | v0 | - | -
@@ -5125,6 +5421,7 @@
 0140d950 nico_yamoriLegLeftTexStart | v0 | - | -
 0140d990 nico_yamoriAllTexEnd | v0 | - | -
 0140da30 nico_yamoriAllTexStart | v0 | - | -
+0140dad8 gamecore_sub_0140DAD8 | - | - | -
 0140dae0 gamecore_sub_0140DAE0 | v0 | - | -
 0140db90 gamecore_sub_0140DB90 | f0 | f0 | -
 0140dd30 gamecore_sub_0140DD30 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -5156,6 +5453,7 @@
 0140fe20 gamecore_sub_0140FE20 | f0 | f0 | -
 0140fe50 gamecore_sub_0140FE50 | f0 | f0 | -
 0140fe70 gamecore_sub_0140FE70 | v0 | v0 | -
+0140ff98 doit_camera_default_angle | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 01410240 gamecore_sub_01410240 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 01410460 get_base_default_direction | v0 | v0 vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 014108c8 gamecore_sub_014108C8 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
@@ -5178,6 +5476,7 @@
 01411ad0 gamecore_sub_01411AD0 | - | - | -
 01411af8 gamecore_sub_01411AF8 | - | - | -
 01411b18 gamecore_sub_01411B18 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01411c18 doit_camera_final_update | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 01411ed0 gamecore_sub_01411ED0 | f0 | vf10.w | vf10.w
 014121b0 gamecore_sub_014121B0 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 014124e8 disp_camera_vs_ofst_cntrl_position | v0 f0 | - | -
@@ -5190,6 +5489,7 @@
 01413280 doit_camera_place_status | - | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01413708 gamecore_sub_01413708 | - | - | -
 01413720 gamecore_sub_01413720 | - | - | -
+014137e8 CAM_doit_slope_cntrl | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 01413960 gamecore_sub_01413960 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 014140b8 gamecore_sub_014140B8 | - | - | -
 01414210 gamecore_sub_01414210 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
@@ -5223,12 +5523,16 @@
 01416458 CAM_get_safety_cam_and_look_at_posi | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01416ac8 gamecore_sub_01416AC8 | v0 | v0 | -
 01416c58 gamecore_sub_01416C58 | - | - | -
+01416dc0 CAM_doit_subjective_target_visibility_and_update_cam_data | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 01416ff8 gamecore_sub_01416FF8 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 014171d8 gamecore_sub_014171D8 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
+01417550 CAM_doit_target_offset | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01417758 gamecore_sub_01417758 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 014178f0 gamecore_sub_014178F0 | - | vi1 vi2 vi3 vi4 vi15 vf1.w | vi1 vi2 vi3 vi4 vi15 vf1.w
 01417b70 gamecore_sub_01417B70 | - | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
 01417ed8 gamecore_sub_01417ED8 | f0 | f0 vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
+01418350 CAM_doit_post_update_new_camera_data_target_offset | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
+01418948 CAM_doit_obstacle_avoid_cntrl | v0 | vf1.w | vf1.w
 01418ba8 gamecore_sub_01418BA8 | - | vi1 vi2 vi3 vi4 vi15 vf1.w | vi1 vi2 vi3 vi4 vi15 vf1.w
 01418ec0 gamecore_sub_01418EC0 | - | - | -
 01419030 gamecore_sub_01419030 | v0 f0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
@@ -5239,6 +5543,7 @@
 01419f08 CAM_act_ray_check_for_camera | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 0141a2f8 CAM_constructor_target | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0141a358 CAM_destructor_target | - | - | -
+0141a988 CAM_doit_objective_target_visibility | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0141b428 gamecore_sub_0141B428 | f0 | f0 | -
 0141b450 gamecore_sub_0141B450 | v0 | - | -
 0141b480 gamecore_sub_0141B480 | - | - | -
@@ -5284,6 +5589,9 @@
 0141cec0 change_to_player_camera_target | v0 | - | -
 0141d090 check_free_cameraman | v0 f0 | - | -
 0141d0e0 gamecore_sub_0141D0E0 | v0 | v0 | -
+0141d178 gamecore_sub_0141D178 | - | - | -
+0141d180 gamecore_sub_0141D180 | - | - | -
+0141d4f0 gamecore_sub_0141D4F0 | - | - | -
 0141d4f8 doit_debug_camera | - | - | -
 0141dfd0 gamecore_sub_0141DFD0 | - | - | -
 0141e400 gamecore_sub_0141E400 | v0 | v0 vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
@@ -5355,9 +5663,13 @@
 01425e70 gamecore_sub_01425E70 | - | - | -
 01425f78 gamecore_sub_01425F78 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01425fe8 gamecore_sub_01425FE8 | - | - | -
+01426250 gamecore_sub_01426250 | - | - | -
 01426258 gamecore_sub_01426258 | - | - | -
 014262a0 gamecore_sub_014262A0 | - | - | -
+014262b0 gamecore_sub_014262B0 | - | - | -
+014262b8 gamecore_sub_014262B8 | - | - | -
 014262c0 gamecore_sub_014262C0 | - | - | -
+01426368 gamecore_sub_01426368 | - | - | -
 01426370 gamecore_sub_01426370 | - | - | -
 01426418 gamecore_sub_01426418 | - | - | -
 014264c0 gamecore_sub_014264C0 | - | - | -
@@ -5426,6 +5738,7 @@
 014310a8 getDeadPosAndQuaternion | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr | vi1 vi2 vi3 vi4 vi15 vr
 01431460 gamecore_sub_01431460 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01431738 gamecore_sub_01431738 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01431c30 delISysPathObj | - | - | -
 01431c38 setBossPathColiGroup | - | - | -
 01431c48 setHorsePathColiGroup | - | - | -
 01431c58 getPathColiGroup | v0 | v0 | -
@@ -5433,6 +5746,7 @@
 01431ca0 getAimPosFromPathManager | v0 | - | -
 01431d18 getPassageNum | v0 | v0 | -
 01431d20 deletePassageWork | - | - | -
+01431da0 setDataHeaderFromAreaIdx | v0 | - | -
 01431da8 resetUserPathWork | - | - | -
 01431ed0 setRealColJudgeFunc | - | - | -
 01431ed8 getRealColJudgeFunc | v0 | v0 | -
@@ -5595,6 +5909,7 @@
 0143af28 gamecore_sub_0143AF28 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0143b988 gamecore_sub_0143B988 | - | vf1.w vf10.y vf10.z vf10.w | vf1.w vf10.y vf10.z vf10.w
 0143ce60 gamecore_sub_0143CE60 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0143d550 deleteBirdCtrlWork | - | - | -
 0143d558 getLandMotionOffset | v0 | - | -
 0143d568 setParamBirdCtrlWork | - | - | -
 0143d5b8 setRouteAttackBirdCtrlWork | - | - | -
@@ -5615,6 +5930,7 @@
 01440998 gamecore_sub_01440998 | - | - | -
 01440ab0 gamecore_sub_01440AB0 | - | - | -
 01440c60 sendStopKeyFastLegCtrlWork | v0 | - | -
+01440ee8 deleteFastLegCtrlWork | - | - | -
 01440ef0 setDashFastLegCtrlWork | - | - | -
 01440ef8 setFinalAttainWalkFastLegCtrlWork | - | - | -
 01440f00 setAllowMaxSpeedFastLegCtrlWork | - | - | -
@@ -5655,6 +5971,7 @@
 01443e70 gamecore_sub_01443E70 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01444228 gamecore_sub_01444228 | - | - | -
 01444370 gamecore_sub_01444370 | v0 | v0 | -
+014444c8 deleteHorseCtrlWork | - | - | -
 014444d0 setDashHorseCtrlWork | - | - | -
 014444d8 setWallStopHorseCtrlWork | - | - | -
 014444e0 setLimitModeHorseCtrlWork | - | - | -
@@ -5670,8 +5987,10 @@
 01444c38 gamecore_sub_01444C38 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01445030 gamecore_sub_01445030 | - | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
 01445388 createHumanCtrlWork | - | - | -
+014454a0 deleteHumanCtrlWork | - | - | -
 014454a8 setDashHumanCtrlWork | - | - | -
 014454b0 gamecore_sub_014454B0 | - | - | -
+014454e0 gamecore_sub_014454E0 | - | - | -
 014454e8 gamecore_sub_014454E8 | - | - | -
 01445548 getAttainInversePos | v0 | - | -
 01445770 calcMoveQuaternion | - | - | -
@@ -5710,6 +6029,7 @@
 01449828 setMotScaleMaxSlowLegCtrlWork | - | - | -
 01449830 setAttainMotScaleSlowLegCtrlWork | - | - | -
 01449838 setGuardModeSlowLegCtrlWork | - | - | -
+01449840 deleteSlowLegCtrlWork | - | - | -
 01449848 gamecore_sub_01449848 | - | - | -
 014498b8 gamecore_sub_014498B8 | - | - | -
 014498c0 gamecore_sub_014498C0 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
@@ -5722,6 +6042,7 @@
 0144ac08 gamecore_sub_0144AC08 | - | - | -
 0144b048 gamecore_sub_0144B048 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0144c938 gamecore_sub_0144C938 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0144cc58 deleteWormCtrlWork | - | - | -
 0144cc60 setAttainSpeedWormCtrlWork | v0 f0 | - | -
 0144cc98 setAttackParamWormCtrlWork | - | - | -
 0144cca0 setOffsetParamWormCtrlWork | v0 | - | -
@@ -5866,6 +6187,7 @@
 01456388 setConditionResultHorse | v0 | - | -
 01456398 SCRConditionResultBoss | v0 | - | -
 014563a8 SCRConditionResultHorse | v0 | - | -
+014563b8 SCRConditionTrue | v0 | - | -
 014563c0 SCRConditionSubFunc | v0 | - | -
 014563d8 SCRConditionAttacked | v0 | - | -
 014563f0 SCRConditionDamagedType | v0 | - | -
@@ -6021,8 +6343,11 @@
 0145cbc0 nico_aimIK | v0 f0 | - | -
 0145d638 updateAimIKWork | v0 | - | -
 0145d668 getAimIKWork | v0 | v0 | -
+0145d688 getSizeAimIKWork | v0 | - | -
 0145d690 initAimIKWork | v0 f0 | - | -
+0145d6b8 nico_attackIK_waist | v0 f0 | - | -
 0145df98 updateAttackWaistIKWork | v0 | - | -
+0145dfc8 getSizeAttackIKWork | v0 | - | -
 0145dfd0 initAttackWaistIKWork | v0 f0 | - | -
 0145dff8 nico_attackIK_optBone | v0 f0 | - | -
 0145e030 nico_BeardTop | v0 | - | -
@@ -6030,9 +6355,12 @@
 0145eda8 nico_BeardLast | v0 f0 | - | -
 0145ef58 gamecore_sub_0145EF58 | - | - | -
 0145f0a8 gamecore_sub_0145F0A8 | v0 | - | -
+0145f0e0 getSizeBeardIKWork | v0 | - | -
 0145f0e8 initBeardIKWork | v0 | - | -
+0145f118 nico_BeardTest | - | - | -
 0145f120 nico_Meet2Main | v0 f0 | - | -
 0145f960 gamecore_sub_0145F960 | v0 | - | -
+0145f998 getSizeBuriesIKWork | v0 | - | -
 0145f9e0 initBuriesIKWork | v0 | - | -
 0145fa68 gamecore_sub_0145FA68 | v0 | v0 | -
 0145fcd8 gamecore_sub_0145FCD8 | v0 | - | -
@@ -6048,6 +6376,7 @@
 014618f8 gamecore_sub_014618F8 | f0 | - | -
 01461a50 nico_calcTailGenealogicalNodeHead | v0 | - | -
 01461bc0 nico_calcTailGenealogicalNodeNext | f0 | - | -
+014621b0 getSizeTailIKWork | v0 | - | -
 014621b8 initTailIKWork | - | - | -
 014621c8 nico_calcTailGenealogicalNodeTail | v0 | - | -
 01462310 ReflectIK_initWormDynamics | - | - | -

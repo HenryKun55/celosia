@@ -4,6 +4,20 @@
 
 namespace nb
 {
+// sceMc2GetDir (0x11b9e8)
+int32_t sceMc2GetDir(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    const int32_t n7 = sceMc2GetDirAsync(n1, n2, n3, n4, n5, n6, fr);
+    at<int32_t>(fr) = n7;
+    if (n7 != 0)
+        return n7;
+    tick(8);
+    sub_0011B670(0, 0, fr, fr);
+    return at<int32_t>(fr);
+}
+
 // sceMc2Chmod (0x11ba28)
 int32_t sceMc2Chmod(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 {
@@ -5493,18 +5507,11 @@ L_126eac:;
     return n2;
 }
 
-// __floatdidf (0x126fa0)
-uint64_t __floatdidf(uint64_t w1)
-{
-    const int32_t n1 = (uint32_t)w1 & 0xffffffffu;
-    const double d1 = (double)n1;
-    const uint64_t w2 = n1 >= 0 ? asbits(d1) : asbits(d1 + 4294967296.0);
-    return asbits(asdouble(asbits((double)(int32_t)(uint32_t)((uint64_t)((int64_t)w1 >> 32)) * 65536.0 * 65536.0)) + asdouble(w2));
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::sceMc2GetDir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b9e8u); e.si(2, nb::sceMc2GetDir(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29))); }
+void sceMc2GetDir_0x11b9e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceMc2GetDir(m, c, r); }
 void sceMc2Chmod_0x11ba28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11ba28u); e.si(2, nb::sceMc2Chmod(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void sceMc2SearchFile_0x11ba68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11ba68u); e.si(2, nb::sceMc2SearchFile(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void sceMc2GetEntSpace_0x11baa8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11baa8u); e.si(2, nb::sceMc2GetEntSpace(e.i(4), e.i(5), e.i(29))); }
@@ -5676,6 +5683,4 @@ void sub_001266F0_0x1266f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::s
 void ps2___frame_state_for_0x126d70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x126d70u); e.si(2, nb::__frame_state_for(e.i(4), e.i(5), e.i(29))); }
 void lift_d1::ps2___muldi3(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x126f28u); e.sl(2, nb::__muldi3(e.l(4), e.l(5), e.l(9))); }
 void ps2___muldi3_0x126f28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___muldi3(m, c, r); }
-void lift_d1::ps2___floatdidf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x126fa0u); e.sl(2, nb::__floatdidf(e.l(4))); }
-void ps2___floatdidf_0x126fa0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___floatdidf(m, c, r); }
 #endif

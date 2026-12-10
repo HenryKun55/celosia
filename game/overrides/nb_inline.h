@@ -1315,6 +1315,9 @@ inline int32_t get_fast_get_malloc_partition()
     return g::i32_01186250;
 }
 
+// entrymanager (0x1082ed0)
+inline void entrymanager() {}
+
 // GAMEUTIL_get_dist_ratio (0x10836c0)
 inline float GAMEUTIL_get_dist_ratio(float x1, float x2, float x3)
 {
@@ -1457,6 +1460,9 @@ inline int32_t getBgAntiLevel()
 {
     return g::a_01186258;
 }
+
+// bgInit (0x10853f8)
+inline void bgInit() {}
 
 // getDepthOfFieldSw (0x1088190)
 inline int32_t getDepthOfFieldSw()
@@ -1684,6 +1690,9 @@ inline int32_t getBlurCamMoveThreshold()
     return g::a_01186380;
 }
 
+// glMatrixMode (0x108e528)
+inline void glMatrixMode() {}
+
 // glTexCoord2f (0x108e9c8)
 inline float glTexCoord2f(float x1, float x2)
 {
@@ -1755,6 +1764,9 @@ inline float gluGetBrightness(gptr<S3093> p1)
     return fin(p1->f32_0000) * 0.299f + fin(p1->f32_0004) * 0.58699995f + fin(p1->f32_0008) * 0.11399999f;
 }
 
+// printPrimReg (0x108f830)
+inline void printPrimReg() {}
+
 // glGetZWrite (0x108f838)
 inline int32_t glGetZWrite()
 {
@@ -1766,6 +1778,9 @@ inline int32_t glGetLineSmooth()
 {
     return g::i32_011863b0;
 }
+
+// setv3f (0x108f8a8)
+inline void setv3f() {}
 
 // getMBlur (0x108fba8)
 inline int32_t getMBlur()
@@ -2048,6 +2063,9 @@ inline int32_t CopyAmbFromAmbdef()
     return 18963280;
 }
 
+// manager_sub_010965C8 (0x10965c8)
+inline void manager_sub_010965C8() {}
+
 // modelNameByObj (0x1099420)
 inline int32_t modelNameByObj(gptr<S3186> p1)
 {
@@ -2122,17 +2140,32 @@ inline void SetDisplayModelNearClippingSwitch(int32_t n1)
     g::i32_0118bfd4 = n1;
 }
 
+// ModelDispGetWorkSize (0x1099a00)
+inline int32_t ModelDispGetWorkSize()
+{
+    return 707;
+}
+
 // meshGetWorkSize (0x109acc8)
 inline int32_t meshGetWorkSize(int32_t n1, int32_t n2)
 {
     return (((n2 << 6) + 16) * n1 << 1) + 649;
 }
 
+// manager_sub_0109ACF8 (0x109acf8)
+inline void manager_sub_0109ACF8() {}
+
+// manager_sub_0109AD00 (0x109ad00)
+inline void manager_sub_0109AD00() {}
+
 // getRefBlurLevel (0x109be88)
 inline int32_t getRefBlurLevel()
 {
     return g::a_0118c000;
 }
+
+// reflectionInit (0x109be98)
+inline void reflectionInit() {}
 
 // getRefractBlurSpeed (0x109d0e8)
 inline int32_t getRefractBlurSpeed()
@@ -2199,6 +2232,12 @@ inline int32_t setShadowIntensity(int32_t n1)
 inline float GetShadowLength(gptr<S3242> p1)
 {
     return p1->f32_0018;
+}
+
+// shadowGetWorkSize (0x109deb0)
+inline int32_t shadowGetWorkSize()
+{
+    return 83;
 }
 
 // shadowModelReInit (0x109df30)
@@ -2390,6 +2429,9 @@ inline void setZFogFar(float x1)
     g::f32_0118c480 = x1;
 }
 
+// zFogInit (0x10ac470)
+inline void zFogInit() {}
+
 // getZFogNear (0x10ac478)
 inline float getZFogNear()
 {
@@ -2404,6 +2446,9 @@ inline int32_t GetObjectAnimationParentNodeId(gptr<S3556> p1, int32_t n1)
         return -1;
     return at<int32_t>((n1 << 2) + n2);
 }
+
+// DebugDumpMotion (0x10b74b8)
+inline void DebugDumpMotion() {}
 
 // IsFullFixFormat (0x10b74c0)
 inline int32_t IsFullFixFormat(uint32_t n1)
@@ -2427,6 +2472,9 @@ inline void SetMotionDynamicCallFunc(gptr<S3597> p1, int32_t n1, int32_t n2)
     p1->i32_00d0 = n2;
     p1->i32_00cc = n1;
 }
+
+// InitAnimationData (0x10b8f50)
+inline void InitAnimationData() {}
 
 // constructor_motion_ik_base (0x10b92a8)
 inline void constructor_motion_ik_base(gptr<S3624> p1)
@@ -2485,6 +2533,12 @@ inline int32_t is_doit_neck_turn_need(gptr<S3673> p1)
     return p1->i32_0030;
 }
 
+// getSizeGazeIKWork (0x10ba7a0)
+inline int32_t getSizeGazeIKWork()
+{
+    return 192;
+}
+
 // UpdateAnimationClassPastSimpleInfo (0x10ba9d8)
 inline float UpdateAnimationClassPastSimpleInfo(gptr<S3690> p1)
 {
@@ -2504,6 +2558,9 @@ inline int32_t GetAnimationDefClass(gptr<S3701> p1)
 {
     return p1->u8_0008 != 18 ? (uint32_t)0 : (uint32_t)p1 + 28;
 }
+
+// manager_sub_010BB208 (0x10bb208)
+inline void manager_sub_010BB208() {}
 
 // GetAnimationDefObjWorkSize (0x10bb238)
 inline int32_t GetAnimationDefObjWorkSize(gptr<S3708> p1)
@@ -2891,6 +2948,15 @@ inline void ForceFogColFlagEnvelope(gptr<S4332> p1)
     p1->i32_0040 = (p1->i32_0040 | 0x800u) & 0xfffffbffu;
 }
 
+// manager_sub_010ED5D8 (0x10ed5d8)
+inline void manager_sub_010ED5D8() {}
+
+// manager_sub_010ED778 (0x10ed778)
+inline void manager_sub_010ED778() {}
+
+// FlushJudgeVolumeClass (0x10ee6f8)
+inline void FlushJudgeVolumeClass() {}
+
 // GetJudgeVolumeClassObjectGroup (0x10ee808)
 inline int32_t GetJudgeVolumeClassObjectGroup(gptr<S4382> p1, gptr<S4363> p2)
 {
@@ -2956,6 +3022,9 @@ inline int32_t motionBlurTestType()
     return g::a_0118cb04;
 }
 
+// manager_sub_010F5BC0 (0x10f5bc0)
+inline void manager_sub_010F5BC0() {}
+
 // GetLightColMan (0x10f6358)
 inline int32_t GetLightColMan()
 {
@@ -2979,6 +3048,9 @@ inline int32_t GetColLightDebugSts()
 {
     return g::i32_0118cb14;
 }
+
+// deleteGameLightObj (0x10f74e0)
+inline void deleteGameLightObj() {}
 
 // GetGameLightClass (0x10f74e8)
 inline int32_t GetGameLightClass(gptr<S4555> p1)
@@ -3013,6 +3085,9 @@ inline void SetGameLightUserFunc(gptr<S4571> p1, int32_t n1)
     p1->i32_0054 = n1;
 }
 
+// InitGameLightClass (0x10f78b8)
+inline void InitGameLightClass() {}
+
 // GameLightCalcImpact (0x10f78c0)
 inline float GameLightCalcImpact(gptr<S4572> p1, float x1)
 {
@@ -3038,6 +3113,9 @@ inline void SetGlobalLightAvailable(gptr<S4578> p1, int32_t n1)
     }
 }
 
+// deleteGlobalLightObj (0x10f8b50)
+inline void deleteGlobalLightObj() {}
+
 // ForceGlobalLightFlagEnvelope (0x10f8c90)
 inline void ForceGlobalLightFlagEnvelope(gptr<S4580> p1)
 {
@@ -3049,6 +3127,9 @@ inline int32_t GetLightClass(gptr<S1105> p1)
 {
     return p1->u8_0008 != 19 ? (uint32_t)0 : (uint32_t)p1 + 32;
 }
+
+// manager_sub_010F9528 (0x10f9528)
+inline void manager_sub_010F9528() {}
 
 // InitAmbientLightObj (0x10f9530)
 inline int32_t InitAmbientLightObj(gptr<S4613> p1, gptr<S4614> p2)
@@ -3079,6 +3160,9 @@ inline int32_t GetSkeletonFocusNodeDirect(gptr<S1105> p1)
         return -1;
     return p1->p_0008;
 }
+
+// createBinaryMemoryInfoWindow (0x1101688)
+inline void createBinaryMemoryInfoWindow() {}
 
 // AddObjectManagerCollisionWorkSizeBoss (0x1101690)
 inline int32_t AddObjectManagerCollisionWorkSizeBoss(int32_t n1)
@@ -3130,6 +3214,24 @@ inline int32_t GetModelObjGroup()
     return g::i32_0118cb20 + 4;
 }
 
+// skelSegDel (0x11017e0)
+inline void skelSegDel() {}
+
+// debugCreateAnimObjSegmentDisp (0x11017e8)
+inline void debugCreateAnimObjSegmentDisp() {}
+
+// debugDeleteAnimObjSegmentDisp (0x11017f0)
+inline void debugDeleteAnimObjSegmentDisp() {}
+
+// debugCreateAnimObjSegmentDefDisp (0x11017f8)
+inline void debugCreateAnimObjSegmentDefDisp() {}
+
+// debugDeleteAnimObjSegmentDefDisp (0x1101800)
+inline void debugDeleteAnimObjSegmentDefDisp() {}
+
+// deleteAmbientLightObj (0x11023c8)
+inline void deleteAmbientLightObj() {}
+
 // getMemoryInfoMode (0x11023d0)
 inline int32_t getMemoryInfoMode()
 {
@@ -3153,6 +3255,9 @@ inline int32_t getStackViewFlag()
 {
     return g::a_0118cc68;
 }
+
+// scriptIntrSegInit (0x1102fd8)
+inline void scriptIntrSegInit() {}
 
 // manager_sub_01103080 (0x1103080)
 inline int32_t manager_sub_01103080(gptr<S4762> p1)
@@ -3278,6 +3383,9 @@ inline int32_t GetScriptLwsOrientDefinfo(gptr<S4857> p1)
 {
     return p1->u8_0008 != 23 ? (uint32_t)0 : (uint32_t)p1 + 32;
 }
+
+// manager_sub_0110DC18 (0x110dc18)
+inline void manager_sub_0110DC18() {}
 
 // InitSortObj (0x110de28)
 inline void InitSortObj(gptr<S4862> p1, int32_t n1)
@@ -3464,6 +3572,9 @@ inline int32_t GetSpriteObjWorkSize(gptr<S5001> p1)
 {
     return p1->i32_0008 * 135 + 51;
 }
+
+// ExecScriptSpriteObj (0x11143a0)
+inline void ExecScriptSpriteObj() {}
 
 // GetSubLinkClass (0x1114490)
 inline int32_t GetSubLinkClass(gptr<S4781> p1)
@@ -3680,6 +3791,9 @@ inline int32_t DebugSetCollisionWideAreaSearchGroup(int32_t n1)
     return 18415616;
 }
 
+// CancelRequestCollisionWideAreaSearch (0x112a628)
+inline void CancelRequestCollisionWideAreaSearch() {}
+
 // manager_sub_01131D70 (0x1131d70)
 inline int32_t manager_sub_01131D70(uint32_t n1, uint32_t n2)
 {
@@ -3798,6 +3912,9 @@ inline void SetClothSingleFixedChainLeafFixNodeOffset(gptr<S5583> p1, int32_t n1
     p1->i8_0071 = n1;
 }
 
+// DeleteModifiedManager (0x1147a20)
+inline void DeleteModifiedManager() {}
+
 // GetSizeOfModifiedManagerWork (0x1147a28)
 inline int32_t GetSizeOfModifiedManagerWork(int32_t n1)
 {
@@ -3912,6 +4029,9 @@ inline int32_t usbdevKeybdGetStatus(int32_t n1, uint32_t n2, uint32_t n3)
     return (int32_t)((n5 & n3 ^ n5) == 0);
 }
 
+// manager_sub_0114F990 (0x114f990)
+inline void manager_sub_0114F990() {}
+
 // manager_sub_0114FB10 (0x114fb10)
 inline gptr<S9850> manager_sub_0114FB10(gptr<S5916> p1)
 {
@@ -4005,6 +4125,9 @@ inline int32_t seSetDebugTrigFunc(int32_t n1)
 
 // seDelayPlay3DTest (0x11590b0)
 inline void seDelayPlay3DTest() {}
+
+// CreateEndAutoModFile (0x115a0b8)
+inline void CreateEndAutoModFile() {}
 
 // sheetFsGetStageTexSegIndex (0x115ba60)
 inline int32_t sheetFsGetStageTexSegIndex(int32_t n1, int32_t n2)
@@ -4155,6 +4278,9 @@ inline int32_t GetDebPcWinCategory()
     return g::i32_0118fe48;
 }
 
+// toggleDebPcWinWindow (0x11601c0)
+inline void toggleDebPcWinWindow() {}
+
 // manager_sub_011629B8 (0x11629b8)
 inline int32_t manager_sub_011629B8(gptr<S1105> p1)
 {
@@ -4175,6 +4301,12 @@ inline int32_t get_clip_screen(gptr<S1105> p1)
 inline int32_t get_transform_matrix_set(gptr<S6282> p1)
 {
     return p1->i32_0254;
+}
+
+// get_view_matrix (0x1162fd0)
+inline int32_t get_view_matrix(int32_t n1)
+{
+    return n1 + 528;
 }
 
 // manager_sub_01163958 (0x1163958)
@@ -4263,6 +4395,48 @@ inline int32_t get_screen_size_scale_screen_matrix()
     return g::a_0118fe6c;
 }
 
+// get_clip_matrix (0x1164c70)
+inline int32_t get_clip_matrix(int32_t n1)
+{
+    return n1 + 16;
+}
+
+// get_clip_matrix128 (0x1164c78)
+inline int32_t get_clip_matrix128(int32_t n1)
+{
+    return n1 + 80;
+}
+
+// get_clip_matrix256 (0x1164c80)
+inline int32_t get_clip_matrix256(int32_t n1)
+{
+    return n1 + 144;
+}
+
+// get_clip_matrix_fovignore (0x1164c88)
+inline int32_t get_clip_matrix_fovignore(int32_t n1)
+{
+    return n1 + 208;
+}
+
+// get_screen_matrix (0x1164c90)
+inline int32_t get_screen_matrix(int32_t n1)
+{
+    return n1 + 272;
+}
+
+// get_screen_matrix128 (0x1164c98)
+inline int32_t get_screen_matrix128(int32_t n1)
+{
+    return n1 + 336;
+}
+
+// get_screen_matrix256 (0x1164ca0)
+inline int32_t get_screen_matrix256(int32_t n1)
+{
+    return n1 + 400;
+}
+
 // get_scissor_clip_matrix (0x1164ca8)
 inline int32_t get_scissor_clip_matrix(int32_t n1, int32_t n2)
 {
@@ -4273,6 +4447,48 @@ inline int32_t get_scissor_clip_matrix(int32_t n1, int32_t n2)
 inline int32_t get_WV_matrix(int32_t n1)
 {
     return n1;
+}
+
+// get_VC_matrix (0x1164cc0)
+inline int32_t get_VC_matrix(int32_t n1)
+{
+    return n1 + 64;
+}
+
+// get_CS_matrix (0x1164cc8)
+inline int32_t get_CS_matrix(int32_t n1)
+{
+    return n1 + 128;
+}
+
+// get_WVC_matrix (0x1164cd0)
+inline int32_t get_WVC_matrix(int32_t n1)
+{
+    return n1 + 192;
+}
+
+// get_VCS_matrix (0x1164cd8)
+inline int32_t get_VCS_matrix(int32_t n1)
+{
+    return n1 + 256;
+}
+
+// get_WVCS_matrix (0x1164ce0)
+inline int32_t get_WVCS_matrix(int32_t n1)
+{
+    return n1 + 448;
+}
+
+// get_scissor_VC_matrix (0x1164ce8)
+inline int32_t get_scissor_VC_matrix(int32_t n1)
+{
+    return n1 + 512;
+}
+
+// get_scissor_WVC_matrix (0x1164cf0)
+inline int32_t get_scissor_WVC_matrix(int32_t n1)
+{
+    return n1 + 576;
 }
 
 // SetDamageClassJudgeExternalFunc (0x1166e40)
@@ -4893,6 +5109,9 @@ inline int32_t ReleaseAI()
     return 21364736;
 }
 
+// SwitchPadAct (0x1345d70)
+inline void SwitchPadAct() {}
+
 // GetCurrentGameAnimeTimeScaleRatio (0x1345e38)
 inline float GetCurrentGameAnimeTimeScaleRatio()
 {
@@ -5051,6 +5270,9 @@ inline int32_t SetCaptionPauseFlag(int32_t n1)
     g::i32_01465b2c = n1;
     return 21364736;
 }
+
+// nico_InitScriptCharObjDefaultValue (0x134c348)
+inline void nico_InitScriptCharObjDefaultValue() {}
 
 // SetDefaultStageLoad (0x134c6d8)
 inline int32_t SetDefaultStageLoad(int32_t n1)
@@ -5852,6 +6074,12 @@ inline int32_t getWorldLayoutHead()
     return g::i32_014663ac;
 }
 
+// initStageLayout (0x1366cf0)
+inline void initStageLayout() {}
+
+// deleteStageLayout (0x1366cf8)
+inline void deleteStageLayout() {}
+
 // initWorldLayout (0x1366d00)
 inline int32_t initWorldLayout(int32_t n1)
 {
@@ -5924,6 +6152,9 @@ inline int32_t scriptNormalHook(gptr<S7375> p1)
     return n1 + 1;
 }
 
+// gamecore_sub_0136A408 (0x136a408)
+inline void gamecore_sub_0136A408() {}
+
 // demoNormalHook (0x136a410)
 inline int32_t demoNormalHook(gptr<S7376> p1)
 {
@@ -5931,6 +6162,12 @@ inline int32_t demoNormalHook(gptr<S7376> p1)
     p1->i32_0014 = n1 + 1;
     return n1 + 1;
 }
+
+// bgmStageInit (0x136aaf8)
+inline void bgmStageInit() {}
+
+// gamecore_sub_0136AB80 (0x136ab80)
+inline void gamecore_sub_0136AB80() {}
 
 // gamecore_sub_0136E4F8 (0x136e4f8)
 inline void gamecore_sub_0136E4F8(gptr<S7409> p1)
@@ -5945,11 +6182,17 @@ inline void gamecore_sub_0136E7A0(gptr<S7411> p1)
     p1->i32_0090 = 0;
 }
 
+// gamecore_sub_0136F298 (0x136f298)
+inline void gamecore_sub_0136F298() {}
+
 // bootmccheckscriptNoBoot (0x136fd68)
 inline void bootmccheckscriptNoBoot()
 {
     g::i32_011e5db8 = 0;
 }
+
+// nico_IK_leafSetWithMotion (0x13757c0)
+inline void nico_IK_leafSetWithMotion() {}
 
 // nico_IK_idDetect (0x13757f8)
 inline int32_t nico_IK_idDetect(gptr<S7460> p1)
@@ -5958,6 +6201,9 @@ inline int32_t nico_IK_idDetect(gptr<S7460> p1)
     g::i32_011e5e40 = n1;
     return n1;
 }
+
+// SCRExecBossPostProcess (0x13790a0)
+inline void SCRExecBossPostProcess() {}
 
 // GetBossPartsDamage (0x1379220)
 inline uint32_t GetBossPartsDamage(gptr<S7508> p1, int32_t n1, float &r_f0)
@@ -5979,6 +6225,9 @@ inline int32_t gamecore_sub_0137B738(uint32_t n1, uint32_t n2)
 {
     return (int32_t)((n2 ^ n1) != 0);
 }
+
+// gamecore_sub_0137B790 (0x137b790)
+inline void gamecore_sub_0137B790() {}
 
 // menuSelected (0x137b800)
 inline int32_t menuSelected()
@@ -6144,6 +6393,9 @@ inline int32_t getPendulumSideFriction()
 {
     return g::a_01466500;
 }
+
+// dynamicstest (0x1386300)
+inline void dynamicstest() {}
 
 // gamecore_sub_01388628 (0x1388628)
 inline int32_t gamecore_sub_01388628()
@@ -6318,6 +6570,18 @@ inline void MotSpdCtrl_SetParam(gptr<S7824> p1, int32_t n1)
     p1->i32_0014 = n1;
 }
 
+// gamecore_sub_0139E490 (0x139e490)
+inline void gamecore_sub_0139E490() {}
+
+// gamecore_sub_0139E498 (0x139e498)
+inline void gamecore_sub_0139E498() {}
+
+// gamecore_sub_0139E4A0 (0x139e4a0)
+inline void gamecore_sub_0139E4A0() {}
+
+// gamecore_sub_0139E4A8 (0x139e4a8)
+inline void gamecore_sub_0139E4A8() {}
+
 // gamecore_sub_013A6FB0 (0x13a6fb0)
 inline int32_t gamecore_sub_013A6FB0(int32_t n1)
 {
@@ -6332,6 +6596,9 @@ inline void DirectTurn_Reset(gptr<S7862> p1)
     p1->i32_0010 = 0;
     p1->i8_0014 = 0;
 }
+
+// SCRFuncNargaPlayerStop (0x13a8970)
+inline void SCRFuncNargaPlayerStop() {}
 
 // is_doing_nico_sight_on (0x13aa380)
 inline int32_t is_doing_nico_sight_on(gptr<S7867> p1)
@@ -6407,6 +6674,15 @@ inline int32_t player_IsHorseCtrlOff()
 {
     return g::i32_014669cc;
 }
+
+// SCRPlayerReset (0x13b6198)
+inline void SCRPlayerReset() {}
+
+// gamecore_sub_013B6530 (0x13b6530)
+inline void gamecore_sub_013B6530() {}
+
+// gamecore_sub_013B7AE0 (0x13b7ae0)
+inline void gamecore_sub_013B7AE0() {}
 
 // nico_setPlayerDemoAdditionClothCollisionFloorTable1 (0x13ba418)
 inline int32_t nico_setPlayerDemoAdditionClothCollisionFloorTable1()
@@ -6525,6 +6801,9 @@ inline int32_t nico_resetPlayerDemoAdditionClothCollision()
     g::i32_01466a04 = 0;
     return 21364736;
 }
+
+// scrInit (0x13cfb60)
+inline void scrInit() {}
 
 // getBossCloudObj (0x13d0aa8)
 inline int32_t getBossCloudObj()
@@ -6714,6 +6993,15 @@ inline void AI_GetNegaVector(gptr<S8154> p1, gptr<S8155> p2)
     p1->f32_000c = p2->f32_000c;
 }
 
+// AI_DebugDir (0x13d5940)
+inline void AI_DebugDir() {}
+
+// AI_DebugArrow (0x13d5948)
+inline void AI_DebugArrow() {}
+
+// AI_DebugCylinder (0x13d5950)
+inline void AI_DebugCylinder() {}
+
 // AIDebug_GetFirstObjOfMyGroup (0x13d5958)
 inline int32_t AIDebug_GetFirstObjOfMyGroup()
 {
@@ -6762,6 +7050,9 @@ inline int32_t AIDebug_GetAdvertisePauseFlag()
     return 0;
 }
 
+// AIDebug_SetAdvertisePauseFlag (0x13d5998)
+inline void AIDebug_SetAdvertisePauseFlag() {}
+
 // getDebugAdvertiseLoopFlag (0x13d59a0)
 inline int32_t getDebugAdvertiseLoopFlag()
 {
@@ -6785,6 +7076,9 @@ inline int32_t getDebugAnimalDispID()
 {
     return 0;
 }
+
+// AIDebug_AdvertisePauseKey (0x13d59c0)
+inline void AIDebug_AdvertisePauseKey() {}
 
 // Kite_CmpPathPoint (0x13e79c8)
 inline int32_t Kite_CmpPathPoint(gptr<S8250> p1, gptr<S8247> p2)
@@ -6871,6 +7165,15 @@ inline void Kite_SetPathOfs(gptr<S8269> p1, gptr<S8270> p2)
     vu.hset(2, q1.hi);
     vu.hset(3, q2.hi);
 }
+
+// lizard_head (0x13ee468)
+inline void lizard_head() {}
+
+// lizard_waist (0x13ee490)
+inline void lizard_waist() {}
+
+// lizard_berry (0x13ee4b8)
+inline void lizard_berry() {}
 
 // setSObjNodeLock (0x13f0e50)
 inline void setSObjNodeLock(gptr<S8302> p1, int32_t n1)
@@ -7173,6 +7476,12 @@ inline void sprWeaponGetMarkerPos(gptr<S8394> p1)
     vu.hset(3, q1.hi);
 }
 
+// initSavePoint (0x140ae18)
+inline void initSavePoint() {}
+
+// deleteSavePoint (0x140ae20)
+inline void deleteSavePoint() {}
+
 // SetMapLogDispMode (0x140ae28)
 inline int32_t SetMapLogDispMode(int32_t n1)
 {
@@ -7180,10 +7489,22 @@ inline int32_t SetMapLogDispMode(int32_t n1)
     return 21364736;
 }
 
+// getSprLogWorkSize (0x140ae38)
+inline int32_t getSprLogWorkSize()
+{
+    return 11520;
+}
+
 // getSprLogWorkAddress (0x140ae40)
 inline int32_t getSprLogWorkAddress()
 {
     return 18843696;
+}
+
+// getSprLogStatusSize (0x140ae50)
+inline int32_t getSprLogStatusSize()
+{
+    return 12;
 }
 
 // getSprLogStatusAddress (0x140ae58)
@@ -7245,6 +7566,9 @@ inline void LoadWaitCancel(int32_t n1)
     g::i32_01466f3c = n1;
     g::i32_01466f34 = 0;
 }
+
+// gamecore_sub_0140DAD8 (0x140dad8)
+inline void gamecore_sub_0140DAD8() {}
 
 // gamecore_sub_0140FE00 (0x140fe00)
 inline float gamecore_sub_0140FE00(uint32_t n1, uint32_t n2, int32_t n3)
@@ -7417,6 +7741,15 @@ inline int32_t get_lws_animation_collision_group_cameraman(gptr<S8785> p1)
     return p1->i32_0014;
 }
 
+// gamecore_sub_0141D178 (0x141d178)
+inline void gamecore_sub_0141D178() {}
+
+// gamecore_sub_0141D180 (0x141d180)
+inline void gamecore_sub_0141D180() {}
+
+// gamecore_sub_0141D4F0 (0x141d4f0)
+inline void gamecore_sub_0141D4F0() {}
+
 // get_cur_using_lws_anime_mode_base_class (0x1424f38)
 inline int32_t get_cur_using_lws_anime_mode_base_class(gptr<S1105> p1)
 {
@@ -7514,12 +7847,24 @@ inline void gamecore_sub_01425AC0(gptr<S8888> p1, int32_t n1)
     p1->i32_2ff0 = n1 + 1252;
 }
 
+// gamecore_sub_01426250 (0x1426250)
+inline void gamecore_sub_01426250() {}
+
 // gamecore_sub_014262A0 (0x14262a0)
 inline void gamecore_sub_014262A0(gptr<S8915> p1)
 {
     p1->i32_0098 = 0;
     p1->i32_0094 = 0;
 }
+
+// gamecore_sub_014262B0 (0x14262b0)
+inline void gamecore_sub_014262B0() {}
+
+// gamecore_sub_014262B8 (0x14262b8)
+inline void gamecore_sub_014262B8() {}
+
+// gamecore_sub_01426368 (0x1426368)
+inline void gamecore_sub_01426368() {}
 
 // gamecore_sub_01426B18 (0x1426b18)
 inline float gamecore_sub_01426B18(gptr<S8921> p1)
@@ -7540,6 +7885,9 @@ inline int32_t gamecore_sub_01427230(int32_t n1)
         return 0;
     return 1;
 }
+
+// delISysPathObj (0x1431c30)
+inline void delISysPathObj() {}
 
 // setBossPathColiGroup (0x1431c38)
 inline void setBossPathColiGroup(int32_t n1)
@@ -7569,6 +7917,12 @@ inline int32_t getPathColiGroupByType(int32_t n1)
 inline int32_t getPassageNum(gptr<S1105> p1)
 {
     return p1->p_0380;
+}
+
+// setDataHeaderFromAreaIdx (0x1431da0)
+inline int32_t setDataHeaderFromAreaIdx()
+{
+    return 1;
 }
 
 // setRealColJudgeFunc (0x1431ed0)
@@ -7950,6 +8304,9 @@ inline void gamecore_sub_01438448(gptr<S9165> p1)
     p1->f32_0014 = x1;
 }
 
+// deleteBirdCtrlWork (0x143d550)
+inline void deleteBirdCtrlWork() {}
+
 // getLandMotionOffset (0x143d558)
 inline uint64_t getLandMotionOffset(gptr<S9188> p1, gptr<S9189> p2)
 {
@@ -8010,6 +8367,9 @@ inline int32_t gamecore_sub_0143D6F8(gptr<S9022> p1)
 {
     return (int32_t)(((uint32_t)p1->p_001c->i32_0000 ^ (uint32_t)p1->p_00cc->i32_00bc) == 0);
 }
+
+// deleteFastLegCtrlWork (0x1440ee8)
+inline void deleteFastLegCtrlWork() {}
 
 // setDashFastLegCtrlWork (0x1440ef0)
 inline void setDashFastLegCtrlWork(gptr<S9210> p1, int32_t n1)
@@ -8149,6 +8509,9 @@ inline int32_t getGazeToolPos(gptr<S9236> p1)
     return 18879280;
 }
 
+// deleteHorseCtrlWork (0x14444c8)
+inline void deleteHorseCtrlWork() {}
+
 // setDashHorseCtrlWork (0x14444d0)
 inline void setDashHorseCtrlWork(gptr<S9244> p1, int32_t n1)
 {
@@ -8189,11 +8552,17 @@ inline void setFreezeHorseCtrlWork(gptr<S9249> p1, int32_t n1)
     p1->i32_003c = n1;
 }
 
+// deleteHumanCtrlWork (0x14454a0)
+inline void deleteHumanCtrlWork() {}
+
 // setDashHumanCtrlWork (0x14454a8)
 inline void setDashHumanCtrlWork(gptr<S7758> p1, int32_t n1)
 {
     p1->i32_0030 = n1;
 }
+
+// gamecore_sub_014454E0 (0x14454e0)
+inline void gamecore_sub_014454E0() {}
 
 // chkMoveAngle2 (0x1446120)
 inline int32_t chkMoveAngle2(float x1, float x2, float &r_f0)
@@ -8255,11 +8624,17 @@ inline void setGuardModeSlowLegCtrlWork(gptr<S9303> p1, int32_t n1)
     p1->i32_009c = n1;
 }
 
+// deleteSlowLegCtrlWork (0x1449840)
+inline void deleteSlowLegCtrlWork() {}
+
 // gamecore_sub_014498B8 (0x14498b8)
 inline void gamecore_sub_014498B8(gptr<S8240> p1)
 {
     p1->i32_0094 = 0;
 }
+
+// deleteWormCtrlWork (0x144cc58)
+inline void deleteWormCtrlWork() {}
 
 // setAttackParamWormCtrlWork (0x144cc98)
 inline void setAttackParamWormCtrlWork(gptr<S9325> p1, float x1)
@@ -8419,6 +8794,12 @@ inline int32_t SCRConditionResultHorse()
     return g::i32_01201354;
 }
 
+// SCRConditionTrue (0x14563b8)
+inline int32_t SCRConditionTrue()
+{
+    return 1;
+}
+
 // SCRConditionChkDisplayOmakeCompleteAlert (0x1459a50)
 inline int32_t SCRConditionChkDisplayOmakeCompleteAlert(int32_t n1)
 {
@@ -8467,6 +8848,27 @@ inline uint64_t forceRenewLastPosPerceptionWork(gptr<S9400> p1)
     vu.hset(2, q1.hi);
     return q1.lo;
 }
+
+// getSizeAimIKWork (0x145d688)
+inline int32_t getSizeAimIKWork()
+{
+    return 48;
+}
+
+// getSizeAttackIKWork (0x145dfc8)
+inline int32_t getSizeAttackIKWork()
+{
+    return 48;
+}
+
+// getSizeBeardIKWork (0x145f0e0)
+inline int32_t getSizeBeardIKWork()
+{
+    return 976;
+}
+
+// nico_BeardTest (0x145f118)
+inline void nico_BeardTest() {}
 
 // setGoingAngleGazeIKWork (0x14617b8)
 inline void setGoingAngleGazeIKWork(gptr<S9420> p1, float x1)
@@ -8521,6 +8923,12 @@ inline void setExecGazeIKWork(gptr<S9426> p1, int32_t n1)
         p2->i32_0030 = n1;
         return;
     }
+}
+
+// getSizeTailIKWork (0x14621b0)
+inline int32_t getSizeTailIKWork()
+{
+    return 976;
 }
 
 // initTailIKWork (0x14621b8)

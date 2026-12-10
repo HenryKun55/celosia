@@ -4,6 +4,28 @@
 
 namespace nb
 {
+// sub_001155D8 (0x1155d8)
+int32_t sub_001155D8(int32_t n1)
+{
+    uint32_t p1 = at<int32_t>(n1 * 820 + 1357224);
+    at<int8_t>(p1) = 0;
+    int32_t n2 = 1;
+    for (;;)
+    {
+        at<int32_t>(p1 + 124) = 0;
+        at<int8_t>(p1 + 1) = 0;
+        at<int8_t>(p1 + 3) = 0;
+        at<int8_t>(p1 + 2) = 0;
+        at<int32_t>(p1 + 4) = 0;
+        const int32_t n3 = lib::memset(p1 + 28, 255, 32);
+        if (n2 - 1 < 0)
+            return n3;
+        at<int8_t>(p1 + 128) = 0;
+        p1 += 128;
+        n2 -= 1;
+    }
+}
+
 // sub_00115650 (0x115650)
 int32_t sub_00115650(int32_t n1, uint32_t sp)
 {
@@ -2939,23 +2961,11 @@ int32_t sceMc2Chdir(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
     return at<int32_t>(fr);
 }
 
-// sceMc2GetDir (0x11b9e8)
-int32_t sceMc2GetDir(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    const int32_t n7 = sceMc2GetDirAsync(n1, n2, n3, n4, n5, n6, fr);
-    at<int32_t>(fr) = n7;
-    if (n7 != 0)
-        return n7;
-    tick(8);
-    sub_0011B670(0, 0, fr, fr);
-    return at<int32_t>(fr);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a7ad::sub_001155D8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1155d8u); e.si(2, nb::sub_001155D8(e.i(4))); }
+void sub_001155D8_0x1155d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::sub_001155D8(m, c, r); }
 void sub_00115650_0x115650(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115650u); e.si(2, nb::sub_00115650(e.i(4), e.i(29))); }
 void sub_001156A8_0x1156a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1156a8u); e.si(2, nb::sub_001156A8(e.i(4), e.i(29))); }
 void sub_00115710_0x115710(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115710u); e.si(2, nb::sub_00115710(e.i(4), e.i(29))); }
@@ -3101,6 +3111,4 @@ void sceMc2Rename_0x11b928(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void sceMc2Mkdir_0x11b968(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b968u); e.si(2, nb::sceMc2Mkdir(e.i(4), e.i(5), e.i(29))); }
 void lift_d1::sceMc2Chdir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b9a8u); e.si(2, nb::sceMc2Chdir(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void sceMc2Chdir_0x11b9a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceMc2Chdir(m, c, r); }
-void lift_d1::sceMc2GetDir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b9e8u); e.si(2, nb::sceMc2GetDir(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29))); }
-void sceMc2GetDir_0x11b9e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceMc2GetDir(m, c, r); }
 #endif

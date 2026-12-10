@@ -347,6 +347,16 @@ void LoaderSysResetSystem(uint32_t sp)
     }
 }
 
+// sub_00101AA0 (0x101aa0)
+int32_t sub_00101AA0(int32_t n1, uint32_t sp, float &r_f0)
+{
+    uint32_t nd{};
+    float x1{};
+    const int32_t n2 = slot::LoaderSysJumpRecoverPoint(g::a_001363a8, n1 - 8, 0, 0, 0, 0, 0, 0, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n2;
+}
+
 // _checkExistString (0x101b20)
 int32_t _checkExistString(int32_t n1, gptr<S0034> p1)
 {
@@ -3276,33 +3286,6 @@ int32_t sub_00109690(int32_t n1, uint32_t sp, float &r_f0)
     return n2 != 0 ? 0 : 2048;
 }
 
-// sub_001096D0 (0x1096d0)
-int32_t sub_001096D0(gptr<S0384> p1, gptr<S0369> p2, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    const uint32_t p3 = sub_00109288(p2);
-    const int32_t n1 = p1->i32_0014;
-    at<int32_t>(p3 + 28) = p1->i32_001c;
-    at<int32_t>(p3 + 20) = n1;
-    at<int32_t>(p3 + 32) = -2147483639;
-    const uint32_t p4 = sub_00109640(p1->i32_0020, p2);
-    if (p4 != 0)
-    {
-        at<int32_t>(p3 + 36) = p4;
-        at<int32_t>(p3 + 40) = at<int32_t>(p4 + 8);
-    }
-    else
-    {
-        at<int32_t>(p3 + 36) = 0;
-        at<int32_t>(p3 + 40) = 0;
-    }
-    float xd{};
-    const int32_t n2 = isceSifSendCmd(-2147483640, p3, 64, fr, xd);
-    if (n2 != 0)
-        return n2;
-    return iSetTimerAlarm(0x800ull, g::a_00109690, p3, fr + 64);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
@@ -3319,6 +3302,7 @@ void SetHeapStartPoint_0x101a30(uint8_t *m, R5900Context *c, PS2Runtime *r) { li
 void lift_d1::GetHeapCurrentPoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101a48u); e.si(2, nb::GetHeapCurrentPoint()); }
 void GetHeapCurrentPoint_0x101a48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetHeapCurrentPoint(m, c, r); }
 void LoaderSysResetSystem_0x101a50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101a50u); nb::LoaderSysResetSystem(e.i(29)); }
+void sub_00101AA0_0x101aa0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101aa0u); float r1; e.si(2, nb::sub_00101AA0(e.i(31), e.i(29), r1)); e.sf(0, r1); }
 void sub_00101AC0_0x101ac0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101ac0u); e.si(2, nb::sub_00101AC0(e.i(4), e.i(5))); }
 void lift_d1::sub_00101AF0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101af0u); e.si(2, nb::sub_00101AF0(e.i(4))); }
 void sub_00101AF0_0x101af0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00101AF0(m, c, r); }
@@ -3486,5 +3470,4 @@ void sub_00109408_0x109408(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void lift_d1::sub_00109640(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109640u); e.si(2, nb::sub_00109640(e.i(4), e.i(5))); }
 void sub_00109640_0x109640(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00109640(m, c, r); }
 void sub_00109690_0x109690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109690u); float r1; e.si(2, nb::sub_00109690(e.i(7), e.i(29), r1)); e.sf(0, r1); }
-void sub_001096D0_0x1096d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1096d0u); e.si(2, nb::sub_001096D0(e.i(4), e.i(5), e.i(29))); }
 #endif
