@@ -8,22 +8,21 @@ lake.sh (runs a loaded host spoiled), chain.sh / bosschain.sh). Throwaway worktr
 
 ## 0. Problems first
 
-- **The boss route reaches the grip on Valus but not his death: Vita3K crashes a few seconds into the grip, on nb10 and on nb9 alike**
-  (section 1). nb10b at game frame 6 273, nb9r (nb9 with the same test aid) at 8 671, nb9a in the first try at 3 536. Every time
-  Wander's place reads NaN while he grips (`[pos] player -nan 0.00 0.00`) and the camera's eye flies off; the crash is in Vita3K's
-  host code (EXC_BAD_ACCESS at a host pc; the guest stacks it prints are heuristic "return candidates" and name a `std::abort` under
-  the native manager_sub_01103908 / PlayScriptAnimationSequence, which the err.txt does not confirm: the last line is cut, no `[nb]`
-  or `[x1dead]` stop line). Not this round's: nb9 does the same. **It is the generator's natives (rounds NB1-NB9), not Vita3K**: on
-  the same route install-gp1's VPK (built from m5 6bf59760, no NB natives) grips, climbs and stabs Valus for 13 000 frames without a
-  crash (until Valus throws Wander off: Game Over); install-m8's (5 401 NB natives) crashes like nb9 / nb10 at frame 6 119; nb10's
-  own sources applied with every NB native left out (`NB4_SKIP=100000-2000000`, build bis2) grip Valus to frame 12 278 with the kill
-  aids running, no crash; with only GAMECORE's natives left out (`NB4_SKIP=1200000-1470000`, bis1c) it still crashes (frame 7 467).
-  With only MANAGER's natives left out (`NB4_SKIP=1000000-1200000`, bis3) the route runs
-  the whole fight to Valus' death cinematic and the save prompt. So one of NB's natives at 0x1000000-0x1200000 (MANAGER: 2 126 in the
-  shipped apply) breaks the grip. With only 0x1100000-0x1200000 left out (bis4) no crash either: the native is one of
-  the 1 017 there (617 below 0x1150000, 400 above). BIS5TEXT Wander's place reading
-  NaN is not the fault by itself: bis2's grip shows it too (14 [pos] lines) without a crash. The package (like install-nb9 and
-  install-m8) has this bug: its README says so first.
+- **The colossus-grip crash (the m7 / sz1 console crashes, nb9 / m8 / nb10 in Vita3K) was a generator bug, found and fixed in the
+  tools this round (section 1).** The native **updateParticleDissolveGeo** (0x110b210, a native since round NB-earlier: in m7 already)
+  calls **updateParticleGeo** (0x1104368, a hand slot) with four arguments on the stack (its MIPS stores them at sp+0 / 8 / 16 / 24
+  before the jal; one is the particle callback updateParticleGeo calls with jalr). nb_decomp.py's stackarg() gave updateParticleGeo 0
+  stack-argument bytes because its MIPS could not be read by loose(), so the native kept no stores to its outgoing argument area:
+  updateParticleGeo loaded a stale stack word as the callback, jalr'd to a heap address, never came back, and the native's slot call
+  stopped the game (nb::slotcall::lost -> abort). Proven: the diagnostic build nb10d (nb_rt.cpp's new stop note) wrote
+  `[nb] lost: target 0x01104368 ra 0x0110474c pc 0x01c27544` (ra = updateParticleGeo's jalr of the callback at 0x1104744, pc a heap
+  address); the coordinator's console dumps carry r5 = 0x0110b250, the native's own return address after that call. Fix
+  (6d29df6f): stackarg() is None when unknown and the caller's frame above its sp escapes whole (NB10_STACKARG=0: the old rule);
+  apply c2 changes 5 natives (updateParticleDissolveGeo, manager_sub_0110BFB8, ClipCollisionDirectExceptObj,
+  moveCtrlClipCollisionDirect, gamecore_sub_01447DC0: the callers of such slot callees with stack arguments). **The fixed build nb10e
+  runs the boss route to Valus' death cinematic and the save prompt, no crash in 24 678 frames.** Before the cause was found, a
+  bisection on the route (NB4_SKIP) had narrowed it to MANAGER's 0x1100000-0x1150000, which holds 0x110b210 (section 1).
+  install-nb9 and install-m8 have the bug; install-nb10 is rebuilt with the fix.
 - **The host was loaded 25-107 the whole round** (other rounds' Vita3K and builds; once 107): the first title / lake6 / shrine runs got
   a third of NB9's frames and were run again (rerun.sh, rerun2.sh), 7 of the 10 Load Game boots needed 2-5 tries (SHORT / HOSTLOAD,
   repeated as the rule says), the first boss pair loaded the save only after the attract demo (the VBlank-timed presses missed the
@@ -90,13 +89,30 @@ geometry pointer (AI work +0xA0, as pstab reads it) names the active colossus. I
 | **boss_bis2** | nb10 with every NB native left out (NB4_SKIP=100000-2000000) | **the grip, climbing Valus' back, the kill aids from frame 11 600 (every part's damage at 97%)** | **no crash** in 12 278 frames (600 s) |
 | **boss_bis3** | nb10 with MANAGER's natives left out (NB4_SKIP=1000000-1200000; 4 821 natives) | **the whole fight: the grip, climbing, the kill aids from frame 11 600, a stab landing (pstab at 11 620), Valus' black tentacles, his collapse (the letterboxed death cinematic), the white light, then the shrine's "Would you like to save?"** | **no crash**, 13 278 frames |
 | boss_bis4 | nb10 with MANAGER's upper half left out (NB4_SKIP=1100000-1200000; 5 921 natives) | the grip, the kill aids, a stab landing (pstab), the fight to its end | **no crash**, 18 258 frames |
-BIS5ROW
+| boss_bis5 | 0x1100000-0x1150000 left out | the grip | **no crash** to frame 11 562 (600 s at host load 63) |
+| boss_nb10d | nb10 + nb_rt.cpp's stop note (diagnostic) | the grip | crash at 6 120; nb_stop.txt: `[nb] lost: target 0x01104368 ra 0x0110474c pc 0x01c27544 sp 0x01dbcf90` |
+| **boss_nb10e** | **nb10 with the stack-argument fix (8e45eb2c)** | **the whole fight: grip, climb, the kill aids, a stab landing, Valus' collapse (the letterboxed death cinematic), Wander with the sword, the shrine's "Would you like to save?"** | **no crash**, 24 678 frames, alloc fails 0 |
 
 0 Unhandled / x1dead in the logs (the err.txt ends mid-line at the crash), alloc fails 0, heap gate OK on every boss run (91.9-96.1
 MB). **The route reaches the kill cinematic** when the faulty natives are out (bis3: the stab, the tentacles, the collapse, the light, the
-save prompt); on the shipped NB builds the crash comes first; on gp1 / bis2 the run ended (Game Over / 600 s) before a stab landed. **nb10 against nb9: the same** (both reach the grip,
-both crash in it): nothing this round added changes the route. The bisection's builds came from the nb10r throwaway worktree (nb10's
+save prompt) and on **nb10e, with the fix**; on gp1 / bis2 the run ended (Game Over / 600 s) before a stab landed. **nb10 against
+nb9 before the fix: the same** (both reach the grip, both crash in it); **after it, nb10e goes through the whole fight** (nb9 has the
+bug). The bisection's builds came from the nb10r throwaway worktree (nb10's
 HEAD plus that apply's generated files; kit bisect*.sh); nothing of them is committed.
+
+**The cause** (proven, fixed in the tools). The coordinator's console dumps (sz1, m7) stop in nb::slotcall::lost with r5 =
+0x0110b250, the return address after updateParticleDissolveGeo's jal of updateParticleGeo. nb_rt.cpp now leaves a stop note before the
+abort (nb::g_stop for a core dump; ux0:data/celosia/nb_stop.txt on the Vita, written and closed first: the err.txt line never got out),
+also for badEntry; the diagnostic build nb10d gave `[nb] lost: target 0x01104368 ra 0x0110474c pc 0x01c27544`: updateParticleGeo's
+indirect call at 0x1104744 (`jalr $v1`, $v1 loaded from its frame +0xE8: an incoming stack argument, the particle callback) went to a
+heap address. updateParticleDissolveGeo's MIPS passes four stack arguments (sw v0, 0x8(sp); sw v1, 0x10(sp); sw t4, 0x18(sp); the
+delay slot's sw s1, 0x0(sp)); its native stored none of them, because nb_decomp.py's stackarg(updateParticleGeo) was 0: loose() cannot
+read that function (None) and None counted as 0, so the outgoing area looked like dead frame stores. The fix: stackarg() returns None
+then, nb_ssa.py's call() makes the whole frame above the caller's sp escape (every store to it is kept). Apply c2: 5 natives change
+(the callers of such slot callees: updateParticleDissolveGeo now stores fr+0 / 8 / 16 / 24 from its own incoming arguments). Unit test
+of the 5: 13 synthetic calls, 0 bad. nb10e (8e45eb2c) runs the whole fight. The bug came with the first apply that made
+updateParticleDissolveGeo a native (it is a native in m7's list) and has been in every NB build since (m7, m8, nb8, nb9, sz1); install-gp1
+(m5's sources) never had it.
 
 ## 2. Task 1: the hand natives' callee constants (tools/nb_handcalls.py, nb_reapply.py)
 
@@ -188,13 +204,16 @@ The 1 116 natives new or changed against nb9 (natdiff.py: 533 new, 583 changed t
   lanes nb_decomp.py holds as garbage (D.GARBAGE: no native keeps it), so a native never promises it; P.reads lists it as read by a
   caller. Not a recorded call.
 - 312 functions stopped (a sleep / jump, a frame wait, 30 s): their proof is the game runs. No memory difference.
+- Apply c2 (the stack-argument fix): the 5 natives that changed, 13 synthetic calls (no recorded call of them), 0 bad; their proof is
+  the boss route (nb10e).
 
 ## 6. Builds and gates
 
 | apply | tools | natives | grand total (the apply's) |
 |---|---|---:|---:|
 | s0 | NB9_STOP=4 | - | - |
-| **c1 (shipped)** | this round's | **6 951** | **558 866** |
+| c1 | this round's (before the fix) | 6 951 | 558 866 |
+| **c2 (shipped)** | + the stack-argument fix | **6 951** | **558 867** |
 
 nb_check 0 faults (6 951 natives), co1_reach 1 072 left out / 211 must stay / 0 wrong; 6 418 of NB9's natives still natives. Vita builds
 (m6's PGO profile, waitslot.sh, -j6, nice 20):
@@ -204,7 +223,8 @@ nb_check 0 faults (6 951 natives), co1_reach 1 072 left out / 211 must stay / 0 
 | nb10a (validated) | ea778b6e | 0 / 0 | 0 of 2 618 | 0001e000 | 27 684 836 (nb9a 28 226 684) | 47 443 820 / 19 543 332 |
 | nb10b (boss route) | 1c2a85eb | 0 / 0 | 0 of 2 618 | 0001e000 | 27 685 076 | 47 444 012 / 19 543 416 |
 | nb9r (boss reference) | nb9 + the test-aid fix | 0 / 0 | 0 of 2 626 | 0001e000 | 28 226 940 | 48 220 348 / 19 939 815 |
-| nb10pkg (the package) | 1c2a85eb + art_local | 0 / 0 | 0 of 2 618 | 0001e000 | 27 685 076 | 47 444 012 / 20 494 332 |
+| nb10e (the fix) | 8e45eb2c | 0 / 0 | 0 of 2 618 | 0001e000 | - | 47 444 552 / 20 498 002 (with art_local) |
+| nb10pkg (first package, withdrawn: has the bug) | 1c2a85eb + art_local | 0 / 0 | 0 of 2 618 | 0001e000 | 27 685 076 | 47 444 012 / 20 494 332 |
 
 Configure: "PGO profiles ... 261 for this tree's overrides". **The package's VPK against install-gp1's: the same 25 files, every one
 byte-equal but eboot.bin and the four user modules.**
@@ -300,10 +320,10 @@ md5.txt lists the six (md5 -r).
 
 ## 12. Leftovers
 
-- **The grip crash** (sections 0, 1): one of the NB natives at 0x100000-0x1200000 (BISECT3NOTE). Next: halve the range again with
-  NB4_SKIP / NB6_SKIPLIST on the boss route (kit bisect3.sh: one apply, one build, one 600 s run, ~40 min a step; ~11 steps to one
-  function), then read that native against its MIPS on a recorded grip call (nb_unittest.py can take a recording from gp1's run).
-  Until then a console test of a colossus fight on any NB build (m8, nb8, nb9, nb10) may crash.
+- The grip crash is fixed in the tools; other callers of slot callees whose MIPS loose() cannot read now keep their whole outgoing
+  area (a few stores more). A console run of a colossus fight on install-nb10 is still the proof the user can give (README TEST 1).
+- CR3's flight recorder (flight.h, another branch) should record nb::slotcall::lost / badEntry as an event too when it merges; this
+  branch writes nb_stop.txt and nb::g_stop instead (no logging file touched).
 - Task 1's keeps (section 2) and task 4's plan (section 10): the VU0-lane class, the adapters' registrations, callAt sites, the draw-hook
   and dispatch tables, the switch retirements.
 - 23 enum-called natives not shown exact (section 6).
