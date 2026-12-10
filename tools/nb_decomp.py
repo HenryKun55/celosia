@@ -120,7 +120,7 @@ class Func:
             B = S.Builder(s.P, f, s.D.sigof, s.D.libs, promote=slots)
             B.dyn = s.D.dynsig
             B.vu = bool(f.vu)  # (round NB6: candidates() took a VU0 function only when vuok() says so)
-            B.vuio = B.vu and os.environ.get('NB6_VUIO', '0') == '1'  # (round NB6: off by default, docs/decomp_nb6.md section 2e)
+            B.vuio = B.vu and os.environ.get('NB6_VUIO', '1') == '1'  # (round NB6: off by default, docs/decomp_nb6.md section 2e; round NB8: on by default, NB6_VUIO=0 gives the old rule)
             B.run()
             want = s.slots(B)
             if want == slots:
@@ -164,8 +164,10 @@ class Func:
         (search radii, the start of a minimum); the host sees a NaN. What may hold one (a load, an argument, a result, an int's bits) is made
         the largest host float before arithmetic or a comparison; a copy keeps its bits. Results of arithmetic are always finite."""
         B = s.B
-        use = {'fadd', 'fsub', 'fmul', 'fdiv', 'fsqrt', 'frsqrt', 'fmax', 'fmin', 'feq', 'flt', 'fle'}
-        res = {'fadd', 'fsub', 'fmul', 'fdiv', 'fsqrt', 'frsqrt', 'itof', 'fin', 'fmax', 'fmin', 'undef'}
+        # (round NB8: not fsqrt: the recompiled sqrt.s takes the word as it is, an exponent of 255 gives the largest float (nb_rt.h fsqrt),
+        # where the largest float's root is 1.8e19: createUserPathWork stored 0x5f7fffff for the recompiled body's 0x7f7fffff)
+        use = {'fadd', 'fsub', 'fmul', 'fdiv', 'frsqrt', 'fmax', 'fmin', 'feq', 'flt', 'fle'}
+        res = {'fadd', 'fsub', 'fmul', 'fdiv', 'fsqrt', 'frsqrt', 'itof', 'fin', 'fmax', 'fmin', 'undef', 'vudiv', 'vusqrt', 'vursqrt'}
         phis = {p for b in s.f.order for p in B.phis.get(b, []) if p.ty == 'f'}
         no = set()  # phis and selections that may hold one
 
@@ -305,19 +307,28 @@ class Func:
         # an argument, a result, a static word or a stack slot carries it); nb::at would mask it into main RAM's first 16 KB
         if f.addr in getattr(s.D.P, 'scratch', {}):
             raise Refuse('scratchpad address')
+        cond = []
         for b in f.order:
             for v in B.items[b]:
-                if v.op in ('store', 'call', 'break', 'halfst', 'vfset'):
+                if v.op == 'vfset' and v.x is not None:
+                    cond.append(v)  # (round NB8: a lane written before a call only because the callee may change it: kept if the read after is)
+                elif v.op in ('store', 'call', 'break', 'halfst', 'vfset'):
                     need(v)
             for x in B.term[b][1:2]:
                 if isinstance(x, V):
                     need(x)
             for v in s.rets.get(b, []):
                 need(v)
-        while work:
-            v = work.pop()
-            for x in v.a:
-                need(x)
+        while True:
+            while work:
+                v = work.pop()
+                for x in v.a:
+                    need(x)
+            more = [v for v in cond if v not in live and v.x in live]
+            if not more:
+                break
+            for v in more:
+                need(v)
         s.live = live
         for v in live:
             if v.op in ('half', 'halfst', 'opaque'):
@@ -362,8 +373,8 @@ class Func:
                 full.add(v)
                 work.append(v)
         for v in order:
-            if v.op == 'store' and v.k[0] in ('d', 'ud'):
-                mark(v.a[1])
+            if v.op == 'store' and v.k[0] in ('d', 'ud') or v.op == 'vfset' and A.H < v.k < A.H + 32:  # (round NB8: an upper half's 64 bits)
+                mark(v.a[1] if v.op == 'store' else v.a[0])
             elif v.op in ('shr64', 'sar64'):
                 if v.op == 'sar64' or True:
                     mark(v.a[0])
@@ -432,8 +443,8 @@ class Func:
         for v in full:
             pass
         for v in order:
-            if v.op == 'store' and v.k[0] in ('d', 'ud'):
-                mk(v.a[1])
+            if v.op == 'store' and v.k[0] in ('d', 'ud') or v.op == 'vfset' and A.H < v.k < A.H + 32:
+                mk(v.a[1] if v.op == 'store' else v.a[0])
             elif v.op in ('shr64', 'sar64', 'eq', 'ne', 'le0', 'gt0', 'lt0', 'ge0', 'slt', 'sltu', 'qmake', 'asdouble', 'l2f'):
                 for x in v.a[:1] if v.op in ('shr64', 'sar64') else v.a:
                     mk(x)
@@ -1126,6 +1137,8 @@ class Func:
         if op == 'linked':
             return ('linked<0x%xu, 0x%xu>()' % v.k, 20, 'u')
         if op == 'vfget':
+            if A.H < v.k < A.H + 32:  # (round NB8: a GPR's upper 64 bits, from the running thread's register file)
+                return ('vu.hget(%d)' % (v.k - A.H), 20, 'l')
             return ('vu.get(%d)' % vuidx(v.k), 20, 'f')
         if op in ('linkhi', 'linklo', 'linkjal'):
             return ('%s<0x%xu>()' % (op, v.k), 20, 'u')
@@ -1265,6 +1278,8 @@ class Func:
             c = a[0]
             t = s.calltext(c)
             return (t[0], 20, t[1])
+        if op == 'itof' and v.k == 'vu':
+            return ('vuitof(%s)' % s.asi(s.low(a[0]))[0], 20, 'f')
         if op == 'itof':
             return ('(float)' + s.par(s.asi(s.low(a[0])), 15), 15, 'f')
         if op == 'ftoi':
@@ -1273,11 +1288,13 @@ class Func:
             return ('asint(%s)' % s.ex(a[0])[0], 20, 'i')
         if op == 'bitsf':
             return ('asfloat(%s)' % s.asu(s.low(a[0]))[0], 20, 'f')
+        if op in ('fadd', 'fsub', 'fmul') and v.k == 'vu':  # (round NB8: VU0's arithmetic, nb_rt.h)
+            return ('%s(%s, %s)' % ({'fadd': 'vuadd', 'fsub': 'vusub', 'fmul': 'vumul'}[op], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
         if op in ('fadd', 'fsub', 'fmul'):
             sym, p = {'fadd': ('+', 12), 'fsub': ('-', 12), 'fmul': ('*', 13)}[op]
             x, y = s.ex(a[0]), s.ex(a[1])
             return ('%s %s %s' % (s.par(x, p), sym, s.par(y, p + 1)), p, 'f')
-        if op in ('fdiv', 'frsqrt'):
+        if op in ('fdiv', 'frsqrt', 'vudiv', 'vursqrt'):  # (round NB8: vudiv / vursqrt: VU0's, nb_rt.h)
             x, y = s.ex(a[0]), s.ex(a[1])
             return ('%s(%s, %s)' % (op, x[0], y[0]), 20, 'f')
         if op in ('dadd', 'dsub', 'dmul', 'ddiv'):
@@ -1299,8 +1316,8 @@ class Func:
             return ('asdouble(%s)' % s.asl(a[0])[0], 20, 'd')
         if op == 'dbits':
             return ('asbits(%s)' % s.ex(a[0])[0], 20, 'l') if w64 else ('(uint32_t)asbits(%s)' % s.ex(a[0])[0], 15, 'u')
-        if op == 'fsqrt':
-            return ('fsqrt(%s)' % s.ex(a[0])[0], 20, 'f')
+        if op in ('fsqrt', 'vusqrt'):
+            return ('%s(%s)' % (op, s.ex(a[0])[0]), 20, 'f')
         if op == 'fabs':
             return ('fabs_(%s)' % s.ex(a[0])[0], 20, 'f')
         if op == 'fneg':
@@ -1444,6 +1461,8 @@ class Func:
                 continue
             elif v.op == 'break':
                 out.append(s.stmt('s', 'trap(0x%xu);' % v.k))
+            elif v.op == 'vfset' and A.H < v.k < A.H + 32:  # (round NB8: a GPR's upper 64 bits into the running thread's register file)
+                out.append(s.stmt('s', 'vu.hset(%d, %s);' % (v.k - A.H, s.asl(v.a[0])[0])))
             elif v.op == 'vfset':  # (round NB6: a VU0 lane into the running thread's register file)
                 out.append(s.stmt('s', 'vu.set(%d, %s);' % (vuidx(v.k), s.ex(v.a[0])[0])))
             else:
@@ -2187,7 +2206,7 @@ class Decomp:
         # InitCurrentMatrix, iosGetRandom*), so what a callee leaves there is what the MIPS has. The flags may not cross (a native's own VU0
         # instructions do not keep them)
         bad = A.bit(A.VST)
-        if os.environ.get('NB6_VUIO', '0') != '1':
+        if os.environ.get('NB6_VUIO', '1') != '1':  # (round NB8: on by default)
             bad = D.VU0 & ~A.lanes(0)  # (the default: no VU0 state across the function's edges; NB6_VUIO=1: through the register file)
         if f.IN & bad or f.OUT & f.MAY & bad:
             return False
@@ -2648,7 +2667,8 @@ class Decomp:
         g = Sig(f.addr, cname(f.name))
         ps = sorted(F.params, key=lambda p: p.loc)
         vps = [p for p in ps if f.vu and (p.loc == A.VQ or A.VFL + 4 <= p.loc < A.NLOC)]  # (round NB6: VU0 lanes at the entry, from the register file)
-        ps = [p for p in ps if p not in vps]
+        hps = [p for p in ps if A.H < p.loc < A.H + 32]  # (round NB8: a GPR's upper half at the entry: the register file's, never a parameter)
+        ps = [p for p in ps if p not in vps and p not in hps]
         if vps and not F.B.vuio:
             raise Refuse('VU0 input ' + A.locname(vps[0].loc))  # (NB6_VUIO=0: a lane read before it is written comes from the caller)
         for p in ps:
@@ -2668,7 +2688,7 @@ class Decomp:
         g.rtype = ['f' if x == A.F else 'l' if F.ret64[i] else 'i' for i, x in enumerate(F.outs)]
         g.rcls, g.rsigned = F.rcls, F.rsigned
         F.paramnames = []
-        for p in ps + vps:  # (round NB6: the VU0 lanes read at the entry are named as parameters, so the text never declares them again)
+        for p in ps + vps + hps:  # (round NB6: the VU0 lanes read at the entry are named as parameters, so the text never declares them again)
             F.paramnames.append(F.name(p))
         F.refs = set()
         F.frame = f.frame
@@ -2686,7 +2706,7 @@ class Decomp:
         lines = R.text(body)
         usesfr = any(re.search(r'\bfr\b', l) for l in lines)
         usessp = usesfr or any(re.search(r'\bsp\b', l) for l in lines)
-        vnames = [F.name(p) for p in vps]
+        vnames = [F.name(p) for p in vps + hps]
         params = ['%s %s' % (F.types[n], n) for n in F.paramnames if n not in vnames]
         if usessp:
             g.ins.append(29)
@@ -2701,7 +2721,11 @@ class Decomp:
             n = F.name(p)
             if any(re.search(r'\b%s\b' % re.escape(n), l) for l in lines):
                 lines.insert(0, '    float %s = vu.get(%d);' % (n, vuidx(p.loc)))  # (not const: a variable a parameter shares may be assigned)
-        if any(re.search(r'\bvu\.(get|set)\(', l) for l in lines):  # (round NB6: the thread's VU0 registers, found once)
+        for p in reversed(hps):  # (round NB8: the upper halves this function reads before it writes them: as its caller left them)
+            n = F.name(p)
+            if any(re.search(r'\b%s\b' % re.escape(n), l) for l in lines):
+                lines.insert(0, '    %s %s = static_cast<%s>(vu.hget(%d));' % (F.types[n], n, F.types[n], p.loc - A.H))
+        if any(re.search(r'\bvu\.(get|set|hget|hset)\(', l) for l in lines):  # (round NB6: the thread's VU0 registers, found once; NB8: its GPRs' upper halves)
             lines.insert(0, '    const slot::Vu vu = slot::vufile();')
             D.vuused = True
         for i, loc in enumerate(g.ins):

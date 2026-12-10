@@ -75,6 +75,11 @@ class Builder:
         self.vudone = None
         self.vuio = False     # round NB6 (NB6_VUIO=1): VU0 lanes cross calls, the entry and the returns through the thread's register file
         self.vu = False       # round NB6 (nb_decomp.py vuok()): VU0 macro instructions as float operations on the lanes, a function with no VU0 interface
+        self.vown = 0
+        self.hown = 0         # round NB8: the upper halves this function's own instructions write (lq, qmfc2, the MMI words); hflush()
+        self.hclean = {}
+        self.hend = {}
+        self.hrest = set()
 
     # ---- nodes
     def const(self, v):
@@ -315,10 +320,83 @@ class Builder:
         self.sealed.add(b)
 
     # ---- the function
+    HM = A.bit(*range(H + 1, H + 32))  # (round NB8: the upper 64 bits of r1-r31)
+
+    def hscan(self):
+        """round NB8: the upper halves of GPRs this function's own instructions write (not its prologue's saves / epilogue's restores)"""
+        m = 0
+        for b in self.f.order:
+            for p, ctl in A.seq_of(self.f, b):
+                if p in self.f.saves or p in self.f.restores:
+                    continue
+                try:
+                    m |= A.usedef(self.f.words[p])[1]
+                except Exception:
+                    pass
+        self.hown = m & self.HM
+        self.vown = m & self.VUL  # (the VU0 lanes / Q its own instructions write: any other lane is always the register file's)
+        self.hrest = {H + (self.f.words[p] >> 16 & 31) for p in self.f.restores if self.f.words[p] >> 26 == 0x1E}  # (an lq restore)
+
+    def hflush(self, ret=False, m=0):
+        """round NB8 (docs/decomp_nb8.md): the upper 64 bits of a GPR live in the running thread's register file, as the recompiled code keeps
+        them (a native never carried them across a call: NB7's GetMotionRootShiftInfo handed its callers vf6.w = 0 from a qmtc2 of v0, where the
+        recompiled body hands them the upper half some callee left in v0). An upper half this function computed itself (an lq, a qmfc2, an
+        MMI word) goes to the register file before every call and at its returns; one it did not compute is read from there (the entry, after
+        a call that may change it). ret: at a return or a tail call (an epilogue's lq restores the entry value too)"""
+        m = (m | hcross(self.P)) & self.hown  # (only what a reader can see: an upper half some function reads after a call, or this callee's input)
+        for loc in range(H + 1, H + 32):
+            if not m >> loc & 1:
+                continue
+            v = self.read(self.cur, loc)
+            if v.op == 'undef' or self.infile(v, loc) or not ret and v.op == 'param' and v.loc == loc:
+                continue
+            if self.hclean.get(loc) is self.triv(v):
+                continue  # (the register file holds it already: flushed on every path here, no call since that may change it)
+            self.hclean[loc] = self.triv(v)
+            self.new('vfset', [v], loc, None)
+
+    def triv(self, v):
+        """round NB8: a phi of one value (and itself) is that value"""
+        seen = set()
+        while v.op == 'phi' and v not in seen and v.blk in self.sealed and v.a:
+            seen.add(v)
+            o = {id(x): x for x in v.a if x is not v}
+            if len(o) != 1:
+                break
+            v = next(iter(o.values()))
+        return v
+
+    def infile(self, v, loc, seen=None):
+        """round NB8: v is what the running thread's register file holds of loc on every path here: read from there at the entry or after
+        the last call that may change it (a phi of such values, through the edges of sealed blocks only), never written by this function"""
+        if v.op == 'vfget':
+            return v.k == loc
+        if v.op == 'param':
+            return v.loc == loc and loc not in self.hrest
+        if v.op != 'phi' or v.blk not in self.sealed or not v.a:
+            return False
+        seen = set() if seen is None else seen
+        if v in seen:
+            return True
+        seen.add(v)
+        return all(self.infile(x, loc, seen) for x in v.a)
+
+    def hclobber(self, t):
+        """round NB8: after a call, an upper half the callee may change (its MIPS: f.MAY) is the register file's"""
+        c = self.P.fns.get(self.P.owner(t) or 0) if t is not None else None
+        m = self.HM if c is None or c.bad else c.MAY & self.HM
+        for loc in range(H + 1, H + 32):
+            if m >> loc & 1:
+                self.hclean.pop(loc, None)
+                v = self.new('vfget', [], loc, 'i')
+                v.loc = loc
+                self.write(self.cur, loc, v)
+
     def run(self):
         f = self.f
         self.phis = {}
         done = set()
+        self.hscan()
         for b in f.order:
             self.defs[b] = {}
             self.items[b] = []
@@ -328,7 +406,13 @@ class Builder:
             if all(p in done for p in self.preds[b]):
                 self.seal(b)
             self.cur = b
+            ps = self.preds[b]  # (round NB8: what the register file holds of this function's upper halves: what every predecessor left)
+            self.hclean = {}
+            if ps and b != f.addr and all(p in self.hend for p in ps):
+                h0 = self.hend[ps[0]]
+                self.hclean = {k: v for k, v in h0.items() if all(self.hend[p].get(k) is v for p in ps[1:])}
             self.block(b)
+            self.hend[b] = self.hclean
             done.add(b)
             for s in f.blocks[b][1]:
                 if s not in self.sealed and all(p in done for p in self.preds[s]):
@@ -535,12 +619,14 @@ class Builder:
             self.term[b] = ('jump', succ[0])
         elif k == 'tail':
             self.vudone = self.vuflush(self.f.OUT & self.f.MAY & self.VUL)  # (round NB6: this function's VU0 results, then the callee's)
+            self.hflush(True)
             c = self.call(term[2], term[1] or b)
             if c is not None:
                 c.x = 'tail'  # (round NB3: a slot call keeps the caller's return address)
             self.term[b] = ('ret',)
         elif k == 'ret':
             self.vuflush(self.f.OUT & self.f.MAY & self.VUL)  # (round NB6: the VU0 lanes a caller reads after the call)
+            self.hflush(True)
             self.term[b] = ('ret',)
 
     def switchindex(self, b, term):
@@ -655,6 +741,8 @@ class Builder:
         if pc in self.f.restores:
             rt = w >> 16 & 31
             loc = F + rt if w >> 26 == 0x31 else rt
+            if w >> 26 == 0x1E:  # (round NB8: an lq restores the upper half too)
+                self.write(self.cur, H + rt, self.param(H + rt))
             return self.write(self.cur, loc, self.param(loc))
         op, rs, rt, rd, sa, fn = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31, w >> 6 & 31, w & 63
         imm = s16(w & 0xFFFF)
@@ -1015,7 +1103,9 @@ class Builder:
                 self.vwr(n, l, v)
 
         def fop(o, a, b):
-            return self.new(o, [a, b], ty='f')
+            # (round NB8: k 'vu': VU0's own add / sub / mul, as the recompiled code makes them (nb_rt.h vuadd): its vector arithmetic,
+            # which on the Vita's NEON rounds to nearest whatever the thread's FPSCR says; the natives' plain float follows the FPSCR)
+            return self.new(o, [a, b], 'vu' if o in ('fadd', 'fsub', 'fmul') else None, 'f')
 
         def arith(kind, acc_in, dst, src2):
             """dst lanes = [ACC +/-] fs * / + / - src2(l)"""
@@ -1053,7 +1143,7 @@ class Builder:
             for l in L:
                 v = R(fs, l)
                 if x < 0x14:
-                    r = self.new('itof', [self.new('fbits', [v])], ty='f')
+                    r = self.new('itof', [self.new('fbits', [v])], 'vu', 'f')  # (round NB8: VU0's conversion, nb_rt.h vuitof)
                     if s != 1.0:
                         r = fop('fmul', r, self.fconst(fbits_of(s)))
                 else:
@@ -1078,7 +1168,8 @@ class Builder:
             return put(ft, [(l, R(fs, (l + 1) & 3)) for l in L])
         if x in (0x38, 0x39, 0x3A):  # vdiv / vsqrt / vrsqrt: Q
             a, b = R(fs, w >> 21 & 3), R(ft, w >> 23 & 3)
-            v = fop('fdiv', a, b) if x == 0x38 else self.new('fsqrt', [b], ty='f') if x == 0x39 else fop('frsqrt', a, b)
+            # (round NB8: VU0's own divide and roots, as the recompiled code makes them (nb_rt.h vudiv): the FPU's round to nearest)
+            v = fop('vudiv', a, b) if x == 0x38 else self.new('vusqrt', [b], ty='f') if x == 0x39 else fop('vursqrt', a, b)
             return self.write(self.cur, A.VQ, v)
         raise Refuse('vu x %02x' % x)
 
@@ -1093,25 +1184,36 @@ class Builder:
         m = self.VUL if c is None else c.MAY & self.VUL
         for loc in range(A.VQ, A.NLOC):
             if m >> loc & 1:
+                self.hclean.pop(loc, None)
                 if self.vuio:
                     v = self.new('vfget', [], loc, 'f')
+                    if loc in getattr(self, 'vupend', {}):
+                        self.vupend[loc].x = v  # (nb_decomp.py analyse(): that write is kept only if this read is)
                 else:  # (NB6_VUIO=0, the default: no VU0 state crosses a call; reading what a callee left is refused, nb_decomp.py ex())
                     v = V('undef', (), 'vuclob', 'f')
                     v.id = 0
                 v.loc = loc
                 self.write(self.cur, loc, v)
 
-    def vuflush(self, m, done=None):
+    def vuflush(self, m, done=None, cond=0):
         """round NB6: the lanes of mask m as this function holds them now, written to the running thread's register file (vfset): before a
         call of a function that reads them, before a return or a tail call for the lanes a caller reads after the call"""
         done = set() if done is None else done
+        self.vupend = {}
         if not (self.vu and self.vuio):
             return done
         for loc in range(A.VQ, A.NLOC):
             if m >> loc & 1 and loc not in done and (loc == A.VQ or loc >= A.VFL + 4):
                 done.add(loc)
+                if not self.vown >> loc & 1:
+                    continue  # (round NB8: a lane this function never writes is always the register file's)
                 v = self.read(self.cur, loc)
-                self.new('vfset', [v], loc, None)
+                if self.infile(v, loc) or self.hclean.get(loc) is self.triv(v):
+                    continue  # (round NB8: the register file holds it: what the entry or the last call that may change it left, on every path)
+                self.hclean[loc] = self.triv(v)
+                x = self.new('vfset', [v], loc, None)
+                if cond >> loc & 1:  # (round NB8: only for a callee that may change it: needed when the value read back after the call is used)
+                    self.vupend[loc] = x
         return done
 
     def fconst(self, bits):
@@ -1200,7 +1302,7 @@ class Builder:
 
     def clobber(self):
         for loc in range(A.VQ):
-            if A.SCRATCH >> loc & 1:
+            if A.SCRATCH >> loc & 1 and not H <= loc < H + 32:  # (round NB8: the soft-float routines write no upper half: kept)
                 self.write(self.cur, loc, self.undef(loc_ty(loc)))
 
     # ---- calls
@@ -1212,6 +1314,7 @@ class Builder:
             raise Refuse('VU0 and an indirect call')  # (round NB6: what an unknown callee does with the VU0 is not known here)
         # (round NB6: ('link', pc): a jal the game's linker writes: the target read from the word at run time, nb_rt.h linkjal<pc>())
         tgt = self.new('linkjal', [], reg[1]) if isinstance(reg, tuple) else self.g(reg)
+        self.hflush(m=self.HM)
         self.weak = True
         try:
             args = [tgt] + [self.read(self.cur, loc) if loc != 29 else self.g(29) for loc in sg.ins[1:]]
@@ -1223,13 +1326,14 @@ class Builder:
         self.escapes.setdefault(self.g(29).k if self.g(29).op == 'frame' else 0, []).append(sg.stackargs)
         c = self.new('call', args, (0, sg), None)
         for loc in range(A.NLOC):
-            if A.SCRATCH >> loc & 1 and loc < A.VQ:
+            if A.SCRATCH >> loc & 1 and loc < A.VQ and not H <= loc < H + 32:
                 if loc in sg.outs:
                     v = self.new('out', [c], sg.outs.index(loc), loc_ty(loc))
                     v.loc = loc
                     self.write(self.cur, loc, v)
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
+        self.hclobber(None)
         return c
 
     def call(self, t, pc):
@@ -1240,9 +1344,14 @@ class Builder:
         sg = self.sigof(t) if lib is None else lib
         if sg is None:
             raise Refuse('callee %x' % t)
+        cf = self.P.fns.get(self.P.owner(t) or 0)
+        self.hflush(m=self.HM if cf is None else cf.IN & self.HM)
         if self.vu:  # (round NB6: the VU0 lanes the callee reads, from the thread's register file)
             c = self.P.fns.get(self.P.owner(t) or 0)
-            self.vuflush(self.VUL if c is None else c.IN & self.VUL, getattr(self, 'vudone', None))
+            # (round NB8: the lanes it reads, and the ones it may change: on a path where it does not, the register file must hold this
+            # function's value, which is read back after the call; NB7's updateHorseCtrlWork / updateBirdCtrlWork lost a qmtc2's lanes so)
+            self.vuflush(self.VUL if c is None else (c.IN | c.MAY) & self.VUL, getattr(self, 'vudone', None),
+                         0 if c is None else c.MAY & ~c.IN & ~(self.f.OUT & self.f.MAY) & self.VUL)
             self.vudone = None
         args = []
         for loc in sg.ins:
@@ -1260,7 +1369,7 @@ class Builder:
             self.escapes.setdefault(self.g(29).k if self.g(29).op == 'frame' else 0, []).append(sg.stackargs)
         c = self.new('call', args, (t, sg), None)
         for loc in range(A.NLOC):
-            if A.SCRATCH >> loc & 1 and loc < A.VQ:
+            if A.SCRATCH >> loc & 1 and loc < A.VQ and not H <= loc < H + 32:
                 if loc in sg.outs:
                     v = self.new('out', [c], sg.outs.index(loc), loc_ty(loc))
                     v.loc = loc
@@ -1268,7 +1377,63 @@ class Builder:
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
         self.vuclobber(t)
+        self.hclobber(t)
         return c
+
+
+def hcross(P):
+    """round NB8: the upper halves of GPRs that some function reads after a call before it writes them again (it reads what its callee, or
+    code before it, left in the register file: GetMotionRootShiftInfo's qmtc2 of v0 after an mfc1), from the MIPS of every function. The
+    ABI analysis kills every scratch register at a call (nb_abi.KILL); these are the exceptions a native must keep in the register file"""
+    g = getattr(P, 'hcross_', None)
+    if g is not None:
+        return g
+    HM = A.bit(*range(H + 1, H + 32))
+    gh = 0
+    for f in P.fns.values():
+        if f.bad or not getattr(f, 'blocks', None) or not getattr(f, 'order', None):
+            continue
+        steps = {}
+        for b in f.order:
+            U = D = 0
+            for p, ctl in A.seq_of(f, b):
+                if p in f.saves or p in f.restores:
+                    continue
+                try:
+                    u, d = A.usedef(f.words[p])
+                except Exception:
+                    continue
+                if ctl:
+                    d = 0
+                U |= u & HM & ~D
+                D |= d & HM
+            steps[b] = (U, D)
+        live = {b: 0 for b in f.order}
+        chg = True
+        while chg:
+            chg = False
+            for b in reversed(f.order):
+                pcs, succ, term = f.blocks[b]
+                x = 0
+                for s in succ:
+                    x |= live.get(s, 0)
+                if term[0] == 'ret':
+                    x = 0
+                elif term[0] in ('call', 'icall', 'tail'):
+                    if term[0] == 'tail':
+                        x = 0
+                    else:
+                        gh |= x
+                    c = P.fns.get(P.owner(term[2]) or 0) if term[0] != 'icall' and isinstance(term[2], int) else None
+                    if c is not None:
+                        x |= c.IN & HM
+                U, D = steps[b]
+                n = U | (x & ~D)
+                if n != live[b]:
+                    live[b] = n
+                    chg = True
+    P.hcross_ = gh
+    return gh
 
 
 def same(a, b):
