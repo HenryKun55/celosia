@@ -1,46 +1,123 @@
 #include "Common.h"
 #include "CD.h"
 
-#include <algorithm>
 #include <ctime>
-#include <sstream>
+#if defined(PLATFORM_VITA)
+#include <psp2/io/stat.h>
+#endif
 
 // The few libcdvd calls the boot still makes (the modules' files are looked for, the drive "is ready", the clock). The game's
 // data is read by game/overrides/disc.cpp (round LD1): no CD read, stream or sync is left.
+//
+// Round RT1: sceCdSearchFile answers from a table of host files in the disc folder (the PS2 path's leaf under the CD root,
+// its size from the file system). The ISO layer that stood here (case-insensitive and leaf / "loose numeric" indexes over
+// the folder, the image's size probe, sector reads by LBN and their timing) had no caller left since LD1. The LSN given
+// back is the same pseudo number as before (0x100000 up, a file's sectors + 1 apart, in the order asked): only the boot's
+// two module look-ups (MANAGER.XFF, GAMECORE.XFF) use it, and nothing reads by it.
 namespace ps2_stubs
 {
+    namespace
+    {
+        struct CdFile
+        {
+            std::string key; // the normalized path, lower case
+            std::filesystem::path hostPath;
+            uint32_t sizeBytes = 0;
+            uint32_t lsn = 0;
+            uint32_t sectors = 0;
+        };
+
+        std::vector<CdFile> g_cdFiles;
+        uint32_t g_nextLsn = 0x00100000u;
+        int32_t g_lastCdError = 0;
+        uint32_t g_cdMode = 0;
+        bool g_cdInitialized = false;
+
+        // "cdrom0:\\MODULES\\X.IRX;1" -> "MODULES/X.IRX"
+        std::string cdRelativePath(std::string path)
+        {
+            std::replace(path.begin(), path.end(), '\\', '/');
+            const std::string lower = toLowerAscii(path);
+            if (lower.rfind("cdrom0:", 0) == 0)
+                path = path.substr(7);
+            else if (lower.rfind("cdrom:", 0) == 0)
+                path = path.substr(6);
+            while (!path.empty() && (path.front() == '/' || std::isspace(static_cast<unsigned char>(path.front()))))
+                path.erase(path.begin());
+            while (!path.empty() && std::isspace(static_cast<unsigned char>(path.back())))
+                path.pop_back();
+            const size_t semicolon = path.find(';');
+            if (semicolon != std::string::npos && semicolon + 1 < path.size() &&
+                std::all_of(path.begin() + static_cast<std::ptrdiff_t>(semicolon) + 1, path.end(), [](unsigned char c) { return std::isdigit(c) != 0; }))
+                path.erase(semicolon);
+            return path;
+        }
+
+        std::filesystem::path cdRoot()
+        {
+            const PS2Runtime::IoPaths &paths = PS2Runtime::getIoPaths();
+            if (!paths.cdRoot.empty())
+                return paths.cdRoot;
+            if (!paths.elfDirectory.empty())
+                return paths.elfDirectory;
+            return std::filesystem::path(".");
+        }
+
+        bool fileSize(const std::filesystem::path &path, uint64_t &size)
+        {
+#if defined(PLATFORM_VITA)
+            SceIoStat stat{};
+            if (sceIoGetstat(path.string().c_str(), &stat) < 0 || SCE_S_ISDIR(stat.st_mode))
+                return false;
+            size = static_cast<uint64_t>(stat.st_size);
+            return true;
+#else
+            std::error_code ec;
+            if (!std::filesystem::is_regular_file(path, ec) || ec)
+                return false;
+            size = std::filesystem::file_size(path, ec);
+            return !ec;
+#endif
+        }
+
+        const CdFile *findOrAdd(const std::string &relative)
+        {
+            const std::string key = toLowerAscii(relative);
+            for (const CdFile &file : g_cdFiles)
+                if (file.key == key)
+                    return &file;
+            const std::filesystem::path hostPath = (cdRoot() / relative).lexically_normal();
+            uint64_t size = 0;
+            if (!fileSize(hostPath, size))
+                return nullptr;
+            CdFile file;
+            file.key = key;
+            file.hostPath = hostPath;
+            file.sizeBytes = static_cast<uint32_t>(std::min<uint64_t>(size, 0xFFFFFFFFu));
+            file.sectors = size ? static_cast<uint32_t>((size + 2047u) / 2048u) : 1u;
+            file.lsn = g_nextLsn;
+            g_nextLsn += file.sectors + 1u;
+            g_cdFiles.push_back(file);
+            return &g_cdFiles.back();
+        }
+
+        uint8_t toBcd(uint32_t value)
+        {
+            const uint32_t clamped = value % 100;
+            return static_cast<uint8_t>(((clamped / 10) << 4) | (clamped % 10));
+        }
+    }
+
     CdDebugSnapshot getCdDebugSnapshot()
     {
         CdDebugSnapshot snapshot{};
         snapshot.initialized = g_cdInitialized;
         snapshot.lastError = g_lastCdError;
         snapshot.mode = g_cdMode;
-        snapshot.streamingLbn = g_cdStreamingLbn;
-        snapshot.streamingEndLbn = g_cdStreamingEndLbn;
-        snapshot.nextPseudoLbn = g_nextPseudoLbn;
-        snapshot.imageSizeBytes = g_cdImageSizeBytes;
-        snapshot.imageSizeValid = g_cdImageSizeValid;
-        snapshot.cdRoot = getCdRootPath();
-        snapshot.cdImage = getCdImagePath();
-        snapshot.imageSizePath = g_cdImageSizePath;
-        snapshot.leafIndexRoot = g_cdLeafIndexRoot;
-        snapshot.leafIndexBuilt = g_cdLeafIndexBuilt;
-        snapshot.leafIndexCount = g_cdLeafIndex.size();
-        snapshot.loosePathIndexCount = g_cdLoosePathIndex.size();
-
-        snapshot.files.reserve(g_cdFilesByKey.size());
-        for (const auto &[key, entry] : g_cdFilesByKey)
-        {
-            CdDebugFileEntry row{};
-            row.key = key;
-            row.hostPath = entry.hostPath;
-            row.sizeBytes = entry.sizeBytes;
-            row.baseLbn = entry.baseLbn;
-            row.sectors = entry.sectors;
-            snapshot.files.push_back(std::move(row));
-        }
-        std::sort(snapshot.files.begin(), snapshot.files.end(), [](const CdDebugFileEntry &a, const CdDebugFileEntry &b)
-                  { return a.baseLbn < b.baseLbn; });
+        snapshot.nextPseudoLbn = g_nextLsn;
+        snapshot.cdRoot = cdRoot();
+        for (const CdFile &file : g_cdFiles)
+            snapshot.files.push_back(CdDebugFileEntry{file.key, file.hostPath, file.sizeBytes, file.lsn, file.sectors});
         return snapshot;
     }
 
@@ -114,107 +191,29 @@ namespace ps2_stubs
 
     void sceCdSearchFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        uint32_t fileAddr = getRegU32(ctx, 4);
-        uint32_t pathAddr = getRegU32(ctx, 5);
+        const uint32_t fileAddr = getRegU32(ctx, 4);
+        const uint32_t pathAddr = getRegU32(ctx, 5);
         const std::string path = readPs2CStringBounded(rdram, pathAddr, 260);
-        const std::string normalizedPath = normalizeCdPathNoPrefix(path);
-        static uint32_t traceCount = 0;
-        const uint32_t callerRa = getRegU32(ctx, 31);
-        const bool shouldTrace = (traceCount < 128u) || ((traceCount % 512u) == 0u);
-        if (shouldTrace)
+        const std::string relative = cdRelativePath(path);
+        const CdFile *file = relative.empty() ? nullptr : findOrAdd(relative);
+        uint8_t *out = file ? getMemPtr(rdram, fileAddr) : nullptr;
+        if (!out)
         {
-            RUNTIME_LOG("[sceCdSearchFile] pc=0x" << std::hex << ctx->pc
-                                                  << " ra=0x" << callerRa
-                                                  << " file=0x" << fileAddr
-                                                  << " pathAddr=0x" << pathAddr
-                                                  << " path=\"" << sanitizeForLog(path) << "\""
-                                                  << std::dec << std::endl);
-        }
-        ++traceCount;
-
-        if (path.empty())
-        {
-            static uint32_t emptyPathCount = 0;
-            if (emptyPathCount < 64 || (emptyPathCount % 512u) == 0u)
-            {
-                std::ostringstream preview;
-                preview << std::hex;
-                for (uint32_t i = 0; i < 16; ++i)
-                {
-                    const uint8_t byte = *getConstMemPtr(rdram, pathAddr + i);
-                    preview << (i == 0 ? "" : " ") << static_cast<uint32_t>(byte);
-                }
-                std::cerr << "[sceCdSearchFile] empty path at 0x" << std::hex << pathAddr
-                          << " preview=" << preview.str()
-                          << " ra=0x" << callerRa << std::dec << std::endl;
-            }
-            ++emptyPathCount;
+            std::cerr << "sceCdSearchFile failed: \"" << sanitizeForLog(path) << "\" (root " << cdRoot().string() << ")" << std::endl;
             g_lastCdError = -1;
             setReturnS32(ctx, 0);
             return;
         }
-
-        if (normalizedPath.empty())
-        {
-            static uint32_t emptyNormalizedCount = 0;
-            if (emptyNormalizedCount < 64u || (emptyNormalizedCount % 512u) == 0u)
-            {
-                std::cerr << "sceCdSearchFile failed: " << sanitizeForLog(path)
-                          << " (normalized path is empty, root: " << getCdRootPath().string() << ")"
-                          << std::endl;
-            }
-            ++emptyNormalizedCount;
-            g_lastCdError = -1;
-            setReturnS32(ctx, 0);
-            return;
-        }
-
-        CdFileEntry entry;
-        bool found = registerCdFile(path, entry);
-        CdFileEntry resolvedEntry = entry;
-        std::string resolvedPath;
-
-        if (!found)
-        {
-            static std::string lastFailedPath;
-            static uint32_t samePathFailCount = 0;
-            if (path == lastFailedPath)
-            {
-                ++samePathFailCount;
-            }
-            else
-            {
-                lastFailedPath = path;
-                samePathFailCount = 1;
-            }
-
-            if (samePathFailCount <= 16u || (samePathFailCount % 512u) == 0u)
-            {
-                std::cerr << "sceCdSearchFile failed: " << sanitizeForLog(path)
-                          << " (root: " << getCdRootPath().string()
-                          << ", repeat=" << samePathFailCount << ")" << std::endl;
-            }
-            setReturnS32(ctx, 0);
-            return;
-        }
-
-        if (!writeCdSearchResult(rdram, fileAddr, path, resolvedEntry))
-        {
-            g_lastCdError = -1;
-            setReturnS32(ctx, 0);
-            return;
-        }
-
-        g_cdStreamingLbn = resolvedEntry.baseLbn;
-        g_cdStreamingEndLbn = resolvedEntry.baseLbn + resolvedEntry.sectors;
-        if (shouldTrace)
-        {
-            RUNTIME_LOG("[sceCdSearchFile:ok] path=\"" << sanitizeForLog(path)
-                                                       << "\" lsn=0x" << std::hex << resolvedEntry.baseLbn
-                                                       << " size=0x" << resolvedEntry.sizeBytes
-                                                       << " sectors=0x" << resolvedEntry.sectors
-                                                       << std::dec << std::endl);
-        }
+        // sceCdlFILE: u32 lsn, u32 size, char name[16] (the leaf without its ";1"), u8 date[8] (zero)
+        uint8_t packed[32] = {};
+        std::memcpy(packed + 0, &file->lsn, 4);
+        std::memcpy(packed + 4, &file->sizeBytes, 4);
+        const std::string leaf = std::filesystem::path(relative).filename().string();
+        std::strncpy(reinterpret_cast<char *>(packed + 8), leaf.c_str(), 15);
+        std::memcpy(out, packed, sizeof(packed));
+        g_lastCdError = 0;
+        RUNTIME_LOG("[sceCdSearchFile] \"" << sanitizeForLog(path) << "\" lsn=0x" << std::hex << file->lsn << " size=0x" << file->sizeBytes
+                                         << std::dec << std::endl);
         setReturnS32(ctx, 1);
     }
 

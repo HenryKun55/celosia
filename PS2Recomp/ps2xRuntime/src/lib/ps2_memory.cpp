@@ -562,10 +562,6 @@ bool PS2Memory::initialize(size_t ramSize)
     m_gifCopyCount.store(0, std::memory_order_relaxed);
     m_gsWriteCount.store(0, std::memory_order_relaxed);
     m_vifWriteCount.store(0, std::memory_order_relaxed);
-    {
-        std::lock_guard<std::mutex> lock(m_completedDmacMutex);
-        m_completedDmacCauses.clear();
-    }
     m_codeRegions.clear();
     m_path3Masked = false;
     m_path3MaskedFifo.clear();
@@ -2596,7 +2592,6 @@ void PS2Memory::completeDmacChannel(uint32_t channelBase, uint32_t cause)
     else
         dstat &= ~(1u << 31u);
     m_ioRegisters[kDStat] = dstat;
-    queueCompletedDmacCause(cause);
 }
 
 void PS2Memory::processPendingTransfers()
@@ -2868,38 +2863,21 @@ void PS2Memory::processPendingTransfers()
     if (hadGif)
     {
         raiseDStatChannel(2u); // GIF channel
-        queueCompletedDmacCause(2u);
         m_ioRegisters[GIF_CHANNEL + 0x00] &= ~0x100u;
         m_ioRegisters[GIF_CHANNEL + 0x20] = 0;
     }
     if (hadVif0)
     {
         raiseDStatChannel(0u); // VIF0 channel
-        queueCompletedDmacCause(0u);
         m_ioRegisters[VIF0_CHANNEL + 0x00] &= ~0x100u;
         m_ioRegisters[VIF0_CHANNEL + 0x20] = 0;
     }
     if (hadVif1)
     {
         raiseDStatChannel(1u); // VIF1 channel
-        queueCompletedDmacCause(1u);
         m_ioRegisters[VIF1_CHANNEL + 0x00] &= ~0x100u;
         m_ioRegisters[VIF1_CHANNEL + 0x20] = 0;
     }
-}
-
-void PS2Memory::queueCompletedDmacCause(uint32_t cause)
-{
-    std::lock_guard<std::mutex> lock(m_completedDmacMutex);
-    m_completedDmacCauses.push_back(cause);
-}
-
-std::vector<uint32_t> PS2Memory::consumeCompletedDmacCauses()
-{
-    std::lock_guard<std::mutex> lock(m_completedDmacMutex);
-    std::vector<uint32_t> causes;
-    causes.swap(m_completedDmacCauses);
-    return causes;
 }
 
 void PS2Memory::flushMaskedPath3Packets(bool drainImmediately)
@@ -3179,7 +3157,6 @@ bool PS2Memory::tryProcessNativeGifImageUploadChain(GS &gs, uint32_t tadr, uint3
     else
         dstat &= ~(1u << 31u);
     m_ioRegisters[D_STAT] = dstat;
-    queueCompletedDmacCause(2u);
     return true;
 }
 
@@ -3262,7 +3239,6 @@ bool PS2Memory::tryProcessNativeGifPackedChain(GS &gs, uint32_t tadr, uint32_t c
     else
         dstat &= ~(1u << 31u);
     m_ioRegisters[D_STAT] = dstat;
-    queueCompletedDmacCause(2u);
     return true;
 }
 

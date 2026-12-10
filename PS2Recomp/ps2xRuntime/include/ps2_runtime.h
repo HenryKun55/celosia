@@ -36,7 +36,6 @@
 #if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
 #include "runtime/ps2_vu1.h"
 #endif
-#include "runtime/ps2_audio.h"
 #include "runtime/ps2_pad.h"
 #include "runtime/ps2_rom_device.h"
 #include "runtime/ps2_vfs.h"
@@ -437,7 +436,7 @@ public:
     uint32_t guestHeapLimit() const;
     uint32_t reserveAsyncCallbackStack(uint32_t size, uint32_t alignment = 16u);
 
-    void drainCompletedDmacHandlers(uint8_t *rdram);
+    void raiseGsInterrupt(uint8_t *rdram);
     uint32_t m_reportedGsCsrEvents = 0u;
 
     void requestStop();
@@ -578,8 +577,6 @@ public:
     inline const VU1Interpreter &vu1() const { return m_vu1; }
 #endif
 
-    inline PS2AudioBackend &audioBackend() { return m_audioBackend; }
-    inline const PS2AudioBackend &audioBackend() const { return m_audioBackend; }
     inline PSPadBackend &padBackend() { return m_padBackend; }
     inline const PSPadBackend &padBackend() const { return m_padBackend; }
     inline PS2RomDevice &romDevice() { return m_romDevice; }
@@ -629,7 +626,6 @@ private:
     GS m_gs;
     std::unique_ptr<PS2IopHostAdapter> m_iopHost;
     std::unique_ptr<ps2x::iop::IopSubsystem> m_iopSubsystem;
-    PS2AudioBackend m_audioBackend;
     PSPadBackend m_padBackend;
     PS2RomDevice m_romDevice;
     PS2Vfs m_vfs;

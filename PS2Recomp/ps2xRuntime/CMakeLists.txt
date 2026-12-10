@@ -442,9 +442,6 @@ endfunction()
 add_library(ps2_runtime STATIC
     src/lib/game_overrides.cpp
     src/lib/gs/ps2_gif_arbiter.cpp
-    src/lib/ps2_audio.cpp
-    src/lib/ps2_audio_vag.cpp
-    src/lib/gs/ps2_gs_memory.cpp
     src/lib/gs/gs_frontend.cpp
     src/lib/ps2_iop_host.cpp
     src/lib/ps2_memory.cpp
@@ -453,17 +450,24 @@ add_library(ps2_runtime STATIC
     src/lib/ps2_rom_device.cpp
     src/lib/ps2_vfs.cpp
     src/lib/ps2_runtime.cpp
-    src/lib/ps2_macro_selftest.cpp
     src/lib/ps2_vif1_interpreter.cpp
-    src/lib/games_database.cpp
 )
 
 # The GS rasterizers (CPU, OpenGL, the raster thread in front of them): the Mac only. Round HX1: the Vita draws with the
 # native renderer alone and has no GS picture.
 if(NOT PS2X_IS_VITA)
-    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp)
+    # (Round RT1: the GS local memory's swizzle code too: never linked into the Vita build.)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp src/lib/gs/ps2_gs_memory.cpp)
     # Round HX1: the VU0 / VU1 interpreter and its recompiled microcode: the Mac only (nothing runs on a VU on the Vita).
     target_sources(ps2_runtime PRIVATE src/lib/vu/ps2_vu1_core.cpp src/lib/vu/ps2_vu1_upper.cpp src/lib/vu/ps2_vu1_lower.cpp src/lib/vu/ps2_vu1_rec.cpp)
+endif()
+
+# Round RT1: the VU0 / FPU macros' self test (ps2_macro_selftest.cpp, PS2X_MACRO_SELFTEST=<millions> at the start): a check
+# build's only; it was compiled into every build.
+option(PS2X_MACRO_SELFTEST "Check build: the generated code's VU0 / FPU macros against their old forms (PS2X_MACRO_SELFTEST env)" OFF)
+if(PS2X_MACRO_SELFTEST)
+    target_sources(ps2_runtime PRIVATE src/lib/ps2_macro_selftest.cpp)
+    target_compile_definitions(ps2_runtime PRIVATE PS2X_MACRO_SELFTEST=1)
 endif()
 
 # Round HX1's check build (debug, never a release): the old VIF1 chain walk runs beside the native kick and the two are compared.

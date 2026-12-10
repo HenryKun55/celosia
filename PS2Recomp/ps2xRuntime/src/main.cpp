@@ -3,7 +3,6 @@
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_hang.h"
 #include "runtime/ps2_mc.h"
-#include "games_database.h"
 #if defined(PS2X_ENABLE_DEBUG_UI) && !defined(PLATFORM_VITA)
 #include "ps2_debug_panel.h"
 #endif
@@ -130,24 +129,6 @@ namespace
                                std::abort(); });
     }
 
-    std::string normalizeGameId(const std::string &folderName)
-    {
-        std::string result = folderName;
-
-        size_t underscore = result.find('_');
-        if (underscore != std::string::npos)
-            result[underscore] = '-';
-
-        size_t dot = result.find('.');
-        if (dot != std::string::npos)
-            result.erase(dot, 1);
-
-        std::ranges::transform(result, result.begin(), [](unsigned char character)
-                               { return static_cast<char>(std::toupper(character)); });
-
-        return result;
-    }
-
     std::filesystem::path getExecutablePath(int argc, char *argv[])
     {
         if (argc >= 2 && argv[1] && argv[1][0] != '\0')
@@ -185,7 +166,6 @@ int main(int argc, char *argv[])
 
         std::string filePathStr = pathObj.string();
         std::string elfName = pathObj.filename().string();
-        std::string normalizedId = normalizeGameId(elfName);
 
         // Which renderer draws: the native one (game overrides, SOTC_NATIVE=1)
         // or the emulated PS2 GS (software, or the GPU with PS2X_GS_HW=1).
@@ -193,18 +173,8 @@ int main(int argc, char *argv[])
         std::string windowTitle = (native && std::atoi(native) == 1) ? "Celosia Native (Metal) | "
                                   : std::getenv("PS2X_GS_HW")             ? "Celosia (emulated GS, GPU) | "
                                                                           : "Celosia (emulated GS) | ";
-        const char *gameName = getGameName(normalizedId);
-
-#if !defined(PLATFORM_VITA)
-        if (gameName)
-        {
-            windowTitle += std::string(gameName) + " | " + elfName;
-        }
-        else
-#endif
-        {
-            windowTitle += elfName;
-        }
+        // Round RT1: PS2Recomp's table of 800 PS2 titles (games_database.cpp, built at every start) is gone: one game.
+        windowTitle += "Shadow of the Colossus | " + elfName;
 
         // On the heap: the runtime is too large for small main-thread stacks (Vita).
         ps2_stats::bootMark("main");

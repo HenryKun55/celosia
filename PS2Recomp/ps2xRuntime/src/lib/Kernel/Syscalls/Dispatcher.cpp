@@ -22,6 +22,11 @@ namespace ps2_syscalls
         case 0x04:
             ExitThread(rdram, ctx, runtime);
             return true;
+        case 0x0D: // SetVTLBRefillHandler
+        case 0x0E: // SetVCommonHandler: the boot installs the game's exception screen for causes 4..13. Round RT1: the host
+                   // raises no PS2 exception, so the vector is never taken; 0 as the old "unimplemented" path returned.
+            setReturnS32(ctx, 0);
+            return true;
         case 0x10:
             AddIntcHandler(rdram, ctx, runtime);
             return true;

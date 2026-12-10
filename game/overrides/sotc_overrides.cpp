@@ -676,9 +676,9 @@ namespace
             }
             // Completions already pending go to their handlers first, as the
             // game's stores before the kick would have delivered them.
-            runtime->drainCompletedDmacHandlers(rdram);
+            runtime->raiseGsInterrupt(rdram);
             runtime->memory().hostDmaStart(0x10009000u, 0x145u, 0u, 0u, GPR_U32(ctx, 4) & 0x7FFFFFFFu);
-            runtime->drainCompletedDmacHandlers(rdram);
+            runtime->raiseGsInterrupt(rdram);
             returnTo(ctx);
         }
         void checkDrawFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -755,9 +755,9 @@ namespace
             put64(rdram, 0x002137F8u, 3u);
             put64(rdram, 0x002137E8u, 4u);
             put64(rdram, 0x002137D8u, 3u);
-            runtime->drainCompletedDmacHandlers(rdram);
+            runtime->raiseGsInterrupt(rdram);
             runtime->memory().hostDmaStart(0x1000A000u, 0x141u, 0x00213710u, 0x10u, 0u);
-            runtime->drainCompletedDmacHandlers(rdram);
+            runtime->raiseGsInterrupt(rdram);
             returnTo(ctx);
         }
 

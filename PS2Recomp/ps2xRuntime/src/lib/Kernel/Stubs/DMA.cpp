@@ -34,11 +34,6 @@ namespace ps2_stubs
         SceDmaEnv g_dmaCurrentEnv;
     }
 
-    void DmaAddr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnU32(ctx, getRegU32(ctx, 4));
-    }
-
     void sceDmaCallback(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         TODO_NAMED("sceDmaCallback", rdram, ctx, runtime);
@@ -209,22 +204,12 @@ namespace ps2_stubs
         setReturnS32(ctx, submitDmaSend(rdram, ctx, runtime, false));
     }
 
-    void sceDmaSendM(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, submitDmaSend(rdram, ctx, runtime, false));
-    }
-
     void sceDmaSendN(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         setReturnS32(ctx, submitDmaSend(rdram, ctx, runtime, true));
     }
 
     void sceDmaSync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, submitDmaSync(rdram, ctx, runtime));
-    }
-
-    void sceDmaSyncN(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         setReturnS32(ctx, submitDmaSync(rdram, ctx, runtime));
     }

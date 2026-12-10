@@ -65,11 +65,6 @@ namespace ps2_syscalls
         }
     }
 
-    void dispatchDmacHandlersForCause(uint8_t *, PS2Runtime *runtime, uint32_t cause)
-    {
-        runtime->eeScheduler().dispatchIrq(true, cause);
-    }
-
     uint64_t GetCurrentVSyncTick(PS2Runtime *runtime)
     {
         return runtime->eeScheduler().currentVSyncTick();
@@ -132,6 +127,15 @@ namespace ps2_syscalls
 
     void AddDmacHandler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        // Round RT1: the host raises no DMAC interrupt (the channels only set D_STAT). SotC registers no DMAC handler;
+        // one registered here would never run, so it is said once, loudly.
+        static bool told = false;
+        if (!told)
+        {
+            told = true;
+            std::fprintf(stderr, "[rt1] AddDmacHandler cause %u handler %08x: no DMAC interrupt on the host, it never runs\n",
+                         static_cast<unsigned>(getRegU32(ctx, 4)), static_cast<unsigned>(getRegU32(ctx, 5)));
+        }
         addHandler(rdram, ctx, runtime, true);
     }
 

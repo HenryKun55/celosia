@@ -681,15 +681,9 @@ PS2Runtime::~PS2Runtime()
         requestStop();
         m_iopSubsystem.reset();
         m_iopHost.reset();
-#if defined(PLATFORM_VITA) && !defined(PS2X_VITA_SDL2_SHIM)
-        m_audioBackend.stopAll();
-        m_audioBackend.setAudioReady(false);
-#else
+#if !(defined(PLATFORM_VITA) && !defined(PS2X_VITA_SDL2_SHIM))
         if (IsAudioDeviceReady())
-        {
             CloseAudioDevice();
-            m_audioBackend.setAudioReady(false);
-        }
 #endif
         if (m_debugUiInitialized && m_debugUiShutdownCallback)
         {
@@ -904,16 +898,30 @@ bool PS2Runtime::syncCoreSubsystems()
         m_memory.setMtvuJobEndHook([this]
                                    { m_gs.flushGifWork(); });
     m_memory.setGifArbiter(&m_gifArbiter);
+#if defined(__vita__)
+    // Round RT1: the display list's FINISH (one a frame; SIGNAL / LABEL 0 in every route) sets the GS CSR's FINISH bit
+    // here, as GS::writeRegister's FINISH case did, without the GS register file (its lock, its debug history, the
+    // rasterizer flush the Vita does not have). raiseGsInterrupt turns the bit's rising edge into the game's GS handler.
+    m_memory.setGsEventWriter([this](uint8_t reg, uint64_t value)
+                              {
+                                  if (hx1::g_on)
+                                      hx1::g_gsEvent[reg >= 0x60u && reg <= 0x62u ? reg - 0x60u : 3u].fetch_add(1, std::memory_order_relaxed);
+                                  if (reg == 0x61u) // FINISH
+                                      m_memory.gs().csr.fetch_or(0x2u);
+                                  else
+                                      m_gs.writeRegister(reg, value); });
+#else
     m_memory.setGsEventWriter([this](uint8_t reg, uint64_t value)
                               {
                                   if (hx1::g_on)
                                       hx1::g_gsEvent[reg >= 0x60u && reg <= 0x62u ? reg - 0x60u : 3u].fetch_add(1, std::memory_order_relaxed);
                                   m_gs.writeRegister(reg, value); });
+#endif
     // Round 60: a display list walked on the DMA worker, once applied: its
     // completion and the GS interrupt go to their handlers as the kick's
     // drain would have sent them (sotc_overrides dmaSendPath1).
     m_memory.setVif1AsyncApplied([this]
-                                 { drainCompletedDmacHandlers(m_memory.getRDRAM()); });
+                                 { raiseGsInterrupt(m_memory.getRDRAM()); });
     {
         extern uint32_t (*g_ps2MmioCaller)();
         static PS2Runtime *self = this;
@@ -1210,7 +1218,6 @@ bool PS2Runtime::initialize(const char *title)
         }();
         SetAudioStreamBufferSizeDefault(audioFrames); // the Vita's device takes it when opened
         InitAudioDevice();
-        m_audioBackend.setAudioReady(IsAudioDeviceReady());
         // PS2X_NO_SPU2_AUDIO=1 keeps the SPU2 silent on the host.
         if (IsAudioDeviceReady() && m_iopSubsystem && !std::getenv("PS2X_NO_SPU2_AUDIO"))
         {
@@ -2269,12 +2276,11 @@ void PS2Runtime::handleBreakBody(uint8_t *rdram, R5900Context *ctx)
     raiseCop0Exception(ctx, EXCEPTION_BREAKPOINT);
 }
 
-void PS2Runtime::drainCompletedDmacHandlers(uint8_t *rdram)
+void PS2Runtime::raiseGsInterrupt(uint8_t *rdram)
 {
-    for (uint32_t cause : m_memory.consumeCompletedDmacCauses())
-    {
-        ps2_syscalls::dispatchDmacHandlersForCause(rdram, this, cause);
-    }
+    // Round RT1: no DMAC interrupt is dispatched any more: the game registers no DMAC handler (AddDmacHandler is never
+    // called: 34 runs of M8 and RT1's coverage runs), so the channels' completions only set D_STAT, which the game polls.
+    (void)rdram;
 
     // GS interrupt (INTC cause 0): raised when SIGNAL/FINISH events set CSR bits
     // that IMR (SIGMSK bit 8, FINISHMSK bit 9) does not mask. The guest handler
@@ -2911,7 +2917,7 @@ void PS2Runtime::Store32(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint
     try
     {
         m_memory.write32(vaddr, value);
-        drainCompletedDmacHandlers(rdram);
+        raiseGsInterrupt(rdram);
     }
     catch (const std::exception &)
     {
@@ -2968,17 +2974,17 @@ void PS2Runtime::kickGifDmaChainFromMMIO(uint8_t *rdram,
     ps2TraceGuestWrite(rdram, GIF_CHCR, 4u, chcr, 0u, "WRITE32", ctx);
     if (m_memory.tryProcessNativeGifImageUploadChain(m_gs, tadr, chcr))
     {
-        drainCompletedDmacHandlers(rdram);
+        raiseGsInterrupt(rdram);
         return;
     }
     if (m_memory.tryProcessNativeGifPackedChain(m_gs, tadr, chcr))
     {
-        drainCompletedDmacHandlers(rdram);
+        raiseGsInterrupt(rdram);
         return;
     }
     m_memory.writeIORegister(GIF_CHCR, chcr);
     m_memory.processPendingTransfers();
-    drainCompletedDmacHandlers(rdram);
+    raiseGsInterrupt(rdram);
 }
 
 void PS2Runtime::requestStop()
@@ -3363,12 +3369,15 @@ void PS2Runtime::run()
         ps2SetEeFloatingPointMode();
         g_ps2FpuSetcsrNearest = std::getenv("PS2X_FPU_SETCSR") != nullptr && std::atoi(std::getenv("PS2X_FPU_SETCSR")) != 0;
         // The VU0 / FPU macros against their old forms on this machine, in
-        // this float environment (ps2_macro_selftest.cpp).
+        // this float environment (ps2_macro_selftest.cpp). Round RT1: a check
+        // build's only (CMake PS2X_MACRO_SELFTEST=ON), no longer in every build.
+#if defined(PS2X_MACRO_SELFTEST)
         if (const char *selftest = std::getenv("PS2X_MACRO_SELFTEST"))
         {
             extern int ps2MacroSelfTest(const char *spec);
             ps2MacroSelfTest(selftest);
         }
+#endif
         try
         {
             m_eeScheduler->reset(m_memory.getRDRAM(), m_cpuContext);
@@ -3574,21 +3583,45 @@ void PS2Runtime::run()
                 const double windowUs = std::max(1.0, static_cast<double>(std::chrono::duration_cast<std::chrono::microseconds>(now - lastLoad).count()));
                 lastLoad = now;
                 std::string line = "[load]";
-                for (int i = 0; i < ps2_load::kSlots; ++i)
+#if defined(__vita__)
+                // Round RT1: the Vita has no VU1, GIF or GS thread (HX1): only the game thread's share is printed.
+                constexpr int kLoadSlots = 1;
+#else
+                constexpr int kLoadSlots = ps2_load::kSlots;
+#endif
+                for (int i = 0; i < kLoadSlots; ++i)
                 {
                     const uint64_t wait = ps2_load::waitUs[i].load(std::memory_order_relaxed);
                     const double busy = std::clamp(100.0 * (1.0 - (wait - lastWait[i]) / windowUs), 0.0, 100.0);
                     lastWait[i] = wait;
                     line += std::string(" ") + ps2_load::kNames[i] + "=" + std::to_string(static_cast<int>(busy + 0.5)) + "%";
                 }
+#if !defined(__vita__)
                 const uint64_t glWait = ps2_load::gsGlLockWaitUs.load(std::memory_order_relaxed);
                 line += " gsWaitsHostGl=" + std::to_string(static_cast<int>(100.0 * (glWait - lastGlWait) / windowUs + 0.5)) + "%";
                 lastGlWait = glWait;
+#else
+                (void)lastGlWait;
+#endif
                 std::cerr << line << std::endl;
             }
             static uint64_t lastStatChains = 0;
             static uint64_t lastHostFrames = 0;
             const uint64_t statChains = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+#if defined(__vita__)
+            // Round RT1: the Vita's line without the emulated VU1 / VIF / GS / GIF counters (no such thread or unit
+            // since HX1: every one printed 0) and the GS presentation count (the render thread shows the pictures).
+            std::cerr << "[stats] t=" << static_cast<int>(GetTime())
+                      << " gameFps=" << (statChains - lastStatChains) / 5.0
+                      << " frames=" << statChains
+                      << " gfx=" << native_renderer::presetName(native_renderer::gfxPresetNow());
+            if (hx1::g_on)
+                hx1::report(statChains - lastStatChains, 5.0);
+            lastStatChains = statChains;
+            (void)lastHostFrames;
+            dumpDispatchProfile();
+            std::cerr << std::endl;
+#else
             std::cerr << "[stats] t=" << static_cast<int>(GetTime())
                       << " gameFps=" << (statChains - lastStatChains) / 5.0
                       << " shownFps=" << ps2_stats::presentedFrames.exchange(0) / 5.0
@@ -3675,6 +3708,7 @@ void PS2Runtime::run()
                 if (const uint64_t n = ps2_stats::vifOpcodes[op].exchange(0))
                     std::cerr << " " << std::hex << op << std::dec << "=" << n;
             std::cerr << std::endl;
+#endif
         }
 
         // PS2X_DUMP_GS_BUFFERS_AT=<s> PS2X_DUMP_GS_BUFFERS="psm:block:bw:w:h;...":

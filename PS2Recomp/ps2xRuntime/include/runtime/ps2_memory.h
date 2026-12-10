@@ -305,7 +305,7 @@ public:
     bool vif1AsyncJoin(int reason);
     bool vif1AsyncPending() const { return m_vif1AsyncPending.load(std::memory_order_relaxed); }
     // Run on the game thread right after an apply: the runtime's
-    // drainCompletedDmacHandlers (the channel's cause, the GS interrupt).
+    // raiseGsInterrupt (the GS interrupt of the packet's FINISH / SIGNAL).
     void setVif1AsyncApplied(std::function<void()> fn) { m_vif1AsyncApplied = std::move(fn); }
     // Runs fn after the VIF1/GIF work queued so far, on the VU1 worker
     // (inline when the worker is not in use), without waiting for it.
@@ -453,7 +453,6 @@ public:
     void processVIF1Data(uint32_t srcPhysAddr, uint32_t sizeBytes);
     void processVIF1Data(const uint8_t *data, uint32_t sizeBytes);
     void processPendingTransfers();
-    std::vector<uint32_t> consumeCompletedDmacCauses();
 
     int pollDmaRegisters();
 
@@ -546,8 +545,6 @@ public:
     std::vector<PendingTransfer> m_pendingGifTransfers;
     std::vector<PendingTransfer> m_pendingVif0Transfers;
     std::vector<PendingTransfer> m_pendingVif1Transfers;
-    std::mutex m_completedDmacMutex;
-    std::vector<uint32_t> m_completedDmacCauses;
 
     // MTVU (default; PS2X_MTVU=0 disables): VIF1 packets (VU1 microprograms, XGKICK) and GIF
     // PATH3 packets run in order on a worker thread. DMA completes as soon as
@@ -629,7 +626,6 @@ public:
     void vif1AsyncLoop();
     void vif1AsyncApply();
     void completeDmacChannel(uint32_t channelBase, uint32_t cause);
-    void queueCompletedDmacCause(uint32_t cause);
 };
 
 #endif // PS2_MEMORY_H
