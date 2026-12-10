@@ -17064,6 +17064,74 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
+ "SOTC_TX1_POKE": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/decomp_tex64.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): <frame>[:<every>[:<us>]]: the game thread suspends and resumes the idle texture-offload thread (sceKernelSuspendThreadForVM / ResumeThreadForVM), as the hang watchdog's register read does; freezes Vita3K (docs/tx1_tex64_hang.md)",
+  "parent": "SOTC_TEX64",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_TX1_STALL": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/decomp_tex64.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): <frame>:<s>[:<every>]: the game thread sleeps <s> s in texReset: a frame over 30 s, the hang watchdog's third report",
+  "parent": "SOTC_TEX64",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_TX1_STRESS": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/decomp_tex64.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): <n> empty texture-offload hand-overs before every job, each joined at once; widens the hand-over's windows n times a frame",
+  "parent": "SOTC_TEX64",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_TX1_STRESS_US": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/decomp_tex64.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): the texture-offload thread sleeps <us> between finishing a job and its wake-up",
+  "parent": "SOTC_TEX64",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
  "SOTC_TEXDUMP_DIR": {
   "class": "D",
   "default_now": "unset (off)",
@@ -18956,6 +19024,23 @@
    "docs/decomp_hw1.md",
    "docs/rounds.json"
   ]
+ },
+ "SOTC_HW1_REGS": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_hang.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): the hang watchdog reads every thread's registers after 30 s in Vita3K too (off: not in Vita3K, whose resume breaks kernel waits)",
+  "parent": "SOTC_HW1",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_HW1_TEST": {
   "class": "D",

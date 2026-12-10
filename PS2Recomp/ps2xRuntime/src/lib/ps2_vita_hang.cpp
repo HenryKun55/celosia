@@ -38,6 +38,7 @@
 #include "runtime/ps2_diag.h"
 #include <mutex>
 #include "runtime/ps2_stats.h"
+#include "runtime/native_renderer.h"
 #include "runtime/ps2_thread_load.h"
 
 extern "C"
@@ -856,7 +857,21 @@ namespace
                     screenF(row++, "%s by %s for %u ms", c.op, roleOf(c.tid.load(std::memory_order_relaxed)), static_cast<unsigned>(nowMs() - c.ms));
         }
         // Only after 30 s: suspending a thread to read it kept a game that would have gone on from going on (the 9 s test).
-        if (k == 2 && g_regBusy.load(std::memory_order_acquire) == 0)
+        // Round TX1 (docs/tx1_tex64_hang.md): never in Vita3K. Its sceKernelResumeThreadForVM ends a thread's kernel wait
+        // without a count (and can leave it parked): a 30 s frame (the host's load) became a freeze at the next hand-over
+        // (CT2's pn_c7_3, the texture offload). SOTC_HW1_REGS=1 reads them there anyway (to see it again).
+        if (k == 2 && native_renderer::inEmulator() && !ps2_diag::env("SOTC_HW1_REGS"))
+        {
+            static bool said = false;
+            if (!said)
+            {
+                said = true;
+                Text r{g_text, sizeof(g_text)};
+                r.f("[registers] not read: Vita3K (suspending a waiting thread there ends its wait; SOTC_HW1_REGS=1 reads them)\n");
+                ur0(r.p, r.n);
+            }
+        }
+        else if (k == 2 && g_regBusy.load(std::memory_order_acquire) == 0)
         {
             sceKernelSignalSema(g_regSema, 1);
             for (int i = 0; i < 20; ++i)
