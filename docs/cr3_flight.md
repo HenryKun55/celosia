@@ -21,6 +21,11 @@ disc reads; the core dump in ux0:data was a 7 680-byte psp2core-*.psp2dmp.tmp. V
 - **Found in validation and fixed (cr3c -> cr3d):** the file's writer skipped for good an event published between its two reads of
   a slot (1 number missing in 1 of cr3c's 25 files); and std::terminate showed only as ABORT (main.cpp's terminate logger
   replaces the runtime's at main()). cr3d was validated again in full: no number missing in any of its files, TERMINATE recorded.
+- **Speed: not measured** (the solo pairs were stopped on the coordinator's order; section 5). Before the stop, cr3d's game thread
+  read +0.4-0.6 ms against m8 in 3 quiet pairs; the only per-frame loop CR3 added was the ground probe (all of the load-area
+  grid every frame), so cr3e (the package) reads a sixteenth of it a frame (commit 9e1cbe6e: read only, game behaviour
+  unchanged, load start / end seen within 16 frames). cr3e has the short validation (section 4), not cr3d's full set; its
+  first Load Game boot was SHORT at host load 31 (repeated OK).
 - vitaGL's main-RAM pool reads 0 / 0 KB in Vita3K (its pools are not modelled; [vita:mem] says the same), so the vgl high-water
   and spill events never fired in Vita3K; on the console the pool is 11 MB (m7: 9.4 used) and they will.
 - cr3c's first ride7 run failed the heap gate (arena peak 107.2 MB > 106.5). Not CR3: the run repeated gave 103.3, m8's VPK on the
@@ -128,7 +133,8 @@ register values; then MEM_BLK_INFO, FILE_INFO, BUDGET_INFO, SYSTEM_INFO2 (4 MB),
 | cr3a | 9901177c (part) | the first build (never run) | 0 / 0 | 0 of 2 640 | 0001e000 | 33 815 348 | |
 | cr3b | 9901177c | + the head 4 times a second at most, ux0 / dump census (smoke runs) | 0 / 0 | 0 of 2 640 | 0001e000 | 33 816 022 | |
 | cr3c | 7a69ace5 | + text lengths from the text (Vita3K's sceClibVsnprintf answers 0: cr3b's crash.txt had only its head) | 0 / 0 | 0 of 2 640 | 0001e000 | 33 816 050 | full validation (below), then the race of the next line found in it |
-| **cr3d (the package)** | 941370a9 | + the writer's race fixed (an event published between its two reads of a slot was skipped for good: one number missing in 1 of cr3c's 25 files), main.cpp's terminate logger records TERMINATE | **0 / 0** | **0 of 2 640** | **0001e000** | 33 816 098 (m8a: 33 791 372; .bss +172 KB: the writer's static buffers) | 55 857 284 / 24 523 533 |
+| cr3d | 941370a9 | + the writer's race fixed (an event published between its two reads of a slot was skipped for good: one number missing in 1 of cr3c's 25 files), main.cpp's terminate logger records TERMINATE | 0 / 0 | 0 of 2 640 | 0001e000 | 33 816 098 | 55 857 284 / 24 523 533 (full validation below) |
+| **cr3e (the package)** | 9e1cbe6e | + the ground probe reads a sixteenth of the load-area grid a frame instead of all of it (section 5) | **0 / 0** | **0 of 2 640** | **0001e000** | 33 816 452 (m8a: 33 791 372; .bss +172 KB: the writer's static buffers) | 55 857 568 / 24 525 353 |
 
 Configure: nb_check 0 faults (5 401 natives), co1_reach 2 276 left out / 211 must stay / 0 wrong, LiveArea pictures and the boot
 splash from art_local (copied from the m8 worktree, git-ignored). **The VPK against install-gp1's**: 26 files against 25, the new
@@ -137,7 +143,7 @@ p2u.suprx (rebuilt each build, as M6-M8 found); sce_sys and the splash byte-equa
 
 ## 4. Validation (Vita3K 240 MHz, 3 cores, muted, the console's card copy; sheets in build/agent-scratch/cr3/sheets, looked at)
 
-cr3d (the package), val.sh + after.sh. Heap gate (tools/heap_gate.py) **OK on every run**; **0 Unhandled** in all 23 cr3d runs'
+cr3d, val.sh + after.sh (the full set); cr3e (the package: only the ground probe's sweep differs) the short set below. Heap gate (tools/heap_gate.py) **OK on every run**; **0 Unhandled** in all 23 cr3d runs'
 err.txt; alloc fails 0 everywhere; **no number missing in any flight.txt** (fcheck-cr3d.txt). Host load from other rounds 4-27.
 
 | run | frames | pool refusals / arena peak MB | flight.txt |
@@ -160,7 +166,15 @@ Crash tests (`SOTC_CR3_CRASH=2400:<kind>`, shrine, 150 s; the game thread at fra
 | throw (out of a noexcept function) | **the process ended**; err.txt ends at frame 2 358 without its `[terminate]` line | **`crash test kind=4`, `TERMINATE`, `ABORT caller=8179ffbf` at 101.455 s, frame 2 400** | - |
 | **SIGKILL** (killtest.sh: `kill -9` of the Vita3K process when err.txt showed frame 3 018; no clean-up of any kind, as the console kills an app) | killed | newest event `frame 3000` at 104.8 s, the head at 104.770 s (frame 2 998): every event up to the kill (the next, frame 3 060, never happened) | - |
 
-cr3c (the build before, same code but the writer's race): the same set (25 runs, 0 Unhandled, 10 of 10 boots at the first try,
+**cr3e (the package)**, val3.sh, host load up to 31-32 from other rounds: shrine 300 s (8 718 frames, Wander and Mono at the
+altar), ride7 600 s (21 798 frames, **mounted 510 of 727 from frame 2 010**), 12 area changes 800 s (27 618 frames, 7 139 aligned
+merges, memmove arm 0), abort crash test (ABORT and the test event at 62.6 s, frame 2 400, the process ended), 3 Load Game boots:
+**3 of 3 OK**, boot 1 on its second try (first try SHORT: 65 frames in the last 15 s, 200-390 ms frames while the host load rose
+to 31.4; the repeat 300). Heap gate OK on all 8 runs (areas arena 112.6 MB at host load 32, heap used median 92.0 MB against
+m8's 92.4: fragmentation under load, as cr3c's 109.9); 0 Unhandled in 10 runs; no number missing in any flight.txt; the ground
+load start / end events as cr3d's, 16 frames apart at most (sheet cr3e.png).
+
+cr3c (the build before cr3d, same code but the writer's race): the same set (25 runs, 0 Unhandled, 10 of 10 boots at the first try,
 heap gate OK but its first ride7, 107.2 MB; repeated 103.3, m8's VPK 103.8 in the same hour: section 0), its own SIGKILL test
 (killed at frame 3 018: the head at 86.169 s and frame 3 033, newer than err.txt) and rotation test.
 
@@ -171,9 +185,14 @@ What the rings hold at the end of a run: main 117-500 s of play (117 s on ride7,
 moved in 600 s; 290-500 s elsewhere); disc: the last load's reader calls (its last few seconds while it reads). In every run the
 newest event in flight.txt is as new as err.txt's last line or newer.
 
-## 5. Speed: 3 solo pairs, cr3d against m8 (install-m8's VPK, md5 9a87976b...)
+## 5. Speed: timing not measured
 
-AB_PLACEHOLDER
+The solo timing pairs were stopped on the coordinator's order (inconclusive in every round because of Vita3K's slow state; the
+console decides). What ran before that, **indicative only** (shrine 240 s, 240 MHz, solo, PG1's frames 1 200-4 500, game-thread
+median; M7's ab.sh / abtab.py): cr3d against m8 in 3 quiet pairs +0.6 / +0.5 / +0.4 ms (one m8 run NOISY 3 times), paced frame
+median equal (30.8-31.0 both). The one per-frame loop CR3 added was the ground probe reading the whole load-area grid every
+frame; cr3e reads a sixteenth of it a frame (commit 9e1cbe6e). cr3e against m8, 2 pairs before the stop: -0.3 / -1.3 ms (m8's
+second run at host load 7). Not a measurement to claim either way.
 
 What it costs, by construction (not measured on the console): the game thread records ~1-30 events a second (one atomic add,
 seven stores, a clock read each) and once a frame stores the frame number and reads the ground's cells (SeamlessStageLoadComplete's
@@ -186,23 +205,23 @@ head at most 4 times a second -- on top of err.txt's own writes every 50 ms.
 | tree | GRAND TOTAL |
 |---|---|
 | m8 (6f5de640) | 1 073 529 |
-| cr3 (941370a9) | 1 073 542 (+13: the ground probe's and the merge-arm test's guest RAM reads, read only, bookkeeping for the recorder) |
+| cr3 (9e1cbe6e) | 1 073 542 (+13: the ground probe's and the merge-arm test's guest RAM reads, read only, bookkeeping for the recorder) |
 
 ## 7. Console package build/agent-scratch/console/install-m8c (main checkout), not sent to the Vita
 
 | file | md5 |
 |---|---|
-| celosia-m8c.vpk | d13c7476f8bc564c084d8b211b194670 |
-| eboot.bin | ae2c301c26c0d895adf49ca20474f959 |
-| m8c.elf | d641824b22c449508712cbba431d282f |
+| celosia-m8c.vpk | 997a009f11e60e2dd14bfc2b7505535a |
+| eboot.bin | c830a7554903323c40a2851c88edd7cf |
+| m8c.elf | 4f9072bb9e284d49ccec50a7b7397e37 |
 | env.txt | af1bf0beb6d60b5211fac345a0a07cd8 |
 | env-medir.txt | a1a7a2ad0a33a011ed1a4afbb7725f41 |
-| README.txt | 44a46a1d5b566fcc5b8de9b8b646246c |
+| README.txt | 03e41dd6da53aeb4840d38413acf5bd5 |
 
-celosia-m8c.vpk = cr3d.vpk (art byte-equal to install-gp1's, section 3); eboot.bin = the VPK's; m8c.elf = cr3d's ELF (for crash.txt
+celosia-m8c.vpk = cr3e.vpk (art byte-equal to install-gp1's, section 3); eboot.bin = the VPK's; m8c.elf = cr3e's ELF (for crash.txt
 and a core dump); env.txt / env-medir.txt = install-m8's (af1bf0be / a1a7a2ad); README.txt in pt-BR: what the recorder writes
 (flight.txt, flight.1 / .2, crash.txt with kubridge), that nothing changes for the player, that after a crash the files and any
-psp2core file (the m7 one too, if still there) are pulled; the test is m8's.
+psp2core file (the m7 one too, if still there) are pulled; speed not measured; the test is m8's.
 
 ## 8. After the next console crash (for whoever reads the files)
 
