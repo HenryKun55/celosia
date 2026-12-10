@@ -4,6 +4,244 @@
 
 namespace nb
 {
+// sceMc2Chmod (0x11ba28)
+int32_t sceMc2Chmod(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    const int32_t n4 = sceMc2ChmodAsync(n1, n2, (uint16_t)n3, fr);
+    at<int32_t>(fr) = n4;
+    if (n4 != 0)
+        return n4;
+    tick(8);
+    sub_0011B670(0, 0, fr, fr);
+    return at<int32_t>(fr);
+}
+
+// sceMc2SearchFile (0x11ba68)
+int32_t sceMc2SearchFile(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    const int32_t n4 = sceMc2SearchFileAsync(n1, n2, n3, fr);
+    at<int32_t>(fr) = n4;
+    if (n4 != 0)
+        return n4;
+    tick(8);
+    sub_0011B670(0, 0, fr, fr);
+    return at<int32_t>(fr);
+}
+
+// sceMc2GetEntSpace (0x11baa8)
+int32_t sceMc2GetEntSpace(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    const int32_t n3 = sceMc2GetEntSpaceAsync(n1, n2, fr);
+    at<int32_t>(fr) = n3;
+    if (n3 != 0)
+        return n3;
+    tick(8);
+    sub_0011B670(0, 0, fr, fr);
+    return at<int32_t>(fr);
+}
+
+// sub_0011BAE8 (0x11bae8)
+int32_t sub_0011BAE8(gptr<S0770> p1, int32_t n1)
+{
+    const int32_t n2 = p1->i8_0000;
+    const int32_t n3 = (int8_t)n1;
+    int32_t n4{}, n5{};
+    if (n2 == 0)
+    {
+        n4 = p1->u8_0000;
+        n5 = p1;
+    }
+    else
+    {
+        if (n2 == n3)
+        {
+            n5 = p1;
+            return n5 - (uint32_t)p1;
+        }
+        n5 = (uint32_t)p1 + 1;
+        for (;;)
+        {
+            const int32_t n6 = at<int8_t>(n5);
+            n4 = at<uint8_t>(n5);
+            if (n6 == 0 || n6 == n3)
+                break;
+            n5 += 1;
+        }
+    }
+    if ((int8_t)n4 != n3)
+        return -1;
+    return n5 - (uint32_t)p1;
+}
+
+// sub_0011BB48 (0x11bb48)
+int32_t sub_0011BB48(int32_t n1)
+{
+    const int32_t n2 = lib::strchr(n1, 47);
+    if (n2 == 0)
+    {
+        const uint32_t n3 = lib::strlen(n1);
+        if (n3 >= 32u)
+            return 0;
+        return 1;
+    }
+    const int32_t n5 = lib::strrchr(n1, 47);
+    const uint32_t n6 = lib::strlen(n5 + 1);
+    if (n6 < 32u)
+        return 1;
+    return 0;
+}
+
+// sub_0011BBB8 (0x11bbb8)
+int32_t sub_0011BBB8(gptr<S0771> p1)
+{
+    int32_t n1 = p1->u8_0000;
+    if (p1->i8_0000 == 0)
+        return 1;
+    uint32_t p2 = p1;
+    for (;;)
+    {
+        const int32_t n2 = (int8_t)n1;
+        if ((n2 == 63 || n2 == 42) || n2 < 32)
+            return 0;
+        if (at<int8_t>(p2 + 1) == 0)
+            return 1;
+        n1 = at<uint8_t>(p2 + 1);
+        p2 += 1;
+    }
+}
+
+// sub_0011BC10 (0x11bc10)
+int32_t sub_0011BC10(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    int32_t n2{}, n4{}, n6{}, n7{}, n8{};
+    uint32_t n3{}, n5{};
+    n2 = lib::strchr(n1, 47);
+    if (n2 == 0)
+    {
+        n3 = lib::strlen(n1);
+        if (n3 >= 32u)
+            goto L_11bcb0;
+        lib::strcpy(fr, n1);
+    }
+    else
+    {
+        n4 = lib::strrchr(n1, 47);
+        n5 = lib::strlen(n4 + 1);
+        if (n5 >= 32u)
+            goto L_11bcb0;
+        n6 = lib::strrchr(n1, 47);
+        lib::strcpy(fr, n6 + 1);
+    }
+    n7 = lib::strcmp(fr, g::a_00138cf0);
+    if (n7 != 0)
+    {
+        n8 = lib::strcmp(fr, g::a_00138cf8);
+        if (n8 != 0)
+            return 1;
+    }
+L_11bcb0:;
+    return 0;
+}
+
+// sub_0011BCC8 (0x11bcc8)
+int32_t sub_0011BCC8(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    uint32_t p1{}, n5{}, p2{}, n9{};
+    int32_t n3{}, n4{}, n6{}, n8{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{};
+    p1 = n2;
+    for (;;)
+    {
+        n3 = sub_0011BAE8(n2, 63);
+        n4 = sub_0011BAE8(p1, 42);
+        if (n3 >= 0 || n4 >= 0)
+        {
+            if (n3 < 0)
+                n5 = n4;
+            else if (n4 < 0)
+                n5 = n3;
+            else
+                n5 = n3 >= n4 ? n4 : n3;
+            n6 = lib::strncmp(p1, n1, n5);
+            if (n6 != 0)
+                return 0;
+            p2 = p1 + n5;
+            n1 += n5;
+            if (at<int8_t>(p2) != 63)
+            {
+                n8 = at<uint8_t>(p2);
+                n2 = p2;
+            }
+            else
+            {
+                for (;;)
+                {
+                    if (at<int8_t>(n1) == 0)
+                        goto L_11bdc4;
+                    if (at<int8_t>(p2 + 1) != 63)
+                    {
+                        n8 = at<uint8_t>(p2 + 1);
+                        n2 = p2 + 1;
+                        n1 += 1;
+                        break;
+                    }
+                    n1 += 1;
+                    p2 += 1;
+                }
+            }
+            if ((int8_t)n8 != 42)
+            {
+                p1 = n2;
+                continue;
+            }
+            break;
+L_11bdc4:;
+            return 1;
+        }
+        n9 = lib::strcmp(p1, n1);
+        return (int32_t)(n9 == 0);
+    }
+L_11bd78:;
+    for (;;)
+    {
+        n2 += 1;
+        for (;;)
+        {
+            n10 = at<int8_t>(n2);
+            n11 = at<uint8_t>(n2);
+            if (n10 == 42)
+                goto L_11bd78;
+            if (n10 != 63)
+                break;
+            n2 += 1;
+        }
+        if (n10 == 0)
+            goto L_11bdc4;
+        n12 = n11 << 24;
+        for (;;)
+        {
+            n13 = sub_0011BAE8(n1, n12 >> 24);
+            n14 = n1 + n13;
+            if (n13 < 0)
+                break;
+            n15 = sub_0011BCC8(n14, n2, fr);
+            if (n15 == 1)
+                goto L_11bdc4;
+            n16 = at<uint8_t>(n2);
+            n1 = n14 + 1;
+            n12 = n16 << 24;
+        }
+        return 0;
+    }
+}
+
 // sub_0011BE48 (0x11be48)
 int32_t sub_0011BE48(int32_t n1, int32_t n2)
 {
@@ -480,6 +718,148 @@ void sub_0011CAC0(gptr<S0792> p1, uint32_t sp)
     slot::_sceMcCoreSetCardSpec(fr, xd, nd, 0x11cb0cu);
 }
 
+// _sceMcFatGetInfo (0x11cb18)
+int32_t _sceMcFatGetInfo(int32_t n1, gptr<S0793> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 704;
+    uint32_t p2{}, nd{}, n4{}, p3{}, p4{}, p5{}, p6{};
+    float xd{};
+    int32_t n2{}, n3{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{};
+    p2 = n1 * 388 + g::a_00135638;
+    n2 = slot::_sceMcCoreGetConnection(n1, p1, fr, xd, nd, 0x11cb64u);
+    if (n2 != 0)
+    {
+        if (p1 != 0)
+        {
+            p1->i32_0004 = 0;
+            p1->i32_0000 = 0;
+            p1->i32_0008 = 0;
+        }
+        n3 = _sceMcpCheckNewCard(n1, slot::reg(5), fr, xd);
+        if (n3 != 0)
+        {
+            if (n3 == 2)
+            {
+                slot::_sceMcCoreClearNewCardFlag(n1, 0, fr, xd, nd, 0x11cbacu);
+                at<int32_t>(n1 * 2200 + 1435600) = 1;
+            }
+            n4 = n1 * 2200;
+            if (at<int32_t>(1433416 + n4 + 2184) != 0)
+            {
+                n5 = _sceMcpGetCardSpec(n1, fr, fr, xd);
+                if (n5 != 0)
+                {
+                    p3 = 1433416 + n4;
+                    if (at<int32_t>(fr) != 0)
+                    {
+                        at<int32_t>(p3 + 2196) = 0;
+                        at<int32_t>(p3 + 2048) = -1;
+                        at<int32_t>(p3 + 2052) = -1;
+                        p4 = n4 + 1435472;
+                        at<int32_t>(p3 + 2192) = 0;
+                        n6 = g::i8_00138d09;
+                        at<int8_t>(p4) = g::i8_00138d08;
+                        at<int8_t>(p4 + 1) = n6;
+                        n7 = _sceMcpReadSysInfo(n1, fr, xd);
+                        if (n7 != 0)
+                        {
+                            if (p1 != 0)
+                                p1->i32_0000 = 2;
+                            n8 = lib::strncmp(p2, g::a_00138d10, 27);
+                            if (n8 == 0)
+                            {
+                                n9 = at<int8_t>(p2 + 28);
+                                if ((n9 - 48) * 10 - 48 + at<int8_t>(p2 + 30) >= 11)
+                                {
+                                    sub_0011CAC0(p2, fr);
+                                    slot::_sceMcCoreSetWriteBackHole(fr, xd, nd, 0x11ccd4u);
+                                    slot::_sceMcCoreWriteBack(n1, slot::reg(5), fr, xd, nd, 0x11ccdcu);
+                                    n10 = at<int32_t>(p2 + 48);
+                                    if (1000 == 0)
+                                        trap(0x11cce8u);
+                                    n11 = at<int32_t>(p2 + 52);
+                                    n12 = n10 / 1000 * 1000 + 1;
+                                    if (at<int32_t>(p2 + 56) <= 0)
+                                        n13 = at<int32_t>(p2 + 60);
+                                    else
+                                    {
+                                        n14 = 0;
+                                        n15 = 0;
+                                        for (;;)
+                                        {
+                                            if (n14 == n12)
+                                                at<int32_t>(p2 + 368) = n11 - at<int32_t>(p2 + 52);
+                                            n16 = _sceMcpIsSpeckOutClust(n1, n11);
+                                            if (!(n15 + 1 < at<int32_t>(p2 + 56)))
+                                                break;
+                                            n14 = n16 == 0 ? n14 + 1 : n14;
+                                            n11 += 1;
+                                            n15 += 1;
+                                        }
+                                        n13 = at<int32_t>(p2 + 60);
+                                    }
+                                    n17 = sub_0011C8B0(n1, fr + 16, n13, 0, fr);
+                                    at<int32_t>(fr + 528) = n17;
+                                    if (n17 != 0)
+                                        return n17;
+                                    if ((at<uint16_t>(fr + 16) & 0x8000u) == 0)
+                                        goto L_11ce10;
+                                    n18 = lib::strcmp(fr + 80, g::a_00138cf0);
+                                    if (n18 != 0)
+                                        goto L_11ce10;
+                                    n17 = sub_0011C8B0(n1, fr + 16, at<int32_t>(p2 + 60), 1, fr);
+                                    at<int32_t>(fr + 528) = n17;
+                                    if (n17 != 0)
+                                        return n17;
+                                    if ((at<uint16_t>(fr + 16) & 0x8000u) == 0)
+                                        goto L_11ce10;
+                                    n19 = lib::strcmp(fr + 80, g::a_00138cf8);
+                                    if (n19 != 0)
+                                        goto L_11ce10;
+                                    at<int32_t>(1433416 + n1 * 2200 + 2188) = 1;
+                                    goto L_11cdf0;
+                                }
+                                return -2130640762;
+                            }
+                            if (p1 != 0)
+                            {
+                                p1->i32_0004 = 0;
+                                goto L_11ce10;
+                            }
+                            goto L_11ce10;
+                        }
+                    }
+                }
+                return -2130640785;
+            }
+L_11cdf0:;
+            p5 = n1 * 2200 + 1435604;
+            if (at<int32_t>(p5) != 0)
+            {
+                if (p1 != 0)
+                {
+                    n20 = slot::sub_0011C7D8(n1, fr + 528, fr, xd, nd, 0x11ce2cu);
+                    n17 = at<int32_t>(fr + 528);
+                    if (n17 != 0)
+                        return n17;
+                    n21 = at<int32_t>(p5);
+                    p1->i32_0000 = 2;
+                    p1->i32_0004 = n21;
+                    p1->i32_0008 = n20;
+                }
+                p6 = n1 * 2200 + 1435600;
+                if (at<int32_t>(p6) == 0)
+                    return 0;
+                at<int32_t>(p6) = 0;
+                return -2130604029;
+            }
+L_11ce10:;
+            return -2130640849;
+        }
+    }
+    return -2130640877;
+}
+
 // _sceMcFatUnFormat (0x11d7e0)
 int32_t _sceMcFatUnFormat(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
 {
@@ -530,6 +910,46 @@ L_11d820:;
     return -2130640877;
 }
 
+// sub_0011D8E0 (0x11d8e0)
+int32_t sub_0011D8E0(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{}, p1{};
+    float x1{};
+    int32_t n3{}, n4{}, n5{}, n6{};
+    n3 = slot::_sceMcCoreGetConnection(n1, n2, fr, x1, nd, 0x11d8f4u);
+    if (n3 != 0)
+    {
+        n4 = _sceMcpCheckNewCard(n1, slot::reg(5), fr, x1);
+        if (n4 != 0)
+        {
+            p1 = n1 * 2200;
+            if (at<int32_t>(p1 + 1435600) != 1)
+            {
+                n5 = at<int32_t>(p1 + 1435604);
+                if (n5 != 0)
+                {
+                    n6 = _sceMcpAuthentication(n1, p1, fr, x1);
+                    if (n6 != 0)
+                    {
+                        slot::_sceMcCoreWriteBack(n1, 0, fr, x1, nd, 0x11d970u);
+                        r_f0 = x1;
+                        return 0;
+                    }
+                    goto L_11d95c;
+                }
+                r_f0 = x1;
+                return -2130640849;
+            }
+        }
+        r_f0 = x1;
+        return -2130604029;
+    }
+L_11d95c:;
+    r_f0 = x1;
+    return -2130640877;
+}
+
 // sub_0011D988 (0x11d988)
 int32_t sub_0011D988(int32_t n1, gptr<S0774> p1, gptr<S0775> p2)
 {
@@ -550,8 +970,8 @@ int32_t sub_0011D988(int32_t n1, gptr<S0774> p1, gptr<S0775> p2)
 int32_t sub_0011D9E8(int32_t n1, gptr<S0799> p1, gptr<S0800> p2, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
     const uint32_t fr = sp - 1200;
-    int32_t n5{}, n6{}, n7{}, n8{}, n10{}, n11{}, n13{}, n16{}, n17{}, n18{}, n19{}, n14{};
-    uint32_t n9{}, n12{}, n15{}, p3{}, p4{}, p5{}, p6{}, p7{};
+    int32_t n5{}, n6{}, n7{}, n9{}, n11{}, n14{}, n15{}, n16{}, n17{}, n12{};
+    uint32_t n8{}, n10{}, n13{}, p3{}, p4{}, p5{}, p6{}, p7{};
     uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{};
     float xd{};
     at<int32_t>(fr + 1024) = 0;
@@ -565,20 +985,18 @@ int32_t sub_0011D9E8(int32_t n1, gptr<S0799> p1, gptr<S0800> p2, int32_t n2, int
             return -2130640785;
         if (n7 != 0)
         {
-            n8 = fr + 64;
             at<int32_t>(fr + 1028) = 0;
-            n9 = lib::strlen(n8);
-            if (n9 < 32u)
+            n8 = lib::strlen(fr + 64);
+            if (n8 < 32u)
             {
-                n10 = lib::strcmp(n8, g::a_00138cf0);
-                n11 = fr + 576;
-                if (n10 == 0)
+                n9 = lib::strcmp(fr + 64, g::a_00138cf0);
+                if (n9 == 0)
                 {
-                    n12 = lib::strlen(n11);
-                    if (n12 < 32u)
+                    n10 = lib::strlen(fr + 576);
+                    if (n10 < 32u)
                     {
-                        n13 = lib::strcmp(n11, g::a_00138cf8);
-                        if (n13 == 0)
+                        n11 = lib::strcmp(fr + 576, g::a_00138cf8);
+                        if (n11 == 0)
                             goto L_11da7c;
                     }
                 }
@@ -588,31 +1006,31 @@ int32_t sub_0011D9E8(int32_t n1, gptr<S0799> p1, gptr<S0800> p2, int32_t n2, int
 L_11da7c:;
         if (n4 != 0)
         {
-            n15 = at<uint16_t>(fr);
+            n13 = at<uint16_t>(fr);
             p3 = fr;
-            n16 = 0;
+            n14 = 0;
             for (;;)
             {
-                if ((n15 & 0x8000u) == 0)
-                    n17 = (int32_t)(0 < n4);
+                if ((n13 & 0x8000u) == 0)
+                    n15 = (int32_t)(0 < n4);
                 else
                 {
                     at<int8_t>(p3 + 95) = 0;
-                    n18 = lib::strcmp(n2, p3 + 64);
-                    if (n18 == 0)
+                    n16 = lib::strcmp(n2, p3 + 64);
+                    if (n16 == 0)
                         break;
-                    n17 = (int32_t)(0 < n4);
+                    n15 = (int32_t)(0 < n4);
                 }
-                n4 -= n17;
-                if (n16 + 1 >= 2 || n4 == 0)
+                n4 -= n15;
+                if (n14 + 1 >= 2 || n4 == 0)
                 {
                     n5 += 1;
                     goto L_11db90;
                 }
-                n15 = at<uint16_t>(p3 + 512);
+                n13 = at<uint16_t>(p3 + 512);
                 p3 += 512;
                 n5 += 1;
-                n16 += 1;
+                n14 += 1;
             }
             if (p1 != 0)
             {
@@ -660,13 +1078,13 @@ L_11da7c:;
             return 0;
         }
 L_11db90:;
-        n19 = sub_0011C4C8(n1, n3, fr + 1024, fr, xd);
-        n14 = at<int32_t>(fr + 1024);
-        if (n14 != 0)
-            return n14;
-        if (n19 == -1)
+        n17 = sub_0011C4C8(n1, n3, fr + 1024, fr, xd);
+        n12 = at<int32_t>(fr + 1024);
+        if (n12 != 0)
+            return n12;
+        if (n17 == -1)
             break;
-        n3 = n19 & 0x7fffffffu;
+        n3 = n17 & 0x7fffffffu;
     }
     return -2130640894;
 }
@@ -992,8 +1410,8 @@ L_11e344:;
 int32_t sub_0011E388(int32_t n1, gptr<S0802> p1, uint32_t n2, int32_t n3, gptr<S0781> p2, uint32_t sp)
 {
     const uint32_t fr = sp - 1200;
-    int32_t n4{}, n5{}, n6{}, n7{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n21{};
-    uint32_t p3{}, n8{}, p4{}, p5{}, p6{}, p7{}, p8{}, p9{}, n20{}, p10{}, p11{}, p12{}, p13{};
+    int32_t n4{}, n5{}, n6{}, n7{}, n9{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n20{};
+    uint32_t p3{}, n8{}, p4{}, p5{}, p6{}, p7{}, p8{}, p9{}, n19{}, p10{}, p11{}, p12{}, p13{};
     uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{}, w13{}, w14{}, w15{}, w16{}, w17{}, w18{};
     float xd{};
     at<int32_t>(fr + 528) = -1;
@@ -1013,70 +1431,66 @@ L_11e3e8:;
                 n7 = lib::strcmp(p3 + 64, g::a_00138cf0);
                 if (n7 != 0)
                     n8 = at<uint16_t>(p3);
+                else if ((p3 & 7) == 0)
+                {
+                    p4 = p3;
+                    p5 = fr + 512;
+                    for (;;)
+                    {
+                        w1 = at<uint64_t>(p4 + 8);
+                        w2 = at<uint64_t>(p4 + 16);
+                        w3 = at<uint64_t>(p4 + 24);
+                        at<uint64_t>(p5) = at<uint64_t>(p4);
+                        at<uint64_t>(p5 + 8) = w1;
+                        at<uint64_t>(p5 + 16) = w2;
+                        at<uint64_t>(p5 + 24) = w3;
+                        if (p4 + 32 == p3 + 512)
+                            break;
+                        p4 += 32;
+                        p5 += 32;
+                    }
+                    n8 = at<uint16_t>(p3);
+                }
                 else
                 {
-                    n9 = fr + 512;
-                    if ((p3 & 7) == 0)
+                    p6 = p3;
+                    p7 = fr + 512;
+                    for (;;)
                     {
-                        p4 = p3;
-                        p5 = n9;
-                        for (;;)
-                        {
-                            w1 = at<uint64_t>(p4 + 8);
-                            w2 = at<uint64_t>(p4 + 16);
-                            w3 = at<uint64_t>(p4 + 24);
-                            at<uint64_t>(p5) = at<uint64_t>(p4);
-                            at<uint64_t>(p5 + 8) = w1;
-                            at<uint64_t>(p5 + 16) = w2;
-                            at<uint64_t>(p5 + 24) = w3;
-                            if (p4 + 32 == p3 + 512)
-                                break;
-                            p4 += 32;
-                            p5 += 32;
-                        }
-                        n8 = at<uint16_t>(p3);
+                        w4 = at<un64>(p6 + 8);
+                        w5 = at<un64>(p6 + 16);
+                        w6 = at<un64>(p6 + 24);
+                        at<un64>(p7) = at<un64>(p6);
+                        at<un64>(p7 + 8) = w4;
+                        at<un64>(p7 + 16) = w5;
+                        at<un64>(p7 + 24) = w6;
+                        if (p6 + 32 == p3 + 512)
+                            break;
+                        p6 += 32;
+                        p7 += 32;
                     }
-                    else
-                    {
-                        p6 = p3;
-                        p7 = n9;
-                        for (;;)
-                        {
-                            w4 = at<un64>(p6 + 8);
-                            w5 = at<un64>(p6 + 16);
-                            w6 = at<un64>(p6 + 24);
-                            at<un64>(p7) = at<un64>(p6);
-                            at<un64>(p7 + 8) = w4;
-                            at<un64>(p7 + 16) = w5;
-                            at<un64>(p7 + 24) = w6;
-                            if (p6 + 32 == p3 + 512)
-                                break;
-                            p6 += 32;
-                            p7 += 32;
-                        }
-                        n8 = at<uint16_t>(p3);
-                    }
+                    n8 = at<uint16_t>(p3);
                 }
                 if ((n8 & 0x8000u) == 0)
                     goto L_11e4fc;
-                n10 = at<int32_t>(fr + 1024);
+                n9 = at<int32_t>(fr + 1024);
                 if (n3 == 0)
                     break;
                 n3 = n3 - (int32_t)(0 < n3);
-                at<int32_t>(fr + 1024) = n10 + 1;
+                at<int32_t>(fr + 1024) = n9 + 1;
                 if (n6 + 1 >= 2)
                 {
-                    if (at<int32_t>(fr + 1028) == 0 && n10 + 1 >= 20)
+                    if (at<int32_t>(fr + 1028) == 0 && n9 + 1 >= 20)
                     {
                         p2->i32_0000 = -2130640873;
                         return -1;
                     }
-                    n12 = sub_0011C4C8(n1, n4, p2, fr, xd);
+                    n11 = sub_0011C4C8(n1, n4, p2, fr, xd);
                     if (p2->i32_0000 != 0)
                         return -1;
-                    if (n12 != -1)
+                    if (n11 != -1)
                     {
-                        n4 = n12 & 0x7fffffffu;
+                        n4 = n11 & 0x7fffffffu;
                         goto L_11e3e8;
                     }
                     goto L_11e660;
@@ -1121,8 +1535,8 @@ L_11e4fc:;
                     p3 += 32;
                 }
             }
-            n13 = _sceMcpWriteUserClust(n1, 1437824, n4, fr);
-            if (n13 == 0)
+            n12 = _sceMcpWriteUserClust(n1, 1437824, n4, fr);
+            if (n12 == 0)
             {
                 p2->i32_0000 = -2130640785;
                 goto L_11e820;
@@ -1132,24 +1546,24 @@ L_11e4fc:;
                 p2->i32_0000 = 0;
                 goto L_11e7f4;
             }
-            n14 = at<int32_t>(fr + 528);
-            n15 = at<int32_t>(fr + 532);
-            if (n14 == -1)
+            n13 = at<int32_t>(fr + 528);
+            n14 = at<int32_t>(fr + 532);
+            if (n13 == -1)
             {
                 p2->i32_0000 = -2130604030;
                 return -1;
             }
 L_11e7b8:;
-            n16 = sub_0011C8B0(n1, fr, n14, n15, fr);
-            p2->i32_0000 = n16;
-            if (n16 != 0)
+            n15 = sub_0011C8B0(n1, fr, n13, n14, fr);
+            p2->i32_0000 = n15;
+            if (n15 != 0)
                 goto L_11e820;
-            n17 = at<int32_t>(fr + 528);
-            n18 = at<int32_t>(fr + 532);
+            n16 = at<int32_t>(fr + 528);
+            n17 = at<int32_t>(fr + 532);
             at<int32_t>(fr + 4) = at<int32_t>(fr + 4) + 1;
-            n19 = sub_0011E0B0(n1, fr, n17, n18, fr);
-            p2->i32_0000 = n19;
-            if (n19 != 0)
+            n18 = sub_0011E0B0(n1, fr, n16, n17, fr);
+            p2->i32_0000 = n18;
+            if (n18 != 0)
                 goto L_11e820;
             p2->i32_0000 = 0;
 L_11e7f4:;
@@ -1161,13 +1575,13 @@ L_11e820:;
         return -1;
     }
 L_11e660:;
-    n20 = sub_0011C6A8(n1, p2, fr);
+    n19 = sub_0011C6A8(n1, p2, fr);
     if (p2->i32_0000 != 0)
         goto L_11e820;
-    sub_0011C578(n1, n4, n20 | 0x80000000u, p2, fr);
+    sub_0011C578(n1, n4, n19 | 0x80000000u, p2, fr);
     if (p2->i32_0000 != 0)
         return -1;
-    sub_0011C578(n1, n20, -1, p2, fr);
+    sub_0011C578(n1, n19, -1, p2, fr);
     if (p2->i32_0000 != 0)
         return -1;
     if ((((uint32_t)p1 | 0x15f080u) & 7) == 0)
@@ -1210,12 +1624,12 @@ L_11e660:;
         }
         at<int16_t>(1438336) = 0;
     }
-    n21 = _sceMcpWriteUserClust(n1, 1437824, n20, fr);
-    n14 = at<int32_t>(fr + 528);
-    if (n21 == 0)
+    n20 = _sceMcpWriteUserClust(n1, 1437824, n19, fr);
+    n13 = at<int32_t>(fr + 528);
+    if (n20 == 0)
         goto L_11e81c;
-    n15 = at<int32_t>(fr + 532);
-    if (n14 != -1)
+    n14 = at<int32_t>(fr + 532);
+    if (n13 != -1)
         goto L_11e7b8;
     return -2130604030;
 }
@@ -1259,10 +1673,9 @@ int32_t sub_0011E858(int32_t n1, int32_t n2, gptr<S0803> p1, uint32_t sp)
 int32_t _sceMcFatSearchFile(int32_t n1, gptr<S0774> p1, gptr<S0771> p2, uint32_t sp)
 {
     const uint32_t fr = sp - 768;
-    uint32_t nd{};
     float xd{};
     int32_t n2{}, n3{}, n4{}, n5{};
-    n2 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x11e9b4u);
+    n2 = sub_0011D8E0(n1, p1, fr, xd);
     if (n2 != 0)
         return n2;
     n2 = sub_0011D988(n1, p1, fr + 544);
@@ -1290,11 +1703,11 @@ L_11ea58:;
 int32_t _sceMcFatCreateFile(int32_t n1, gptr<S0774> p1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
     const uint32_t fr = sp - 1344;
-    uint32_t nd{}, n6{}, n9{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, p2{}, n22{}, n23{}, n24{}, n25{}, n26{}, n27{}, n29{}, n30{}, n31{}, n32{}, n33{}, n34{};
     float xd{};
-    int32_t n5{}, n7{}, n8{}, n10{}, n11{}, n12{}, n13{}, n14{}, n21{}, n28{}, n35{}, n36{}, n37{}, n38{}, n39{}, n40{};
+    int32_t n5{}, n7{}, n8{}, n10{}, n11{}, n18{}, n25{}, n32{}, n33{}, n34{}, n35{}, n36{}, n37{};
+    uint32_t n6{}, n9{}, nd{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, p2{}, n19{}, n20{}, n21{}, n22{}, n23{}, n24{}, n26{}, n27{}, n28{}, n29{}, n30{}, n31{};
     uint64_t w1{}, w2{}, w3{};
-    n5 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x11eab4u);
+    n5 = sub_0011D8E0(n1, p1, fr, xd);
     at<int32_t>(fr + 1168) = n5;
     if (n5 == 0)
     {
@@ -1318,53 +1731,50 @@ int32_t _sceMcFatCreateFile(int32_t n1, gptr<S0774> p1, int32_t n2, int32_t n3, 
             at<int32_t>(fr + 1168) = n5;
             if (n5 == -2130640894)
             {
-                n10 = fr + 1168;
                 if ((n9 ^ 1) != 0 && at<int32_t>(fr + 4) - n3 >= 20)
                 {
                     n5 = -2130640873;
                     goto L_11efd4;
                 }
-                n11 = slot::sub_0011C7D8(n1, n10, fr, xd, nd, 0x11eb84u);
+                n10 = slot::sub_0011C7D8(n1, fr + 1168, fr, xd, nd, 0x11eb84u);
                 n5 = at<int32_t>(fr + 1168);
                 if (n5 == 0)
                 {
-                    n12 = sub_0011E258(n1, at<int32_t>(fr + 16), at<int32_t>(fr + 4), n10, fr);
+                    n11 = sub_0011E258(n1, at<int32_t>(fr + 16), at<int32_t>(fr + 4), fr + 1168, fr);
                     n5 = at<int32_t>(fr + 1168);
                     if (n5 != 0)
                         return n5;
-                    if ((int32_t)(0 < n12) + n11 < (n7 != 0 ? 2 : 1))
+                    if ((int32_t)(0 < n11) + n10 < (n7 != 0 ? 2 : 1))
                         return -2130640868;
                     if (n7 != 0)
                     {
-                        n4 = sub_0011C6A8(n1, n10, fr);
+                        n4 = sub_0011C6A8(n1, fr + 1168, fr);
                         n5 = at<int32_t>(fr + 1168);
                         if (n5 != 0)
                             return n5;
-                        sub_0011C578(n1, n4, -1, n10, fr);
+                        sub_0011C578(n1, n4, -1, fr + 1168, fr);
                         n5 = at<int32_t>(fr + 1168);
                         if (n5 != 0)
                             return n5;
                     }
-                    n13 = fr + 1152;
-                    at<int32_t>(fr + 1172) = n13;
-                    slot::_sceMcCoreReadClock(n1, n13, fr, xd, nd, 0x11ec3cu);
-                    n14 = fr + 512;
-                    lib::memset(n14, 0, 512);
-                    n15 = at<uint8_t>(fr + 1159);
-                    n16 = at<uint8_t>(fr + 1158);
-                    n17 = at<uint8_t>(fr + 1157);
-                    n18 = at<uint8_t>(fr + 1155);
-                    n19 = at<uint8_t>(fr + 1154);
-                    n20 = at<uint8_t>(fr + 1153);
+                    at<int32_t>(fr + 1172) = fr + 1152;
+                    slot::_sceMcCoreReadClock(n1, fr + 1152, fr, xd, nd, 0x11ec3cu);
+                    lib::memset(fr + 512, 0, 512);
+                    n12 = at<uint8_t>(fr + 1159);
+                    n13 = at<uint8_t>(fr + 1158);
+                    n14 = at<uint8_t>(fr + 1157);
+                    n15 = at<uint8_t>(fr + 1155);
+                    n16 = at<uint8_t>(fr + 1154);
+                    n17 = at<uint8_t>(fr + 1153);
                     at<int16_t>(fr + 512) = n6;
                     at<int32_t>(fr + 528) = n7 != 0 ? n4 : -1;
                     at<int32_t>(fr + 516) = n7 == 0 ? 0 : 2;
-                    at<int16_t>(fr + 526) = (n15 >> 4) * 10 + (n15 & 0xfu) + 2000;
-                    at<int8_t>(fr + 525) = (n16 >> 4) * 10 + (n16 & 0xfu);
-                    at<int8_t>(fr + 524) = (n17 >> 4) * 10 + (n17 & 0xfu);
-                    at<int8_t>(fr + 523) = (n18 >> 4) * 10 + (n18 & 0xfu);
-                    at<int8_t>(fr + 522) = (n19 >> 4) * 10 + (n19 & 0xfu);
-                    at<int8_t>(fr + 521) = (n20 >> 4) * 10 + (n20 & 0xfu);
+                    at<int16_t>(fr + 526) = (n12 >> 4) * 10 + (n12 & 0xfu) + 2000;
+                    at<int8_t>(fr + 525) = (n13 >> 4) * 10 + (n13 & 0xfu);
+                    at<int8_t>(fr + 524) = (n14 >> 4) * 10 + (n14 & 0xfu);
+                    at<int8_t>(fr + 523) = (n15 >> 4) * 10 + (n15 & 0xfu);
+                    at<int8_t>(fr + 522) = (n16 >> 4) * 10 + (n16 & 0xfu);
+                    at<int8_t>(fr + 521) = (n17 >> 4) * 10 + (n17 & 0xfu);
                     at<int16_t>(fr + 514) = 0;
                     at<int8_t>(fr + 520) = 0;
                     at<int32_t>(fr + 532) = 0;
@@ -1378,49 +1788,49 @@ int32_t _sceMcFatCreateFile(int32_t n1, gptr<S0774> p1, int32_t n2, int32_t n3, 
                     at<un64>(fr + 584) = w1;
                     at<un64>(fr + 592) = w2;
                     at<un64>(fr + 600) = w3;
-                    n21 = sub_0011E388(n1, n14, at<int32_t>(fr + 16), at<int32_t>(fr + 4), n10, fr);
-                    if (n21 < 0)
+                    n18 = sub_0011E388(n1, fr + 512, at<int32_t>(fr + 16), at<int32_t>(fr + 4), fr + 1168, fr);
+                    if (n18 < 0)
                         n5 = at<int32_t>(fr + 1168);
                     else
                     {
                         if (n7 != 0)
                         {
                             lib::memset(1437824, 0, 512);
-                            n22 = at<uint8_t>(fr + 1159);
-                            n23 = at<uint8_t>(fr + 1158);
-                            n24 = at<uint8_t>(fr + 1157);
-                            n25 = at<uint8_t>(fr + 1155);
-                            n26 = at<uint8_t>(fr + 1154);
-                            n27 = at<uint8_t>(fr + 1153);
+                            n19 = at<uint8_t>(fr + 1159);
+                            n20 = at<uint8_t>(fr + 1158);
+                            n21 = at<uint8_t>(fr + 1157);
+                            n22 = at<uint8_t>(fr + 1155);
+                            n23 = at<uint8_t>(fr + 1154);
+                            n24 = at<uint8_t>(fr + 1153);
                             g::i16_0015f080 = 33831;
-                            g::i8_0015f089 = (n27 >> 4) * 10 + (n27 & 0xfu);
-                            g::i16_0015f08e = (n22 >> 4) * 10 + (n22 & 0xfu) + 2000;
-                            g::i8_0015f08d = (n23 >> 4) * 10 + (n23 & 0xfu);
-                            g::i8_0015f08c = (n24 >> 4) * 10 + (n24 & 0xfu);
-                            g::i8_0015f08b = (n25 >> 4) * 10 + (n25 & 0xfu);
-                            g::i8_0015f08a = (n26 >> 4) * 10 + (n26 & 0xfu);
-                            g::i32_0015f094 = n21;
+                            g::i8_0015f089 = (n24 >> 4) * 10 + (n24 & 0xfu);
+                            g::i16_0015f08e = (n19 >> 4) * 10 + (n19 & 0xfu) + 2000;
+                            g::i8_0015f08d = (n20 >> 4) * 10 + (n20 & 0xfu);
+                            g::i8_0015f08c = (n21 >> 4) * 10 + (n21 & 0xfu);
+                            g::i8_0015f08b = (n22 >> 4) * 10 + (n22 & 0xfu);
+                            g::i8_0015f08a = (n23 >> 4) * 10 + (n23 & 0xfu);
+                            g::i32_0015f094 = n18;
                             g::i32_0015f084 = 0;
                             g::i16_0015f082 = 0;
                             g::i32_0015f090 = 0;
                             at<un64>(g::a_0015f098) = at<un64>(g::a_0015f088);
-                            n28 = g::i8_00138cf1;
+                            n25 = g::i8_00138cf1;
                             g::i8_0015f0c0 = g::i8_00138cf0;
-                            g::i8_0015f0c1 = n28;
+                            g::i8_0015f0c1 = n25;
                             lib::memset(1438336, 0, 512);
-                            n29 = at<uint8_t>(fr + 1159);
-                            n30 = at<uint8_t>(fr + 1158);
-                            n31 = at<uint8_t>(fr + 1157);
-                            n32 = at<uint8_t>(fr + 1155);
-                            n33 = at<uint8_t>(fr + 1154);
-                            n34 = at<uint8_t>(fr + 1153);
+                            n26 = at<uint8_t>(fr + 1159);
+                            n27 = at<uint8_t>(fr + 1158);
+                            n28 = at<uint8_t>(fr + 1157);
+                            n29 = at<uint8_t>(fr + 1155);
+                            n30 = at<uint8_t>(fr + 1154);
+                            n31 = at<uint8_t>(fr + 1153);
                             g::i16_0015f280 = 33831;
-                            g::i16_0015f28e = (n29 >> 4) * 10 + (n29 & 0xfu) + 2000;
-                            g::i8_0015f28d = (n30 >> 4) * 10 + (n30 & 0xfu);
-                            g::i8_0015f28c = (n31 >> 4) * 10 + (n31 & 0xfu);
-                            g::i8_0015f28b = (n32 >> 4) * 10 + (n32 & 0xfu);
-                            g::i8_0015f28a = (n33 >> 4) * 10 + (n33 & 0xfu);
-                            g::i8_0015f289 = (n34 >> 4) * 10 + (n34 & 0xfu);
+                            g::i16_0015f28e = (n26 >> 4) * 10 + (n26 & 0xfu) + 2000;
+                            g::i8_0015f28d = (n27 >> 4) * 10 + (n27 & 0xfu);
+                            g::i8_0015f28c = (n28 >> 4) * 10 + (n28 & 0xfu);
+                            g::i8_0015f28b = (n29 >> 4) * 10 + (n29 & 0xfu);
+                            g::i8_0015f28a = (n30 >> 4) * 10 + (n30 & 0xfu);
+                            g::i8_0015f289 = (n31 >> 4) * 10 + (n31 & 0xfu);
                             g::i32_0015f284 = 0;
                             g::i16_0015f282 = 0;
                             g::i8_0015f288 = 0;
@@ -1428,25 +1838,25 @@ int32_t _sceMcFatCreateFile(int32_t n1, gptr<S0774> p1, int32_t n2, int32_t n3, 
                             g::i32_0015f294 = 0;
                             at<un64>(g::a_0015f298) = at<un64>(g::a_0015f288);
                             g::i32_0015f2a0 = 0;
-                            n35 = at<int32_t>(fr + 528);
-                            n36 = g::i8_00138cf9;
-                            n37 = g::i8_00138cfa;
+                            n32 = at<int32_t>(fr + 528);
+                            n33 = g::i8_00138cf9;
+                            n34 = g::i8_00138cfa;
                             g::i8_0015f2c0 = g::i8_00138cf8;
-                            g::i8_0015f2c1 = n36;
-                            g::i8_0015f2c2 = n37;
-                            n38 = _sceMcpWriteUserClust(n1, 1437824, n35, fr);
-                            if (n38 == 0)
+                            g::i8_0015f2c1 = n33;
+                            g::i8_0015f2c2 = n34;
+                            n35 = _sceMcpWriteUserClust(n1, 1437824, n32, fr);
+                            if (n35 == 0)
                                 goto L_11efcc;
                         }
                         n5 = sub_0011E858(n1, at<int32_t>(fr + 16), at<int32_t>(fr + 1172), fr);
                         at<int32_t>(fr + 1168) = n5;
                         if (n5 != 0)
                             goto L_11efd4;
-                        n39 = sub_0011C320(n1, fr);
-                        if (n39 != 0)
+                        n36 = sub_0011C320(n1, fr);
+                        if (n36 != 0)
                         {
-                            n40 = _sceMcpFlushCache(n1, fr);
-                            if (n40 != 0)
+                            n37 = _sceMcpFlushCache(n1, fr);
+                            if (n37 != 0)
                             {
                                 n5 = at<int32_t>(fr + 1168);
                                 goto L_11efd4;
@@ -1467,10 +1877,10 @@ L_11efd4:;
 int32_t _sceMcFatReadFile(int32_t n1, gptr<S0774> p1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
     const uint32_t fr = sp - 816;
-    uint32_t nd{}, n6{};
     float xd{};
     int32_t n5{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{};
-    n5 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x11f04cu);
+    uint32_t n6{};
+    n5 = sub_0011D8E0(n1, p1, fr, xd);
     if (n5 != 0)
         return n5;
     n5 = sub_0011D988(n1, p1, fr + 512);
@@ -1551,10 +1961,10 @@ L_11f1e0:;
 int32_t _sceMcFatWriteFile(int32_t n1, gptr<S0774> p1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
 {
     const uint32_t fr = sp - 848;
-    uint32_t nd{}, n7{}, n21{}, n22{}, n23{}, n24{}, n25{}, n26{}, n37{}, n42{}, n43{}, n44{}, n45{}, n46{}, n47{};
     float xd{};
-    int32_t n6{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n33{}, n34{}, n35{}, n36{}, n38{}, n39{}, n40{}, n41{}, n48{}, n49{}, n50{}, n51{}, n52{};
-    n6 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x11f254u);
+    int32_t n6{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n26{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n33{}, n34{}, n35{}, n37{}, n38{}, n45{}, n46{}, n47{}, n48{}, n49{};
+    uint32_t n7{}, nd{}, n20{}, n21{}, n22{}, n23{}, n24{}, n25{}, n36{}, n39{}, n40{}, n41{}, n42{}, n43{}, n44{};
+    n6 = sub_0011D8E0(n1, p1, fr, xd);
     at<int32_t>(fr + 664) = n6;
     if (n6 == 0)
     {
@@ -1606,148 +2016,145 @@ int32_t _sceMcFatWriteFile(int32_t n1, gptr<S0774> p1, int32_t n2, int32_t n3, i
                                     n17 = at<int32_t>(fr + 16);
                                     if (n17 == -1)
                                     {
-                                        n18 = fr + 664;
-                                        n19 = sub_0011C6A8(n1, n18, fr);
+                                        n18 = sub_0011C6A8(n1, fr + 664, fr);
                                         n6 = at<int32_t>(fr + 664);
                                         if (n6 != 0)
                                             goto L_11f3d8;
-                                        sub_0011C578(n1, n19, -1, n18, fr);
+                                        sub_0011C578(n1, n18, -1, fr + 664, fr);
                                         n6 = at<int32_t>(fr + 664);
                                         if (n6 != 0)
                                             return n6;
                                         slot::_sceMcCoreReadClock(n1, fr + 640, fr, xd, nd, 0x11f40cu);
-                                        n20 = at<int32_t>(fr + 4);
-                                        at<int32_t>(fr + 16) = n19;
-                                        if (n20 < n5)
+                                        n19 = at<int32_t>(fr + 4);
+                                        at<int32_t>(fr + 16) = n18;
+                                        if (n19 < n5)
                                             at<int32_t>(fr + 4) = n5;
-                                        n21 = at<uint8_t>(fr + 647);
-                                        n22 = at<uint8_t>(fr + 642);
-                                        n23 = at<uint8_t>(fr + 641);
-                                        n24 = at<uint8_t>(fr + 646);
-                                        n25 = at<uint8_t>(fr + 645);
-                                        n26 = at<uint8_t>(fr + 643);
-                                        n27 = at<int32_t>(fr + 656);
-                                        n28 = at<int32_t>(fr + 660);
-                                        at<int16_t>(fr + 30) = (n21 >> 4) * 10 + (n21 & 0xfu) + 2000;
-                                        at<int8_t>(fr + 29) = (n24 >> 4) * 10 + (n24 & 0xfu);
-                                        at<int8_t>(fr + 28) = (n25 >> 4) * 10 + (n25 & 0xfu);
-                                        at<int8_t>(fr + 27) = (n26 >> 4) * 10 + (n26 & 0xfu);
-                                        at<int8_t>(fr + 26) = (n22 >> 4) * 10 + (n22 & 0xfu);
-                                        at<int8_t>(fr + 25) = (n23 >> 4) * 10 + (n23 & 0xfu);
-                                        n6 = sub_0011E0B0(n1, fr, n27, n28, fr);
+                                        n20 = at<uint8_t>(fr + 647);
+                                        n21 = at<uint8_t>(fr + 642);
+                                        n22 = at<uint8_t>(fr + 641);
+                                        n23 = at<uint8_t>(fr + 646);
+                                        n24 = at<uint8_t>(fr + 645);
+                                        n25 = at<uint8_t>(fr + 643);
+                                        n26 = at<int32_t>(fr + 656);
+                                        n27 = at<int32_t>(fr + 660);
+                                        at<int16_t>(fr + 30) = (n20 >> 4) * 10 + (n20 & 0xfu) + 2000;
+                                        at<int8_t>(fr + 29) = (n23 >> 4) * 10 + (n23 & 0xfu);
+                                        at<int8_t>(fr + 28) = (n24 >> 4) * 10 + (n24 & 0xfu);
+                                        at<int8_t>(fr + 27) = (n25 >> 4) * 10 + (n25 & 0xfu);
+                                        at<int8_t>(fr + 26) = (n21 >> 4) * 10 + (n21 & 0xfu);
+                                        at<int8_t>(fr + 25) = (n22 >> 4) * 10 + (n22 & 0xfu);
+                                        n6 = sub_0011E0B0(n1, fr, n26, n27, fr);
                                         at<int32_t>(fr + 664) = n6;
                                         if (n6 != 0)
                                             goto L_11f7bc;
-                                        n29 = sub_0011C320(n1, fr);
+                                        n28 = sub_0011C320(n1, fr);
+                                        at<int32_t>(fr + 668) = n28;
+                                        if (n28 == 0)
+                                            goto L_11f790;
+                                        n29 = _sceMcpFlushCache(n1, fr);
                                         at<int32_t>(fr + 668) = n29;
                                         if (n29 == 0)
-                                            goto L_11f790;
-                                        n30 = _sceMcpFlushCache(n1, fr);
-                                        at<int32_t>(fr + 668) = n30;
-                                        if (n30 == 0)
                                             goto L_11f790;
                                         n17 = at<int32_t>(fr + 16);
                                     }
                                     at<int32_t>(fr + 672) = n4;
-                                    n31 = n3;
+                                    n30 = n3;
                                     for (;;)
                                     {
                                         if (n3 < 1024)
                                         {
                                             if (n3 <= 0)
                                             {
-                                                n32 = at<int32_t>(fr + 4);
-                                                if (n3 + n4 >= 1024 || n31 >= n32)
+                                                n31 = at<int32_t>(fr + 4);
+                                                if (n3 + n4 >= 1024 || n30 >= n31)
                                                     goto L_11f55c;
                                             }
-                                            n33 = _sceMcpReadUserClust(n1, 1437824, n17, fr);
-                                            at<int32_t>(fr + 668) = n33;
-                                            if (n33 == 0)
+                                            n32 = _sceMcpReadUserClust(n1, 1437824, n17, fr);
+                                            at<int32_t>(fr + 668) = n32;
+                                            if (n32 == 0)
                                                 goto L_11f790;
 L_11f55c:;
-                                            n34 = 1024 - n3;
-                                            if (n34 >= n4)
+                                            n33 = 1024 - n3;
+                                            if (n33 >= n4)
                                                 break;
-                                            lib::memcpy(n3 + 1437824, n2, n34);
-                                            n35 = _sceMcpWriteUserClust(n1, 1437824, n17, fr);
-                                            at<int32_t>(fr + 668) = n35;
-                                            if (n35 == 0)
+                                            lib::memcpy(n3 + 1437824, n2, n33);
+                                            n34 = _sceMcpWriteUserClust(n1, 1437824, n17, fr);
+                                            at<int32_t>(fr + 668) = n34;
+                                            if (n34 == 0)
                                                 goto L_11f790;
                                             n4 = n4 - 1024 + n3;
-                                            n31 = n31 + 1024 - n3;
+                                            n30 = n30 + 1024 - n3;
                                             n2 = n2 + 1024 - n3;
                                             n3 = 0;
                                         }
-                                        n36 = sub_0011C4C8(n1, n17, fr + 668, fr, xd);
+                                        n35 = sub_0011C4C8(n1, n17, fr + 668, fr, xd);
                                         n6 = at<int32_t>(fr + 668);
                                         if (n6 != 0)
                                             goto L_11f3d8;
-                                        if (n36 != -1)
-                                            n37 = n36;
+                                        if (n35 != -1)
+                                            n36 = n35;
                                         else
                                         {
-                                            n38 = fr + 664;
-                                            n37 = sub_0011C6A8(n1, n38, fr);
+                                            n36 = sub_0011C6A8(n1, fr + 664, fr);
                                             n6 = at<int32_t>(fr + 664);
                                             if (n6 != 0)
                                                 goto L_11f3d8;
-                                            sub_0011C578(n1, n37, -1, n38, fr);
+                                            sub_0011C578(n1, n36, -1, fr + 664, fr);
                                             n6 = at<int32_t>(fr + 664);
                                             if (n6 != 0)
                                                 goto L_11f7bc;
-                                            sub_0011C578(n1, n17, n37 | 0x80000000u, n38, fr);
+                                            sub_0011C578(n1, n17, n36 | 0x80000000u, fr + 664, fr);
                                             n6 = at<int32_t>(fr + 664);
                                             if (n6 != 0)
                                                 return n6;
                                         }
                                         n3 = n3 != 0 ? n3 - 1024 : n3;
-                                        n17 = n37 & 0x7fffffffu;
+                                        n17 = n36 & 0x7fffffffu;
                                     }
                                     lib::memcpy(n3 + 1437824, n2, n4);
-                                    n39 = _sceMcpWriteUserClust(n1, 1437824, n17, fr);
-                                    at<int32_t>(fr + 668) = n39;
-                                    if (n39 != 0)
+                                    n37 = _sceMcpWriteUserClust(n1, 1437824, n17, fr);
+                                    at<int32_t>(fr + 668) = n37;
+                                    if (n37 != 0)
                                     {
-                                        n40 = fr + 640;
-                                        n41 = n31 + n4;
-                                        slot::_sceMcCoreReadClock(n1, n40, fr, xd, nd, 0x11f5acu);
-                                        if (at<int32_t>(fr + 4) < n41)
+                                        n38 = n30 + n4;
+                                        slot::_sceMcCoreReadClock(n1, fr + 640, fr, xd, nd, 0x11f5acu);
+                                        if (at<int32_t>(fr + 4) < n38)
                                         {
-                                            at<int32_t>(fr + 4) = n41;
-                                            n42 = at<uint8_t>(fr + 647);
+                                            at<int32_t>(fr + 4) = n38;
+                                            n39 = at<uint8_t>(fr + 647);
                                         }
                                         else
-                                            n42 = at<uint8_t>(fr + 647);
-                                        n43 = at<uint8_t>(fr + 642);
-                                        n44 = at<uint8_t>(fr + 641);
-                                        n45 = at<uint8_t>(fr + 646);
-                                        n46 = at<uint8_t>(fr + 645);
-                                        n47 = at<uint8_t>(fr + 643);
-                                        n48 = at<int32_t>(fr + 656);
-                                        n49 = at<int32_t>(fr + 660);
+                                            n39 = at<uint8_t>(fr + 647);
+                                        n40 = at<uint8_t>(fr + 642);
+                                        n41 = at<uint8_t>(fr + 641);
+                                        n42 = at<uint8_t>(fr + 646);
+                                        n43 = at<uint8_t>(fr + 645);
+                                        n44 = at<uint8_t>(fr + 643);
+                                        n45 = at<int32_t>(fr + 656);
+                                        n46 = at<int32_t>(fr + 660);
                                         at<int16_t>(fr) = at<uint16_t>(fr) | 0x80u;
-                                        at<int16_t>(fr + 30) = (n42 >> 4) * 10 + (n42 & 0xfu) + 2000;
-                                        at<int8_t>(fr + 29) = (n45 >> 4) * 10 + (n45 & 0xfu);
-                                        at<int8_t>(fr + 28) = (n46 >> 4) * 10 + (n46 & 0xfu);
-                                        at<int8_t>(fr + 27) = (n47 >> 4) * 10 + (n47 & 0xfu);
-                                        at<int8_t>(fr + 26) = (n43 >> 4) * 10 + (n43 & 0xfu);
-                                        at<int8_t>(fr + 25) = (n44 >> 4) * 10 + (n44 & 0xfu);
-                                        n6 = sub_0011E0B0(n1, fr, n48, n49, fr);
+                                        at<int16_t>(fr + 30) = (n39 >> 4) * 10 + (n39 & 0xfu) + 2000;
+                                        at<int8_t>(fr + 29) = (n42 >> 4) * 10 + (n42 & 0xfu);
+                                        at<int8_t>(fr + 28) = (n43 >> 4) * 10 + (n43 & 0xfu);
+                                        at<int8_t>(fr + 27) = (n44 >> 4) * 10 + (n44 & 0xfu);
+                                        at<int8_t>(fr + 26) = (n40 >> 4) * 10 + (n40 & 0xfu);
+                                        at<int8_t>(fr + 25) = (n41 >> 4) * 10 + (n41 & 0xfu);
+                                        n6 = sub_0011E0B0(n1, fr, n45, n46, fr);
                                         at<int32_t>(fr + 664) = n6;
                                         if (n6 != 0)
                                             goto L_11f7bc;
-                                        n6 = sub_0011E858(n1, at<int32_t>(fr + 656), n40, fr);
+                                        n6 = sub_0011E858(n1, at<int32_t>(fr + 656), fr + 640, fr);
                                         at<int32_t>(fr + 664) = n6;
                                         if (n6 != 0)
                                             goto L_11f7bc;
-                                        n50 = sub_0011C320(n1, fr);
-                                        at<int32_t>(fr + 668) = n50;
-                                        if (n50 != 0)
+                                        n47 = sub_0011C320(n1, fr);
+                                        at<int32_t>(fr + 668) = n47;
+                                        if (n47 != 0)
                                         {
-                                            n51 = _sceMcpFlushCache(n1, fr);
-                                            n52 = at<int32_t>(fr + 672);
-                                            at<int32_t>(fr + 668) = n51;
-                                            n6 = n51 == 0 ? -2130640785 : n52;
+                                            n48 = _sceMcpFlushCache(n1, fr);
+                                            n49 = at<int32_t>(fr + 672);
+                                            at<int32_t>(fr + 668) = n48;
+                                            n6 = n48 == 0 ? -2130640785 : n49;
                                             goto L_11f7bc;
                                         }
                                     }
@@ -1780,10 +2187,10 @@ L_11f7bc:;
 int32_t _sceMcFatDeleteFile(int32_t n1, gptr<S0774> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 880;
-    uint32_t nd{}, n3{};
     float xd{};
-    int32_t n2{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{};
-    n2 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x11f814u);
+    int32_t n2{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{};
+    uint32_t n3{}, nd{};
+    n2 = sub_0011D8E0(n1, p1, fr, xd);
     at<int32_t>(fr + 796) = n2;
     if (n2 == 0)
     {
@@ -1826,30 +2233,29 @@ int32_t _sceMcFatDeleteFile(int32_t n1, gptr<S0774> p1, uint32_t sp)
                         {
                             if (n7 != -1)
                             {
-                                n8 = fr + 796;
                                 for (;;)
                                 {
-                                    n9 = sub_0011C4C8(n1, n7, n8, fr, xd);
+                                    n8 = sub_0011C4C8(n1, n7, fr + 796, fr, xd);
                                     n2 = at<int32_t>(fr + 796);
                                     if (n2 != 0)
                                         break;
-                                    if (n9 != -3 && n9 < 0)
+                                    if (n8 != -3 && n8 < 0)
                                     {
-                                        sub_0011C578(n1, n7, n9 ^ 0x80000000u, n8, fr);
+                                        sub_0011C578(n1, n7, n8 ^ 0x80000000u, fr + 796, fr);
                                         n2 = at<int32_t>(fr + 796);
                                         if (n2 != 0)
                                             return n2;
-                                        if (n9 != -1)
+                                        if (n8 != -1)
                                         {
-                                            n7 = n9 & 0x7fffffffu;
+                                            n7 = n8 & 0x7fffffffu;
                                             continue;
                                         }
                                     }
-                                    n10 = sub_0011C320(n1, fr);
-                                    if (n10 == 0)
+                                    n9 = sub_0011C320(n1, fr);
+                                    if (n9 == 0)
                                         goto L_11f9d8;
-                                    n11 = _sceMcpFlushCache(n1, fr);
-                                    if (n11 != 0)
+                                    n10 = _sceMcpFlushCache(n1, fr);
+                                    if (n10 != 0)
                                     {
                                         at<int32_t>(n1 * 2200 + 1435608) = 0;
                                         n2 = 0;
@@ -1885,9 +2291,8 @@ int32_t _sceMcFatChDir(int32_t n1, gptr<S0774> p1, int32_t n2, uint32_t sp)
     const int32_t n4 = lib::strcmp(fr + 512, g::a_00138d08);
     if (n4 != 0)
     {
-        uint32_t nd{};
         float xd{};
-        n3 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x11fa9cu);
+        n3 = sub_0011D8E0(n1, 0, fr, xd);
         if (n3 != 0)
             return n3;
         n3 = sub_0011DC60(n1, fr + 512, fr, 0, 0, fr);
@@ -1910,9 +2315,8 @@ int32_t _sceMcFatChDir(int32_t n1, gptr<S0774> p1, int32_t n2, uint32_t sp)
 int32_t _sceMcFatSetAttr(int32_t n1, gptr<S0774> p1, int32_t n2, uint32_t sp)
 {
     const uint32_t fr = sp - 736;
-    uint32_t nd{};
     float xd{};
-    int32_t n3 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x12008cu);
+    int32_t n3 = sub_0011D8E0(n1, p1, fr, xd);
     if (n3 != 0)
         return n3;
     n3 = sub_0011D988(n1, p1, fr);
@@ -1925,6 +2329,7 @@ int32_t _sceMcFatSetAttr(int32_t n1, gptr<S0774> p1, int32_t n2, uint32_t sp)
     if ((n4 & 0x20u) != 0)
     {
         at<int16_t>(fr + 128) = n4 & 0xe7f0u | (uint16_t)n2 & 0x180fu;
+        uint32_t nd{};
         slot::_sceMcCoreReadClock(n1, fr + 640, fr, xd, nd, 0x12010cu);
         const uint32_t n5 = at<uint8_t>(fr + 647);
         const uint32_t n6 = at<uint8_t>(fr + 642);
@@ -1953,10 +2358,9 @@ int32_t _sceMcFatSetAttr(int32_t n1, gptr<S0774> p1, int32_t n2, uint32_t sp)
 int32_t _sceMcFatRename(int32_t n1, gptr<S0774> p1, gptr<S0771> p2, uint32_t sp)
 {
     const uint32_t fr = sp - 896;
-    uint32_t nd{};
     float xd{};
     int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{};
-    n2 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x120220u);
+    n2 = sub_0011D8E0(n1, p1, fr, xd);
     if (n2 != 0)
         return n2;
     n2 = sub_0011D988(n1, p1, fr + 512);
@@ -2001,9 +2405,8 @@ L_120348:;
 int32_t _sceMcFatGetEntSpace(int32_t n1, gptr<S0774> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 720;
-    uint32_t nd{};
     float xd{};
-    int32_t n2 = slot::sub_0011D8E0(n1, fr, xd, nd, 0x120390u);
+    int32_t n2 = sub_0011D8E0(n1, p1, fr, xd);
     at<int32_t>(fr + 640) = n2;
     if (n2 != 0)
         return n2;
@@ -4995,7 +5398,7 @@ int32_t __frame_state_for(uint32_t n1, int32_t n2, uint32_t sp)
     const uint32_t fr = sp - 1264;
     float xd{}, x4{}, x3{}, x7{}, x2{}, x5{}, x8{}, x6{}, x1{}, x12{}, x11{}, x15{}, x13{}, x9{}, x10{}, x16{}, x14{};
     uint32_t p1{}, n3{}, p2{}, n5{}, n11{}, nd{}, n12{}, n18{}, n19{}, n21{}, p3{}, p4{};
-    int32_t n4{}, n6{}, n10{}, n7{}, n8{}, n9{}, n17{}, n20{}, n14{}, n16{}, n13{}, n15{}, n22{};
+    int32_t n4{}, n6{}, n10{}, n7{}, n8{}, n9{}, n17{}, n20{}, n14{}, n16{}, n13{}, n15{};
     uint64_t w1{}, w2{}, w3{}, w4{}, w5{};
     tick(8);
     p1 = sub_00126548(n1, fr, xd);
@@ -5052,7 +5455,6 @@ int32_t __frame_state_for(uint32_t n1, int32_t n2, uint32_t sp)
         }
     }
 L_126eac:;
-    n22 = fr + 1152;
     p3 = fr + 32;
     p4 = n2;
     for (;;)
@@ -5065,7 +5467,7 @@ L_126eac:;
         at<uint64_t>(p4 + 8) = w1;
         at<uint64_t>(p4 + 16) = w2;
         at<uint64_t>(p4 + 24) = w3;
-        if (p3 + 32 == n22)
+        if (p3 + 32 == fr + 1152)
             break;
         p3 += 32;
         p4 += 32;
@@ -5087,292 +5489,21 @@ uint64_t __floatdidf(uint64_t w1)
     return asbits(asdouble(asbits((double)(int32_t)(uint32_t)((uint64_t)((int64_t)w1 >> 32)) * 65536.0 * 65536.0)) + asdouble(w2));
 }
 
-// __unpack_f (0x127048)
-int32_t __unpack_f(gptr<S0910> p1, gptr<S0911> p2)
-{
-    const uint32_t n1 = p1->i32_0000;
-    const int32_t n2 = (uint8_t)(n1 >> 23);
-    p2->i32_0004 = n1 >> 31;
-    if (n2 != 0)
-    {
-        const int32_t n3 = (n1 & 0x7fffffu) << 7 | 0x40000000u;
-        p2->i32_0008 = n2 - 127;
-        p2->i32_0000 = 3;
-        p2->i32_000c = n3;
-        return n3;
-    }
-    p2->i32_0000 = 2;
-    return 2;
-}
-
-// __make_fp (0x1270a8)
-int32_t __make_fp(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 32;
-    at<int32_t>(fr) = n1;
-    at<int32_t>(fr + 4) = n2;
-    at<int32_t>(fr + 8) = n3;
-    at<int32_t>(fr + 12) = n4;
-    float x1{};
-    const int32_t n5 = __pack_f(fr, n3, x1);
-    r_f0 = x1;
-    return n5;
-}
-
-// __pack_d (0x1270d8)
-uint64_t __pack_d(gptr<S0919> p1, uint64_t w1)
-{
-    const uint32_t n1 = p1->i32_0000;
-    uint64_t w2 = p1->u64_0010;
-    const int32_t n2 = p1->i32_0004;
-    uint32_t n3{};
-    if (n1 >= 2u)
-    {
-        if (n1 != 4)
-        {
-            if (n1 == 2)
-            {
-                w2 = 0ull;
-                n3 = 0;
-                return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
-            }
-            if (w2 == 0ull)
-            {
-                n3 = 0;
-                return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
-            }
-            const int32_t n4 = p1->i32_0008;
-            if (n4 < -1022)
-            {
-                w2 = 0ull;
-                n3 = 0;
-                return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
-            }
-            if (n4 < 1024)
-            {
-                w2 = w2 >> 8;
-                n3 = n4 + 1023;
-                return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
-            }
-        }
-        w2 = 0ull;
-        n3 = 2047;
-        return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
-    }
-    w2 = w2 | 0x8000000000000ull;
-    n3 = 2047;
-    return ((w1 & 0xfff0000000000000ull | w2 & 0xfffffffffffffull) & 0x800fffffffffffffull | sx64(n3 & 0x7ffu) << 52) & 0x7fffffffffffffffull | sx64(n2) << 63;
-}
-
-// __unpack_d (0x1271b0)
-uint64_t __unpack_d(gptr<S0920> p1, gptr<S0921> p2)
-{
-    const uint64_t w1 = p1->u64_0000;
-    const uint64_t w2 = w1 >> 52 & 0x7ffull;
-    const uint64_t w3 = w1 & 0xfffffffffffffull;
-    p2->i32_0004 = (uint32_t)(w1 >> 63);
-    if (w2 != 0ull)
-    {
-        if (w2 != 0x7ffull)
-        {
-            p2->u64_0010 = w3 << 8 | 0x1000000000000000ull;
-            p2->i32_0008 = (uint32_t)w2 - 1023;
-            p2->i32_0000 = 3;
-            return 3ull;
-        }
-        p2->i32_0008 = 1023;
-        if (w3 != 0ull)
-        {
-            if ((w3 & 0x8000000000000ull) == 0ull)
-            {
-                p2->i32_0000 = 0;
-                p2->u64_0010 = w3;
-                return 1ull;
-            }
-            p2->i32_0000 = 1;
-            p2->u64_0010 = w3;
-            return 1ull;
-        }
-        p2->u64_0010 = 0x1000000000000000ull;
-        p2->i32_0000 = 4;
-        return 0x1000000000000000ull;
-    }
-    p2->i32_0000 = 2;
-    return 2ull;
-}
-
-// __fpcmp_parts_d (0x127270)
-int32_t __fpcmp_parts_d(gptr<S0922> p1, gptr<S0923> p2)
-{
-    const uint32_t n1 = p1->i32_0000;
-    if (n1 < 2u)
-        return 1;
-    const uint32_t n2 = p2->i32_0000;
-    if (n2 >= 2u)
-    {
-        int32_t n6{};
-        if (n1 != 4)
-        {
-            if (n2 != 4)
-            {
-                if (n1 != 2)
-                {
-                    if (n2 != 2)
-                    {
-                        const int32_t n3 = p1->p_0004;
-                        if (n3 != (uint32_t)p2->p_0004)
-                            return n3 == 0 ? 1 : -1;
-                        const int32_t n4 = p1->i32_0008;
-                        const int32_t n5 = p2->i32_0008;
-                        if (n5 < n4)
-                            return n3 == 0 ? 1 : -1;
-                        if (n4 < n5)
-                            return n3 == 0 ? -1 : 1;
-                        const uint64_t w1 = p1->u64_0010;
-                        const uint64_t w2 = p2->u64_0010;
-                        if (w2 >= w1)
-                        {
-                            if (w1 >= w2)
-                                return 0;
-                            return n3 == 0 ? -1 : 1;
-                        }
-                        return n3 == 0 ? 1 : -1;
-                    }
-                    n6 = p1->p_0004;
-                    return n6 == 0 ? 1 : -1;
-                }
-                if (n2 == 2)
-                    return 0;
-                return p2->p_0004 != 0 ? 1 : -1;
-            }
-            return p2->p_0004 == 0 ? -1 : 1;
-        }
-        if (n2 != 4)
-        {
-            n6 = p1->p_0004;
-            return n6 == 0 ? 1 : -1;
-        }
-        return (uint32_t)p2->p_0004 - (uint32_t)p1->p_0004;
-    }
-    return 1;
-}
-
-// __pack_f (0x127390)
-int32_t __pack_f(gptr<S0924> p1, uint32_t n1, float &r_f0)
-{
-    uint32_t n2{};
-    int32_t n3{}, n4{}, n5{}, n6{};
-    n2 = p1->i32_000c;
-    n3 = p1->i32_0004;
-    if (p1->i32_0000 == 2)
-        n4 = 0;
-    else
-    {
-        if (n2 == 0)
-        {
-            n4 = 0;
-            r_f0 = asfloat(((n1 & 0xff800000u | n2 & 0x7fffffu) & 0x807fffffu | (uint8_t)n4 << 23) & 0x7fffffffu | n3 << 31);
-            return 2147483647;
-        }
-        n5 = p1->i32_0008;
-        if (n5 < -126)
-        {
-            n6 = 0;
-            n4 = 0;
-            goto L_1273f4;
-        }
-        if (n5 >= 129)
-            n4 = 255;
-        else
-        {
-            if (n5 != 128)
-            {
-                n6 = n2 >> 7;
-                n4 = n5 + 127;
-                goto L_1273f4;
-            }
-            if ((int32_t)n2 >= 0)
-            {
-                n6 = n2 >> 7;
-                n4 = n5 + 127;
-                goto L_1273f4;
-            }
-            n4 = 255;
-        }
-    }
-    n6 = 0;
-L_1273f4:;
-    n2 = n6;
-    r_f0 = asfloat(((n1 & 0xff800000u | n2 & 0x7fffffu) & 0x807fffffu | (uint8_t)n4 << 23) & 0x7fffffffu | n3 << 31);
-    return 2147483647;
-}
-
-// atexit (0x127460)
-void atexit(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const uint32_t p1 = g::i32_00135c60;
-    const int32_t n2 = at<int32_t>(p1 + 328);
-    uint32_t n3{};
-    if (n2 != 0)
-        n3 = n2;
-    else
-    {
-        at<int32_t>(p1 + 328) = p1 + 332;
-        n3 = p1 + 332;
-    }
-    int32_t n4{};
-    if (at<int32_t>(n3 + 4) < 32)
-        n4 = n3 + 4;
-    else
-    {
-        uint32_t nd{};
-        float xd{};
-        n3 = slot::malloc_(136, fr, xd, nd, 0x1274acu);
-        if (n3 == 0)
-            return;
-        const uint32_t p2 = at<int32_t>(g::a_00135c60);
-        at<int32_t>(n3 + 4) = 0;
-        at<int32_t>(n3) = at<int32_t>(p2 + 328);
-        at<int32_t>(p2 + 328) = n3;
-        n4 = n3 + 4;
-    }
-    const int32_t n5 = at<int32_t>(n4);
-    at<int32_t>(n4) = n5 + 1;
-    at<int32_t>(n3 + (n5 << 2) + 8) = n1;
-}
-
-// atoi (0x127500)
-int32_t atoi_(int32_t n1, uint64_t w1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const int32_t n2 = strtol_(n1, 0, 0xaull, w1, fr);
-    return n2;
-}
-
-// _sbrk_r (0x128630)
-int32_t _sbrk_r(gptr<S0925> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 32;
-    g::i32_0013a18c = 0;
-    uint32_t nd{};
-    float x1{};
-    const int32_t n8 = slot::sbrk(n1, n1, n2, n3, n4, n5, n6, n7, fr, x1, nd, 0x128658u);
-    if (n8 != -1)
-    {
-        r_f0 = x1;
-        return n8;
-    }
-    const int32_t n9 = g::i32_0013a18c;
-    if (n9 != 0)
-        p1->i32_0000 = n9;
-    r_f0 = x1;
-    return n8;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void sceMc2Chmod_0x11ba28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11ba28u); e.si(2, nb::sceMc2Chmod(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void sceMc2SearchFile_0x11ba68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11ba68u); e.si(2, nb::sceMc2SearchFile(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void sceMc2GetEntSpace_0x11baa8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11baa8u); e.si(2, nb::sceMc2GetEntSpace(e.i(4), e.i(5), e.i(29))); }
+void lift_d1::sub_0011BAE8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11bae8u); e.si(2, nb::sub_0011BAE8(e.i(4), e.i(5))); }
+void sub_0011BAE8_0x11bae8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011BAE8(m, c, r); }
+void lift_d1::sub_0011BB48(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11bb48u); e.si(2, nb::sub_0011BB48(e.i(4))); }
+void sub_0011BB48_0x11bb48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011BB48(m, c, r); }
+void lift_d1::sub_0011BBB8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11bbb8u); e.si(2, nb::sub_0011BBB8(e.i(4))); }
+void sub_0011BBB8_0x11bbb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011BBB8(m, c, r); }
+void sub_0011BC10_0x11bc10(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11bc10u); e.si(2, nb::sub_0011BC10(e.i(4), e.i(29))); }
+void lift_d1::sub_0011BCC8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11bcc8u); e.si(2, nb::sub_0011BCC8(e.i(4), e.i(5), e.i(29))); }
+void sub_0011BCC8_0x11bcc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011BCC8(m, c, r); }
 void lift_d1::sub_0011BE48(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11be48u); e.si(2, nb::sub_0011BE48(e.i(4), e.i(5))); }
 void sub_0011BE48_0x11be48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011BE48(m, c, r); }
 void lift_d1::sub_0011BF68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11bf68u); e.si(2, nb::sub_0011BF68(e.i(4))); }
@@ -5398,7 +5529,11 @@ void sub_0011C8B0_0x11c8b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1
 void sub_0011CA30_0x11ca30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11ca30u); e.si(2, nb::sub_0011CA30(e.i(4), e.i(5), e.i(29))); }
 void lift_d1::sub_0011CAC0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11cac0u); nb::sub_0011CAC0(e.i(5), e.i(29)); }
 void sub_0011CAC0_0x11cac0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011CAC0(m, c, r); }
+void lift_d1::_sceMcFatGetInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11cb18u); e.si(2, nb::_sceMcFatGetInfo(e.i(4), e.i(5), e.i(29))); }
+void _sceMcFatGetInfo_0x11cb18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_sceMcFatGetInfo(m, c, r); }
 void _sceMcFatUnFormat_0x11d7e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11d7e0u); float r1; e.si(2, nb::_sceMcFatUnFormat(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::sub_0011D8E0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11d8e0u); float r1; e.si(2, nb::sub_0011D8E0(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void sub_0011D8E0_0x11d8e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011D8E0(m, c, r); }
 void lift_d1::sub_0011D988(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11d988u); e.si(2, nb::sub_0011D988(e.i(4), e.i(5), e.i(6))); }
 void sub_0011D988_0x11d988(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011D988(m, c, r); }
 void lift_d1::sub_0011D9E8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11d9e8u); e.si(2, nb::sub_0011D9E8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29))); }
@@ -5530,22 +5665,4 @@ void lift_d1::ps2___muldi3(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void ps2___muldi3_0x126f28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___muldi3(m, c, r); }
 void lift_d1::ps2___floatdidf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x126fa0u); e.sl(2, nb::__floatdidf(e.l(4))); }
 void ps2___floatdidf_0x126fa0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___floatdidf(m, c, r); }
-void lift_d1::ps2___unpack_f(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127048u); e.si(2, nb::__unpack_f(e.i(4), e.i(5))); }
-void ps2___unpack_f_0x127048(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___unpack_f(m, c, r); }
-void a6ad::ps2___make_fp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1270a8u); float r1; e.si(2, nb::__make_fp(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
-void ps2___make_fp_0x1270a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ps2___make_fp(m, c, r); }
-void lift_d1::ps2___pack_d(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1270d8u); e.sl(2, nb::__pack_d(e.i(4), e.l(6))); }
-void ps2___pack_d_0x1270d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___pack_d(m, c, r); }
-void lift_d1::ps2___unpack_d(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1271b0u); e.sl(2, nb::__unpack_d(e.i(4), e.i(5))); }
-void ps2___unpack_d_0x1271b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___unpack_d(m, c, r); }
-void lift_d1::ps2___fpcmp_parts_d(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127270u); e.si(2, nb::__fpcmp_parts_d(e.i(4), e.i(5))); }
-void ps2___fpcmp_parts_d_0x127270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___fpcmp_parts_d(m, c, r); }
-void lift_d1::ps2___pack_f(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127390u); float r1; e.si(2, nb::__pack_f(e.i(4), e.i(6), r1)); e.sf(0, r1); }
-void ps2___pack_f_0x127390(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___pack_f(m, c, r); }
-void lift_d1::atexit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127460u); nb::atexit(e.i(4), e.i(29)); }
-void atexit_0x127460(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::atexit(m, c, r); }
-void atoi_0x127500(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127500u); e.si(2, nb::atoi_(e.i(4), e.l(11), e.i(29))); }
-void lift_d1::ps2___errno(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x127528u); e.si(2, nb::__errno()); }
-void ps2___errno_0x127528(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___errno(m, c, r); }
-void _sbrk_r_0x128630(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x128630u); float r1; e.si(2, nb::_sbrk_r(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 #endif

@@ -171,6 +171,7 @@ def main():
             s.append('return u.c->f[%d];' % (outs[0] - A.F) if outs[0] >= A.F else 'return GPR_U64(u.c, %d);' % outs[0])
         h.append('%s %s(%s) { %s }' % (r, n, ', '.join(ps + ['uint32_t ra']), ' '.join(s)))
     h.append('uint32_t reg(int r) { return GPR_U32(g_utCtx, r); } float freg(int r) { return g_utCtx->f[r]; }')
+    h.append('Vu vufile() { return {reinterpret_cast<float *>(&g_utCtx->vu0_vf[0]), reinterpret_cast<float *>(&g_utCtx->vu0_acc), &g_utCtx->vu0_q}; }  // (round NB6)')
     # an indirect call stops the run on both sides (the generated body's jalr has no function in the harness either)
     h.append('uint32_t dyn(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float, '
              'uint32_t, float &, uint32_t) { ::_Exit(9); }')
@@ -201,7 +202,10 @@ def main():
         for l in ins:
             if l < 32:
                 mask |= 1 << l
-        h.append('    {0x%xu, "%s", &::%s, &n_%x, %d, 0x%xu},' % (x, P.names[x], gen[x], x, m, mask))
+        f = P.fns[x]
+        vl = [132 if l == A.VQ else l - A.VFL for l in [A.VQ] + list(range(A.VFL + 4, A.NLOC)) if (f.OUT & f.MAY) >> l & 1] if getattr(f, 'vu', False) else []
+        nat.append('static const uint8_t vu_%x[] = {%s};' % (x, ', '.join(str(i) for i in vl + [255])))
+        h.append('    {0x%xu, "%s", &::%s, &n_%x, %d, 0x%xu, vu_%x},' % (x, P.names[x], gen[x], x, m, mask, x))
     h.append('};\n' + MAINC)
     i = h.index('static const UtFn kFns[] = {')
     h[i:i] = nat
@@ -305,6 +309,7 @@ struct UtFn
     void (*nat)(R5900Context *);
     int outs; // 1 v0, 2 f0
     uint32_t ins;
+    const uint8_t *vu; // round NB6: the VU0 lanes the native leaves for its callers (4 * register + lane, ACC 128-131, Q 132; 255 ends)
 };
 struct UtCall
 {
@@ -473,6 +478,15 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
         uint32_t p, q; std::memcpy(&p, &a.f[0], 4); std::memcpy(&q, &b.f[0], 4);
         if (p != q && !((fn.outs & 8) && q == 0)) { if (closeF(p, q, st.maxrel)) ++st.fdiff; else why = "f0", x = p, y = q; }
     }
+    for (const uint8_t *v = fn.vu; !why && *v != 255; ++v) // (round NB6: the VU0 lanes a caller reads after the call)
+    {
+        const int i = *v;
+        uint32_t p, q;
+        if (i == 132) { std::memcpy(&p, &a.vu0_q, 4); std::memcpy(&q, &b.vu0_q, 4); }
+        else { std::memcpy(&p, (const char *)(i < 128 ? (const void *)&a.vu0_vf[i >> 2] : (const void *)&a.vu0_acc) + 4 * (i & 3), 4);
+               std::memcpy(&q, (const char *)(i < 128 ? (const void *)&b.vu0_vf[i >> 2] : (const void *)&b.vu0_acc) + 4 * (i & 3), 4); }
+        if (p != q) { if (closeF(p, q, st.maxrel)) ++st.fdiff; else why = "vu0 lane", w = (uint32_t)i, x = p, y = q; }
+    }
     const uint32_t lo = sp > 0x40000u ? sp - 0x8000u : 0u;
     const uint64_t *pa = (const uint64_t *)A, *pb = (const uint64_t *)B;
     for (uint32_t i = 0; i < kRam / 8 && !why; ++i)
@@ -589,6 +603,11 @@ int main(int argc, char **argv)
                         for (int g = 1; g < 32; ++g) SET_GPR_S32(&c, g, (int32_t)word());
                         for (int g = 0; g < 32; ++g) c.f[g] = (float)((int)(rnd() % 4000) - 2000) / 64.0f;
                         SET_GPR_U32(&c, 28, 0x141d70u); SET_GPR_U32(&c, 29, 0x1FE0000u); SET_GPR_U32(&c, 31, 4u);
+                        for (int g = 1; g < 32; ++g) // (round NB6: VU0 lanes in, the same on both sides)
+                            c.vu0_vf[g] = _mm_set_ps((float)((int)(rnd() % 4000) - 2000) / 64.0f, (float)((int)(rnd() % 4000) - 2000) / 64.0f,
+                                                     (float)((int)(rnd() % 4000) - 2000) / 64.0f, (float)((int)(rnd() % 4000) - 2000) / 64.0f);
+                        c.vu0_acc = c.vu0_vf[1];
+                        c.vu0_q = 1.5f;
                         c.vu0_vf[0] = _mm_set_ps(1, 0, 0, 0);
                         const int t = test(fn, c, im, r.st, j, "synthetic", true);
                         ++r.synth;

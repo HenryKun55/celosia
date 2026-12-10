@@ -502,6 +502,68 @@ int32_t execProgWithThread(int32_t n1, int32_t n2, uint32_t sp)
     return at<int32_t>(fr + 8);
 }
 
+// sub_00101EC0 (0x101ec0)
+void sub_00101EC0(uint32_t p1, int32_t n1, uint64_t w1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    if (n1 == 1)
+    {
+        int32_t n2 = 0;
+        uint64_t w2 = (uint64_t)at<uint32_t>(p1);
+        for (;;)
+        {
+            at<q128>(1292160) = q128{0ull | w2, 0ull | w1};
+            PutString();
+            if (n2 + 1 >= 16)
+                break;
+            n2 += 1;
+            w2 = (uint64_t)at<uint32_t>(p1 + 8);
+            p1 += 8;
+        }
+        return;
+    }
+    if (n1 == 0)
+    {
+        PutString();
+        PutString();
+        PutString();
+        PutString();
+        PutString();
+        int32_t n3 = 0;
+        int32_t n4 = at<int32_t>(p1 + 24);
+        for (;;)
+        {
+            const int32_t n5 = at<int32_t>(p1 + 28);
+            at<int32_t>(fr + 8) = n4;
+            at<int32_t>(fr) = n5;
+            PutString();
+            if (n3 + 1 >= 8)
+                break;
+            n3 += 1;
+            n4 = at<int32_t>(p1 + 56);
+            p1 += 32;
+        }
+        return;
+    }
+    if (n1 == 2)
+    {
+        int32_t n6 = 15;
+        uint64_t w3 = (uint64_t)at<uint32_t>(p1 + 128);
+        uint32_t p2 = p1 + 128;
+        for (;;)
+        {
+            at<q128>(1292160) = q128{0ull | w3, 0ull | w1};
+            PutString();
+            if (n6 - 1 < 0)
+                break;
+            n6 -= 1;
+            w3 = (uint64_t)at<uint32_t>(p2 + 8);
+            p2 += 8;
+        }
+        return;
+    }
+}
+
 // InitException (0x1020c0)
 void InitException(int32_t n1, uint32_t sp)
 {
@@ -556,37 +618,37 @@ L_102154:;
 }
 
 // sub_001021E0 (0x1021e0)
-int32_t sub_001021E0(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, gptr<S0046> p1, uint32_t sp, float &r_f0)
+int32_t sub_001021E0(int32_t n1, int32_t n2, gptr<S0046> p1, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 80;
     uint32_t nd{};
     float xd{};
-    const int32_t n1 = slot::GetThreadId(fr, xd, nd, 0x102234u);
+    const int32_t n3 = slot::GetThreadId(fr, xd, nd, 0x102234u);
     tick(8);
     LoaderSysExecuteRecoveryFirstProcess(fr);
-    slot::ChangeThreadPriority(n1, 127, fr, xd, nd, 0x102254u);
+    slot::ChangeThreadPriority(n3, 127, fr, xd, nd, 0x102254u);
     tick(8);
     lib::EIntr();
     tick(8);
-    LoaderSysPrintf(g::a_001367e0, sx64(n1), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-    int32_t n2 = p1;
-    int32_t n3 = 0;
+    LoaderSysPrintf(g::a_001367e0, sx64(n3), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    int32_t n4 = p1;
+    int32_t n5 = 0;
     uint32_t p2 = g::a_00131d80;
     for (;;)
     {
         tick(32);
-        at<int32_t>(p2) = at<int32_t>(n2);
-        int32_t n6{}, n5{}, n4{};
-        const int32_t n7 = slot::iGetCop0(n3, n4, n5, n6, xd, nd, 0x102288u);
-        at<int32_t>(p2 + 256) = n7;
-        if (n3 + 1 >= 32)
+        at<int32_t>(p2) = at<int32_t>(n4);
+        int32_t n6{}, n7{}, n8{};
+        const int32_t n9 = slot::iGetCop0(n5, n6, n7, n8, xd, nd, 0x102288u);
+        at<int32_t>(p2 + 256) = n9;
+        if (n5 + 1 >= 32)
             break;
-        n2 += 16;
-        n3 += 1;
+        n4 += 16;
+        n5 += 1;
         p2 += 8;
     }
-    g::i32_00131ee8 = (uint32_t)w1;
-    g::i32_00131ef0 = (uint32_t)w2;
+    g::i32_00131ee8 = n1;
+    g::i32_00131ef0 = n2;
     tick(8);
     PutString();
     tick(8);
@@ -598,11 +660,11 @@ int32_t sub_001021E0(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, gptr<S0
     tick(8);
     PutString();
     tick(8);
-    z2c::sub_00101EC0((uint32_t)w1 >> 2 & 0xfu, w1, w2, w3, w4, 0x131d80ull, 0ull, fr, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    sub_00101EC0(g::a_00131d80, 0, sx64(0), fr);
     float x1{};
-    const int32_t n8 = slot::LoaderSysJumpRecoverPointNoStateSetting(g::a_00136880, 0, 0, 0, 0, 0, 0, 0, fr + 80, x1, nd, 0x0u);
+    const int32_t n10 = slot::LoaderSysJumpRecoverPointNoStateSetting(g::a_00136880, 0, 0, 0, 0, 0, 0, 0, fr + 80, x1, nd, 0x0u);
     r_f0 = x1;
-    return n8;
+    return n10;
 }
 
 // sub_00102360 (0x102360)
@@ -1223,6 +1285,98 @@ int32_t LoaderSysPrintf(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint6
     return n2;
 }
 
+// LoaderSysLoadIopModuleFromEEBuffer (0x102d70)
+int32_t LoaderSysLoadIopModuleFromEEBuffer(uint64_t w1, int32_t n1, int32_t n2, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 96;
+    int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{};
+    uint32_t nd{};
+    float xd{};
+    uint64_t w7{}, w8{};
+    if (w1 == 0ull)
+    {
+        n3 = n2 + 3 & 0xfffffffcu;
+        slot::sceSifInitRpc(fr, xd, nd, 0x102f20u);
+        slot::sceSifInitIopHeap(fr, xd, nd, 0x102f28u);
+        n4 = slot::sceSifAllocSysMemory(1, n3, fr, xd, nd, 0x102f38u);
+        LoaderSysPrintf(g::a_00136900, sx64(n4), sx64(n3), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+        lib::SyncDCache();
+        at<int32_t>(fr + 24) = n3;
+        at<int32_t>(fr + 16) = n1;
+        at<int32_t>(fr + 20) = n4;
+        at<int32_t>(fr + 28) = 0;
+        n5 = slot::sceSifSetDma(fr + 16, 1, fr, xd, nd, 0x102f74u);
+        do
+        {
+            n6 = slot::sceSifDmaStat(n5, fr, xd, nd, 0x102f80u);
+        } while (n6 >= 0);
+        LoaderSysPrintf(g::a_00136948, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+        n7 = slot::sceSifLoadModuleBuffer(n4, (uint32_t)w2, (uint32_t)w3, fr, xd, nd, 0x102fa4u);
+        slot::sceSifFreeSysMemory(n4, fr, xd, nd, 0x102fb0u);
+    }
+    else
+    {
+        if (g::i32_0013a008 > 0)
+        {
+            n8 = 1297296;
+            n9 = 1297296;
+            n10 = 0;
+            for (;;)
+            {
+                n11 = lib::strcmp(n9, (uint32_t)w1);
+                n12 = g::i32_0013a008;
+                if (n11 == 0)
+                    break;
+                if (n10 + 1 >= n12)
+                    goto L_102dec;
+                n9 = n8 + 16;
+                n8 += 16;
+                n10 += 1;
+            }
+            goto L_102df0;
+        }
+        w7 = w2;
+        w8 = w3;
+L_102dec:;
+        n10 = -1;
+L_102df0:;
+        if (n10 >= 0)
+        {
+            LoaderSysPrintf(g::a_001369c0, w1, sx64(n10), w7, w8, w4, w5, w6, x1, x2, x3, x4, x5, x6, x7, x8, fr);
+            return 0;
+        }
+        n13 = n2 + 3 & 0xfffffffcu;
+        slot::sceSifInitRpc(fr, xd, nd, 0x102e0cu);
+        slot::sceSifInitIopHeap(fr, xd, nd, 0x102e14u);
+        n14 = slot::sceSifAllocSysMemory(1, n13, fr, xd, nd, 0x102e24u);
+        LoaderSysPrintf(g::a_00136900, sx64(n14), sx64(n13), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+        lib::SyncDCache();
+        at<int32_t>(fr + 8) = n13;
+        at<int32_t>(fr) = n1;
+        at<int32_t>(fr + 4) = n14;
+        at<int32_t>(fr + 12) = 0;
+        n15 = slot::sceSifSetDma(fr, 1, fr, xd, nd, 0x102e60u);
+        do
+        {
+            n16 = slot::sceSifDmaStat(n15, fr, xd, nd, 0x102e70u);
+        } while (n16 >= 0);
+        LoaderSysPrintf(g::a_00136948, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+        n7 = slot::sceSifLoadModuleBuffer(n14, (uint32_t)w2, (uint32_t)w3, fr, xd, nd, 0x102e94u);
+        slot::sceSifFreeSysMemory(n14, fr, xd, nd, 0x102ea0u);
+        n17 = g::i32_0013a008;
+        if (n7 >= 0)
+        {
+            LoaderSysPrintf(g::a_00136980, w1, sx64(n17), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+            n18 = lib::strlen((uint32_t)w1);
+            n19 = g::i32_0013a008;
+            g::i32_0013a008 = n19 + 1;
+            lib::strncpy((n19 << 4) + 1297296, (uint32_t)w1, n18);
+            return n7;
+        }
+    }
+    return n7;
+}
+
 // LoaderSysPutString (0x102fe8)
 int32_t LoaderSysPutString(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
 {
@@ -1508,6 +1662,66 @@ void loaderLoop(uint32_t sp)
     }
 }
 
+// sub_00103B40 (0x103b40)
+int32_t sub_00103B40(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    tick(8);
+    __main(fr);
+    uint32_t nd{};
+    float xd{};
+    slot::printf_(g::a_00136d88, n1, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x103b7cu);
+    if (n1 > 0)
+    {
+        uint32_t p1 = n2;
+        int32_t n3 = 0;
+        int32_t n4 = at<int32_t>(n2);
+        for (;;)
+        {
+            tick(32);
+            slot::printf_(g::a_00136da0, n3, n4, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x103ba4u);
+            if (n3 + 1 >= n1)
+                break;
+            n3 += 1;
+            n4 = at<int32_t>(p1 + 4);
+            p1 += 4;
+        }
+    }
+    if (n1 == 0)
+        g::i8_0013cf90 = 0;
+    else
+    {
+        tick(8);
+        lib::strncpy(1298320, at<int32_t>(n2), 16);
+        g::i8_0013cf9f = 0;
+    }
+    const int32_t n5 = slot::GetThreadId(fr, xd, nd, 0x103be8u);
+    g::i32_0013a084 = n5;
+    tick(8);
+    InitDisp(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    tick(8);
+    initmemprintf();
+    slot::sub_001033B0(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x103c08u);
+    g::i32_0013a010 = 1745824;
+    tick(8);
+    InitException(slot::reg(7), fr);
+    tick(8);
+    LoaderSysInitExternalIntcHandlerList();
+    tick(8);
+    LoaderSysInitExternalThreadList();
+    tick(8);
+    LoaderSysInitExternalSemaList();
+    tick(8);
+    LoaderSysInitExternalIopMemoryList();
+    slot::ChangeThreadPriority(g::i32_0013a084, 1, fr, xd, nd, 0x103c6cu);
+    tick(8);
+    PutStringS();
+    g::i32_0013a080 = fr;
+    tick(8);
+    loaderLoop(fr);
+    return 0;
+}
+
 // LoaderSysLoadIopModule (0x103cb8)
 int32_t LoaderSysLoadIopModule(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 {
@@ -1625,6 +1839,127 @@ int32_t loaderSetResetCallback(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3
     return g::a_0013a07c;
 }
 
+// sub_00104090 (0x104090)
+void sub_00104090(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{};
+    n2 = LoaderSysLoadIopModule(g::a_00136de0, 0, 0, fr);
+    if (n2 < 0)
+        return;
+    setNewIopIdentifier(0x13a088ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    n3 = LoaderSysLoadIopModule(g::a_00136e00, 70, g::a_00136e20, fr);
+    if (n3 < 0)
+        return;
+    setNewIopIdentifier(0x13a090ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    n4 = LoaderSysLoadIopModule(g::a_00136e68, 20, g::a_00136e88, fr);
+    if (n4 < 0)
+        return;
+    setNewIopIdentifier(0x13a098ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    if ((uint32_t)n1 < 6u)
+    {
+        switch (n1)
+        {
+        case 0:
+        {
+            goto L_104220;
+        }
+        case 1: case 2:
+        {
+            n5 = LoaderSysLoadIopModule(g::a_00136ea0, 0, 0, fr);
+            if (n5 < 0)
+                return;
+            setNewIopIdentifier(0x13a0a0ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+            n6 = LoaderSysLoadIopModule(g::a_00136ec0, 0, 0, fr);
+            if (n6 < 0)
+                return;
+            setNewIopIdentifier(0x13a0a8ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+            goto L_104224;
+        }
+        case 3: case 4:
+        {
+            n7 = LoaderSysLoadIopModule(g::a_00136ee0, 0, 0, fr);
+            if (n7 < 0)
+                return;
+            setNewIopIdentifier(0x13a0b0ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+            n8 = LoaderSysLoadIopModule(g::a_00136f00, 0, 0, fr);
+            if (n8 < 0)
+                return;
+            setNewIopIdentifier(0x13a0b8ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+            goto L_104220;
+        }
+        case 5:
+        {
+            n9 = LoaderSysLoadIopModule(g::a_00136ea0, 0, 0, fr);
+            if (n9 < 0)
+                return;
+            setNewIopIdentifier(0x13a0a0ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+            goto L_104224;
+        }
+        default: __builtin_unreachable();
+        }
+L_104220:;
+    }
+L_104224:;
+    if (n1 != 2)
+    {
+        if (n1 < 3)
+        {
+            if (n1 == 0)
+            {
+                LoaderSysLoadIopModule(g::a_00136ea0, 0, 0, fr);
+                LoaderSysLoadIopModule(g::a_00136ec0, 0, 0, fr);
+                LoaderSysLoadIopModule(g::a_00136ee0, 0, 0, fr);
+                LoaderSysLoadIopModule(g::a_00136f00, 0, 0, fr);
+                LoaderSysLoadIopModule(g::a_00136f20, 0, 0, fr);
+                LoaderSysLoadIopModule(g::a_00136f40, 0, 0, fr);
+                goto L_104394;
+            }
+            goto L_104398;
+        }
+        if (n1 != 4)
+        {
+            if (n1 == 5)
+            {
+                n10 = LoaderSysLoadIopModule(g::a_00136f20, 0, 0, fr);
+                if (n10 < 0)
+                    return;
+                setNewIopIdentifier(0x13a0c0ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                n11 = LoaderSysLoadIopModule(g::a_00136f60, 1, g::a_0013a0d0, fr);
+                if (n11 < 0)
+                    return;
+                setNewIopIdentifier(0x13a0d0ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                goto L_104394;
+            }
+            goto L_104398;
+        }
+    }
+    n12 = LoaderSysLoadIopModule(g::a_00136f20, 0, 0, fr);
+    if (n12 < 0)
+        return;
+    setNewIopIdentifier(0x13a0c0ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    n13 = LoaderSysLoadIopModule(g::a_00136f40, 0, 0, fr);
+    if (n13 < 0)
+        return;
+    setNewIopIdentifier(0x13a0c8ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+L_104394:;
+L_104398:;
+    n14 = LoaderSysLoadIopModule(g::a_00136f78, 0, 0, fr);
+    if (n14 < 0)
+        return;
+    setNewIopIdentifier(0x13a0d8ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    n15 = LoaderSysLoadIopModule(g::a_00136f98, 0, 0, fr);
+    if (n15 < 0)
+        return;
+    setNewIopIdentifier(0x13a0e0ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    n16 = LoaderSysLoadIopModule(g::a_00136fb8, 0, 0, fr);
+    if (n16 >= 0)
+    {
+        setNewIopIdentifier(0x136fd8ull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+        return;
+    }
+}
+
 // sub_00104428 (0x104428)
 int32_t sub_00104428(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t n6, int32_t n7, int32_t n8, uint32_t sp)
 {
@@ -1737,6 +2072,66 @@ int32_t sub_00104428(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5,
     return n25 < 0 ? n25 : 0;
 }
 
+// sub_00104668 (0x104668)
+int32_t sub_00104668(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    int32_t n3{}, n4{}, n5{};
+    if (n1 != 0)
+    {
+        tick(8);
+        PutStringS();
+        n3 = g::a_001370d0;
+        n4 = at<int32_t>((n2 << 2) + 1253304);
+        n5 = 1;
+    }
+    else
+    {
+        n4 = at<int32_t>((n2 << 2) + 1253280);
+        tick(8);
+        PutStringS();
+        n3 = g::a_00137080;
+        n5 = 0;
+    }
+    uint32_t nd{};
+    float xd{};
+    slot::printf_(g::a_001370e8, 0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x104714u);
+    const int32_t n6 = slot::memalign(64, 4928, fr, xd, nd, 0x104724u);
+    int32_t n7{};
+    if (n6 == 0)
+        n7 = -543;
+    else
+    {
+        tick(8);
+        n7 = sub_00104428(1298432, 1298496, n6, n3, n4, n5, slot::reg(10), slot::reg(11), fr);
+        slot::free_(n6, fr, xd, nd, 0x104758u);
+    }
+    int32_t n9{}, n12{};
+    if (n7 >= 0)
+    {
+        tick(8);
+        const int32_t n8 = sceLibnetWaitGetInterfaceID(1298432, 1298496, 1286532, 1, slot::reg(9), slot::reg(10), slot::reg(11), fr);
+        n9 = g::i32_0013a184;
+        if (n8 >= 0)
+        {
+            tick(8);
+            sceInetCtlUpInterface(1298432, 1298496, n9, 0, 0, 0, fr);
+            tick(8);
+            const int32_t n10 = sceLibnetWaitGetAddress(1298432, 1298496, 1286532, 1, g::a_00131fc0, 0, 0, 0, fr);
+            if (n10 >= 0)
+                return 1;
+            n12 = g::a_00137140;
+        }
+        else
+            n12 = g::a_00137128;
+    }
+    else
+        n12 = g::a_00137108;
+    int32_t n16{}, n13{}, n17{}, n18{}, n14{}, n15{};
+    slot::printf_(n12, n13, n9, n14, n15, n16, n17, n18, fr, xd, nd, 0x1047e4u);
+    return 0;
+}
+
 // sub_00104818 (0x104818)
 int32_t sub_00104818(uint32_t sp)
 {
@@ -1754,9 +2149,8 @@ int32_t sub_00104818(uint32_t sp)
             break;
         tick(8);
         Sync(fr);
-        uint32_t nd{};
-        float xd{};
-        slot::ExecBaseProc(fr, xd, nd, 0x104858u);
+        tick(8);
+        ExecBaseProc(fr);
         n1 += 1;
     }
     if (n2 == 64)
@@ -2325,6 +2719,21 @@ void Sync(uint32_t sp)
     slot::sceGsPutDrawEnv(538124704, fr + 32, xd, nd, 0x0u);
 }
 
+// ExecBaseProc (0x106310)
+void ExecBaseProc(uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    z2c::sceGsSetDefAlphaEnv(538124736, 0);
+    g::u64_001321c0 = 0x48ull;
+    g::u64_001321b8 = 0x47ull;
+    g::u64_001321b0 = 0x20000ull;
+    uint32_t nd{};
+    float xd{};
+    slot::sceGsSyncPath(0, fr, xd, nd, 0x106364u);
+    slot::sceGsPutDrawEnv(538124704, fr, xd, nd, 0x10636cu);
+    sub_001059D8(slot::reg(10), slot::reg(11), slot::reg(40), slot::reg(41), sp);
+}
+
 // ScrollDisplay (0x106390)
 int32_t ScrollDisplay()
 {
@@ -2499,6 +2908,57 @@ int32_t SetDrawnTextureEnvironment(int32_t n1, uint32_t sp, float &r_f0)
     slot::sceGsSyncPath(0, fr, xd, nd, 0x1067b4u);
     float x1{};
     const int32_t n3 = slot::sceGsPutDrawEnv(538124544, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n3;
+}
+
+// SetDrawEnvironment (0x1067d0)
+int32_t SetDrawEnvironment(uint32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    int32_t n2{}, n3{};
+    uint32_t nd{};
+    float xd{}, x1{};
+    z2c::sceGsSetDefAlphaEnv(538124736, 0);
+    if (n1 < 5u)
+    {
+        switch (n1)
+        {
+        case 0:
+        {
+            n2 = 72;
+            goto L_10685c;
+        }
+        case 1:
+        {
+            n2 = 68;
+            goto L_10685c;
+        }
+        case 2:
+        {
+            n2 = 66;
+            goto L_10685c;
+        }
+        case 3:
+        {
+            g::u64_001321c0 = 0x2800000064ull;
+            goto L_106860;
+        }
+        case 4:
+        {
+            n2 = 104;
+            goto L_10685c;
+        }
+        default: __builtin_unreachable();
+        }
+L_10685c:;
+        g::u64_001321c0 = sx64(n2);
+L_106860:;
+    }
+    g::u64_001321b8 = 0x47ull;
+    g::u64_001321b0 = 0x20000ull;
+    slot::sceGsSyncPath(0, fr, xd, nd, 0x10687cu);
+    n3 = slot::sceGsPutDrawEnv(538124704, fr + 32, x1, nd, 0x0u);
     r_f0 = x1;
     return n3;
 }
@@ -2825,381 +3285,6 @@ int32_t sub_001096D0(gptr<S0384> p1, gptr<S0369> p2, uint32_t sp)
     return iSetTimerAlarm(0x800ull, g::a_00109690, p3, fr + 64);
 }
 
-// sub_001098F0 (0x1098f0)
-int32_t sub_001098F0(gptr<S0386> p1, uint32_t sp)
-{
-    const gptr<S9483> p2 = p1->p_0034;
-    const uint32_t p3 = p2->i32_0040;
-    if (at<int32_t>(p3 + 12) != 0)
-    {
-        const uint32_t p4 = at<int32_t>(p3 + 16);
-        at<int32_t>(p4 + 60) = p2;
-    }
-    else
-        at<int32_t>(p3 + 12) = p2;
-    at<int32_t>(p3 + 16) = p2;
-    const int32_t n1 = p1->i32_001c;
-    p2->i32_0020 = p1->i32_0014;
-    p2->i32_001c = n1;
-    p2->i32_0024 = p1->i32_0020;
-    p2->i32_000c = p1->i32_0024;
-    p2->i32_0028 = p1->i32_0028;
-    p2->i32_002c = p1->i32_002c;
-    int32_t n2 = p1->i32_0030;
-    p2->i32_0030 = n2;
-    p2->i32_0034 = p1->i32_0010;
-    const int32_t n3 = at<int32_t>(p3);
-    if (n3 < 0)
-        return n2;
-    n2 = at<int32_t>(p3 + 4);
-    if (n2 != 0)
-        return n2;
-    uint32_t nd{};
-    float xd{};
-    return slot::iWakeupThread(n3, sp, xd, nd, 0x0u);
-}
-
-// sub_0010A120 (0x10a120)
-int32_t sub_0010A120(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    slot::sub_0010A0B0(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x10a13cu);
-    slot::WaitSema(g::i32_00132320, fr, xd, nd, 0x10a144u);
-    int32_t n8{};
-    if (1 == 0)
-        n8 = 0;
-    else
-    {
-        uint32_t p1 = 1339072;
-        int32_t n9 = 0;
-        for (;;)
-        {
-            tick(32);
-            n8 = at<int32_t>(p1 + 4) != 0 ? n9 + 1 : n9;
-            if (p1 + 16 >= 1339584u)
-                break;
-            p1 += 16;
-            n9 = n8;
-        }
-    }
-    slot::SignalSema(g::i32_00132320, fr, xd, nd, 0x10a184u);
-    return n8;
-}
-
-// sub_0010A1A0 (0x10a1a0)
-int32_t sub_0010A1A0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{}, p1{};
-    float xd{}, x1{};
-    int32_t n8{}, n9{};
-    slot::sub_0010A0B0(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x10a1b8u);
-    slot::WaitSema(g::i32_00132320, fr, xd, nd, 0x10a1c0u);
-    if (1 != 0)
-    {
-        n8 = g::i32_00146ec4;
-        p1 = 1339072;
-        while (n8 != 0)
-        {
-            tick(32);
-            if (p1 + 16 >= 1339584u)
-                goto L_10a208;
-            n8 = at<int32_t>(p1 + 20);
-            p1 += 16;
-        }
-        n9 = g::i32_00132320;
-        at<int32_t>(p1 + 4) = 268435456;
-        slot::SignalSema(n9, fr, x1, nd, 0x10a1f4u);
-        r_f0 = x1;
-        return p1;
-    }
-L_10a208:;
-    slot::SignalSema(g::i32_00132320, fr, x1, nd, 0x10a210u);
-    r_f0 = x1;
-    return 0;
-}
-
-// sub_0010A228 (0x10a228)
-int32_t sub_0010A228(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
-{
-    const uint32_t fr = sp - 192;
-    at<int32_t>(fr + 16) = n1;
-    at<int32_t>(fr + 20) = n2;
-    int32_t n9 = at<int32_t>(sp);
-    int32_t n10 = 1;
-    int32_t n11 = 0;
-    for (;;)
-    {
-        tick(32);
-        const int32_t n12 = at<int32_t>(fr + 16);
-        const int32_t n13 = at<int32_t>(fr + 20);
-        at<int32_t>(fr) = n9;
-        uint32_t nd{};
-        float xd{};
-        const uint32_t n14 = slot::sceSifCallRpc(n12, n13, n3, n4, n5, n6, n7, n8, fr, xd, nd, 0x10a2a8u);
-        const int32_t n15 = n14 >> 31;
-        const int32_t n16 = at<int32_t>(sp + 8);
-        if (n15 == 0 || n16 != 0)
-            return n15;
-        slot::DelayThread(n10 * 1000, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10a2c4u);
-        if (n10 < 127)
-            n10 = n10 << 1;
-        if (n11 + 1 >= 101)
-            return n15;
-        n9 = at<int32_t>(sp);
-        n11 += 1;
-    }
-}
-
-// sub_0010A318 (0x10a318)
-int32_t sub_0010A318(uint32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    slot::sub_0010A0B0(n2, n3, n4, n5, n6, n7, n8, fr, xd, nd, 0x10a334u);
-    slot::WaitSema(g::i32_00132320, fr, xd, nd, 0x10a33cu);
-    if (n1 < 32u)
-    {
-        slot::SignalSema(g::i32_00132320, fr, xd, nd, 0x10a36cu);
-        return (n1 << 4) + 1339072;
-    }
-    slot::SignalSema(g::i32_00132320, fr, xd, nd, 0x10a350u);
-    return 0;
-}
-
-// sub_0010A388 (0x10a388)
-int32_t sub_0010A388(gptr<S0396> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    int32_t n1{}, n2{}, n3{}, n4{}, n7{}, n9{}, n10{}, n11{}, n14{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{}, n23{}, n24{}, n26{}, n27{}, n28{}, n25{};
-    uint32_t p2{}, p3{}, n5{}, n6{}, n8{}, n12{}, n13{}, n15{}, p4{}, p5{}, p6{}, n22{}, p7{}, nd{};
-    uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{};
-    float xd{};
-    n1 = g::i32_00132318 == 0 ? int32_t(0) : int32_t(p1->i32_000c);
-    g::i32_00132310 = n1;
-    p2 = n1 * 1088 + 1336896 | 0x20000000u;
-    at<un32>(fr) = at<un32>(p2);
-    at<un32>(fr + 4) = at<un32>(p2 + 4);
-    at<un32>(fr + 8) = at<un32>(p2 + 8);
-    at<un32>(fr + 12) = at<un32>(p2 + 12);
-    n2 = at<int32_t>(fr + 8);
-    if (at<int32_t>(fr) >= 0)
-    {
-        tick(8);
-        lib::memcpy(n2, p2 + 16, at<int32_t>(fr + 12));
-    }
-    n3 = at<int32_t>(fr + 4);
-    if ((uint32_t)(n3 - 2) < 25u)
-    {
-        switch (n3 - 2)
-        {
-        case 0:
-        {
-            n4 = at<int32_t>(p2 + 20);
-            p3 = p2 + 20;
-            if (n4 > 0)
-            {
-                n5 = at<int32_t>(p2 + 28);
-                n6 = n5 | 0x20000000u;
-                if (n4 > 0)
-                {
-                    n7 = p2 + 36;
-                    n8 = 0;
-                    n9 = n7;
-                    for (;;)
-                    {
-                        tick(32);
-                        n10 = at<uint8_t>(n9);
-                        at<int8_t>(n6 + n8) = n10;
-                        at<int8_t>(n5 + n8) = n10;
-                        if (!((int32_t)(n8 + 1) < at<int32_t>(p3)))
-                            break;
-                        n9 = n7 + (n8 + 1);
-                        n8 += 1;
-                    }
-                }
-            }
-            n11 = at<int32_t>(p3 + 4);
-            if (n11 <= 0)
-                goto L_10a6b8;
-            n12 = at<int32_t>(p3 + 12);
-            n13 = n12 | 0x20000000u;
-            if (n11 <= 0)
-                goto L_10a6b8;
-            n14 = p3 + 80;
-            n15 = 0;
-            n16 = n14;
-            for (;;)
-            {
-                tick(32);
-                n17 = at<uint8_t>(n16);
-                at<int8_t>(n13 + n15) = n17;
-                at<int8_t>(n12 + n15) = n17;
-                if (!((int32_t)(n15 + 1) < at<int32_t>(p3 + 4)))
-                    break;
-                n16 = n14 + (n15 + 1);
-                n15 += 1;
-            }
-            n18 = at<int32_t>(fr);
-            goto L_10a6bc;
-        }
-        case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 22:
-        {
-            goto L_10a6b8;
-        }
-        case 9:
-        {
-            if (at<int32_t>(at<int32_t>(fr + 8)) <= 0)
-            {
-                n18 = at<int32_t>(fr);
-                goto L_10a6bc;
-            }
-            at<un32>(fr + 16) = at<un32>(p2 + 20);
-            p4 = p2 + 24;
-            p5 = at<int32_t>(fr + 16);
-            n19 = p2 + 344;
-            if (((p4 | p5) & 7) == 0)
-            {
-                for (;;)
-                {
-                    tick(32);
-                    w1 = at<uint64_t>(p4 + 8);
-                    w2 = at<uint64_t>(p4 + 16);
-                    w3 = at<uint64_t>(p4 + 24);
-                    at<uint64_t>(p5) = at<uint64_t>(p4);
-                    at<uint64_t>(p5 + 8) = w1;
-                    at<uint64_t>(p5 + 16) = w2;
-                    at<uint64_t>(p5 + 24) = w3;
-                    if (p4 + 32 == n19)
-                    {
-                        n20 = p4 + 32;
-                        n21 = p5 + 32;
-                        break;
-                    }
-                    p4 += 32;
-                    p5 += 32;
-                }
-            }
-            else
-            {
-                for (;;)
-                {
-                    tick(32);
-                    w4 = at<un64>(p4 + 8);
-                    w5 = at<un64>(p4 + 16);
-                    w6 = at<un64>(p4 + 24);
-                    at<un64>(p5) = at<un64>(p4);
-                    at<un64>(p5 + 8) = w4;
-                    at<un64>(p5 + 16) = w5;
-                    at<un64>(p5 + 24) = w6;
-                    if (p4 + 32 == n19)
-                        break;
-                    p4 += 32;
-                    p5 += 32;
-                }
-                n20 = p4 + 32;
-                n21 = p5 + 32;
-            }
-            at<un32>(n21) = at<un32>(n20);
-            goto L_10a6b8;
-        }
-        case 10:
-        {
-            at<un32>(fr + 16) = at<un32>(p2 + 20);
-            p6 = at<int32_t>(fr + 16);
-            w7 = at<un64>(p2 + 32);
-            w8 = at<un64>(p2 + 40);
-            w9 = at<un64>(p2 + 48);
-            at<un64>(p6) = at<un64>(p2 + 24);
-            at<un64>(p6 + 8) = w7;
-            at<un64>(p6 + 16) = w8;
-            at<un64>(p6 + 24) = w9;
-            w10 = at<un64>(p2 + 64);
-            w11 = at<un64>(p2 + 72);
-            w12 = at<un64>(p2 + 80);
-            at<un64>(p6 + 32) = at<un64>(p2 + 56);
-            at<un64>(p6 + 40) = w10;
-            at<un64>(p6 + 48) = w11;
-            at<un64>(p6 + 56) = w12;
-            n18 = at<int32_t>(fr);
-            goto L_10a6bc;
-        }
-        case 21: case 23: case 24:
-        {
-            at<un32>(fr + 16) = at<un32>(p2 + 20);
-            at<un32>(fr + 20) = at<un32>(p2 + 24);
-            n22 = at<int32_t>(fr + 20);
-            if (n22 < 1025u)
-            {
-                n23 = at<int32_t>(fr + 16);
-                n24 = n22;
-            }
-            else
-            {
-                at<int32_t>(fr + 20) = 1024;
-                n23 = at<int32_t>(fr + 16);
-                n24 = 1024;
-            }
-            tick(8);
-            lib::memcpy(n23, p2 + 28, n24);
-            goto L_10a6b8;
-        }
-        default: __builtin_unreachable();
-        }
-    }
-L_10a6b8:;
-    n18 = at<int32_t>(fr);
-L_10a6bc:;
-    if (n18 < 0)
-    {
-        n26 = 0 - n18;
-        n27 = g::i32_00132290;
-        at<int32_t>(fr) = n26;
-        if (n27 != n26)
-        {
-            n28 = 1;
-            for (;;)
-            {
-                tick(32);
-                if (n28 >= 32)
-                {
-                    n25 = g::a_00132290;
-                    goto L_10a72c;
-                }
-                p7 = (n28 << 2) + g::a_00132290;
-                if (at<int32_t>(p7) == n26)
-                    break;
-                n28 += 1;
-            }
-            at<int32_t>(p7) = -1;
-            return -1;
-        }
-        g::i32_00132290 = -1;
-        return -1;
-    }
-    n25 = slot::iSignalSema(n18, fr, xd, nd, 0x10a72cu);
-L_10a72c:;
-    return n25;
-}
-
-// sub_0010A740 (0x10a740)
-void sub_0010A740(uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    if (g::i32_0013231c != -1)
-        return;
-    at<int32_t>(fr + 4) = 1;
-    at<int32_t>(fr + 20) = g::a_00137f68;
-    at<int32_t>(fr + 8) = 1;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::CreateSema(fr, fr, xd, nd, 0x10a780u);
-    g::i32_0013231c = n1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
@@ -3227,9 +3312,11 @@ void lift_d1::_execProgWithThread(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void _execProgWithThread_0x101cc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_execProgWithThread(m, c, r); }
 void lift_d1::execProgWithThread(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101d90u); e.si(2, nb::execProgWithThread(e.i(4), e.i(5), e.i(29))); }
 void execProgWithThread_0x101d90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::execProgWithThread(m, c, r); }
+void a11ad::sub_00101EC0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101ec0u); nb::sub_00101EC0(e.i(9), e.i(10), e.l(35), e.i(29)); }
+void sub_00101EC0_0x101ec0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::sub_00101EC0(m, c, r); }
 void lift_d1::InitException(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1020c0u); nb::InitException(e.i(7), e.i(29)); }
 void InitException_0x1020c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitException(m, c, r); }
-void sub_001021E0_0x1021e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1021e0u); float r1; e.si(2, nb::sub_001021E0(e.l(5), e.l(6), e.l(7), e.l(8), e.i(9), e.i(29), r1)); e.sf(0, r1); }
+void sub_001021E0_0x1021e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1021e0u); float r1; e.si(2, nb::sub_001021E0(e.i(5), e.i(6), e.i(9), e.i(29), r1)); e.sf(0, r1); }
 void sub_00102360_0x102360(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102360u); float r1; e.si(2, nb::sub_00102360(e.i(5), e.i(6), e.i(9), e.i(29), r1)); e.sf(0, r1); }
 void LoaderSysDeleteAllExternalIntcHandler_0x102438(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102438u); nb::LoaderSysDeleteAllExternalIntcHandler(e.i(29)); }
 void LoaderSysDeleteAllExternalSema_0x102500(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102500u); nb::LoaderSysDeleteAllExternalSema(e.i(29)); }
@@ -3265,6 +3352,8 @@ void LoaderSysInitExternalIopMemoryList_0x102c58(uint8_t *m, R5900Context *c, PS
 void LoaderSysDeleteAllExternalIopMemory_0x102c90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102c90u); nb::LoaderSysDeleteAllExternalIopMemory(e.i(29)); }
 void lift_d1::LoaderSysPrintf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102cf8u); e.si(2, nb::LoaderSysPrintf(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void LoaderSysPrintf_0x102cf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysPrintf(m, c, r); }
+void lift_d1::LoaderSysLoadIopModuleFromEEBuffer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102d70u); e.si(2, nb::LoaderSysLoadIopModuleFromEEBuffer(e.l(4), e.i(5), e.i(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void LoaderSysLoadIopModuleFromEEBuffer_0x102d70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysLoadIopModuleFromEEBuffer(m, c, r); }
 void lift_d1::LoaderSysCheckCDBootMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102fe0u); e.si(2, nb::LoaderSysCheckCDBootMode()); }
 void LoaderSysCheckCDBootMode_0x102fe0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysCheckCDBootMode(m, c, r); }
 void a7ad::LoaderSysPutString(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102fe8u); float r1; e.si(2, nb::LoaderSysPutString(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
@@ -3297,6 +3386,8 @@ void lift_d1::setNewIopIdentifier(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void setNewIopIdentifier_0x103340(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setNewIopIdentifier(m, c, r); }
 void lift_d1::loaderLoop(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1039c0u); nb::loaderLoop(e.i(29)); }
 void loaderLoop_0x1039c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::loaderLoop(m, c, r); }
+void lift_d1::sub_00103B40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103b40u); e.si(2, nb::sub_00103B40(e.i(4), e.i(5), e.i(29))); }
+void sub_00103B40_0x103b40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00103B40(m, c, r); }
 void lift_d1::LoaderSysGetBootArg(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103ca8u); e.si(2, nb::LoaderSysGetBootArg()); }
 void LoaderSysGetBootArg_0x103ca8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysGetBootArg(m, c, r); }
 void LoaderSysLoadIopModule_0x103cb8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103cb8u); e.si(2, nb::LoaderSysLoadIopModule(e.i(4), e.i(5), e.i(6), e.i(29))); }
@@ -3313,7 +3404,9 @@ void lift_d1::imemprintf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 
 void imemprintf_0x104040(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::imemprintf(m, c, r); }
 void lift_d1::initmemprintf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x104088u); nb::initmemprintf(); }
 void initmemprintf_0x104088(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initmemprintf(m, c, r); }
+void sub_00104090_0x104090(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x104090u); nb::sub_00104090(e.i(4), e.i(29)); }
 void sub_00104428_0x104428(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x104428u); e.si(2, nb::sub_00104428(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void sub_00104668_0x104668(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x104668u); e.si(2, nb::sub_00104668(e.i(4), e.i(5), e.i(29))); }
 void sub_00104818_0x104818(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x104818u); e.si(2, nb::sub_00104818(e.i(29))); }
 void padSysTickProc_0x104cc0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x104cc0u); nb::padSysTickProc(e.i(29)); }
 void lift_d1::padsysInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x104df8u); nb::padsysInit(e.i(29)); }
@@ -3341,6 +3434,7 @@ void lift_d1::PutStringS(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 
 void PutStringS_0x105990(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::PutStringS(m, c, r); }
 void sub_001059D8_0x1059d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1059d8u); nb::sub_001059D8(e.i(10), e.i(11), e.l(40), e.l(41), e.i(29)); }
 void Sync_0x105bc8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x105bc8u); nb::Sync(e.i(29)); }
+void ExecBaseProc_0x106310(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106310u); nb::ExecBaseProc(e.i(29)); }
 void lift_d1::SetLocate(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106380u); nb::SetLocate(e.i(4), e.i(5)); }
 void SetLocate_0x106380(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetLocate(m, c, r); }
 void lift_d1::ScrollDisplay(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106390u); e.si(2, nb::ScrollDisplay()); }
@@ -3353,6 +3447,7 @@ void RestoreNormalDrawEnvironment_0x106518(uint8_t *, R5900Context *c, PS2Runtim
 void SetTextureWithFrameBuffer_0x106588(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106588u); float r1; e.si(2, nb::SetTextureWithFrameBuffer(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void SetTexDrawEnvironment_0x106650(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106650u); float r1; e.si(2, nb::SetTexDrawEnvironment(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void SetDrawnTextureEnvironment_0x106700(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106700u); float r1; e.si(2, nb::SetDrawnTextureEnvironment(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void SetDrawEnvironment_0x1067d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1067d0u); float r1; e.si(2, nb::SetDrawEnvironment(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::PutChar(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x106b58u); e.si(2, nb::PutChar(e.i(4), e.i(5))); }
 void PutChar_0x106b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::PutChar(m, c, r); }
 void sub_00107690_0x107690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107690u); nb::sub_00107690(e.i(4), e.i(29)); }
@@ -3374,11 +3469,4 @@ void lift_d1::sub_00109640(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void sub_00109640_0x109640(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00109640(m, c, r); }
 void sub_00109690_0x109690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109690u); float r1; e.si(2, nb::sub_00109690(e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void sub_001096D0_0x1096d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1096d0u); e.si(2, nb::sub_001096D0(e.i(4), e.i(5), e.i(29))); }
-void sub_001098F0_0x1098f0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1098f0u); e.si(2, nb::sub_001098F0(e.i(4), e.i(29))); }
-void sub_0010A120_0x10a120(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a120u); e.si(2, nb::sub_0010A120(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void sub_0010A1A0_0x10a1a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a1a0u); float r1; e.si(2, nb::sub_0010A1A0(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void sub_0010A228_0x10a228(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a228u); e.si(2, nb::sub_0010A228(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void sub_0010A318_0x10a318(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a318u); e.si(2, nb::sub_0010A318(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void sub_0010A388_0x10a388(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a388u); e.si(2, nb::sub_0010A388(e.i(4), e.i(29))); }
-void sub_0010A740_0x10a740(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a740u); nb::sub_0010A740(e.i(29)); }
 #endif

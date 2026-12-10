@@ -9,11 +9,13 @@ namespace a10ad
 }
 namespace a11ad
 {
+    lift_d1::LiftFn CheckEllipticalSphereVolume;
     lift_d1::LiftFn SCRConditionAttainRange;
     lift_d1::LiftFn SCRGetBossCollisionAttribute;
     lift_d1::LiftFn chkAttainExecOffsetPos;
     lift_d1::LiftFn gamecore_sub_0137B400;
     lift_d1::LiftFn iosGsResizeRootDC;
+    lift_d1::LiftFn sub_00101EC0;
 }
 namespace a6ad
 {
@@ -27,7 +29,9 @@ namespace a6ad
     lift_d1::LiftFn AIDebug_SetID;
     lift_d1::LiftFn AI_GetBaseWorkSize;
     lift_d1::LiftFn AI_GetDeathTentWorkSize;
+    lift_d1::LiftFn AI_GetLengthSquarePerpendicular;
     lift_d1::LiftFn AI_GetVelocity2;
+    lift_d1::LiftFn AI_GetYRotQuaternionFromVector;
     lift_d1::LiftFn AI_UpdateVelocity2;
     lift_d1::LiftFn AI_UpdateVelocityXYZ;
     lift_d1::LiftFn AddObjectManagerCollisionWorkSizeBoss;
@@ -35,9 +39,12 @@ namespace a6ad
     lift_d1::LiftFn AddObjectManagerGameObjectSize;
     lift_d1::LiftFn AddObjectManagerSeamlessWorkSize;
     lift_d1::LiftFn AnimeTableInfoDebugMode;
+    lift_d1::LiftFn CalcFootPos;
     lift_d1::LiftFn CancelCharacterClassMotionChange;
     lift_d1::LiftFn ChangeCharacterObjCollisionResourceAttribute;
     lift_d1::LiftFn ChangeLayoutObjCollisionResourceAttribute;
+    lift_d1::LiftFn CheckCylinderVolumeWithInverseMatrix;
+    lift_d1::LiftFn CheckEllipticalSphereVolumeWithInverseMatrix;
     lift_d1::LiftFn CheckStageManagerLoadArea;
     lift_d1::LiftFn CloseTimeAttackMenu;
     lift_d1::LiftFn ColCont2_EventAttrReset;
@@ -45,6 +52,7 @@ namespace a6ad
     lift_d1::LiftFn CopyAmbFromAmbdef;
     lift_d1::LiftFn CopyCollisionEdgePointer;
     lift_d1::LiftFn CopyMultiQuatPos;
+    lift_d1::LiftFn CopyMultiQuaternionFromMotionRotElem;
     lift_d1::LiftFn CopyQuatPos;
     lift_d1::LiftFn DEBUG_get_2d_font_default_height_offset;
     lift_d1::LiftFn DEBUG_get_2d_font_disp_position;
@@ -67,13 +75,18 @@ namespace a6ad
     lift_d1::LiftFn GAMEUTIL_get_dist_ratio_by_dist_squ;
     lift_d1::LiftFn GAMEUTIL_get_limit_clip_yaw_abs;
     lift_d1::LiftFn GAMEUTIL_get_move_limit_position;
+    lift_d1::LiftFn GAMEUTIL_get_move_limit_position3D;
     lift_d1::LiftFn GAMEUTIL_get_new_velocity_by_brake;
     lift_d1::LiftFn GAMEUTIL_get_obj_from_stagelayout_sheet;
     lift_d1::LiftFn GAMEUTIL_get_sight_on_angle_vel_ratio_int;
     lift_d1::LiftFn GAMEUTIL_get_vel_limit_position;
+    lift_d1::LiftFn GAMEUTIL_get_velocity_by_diff_move3D;
+    lift_d1::LiftFn GAMEUTIL_is_advance_near_dir_to_aim_position;
     lift_d1::LiftFn GAMEUTIL_is_between_yaw_and_yaw_extend_abs;
     lift_d1::LiftFn GAMEUTIL_is_between_yaw_and_yaw_extend_rel;
+    lift_d1::LiftFn GAMEUTIL_is_inside;
     lift_d1::LiftFn GAMEUTIL_is_max_input;
+    lift_d1::LiftFn GAMEUTIL_is_overtake_aim_position;
     lift_d1::LiftFn GAMEUTIL_is_sign_change;
     lift_d1::LiftFn GAMEUTIL_reset_record_info;
     lift_d1::LiftFn GAMEUTIL_reset_status_continue_time_status_manager;
@@ -85,7 +98,10 @@ namespace a6ad
     lift_d1::LiftFn GetAnimationDefObjLeaveType;
     lift_d1::LiftFn GetAnimationDefObjWorkSize;
     lift_d1::LiftFn GetAnimationFogDefByName;
+    lift_d1::LiftFn GetBlendedMotionRoot;
     lift_d1::LiftFn GetBossPartsDamage;
+    lift_d1::LiftFn GetCenterPositionOfJudgeVolumeInfo;
+    lift_d1::LiftFn GetCharacterClassControlDirection;
     lift_d1::LiftFn GetCharacterClassInitParamNbNodes;
     lift_d1::LiftFn GetCharacterObjMotionShiftCallBackMaxEntry;
     lift_d1::LiftFn GetColLightDebugSts;
@@ -104,6 +120,7 @@ namespace a6ad
     lift_d1::LiftFn GetLayoutClassCollisionBoundaryInfo;
     lift_d1::LiftFn GetLayoutClassObjectName;
     lift_d1::LiftFn GetLayoutObjChildWithName;
+    lift_d1::LiftFn GetLayoutRootMatrix;
     lift_d1::LiftFn GetLetterKindVariableData;
     lift_d1::LiftFn GetLightClass;
     lift_d1::LiftFn GetLoadAreaGroupData;
@@ -111,12 +128,15 @@ namespace a6ad
     lift_d1::LiftFn GetMeshObjInfo;
     lift_d1::LiftFn GetModelObjGroup;
     lift_d1::LiftFn GetMotionFrameWithOutsideLimit;
+    lift_d1::LiftFn GetMotionMatrixOfChildsFromTarget;
+    lift_d1::LiftFn GetMotionNodeParentBaseQuaternion;
     lift_d1::LiftFn GetMotionResourceTime;
     lift_d1::LiftFn GetNowFogColorB;
     lift_d1::LiftFn GetNowFogColorG;
     lift_d1::LiftFn GetNowFogColorR;
     lift_d1::LiftFn GetPadControlFlag;
     lift_d1::LiftFn GetPlaneGlobalYFittingPoint;
+    lift_d1::LiftFn GetPleneFittingPointWithNormal;
     lift_d1::LiftFn GetReplayNextPhase;
     lift_d1::LiftFn GetScriptAnimationObjResourcePlayTime;
     lift_d1::LiftFn GetScriptSpriteObjWorkSize;
@@ -128,6 +148,7 @@ namespace a6ad
     lift_d1::LiftFn GetTimeAttackTimer;
     lift_d1::LiftFn GetWindowClass;
     lift_d1::LiftFn GetYDifferenceOfPlaneXZProjection;
+    lift_d1::LiftFn GlobalLightCalcOutSideParam;
     lift_d1::LiftFn InitAmbientLightObj;
     lift_d1::LiftFn InitCollisionWideAreaSearchInfo;
     lift_d1::LiftFn InitSecureParentInfo;
@@ -252,6 +273,7 @@ namespace a6ad
     lift_d1::LiftFn SpriteMenuSetSliderValueByHash;
     lift_d1::LiftFn SpriteSetStatus;
     lift_d1::LiftFn UnlockBgColor;
+    lift_d1::LiftFn UpdateOutRangeLightGeo;
     lift_d1::LiftFn UpdateSeamlessStageLoad;
     lift_d1::LiftFn Update_TimeFloatInter;
     lift_d1::LiftFn Update_TimeFloatSpeed;
@@ -284,7 +306,9 @@ namespace a6ad
     lift_d1::LiftFn checkBoot;
     lift_d1::LiftFn chkActiveDemoStart;
     lift_d1::LiftFn chkGazeTool;
+    lift_d1::LiftFn chkLeftPointForLineXZ;
     lift_d1::LiftFn chkMoveAngle2;
+    lift_d1::LiftFn chkUpPointForLineYZ;
     lift_d1::LiftFn constructor_neck_turn;
     lift_d1::LiftFn convert_from_button_value_to_bool;
     lift_d1::LiftFn convert_from_slide_bar_value_to_ratio;
@@ -326,16 +350,19 @@ namespace a6ad
     lift_d1::LiftFn gamecore_sub_0138B8E8;
     lift_d1::LiftFn gamecore_sub_0138F180;
     lift_d1::LiftFn gamecore_sub_0138F978;
+    lift_d1::LiftFn gamecore_sub_01398678;
     lift_d1::LiftFn gamecore_sub_0139BB70;
     lift_d1::LiftFn gamecore_sub_013A5CC8;
     lift_d1::LiftFn gamecore_sub_013A6FB0;
     lift_d1::LiftFn gamecore_sub_013B7990;
     lift_d1::LiftFn gamecore_sub_013B79B0;
     lift_d1::LiftFn gamecore_sub_013BB470;
+    lift_d1::LiftFn gamecore_sub_013D7870;
     lift_d1::LiftFn gamecore_sub_013F3EC8;
     lift_d1::LiftFn gamecore_sub_013FF398;
     lift_d1::LiftFn gamecore_sub_013FF3A0;
     lift_d1::LiftFn gamecore_sub_0142C8B0;
+    lift_d1::LiftFn gamecore_sub_0143D690;
     lift_d1::LiftFn gamecore_sub_014454B0;
     lift_d1::LiftFn gamecore_sub_01464E90;
     lift_d1::LiftFn gameflowMpegCancelChk;
@@ -420,6 +447,7 @@ namespace a6ad
     lift_d1::LiftFn getJumpSpeedLimitEnableFlag;
     lift_d1::LiftFn getLandMotionOffset;
     lift_d1::LiftFn getLastAttainUpdate;
+    lift_d1::LiftFn getLightVector;
     lift_d1::LiftFn getLocalAccelDispFlag;
     lift_d1::LiftFn getLogLineColorA;
     lift_d1::LiftFn getLogLineColorB;
@@ -557,11 +585,16 @@ namespace a6ad
     lift_d1::LiftFn glGetZWrite;
     lift_d1::LiftFn glLightVector;
     lift_d1::LiftFn glLoadIdentity;
+    lift_d1::LiftFn glNormal3fv;
+    lift_d1::LiftFn glNormal4f;
+    lift_d1::LiftFn glNormal4fv;
     lift_d1::LiftFn glPopMatrix;
     lift_d1::LiftFn glPushMatrix;
+    lift_d1::LiftFn glTranslatef;
     lift_d1::LiftFn graphFrameBufferReInitializeRequest;
     lift_d1::LiftFn gstatBootMcChkExistNicoData;
     lift_d1::LiftFn gstatBootMcCurSetLastSaveOmakeStat;
+    lift_d1::LiftFn iasmCalcCollisionMultiDepSurfBoundarySub;
     lift_d1::LiftFn initClothObjResource;
     lift_d1::LiftFn initColObjResource;
     lift_d1::LiftFn initDispObjResource;
@@ -622,6 +655,7 @@ namespace a6ad
     lift_d1::LiftFn modelNameByObj;
     lift_d1::LiftFn modelResetLayer;
     lift_d1::LiftFn motionBlurTestType;
+    lift_d1::LiftFn motrootdyn_startxzfit_common;
     lift_d1::LiftFn mouseClearStatus;
     lift_d1::LiftFn nico_CheckCharacterGPColPlaneAttribute;
     lift_d1::LiftFn nico_CheckCharacterVColPlaneAttribute;
@@ -644,6 +678,7 @@ namespace a6ad
     lift_d1::LiftFn ps2__SetMultiCastLetterReceiverInfo;
     lift_d1::LiftFn ps2___make_fp;
     lift_d1::LiftFn ps2___sccl;
+    lift_d1::LiftFn reloadStage;
     lift_d1::LiftFn reloadStageWithPlayerPos;
     lift_d1::LiftFn request_end_neck_turn;
     lift_d1::LiftFn resetOutsideScriptCtrlStatus;
@@ -710,6 +745,7 @@ namespace a6ad
     lift_d1::LiftFn time_attack_get_best_time;
     lift_d1::LiftFn time_attack_get_boss_status;
     lift_d1::LiftFn unlink;
+    lift_d1::LiftFn update_node_by_quater_motion_ik_base;
     lift_d1::LiftFn update_offset_yaw_pitch_another_factor_nico_yaw_pitch_cntrl;
     lift_d1::LiftFn usbdevKeybdGetStatus;
     lift_d1::LiftFn useTempAttain;
@@ -743,6 +779,7 @@ namespace a7ad
     lift_d1::LiftFn GetChildGroupManagerClass;
     lift_d1::LiftFn GetCollisionDBNextSurfLink;
     lift_d1::LiftFn GetCollisionDBNextSurfLinkComp;
+    lift_d1::LiftFn GetCollisionDynamicsProjectionFloatPosition;
     lift_d1::LiftFn GetLwsOrientInitMotionPtr;
     lift_d1::LiftFn GexCutTail;
     lift_d1::LiftFn IsColStatus;
@@ -752,6 +789,8 @@ namespace a7ad
     lift_d1::LiftFn IsHorseCalled_withFlgOff;
     lift_d1::LiftFn Kite_InitKiteAdvertisePathWork;
     lift_d1::LiftFn LoaderSysPutString;
+    lift_d1::LiftFn MakeCollisionPointCollisionInfo;
+    lift_d1::LiftFn MakeGeometryPointerCollisionInfo;
     lift_d1::LiftFn NICO_is_hit_except_underwater_or_boss;
     lift_d1::LiftFn NICO_is_quake_attack_hit_only_boss;
     lift_d1::LiftFn SCRCharaAccel;
@@ -772,6 +811,7 @@ namespace a7ad
     lift_d1::LiftFn SCRConditionKameMoveTimeChack;
     lift_d1::LiftFn SCRConditionKameWallCaseFlagChack;
     lift_d1::LiftFn SCRConditionLessAngryValue;
+    lift_d1::LiftFn SCRConditionLessLengthXZPlayerFromGp;
     lift_d1::LiftFn SCRConditionLessPlayerLife;
     lift_d1::LiftFn SCRConditionLessRandomVal;
     lift_d1::LiftFn SCRConditionMinoCAtkCountChack;
@@ -785,6 +825,7 @@ namespace a7ad
     lift_d1::LiftFn SCRConditionNargaWallCheck;
     lift_d1::LiftFn SCRConditionNargaWallNear;
     lift_d1::LiftFn SCRConditionOldModeStatusByMySelf;
+    lift_d1::LiftFn SCRConditionOverLengthXZPlayerFromGp;
     lift_d1::LiftFn SCRConditionOverMyselfPartsLife;
     lift_d1::LiftFn SCRConditionOverMyselfWeakLife;
     lift_d1::LiftFn SCRConditionOverRandomVal;
@@ -812,7 +853,9 @@ namespace a7ad
     lift_d1::LiftFn SCRConditionYamoriBDamageCheckFrontL;
     lift_d1::LiftFn SCRConditionYamoriBDamageCheckFrontR;
     lift_d1::LiftFn SCRConditionYamoriBLessBellyDamageProgress;
+    lift_d1::LiftFn SCREventConditionOverDistanceToPlayerWorldXZ;
     lift_d1::LiftFn SCRFuncBuddhaMissileInit2;
+    lift_d1::LiftFn SCRFuncBuddhaMissileMain;
     lift_d1::LiftFn SCRFuncBuddhaMissileMain2;
     lift_d1::LiftFn SCRFuncCerberusSetPlayerParentObj;
     lift_d1::LiftFn SCRFuncForceRenewLastPos;
@@ -848,6 +891,7 @@ namespace a7ad
     lift_d1::LiftFn SCRFuncSetAcceleParamWormCtrlParam;
     lift_d1::LiftFn SCRFuncSetAttainLostPlayerPos;
     lift_d1::LiftFn SCRFuncSetAttainLostPlayerPosGlobalY;
+    lift_d1::LiftFn SCRFuncSetAttainMyselfFrontPos;
     lift_d1::LiftFn SCRFuncSetAttainMyselfPosAndGlobalY;
     lift_d1::LiftFn SCRFuncSetAttainPlayerPosAndGlobalY;
     lift_d1::LiftFn SCRFuncSetCreateTempAttain;
@@ -865,9 +909,11 @@ namespace a7ad
     lift_d1::LiftFn SCRFuncUnageInitBossNotParentTime;
     lift_d1::LiftFn SCRFuncUnageMainBossNotParentTime;
     lift_d1::LiftFn SCRFuncUnagiSetPlayerGazePos;
+    lift_d1::LiftFn SCRFuncYamoriBAimInit;
     lift_d1::LiftFn SCRFuncYamoriBDamageCheckInit;
     lift_d1::LiftFn SCRFuncYamoriBGounrdAttackMain;
     lift_d1::LiftFn SCRFuncYamoriBSetAttackPosAndGazePosInit;
+    lift_d1::LiftFn SCRFuncYamoriBSetAttainPosForGroundAttack;
     lift_d1::LiftFn SCRFuncYamoriBSetBellyDamageInitWork;
     lift_d1::LiftFn SCRFuncYamoriBSetBellyDamageParam;
     lift_d1::LiftFn SCRFuncYamoriBSetBreathVolume;
@@ -879,18 +925,22 @@ namespace a7ad
     lift_d1::LiftFn SCRGetBossPartsDamageFromWeak;
     lift_d1::LiftFn SCRGetBossPartsDamageNum;
     lift_d1::LiftFn SCRGetBossWeakPointAngleFromIndex;
+    lift_d1::LiftFn SCRGetDir;
     lift_d1::LiftFn SCRPlayableCharaTurnDirectInput;
     lift_d1::LiftFn SCRPlayerRotateStop;
     lift_d1::LiftFn SCRResetMyOwnGameFlag;
     lift_d1::LiftFn SCRSetMyOwnGameFlag;
     lift_d1::LiftFn SendCharaNodeParentSetMsg;
     lift_d1::LiftFn SetAnimationClassLastInfoDirectResource;
+    lift_d1::LiftFn SetQuaternionByAxisRotateWithNoRegularize;
     lift_d1::LiftFn SetScriptObjFinishCallBackFunc;
     lift_d1::LiftFn SpriteMenuGetPartsDefValueByHashStr;
+    lift_d1::LiftFn calcAttainPosForDirExec;
     lift_d1::LiftFn charrootdyn_setChainFindStatus;
     lift_d1::LiftFn checkShift;
     lift_d1::LiftFn chkGameFlagForGameObj;
     lift_d1::LiftFn demoManChkLoadFinish;
+    lift_d1::LiftFn directplay;
     lift_d1::LiftFn endingflowSetTimePlayerHpMax;
     lift_d1::LiftFn gStatLoadAdvertiseHorseChara;
     lift_d1::LiftFn gStatOmakeSave;
@@ -900,6 +950,7 @@ namespace a7ad
     lift_d1::LiftFn gamecore_sub_01375160;
     lift_d1::LiftFn gamecore_sub_0138C1C8;
     lift_d1::LiftFn gamecore_sub_0138C1F0;
+    lift_d1::LiftFn gamecore_sub_0138CB48;
     lift_d1::LiftFn gamecore_sub_0138F730;
     lift_d1::LiftFn gamecore_sub_01390218;
     lift_d1::LiftFn gamecore_sub_01390380;
@@ -917,8 +968,10 @@ namespace a7ad
     lift_d1::LiftFn gamecore_sub_013D5FC0;
     lift_d1::LiftFn gamecore_sub_013D84F0;
     lift_d1::LiftFn gamecore_sub_013D9138;
+    lift_d1::LiftFn gamecore_sub_013DA430;
     lift_d1::LiftFn gamecore_sub_013E8588;
     lift_d1::LiftFn gamecore_sub_013E86F0;
+    lift_d1::LiftFn gamecore_sub_013F3D48;
     lift_d1::LiftFn gamecore_sub_013FF3B0;
     lift_d1::LiftFn gamecore_sub_013FF580;
     lift_d1::LiftFn gamecore_sub_013FF9A8;
@@ -941,8 +994,11 @@ namespace a7ad
     lift_d1::LiftFn getCurWeapon;
     lift_d1::LiftFn getPlayerColCont;
     lift_d1::LiftFn getPlayerMVHIST;
+    lift_d1::LiftFn getPlayerPosAfterXSeconds;
+    lift_d1::LiftFn getSkeletonGlobalGeo;
     lift_d1::LiftFn get_max_min_clip_base_pitch_nico_yaw_pitch_cntrl;
     lift_d1::LiftFn get_merge_yaw_nico_sight_on;
+    lift_d1::LiftFn glScalef;
     lift_d1::LiftFn gsRegBegin;
     lift_d1::LiftFn isWeaponTargetMarker;
     lift_d1::LiftFn is_lws_fixed_point_mode;
@@ -963,6 +1019,7 @@ namespace a7ad
     lift_d1::LiftFn player_getWeaponType;
     lift_d1::LiftFn sendArrowInfo;
     lift_d1::LiftFn sendArrowPos;
+    lift_d1::LiftFn setAttainmentObjAndDir;
     lift_d1::LiftFn setAttainmentObjAndOffset;
     lift_d1::LiftFn setGameFlagForGameObj;
     lift_d1::LiftFn setHorseForceScriptKey;
@@ -979,7 +1036,9 @@ namespace a8ad
 {
     lift_d1::LiftFn DebugDumpClothResources;
     lift_d1::LiftFn _putString;
+    lift_d1::LiftFn gamecore_sub_01441AD0;
     lift_d1::LiftFn iosDlSetLayer;
+    lift_d1::LiftFn kernel_sub_001AF8E0;
     lift_d1::LiftFn manager_sub_010B2318;
     lift_d1::LiftFn manager_sub_010B8D28;
     lift_d1::LiftFn ps2___make_dp;
@@ -989,12 +1048,21 @@ namespace a9ad
     lift_d1::LiftFn GAMEUTIL_act_pitch_rot;
     lift_d1::LiftFn GAMEUTIL_act_pitch_rot_limit_clip;
     lift_d1::LiftFn GAMEUTIL_act_yaw_rot;
+    lift_d1::LiftFn GAMEUTIL_get_difference_radi_pitch_dir;
+    lift_d1::LiftFn GAMEUTIL_get_difference_radi_yaw_dir;
     lift_d1::LiftFn GAMEUTIL_get_pitch_dir;
     lift_d1::LiftFn GAMEUTIL_get_pitch_radi;
     lift_d1::LiftFn GetCollisionDBOriginQuatPos;
+    lift_d1::LiftFn GetYRotLimitQuaternionFromDir;
+    lift_d1::LiftFn RotCurrentQuaternionX;
+    lift_d1::LiftFn RotCurrentQuaternionY;
+    lift_d1::LiftFn RotCurrentQuaternionZ;
     lift_d1::LiftFn SCRGetXZAngle;
     lift_d1::LiftFn SCRGetYZAngle;
     lift_d1::LiftFn create_original_clip_matrix;
+    lift_d1::LiftFn gamecore_sub_013D6A80;
+    lift_d1::LiftFn getBankAndPitchFromDir;
+    lift_d1::LiftFn getBankAngle;
     lift_d1::LiftFn iosGetSinCos;
     lift_d1::LiftFn iosGetTan;
 }

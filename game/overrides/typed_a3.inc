@@ -330,12 +330,6 @@ inline uint64_t CopyCollisionFinder(uint8_t *ram, [[maybe_unused]] PS2Runtime *r
     __builtin_unreachable();
 }
 
-// GetGeometryPointerObjectParentNodeId (0x1132a00): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::GetGeometryPointerObjectParentNodeId (tools/z3b_rewrite.py)
-inline uint32_t GetGeometryPointerObjectParentNodeId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
-{
-    return z2::GetGeometryPointerObjectParentNodeId(a0, xo);
-}
-
 // InitTwoWayLink (0x1147a78): typed by tools/typed_lift2.py (round A3; leaf)
 inline void InitTwoWayLink(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {

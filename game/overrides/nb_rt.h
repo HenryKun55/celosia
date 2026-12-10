@@ -119,6 +119,23 @@ namespace nb
     template <uint32_t HI> inline uint32_t linkhi() { return (uint32_t)at<uint16_t>(HI) << 16; }
     template <uint32_t LO> inline uint32_t linklo() { return (uint32_t)(int32_t)at<int16_t>(LO); }
     template <uint32_t HI, uint32_t LO> inline uint32_t linked() { return linkhi<HI>() + linklo<LO>(); }
+    // Round NB6: the target of a jal the game's linker writes (the recompiler's ELF holds the placeholder 0x1b7b60 there), read from the
+    // instruction in RAM at every call, as the recompiled code reads it (an IndirectCall through the function table: slot::dyn)
+    template <uint32_t PC> inline uint32_t linkjal() { return (PC & 0xF0000000u) | ((at<uint32_t>(PC) & 0x3FFFFFFu) << 2); }
+
+    // Round NB6: the VU0 lanes a native reads at its entry and after a call, and writes before a call and at its returns (the ones that cross
+    // them; the rest are its own floats): the running thread's register file, found once per call of the native (nb_rt.cpp vufile). Lane i:
+    // 4 * register + x y z w, ACC 128-131, Q 132.
+    namespace slot
+    {
+        struct Vu
+        {
+            float *vf, *acc, *q;
+            __attribute__((always_inline)) float get(int i) const { return i < 128 ? vf[i] : i < 132 ? acc[i - 128] : *q; }
+            __attribute__((always_inline)) void set(int i, float v) const { (i < 128 ? vf[i] : i < 132 ? acc[i - 128] : *q) = v; }
+        };
+        Vu vufile();
+    }
 
     // The C library on game strings / buffers
     namespace lib
