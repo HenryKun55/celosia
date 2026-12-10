@@ -257,6 +257,21 @@ the title of nb10a then nb9a's VPK on the same tree, 10 Load Game boots), then r
 
 Every nb10a run: 0 Unhandled, 0 x1dead, 0 floor, 0 Vita3K crash words, alloc fails 0, heap gate OK but g2_nb10a_lake6.
 
+**nb10e (the stack-argument fix, = the package's code) again** (kit val3.sh, host load 3-49):
+
+| check | frames | alloc fails / pool refusals / arena peak | result |
+|---|---:|---|---|
+| news | 17 118 | 0 / 148 / 92.1 | New Game, the opening skipped, the pause map |
+| the opening unskipped 600 s | 30 138 | 0 / 2 160 / 97.1 | the mask white with the rust stripe ("Blood, young one..."), the hall, Mono |
+| shrine 420 s, the pad logged | 14 118 | 0 / 2 336 / 91.2 | the altar camera to the end, the pad centred (846 reads), Agro back at 5 100 |
+| ride7 600 s | 18 558 | 0 / 4 158 / 104.0 (OK for this route) | mounted from frame 5 070 |
+| lake6 420 s | 13 621 | 0 / 3 135 / 96.3 | the lake, swimming |
+| 5 Load Game boots | 3 018-3 258 | 0 / 300-326 / 90.6-91.0 | **5 of 5 OK** (boot 3 HOSTLOAD 49 on its first try, OK on the second); 0 Unhandled / x1dead / jumps / floor / hang, 0 stalls |
+| **the boss route 900 s (boss_nb10e)** | 24 678 | 0 / 2 366 / 100.7 | **the whole fight to Valus' death cinematic and the save prompt** |
+
+0 Unhandled, 0 x1dead, 0 Vita3K crash words, heap gate OK on every one. The title and the 12-area route were not run again on nb10e
+(the fix changes 5 natives that neither touches: updateParticleDissolveGeo and 4 collision / script callers).
+
 
 ## 8. grand_total
 
@@ -269,7 +284,7 @@ Every nb10a run: 0 Unhandled, 0 x1dead, 0 floor, 0 Vita3K crash words, alloc fai
 | other overrides (hand code, the nb_* text) | 113 826 | 115 239 |
 | generated bodies compiled | 247 159 | 238 020 |
 | stubs (left-out bodies) | 14 | 14 |
-| **GRAND TOTAL** | **595 864** | **558 514** (-37 350, -6.3 %) |
+| **GRAND TOTAL** | **595 864** | **558 514** (-37 350, -6.3 %; the fix adds 1 marker: 558 515) |
 | natives | 6 418 | 6 951 |
 | left-out bodies listed (count nothing) | 1 552 | 1 072 |
 
@@ -309,13 +324,14 @@ build/agent-scratch/console/install-nb10/ (main checkout), not sent to the Vita:
 
 | file | md5 | what |
 |---|---|---|
-| celosia-nb10.vpk | f94e30c96dd862fac180aec828a4c6a2 | nb10pkg.vpk (1c2a85eb with art_local): 25 files, every one byte-equal to install-gp1's but eboot.bin and the four user modules |
-| eboot.bin | cd1b85aa0881e00cb2708490a3aaef3b | the VPK's eboot.bin |
-| nb10.elf | 7b5694681ef28b1a4f8f4286c84eb5b1 | nb10pkg's ELF (version "dev 1c2a85eb"), for a crash dump |
+| celosia-nb10.vpk | f51ddb0016feb952e322e57bac8c91da | nb10pkg2.vpk (ac538ce3 = the fix + art_local; 20 498 011 bytes): 25 files, every one byte-equal to install-gp1's but eboot.bin and the four user modules |
+| eboot.bin | 68a227a217fa18f2fafa13e3099c4c4a | the VPK's eboot.bin |
+| nb10.elf | ab5696d74b2de3b491c1dd8e29a42833 | nb10pkg2's ELF (version "dev ac538ce3"), for a crash dump (nb::g_stop by symbol) |
 | env.txt | af1bf0beb6d60b5211fac345a0a07cd8 | = install-m8's |
 | env-medir.txt | a1a7a2ad0a33a011ed1a4afbb7725f41 | = install-m8's |
-| README.txt | README_MD5 | pt-BR: first the colossus-grip crash (as nb9 / m8; gp1 does not have it), what changed against nb9, TEST 1 the grip on the console, TEST 2 normal play, TEST 3 the opening |
+| README.txt | 2463d8d84b9b0b3a94a768b414ea0bc5 | pt-BR: first the grip crash found and fixed (m7 / m8 / nb8 / nb9 / sz1 have it, gp1 not), what changed against nb9, TEST 1 a colossus fight (send nb_stop.txt if it closes), TEST 2 normal play, TEST 3 the opening |
 
+The first package (nb10pkg, 1c2a85eb, before the fix) was replaced in the same folder; it was never sent.
 md5.txt lists the six (md5 -r).
 
 ## 12. Leftovers
