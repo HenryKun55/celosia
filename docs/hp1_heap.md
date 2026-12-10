@@ -134,3 +134,9 @@ pool. gp1 = the installed build's Vita3K runs (g8; arena reference). gp1 probe =
   (gp1's run: 3.9 / 4.0 MB; the pool size follows the free memory at start, 112 vs 105 MB). Candidates, unproven: the merge bug of
   section 4 at an area load, or something host-side. The next console run of install-m7b tells more.
 - NB7's tools (branch nb7) need the same nb_ssa.py fix before their apply is shipped.
+
+## 8. Console package build/agent-scratch/console/install-m7b
+
+celosia-m7b.vpk (= hp1h.vpk) ba86c35f18aade1b7c0fa297a5e39a3c, eboot.bin f86add29c4bc96997dcad2868ccb52b8, m7b.elf (= hp1g.elf =
+hp1h.elf) e26cdba0bbe69ce11dec352fea50b979, env.txt / env-medir.txt = install-m7's, README.txt (pt-BR: what was found, the crash still
+unexplained, test 1 = the route that crashed m7, at least 5 minutes across area loads), md5.txt of every file.
