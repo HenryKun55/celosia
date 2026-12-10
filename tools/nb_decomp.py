@@ -110,6 +110,7 @@ class Func:
         s.D, s.P, s.f = D, D.P, f
         s.labels = set()
         s.force64 = set()
+        s.fmtmemo = {}  # (round NB10: varargs counts found after a build, by call pc)
 
     # ------------------------------------------------------------ SSA with the frame decided
     def ssa(s):
@@ -121,9 +122,18 @@ class Func:
             B.dyn = s.D.dynsig
             B.vu = bool(f.vu)  # (round NB6: candidates() took a VU0 function only when vuok() says so)
             B.vuio = B.vu and os.environ.get('NB6_VUIO', '1') == '1'  # (round NB6: off by default, docs/decomp_nb6.md section 2e; round NB8: on by default, NB6_VUIO=0 gives the old rule)
+            B.fmtmemo = s.fmtmemo
             B.run()
             want = s.slots(B)
-            if want == slots:
+            # round NB10: a varargs call whose format came through a loop's phi: its count now that the loops are closed; another build
+            # with it when it is not the one used
+            chg = False
+            for pc, fv, used in B.fmtpending:
+                n = S.fmt_count(S.fmt_consts(fv), B.fmtvf[pc], fv)
+                if n != used:
+                    s.fmtmemo[pc] = n
+                    chg = True
+            if want == slots and not chg:
                 break
             slots = want
         else:
@@ -2117,6 +2127,77 @@ def ra_left(f):
     return any(f.blocks[b][2][0] in ('call', 'icall') and any(live.get(s, 0) & R for s in f.blocks[b][1]) for b in f.order)
 
 
+# Round NB10 (docs/decomp_nb10.md section 4): the varargs stubs whose argument count the format string gives. name -> (fixed arguments, the
+# format's register). The runtime's stubs (PS2Recomp .../Helpers/Support.h Ps2VarArgCursor, formatPs2StringCore) read slot k (from the
+# fixed count on) as register 4 + k's low word while k < 8, then the stack from sp + 0x10; %s %c %d %i %u %x %X %o %p %n one slot (two,
+# even-aligned, with ll / j), %f %F %e %E %g %G %a %A two even-aligned, a `*` width or precision one, %% none.
+VARFMT = {'scePrintf': (1, 4), 'sprintf': (2, 5)}
+
+
+def fmt_string(P, a):
+    """the NUL-terminated string at a in a read-only, allocated, not executable section of the ELF (at most 1024 bytes, as the stub reads), or None"""
+    # (the recompiler's ELF marks the modules' .rodata.* writable: the linker's name is the test; the boot ELF's .rodata is read-only)
+    if not any(s['flags'] & 2 and not s['flags'] & 4 and (not s['flags'] & 1 or s['name'].startswith('.rodata')) and s['addr'] <= a < s['addr'] + s['size']
+               for s in P.elf.sections):
+        return None
+    out = bytearray()
+    while len(out) < 1024:
+        w = P.elf.read32(a & ~3)
+        if w is None:
+            return None
+        b = (w >> 8 * (a & 3)) & 0xFF
+        if b == 0:
+            return bytes(out)
+        out.append(b)
+        a += 1
+    return bytes(out)
+
+
+def fmt_slots(s, fixed):
+    """the argument slots the runtime's formatter reads for format s after `fixed` arguments (formatPs2StringCore, step by step)"""
+    k, i, n = fixed, 0, len(s)
+    while i < n:
+        if s[i:i + 1] != b'%':
+            i += 1
+            continue
+        i += 1
+        if s[i:i + 1] == b'%':
+            i += 1
+            continue
+        while i < n and s[i:i + 1] in (b'-', b'+', b' ', b'#', b'0'):
+            i += 1
+        if s[i:i + 1] == b'*':
+            k += 1
+            i += 1
+        else:
+            while i < n and s[i:i + 1].isdigit():
+                i += 1
+        if s[i:i + 1] == b'.':
+            i += 1
+            if s[i:i + 1] == b'*':
+                k += 1
+                i += 1
+            else:
+                while i < n and s[i:i + 1].isdigit():
+                    i += 1
+        wide = False
+        if s[i:i + 2] in (b'hh', b'll'):
+            wide = s[i:i + 2] == b'll'
+            i += 2
+        elif s[i:i + 1] in (b'h', b'l', b'j', b'z', b't', b'L'):
+            wide = s[i:i + 1] == b'j'
+            i += 1
+        if i >= n:
+            break
+        c = s[i:i + 1]
+        i += 1
+        if c in (b'f', b'F', b'e', b'E', b'g', b'G', b'a', b'A') or (wide and c in (b'd', b'i', b'u', b'x', b'X', b'o')):
+            k += (k & 1) + 2
+        elif c in (b's', b'c', b'd', b'i', b'u', b'x', b'X', b'o', b'p', b'n'):
+            k += 1
+    return k
+
+
 def read_stubargs():
     """docs/nb3_stubargs.txt (tools/nb3_stubargs.py): stub name -> (int args, float args, stack bytes); the unknown ones are left out"""
     out = {}
@@ -2155,7 +2236,7 @@ class SlotSig(Sig):
         extra = []
         for i in range(1, len(s.outs)):
             extra.append(F.modname(outs[i]) if i in outs else F.dummy(s.rtype[i]))
-        F.D.slotused.add(s.addr)
+        F.D.slotused.add(getattr(s, 'key', s.addr))  # (round NB10: a varargs stub's interface per argument count)
         return 'slot::%s(%s)' % (s.name, ', '.join(args + extra + ['0x%xu' % ra]))
 
 
@@ -2519,6 +2600,12 @@ class Decomp:
             k = D.stubargs.get('printf' if pf else f.name.replace('ps2_', ''))  # (docs/nb3_stubargs.txt: from the stub's source; None: not known)
             if f.name.replace('ps2_', '') in FSTUB:
                 g.ins, g.outs = [list(x) for x in FSTUB[f.name.replace('ps2_', '')]]
+            elif k is None and f.name.replace('ps2_', '') in VARFMT and not pf and os.environ.get('NB10_VARFMT', '1') == '1':
+                # round NB10: a varargs stub: the arguments a call passes are counted from its constant format string (nb_ssa.py call())
+                fixed, freg = VARFMT[f.name.replace('ps2_', '')]
+                g.ins, g.outs = list(range(4, 4 + fixed)), [2, A.F, 3]
+                g.varfmt = (fixed, freg, lambda x, fx=fixed: (lambda s: None if s is None else fmt_slots(s, fx))(fmt_string(D.P, x)),
+                            lambda n, base=g: D.slotvar(base, n))
             elif k is None:
                 return None  # what it reads is not known: never guessed
             else:
@@ -2553,6 +2640,26 @@ class Decomp:
             g.ext[len(g.ins) - 1] = None
         g.stackargs = (D.stubargs.get('printf' if pf else f.name.replace('ps2_', ''), (0, 0, 0))[2] if f.bad else D.stackarg(a))
         D.slotsig[a] = g
+        return g
+
+    def slotvar(D, base, n):
+        """round NB10: a varargs stub's interface for a call passing n argument slots (registers a0 .. a0 + n - 1, sp)"""
+        key = base.addr | n << 32
+        g = D.slotsig.get(key)
+        if g is not None:
+            return g
+        g = SlotSig(base.addr, '%s_n%d' % (base.name, n))
+        g.key = key
+        D.slotnames.add(g.name)
+        g.kind, g.void0, g.rsigned, g.weak = 'slot', False, True, False
+        g.ins = list(range(4, 4 + n)) + [29]
+        g.outs = list(base.outs)
+        g.ptype = ['i'] * len(g.ins)
+        g.pcls = [None] * len(g.ins)
+        g.rtype = list(base.rtype)
+        g.ext = {i: None for i in range(len(g.ins))}
+        g.stackargs = 0
+        D.slotsig[key] = g
         return g
 
     # ---- how far a function reaches through a pointer parameter
@@ -3059,7 +3166,7 @@ def bound_cpp(D):
         if g.outs:
             x = g.outs[0]
             ret.append('return c.f(%d);' % (x - A.F) if x >= A.F else 'return c.%s(%d);' % ('gl' if g.rtype[0] == 'l' else 'g', x))
-        out.append('%s %s(%s) { Slot c; %s c.run(0x%xu, %s, ra); %s }' % (r, g.name, ', '.join(ps + ['uint32_t ra']), ' '.join(sets), a,
+        out.append('%s %s(%s) { Slot c; %s c.run(0x%xu, %s, ra); %s }' % (r, g.name, ', '.join(ps + ['uint32_t ra']), ' '.join(sets), g.addr,
                                                                           'sp' if 29 in g.ins else '(uint32_t)c.sp0', ' '.join(ret)))
     out.append('}\n}\n')
     return '\n'.join(out)
@@ -3197,8 +3304,15 @@ def main():
     ap.add_argument('--candfile', default='')
     ap.add_argument('--hostfile', default='')
     ap.add_argument('--co', action='store_true', help='round NB3: the rules after round CO1 (BLOCK functions, calls through slots)')
-    ap.add_argument('--open', default=os.environ.get('NB3_OPEN', 'VX1,PS1'), help='round NB3: the areas (docs/nb1_excluded.txt) left out: VX1 is open; PS1\'s particle module runs on '
-                    'the worker beside the game thread, which checks every call it makes (a native calls a native directly)')
+    # round NB10 (docs/decomp_nb10.md section 3): PS1 is no longer left out. Round NB3 left it out because round 91's worker ran the particle /
+    # wind module beside the game thread (sotc_worker.cpp kModuleBegin..kModuleEnd, the game thread joining at each module entry: gate<I>;
+    # every call the module made admitted there). Round PS1 (502b783a, p3) remade the module as host code and took the gate out: install()
+    # wraps only the module loader's three sites now, nothing names kModuleBegin, and no PS1 function runs on the worker. PS1's remaining
+    # functions (the sound scripts' SCR*, the camera's managers, its kept loaders) are game-thread code under the generator's other rules
+    # (their remade entries are SOTC_REMADE registrations: hand slots). The worker's one job left, round 104's char104 (SOTC_CHAR104=1, off
+    # on the Vita), runs the recompiled code beside the game thread and natives only by its audited list (kNat108). NB3_OPEN=VX1,PS1: before
+    ap.add_argument('--open', default=os.environ.get('NB3_OPEN', 'VX1'), help='round NB3: the areas (docs/nb1_excluded.txt) left out: VX1 is open; '
+                    'round NB10: PS1 no longer')
     a = ap.parse_args()
     P = A.load(a.cache)
     a.purehost = pickle.load(open(a.hostfile, 'rb')) if a.hostfile else purehosts()
@@ -3259,7 +3373,7 @@ def main():
                      for x in D.text}, open(a.write, 'wb'))
         pickle.dump(([(x, D.z2[x].name) + bdecl(D.z2[x]) + (D.z2[x].ins, D.z2[x].outs) for x in sorted(D.z2used)],
                      [(x, D.hostsig[x].name) + bdecl(D.hostsig[x]) + (D.hostsig[x].ins, D.hostsig[x].outs) for x in sorted(D.hostused)],
-                     [(x, D.slotsig[x].name) + bdecl(D.slotsig[x]) + (D.slotsig[x].ins, D.slotsig[x].outs) for x in sorted(D.slotused)]), open(a.write + '.b', 'wb'))
+                     [(D.slotsig[x].addr, D.slotsig[x].name) + bdecl(D.slotsig[x]) + (D.slotsig[x].ins, D.slotsig[x].outs) for x in sorted(D.slotused)]), open(a.write + '.b', 'wb'))
         print('written: %d natives (%d inline), %d boundary callees, %d host callees' % (len(D.text), len(inl), len(D.z2used), len(D.hostused)))
     print('goto in %d, frame in %d' % (sum(1 for i in D.info.values() if i['goto']), sum(1 for i in D.info.values() if i['frame'])))
     for x in a.show.split(','):

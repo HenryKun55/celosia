@@ -13,6 +13,57 @@ from nb_abi import G, H, F, FCC, FACC, HI, LO, HI1, LO1, SA, bit, s16
 M32, M64 = 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF
 
 
+def fmt_walk(v, d=0, seen=None):
+    """round NB10: the values a format register's SSA value is built from (phis, adds, constants)"""
+    seen = set() if seen is None else seen
+    if v in seen or d > 8:
+        return []
+    seen.add(v)
+    out = [v]
+    if v.op in ('phi', 'add'):
+        for y in v.a:
+            out += fmt_walk(y, d + 1, seen)
+    return out
+
+
+def fmt_consts(v, d=0, seen=()):
+    """round NB10: the constants a format register may hold (a phi of constants, plus a constant), or None"""
+    if v.op == 'const':
+        return {v.k & 0xFFFFFFFF}
+    if v in seen:
+        return set()
+    if d > 8:
+        return None
+    if v.op == 'phi':
+        if not v.a:
+            return None
+        out = set()
+        for y in v.a:
+            c = fmt_consts(y, d + 1, seen + (v,))
+            if c is None:
+                return None
+            out |= c
+        return out
+    if v.op == 'add' and len(v.a) == 2:
+        x, y = fmt_consts(v.a[0], d + 1, seen), fmt_consts(v.a[1], d + 1, seen)
+        if x is None or y is None or len(x) * len(y) > 16:
+            return None
+        return {(p + q) & 0xFFFFFFFF for p in x for q in y}
+    return None
+
+
+def fmt_count(cs, vf, fv):
+    """round NB10: the argument slots of a varargs call whose format may be any of cs (each the same count), or Refuse"""
+    if not cs:
+        raise Refuse('varargs: the format is not a constant (%s)' % fv.op)
+    ns = {vf[2](x) for x in cs}
+    if None in ns:
+        raise Refuse('varargs: no read-only format string at %s' % ' '.join('%x' % x for x in sorted(cs)))
+    if len(ns) != 1:
+        raise Refuse('varargs: formats with different counts')
+    return ns.pop()
+
+
 class Refuse(Exception):
     pass
 
@@ -62,6 +113,7 @@ class Builder:
         self.escapes = {}     # frame offset -> why
         self.mem = []         # (offset, size, 'l'|'s') direct frame accesses (entry-sp relative)
         self.stackargs = 0
+        self.fmtmemo, self.fmtpending, self.fmtvf = {}, [], {}  # (round NB10: varargs format counts by call pc, and the ones to check)
         self.warn = []
         for b in f.order:
             self.preds.setdefault(b, [])
@@ -1363,6 +1415,32 @@ class Builder:
             self.vuflush(self.VUL if c is None else (c.IN | c.MAY) & self.VUL, getattr(self, 'vudone', None),
                          0 if c is None else c.MAY & ~c.IN & ~(self.f.OUT & self.f.MAY) & self.VUL)
             self.vudone = None
+        vf = getattr(sg, 'varfmt', None)
+        if vf is not None:
+            # round NB10 (docs/decomp_nb10.md section 4): a varargs stub (scePrintf, sprintf): its argument slots from the constant format
+            # string this call passes; every register they take must hold a value this function set or was given
+            fv = self.read(self.cur, vf[1])
+            cs = fmt_consts(fv)
+            if cs is None and self.pc in self.fmtmemo:
+                n = self.fmtmemo[self.pc]  # (a phi of a loop not closed yet: the count the last build found, checked again after this one)
+                self.fmtpending.append((self.pc, fv, n))
+                self.fmtvf[self.pc] = vf
+            elif cs is None and any(v.op == 'phi' for v in fmt_walk(fv)):
+                n = None  # (provisional: decided when the loops are closed; nb_decomp.py Func.ssa builds again with the count)
+                self.fmtpending.append((self.pc, fv, None))
+                self.fmtvf[self.pc] = vf
+            else:
+                n = fmt_count(cs, vf, fv)
+            if n is not None and n > 8:
+                raise Refuse('varargs: %d argument slots (the stack)' % n)
+            sg = vf[3](8 if n is None else n)
+            self.weak = n is not None  # (a register this function neither set nor takes as an input reads as undef: refused)
+            try:
+                for loc in sg.ins if n is not None else ():
+                    if loc != 29 and self.read(self.cur, loc).op == 'undef':
+                        raise Refuse('varargs: argument %s not set' % A.locname(loc))
+            finally:
+                self.weak = False
         args = []
         self.weak = getattr(sg, 'weak', False)  # (round NB9: printf's registers through a recover point's slot: the ones this function sets)
         try:
