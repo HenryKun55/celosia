@@ -1451,7 +1451,14 @@ namespace sotc_replay
                         // Decomp D14: a moving colossus (the probe's object, e.g. Avion's control work): Wander dropped onto
                         // its live place, again and again, so that a grab (R1 held) can catch it. Agro is left alone.
                         // Not while Wander is parented (gripping or standing on the colossus: his +0x170 then reads (0, 0, 0)).
-                        const bool parented = player && player < 0x2000000u && !(std::fabs(rf(player + 0x170u)) >= 1.0f) && !(std::fabs(rf(player + 0x178u)) >= 1.0f); // NaN counts as parented
+                        bool parented = player && player < 0x2000000u && !(std::fabs(rf(player + 0x170u)) >= 1.0f) && !(std::fabs(rf(player + 0x178u)) >= 1.0f); // NaN counts as parented
+                        // Round NB10: a Wander gripping Valus read (0, 0, 15.5) there (x and y 0, z his place on the parent): the
+                        // drop went through, his place became NaN and the game ran on a broken state. Parented too: x and y both
+                        // exactly 0, or the grip's geometry pointer (his AI work +0xA0, as pstab) naming the active colossus.
+                        if (!parented && player && player < 0x2000000u && rf(player + 0x170u) == 0.0f && rf(player + 0x174u) == 0.0f)
+                            parented = true;
+                        if (!parented && player && player < 0x2000000u && g_probeObj && g_probeBoss)
+                            parented = guestCall1(rdram, ctx, runtime, 0x011329C0u, guestCall1(rdram, ctx, runtime, 0x013CFAE8u, player) + 0xA0u) == g_probeObj;
                         // Decomp D16: a colossus not moving yet (asleep / perched: its +0x170 still 0) is tracked at its home place
                         // (+0xA0, world coordinates, as the boss object's dump shows).
                         const uint32_t off = (g_probeBoss && g_probeObj && std::fabs(rf(g_probeObj + g_probeOff)) + std::fabs(rf(g_probeObj + g_probeOff + 8u)) <= 1.0f) ? 0xA0u : g_probeOff;
