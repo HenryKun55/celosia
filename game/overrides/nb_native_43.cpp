@@ -780,9 +780,9 @@ L_1453c34:;
 void updateScriptDataSystem(int32_t n1, uint32_t sp)
 {
     const uint32_t fr = sp - 112;
-    uint32_t nd{}, p1{}, p2{}, p3{}, n6{}, p4{}, n9{}, p5{}, p6{}, n15{}, p7{}, p8{}, n24{}, p9{}, p10{}, p11{}, p12{}, p13{}, p14{}, p15{}, p16{}, p17{}, p18{}, p19{}, p20{}, n35{}, p21{}, n39{}, p22{}, p23{}, n44{}, p24{}, n47{}, p25{}, p26{}, n51{}, p27{}, n55{}, p28{}, n60{}, p29{}, p30{}, p31{}, p32{}, n64{}, p33{}, p34{}, p35{}, n67{}, p36{}, n69{}, p37{}, n71{}, p38{}, p39{}, n73{}, p40{}, n76{}, p41{}, p42{}, p43{}, n80{}, p44{}, p45{}, p46{}, n83{}, p47{}, p48{}, p49{}, n86{}, p50{}, p51{}, p52{}, n89{}, p53{}, p54{}, p55{}, p56{}, n97{}, p57{}, p58{}, p59{}, p60{}, p61{}, n100{}, p62{}, p63{}, p64{}, n103{}, p65{}, p66{}, n106{}, p67{}, p68{}, p69{}, n109{}, p70{}, p71{}, n113{}, p72{}, p73{}, p74{}, n116{}, p75{}, p76{}, n118{}, p77{}, p78{}, p79{};
+    uint32_t nd{}, p1{}, p2{}, p3{}, n6{}, p4{}, n9{}, p5{}, p6{}, n15{}, p7{}, p8{}, n24{}, p9{}, p10{}, p11{}, p12{}, p13{}, p14{}, p15{}, p16{}, p17{}, p18{}, p19{}, p20{}, n34{}, p21{}, n38{}, p22{}, p23{}, n43{}, p24{}, n46{}, p25{}, p26{}, n50{}, p27{}, n54{}, p28{}, n59{}, p29{}, p30{}, p31{}, p32{}, n63{}, p33{}, p34{}, p35{}, n66{}, p36{}, n68{}, p37{}, n70{}, p38{}, p39{}, n72{}, p40{}, n75{}, p41{}, p42{}, p43{}, n79{}, p44{}, p45{}, p46{}, n82{}, p47{}, p48{}, p49{}, n85{}, p50{}, p51{}, p52{}, n88{}, p53{}, p54{}, p55{}, p56{}, n96{}, p57{}, p58{}, p59{}, p60{}, p61{}, n99{}, p62{}, p63{}, p64{}, n102{}, p65{}, p66{}, n105{}, p67{}, p68{}, p69{}, n108{}, p70{}, p71{}, n112{}, p72{}, p73{}, p74{}, n115{}, p75{}, p76{}, n117{}, p77{}, p78{}, p79{};
     float xd{}, x1{}, x4{}, x3{}, x9{}, x7{}, x2{}, x5{}, x6{}, x8{}, x15{}, x10{}, x12{}, x11{}, x14{}, x13{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x34{}, x35{}, x33{}, x36{}, x37{}, x39{}, x42{}, x40{}, x38{}, x41{};
-    int32_t n2{}, n3{}, n4{}, n5{}, n7{}, n8{}, n10{}, n11{}, n12{}, n13{}, n14{}, n21{}, n22{}, n17{}, n16{}, n19{}, n20{}, n18{}, n23{}, n25{}, n26{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n33{}, n34{}, n36{}, n37{}, n38{}, n40{}, n41{}, n42{}, n43{}, n45{}, n46{}, n48{}, n49{}, n50{}, n52{}, n53{}, n54{}, n56{}, n57{}, n58{}, n59{}, n61{}, n62{}, n63{}, n65{}, n66{}, n68{}, n70{}, n72{}, n74{}, n75{}, n77{}, n78{}, n79{}, n81{}, n82{}, n84{}, n85{}, n87{}, n88{}, n90{}, n91{}, n92{}, n93{}, n94{}, n95{}, n96{}, n98{}, n99{}, n101{}, n102{}, n104{}, n105{}, n107{}, n108{}, n110{}, n111{}, n112{}, n114{}, n115{}, n117{}, n119{}, n120{}, n121{}, n122{}, n123{}, n124{};
+    int32_t n2{}, n3{}, n4{}, n5{}, n7{}, n8{}, n10{}, n11{}, n12{}, n13{}, n14{}, n21{}, n22{}, n17{}, n16{}, n19{}, n20{}, n18{}, n23{}, n25{}, n26{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n33{}, n35{}, n36{}, n37{}, n39{}, n40{}, n41{}, n42{}, n44{}, n45{}, n47{}, n48{}, n49{}, n51{}, n52{}, n53{}, n55{}, n56{}, n57{}, n58{}, n60{}, n61{}, n62{}, n64{}, n65{}, n67{}, n69{}, n71{}, n73{}, n74{}, n76{}, n77{}, n78{}, n80{}, n81{}, n83{}, n84{}, n86{}, n87{}, n89{}, n90{}, n91{}, n92{}, n93{}, n94{}, n95{}, n97{}, n98{}, n100{}, n101{}, n103{}, n104{}, n106{}, n107{}, n109{}, n110{}, n111{}, n113{}, n114{}, n116{}, n118{}, n119{}, n120{}, n121{}, n122{}, n123{};
     n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1453e40u);
     p1 = n2 + 19 & 0xfffffff0u;
     at<int32_t>(p1 + 16532) = 0;
@@ -947,43 +947,42 @@ L_1454134:;
                 p10 = 0;
             if (p10 != 0)
             {
-                n26 = p1 + 16432;
                 if (at<int32_t>(p10 + 12) != 4)
                     goto L_1454238;
-                n27 = p1 + 15552;
                 tick(8);
-                setPosGazeCtrlWork(n27, n26);
+                setPosGazeCtrlWork(p1 + 15552, p1 + 16432);
                 goto L_145423c;
             }
         }
 L_1454238:;
 L_145423c:;
-        slot::updateGazeCtrlWork(n1, n27, p1, n26, fr, xd, nd, 0x145424cu);
+        n26 = p1 + 16432;
+        slot::updateGazeCtrlWork(n1, p1 + 15552, p1, n26, fr, xd, nd, 0x145424cu);
         if (at<int32_t>(p1 + 16568) != 0 && at<int32_t>(p1 + 16572) != 0)
         {
             p11 = slot::GetCharacterClass(n1, xd, nd, 0x1454270u);
             if (at<int32_t>(p11 + 448) != at<int32_t>(p1 + 16572))
             {
                 p12 = slot::GetCharacterClass(n1, xd, nd, 0x1454290u);
+                n27 = 0;
                 n28 = 0;
-                n29 = 0;
                 p13 = at<int32_t>(p12 + 780);
                 for (;;)
                 {
                     tick(32);
                     p14 = slot::GetCharacterClass(n1, xd, nd, 0x14542c4u);
-                    if (!(n28 < at<int32_t>(p14 + 1020)))
+                    if (!(n27 < at<int32_t>(p14 + 1020)))
                         break;
-                    n30 = at<int32_t>(p13 + 68);
-                    if (n30 != -2)
-                        n29 = at<int32_t>(p1 + 16572) == at<int32_t>(p13 + 4) ? 1 : n29;
-                    n28 += 1;
+                    n29 = at<int32_t>(p13 + 68);
+                    if (n29 != -2)
+                        n28 = at<int32_t>(p1 + 16572) == at<int32_t>(p13 + 4) ? 1 : n28;
+                    n27 += 1;
                     p13 += 128;
                 }
             }
             else
-                n29 = 1;
-            if (n29 == 0)
+                n28 = 1;
+            if (n28 == 0)
             {
                 p15 = at<int32_t>(p1 + 16568);
                 slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(p15 + 4), fr, xd, nd, 0x14542f4u);
@@ -994,29 +993,29 @@ L_145423c:;
                 at<int32_t>(p1 + 16572) = 0;
             }
         }
-        n31 = slot::SCRGetFirstObj(g::a_01465908, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1454300u);
-        if (n1 != n31)
+        n30 = slot::SCRGetFirstObj(g::a_01465908, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1454300u);
+        if (n1 != n30)
         {
-            n32 = at<int32_t>(p1 + 16560);
-            n33 = 0;
+            n31 = at<int32_t>(p1 + 16560);
+            n32 = 0;
         }
         else if (at<int32_t>(p1 + 16752) == 0)
         {
-            n32 = at<int32_t>(p1 + 16560);
-            n33 = 0;
+            n31 = at<int32_t>(p1 + 16560);
+            n32 = 0;
         }
         else
         {
             p16 = slot::GetCharacterClass(n1, xd, nd, 0x145431cu);
             if (at<int32_t>(p1 + 16752) != at<int32_t>(p16 + 1872))
             {
-                n32 = at<int32_t>(p1 + 16560);
-                n33 = 0;
+                n31 = at<int32_t>(p1 + 16560);
+                n32 = 0;
             }
             else if (at<int32_t>(p1 + 16540) == at<int32_t>(p1 + 16748))
             {
-                n32 = at<int32_t>(p1 + 16560);
-                n33 = 0;
+                n31 = at<int32_t>(p1 + 16560);
+                n32 = 0;
             }
             else
             {
@@ -1024,107 +1023,107 @@ L_145423c:;
                 p17 = SCRGetBossWork(n1, fr);
                 if (fin(at<float>(p17 + 68)) > 0.0f)
                 {
-                    n32 = at<int32_t>(p1 + 16560);
-                    n33 = 0;
+                    n31 = at<int32_t>(p1 + 16560);
+                    n32 = 0;
                 }
                 else
                 {
-                    n34 = at<int32_t>(p1 + 16748);
+                    n33 = at<int32_t>(p1 + 16748);
                     at<int32_t>(p1 + 16560) = 1;
-                    at<int32_t>(p1 + 16544) = n34;
-                    n32 = at<int32_t>(p1 + 16560);
-                    n33 = 1;
+                    at<int32_t>(p1 + 16544) = n33;
+                    n31 = at<int32_t>(p1 + 16560);
+                    n32 = 1;
                 }
             }
         }
-        if (n32 != 0)
+        if (n31 != 0)
             p18 = at<int32_t>(p1 + 16540);
         else
         {
             p19 = slot::GetCharacterClass(n1, xd, nd, 0x145437cu);
             p20 = at<int32_t>(p1 + 16540);
-            n35 = at<int32_t>(p20 + 24);
-            n36 = n35 & 0x3ffffu;
-            p21 = n36 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p20 + 24 - n36));
+            n34 = at<int32_t>(p20 + 24);
+            n35 = n34 & 0x3ffffu;
+            p21 = n35 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p20 + 24 - n35));
             if (p21 != 0 && p21 != g::i32_001e0ed4)
-                n37 = at<int32_t>(p21 + 16) + (n35 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p21 + 8) + 12);
+                n36 = at<int32_t>(p21 + 16) + (n34 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p21 + 8) + 12);
             else
-                n37 = 0;
-            if (at<int32_t>(p19 + 448) != n37)
+                n36 = 0;
+            if (at<int32_t>(p19 + 448) != n36)
             {
                 if (p20 == 0)
-                    n38 = p20;
+                    n37 = p20;
                 else
                 {
-                    n39 = at<int32_t>(p20 + 20);
-                    n40 = n39 & 0x3ffffu;
-                    p22 = n40 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p20 + 20 - n40));
+                    n38 = at<int32_t>(p20 + 20);
+                    n39 = n38 & 0x3ffffu;
+                    p22 = n39 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p20 + 20 - n39));
                     if (p22 != 0 && p22 != g::i32_001e0ed4)
-                        p23 = at<int32_t>(p22 + 16) + (n39 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p22 + 8) + 12);
+                        p23 = at<int32_t>(p22 + 16) + (n38 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p22 + 8) + 12);
                     else
                         p23 = 0;
                     if (p23 == 0)
                     {
-                        n41 = at<int32_t>(p1 + 16560);
-                        n38 = p20;
+                        n40 = at<int32_t>(p1 + 16560);
+                        n37 = p20;
                         goto L_1454480;
                     }
                     slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(p23 + 4), fr, xd, nd, 0x1454478u);
-                    n38 = at<int32_t>(p1 + 16540);
+                    n37 = at<int32_t>(p1 + 16540);
                 }
             }
             else
             {
                 at<int32_t>(p1 + 16560) = 1;
-                n38 = p20;
+                n37 = p20;
             }
-            n41 = at<int32_t>(p1 + 16560);
+            n40 = at<int32_t>(p1 + 16560);
 L_1454480:;
-            if (n41 == 0)
+            if (n40 == 0)
             {
-                p18 = n38;
-                n42 = at<int32_t>(p1 + 16544);
+                p18 = n37;
+                n41 = at<int32_t>(p1 + 16544);
                 goto L_1454678;
             }
-            p18 = n38;
+            p18 = n37;
         }
-        if (n33 != 0)
-            n42 = at<int32_t>(p1 + 16544);
+        if (n32 != 0)
+            n41 = at<int32_t>(p1 + 16544);
         else
         {
             if (p18 == 0)
-                n43 = p18;
+                n42 = p18;
             else
             {
-                n44 = at<int32_t>(p18 + 4);
-                n45 = n44 & 0x3ffffu;
-                p24 = n45 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p18 + 4 - n45));
+                n43 = at<int32_t>(p18 + 4);
+                n44 = n43 & 0x3ffffu;
+                p24 = n44 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p18 + 4 - n44));
                 if (p24 != 0 && p24 != g::i32_001e0ed4)
-                    n46 = at<int32_t>(p24 + 16) + (n44 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p24 + 8) + 12);
+                    n45 = at<int32_t>(p24 + 16) + (n43 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p24 + 8) + 12);
                 else
-                    n46 = 0;
-                if (n46 != 0)
+                    n45 = 0;
+                if (n45 != 0)
                 {
-                    n47 = at<int32_t>(p18 + 4);
-                    n48 = n47 & 0x3ffffu;
-                    p25 = n48 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p18 + 4 - n48));
+                    n46 = at<int32_t>(p18 + 4);
+                    n47 = n46 & 0x3ffffu;
+                    p25 = n47 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p18 + 4 - n47));
                     if (p25 != 0 && p25 != g::i32_001e0ed4)
-                        n49 = at<int32_t>(p25 + 16) + (n47 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p25 + 8) + 12);
+                        n48 = at<int32_t>(p25 + 16) + (n46 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p25 + 8) + 12);
                     else
-                        n49 = 0;
-                    n50 = linkhi<0x1454564u>();
-                    p26 = n49;
+                        n48 = 0;
+                    n49 = linkhi<0x1454564u>();
+                    p26 = n48;
                     for (;;)
                     {
                         tick(32);
-                        n51 = at<int32_t>(p26);
-                        n52 = n51 & 0x3ffffu;
-                        p27 = n52 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p26 - n52));
+                        n50 = at<int32_t>(p26);
+                        n51 = n50 & 0x3ffffu;
+                        p27 = n51 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p26 - n51));
                         if (p27 != 0 && p27 != g::i32_001e0ed4)
-                            n53 = at<int32_t>(p27 + 16) + (n51 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p27 + 8) + 12);
+                            n52 = at<int32_t>(p27 + 16) + (n50 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p27 + 8) + 12);
                         else
-                            n53 = 0;
-                        if (at<int32_t>(n50 + linklo<0x1454614u>()) != n53)
+                            n52 = 0;
+                        if (at<int32_t>(n49 + linklo<0x1454614u>()) != n52)
                         {
                             x15 = at<float>(p26 + 8);
                             if (!(fin(x15) <= fin(at<float>(p1 + 16552))))
@@ -1132,8 +1131,8 @@ L_1454480:;
                                 p26 += 12;
                                 continue;
                             }
-                            n54 = slot::execCondition(n1, p26, x10, x11, x12, x13, x14, fr, xd, nd, 0x1454584u);
-                            if (n54 == 0)
+                            n53 = slot::execCondition(n1, p26, x10, x11, x12, x13, x14, fr, xd, nd, 0x1454584u);
+                            if (n53 == 0)
                             {
                                 p26 += 12;
                                 continue;
@@ -1141,46 +1140,46 @@ L_1454480:;
                             break;
                         }
 L_1454670:;
-                        n43 = at<int32_t>(p1 + 16540);
+                        n42 = at<int32_t>(p1 + 16540);
                         goto L_1454674;
                     }
-                    n55 = at<int32_t>(p26 + 4);
-                    n56 = n55 & 0x3ffffu;
-                    p28 = n56 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p26 + 4 - n56));
+                    n54 = at<int32_t>(p26 + 4);
+                    n55 = n54 & 0x3ffffu;
+                    p28 = n55 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p26 + 4 - n55));
                     if (p28 != 0 && p28 != g::i32_001e0ed4)
-                        n57 = at<int32_t>(p28 + 16) + (n55 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p28 + 8) + 12);
+                        n56 = at<int32_t>(p28 + 16) + (n54 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p28 + 8) + 12);
                     else
-                        n57 = 0;
-                    at<int32_t>(p1 + 16544) = n57;
+                        n56 = 0;
+                    at<int32_t>(p1 + 16544) = n56;
                     at<int32_t>(fr + 16) = 1;
                     goto L_1454670;
                 }
-                n43 = p18;
+                n42 = p18;
             }
 L_1454674:;
-            p18 = n43;
-            n42 = at<int32_t>(p1 + 16544);
+            p18 = n42;
+            n41 = at<int32_t>(p1 + 16544);
         }
 L_1454678:;
-        n58 = at<int32_t>(fr + 16);
-        if (p18 != n42 || n58 != 0)
+        n57 = at<int32_t>(fr + 16);
+        if (p18 != n41 || n57 != 0)
         {
             if (p18 == 0)
-                n59 = 1;
+                n58 = 1;
             else
             {
-                n60 = at<int32_t>(p18 + 32);
-                n61 = n60 & 0x3ffffu;
-                p29 = n61 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p18 + 32 - n61));
+                n59 = at<int32_t>(p18 + 32);
+                n60 = n59 & 0x3ffffu;
+                p29 = n60 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p18 + 32 - n60));
                 if (p29 != 0 && p29 != g::i32_001e0ed4)
-                    p30 = at<int32_t>(p29 + 16) + (n60 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p29 + 8) + 12);
+                    p30 = at<int32_t>(p29 + 16) + (n59 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p29 + 8) + 12);
                 else
                     p30 = 0;
                 if (p30 != 0)
                 {
-                    n62 = at<int32_t>(p18 + 32) & 0x3ffffu;
-                    n63 = n62 == 0 ? int32_t(0) : int32_t(at<int32_t>(p18 + 32 - n62));
-                    p31 = n63 == 0 || n63 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(n63);
+                    n61 = at<int32_t>(p18 + 32) & 0x3ffffu;
+                    n62 = n61 == 0 ? int32_t(0) : int32_t(at<int32_t>(p18 + 32 - n61));
+                    p31 = n62 == 0 || n62 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(n62);
                     if (at<int32_t>(p31 + 8) != linked<0x145473cu, 0x1454744u>())
                     {
                         at<int32_t>(p1 + 16744) = p30;
@@ -1190,49 +1189,49 @@ L_1454678:;
                     else
                         slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(p30 + 4), fr, xd, nd, 0x145475cu);
                 }
-                if (n33 != 0)
-                    n59 = 1;
+                if (n32 != 0)
+                    n58 = 1;
                 else
                 {
                     p32 = at<int32_t>(p1 + 16540);
-                    n64 = at<int32_t>(p32 + 36);
-                    n65 = n64 & 0x3ffffu;
-                    p33 = n65 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p32 + 36 - n65));
+                    n63 = at<int32_t>(p32 + 36);
+                    n64 = n63 & 0x3ffffu;
+                    p33 = n64 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p32 + 36 - n64));
                     if (p33 != 0 && p33 != g::i32_001e0ed4)
-                        n66 = at<int32_t>(p33 + 16) + (n64 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p33 + 8) + 12);
+                        n65 = at<int32_t>(p33 + 16) + (n63 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p33 + 8) + 12);
                     else
-                        n66 = 0;
-                    if (n66 == 0)
-                        n59 = 1;
+                        n65 = 0;
+                    if (n65 == 0)
+                        n58 = 1;
                     else
                     {
                         p34 = slot::GetCharacterClass(n1, xd, nd, 0x14547ecu);
                         p35 = at<int32_t>(p1 + 16540);
-                        n67 = at<int32_t>(p35 + 36);
-                        n68 = n67 & 0x3ffffu;
-                        p36 = n68 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p35 + 36 - n68));
+                        n66 = at<int32_t>(p35 + 36);
+                        n67 = n66 & 0x3ffffu;
+                        p36 = n67 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p35 + 36 - n67));
                         if (p36 != 0 && p36 != g::i32_001e0ed4)
-                            n69 = at<int32_t>(p36 + 16) + (n67 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p36 + 8) + 12);
+                            n68 = at<int32_t>(p36 + 16) + (n66 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p36 + 8) + 12);
                         else
-                            n69 = 0;
-                        n59 = (int32_t)((at<int32_t>(p34 + 448) ^ n69) == 0);
+                            n68 = 0;
+                        n58 = (int32_t)((at<int32_t>(p34 + 448) ^ n68) == 0);
                     }
                 }
-                if (n59 == 0)
+                if (n58 == 0)
                 {
-                    n70 = at<int32_t>(p1 + 16560);
+                    n69 = at<int32_t>(p1 + 16560);
                     goto L_1455380;
                 }
                 slot::execSCRBaseFunc(n1, at<int32_t>(p1 + 16540) + 28, x11, x12, x13, x14, fr, xd, nd, 0x1454878u);
             }
-            if (n59 != 0)
+            if (n58 != 0)
             {
                 p37 = at<int32_t>(p1 + 16544);
-                n71 = at<int32_t>(p37);
-                n72 = n71 & 0x3ffffu;
-                p38 = n72 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p37 - n72));
+                n70 = at<int32_t>(p37);
+                n71 = n70 & 0x3ffffu;
+                p38 = n71 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p37 - n71));
                 if (p38 != 0 && p38 != g::i32_001e0ed4)
-                    p39 = at<int32_t>(p38 + 16) + (n71 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p38 + 8) + 12);
+                    p39 = at<int32_t>(p38 + 16) + (n70 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p38 + 8) + 12);
                 else
                     p39 = 0;
                 tick(8);
@@ -1249,33 +1248,33 @@ L_1454678:;
                 setSCRAttainRange(p1, p39 + 24, fr);
                 tick(8);
                 setAttackHeadDataFormNewMode(n1, fr);
-                n73 = at<int32_t>(p39 + 28);
-                n74 = n73 & 0x3ffffu;
-                p40 = n74 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p39 + 28 - n74));
+                n72 = at<int32_t>(p39 + 28);
+                n73 = n72 & 0x3ffffu;
+                p40 = n73 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p39 + 28 - n73));
                 if (p40 != 0 && p40 != g::i32_001e0ed4)
-                    n75 = at<int32_t>(p40 + 16) + (n73 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p40 + 8) + 12);
+                    n74 = at<int32_t>(p40 + 16) + (n72 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p40 + 8) + 12);
                 else
-                    n75 = 0;
-                if (n75 != 0)
+                    n74 = 0;
+                if (n74 != 0)
                 {
-                    n76 = at<int32_t>(p39 + 28);
-                    n77 = n76 & 0x3ffffu;
-                    p41 = n77 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p39 + 28 - n77));
+                    n75 = at<int32_t>(p39 + 28);
+                    n76 = n75 & 0x3ffffu;
+                    p41 = n76 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p39 + 28 - n76));
                     if (p41 != 0 && p41 != g::i32_001e0ed4)
-                        n78 = at<int32_t>(p41 + 16) + (n76 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p41 + 8) + 12);
+                        n77 = at<int32_t>(p41 + 16) + (n75 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p41 + 8) + 12);
                     else
-                        n78 = 0;
+                        n77 = 0;
                     tick(8);
-                    setPerceptionParam(n26, n78);
+                    setPerceptionParam(n26, n77);
                 }
                 tick(8);
                 setSCRGazeStatus(n1, p1, p39 + 32, 0.0f, fr, xd);
-                n79 = at<int32_t>(p1 + 16528);
-                if ((uint32_t)(n79 + 1) >= 8u)
+                n78 = at<int32_t>(p1 + 16528);
+                if ((uint32_t)(n78 + 1) >= 8u)
                     p42 = at<int32_t>(p1 + 16544);
                 else
                 {
-                    switch (n79 + 1)
+                    switch (n78 + 1)
                     {
                     case 0:
                     {
@@ -1284,88 +1283,88 @@ L_1454678:;
                     case 1:
                     {
                         p43 = at<int32_t>(p1 + 16544);
-                        n80 = at<int32_t>(p43);
-                        n81 = n80 & 0x3ffffu;
-                        p44 = n81 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p43 - n81));
+                        n79 = at<int32_t>(p43);
+                        n80 = n79 & 0x3ffffu;
+                        p44 = n80 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p43 - n80));
                         if (p44 != 0 && p44 != g::i32_001e0ed4)
-                            p45 = at<int32_t>(p44 + 16) + (n80 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p44 + 8) + 12);
+                            p45 = at<int32_t>(p44 + 16) + (n79 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p44 + 8) + 12);
                         else
                             p45 = 0;
-                        n82 = p1 + 15632;
+                        n81 = p1 + 15632;
                         tick(8);
-                        _setExecBaseMoveWork(n82, at<int32_t>(p45 + 36));
+                        _setExecBaseMoveWork(n81, at<int32_t>(p45 + 36));
                         tick(8);
                         setAttainModePathWork(p1, at<int32_t>(p45 + 40));
                         tick(8);
-                        setDashFastLegCtrlWork(n82, at<int32_t>(p45 + 44));
+                        setDashFastLegCtrlWork(n81, at<int32_t>(p45 + 44));
                         tick(8);
-                        setFinalAttainWalkFastLegCtrlWork(n82, at<int32_t>(p45 + 48));
+                        setFinalAttainWalkFastLegCtrlWork(n81, at<int32_t>(p45 + 48));
                         tick(8);
-                        setAllowMaxSpeedFastLegCtrlWork(n82, at<float>(p45 + 52));
+                        setAllowMaxSpeedFastLegCtrlWork(n81, at<float>(p45 + 52));
                         tick(8);
-                        setBackFastLegCtrlWork(n82, at<int32_t>(p45 + 56));
+                        setBackFastLegCtrlWork(n81, at<int32_t>(p45 + 56));
                         tick(8);
-                        setNotFastTurnFastLegCtrlWork(n82, at<int32_t>(p45 + 60));
+                        setNotFastTurnFastLegCtrlWork(n81, at<int32_t>(p45 + 60));
                         tick(8);
-                        setRunStopTurnFastLegCtrlWork(n82, at<int32_t>(p45 + 64));
+                        setRunStopTurnFastLegCtrlWork(n81, at<int32_t>(p45 + 64));
                         tick(8);
-                        setWalkStopTurnFastLegCtrlWork(n82, at<int32_t>(p45 + 72));
+                        setWalkStopTurnFastLegCtrlWork(n81, at<int32_t>(p45 + 72));
                         tick(8);
-                        setCurveCollisionFastLegCtrlWork(n82, at<int32_t>(p45 + 76));
+                        setCurveCollisionFastLegCtrlWork(n81, at<int32_t>(p45 + 76));
                         tick(8);
-                        setRunStopTurnAngleFastLegCtrlWork(n82, at<float>(p45 + 68));
+                        setRunStopTurnAngleFastLegCtrlWork(n81, at<float>(p45 + 68));
                         tick(8);
-                        _setBackVolumeBaseMoveWork(n82, p45 + 80);
+                        _setBackVolumeBaseMoveWork(n81, p45 + 80);
                         p42 = at<int32_t>(p1 + 16544);
                         goto L_145523c;
                     }
                     case 2:
                     {
                         p46 = at<int32_t>(p1 + 16544);
-                        n83 = at<int32_t>(p46);
-                        n84 = n83 & 0x3ffffu;
-                        p47 = n84 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p46 - n84));
+                        n82 = at<int32_t>(p46);
+                        n83 = n82 & 0x3ffffu;
+                        p47 = n83 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p46 - n83));
                         if (p47 != 0 && p47 != g::i32_001e0ed4)
-                            p48 = at<int32_t>(p47 + 16) + (n83 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p47 + 8) + 12);
+                            p48 = at<int32_t>(p47 + 16) + (n82 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p47 + 8) + 12);
                         else
                             p48 = 0;
-                        n85 = p1 + 15632;
+                        n84 = p1 + 15632;
                         tick(8);
-                        _setExecBaseMoveWork(n85, at<int32_t>(p48 + 36));
+                        _setExecBaseMoveWork(n84, at<int32_t>(p48 + 36));
                         tick(8);
                         setAttainModePathWork(p1, at<int32_t>(p48 + 40));
                         tick(8);
                         setAttainRadPathWork(p1, fin(at<float>(p48 + 48)) * 0.017453292f);
                         tick(8);
-                        setDashSlowLegCtrlWork(n85, at<int32_t>(p48 + 52));
+                        setDashSlowLegCtrlWork(n84, at<int32_t>(p48 + 52));
                         tick(8);
-                        setStabilizeYSlowLegCtrlWork(n85, at<int32_t>(p48 + 68));
+                        setStabilizeYSlowLegCtrlWork(n84, at<int32_t>(p48 + 68));
                         tick(8);
-                        setMoveModeSlowLegCtrlWork(n85, at<int32_t>(p48 + 56));
+                        setMoveModeSlowLegCtrlWork(n84, at<int32_t>(p48 + 56));
                         tick(8);
-                        setMotScaleMaxSlowLegCtrlWork(n85, at<float>(p48 + 44));
+                        setMotScaleMaxSlowLegCtrlWork(n84, at<float>(p48 + 44));
                         tick(8);
-                        setGuardModeSlowLegCtrlWork(n85, at<int32_t>(p48 + 72));
+                        setGuardModeSlowLegCtrlWork(n84, at<int32_t>(p48 + 72));
                         tick(8);
-                        _setBackVolumeBaseMoveWork(n85, p48 + 60);
+                        _setBackVolumeBaseMoveWork(n84, p48 + 60);
                         tick(8);
-                        _setSlideVolumeBaseMoveWork(n85, p48 + 64);
+                        _setSlideVolumeBaseMoveWork(n84, p48 + 64);
                         p42 = at<int32_t>(p1 + 16544);
                         goto L_145523c;
                     }
                     case 3:
                     {
                         p49 = at<int32_t>(p1 + 16544);
-                        n86 = at<int32_t>(p49);
-                        n87 = n86 & 0x3ffffu;
-                        p50 = n87 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p49 - n87));
+                        n85 = at<int32_t>(p49);
+                        n86 = n85 & 0x3ffffu;
+                        p50 = n86 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p49 - n86));
                         if (p50 != 0 && p50 != g::i32_001e0ed4)
-                            p51 = at<int32_t>(p50 + 16) + (n86 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p50 + 8) + 12);
+                            p51 = at<int32_t>(p50 + 16) + (n85 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p50 + 8) + 12);
                         else
                             p51 = 0;
-                        n88 = p1 + 15632;
+                        n87 = p1 + 15632;
                         tick(8);
-                        _setExecBaseMoveWork(n88, at<int32_t>(p51 + 36));
+                        _setExecBaseMoveWork(n87, at<int32_t>(p51 + 36));
                         tick(8);
                         setAttainModePathWork(p1, at<int32_t>(p51 + 40));
                         x16 = at<float>(p51 + 44);
@@ -1379,92 +1378,92 @@ L_1454678:;
                         at<float>(fr) = at<float>(p51 + 76);
                         at<float>(fr + 8) = at<float>(p51 + 80);
                         tick(8);
-                        setParamBirdCtrlWork(n88, x16, x17, x18, x19, x20, x21, x22, x23, fr);
+                        setParamBirdCtrlWork(n87, x16, x17, x18, x19, x20, x21, x22, x23, fr);
                         tick(8);
-                        setFlapWingBirdCtrlWork(n88, at<int32_t>(p51 + 92));
+                        setFlapWingBirdCtrlWork(n87, at<int32_t>(p51 + 92));
                         tick(8);
-                        setHoveringBirdCtrlWork(n88, at<int32_t>(p51 + 96));
+                        setHoveringBirdCtrlWork(n87, at<int32_t>(p51 + 96));
                         tick(8);
-                        setHoverAttackBirdCtrlWork(n88, at<int32_t>(p51 + 88));
+                        setHoverAttackBirdCtrlWork(n87, at<int32_t>(p51 + 88));
                         if (at<int32_t>(p51 + 84) == 0)
                         {
                             tick(8);
-                            resetRouteAttackBirdCtrlWork(n88);
+                            resetRouteAttackBirdCtrlWork(n87);
                             p42 = at<int32_t>(p1 + 16544);
                             goto L_145523c;
                         }
                         tick(8);
-                        setRouteAttackBirdCtrlWork(n88);
+                        setRouteAttackBirdCtrlWork(n87);
                         p42 = at<int32_t>(p1 + 16544);
                         goto L_145523c;
                     }
                     case 4:
                     {
                         p52 = at<int32_t>(p1 + 16544);
-                        n89 = at<int32_t>(p52);
-                        n90 = n89 & 0x3ffffu;
-                        p53 = n90 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p52 - n90));
+                        n88 = at<int32_t>(p52);
+                        n89 = n88 & 0x3ffffu;
+                        p53 = n89 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p52 - n89));
                         if (p53 != 0 && p53 != g::i32_001e0ed4)
-                            p54 = at<int32_t>(p53 + 16) + (n89 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p53 + 8) + 12);
+                            p54 = at<int32_t>(p53 + 16) + (n88 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p53 + 8) + 12);
                         else
                             p54 = 0;
-                        n91 = p1 + 15632;
+                        n90 = p1 + 15632;
                         tick(8);
-                        n92 = getWormIKWork(n1, fr);
+                        n91 = getWormIKWork(n1, fr);
                         tick(8);
-                        _setExecBaseMoveWork(n91, at<int32_t>(p54 + 36));
+                        _setExecBaseMoveWork(n90, at<int32_t>(p54 + 36));
                         tick(8);
                         setAttainModePathWork(p1, at<int32_t>(p54 + 40));
                         tick(8);
-                        setAttainSpeedWormCtrlWork(n91, at<float>(p54 + 44), xd);
+                        setAttainSpeedWormCtrlWork(n90, at<float>(p54 + 44), xd);
                         tick(8);
-                        setAttackParamWormCtrlWork(n91, at<float>(p54 + 48));
+                        setAttackParamWormCtrlWork(n90, at<float>(p54 + 48));
                         tick(8);
-                        setOffsetParamWormCtrlWork(n1, n91, at<int32_t>(p54 + 52), at<float>(p54 + 56), at<float>(p54 + 60), fr);
+                        setOffsetParamWormCtrlWork(n1, n90, at<int32_t>(p54 + 52), at<float>(p54 + 56), at<float>(p54 + 60), fr);
                         tick(8);
-                        setRotParamWormCtrlWork(n91, at<float>(p54 + 72), at<float>(p54 + 76));
+                        setRotParamWormCtrlWork(n90, at<float>(p54 + 72), at<float>(p54 + 76));
                         tick(8);
-                        setWorldPitchLimitWormCtrlWork(n91, at<float>(p54 + 64), at<float>(p54 + 68));
+                        setWorldPitchLimitWormCtrlWork(n90, at<float>(p54 + 64), at<float>(p54 + 68));
                         tick(8);
-                        setChkKeepHitWormCtrlWork(n91, at<int32_t>(p54 + 96));
+                        setChkKeepHitWormCtrlWork(n90, at<int32_t>(p54 + 96));
                         tick(8);
-                        setSelfEvasionUpWormCtrlWork(n91, at<int32_t>(p54 + 100));
+                        setSelfEvasionUpWormCtrlWork(n90, at<int32_t>(p54 + 100));
                         tick(8);
-                        setFallGravCoffWormCtrlWork(n91, at<float>(p54 + 80));
+                        setFallGravCoffWormCtrlWork(n90, at<float>(p54 + 80));
                         tick(8);
-                        setMaxFallSpeedWormCtrlWork(n91, at<float>(p54 + 84));
+                        setMaxFallSpeedWormCtrlWork(n90, at<float>(p54 + 84));
                         tick(8);
-                        setGroundFrictionCoffWormCtrlWork(n91, at<float>(p54 + 88));
+                        setGroundFrictionCoffWormCtrlWork(n90, at<float>(p54 + 88));
                         tick(8);
-                        setUnderFrictionCoffWormCtrlWork(n91, at<float>(p54 + 92));
+                        setUnderFrictionCoffWormCtrlWork(n90, at<float>(p54 + 92));
                         tick(8);
-                        setWormIKNodeLimit(n92, at<float>(p54 + 104));
+                        setWormIKNodeLimit(n91, at<float>(p54 + 104));
                         tick(8);
-                        setWormIKBankInterpSec(n92, at<float>(p54 + 108));
+                        setWormIKBankInterpSec(n91, at<float>(p54 + 108));
                         tick(8);
-                        setWormIKBoundDynamics(n92, at<float>(p54 + 112), at<float>(p54 + 116), at<float>(p54 + 120));
+                        setWormIKBoundDynamics(n91, at<float>(p54 + 112), at<float>(p54 + 116), at<float>(p54 + 120));
                         p42 = at<int32_t>(p1 + 16544);
                         goto L_145523c;
                     }
                     case 5:
                     {
                         p55 = at<int32_t>(p1 + 16544);
-                        n93 = p1 + 15632;
-                        n94 = p1 + 15808;
-                        n95 = at<int32_t>(p55) & 0x3ffffu;
-                        n96 = n95 == 0 ? int32_t(0) : int32_t(at<int32_t>(p55 - n95));
-                        p56 = n96 == 0 || n96 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(n96);
-                        n97 = at<int32_t>(p55);
+                        n92 = p1 + 15632;
+                        n93 = p1 + 15808;
+                        n94 = at<int32_t>(p55) & 0x3ffffu;
+                        n95 = n94 == 0 ? int32_t(0) : int32_t(at<int32_t>(p55 - n94));
+                        p56 = n95 == 0 || n95 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(n95);
+                        n96 = at<int32_t>(p55);
                         if (at<int32_t>(p56 + 8) != linked<0x1454edcu, 0x1454ee4u>())
                         {
-                            n98 = n97 & 0x3ffffu;
-                            p57 = n98 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p55 - n98));
+                            n97 = n96 & 0x3ffffu;
+                            p57 = n97 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p55 - n97));
                             if (p57 != 0 && p57 != g::i32_001e0ed4)
-                                p58 = at<int32_t>(p57 + 16) + (n97 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p57 + 8) + 12);
+                                p58 = at<int32_t>(p57 + 16) + (n96 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p57 + 8) + 12);
                             else
                                 p58 = 0;
                             tick(8);
-                            _setExecBaseMoveWork(n94, at<int32_t>(p58 + 36));
+                            _setExecBaseMoveWork(n93, at<int32_t>(p58 + 36));
                             tick(8);
                             setAttainModePathWork(p1, at<int32_t>(p58 + 40));
                             x24 = at<float>(p58 + 44);
@@ -1478,102 +1477,102 @@ L_1454678:;
                             at<float>(fr) = at<float>(p58 + 76);
                             at<float>(fr + 8) = at<float>(p58 + 80);
                             tick(8);
-                            setParamBirdCtrlWork(n94, x24, x25, x26, x27, x28, x29, x30, x31, fr);
+                            setParamBirdCtrlWork(n93, x24, x25, x26, x27, x28, x29, x30, x31, fr);
                             tick(8);
-                            setFlapWingBirdCtrlWork(n94, at<int32_t>(p58 + 92));
+                            setFlapWingBirdCtrlWork(n93, at<int32_t>(p58 + 92));
                             tick(8);
-                            setHoveringBirdCtrlWork(n94, at<int32_t>(p58 + 96));
+                            setHoveringBirdCtrlWork(n93, at<int32_t>(p58 + 96));
                             tick(8);
-                            setHoverAttackBirdCtrlWork(n94, at<int32_t>(p58 + 88));
+                            setHoverAttackBirdCtrlWork(n93, at<int32_t>(p58 + 88));
                             if (at<int32_t>(p58 + 84) == 0)
                             {
                                 tick(8);
-                                resetRouteAttackBirdCtrlWork(n94);
-                                n94 = n93;
+                                resetRouteAttackBirdCtrlWork(n93);
+                                n93 = n92;
                             }
                             else
                             {
                                 tick(8);
-                                setRouteAttackBirdCtrlWork(n94);
-                                n94 = n93;
+                                setRouteAttackBirdCtrlWork(n93);
+                                n93 = n92;
                             }
                         }
                         else
                         {
-                            n99 = n97 & 0x3ffffu;
-                            p59 = n99 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p55 - n99));
+                            n98 = n96 & 0x3ffffu;
+                            p59 = n98 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p55 - n98));
                             if (p59 != 0 && p59 != g::i32_001e0ed4)
-                                p60 = at<int32_t>(p59 + 16) + (n97 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p59 + 8) + 12);
+                                p60 = at<int32_t>(p59 + 16) + (n96 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p59 + 8) + 12);
                             else
                                 p60 = 0;
                             tick(8);
-                            _setExecBaseMoveWork(n93, at<int32_t>(p60 + 36));
+                            _setExecBaseMoveWork(n92, at<int32_t>(p60 + 36));
                             tick(8);
                             setAttainModePathWork(p1, at<int32_t>(p60 + 40));
                             tick(8);
                             setAttainRadPathWork(p1, fin(at<float>(p60 + 48)) * 0.017453292f);
                             tick(8);
-                            setDashSlowLegCtrlWork(n93, at<int32_t>(p60 + 52));
+                            setDashSlowLegCtrlWork(n92, at<int32_t>(p60 + 52));
                             tick(8);
-                            setStabilizeYSlowLegCtrlWork(n93, at<int32_t>(p60 + 68));
+                            setStabilizeYSlowLegCtrlWork(n92, at<int32_t>(p60 + 68));
                             tick(8);
-                            setMoveModeSlowLegCtrlWork(n93, at<int32_t>(p60 + 56));
+                            setMoveModeSlowLegCtrlWork(n92, at<int32_t>(p60 + 56));
                         }
                         tick(8);
-                        _setExecBaseMoveWork(n94, 0);
+                        _setExecBaseMoveWork(n93, 0);
                         p42 = at<int32_t>(p1 + 16544);
                         goto L_145523c;
                     }
                     case 6:
                     {
                         p61 = at<int32_t>(p1 + 16544);
-                        n100 = at<int32_t>(p61);
-                        n101 = n100 & 0x3ffffu;
-                        p62 = n101 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p61 - n101));
+                        n99 = at<int32_t>(p61);
+                        n100 = n99 & 0x3ffffu;
+                        p62 = n100 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p61 - n100));
                         if (p62 != 0 && p62 != g::i32_001e0ed4)
-                            p63 = at<int32_t>(p62 + 16) + (n100 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p62 + 8) + 12);
+                            p63 = at<int32_t>(p62 + 16) + (n99 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p62 + 8) + 12);
                         else
                             p63 = 0;
-                        n102 = p1 + 15632;
+                        n101 = p1 + 15632;
                         tick(8);
-                        _setExecBaseMoveWork(n102, at<int32_t>(p63 + 36));
+                        _setExecBaseMoveWork(n101, at<int32_t>(p63 + 36));
                         tick(8);
                         setAttainModePathWork(p1, at<int32_t>(p63 + 40));
                         if (at<int32_t>(p63 + 44) == 0)
                         {
-                            slot::dyn(linkjal<0x1455160u>(), n102, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1455168u);
+                            slot::dyn(linkjal<0x1455160u>(), n101, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1455168u);
                             p42 = at<int32_t>(p1 + 16544);
                             goto L_145523c;
                         }
-                        slot::dyn(linkjal<0x1455150u>(), n102, at<int32_t>(p1 + 16504), 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1455158u);
+                        slot::dyn(linkjal<0x1455150u>(), n101, at<int32_t>(p1 + 16504), 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1455158u);
                         p42 = at<int32_t>(p1 + 16544);
                         goto L_145523c;
                     }
                     case 7:
                     {
                         p64 = at<int32_t>(p1 + 16544);
-                        n103 = at<int32_t>(p64);
-                        n104 = n103 & 0x3ffffu;
-                        p65 = n104 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p64 - n104));
+                        n102 = at<int32_t>(p64);
+                        n103 = n102 & 0x3ffffu;
+                        p65 = n103 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p64 - n103));
                         if (p65 != 0 && p65 != g::i32_001e0ed4)
-                            p66 = at<int32_t>(p65 + 16) + (n103 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p65 + 8) + 12);
+                            p66 = at<int32_t>(p65 + 16) + (n102 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p65 + 8) + 12);
                         else
                             p66 = 0;
-                        n105 = p1 + 15632;
+                        n104 = p1 + 15632;
                         tick(8);
-                        _setExecBaseMoveWork(n105, at<int32_t>(p66 + 36));
+                        _setExecBaseMoveWork(n104, at<int32_t>(p66 + 36));
                         tick(8);
                         setAttainModePathWork(p1, at<int32_t>(p66 + 40));
                         tick(8);
                         setPlayerWayColCheckPathWork(p1, at<int32_t>(p66 + 64));
                         tick(8);
-                        setDashHorseCtrlWork(n105, at<int32_t>(p66 + 44));
+                        setDashHorseCtrlWork(n104, at<int32_t>(p66 + 44));
                         tick(8);
-                        setLimitModeHorseCtrlWork(n105, at<int32_t>(p66 + 56));
+                        setLimitModeHorseCtrlWork(n104, at<int32_t>(p66 + 56));
                         tick(8);
-                        setFinalAttainWalkHorseCtrlWork(n105, at<int32_t>(p66 + 48));
+                        setFinalAttainWalkHorseCtrlWork(n104, at<int32_t>(p66 + 48));
                         tick(8);
-                        setAllowMaxSpeedHorseCtrlWork(n105, at<float>(p66 + 52));
+                        setAllowMaxSpeedHorseCtrlWork(n104, at<float>(p66 + 52));
                         tick(8);
                         setHorseSemiAutomaticCtrl(n1, at<int32_t>(p66 + 60), fr);
                         goto L_1455238;
@@ -1584,102 +1583,102 @@ L_1455238:;
                     p42 = at<int32_t>(p1 + 16544);
                 }
 L_145523c:;
-                n106 = at<int32_t>(p42 + 20);
-                n107 = n106 & 0x3ffffu;
-                p67 = n107 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p42 + 20 - n107));
+                n105 = at<int32_t>(p42 + 20);
+                n106 = n105 & 0x3ffffu;
+                p67 = n106 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p42 + 20 - n106));
                 if (p67 != 0 && p67 != g::i32_001e0ed4)
-                    p68 = at<int32_t>(p67 + 16) + (n106 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p67 + 8) + 12);
+                    p68 = at<int32_t>(p67 + 16) + (n105 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p67 + 8) + 12);
                 else
                     p68 = 0;
                 slot::execSCRBaseFunc(n1, p42 + 16, x32, x33, x34, x35, fr, xd, nd, 0x14552a8u);
                 if (p68 == 0)
-                    n108 = at<int32_t>(p1 + 16544);
+                    n107 = at<int32_t>(p1 + 16544);
                 else
                 {
                     slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(p68 + 4), fr, xd, nd, 0x14552bcu);
                     p69 = at<int32_t>(p1 + 16544);
-                    n109 = at<int32_t>(p69 + 24);
-                    n110 = n109 & 0x3ffffu;
-                    p70 = n110 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p69 + 24 - n110));
+                    n108 = at<int32_t>(p69 + 24);
+                    n109 = n108 & 0x3ffffu;
+                    p70 = n109 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p69 + 24 - n109));
                     if (p70 != 0 && p70 != g::i32_001e0ed4)
-                        n111 = at<int32_t>(p70 + 16) + (n109 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p70 + 8) + 12);
+                        n110 = at<int32_t>(p70 + 16) + (n108 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p70 + 8) + 12);
                     else
-                        n111 = 0;
-                    if (n111 == 0)
+                        n110 = 0;
+                    if (n110 == 0)
                     {
-                        n112 = at<int32_t>(p1 + 16540);
-                        n108 = p69;
+                        n111 = at<int32_t>(p1 + 16540);
+                        n107 = p69;
                         goto L_145533c;
                     }
                     at<int32_t>(p1 + 16560) = 0;
-                    n108 = p69;
+                    n107 = p69;
                 }
-                n112 = at<int32_t>(p1 + 16540);
+                n111 = at<int32_t>(p1 + 16540);
 L_145533c:;
-                if (n112 != n108)
+                if (n111 != n107)
                     at<int32_t>(p1 + 16548) = 0;
                 at<int32_t>(p1 + 16552) = 0;
-                if (n112 != 0)
+                if (n111 != 0)
                 {
                     if (at<int32_t>(p1 + 16528) == 6)
                         goto L_1455370;
                     tick(8);
                     startHintWork();
-                    n112 = at<int32_t>(p1 + 16540);
-                    n108 = at<int32_t>(p1 + 16544);
+                    n111 = at<int32_t>(p1 + 16540);
+                    n107 = at<int32_t>(p1 + 16544);
                 }
 L_1455370:;
-                at<int32_t>(p1 + 16536) = n112;
-                at<int32_t>(p1 + 16540) = n108;
+                at<int32_t>(p1 + 16536) = n111;
+                at<int32_t>(p1 + 16540) = n107;
                 at<int32_t>(p1 + 16532) = 1;
             }
-            n70 = at<int32_t>(p1 + 16560);
+            n69 = at<int32_t>(p1 + 16560);
         }
         else
-            n70 = at<int32_t>(p1 + 16560);
+            n69 = at<int32_t>(p1 + 16560);
 L_1455380:;
-        if (n70 != 0)
+        if (n69 != 0)
         {
             p71 = at<int32_t>(p1 + 16544);
-            n113 = at<int32_t>(p71 + 12);
-            n114 = n113 & 0x3ffffu;
-            p72 = n114 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p71 + 12 - n114));
+            n112 = at<int32_t>(p71 + 12);
+            n113 = n112 & 0x3ffffu;
+            p72 = n113 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p71 + 12 - n113));
             if (p72 != 0 && p72 != g::i32_001e0ed4)
-                p73 = at<int32_t>(p72 + 16) + (n113 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p72 + 8) + 12);
+                p73 = at<int32_t>(p72 + 16) + (n112 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p72 + 8) + 12);
             else
                 p73 = 0;
             slot::execSCRBaseFunc(n1, at<int32_t>(p1 + 16540) + 8, x11, x12, x13, x14, fr, xd, nd, 0x14553fcu);
             if (p73 == 0)
             {
-                n115 = at<int32_t>(p1 + 16760);
+                n114 = at<int32_t>(p1 + 16760);
                 goto L_1455414;
             }
             slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(p73 + 4), fr, xd, nd, 0x1455410u);
         }
-        n115 = at<int32_t>(p1 + 16760);
+        n114 = at<int32_t>(p1 + 16760);
 L_1455414:;
-        slot::execSCRBaseFunc(n1, n115, x11, x12, x13, x14, fr, xd, nd, 0x145541cu);
+        slot::execSCRBaseFunc(n1, n114, x11, x12, x13, x14, fr, xd, nd, 0x145541cu);
         p74 = at<int32_t>(p1 + 16540);
-        n116 = at<int32_t>(p74);
-        n117 = n116 & 0x3ffffu;
-        p75 = n117 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p74 - n117));
+        n115 = at<int32_t>(p74);
+        n116 = n115 & 0x3ffffu;
+        p75 = n116 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p74 - n116));
         if (p75 != 0 && p75 != g::i32_001e0ed4)
-            p76 = at<int32_t>(p75 + 16) + (n116 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p75 + 8) + 12);
+            p76 = at<int32_t>(p75 + 16) + (n115 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p75 + 8) + 12);
         else
             p76 = 0;
         if (p76 != 0)
         {
-            n118 = at<int32_t>(p76 + 20);
-            n119 = n118 & 0x3ffffu;
-            p77 = n119 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p76 + 20 - n119));
+            n117 = at<int32_t>(p76 + 20);
+            n118 = n117 & 0x3ffffu;
+            p77 = n118 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p76 + 20 - n118));
             if (p77 != 0 && p77 != g::i32_001e0ed4)
-                n120 = at<int32_t>(p77 + 16) + (n118 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p77 + 8) + 12);
+                n119 = at<int32_t>(p77 + 16) + (n117 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p77 + 8) + 12);
             else
-                n120 = 0;
-            if (n120 != 0)
+                n119 = 0;
+            if (n119 != 0)
             {
-                n121 = slot::execCondition(n1, p76 + 20, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x14554f4u);
-                if (n121 == 0)
+                n120 = slot::execCondition(n1, p76 + 20, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x14554f4u);
+                if (n120 == 0)
                     goto L_1455508;
                 tick(8);
                 setAttackHeadDataFormNowMode(n1, fr);
@@ -1692,33 +1691,33 @@ L_1455508:;
         tick(8);
         updateHintWork(n1, fr);
         if (at<int32_t>(p1 + 16736) == 0)
-            n122 = at<int32_t>(p1 + 16740);
+            n121 = at<int32_t>(p1 + 16740);
         else
         {
-            n123 = slot::GetAnimationClass(n1, fr, x37, nd, 0x1455548u);
-            if (at<int32_t>(p1 + 16736) != at<int32_t>(n123))
-                n122 = at<int32_t>(p1 + 16740);
+            n122 = slot::GetAnimationClass(n1, fr, x37, nd, 0x1455548u);
+            if (at<int32_t>(p1 + 16736) != at<int32_t>(n122))
+                n121 = at<int32_t>(p1 + 16740);
             else
             {
-                n124 = slot::GetAnimationClass(n1, fr, xd, nd, 0x1455560u);
+                n123 = slot::GetAnimationClass(n1, fr, xd, nd, 0x1455560u);
                 p78 = slot::GetAnimationClass(n1, fr, x37, nd, 0x145556cu);
-                if (at<int32_t>(n124) == at<int32_t>(p78 + 4))
-                    n122 = at<int32_t>(p1 + 16740);
+                if (at<int32_t>(n123) == at<int32_t>(p78 + 4))
+                    n121 = at<int32_t>(p1 + 16740);
                 else
                 {
                     p79 = slot::GetCharacterClass(n1, x37, nd, 0x1455584u);
                     if (at<int8_t>(p79 + 864) == 0)
-                        n122 = at<int32_t>(p1 + 16740);
+                        n121 = at<int32_t>(p1 + 16740);
                     else
                     {
                         tick(8);
                         CreateDeathTentacle(n1, fr);
-                        n122 = at<int32_t>(p1 + 16740);
+                        n121 = at<int32_t>(p1 + 16740);
                     }
                 }
             }
         }
-        if (n122 == 0)
+        if (n121 == 0)
             at<int32_t>(p1 + 16792) = 0;
         else
         {

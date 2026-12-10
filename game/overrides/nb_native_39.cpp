@@ -333,15 +333,15 @@ void gamecore_sub_01418EC0(int32_t n1, int32_t n2, float x1, uint32_t sp)
     }
     const float x2 = (uint32_t)(n4 - 1) >= 2u ? 0.0f : 1.0f;
     gamecore_sub_0141C188(n1 + 96, n1 + 128, x2, x1, fr);
-    const float x3 = n4 != 1 && n4 != 3 ? 0.0f : 1.0f;
+    const float x3 = n4 == 1 || n4 == 3 ? 1.0f : 0.0f;
     gamecore_sub_0141C188(n1 + 140, n1 + 172, x3, x1, fr);
-    const float x4 = n4 != 1 && n4 != 4 ? 0.0f : 1.0f;
+    const float x4 = n4 == 1 || n4 == 4 ? 1.0f : 0.0f;
     gamecore_sub_0141C188(n1 + 184, n1 + 216, x4, x1, fr);
-    const float x5 = n4 != 1 && n4 != 5 ? 0.0f : 1.0f;
+    const float x5 = n4 == 1 || n4 == 5 ? 1.0f : 0.0f;
     gamecore_sub_0141C188(n1 + 228, n1 + 260, x5, x1, fr);
-    const float x6 = n4 != 1 && n4 != 6 ? 0.0f : 1.0f;
+    const float x6 = n4 == 1 || n4 == 6 ? 1.0f : 0.0f;
     gamecore_sub_0141C188(n1 + 272, n1 + 304, x6, x1, fr);
-    const float x7 = n4 != 1 && n4 != 7 ? 0.0f : 1.0f;
+    const float x7 = n4 == 1 || n4 == 7 ? 1.0f : 0.0f;
     gamecore_sub_0141C188(n1 + 316, n1 + 348, x7, x1, fr + 32);
 }
 

@@ -4919,8 +4919,8 @@ L_1ae3bc:;
             slot::kernel_sub_001AD958(p8, n29, n25, fr, xd, nd, 0x1ae65cu);
         if (n27 != 0)
             lib::memmove(p8 + n25, n29 + n25, n27);
-        p9 = p8 + n24;
     }
+    p9 = p8 + n24;
     at<int32_t>(p8 - 4) = p1;
     if (p9 + 32 >= n12)
         return p8;
