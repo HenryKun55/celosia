@@ -238,13 +238,15 @@ namespace flight
                     Event e;
                     if (!copy(r, i, e))
                     {
-                        const uint32_t s = r.ev[i & Ring<N>::kMask].seq.load(std::memory_order_relaxed);
-                        if (s == 0u || s < i + 1u)
+                        // Overwritten by a newer lap: written with that one. Else being written, or published between the two
+                        // reads (CR3's first build skipped such an event for good: one missing number in a Load Game boot): the
+                        // next flush takes it.
+                        if (r.ev[i & Ring<N>::kMask].seq.load(std::memory_order_acquire) > i + 1u)
                         {
-                            stop = true; // being written: the next flush takes it
+                            ++i;
                             break;
                         }
-                        ++i; // overwritten by a newer lap: written with that one
+                        stop = true;
                         break;
                     }
                     line(g_buf + count * kLine, tag, i, e);
