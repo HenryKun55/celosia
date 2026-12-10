@@ -1634,7 +1634,7 @@ float reset_double_spring_interp_cntrl3D(int32_t n1, uint32_t n2)
 }
 
 // doit_double_spring_interp_cntrl3D (0x10846e8)
-uint32_t doit_double_spring_interp_cntrl3D(gptr<S2874> p1, uint32_t n1, int32_t n2, float x1, uint32_t sp, float &r_f0)
+int32_t doit_double_spring_interp_cntrl3D(gptr<S2874> p1, uint32_t n1, int32_t n2, float x1, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 48;
     float x2{};

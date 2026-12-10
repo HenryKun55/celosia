@@ -336,6 +336,37 @@ class Builder:
         self.cleanphis()
         return self
 
+    def idoms(self):
+        """immediate dominators of the blocks (Cooper, Harvey, Kennedy), from f.order (reverse post order from the entry)"""
+        order = self.f.order
+        if not order:
+            return {}
+        num = {b: i for i, b in enumerate(order)}
+        entry = order[0]
+        idom = {entry: entry}
+
+        def meet(a, b):
+            while a != b:
+                while num[a] > num[b]:
+                    a = idom[a]
+                while num[b] > num[a]:
+                    b = idom[b]
+            return a
+        changed = True
+        while changed:
+            changed = False
+            for b in order[1:]:
+                ps = [q for q in self.preds.get(b, ()) if q in idom and q in num]
+                if not ps:
+                    continue
+                n = ps[0]
+                for q in ps[1:]:
+                    n = meet(q, n)
+                if idom.get(b) != n:
+                    idom[b] = n
+                    changed = True
+        return idom
+
     def cleanphis(self):
         """trivial phis (one value besides themselves) replaced, to a fixed point"""
         rep = {}
@@ -344,6 +375,54 @@ class Builder:
             while v in rep:
                 v = rep[v]
             return v
+        # Round HP1: a phi of two DIFFERENT values that only look the same (same(): an add / sx of the same operands computed on
+        # each incoming path) may only become one of them where that one is defined: its block must dominate the phi's block. Before,
+        # the first was taken wherever it was, so the code after the join read a variable only one path had set (kernel_sub_001AE270,
+        # the heap's merge: `addu s3, s5, s1` in both arms of the copy; on the memmove arm s3 stayed 0, so a free block's header went
+        # to guest address 0 and the heap's chain was cut there: the game's allocations failed after some minutes, docs/hp1_heap.md).
+        idom = self.idoms()
+
+        def dominates(a, b):
+            while True:
+                if a == b:
+                    return True
+                n = idom.get(b)
+                if n is None or n == b:
+                    return False
+                b = n
+
+        def placed(v, b):
+            """v can stand for the phi at the start of block b"""
+            if v.op in ('const', 'frame', 'fconst', 'dconst', 'undef', 'param') or v.blk is None:
+                return True
+            if v.op == 'phi':
+                return dominates(v.blk, b)
+            return v.blk != b and dominates(v.blk, b)
+
+        def remat(v, b):
+            """none of them is defined where the phi is: the same expression made again at the start of block b (its operands
+            there, made again too where they are not), so the code after the join computes it once, as each path did"""
+            if v.op == 'phi' and v.blk == b:
+                return None  # (a phi of this block: its value is the one being replaced)
+            if placed(v, b):
+                return v
+            if v.op not in ('add', 'sx'):
+                return None
+            ops = []
+            for x in v.a:
+                y = remat(find(x), b)
+                if y is None:
+                    return None
+                ops.append(y)
+            n = V(v.op, ops, v.k, v.ty)
+            self.n += 1
+            n.id = self.n
+            n.blk = b
+            n.pc = b & ~3
+            n.sx, n.low, n.loc = v.sx, v.low, None
+            made.setdefault(b, []).append(n)
+            return n
+        made = {}
         changed = True
         while changed:
             changed = False
@@ -353,18 +432,29 @@ class Builder:
                         continue
                     u = None
                     triv = True
+                    alike = []
                     for x in p.a:
                         x = find(x)
                         if x is p:
                             continue
                         if u is None:
                             u = x
+                        elif x is u:
+                            continue
                         elif not same(u, x):
                             triv = False
                             break
+                        elif not any(x is y for y in alike):
+                            alike.append(x)
+                    if triv and alike:
+                        w = next((y for y in [u] + alike if placed(y, b)), None)
+                        u = w if w is not None else remat(u, b)
+                        triv = u is not None
                     if triv:
                         rep[p] = u if u is not None else self.undef(p.ty)
                         changed = True
+        for b, vs in made.items():
+            self.items[b][0:0] = vs  # (operands first: made in that order)
         # what became a constant
         more = True
         while more:

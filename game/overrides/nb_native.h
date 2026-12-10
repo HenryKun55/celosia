@@ -1036,7 +1036,7 @@ int32_t is_reach_src_value_double_spring_interp_cntrl(gptr<S2945> p1, float x1, 
 void constructor_double_spring_interp_cntrl3D(gptr<S2874> p1, float x1, float x2);
 inline void set_rot_radi_value_flag_double_spring_interp_cntrl3D(gptr<S2950> p1, int32_t n1, int32_t n2, int32_t n3);
 float reset_double_spring_interp_cntrl3D(int32_t n1, uint32_t n2);
-uint32_t doit_double_spring_interp_cntrl3D(gptr<S2874> p1, uint32_t n1, int32_t n2, float x1, uint32_t sp, float &r_f0);
+int32_t doit_double_spring_interp_cntrl3D(gptr<S2874> p1, uint32_t n1, int32_t n2, float x1, uint32_t sp, float &r_f0);
 int32_t is_reach_src_value_double_spring_interp_cntrl3D(gptr<S2952> p1, gptr<S2739> p2, uint32_t sp, float &r_f0);
 inline void constructor_aim_angle_interp_cntrl(gptr<S2953> p1, int32_t n1);
 inline void reset_aim_angle_interp_cntrl(gptr<S2954> p1, float x1);

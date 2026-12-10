@@ -2099,7 +2099,7 @@ void gamecore_sub_013B0600(gptr<S1105> p1, uint32_t sp)
     const uint32_t fr = sp - 176;
     uint32_t nd{}, p2{};
     float xd{}, x1{}, x2{}, x4{}, x3{}, x9{}, x7{}, x5{}, x10{}, x8{}, x6{};
-    int32_t n1{}, n2{}, n3{}, n4{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n6{}, n10{}, n7{}, n5{}, n8{}, n9{};
+    int32_t n1{}, n2{}, n3{}, n4{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n6{}, n10{}, n7{}, n5{}, n8{}, n9{};
     q128 q1{}, q2{};
     uint64_t w1{}, w2{};
     n1 = slot::isysGetThisSubThread(xd, nd, 0x13b0624u);
@@ -2162,16 +2162,15 @@ void gamecore_sub_013B0600(gptr<S1105> p1, uint32_t sp)
                 }
                 else
                 {
-                    n14 = fr + 80;
-                    slot::GetMotionNodeQuaternionPos(fr + 112, n14, n1, at<int32_t>(at<int32_t>(linked<0x13b072cu, 0x13b0734u>()) + 8), 1, fr, xd, nd, 0x13b0750u);
+                    slot::GetMotionNodeQuaternionPos(fr + 112, fr + 80, n1, at<int32_t>(at<int32_t>(linked<0x13b072cu, 0x13b0734u>()) + 8), 1, fr, xd, nd, 0x13b0750u);
                     q2 = at<q128>(fr + 80);
                     w1 = q2.lo;
                     w2 = q2.hi;
                 }
                 at<q128>(fr + 96) = q128{w1, w2};
                 at<float>(fr + 100) = fin(at<float>(fr + 100)) + 2e+01f;
-                n15 = slot::CheckUnderVariableXZSurface(fr, fr + 96, n14, g::a_01465880, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13b07a4u);
-                if (n15 == 0)
+                n14 = slot::CheckUnderVariableXZSurface(fr, fr + 96, fr + 80, g::a_01465880, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13b07a4u);
+                if (n14 == 0)
                 {
                     n11 = p1->i32_008c;
                     goto L_13b07b8;
@@ -2189,33 +2188,33 @@ void gamecore_sub_013B0600(gptr<S1105> p1, uint32_t sp)
 L_13b07b8:;
     if (n11 == 0)
         return;
-    n16 = p1->i32_0150;
-    if (n16 == 0)
+    n15 = p1->i32_0150;
+    if (n15 == 0)
     {
         if ((uint32_t)p1->p_0070 == 9)
         {
-            n17 = fr + 64;
-            slot::SetGeometryPointerNodePosState(n17, n1, at<int32_t>(at<int32_t>(linked<0x13b0848u, 0x13b0850u>()) + 8), g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x13b087cu);
+            n16 = fr + 64;
+            slot::SetGeometryPointerNodePosState(n16, n1, at<int32_t>(at<int32_t>(linked<0x13b0848u, 0x13b0850u>()) + 8), g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x13b087cu);
             tick(8);
-            SCRSetLWSGeometry(p1->i32_008c, n17, g::a_001e0fd0, g::a_001e0f40, fr, xd);
+            SCRSetLWSGeometry(p1->i32_008c, n16, g::a_001e0fd0, g::a_001e0f40, fr, xd);
         }
         else
         {
-            n18 = p1->i32_008c;
+            n17 = p1->i32_008c;
             p1->i8_0094 = 0;
             p1->p_0088 = 0;
             p1->i32_0084 = 0;
             p1->i8_0095 = 0;
-            if (n18 != 0)
+            if (n17 != 0)
             {
-                slot::isysRequestDeleteObj(n18, n16, n5, n6, n7, n8, n9, n10, x3, x4, x5, x6, x7, x8, x9, x10, fr, xd, nd, 0x13b0838u);
+                slot::isysRequestDeleteObj(n17, n15, n5, n6, n7, n8, n9, n10, x3, x4, x5, x6, x7, x8, x9, x10, fr, xd, nd, 0x13b0838u);
                 p1->i32_008c = 0;
             }
             at<int32_t>((uint32_t)p1 + 132 + 12) = 0;
         }
         return;
     }
-    slot::SetGeometryPointerNodePosState(fr, n16, 0, g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x13b07ecu);
+    slot::SetGeometryPointerNodePosState(fr, n15, 0, g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x13b07ecu);
     tick(8);
     SCRSetLWSGeometry(p1->i32_008c, fr, g::a_001e0fd0, g::a_001e0f40, fr, xd);
 }

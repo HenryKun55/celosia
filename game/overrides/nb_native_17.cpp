@@ -4512,7 +4512,6 @@ int32_t manager_sub_01154080(gptr<S5938> p1)
             {
                 x7 = fin(g::f32_0118faa4);
                 x8 = fin(at<float>(p2 + 20));
-                p3 = p2 + 32;
                 if (x8 > x7)
                 {
                     n3 = 0;
@@ -4536,6 +4535,7 @@ int32_t manager_sub_01154080(gptr<S5938> p1)
 L_1154174:;
 L_1154178:;
 L_115417c:;
+        p3 = p2 + 32;
         x9 = fin(at<float>(g::a_0118faa0));
         x10 = fin(at<float>(p3));
         n2 = n3 != 0 ? n1 | 4 : n1;
@@ -4575,7 +4575,6 @@ L_115417c:;
                     x20 = fin(at<float>(p2 + 68));
                     n7 = x20 > x19 || !(x17 < x18 + fin(at<float>(p2 + 72))) || !(x19 < x20 + fin(at<float>(p2 + 76))) ? 0 : 1;
                 }
-                p4 = p2 + 128;
                 if (n7 == 0)
                     goto L_11542a4;
                 n5 = n2 | 8;
@@ -4583,6 +4582,7 @@ L_115417c:;
         }
         n2 = n5;
 L_11542a4:;
+        p4 = p2 + 128;
         x21 = fin(g::f32_0118faa0);
         x22 = fin(at<float>(p4));
         if (x22 > x21)

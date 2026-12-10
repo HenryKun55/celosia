@@ -1958,10 +1958,8 @@ void manager_sub_01110A40(gptr<S3257> p1, gptr<S4894> p2, gptr<S4898> p3, int32_
         }
     }
     else
-    {
-        n16 = fr + 16;
-        iosSPrintf(n16, g::a_01195360, sx64(n5), sx64(n3), 0x1195358ull, 0x1195340ull, w1, sx64(n4), fr, xd);
-    }
+        iosSPrintf(fr + 16, g::a_01195360, sx64(n5), sx64(n3), 0x1195358ull, 0x1195340ull, w1, sx64(n4), fr, xd);
+    n16 = fr + 16;
     n17 = 0;
     x5 = 0.0f;
     for (;;)
