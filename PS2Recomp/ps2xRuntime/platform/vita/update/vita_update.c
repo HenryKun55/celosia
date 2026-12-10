@@ -1,9 +1,11 @@
 /* PS Vita: checks GitHub for a newer release of the port, downloads it and hands over to updater.bin (vita/updater).
  *
  * All of it runs on a thread of its own at the lowest priority, on cores 1 and 2 (see VU_Run): the game never waits for
- * it. The release is read from the GitHub API over HTTPS (certificates checked against app0:cacert.pem); the download
- * must match the size and the SHA-256 GitHub publishes for it, or it is thrown away. Everything (the thread, curl, the
- * certificates, the network pool and module) is freed when a check or a download ends.
+ * it. The release is read from the GitHub API over HTTPS (vita_https.c, Mbed TLS; certificates checked against
+ * app0:cacert.pem); the download must match the size and the SHA-256 GitHub publishes for it, or it is thrown away.
+ * Everything (the thread, the TLS state, the certificates, the network pool and module) is freed when a check or a
+ * download ends. (Round SZ2: curl + OpenSSL replaced by vita_https.c; the Vita's own SceHttp / SceSsl cannot reach
+ * GitHub without a TLS plugin, docs/sz2_size.md.)
  *
  * Files: only in ux0:data/celosia_update (update.log, the download, what updater.bin reads and writes). The game's
  * folder ux0:data/celosia (disc, memory cards, settings) is never touched.
@@ -23,18 +25,19 @@
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/sysmodule.h>
 
-#include <curl/curl.h>
-#include <openssl/crypto.h>
-#include <openssl/sha.h>
-#include <openssl/err.h>
-#include <openssl/ssl.h>
-#include <openssl/x509.h>
+#include "vita_https.h"
+
+#include <mbedtls/platform.h>
+#include <mbedtls/sha256.h>
+#include <mbedtls/x509.h>
+#include <mbedtls/x509_crt.h>
 
 #include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #ifndef CELOSIA_PORT_VERSION
 #    define CELOSIA_PORT_VERSION "0.0.0"
@@ -90,9 +93,9 @@ static void VU_SetState(vitaUpdateState_t st)
 //
 // Nothing here takes memory from the game's heap: it has one lock, and this thread, at the lowest priority, could be
 // stopped while holding it; the game would then wait for this thread (round HW1 found a freeze made of exactly that).
-// Two private blocks, used by this thread alone. ARENA_WORK (curl, the certificates' file, the network's pool) is given
-// back when a check or a download ends. ARENA_SSL stays from the first one on: OpenSSL keeps tables for the rest of the
-// run (it cannot be started again once cleaned up), and the next check uses the same block.
+// One private block, used by this thread alone (Mbed TLS, the certificates, the answers, the network's pool), given
+// back when a check or a download ends. (Round SZ2: OpenSSL's second block, 1.25 MB kept from the first check on, is
+// gone with OpenSSL.)
 
 typedef struct {
     SceUID         block;
@@ -104,9 +107,8 @@ typedef struct {
 
 #define ARENA_HEAD 16 // before each piece: its size
 
-#define ARENA_SSL_SIZE  (1280 * 1024) // measured: 852 KB at most (121 certificates read), 111 KB kept between checks
-#define ARENA_WORK_SIZE (1664 * 1024) // measured: 1 240 KB at most (the network's pool is 1 024 of it)
-static arena_t s_ssl, s_work;
+#define ARENA_WORK_SIZE (1664 * 1024) // the network's pool (1 024 KB) + Mbed TLS with 120 certificates (355 KB at most, Mac)
+static arena_t s_work;
 
 static int VU_ArenaUp(arena_t *a, const char *name, SceSize size)
 {
@@ -137,11 +139,6 @@ static void VU_ArenaDown(arena_t *a)
         }
         memset(a, 0, sizeof(*a));
     }
-}
-
-static int VU_In(const arena_t *a, const void *p)
-{
-    return a->base && (const char *)p >= a->base && (const char *)p < a->base + a->size;
 }
 
 static void *VU_Get(arena_t *a, size_t n)
@@ -194,24 +191,6 @@ static void *VU_GetZero(arena_t *a, size_t n)
     return p ? memset(p, 0, n) : NULL;
 }
 
-static void *VU_SslMalloc(size_t n, const char *file, int line)
-{
-    (void)file;
-    (void)line;
-    return VU_Get(&s_ssl, n);
-}
-static void *VU_SslRealloc(void *p, size_t n, const char *file, int line)
-{
-    (void)file;
-    (void)line;
-    return VU_Grow(&s_ssl, p, n);
-}
-static void VU_SslFree(void *p, const char *file, int line)
-{
-    (void)file;
-    (void)line;
-    VU_Put(&s_ssl, p);
-}
 static void *VU_Malloc(size_t n) { return VU_Get(&s_work, n ? n : 1); }
 static void *VU_Calloc(size_t n, size_t size)
 {
@@ -222,29 +201,9 @@ static void *VU_Calloc(size_t n, size_t size)
 }
 static void *VU_Realloc(void *p, size_t n) { return VU_Grow(&s_work, p, n); }
 static void  VU_Free(void *p) { VU_Put(&s_work, p); }
-static char *VU_Strdup(const char *t)
-{
-    const size_t n = strlen(t) + 1;
-    char        *p = (char *)VU_Malloc(n);
-    return p ? (char *)memcpy(p, t, n) : NULL;
-}
-
-// OpenSSL's locks (vita_rwlock.c): in its block, the plain heap for anyone else's.
-void *VitaUpdate_LockAlloc(unsigned size)
-{
-    return s_ssl.space ? VU_GetZero(&s_ssl, size) : calloc(1, size);
-}
-void VitaUpdate_LockFree(void *p)
-{
-    if (VU_In(&s_ssl, p)) {
-        VU_Put(&s_ssl, p);
-    } else {
-        free(p);
-    }
-}
-
 // Tests, in a dev build only (SOTC_RELEASE compiles it out): SOTC_UP1_TEST="key=value;key=value" in env.txt.
 //   url    the release's address (a local server), in place of GitHub's
+//   ca     a certificate list in place of app0:cacert.pem (a local HTTPS server's test CA)
 //   delay  seconds before the check at start
 //   auto   1: a newer version is downloaded and installed without asking (scripts cannot press the menu's buttons)
 //   loop   that many checks at start, one after the other (memory: the last must end where the first ended)
@@ -380,55 +339,51 @@ static int VU_NetUp(void)
     return 1;
 }
 
-// A curl failure, told as precisely as curl knows it.
-static void VU_CurlFail(CURLcode code, const char *what, const char *errbuf)
+// A failed request, told as plainly as possible (the same sentences as with curl before round SZ2).
+static void VU_HttpFail(vh_result_t code, const char *what, const char *errbuf, unsigned verifyFlags)
 {
     const char *error;
 
     switch (code) {
-    case CURLE_COULDNT_RESOLVE_HOST:
+    case VH_ERR_RESOLVE:
         error = "Could not find GitHub: check that the Wi-Fi has internet access.";
         break;
-    case CURLE_COULDNT_CONNECT:
+    case VH_ERR_CONNECT:
         error = "Could not connect to GitHub.";
         break;
-    case CURLE_OPERATION_TIMEDOUT:
+    case VH_ERR_TIMEOUT:
         error = "GitHub did not answer in time. Try again.";
         break;
-    case CURLE_PEER_FAILED_VERIFICATION:
+    case VH_ERR_TLS_VERIFY:
         // an out-of-date clock makes every certificate look expired or not valid yet
-        if (strstr(errbuf, "expired") || strstr(errbuf, "not yet valid")) {
+        if (verifyFlags & (MBEDTLS_X509_BADCERT_EXPIRED | MBEDTLS_X509_BADCERT_FUTURE)) {
             error = "The secure connection was refused. Check that the Vita's date and time are right.";
         } else {
             error = "GitHub's certificate could not be verified.";
         }
         break;
-    case CURLE_SSL_CACERT_BADFILE:
-    case CURLE_SSL_CERTPROBLEM:
-        error = "The game's certificate list (cacert.pem) is missing or damaged: reinstall the .vpk.";
-        break;
-    case CURLE_SSL_CONNECT_ERROR:
+    case VH_ERR_TLS:
         error = "The secure connection to GitHub failed.";
         break;
-    case CURLE_PARTIAL_FILE:
-    case CURLE_RECV_ERROR:
-    case CURLE_GOT_NOTHING:
+    case VH_ERR_PARTIAL:
+    case VH_ERR_RECV:
+    case VH_ERR_SEND:
         error = "The connection dropped while downloading. Nothing was changed.";
         break;
-    case CURLE_WRITE_ERROR:
+    case VH_ERR_WRITE:
         error = "Could not write the download to the memory card.";
         break;
-    case CURLE_ABORTED_BY_CALLBACK:
+    case VH_ERR_ABORTED:
         error = "Download cancelled.";
         break;
-    case CURLE_OUT_OF_MEMORY:
+    case VH_ERR_NOMEM:
         error = "Out of memory.";
         break;
     default:
         error = "The connection to GitHub failed.";
         break;
     }
-    VU_Fail(error, "%s: curl %d, %s", what, (int)code, errbuf[0] ? errbuf : curl_easy_strerror(code));
+    VU_Fail(error, "%s: %d, %s", what, (int)code, errbuf);
 }
 
 typedef struct {
@@ -436,10 +391,9 @@ typedef struct {
     size_t len, cap;
 } buffer_t;
 
-static size_t VU_ToBuffer(void *ptr, size_t size, size_t n, void *user)
+static int VU_ToBuffer(void *user, const void *ptr, size_t add)
 {
-    buffer_t *b   = (buffer_t *)user;
-    size_t    add = size * n;
+    buffer_t *b = (buffer_t *)user;
 
     if (b->len + add > 512 * 1024) {
         return 0; // no release's answer is this long
@@ -456,7 +410,7 @@ static size_t VU_ToBuffer(void *ptr, size_t size, size_t n, void *user)
     memcpy(b->data + b->len, ptr, add);
     b->len += add;
     b->data[b->len] = 0;
-    return add;
+    return 1;
 }
 
 typedef struct {
@@ -464,167 +418,85 @@ typedef struct {
     long reset;     // X-RateLimit-Reset (Unix time)
 } rateLimit_t;
 
-static size_t VU_Header(char *line, size_t size, size_t n, void *user)
+static void VU_Header(void *user, const char *line, size_t len)
 {
     rateLimit_t *rl = (rateLimit_t *)user;
 
+    (void)len;
     if (!strncasecmp(line, "x-ratelimit-remaining:", 22)) {
         rl->remaining = strtol(line + 22, NULL, 10);
     } else if (!strncasecmp(line, "x-ratelimit-reset:", 18)) {
         rl->reset = strtol(line + 18, NULL, 10);
     }
-    return size * n;
 }
 
-// The certificate list. On the console, OpenSSL's PEM reader fails on cacert.pem (curl 77:
-// "error adding trust anchors", BIO_new "malloc failure" inside PEM_read_bio_ex, from v0.6 on,
-// with the rebuilt SDK; Vita3K reads it fine, and the heap, BIO_new and the locks all work
-// when tried alone). So OpenSSL never reads PEM here: the file is read with sceIo, its
-// base64 blocks decoded by the game, and each certificate handed over as DER (d2i_X509,
-// no BIO) straight into the connection's store, through curl's SSL_CTX callback.
-static char  *s_caBlob;
-static size_t s_caLen;
+// The certificate list (app0:cacert.pem, or the dev build's test list), read once a check or a download: the trusted
+// roots of every HTTPS request it makes. (Round SZ2: Mbed TLS reads the PEM itself. OpenSSL's PEM reader failed on the
+// console from v0.6 on, which is why the earlier code decoded it by hand; vita_https.c hands Mbed TLS one certificate at
+// a time, so one it cannot read is skipped, not fatal.)
+static mbedtls_x509_crt s_ca;
+static int              s_caCount = -1; // -1: not read yet
 
-static void VU_LoadCA(void)
+static int VU_LoadCA(void)
 {
-    SceUID fd;
-    SceOff size;
+    static char path[256];
+    SceUID      fd;
+    SceOff      size;
+    char       *buf = NULL;
 
-    if (s_caBlob) {
-        return;
+    if (s_caCount >= 0) {
+        return s_caCount;
     }
-    fd = sceIoOpen(CA_FILE, SCE_O_RDONLY, 0);
+    if (!VitaUpdate_TestValue("ca", path, sizeof(path))) {
+        snprintf(path, sizeof(path), "%s", CA_FILE);
+    }
+    mbedtls_x509_crt_init(&s_ca);
+    s_caCount = 0;
+    fd        = sceIoOpen(path, SCE_O_RDONLY, 0);
     if (fd < 0) {
-        return;
+        VU_Log("certificates: %s not found (0x%08X)", path, (unsigned)fd);
+        return 0;
     }
     size = sceIoLseek(fd, 0, SCE_SEEK_END);
     sceIoLseek(fd, 0, SCE_SEEK_SET);
     if (size > 0 && size < 4 * 1024 * 1024) {
-        char *buf = (char *)VU_Malloc((size_t)size + 1);
+        buf = (char *)VU_Malloc((size_t)size + 1);
         if (buf && sceIoRead(fd, buf, (SceSize)size) == (int)size) {
             buf[size] = 0;
-            s_caBlob  = buf;
-            s_caLen   = (size_t)size;
-        } else {
-            VU_Free(buf);
+            s_caCount = vh_load_ca(&s_ca, buf, (size_t)size);
         }
     }
     sceIoClose(fd);
+    VU_Free(buf);
+    VU_Log("certificates: %d from %s", s_caCount, path);
+    return s_caCount;
 }
 
-static int VU_B64Value(int ch)
+static void VU_FreeCA(void)
 {
-    if (ch >= 'A' && ch <= 'Z') return ch - 'A';
-    if (ch >= 'a' && ch <= 'z') return ch - 'a' + 26;
-    if (ch >= '0' && ch <= '9') return ch - '0' + 52;
-    if (ch == '+') return 62;
-    if (ch == '/') return 63;
-    return -1;
+    if (s_caCount >= 0) {
+        mbedtls_x509_crt_free(&s_ca);
+        s_caCount = -1;
+    }
 }
 
-// Decodes base64 from src up to end (whitespace skipped, stops at '='); returns the length.
-static int VU_B64Decode(const char *src, const char *end, unsigned char *out, int outMax)
+// The common part of the two requests.
+static int VU_Request(vh_request_t *rq, const char *url, const char *accept)
 {
-    unsigned int acc  = 0;
-    int          bits = 0, n = 0;
-
-    for (; src < end && *src != '='; src++) {
-        const int v = VU_B64Value((unsigned char)*src);
-        if (v < 0) {
-            continue;
-        }
-        acc = (acc << 6) | (unsigned int)v;
-        bits += 6;
-        if (bits >= 8) {
-            bits -= 8;
-            if (n >= outMax) {
-                return -1;
-            }
-            out[n++] = (unsigned char)(acc >> bits);
-        }
+    memset(rq, 0, sizeof(*rq));
+    if (VU_LoadCA() <= 0) {
+        VU_Fail("The game's certificate list (cacert.pem) is missing or damaged: reinstall the .vpk.", "no certificate in %s",
+                CA_FILE);
+        return 0;
     }
-    return n;
-}
-
-// Every certificate of cacert.pem into the store; returns how many went in.
-static int VU_AddCertificates(X509_STORE *store)
-{
-    static const char begin[] = "-----BEGIN CERTIFICATE-----";
-    static const char endTag[] = "-----END CERTIFICATE-----";
-    static unsigned char der[16 * 1024];
-    const char          *p = s_caBlob;
-    int                  added = 0;
-
-    while (p && (p = strstr(p, begin)) != NULL) {
-        const char          *body = p + sizeof(begin) - 1;
-        const char          *stop = strstr(body, endTag);
-        const unsigned char *q;
-        X509                *x;
-        int                  len;
-
-        if (!stop) {
-            break;
-        }
-        len = VU_B64Decode(body, stop, der, sizeof(der));
-        q   = der;
-        x   = len > 0 ? d2i_X509(NULL, &q, len) : NULL;
-        if (x) {
-            if (X509_STORE_add_cert(store, x)) {
-                added++;
-            }
-            X509_free(x);
-        }
-        p = stop + sizeof(endTag) - 1;
-    }
-    ERR_clear_error(); // duplicates in the list are not a problem
-    return added;
-}
-
-static CURLcode VU_SslCtx(CURL *c, void *sslctx, void *parm)
-{
-    static int logged;
-    const int  added = VU_AddCertificates(SSL_CTX_get_cert_store((SSL_CTX *)sslctx));
-
-    (void)c;
-    (void)parm;
-    if (!logged) {
-        logged = 1;
-        VU_Log("certificates: %d from %s", added, CA_FILE);
-    }
-    return added > 0 ? CURLE_OK : CURLE_SSL_CACERT_BADFILE;
-}
-
-static CURL *VU_Curl(char *errbuf)
-{
-    CURL *c = curl_easy_init();
-
-    if (!c) {
-        return NULL;
-    }
-    errbuf[0] = 0;
-    curl_easy_setopt(c, CURLOPT_ERRORBUFFER, errbuf);
-    curl_easy_setopt(c, CURLOPT_USERAGENT, USER_AGENT);
-    VU_LoadCA();
-    if (s_caBlob) {
-        // no CA file for OpenSSL to read: the certificates come from VU_SslCtx
-        curl_easy_setopt(c, CURLOPT_CAINFO, NULL);
-        curl_easy_setopt(c, CURLOPT_CAPATH, NULL);
-        curl_easy_setopt(c, CURLOPT_SSL_CTX_FUNCTION, VU_SslCtx);
-    } else {
-        curl_easy_setopt(c, CURLOPT_CAINFO, CA_FILE);
-    }
-    curl_easy_setopt(c, CURLOPT_SSL_VERIFYPEER, 1L);
-    curl_easy_setopt(c, CURLOPT_SSL_VERIFYHOST, 2L);
-    curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
-    curl_easy_setopt(c, CURLOPT_MAXREDIRS, 5L);
-    curl_easy_setopt(c, CURLOPT_PROTOCOLS_STR, VU_TestUrl() ? "https,http" : "https");
-    curl_easy_setopt(c, CURLOPT_REDIR_PROTOCOLS_STR, VU_TestUrl() ? "https,http" : "https");
-    curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 15L);
-    // a stalled download (under 1 KB/s for 30 s) is dropped
-    curl_easy_setopt(c, CURLOPT_LOW_SPEED_LIMIT, 1024L);
-    curl_easy_setopt(c, CURLOPT_LOW_SPEED_TIME, 30L);
-    curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L);
-    return c;
+    rq->url              = url;
+    rq->userAgent        = USER_AGENT;
+    rq->accept           = accept;
+    rq->allowHttp        = VU_TestUrl() != NULL;
+    rq->maxRedirects     = 5;
+    rq->connectTimeoutMs = 15000;
+    rq->ca               = &s_ca;
+    return 1;
 }
 
 // ---------- the release (GitHub API JSON) ----------
@@ -819,42 +691,33 @@ static int VU_ParseRelease(const char *json)
 
 static void VU_CheckWork(void)
 {
-    char        errbuf[CURL_ERROR_SIZE], url[256];
-    buffer_t    body = {0};
-    rateLimit_t rl   = {-1, 0};
-    CURL       *c;
-    CURLcode    res;
-    long        http = 0;
+    char         errbuf[300], url[256];
+    buffer_t     body = {0};
+    rateLimit_t  rl   = {-1, 0};
+    vh_request_t rq;
+    vh_result_t  res;
+    long         http = 0;
+    unsigned     flags = 0;
 
     VU_Log("checking for updates (this is %s)", CELOSIA_PORT_VERSION);
     sceIoRemove(VPK_PATH ".part"); // left by a game closed in the middle of a download
     if (!VU_NetUp()) {
         return;
     }
-    c = VU_Curl(errbuf);
-    if (!c) {
-        VU_Fail("Out of memory.", "curl_easy_init");
+    snprintf(url, sizeof(url), "%s", VU_TestUrl() ? VU_TestUrl() : "https://api.github.com/repos/" CELOSIA_UPDATE_REPO "/releases/latest");
+    if (!VU_Request(&rq, url, "application/vnd.github+json")) {
         return;
     }
-    snprintf(url, sizeof(url), "%s", VU_TestUrl() ? VU_TestUrl() : "https://api.github.com/repos/" CELOSIA_UPDATE_REPO "/releases/latest");
-    curl_easy_setopt(c, CURLOPT_URL, url);
-    curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, VU_ToBuffer);
-    curl_easy_setopt(c, CURLOPT_WRITEDATA, &body);
-    curl_easy_setopt(c, CURLOPT_HEADERFUNCTION, VU_Header);
-    curl_easy_setopt(c, CURLOPT_HEADERDATA, &rl);
-    curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 5L);
-    curl_easy_setopt(c, CURLOPT_TIMEOUT, 15L);
-    {
-        struct curl_slist *h = curl_slist_append(NULL, "Accept: application/vnd.github+json");
-        curl_easy_setopt(c, CURLOPT_HTTPHEADER, h);
-        res = curl_easy_perform(c);
-        curl_slist_free_all(h);
-    }
-    curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &http);
-    curl_easy_cleanup(c);
+    rq.onData           = VU_ToBuffer;
+    rq.onHeader         = VU_Header;
+    rq.user             = &body;
+    rq.headerUser       = &rl;
+    rq.connectTimeoutMs = 5000;
+    rq.totalTimeoutMs   = 15000;
+    res = vh_get(&rq, &http, errbuf, sizeof(errbuf), &flags);
 
-    if (res != CURLE_OK) {
-        VU_CurlFail(res, "checking the latest release", errbuf);
+    if (res != VH_OK) {
+        VU_HttpFail(res, "checking the latest release", errbuf, flags);
     } else if ((http == 403 || http == 429) && rl.remaining == 0) {
         VU_Fail("GitHub is limiting update checks from this network for a while. Try again later.", "HTTP %ld", http);
     } else if (http == 404) {
@@ -882,16 +745,16 @@ static void VU_CheckWork(void)
 // ---------- download ----------
 
 typedef struct {
-    SceUID     fd;
-    SHA256_CTX sha;
-    int        writeFailed;
+    SceUID                fd;
+    mbedtls_sha256_context sha;
+    int                   writeFailed;
     long long  got, expected;
 } download_t;
 
-static size_t VU_ToFile(void *ptr, size_t size, size_t n, void *user)
+static int VU_ToFile(void *user, const void *ptr, size_t n)
 {
     download_t *d   = (download_t *)user;
-    int         len = (int)(size * n);
+    int         len = (int)n;
 
     d->got += len;
     if (d->got > d->expected) {
@@ -901,18 +764,13 @@ static size_t VU_ToFile(void *ptr, size_t size, size_t n, void *user)
         d->writeFailed = 1;
         return 0;
     }
-    SHA256_Update(&d->sha, ptr, len);
-    return len;
+    mbedtls_sha256_update(&d->sha, (const unsigned char *)ptr, (size_t)len);
+    return 1;
 }
 
-static int VU_Progress(void *user, curl_off_t total, curl_off_t now, curl_off_t ut, curl_off_t un)
+static int VU_Progress(void *user, long long now)
 {
-    download_t *d = (download_t *)user;
-
-    (void)total;
-    (void)ut;
-    (void)un;
-    (void)d;
+    (void)user;
     g_vu.done = now;
     return g_vu.cancel ? 1 : 0;
 }
@@ -920,40 +778,37 @@ static int VU_Progress(void *user, curl_off_t total, curl_off_t now, curl_off_t 
 // Downloads one asset to 'path' and checks its size and SHA-256.
 static int VU_DownloadAsset(const asset_t *a, const char *path)
 {
-    char          errbuf[CURL_ERROR_SIZE], part[300], hex[65];
+    char          errbuf[300], part[300], hex[65];
     unsigned char hash[32];
     download_t    d;
-    CURL         *c;
-    CURLcode      res;
+    vh_request_t  rq;
+    vh_result_t   res;
     long          http = 0;
+    unsigned      flags = 0;
     SceIoStat     st;
 
     snprintf(part, sizeof(part), "%s.part", path);
     memset(&d, 0, sizeof(d));
     d.expected = a->size;
+    if (!VU_Request(&rq, a->url, "*/*")) {
+        return 0;
+    }
     d.fd   = sceIoOpen(part, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
     if (d.fd < 0) {
         VU_Fail("Could not write the download to the memory card.", "open %s = 0x%08X", part, (unsigned)d.fd);
         return 0;
     }
-    SHA256_Init(&d.sha);
+    mbedtls_sha256_init(&d.sha);
+    mbedtls_sha256_starts(&d.sha, 0);
 
-    c = VU_Curl(errbuf);
-    if (!c) {
-        sceIoClose(d.fd);
-        VU_Fail("Out of memory.", "curl_easy_init");
-        return 0;
-    }
     VU_Log("downloading %s (%lld bytes)", a->name, a->size);
-    curl_easy_setopt(c, CURLOPT_URL, a->url);
-    curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, VU_ToFile);
-    curl_easy_setopt(c, CURLOPT_WRITEDATA, &d);
-    curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
-    curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, VU_Progress);
-    curl_easy_setopt(c, CURLOPT_XFERINFODATA, &d);
-    res = curl_easy_perform(c);
-    curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &http);
-    curl_easy_cleanup(c);
+    rq.onData     = VU_ToFile;
+    rq.onProgress = VU_Progress;
+    rq.user       = &d;
+    // a stalled download (under 1 KB/s for 30 s) is dropped
+    rq.lowSpeedBytes   = 1024;
+    rq.lowSpeedSeconds = 30;
+    res = vh_get(&rq, &http, errbuf, sizeof(errbuf), &flags);
     sceIoClose(d.fd);
 
     if (d.writeFailed) {
@@ -961,27 +816,31 @@ static int VU_DownloadAsset(const asset_t *a, const char *path)
         VU_Fail("Could not write the download to the memory card.", "writing %s failed (memory card full?)", part);
         return 0;
     }
-    if (res != CURLE_OK) {
+    if (res != VH_OK) {
+        mbedtls_sha256_free(&d.sha);
         sceIoRemove(part);
         if (d.got > d.expected) {
             VU_Fail("The download arrived damaged and was thrown away. Nothing was changed.", "%s: longer than %lld bytes", a->name, a->size);
             return 0;
         }
-        VU_CurlFail(res, a->name, errbuf);
+        VU_HttpFail(res, a->name, errbuf, flags);
         return 0;
     }
     if (http != 200) {
+        mbedtls_sha256_free(&d.sha);
         sceIoRemove(part);
         VU_Fail("GitHub answered with an error. Try again later.", "HTTP %ld for %s", http, a->name);
         return 0;
     }
     if (sceIoGetstat(part, &st) < 0 || st.st_size != a->size) {
+        mbedtls_sha256_free(&d.sha);
         sceIoRemove(part);
         VU_Fail("The connection dropped while downloading. Nothing was changed.", "%s: got %lld of %lld bytes", a->name,
                 (long long)st.st_size, a->size);
         return 0;
     }
-    SHA256_Final(hash, &d.sha);
+    mbedtls_sha256_finish(&d.sha, hash);
+    mbedtls_sha256_free(&d.sha);
     for (int i = 0; i < 32; i++) {
         snprintf(hex + i * 2, 3, "%02x", hash[i]);
     }
@@ -1052,11 +911,7 @@ static void VU_FreeAll(void)
     if (!s_work.space) {
         return;
     }
-    curl_global_cleanup();
-    OPENSSL_thread_stop(); // (OpenSSL's own tables stay: it cannot be started again after OPENSSL_cleanup)
-    VU_Free(s_caBlob);
-    s_caBlob = NULL;
-    s_caLen  = 0;
+    VU_FreeCA();
     if (s_netPool) {
         sceNetCtlTerm();
         sceNetTerm();
@@ -1074,8 +929,8 @@ static void VU_MemLog(const char *when)
     memset(&info, 0, sizeof(info));
     info.size = sizeof(info);
     sceKernelGetFreeMemorySize(&info);
-    VU_Log("memory %s: free user %d KB; own blocks: OpenSSL %u KB used, peak %u of %d; work %u KB used, peak %u of %d", when, info.size_user / 1024,
-           s_ssl.used / 1024u, s_ssl.peak / 1024u, s_ssl.size / 1024, s_work.used / 1024u, s_work.peak / 1024u, s_work.size / 1024);
+    VU_Log("memory %s: free user %d KB; own block: %u KB used, peak %u of %d", when, info.size_user / 1024, s_work.used / 1024u,
+           s_work.peak / 1024u, s_work.size / 1024);
 }
 
 static void *VU_Main(void *arg)
@@ -1102,7 +957,7 @@ static void *VU_Main(void *arg)
 again:
     {
         char v[16];
-        if (VitaUpdate_TestValue("blocks", v, sizeof(v)) && !s_ssl.space) {
+        if (VitaUpdate_TestValue("blocks", v, sizeof(v)) && !s_work.space) {
             for (int i = 0; i < atoi(v); i++) {
                 void        *base = NULL;
                 const SceUID b    = sceKernelAllocMemBlock("celosia_test", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, ARENA_WORK_SIZE, NULL);
@@ -1113,18 +968,11 @@ again:
         }
     }
     VU_MemLog("before");
-    if (VU_ArenaUp(&s_ssl, "celosia_update_ssl", ARENA_SSL_SIZE) && VU_ArenaUp(&s_work, "celosia_update", ARENA_WORK_SIZE)) {
-        static int once;
-        if (!once) {
-            once = 1;
-            if (!CRYPTO_set_mem_functions(VU_SslMalloc, VU_SslRealloc, VU_SslFree)) {
-                VU_Log("OpenSSL keeps the game's heap");
-            }
-        }
-        curl_global_init_mem(CURL_GLOBAL_DEFAULT, VU_Malloc, VU_Free, VU_Realloc, VU_Strdup, VU_Calloc);
+    if (VU_ArenaUp(&s_work, "celosia_update", ARENA_WORK_SIZE)) {
+        mbedtls_platform_set_calloc_free(VU_Calloc, VU_Free); // (Mbed TLS: only this thread uses it)
         work();
     } else {
-        VU_Fail("Out of memory.", "no block of %d KB", (ARENA_SSL_SIZE + ARENA_WORK_SIZE) / 1024);
+        VU_Fail("Out of memory.", "no block of %d KB", ARENA_WORK_SIZE / 1024);
     }
     VU_MemLog("in use");
     VU_FreeAll();
@@ -1334,12 +1182,3 @@ int VitaUpdate_TakeInstallResult(char *version, int versionSize, char *error, in
     return -1;
 }
 
-// libc's inet_pton as POSIX has it, for curl (linked with --wrap=inet_pton). For text that is not an address it passes on
-// sceNetInetPton's result, a negative error on some systems (Vita3K) instead of 0; curl takes any non-zero for "named by
-// an IP address" and then refused GitHub's certificate.
-int __real_inet_pton(int af, const char *src, void *dst);
-int __wrap_inet_pton(int af, const char *src, void *dst)
-{
-    const int res = __real_inet_pton(af, src, dst);
-    return res < 0 ? 0 : res;
-}

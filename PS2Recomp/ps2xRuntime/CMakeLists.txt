@@ -167,11 +167,11 @@ if(PS2X_DEFAULT_BOOT_ELF)
     string(REPLACE "\"" "\\\"" PS2X_DEFAULT_BOOT_ELF_DEFINE "${PS2X_DEFAULT_BOOT_ELF_DEFINE}")
 endif()
 
-option(PS2X_VITA_SDL2_SHIM "Vita: implement the raylib subset on SDL2/GXM (platform/vita/raylib) instead of raylib-vita + PVR GLES" ON)
-
-if(PS2X_IS_VITA AND PS2X_VITA_SDL2_SHIM)
-    # Video through vitaGL (GXM), audio through SDL2: no PowerVR GLES modules
-    # (which Vita3K cannot run).
+# The Vita: the raylib subset the runtime uses (platform/vita/raylib), video through vitaGL (GXM), sound and controls
+# through the system libraries (sceAudioOut, sceCtrl, sceTouch). Round SZ2: SDL2 (its audio only) and the other Vita
+# build (raylib-vita on the PowerVR GLES modules, PS2X_VITA_SDL2_SHIM=OFF, unused since the vitaGL build) are gone;
+# the sources keep the macro PS2X_VITA_SDL2_SHIM as the name of this build.
+if(PS2X_IS_VITA)
     set(PS2X_VITA_PREFIX "${PS2X_VITASDK}/arm-vita-eabi")
     # A vitaGL build of our own (headers and library), or the SDK's.
     set(PS2X_VITA_VITAGL_DIR "" CACHE PATH "vitaGL source tree with libvitaGL.a built (empty: the SDK's)")
@@ -187,7 +187,6 @@ if(PS2X_IS_VITA AND PS2X_VITA_SDL2_SHIM)
         "${CMAKE_CURRENT_SOURCE_DIR}/platform/vita/raylib"
         "${PS2X_VITA_PREFIX}/include")
     target_link_libraries(ps2x_vita_raylib PUBLIC
-        SDL2
         # Video: vitaGL on GXM, shaders compiled at run time (libshacccg).
         ${PS2X_VITA_VITAGL} vitashark SceShaccCgExt mathneon SceShaccCg_stub taihen_stub
         SceDisplay_stub SceCtrl_stub SceTouch_stub SceGxm_stub SceAudio_stub SceAudioIn_stub
@@ -203,101 +202,6 @@ if(PS2X_IS_VITA AND PS2X_VITA_SDL2_SHIM)
         m c)
     target_compile_definitions(ps2_host_backend INTERFACE PLATFORM_VITA PS2X_VITA_SDL2_SHIM=1)
     target_link_libraries(ps2_host_backend INTERFACE ps2x_vita_raylib)
-elseif(PS2X_IS_VITA)
-    set(PS2X_VITA_PREFIX "${PS2X_VITASDK}/arm-vita-eabi")
-    set(PS2X_VITA_EXTRA_INCLUDE_DIRS "" CACHE STRING "Extra include directories for Vita host dependencies")
-    set(PS2X_VITA_LIBRARY_DIR "${PS2X_VITA_PREFIX}/lib")
-    set(PS2X_VITA_REQUIRED_LIBRARY_NAMES
-        raylib
-        SDL2
-        OpenSLES
-        taihen_stub
-        SceAppMgr_stub
-        SceCtrl_stub
-        SceGxm_stub
-        SceCommonDialog_stub
-        SceLibKernel_stub
-        SceAudio_stub
-        SceTouch_stub
-        SceHid_stub
-        SceMotion_stub
-        SceSysmodule_stub
-        SceIofilemgr_stub
-        SceNetCtl_stub
-        SceNet_stub
-        SceDisplay_stub
-        SceAppUtil_stub
-        SceAudioIn_stub
-        ScePower_stub
-        SceProcessmgr_stub
-        SceIme_stub
-        libIMGEGL_stub_weak
-        libgpu_es4_ext_stub_weak
-        libGLESv2_stub_weak
-        libGL_stub_weak
-        libGLESv1_CM_stub_weak
-    )
-
-    set(PS2X_VITA_INCLUDE_DIRS
-        "${PS2X_VITA_PREFIX}/include"
-    )
-
-    foreach(PS2X_VITA_OPTIONAL_INCLUDE_DIR IN ITEMS
-        "${PS2X_VITA_PREFIX}/include/raylib"
-        "${PS2X_VITA_PREFIX}/include/SDL2")
-        if(EXISTS "${PS2X_VITA_OPTIONAL_INCLUDE_DIR}")
-            list(APPEND PS2X_VITA_INCLUDE_DIRS "${PS2X_VITA_OPTIONAL_INCLUDE_DIR}")
-        endif()
-    endforeach()
-
-    if(PS2X_VITA_EXTRA_INCLUDE_DIRS)
-        list(APPEND PS2X_VITA_INCLUDE_DIRS ${PS2X_VITA_EXTRA_INCLUDE_DIRS})
-    endif()
-
-    if(NOT EXISTS "${PS2X_VITA_PREFIX}/include/SDL2/SDL.h")
-        message(FATAL_ERROR
-            "Missing SDL2 headers under ${PS2X_VITA_PREFIX}/include/SDL2. "
-            "Quenom/raylib-5.5-vita requires SDL2 with PVR support installed into VitaSDK.")
-    endif()
-
-    if(NOT EXISTS "${PS2X_VITA_LIBRARY_DIR}")
-        message(FATAL_ERROR "Missing Vita library directory: ${PS2X_VITA_LIBRARY_DIR}")
-    endif()
-
-    function(ps2x_find_vita_library out_var library_name)
-        string(MAKE_C_IDENTIFIER "${library_name}" library_id)
-        set(cache_var "PS2X_VITA_LIB_${library_id}")
-
-        find_library(${cache_var}
-            NAMES "${library_name}" "${library_name}.a" "lib${library_name}.a"
-            PATHS "${PS2X_VITA_LIBRARY_DIR}"
-            NO_DEFAULT_PATH
-        )
-
-        if(NOT ${cache_var})
-            message(FATAL_ERROR
-                "Could not find Vita library '${library_name}' under ${PS2X_VITA_LIBRARY_DIR}. "
-                "Install Quenom/raylib-5.5-vita and its SDL2/PVR dependencies into VitaSDK first.")
-        endif()
-
-        set(${out_var} "${${cache_var}}" PARENT_SCOPE)
-    endfunction()
-
-    set(PS2X_VITA_RESOLVED_LIBRARIES "")
-
-    foreach(PS2X_VITA_LIBRARY_NAME IN LISTS PS2X_VITA_REQUIRED_LIBRARY_NAMES)
-        ps2x_find_vita_library(PS2X_VITA_LIBRARY_PATH "${PS2X_VITA_LIBRARY_NAME}")
-        list(APPEND PS2X_VITA_RESOLVED_LIBRARIES "${PS2X_VITA_LIBRARY_PATH}")
-    endforeach()
-
-    target_compile_definitions(ps2_host_backend INTERFACE PLATFORM_VITA)
-    target_include_directories(ps2_host_backend INTERFACE ${PS2X_VITA_INCLUDE_DIRS})
-    target_link_libraries(ps2_host_backend INTERFACE
-        ${PS2X_VITA_RESOLVED_LIBRARIES}
-        m
-        c
-        pthread
-    )
 else()
     target_link_libraries(ps2_host_backend INTERFACE raylib)
 
@@ -663,6 +567,33 @@ if(PS2X_RUNNER_DEAD_LIST AND EXISTS "${PS2X_RUNNER_DEAD_LIST}")
     endif()
 endif()
 
+# Round SZ2 (docs/sz2_size.md): the Vita's function table as data. The runner's register_functions.cpp fills it in one
+# constructor of 56 673 stores (448 KB of code, 113 346 MOVW / MOVT relocations); tools/sz2_regtable.py writes the same
+# table as a const list of the 9 076 functions and a byte stream of the slots (112 KB of .rodata) with a fill loop, into
+# the build directory, at the same place in the source list (the same unity batch and constructor order). The runner's
+# file is not changed (the tools that read it still do). PS2X_VITA_PACKED_FUNCTION_TABLE=OFF: the runner's file as it is.
+option(PS2X_VITA_PACKED_FUNCTION_TABLE "Vita: the function table's initialiser as data (tools/sz2_regtable.py)" ON)
+if(PS2X_IS_VITA AND PS2X_VITA_PACKED_FUNCTION_TABLE)
+    find_program(PS2X_PYTHON3 python3)
+    set(PS2X_REGTABLE_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/sz2_regtable.py")
+    foreach(runner_dir IN LISTS PS2X_RUNNER_DIRS)
+        set(PS2X_REGTABLE_IN "${runner_dir}/register_functions.cpp")
+        list(FIND RUNNER_SRC_FILES "${PS2X_REGTABLE_IN}" PS2X_REGTABLE_AT)
+        if(PS2X_REGTABLE_AT GREATER_EQUAL 0 AND PS2X_PYTHON3 AND EXISTS "${PS2X_REGTABLE_TOOL}")
+            set(PS2X_REGTABLE_OUT "${CMAKE_CURRENT_BINARY_DIR}/register_functions_packed.cpp")
+            execute_process(COMMAND "${PS2X_PYTHON3}" "${PS2X_REGTABLE_TOOL}" "${PS2X_REGTABLE_IN}" "${PS2X_REGTABLE_OUT}"
+                            RESULT_VARIABLE PS2X_REGTABLE_RESULT OUTPUT_VARIABLE PS2X_REGTABLE_TEXT ERROR_VARIABLE PS2X_REGTABLE_ERR)
+            if(NOT PS2X_REGTABLE_RESULT EQUAL 0)
+                message(FATAL_ERROR "tools/sz2_regtable.py failed on ${PS2X_REGTABLE_IN}: ${PS2X_REGTABLE_ERR}")
+            endif()
+            message(STATUS "Runner: ${PS2X_REGTABLE_TEXT}")
+            list(REMOVE_AT RUNNER_SRC_FILES ${PS2X_REGTABLE_AT})
+            list(INSERT RUNNER_SRC_FILES ${PS2X_REGTABLE_AT} "${PS2X_REGTABLE_OUT}")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PS2X_REGTABLE_IN}" "${PS2X_REGTABLE_TOOL}")
+        endif()
+    endforeach()
+endif()
+
 set(RUNNER_MAIN_CPP "${CMAKE_CURRENT_SOURCE_DIR}/src/runner/main.cpp")
 set(ROOT_MAIN_CPP "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 
@@ -813,23 +744,6 @@ if(PS2X_IS_VITA)
     if(PS2X_VITA_CREATE_PACKAGE)
         set(PS2X_VITA_VPK_FILES "")
 
-        # The PowerVR GLES / gl4es modules: only the raylib-vita build (PS2X_VITA_SDL2_SHIM=OFF) imports them. The shim build
-        # (vitaGL on GXM, the default) imports none of their libraries and loads none of them (round SZ1, docs/sz1_size.md).
-        set(PS2X_VITA_GLES_MODULES "")
-        if(NOT PS2X_VITA_SDL2_SHIM)
-            set(PS2X_VITA_GLES_MODULES libgpu_es4_ext.suprx libIMGEGL.suprx libGLESv2.suprx libpvrPSP2_WSEGL.suprx libGL.suprx)
-        endif()
-        foreach(PS2X_VITA_MODULE IN LISTS PS2X_VITA_GLES_MODULES)
-            set(PS2X_VITA_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/vita/module/${PS2X_VITA_MODULE}")
-
-            if(EXISTS "${PS2X_VITA_MODULE_PATH}")
-                list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_VITA_MODULE_PATH}" "module/${PS2X_VITA_MODULE}")
-            else()
-                message(WARNING
-                    "Missing ${PS2X_VITA_MODULE_PATH}; the vpk will rely on ur0:data/external/ for it")
-            endif()
-        endforeach()
-
         # The shader cache's seed (round 19, raylib_vita.cpp's seedShaderCache):
         # a vitaGL shader cache ({v,f}/XX/<hash>.gxp, from a Vita3K run's
         # ux0:data/shader_cache/<title id>/v2) packed as app0:shader_cache.
@@ -975,22 +889,64 @@ if(PS2X_IS_VITA)
             WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
             COMMENT "Building updater.bin"
             VERBATIM)
-        # The check and the download (plain C, its own library), and the splash.
-        add_library(celosia_update STATIC platform/vita/update/vita_update.c platform/vita/update/vita_rwlock.c)
+        # The check and the download (plain C, its own library), and the splash. Round SZ2: HTTPS through vita_https.c on
+        # Mbed TLS 3.6.5 (the files it needs, platform/vita/update/mbedtls, configured by celosia_mbedtls_config.h) in
+        # place of curl + OpenSSL + zstd (1.9 MB of code; the Vita's SceHttp / SceSsl cannot reach GitHub without a TLS
+        # plugin: docs/sz2_size.md).
+        set(PS2X_MBEDTLS "${CMAKE_CURRENT_SOURCE_DIR}/platform/vita/update/mbedtls")
+        set(PS2X_MBEDTLS_FILES aes asn1parse asn1write base64 bignum bignum_core chacha20 chachapoly cipher cipher_wrap
+            constant_time ctr_drbg ecdh ecdsa ecp ecp_curves entropy gcm md oid pem pk pk_ecc pk_wrap pkparse platform
+            platform_util poly1305 rsa rsa_alt_helpers sha1 sha256 sha512 ssl_ciphersuites ssl_client ssl_msg ssl_tls
+            ssl_tls12_client x509 x509_crt)
+        list(TRANSFORM PS2X_MBEDTLS_FILES PREPEND "${PS2X_MBEDTLS}/library/")
+        list(TRANSFORM PS2X_MBEDTLS_FILES APPEND ".c")
+        add_library(celosia_update STATIC platform/vita/update/vita_update.c platform/vita/update/vita_https.c ${PS2X_MBEDTLS_FILES})
         target_compile_options(celosia_update PRIVATE -O2 -Wall -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb)
-        target_compile_definitions(celosia_update PRIVATE CELOSIA_PORT_VERSION="${PS2X_PORT_VERSION}" SOTC_RELEASE=$<BOOL:${PS2X_VITA_RELEASE}>)
-        target_link_libraries(celosia_update PUBLIC curl ssl crypto zstd z SceNet_stub SceNetCtl_stub SceSysmodule_stub SceAppMgr_stub)
+        target_compile_definitions(celosia_update PRIVATE CELOSIA_PORT_VERSION="${PS2X_PORT_VERSION}" SOTC_RELEASE=$<BOOL:${PS2X_VITA_RELEASE}>
+            MBEDTLS_CONFIG_FILE="celosia_mbedtls_config.h")
+        target_include_directories(celosia_update PRIVATE "${PS2X_MBEDTLS}" "${PS2X_MBEDTLS}/include" "${PS2X_MBEDTLS}/library")
+        target_link_libraries(celosia_update PUBLIC SceNet_stub SceNetCtl_stub SceSysmodule_stub SceAppMgr_stub SceLibKernel_stub)
         target_sources(ps2x_vita_raylib PRIVATE platform/vita/update/boot_splash.cpp)
         target_link_libraries(ps2x_vita_raylib PUBLIC celosia_update png z SceAppUtil_stub)
         target_link_libraries(ps2_runtime PUBLIC celosia_update)
-        # OpenSSL's locks without kernel objects (vita_rwlock.c), inet_pton as curl wants it (vita_update.c), and 16 KB left
-        # at the end of the code for vita-elf-create's SCE data (the "segment 1 overlaps" failure).
-        target_link_options(ps2EntryRunner PRIVATE
-            "-Wl,--wrap=pthread_rwlock_init,--wrap=pthread_rwlock_destroy,--wrap=pthread_rwlock_rdlock,--wrap=pthread_rwlock_wrlock"
-            "-Wl,--wrap=pthread_rwlock_tryrdlock,--wrap=pthread_rwlock_trywrlock,--wrap=pthread_rwlock_timedrdlock,--wrap=pthread_rwlock_timedwrlock"
-            "-Wl,--wrap=pthread_rwlock_unlock,--wrap=inet_pton,--defsym=__sce_headroom=0x4000")
+        # 16 KB left at the end of the code for vita-elf-create's SCE data (the "segment 1 overlaps" failure). (Round SZ2:
+        # OpenSSL's rwlock wraps and curl's inet_pton wrap went with them.)
+        target_link_options(ps2EntryRunner PRIVATE "-Wl,--defsym=__sce_headroom=0x4000")
 
-        vita_create_self(eboot.bin ps2EntryRunner UNSAFE)
+        # Round SZ2 (docs/sz2_size.md): the eboot's relocations packed by psp2rela (Sony's compact formats 2-9 in place of
+        # vita-elf-create's 12-byte entries; the code positions are kept, -fetch_base). The SDK's psp2rela refuses this game
+        # (its type-4 offset is 23 bits but was checked against 28: entries 8 MB+ apart in the 26 MB code lost bit 23, and
+        # its own checksum saw it); tools/psp2rela is its source (MIT) with that check fixed and type 3 kept to 22-bit
+        # symbol offsets (what Vita3K reads), built with the host's compiler. tools/sz2_relcheck.py proves the result:
+        # the loaded images are byte-equal to vita-elf-create's. PS2X_VITA_RELA=OFF: the SDK's path, unpacked.
+        option(PS2X_VITA_RELA "Vita: pack the eboot's relocations (tools/psp2rela)" ON)
+        set(PS2X_VITA_HOST_CC "cc" CACHE STRING "Vita: the host's C compiler (builds tools/psp2rela)")
+        if(PS2X_VITA_RELA)
+            set(PS2X_RELA_DIR "${CMAKE_SOURCE_DIR}/../tools/psp2rela/src")
+            set(PS2X_RELA_SRCS "${PS2X_RELA_DIR}/main.c" "${PS2X_RELA_DIR}/debug.c" "${PS2X_RELA_DIR}/module_loader.c"
+                "${PS2X_RELA_DIR}/module_relocation.c" "${PS2X_RELA_DIR}/rela/convert.c" "${PS2X_RELA_DIR}/rela/core.c"
+                "${PS2X_RELA_DIR}/rela/register.c" "${PS2X_RELA_DIR}/rela/data_register.c")
+            add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/psp2rela-sz2"
+                COMMAND ${PS2X_VITA_HOST_CC} -O2 -std=gnu99 -w ${PS2X_RELA_SRCS} -lz -o "${CMAKE_CURRENT_BINARY_DIR}/psp2rela-sz2"
+                DEPENDS ${PS2X_RELA_SRCS}
+                COMMENT "Building psp2rela (tools/psp2rela) for the host"
+                VERBATIM)
+            add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin.out"
+                COMMAND ${VITA_ELF_CREATE} "${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner" "${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.velf"
+                COMMAND "${CMAKE_CURRENT_BINARY_DIR}/psp2rela-sz2" "-src=${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.velf"
+                        "-dst=${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.rela.velf" -fetch_base
+                COMMAND ${VITA_MAKE_FSELF} -c "${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.rela.velf" "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin.out"
+                DEPENDS ps2EntryRunner "${CMAKE_CURRENT_BINARY_DIR}/psp2rela-sz2"
+                COMMENT "Creating SELF eboot.bin (relocations packed)"
+                VERBATIM)
+            add_custom_target(eboot.bin-self ALL
+                DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin.out"
+                COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin.out" "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin"
+                BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin")
+            add_dependencies(eboot.bin-self ps2EntryRunner)
+        else()
+            vita_create_self(eboot.bin ps2EntryRunner UNSAFE)
+        endif()
         vita_create_vpk(ps2EntryRunner.vpk ${PS2X_VITA_TITLEID} eboot.bin
             VERSION ${PS2X_VITA_VERSION}
             NAME ${PS2X_VITA_APP_NAME}
