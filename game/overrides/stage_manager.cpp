@@ -365,31 +365,48 @@ namespace stage_manager
 
 namespace stage_manager
 {
-    // Round CR3 (runtime/flight.h): the ground's loading state for the flight recorder, once a frame (sotc_native.cpp endFrame):
-    // the pieces SeamlessStageLoadComplete counts as loading (states 1, 2, 4) and the stage variation. Reads only.
+    // Round CR3 (runtime/flight.h): the ground's loading state for the flight recorder (sotc_native.cpp endFrame): the pieces
+    // SeamlessStageLoadComplete counts as loading (states 1, 2, 4) and the stage variation. Reads only. The cells are swept a
+    // sixteenth a frame (the whole grid every frame cost ~0.5 ms of Vita3K's game thread in cr3d's timing pairs); the count is
+    // handed over when a sweep ends, so a load's start / end is seen within 16 frames.
     void flightGround(const uint8_t *rdram)
     {
         if (!rdram)
             return;
         constexpr uint32_t kGround = 0x01465E80u;
-        uint32_t cells, columns, rows, variation;
+        static uint32_t s_cells = 0, s_total = 0, s_next = 0, s_count = 0;
+        uint32_t cells, columns, rows;
         std::memcpy(&cells, rdram + kGround + 8u, 4);
         std::memcpy(&columns, rdram + kGround + 0x48u, 4);
         std::memcpy(&rows, rdram + kGround + 0x4Cu, 4);
-        std::memcpy(&variation, rdram + kVariation, 4);
-        uint32_t loading = 0;
-        if (cells && static_cast<int32_t>(rows) > 0 && static_cast<int32_t>(columns) > 0 && rows * columns < 65536u)
+        const bool ok = cells && static_cast<int32_t>(rows) > 0 && static_cast<int32_t>(columns) > 0 && rows * columns < 65536u &&
+                        (cells & 0x1FFFFFCu) + rows * columns * 24u <= 0x2000000u;
+        const uint32_t total = ok ? rows * columns : 0u;
+        if (cells != s_cells || total != s_total)
         {
-            const uint8_t *cell = rdram + (cells & 0x1FFFFFCu);
-            const uint8_t *const end = rdram + 0x2000000u;
-            for (uint32_t i = 0; i < rows * columns && cell + 24 <= end; ++i, cell += 24)
+            s_cells = cells; // a new grid: a new sweep
+            s_total = total;
+            s_next = 0;
+            s_count = 0;
+        }
+        if (total)
+        {
+            const uint32_t per = (total + 15u) / 16u;
+            const uint8_t *cell = rdram + (cells & 0x1FFFFFCu) + static_cast<size_t>(s_next) * 24u;
+            for (uint32_t i = 0; i < per && s_next < total; ++i, ++s_next, cell += 24)
             {
                 uint32_t piece[2];
                 std::memcpy(piece, cell + 8, 8);
-                loading += ((0x16u >> (piece[0] & 15u)) & 1u) + ((0x16u >> (piece[1] & 15u)) & 1u);
+                s_count += ((0x16u >> (piece[0] & 15u)) & 1u) + ((0x16u >> (piece[1] & 15u)) & 1u);
             }
         }
-        flight::ground(loading, variation);
+        if (s_next < total)
+            return;
+        uint32_t variation;
+        std::memcpy(&variation, rdram + kVariation, 4);
+        flight::ground(s_count, variation);
+        s_next = 0;
+        s_count = 0;
     }
 }
 
