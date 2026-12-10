@@ -227,9 +227,9 @@
 00112080 isatty lift_d1::isatty isatty_0x112080 | 1 | 0 | 0 | 0 | 0 | - | 0
 001120a8 kill - kill_0x1120a8 | 6 | 0 | 0 | 0 | 0 | sp | 1
 001120f8 unlink a6ad::unlink unlink_0x1120f8 | 3 | 0 | 0 | 0 | 1 | - | 1
-001121e8 sceDeci2GrpOpen - sceDeci2GrpOpen_0x1121e8 | 9 | 0 | 0 | 0 | 3 | sp | 1
-00112218 sceDeci2GrpClose - sceDeci2GrpClose_0x112218 | 7 | 0 | 0 | 0 | 1 | sp | 1
-00112330 kputs - kputs_0x112330 | 6 | 0 | 0 | 0 | 1 | sp | 1
+001121e8 sceDeci2GrpOpen - sceDeci2GrpOpen_0x1121e8 | 6 | 0 | 0 | 0 | 0 | sp | 1
+00112218 sceDeci2GrpClose - sceDeci2GrpClose_0x112218 | 6 | 0 | 0 | 0 | 0 | sp | 1
+00112330 kputs - kputs_0x112330 | 5 | 0 | 0 | 0 | 0 | sp | 1
 00112358 sub_00112358 lift_d1::sub_00112358 sub_00112358_0x112358 | 5 | 0 | 0 | 4 | 0 | - | 0
 00112380 sub_00112380 lift_d1::sub_00112380 sub_00112380_0x112380 | 7 | 0 | 6 | 0 | 0 | - | 0
 001123c0 sub_001123C0 lift_d1::sub_001123C0 sub_001123C0_0x1123c0 | 9 | 0 | 6 | 0 | 0 | - | 0
