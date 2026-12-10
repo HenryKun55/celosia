@@ -1003,12 +1003,6 @@ L_10b0c54:
     }
 }
 
-// RequestCharacterClassNoClimbableSlip (0x10d2aa0-0x10d2ab0)
-void RequestCharacterClassNoClimbableSlip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::RequestCharacterClassNoClimbableSlip(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // manager_sub_010DF5D0 (0x10df5d0-0x10df6d0)
 void manager_sub_010DF5D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -1418,64 +1412,6 @@ void manager_sub_0110BEB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
         ctx->pc = target;
         return;
     }
-}
-
-// manager_sub_0110C918 (0x110c918-0x110c978)
-void manager_sub_0110C918(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), t2 = Ps2GprU32(ctx, 10), t3 = Ps2GprU32(ctx, 11), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1];
-    uint32_t fcr31 = ctx->fcr31;
-    sp = sp - 0x10u;
-    t2 = a1 + 0x90u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    at = 0x3A830000u;
-    at = at | 0x126Eu;
-    f0 = lift_d1::flt(at);
-    f1 = lift_d1::flt(READ32_B(t2, 4));
-    fcr31 = (FPU_C_OLT_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) == 0u;
-        t3 = a1 + 0x40u;
-        if (!c) {
-            v1 = READ32_B(a1, 312);
-            v0 = 0x1190000u;
-            t0 = READ32_B(a1, 308);
-            t1 = READ32_B(a1, 316);
-            a3 = READ32(v1);
-            a1 = READ32(v0 - 0x3338u);
-            a2 = READ32_B(v1, 4);
-            { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-            {
-                sp = sp + 0x10u;
-                ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 10, sx64(t2)); Ps2SetGpr64(ctx, 11, sx64(t3)); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, sx64(a2)); Ps2SetGpr64(ctx, 7, sx64(a3)); Ps2SetGpr64(ctx, 8, sx64(t0)); Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->fcr31 = fcr31;
-                ctx->pc = 0x11669B0u;
-                PS2_TAIL_GUEST_DIRECT(0x11669B0u, lift_d1::SendVolumeShapeDamageLetter); return;
-            }
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 10, sx64(t2)); Ps2SetGpr64(ctx, 11, sx64(t3)); Ps2SetGpr64(ctx, 29, sx64(sp)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
-}
-
-// GetCollisionCameraAttributeShareArrayNumber (0x11209d8-0x1120a70)
-void GetCollisionCameraAttributeShareArrayNumber(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x1132CC8u, lift_d1::GetGeometryPointerCollisionDB) && A7_HOLDS(0x1132D58u, lift_d1::CheckLegalCollisionGP) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a3_xo[2] = {Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5)}; A7_IN(482); const uint64_t a2_r = typed::GetCollisionCameraAttributeShareArrayNumber(rdram, runtime, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h4, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 4, a3_xo[0]); Ps2SetGpr64(ctx, 5, a3_xo[1]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    z1fb::note(runtime); GetCollisionCameraAttributeShareArrayNumber_0x11209d8(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
-}
-
-// GetCollisionCameraAttributeShareArray (0x1120a70-0x1120cb8)
-void GetCollisionCameraAttributeShareArray(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A7_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A7_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A7_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A7_HOLDS(0x1132CC8u, lift_d1::GetGeometryPointerCollisionDB) && A7_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A7_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {(uint64_t)a1_bits(ctx->f[0])}; A7_IN(483); const uint64_t a2_r = typed::GetCollisionCameraAttributeShareArray(rdram, runtime, a2_2, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    z1fb::note(runtime); GetCollisionCameraAttributeShareArray_0x1120a70(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // dischargeMain (0x1385128-0x1385578)

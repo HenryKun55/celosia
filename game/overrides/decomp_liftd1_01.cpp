@@ -643,12 +643,6 @@ void iosCalcFColorToBrightness(uint8_t *rdram, R5900Context *ctx, PS2Runtime *ru
     }
 }
 
-// iosSetPacketPtrPath1 (0x1bfbf0-0x1bfc08)
-void iosSetPacketPtrPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::iosSetPacketPtrPath1(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 // iosDlGetWorkBufId (0x1c0138-0x1c0150)
 void iosDlGetWorkBufId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

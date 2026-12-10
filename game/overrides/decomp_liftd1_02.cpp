@@ -66,42 +66,6 @@ void ischedRestart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     { const uint32_t a1_r = typed::ischedRestart(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
-// sndVabCreate (0x1caf10-0x1caf88)
-void sndVabCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { uint64_t a3_xo[4] = {Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), Ps2GprU64(ctx, 10)}; A3_IN(84); const uint64_t a2_r = typed::sndVabCreate(rdram, runtime, a3_xo); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 7, a3_xo[0]); Ps2SetGpr64(ctx, 8, a3_xo[1]); Ps2SetGpr64(ctx, 9, a3_xo[2]); Ps2SetGpr64(ctx, 10, a3_xo[3]); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// sndVabDelete (0x1caf88-0x1cafa0)
-void sndVabDelete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::sndVabDelete(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// sndBDClose (0x1cb168-0x1cb170)
-void sndBDClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { typed::sndBDClose(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// sndVabInit (0x1cb170-0x1cb1a8)
-void sndVabInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { A3_IN(85); const uint32_t a2_r = typed::sndVabInit(rdram, runtime); A3_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// soundSetRevMode (0x1cb3d0-0x1cb408)
-void soundSetRevMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::soundSetRevMode(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// soundGetRevMode (0x1cb408-0x1cb418)
-void soundGetRevMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_r = typed::soundGetRevMode(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
 }
 
 #pragma GCC diagnostic pop

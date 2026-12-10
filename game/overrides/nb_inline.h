@@ -720,6 +720,13 @@ inline int32_t iosGetPacketPtrPath1()
     return g::i32_002132e8;
 }
 
+// iosSetPacketPtrPath1 (0x1bfbf0)
+inline int32_t iosSetPacketPtrPath1(int32_t n1)
+{
+    g::i32_002132e8 = n1;
+    return 2175704;
+}
+
 // iosAllocPacketPtrPath1 (0x1bfc08)
 inline int32_t iosAllocPacketPtrPath1(int32_t n1)
 {
@@ -1156,6 +1163,36 @@ inline int32_t isysDebugSetSubThreadSleepProtection(int32_t n1)
     return 1966080;
 }
 
+// sndVabDelete (0x1caf88)
+inline int32_t sndVabDelete(gptr<S2196> p1)
+{
+    const int32_t n1 = p1->i32_0000 & 0xfffffffeu;
+    p1->i32_0000 = n1;
+    return n1;
+}
+
+// sndBDClose (0x1cb168)
+inline void sndBDClose() {}
+
+// soundSetRevMode (0x1cb3d0)
+inline int32_t soundSetRevMode(int32_t n1, uint32_t n2)
+{
+    if (n1 != 0)
+    {
+        g::i32_001e16e4 = g::i32_001e16e4 & ~n2;
+        return g::a_001e16e4;
+    }
+    const int32_t n3 = g::i32_001e16e4 | n2;
+    g::i32_001e16e4 = n3;
+    return n3;
+}
+
+// soundGetRevMode (0x1cb408)
+inline int32_t soundGetRevMode()
+{
+    return g::i32_001e16e4;
+}
+
 // iosKeybdSetCallBackFunc (0x1cb920)
 inline void iosKeybdSetCallBackFunc(int32_t n1)
 {
@@ -1191,6 +1228,12 @@ inline int32_t DEBUG_set_update_position_method_pointer(int32_t n1)
 {
     g::i32_01185cfc = n1;
     return 18350080;
+}
+
+// DEBUG_is_locking_debug_camera (0x107c760)
+inline int32_t DEBUG_is_locking_debug_camera()
+{
+    return g::i32_01185cf4;
 }
 
 // GAMEUTIL_get_new_velocity_by_brake_abs (0x107fb30)
@@ -1464,6 +1507,58 @@ inline int32_t getBgAntiLevel()
 // bgInit (0x10853f8)
 inline void bgInit() {}
 
+// getNowBossEffect (0x1087108)
+inline int32_t getNowBossEffect()
+{
+    return g::i32_01186290;
+}
+
+// endBossDeathEffect (0x10871d8)
+inline int32_t endBossDeathEffect()
+{
+    const uint32_t n1 = g::i32_01186290;
+    g::i32_01186298 = 0;
+    const int32_t n2 = n1 & 0xfffffffeu;
+    g::i32_01186290 = n2;
+    return n2;
+}
+
+// getBossEffectBlurLevel (0x1087200)
+inline int32_t getBossEffectBlurLevel()
+{
+    return g::a_011862a0;
+}
+
+// getBossEffectColorR (0x1087210)
+inline int32_t getBossEffectColorR()
+{
+    return g::a_011862b0;
+}
+
+// getBossEffectColorG (0x1087220)
+inline int32_t getBossEffectColorG()
+{
+    return g::a_011862b4;
+}
+
+// getBossEffectColorB (0x1087230)
+inline int32_t getBossEffectColorB()
+{
+    return g::a_011862b8;
+}
+
+// getBossEffectBlendRatio (0x1087240)
+inline int32_t getBossEffectBlendRatio()
+{
+    return g::a_011862c0;
+}
+
+// getBossEffectOutLine (0x1087250)
+inline int32_t getBossEffectOutLine()
+{
+    return g::a_011862c4;
+}
+
 // getDepthOfFieldSw (0x1088190)
 inline int32_t getDepthOfFieldSw()
 {
@@ -1486,6 +1581,25 @@ inline int32_t getDepthOfFieldPlanes()
 inline int32_t getDepthOfFieldNearZ()
 {
     return g::a_011862dc;
+}
+
+// fogEffectSetParam (0x1088b10)
+inline int32_t fogEffectSetParam(int32_t n1)
+{
+    g::i32_011862f4 = n1;
+    return 18350080;
+}
+
+// deleteFsEffect (0x1089118)
+inline void deleteFsEffect() {}
+
+// deleteFogEffect (0x1089270)
+inline void deleteFogEffect() {}
+
+// getCurrentFsEffect (0x1089278)
+inline int32_t getCurrentFsEffect()
+{
+    return g::i32_011862f0;
 }
 
 // GetNowFogColorR (0x10898c8)
@@ -1728,6 +1842,13 @@ inline int32_t glPopMatrix()
     return 18962144;
 }
 
+// glZOffset (0x108f3b0)
+inline int32_t glZOffset(float x1)
+{
+    g::f32_0118a584 = x1;
+    return 18415616;
+}
+
 // glSetReg (0x108f3c0)
 inline int32_t glSetReg(uint64_t w1, uint64_t w2)
 {
@@ -1782,6 +1903,20 @@ inline int32_t glGetLineSmooth()
 // setv3f (0x108f8a8)
 inline void setv3f() {}
 
+// LockFullScreenEffect (0x108faf8)
+inline int32_t LockFullScreenEffect()
+{
+    g::i32_0118b8c8 = 1;
+    return 1;
+}
+
+// UnlockFullScreenEffect (0x108fb08)
+inline int32_t UnlockFullScreenEffect()
+{
+    g::i32_0118b8c8 = 0;
+    return 18415616;
+}
+
 // getMBlur (0x108fba8)
 inline int32_t getMBlur()
 {
@@ -1805,6 +1940,12 @@ inline int32_t getBrightness()
 inline void graphFrameBufferReInitializeRequest()
 {
     g::i32_0118b8c4 = 1;
+}
+
+// getFullScreenEffect (0x108fe40)
+inline int32_t getFullScreenEffect()
+{
+    return g::a_0118b748;
 }
 
 // getFBOfsU (0x108fe50)
@@ -2146,6 +2287,27 @@ inline int32_t ModelDispGetWorkSize()
     return 707;
 }
 
+// ptclmanGet (0x109a3d8)
+inline int32_t ptclmanGet()
+{
+    return g::i32_01215be8 + (g::i32_01215bec << 4);
+}
+
+// ptclmanPut (0x109a3f8)
+inline void ptclmanPut(int32_t n1)
+{
+    g::i32_01215bec = g::i32_01215bec + n1;
+}
+
+// ptclCounterInit (0x109a4c8)
+inline void ptclCounterInit() {}
+
+// ptclCounterGet (0x109a4d0)
+inline int32_t ptclCounterGet()
+{
+    return 0;
+}
+
 // meshGetWorkSize (0x109acc8)
 inline int32_t meshGetWorkSize(int32_t n1, int32_t n2)
 {
@@ -2166,6 +2328,12 @@ inline int32_t getRefBlurLevel()
 
 // reflectionInit (0x109be98)
 inline void reflectionInit() {}
+
+// getIsInWater (0x109d0d8)
+inline int32_t getIsInWater()
+{
+    return g::a_0118c034;
+}
 
 // getRefractBlurSpeed (0x109d0e8)
 inline int32_t getRefractBlurSpeed()
@@ -2332,6 +2500,13 @@ inline int32_t getSolarFlareZoomOfsV()
     return g::a_0118b75c;
 }
 
+// spriteSetPosition (0x10a52d0)
+inline void spriteSetPosition(gptr<S3257> p1, float x1, float x2)
+{
+    p1->f32_0034 = x2;
+    p1->f32_0030 = x1;
+}
+
 // spriteSetTextureCoordinateST (0x10a52e0)
 inline void spriteSetTextureCoordinateST(gptr<S3296> p1, float x1, float x2, float x3, float x4)
 {
@@ -2341,6 +2516,48 @@ inline void spriteSetTextureCoordinateST(gptr<S3296> p1, float x1, float x2, flo
     p1->u64_0048 = w1 | 0x1000000000000ull;
     p1->f32_002c = fin(x2) + fin(x4);
     p1->f32_0028 = fin(x1) + fin(x3);
+}
+
+// spriteSetColor (0x10a5410)
+inline void spriteSetColor(gptr<S3257> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4)
+{
+    p1->i8_0007 = n4;
+    p1->i8_0004 = n1;
+    p1->i8_0005 = n2;
+    p1->i8_0006 = n3;
+}
+
+// spriteSetScale (0x10a5428)
+inline void spriteSetScale(gptr<S3257> p1, float x1, float x2)
+{
+    p1->f32_0044 = x2;
+    p1->f32_0040 = x1;
+}
+
+// spriteSetRotation (0x10a5438)
+inline void spriteSetRotation(gptr<S3257> p1, float x1)
+{
+    p1->f32_0048 = x1;
+}
+
+// spriteSetBlendMode (0x10a5440)
+inline uint64_t spriteSetBlendMode(gptr<S3299> p1, uint64_t w1, int32_t n1, int32_t n2)
+{
+    const uint64_t w2 = ((p1->u64_0048 & 0xfffff0ffffffffffull | (w1 & 0xfull) << 40) & 0xffffcfffffffffffull | ((uint64_t)(uint32_t)n1 & 3ull) << 44) & 0xffff3fffffffffffull | ((uint64_t)(uint32_t)n2 & 3ull) << 46;
+    p1->u64_0048 = w2;
+    return w2;
+}
+
+// spriteSetFade (0x10a54d0)
+inline void spriteSetFade(gptr<S3257> p1, float x1)
+{
+    p1->f32_0008 = x1;
+}
+
+// spriteSetPriority (0x10a54d8)
+inline void spriteSetPriority(gptr<S3257> p1, int32_t n1)
+{
+    p1->i8_004c = n1;
 }
 
 // getSpriteDispFlag (0x10a54e0)
@@ -2586,6 +2803,16 @@ inline int32_t GetCharacterClassInitParamNbOptionNodes(gptr<S3757> p1)
     return at<int32_t>(p2->i32_0020 + 32);
 }
 
+// ResetCharacterClassWaterStatus (0x10c11b8)
+inline void ResetCharacterClassWaterStatus(gptr<S3776> p1)
+{
+    p1->i32_10cc = 0;
+    p1->i8_0361 = 0;
+    p1->i8_0362 = 0;
+    p1->i32_10c8 = 0;
+    p1->i32_10c4 = 0;
+}
+
 // ResetCharacterClassMotInterpInfo (0x10c17b0)
 inline void ResetCharacterClassMotInterpInfo(gptr<S3807> p1)
 {
@@ -2744,11 +2971,87 @@ inline void YattsukeSetPlayerR1ON(int32_t n1)
     g::i32_0118c9f0 = n1;
 }
 
+// RequestCharacterClassSlip (0x10d2a88)
+inline int32_t RequestCharacterClassSlip(gptr<S3946> p1)
+{
+    if (p1->i8_0c96 != 0)
+        return 1;
+    p1->i8_0c96 = 1;
+    return 1;
+}
+
+// RequestCharacterClassNoClimbableSlip (0x10d2aa0)
+inline int32_t RequestCharacterClassNoClimbableSlip(gptr<S3946> p1)
+{
+    p1->i8_0c96 = 2;
+    return 2;
+}
+
+// RequestCharacterClassMotionDirectionByGPTop (0x10d2b60)
+inline int32_t RequestCharacterClassMotionDirectionByGPTop(gptr<S3946> p1)
+{
+    p1->i32_0c54 = 3;
+    return 3;
+}
+
+// RequestCharacterClassMotionDirectionByGPTail (0x10d2b70)
+inline int32_t RequestCharacterClassMotionDirectionByGPTail(gptr<S3946> p1)
+{
+    p1->i32_0c54 = 4;
+    return 4;
+}
+
 // RequestCharacterClassMotionDirectionByGPAirBalanceDir (0x10d2b80)
 inline int32_t RequestCharacterClassMotionDirectionByGPAirBalanceDir(gptr<S4032> p1)
 {
     p1->i32_0c54 = 5;
     return 5;
+}
+
+// RequestCharacterClassMotionTurnLevel (0x10d2b90)
+inline int32_t RequestCharacterClassMotionTurnLevel(gptr<S3946> p1, float x1)
+{
+    p1->f32_0c60 = x1;
+    p1->i32_0c54 = 2;
+    return 2;
+}
+
+// RequestCharacterClassRootOffset (0x10d2ba0)
+inline uint64_t RequestCharacterClassRootOffset(gptr<S3946> p1, gptr<S4033> p2)
+{
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p2->q_0000;
+    p1->q_0c80 = q1;
+    vu.hset(2, q1.hi);
+    return q1.lo;
+}
+
+// RequestCharacterClassMotionPlaySpeedUp (0x10d2bb0)
+inline int32_t RequestCharacterClassMotionPlaySpeedUp(gptr<S3946> p1)
+{
+    p1->i32_0c90 = 1;
+    return 1;
+}
+
+// RequestCharacterClassMotionPlaySpeedDown (0x10d2bc0)
+inline int32_t RequestCharacterClassMotionPlaySpeedDown(gptr<S3946> p1)
+{
+    p1->i32_0c90 = -1;
+    return -1;
+}
+
+// RequestCharacterClassMotionPlaySpeedDown2 (0x10d2bd0)
+inline int32_t RequestCharacterClassMotionPlaySpeedDown2(gptr<S3946> p1)
+{
+    p1->i32_0c90 = -2;
+    return -2;
+}
+
+// RequestCharacterClassWindForceMove (0x10d2be0)
+inline int32_t RequestCharacterClassWindForceMove(gptr<S3946> p1)
+{
+    p1->i8_0c95 = 1;
+    return 1;
 }
 
 // CancelCharacterClassMotionChange (0x10d2cd8)
@@ -2801,6 +3104,12 @@ inline int32_t SetCharacterObjMotionJumpSpeedLimit(int32_t n1)
     g::i32_0118ca00 = g::a_010d08a0;
     g::i32_0118ca04 = n1;
     return g::a_010d08a0;
+}
+
+// charrootdyn_getUpperEdgeEffectiveHeight (0x10dc3f0)
+inline void charrootdyn_getUpperEdgeEffectiveHeight(gptr<S4126> p1)
+{
+    p1->i32_0098 = 0;
 }
 
 // charrootdyn_getSlideCollisionJudgeCBArg (0x10dc898)
@@ -2930,6 +3239,12 @@ inline void SetFogColAvailableFlag(gptr<S4328> p1, int32_t n1)
     p1->i32_0080 = n1;
 }
 
+// IsEnvelopeFogType (0x10ed528)
+inline int32_t IsEnvelopeFogType(gptr<S4330> p1)
+{
+    return (int32_t)((p1->i32_0040 & 0x800u) != 0);
+}
+
 // GetFogColMan (0x10ed538)
 inline int32_t GetFogColMan()
 {
@@ -2982,6 +3297,14 @@ inline void SetLayoutClassCollisionWorkAdr(gptr<S4474> p1, int32_t n1)
     p1->i32_0174 = n1;
 }
 
+// getSeqNo (0x10f3450)
+inline int32_t getSeqNo()
+{
+    const int32_t n1 = g::u16_0118caf0;
+    g::i16_0118caf0 = n1 + 1;
+    return n1;
+}
+
 // manager_sub_010F3470 (0x10f3470)
 inline int32_t manager_sub_010F3470(gptr<S1114> p1)
 {
@@ -2996,6 +3319,12 @@ inline int32_t manager_sub_010F3470(gptr<S1114> p1)
 inline void manager_sub_010F3668(gptr<S4488> p1)
 {
     p1->i32_0000 = 0;
+}
+
+// SetCameraResetSw (0x10f5810)
+inline void SetCameraResetSw(int32_t n1)
+{
+    g::i32_0118caf8 = n1;
 }
 
 // GetResetCameraFlagForDisplay (0x10f5af8)
@@ -3208,6 +3537,12 @@ inline int32_t getObjInitMessageDebugSw()
     return g::a_0118cb24;
 }
 
+// GetAmbientLightObjGroup (0x1101718)
+inline int32_t GetAmbientLightObjGroup()
+{
+    return g::i32_0118cb20 + 20;
+}
+
 // GetModelObjGroup (0x1101728)
 inline int32_t GetModelObjGroup()
 {
@@ -3298,6 +3633,12 @@ inline void CopyScriptAnimationWindParam(gptr<S4813> p1, gptr<S4814> p2)
     p1->u64_0038 = p2->u64_0038;
 }
 
+// getLWSDebugMode (0x110a828)
+inline int32_t getLWSDebugMode()
+{
+    return g::a_0118ccb0;
+}
+
 // GetScriptAnimationClass (0x110a838)
 inline int32_t GetScriptAnimationClass(gptr<S1105> p1)
 {
@@ -3333,6 +3674,12 @@ inline int32_t IsNonISysObjTypeRes(int32_t n1)
 inline void SetScariptAnimationObjMotSyncSlotId(gptr<S4843> p1, int32_t n1)
 {
     at<int32_t>((p1->u8_0008 != 13 ? (uint32_t)0 : (uint32_t)p1 + 32) + 848) = n1;
+}
+
+// getLWSDebugMode2 (0x110c130)
+inline int32_t getLWSDebugMode2()
+{
+    return g::a_0118ccb4;
 }
 
 // getExternalLWSFlag (0x110c140)
@@ -3830,6 +4177,17 @@ inline void SetGeometryPointerChainPos(gptr<S5420> p1, int32_t n1, int32_t n2, f
     p1->i32_0004 = n2;
 }
 
+// CheckLegalCollisionGP (0x1132d58)
+inline int32_t CheckLegalCollisionGP(gptr<S1105> p1)
+{
+    const int32_t n1 = p1->i32_0030;
+    if (n1 >= 6)
+        return 0;
+    if (n1 >= 2)
+        return 1;
+    return 0;
+}
+
 // GetPlaneGlobalYFittingPoint (0x11340f8)
 inline uint64_t GetPlaneGlobalYFittingPoint(gptr<S5449> p1, gptr<S5450> p2, gptr<S5451> p3, float &r_f0)
 {
@@ -4281,6 +4639,102 @@ inline int32_t GetDebPcWinCategory()
 // toggleDebPcWinWindow (0x11601c0)
 inline void toggleDebPcWinWindow() {}
 
+// get_camera_lws_animation_param (0x1161c80)
+inline int32_t get_camera_lws_animation_param(gptr<S1105> p1)
+{
+    return p1->p_0000;
+}
+
+// is_camera_lws_animation_using (0x1161c88)
+inline int32_t is_camera_lws_animation_using(gptr<S6187> p1)
+{
+    return (int32_t)(p1->i32_0000 != 0);
+}
+
+// get_motion_data_camera_lws_animation (0x1161f50)
+inline int32_t get_motion_data_camera_lws_animation(gptr<S6194> p1)
+{
+    if (p1 == 0)
+        return 0;
+    return p1->i32_0044;
+}
+
+// get_animation_class_camera_lws_animation (0x1161f68)
+inline int32_t get_animation_class_camera_lws_animation(int32_t n1)
+{
+    return n1 + 4;
+}
+
+// get_boot_obj_camera_lws_animation (0x1161f70)
+inline int32_t get_boot_obj_camera_lws_animation(gptr<S1105> p1)
+{
+    return p1->i32_00ac;
+}
+
+// is_loop_camera_lws_animation (0x1161f78)
+inline int32_t is_loop_camera_lws_animation(gptr<S6195> p1)
+{
+    return (int32_t)((p1->i32_0010 & 7) != 0);
+}
+
+// is_main_type_camera_lws_animation (0x1161f88)
+inline int32_t is_main_type_camera_lws_animation(gptr<S6196> p1)
+{
+    return (int32_t)(((uint32_t)p1->i32_0010 >> 3 & 7) == 0);
+}
+
+// is_sub_type_camera_lws_animation (0x1161fa0)
+inline int32_t is_sub_type_camera_lws_animation(gptr<S1105> p1)
+{
+    return (int32_t)(((uint32_t)p1->p_0010 >> 3 & 7 ^ 1) == 0);
+}
+
+// is_interest_type_camera_lws_animation (0x1161fb8)
+inline int32_t is_interest_type_camera_lws_animation(gptr<S1105> p1)
+{
+    return (int32_t)(((uint32_t)p1->p_0010 >> 3 & 7 ^ 2) == 0);
+}
+
+// is_fixed_point_type_camera_lws_animation (0x1161fd0)
+inline int32_t is_fixed_point_type_camera_lws_animation(gptr<S6197> p1)
+{
+    return (int32_t)(((uint32_t)p1->i32_0010 >> 3 & 7 ^ 3) == 0);
+}
+
+// reset_main_type_camera_lws_animation_update_flag (0x1162018)
+inline void reset_main_type_camera_lws_animation_update_flag()
+{
+    g::i32_0118fe50 = 0;
+}
+
+// is_same_camera_lws_animation (0x1162150)
+inline int32_t is_same_camera_lws_animation(int32_t n1, int32_t n2)
+{
+    if ((uint32_t)n1 >= 10u || (n2 == 0 || at<int32_t>(n1 * 192 + 19050512) != n2))
+        return 0;
+    return 1;
+}
+
+// stop_camera_lws_animation_geometry_pointer_reference (0x1162208)
+inline int32_t stop_camera_lws_animation_geometry_pointer_reference(int32_t n1)
+{
+    if ((uint32_t)n1 >= 10u)
+        return 0;
+    at<int32_t>(n1 * 192 + 19050584) = 0;
+    return 1;
+}
+
+// stop_camera_lws_animation_callback (0x1162238)
+inline void stop_camera_lws_animation_callback(int32_t n1)
+{
+    if ((uint32_t)n1 >= 10u)
+        return;
+    at<int32_t>(n1 * 192 + 19050672) = 0;
+}
+
+// add_camera_lws_animation_segment (0x1162510)
+inline void add_camera_lws_animation_segment() {}
+
 // manager_sub_011629B8 (0x11629b8)
 inline int32_t manager_sub_011629B8(gptr<S1105> p1)
 {
@@ -4289,6 +4743,49 @@ inline int32_t manager_sub_011629B8(gptr<S1105> p1)
     if (0.0f <= fin(p1->f32_0068))
         return 1;
     return 0;
+}
+
+// dynamic_cast_to_camera_obj (0x1162e08)
+inline int32_t dynamic_cast_to_camera_obj(gptr<S1105> p1)
+{
+    if (p1->u8_0008 == 17)
+        return p1;
+    trap(0x1162e1cu);
+    return 0;
+}
+
+// set_camera_position (0x1162e80)
+inline uint64_t set_camera_position(gptr<S1105> p1, gptr<S6269> p2)
+{
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p2->q_0000;
+    p1->q_01e0 = q1;
+    vu.hset(2, q1.hi);
+    return q1.lo;
+}
+
+// get_camera_position (0x1162ef0)
+inline int32_t get_camera_position(int32_t n1)
+{
+    return n1 + 480;
+}
+
+// get_camera_direction (0x1162ef8)
+inline int32_t get_camera_direction(int32_t n1)
+{
+    return n1 + 496;
+}
+
+// get_camera_up_direction (0x1162f00)
+inline int32_t get_camera_up_direction(int32_t n1)
+{
+    return n1 + 512;
+}
+
+// get_camera_obj_layout_class (0x1162f08)
+inline int32_t get_camera_obj_layout_class(int32_t n1)
+{
+    return n1 + 32;
 }
 
 // get_clip_screen (0x1162f10)
@@ -4309,6 +4806,84 @@ inline int32_t get_view_matrix(int32_t n1)
     return n1 + 528;
 }
 
+// get_manage_object_id_camera_region (0x1163750)
+inline int32_t get_manage_object_id_camera_region(gptr<S6289> p1)
+{
+    int32_t n1{};
+    if (p1 == 0)
+        n1 = 0;
+    else
+        n1 = p1->p_0014 != 0 ? 1 : 0;
+    if (n1 == 0)
+        return -1;
+    return p1->p_0014->i32_0004;
+}
+
+// is_parent_obj_boss_camera_region (0x1163788)
+inline int32_t is_parent_obj_boss_camera_region(gptr<S6289> p1)
+{
+    int32_t n1{};
+    if (p1 == 0)
+        n1 = 0;
+    else
+        n1 = p1->p_0014 != 0 ? 1 : 0;
+    if (n1 != 1 || (uint32_t)p1->p_0014->i32_0008 - 1 >= 2u)
+        return 0;
+    return 1;
+}
+
+// get_priority_camera_region (0x11637d0)
+inline int32_t get_priority_camera_region(gptr<S6289> p1)
+{
+    int32_t n1{};
+    if (p1 == 0)
+        n1 = 0;
+    else
+        n1 = p1->p_0014 != 0 ? 1 : 0;
+    if (n1 == 0)
+        return 0;
+    return p1->p_0014->i32_0010;
+}
+
+// get_change_grace_time_camera_region (0x1163808)
+inline float get_change_grace_time_camera_region(gptr<S6289> p1)
+{
+    int32_t n1{};
+    if (p1 == 0)
+        n1 = 0;
+    else
+        n1 = p1->p_0014 != 0 ? 1 : 0;
+    if (n1 == 0)
+        return 0.0f;
+    return p1->p_0014->f32_0018;
+}
+
+// get_hit_region_ofst_camera_region (0x1163848)
+inline float get_hit_region_ofst_camera_region(gptr<S6289> p1)
+{
+    int32_t n1{};
+    if (p1 == 0)
+        n1 = 0;
+    else
+        n1 = p1->p_0014 != 0 ? 1 : 0;
+    if (n1 == 0)
+        return 0.0f;
+    return p1->p_0014->f32_0014;
+}
+
+// get_region_type_camera_region (0x1163888)
+inline int32_t get_region_type_camera_region(gptr<S6320> p1)
+{
+    int32_t n1{};
+    if (p1 == 0)
+        n1 = 0;
+    else
+        n1 = p1->i32_0014 != 0 ? 1 : 0;
+    if (n1 == 0)
+        return -1;
+    return p1->i32_0000;
+}
+
 // manager_sub_01163958 (0x1163958)
 inline void manager_sub_01163958(gptr<S6321> p1, int32_t n1, int32_t n2, uint64_t w1, int32_t n3, int32_t n4)
 {
@@ -4317,6 +4892,24 @@ inline void manager_sub_01163958(gptr<S6321> p1, int32_t n1, int32_t n2, uint64_
     p1->i32_0004 = n2;
     p1->u64_0008 = w1;
     p1->i32_0010 = n3;
+}
+
+// get_max_object_animation_camera_region (0x1164180)
+inline int32_t get_max_object_animation_camera_region()
+{
+    return 50;
+}
+
+// get_col_attr_cam_region_select_flag (0x11641c0)
+inline int32_t get_col_attr_cam_region_select_flag()
+{
+    return g::a_0118fe5c;
+}
+
+// get_col_attr_cam_region_select_index (0x11641d0)
+inline int32_t get_col_attr_cam_region_select_index()
+{
+    return g::a_0118fe60;
 }
 
 // manager_sub_01164260 (0x1164260)
@@ -4491,11 +5084,30 @@ inline int32_t get_scissor_WVC_matrix(int32_t n1)
     return n1 + 576;
 }
 
+// ResetDamageClass (0x1166de8)
+inline int32_t ResetDamageClass(gptr<S6362> p1)
+{
+    p1->i32_0068 = 0;
+    p1->i32_0060 = -1;
+    p1->i32_0054 = -1;
+    p1->i32_0058 = 0;
+    p1->i32_0000 = 0;
+    p1->i32_005c = 0;
+    p1->i32_0064 = 0;
+    return -1;
+}
+
 // SetDamageClassJudgeExternalFunc (0x1166e40)
 inline int32_t SetDamageClassJudgeExternalFunc(gptr<S6365> p1, int32_t n1)
 {
     p1->i32_0094 = n1;
     return 1;
+}
+
+// SetDamageClassDamageTableType (0x1166eb8)
+inline void SetDamageClassDamageTableType(int32_t n1)
+{
+    g::i32_0118fe78 = n1;
 }
 
 // GetLetterKindVariableData (0x1167098)
@@ -4848,6 +5460,44 @@ inline int32_t convert_from_button_value_to_bool(uint32_t n1)
     return (int32_t)(n1 != 0);
 }
 
+// GAMEUTIL_set_sight_on_reverse_cntrlLR (0x1342b20)
+inline int32_t GAMEUTIL_set_sight_on_reverse_cntrlLR(int32_t n1)
+{
+    g::i32_01465610 = n1;
+    return 21364736;
+}
+
+// GAMEUTIL_get_sight_on_reverse_cntrlLR_int (0x1342b30)
+inline int32_t GAMEUTIL_get_sight_on_reverse_cntrlLR_int()
+{
+    return g::i32_01465610;
+}
+
+// GAMEUTIL_get_sight_on_reverse_cntrlLR_bool (0x1342b40)
+inline int32_t GAMEUTIL_get_sight_on_reverse_cntrlLR_bool()
+{
+    return (int32_t)(g::i32_01465610 != 0);
+}
+
+// GAMEUTIL_set_sight_on_reverse_cntrlUD (0x1342b50)
+inline int32_t GAMEUTIL_set_sight_on_reverse_cntrlUD(int32_t n1)
+{
+    g::i32_01465614 = n1;
+    return 21364736;
+}
+
+// GAMEUTIL_get_sight_on_reverse_cntrlUD_int (0x1342b60)
+inline int32_t GAMEUTIL_get_sight_on_reverse_cntrlUD_int()
+{
+    return g::i32_01465614;
+}
+
+// GAMEUTIL_get_sight_on_reverse_cntrlUD_bool (0x1342b70)
+inline int32_t GAMEUTIL_get_sight_on_reverse_cntrlUD_bool()
+{
+    return (int32_t)(g::i32_01465614 != 0);
+}
+
 // GAMEUTIL_set_sight_on_angle_vel_ratio (0x1342b80)
 inline int32_t GAMEUTIL_set_sight_on_angle_vel_ratio(int32_t n1)
 {
@@ -4859,6 +5509,57 @@ inline int32_t GAMEUTIL_set_sight_on_angle_vel_ratio(int32_t n1)
 inline int32_t GAMEUTIL_get_sight_on_angle_vel_ratio_int()
 {
     return g::i32_01465618;
+}
+
+// GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR (0x1342c50)
+inline int32_t GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR(int32_t n1)
+{
+    g::i32_0146561c = n1;
+    return 21364736;
+}
+
+// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int (0x1342c60)
+inline int32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int()
+{
+    return g::i32_0146561c;
+}
+
+// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool (0x1342c70)
+inline int32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool()
+{
+    return (int32_t)(g::i32_0146561c != 0);
+}
+
+// GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD (0x1342c80)
+inline int32_t GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD(int32_t n1)
+{
+    g::i32_01465620 = n1;
+    return 21364736;
+}
+
+// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int (0x1342c90)
+inline int32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int()
+{
+    return g::i32_01465620;
+}
+
+// GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool (0x1342ca0)
+inline int32_t GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool()
+{
+    return (int32_t)(g::i32_01465620 != 0);
+}
+
+// GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio (0x1342cb0)
+inline int32_t GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio(int32_t n1)
+{
+    g::i32_01465624 = n1;
+    return 21364736;
+}
+
+// GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int (0x1342cc0)
+inline int32_t GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int()
+{
+    return g::i32_01465624;
 }
 
 // GAMEUTIL_is_sign_change (0x1343388)
@@ -5200,10 +5901,59 @@ inline void set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(gptr<S6671
     p1->f32_0074 = x3;
 }
 
+// set_base_yaw_parameter_nico_yaw_pitch_cntrl (0x1346fe8)
+inline void set_base_yaw_parameter_nico_yaw_pitch_cntrl(gptr<S6681> p1, int32_t n1, float x1, float x2, float x3, float x4, float x5, float x6)
+{
+    p1->f32_00e4 = x6;
+    p1->i32_00cc = n1;
+    p1->f32_00e0 = fin(x5) * 0.017453292f;
+    p1->f32_00d0 = fin(x1) * 0.017453292f;
+    p1->f32_00d4 = fin(x2) * 0.017453292f;
+    p1->f32_00d8 = fin(x3) * 0.017453292f;
+    p1->f32_00dc = fin(x4) * 0.017453292f;
+}
+
+// set_base_pitch_parameter_nico_yaw_pitch_cntrl (0x1347028)
+inline void set_base_pitch_parameter_nico_yaw_pitch_cntrl(gptr<S6682> p1, int32_t n1, float x1, float x2, float x3, float x4, float x5, float x6)
+{
+    p1->f32_0100 = x6;
+    p1->i32_00e8 = n1;
+    p1->f32_00fc = fin(x5) * 0.017453292f;
+    p1->f32_00ec = fin(x1) * 0.017453292f;
+    p1->f32_00f0 = fin(x2) * 0.017453292f;
+    p1->f32_00f4 = fin(x3) * 0.017453292f;
+    p1->f32_00f8 = fin(x4) * 0.017453292f;
+}
+
+// set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl (0x1347358)
+inline void set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl(gptr<S6695> p1, float x1)
+{
+    p1->f32_0138 = x1;
+}
+
+// set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl (0x1347360)
+inline void set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl(gptr<S6696> p1, float x1)
+{
+    p1->f32_013c = x1;
+}
+
+// set_base_vel_nico_yaw_pitch_cntrl (0x1347368)
+inline void set_base_vel_nico_yaw_pitch_cntrl(gptr<S6697> p1, float x1, float x2)
+{
+    p1->f32_0060 = x2;
+    p1->f32_0054 = x1;
+}
+
 // is_doing_nico_yaw_pitch_cntrl (0x1347590)
 inline int32_t is_doing_nico_yaw_pitch_cntrl(gptr<S6700> p1)
 {
     return p1->i32_002c;
+}
+
+// set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl (0x1347598)
+inline void set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl(gptr<S6701> p1, int32_t n1)
+{
+    p1->i32_0030 = n1;
 }
 
 // get_offset_yaw_nico_yaw_pitch_cntrl (0x1347828)
@@ -5216,6 +5966,54 @@ inline float get_offset_yaw_nico_yaw_pitch_cntrl(gptr<S6716> p1)
 inline float get_offset_pitch_nico_yaw_pitch_cntrl(gptr<S6717> p1)
 {
     return p1->f32_0050;
+}
+
+// is_enable_base_yaw_rot_nico_yaw_pitch_cntrl (0x1347838)
+inline int32_t is_enable_base_yaw_rot_nico_yaw_pitch_cntrl(gptr<S2788> p1)
+{
+    return p1->i32_00cc;
+}
+
+// is_enable_base_pitch_rot_nico_yaw_pitch_cntrl (0x1347840)
+inline int32_t is_enable_base_pitch_rot_nico_yaw_pitch_cntrl(gptr<S2788> p1)
+{
+    return p1->i32_00e8;
+}
+
+// get_base_yaw_move_nico_yaw_pitch_cntrl (0x1347848)
+inline float get_base_yaw_move_nico_yaw_pitch_cntrl(gptr<S6718> p1)
+{
+    return p1->f32_0058;
+}
+
+// get_base_pitch_move_nico_yaw_pitch_cntrl (0x1347850)
+inline float get_base_pitch_move_nico_yaw_pitch_cntrl(gptr<S6719> p1)
+{
+    return p1->f32_0064;
+}
+
+// set_base_yaw_nico_yaw_pitch_cntrl (0x1347858)
+inline void set_base_yaw_nico_yaw_pitch_cntrl(gptr<S6720> p1, float x1)
+{
+    p1->f32_005c = x1;
+}
+
+// set_base_pitch_nico_yaw_pitch_cntrl (0x1347860)
+inline void set_base_pitch_nico_yaw_pitch_cntrl(gptr<S6721> p1, float x1)
+{
+    p1->f32_0068 = x1;
+}
+
+// get_base_yaw_nico_yaw_pitch_cntrl (0x1347868)
+inline float get_base_yaw_nico_yaw_pitch_cntrl(gptr<S6722> p1)
+{
+    return p1->f32_005c;
+}
+
+// get_base_pitch_nico_yaw_pitch_cntrl (0x1347870)
+inline float get_base_pitch_nico_yaw_pitch_cntrl(gptr<S6729> p1)
+{
+    return p1->f32_0068;
 }
 
 // activedemoflowDemoEnd (0x13487b0)
@@ -5258,6 +6056,48 @@ inline int32_t bossStatGetDeadBoss()
     return g::i32_01465ad8;
 }
 
+// CheckCamFinalizerReady (0x134a778)
+inline int32_t CheckCamFinalizerReady()
+{
+    return g::i32_01465ae0;
+}
+
+// SetCamFinalizerReady (0x134a788)
+inline void SetCamFinalizerReady(int32_t n1)
+{
+    g::i32_01465ae0 = n1;
+}
+
+// PauseCamFinalizer (0x134a7c0)
+inline void PauseCamFinalizer(int32_t n1)
+{
+    g::i32_01465b20 = n1;
+}
+
+// SetCamFinalizerGeometry (0x134a7d0)
+inline void SetCamFinalizerGeometry(gptr<S6826> p1, gptr<S6827> p2)
+{
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p1->q_0000;
+    g::q_01465990 = q1;
+    q128 q2 = p2->q_0000;
+    g::q_014659b0 = q2;
+    vu.hset(2, q2.hi);
+    vu.hset(6, q1.hi);
+}
+
+// SkipCutDemoCameraOrient (0x134b250)
+inline void SkipCutDemoCameraOrient(gptr<S6832> p1)
+{
+    p1->i32_0030 = 1;
+}
+
+// CheckDemoCameraOrientFinished (0x134b260)
+inline int32_t CheckDemoCameraOrientFinished(gptr<S6833> p1)
+{
+    return p1->i32_0038;
+}
+
 // getDemoEnableFlag (0x134b268)
 inline int32_t getDemoEnableFlag()
 {
@@ -5291,6 +6131,12 @@ inline int32_t demoscrCheckDemoFinish()
 inline int32_t demoscrCheckDemoCutSkip()
 {
     return 0;
+}
+
+// endingflowTickAdpcmSeq (0x134d728)
+inline void endingflowTickAdpcmSeq(int32_t n1)
+{
+    g::i32_011df744 = n1;
 }
 
 // endingflowDemoEnd (0x134d850)
@@ -5676,6 +6522,12 @@ inline void gStatSetGObjAdrs(gptr<S7097> p1, int32_t n1)
     p1->i32_000c = n1;
 }
 
+// gStatGetGObjAdrs (0x13536d8)
+inline int32_t gStatGetGObjAdrs(gptr<S7104> p1)
+{
+    return p1->i32_000c;
+}
+
 // gStatGetPlayerAccessoriesDamgeRaitoToPlayer (0x1353730)
 inline float gStatGetPlayerAccessoriesDamgeRaitoToPlayer()
 {
@@ -5836,6 +6688,19 @@ inline void initPowerWork()
     g::i32_011e3ee8 = 0;
 }
 
+// resetAttackPower (0x1358788)
+inline int32_t resetAttackPower()
+{
+    g::i32_011e3ee8 = 0;
+    return 18743296;
+}
+
+// getAttackPowerRatio (0x1358798)
+inline float getAttackPowerRatio()
+{
+    return fin(g::f32_011e3ee8) * 0.01f;
+}
+
 // setFullPower (0x1358840)
 inline int32_t setFullPower(float &r_f0)
 {
@@ -5904,6 +6769,16 @@ inline int32_t getStageNormalizePosition(gptr<S7226> p1, gptr<S7227> p2, gptr<S7
     p2->f32_0000 = fdiv(fin(-p1->f32_0000) - fin(g::f32_01465ed0), fin(g::f32_01465ec0));
     const float x1 = fdiv(fin(-p1->f32_0008) - fin(g::f32_01465ed4), fin(g::f32_01465ec4));
     p3->f32_0000 = x1;
+    r_f0 = x1;
+    return g::a_01465e80;
+}
+
+// getCameraPosOnMap (0x135dc40)
+inline int32_t getCameraPosOnMap(gptr<S7229> p1, gptr<S7230> p2, float &r_f0)
+{
+    p1->f32_0000 = fdiv(fin(-g::f32_01465990) * (float)asint(g::f32_01465ea8), fin(g::f32_01465ed0));
+    const float x1 = (float)asint(g::f32_01465eac);
+    p2->f32_0000 = fdiv(fin(-g::f32_01465998) * x1, fin(g::f32_01465ed4));
     r_f0 = x1;
     return g::a_01465e80;
 }
@@ -6021,6 +6896,12 @@ inline int32_t RestartSeamlessStage()
     return 1;
 }
 
+// getSpecialEffectObjWork (0x135efb0)
+inline int32_t getSpecialEffectObjWork(gptr<S7257> p1)
+{
+    return p1->i32_0030;
+}
+
 // GetWorldLayoutSheetSegHeader (0x1365d08)
 inline int32_t GetWorldLayoutSheetSegHeader()
 {
@@ -6125,6 +7006,31 @@ inline void time_attack_end()
     g::i32_01465d3c = 0;
 }
 
+// bgmScriptSendSoundSignal (0x136a198)
+inline int32_t bgmScriptSendSoundSignal(uint32_t n1)
+{
+    const int32_t n2 = g::i32_011e41c0 | 1 << (n1 & 0x1fu);
+    g::i32_011e41c0 = n2;
+    return n2;
+}
+
+// bgmScriptRecvSoundSignal (0x136a1b8)
+inline int32_t bgmScriptRecvSoundSignal(uint32_t n1)
+{
+    const int32_t n2 = g::i32_011e41c0;
+    const int32_t n3 = n2 >> (n1 & 0x1fu) & 1;
+    if (n3 == 0)
+        return n3;
+    g::i32_011e41c0 = n2 ^ 1 << (n1 & 0x1fu);
+    return n3;
+}
+
+// bgmEnvTickProckMask (0x136a2d0)
+inline void bgmEnvTickProckMask(int32_t n1)
+{
+    g::i32_014664b4 = n1;
+}
+
 // bossNormalHook (0x136a378)
 inline int32_t bossNormalHook(gptr<S7374> p1)
 {
@@ -6162,6 +7068,51 @@ inline int32_t demoNormalHook(gptr<S7376> p1)
     p1->i32_0014 = n1 + 1;
     return n1 + 1;
 }
+
+// initAdpcmOrient (0x136a420)
+inline void initAdpcmOrient() {}
+
+// bgmPlay (0x136aa38)
+inline void bgmPlay(gptr<S7380> p1, float x1)
+{
+    const uint32_t n1 = p1->i32_0024;
+    p1->f32_000c = x1;
+    p1->i32_0024 = n1 | 1;
+}
+
+// bgmStop (0x136aa50)
+inline int32_t bgmStop(gptr<S1105> p1, gptr<S7381> p2, float x1)
+{
+    p1->f32_0018 = x1;
+    if (p2 != 0)
+        p2->i32_0000 = 0;
+    const uint32_t n1 = p1->p_0024;
+    p1->p_0020 = p2;
+    const int32_t n2 = n1 | 4;
+    p1->p_0024 = n2;
+    return n2;
+}
+
+// bgmStopChk (0x136aa70)
+inline int32_t bgmStopChk(int32_t n1)
+{
+    return n1;
+}
+
+// bgmChangeVol (0x136aad0)
+inline void bgmChangeVol(gptr<S1105> p1, float x1, float x2)
+{
+    const uint32_t n1 = p1->p_0024;
+    p1->f32_0014 = x2;
+    p1->f32_0010 = x1;
+    p1->p_0024 = n1 | 2;
+}
+
+// bgmStartGameOver (0x136aae8)
+inline void bgmStartGameOver() {}
+
+// bgmEndGameOver (0x136aaf0)
+inline void bgmEndGameOver() {}
 
 // bgmStageInit (0x136aaf8)
 inline void bgmStageInit() {}
@@ -6397,6 +7348,43 @@ inline int32_t getPendulumSideFriction()
 // dynamicstest (0x1386300)
 inline void dynamicstest() {}
 
+// getEffectBloodWorkSize (0x1388048)
+inline int32_t getEffectBloodWorkSize(int32_t n1)
+{
+    return n1 * 48 + 51;
+}
+
+// getWeakPointEffectIntensity (0x1388060)
+inline float getWeakPointEffectIntensity(int32_t n1)
+{
+    return at<float>(n1 * 120 + 18768548);
+}
+
+// getTriggerPointEffectIntensity (0x1388080)
+inline float getTriggerPointEffectIntensity(int32_t n1)
+{
+    return at<float>((n1 + 3) * 120 + 18768548);
+}
+
+// effectClearDamageWork (0x13885f0)
+inline void effectClearDamageWork()
+{
+    g::i32_011e6248 = 0;
+}
+
+// effectGetDamageWork (0x1388600)
+inline int32_t effectGetDamageWork(gptr<S7696> p1)
+{
+    p1->i32_0000 = 18767776;
+    return g::i32_011e6248;
+}
+
+// getBloodEffectEnableFlag (0x1388618)
+inline int32_t getBloodEffectEnableFlag()
+{
+    return g::a_01466534;
+}
+
 // gamecore_sub_01388628 (0x1388628)
 inline int32_t gamecore_sub_01388628()
 {
@@ -6582,6 +7570,12 @@ inline void gamecore_sub_0139E4A0() {}
 // gamecore_sub_0139E4A8 (0x139e4a8)
 inline void gamecore_sub_0139E4A8() {}
 
+// inInNowLoadingEffect (0x139e988)
+inline int32_t inInNowLoadingEffect()
+{
+    return g::i32_01466710;
+}
+
 // gamecore_sub_013A6FB0 (0x13a6fb0)
 inline int32_t gamecore_sub_013A6FB0(int32_t n1)
 {
@@ -6616,6 +7610,18 @@ inline float get_ofst_yaw_nico_sight_on(gptr<S7887> p1)
 inline float get_ofst_pitch_nico_sight_on()
 {
     return 0.0f;
+}
+
+// get_base_yaw_nico_sight_on (0x13aa3a8)
+inline float get_base_yaw_nico_sight_on(gptr<S7888> p1)
+{
+    return p1->f32_0280;
+}
+
+// get_base_pitch_nico_sight_on (0x13aa408)
+inline float get_base_pitch_nico_sight_on(gptr<S7889> p1)
+{
+    return p1->f32_0284;
 }
 
 // get_hope_yaw_nico_sight_on (0x13aa478)
@@ -7232,6 +8238,19 @@ inline void setPlayerStatusDisableFadeCompareSwitch(int32_t n1)
     g::i32_01466b2c = n1;
 }
 
+// startAttackEffect (0x13fa628)
+inline int32_t startAttackEffect(float x1, float &r_f0)
+{
+    const float x2 = g::f32_014657c8;
+    g::f32_011f8614 = x1;
+    g::i32_011f8608 = 1;
+    g::f32_011f8610 = 0.5f;
+    g::f32_011f8618 = x2;
+    g::f32_011f860c = 0.5f;
+    r_f0 = 0.5f;
+    return 18843144;
+}
+
 // bosslifebar_resethp (0x13fa968)
 inline float bosslifebar_resethp(float x1, float x2)
 {
@@ -7570,6 +8589,23 @@ inline void LoadWaitCancel(int32_t n1)
 // gamecore_sub_0140DAD8 (0x140dad8)
 inline void gamecore_sub_0140DAD8() {}
 
+// acted_camera_warp (0x140ee50)
+inline int32_t acted_camera_warp(uint32_t n1)
+{
+    return (int32_t)((n1 ^ 1) == 0);
+}
+
+// get_camera_collision_data_base_filter_radius (0x140f418)
+inline float get_camera_collision_data_base_filter_radius(float x1, float x2, float x3)
+{
+    if (fin(x2) < fin(x3))
+        x2 = x3;
+    const float x4 = fin(x2) + 0.099999994f;
+    if (fin(x1) < x4)
+        return x4;
+    return x1;
+}
+
 // gamecore_sub_0140FE00 (0x140fe00)
 inline float gamecore_sub_0140FE00(uint32_t n1, uint32_t n2, int32_t n3)
 {
@@ -7606,6 +8642,60 @@ inline int32_t gamecore_sub_0140FE70(float x1)
     return 0;
 }
 
+// reset_time_interp_param_camera_dist_to_look_at (0x1411448)
+inline void reset_time_interp_param_camera_dist_to_look_at(gptr<S2874> p1)
+{
+    p1->i32_0070 = 0;
+    p1->f32_0078 = 1.0f;
+    p1->i32_0074 = 0;
+}
+
+// begin_time_interp_camera_dist_to_look_at (0x1411460)
+inline void begin_time_interp_camera_dist_to_look_at(gptr<S8480> p1, float x1, float x2)
+{
+    p1->f32_0078 = x2;
+    p1->f32_0070 = x1;
+    p1->i32_0074 = 0;
+}
+
+// set_stretch_phase_ratio_camera_dist_to_look_at (0x1411470)
+inline void set_stretch_phase_ratio_camera_dist_to_look_at(gptr<S8481> p1, float x1)
+{
+    p1->f32_007c = x1;
+}
+
+// get_stretch_phase_ratio_camera_dist_to_look_at (0x1411478)
+inline float get_stretch_phase_ratio_camera_dist_to_look_at(gptr<S8482> p1)
+{
+    return p1->f32_007c;
+}
+
+// is_acting_rewind_camera_dist_to_look_at (0x1411480)
+inline int32_t is_acting_rewind_camera_dist_to_look_at(gptr<S8483> p1)
+{
+    return (int32_t)((p1->i32_0030 ^ 2) == 0);
+}
+
+// get_rewind_begin_dist_to_target_camera_dist_to_look_at (0x1411490)
+inline float get_rewind_begin_dist_to_target_camera_dist_to_look_at(gptr<S8484> p1, float x1)
+{
+    if (p1->i32_0030 != 2)
+        return x1;
+    return p1->f32_0038;
+}
+
+// end_rewind_camera_dist_to_look_at (0x14114b0)
+inline void end_rewind_camera_dist_to_look_at(gptr<S8488> p1)
+{
+    p1->i32_0030 = 0;
+}
+
+// is_leave_camera_dist_to_look_at (0x14114b8)
+inline int32_t is_leave_camera_dist_to_look_at(gptr<S1105> p1)
+{
+    return (int32_t)(((uint32_t)p1->p_0000->i32_0140 ^ 2) == 0);
+}
+
 // gamecore_sub_01411708 (0x1411708)
 inline void gamecore_sub_01411708(gptr<S8475> p1, gptr<S8500> p2)
 {
@@ -7631,12 +8721,76 @@ inline void gamecore_sub_01411AF8(gptr<S8501> p1)
     vu.hset(3, q1.hi);
 }
 
+// request_end_camera_pause_rise (0x1412a60)
+inline void request_end_camera_pause_rise(gptr<S8518> p1)
+{
+    p1->i32_0004 = 0;
+    p1->i32_0000 = 2;
+}
+
+// is_end_camera_pause_rise (0x1412a70)
+inline int32_t is_end_camera_pause_rise(gptr<S8519> p1)
+{
+    return (int32_t)(p1->i32_0000 == 0);
+}
+
+// get_begin_interp_finish_time_camera_pause_rise (0x1412a80)
+inline float get_begin_interp_finish_time_camera_pause_rise()
+{
+    return g::f32_0146c3b0;
+}
+
+// get_end_interp_finish_time_camera_pause_rise (0x1412a90)
+inline int32_t get_end_interp_finish_time_camera_pause_rise(float &r_f0)
+{
+    r_f0 = g::f32_0146c428;
+    return 21430272;
+}
+
+// get_place_status_camera_place_status (0x1413340)
+inline int32_t get_place_status_camera_place_status(gptr<S8536> p1)
+{
+    return p1->i32_0000;
+}
+
+// get_manage_obj_camera_place_status (0x1413348)
+inline int32_t get_manage_obj_camera_place_status(gptr<S8537> p1)
+{
+    return p1->i32_0004;
+}
+
+// get_hit_camera_region_camera_place_status (0x1413408)
+inline int32_t get_hit_camera_region_camera_place_status(gptr<S8545> p1)
+{
+    return p1->i32_000c;
+}
+
+// get_cam_region_col_attr_camera_place_status (0x14134a0)
+inline int32_t get_cam_region_col_attr_camera_place_status(gptr<S8550> p1, gptr<S8551> p2)
+{
+    p1->u64_0000 = p2->u64_00e0;
+    return p2->i32_00d8;
+}
+
+// get_on_boss_camera_col_attr_camera_place_status (0x14134b8)
+inline int32_t get_on_boss_camera_col_attr_camera_place_status(gptr<S8552> p1, gptr<S8553> p2)
+{
+    p1->u64_0000 = p2->u64_0160;
+    return p2->i32_0158;
+}
+
 // gamecore_sub_01413708 (0x1413708)
 inline void gamecore_sub_01413708(gptr<S8528> p1)
 {
     p1->i32_0018 = 0;
     p1->u64_00c0 = 0xffffffffffffffffull;
     p1->i32_001c = 0;
+}
+
+// CAM_get_interp_slope_pitch_ofst (0x1414200)
+inline float CAM_get_interp_slope_pitch_ofst(gptr<S8575> p1)
+{
+    return -p1->f32_001c;
 }
 
 // gamecore_sub_014144D0 (0x14144d0)
@@ -7664,12 +8818,185 @@ inline float gamecore_sub_014144F0(float x1, float x2, float x3)
     return x7 + (float)toint(fdiv(fin(x2) - x7, x4)) * x4;
 }
 
+// get_attr_camera_target_lost_angle (0x1414e60)
+inline int32_t get_attr_camera_target_lost_angle(gptr<S8598> p1)
+{
+    return p1->i32_0000;
+}
+
+// is_exist_camera_target_lost_angle (0x1414e68)
+inline int32_t is_exist_camera_target_lost_angle(gptr<S8599> p1)
+{
+    return (int32_t)(p1->i32_0000 != 0);
+}
+
 // gamecore_sub_01414E78 (0x1414e78)
 inline int32_t gamecore_sub_01414E78(gptr<S8591> p1)
 {
     if (p1->i32_0000 != 2)
         return 0;
     if (fin(p1->f32_0024) <= -1.0471975f)
+        return 1;
+    return 0;
+}
+
+// is_exist_camera_target_visible_angle (0x14158b8)
+inline int32_t is_exist_camera_target_visible_angle(gptr<S8617> p1)
+{
+    return p1->i32_0000;
+}
+
+// end_get_yaw_pitch_camera_target_visible_angle_manager (0x1415a40)
+inline void end_get_yaw_pitch_camera_target_visible_angle_manager(gptr<S8628> p1)
+{
+    p1->i32_03d0 = 0;
+}
+
+// CAM_copy_camera_base_data (0x141a108)
+inline void CAM_copy_camera_base_data(gptr<S8658> p1, gptr<S1105> p2)
+{
+    p1->u64_0000 = p2->u64_0000;
+    p1->u64_0008 = p2->u64_0008;
+    p1->u64_0010 = p2->u64_0010;
+    p1->u64_0018 = p2->u64_0018;
+    p1->u64_0020 = p2->u64_0020;
+    p1->u64_0028 = p2->u64_0028;
+}
+
+// CAM_interp_reset_aim_rot_common (0x141a160)
+inline void CAM_interp_reset_aim_rot_common(gptr<S8665> p1)
+{
+    p1->i32_0020 = 1;
+}
+
+// CAM_set_clip_max_rot_vel_aim_rot_common (0x141a170)
+inline float CAM_set_clip_max_rot_vel_aim_rot_common(gptr<S8666> p1, float x1)
+{
+    p1->f32_000c = fin(x1) * 0.017453292f;
+    return 0.017453292f;
+}
+
+// CAM_set_yaw_shortest_rot_flag_aim_rot_common (0x141a188)
+inline void CAM_set_yaw_shortest_rot_flag_aim_rot_common(gptr<S8667> p1, int32_t n1)
+{
+    p1->i32_0010 = n1;
+}
+
+// CAM_is_inside_of_stop_region_aim_rot_common (0x141a1f0)
+inline int32_t CAM_is_inside_of_stop_region_aim_rot_common(gptr<S8673> p1)
+{
+    return p1->i32_0008;
+}
+
+// CAM_is_motion_kind_change_target (0x141a620)
+inline int32_t CAM_is_motion_kind_change_target(gptr<S8696> p1)
+{
+    return p1->i32_0004;
+}
+
+// CAM_motion_kind_is_look_around_motion_target (0x141a658)
+inline int32_t CAM_motion_kind_is_look_around_motion_target(gptr<S8704> p1)
+{
+    return (uint32_t)p1->i32_0174 >> 28 & 1;
+}
+
+// CAM_motion_kind_act_auto_yaw_rot_target (0x141a668)
+inline int32_t CAM_motion_kind_act_auto_yaw_rot_target(gptr<S8705> p1)
+{
+    return (uint32_t)p1->i32_0174 >> 29 & 1;
+}
+
+// CAM_motion_kind_is_accept_auto_rot_motion_target (0x141a678)
+inline int32_t CAM_motion_kind_is_accept_auto_rot_motion_target(gptr<S8706> p1)
+{
+    return (uint32_t)p1->i32_0174 >> 30 & 1;
+}
+
+// CAM_motion_kind_is_accept_follow_rot_motion_target (0x141a688)
+inline int32_t CAM_motion_kind_is_accept_follow_rot_motion_target(gptr<S8707> p1)
+{
+    return (uint32_t)p1->i32_0174 >> 31;
+}
+
+// CAM_motion_kind_is_mode_lock_target (0x141a6e0)
+inline int32_t CAM_motion_kind_is_mode_lock_target(gptr<S8708> p1)
+{
+    return (uint32_t)p1->i32_0178 >> 5 & 1;
+}
+
+// CAM_get_target_obj (0x141a7b8)
+inline int32_t CAM_get_target_obj(gptr<S8590> p1)
+{
+    return p1->i32_0000;
+}
+
+// CAM_get_target_riding_obj (0x141a7c0)
+inline int32_t CAM_get_target_riding_obj(gptr<S6492> p1)
+{
+    return p1->i32_02c8;
+}
+
+// CAM_get_ground_contact_obj (0x141a7c8)
+inline int32_t CAM_get_ground_contact_obj(gptr<S1105> p1)
+{
+    const int32_t n1 = p1->i32_02c8;
+    if (n1 != 0)
+        return n1;
+    return p1->p_0000;
+}
+
+// CAM_is_visible_now_target_visibility (0x141aa80)
+inline int32_t CAM_is_visible_now_target_visibility(gptr<S8713> p1)
+{
+    return (int32_t)(p1->i32_0044 == 0);
+}
+
+// CAM_is_return_cam_posi_target_visibility (0x141aa90)
+inline int32_t CAM_is_return_cam_posi_target_visibility(gptr<S8714> p1)
+{
+    return p1->i32_0130;
+}
+
+// CAM_set_invisible_warp_apply_range_camera_warp_cntrl (0x141aca8)
+inline void CAM_set_invisible_warp_apply_range_camera_warp_cntrl(gptr<S8723> p1, float x1, float x2)
+{
+    p1->f32_0018 = x2;
+    p1->f32_0014 = x1;
+}
+
+// CAM_act_warp_order_camera_warp_cntrl (0x141acb8)
+inline void CAM_act_warp_order_camera_warp_cntrl(gptr<S8724> p1)
+{
+    p1->i32_0028 = 1;
+}
+
+// CAM_is_acting_view_cut_avoid_cntrl (0x141b010)
+inline int32_t CAM_is_acting_view_cut_avoid_cntrl(gptr<S8728> p1)
+{
+    return (int32_t)(p1->i32_0000 != 0);
+}
+
+// CAM_set_param_view_cut_avoid_cntrl (0x141b020)
+inline void CAM_set_param_view_cut_avoid_cntrl(gptr<S8729> p1, float x1, float x2)
+{
+    p1->f32_0098 = x2;
+    p1->f32_0094 = x1;
+}
+
+// CAM_reset_obstacle_avoid_cntrl (0x141b030)
+inline void CAM_reset_obstacle_avoid_cntrl(gptr<S8731> p1)
+{
+    p1->i32_0010 = 0;
+    p1->i32_0000 = 0;
+    p1->i32_0004 = 0;
+    p1->i32_0008 = 0;
+    p1->i32_000c = 0;
+}
+
+// CAM_is_use_obstacle_target_ofst_interp_coe (0x141b0f8)
+inline int32_t CAM_is_use_obstacle_target_ofst_interp_coe(float x1, float x2)
+{
+    if (fin(x1) < fin(x2))
         return 1;
     return 0;
 }
@@ -7729,6 +9056,36 @@ inline float gamecore_sub_0141C0A8(float x1, float x2, float x3)
     return x6;
 }
 
+// get_view_angle_camera_view_angle_cntrl (0x141c9b0)
+inline float get_view_angle_camera_view_angle_cntrl(gptr<S8771> p1)
+{
+    return p1->f32_001c;
+}
+
+// get_camera_obj (0x141cd68)
+inline int32_t get_camera_obj(gptr<S1105> p1)
+{
+    return p1->p_0000;
+}
+
+// set_camera_mode (0x141cd70)
+inline void set_camera_mode(gptr<S8781> p1, int32_t n1)
+{
+    p1->i32_0004 = n1;
+}
+
+// get_cur_camera_mode (0x141cd78)
+inline int32_t get_cur_camera_mode(gptr<S8782> p1)
+{
+    return p1->i32_0004;
+}
+
+// get_camera_target_group (0x141ce30)
+inline int32_t get_camera_target_group(gptr<S8783> p1)
+{
+    return p1->i32_0008;
+}
+
 // get_player_collision_group_cameraman (0x141ce48)
 inline int32_t get_player_collision_group_cameraman(gptr<S1105> p1)
 {
@@ -7741,14 +9098,142 @@ inline int32_t get_lws_animation_collision_group_cameraman(gptr<S8785> p1)
     return p1->i32_0014;
 }
 
+// get_game_camera (0x141ce58)
+inline int32_t get_game_camera(int32_t n1)
+{
+    return n1 + 32;
+}
+
+// get_game_camera_WV_matrix (0x141ce68)
+inline int32_t get_game_camera_WV_matrix(int32_t n1)
+{
+    return n1 + 14288;
+}
+
+// is_game_camera_mode_now (0x141ce70)
+inline int32_t is_game_camera_mode_now(gptr<S8792> p1)
+{
+    return (int32_t)((uint32_t)p1->i32_0004 < 2u);
+}
+
+// is_camera_target_change (0x141ce80)
+inline int32_t is_camera_target_change(gptr<S1105> p1)
+{
+    return (int32_t)(((uint32_t)p1->p_001c ^ (uint32_t)p1->p_0018) != 0);
+}
+
+// is_camera_target_debug_move (0x141ce98)
+inline int32_t is_camera_target_debug_move()
+{
+    return 0;
+}
+
+// change_camera_target (0x141cea0)
+inline void change_camera_target(gptr<S8799> p1, int32_t n1)
+{
+    if (n1 == 0)
+        return;
+    p1->i32_001c = n1;
+}
+
 // gamecore_sub_0141D178 (0x141d178)
 inline void gamecore_sub_0141D178() {}
 
 // gamecore_sub_0141D180 (0x141d180)
 inline void gamecore_sub_0141D180() {}
 
+// get_main_cameraman (0x141d370)
+inline int32_t get_main_cameraman()
+{
+    return at<int32_t>((g::i32_011fb600 << 2) + 18855432);
+}
+
+// get_main_cameraman_id (0x141d4b0)
+inline int32_t get_main_cameraman_id()
+{
+    return g::i32_011fb600;
+}
+
+// is_main_cameraman_exist (0x141d4c0)
+inline int32_t is_main_cameraman_exist()
+{
+    return (int32_t)(~(uint32_t)g::i32_011fb600 != 0);
+}
+
+// get_total_cameraman (0x141d4d8)
+inline int32_t get_total_cameraman()
+{
+    return g::i32_011fb604;
+}
+
+// get_max_cameraman (0x141d4e8)
+inline int32_t get_max_cameraman()
+{
+    return 5;
+}
+
 // gamecore_sub_0141D4F0 (0x141d4f0)
 inline void gamecore_sub_0141D4F0() {}
+
+// get_debug_camera_view_angle (0x141e630)
+inline int32_t get_debug_camera_view_angle(float &r_f0)
+{
+    r_f0 = g::f32_01467250;
+    return 21364736;
+}
+
+// get_debug_camera_view_angle_pointer (0x141e640)
+inline int32_t get_debug_camera_view_angle_pointer()
+{
+    return g::a_01467250;
+}
+
+// is_disp_game_camera_model_ok (0x141e650)
+inline int32_t is_disp_game_camera_model_ok()
+{
+    return g::i32_01467254;
+}
+
+// is_disp_game_camera_model_ok_pointer (0x141e660)
+inline int32_t is_disp_game_camera_model_ok_pointer()
+{
+    return g::a_01467254;
+}
+
+// get_debug_camera_dist_to_look_at_pointer (0x141e670)
+inline int32_t get_debug_camera_dist_to_look_at_pointer()
+{
+    return g::a_01467258;
+}
+
+// set_debug_camera_move_diff (0x141e680)
+inline void set_debug_camera_move_diff(float x1, float x2)
+{
+    g::f32_014671d8 = x1;
+    g::f32_014671dc = x2;
+}
+
+// reset_game_camera (0x1424e18)
+inline int32_t reset_game_camera(gptr<S8850> p1)
+{
+    p1->i32_2c40 = 5;
+    return 5;
+}
+
+// get_game_camera_cur_mode (0x1424e28)
+inline int32_t get_game_camera_cur_mode(gptr<S1105> p1)
+{
+    return p1->p_1360;
+}
+
+// is_reset_or_lws_movie_game_camera (0x1424e30)
+inline int32_t is_reset_or_lws_movie_game_camera(gptr<S8851> p1)
+{
+    const int32_t n1 = p1->i32_1360;
+    if (n1 == 0 || n1 == 8)
+        return 1;
+    return 0;
+}
 
 // get_cur_using_lws_anime_mode_base_class (0x1424f38)
 inline int32_t get_cur_using_lws_anime_mode_base_class(gptr<S1105> p1)
@@ -7757,6 +9242,101 @@ inline int32_t get_cur_using_lws_anime_mode_base_class(gptr<S1105> p1)
     if (n1 == 7)
         return (uint32_t)p1 + 12912;
     return n1 == 8 ? (uint32_t)p1 + 13536 : (uint32_t)0;
+}
+
+// get_look_at_position_game_camera (0x1424f68)
+inline void get_look_at_position_game_camera(gptr<S8852> p1, gptr<S8853> p2)
+{
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p2->q_13e0;
+    p1->q_0000 = q1;
+    vu.hset(2, q1.hi);
+}
+
+// jack_game_camera (0x1424f78)
+inline int32_t jack_game_camera(gptr<S8854> p1)
+{
+    p1->i32_0000 = 1;
+    return 1;
+}
+
+// is_game_camera_standby_ok (0x1425020)
+inline int32_t is_game_camera_standby_ok(gptr<S8857> p1)
+{
+    return p1->i32_0004;
+}
+
+// reset_game_camera_standby_flag (0x1425028)
+inline void reset_game_camera_standby_flag(gptr<S8858> p1)
+{
+    p1->i32_0004 = 0;
+}
+
+// set_object_interest_mode_target_game_camera (0x1425030)
+inline void set_object_interest_mode_target_game_camera(gptr<S8859> p1, int32_t n1)
+{
+    p1->i32_3110 = n1;
+}
+
+// get_object_interest_mode_target_game_camera (0x1425038)
+inline int32_t get_object_interest_mode_target_game_camera(gptr<S8860> p1)
+{
+    return p1->i32_3110;
+}
+
+// begin_object_interest_game_camera (0x1425040)
+inline int32_t begin_object_interest_game_camera(gptr<S8861> p1)
+{
+    p1->i32_3114 = 1;
+    return 1;
+}
+
+// end_object_interest_game_camera (0x1425050)
+inline void end_object_interest_game_camera() {}
+
+// get_look_lws_anime_camera_flag (0x14250f0)
+inline int32_t get_look_lws_anime_camera_flag()
+{
+    return g::a_01467264;
+}
+
+// begin_check_and_boot_boss_subjective_camera_lws_animation (0x1425298)
+inline void begin_check_and_boot_boss_subjective_camera_lws_animation() {}
+
+// begin_stream_lws_movie_playing_game_camera (0x14252d8)
+inline void begin_stream_lws_movie_playing_game_camera(gptr<S8862> p1)
+{
+    p1->i32_3574 = 1;
+}
+
+// end_stream_lws_movie_playing_game_camera (0x14252e8)
+inline void end_stream_lws_movie_playing_game_camera(gptr<S8863> p1)
+{
+    p1->i32_3574 = 0;
+}
+
+// get_boss_interest_position_game_camera (0x1425378)
+inline int32_t get_boss_interest_position_game_camera(gptr<S8864> p1, gptr<S8865> p2)
+{
+    const slot::Vu vu = slot::vufile();
+    if (p2->i32_1360 != 4 || p2->i32_2ee0 != 1)
+        return 0;
+    q128 q1 = p2->q_2f30;
+    p1->q_0000 = q1;
+    vu.hset(3, q1.hi);
+    return 1;
+}
+
+// get_object_interest_position_game_camera (0x14253b0)
+inline int32_t get_object_interest_position_game_camera(gptr<S8866> p1, gptr<S8867> p2)
+{
+    const slot::Vu vu = slot::vufile();
+    if (p2->i32_1360 != 5 || p2->i32_3000 != 1)
+        return 0;
+    q128 q1 = p2->q_3050;
+    p1->q_0000 = q1;
+    vu.hset(3, q1.hi);
+    return 1;
 }
 
 // is_view_angle_exist_lws_anime_mode_base (0x1425548)
@@ -7775,6 +9355,9 @@ inline float get_view_angle_lws_anime_mode_base(gptr<S8876> p1)
         return p1->f32_0254;
     return -1.0f;
 }
+
+// free_camera_mode_manager_segment (0x1425660)
+inline void free_camera_mode_manager_segment() {}
 
 // getBossInterestKey (0x14256a0)
 inline int32_t getBossInterestKey()
@@ -7884,6 +9467,73 @@ inline int32_t gamecore_sub_01427230(int32_t n1)
     if (n1 < 2 || (n1 >= 4 && (n1 >= 9 || n1 < 7)))
         return 0;
     return 1;
+}
+
+// get_cur_base_mode_condition_game_camera_param_manager (0x142c108)
+inline int32_t get_cur_base_mode_condition_game_camera_param_manager(gptr<S8972> p1)
+{
+    return p1->i32_130c;
+}
+
+// get_cur_base_mode_manager_game_camera_param_manager (0x142c110)
+inline int32_t get_cur_base_mode_manager_game_camera_param_manager(gptr<S8973> p1)
+{
+    return p1->i32_0664;
+}
+
+// is_base_mode_manager_update_game_camera_param_manager (0x142c118)
+inline int32_t is_base_mode_manager_update_game_camera_param_manager(gptr<S8974> p1)
+{
+    return p1->i32_0000;
+}
+
+// get_interp_game_camera_param_game_camera_param_manager (0x142c120)
+inline int32_t get_interp_game_camera_param_game_camera_param_manager(int32_t n1)
+{
+    return n1 + 3256;
+}
+
+// get_interp_time_game_camera_param_manager (0x142c128)
+inline float get_interp_time_game_camera_param_manager(gptr<S8945> p1)
+{
+    const float x1 = p1->f32_0020;
+    if (fin(x1) < 0.0f)
+        return p1->f32_0670;
+    return x1;
+}
+
+// act_camera_cutout_game_camera_param_manager (0x142c248)
+inline int32_t act_camera_cutout_game_camera_param_manager(gptr<S8976> p1, gptr<S1105> p2)
+{
+    const int32_t n1 = p1->i32_0008;
+    if (n1 != 1 || (uint32_t)p2->p_1360 != n1)
+        return 0;
+    return 1;
+}
+
+// drop_camera_cutout_flag_game_camera_param_manager (0x142c270)
+inline void drop_camera_cutout_flag_game_camera_param_manager(gptr<S8977> p1)
+{
+    p1->i32_0008 = 0;
+}
+
+// constructor_game_camera_param_update_data_manager (0x142c278)
+inline void constructor_game_camera_param_update_data_manager(gptr<S8978> p1)
+{
+    p1->i32_0004 = 0;
+    p1->i32_0000 = 0;
+}
+
+// is_already_set_game_camera_param_update_data_manager (0x142c398)
+inline int32_t is_already_set_game_camera_param_update_data_manager(gptr<S8979> p1, int32_t n1)
+{
+    return (int32_t)(at<int32_t>(n1 * 1628 + p1->i32_0004 + 4) != 0);
+}
+
+// get_mode_common_data_filter_base_dist_to_look_at (0x142c428)
+inline float get_mode_common_data_filter_base_dist_to_look_at(gptr<S1105> p1)
+{
+    return p1->p_0000->f32_0150;
 }
 
 // delISysPathObj (0x1431c30)
@@ -8962,4 +10612,19 @@ inline uint64_t setWormIKAttainXVector(gptr<S9458> p1, gptr<S9459> p2)
     p1->q_0a10 = q1;
     vu.hset(2, q1.hi);
     return q1.lo;
+}
+
+// getEventScriptClass (0x1464aa0)
+inline int32_t getEventScriptClass(gptr<S9460> p1)
+{
+    return p1->u8_0008 != 32 ? (uint32_t)0 : (uint32_t)p1 + 32;
+}
+
+// SCRFuncSoundSetDepth (0x1464cb0)
+inline void SCRFuncSoundSetDepth() {}
+
+// getSScriptWork (0x1465308)
+inline int32_t getSScriptWork()
+{
+    return 18879552;
 }

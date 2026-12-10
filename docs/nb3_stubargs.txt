@@ -8,7 +8,7 @@ CancelWakeupThread 1 0 0
 ChangeThreadPriority 2 0 0
 CreateSema 1 0 0
 CreateThread 1 0 0
-Deci2Call 0 0 0
+Deci2Call 2 0 0
 DeleteSema 1 0 0
 DeleteThread 1 0 0
 DisableCache 0 0 0
@@ -234,8 +234,8 @@ sceSifLoadModuleBuffer 3 0 0
 sceSifRebootIop 0 0 0
 sceSifRegisterRpc 4 0 28
 sceSifRemoveCmdHandler 1 0 0
-sceSifRemoveRpc 4 0 0
-sceSifRemoveRpcQueue 4 0 0
+sceSifRemoveRpc 2 0 0
+sceSifRemoveRpcQueue 1 0 0
 sceSifResetIop 0 0 0
 sceSifRpcLoop 0 0 0
 sceSifSendCmd 4 0 24
@@ -244,7 +244,7 @@ sceSifSetDChain 0 0 0
 sceSifSetDma 2 0 0
 sceSifSetIopAddr 2 0 0
 sceSifSetReg 2 0 0
-sceSifSetRpcQueue 4 0 0
+sceSifSetRpcQueue 2 0 0
 sceSifSetSreg 2 0 0
 sceSifSetSysCmdBuffer 1 0 0
 sceSifStopDma 0 0 0

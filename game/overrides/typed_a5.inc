@@ -43,12 +43,6 @@ inline uint64_t charrootdyn_getRegularColFinderPosition(uint8_t *, [[maybe_unuse
     return z2::charrootdyn_getRegularColFinderPosition(a0, a1, a2, a3, sp, io_vf0, io_vf4, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, xo);
 }
 
-// charrootdyn_getEdgeEffectivityCheckRayPosition (0x10df448): typed by tools/typed_lift2.py (round A5; guest frame leaf; VU0 in vf0 vf7 vacc vstat h3, out vf5 vf6 vf7 vacc vq vstat) // z3: the body is z2::charrootdyn_getEdgeEffectivityCheckRayPosition (tools/z3b_rewrite.py)
-inline uint32_t charrootdyn_getEdgeEffectivityCheckRayPosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t sp, float f12, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t io_h3)
-{
-    return z2::charrootdyn_getEdgeEffectivityCheckRayPosition(a0, a1, a2, a3, t0, t1, t2, sp, f12, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h3);
-}
-
 // UpdateFogAnim (0x10ed3a8): typed by tools/typed_lift2.py (round A5; guest frame leaf; VU0 in -, out vf5 vf6 vf7 h2 h3) // z3: the body is z2::UpdateFogAnim (tools/z3b_rewrite.py)
 inline a1::RetVF UpdateFogAnim(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, uint64_t &io_h2, uint64_t &io_h3)
 {
@@ -84,12 +78,6 @@ L_11329f8:;
     __builtin_unreachable();
 }
 
-// GetGeometryPointerCollisionDB (0x1132cc8): typed by tools/typed_lift2.py (round A5; leaf; VU0 in -, out -, jump tables 1) // z3: the body is z2::GetGeometryPointerCollisionDB (tools/z3b_rewrite.py)
-inline uint64_t GetGeometryPointerCollisionDB(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::GetGeometryPointerCollisionDB(a0);
-}
-
 // GetRateInOutEllipticalSphereVolumeWithInverseMatrix (0x1136d88): typed by tools/typed_lift2.py (round A5; guest frame leaf; VU0 in vf10 vacc, out vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vacc h2) // z3: the body is z2::GetRateInOutEllipticalSphereVolumeWithInverseMatrix (tools/z3b_rewrite.py)
 inline a1::RetVF GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t &io_h2)
 {
@@ -123,12 +111,6 @@ inline uint32_t UnlinkSecureParentInfo(uint8_t *ram, [[maybe_unused]] PS2Runtime
 L_10c2c10:;
     { return v0; }
     __builtin_unreachable();
-}
-
-// GetLayoutParentObj (0x10f3420): typed signature of nb::GetLayoutParentObj (round NB1)
-inline uint32_t GetLayoutParentObj(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    const uint32_t r0 = nb::GetLayoutParentObj((uint32_t)a0); return (uint32_t)(r0);
 }
 
 // LoopExecAfterLightColMan (0x10f63c8): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::LoopExecAfterLightColMan (tools/z3b_rewrite.py)
@@ -185,117 +167,11 @@ inline a1::RetVF mouseGetStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint
     return a1::RetVF{r.v0, r.f0};
 }
 
-// constructor_camera_context (0x1160d70): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::constructor_camera_context (tools/z3b_rewrite.py)
-inline a1::RetVF constructor_camera_context(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t v0, uint64_t a0)
-{
-    const z2::RetVF r = z2::constructor_camera_context(v0, a0);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float (0x1342cd0): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=f14; VU0 in -, out -, relocated calls 4, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float (tools/z3b_rewrite.py)
-inline a1::RetVF GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float(xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl (0x1346b20): typed by tools/typed_lift2.py (round A5; guest frame calls, extra outputs xo[0]=f12 xo[1]=f13 xo[2]=f14 xo[3]=f20 xo[4]=f21 xo[5]=a2; VU0 in vf0 vacc vstat h2, out vf5 vf6 vf7 vacc vq vstat, relocated calls 2) // z3: the body is z2::is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl (tools/z3b_rewrite.py)
-inline a1::RetVF is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint32_t sp, float f12, float f13, float f20, float f21, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t io_h2, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(v0, a0, sp, f12, f13, f20, f21, io_vf0, io_vf5, io_vf6, io_vf7, io_vacc, io_vq, io_vstat, io_h2, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// ResetCamFinalizer (0x134a798): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=v0 xo[1]=a0; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::ResetCamFinalizer (tools/z3b_rewrite.py)
-inline void ResetCamFinalizer(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo = nullptr)
-{
-    z2::ResetCamFinalizer(v0, a0, f12, f13, f14, f15, f16, f17, f18, f19, xo);
-}
-
-// SCRPlayerSowrdHitSound (0x13b6470): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRPlayerSowrdHitSound (tools/z3b_rewrite.py)
-inline uint32_t SCRPlayerSowrdHitSound(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t w64_a0)
-{
-    return z2::SCRPlayerSowrdHitSound(w64_a0);
-}
-
-// SCRPlayerSowrdHitSoundLarge (0x13b64b0): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRPlayerSowrdHitSoundLarge (tools/z3b_rewrite.py)
-inline uint32_t SCRPlayerSowrdHitSoundLarge(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t w64_a0)
-{
-    return z2::SCRPlayerSowrdHitSoundLarge(w64_a0);
-}
-
-// SCRPlayerSowrdDiveHitSound (0x13b64d0): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::SCRPlayerSowrdDiveHitSound (tools/z3b_rewrite.py)
-inline uint32_t SCRPlayerSowrdDiveHitSound(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t w64_a0)
-{
-    return z2::SCRPlayerSowrdDiveHitSound(w64_a0);
-}
-
 // AI_GetYRotQuaternion (0x13d3c68): typed by tools/typed_lift2.py (round A5; guest frame calls, extra outputs xo[0]=f12 xo[1]=a1 xo[2]=a2; VU0 in vf0 vf7 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc vstat, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc vq vstat h2, relocated calls 2) // z3: the body is z2::AI_GetYRotQuaternion (tools/z3b_rewrite.py)
 inline a1::RetVF AI_GetYRotQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t *xo = nullptr)
 {
     const z2::RetVF r = z2::AI_GetYRotQuaternion(a0, a1, sp, io_vf0, io_vf5, io_vf6, io_vf7, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, xo);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// set_post_boss_dead_playable_flag_camera_etc_condition (0x1411aa8): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::set_post_boss_dead_playable_flag_camera_etc_condition (tools/z3b_rewrite.py)
-inline uint32_t set_post_boss_dead_playable_flag_camera_etc_condition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t v0, uint32_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    return z2::set_post_boss_dead_playable_flag_camera_etc_condition(v0, a0, a1, f12, f13, f14, f15, f16, f17, f18, f19);
-}
-
-// get_upper_limit_clip_default_pitch_camera_target_approach (0x1414748): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=f20; VU0 in -, out -, frame 16 bytes, 2 slot accesses) // z3: the body is z2::get_upper_limit_clip_default_pitch_camera_target_approach (tools/z3b_rewrite.py)
-inline a1::RetVF get_upper_limit_clip_default_pitch_camera_target_approach(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint32_t a0, float f12, float f20, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::get_upper_limit_clip_default_pitch_camera_target_approach(v0, a0, f12, f20, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
-// is_cut_default_pitch_interp_camera_target_approach (0x1414798): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=f0; VU0 in -, out -, frame 32 bytes, 0 slot accesses) // z3: the body is z2::is_cut_default_pitch_interp_camera_target_approach (tools/z3b_rewrite.py)
-inline uint64_t is_cut_default_pitch_interp_camera_target_approach(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t *xo = nullptr)
-{
-    return z2::is_cut_default_pitch_interp_camera_target_approach(v0, a0, xo);
-}
-
-// CAM_get_motion_kind_interp_ratio_target (0x141a640): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::CAM_get_motion_kind_interp_ratio_target (tools/z3b_rewrite.py)
-inline float CAM_get_motion_kind_interp_ratio_target(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::CAM_get_motion_kind_interp_ratio_target(a0);
-}
-
-// CAM_is_target_float (0x141a7e0): typed by tools/typed_lift2.py (round A5; loop frame calls; VU0 in -, out -, frame 48 bytes, 0 slot accesses) // z3: the body is z2::CAM_is_target_float (tools/z3b_rewrite.py)
-inline uint64_t CAM_is_target_float(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1)
-{
-    return z2::CAM_is_target_float(v0, a0, a1);
-}
-
-// CAM_act_warp_camera_warp_cntrl (0x141aba8): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=f0 xo[1]=f20 xo[2]=f21; VU0 in -, out -, frame 32 bytes, 4 slot accesses) // z3: the body is z2::CAM_act_warp_camera_warp_cntrl (tools/z3b_rewrite.py)
-inline uint32_t CAM_act_warp_camera_warp_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t v0, uint64_t a0, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, uint64_t *xo = nullptr)
-{
-    return z2::CAM_act_warp_camera_warp_cntrl(v0, a0, a2, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, xo);
-}
-
-// CAM_act_avoid_rot_obstacle_avoid_cntrl (0x141b0a0): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::CAM_act_avoid_rot_obstacle_avoid_cntrl (tools/z3b_rewrite.py)
-inline uint64_t CAM_act_avoid_rot_obstacle_avoid_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, float f0)
-{
-    return z2::CAM_act_avoid_rot_obstacle_avoid_cntrl(z2::S1105{a0}, a1, f0);
-}
-
-// set_camera_parameter_cameraman (0x141cf00): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=f20 xo[1]=v0; VU0 in vf0 vf7 vacc vstat, out vf5 vf7 vacc vq vstat h2, relocated calls 5, frame 48 bytes, 2 slot accesses) // z3: the body is z2::set_camera_parameter_cameraman (tools/z3b_rewrite.py)
-inline void set_camera_parameter_cameraman(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf7, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    z2::set_camera_parameter_cameraman(v0, a0, a1, a2, a3, f12, f20, io_vf0, io_vf5, io_vf7, io_vacc, io_vq, io_vstat, io_h2, xo);
-}
-
-// change_main_cameraman (0x141d480): typed by tools/typed_lift2.py (round A5; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::change_main_cameraman (tools/z3b_rewrite.py)
-inline uint32_t change_main_cameraman(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19)
-{
-    return z2::change_main_cameraman(a0, f12, f13, f14, f15, f16, f17, f18, f19);
-}
-
-// is_reset_or_lws_fixed_point_or_lws_movie_or_cutout_game_camera (0x1424eb0): typed by tools/typed_lift2.py (round A5; frame calls, extra outputs xo[0]=a2; VU0 in -, out -, frame 32 bytes, 0 slot accesses) // z3: the body is z2::is_reset_or_lws_fixed_point_or_lws_movie_or_cutout_game_camera (tools/z3b_rewrite.py)
-inline uint64_t is_reset_or_lws_fixed_point_or_lws_movie_or_cutout_game_camera(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t *xo = nullptr)
-{
-    return z2::is_reset_or_lws_fixed_point_or_lws_movie_or_cutout_game_camera(v0, a0, xo);
 }
 
 // getLineDataByAreaIdx (0x14333b0): typed by tools/typed_lift2.py (round A5; loop frame calls, extra outputs xo[0]=a3 xo[1]=t0 xo[2]=t1 xo[3]=t2; VU0 in -, out -, relocated calls 1, 64-bit inputs a1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::getLineDataByAreaIdx (tools/z3b_rewrite.py)

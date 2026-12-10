@@ -189,35 +189,6 @@ void CharaCtrlSetOutsideScriptCtrlStatus(uint8_t *rdram, R5900Context *ctx, PS2R
     z1fb::note(runtime); CharaCtrlSetOutsideScriptCtrlStatus_0x10cc370(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
-// get_interest_type_camera_lws_animation (0x11621a8-0x11621c0)
-void get_interest_type_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A7_IN(89); const uint32_t a2_r = typed::get_interest_type_camera_lws_animation(rdram, runtime, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// boot_camera_lws_animation_by_script (0x11621d8-0x1162208)
-void boot_camera_lws_animation_by_script(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint32_t a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8);
-    float f12 = ctx->f[12];
-    sp = sp - 0x10u;
-    a1 = 0x1190000u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    a1 = a1 - 0x3070u;
-    f12 = lift_d1::flt(0u);
-    (a2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    (a3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    (t0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    {
-        sp = sp + 0x10u;
-        ctx->f[12] = f12; Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0);
-        ctx->pc = 0x1161858u;
-        PS2_TAIL_GUEST_DIRECT(0x1161858u, lift_d1::boot_camera_lws_animation); return;
-    }
-}
-
 // bossStatStartDemo (0x1349a98-0x1349c38)
 void bossStatStartDemo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -1035,12 +1006,6 @@ void gamecore_sub_01422410(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
         ctx->pc = target;
         return;
     }
-}
-
-// set_object_interest_mode_target_game_camera (0x1425030-0x1425038)
-void set_object_interest_mode_target_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_5 = Ps2GprU32(ctx, 5); typed::set_object_interest_mode_target_game_camera(rdram, runtime, a1_4, a1_5); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 }

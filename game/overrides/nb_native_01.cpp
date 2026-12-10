@@ -4,6 +4,49 @@
 
 namespace nb
 {
+// sub_00109640 (0x109640)
+int32_t sub_00109640(int32_t n1, gptr<S0369> p1)
+{
+    const gptr<S9482> p2 = p1->p_0028;
+    if (p2 == 0)
+        return 0;
+    int32_t n2 = p2->i32_0008;
+    uint32_t p3 = p2;
+    for (;;)
+    {
+        if (n2 == 0)
+            p3 = at<int32_t>(p3 + 20);
+        else
+        {
+            int32_t n3 = at<int32_t>(n2);
+            uint32_t p4 = n2;
+            for (;;)
+            {
+                if (n3 == n1)
+                    return p4;
+                p4 = at<int32_t>(p4 + 56);
+                if (p4 == 0)
+                    break;
+                n3 = at<int32_t>(p4);
+            }
+            p3 = at<int32_t>(p3 + 20);
+        }
+        if (p3 == 0)
+            return 0;
+        n2 = at<int32_t>(p3 + 8);
+    }
+}
+
+// sub_00109690 (0x109690)
+int32_t sub_00109690(int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    float x1{};
+    const int32_t n2 = isceSifSendCmd(-2147483640, n1, 64, fr, x1);
+    r_f0 = x1;
+    return n2 != 0 ? 0 : 2048;
+}
+
 // sub_001096D0 (0x1096d0)
 int32_t sub_001096D0(gptr<S0384> p1, gptr<S0369> p2, uint32_t sp)
 {
@@ -3315,34 +3358,39 @@ int32_t unlink()
 }
 
 // sceDeci2GrpOpen (0x1121e8)
-int32_t sceDeci2GrpOpen(uint32_t sp, float &r_f0)
+int32_t sceDeci2GrpOpen(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 48;
+    at<int32_t>(fr + 4) = n2;
+    at<int32_t>(fr) = (uint8_t)n1;
+    at<int32_t>(fr + 8) = n3;
     uint32_t nd{};
     float x1{};
-    const int32_t n1 = slot::Deci2Call(fr, x1, nd, 0x11220cu);
+    const int32_t n4 = slot::Deci2Call(32, fr, fr, x1, nd, 0x11220cu);
     r_f0 = x1;
-    return n1;
+    return n4;
 }
 
 // sceDeci2GrpClose (0x112218)
-int32_t sceDeci2GrpClose(uint32_t sp, float &r_f0)
+int32_t sceDeci2GrpClose(int32_t n1, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 32;
+    at<int32_t>(fr) = n1;
     uint32_t nd{};
     float x1{};
-    const int32_t n1 = slot::Deci2Call(fr, x1, nd, 0x112230u);
+    const int32_t n2 = slot::Deci2Call(33, fr, fr, x1, nd, 0x112230u);
     r_f0 = x1;
-    return n1;
+    return n2;
 }
 
 // kputs (0x112330)
-float kputs(uint32_t sp)
+float kputs(int32_t n1, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
+    at<int32_t>(fr) = n1;
     uint32_t nd{};
     float x1{};
-    slot::Deci2Call(fr, x1, nd, 0x112348u);
+    slot::Deci2Call(16, fr, fr, x1, nd, 0x112348u);
     return x1;
 }
 
@@ -3485,41 +3533,12 @@ int32_t sub_00114108(uint32_t sp)
     return -1;
 }
 
-// scePad2GetButtonInfo (0x1154f8)
-int32_t scePad2GetButtonInfo(int32_t n1, uint32_t n2, int32_t n3, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const uint32_t p1 = (n3 << 4) + n1 * 820;
-    const uint64_t w1 = at<un64>(p1 + 1357236);
-    at<un64>(fr) = at<un64>(p1 + 1357228);
-    at<un64>(fr + 8) = w1;
-    const int32_t n4 = at<int32_t>(fr + 4);
-    if (at<int32_t>(fr) == 0)
-        return -1;
-    const uint32_t n6 = at<int32_t>(fr + 8);
-    if (n4 == 1)
-        return (at<uint8_t>(n2 + n6) >> (at<int32_t>(fr + 12) & 0x1fu) & 1) != 0 ? 0 : n4;
-    if (n4 == 8)
-    {
-        const uint32_t n7 = at<int32_t>(fr + 8);
-        const uint32_t n8 = at<int32_t>(fr + 12);
-        const uint32_t n9 = (uint8_t)(at<uint8_t>(n2 + n7) >> (n8 & 0x1fu));
-        int32_t n5{};
-        if (n8 == 0)
-            n5 = n9;
-        else
-        {
-            at<int32_t>(fr + 8) = n7 + 1;
-            n5 = (uint8_t)(n9 | at<uint8_t>(n2 + (n7 + 1)) << (n4 - n8 & 0x1fu));
-        }
-        return n5;
-    }
-    return -1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::sub_00109640(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109640u); e.si(2, nb::sub_00109640(e.i(4), e.i(5))); }
+void sub_00109640_0x109640(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00109640(m, c, r); }
+void sub_00109690_0x109690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109690u); float r1; e.si(2, nb::sub_00109690(e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void sub_001096D0_0x1096d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1096d0u); e.si(2, nb::sub_001096D0(e.i(4), e.i(5), e.i(29))); }
 void sub_001098F0_0x1098f0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1098f0u); e.si(2, nb::sub_001098F0(e.i(4), e.i(29))); }
 void sub_0010A120_0x10a120(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a120u); e.si(2, nb::sub_0010A120(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
@@ -3654,9 +3673,9 @@ void isatty_0x112080(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isat
 void kill_0x1120a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1120a8u); e.si(2, nb::kill(e.i(4), e.i(5), e.i(29))); }
 void a6ad::unlink(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1120f8u); e.si(2, nb::unlink()); }
 void unlink_0x1120f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::unlink(m, c, r); }
-void sceDeci2GrpOpen_0x1121e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1121e8u); float r1; e.si(2, nb::sceDeci2GrpOpen(e.i(29), r1)); e.sf(0, r1); }
-void sceDeci2GrpClose_0x112218(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112218u); float r1; e.si(2, nb::sceDeci2GrpClose(e.i(29), r1)); e.sf(0, r1); }
-void kputs_0x112330(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112330u); e.sf(0, nb::kputs(e.i(29))); }
+void sceDeci2GrpOpen_0x1121e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1121e8u); float r1; e.si(2, nb::sceDeci2GrpOpen(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void sceDeci2GrpClose_0x112218(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112218u); float r1; e.si(2, nb::sceDeci2GrpClose(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void kputs_0x112330(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112330u); e.sf(0, nb::kputs(e.i(4), e.i(29))); }
 void lift_d1::sub_00112358(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112358u); e.si(2, nb::sub_00112358(e.i(4))); }
 void sub_00112358_0x112358(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00112358(m, c, r); }
 void lift_d1::sub_00112380(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112380u); nb::sub_00112380(e.i(4)); }
@@ -3670,8 +3689,4 @@ void lift_d1::sub_001128C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void sub_001128C0_0x1128c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001128C0(m, c, r); }
 void isceSifSendCmd_0x112e40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112e40u); float r1; e.si(2, nb::isceSifSendCmd(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void sub_00114108_0x114108(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114108u); e.si(2, nb::sub_00114108(e.i(29))); }
-void lift_d1::sub_001148B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1148b8u); e.si(2, nb::sub_001148B8(e.i(4))); }
-void sub_001148B8_0x1148b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001148B8(m, c, r); }
-void lift_d1::scePad2GetButtonInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1154f8u); e.si(2, nb::scePad2GetButtonInfo(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void scePad2GetButtonInfo_0x1154f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::scePad2GetButtonInfo(m, c, r); }
 #endif
