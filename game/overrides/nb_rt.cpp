@@ -24,6 +24,37 @@ namespace nb
         if ((n & (n - 1u)) == 0u)
             std::fprintf(stderr, "[nb] %u breaks (a division by zero), last at 0x%08x\n", (unsigned)n, (unsigned)site);
     }
+    // Round NB10: a native's stop leaves its numbers where an abort cannot lose them (the console's err.txt and Vita3K's never got the
+    // line above it: the colossus-grip crash of m7 / sz1 / nb9 / nb10): g_stop (a core dump reads it by symbol: kind, target, ra, pc, sp,
+    // the guest stack's first words) and, on the Vita, ux0:data/celosia/nb_stop.txt (appended, closed before the abort).
+    struct StopNote
+    {
+        char kind[8];
+        uint32_t target, ra, pc, sp, stack[16];
+    };
+    volatile StopNote g_stop{};
+    void stopNote(const char *kind, uint32_t target, const R5900Context *c)
+    {
+        StopNote s{};
+        std::strncpy(s.kind, kind, sizeof(s.kind) - 1u);
+        s.target = target;
+        s.ra = Ps2GprU32(c, 31);
+        s.pc = c->pc;
+        s.sp = Ps2GprU32(c, 29);
+        for (int i = 0; i < 16; ++i)
+            s.stack[i] = (s.sp >= 0x1000u && s.sp + 64u <= 0x2000000u) ? at<uint32_t>(s.sp + 4u * static_cast<uint32_t>(i)) : 0u;
+        std::memcpy(const_cast<StopNote *>(&g_stop), &s, sizeof(s));
+#if defined(__vita__)
+        if (FILE *f = std::fopen("ux0:data/celosia/nb_stop.txt", "a"))
+        {
+            std::fprintf(f, "[nb] %s: target 0x%08x ra 0x%08x pc 0x%08x sp 0x%08x | stack", kind, (unsigned)s.target, (unsigned)s.ra, (unsigned)s.pc, (unsigned)s.sp);
+            for (int i = 0; i < 16; ++i)
+                std::fprintf(f, " %08x", (unsigned)s.stack[i]);
+            std::fprintf(f, "\n");
+            std::fclose(f);
+        }
+#endif
+    }
     // A call whose pc is not the function's start: either a caller that did not set it (the recompiled code's direct fallbacks), or a
     // resume at a label inside the deleted body. The second cannot happen (nothing stores such a pc any more); if it does, running the
     // function from its start would corrupt the game, so the run stops.
@@ -34,6 +65,7 @@ namespace nb
         {
             std::fprintf(stderr, "[nb] 0x%08x entered at pc 0x%08x, inside the function: stop\n", (unsigned)address, (unsigned)pc);
             std::fflush(stderr);
+            stopNote("entry", address, c);
             std::abort();
         }
     }
@@ -76,6 +108,7 @@ namespace nb
             std::fprintf(stderr, "[nb3] a native's call of 0x%08x did not come back to 0x%08x (pc 0x%08x): stop\n", (unsigned)target,
                          (unsigned)Ps2GprU32(c, 31), (unsigned)c->pc);
             std::fflush(stderr);
+            stopNote("lost", target, c);
             std::abort();
         }
     }
