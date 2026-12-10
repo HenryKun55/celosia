@@ -4443,7 +4443,8 @@
    "docs/display_map.md",
    "docs/decomp_c1.md",
    "docs/rounds.json"
-  ]
+  ],
+  "rt2": "gone from the Vita build (round RT2: the display kick is PS2Memory::displayKick, its FINISH always joined later, as the default did); the Mac keeps the switch"
  },
  "SOTC_DMA_ASYNC_CHECK": {
   "class": "D",
@@ -4492,7 +4493,8 @@
   "parent": "SOTC_DMA_ASYNC",
   "role": "sub-knob",
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "rt2": "gone from the Vita build with its parent (round RT2)"
  },
  "SOTC_DRAW117": {
   "class": "A",
@@ -13761,7 +13763,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "rt2": "no effect on the Vita (round RT2: no SIF RPC there; libdbc's calls are answered in Kernel/Syscalls/SifVita.cpp); the Mac keeps it"
  },
  "SOTC_S10DRAW": {
   "class": "A",
