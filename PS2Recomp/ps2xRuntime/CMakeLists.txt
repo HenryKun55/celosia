@@ -813,12 +813,13 @@ if(PS2X_IS_VITA)
     if(PS2X_VITA_CREATE_PACKAGE)
         set(PS2X_VITA_VPK_FILES "")
 
-        foreach(PS2X_VITA_MODULE IN ITEMS
-            libgpu_es4_ext.suprx
-            libIMGEGL.suprx
-            libGLESv2.suprx
-            libpvrPSP2_WSEGL.suprx
-            libGL.suprx)
+        # The PowerVR GLES / gl4es modules: only the raylib-vita build (PS2X_VITA_SDL2_SHIM=OFF) imports them. The shim build
+        # (vitaGL on GXM, the default) imports none of their libraries and loads none of them (round SZ1, docs/sz1_size.md).
+        set(PS2X_VITA_GLES_MODULES "")
+        if(NOT PS2X_VITA_SDL2_SHIM)
+            set(PS2X_VITA_GLES_MODULES libgpu_es4_ext.suprx libIMGEGL.suprx libGLESv2.suprx libpvrPSP2_WSEGL.suprx libGL.suprx)
+        endif()
+        foreach(PS2X_VITA_MODULE IN LISTS PS2X_VITA_GLES_MODULES)
             set(PS2X_VITA_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/vita/module/${PS2X_VITA_MODULE}")
 
             if(EXISTS "${PS2X_VITA_MODULE_PATH}")
@@ -1257,6 +1258,25 @@ if(PS2X_IS_VITA)
             target_link_options(ps2EntryRunner PRIVATE "-Wl,--section-ordering-file=${PS2X_VITA_HOT_ORDER_FILE}")
             set_property(TARGET ps2EntryRunner APPEND PROPERTY LINK_DEPENDS "${PS2X_VITA_HOT_ORDER_FILE}")
         endif()
+        # Round SZ1 (docs/sz1_size.md): the linker drops the function sections nothing references (no call, no address taken
+        # by any kept section: the function table, the registrars' static objects and every slot keep theirs). The objects
+        # are the same as without it (no -fdata-sections: it would turn off GCC's section anchors and change the code);
+        # the hot order file still places the hot functions first. Roots: the symbols vita-elf-create reads by name (the
+        # main thread's stack, the libc heap) and the text-end pads (sotc_vita_elf_room and the files' *_elf_pad / room),
+        # which no code references. Not in the instrumented PGO build (its gcov_info section is found by __start_ / __stop_).
+        option(PS2X_VITA_GC_SECTIONS "Vita: --gc-sections (drop unreferenced functions at link)" ON)
+        if(PS2X_VITA_GC_SECTIONS AND NOT PS2X_VITA_PGO STREQUAL "gen")
+            message(STATUS "Vita: --gc-sections")
+            target_link_options(ps2EntryRunner PRIVATE "-Wl,--gc-sections"
+                "-Wl,--undefined=sceUserMainThreadStackSize,--undefined=sceLibcHeapSize,--undefined=_newlib_heap_size_user"
+                "-Wl,--undefined=sotc_vita_elf_room,--undefined=sotc_w1_elf_pad,--undefined=sotc_t1_elf_pad,--undefined=sotc_replay_elf_room")
+        endif()
+    endif()
+    # Round SZ1: the link map (ps2EntryRunner.map in the build directory: every kept and discarded input section), for the
+    # size census (tools/sz1_size.py) and the --gc-sections check (tools/sz1_gccheck.py).
+    option(PS2X_VITA_LINK_MAP "Vita: write ps2EntryRunner.map" OFF)
+    if(PS2X_VITA_LINK_MAP)
+        target_link_options(ps2EntryRunner PRIVATE "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.map")
     endif()
     target_link_options(ps2EntryRunner PRIVATE "-Wl,--allow-multiple-definition")
     # Round mem99: malloc & co. through ps2_vita_runtime.cpp (SOTC_HEAP_PROF).
