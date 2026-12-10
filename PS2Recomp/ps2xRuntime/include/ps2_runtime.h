@@ -28,11 +28,15 @@
 
 #include "ps2_log.h"
 #include "runtime/ps2_address.h"
+#if !defined(__vita__) // (round RT2: no GIF arbiter and no GS on the Vita)
 #include "runtime/gs/ps2_gif_arbiter.h"
+#endif
 #include "runtime/ps2_memory.h"
 #include "runtime/ee_clock.h"
 #include "runtime/ps2_difftrace.h"
+#if !defined(__vita__)
 #include "runtime/gs/gs_frontend.h"
+#endif
 #if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
 #include "runtime/ps2_vu1.h"
 #endif
@@ -547,12 +551,14 @@ public:
     void Store32(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint32_t value);
     void Store64(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint64_t value);
     void Store128(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, __m128i value);
+#if !defined(__vita__)
     void kickGifDmaChainFromMMIO(uint8_t *rdram,
                                  R5900Context *ctx,
                                  uint32_t dPcrValue,
                                  uint32_t dStatValue,
                                  uint32_t tadr,
                                  uint32_t chcr);
+#endif
 
     static PS2_FORCE_INLINE bool isSpecialAddress(uint32_t addr)
     {
@@ -566,10 +572,12 @@ public:
     inline PS2Memory &memory() { return m_memory; }
     inline const PS2Memory &memory() const { return m_memory; }
 
+#if !defined(__vita__) // (round RT2: no GS register file, no GIF arbiter on the Vita)
     inline GS &gs() { return m_gs; }
     inline const GS &gs() const { return m_gs; }
     inline GifArbiter &gifArbiter() { return m_gifArbiter; }
     inline const GifArbiter &gifArbiter() const { return m_gifArbiter; }
+#endif
 #if !defined(__vita__)
     inline VU1Interpreter &vu0() { return m_vu0; }
     inline const VU1Interpreter &vu0() const { return m_vu0; }
@@ -622,8 +630,10 @@ private:
 
 private:
     PS2Memory m_memory;
+#if !defined(__vita__)
     GifArbiter m_gifArbiter;
     GS m_gs;
+#endif
     std::unique_ptr<PS2IopHostAdapter> m_iopHost;
     std::unique_ptr<ps2x::iop::IopSubsystem> m_iopSubsystem;
     PSPadBackend m_padBackend;

@@ -880,15 +880,17 @@ bool PS2Runtime::syncCoreSubsystems()
         return true;
     }
 
+#if defined(__vita__)
+    // Round RT2: no GS, GIF arbiter or DMA model on the Vita. The display list's FINISH (PS2Memory::displayJoin) sets the GS
+    // CSR's FINISH bit; its rising edge goes to the game's GS handler here.
+    m_memory.setDisplayFinished([this]
+                                { raiseGsInterrupt(m_memory.getRDRAM()); });
+#else
     m_gs.init(gsVram, gsVram ? static_cast<uint32_t>(PS2_GS_VRAM_SIZE) : 0u, &m_memory.gs());
     m_gifArbiter.setProcessPacketFn([this](const uint8_t *data, uint32_t size)
                                     { m_gs.processGIFPacket(data, size); });
     // PS2X_GIF_THREAD=0: process GIF packets on the VU1 worker itself.
-#if defined(__vita__)
-    constexpr bool gifThread = false; // round HX1: no GS on the Vita, no GIF thread in front of it
-#else
     static const bool gifThread = !std::getenv("PS2X_GIF_THREAD") || std::atoi(std::getenv("PS2X_GIF_THREAD")) != 0;
-#endif
     if (gifThread && m_memory.mtvuEnabled())
         m_gs.enableGifWorker([this]
                              { m_memory.mtvuWorkAdded(); },
@@ -898,30 +900,17 @@ bool PS2Runtime::syncCoreSubsystems()
         m_memory.setMtvuJobEndHook([this]
                                    { m_gs.flushGifWork(); });
     m_memory.setGifArbiter(&m_gifArbiter);
-#if defined(__vita__)
-    // Round RT1: the display list's FINISH (one a frame; SIGNAL / LABEL 0 in every route) sets the GS CSR's FINISH bit
-    // here, as GS::writeRegister's FINISH case did, without the GS register file (its lock, its debug history, the
-    // rasterizer flush the Vita does not have). raiseGsInterrupt turns the bit's rising edge into the game's GS handler.
-    m_memory.setGsEventWriter([this](uint8_t reg, uint64_t value)
-                              {
-                                  if (hx1::g_on)
-                                      hx1::g_gsEvent[reg >= 0x60u && reg <= 0x62u ? reg - 0x60u : 3u].fetch_add(1, std::memory_order_relaxed);
-                                  if (reg == 0x61u) // FINISH
-                                      m_memory.gs().csr.fetch_or(0x2u);
-                                  else
-                                      m_gs.writeRegister(reg, value); });
-#else
     m_memory.setGsEventWriter([this](uint8_t reg, uint64_t value)
                               {
                                   if (hx1::g_on)
                                       hx1::g_gsEvent[reg >= 0x60u && reg <= 0x62u ? reg - 0x60u : 3u].fetch_add(1, std::memory_order_relaxed);
                                   m_gs.writeRegister(reg, value); });
-#endif
     // Round 60: a display list walked on the DMA worker, once applied: its
     // completion and the GS interrupt go to their handlers as the kick's
     // drain would have sent them (sotc_overrides dmaSendPath1).
     m_memory.setVif1AsyncApplied([this]
                                  { raiseGsInterrupt(m_memory.getRDRAM()); });
+#endif
     {
         extern uint32_t (*g_ps2MmioCaller)();
         static PS2Runtime *self = this;
@@ -931,11 +920,11 @@ bool PS2Runtime::syncCoreSubsystems()
             return context ? GPR_U32(context, 31) : 0u;
         };
     }
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita; round RT2: no VU1 worker)
     m_memory.setVu0FbrstProvider([this]
                                  {
                                      const R5900Context *context = m_eeScheduler ? m_eeScheduler->currentContext() : nullptr;
                                      return (context ? context : &m_cpuContext)->vu0_fbrst; });
-#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
     vu1native::setBatchTarget(&m_vu1, &m_memory, &m_gs);
 #endif
     PSPadBackend::setScriptMemory(m_memory.getRDRAM());
@@ -2953,6 +2942,7 @@ void PS2Runtime::Store128(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, __m
     }
 }
 
+#if !defined(__vita__) // (round RT2: no GIF on the Vita; only the recompiler's GIF-kick pattern calls it, SotC's code has none)
 void PS2Runtime::kickGifDmaChainFromMMIO(uint8_t *rdram,
                                          R5900Context *ctx,
                                          uint32_t dPcrValue,
@@ -2986,6 +2976,7 @@ void PS2Runtime::kickGifDmaChainFromMMIO(uint8_t *rdram,
     m_memory.processPendingTransfers();
     raiseGsInterrupt(rdram);
 }
+#endif
 
 void PS2Runtime::requestStop()
 {
@@ -3711,6 +3702,7 @@ void PS2Runtime::run()
 #endif
         }
 
+#if !defined(__vita__) // (round RT2: no GS local memory on the Vita)
         // PS2X_DUMP_GS_BUFFERS_AT=<s> PS2X_DUMP_GS_BUFFERS="psm:block:bw:w:h;...":
         // write GS local-memory buffers (read through the GS swizzle) as PPM files.
         static const double gsBufferDumpAt = []
@@ -3753,6 +3745,7 @@ void PS2Runtime::run()
             }
             std::cerr << "[dump] GS buffers written at t=" << GetTime() << std::endl;
         }
+#endif
 
         // PS2X_DUMP_RAM_AT_SECONDS=<s>[,<s>...] [PS2X_DUMP_RAM_PATH=<file>]: guest RAM
         // dumps at those times (with several times, <file>.0, <file>.1, ...).
@@ -3782,6 +3775,7 @@ void PS2Runtime::run()
                 std::fclose(dump);
                 std::cerr << "[dump] guest RAM written to " << path << " at t=" << GetTime() << std::endl;
             }
+#if !defined(__vita__)
             if (const char *vramPath = std::getenv("PS2X_DUMP_GSVRAM_PATH"))
             {
                 if (FILE *dump = std::fopen(vramPath, "wb"))
@@ -3791,6 +3785,7 @@ void PS2Runtime::run()
                     std::fclose(dump);
                 }
             }
+#endif
         }
 
         // PS2X_THREAD_DUMP=<seconds>: periodically print EE thread states.

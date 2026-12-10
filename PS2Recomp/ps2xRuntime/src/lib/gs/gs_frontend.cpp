@@ -839,9 +839,6 @@ void GS::submitVuBatch(uint64_t tagLo, std::vector<GSVuVertex> vertices, const f
 // renderer draws the picture. Registers, transfers and signals go on.
 bool GS::skipRaster()
 {
-#if defined(__vita__)
-    return true; // round HX1: no GS rasterizer on the Vita (makeDefaultBackend)
-#endif
     // On by default when the native picture is the one shown (SOTC_NATIVE=1).
     static const int noDraw = std::getenv("PS2X_GS_NODRAW") ? std::atoi(std::getenv("PS2X_GS_NODRAW"))
                                                             : (std::getenv("SOTC_NATIVE") && std::atoi(std::getenv("SOTC_NATIVE")) == 1 ? 1 : 0);

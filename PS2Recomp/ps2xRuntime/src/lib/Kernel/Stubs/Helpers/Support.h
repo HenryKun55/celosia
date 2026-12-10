@@ -1,6 +1,7 @@
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_resume.h"
+#include "runtime/gs/gs_types.h" // (the GS register numbers the SDK's draw environments carry)
 #include <mutex>
 #include <vector>
 #if defined(PLATFORM_VITA)
@@ -931,7 +932,9 @@ namespace
         mem.writeIORegister(channelBase + 0x10u, madr);
         mem.writeIORegister(channelBase + 0x30u, tadr);
         mem.writeIORegister(channelBase + 0x00u, chcr);
+#if !defined(__vita__) // (round RT2: the Vita completes a started channel in writeIORegister)
         mem.processPendingTransfers();
+#endif
 
         {
             std::lock_guard<std::mutex> lock(g_dmaStubMutex);
@@ -1426,10 +1429,14 @@ namespace
     {
         if (!runtime || !pairs || !runtime->syncCoreSubsystems())
             return;
+#if defined(__vita__)
+        (void)pairCount; // round RT2: no GS register file on the Vita (nothing draws from it: the native renderer)
+#else
         for (size_t i = 0; i < pairCount; ++i)
         {
             runtime->gs().writeRegister(static_cast<uint8_t>(pairs[i].reg & 0xFFu), pairs[i].value);
         }
+#endif
     }
 
     static void seedGsDrawEnv1(GsDrawEnv1Mem &env,

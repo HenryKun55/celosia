@@ -510,6 +510,9 @@ namespace
     //  - iosDmaSendSChainPath1 (the display list, VIF1 chain) and
     //    iosCopyFrameBuffer (a GIF packet): straight into the host DMA engine
     //    once the paths are idle (otherwise the game's own wait runs).
+    //    Round RT2, the Vita: no DMA engine; the display list's kick is
+    //    PS2Memory::displayKick (its FINISH, the frame clock), the frame-buffer
+    //    copy has nothing to draw (no GS), the polls are never busy.
     //  - iosCheckDrawFinish: the host's "all paths idle".
     //  - libkernel's timer system on T2 (StartTimerSystemTime, the system
     //    time, its interrupt) and DelayThread, its one user: the EE clock
@@ -601,8 +604,14 @@ namespace
         }
         void chkGpDlTransExec(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
         {
+#if defined(__vita__)
+            // Round RT2: the display list's FINISH first if it waits (the poll's join), then: nothing in flight.
+            runtime->memory().displayJoin(PS2Memory::kJoinPoll);
+            SET_GPR_U64(ctx, 2, 0u);
+#else
             const bool busy = runtime->memory().hostChannelBusy(0x10009000u) || runtime->memory().hostChannelBusy(0x1000A000u);
             SET_GPR_U64(ctx, 2, busy ? 1u : 0u);
+#endif
             returnTo(ctx);
         }
         void memToSpr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -669,6 +678,15 @@ namespace
         }
         void dmaSendPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
+#if defined(__vita__)
+            // Round RT2: the paths are always idle on the Vita once the last FINISH is joined (the idle test's join), so
+            // the game's own wait never runs; the kick is the frame clock and the FINISH (PS2Memory::displayKick).
+            runtime->memory().displayJoin(PS2Memory::kJoinPoll);
+            runtime->raiseGsInterrupt(rdram);
+            runtime->memory().displayKick();
+            runtime->raiseGsInterrupt(rdram);
+            returnTo(ctx);
+#else
             if (!runtime->memory().hostDrawPathsIdle())
             {
                 g_dmaSendPath1(rdram, ctx, runtime); // the game's own wait
@@ -680,15 +698,30 @@ namespace
             runtime->memory().hostDmaStart(0x10009000u, 0x145u, 0u, 0u, GPR_U32(ctx, 4) & 0x7FFFFFFFu);
             runtime->raiseGsInterrupt(rdram);
             returnTo(ctx);
+#endif
         }
         void checkDrawFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             put32(rdram, 0x001E10ECu, u32(rdram, 0x001E10ECu) + 1u);
+#if defined(__vita__)
+            runtime->memory().displayJoin(PS2Memory::kJoinPoll); // round RT2: the FINISH first, then: all idle
+            SET_GPR_U64(ctx, 2, 1u);
+#else
             SET_GPR_U64(ctx, 2, runtime->memory().hostDrawPathsIdle() ? 1u : 0u);
+#endif
             returnTo(ctx);
         }
         void copyFrameBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
+#if defined(__vita__)
+            // Round RT2: the draw buffer's copy to the display one is the GS's work (a packet the GS ran, nobody else reads
+            // it); the native renderer presents its own picture. What stays is the game's order: the FINISH waiting joined
+            // (the idle test), the GS interrupt raised before and after, as around the packet's kick.
+            runtime->memory().displayJoin(PS2Memory::kJoinPoll);
+            runtime->raiseGsInterrupt(rdram);
+            runtime->raiseGsInterrupt(rdram);
+            returnTo(ctx);
+#else
             if (!runtime->memory().hostDrawPathsIdle())
             {
                 g_copyFrameBuffer(rdram, ctx, runtime);
@@ -759,6 +792,7 @@ namespace
             runtime->memory().hostDmaStart(0x1000A000u, 0x141u, 0x00213710u, 0x10u, 0u);
             runtime->raiseGsInterrupt(rdram);
             returnTo(ctx);
+#endif
         }
 
         void install(PS2Runtime &runtime)

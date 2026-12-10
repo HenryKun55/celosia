@@ -114,12 +114,14 @@ namespace ps2_stubs
                 return;
             }
 
+#if !defined(__vita__) // (round RT2: no GS on the Vita)
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.testa.reg & 0xFFu), clear.testa.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.prim.reg & 0xFFu), clear.prim.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.rgbaq.reg & 0xFFu), clear.rgbaq.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.xyz2a.reg & 0xFFu), clear.xyz2a.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.xyz2b.reg & 0xFFu), clear.xyz2b.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.testb.reg & 0xFFu), clear.testb.value);
+#endif
         }
 
         void refreshPacketBuilderPendingCount(uint8_t *rdram, PS2Runtime *runtime, uint32_t stateAddr);
@@ -441,7 +443,9 @@ namespace ps2_stubs
         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
         mem.writeIORegister(GIF_CHANNEL + 0x20u, totalQwc & 0xFFFFu);
         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
+#if !defined(__vita__) // (round RT2: the Vita's channel completes in writeIORegister; there is no GS to load into)
         mem.processPendingTransfers();
+#endif
         runtime->guestFree(pktAddr);
 
         setReturnS32(ctx, 0);
@@ -522,10 +526,17 @@ namespace ps2_stubs
         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
         mem.writeIORegister(GIF_CHANNEL + 0x20u, 5u);
         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
+#if defined(__vita__)
+        // Round RT2: no GS local memory to read on the Vita (SotC never calls this: RT1's coverage runs).
+        static bool told = false;
+        if (!told)
+            std::fprintf(stderr, "[rt2] sceGsExecStoreImage: no GS on the Vita, %08x left as it was\n", dstAddr), told = true;
+#else
         mem.processPendingTransfers();
 
         ps2TraceGuestRangeWrite(rdram, dstAddr, totalImageBytes, "sceGsExecStoreImage", ctx);
         runtime->gs().consumeLocalToHostBytes(dst, totalImageBytes);
+#endif
         runtime->guestFree(pktAddr);
 
         setReturnS32(ctx, 0);
@@ -619,7 +630,9 @@ namespace ps2_stubs
                         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
                         mem.writeIORegister(GIF_CHANNEL + 0x20u, 8u);
                         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
+#if !defined(__vita__) // (round RT2: on the Vita the started channel is done in writeIORegister: no GS to set up)
                         mem.processPendingTransfers();
+#endif
                         runtime->guestFree(pktAddr);
                     }
                     else
@@ -821,7 +834,9 @@ namespace ps2_stubs
 
         if (mode == 0)
         {
+#if !defined(__vita__) // (round RT2: nothing is ever pending on the Vita)
             mem.processPendingTransfers();
+#endif
 
             uint32_t count = 0;
             constexpr uint32_t kTimeout = 0x1000000;

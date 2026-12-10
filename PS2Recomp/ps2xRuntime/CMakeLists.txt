@@ -441,8 +441,6 @@ endfunction()
 
 add_library(ps2_runtime STATIC
     src/lib/game_overrides.cpp
-    src/lib/gs/ps2_gif_arbiter.cpp
-    src/lib/gs/gs_frontend.cpp
     src/lib/ps2_iop_host.cpp
     src/lib/ps2_memory.cpp
     src/lib/ps2_pad.cpp
@@ -450,8 +448,12 @@ add_library(ps2_runtime STATIC
     src/lib/ps2_rom_device.cpp
     src/lib/ps2_vfs.cpp
     src/lib/ps2_runtime.cpp
-    src/lib/ps2_vif1_interpreter.cpp
 )
+# Round RT2: the GS register file and packet processing, the GIF arbiter and the VIF1 walker: the Mac only. The Vita's display
+# list kick is PS2Memory::displayKick (no DMA / VIF / GIF model), and nothing there draws from GS packets.
+if(NOT PS2X_IS_VITA)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/ps2_gif_arbiter.cpp src/lib/gs/gs_frontend.cpp src/lib/ps2_vif1_interpreter.cpp)
+endif()
 
 # The GS rasterizers (CPU, OpenGL, the raster thread in front of them): the Mac only. Round HX1: the Vita draws with the
 # native renderer alone and has no GS picture.
@@ -468,12 +470,6 @@ option(PS2X_MACRO_SELFTEST "Check build: the generated code's VU0 / FPU macros a
 if(PS2X_MACRO_SELFTEST)
     target_sources(ps2_runtime PRIVATE src/lib/ps2_macro_selftest.cpp)
     target_compile_definitions(ps2_runtime PRIVATE PS2X_MACRO_SELFTEST=1)
-endif()
-
-# Round HX1's check build (debug, never a release): the old VIF1 chain walk runs beside the native kick and the two are compared.
-option(PS2X_HX1_DMA_CHECK "Check build: the VIF1 chain walk beside the native kick, compared ([hx1chk])" OFF)
-if(PS2X_HX1_DMA_CHECK)
-    target_compile_definitions(ps2_runtime PRIVATE PS2X_HX1_DMA_CHECK=1)
 endif()
 
 # Round UP1: the only file that knows the port's version (PS2X_PORT_VERSION; a dev build adds the git hash).
