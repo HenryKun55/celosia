@@ -28,3 +28,10 @@ stackargs (or refuse the caller), then grep every native calling a stackargs slo
    kill like bis3. Then the unit test of the changed natives, the validation set again, the package again (install-nb10 has the bug).
 3. Finish docs/decomp_nb10.md (placeholders BIS5ROW / BIS5TEXT / BISECT3NOTE / README_MD5) and the hand-back.
 Cleanup at the end: worktrees nb10t / nb10r, ../vita3k-celosia-nb10*, kit build dirs vita / vitar.
+
+## Update ~17:45: cause found and fixed in the tools (commit 6d29df6f)
+nb_decomp.py stackarg(): D.loose(updateParticleGeo) is None (its MIPS not readable by loose()), so stackargs was 0 and the native
+updateParticleDissolveGeo dropped its four outgoing stack-argument stores. Now None -> the caller's frame above its sp escapes; the
+regenerated native stores fr+0/8/16/24 before the slot call. Apply c2 (default knobs + this fix) started in nb10t (kit apply-c2.log).
+Next: copygen.sh nb10t go, commit the generated files, b.sh nb10e (build), boss route on it (must reach the kill like bis3), unit test
+of changed natives, re-run news / shrine / lake6 / 10 boots, rebuild the package install-nb10, finish the doc.
