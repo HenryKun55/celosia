@@ -125,16 +125,19 @@ namespace flight
         void line(char *out, char ring, uint32_t number, const Event &e)
         {
             const Name &n = e.type < kEvents ? kNames[e.type] : kNames[0];
-            int k = sceClibSnprintf(out, kLine, "%c%08u %6u.%03u %6u %08x %-20s", ring, static_cast<unsigned>(number), static_cast<unsigned>(e.ms / 1000u),
+            out[0] = 0;
+            sceClibSnprintf(out, kLine, "%c%08u %6u.%03u %6u %08x %-20s", ring, static_cast<unsigned>(number), static_cast<unsigned>(e.ms / 1000u),
                                     static_cast<unsigned>(e.ms % 1000u), static_cast<unsigned>(e.frame), static_cast<unsigned>(e.tid), n.name);
+            int k = static_cast<int>(strnlen(out, kLine - 1));
             const char *labels[3] = {n.a, n.b, n.c};
             const uint32_t values[3] = {e.a, e.b, e.c};
             for (int i = 0; i < 3 && k > 0 && k < kLine - 1; ++i)
                 if (labels[i])
                 {
                     const bool hex = labels[i][0] == '#';
-                    k += sceClibSnprintf(out + k, static_cast<SceSize>(kLine - k), hex ? " %s=%08x" : " %s=%u", labels[i] + (hex ? 1 : 0),
-                                         static_cast<unsigned>(values[i]));
+                    sceClibSnprintf(out + k, static_cast<SceSize>(kLine - k), hex ? " %s=%08x" : " %s=%u", labels[i] + (hex ? 1 : 0),
+                                    static_cast<unsigned>(values[i]));
+                    k += static_cast<int>(strnlen(out + k, static_cast<size_t>(kLine - 1 - k)));
                 }
             if (k < 0)
                 k = 0;
@@ -145,7 +148,9 @@ namespace flight
         }
         void blankLine(char *out, char ring, uint32_t slot)
         {
-            const int k = sceClibSnprintf(out, kLine, "%c -------- (slot %u: no event yet)", ring, static_cast<unsigned>(slot));
+            out[0] = 0;
+            sceClibSnprintf(out, kLine, "%c -------- (slot %u: no event yet)", ring, static_cast<unsigned>(slot));
+            const int k = static_cast<int>(strnlen(out, kLine - 1));
             std::memset(out + k, ' ', static_cast<size_t>(kLine - 1 - k));
             out[kLine - 1] = '\n';
         }
@@ -173,7 +178,8 @@ namespace flight
             const State &s = g_block.state;
             const auto L = [](const std::atomic<uint32_t> &v) { return static_cast<unsigned>(v.load(std::memory_order_relaxed)); };
             const uint64_t now = nowUs();
-            int k = sceClibSnprintf(
+            out[0] = 0;
+            sceClibSnprintf(
                 out, kHead,
                 "CELOSIA FLIGHT RECORDER v1 (round CR3, docs/cr3_flight.md) | port %s\n"
                 "written at t=%u.%03u s (%s, write %u), frame %u; events so far: main %u, disc %u\n"
@@ -202,6 +208,7 @@ namespace flight
                 static_cast<unsigned>(g_textBase), static_cast<unsigned>(g_textSize), static_cast<unsigned>(kElfText), static_cast<unsigned>(g_textBase),
                 static_cast<unsigned>(kElfText), static_cast<unsigned>(g_dataBase), static_cast<unsigned>(g_dataSize),
                 static_cast<unsigned>(decltype(Block::main)::kSlots), static_cast<unsigned>(decltype(Block::disc)::kSlots));
+            int k = static_cast<int>(strnlen(out, kHead - 1));
             if (k < 0)
                 k = 0;
             if (k > kHead - 1)
@@ -336,10 +343,11 @@ namespace flight
                     return;
                 va_list ap;
                 va_start(ap, fmt);
-                const int k = sceClibVsnprintf(p + n, static_cast<SceSize>(room - n), fmt, ap);
+                p[n] = 0;
+                sceClibVsnprintf(p + n, static_cast<SceSize>(room - n), fmt, ap);
                 va_end(ap);
-                if (k > 0)
-                    n = n + k < room - 1 ? n + k : room - 1;
+                // (the length from the text: Vita3K's sceClibVsnprintf answers 0, HW1 found)
+                n += static_cast<int>(strnlen(p + n, static_cast<size_t>(room - n - 1)));
             }
         };
         const char *excName(uint32_t t) { return t == 0 ? "data abort" : t == 1 ? "prefetch abort" : t == 2 ? "undefined instruction" : "?"; }
